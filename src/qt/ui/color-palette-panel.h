@@ -16,7 +16,7 @@
 #include "qt/ui/color-palette-widget.h"
 #include "ui/widget/resizable-edge-widget.h"
 
-class QPushButton;
+class QToolButton;
 class QHBoxLayout;
 
 namespace Linea::UI {
@@ -41,7 +41,7 @@ public:
     ColorPaletteWidget* palette() const { return _palette; }
 
     /// The push button below the palette.
-    QPushButton* button() const { return _button; }
+    QToolButton* button() const { return _button; }
 
     /// The palette options widget shown in the popup.
     ColorPaletteOptions* options() const { return _options; }
@@ -56,7 +56,7 @@ private:
     void showOptions();
 
     ColorPaletteWidget* _palette = nullptr;
-    QPushButton* _button = nullptr;
+    QToolButton* _button = nullptr;
     QHBoxLayout* _buttonRow = nullptr;
     PopupMenu* _popup = nullptr;
     ColorPaletteOptions* _options = nullptr;

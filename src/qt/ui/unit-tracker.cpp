@@ -174,7 +174,7 @@ void UnitTracker::attachCombo(IconComboBox* combo) {
     _combos.push_back(combo);
 }
 
-QMenu* UnitTracker::attachPopup(QPushButton* button) {
+QMenu* UnitTracker::attachPopup(QAbstractButton* button) {
     if (!button) return nullptr;
 
     auto menu = new QMenu(button);

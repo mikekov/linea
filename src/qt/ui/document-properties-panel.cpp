@@ -46,9 +46,15 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     // Create stacked widget as the main container
     _stackedWidget = new DynamicSizeStackedWidget(this);
 
-    // Wrap the entire stacked widget in a single scroll area
+    // Wrap the entire stacked widget in a single scroll area. The wrapper's
+    // bottom margin leaves a gap at the end of the scrolled content.
+    auto scrolledContent = new QWidget(this);
+    auto scrolledLayout = new QVBoxLayout(scrolledContent);
+    scrolledLayout->setContentsMargins(0, 0, 0, 8);
+    scrolledLayout->setSpacing(0);
+    scrolledLayout->addWidget(_stackedWidget);
     auto scrollArea = new QScrollArea(this);
-    scrollArea->setWidget(_stackedWidget);
+    scrollArea->setWidget(scrolledContent);
     scrollArea->viewport()->setAutoFillBackground(false);
     scrollArea->setWidgetResizable(true);
     scrollArea->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);

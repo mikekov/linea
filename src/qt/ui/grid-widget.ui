@@ -81,7 +81,7 @@
         </layout>
       </item>
       <item row="0" column="2">
-        <widget class="QPushButton" name="deleteButton">
+        <widget class="QToolButton" name="deleteButton">
           <property name="text">
             <string/>
           </property>
@@ -138,7 +138,7 @@
         </widget>
       </item>
       <item row="2" column="2">
-        <widget class="QPushButton" name="optionsButton">
+        <widget class="QToolButton" name="optionsButton">
           <property name="text">
             <string/>
           </property>
@@ -229,7 +229,7 @@
         </widget>
       </item>
       <item row="4" column="2">
-        <widget class="QPushButton" name="unitButton">
+        <widget class="QToolButton" name="unitButton">
           <property name="toolTip">
             <string>Grid units</string>
           </property>
@@ -317,7 +317,7 @@
         </widget>
       </item>
       <item row="6" column="2">
-        <widget class="QPushButton" name="anglePopupButton">
+        <widget class="QToolButton" name="anglePopupButton">
           <property name="text">
             <string/>
           </property>
@@ -326,7 +326,7 @@
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/pan-down</normaloff>
+              <normaloff>:/icons/extra-settings</normaloff>
             </iconset>
           </property>
           <property name="iconSize">
@@ -553,7 +553,7 @@
         </widget>
       </item>
       <item row="14" column="2">
-        <widget class="QPushButton" name="alignButton">
+        <widget class="QToolButton" name="alignButton">
           <property name="text">
             <string/>
           </property>

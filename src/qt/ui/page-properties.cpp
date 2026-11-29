@@ -11,6 +11,7 @@
 #include <QIcon>
 #include <QMenu>
 #include <QRadioButton>
+#include <QToolButton>
 #include <QSignalBlocker>
 #include <algorithm>
 #include <cmath>
@@ -22,6 +23,7 @@
 #include "unit-tracker.h"
 #include "util/paper.h"
 #include "util/units.h"
+#include "widget-utils.h"
 
 using Inkscape::PaperSize;
 using Inkscape::Util::Quantity;
@@ -101,6 +103,7 @@ PageProperties::PageProperties(QWidget* parent)
     _ui->deskColorButton->setUseTransparency(false);
     _ui->pageColorOpacity->setFactor(100);
 
+    fixColumnToolButtons(this, 2);
     buildTemplateMenu();
     setupConnections();
 }
@@ -163,11 +166,11 @@ void PageProperties::setupConnections() {
 
     connect(_ui->pageSizePair, &LinkedNumberPair::linkToggled, this, &PageProperties::onLinkWidthHeightToggled);
 
-    connect(_ui->linkScaleContent, &QPushButton::toggled, this, &PageProperties::onLinkScaleContentToggled);
+    connect(_ui->linkScaleContent, &QToolButton::toggled, this, &PageProperties::onLinkScaleContentToggled);
 
     connect(_ui->viewboxToggle, &QPushButton::toggled, this, &PageProperties::onViewboxToggled);
 
-    connect(_ui->pageResizeButton, &QPushButton::clicked, this, &PageProperties::resizeToFit);
+    connect(_ui->pageResizeButton, &QToolButton::clicked, this, &PageProperties::resizeToFit);
 
     // Decorator checkboxes
     connect(_ui->borderButton, &QCheckBox::toggled, this, [this](bool on) {

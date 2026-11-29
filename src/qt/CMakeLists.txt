@@ -283,6 +283,8 @@ target_sources(linea_base PRIVATE
     ui/stock-symbol-source.cpp
     ui/stock-symbol-source.h
     ui/grids-panel.cpp
+    ui/grids-panel.h
+    ui/grids-panel.ui
     ui/guides-panel.cpp
     ui/pages-panel.cpp
     ui/pages-panel.h

@@ -31,6 +31,11 @@ QWidget[class="NumberEdit"] QLabel#indicator {
     padding-right: 0px;
     color: palette(dark);
 }
+/* keep the fill matching the disabled field, still opaque for text clipping */
+QWidget[class="NumberEdit"]:disabled QLabel#indicator {
+    background-color: palette(window);
+    color: palette(disabled, window-text);
+}
 
 /* Spinbox styling within NumberEdit */
 QWidget[class="NumberEdit"] QDoubleSpinBox {
@@ -38,6 +43,17 @@ QWidget[class="NumberEdit"] QDoubleSpinBox {
     color: palette(window-text);
     border: none;
     padding: 2px;
+}
+/* the spinbox's internal line edit must not paint its own frame/fill —
+   the NumberEdit field provides both */
+QWidget[class="NumberEdit"] QLineEdit {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+QWidget[class="NumberEdit"]:disabled QLineEdit {
+    color: palette(disabled, window-text);
 }
 
 /* Spin buttons are not style subcontrols (they always reserve field width,

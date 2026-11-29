@@ -9,8 +9,9 @@
 #include "ui_guide-widget.h"
 #include "color-button.h"
 #include "number-edit.h"
+#include "widget-utils.h"
 #include <QIcon>
-#include <QPushButton>
+#include <QToolButton>
 
 namespace Linea::UI {
 
@@ -29,14 +30,16 @@ GuideWidget::GuideWidget(QWidget* parent)
     setAttribute(Qt::WA_StyledBackground, true);
     _ui->colorButton->setTitle(tr("Guide"));
 
+    fixColumnToolButtons(this, 2);
+
     connect(_ui->labelEdit, &QLineEdit::textChanged, this, &GuideWidget::onLabelChanged);
     connect(_ui->colorButton, &ColorPicker::colorChanged, this, &GuideWidget::onColorChanged);
     connect(_ui->xEdit, &NumberEdit::valueChanged, this, &GuideWidget::onXChanged);
     connect(_ui->yEdit, &NumberEdit::valueChanged, this, &GuideWidget::onYChanged);
     connect(_ui->angleEdit, &NumberEdit::valueChanged, this, &GuideWidget::onAngleChanged);
     _ui->lockedButton->setIcon(QIcon(lockIcon(false)));
-    connect(_ui->lockedButton, &QPushButton::toggled, this, &GuideWidget::onLockedChanged);
-    connect(_ui->deleteButton, &QPushButton::clicked, this, &GuideWidget::deleteGuide);
+    connect(_ui->lockedButton, &QToolButton::toggled, this, &GuideWidget::onLockedChanged);
+    connect(_ui->deleteButton, &QToolButton::clicked, this, &GuideWidget::deleteGuide);
 }
 
 GuideWidget::~GuideWidget() = default;

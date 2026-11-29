@@ -23,7 +23,7 @@
 #include "util/units.h"
 
 class QMenu;
-class QPushButton;
+class QAbstractButton;
 class QWidget;
 
 namespace Linea::UI {
@@ -75,7 +75,7 @@ public:
     /// Create a popup menu of units and wire it to the given button's click.
     /// The button's text is not modified — the caller should update it via
     /// the unitChanged signal. Returns the created menu.
-    QMenu* attachPopup(QPushButton* button);
+    QMenu* attachPopup(QAbstractButton* button);
 
 Q_SIGNALS:
     void unitChanged(const Unit* unit);

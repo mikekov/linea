@@ -401,8 +401,9 @@ void syncVisibilityAny(QWidget* follower, std::vector<QWidget*> leaders) {
 
 void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
     if (!widget) return;
-    auto* grid = widget->findChild<QGridLayout*>(QStringLiteral("mainGrid"));
+    auto grid = widget->findChild<QGridLayout*>(QStringLiteral("mainGrid"));
     if (!grid) return;
+
     for (int i = 0; i < grid->count(); ++i) {
         int row, col, rowspan, colspan;
         grid->getItemPosition(i, &row, &col, &rowspan, &colspan);

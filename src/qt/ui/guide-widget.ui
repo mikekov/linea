@@ -57,7 +57,7 @@
    </item>
    <!-- Locked -->
    <item row="1" column="2">
-    <widget class="QPushButton" name="lockedButton">
+    <widget class="QToolButton" name="lockedButton">
      <property name="text">
       <string/>
      </property>
@@ -106,7 +106,7 @@
     </widget>
    </item>
    <item row="5" column="2">
-    <widget class="QPushButton" name="deleteButton">
+    <widget class="QToolButton" name="deleteButton">
      <property name="text">
       <string/>
      </property>

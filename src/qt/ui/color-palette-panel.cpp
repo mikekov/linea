@@ -12,7 +12,7 @@
 
 #include "color-palette-panel.h"
 
-#include <QPushButton>
+#include <QToolButton>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 
@@ -25,7 +25,7 @@ ColorPalettePanel::ColorPalettePanel(QWidget* parent)
     : ResizableEdgeWidget(parent) {
     _palette = new ColorPaletteWidget(this);
 
-    _button = new QPushButton(this);
+    _button = new QToolButton(this);
     _button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     _button->setIcon(QIcon(":/icons/color-palette"));
 
@@ -46,7 +46,7 @@ ColorPalettePanel::ColorPalettePanel(QWidget* parent)
     _popup = new PopupMenu(this);
     _popup->setContent(_options);
 
-    connect(_button, &QPushButton::clicked, this, &ColorPalettePanel::showOptions);
+    connect(_button, &QToolButton::clicked, this, &ColorPalettePanel::showOptions);
 }
 
 void ColorPalettePanel::showOptions() {

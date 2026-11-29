@@ -27,6 +27,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QToolButton>
 #include <QSignalBlocker>
 #include <QTimer>
 #include <QWidgetAction>
@@ -43,6 +44,7 @@
 #include "util/expression-evaluator.h"
 #include "util-string/context-string.h"
 #include "util/units.h"
+#include "widget-utils.h"
 #include "xml/node.h"
 
 using Inkscape::Util::Quantity;
@@ -79,6 +81,7 @@ GridWidget::GridWidget(SPGrid* grid, QWidget* parent)
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     setupWidgets();
+    fixColumnToolButtons(this, 2);
     connectSignals();
     update();
 }
@@ -119,7 +122,7 @@ void GridWidget::setupWidgets() {
     _optionsUi = std::make_unique<Ui::GridOptionsForm>();
     _optionsUi->setupUi(optContent);
     _optionsPopup->setContent(optContent);
-    connect(_ui->optionsButton, &QPushButton::clicked, this, [this]() {
+    connect(_ui->optionsButton, &QToolButton::clicked, this, [this]() {
         _optionsPopup->showBelowWidget(_ui->optionsButton);
     });
 
@@ -137,11 +140,11 @@ void GridWidget::setupWidgets() {
     angleAction->setDefaultWidget(angleWidget);
     angleMenu->addAction(angleAction);
 
-    connect(_ui->anglePopupButton, &QPushButton::clicked, this, [this, angleMenu]() {
+    connect(_ui->anglePopupButton, &QToolButton::clicked, this, [this, angleMenu]() {
         angleMenu->popup(_ui->anglePopupButton->mapToGlobal(_ui->anglePopupButton->rect().bottomLeft()));
     });
 
-    connect(applyAngleBtn, &QPushButton::clicked, this, [this]() {
+    connect(applyAngleBtn, &QToolButton::clicked, this, [this]() {
         if (!_grid) return;
         try {
             auto text = _aspectRatioEntry->text();
@@ -184,7 +187,7 @@ void GridWidget::setupWidgets() {
     alignAction->setDefaultWidget(_alignmentSelector);
     alignMenu->addAction(alignAction);
 
-    connect(_ui->alignButton, &QPushButton::clicked, this, [this, alignMenu]() {
+    connect(_ui->alignButton, &QToolButton::clicked, this, [this, alignMenu]() {
         alignMenu->popup(_ui->alignButton->mapToGlobal(_ui->alignButton->rect().bottomLeft()));
     });
 
@@ -218,7 +221,7 @@ void GridWidget::connectSignals() {
 
     // Delete button — defer deletion so that the resource-changed signal
     // (which rebuilds the panel) doesn't destroy us mid-handler.
-    connect(_ui->deleteButton, &QPushButton::clicked, this, [this]() {
+    connect(_ui->deleteButton, &QToolButton::clicked, this, [this]() {
         if (!_grid) return;
 
         auto grid = _grid;
@@ -305,7 +308,7 @@ void GridWidget::connectSignals() {
     connectCheck(_optionsUi->behindDrawingCheck,  "behinddrawing",            RC_("Undo", "Change grid z-order"));
     connectCheck(_optionsUi->angleYVerticalCheck, "angleyvertical",           RC_("Undo", "Change grid Y-axis mode"));
 
-    connect(_optionsUi->swapAxesButton, &QPushButton::clicked, this, [this]() {
+    connect(_optionsUi->swapAxesButton, &QToolButton::clicked, this, [this]() {
         _optionsPopup->hide();
         if (_update.pending() || !_grid) return;
 

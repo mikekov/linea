@@ -117,7 +117,7 @@
               </widget>
             </item>
             <item row="4" column="2">
-              <widget class="QPushButton" name="pageResizeButton">
+              <widget class="QToolButton" name="pageResizeButton">
                 <property name="toolTip">
                   <string>Resize page to content</string>
                 </property>
@@ -394,21 +394,12 @@
               </widget>
             </item>
             <item row="16" column="2">
-              <widget class="QPushButton" name="linkScaleContent">
+              <widget class="QToolButton" name="linkScaleContent">
                 <property name="toolTip">
                   <string>Lock content to page scale</string>
                 </property>
                 <property name="checkable">
                   <bool>true</bool>
-                </property>
-                <property name="flat">
-                  <bool>true</bool>
-                </property>
-                <property name="text">
-                  <string/>
-                </property>
-                <property name="maximumWidth">
-                  <number>28</number>
                 </property>
                 <property name="icon">
                   <iconset>

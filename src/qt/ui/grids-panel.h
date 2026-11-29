@@ -8,18 +8,14 @@
 #define LINEA_UI_GRIDS_PANEL_H
 
 #include <QWidget>
+#include <memory>
 #include <sigc++/scoped_connection.h>
 
 class SPDocument;
 class SPGrid;
 class SPNamedView;
 
-QT_BEGIN_NAMESPACE
-class QLabel;
-class QPushButton;
-class QScrollArea;
-class QVBoxLayout;
-QT_END_NAMESPACE
+namespace Ui { class GridsPanel; }
 
 namespace Linea::UI {
 
@@ -37,7 +33,7 @@ class GridsPanel : public QWidget {
 
 public:
     explicit GridsPanel(QWidget* parent = nullptr);
-    ~GridsPanel() override = default;
+    ~GridsPanel() override;
 
     void setNamedview(SPNamedView* namedview);
     void update(SPNamedView* namedview);
@@ -45,22 +41,16 @@ public:
 private:
     void addGrid(SPGrid* grid);
     void updatePlaceholder();
-    void scrollToBottom();
 
     void watchDocument();
 
-    // Number of fixed items at the tail of _listLayout: placeholder, button, stretch.
-    static constexpr int FIXED_ITEM_COUNT = 3;
-    // Number of grid widgets currently in the layout.
+    // Number of grid widgets currently in the list layout.
     int gridWidgetCount() const;
 
     SPNamedView* _namedview = nullptr;
     SPDocument* _document = nullptr;
-    QVBoxLayout* _listLayout = nullptr;
-    QScrollArea* _scroller = nullptr;
-    QPushButton* _newGridButton = nullptr;
-    QLabel* _noGridsLabel = nullptr;
     sigc::scoped_connection _resourcesChanged;
+    std::unique_ptr<Ui::GridsPanel> _ui;
 };
 
 } // namespace Linea::UI
