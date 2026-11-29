@@ -21,6 +21,7 @@
 #include "qt/ui/widget-utils.h"
 #include "mask-operations-popup.h"
 #include "path-operations-popup.h"
+#include "path-operations-single-popup.h"
 #include "qt/util/motion.h"
 #include "ui/util.h"
 
@@ -90,9 +91,6 @@ MainToolbar::MainToolbar(QWidget* parent)
     addToolGroup(extra_tools, _current_extra_action);
 
     // addSpacer();
-    _paintIndicator = new Linea::UI::PaintIndicator(this);
-    _paintIndicator->setFixedSize(30, 30);
-    addWidget(_paintIndicator);
 
     // Contextual buttons in a slot on the right: shown only when their feature applies.
     // Hidden buttons contribute nothing, so the toolbar keeps its natural width.
@@ -122,9 +120,26 @@ MainToolbar::MainToolbar(QWidget* parent)
     _shapeBuilderCancel->setParent(_extraSlot);
     extraSlotLayout->addWidget(_shapeBuilderCancel);
 
+    // Single-item path-operations popup button — shown instead of _pathOps
+    // when exactly one pathable item is selected.
+    auto singlePathPopup = new PathOperationsSinglePopup;
+    _singlePathOps = createPopupButton(QIcon(":/icons/path-operation"), tr("Single item path operations"),
+                                       singlePathPopup);
+    // Refresh which tiles apply as the popup opens — clicked fires on the
+    // press, before the menu shows.
+    connect(_singlePathOps->menu(), &QMenu::aboutToShow, this, [this, singlePathPopup] {
+        singlePathPopup->updateButtons(_selection);
+    });
+    _singlePathOps->setParent(_extraSlot);
+    extraSlotLayout->addWidget(_singlePathOps);
+
     // Path-operations popup button — opens the PathOperations panel.
+    auto pathPopup = new PathOperationsPopup;
     _pathOps = createPopupButton(QIcon(":/icons/path-operations"), tr("Path operations"),
-                                 new PathOperationsPopup);
+                                 pathPopup);
+    connect(_pathOps->menu(), &QMenu::aboutToShow, this, [this, pathPopup] {
+        pathPopup->updateButtons(_selection);
+    });
     _pathOps->setParent(_extraSlot);
     extraSlotLayout->addWidget(_pathOps);
 
@@ -141,8 +156,12 @@ MainToolbar::MainToolbar(QWidget* parent)
 
     // Gap before the context buttons, same as between tool groups. It's a
     // trailing edge spacer when the slot is hidden, so it costs no width.
-    addSpace();
     addWidget(_extraSlot);
+
+    addSpace();
+    _paintIndicator = new Linea::UI::PaintIndicator(this);
+    _paintIndicator->setFixedSize(30, 30);
+    addWidget(_paintIndicator);
 
     // Full expansion = the slot's sizeHint — children are all still visible
     // here; updateExtraVisibility() hides the ones that don't apply later.
@@ -183,6 +202,12 @@ void MainToolbar::setShapeBuilderCancelVisible(bool visible) {
     updateExtraVisibility();
 }
 
+void MainToolbar::setSinglePathOpsVisible(bool visible) {
+    if (_singlePathOpsVisible == visible) return;
+    _singlePathOpsVisible = visible;
+    updateExtraVisibility();
+}
+
 void MainToolbar::setPathOpsVisible(bool visible) {
     if (_pathOpsVisible == visible) return;
     _pathOpsVisible = visible;
@@ -207,6 +232,7 @@ void MainToolbar::updateExtraVisibility() {
     _shapeBuilder->setVisible(_shapeBuilderVisible);
     _shapeBuilderOK->setVisible(_shapeBuilderCancelVisible);
     _shapeBuilderCancel->setVisible(_shapeBuilderCancelVisible);
+    _singlePathOps->setVisible(_singlePathOpsVisible);
     _pathOps->setVisible(_pathOpsVisible);
     _maskOps->setVisible(_maskOpsVisible);
     _exitGroupEditing->setVisible(_isolationExitVisible);

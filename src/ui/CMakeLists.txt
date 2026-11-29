@@ -108,6 +108,8 @@ target_sources(linea_base PRIVATE
 	widget/operations-popup.cpp
 	widget/path-operations-popup.cpp
 	widget/path-operations-popup.ui
+	widget/path-operations-single-popup.cpp
+	widget/path-operations-single-popup.ui
 	widget/flow-layout.cpp
 	widget/paint-enums.cpp
 	widget/registry.cpp

@@ -94,8 +94,8 @@ void GridsPanel::update(SPNamedView* namedview) {
     while (gridIndex < static_cast<int>(grids.size())) {
         if (gridIndex < widgetCount) {
             // Update existing widget if it watches a different grid
-            auto* item = _ui->listLayout->itemAt(gridIndex);
-            auto* widget = qobject_cast<GridWidget*>(item->widget());
+            auto item = _ui->listLayout->itemAt(gridIndex);
+            auto widget = qobject_cast<GridWidget*>(item->widget());
             if (widget && widget->grid() != grids[gridIndex]) {
                 widget->setGrid(grids[gridIndex]);
             }

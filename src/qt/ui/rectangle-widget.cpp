@@ -21,6 +21,7 @@
 #include "document-undo.h"
 #include "live_effects/effect.h"
 #include "object/sp-lpe-item.h"
+#include "object/sp-rect.h"
 #include "util/cast.h"
 #include "util-string/context-string.h"
 #include "widget-utils.h"
@@ -70,9 +71,34 @@ void RectangleWidget::bind(Props::Binder& binder) {
         auto doc = desktop->getDocument();
         for (auto item : desktop->getSelection()->items()) {
             auto lpeitem = cast<SPLPEItem>(item);
-            if (lpeitem && !lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER)) {
-                Inkscape::LivePathEffect::Effect::createAndApply(
-                    Inkscape::LivePathEffect::FILLET_CHAMFER, doc, item);
+            if (!lpeitem || lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER)) {
+                continue;
+            }
+
+            // Carry the rect's rx/ry rounding into the effect's radius so
+            // the corners stay as they were; the SVG attrs are then zeroed
+            // so the LPE owns them. rx and ry fall back to each other when
+            // unset; the LPE fillet is circular, so rx != ry keeps the
+            // smaller radius.
+            double radius = 0;
+            auto rect = cast<SPRect>(item);
+            if (rect) {
+                double rx = rect->rx ? rect->rx.computed : rect->ry.computed;
+                double ry = rect->ry ? rect->ry.computed : rect->rx.computed;
+                radius = std::min(rx, ry);
+            }
+            Inkscape::LivePathEffect::Effect::createAndApply(
+                Inkscape::LivePathEffect::FILLET_CHAMFER, doc, item);
+            if (auto lpe = lpeitem->getCurrentLPE()) {
+                Inkscape::SVGOStringStream os;
+                os << radius;
+                lpe->getRepr()->setAttribute("radius", os.str());
+                lpe->getRepr()->setAttribute("method", "arc");
+                lpe->getRepr()->setAttribute("use_knot_distance", "false");
+            }
+            if (rect) {
+                rect->setRx(true, 0);
+                rect->setRy(true, 0);
             }
         }
         Inkscape::DocumentUndo::done(doc, RC_("Undo", "Make corners independent"), "");

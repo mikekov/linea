@@ -534,6 +534,8 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     if (!desktop) {
         _clearPanels();
         _toolbar->setShapeBuilderVisible(false);
+        _toolbar->setSinglePathOpsVisible(false);
+        _toolbar->setSelection(nullptr);
         _toolbar->setPathOpsVisible(false);
         _toolbar->setMaskOpsVisible(false);
         _toolbar->setShapeBuilderCancelVisible(false);
@@ -551,6 +553,8 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
         g_warning("SPDesktopWidget: Desktop not found in canvas map!");
         _clearPanels();
         _toolbar->setShapeBuilderVisible(false);
+        _toolbar->setSinglePathOpsVisible(false);
+        _toolbar->setSelection(nullptr);
         _toolbar->setPathOpsVisible(false);
         _toolbar->setMaskOpsVisible(false);
         _toolbar->setShapeBuilderCancelVisible(false);
@@ -570,7 +574,7 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     _selectionChanged = desktop->getSelection()->connectChanged([this](Inkscape::Selection* sel) {
         _leftPanel->updateSelectionFromDesktop();
         _updateBothPanels();
-        _toolbar->setShapeBuilderVisible(Linea::shape_builder_supported(sel));
+        _toolbar->setShapeBuilderVisible(Linea::shapeBuilderSupported(sel));
         if (sel && !sel->isEmpty()) {
             _restorePreviousTool();
         }
@@ -593,22 +597,25 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     });
 
     _layerChanged = desktop->layerManager().connectCurrentLayerChanged([this, desktop](SPGroup*) {
-        _toolbar->setIsolationExitVisible(Linea::group_isolation_active(desktop->layerManager()));
+        _toolbar->setIsolationExitVisible(Linea::groupIsolationActive(desktop->layerManager()));
     });
 
     _stateChanged = desktop->stateModel()->signalChanged().connect(
-        [this](const Linea::Props::SelectionState& state, const Linea::Props::SelectionDelta&, unsigned) {
-            _toolbar->setPathOpsVisible(Linea::path_operations_supported(state));
-            _toolbar->setMaskOpsVisible(Linea::mask_operations_supported(state));
-            _toolbar->setShapeBuilderCancelVisible(Linea::shape_builder_active(state));
+        [this, desktop](const Linea::Props::SelectionState& state, const Linea::Props::SelectionDelta&, unsigned) {
+            _toolbar->setSinglePathOpsVisible(Linea::singlePathOperationsSupported(desktop->getSelection()));
+            _toolbar->setPathOpsVisible(Linea::pathOperationsSupported(state));
+            _toolbar->setMaskOpsVisible(Linea::maskOperationsSupported(state));
+            _toolbar->setShapeBuilderCancelVisible(Linea::shapeBuilderActive(state));
         });
 
     _updateBothPanels();
-    _toolbar->setShapeBuilderVisible(Linea::shape_builder_supported(desktop->getSelection()));
-    _toolbar->setPathOpsVisible(Linea::path_operations_supported(desktop->stateModel()->state()));
-    _toolbar->setMaskOpsVisible(Linea::mask_operations_supported(desktop->stateModel()->state()));
-    _toolbar->setShapeBuilderCancelVisible(Linea::shape_builder_active(desktop->stateModel()->state()));
-    _toolbar->setIsolationExitVisible(Linea::group_isolation_active(desktop->layerManager()));
+    _toolbar->setShapeBuilderVisible(Linea::shapeBuilderSupported(desktop->getSelection()));
+    _toolbar->setSinglePathOpsVisible(Linea::singlePathOperationsSupported(desktop->getSelection()));
+    _toolbar->setSelection(desktop->getSelection());
+    _toolbar->setPathOpsVisible(Linea::pathOperationsSupported(desktop->stateModel()->state()));
+    _toolbar->setMaskOpsVisible(Linea::maskOperationsSupported(desktop->stateModel()->state()));
+    _toolbar->setShapeBuilderCancelVisible(Linea::shapeBuilderActive(desktop->stateModel()->state()));
+    _toolbar->setIsolationExitVisible(Linea::groupIsolationActive(desktop->layerManager()));
     refreshPaintIndicator(_toolbar->paintIndicator(), _colorPalette, desktop,
                           Linea::query_style_properties(desktop->getSelection()->items()));
 }

@@ -233,7 +233,7 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
 
     // path operations need two shapes/paths to work
     _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {
-        return path_operations_supported(s);
+        return pathOperationsSupported(s);
     });
 
 }

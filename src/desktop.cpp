@@ -1686,12 +1686,12 @@ Inkscape::CanvasItemGroup* SPDesktop::getCanvasPagesFg() const {
 void SPDesktop::updateTranslucencyGroups()
 {
     // The isolated group is solid, everything else is translucent.
-    // Group state (group_isolation_active) is the trigger; the preference
+    // Group state (groupIsolationActive) is the trigger; the preference
     // merely enables/disables the visual effect.
     const bool enabled =
         Preferences::get()->getInt("/options/translucency_groups/value", 1) != 0;
     _translucency_groups->setSolidItem(_translucency_key,
-        enabled && Linea::group_isolation_active(*_layerManager)
+        enabled && Linea::groupIsolationActive(*_layerManager)
             ? _layerManager->currentLayer()
             : nullptr);
 }
