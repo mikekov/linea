@@ -60,12 +60,12 @@ private:
     void edit_tocurve();
     void edit_round();
     void updateNodeControls(Inkscape::UI::ControlPointSelection* selectedNodes);
+    void refreshNodeControls();
     void editNodePosition(double value, bool xCoordinate);
     void editNodeDistance(double value);
 
     std::unique_ptr<Ui::NodeWidget> _ui;
     SPDesktop* _desktop = nullptr;
-    sigc::scoped_connection _selectionChanged;
     sigc::scoped_connection _subselectionChanged;
     bool _updatingNodeControls = false;
 };

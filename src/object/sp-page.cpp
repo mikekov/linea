@@ -132,15 +132,6 @@ Geom::Rect SPPage::getDesktopRect() const
 }
 
 /**
- * Gets the page's position as a translation in desktop units.
- */
-Geom::Translate SPPage::getDesktopAffine() const
-{
-    auto box = getDesktopRect();
-    return Geom::Translate(box.left(), box.top());
-}
-
-/**
  * Get document rect, minus the margin amounts.
  */
 Geom::Rect SPPage::getDocumentMargin() const

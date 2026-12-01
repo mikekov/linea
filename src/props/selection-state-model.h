@@ -86,6 +86,7 @@ private:
     sigc::scoped_connection _modifiedConn;
     sigc::scoped_connection _toolChangedConn;
     sigc::scoped_connection _cursor_moved;
+    sigc::scoped_connection _originConn;
     tools_enum _activeTool = TOOLS_INVALID;
 };
 

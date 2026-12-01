@@ -205,6 +205,7 @@ void CanvasFrame::setDesktop(SPDesktop* desktop) {
 
     _pageSelectedConn = pm.connectPageSelected([this](SPPage const*) { updateRulers(); });
     _pageModifiedConn = pm.connectPageModified([this](SPPage const*) { updateRulers(); });
+    _pageOriginConn = pm.connectSelectedPageOriginChanged([this] { updateRulers(); });
 
     if (sel) {
         _selModifiedConn = sel->connectModified([this](Inkscape::Selection const*, int) { updateRulers(); });
@@ -247,10 +248,8 @@ void CanvasFrame::updateRulers() {
     // Compute ruler ranges (port of CanvasGrid::updateRulers)
     Geom::Rect viewbox = canvas->get_area_world();
     Geom::Rect startbox = viewbox;
-    if (_desktop->document()->get_origin_follows_page()) {
-        auto page_transform = pm.getSelectedPageAffine().inverse() * _desktop->d2w();
-        startbox += page_transform.translation();
-    }
+    auto page_transform = pm.getSelectedPageOriginAffine().inverse() * _desktop->d2w();
+    startbox += page_transform.translation();
 
     auto d2c_scalerot = canvas->get_affine();
     double w2r_scale = 1.0 / (unit->factor * d2c_scalerot.expansionX());

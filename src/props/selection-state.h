@@ -141,6 +141,7 @@ struct SelectionState {
     TypographyState typography;
     ObjectState object;
     Geom::OptRect bbox;  // selection bounding box in px (visual or geometric per preference)
+    Geom::Point origin;  // page origin applied to displayed geometry (from PageManager)
     uint64_t revision = 0;
 };
 
@@ -224,7 +225,9 @@ inline SelectionDelta diff(const SelectionState& a, const SelectionState& b) {
 #undef LINEA_PROP_RO
 
     if (!(a.element.count == b.element.count)) d.set(static_cast<size_t>(Field::counts));
-    if (a.bbox != b.bbox) d.set(static_cast<size_t>(Field::geometry));
+    // geometry covers the displayed x/y/w/h: bbox changes OR the page-origin
+    // correction shifting where those values are measured from.
+    if (a.bbox != b.bbox || a.origin != b.origin) d.set(static_cast<size_t>(Field::geometry));
     return d;
 }
 

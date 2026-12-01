@@ -20,7 +20,7 @@
 #include "number-range.h"
 #include "page-manager.h"
 #include "props/binder.h"
-#include "selection.h"
+#include "props/selection-state.h"
 #include "ui/tool/control-point-selection.h"
 #include "ui/tool/multi-path-manipulator.h"
 #include "ui/tools/node-tool.h"
@@ -76,7 +76,6 @@ NodeWidget::NodeWidget(QWidget* parent)
 NodeWidget::~NodeWidget() = default;
 
 void NodeWidget::setDesktop(SPDesktop* desktop) {
-    _selectionChanged.disconnect();
     _subselectionChanged.disconnect();
     _desktop = desktop;
 
@@ -85,21 +84,25 @@ void NodeWidget::setDesktop(SPDesktop* desktop) {
         return;
     }
 
-    auto update = [this]() {
-        auto nodeTool = getNodeTool();
-        updateNodeControls(nodeTool ? nodeTool->_selected_nodes : nullptr);
-    };
-
-    _selectionChanged = _desktop->getSelection()->connectChanged([this, update](auto) { update(); });
-
     _subselectionChanged = _desktop->connect_control_point_selected(
         [this](Inkscape::UI::ControlPointSelection* selectedNodes) { updateNodeControls(selectedNodes); });
 
-    update();
+    refreshNodeControls();
+}
+
+void NodeWidget::refreshNodeControls() {
+    auto nodeTool = getNodeTool();
+    updateNodeControls(nodeTool ? nodeTool->_selected_nodes : nullptr);
 }
 
 void NodeWidget::bind(Props::Binder& binder) {
     binder.visibleWhen(_ui->gridContainer, Props::Cond::hasSelection);
+    // Node X/Y read from the tool's subselection, but every refresh trigger
+    // (selection change, geometry change, page-origin change) is a geometry
+    // dirty bit on the model — the field covers them all.
+    binder.bindField(Props::Field::geometry, [this](const Props::SelectionState&) {
+        refreshNodeControls();
+    });
 }
 
 Inkscape::UI::Tools::NodeTool* NodeWidget::getNodeTool() const {
@@ -122,9 +125,7 @@ void NodeWidget::updateNodeControls(Inkscape::UI::ControlPointSelection* selecte
 
     if (hasNodes) {
         auto midpoint = selectedNodes->pointwiseBounds()->midpoint();
-        if (_desktop->getDocument()->get_origin_follows_page()) {
-            midpoint *= _desktop->getDocument()->getPageManager().getSelectedPageAffine().inverse();
-        }
+        midpoint *= _desktop->getDocument()->getPageManager().getSelectedPageOriginAffine().inverse();
         _ui->nodeXEdit->setValue(midpoint.x());
         _ui->nodeYEdit->setValue(midpoint.y());
     } else {
@@ -153,9 +154,7 @@ void NodeWidget::editNodePosition(double value, bool xCoordinate) {
     }
 
     auto midpoint = nodeTool->_selected_nodes->pointwiseBounds()->midpoint();
-    if (_desktop->getDocument()->get_origin_follows_page()) {
-        midpoint *= _desktop->getDocument()->getPageManager().getSelectedPageAffine().inverse();
-    }
+    midpoint *= _desktop->getDocument()->getPageManager().getSelectedPageOriginAffine().inverse();
 
     Geom::Point delta;
     delta[xCoordinate ? Geom::X : Geom::Y] = value - midpoint[xCoordinate ? Geom::X : Geom::Y];

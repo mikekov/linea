@@ -106,8 +106,6 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
 
-    Geom::Translate getDesktopAffine() const;
-
 protected:
     void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
     void release() override;

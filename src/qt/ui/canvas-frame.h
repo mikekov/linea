@@ -91,6 +91,7 @@ private:
     bool _rulerDragActive = false;            // true while a ruler-initiated guide drag holds the mouse grab
     sigc::scoped_connection _pageSelectedConn;
     sigc::scoped_connection _pageModifiedConn;
+    sigc::scoped_connection _pageOriginConn;
     sigc::scoped_connection _selModifiedConn;
     sigc::scoped_connection _selChangedConn;
 };

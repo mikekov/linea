@@ -7,6 +7,7 @@
 
 #include "desktop.h"
 #include "object/sp-object.h"
+#include "page-manager.h"
 #include "preferences.h"
 #include "selection.h"
 #include "ui/tools/text-tool.h"
@@ -44,6 +45,11 @@ SelectionStateModel::SelectionStateModel(SPDesktop* desktop)
             scheduleRebuild(0);
         }
     });
+
+    // Page-origin changes don't touch the selection but shift displayed
+    // geometry — rebuild so diff() marks Field::geometry.
+    _originConn = desktop->getDocument()->getPageManager().connectSelectedPageOriginChanged(
+        [this] { scheduleRebuild(0); });
 }
 
 SelectionStateModel::~SelectionStateModel() = default;
@@ -89,6 +95,10 @@ void SelectionStateModel::rebuildNow() {
         bool use_visual = Preferences::get()->getInt("/tools/bounding_box") == 0;
         next.bbox = _selection->bounds(use_visual ? SPItem::VISUAL_BBOX : SPItem::GEOMETRIC_BBOX);
     }
+
+    // Page origin is display context for x/y/w/h, not a selection property —
+    // it lives outside the selection check so empty selections still track it.
+    next.origin = _desktop->getDocument()->getPageManager().getSelectedPageOrigin();
 
     auto delta = diff(_current, next);
     unsigned origin = _pendingFlags & SP_OBJECT_USER_TAGS_ALL;
