@@ -18,7 +18,9 @@ QWidget[class="NumberEdit"][frame="false"] {
 QWidget[class="NumberEdit"]:disabled {
     background-color: palette(window);
 }
-QWidget[class="NumberEdit"]:disabled QDoubleSpinBox {
+/* NB: :disabled must sit on the child element — on the ancestor it is
+   ignored by Qt's selector matching, so the rule would apply always */
+QWidget[class="NumberEdit"] QDoubleSpinBox:disabled {
     color: palette(disabled, window-text);
 }
 
@@ -32,8 +34,8 @@ QWidget[class="NumberEdit"] QLabel#indicator {
     color: palette(dark);
 }
 /* keep the fill matching the disabled field, still opaque for text clipping */
-QWidget[class="NumberEdit"]:disabled QLabel#indicator {
-    /* background-color: palette(window); */
+QWidget[class="NumberEdit"] QLabel#indicator:disabled {
+    background-color: palette(window);
     color: palette(disabled, window-text);
 }
 
@@ -52,7 +54,7 @@ QWidget[class="NumberEdit"] QLineEdit {
     border-radius: 0;
     min-height: 0;
 }
-QWidget[class="NumberEdit"]:disabled QLineEdit {
+QWidget[class="NumberEdit"] QLineEdit:disabled {
     color: palette(disabled, window-text);
 }
 
