@@ -12,6 +12,7 @@
 #include "preferences.h"
 #include "ui/tools/pen-tool.h"
 #include "ui_pen-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -31,6 +32,7 @@ PenWidget::PenWidget(QWidget* parent)
     _modeGroup->addButton(_ui->bsplineButton, 2);  // BSpline
     _modeGroup->addButton(_ui->paraxialButton, 4); // Paraxial
     connect(_modeGroup, &QButtonGroup::idClicked, this, &PenWidget::setMode);
+    fixColumnToolButtons(this, 2);
 }
 
 PenWidget::~PenWidget() = default;

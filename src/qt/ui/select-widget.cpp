@@ -19,6 +19,7 @@
 #include "props/binder.h"
 #include "ui/widget/custom-menu.h"
 #include "ui_select-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -62,6 +63,7 @@ SelectWidget::SelectWidget(QWidget* parent)
     auto menu = createCustomMenu(_ui->selectOptionsBtn, select_action_ids);
     _ui->selectOptionsBtn->setMenu(menu);
     installRightAlignedMenuFilter(menu);
+    fixColumnToolButtons(this, 2);
 }
 
 SelectWidget::~SelectWidget() = default;

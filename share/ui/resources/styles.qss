@@ -626,8 +626,9 @@ QToolButton[popupMode="InstantPopup"] {
 }
 
 QToolButton[popupMode="InstantPopup"][class="tool-group-arrow"],
-QToolButton[popupMode="InstantPopup"][class="popup-button"] {
-    padding-right: 0;
+QToolButton[popupMode="InstantPopup"][class="popup-button"],
+QToolButton[popupMode="InstantPopup"].no-menu-arrow {
+    padding-right: 2px;
 }
 
 QPushButton.no-menu-arrow::menu-indicator {

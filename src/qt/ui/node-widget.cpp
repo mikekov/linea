@@ -26,6 +26,7 @@
 #include "ui/tools/node-tool.h"
 #include "ui/widget/custom-menu.h"
 #include "ui_node-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -53,7 +54,7 @@ NodeWidget::NodeWidget(QWidget* parent)
     connect(_ui->auto_btn, &QPushButton::clicked, this, &NodeWidget::edit_auto);
     connect(_ui->line_btn, &QPushButton::clicked, this, &NodeWidget::edit_toline);
     connect(_ui->curve_btn, &QPushButton::clicked, this, &NodeWidget::edit_tocurve);
-    connect(_ui->roundCoordsBtn, &QPushButton::clicked, this, &NodeWidget::edit_round);
+    connect(_ui->roundCoordsBtn, &QToolButton::clicked, this, &NodeWidget::edit_round);
 
     auto& registry = ActionRegistry::get();
     connect(_ui->object_stroke_to_path_btn, &QPushButton::clicked, this,
@@ -71,6 +72,8 @@ NodeWidget::NodeWidget(QWidget* parent)
     auto menu = createCustomMenu(_ui->nodeOptionsBtn, node_action_ids);
     _ui->nodeOptionsBtn->setMenu(menu);
     installRightAlignedMenuFilter(menu);
+    fixColumnToolButtons(this, 2);
+    fixColumnToolButtons(_ui->gridContainer, 2);
 }
 
 NodeWidget::~NodeWidget() = default;

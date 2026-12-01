@@ -13,6 +13,7 @@
 #include "ui_paintbucket-widget.h"
 #include "ui/tools/flood-tool.h"
 #include "unit-tracker.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -72,7 +73,8 @@ PaintbucketWidget::PaintbucketWidget(QWidget* parent)
     connect(_ui->autoGapCombo, &IconComboBox::currentChanged, this,
             [](int id) { Preferences::get()->setInt("/tools/paintbucket/autogap", id); });
 
-    connect(_ui->resetButton, &QPushButton::clicked, this, &PaintbucketWidget::resetDefaults);
+    connect(_ui->resetButton, &QToolButton::clicked, this, &PaintbucketWidget::resetDefaults);
+    fixColumnToolButtons(this, 2);
 }
 
 PaintbucketWidget::~PaintbucketWidget() = default;

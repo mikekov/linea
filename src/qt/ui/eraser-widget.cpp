@@ -12,6 +12,7 @@
 #include "number-edit.h"
 #include "preferences.h"
 #include "ui_eraser-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -38,9 +39,9 @@ EraserWidget::EraserWidget(QWidget* parent)
     configure(_ui->tremorSpin, "/tools/eraser/tremor", 0, 0, 100, 1);
     configure(_ui->massSpin, "/tools/eraser/mass", 10, 0, 100, 1);
 
-    auto configureCheck = [](QPushButton* check, const char* path, bool value) {
+    auto configureCheck = [](QToolButton* check, const char* path, bool value) {
         check->setChecked(Preferences::get()->getBool(path, value));
-        QObject::connect(check, &QPushButton::toggled, check,
+        QObject::connect(check, &QToolButton::toggled, check,
                          [path](bool value) { Preferences::get()->setBool(path, value); });
     };
     configureCheck(_ui->pressureCheck, "/tools/eraser/usepressure", false);
@@ -77,6 +78,7 @@ EraserWidget::EraserWidget(QWidget* parent)
     };
     QObject::connect(modeGroup, &QButtonGroup::idClicked, this, updateModeVisibility);
     updateModeVisibility(mode);
+    fixColumnToolButtons(this, 2);
 }
 
 EraserWidget::~EraserWidget() = default;

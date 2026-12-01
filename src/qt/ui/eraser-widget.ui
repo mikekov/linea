@@ -13,7 +13,7 @@
     <property name="windowTitle">
       <string>Eraser Tool</string>
     </property>
-    <layout class="QGridLayout" name="gridLayout" columnstretch="1,1,0">
+    <layout class="QGridLayout" name="mainGrid" columnstretch="1,1,0">
       <property name="leftMargin">
         <number>0</number>
       </property>
@@ -112,7 +112,7 @@
         </layout>
       </item>
       <item row="3" column="2">
-        <widget class="QPushButton" name="splitCheck">
+        <widget class="QToolButton" name="splitCheck">
           <property name="toolTip">
             <string>Break apart cut items</string>
           </property>
@@ -145,7 +145,7 @@
         </widget>
       </item>
       <item row="6" column="2">
-        <widget class="QPushButton" name="pressureCheck">
+        <widget class="QToolButton" name="pressureCheck">
           <property name="toolTip">
             <string>Use the pressure of the input device to alter the width of the pen</string>
           </property>

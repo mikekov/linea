@@ -13,7 +13,7 @@
     <property name="windowTitle">
       <string>Node Widget</string>
     </property>
-    <layout class="QGridLayout" name="mainLayout" columnstretch="1,1,0">
+    <layout class="QGridLayout" name="mainGrid" columnstretch="1,1,0">
       <property name="leftMargin">
         <number>0</number>
       </property>
@@ -40,23 +40,23 @@
         </widget>
       </item>
       <item row="0" column="2">
-        <widget class="QPushButton" name="nodeOptionsBtn">
+        <widget class="QToolButton" name="nodeOptionsBtn">
           <property name="toolTip">
             <string>Options</string>
           </property>
           <property name="class" stdset="0">
-            <string>no-menu-arrow</string>
+            <string>popup-button</string>
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/settings</normaloff>
+              <normaloff>:/icons/settings-vert</normaloff>
             </iconset>
           </property>
         </widget>
       </item>
       <item row="1" column="0" colspan="3">
         <widget class="QWidget" name="gridContainer">
-          <layout class="QGridLayout" name="gridLayout" columnstretch="1,1,0">
+          <layout class="QGridLayout" name="mainGrid" columnstretch="1,1,0">
             <property name="leftMargin">
               <number>0</number>
             </property>
@@ -422,7 +422,7 @@
               </widget>
             </item>
             <item row="8" column="2">
-              <widget class="QPushButton" name="roundCoordsBtn">
+              <widget class="QToolButton" name="roundCoordsBtn">
                 <property name="toolTip">
                   <string>Round coordinates of selected nodes</string>
                 </property>

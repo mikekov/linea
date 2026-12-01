@@ -21,6 +21,7 @@
 #include <QPoint>
 #include <QScreen>
 #include <QStyle>
+#include <QToolButton>
 #include <QWidgetAction>
 #include <functional>
 #include <span>
@@ -400,6 +401,9 @@ QMenu* appendCustomSubmenu(QMenu* menu, const QString& title) {
 
 QMenu* createCustomMenu(QWidget* parent, std::span<const CustomMenuItem> items, bool supportCheckMarks) {
     auto menu = new QMenu(parent);
+    if (auto btn = qobject_cast<QToolButton*>(parent)) {
+        btn->setPopupMode(QToolButton::InstantPopup);
+    }
     menu->setObjectName("customToolMenu");
     createCustomMenuInto(menu, items, supportCheckMarks);
     return menu;

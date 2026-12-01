@@ -13,6 +13,7 @@
 
 #include "preferences.h"
 #include "ui_tweak-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -37,7 +38,7 @@ TweakWidget::TweakWidget(QWidget* parent)
     configure(_ui->fidelitySpin, "/tools/tweak/fidelity", 50);
 
     _ui->pressureCheck->setChecked(Preferences::get()->getBool("/tools/tweak/usepressure", true));
-    QObject::connect(_ui->pressureCheck, &QPushButton::toggled, _ui->pressureCheck,
+    QObject::connect(_ui->pressureCheck, &QToolButton::toggled, _ui->pressureCheck,
                      [](bool value) { Preferences::get()->setBool("/tools/tweak/usepressure", value); });
 
     const std::array buttons = {
@@ -84,6 +85,7 @@ TweakWidget::TweakWidget(QWidget* parent)
         QObject::connect(button, &QPushButton::toggled, button,
                          [path](bool value) { Preferences::get()->setBool(path, value); });
     }
+    fixColumnToolButtons(this, 2);
 }
 
 TweakWidget::~TweakWidget() = default;

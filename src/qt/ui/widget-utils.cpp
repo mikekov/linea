@@ -416,7 +416,7 @@ void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
 
 void highlightEmbeddedIconsOnHover(QLineEdit* edit) {
     if (!edit || !edit->isEnabled()) return;
-    for (auto* button : edit->findChildren<QAbstractButton*>()) {
+    for (auto button : edit->findChildren<QAbstractButton*>()) {
         button->setCursor(Qt::PointingHandCursor);
         button->installEventFilter(new IconHoverFilter(button));
     }

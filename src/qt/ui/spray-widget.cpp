@@ -11,6 +11,7 @@
 #include "number-edit.h"
 #include "preferences.h"
 #include "ui_spray-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -40,7 +41,7 @@ SprayWidget::SprayWidget(QWidget* parent)
     configure(_ui->offsetSpin, "/tools/spray/offset", 100, 0, 1000, 0);
 
     struct PressureControl {
-        QPushButton* button;
+        QToolButton* button;
         const char* path;
         bool defaultValue;
     };
@@ -51,7 +52,7 @@ SprayWidget::SprayWidget(QWidget* parent)
     };
     for (const auto& [button, path, defaultValue] : pressureData) {
         button->setChecked(Preferences::get()->getBool(path, defaultValue));
-        QObject::connect(button, &QPushButton::toggled, button,
+        QObject::connect(button, &QToolButton::toggled, button,
                          [path](bool value) { Preferences::get()->setBool(path, value); });
     }
     auto updateScaleEnabled = [this](bool pressureScale) {
@@ -60,7 +61,7 @@ SprayWidget::SprayWidget(QWidget* parent)
         }
         _ui->scaleSpin->setEnabled(!pressureScale);
     };
-    QObject::connect(_ui->pressureScaleButton, &QPushButton::toggled, this, updateScaleEnabled);
+    QObject::connect(_ui->pressureScaleButton, &QToolButton::toggled, this, updateScaleEnabled);
     updateScaleEnabled(_ui->pressureScaleButton->isChecked());
 
     const std::array buttons = {_ui->copyButton, _ui->cloneButton, _ui->unionButton, _ui->deleteButton};
@@ -121,6 +122,7 @@ SprayWidget::SprayWidget(QWidget* parent)
     QObject::connect(_ui->noOverlapButton, &QPushButton::toggled, this,
                      [modeGroup, updateVisibility](bool) { updateVisibility(modeGroup->checkedId()); });
     updateVisibility(mode);
+    fixColumnToolButtons(this, 2);
 }
 
 SprayWidget::~SprayWidget() = default;

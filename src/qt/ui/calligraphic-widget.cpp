@@ -11,6 +11,7 @@
 #include "number-edit.h"
 #include "preferences.h"
 #include "ui_calligraphic-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -40,7 +41,7 @@ CalligraphicWidget::CalligraphicWidget(QWidget* parent)
     configure(_ui->tremorSpin, "/tools/calligraphic/tremor", 0, 0, 100, 1);
     configure(_ui->wiggleSpin, "/tools/calligraphic/wiggle", 0, 0, 100, 1);
 
-    auto configureCheck = [](QPushButton* check, const char* path, bool value) {
+    auto configureCheck = [](QToolButton* check, const char* path, bool value) {
         check->setChecked(Preferences::get()->getBool(path, value));
         QObject::connect(check, &QPushButton::toggled, check, [path](bool value) {
             Preferences::get()->setBool(path, value);
@@ -57,6 +58,7 @@ CalligraphicWidget::CalligraphicWidget(QWidget* parent)
     _ui->profileCombo->setHeaderType(IconComboBox::LabelOnly);
     populatePresets();
     QObject::connect(_ui->profileCombo, &IconComboBox::currentChanged, this, &CalligraphicWidget::applyPreset);
+    fixColumnToolButtons(this, 2);
 }
 
 CalligraphicWidget::~CalligraphicWidget() = default;

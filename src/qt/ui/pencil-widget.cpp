@@ -5,11 +5,12 @@
 
 #include "pencil-widget.h"
 
-#include <QPushButton>
+#include <QToolButton>
 #include <QSignalBlocker>
 
 #include "preferences.h"
 #include "ui_pencil-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -21,7 +22,8 @@ PencilWidget::PencilWidget(QWidget* parent)
     _ui->setupUi(this);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
-    connect(_ui->pressureCheck, &QPushButton::toggled, this, &PencilWidget::setPressureEnabled);
+    connect(_ui->pressureCheck, &QToolButton::toggled, this, &PencilWidget::setPressureEnabled);
+    fixColumnToolButtons(this, 2);
 }
 
 PencilWidget::~PencilWidget() = default;
