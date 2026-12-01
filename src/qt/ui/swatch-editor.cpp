@@ -25,6 +25,7 @@
 #include "style-helpers.h"
 #include "ui_swatch-editor.h"
 #include "util-string/context-string.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -72,10 +73,11 @@ SwatchEditor::SwatchEditor(QWidget* parent)
     pickerLayout->setContentsMargins(0, 0, 0, 0);
     pickerLayout->addWidget(_picker.get());
 
+    fixColumnToolButtons(this);
     connect(_ui->swatchList, &QListWidget::currentRowChanged, this, &SwatchEditor::onSwatchSelected);
     connect(_ui->swatchList, &QListWidget::itemChanged, this, &SwatchEditor::onItemRenamed);
-    connect(_ui->addButton, &QPushButton::clicked, this, &SwatchEditor::onAdd);
-    connect(_ui->deleteButton, &QPushButton::clicked, this, &SwatchEditor::onDelete);
+    connect(_ui->addButton, &QToolButton::clicked, this, &SwatchEditor::onAdd);
+    connect(_ui->deleteButton, &QToolButton::clicked, this, &SwatchEditor::onDelete);
     _colorConn = _colors->signal_changed.connect([this] { onColorChanged(); });
 }
 

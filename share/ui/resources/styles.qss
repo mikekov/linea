@@ -33,7 +33,7 @@ QWidget[class="NumberEdit"] QLabel#indicator {
 }
 /* keep the fill matching the disabled field, still opaque for text clipping */
 QWidget[class="NumberEdit"]:disabled QLabel#indicator {
-    background-color: palette(window);
+    /* background-color: palette(window); */
     color: palette(disabled, window-text);
 }
 

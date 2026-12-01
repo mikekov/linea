@@ -12,7 +12,6 @@
 #include "desktop.h"
 #include "filter-widget.h"
 #include "lpe-widget.h"
-#include "path-operations.h"
 #include "selection.h"
 #include "util/text-utils.h"
 
@@ -98,7 +97,6 @@ private:
     LpeWidget* _lpeWidget = nullptr;
     PathWidget* _pathWidget = nullptr;
     FilterWidget* _filterWidget = nullptr;
-    PathOperations* _pathOperations = nullptr;
     Separator* _sizeSeparator = nullptr;
     Separator* _styleSeparator = nullptr;
     Separator* _filterSeparator = nullptr;

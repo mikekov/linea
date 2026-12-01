@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-sync-grid-layouts.py — unify the top-level "mainGrid" QGridLayout across the
-appearance-panel child widgets.
+sync-grid-layouts.py — unify the canonical "mainGrid" QGridLayout (plus any
+named subgrids in GRID_NAMES) across the appearance-panel child widgets.
 
 The canonical column scheme lives in COLUMN_ATTRS / PROPS below — edit it here,
 then run:
 
     buildtools/sync-grid-layouts.py
 
-For every .ui file in UI_FILES the script finds the top-level
-    <layout class="QGridLayout" name="mainGrid" ...>
+For every .ui file in UI_FILES the script finds each named
+    <layout class="QGridLayout" name="..." ...>
 element and rewrites its columnstretch / columnminimumwidth attributes and the
 spacing/margin <property> numbers. Intentional per-column divergences belong
 in COLUMN_OVERRIDES — local edits to these attributes get reverted on sync.
-Files without a matching mainGrid are reported and skipped.
+Files without a matching grid are reported and skipped.
 """
 
 import re
@@ -44,11 +44,11 @@ UI_FILES = [
 # - col 0 = 15px gutter (and collapsible section header)
 # - cols 1 & 3 = stretch content
 # - cols 2 & 4 = 4px gaps
-# - col 5 = button (25px)
+# - col 5 = button (24px)
 # - col 6 = 10px gap for overlay scrollbar
 COLUMN_ATTRS = {
     "columnstretch": "0,1,0,1,0,0,0",
-    "columnminimumwidth": "15,0,4,0,4,25,10",
+    "columnminimumwidth": "15,0,4,0,4,24,10",
 }
 PROPS = {
     "horizontalSpacing": 0,
@@ -65,7 +65,14 @@ PROP_ORDER = ["horizontalSpacing", "verticalSpacing",
 COLUMN_OVERRIDES = {
 }
 
-LAYOUT_RE = re.compile(r'<layout class="QGridLayout" name="mainGrid"[^>]*>')
+# Grid layouts following the canonical scheme inside each file — most
+# files have just the top-level mainGrid; appearance-panel.ui also nests
+# a subGrid (the element panels' row grid) that shares the same columns.
+GRID_NAMES = {
+    "appearance-panel.ui": ["mainGrid", "subGrid"],
+}
+
+LAYOUT_RE = r'<layout class="QGridLayout" name="{name}"[^>]*>'
 COMMENT_RE = re.compile(r'<!--.*?-->', re.S)
 PROP_BLOCK = '<property name="{p}">\\s*<number>-?\\d+</number>\\s*</property>'
 
@@ -95,19 +102,9 @@ def _prop_block(name, value, indent):
             f'{indent}</property>')
 
 
-def patch_file(path):
-    s = path.read_text()
-    m = LAYOUT_RE.search(s)
-    if not m:
-        return "SKIP: no mainGrid QGridLayout"
-
-    attrs = dict(COLUMN_ATTRS)
-    for attr, cols in COLUMN_OVERRIDES.get(path.name, {}).items():
-        parts = attrs[attr].split(',')
-        for i, v in cols.items():
-            parts[i] = str(v)
-        attrs[attr] = ','.join(parts)
-
+def _patch_layout(s, m, attrs):
+    """Rewrite the layout tag + header properties of one matched layout.
+    Returns (text, changed)."""
     tag = m.group(0)
     new_tag = tag
     for a, v in attrs.items():
@@ -156,10 +153,33 @@ def patch_file(path):
         block = ('\n' + ind).join(_prop_block(p, PROPS[p], ind) for p in missing)
         seg = seg[:ins] + '\n' + ind + block + seg[ins:]
     out = out[:start] + seg + out[end:]
+    return out, out != s
 
-    if out == s:
+
+def patch_file(path):
+    s = path.read_text()
+
+    attrs = dict(COLUMN_ATTRS)
+    for attr, cols in COLUMN_OVERRIDES.get(path.name, {}).items():
+        parts = attrs[attr].split(',')
+        for i, v in cols.items():
+            parts[i] = str(v)
+        attrs[attr] = ','.join(parts)
+
+    found, changed = False, False
+    for name in GRID_NAMES.get(path.name, ["mainGrid"]):
+        m = re.search(LAYOUT_RE.format(name=re.escape(name)), s)
+        if not m:
+            continue
+        found = True
+        s, did = _patch_layout(s, m, attrs)
+        changed |= did
+
+    if not found:
+        return "SKIP: no grid QGridLayout"
+    if not changed:
         return "ok (already in sync)"
-    path.write_text(out)
+    path.write_text(s)
     return "updated"
 
 

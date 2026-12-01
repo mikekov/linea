@@ -14,11 +14,11 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QLayout>
-#include <QLinearGradient>
-#include <QPainter>
-#include <QObject>
-#include <QPointer>
 #include <QLineEdit>
+#include <QLinearGradient>
+#include <QObject>
+#include <QPainter>
+#include <QPointer>
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -116,8 +116,7 @@ protected:
         } else if (event->type() == QEvent::CursorChange) {
             // QLineEditIconButton::updateCursor() re-sets the cursor on every
             // setOpacity — keep re-asserting the pointing hand instead.
-            if (w->cursor().shape() != Qt::PointingHandCursor)
-                w->setCursor(Qt::PointingHandCursor);
+            if (w->cursor().shape() != Qt::PointingHandCursor) w->setCursor(Qt::PointingHandCursor);
         }
         return false;
     }
@@ -344,9 +343,8 @@ void ScrollBarAutoHide::updateOverlayGeometry() {
     _overlayBar->setAttribute(Qt::WA_OpaquePaintEvent, false);
     const QRect cr = _scrollArea->contentsRect();
     const int w = _overlayBar->sizeHint().width();
-    const QRect barRect = QStyle::visualRect(
-        _scrollArea->layoutDirection(), cr,
-        QRect(cr.right() - w + 1, cr.top(), w, cr.height()));
+    const QRect barRect =
+        QStyle::visualRect(_scrollArea->layoutDirection(), cr, QRect(cr.right() - w + 1, cr.top(), w, cr.height()));
     _overlayBar->setGeometry(barRect);
     _overlayBar->raise();
 }
@@ -394,22 +392,25 @@ void syncVisibility(QWidget* follower, QWidget* leader) {
 
 void syncVisibilityAny(QWidget* follower, std::vector<QWidget*> leaders) {
     if (!follower || leaders.empty()) return;
-    follower->setVisible(std::any_of(leaders.begin(), leaders.end(),
-        [](QWidget* w) { return w && w->isVisible(); }));
+    follower->setVisible(std::any_of(leaders.begin(), leaders.end(), [](QWidget* w) { return w && w->isVisible(); }));
     new VisibilitySyncFilter(follower, std::move(leaders));
 }
 
 void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
     if (!widget) return;
-    auto grid = widget->findChild<QGridLayout*>(QStringLiteral("mainGrid"));
-    if (!grid) return;
 
-    for (int i = 0; i < grid->count(); ++i) {
-        int row, col, rowspan, colspan;
-        grid->getItemPosition(i, &row, &col, &rowspan, &colspan);
-        if (col != column) continue;
-        if (auto* btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget()))
-            btn->setFixedSize(size);
+    if (auto grid = widget->findChild<QGridLayout*>(QStringLiteral("mainGrid"))) {
+        for (int i = 0; i < grid->count(); ++i) {
+            int row, col, rowspan, colspan;
+            grid->getItemPosition(i, &row, &col, &rowspan, &colspan);
+            if (col != column) continue;
+            if (auto* btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget())) btn->setFixedSize(size);
+        }
+    }
+    else if (auto box = widget->findChild<QBoxLayout*>()) {
+        for (int i = 0; i < box->count(); ++i) {
+            if (auto* btn = qobject_cast<QToolButton*>(box->itemAt(i)->widget())) btn->setFixedSize(size);
+        }
     }
 }
 
@@ -452,8 +453,8 @@ void ensurePopupOnScreen(QPoint& pos, QSize size) {
     }
 }
 
-void paintFadedText(QPainter& painter, const QRect& rect, const QString& text,
-                    const QColor& color, Qt::Alignment alignment) {
+void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color,
+                    Qt::Alignment alignment) {
     if (painter.fontMetrics().horizontalAdvance(text) <= rect.width()) {
         painter.setPen(color);
         painter.drawText(rect, alignment, text);
@@ -494,8 +495,8 @@ namespace {
 
 class CollapsibleSectionController : public QObject {
 public:
-    CollapsibleSectionController(Expander* toggleBtn, std::vector<QWidget*> containers,
-                                 const char* prefsPath, bool defaultExpanded)
+    CollapsibleSectionController(Expander* toggleBtn, std::vector<QWidget*> containers, const char* prefsPath,
+                                 bool defaultExpanded)
         : QObject(toggleBtn)
         , _toggleBtn(toggleBtn)
         , _prefsPath(prefsPath ? prefsPath : "")
@@ -505,9 +506,8 @@ public:
             _containers.push_back(container);
         }
 
-        _expanded = !_prefsPath.empty()
-            ? Inkscape::Preferences::get()->getBool(_prefsPath, defaultExpanded)
-            : defaultExpanded;
+        _expanded =
+            !_prefsPath.empty() ? Inkscape::Preferences::get()->getBool(_prefsPath, defaultExpanded) : defaultExpanded;
 
         for (auto container : _containers) {
             if (container) container->setVisible(_expanded);
@@ -538,9 +538,7 @@ public:
             settleLayout();
         });
 
-        connect(_toggleBtn, &Expander::clicked, this, [this]() {
-            toggle();
-        });
+        connect(_toggleBtn, &Expander::clicked, this, [this]() { toggle(); });
     }
 
     bool isExpanded() const { return _expanded; }

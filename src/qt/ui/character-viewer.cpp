@@ -28,6 +28,7 @@
 #include <QSlider>
 #include <QLabel>
 #include <QPushButton>
+#include <QToolButton>
 #include <QEvent>
 #include <QHelpEvent>
 #include <QToolTip>
@@ -39,6 +40,7 @@
 #include "libnrtype/font-instance.h"
 #include "util/unicode.h"
 #include "qt/util/drawing-utils.h"
+#include "widget-utils.h"
 
 using namespace Inkscape;
 
@@ -60,9 +62,9 @@ void CharacterViewer::setupUi() {
         drawGlyphPreview(painter, rect);
     });
 
-    // Setup options button icon and popup
-    ui->optionsButton->setIcon(QIcon(QString(":/icons/gear")));
-    connect(ui->optionsButton, &QPushButton::clicked, this, [this]() {
+    // Setup options button
+    ui->optionsButton->setFixedSize(defaultButtonSize);
+    connect(ui->optionsButton, &QToolButton::clicked, this, [this]() {
         showCharSizePopup();
     });
 

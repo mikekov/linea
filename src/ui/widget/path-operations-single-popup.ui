@@ -76,6 +76,13 @@
           <property name="actionName" stdset="0"><string>object-stroke-to-path</string></property>
         </widget>
       </item>
+      <item row="3" column="2">
+        <widget class="QToolButton" name="simplifyButton">
+          <property name="text"><string>Simplify</string></property>
+          <property name="icon"><iconset><normaloff>:/icons/path-simplify</normaloff></iconset></property>
+          <property name="actionName" stdset="0"><string>path-simplify</string></property>
+        </widget>
+      </item>
     </layout>
   </widget>
 </ui>

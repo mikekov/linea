@@ -6,6 +6,7 @@
 #include "color-picker.h"
 
 #include <QEvent>
+#include <QGraphicsOpacityEffect>
 #include <QHBoxLayout>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -44,15 +45,14 @@ ColorPicker::ColorPicker(SPDesktop* desktop, QString title, QString tip, const I
 void ColorPicker::init() {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
-    auto initial_rgba = _colors->isEmpty() ? 0x000000FFu : _colors->getOrDefault().toRGBA();
+    _previewRgba = _colors->isEmpty() ? 0x000000FFu : _colors->getOrDefault().toRGBA();
 
     // Create color preview
-    _preview = new ColorPreview(nullptr, initial_rgba);
+    _preview = new ColorPreview(nullptr, displayRgba());
     _preview->setStyle(ColorPreview::Simple);
     _preview->setFrame(true);
     _preview->setBorderRadius(1);
     _preview->setCheckerboardTileSize(4);
-    // _preview->setFixedSize(16, 16);
     _preview->setFixedHeight(12);
     _preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 
@@ -183,8 +183,32 @@ void ColorPicker::constructPopup() {
     _popup->setContent(_color_selector);
 }
 
+void ColorPicker::changeEvent(QEvent* event) {
+    QPushButton::changeEvent(event);
+    if (event->type() == QEvent::EnabledChange && _preview) {
+        _preview->setRgba32(displayRgba());
+        if (isEnabled()) {
+            _preview->setGraphicsEffect(nullptr);
+        } else {
+            auto effect = new QGraphicsOpacityEffect(_preview);
+            effect->setOpacity(0.5);
+            _preview->setGraphicsEffect(effect);
+        }
+    }
+}
+
+std::uint32_t ColorPicker::displayRgba() const {
+    if (isEnabled()) return _previewRgba;
+    // mute the color — keep the hue readable, drop most of the saturation
+    QColor c((_previewRgba >> 24) & 0xff, (_previewRgba >> 16) & 0xff,
+             (_previewRgba >> 8) & 0xff, _previewRgba & 0xff);
+    c.setHsl(c.hslHue(), c.hslSaturation() / 2, c.lightness(), c.alpha());
+    return (c.red() << 24) | (c.green() << 16) | (c.blue() << 8) | c.alpha();
+}
+
 void ColorPicker::setPreview(std::uint32_t rgba) {
-    _preview->setRgba32(rgba);
+    _previewRgba = rgba;
+    if (_preview) _preview->setRgba32(displayRgba());
 }
 
 } // namespace Linea::UI

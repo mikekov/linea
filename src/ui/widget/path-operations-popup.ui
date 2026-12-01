@@ -97,6 +97,36 @@
           <property name="actionName" stdset="0"><string>path-flatten</string></property>
         </widget>
       </item>
+
+      <!-- Group separator -->
+      <item row="5" column="0" colspan="3">
+        <widget class="QFrame" name="separator2">
+          <property name="frameShape"><enum>QFrame::HLine</enum></property>
+        </widget>
+      </item>
+
+      <!-- Conversions -->
+      <item row="6" column="0">
+        <widget class="QToolButton" name="objectToPathButton">
+          <property name="text"><string>Object to Path</string></property>
+          <property name="icon"><iconset><normaloff>:/icons/object-to-path</normaloff></iconset></property>
+          <property name="actionName" stdset="0"><string>object-to-path</string></property>
+        </widget>
+      </item>
+      <item row="6" column="1">
+        <widget class="QToolButton" name="strokeToPathButton">
+          <property name="text"><string>Stroke to Path</string></property>
+          <property name="icon"><iconset><normaloff>:/icons/stroke-to-path</normaloff></iconset></property>
+          <property name="actionName" stdset="0"><string>object-stroke-to-path</string></property>
+        </widget>
+      </item>
+      <item row="6" column="2">
+        <widget class="QToolButton" name="simplifyButton">
+          <property name="text"><string>Simplify</string></property>
+          <property name="icon"><iconset><normaloff>:/icons/path-simplify</normaloff></iconset></property>
+          <property name="actionName" stdset="0"><string>path-simplify</string></property>
+        </widget>
+      </item>
     </layout>
   </widget>
 </ui>

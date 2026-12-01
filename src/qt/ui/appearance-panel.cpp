@@ -127,8 +127,8 @@ void AppearancePanel::setupUi() {
     _lpeWidget = new LpeWidget();
     _layout->addWidget(_lpeWidget, row++, col, 1, colspan);
 
-    _pathOperations = new PathOperations();
-    _layout->addWidget(_pathOperations, row++, col, 1, colspan);
+    // _pathOperations = new PathOperations();
+    // _layout->addWidget(_pathOperations, row++, col, 1, colspan);
 
     // The "Appearance" section — opacity row plus all element panels —
     // collapses as one unit. elementPanels is a wrapper: its children keep
@@ -232,9 +232,9 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     _pathWidget->bind(*_binder);
 
     // path operations need two shapes/paths to work
-    _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {
-        return pathOperationsSupported(s);
-    });
+    // _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {
+    //     return pathOperationsSupported(s);
+    // });
 
 }
 

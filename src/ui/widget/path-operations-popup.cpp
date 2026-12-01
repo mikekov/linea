@@ -50,7 +50,9 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
     bool singleIsPath = false;     // when curvedItems == 1: it is a plain SPPath
     int singleSubpaths = 0;        // when curvedItems == 1: its subpath count
     bool anyNonPath = false;       // a curved item that isn't a plain SPPath
+    bool anyPath = false;          // an SPPath item (any subpath count)
     bool anyStroke = false, anyMarkers = false, anyLpe = false;
+    bool anyText = false, anyConnector = false;
     std::vector<SPPath*> multiPaths;    // SPPaths with >= 2 subpaths
     std::vector<Curved> curved;
 
@@ -65,9 +67,16 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
             singleSubpaths = static_cast<int>(curve->size());
         }
         if (auto path = cast<SPPath>(item)) {
+            anyPath = true;
             if (curve->size() >= 2) multiPaths.push_back(path);
         } else {
             anyNonPath = true;
+        }
+        if (is<SPText>(item) || is<SPFlowtext>(item)) {
+            anyText = true;
+        }
+        if (item->getAttribute("inkscape:connector-type")) {
+            anyConnector = true;
         }
         if (auto lpeItem = cast<SPLPEItem>(item); lpeItem && lpeItem->hasPathEffect()) {
             anyLpe = true;
@@ -242,6 +251,17 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
             // of whether they overlap
             enabled = curvedItems >= 1 &&
                       (anyNonPath || anyLpe || anyStroke || anyMarkers || anyInteraction());
+        } else if (name == "object-to-path") {
+            // plain paths pass through untouched; only shape conversion,
+            // LPE removal and connector stripping still modify items
+            enabled = anyNonPath || anyLpe || anyConnector;
+        } else if (name == "object-stroke-to-path") {
+            // produces output only with a stroke or markers to outline —
+            // text and LPE items take the flatten path instead
+            enabled = anyStroke || anyMarkers || anyText || anyLpe;
+        } else if (name == "path-simplify") {
+            // only SPPath items are processed
+            enabled = anyPath;
         } else {
             enabled = curvedItems >= 1;
         }

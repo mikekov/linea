@@ -141,19 +141,34 @@
           <property name="minimumSize">
             <size>
               <width>0</width>
-              <height>20</height>
+              <height>90</height>
             </size>
           </property>
           <!-- Placeholder page (index 0) -->
           <widget class="QWidget" name="placeholderPage">
             <layout class="QVBoxLayout" name="placeholderLayout">
+              <property name="spacing">
+                <number>20</number>
+              </property>
               <item>
                 <widget class="QLabel" name="placeholderLabel">
+                  <!-- no wordWrap — an h4w child makes the whole stacked
+                       layout report the tallest page's heightForWidth -->
                   <property name="alignment">
                     <set>Qt::AlignmentFlag::AlignCenter</set>
                   </property>
-                  <property name="wordWrap">
-                    <bool>true</bool>
+                </widget>
+              </item>
+              <item>
+                <widget class="QLabel" name="placeholderHint">
+                  <property name="class" stdset="0">
+                    <string>info-text</string>
+                  </property>
+                  <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="text">
+                    <string>Select a paint type&#xa;to apply to all objects</string>
                   </property>
                 </widget>
               </item>

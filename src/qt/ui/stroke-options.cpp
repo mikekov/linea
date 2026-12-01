@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLineEdit>
+#include <QToolButton>
 #include <QPushButton>
 #include <QSignalBlocker>
 
@@ -270,7 +271,7 @@ void StrokeOptions::bind(Props::Binder& binder) {
         applyDash(editor, _ui->dashSelector->getDashPattern(), _ui->dashSelector->getOffset());
     }));
 
-    binder.track(connect(_ui->resetStyle, &QPushButton::clicked, this, [this, editor]() {
+    binder.track(connect(_ui->resetStyle, &QToolButton::clicked, this, [this, editor]() {
         if (_update.pending()) return;
         applyDash(editor, {}, 0.0);
     }));

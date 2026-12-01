@@ -79,15 +79,14 @@
               </widget>
             </item>
             <item>
-              <widget class="QPushButton" name="optionsButton">
+              <widget class="QToolButton" name="optionsButton">
                 <property name="text">
                   <string/>
                 </property>
                 <property name="icon">
-                  <iconset theme="preferences-system"/>
-                </property>
-                <property name="flat">
-                  <bool>true</bool>
+                  <iconset>
+                    <normaloff>:/icons/gear</normaloff>
+                  </iconset>
                 </property>
               </widget>
             </item>

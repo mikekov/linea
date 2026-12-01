@@ -62,7 +62,7 @@
             <number>4</number>
           </property>
           <item>
-            <widget class="QPushButton" name="addButton">
+            <widget class="QToolButton" name="addButton">
               <property name="toolTip">
                 <string>Add new swatch</string>
               </property>
@@ -74,7 +74,7 @@
             </widget>
           </item>
           <item>
-            <widget class="QPushButton" name="deleteButton">
+            <widget class="QToolButton" name="deleteButton">
               <property name="enabled">
                 <bool>false</bool>
               </property>

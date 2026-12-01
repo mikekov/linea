@@ -51,6 +51,9 @@ public:
     sigc::connection connectChanged(sigc::slot<void(const Inkscape::Colors::Color&)> slot);
     sigc::signal<void(void)> signalOpenPopup();
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 Q_SIGNALS:
     void colorChanged(Inkscape::Colors::Color color);
 
@@ -60,9 +63,11 @@ private:
     void onColorChanged(const Inkscape::Colors::Color& color);
     void constructPopup();
     void setPreview(std::uint32_t rgba);
+    std::uint32_t displayRgba() const;
 
     SPDesktop* _desktop = nullptr;
     ColorPreview* _preview = nullptr;
+    std::uint32_t _previewRgba = 0;
     QString _title;
     sigc::signal<void(const Inkscape::Colors::Color&)> _changed_signal;
     bool _undo = false;

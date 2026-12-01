@@ -10,7 +10,7 @@
         <height>340</height>
       </rect>
     </property>
-    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,25,10">
+    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
       <property name="horizontalSpacing">
         <number>0</number>
       </property>

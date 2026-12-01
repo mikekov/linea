@@ -93,6 +93,9 @@ void PathOperationsSinglePopup::updateButtons(Inkscape::Selection* sel) {
             } else if (name == "object-stroke-to-path") {
                 // produces output only with a stroke or markers to outline
                 enabled = hasStroke || hasMarkers || isText || hasEffect;
+            } else if (name == "path-simplify") {
+                // only SPPath items are processed
+                enabled = isPath;
             } else {
                 enabled = true;
             }

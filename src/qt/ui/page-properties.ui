@@ -805,6 +805,9 @@
                     <property name="styleSheet">
                       <string>QCheckBox { margin-left: 20px; }</string>
                     </property>
+                    <property name="toolTip">
+                      <string>Draw border on top of content</string>
+                    </property>
                   </widget>
                 </item>
                 <item>
@@ -828,6 +831,9 @@
                       <iconset>
                         <normaloff>:/icons/page-label</normaloff>
                       </iconset>
+                    </property>
+                    <property name="toolTip">
+                      <string>Show page labels in multipage documents</string>
                     </property>
                   </widget>
                 </item>
