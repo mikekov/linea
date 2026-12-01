@@ -625,6 +625,7 @@ bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
         auto bbox = *(path_obj->desktopVisualBounds());
         _clipnode->setAttributePoint("min", bbox.min());
         _clipnode->setAttributePoint("max", bbox.max());
+        _clipnode->setAttributeBoolean("isNodes", true);
     }
     _setClipboardTargets();
     return true;
