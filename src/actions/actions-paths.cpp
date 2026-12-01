@@ -218,8 +218,15 @@ static auto path_desktop_actions = std::to_array<ActionSpec<SPDesktop>>({
     {"path-offset-dynamic",     N_("Dynamic Offset"),           SECTION, N_("Create a dynamic offset object"), "path-offset-dynamic", select_path_offset_dynamic},
     {"path-offset-linked",      N_("Linked Offset"),            SECTION, N_("Create a dynamic offset object linked to the original path"), "path-offset-linked", select_path_offset_linked},
     {"path-reverse",            N_("Reverse"),                  SECTION, N_("Reverse the direction of selected paths (useful for flipping markers)"), "path-reverse", select_path_reverse},
-    {"shape-builder-mode-add",  N_("Shape Builder: Add"),       SECTION, N_("Add shapes by clicking or clicking and dragging"), "shape-builder-mode-add", shape_builder_mode_add},
-    {"shape-builder-mode-delete", N_("Shape Builder: Delete"),  SECTION, N_("Remove shapes by clicking or clicking and dragging"), "shape-builder-mode-delete", shape_builder_mode_delete},
+    // clang-format on
+});
+
+static auto shape_builder_mode_actions = std::to_array<ActionSpec<SPDesktop>>({
+    // clang-format off
+    {"shapebuilder-additive-mode",    N_("Shape Builder: Add"),    SECTION, N_("Add shapes by clicking or clicking and dragging"), "shapebuilder-additive-mode", shape_builder_mode_add,
+        [](SPDesktop*) { return Inkscape::Preferences::get()->getInt("/tools/booleans/mode", 0) == 0; }},
+    {"shapebuilder-subtractive-mode", N_("Shape Builder: Delete"), SECTION, N_("Remove shapes by clicking or clicking and dragging"), "shapebuilder-subtractive-mode", shape_builder_mode_delete,
+        [](SPDesktop*) { return Inkscape::Preferences::get()->getInt("/tools/booleans/mode", 0) != 0; }},
     // clang-format on
 });
 
@@ -232,6 +239,7 @@ void add_actions_path(LineaApplication* app) {
 
     registry.registerActions(app, path_selection_actions);
     registry.registerActions(app, path_desktop_actions);
+    registry.registerActions(app, shape_builder_mode_actions, /*radioGroup=*/true);
 
     auto prefs = Inkscape::Preferences::get();
     bool replace = prefs->getBool("/tools/booleans/replace", true);
