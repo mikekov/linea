@@ -997,14 +997,6 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     ret = true;
                     break;
 
-                case INK_KEY_a:
-                case INK_KEY_A:
-                    if (mod_ctrl_only(event)) {
-                        sp_edit_select_all(_desktop);
-                        ret = true;
-                    }
-                    break;
-
                 case INK_KEY_space:
                 case INK_KEY_c:
                 case INK_KEY_C:
