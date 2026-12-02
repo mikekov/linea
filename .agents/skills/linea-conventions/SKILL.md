@@ -46,6 +46,39 @@ This is a **hard, non-negotiable rule**. It applies to every turn, including tur
 - Forbidden phrases include but are not limited to: "noted", "ignoring per skill rules", "I didn't touch that file", "not related to this change", "builds cleanly", "the warning is in <file>", "unrelated to my change", "got it", "won't bring it up", and any meta-commentary about this rule.
 - The only exception is when the user explicitly asks about warnings/lint in their message.
 
+### NEVER put business logic in UI elements
+
+> **THIS IS A HARD, NON-NEGOTIABLE RULE.**
+
+UI elements — widgets, panels, dialogs, `.ui`-backed classes, signal/slot handlers, action-wiring lambdas, everything under `src/qt/ui` — **must not contain business logic**. They may only: read widget state, call into a non-UI function, and push results back into widgets.
+
+Business logic includes, non-exhaustively:
+
+- Document/repr mutation (`setAttribute`, node creation, `apply_filter`, effect execution)
+- Selection traversal or item collection (`selection->items()` loops, `cast<SPItem>` filtering)
+- Undo recording (`DocumentUndo::done/maybeDone`)
+- Extension/effect lookup and dispatch (`Extension::db.get`, `prefs`, `effect`)
+- Parameter discovery/derivation from document state
+
+Any of the above must live in a dedicated non-UI module — e.g. `src/filter-utils.*`, `src/filter-chemistry.*`, `src/selection-chemistry.*`, or a new `*-utils`/`*-chemistry` file — exposed as a plain function taking explicit parameters (item, params, desktop where genuinely needed). The UI handler then becomes a one-line delegate:
+
+```cpp
+// WRONG: logic inlined in UI wiring
+connect(button, &QPushButton::clicked, this, [this] {
+    for (auto obj : desktop->getSelection()->items()) { /* ...apply, undo... */ }
+});
+
+// RIGHT: UI delegates to the data layer
+connect(button, &QPushButton::clicked, this, [this] {
+    // Preferred: find action that performs requested operation
+
+    // Alternative: create new function in appropriate module
+    Linea::apply_drop_shadow(desktop->getSelection()->singleItem(), params);
+});
+```
+
+When a signal needs behavior that doesn't exist as a non-UI function yet, consider using state model and binder pattern to encapsulate the behavior, or **create that function first** — do not inline the implementation into the handler, "temporarily" or otherwise.
+
 ### No git commits without explicit permission
 
 Do **not** create git commits, amend commits, or push unless the user explicitly asks for it. Phrases like "proceed", "implement it", or "make the changes" are **not** permission to commit. The user must say something like "commit the changes", "make a commit", or "push".

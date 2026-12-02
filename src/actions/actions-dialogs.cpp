@@ -31,6 +31,7 @@
 #include "qt/ui/stock-symbol-source.h"
 #include "qt/ui/symbols-widget.h"
 #include "ui/desktop/desktop-widget.h"
+#include "util/filter-utils.h"
 
 #if 0 // GTK action definitions — kept for reference, replaced by Qt table below
 #include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
@@ -193,17 +194,15 @@ static void open_filter_gallery(LineaWindow* win) {
         .prefsPath = "/dialogs/filtergallery",
         .title = QObject::tr("Filter Gallery"),
         .defaultSize = {640, 720},
-        .create = [](QDialog* parent) {
+        .create = [win](QDialog* parent) {
             auto gallery = new Linea::UI::FilterGallery(parent);
-            // connect signals
-            QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated,
-                           [](const QString& id) {
-                               // TODO: Handle item activation
-                           });
-            QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested,
-                           [](const QString& id) {
-                               // TODO: Handle action request
-                           });
+            auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
+                if (window && window->get_desktop()) {
+                    Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
+                }
+            };
+            QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
+            QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
             return gallery;
         },
     });

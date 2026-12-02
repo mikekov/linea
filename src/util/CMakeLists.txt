@@ -5,6 +5,8 @@ target_sources(linea_base PRIVATE
     document-fonts.cpp
     drawing-utils.cpp
     expression-evaluator.cpp
+    filter-shadow.cpp
+    filter-utils.cpp
     format_size.cpp
     font-discovery.cpp
     font-tags.cpp
@@ -49,6 +51,8 @@ target_sources(linea_base PRIVATE
     element-edit.h
     enums.h
     expression-evaluator.h
+    filter-shadow.h
+    filter-utils.h
     fixed_point.h
     font-discovery.h
     font-tags.h

@@ -143,7 +143,6 @@ target_sources(linea_base PRIVATE
 
 	desktop/document-check.h
 
-	dialog/arrange-tab.h
 	dialog/global-palettes.h
 
 	knot/knot.h
@@ -215,8 +214,6 @@ target_sources(linea_base PRIVATE
 	widget/canvas/framecheck.h
 	widget/canvas/glgraphics.h
 	widget/canvas/cairographics.h
-	widget/color-wheel.h
-	widget/combo-enums.h
 	desktop/desktop-widget.h
 	desktop/document-templates-menu.h
 	desktop/left-panel.h
@@ -234,7 +231,6 @@ target_sources(linea_base PRIVATE
 	widget/palette_t.h
 	widget/registered-enums.h
 	widget/registry.h
-	widget/size-reporter.h
 	widget/unit-menu.h
 
 )

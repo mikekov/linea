@@ -54,6 +54,19 @@
           </property>
         </widget>
       </item>
+      <item row="0" column="5">
+        <widget class="QToolButton" name="removeButton">
+          <property name="toolTip">
+            <string>Remove filter</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/minus</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+
 
       <!-- <item row="1" column="1">
         <widget class="QPushButton" name="editorButton">
@@ -86,6 +99,7 @@
         </widget>
       </item> -->
 
+      <!-- Gaussian Blur -->
       <item row="2" column="1" colspan="3">
         <widget class="QLabel" name="blurLabel">
           <property name="text">
@@ -99,16 +113,16 @@
       <item row="3" column="1" colspan="3">
         <widget class="Linea::UI::SpinScale" name="blurScale" native="true">
           <property name="minimum">
-            <double>0.000000000000000</double>
+            <double>0.0</double>
           </property>
           <property name="maximum">
-            <double>100.000000000000000</double>
+            <double>100.0</double>
           </property>
           <property name="decimals">
             <number>0</number>
           </property>
           <property name="singleStep">
-            <double>1.000000000000000</double>
+            <double>1.0</double>
           </property>
           <property name="suffix">
             <string>%</string>
@@ -118,29 +132,127 @@
           </property>
         </widget>
       </item>
-      <item row="3" column="1" colspan="3">
+
+      <!-- Drop Shadow -->
+      <item row="4" column="1" colspan="3">
+        <widget class="QLabel" name="shadowLabel">
+          <property name="text">
+            <string>Shadow</string>
+          </property>
+          <!-- <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property> -->
+        </widget>
+      </item>
+      <item row="5" column="1" colspan="3">
+        <widget class="QLabel" name="shadowBlurLabel">
+          <property name="text">
+            <string>Blur radius</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="6" column="1" colspan="3">
+        <widget class="Linea::UI::SpinScale" name="shadowBlurScale" native="true">
+          <property name="minimum">
+            <double>0.0</double>
+          </property>
+          <property name="maximum">
+            <double>200.0</double>
+          </property>
+          <property name="decimals">
+            <number>1</number>
+          </property>
+          <property name="singleStep">
+            <double>1.0</double>
+          </property>
+          <property name="suffix">
+            <string>px</string>
+          </property>
+          <property name="toolTip">
+            <string>Shadow blur radius</string>
+          </property>
+        </widget>
+      </item>
+      <item row="7" column="1" colspan="3">
+        <widget class="QLabel" name="shadowOffsetLabel">
+          <property name="text">
+            <string>Offset</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="8" column="1">
+        <widget class="Linea::UI::NumberEdit" name="shadowXEdit">
+          <property name="label">
+            <string>X</string>
+          </property>
+          <property name="toolTip">
+            <string>Horizontal shadow offset</string>
+          </property>
+        </widget>
+      </item>
+      <item row="8" column="3">
+        <widget class="Linea::UI::NumberEdit" name="shadowYEdit">
+          <property name="label">
+            <string>Y</string>
+          </property>
+          <property name="toolTip">
+            <string>Vertical shadow offset</string>
+          </property>
+        </widget>
+      </item>
+      <item row="9" column="1">
+        <widget class="QLabel" name="shadowTypeLabel">
+          <property name="text">
+            <string>Type</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="9" column="3">
+        <widget class="QLabel" name="shadowColorLabel">
+          <property name="text">
+            <string>Color</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="10" column="1">
+        <widget class="Linea::UI::IconComboBox" name="shadowTypeCombo">
+          <property name="toolTip">
+            <string>Shadow type</string>
+          </property>
+        </widget>
+      </item>
+      <item row="10" column="3">
+        <widget class="Linea::UI::ColorPicker" name="shadowColorPicker">
+          <property name="toolTip">
+            <string>Shadow color</string>
+          </property>
+        </widget>
+      </item>
+
+      <!-- Other filter -->
+      <item row="11" column="1" colspan="3">
         <widget class="QLabel" name="filterLabel">
         </widget>
       </item>
-      <item row="3" column="1" colspan="3">
+      <item row="12" column="1" colspan="3">
         <widget class="QPushButton" name="filterButton">
           <property name="toolTip">
             <string>Filter applied to this object</string>
           </property>
           <property name="styleSheet">
             <string>text-align: left; padding-left: 6px;</string>
-          </property>
-        </widget>
-      </item>
-      <item row="3" column="5">
-        <widget class="QToolButton" name="removeButton">
-          <property name="toolTip">
-            <string>Remove filter</string>
-          </property>
-          <property name="icon">
-            <iconset>
-              <normaloff>:/icons/minus</normaloff>
-            </iconset>
           </property>
         </widget>
       </item>
@@ -151,6 +263,21 @@
       <class>Linea::UI::SpinScale</class>
       <extends>QWidget</extends>
       <header>spin-scale.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Linea::UI::NumberEdit</class>
+      <extends>QWidget</extends>
+      <header>number-edit.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Linea::UI::IconComboBox</class>
+      <extends>QPushButton</extends>
+      <header>icon-combobox.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Linea::UI::ColorPicker</class>
+      <extends>QPushButton</extends>
+      <header>color-picker.h</header>
     </customwidget>
   </customwidgets>
   <resources/>
