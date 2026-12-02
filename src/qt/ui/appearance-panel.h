@@ -41,6 +41,8 @@ class Editor;
 namespace UI {
 
 class StylePanel;
+class PaintOrderWidget;
+class PopupMenu;
 class SizeWidget;
 class LabelWidget;
 class RectangleWidget;
@@ -89,6 +91,8 @@ private:
     PageWidget* _pageWidget = nullptr;
     SizeWidget* _sizeWidget = nullptr;
     StylePanel* _stylePanel = nullptr;
+    PaintOrderWidget* _paintOrder = nullptr;
+    PopupMenu* _orderPopup = nullptr;
     RectangleWidget* _rectangleWidget = nullptr;
     EllipseWidget* _ellipseWidget = nullptr;
     StarWidget* _starWidget = nullptr;

@@ -21,7 +21,9 @@
 #include "image-widget.h"
 #include "label-widget.h"
 #include "page-widget.h"
+#include "paint-order-widget.h"
 #include "path-widget.h"
+#include "popup-menu.h"
 #include "props/binder.h"
 #include "props/property-def.h"
 #include "selection.h"
@@ -31,6 +33,7 @@
 #include "star-widget.h"
 #include "size-widget.h"
 #include "style-enums.h"
+#include "style-internal.h"
 #include "style-panel.h"
 #include "text-panel.h"
 #include "ui/tools/text-tool.h"
@@ -73,6 +76,27 @@ void AppearancePanel::setupUi() {
     }
     _ui->blendModeButton->setMenu(menu);
     _ui->blendModeButton->setPopupMode(QToolButton::InstantPopup);
+
+    // Paint order popup on appearanceOptionsBtn — reorderable drag stack.
+    _paintOrder = new PaintOrderWidget(this);
+    _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"), SP_CSS_PAINT_ORDER_MARKER);
+    _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line around the shape"), SP_CSS_PAINT_ORDER_STROKE);
+    _paintOrder->addOption(tr("Fill"),   "paint-order-fill",    tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
+
+    auto orderTitle = new QLabel(tr("Paint order"), this);
+    orderTitle->setProperty("class", "panel-label");
+    auto orderContent = new QWidget(this);
+    auto orderLayout = new QVBoxLayout(orderContent);
+    orderLayout->setContentsMargins(0, 0, 0, 0);
+    orderLayout->addWidget(orderTitle);
+    orderLayout->addWidget(_paintOrder);
+
+    _orderPopup = new PopupMenu(this);
+    _orderPopup->setContent(orderContent);
+
+    connect(_ui->appearanceOptionsBtn, &QToolButton::clicked, this, [this]() {
+        _orderPopup->showBelowWidget(_ui->appearanceOptionsBtn);
+    });
 
     // we have 7 columns in a main grid
     int colspan = 7;
@@ -197,6 +221,23 @@ void AppearancePanel::bind(Props::Binder& binder) {
         }));
 
     binder.visibleWhen(_ui->blendModeButton, hasSelection);
+
+    // Paint order — bespoke widget (reorderable drag stack, not an int toggle).
+    // Read via bindField; write via editor->set() with the current SPIPaintOrder.
+    binder.bindField(Props::Field::paint_order, [this](const Props::SelectionState& s) {
+        if (s.style.paint_order.is_single()) {
+            bool has_markers = true; // TODO: this should be external input to the widget
+            _paintOrder->setValue(const_cast<SPIPaintOrder&>(s.style.paint_order.value()), has_markers);
+        }
+    });
+    binder.track(connect(_paintOrder, &PaintOrderWidget::orderChanged, this,
+        [this, editor = binder.editor()]() {
+            editor->set(Props::paint_order, _paintOrder->getValue());
+        }));
+
+    // Paint order applies to styled items only — same "editable" rule the
+    // style panel uses (anything but a pure image selection).
+    binder.visibleWhen(_ui->appearanceOptionsBtn, hasOtherThan<&Props::Counts::images>);
     // binder.visibleWhen(_ui->bottomSpacer, hasSelection);
 
     // Reset-blend button visible when blend mode is not uniformly Normal.

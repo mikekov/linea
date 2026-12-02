@@ -43,6 +43,21 @@
           </property>
         </widget>
       </item>
+      <item row="12" column="5">
+        <widget class="QToolButton" name="appearanceOptionsBtn">
+          <property name="toolTip">
+            <string>Appearance options</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>popup-button</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/extra-settings</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
 
       <item row="13" column="0" colspan="7">
         <widget class="QWidget" name="elementPanels">
