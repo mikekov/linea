@@ -29,6 +29,7 @@
 #include "display/drawing-item.h"
 #include "display/nr-filter.h"
 #include "document.h"
+#include "filters/composite.h"
 #include "filters/sp-filter-primitive.h"
 #include "sp-filter-reference.h"
 #include "uri.h"
@@ -386,6 +387,39 @@ Geom::Rect SPFilter::get_automatic_filter_region(SPItem const *item) const
         if (primitive) {
             // Update the region with the primitive's options
             outbox = primitive->calculate_region(outbox);
+
+            // Composite operators bound their output by their inputs' regions:
+            // 'in' by both inputs, 'atop' by the second input, 'out' by the
+            // first. When the bounding input is SourceGraphic — whose true
+            // footprint is the visual box — the output can never exceed it,
+            // no matter how much upstream primitives (blur, offset) expanded
+            // the region. This keeps e.g. inner shadows tightly fitted.
+            if (auto composite = cast<SPFeComposite>(primitive)) {
+                auto repr = composite->getRepr();
+                const char* in = repr ? repr->attribute("in") : nullptr;
+                const char* in2 = repr ? repr->attribute("in2") : nullptr;
+                bool in_is_source = in && !std::strcmp(in, "SourceGraphic");
+                bool in2_is_source = in2 && !std::strcmp(in2, "SourceGraphic");
+                bool clipped = false;
+                switch (composite->get_composite_operator()) {
+                    case COMPOSITE_IN:
+                        clipped = in_is_source || in2_is_source;
+                        break;
+                    case COMPOSITE_ATOP:
+                        clipped = in2_is_source;
+                        break;
+                    case COMPOSITE_OUT:
+                        clipped = in_is_source;
+                        break;
+                    default:
+                        break;
+                }
+                if (clipped) {
+                    if (Geom::OptRect intersection = outbox & *v_box) {
+                        outbox = *intersection;
+                    }
+                }
+            }
         }
     }
 

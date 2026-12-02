@@ -51,7 +51,7 @@ StrokeOptions::StrokeOptions(QWidget* parent)
 
     setupJoinCap();
     setupMarkers();
-    setupPaintOrder();
+    // setupPaintOrder();
     connectSignals();
 }
 
@@ -118,19 +118,19 @@ void StrokeOptions::setupMarkers() {
     }
 }
 
-void StrokeOptions::setupPaintOrder() {
-    _paintOrder = new PaintOrderWidget(this);
-    _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"), SP_CSS_PAINT_ORDER_MARKER);
-    _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line around the shape"), SP_CSS_PAINT_ORDER_STROKE);
-    _paintOrder->addOption(tr("Fill"),   "paint-order-fill",    tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
+// void StrokeOptions::setupPaintOrder() {
+//     _paintOrder = new PaintOrderWidget(this);
+//     _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"), SP_CSS_PAINT_ORDER_MARKER);
+//     _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line around the shape"), SP_CSS_PAINT_ORDER_STROKE);
+//     _paintOrder->addOption(tr("Fill"),   "paint-order-fill",    tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
 
-    _orderPopup = new PopupMenu(this);
-    _orderPopup->setContent(_paintOrder);
+//     _orderPopup = new PopupMenu(this);
+//     _orderPopup->setContent(_paintOrder);
 
-    connect(_ui->orderButton, &QPushButton::clicked, this, [this]() {
-        _orderPopup->showBelowWidget(_ui->orderButton);
-    });
-}
+//     connect(_ui->orderButton, &QPushButton::clicked, this, [this]() {
+//         _orderPopup->showBelowWidget(_ui->orderButton);
+//     });
+// }
 
 void StrokeOptions::connectSignals() {
     // Join — RadioToggle emits the enum value; convert to keyword for the
@@ -160,12 +160,12 @@ void StrokeOptions::connectSignals() {
     });
 
     // Paint order
-    connect(_paintOrder, &PaintOrderWidget::orderChanged, this, [this]() {
-        if (_update.pending()) return;
-        auto po = _paintOrder->getValue();
-        auto value = po.get_value();
-        Q_EMIT orderChanged(value.c_str());
-    });
+    // connect(_paintOrder, &PaintOrderWidget::orderChanged, this, [this]() {
+    //     if (_update.pending()) return;
+    //     auto po = _paintOrder->getValue();
+    //     auto value = po.get_value();
+    //     Q_EMIT orderChanged(value.c_str());
+    // });
 }
 
 void StrokeOptions::setMiterEnabled(bool enabled) {
@@ -230,10 +230,10 @@ void StrokeOptions::updateWidgets(const Linea::PresentationState& props) {
     }
 
     // paint order — only update for uniform selections
-    if (props.paint_order.is_single()) {
-        bool has_markers = true; // TODO: detect from style
-        _paintOrder->setValue(props.paint_order.value(), has_markers);
-    }
+    // if (props.paint_order.is_single()) {
+    //     bool has_markers = true; // TODO: detect from style
+    //     _paintOrder->setValue(props.paint_order.value(), has_markers);
+    // }
 }
 
 void StrokeOptions::bind(Props::Binder& binder) {
@@ -374,34 +374,34 @@ void StrokeOptions::bind(Props::Binder& binder) {
 
     // Paint order — bespoke widget (reorderable drag stack, not an int toggle).
     // Read via bindField; write via editor->set() with the current SPIPaintOrder.
-    binder.bindField(Props::Field::paint_order, [this](const Props::SelectionState& s) {
-        if (_update.pending()) return;
-        auto scope(_update.block());
-        if (s.style.paint_order.is_single()) {
-            bool has_markers = true; // TODO: this should be external input to the widget
-            _paintOrder->setValue(const_cast<SPIPaintOrder&>(s.style.paint_order.value()), has_markers);
+    // binder.bindField(Props::Field::paint_order, [this](const Props::SelectionState& s) {
+    //     if (_update.pending()) return;
+    //     auto scope(_update.block());
+    //     if (s.style.paint_order.is_single()) {
+    //         bool has_markers = true; // TODO: this should be external input to the widget
+    //         _paintOrder->setValue(const_cast<SPIPaintOrder&>(s.style.paint_order.value()), has_markers);
 
-            auto layers = s.style.paint_order.value().get_layers();
-            auto letter = [](SPPaintOrderLayer l) -> char {
-                switch (l) {
-                    case SP_CSS_PAINT_ORDER_STROKE:
-                        return 's';
-                    case SP_CSS_PAINT_ORDER_MARKER:
-                        return 'm';
-                    default:
-                        return 'f';
-                }
-            };
-            QString name =
-                QString("paint-order-%1%2%3").arg(letter(layers[0])).arg(letter(layers[1])).arg(letter(layers[2]));
-            _ui->orderIcon->setIcon(QIcon(QString(":/icons/") + name));
-        }
-    });
-    binder.track(connect(_paintOrder, &PaintOrderWidget::orderChanged, this,
-        [this, editor]() {
-            if (_update.pending()) return;
-            editor->set(Props::paint_order, _paintOrder->getValue());
-        }));
+    //         auto layers = s.style.paint_order.value().get_layers();
+    //         auto letter = [](SPPaintOrderLayer l) -> char {
+    //             switch (l) {
+    //                 case SP_CSS_PAINT_ORDER_STROKE:
+    //                     return 's';
+    //                 case SP_CSS_PAINT_ORDER_MARKER:
+    //                     return 'm';
+    //                 default:
+    //                     return 'f';
+    //             }
+    //         };
+    //         QString name =
+    //             QString("paint-order-%1%2%3").arg(letter(layers[0])).arg(letter(layers[1])).arg(letter(layers[2]));
+    //         _ui->orderIcon->setIcon(QIcon(QString(":/icons/") + name));
+    //     }
+    // });
+    // binder.track(connect(_paintOrder, &PaintOrderWidget::orderChanged, this,
+    //     [this, editor]() {
+    //         if (_update.pending()) return;
+    //         editor->set(Props::paint_order, _paintOrder->getValue());
+    //     }));
 }
 
 } // namespace Linea::UI

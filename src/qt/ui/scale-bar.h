@@ -49,6 +49,15 @@ public:
     void setMaxBlockCount(int n);
     void setBlockHeight(int height);
 
+    // Logarithmic scale coordinates: position maps to value exponentially
+    // instead of linearly. Zero stays a valid first value; singleStep sets
+    // the smallest positive value fed to the log function.
+    bool logarithmic() const { return _logarithmic; }
+    void setLogarithmic(bool logarithmic);
+
+    double singleStep() const { return _singleStep; }
+    void setSingleStep(double step);
+
     void setMixedMode(bool mixed);
 
 Q_SIGNALS:
@@ -66,6 +75,9 @@ protected:
 private:
     void drawScale(QPainter* painter, bool stripped);
     void setValueFromPosition(double x);
+    double valueToFraction(double value) const;
+    double fractionToValue(double fraction) const;
+    double logOrigin() const;
     QColor getSelectedColor() const;
     QColor getUnselectedColor() const;
     QBrush createStripeBrush(const QColor& color);
@@ -76,6 +88,8 @@ private:
 
     int _blockCount = 0;
     int _blockHeight = 10;
+    double _singleStep = 1.0;
+    bool _logarithmic = false;
     bool _mixedMode = false;
 
     bool _isDragging = false;

@@ -20,6 +20,8 @@
 #include <QWheelEvent>
 #include <QtMath>
 
+#include <algorithm>
+
 namespace Linea::UI {
 
 namespace {
@@ -82,6 +84,51 @@ void ScaleBar::setBlockHeight(int height) {
     }
 }
 
+void ScaleBar::setLogarithmic(bool logarithmic) {
+    if (_logarithmic != logarithmic) {
+        _logarithmic = logarithmic;
+        update();
+    }
+}
+
+void ScaleBar::setSingleStep(double step) {
+    if (_singleStep != step) {
+        _singleStep = step;
+        update();
+    }
+}
+
+// Smallest positive value fed to the log function: singleStep for
+// zero-inclusive ranges, or the minimum itself when it's already positive.
+// Zero when the log scale is degenerate and linear mapping must be used.
+double ScaleBar::logOrigin() const {
+    if (!_logarithmic) return 0;
+    double origin = _minimum > 0 ? _minimum : std::max(_singleStep, 1e-9);
+    if (_maximum <= origin) return 0;
+    return origin;
+}
+
+double ScaleBar::valueToFraction(double value) const {
+    auto range = _maximum - _minimum;
+    if (range <= 0) return 0;
+    if (double origin = logOrigin()) {
+        if (value <= _minimum) return 0;
+        // positive values below the origin collapse onto the zero position
+        return std::log(std::max(value, origin) / origin) / std::log(_maximum / origin);
+    }
+    return (value - _minimum) / range;
+}
+
+double ScaleBar::fractionToValue(double fraction) const {
+    if (double origin = logOrigin()) {
+        // fraction zero is exactly the minimum — zero stays a valid first
+        // value, then positive values jump in at the log origin and grow
+        if (fraction <= 0) return _minimum;
+        return origin * std::pow(_maximum / origin, fraction);
+    }
+    return _minimum + fraction * (_maximum - _minimum);
+}
+
 void ScaleBar::setMixedMode(bool mixed) {
     if (_mixedMode != mixed) {
         _mixedMode = mixed;
@@ -136,9 +183,10 @@ void ScaleBar::wheelEvent(QWheelEvent* event) {
     auto delta = std::abs(event->angleDelta().x()) > std::abs(event->angleDelta().y()) ? -event->angleDelta().x()
                                                                                        : event->angleDelta().y();
 
-    // Convert delta to value change
-    delta *= range / 100.0;
-    setValue(_value + delta);
+    // Convert delta to a fraction-of-range change — identical to the linear
+    // range/100 step in linear mode, and a log-space step in logarithmic mode
+    auto fraction = valueToFraction(_value) + delta / 100.0;
+    setValue(fractionToValue(fraction));
 }
 
 QSize ScaleBar::sizeHint() const {
@@ -176,7 +224,7 @@ void ScaleBar::drawScale(QPainter* painter, bool stripped) {
     auto unselectedColor = getUnselectedColor();
 
     auto padding = height > _blockHeight ? (height - _blockHeight) / 2 : 0;
-    auto position = (_value - _minimum) / range;
+    auto position = valueToFraction(_value);
 
     const int y = padding;
     const int blockHeight = height - 2 * padding;
@@ -234,21 +282,22 @@ void ScaleBar::drawScale(QPainter* painter, bool stripped) {
 
 void ScaleBar::setValueFromPosition(double x) {
     x = qBound(0.0, x, static_cast<double>(width()));
-    auto range = _maximum - _minimum;
     auto w = width();
     if (w <= 0) return;
 
-    double value = x / w * range;
+    // Snap to block boundaries in fraction space, so snapping follows the
+    // visual blocks in both linear and logarithmic coordinates.
+    double fraction = x / w;
     if (_blockCount > 0) {
-        double step = _blockCount > 1 ? range / _blockCount : 1.0;
-        double mod = fmod(value, step);
-        value -= mod;
+        double step = _blockCount > 1 ? 1.0 / _blockCount : 1.0;
+        double mod = fmod(fraction, step);
+        fraction -= mod;
         if (mod > step / 4) {
-            value += step;
+            fraction += step;
         }
     }
 
-    setValue(value + _minimum);
+    setValue(fractionToValue(fraction));
 }
 
 QColor ScaleBar::getSelectedColor() const {

@@ -139,12 +139,26 @@
           <property name="text">
             <string>Shadow</string>
           </property>
-          <!-- <property name="class" stdset="0">
+          <property name="class" stdset="0">
             <string>panel-label</string>
-          </property> -->
+          </property>
         </widget>
       </item>
-      <item row="5" column="1" colspan="3">
+      <item row="5" column="1">
+        <widget class="Linea::UI::IconComboBox" name="shadowTypeCombo">
+          <property name="toolTip">
+            <string>Shadow type</string>
+          </property>
+        </widget>
+      </item>
+      <item row="5" column="3">
+        <widget class="Linea::UI::ColorPicker" name="shadowColorPicker">
+          <property name="toolTip">
+            <string>Shadow color</string>
+          </property>
+        </widget>
+      </item>
+      <item row="6" column="1" colspan="3">
         <widget class="QLabel" name="shadowBlurLabel">
           <property name="text">
             <string>Blur radius</string>
@@ -154,8 +168,11 @@
           </property>
         </widget>
       </item>
-      <item row="6" column="1" colspan="3">
+      <item row="7" column="1" colspan="3">
         <widget class="Linea::UI::SpinScale" name="shadowBlurScale" native="true">
+          <property name="logarithmic">
+            <bool>true</bool>
+          </property>
           <property name="minimum">
             <double>0.0</double>
           </property>
@@ -166,7 +183,7 @@
             <number>1</number>
           </property>
           <property name="singleStep">
-            <double>1.0</double>
+            <double>0.1</double>
           </property>
           <property name="suffix">
             <string>px</string>
@@ -176,7 +193,7 @@
           </property>
         </widget>
       </item>
-      <item row="7" column="1" colspan="3">
+      <item row="8" column="1" colspan="3">
         <widget class="QLabel" name="shadowOffsetLabel">
           <property name="text">
             <string>Offset</string>
@@ -186,8 +203,11 @@
           </property>
         </widget>
       </item>
-      <item row="8" column="1">
+      <item row="9" column="1">
         <widget class="Linea::UI::NumberEdit" name="shadowXEdit">
+          <property name="keptFractionDigits">
+            <number>1</number>
+          </property>
           <property name="label">
             <string>X</string>
           </property>
@@ -196,47 +216,16 @@
           </property>
         </widget>
       </item>
-      <item row="8" column="3">
+      <item row="9" column="3">
         <widget class="Linea::UI::NumberEdit" name="shadowYEdit">
+          <property name="keptFractionDigits">
+            <number>1</number>
+          </property>
           <property name="label">
             <string>Y</string>
           </property>
           <property name="toolTip">
             <string>Vertical shadow offset</string>
-          </property>
-        </widget>
-      </item>
-      <item row="9" column="1">
-        <widget class="QLabel" name="shadowTypeLabel">
-          <property name="text">
-            <string>Type</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="9" column="3">
-        <widget class="QLabel" name="shadowColorLabel">
-          <property name="text">
-            <string>Color</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="10" column="1">
-        <widget class="Linea::UI::IconComboBox" name="shadowTypeCombo">
-          <property name="toolTip">
-            <string>Shadow type</string>
-          </property>
-        </widget>
-      </item>
-      <item row="10" column="3">
-        <widget class="Linea::UI::ColorPicker" name="shadowColorPicker">
-          <property name="toolTip">
-            <string>Shadow color</string>
           </property>
         </widget>
       </item>

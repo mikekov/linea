@@ -27,11 +27,13 @@
 namespace Linea::FilterShadow {
 
 /**
- * The filter label the Drop Shadow filter effect
- * (org.inkscape.effect.filter.ColorDropShadow) writes on the <filter>
- * element it generates — used to recognise the filter.
+ * The primitive sequence ColorizableDropShadow::get_filter_text generates —
+ * used to recognise the filter structurally rather than by its user-editable
+ * inkscape:label.
  */
-static constexpr const char* DROP_SHADOW_LABEL = "Drop Shadow";
+static constexpr const char* DROP_SHADOW_STRUCTURE[] = {
+    "svg:feFlood", "svg:feGaussianBlur", "svg:feOffset", "svg:feComposite", "svg:feComposite"
+};
 
 /**
  * Count how many times the filter is used by the styles of o and its
@@ -93,8 +95,17 @@ bool filter_is_drop_shadow(SPObject* object) {
     auto item = cast<SPItem>(object);
     if (!item || !item->style || !item->style->filter.set || !item->style->getFilter()) return false;
 
-    auto label = item->style->getFilter()->getRepr()->attribute("inkscape:label");
-    return label && strcmp(label, DROP_SHADOW_LABEL) == 0;
+    auto repr = item->style->getFilter()->getRepr();
+    if (!repr) return false;
+
+    size_t i = 0;
+    for (auto p = repr->firstChild(); p; p = p->next()) {
+        const char* name = p->name();
+        if (!name) continue;
+        if (i >= std::size(DROP_SHADOW_STRUCTURE) || strcmp(name, DROP_SHADOW_STRUCTURE[i]) != 0) return false;
+        ++i;
+    }
+    return i == std::size(DROP_SHADOW_STRUCTURE);
 }
 
 std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object) {

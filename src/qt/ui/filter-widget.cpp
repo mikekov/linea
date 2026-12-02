@@ -96,8 +96,8 @@ FilterWidget::FilterWidget(QWidget* parent)
     _ui->shadowLabel->setVisible(false);
     _ui->shadowBlurLabel->setVisible(false);
     _ui->shadowOffsetLabel->setVisible(false);
-    _ui->shadowTypeLabel->setVisible(false);
-    _ui->shadowColorLabel->setVisible(false);
+    // _ui->shadowTypeLabel->setVisible(false);
+    // _ui->shadowColorLabel->setVisible(false);
     _ui->shadowBlurScale->setVisible(false);
     _ui->shadowXEdit->setVisible(false);
     _ui->shadowYEdit->setVisible(false);
@@ -225,8 +225,8 @@ void FilterWidget::refreshFilters() {
     _ui->shadowLabel->setVisible(info.is_drop_shadow);
     _ui->shadowBlurLabel->setVisible(info.is_drop_shadow);
     _ui->shadowOffsetLabel->setVisible(info.is_drop_shadow);
-    _ui->shadowTypeLabel->setVisible(info.is_drop_shadow);
-    _ui->shadowColorLabel->setVisible(info.is_drop_shadow);
+    // _ui->shadowTypeLabel->setVisible(info.is_drop_shadow);
+    // _ui->shadowColorLabel->setVisible(info.is_drop_shadow);
     _ui->shadowBlurScale->setVisible(info.is_drop_shadow);
     _ui->shadowXEdit->setVisible(info.is_drop_shadow);
     _ui->shadowYEdit->setVisible(info.is_drop_shadow);

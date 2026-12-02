@@ -104,6 +104,7 @@ void SpinScale::setDecimals(int digits) {
 double SpinScale::singleStep() const { return _numberEdit->singleStep(); }
 void SpinScale::setSingleStep(double step) {
     _numberEdit->setSingleStep(step);
+    _scaleBar->setSingleStep(step);
 }
 
 double SpinScale::factor() const { return _numberEdit->factor(); }
@@ -118,6 +119,11 @@ void SpinScale::setMaxBlockCount(int count) {
 
 void SpinScale::setBlockHeight(int height) {
     _scaleBar->setBlockHeight(height);
+}
+
+bool SpinScale::logarithmic() const { return _scaleBar->logarithmic(); }
+void SpinScale::setLogarithmic(bool logarithmic) {
+    _scaleBar->setLogarithmic(logarithmic);
 }
 
 void SpinScale::syncValueToScale(double value) {

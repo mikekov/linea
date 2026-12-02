@@ -34,6 +34,7 @@ class SpinScale : public QWidget {
     Q_PROPERTY(int decimals READ decimals WRITE setDecimals)
     Q_PROPERTY(double singleStep READ singleStep WRITE setSingleStep)
     Q_PROPERTY(int maxBlockCount READ maxBlockCount WRITE setMaxBlockCount)
+    Q_PROPERTY(bool logarithmic READ logarithmic WRITE setLogarithmic)
 
 public:
     explicit SpinScale(QWidget* parent = nullptr);
@@ -66,6 +67,10 @@ public:
     int maxBlockCount() const { return _maxBlockCount; }
     void setMaxBlockCount(int count);
     void setBlockHeight(int height);
+    // Logarithmic scale coordinates: the bar position maps to the value
+    // exponentially instead of linearly (requires minimum > 0).
+    bool logarithmic() const;
+    void setLogarithmic(bool logarithmic);
 
     // Number edit access
     NumberEdit* numberEdit() const { return _numberEdit; }
