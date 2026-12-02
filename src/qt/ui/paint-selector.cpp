@@ -362,22 +362,24 @@ PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_ru
 
     _ui.plateButton->show();
     _ui.plateButton->setFixedSize(defaultButtonSize);
-    // checkable toggle for the color plate: each picker space configures a
-    // single plate shape, so checking flips between it and sliders-only
+    // color plate toggle: each picker space configures a single plate shape,
+    // so clicking flips between it and sliders-only
     auto plateButtonPolicy = _ui.plateButton->sizePolicy();
     plateButtonPolicy.setRetainSizeWhenHidden(true);
     _ui.plateButton->setSizePolicy(plateButtonPolicy);
-    connect(_ui.plateButton, &QToolButton::toggled, this, [this](bool checked) {
+    connect(_ui.plateButton, &QToolButton::clicked, this, [this] {
         if (_update.pending()) return;
         auto shape = ColorPlateType::None;
-        if (checked) {
-            if (auto it = _pages.find(_mode); it != end(_pages)) {
+        if (auto it = _pages.find(_mode); it != end(_pages)) {
+            const auto type = get_plate_type(it->second);
+            if (type && *type == ColorPlateType::None) {
                 if (auto space = space_type(it->second)) {
                     shape = Linea::UI::ColorPlate::plateTypeFor(*space);
                 }
             }
         }
         set_plate_type(shape);
+        sync_plate_button();
     });
 
     _flat_color.getPicker().colorSpaceChanged().connect([this](Type type) {
@@ -577,19 +579,11 @@ void PaintSelectorImpl::sync_plate_button() {
     if (it == end(_pages)) return;
 
     const auto type = get_plate_type(it->second);
-    const auto space = space_type(it->second);
-    if (!type || !space) return;
+    if (!type) return;
 
-    _ui.plateButton->setChecked(*type != ColorPlateType::None);
-    // icon/tooltip advertise the plate shape configured for this space,
-    // even while the plate is toggled off — never a sliders icon
-    const auto shape = Linea::UI::ColorPlate::plateTypeFor(*space);
-    const auto pit = std::find_if(std::begin(pickers), std::end(pickers),
-                                  [shape](auto& p) { return p.type == shape; });
-    if (pit != std::end(pickers)) {
-        _ui.plateButton->setIcon(QIcon(QString(":/icons/") + pit->icon));
-        _ui.plateButton->setToolTip(tr(pit->tooltip));
-    }
+    const bool plate_shown = *type != ColorPlateType::None;
+    _ui.plateButton->setIcon(QIcon(plate_shown ? ":/icons/section-collapse" : ":/icons/section-expand"));
+    _ui.plateButton->setToolTip(plate_shown ? tr("Hide color plate") : tr("Show color plate"));
 }
 
 void PaintSelectorImpl::set_gradient(SPGradient* gradient, SPStop* selected_stop) {

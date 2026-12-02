@@ -124,11 +124,13 @@
               <property name="toolTip">
                 <string>Show color plate</string>
               </property>
-              <property name="checkable">
-                <bool>true</bool>
-              </property>
               <property name="autoRaise">
                 <bool>true</bool>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/section-expand</normaloff>
+                </iconset>
               </property>
             </widget>
           </item>
