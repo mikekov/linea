@@ -213,7 +213,7 @@ public:
     void updateFromPaint(const SPIPaint& paint) override;
     void updateFromPaintProps(const Linea::PaintProp& paint) override;
     void set_gradient(SPGradient* gradient, SPStop* selected_stop);
-    void setFillRule(FillRule fill_rule) override;
+    // void setFillRule(FillRule fill_rule) override;
     void _set_mode(PaintMode mode);
 
     void fire_flat_color_changed() {
@@ -304,7 +304,7 @@ public:
     // SwatchEditor _swatch{get_color_type(), "/swatch-editor"};
     MeshEditor _mesh;
     PaintInherited _inherited;
-    FillRule _fill_rule = FillRule::NonZero;
+    // FillRule _fill_rule = FillRule::NonZero;
     OperationBlocker _update;
     SPDesktop* _desktop = nullptr;
 };
@@ -327,10 +327,11 @@ PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_ru
 
     setFixedWidth(220);
 
-    if (!support_fill_rule) {
-        _ui.fillRuleButton->hide();
-        _ui.fillRuleButton->setFixedSize(defaultButtonSize);
-    }
+    // fillRuleButton commented out in paint-selector.ui — superseded by the fill options menu
+    // if (!support_fill_rule) {
+    //     _ui.fillRuleButton->hide();
+    //     _ui.fillRuleButton->setFixedSize(defaultButtonSize);
+    // }
     _color->set(Color::black());
 
     auto types_layout = qobject_cast<QHBoxLayout*>(_ui.typesWidget->layout());
@@ -410,12 +411,12 @@ PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_ru
             store_color_type(type);
         });
     */
-    connect(_ui.fillRuleButton, &QToolButton::clicked, this, [this] {
-        if (_update.pending()) return;
+    // connect(_ui.fillRuleButton, &QToolButton::clicked, this, [this] {
+    //     if (_update.pending()) return;
 
-        auto scoped = _update.block();
-        Q_EMIT fillRuleChanged(_fill_rule == FillRule::NonZero ? FillRule::EvenOdd : FillRule::NonZero);
-    });
+    //     auto scoped = _update.block();
+    //     Q_EMIT fillRuleChanged(_fill_rule == FillRule::NonZero ? FillRule::EvenOdd : FillRule::NonZero);
+    // });
     // inherited paint variants
     connect(&_inherited, &PaintInherited::modeChanged, this,
             [this](PaintDerivedMode mode) { Q_EMIT inheritModeChanged(mode); });
@@ -674,11 +675,11 @@ void PaintSelectorImpl::updateFromPaintProps(const Linea::PaintProp& paint) {
     }
 }
 
-void PaintSelectorImpl::setFillRule(FillRule fill_rule) {
-    _fill_rule = fill_rule;
-    const char* icon = fill_rule == FillRule::NonZero ? "fill-rule-nonzero" : "fill-rule-even-odd";
-    _ui.fillRuleButton->setIcon(QIcon(QString(":/icons/") + icon));
-}
+// void PaintSelectorImpl::setFillRule(FillRule fill_rule) {
+    // _fill_rule = fill_rule;
+    // const char* icon = fill_rule == FillRule::NonZero ? "fill-rule-nonzero" : "fill-rule-even-odd";
+    // _ui.fillRuleButton->setIcon(QIcon(QString(":/icons/") + icon));
+// }
 
 std::unique_ptr<PaintSelector> PaintSelector::create(bool support_no_paint, bool support_fill_rule, bool compact_mode,
                                                      bool compact_inherited, const std::string& prefs_path,

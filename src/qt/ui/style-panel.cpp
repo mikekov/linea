@@ -7,10 +7,12 @@
 #include "style-panel.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QSizePolicy>
 #include <QStackedWidget>
@@ -231,15 +233,15 @@ void StylePanel::PaintStrip::bind(Props::Binder& binder) {
     });
 
     // Fill rule has its own field — update the PaintSelector icon when it changes.
-    if (fill) {
-        binder.bindField(Props::Field::fill_rule, [this](const Props::SelectionState& s) {
-            if (s.style.fill_rule.is_single()) {
-                auto rule = s.style.fill_rule.value() == SP_WIND_RULE_NONZERO ? FillRule::NonZero : FillRule::EvenOdd;
-                if (selector) selector->setFillRule(rule);
-                if (inlineSelector) inlineSelector->setFillRule(rule);
-            }
-        });
-    }
+    // if (fill) {
+    //     binder.bindField(Props::Field::fill_rule, [this](const Props::SelectionState& s) {
+    //         if (s.style.fill_rule.is_single()) {
+    //             auto rule = s.style.fill_rule.value() == SP_WIND_RULE_NONZERO ? FillRule::NonZero : FillRule::EvenOdd;
+    //             if (selector) selector->setFillRule(rule);
+    //             if (inlineSelector) inlineSelector->setFillRule(rule);
+    //         }
+    //     });
+    // }
 
     // ---- Write: PaintSelector signals → editor->apply(Op) ----
     for (auto sel : {selector, inlineSelector}) {
@@ -404,6 +406,19 @@ void StylePanel::setupStrokeWidgets() {
     connect(_ui->strokeOptionsBtn, &QToolButton::clicked, this,
             [this]() { _strokeOptionsPopup->showBelowWidget(_ui->strokeOptionsBtn); });
 
+    // Fill winding rule menu — two checkable entries on fillOptionsBtn
+    _fillRuleMenu = new QMenu(this);
+    _fillRuleNonZero = _fillRuleMenu->addAction(QIcon(":/icons/fill-rule-nonzero"), tr("Nonzero"));
+    _fillRuleEvenOdd = _fillRuleMenu->addAction(QIcon(":/icons/fill-rule-even-odd"), tr("Even/odd"));
+    auto ruleGroup = new QActionGroup(this);
+    ruleGroup->setExclusive(false); // mixed selections show neither checked
+    for (auto action : {_fillRuleNonZero, _fillRuleEvenOdd}) {
+        action->setCheckable(true);
+        ruleGroup->addAction(action);
+    }
+    _ui->fillOptionsBtn->setMenu(_fillRuleMenu);
+    _ui->fillOptionsBtn->setPopupMode(QToolButton::InstantPopup);
+
     // Stroke options share the stroke section's expanded state — the stroke
     // expander animates selectorContainer and strokeOptionsContainer together.
     _isStrokeOptionsExpanded = _stroke.isExpanded;
@@ -509,6 +524,20 @@ void StylePanel::bind(Props::Binder& binder) {
     }));
 
     // ---- Visibility / enablement rules driven by property values ----
+
+    // Fill winding rule — write through the property system, read syncs the
+    // menu's check state.
+    for (auto [action, rule] : {std::pair{_fillRuleNonZero, SP_WIND_RULE_NONZERO}, std::pair{_fillRuleEvenOdd, SP_WIND_RULE_EVENODD}}) {
+        binder.track(connect(action, &QAction::triggered, this, [editor, rule] {
+            editor->set(Props::fill_rule, rule);
+        }));
+    }
+    binder.bindField(Props::Field::fill_rule, [this](const Props::SelectionState& s) {
+        bool nonzero = s.style.fill_rule.is_single() && s.style.fill_rule.value() == SP_WIND_RULE_NONZERO;
+        bool evenodd = s.style.fill_rule.is_single() && s.style.fill_rule.value() == SP_WIND_RULE_EVENODD;
+        _fillRuleNonZero->setChecked(nonzero);
+        _fillRuleEvenOdd->setChecked(evenodd);
+    });
 
     // Fill/stroke sections are visible when the selection has at least one
     // non-image item (images have no fill or stroke to edit).

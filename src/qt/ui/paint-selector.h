@@ -61,7 +61,7 @@ public:
     virtual void setMode(Inkscape::UI::Widget::PaintMode mode) = 0;
     virtual void updateFromPaint(const SPIPaint& paint) = 0;
     virtual void updateFromPaintProps(const Linea::PaintProp& paint) = 0;
-    virtual void setFillRule(FillRule fill_rule) = 0;
+    // virtual void setFillRule(FillRule fill_rule) = 0;
     /**
      * Shows a placeholder for PaintSelector.
      *

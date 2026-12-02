@@ -21,6 +21,9 @@ class SPItem;
 class SPObject;
 class QToolButton;
 class QLabel;
+class QMenu;
+class QAction;
+class QActionGroup;
 
 namespace Ui {
 class StylePanel;
@@ -109,6 +112,9 @@ private:
     UnitTracker* _unitTracker = nullptr;
     StrokeOptions* _strokeOptions = nullptr;
     PopupMenu* _strokeOptionsPopup = nullptr;
+    QMenu* _fillRuleMenu = nullptr;
+    QAction* _fillRuleNonZero = nullptr;
+    QAction* _fillRuleEvenOdd = nullptr;
     std::function<bool()> _isStrokeOptionsExpanded;
 
     // state

@@ -85,7 +85,7 @@
               </property>
             </spacer>
           </item>
-          <!-- Fill-rule toggle button -->
+          <!-- Fill-rule toggle button — commented out, superseded by the fill options menu
           <item>
             <widget class="QToolButton" name="fillRuleButton">
               <property name="toolTip">
@@ -98,6 +98,7 @@
               </property>
             </widget>
           </item>
+          -->
           <item>
             <spacer name="headerSpacer2">
               <property name="orientation">

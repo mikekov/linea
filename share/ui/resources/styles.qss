@@ -188,6 +188,15 @@ Linea--UI--Expander QToolButton {
     font-size: 13px;
     padding-left: 3px;
 }
+Linea--UI--Expander QToolButton:hover {
+    background-color: palette(midlight);
+    color: palette(text);
+    font-size: 13px;
+    padding-left: 3px;
+}
+Linea--UI--Expander QToolButton:pressed {
+    background-color: palette(mid);
+}
 
 .dim-text {
     color: palette(dark);

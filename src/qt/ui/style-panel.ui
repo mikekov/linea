@@ -168,6 +168,21 @@
           </property>
         </widget>
       </item>
+      <item row="6" column="5">
+        <widget class="QToolButton" name="fillOptionsBtn">
+          <property name="toolTip">
+            <string>Fill winding rule</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>popup-button</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/extra-settings</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
 
       <!-- Row 6: Fill selector label -->
       <!-- <item row="6" column="1" colspan="1">
@@ -202,8 +217,8 @@
         </widget>
       </item> -->
 
-      <!-- Row 7: Fill paint selector -->
-      <item row="7" column="1" colspan="3">
+      <!-- Row 6: Fill paint selector -->
+      <item row="6" column="1" colspan="3" rowspan="2">
         <widget class="QWidget" name="fillSelectorContainer">
           <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">

@@ -42,9 +42,9 @@ void syncPaintSelector(PaintSelector* selector, const Linea::mixed_property<Line
         selector->updateFromPaintProps(paint.value());
     }
 
-    if (fill && fillRule.is_single()) {
-        selector->setFillRule(fillRule.value() == SP_WIND_RULE_NONZERO ? FillRule::NonZero : FillRule::EvenOdd);
-    }
+    // if (fill && fillRule.is_single()) {
+    //     selector->setFillRule(fillRule.value() == SP_WIND_RULE_NONZERO ? FillRule::NonZero : FillRule::EvenOdd);
+    // }
 }
 
 std::vector<QMetaObject::Connection> bindPaintSelectorToEditor(PaintSelector* selector, Linea::Props::Editor* editor,
