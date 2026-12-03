@@ -42,6 +42,10 @@ GalleryWidget::GalleryWidget(QWidget* parent)
     _ui->items->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     _ui->items->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     _ui->items->setWordWrap(true);
+    // Labels are not user-editable — without this a double-click both
+    // activates the item and drops it into rename mode.
+    _ui->items->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    _ui->categories->setEditTriggers(QAbstractItemView::NoEditTriggers);
     _ui->categories->setSelectionMode(QAbstractItemView::SingleSelection);
     _ui->categories->setUniformItemSizes(true);
     _ui->categories->setMovement(QListView::Static);

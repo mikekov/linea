@@ -42,7 +42,6 @@ class FilterWidget;
 
 namespace Linea::UI {
 
-class FilterGallery;
 class PopupMenu;
 class SpinScale;
 
@@ -78,7 +77,6 @@ public:
 
 private Q_SLOTS:
     void onAddButtonClicked();
-    void onGalleryButtonClicked();
     void onSearchChanged();
 
 private:
@@ -97,8 +95,6 @@ private:
 
     // Add-filter popup
     PopupMenu* _addPopup = nullptr;
-    PopupMenu* _galleryPopup = nullptr;
-    FilterGallery* _filterGallery = nullptr;
     QLineEdit* _searchEdit = nullptr;
     QTreeWidget* _addList = nullptr;
 

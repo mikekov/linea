@@ -14,6 +14,7 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <functional>
 #include <glibmm/i18n.h>
 
@@ -21,11 +22,11 @@
 #include "color-picker.h"
 #include "desktop.h"
 #include "document-undo.h"
+#include "expander.h"
 #include "extension/db.h"
 #include "extension/effect.h"
 #include "filter-chemistry.h"
 #include "filter-enums.h"
-#include "filter-gallery.h"
 #include "icon-combobox.h"
 #include "number-edit.h"
 #include "object/sp-item.h"
@@ -107,7 +108,6 @@ FilterWidget::FilterWidget(QWidget* parent)
 
     _ui->headerLabel->setCursor(Qt::PointingHandCursor);
     _ui->headerLabel->installEventFilter(this);
-    // connect(_ui->galleryButton, &QPushButton::clicked, this, &FilterWidget::onGalleryButtonClicked);
     connect(_ui->addButton, &QToolButton::clicked, this, &FilterWidget::onAddButtonClicked);
     connect(_ui->removeButton, &QToolButton::clicked, this, &FilterWidget::removeCurrentFilter);
     auto action = ActionRegistry::get().action("dialog-open-filter-editor");
@@ -216,8 +216,10 @@ void FilterWidget::refreshFilters() {
 
     auto info = FilterShadow::get_filter_display_info(_object);
 
-    // Add button visible only when there is no filter.
+    // Add button visible only when there is no filter — same condition makes
+    // the header label clickable, so its cursor follows.
     _ui->addButton->setVisible(info.count == 0);
+    _ui->headerLabel->setCursor(info.count == 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
 
     // Remove button visible whenever a filter is present.
     _ui->removeButton->setVisible(info.count > 0);
@@ -272,28 +274,6 @@ void FilterWidget::refreshFilters() {
     }
 }
 
-void FilterWidget::onGalleryButtonClicked() {
-    if (!_object) return;
-
-    if (!_galleryPopup) {
-        _galleryPopup = new PopupMenu(this);
-        _filterGallery = new FilterGallery();
-        _filterGallery->setFixedSize(640, 460);
-        _galleryPopup->setContent(_filterGallery);
-
-        auto applyGalleryEffect = [this](const QString& id) {
-            if (_galleryPopup) {
-                _galleryPopup->hide();
-            }
-            applyEffect(id);
-        };
-        connect(_filterGallery, &FilterGallery::itemActivated, this, applyGalleryEffect);
-        connect(_filterGallery, &FilterGallery::actionRequested, this, applyGalleryEffect);
-    }
-
-    // _galleryPopup->showLeftOfWidget(_ui->galleryButton);
-}
-
 void FilterWidget::onAddButtonClicked() {
     if (!_object) return;
 
@@ -305,18 +285,99 @@ void FilterWidget::onAddButtonClicked() {
         contentLayout->setContentsMargins(0, 0, 0, 0);
         contentLayout->setSpacing(4);
 
-        _searchEdit = new QLineEdit(content);
-        _searchEdit->setPlaceholderText(QString::fromUtf8(_("Search...")));
-        contentLayout->addWidget(_searchEdit);
+        // Quick-apply tiles: Blur and Shadow — same tile styling as the
+        // toolbar operation popups (class "tile-popup" in styles.qss).
+        auto tiles = new QWidget(content);
+        tiles->setProperty("class", "tile-popup");
+        auto tilesLayout = new QHBoxLayout(tiles);
+        tilesLayout->setContentsMargins(0, 0, 0, 0);
+        tilesLayout->setSpacing(0);
 
-        _addList = new QTreeWidget(content);
+        auto makeTile = [](const QString& label, const QString& icon, QWidget* parent) {
+            auto button = new QToolButton(parent);
+            button->setText(label);
+            button->setIcon(QIcon(":/icons/" + icon));
+            button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+            button->setIconSize(QSize(24, 24));
+            button->setAutoRaise(true);
+            button->setFocusPolicy(Qt::NoFocus);
+            button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            return button;
+        };
+
+        auto blurTile = makeTile(QString::fromUtf8(_("Blur")), "filter-blur", tiles);
+        auto shadowTile = makeTile(QString::fromUtf8(_("Shadow")), "feDropShadow-icon", tiles);
+        tilesLayout->addWidget(blurTile);
+        tilesLayout->addWidget(shadowTile);
+        // Uniform tile size — match the toolbar tile popups
+        tiles->ensurePolished();
+        int tileWidth = std::max(blurTile->sizeHint().width(), shadowTile->sizeHint().width());
+        blurTile->setMinimumWidth(tileWidth);
+        shadowTile->setMinimumWidth(tileWidth);
+        contentLayout->addWidget(tiles);
+
+        // The popup hides under the cursor, so tiles never get a Leave event
+        // and their autoRaise hover state sticks — clear it on hide or a used
+        // button repaints highlighted on next open.
+        connect(_addPopup, &PopupMenu::popupHidden, this, [blurTile, shadowTile] {
+            for (auto tile : {blurTile, shadowTile}) {
+                tile->setAttribute(Qt::WA_UnderMouse, false);
+                tile->setDown(false);
+                tile->update();
+            }
+        });
+
+        connect(blurTile, &QToolButton::clicked, this, [this] {
+            auto spitem = cast<SPItem>(_object);
+            if (!spitem) return;
+            applyFilterAndUndo(spitem, _update, [&] { Linea::add_filter_to_item(spitem, Filters::NR_FILTER_GAUSSIANBLUR); });
+            _addPopup->hide();
+            refreshFilters();
+        });
+        connect(shadowTile, &QToolButton::clicked, this, [this] {
+            auto spitem = cast<SPItem>(_object);
+            if (!spitem) return;
+            // Apply directly with default parameters — the panel exposes all
+            // of them for live editing right after.
+            if (auto effect = lookupEffect("org.inkscape.effect.filter.ColorDropShadow")) {
+                applyFilterAndUndo(spitem, _update, [&] { effect->apply_filter(spitem); });
+            }
+            _addPopup->hide();
+            refreshFilters();
+        });
+
+        // "More..." expander reveals the full searchable filter tree.
+        auto moreExpander = new Expander(QString::fromUtf8(_("More...")), content);
+        contentLayout->addWidget(moreExpander);
+
+        auto moreContainer = new QWidget(content);
+        auto moreLayout = new QVBoxLayout(moreContainer);
+        moreLayout->setContentsMargins(0, 0, 0, 0);
+        moreLayout->setSpacing(4);
+
+        _searchEdit = new QLineEdit(moreContainer);
+        _searchEdit->setPlaceholderText(QString::fromUtf8(_("Search...")));
+        moreLayout->addWidget(_searchEdit);
+
+        _addList = new QTreeWidget(moreContainer);
         _addList->setFixedSize(240, 280);
         _addList->setHeaderHidden(true);
         _addList->setRootIsDecorated(true);
         _addList->setExpandsOnDoubleClick(false);
         _addList->setUniformRowHeights(true);
         _addList->setFocusPolicy(Qt::NoFocus); // keep focus on the search edit
-        contentLayout->addWidget(_addList);
+        moreLayout->addWidget(_addList);
+
+        auto galleryButton = new QPushButton(QIcon(":/icons/color-filters"), QString::fromUtf8(_("Filter gallery")), moreContainer);
+        galleryButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+        moreLayout->addWidget(galleryButton, 0, Qt::AlignHCenter);
+        connect(galleryButton, &QPushButton::clicked, this, [this] {
+            _addPopup->hide();
+            ActionRegistry::get().action("dialog-open-filter-gallery")->trigger();
+        });
+
+        contentLayout->addWidget(moreContainer);
+        setupCollapsibleSection(moreExpander, {moreContainer}, "/filter-widget/more_expanded");
 
         connect(_searchEdit, &QLineEdit::textChanged, this, &FilterWidget::onSearchChanged);
 
@@ -340,9 +401,11 @@ void FilterWidget::onAddButtonClicked() {
         populateAddPopup();
     }
 
-    _addPopup->showLeftOfWidget(_ui->addButton);
+    _addPopup->showBelowWidget(_ui->addButton);
     _searchEdit->clear();
-    _searchEdit->setFocus();
+    if (_searchEdit->isVisible()) {
+        _searchEdit->setFocus();
+    }
 }
 
 void FilterWidget::populateAddPopup() {
@@ -463,9 +526,6 @@ void FilterWidget::applyEffect(const QString& id) {
         if (_addPopup) {
             _addPopup->hide();
         }
-        if (_galleryPopup) {
-            _galleryPopup->hide();
-        }
         effect->prefs(_desktop);
         refreshFilters();
         return;
@@ -502,7 +562,9 @@ void FilterWidget::onFilterButtonClicked() {
 bool FilterWidget::eventFilter(QObject* watched, QEvent* event) {
     if (watched == _ui->headerLabel && event->type() == QEvent::MouseButtonRelease) {
         auto mouseEvent = static_cast<QMouseEvent*>(event);
-        if (mouseEvent->button() == Qt::LeftButton) {
+        // Same condition as the add button's visibility: only when no filter
+        // is assigned yet.
+        if (mouseEvent->button() == Qt::LeftButton && FilterShadow::get_filter_display_info(_object).count == 0) {
             onAddButtonClicked();
             return true;
         }

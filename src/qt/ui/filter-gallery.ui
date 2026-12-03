@@ -6,10 +6,10 @@
       <rect><x>0</x><y>0</y><width>640</width><height>480</height></rect>
     </property>
     <layout class="QGridLayout" name="mainLayout" columnstretch="1,0,0,0" rowstretch="0,1">
-      <property name="leftMargin"><number>0</number></property>
-      <property name="topMargin"><number>0</number></property>
-      <property name="rightMargin"><number>0</number></property>
-      <property name="bottomMargin"><number>0</number></property>
+      <property name="leftMargin"><number>8</number></property>
+      <property name="topMargin"><number>8</number></property>
+      <property name="rightMargin"><number>8</number></property>
+      <property name="bottomMargin"><number>8</number></property>
       <property name="horizontalSpacing"><number>4</number></property>
       <property name="verticalSpacing"><number>4</number></property>
       <item row="0" column="0">

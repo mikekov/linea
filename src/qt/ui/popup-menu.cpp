@@ -157,6 +157,13 @@ bool PopupMenu::eventFilter(QObject* watched, QEvent* event) {
     }
     if (event->type() == QEvent::LayoutRequest && _content && !_resizable) {
         adjustSize();
+        // Content may have grown since the popup was positioned (e.g. an
+        // expander inside it) — re-clamp so nothing ends up off-screen.
+        if (isVisible()) {
+            QPoint pos = this->pos();
+            ensurePopupOnScreen(pos, size());
+            move(pos);
+        }
     }
     return QWidget::eventFilter(watched, event);
 }
