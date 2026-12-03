@@ -358,8 +358,7 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
 
     strip.isExpanded = setupCollapsibleSection(
         strip.toggleBtn,
-        isFill ? std::vector{strip.selectorContainer}
-               : std::vector{strip.selectorContainer, _ui->strokeOptionsContainer},
+        {strip.selectorContainer},
         isFill ? "/style-panel/fill_paint_expanded" : "/style-panel/stroke_paint_expanded");
 
     // auto typeLabel = isFill ? _ui->fillSelectorLabel : _ui->strokePaintTypeLabel;
@@ -419,15 +418,16 @@ void StylePanel::setupStrokeWidgets() {
     _ui->fillOptionsBtn->setMenu(_fillRuleMenu);
     _ui->fillOptionsBtn->setPopupMode(QToolButton::InstantPopup);
 
-    // Stroke options share the stroke section's expanded state — the stroke
-    // expander animates selectorContainer and strokeOptionsContainer together.
-    _isStrokeOptionsExpanded = _stroke.isExpanded;
+    // Stroke options are their own collapsible section under strokeOptionsExpander
+    _isStrokeOptionsExpanded = setupCollapsibleSection(
+        _ui->strokeOptionsExpander, {_ui->strokeOptionsContainer},
+        "/style-panel/stroke_options_expanded");
 
     // Popup button and inline section are mutually exclusive: hide the button
     // while the section is expanded. This handler runs after the section
     // controller's, so the expanded flag is already updated.
     _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded());
-    connect(_ui->strokeExpander, &Expander::clicked, this, [this]() {
+    connect(_ui->strokeOptionsExpander, &Expander::clicked, this, [this]() {
         _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded());
     });
 
@@ -445,7 +445,7 @@ void StylePanel::setupStrokeWidgets() {
     });
 
     // Track stroke widgets for show/hide
-    _strokeWidgets = {_ui->weightLabel, _ui->strokeWidth, _ui->unitPlaceholder };
+    _strokeWidgets = {_ui->weightLabel, _ui->strokeWidth, _ui->unitPlaceholder, _ui->strokeOptionsExpander };
 }
 
 // --- Public API ---

@@ -127,7 +127,7 @@
       </item>
 
       <!-- Row 6: Cap label -->
-      <item row="6" column="0" colspan="1">
+      <item row="6" column="0" colspan="2">
         <widget class="QLabel" name="capLabel">
           <property name="text">
             <string>Dash Cap</string>
@@ -149,7 +149,7 @@
         </widget>
       </item> -->
       <!-- Row 7: Cap controls -->
-      <item row="7" column="0" colspan="1">
+      <item row="7" column="0" colspan="2">
         <widget class="Linea::UI::RadioToggle" name="capToggle">
           <property name="buttonIcons" stdset="0">
             <stringlist>
