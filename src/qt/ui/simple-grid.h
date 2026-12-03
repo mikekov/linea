@@ -55,6 +55,8 @@ public:
     void setCellCount(std::size_t count);
     // should cells be selectable?
     void setSelectable(bool isSelectable);
+    // enable/disable hover tracking
+    void setHoverEnabled(bool enabled);
     // add or remove a frame around the grid
     void setHasFrame(bool frame = true);
     // repaint the entire grid after cells have changed
@@ -121,6 +123,8 @@ private:
         SimpleGridViewport(SimpleGrid* parent);
         void paintEvent(QPaintEvent* event) override;
         bool event(QEvent* event) override;
+        void mouseMoveEvent(QMouseEvent* event) override;
+        void leaveEvent(QEvent* event) override;
 
     private:
         SimpleGrid* _grid;
@@ -137,6 +141,7 @@ private:
     void moveSel(int deltaRows, int deltaCols);
     void moveSelTo(int cell);
     void selectCell(int index);
+    void setHoveredCell(int index);
     void openCell(int index);
     void scrollTo(int cell);
     void updateScrollBarPolicy();
@@ -151,6 +156,7 @@ private:
     bool _hasFrame = false;
     std::size_t _cellCount = 0; // requested number of cells in a grid
     int _selectedCell = -1;
+    int _hoveredCell = -1;
     int _pendingScroll = -1;    // cell index to scroll to once layout is valid
     // layout
     Size _colsRows;    // size of grid in columns and rows
@@ -160,6 +166,7 @@ private:
     bool _layoutValid = false;
     bool _stretchCells = true;
     bool _selectable = true;
+    bool _hoverEnabled = true;
     bool _sizeToContents = false;
     bool _singleLine = false;
     bool _scrollBarSuppressed = false;

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="LineaCaps"
+   version="2.0"
+   sodipodi:docname="caps.svg"
+   inkscape:version="1.5-dev-linea (b420bd9, 2026-12-02, custom)"
+   width="300"
+   height="400"
+   standalone="no"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview-markers"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     showgrid="false"
+     inkscape:zoom="3.439909603"
+     inkscape:cx="50.43737192"
+     inkscape:cy="106.9795554"
+     inkscape:window-width="1512"
+     inkscape:window-height="916"
+     inkscape:window-x="54"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="showcase"
+     inkscape:snap-center="true"
+     inkscape:snap-intersection-paths="true"
+     inkscape:object-paths="true"
+     inkscape:snap-midpoints="true"
+     inkscape:snap-smooth-nodes="true"
+     width="301px"
+     inkscape:showpageshadow="false"
+     height="600px"
+     inkscape:blackoutopacity="0.0"
+     showguides="true"
+     inkscape:deskcolor="#d1d1d1" />
+  <defs id="defs">
+    <marker
+       markerWidth="0.525"
+       markerHeight="1"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       id="CapTriangle"
+       viewBox="0 0 0.525 1"
+       inkscape:stockid="Triangle cap"
+       style="overflow:visible"
+       preserveAspectRatio="xMidYMid">
+      <path
+         style="fill:context-stroke;stroke-linecap:butt"
+         d="M 0,-1 1,0 0,1 -0.05,0 Z"
+         sodipodi:nodetypes="sssssscsss"
+         transform="scale(0.5)"
+         id="path1" />
+    </marker>
+    <marker
+       markerWidth="1.05"
+       markerHeight="1"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       id="CapRibbon1"
+       viewBox="0 0 1.05 1"
+       inkscape:stockid="Ribbon cap"
+       style="overflow:visible"
+       preserveAspectRatio="xMidYMid">
+      <path
+         style="fill:context-stroke;stroke-linecap:butt"
+         d="M 0,-1 H 2 L 1,0 2,1 H 0 L -0.1,0 Z"
+         sodipodi:nodetypes="sssssscsss"
+         transform="scale(0.5)"
+         id="path2" />
+    </marker>
+    <marker
+       markerWidth="1.05"
+       markerHeight="1"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       id="CapRibbon2"
+       viewBox="0 0 1.05 1"
+       inkscape:stockid="Ribbon cap, rounded"
+       style="overflow:visible"
+       preserveAspectRatio="xMidYMid">
+      <path
+         style="fill:context-stroke;stroke-linecap:butt"
+         d="M 0,-1 H 2 A 1.11,1.11 90 0 0 2,1 H 0 L -0.1,0 Z"
+         sodipodi:nodetypes="sssssscsss"
+         transform="scale(0.5)"
+         id="path3" />
+    </marker>
+    <marker
+       markerWidth="0.63628411"
+       markerHeight="1"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       id="CapButt"
+       viewBox="0 0 0.63628413 1"
+       inkscape:stockid="Butt cap"
+       style="overflow:visible"
+       preserveAspectRatio="xMidYMid">
+      <path
+         style="fill:context-stroke;stroke-linecap:butt"
+         d="M 0,-1 H 0.585 C 1.107,-1 1.369,-0.369 1,0 1.369,0.369 1.107,1 0.585,1 H 0 L -0.1,0 Z"
+         sodipodi:nodetypes="sssssscsss"
+         transform="scale(0.5)"
+         id="path4" />
+    </marker>
+    <marker
+       markerWidth="1.05"
+       markerHeight="2"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       id="SerifCap"
+       viewBox="0 0 1.05 2"
+       inkscape:stockid="Serif cap"
+       style="overflow:visible"
+       preserveAspectRatio="xMidYMid">
+      <path
+         id="path104971"
+         style="fill:context-stroke;stroke-linecap:butt"
+         d="M 0,-1 H 0.585 C 1.33,-1 1.7,-1.6 2,-2 V 2 C 1.7,1.6 1.33,1 0.585,1 H 0 L -0.1,0 Z"
+         sodipodi:nodetypes="sssssscsss"
+         transform="scale(0.5)" />
+    </marker>
+    <!--END-->
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     id="showcase">
+    <path
+       style="fill:none;stroke:#000000;stroke-width:4.50434;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker-start:url(#CapTriangle);marker-end:url(#CapTriangle);paint-order:fill markers stroke;stop-color:#1c1c1c"
+       d="m 10.16905,25 h 32.5 H 76"
+       sodipodi:nodetypes="ccc"
+       id="path184149" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:4.50434;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker-start:url(#CapRibbon1);marker-end:url(#CapRibbon1);paint-order:fill markers stroke;stop-color:#1c1c1c"
+       d="m 10.16905,38.6118 h 32.5 H 76"
+       sodipodi:nodetypes="ccc"
+       id="path184151" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:4.50434;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker-start:url(#CapRibbon2);marker-end:url(#CapRibbon2);paint-order:fill markers stroke;stop-color:#1c1c1c"
+       d="m 10.16905,50 h 32.5 H 76"
+       sodipodi:nodetypes="ccc"
+       id="path184153" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:4.50434;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker-start:url(#CapButt);marker-end:url(#CapButt);paint-order:fill markers stroke;stop-color:#1c1c1c"
+       d="m 10.16905,65 h 32.5 H 76"
+       sodipodi:nodetypes="ccc"
+       id="path184155" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:4.50434;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker-start:url(#SerifCap);marker-end:url(#SerifCap);paint-order:fill markers stroke;stop-color:#1c1c1c"
+       d="m 10.16905,80 h 32.5 H 76"
+       sodipodi:nodetypes="ccc"
+       id="path184157" />
+    <text
+       xml:space="preserve"
+       style="font-size:7.56225px;line-height:1.25;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#4d4d4d;stroke-width:1"
+       x="33.53827"
+       y="9.6152534"
+       id="text3261"><tspan
+         sodipodi:role="line"
+         id="tspan3259"
+         x="33.53827"
+         y="9.6152534"
+         style="fill:#4d4d4d;stroke-width:1">Caps</tspan></text>
+  </g>
+</svg>

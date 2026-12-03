@@ -167,6 +167,23 @@ bool SimpleGrid::SimpleGridViewport::event(QEvent* event) {
     return QWidget::event(event);
 }
 
+void SimpleGrid::SimpleGridViewport::mouseMoveEvent(QMouseEvent* event) {
+    if (_grid->_hoverEnabled) {
+        // getCellIndex expects coordinates in scroll-area space; map the cursor's
+        // global position there rather than relying on this widget's coordinate system
+        auto pos = _grid->_scrollArea->mapFromGlobal(event->globalPosition().toPoint());
+        _grid->setHoveredCell(_grid->getCellIndex(pos.x(), pos.y()));
+    }
+    QWidget::mouseMoveEvent(event);
+}
+
+void SimpleGrid::SimpleGridViewport::leaveEvent(QEvent* event) {
+    if (_grid->_hoverEnabled) {
+        _grid->setHoveredCell(-1);
+    }
+    QWidget::leaveEvent(event);
+}
+
 void SimpleGrid::setCellSize(int width, int height) {
     auto size = Size{width, height};
     if (_cellSize != size) {
@@ -198,6 +215,7 @@ void SimpleGrid::setCellStretch(bool stretch) {
 
 void SimpleGrid::setCellCount(std::size_t count) {
     _selectedCell = -1;
+    _hoveredCell = -1;
     if (count == 0) {
         // reset offset
         _scrollArea->verticalScrollBar()->setValue(0);
@@ -479,6 +497,23 @@ int SimpleGrid::selectedCell() const {
     return _selectedCell;
 }
 
+void SimpleGrid::setHoveredCell(int index) {
+    if (index == _hoveredCell) return;
+
+    _hoveredCell = index;
+    _viewport->update();
+}
+
+void SimpleGrid::setHoverEnabled(bool enabled) {
+    if (_hoverEnabled == enabled) return;
+
+    _hoverEnabled = enabled;
+    if (!enabled) {
+        _hoveredCell = -1;
+        _viewport->update();
+    }
+}
+
 void SimpleGrid::selectCell(int index) {
     _selectedCell = index;
     scrollTo(index);
@@ -578,6 +613,13 @@ void SimpleGrid::drawContent(QPainter* painter, int width, int height) {
             auto [x, pitch] = calcCellPos(col);
             int y = row * _cellPitch.y();
             auto rect = Geom::IntRect::from_xywh(x, y, pitch - _gap.x(), _cellSize.y());
+
+            // hover tint under the cell, same treatment as VirtualTreeList rows
+            if (index == _hoveredCell && index != _selectedCell) {
+                auto color = palette().highlight().color();
+                color.setAlphaF(color.alphaF() * 0.30);
+                painter->fillRect(QRect(rect.left(), rect.top(), rect.width(), rect.height()), color);
+            }
 
             if (_drawFunc) {
                 _drawFunc(painter, index, rect, _selectable && index == _selectedCell);

@@ -87,20 +87,11 @@ static std::unique_ptr<SPDocument> load_paint_doc(char const *basename, Inkscape
 // take the dir to look in, and the file to check for, and cache
 // against that, rather than the existing copy/paste code seen here.
 
-static SPObject *sp_marker_load_from_svg(char const *name, SPDocument *current_doc)
-{
-    if (!current_doc) {
-        return nullptr;
-    }
-
-    // Try to load from document.
-    auto const doc = Inkscape::Util::cache_static_doc([] { return load_paint_doc("markers.svg", Inkscape::IO::Resource::MARKERS); });
-    if (!doc) {
-        return nullptr;
-    }
+static SPObject* copy_marker_to_doc(SPDocument* library_doc, const char* name, SPDocument* current_doc) {
+    if (!library_doc) return nullptr;
 
     // Get the object we want.
-    auto obj = doc->getObjectById(name);
+    auto obj = library_doc->getObjectById(name);
     if (!is<SPMarker>(obj)) {
         return nullptr;
     }
@@ -113,6 +104,24 @@ static SPObject *sp_marker_load_from_svg(char const *name, SPDocument *current_d
     Inkscape::GC::release(repr);
 
     return copied;
+}
+
+static SPObject* sp_marker_load_from_svg(const char* name, SPDocument* current_doc) {
+    if (!current_doc) return nullptr;
+
+    // Try to load from document.
+    // Marker ids are unique across the stock libraries, so the first hit wins.
+    // Note: each cache_static_doc call site caches independently, so the
+    // libraries must be loaded through separate call sites, not a loop.
+    const auto doc =
+        Inkscape::Util::cache_static_doc([] { return load_paint_doc("markers.svg", Inkscape::IO::Resource::MARKERS); });
+    if (auto copied = copy_marker_to_doc(doc, name, current_doc)) {
+        return copied;
+    }
+
+    const auto caps =
+        Inkscape::Util::cache_static_doc([] { return load_paint_doc("caps.svg", Inkscape::IO::Resource::MARKERS); });
+    return copy_marker_to_doc(caps, name, current_doc);
 }
 
 // return pattern or hatch object, if found

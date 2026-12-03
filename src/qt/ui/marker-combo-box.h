@@ -7,11 +7,12 @@
 #ifndef LINEA_UI_MARKER_COMBO_BOX_H
 #define LINEA_UI_MARKER_COMBO_BOX_H
 
+#include <QWidget>
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-#include <QWidget>
 #include <sigc++/scoped_connection.h>
 
 #include "ui/operation-blocker.h"
@@ -69,20 +70,25 @@ private:
         std::string id;
         std::string label;
         bool stock = false;
-        bool history = false;
+    };
+
+    // a grid widget plus the items it displays
+    struct MarkerGridView {
+        SimpleGrid* grid = nullptr;
+        QWidget* label = nullptr;
+        std::vector<MarkerItem> items;
     };
 
     void construct();
-    void setupIcons();
     void connectSignals();
     void buildPopup();
+    void setupMarkerGrid(MarkerGridView* view);
 
     // Marker list management
     void initMarkerList();
-    void markerListFromDoc(SPDocument* source, bool history);
     std::vector<SPMarker*> getMarkerList(SPDocument* source);
-    void addMarkers(const std::vector<SPMarker*>& markers, SPDocument* source, bool history);
-    void rebuildStore();
+    std::vector<MarkerItem> loadMarkerItems(SPDocument* source, bool stock);
+    void rebuildGrids();
 
     // UI update
     void updateButtonPreview();
@@ -96,11 +102,14 @@ private:
     const MarkerItem* getSelectedItem() const;
     SPMarker* getCurrentMarker() const;
     SPMarker* getActiveDocumentMarker();
-    int findMarkerIndex(SPMarker* marker) const;
-    void selectMarkerAt(int index);
+    void syncGridSelection(SPMarker* marker);
+
+    std::array<MarkerGridView*, 3> allViews() { return {&_docView, &_capView, &_stockView}; }
+    std::array<const MarkerGridView*, 3> allViews() const { return {&_docView, &_capView, &_stockView}; }
 
     // Rendering
-    QImage renderMarker(SPMarker* marker, int width, int height, double scale = 1.5, std::optional<uint32_t> checkerboard = {});
+    QImage renderMarker(SPMarker* marker, int width, int height, double scale = 1.5,
+                        std::optional<uint32_t> checkerboard = {});
     QImage renderNoMarker(int width, int height);
 
     // Marker modification
@@ -113,9 +122,9 @@ private:
     SPDocument* _document = nullptr;
     std::string _currentMarkerId;
     std::unique_ptr<SPDocument> _sandbox;
-    std::vector<MarkerItem> _stockItems;
-    std::vector<MarkerItem> _historyItems;
-    std::vector<MarkerItem> _allItems; // combined: history + stock
+    MarkerGridView _docView;   // markers defined in the current document
+    MarkerGridView _capView;   // stock markers from caps.svg
+    MarkerGridView _stockView; // stock markers from markers.svg
     bool _scaleLinked = true;
     bool _isUpToDate = false;
 
@@ -123,7 +132,7 @@ private:
     std::unique_ptr<Ui::MarkerPopup> _popupUi;
     QPushButton* _button = nullptr;
     PopupMenu* _popup = nullptr;
-    SimpleGrid* _markerGrid = nullptr;
+    PopupMenu* _opacityPopup = nullptr;
     QWidget* _popupContent = nullptr;
     OperationBlocker _update;
 

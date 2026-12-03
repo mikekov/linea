@@ -120,6 +120,18 @@ UI code — widgets, panels, dialogs, everything under `src/qt/` and `src/ui/` �
 - When a value crosses the UI boundary and the UI needs both the machine form and the display form, pass a struct carrying both — never make the UI recover one from the other.
 - Low-level mechanisms (repr nodes, watchers, XML details) are wrapped behind model abstractions before UI ever sees them. Do not forward raw handles "temporarily".
 
+### No partial implementations — the referenced pattern is the spec
+
+> **THIS IS A HARD, NON-NEGOTIABLE RULE.**
+
+When implementing or porting a mechanism, API, widget behavior, or feature that references or mirrors an existing implementation, carry over the **complete** design: the full public surface (methods, toggles, flags), internal state handling (resets, edge cases, event wiring), and behavior — not just the pieces the immediate call site needs.
+
+- "Nothing calls this yet", "YAGNI", "we can add it later", or "the current user doesn't need it" are **never** reasons to omit part of an established mechanism. The referenced implementation is the specification.
+- Do not decide unilaterally that some part of the design is unnecessary. If a piece genuinely looks redundant or wrong for the target, implement it anyway and **then** flag it as a question, or ask before implementing.
+- Omitting a piece silently and mentioning it only when caught is corner-cutting — the single most unacceptable shortcut in this workspace.
+- When proposing a leaner design, present it as an explicit choice for the user *before* implementing; never substitute the reduced version on your own judgment.
+- This applies symmetrically: don't add unrequested functionality either — implement exactly the mechanism described or referenced, in full.
+
 ### Always use `auto`, never `auto*`
 
 When the right-hand side of a declaration is a pointer (`new`, `cast<>`, `static_cast<T*>`, `getFirstStop()`, any pointer-returning call), write `auto`, **not** `auto*`.

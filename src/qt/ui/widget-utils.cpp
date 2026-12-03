@@ -504,6 +504,11 @@ public:
         _containers.reserve(containers.size());
         for (auto container : containers) {
             _containers.push_back(container);
+            // remember declared height constraints — the animation drives
+            // heights via setFixedHeight, so the originals must be restored
+            // afterwards or they would be silently lost
+            _minHeights.push_back(container ? container->minimumHeight() : 0);
+            _maxHeights.push_back(container ? container->maximumHeight() : QWIDGETSIZE_MAX);
         }
 
         _expanded =
@@ -527,23 +532,59 @@ public:
         });
 
         connect(_animation, &QVariantAnimation::finished, this, [this]() {
-            for (auto container : _containers) {
+            for (int i = 0; i < static_cast<int>(_containers.size()); ++i) {
+                auto container = _containers[i];
                 if (!container) continue;
                 if (!_expanded) {
                     container->setVisible(false);
                 }
-                container->setMinimumHeight(0);
-                container->setMaximumHeight(QWIDGETSIZE_MAX);
+                container->setMinimumHeight(_minHeights[i]);
+                container->setMaximumHeight(_maxHeights[i]);
             }
             settleLayout();
         });
 
         connect(_toggleBtn, &Expander::clicked, this, [this]() { toggle(); });
+
+        // Re-read the persisted state when the expander is shown — controllers
+        // seed once at construction, and sections sharing a prefs path (e.g.
+        // identical popups) drift when a sibling toggles. Show arrives before
+        // the first paint, so the popup is never presented in a stale state.
+        _toggleBtn->installEventFilter(this);
     }
 
     bool isExpanded() const { return _expanded; }
 
+    // Re-read the persisted state and apply it instantly (no animation)
+    void resync() {
+        if (_prefsPath.empty()) return;
+        applyExpanded(Inkscape::Preferences::get()->getBool(_prefsPath, _expanded));
+    }
+
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (watched == _toggleBtn && event->type() == QEvent::Show) {
+            resync();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+
 private:
+    void applyExpanded(bool expanded) {
+        if (_expanded == expanded) return;
+        _expanded = expanded;
+        updateToggle();
+        _animation->stop();
+        for (int i = 0; i < static_cast<int>(_containers.size()); ++i) {
+            auto container = _containers[i];
+            if (!container) continue;
+            container->setMinimumHeight(_minHeights[i]);
+            container->setMaximumHeight(_maxHeights[i]);
+            container->setVisible(_expanded);
+        }
+        settleLayout();
+    }
+
     QWidget* firstContainer() const {
         for (auto container : _containers) {
             if (container) return container;
@@ -601,6 +642,8 @@ private:
 
     QPointer<Expander> _toggleBtn;
     std::vector<QPointer<QWidget>> _containers;
+    std::vector<int> _minHeights;   // declared constraints, restored after animation/resync
+    std::vector<int> _maxHeights;
     std::vector<int> _startHeights;
     std::vector<int> _endHeights;
     std::string _prefsPath;
