@@ -10,6 +10,7 @@
 
 #include <functional>
 #include "document.h"
+#include "io/resource.h"
 #include "object/sp-item.h"
 #include "object/sp-item-group.h"
 #include "object/sp-linear-gradient.h"
@@ -247,6 +248,41 @@ std::pair<std::vector<double>, double> getDashFromStyle(SPStyle* style) {
     }
 
     return {std::move(ret), offset};
+}
+
+// Load the stock dash patterns shipped in share/dashes/dashes.xml.
+// Each <dash> element carries a style attribute whose stroke-dasharray
+// becomes one pattern; "none" yields an empty pattern (solid line).
+std::vector<std::vector<double>> load_dash_patterns() {
+    static std::vector<std::vector<double>> patterns;
+
+    if (!patterns.empty()) {
+        return patterns;
+    }
+
+    const auto filename = Inkscape::IO::Resource::get_path_string(
+        Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::DASHES, "dashes.xml");
+    auto doc = sp_repr_read_file(filename.c_str(), nullptr);
+    if (!doc) {
+        return patterns;
+    }
+
+    for (auto dash = doc->root()->firstChild(); dash; dash = dash->next()) {
+        if (strcmp(dash->name(), "dash") != 0) {
+            continue;
+        }
+        // SPStyle::read processes the node's "style" attribute, the same
+        // attribute readFromPrefs pulled out of the /palette/dashes groups
+        SPStyle style;
+        style.read(nullptr, dash);
+        std::vector<double> pattern;
+        for (auto const& v : style.stroke_dasharray.values) {
+            pattern.push_back(v.value);
+        }
+        patterns.emplace_back(std::move(pattern));
+    }
+    Inkscape::GC::release(doc);
+    return patterns;
 }
 
 /**

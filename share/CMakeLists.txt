@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 add_subdirectory(attributes)
 add_subdirectory(branding)
+add_subdirectory(dashes)
 add_subdirectory(examples)
 add_subdirectory(filters)
 add_subdirectory(fonts)

@@ -82,6 +82,7 @@ gchar *_get_path(Domain domain, Type type, char const *filename, char const *ext
         case USER: {
             switch (type) {
                 case ATTRIBUTES: name = "attributes"; break;
+                case DASHES: name = "dashes"; break;
                 case DOCS: name = "doc"; break;
                 case EXAMPLES: name = "examples"; break;
                 case EXTENSIONS: name = "extensions"; envor = "INKSCAPE_EXTENSIONS_DIR"; break;

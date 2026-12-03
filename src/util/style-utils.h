@@ -199,6 +199,10 @@ SPObject* getMarkerObj(const char* n, SPDocument* doc);
 
 std::pair<std::vector<double>, double> getDashFromStyle(SPStyle* style);
 
+// Load the stock dash patterns shipped in share/dashes/dashes.xml;
+// each <dash> element's stroke-dasharray becomes one pattern.
+std::vector<std::vector<double>> load_dash_patterns();
+
 void set_scaled_dash(SPCSSAttr* css, int ndash, const double *dash, double offset, double scale);
 
 double calc_scale_line_width(double width_typed, const SPItem* item, const ::Inkscape::Util::Unit* unit);

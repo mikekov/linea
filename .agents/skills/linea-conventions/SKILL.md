@@ -132,6 +132,20 @@ When implementing or porting a mechanism, API, widget behavior, or feature that 
 - When proposing a leaner design, present it as an explicit choice for the user *before* implementing; never substitute the reduced version on your own judgment.
 - This applies symmetrically: don't add unrequested functionality either — implement exactly the mechanism described or referenced, in full.
 
+### Answer questions from verified facts only — no theorizing
+
+> **THIS IS A HARD, NON-NEGOTIABLE RULE.**
+
+When the user asks a factual question — "where does X come from", "why is Y happening", "what sets this size/value/behavior" — the answer must be built **only** from things you actually read, traced, or measured in the code and data. A plausible-sounding mechanism you did not verify is not an answer; it is a guess presented as fact, and it is the single most unacceptable answer style in this workspace.
+
+- **Trace before you assert.** Read the actual code path end to end — the function, its callers, the values it consumes — and point at concrete lines. If you haven't followed the chain, you don't have the answer yet.
+- **Distinguish fact from hypothesis.** If part of the answer is unverified, label it explicitly ("I haven't confirmed this part") and verify it before presenting the whole explanation. Never blend a guess into a factual-sounding explanation.
+- **Measure when the claim is quantitative.** Sizes, coordinates, counts, file contents — check the real value (inspect the widget tree, read the generated file, decode the artifact) instead of reasoning about what it "should" be.
+- **If a theory was wrong, say so and drop it.** Do not patch a failed theory with a new unverified one — go back to the code.
+- **"I don't know yet" is a valid intermediate answer** — followed by the verification you run to find out. It is never acceptable to substitute a theory because the verification seemed tedious.
+
+This applies to questions and to bug reports alike: reproduce/trace first, fix second. An edit based on an unverified theory about the cause is a violation even if it happens to work.
+
 ### Always use `auto`, never `auto*`
 
 When the right-hand side of a declaration is a pointer (`new`, `cast<>`, `static_cast<T*>`, `getFirstStop()`, any pointer-returning call), write `auto`, **not** `auto*`.

@@ -47,7 +47,7 @@ class DashSelector : public QWidget {
     Q_OBJECT
 
 public:
-    explicit DashSelector(bool compact = false, QWidget* parent = nullptr);
+    explicit DashSelector(QWidget* parent = nullptr);
     ~DashSelector() override;
 
     /// Set the current dash pattern and offset (combined setter)
@@ -74,15 +74,18 @@ Q_SIGNALS:
 
 protected:
     void paintEvent(QPaintEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
-    void construct(bool compact);
+    void construct();
     void buildPopupMenu();
     void createPatternGrid();
+    void applyPatternIndex(int index);
+    void stepPattern(int direction);
     void updateButtonDisplay();
     void onPatternItemClicked(int index);
 
-    // Load predefined dash patterns from preferences
+    // Load predefined dash patterns from the stock resource
     void loadDashPatterns();
 
     // Data
@@ -90,9 +93,11 @@ private:
     double _offset = 0.0;
     QString _placeholder;
 
-    // Predefined patterns loaded from preferences + custom at CUSTOM_POS
+    // Predefined patterns loaded from dashes.xml + custom appended last
     std::vector<std::vector<double>> _dashPatterns;
-    static constexpr int CUSTOM_POS = 2;
+    // Index of the custom pattern in _dashPatterns/_patternItems; set by
+    // createPatternGrid, -1 until then
+    int _customPos = -1;
 
     // UI from .ui file
     std::unique_ptr<Ui::DashSelectorPopup> _popupUi;
@@ -106,7 +111,6 @@ private:
     QWidget* _popupContent = nullptr;
     std::vector<DashPatternItem*> _patternItems;
 
-    bool _compact = false;
     OperationBlocker _update;
 
     friend class DashPatternItem; // For accessing _dashPatterns when drawing

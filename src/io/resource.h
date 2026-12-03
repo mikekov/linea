@@ -22,6 +22,7 @@ namespace Inkscape::IO::Resource {
 
 enum Type {
     ATTRIBUTES,
+    DASHES,
     EXAMPLES,
     EXTENSIONS,
     FONTS,

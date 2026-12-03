@@ -729,6 +729,10 @@ Linea--UI--IconComboBox:focus {
      it is still used as it doesn't enlarge the widget */
     outline: 2px solid palette(highlight);
 }
+/* dash selector button — same outline treatment as IconComboBox */
+Linea--UI--DashSelector QPushButton:focus {
+    outline: 2px solid palette(highlight);
+}
 Linea--UI--IconComboBox:pressed {
     background-color: palette(mid);
 }

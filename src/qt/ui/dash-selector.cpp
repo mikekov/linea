@@ -9,6 +9,7 @@
 
 #include <QPainter>
 #include <QMouseEvent>
+#include <QKeyEvent>
 #include <QPushButton>
 #include <QLabel>
 #include <QGridLayout>
@@ -16,9 +17,8 @@
 
 #include "drawing-area.h"
 #include "popup-menu.h"
-#include "preferences.h"
-#include "style.h"
 #include "svg/css-ostringstream.h"
+#include "util/style-utils.h"
 
 #include <numeric>
 #include <sstream>
@@ -29,28 +29,7 @@ namespace {
 
 // Default custom pattern
 const std::vector<double> DEFAULT_CUSTOM_PATTERN = {1, 2, 1, 4};
-constexpr int ITEM_WIDTH = 100;
-constexpr int ITEM_HEIGHT = 20;
-
-// Load predefined dash patterns from preferences
-std::vector<std::vector<double>> loadPredefinedPatterns() {
-    std::vector<std::vector<double>> patterns;
-
-    auto prefs = Inkscape::Preferences::get();
-    auto const dashPrefs = prefs->getAllDirs("/palette/dashes");
-
-    SPStyle style;
-    for (auto const& dashPref : dashPrefs) {
-        style.readFromPrefs(dashPref);
-        std::vector<double> pattern;
-        for (auto const& v : style.stroke_dasharray.values) {
-            pattern.push_back(v.value);
-        }
-        patterns.emplace_back(std::move(pattern));
-    }
-
-    return patterns;
-}
+constexpr int ITEM_HEIGHT = 16;
 
 // Helper to draw a dash pattern within a given rectangle
 void drawDashPattern(QPainter& p, const QRect& rect, const std::vector<double>& pattern,
@@ -126,7 +105,8 @@ public:
         , _isCustom(isCustom)
         , _label(label)
     {
-        setFixedSize(ITEM_WIDTH, ITEM_HEIGHT);
+        setFixedHeight(ITEM_HEIGHT);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setCursor(Qt::PointingHandCursor);
     }
 
@@ -138,6 +118,7 @@ public:
     }
 
     int index() const { return _index; }
+    bool isSelected() const { return _selected; }
 
 Q_SIGNALS:
     void clicked(int index);
@@ -193,18 +174,15 @@ private:
 // DashSelector
 // ---------------------------------------------------------------------------
 
-DashSelector::DashSelector(bool compact, QWidget* parent)
+DashSelector::DashSelector(QWidget* parent)
     : QWidget(parent)
-    , _compact(compact)
 {
-    construct(compact);
+    construct();
 }
 
 DashSelector::~DashSelector() = default;
 
-void DashSelector::construct(bool compact) {
-    //NOTE: 'compact' is not used
-
+void DashSelector::construct() {
     setObjectName("DashSelector");
 
     _dashButton = new QPushButton(this);
@@ -212,8 +190,13 @@ void DashSelector::construct(bool compact) {
     _dashButton->setMinimumSize(60, 24);
     _dashButton->setMaximumHeight(24);
     _dashButton->setToolTip(tr("Select dash pattern"));
+    _dashButton->setFocusPolicy(Qt::StrongFocus);
+    setFocusProxy(_dashButton);
+    _dashButton->installEventFilter(this);
     connect(_dashButton, &QPushButton::clicked, this, [this]() {
         if (_popup) {
+            // Popup tracks the button's width, like a combo box
+            _popupContent->setFixedWidth(_dashButton->width() - 25);
             _popup->showBelowWidget(_dashButton);
         }
     });
@@ -261,6 +244,7 @@ void DashSelector::buildPopupMenu() {
     createPatternGrid();
 
     _popup->setContent(_popupContent);
+    _popup->installEventFilter(this);
 }
 
 void DashSelector::createPatternGrid() {
@@ -272,34 +256,27 @@ void DashSelector::createPatternGrid() {
     // Build complete _dashPatterns list before creating items
     // This ensures indices match between _dashPatterns and _patternItems
 
-    // Insert custom pattern at CUSTOM_POS (position 2)
-    // If list is shorter than CUSTOM_POS, pad with custom patterns first
-    while (_dashPatterns.size() < static_cast<size_t>(CUSTOM_POS)) {
-        _dashPatterns.push_back(DEFAULT_CUSTOM_PATTERN);
-    }
-    _dashPatterns.insert(_dashPatterns.begin() + CUSTOM_POS, DEFAULT_CUSTOM_PATTERN);
+    // Custom pattern always sits at the end of the list
+    _customPos = static_cast<int>(_dashPatterns.size());
+    _dashPatterns.push_back(DEFAULT_CUSTOM_PATTERN);
 
     // Now create items with stable indices
     int col = 0;
     int row = 0;
     for (size_t i = 0; i < _dashPatterns.size(); ++i) {
-        bool isCustom = (static_cast<int>(i) == CUSTOM_POS);
+        bool isCustom = static_cast<int>(i) == _customPos;
         QString label = isCustom ? tr("Custom") : QString();
         auto item = new DashPatternItem(static_cast<int>(i), this, isCustom, label, placeholder);
         connect(item, &DashPatternItem::clicked, this, &DashSelector::onPatternItemClicked);
         gridLayout->addWidget(item, row, col);
         _patternItems.push_back(item);
 
-        col++;
-        if (col >= 3) {
-            col = 0;
-            row++;
-        }
+        ++row;
     }
 }
 
 void DashSelector::loadDashPatterns() {
-    _dashPatterns = loadPredefinedPatterns();
+    _dashPatterns = load_dash_patterns();
 
     // Ensure solid line (empty pattern) is always first
     if (_dashPatterns.empty() || !_dashPatterns[0].empty()) {
@@ -324,13 +301,19 @@ void DashSelector::setDashPattern(const std::vector<double>& dash, double offset
     double const delta = std::accumulate(dash.begin(), dash.end(), 0.0)
                        / (10000.0 * (dash.empty() ? 1.0 : dash.size()));
 
-    int position = CUSTOM_POS;
+    int position = _customPos;
     for (size_t i = 0; i < _dashPatterns.size(); ++i) {
         if (std::equal(dash.begin(), dash.end(), _dashPatterns[i].begin(), _dashPatterns[i].end(),
                        [=](double a, double b) { return std::abs(a - b) < delta; })) {
             position = static_cast<int>(i);
             break;
         }
+    }
+
+    // An unmatched pattern is the user's custom pattern — keep it in the
+    // custom slot so selecting "Custom" reapplies it
+    if (position == _customPos && _customPos >= 0) {
+        _dashPatterns[_customPos] = dash;
     }
 
     // Update selection visuals
@@ -384,27 +367,75 @@ QString DashSelector::formatDashPattern(const std::vector<double>& pattern) {
 void DashSelector::paintEvent(QPaintEvent*) {
 }
 
-void DashSelector::onPatternItemClicked(int index) {
-    auto scoped = _update.block();
-
+void DashSelector::applyPatternIndex(int index) {
     for (auto item : _patternItems) {
         item->setSelected(item->index() == index);
     }
 
-    if (index == CUSTOM_POS) {
-        if (_dashPattern.empty()) {
-            _dashPattern = DEFAULT_CUSTOM_PATTERN;
-        }
-    } else if (index >= 0 && static_cast<size_t>(index) < _dashPatterns.size()) {
+    // Every index has a backing pattern: _dashPatterns[_customPos] holds the
+    // stored custom pattern (DEFAULT_CUSTOM_PATTERN until the user sets one)
+    if (index >= 0 && static_cast<size_t>(index) < _dashPatterns.size()) {
         _dashPattern = _dashPatterns[index];
     }
 
     _offset = 0.0;
 
     updateButtonDisplay();
+}
 
+void DashSelector::onPatternItemClicked(int index) {
+    auto scoped = _update.block();
+    applyPatternIndex(index);
     _popup->hide();
     Q_EMIT dashChanged();
+}
+
+// Step to the previous/next pattern, driven by cursor keys. Applies
+// immediately and updates the selection highlight; the popup stays as is.
+void DashSelector::stepPattern(int direction) {
+    if (_dashPatterns.empty()) {
+        return;
+    }
+
+    int current = -1;
+    for (auto item : _patternItems) {
+        if (item->isSelected()) {
+            current = item->index();
+            break;
+        }
+    }
+
+    const int last = static_cast<int>(_dashPatterns.size()) - 1;
+    const int next = current < 0
+        ? (direction > 0 ? 0 : last)
+        : std::clamp(current + direction, 0, last);
+    if (next == current) {
+        return;
+    }
+
+    auto scoped = _update.block();
+    applyPatternIndex(next);
+    Q_EMIT dashChanged();
+}
+
+bool DashSelector::eventFilter(QObject* watched, QEvent* event) {
+    // Cursor keys change the style while the control has focus — on the
+    // button when the popup is closed, on the popup window when it is open
+    // (the pattern items are plain NoFocus widgets, so keys land there).
+    if (event->type() == QEvent::KeyPress && (watched == _dashButton || watched == _popup)) {
+        auto keyEvent = static_cast<QKeyEvent*>(event);
+        if (keyEvent->key() == Qt::Key_Up || keyEvent->key() == Qt::Key_Down) {
+            stepPattern(keyEvent->key() == Qt::Key_Up ? -1 : 1);
+            return true;
+        }
+        // Enter commits the (already applied) selection and closes the popup
+        if (watched == _popup &&
+            (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter)) {
+            _popup->hide();
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 } // namespace Linea::UI
