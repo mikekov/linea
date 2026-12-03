@@ -345,6 +345,9 @@
       <!-- Typography heading -->
       <item row="14" column="0" colspan="4">
         <widget class="Linea::UI::Expander" name="typographyExpander">
+          <property name="class" stdset="0">
+            <string>panel-expander</string>
+          </property>
           <property name="label">
             <string>Typography</string>
           </property>

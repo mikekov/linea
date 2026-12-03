@@ -53,6 +53,9 @@
       <!-- Row 4: Fill label + add/clear -->
       <item row="4" column="0" colspan="4">
         <widget class="Linea::UI::Expander" name="fillExpander">
+          <property name="class" stdset="0">
+            <string>panel-expander</string>
+          </property>
           <property name="label">
             <string>Fill</string>
           </property>
@@ -280,6 +283,9 @@
       <!-- Row 9: Stroke label + add/clear -->
       <item row="9" column="0" colspan="4">
         <widget class="Linea::UI::Expander" name="strokeExpander">
+          <property name="class" stdset="0">
+            <string>panel-expander</string>
+          </property>
           <property name="label">
             <string>Stroke</string>
           </property>

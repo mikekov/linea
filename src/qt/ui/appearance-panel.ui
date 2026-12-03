@@ -38,6 +38,9 @@
 
       <item row="12" column="0" colspan="4">
         <widget class="Linea::UI::Expander" name="appearanceExpander">
+          <property name="class" stdset="0">
+            <string>panel-expander</string>
+          </property>
           <property name="label">
             <string>Appearance</string>
           </property>

@@ -198,6 +198,12 @@ Linea--UI--Expander QToolButton:pressed {
     background-color: palette(mid);
 }
 
+/* Bold variant for panel section expanders */
+Linea--UI--Expander[class="panel-expander"] QToolButton {
+    color: palette(window-text);
+    font-weight: bold;
+}
+
 .dim-text {
     color: palette(dark);
 }
