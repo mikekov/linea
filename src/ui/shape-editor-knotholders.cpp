@@ -26,6 +26,7 @@
 #include "object/box3d.h"
 #include "object/sp-ellipse.h"
 #include "object/sp-flowtext.h"
+#include "object/sp-line.h"
 #include "object/sp-marker.h"
 #include "object/sp-offset.h"
 #include "object/sp-pattern.h"
@@ -49,6 +50,12 @@ class RectKnotHolder : public KnotHolder {
 public:
     RectKnotHolder(SPDesktop *desktop, SPItem *item);
     ~RectKnotHolder() override = default;;
+};
+
+class LineKnotHolder : public KnotHolder {
+public:
+    LineKnotHolder(SPDesktop *desktop, SPItem *item);
+    ~LineKnotHolder() override = default;;
 };
 
 class Box3DKnotHolder : public KnotHolder {
@@ -136,6 +143,8 @@ std::unique_ptr<KnotHolder> create_knot_holder(SPItem *item, SPDesktop *desktop,
 
     if (is<SPRect>(item)) {
         knotholder = std::make_unique<RectKnotHolder>(desktop, item);
+    } else if (is<SPLine>(item)) {
+        knotholder = std::make_unique<LineKnotHolder>(desktop, item);
     } else if (is<SPBox3D>(item)) {
         knotholder = std::make_unique<Box3DKnotHolder>(desktop, item);
     } else if (is<SPMarker>(item)) {
@@ -247,6 +256,22 @@ private:
 
 /* handle for position */
 class RectKnotHolderEntityCenter : public KnotHolderEntity {
+public:
+    Geom::Point knot_get() const override;
+    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+};
+
+/* handle for line start point */
+class LineKnotHolderEntityP1 : public KnotHolderEntity {
+public:
+    Geom::Point knot_get() const override;
+    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+};
+
+/* handle for line end point */
+class LineKnotHolderEntityP2 : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
     void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
@@ -673,6 +698,58 @@ RectKnotHolder::RectKnotHolder(SPDesktop *desktop, SPItem *item)
     entity.push_back(entity_wh);
     entity.push_back(entity_xy);
     entity.push_back(entity_center);
+
+    add_pattern_knotholder();
+    add_hatch_knotholder();
+}
+
+Geom::Point LineKnotHolderEntityP1::knot_get() const {
+    auto line = cast<SPLine>(item);
+    g_assert(line != nullptr);
+    return {line->x1.computed, line->y1.computed};
+}
+
+void LineKnotHolderEntityP1::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
+    auto line = cast<SPLine>(item);
+    g_assert(line != nullptr);
+
+    const auto s = snap_knot_position(p, state);
+    line->x1 = s[Geom::X];
+    line->y1 = s[Geom::Y];
+
+    line->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+}
+
+Geom::Point LineKnotHolderEntityP2::knot_get() const {
+    auto line = cast<SPLine>(item);
+    g_assert(line != nullptr);
+    return {line->x2.computed, line->y2.computed};
+}
+
+void LineKnotHolderEntityP2::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
+    auto line = cast<SPLine>(item);
+    g_assert(line != nullptr);
+
+    const auto s = snap_knot_position(p, state);
+    line->x2 = s[Geom::X];
+    line->y2 = s[Geom::Y];
+
+    line->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+}
+
+LineKnotHolder::LineKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    LineKnotHolderEntityP1* entity_p1 = new LineKnotHolderEntityP1();
+    LineKnotHolderEntityP2* entity_p2 = new LineKnotHolderEntityP2();
+
+    entity_p1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END, "Line:p1",
+                      _("Adjust the <b>start point</b> of the line"));
+
+    entity_p2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END, "Line:p2",
+                      _("Adjust the <b>end point</b> of the line"));
+
+    entity.push_back(entity_p1);
+    entity.push_back(entity_p2);
 
     add_pattern_knotholder();
     add_hatch_knotholder();
