@@ -78,6 +78,7 @@ enum CanvasItemCtrlType {
     CANVAS_ITEM_CTRL_TYPE_MOVE,
     CANVAS_ITEM_CTRL_TYPE_SELCUE,
     CANVAS_ITEM_CTRL_TYPE_SELCUE_2,
+    CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, // gaussian blur radius adjustment knobs
     // Rubberbands
     RUBBERBAND_RECT,
     RUBBERBAND_TOUCHPATH,

@@ -431,9 +431,9 @@ void KnotHolder::add_filter_knotholder() {
     // always install blur nodes, they default to disabled.
     auto entity_x = new BlurKnotHolderEntity(Geom::X);
     auto entity_y = new BlurKnotHolderEntity(Geom::Y);
-    entity_x->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Filter:BlurX",
+    entity_x->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurX",
                       _("<b>Drag</b> to <b>adjust</b> blur in x direction; <b>Ctrl</b>+<b>Drag</b> makes x equal to y; <b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
-    entity_y->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Filter:BlurY",
+    entity_y->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurY",
                       _("<b>Drag</b> to <b>adjust</b> blur in y direction; <b>Ctrl</b>+<b>Drag</b> makes y equal to x; <b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
     entity.push_back(entity_x);
     entity.push_back(entity_y);

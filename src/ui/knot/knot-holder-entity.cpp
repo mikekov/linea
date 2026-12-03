@@ -519,6 +519,19 @@ void BlurKnotHolderEntity::update_knot()
         _watch_blur.disconnect();
         _line->set_visible(false);
     }
+
+    // Orient the knob along its drag axis so directional shapes (spade, pin)
+    // point the right way. Computed in desktop space so it follows the item's
+    // rotation. The ctrl shapes point in the +x direction at angle 0; the
+    // added half turn flips the spade's round end outward.
+    auto tr = (parent_holder->getEditTransform() * item->i2dt_affine()).withoutTranslation();
+    Geom::Point axis = _dir == Geom::X ? Geom::Point(1, 0) : Geom::Point(0, -1);
+    auto d = axis * tr;
+    if (d.length() > 1e-9) {
+        knot->setAngle(std::atan2(d.y(), d.x()) + M_PI);
+        knot->updateCtrl();
+    }
+
     KnotHolderEntity::update_knot();
 }
 

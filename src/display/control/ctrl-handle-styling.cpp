@@ -77,6 +77,7 @@ std::unordered_map<std::string, CanvasItemCtrlType> const ctrl_type_map = {
     {".inkscape-move",                        CANVAS_ITEM_CTRL_TYPE_MOVE},
     {".inkscape-selcue",                      CANVAS_ITEM_CTRL_TYPE_SELCUE},
     {".inkscape-selcue-2",                    CANVAS_ITEM_CTRL_TYPE_SELCUE_2},
+    {".inkscape-filter-blur",                 CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR},
     {".inkscape-selection-rect",              RUBBERBAND_RECT},
     {".inkscape-selection-lasso",             RUBBERBAND_TOUCHPATH},
     {".inkscape-selection-path.selector",     RUBBERBAND_TOUCHPATH_SELECT},

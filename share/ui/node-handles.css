@@ -195,6 +195,12 @@ Notes:
     size-extra: 2px;
 }
 
+.inkscape-filter-blur { /* gaussian blur radius knobs; independent of .inkscape-rotate so they can diverge */
+    shape: "spade";
+    scale: 2.256758; /* 4 / sqrt(PI) */
+    size-extra: 2px;
+}
+
 .inkscape-mesh:selected {
     shape: "triangle";
 }
