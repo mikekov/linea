@@ -23,15 +23,11 @@ bool shapeBuilderSupported(Inkscape::Selection* sel) {
 }
 
 bool shapeBuilderActive(const Props::SelectionState& state) {
-    return state.element.count.activeTool == TOOLS_BOOLEANS;
+    return state.element.count.activeTool == ToolEnum::Booleans;
 }
 
 bool pathOperationsSupported(const Props::SelectionState& state) {
     const auto& c = state.element.count;
-    // Path ops are an alternative to the shape-builder tool — unsupported
-    // while it is the active tool.
-    if (shapeBuilderActive(state)) return false;
-
     return c.paths + c.rectangles + c.ellipses + c.stars + c.polygon_paths + c.lines + c.textual >= 2;
 }
 
@@ -48,9 +44,6 @@ bool singlePathOperationsSupported(Inkscape::Selection* sel) {
 
 bool maskOperationsSupported(const Props::SelectionState& state) {
     const auto& c = state.element.count;
-    // Same rule as path ops — the shape-builder tool owns the extra slot.
-    if (shapeBuilderActive(state)) return false;
-
     // The topmost selection entry becomes the mask/clipping path — need a
     // source plus at least one target item.
     return c.items >= 2;

@@ -2,6 +2,7 @@
 /**
  * @file
  * Document Properties Panel for editing document element properties.
+ * It also contains tool properties.
  *
  */
 
@@ -28,6 +29,7 @@
 #include "paintbucket-widget.h"
 #include "connector-widget.h"
 #include "select-widget.h"
+#include "shape-builder-widget.h"
 #include "qt/util/virtual-node-type.h"
 #include "zoom-widget.h"
 
@@ -98,6 +100,7 @@ public:
 
     // Show object properties panel
     void showObjectProperties();
+    bool shapeBuilderActive() const;
 
     void showDocumentProperties(SPDocument* document);
     void showDisplayProperties(SPDocument* document);
@@ -151,6 +154,7 @@ private:
     PaintbucketWidget* _paintbucketWidget = nullptr;
     ConnectorWidget* _connectorWidget = nullptr;
     SelectWidget* _selectWidget = nullptr;
+    ShapeBuilderWidget* _shapeBuilderWidget = nullptr;
     ZoomWidget* _zoomWidget = nullptr;
     AppearancePanel* _appearancePanel = nullptr;
     Separator* _exportSeparator = nullptr;
@@ -163,6 +167,7 @@ private:
 
     // Signal connections
     sigc::scoped_connection _selectionChangedConnection;
+    sigc::scoped_connection _toolChangedConnection;
 };
 
 } // namespace UI

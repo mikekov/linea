@@ -3,7 +3,6 @@
 
 #include <glibmm/i18n.h>
 #include <glibmm/ustring.h>
-// #include "ui/dialog/inkscape-preferences.h"
 #include "ui/modifiers.h"
 
 namespace Modifiers = Inkscape::Modifiers;
@@ -67,36 +66,36 @@ enum {
     PREFS_PAGE_NOTFOUND
 };
 
-const std::map<std::string, ToolData, std::less<>>& get_tool_data() {
-    static std::map<std::string, ToolData, std::less<>> tool_data = {
+const std::unordered_map<std::string, ToolData, ToolNameHash, std::equal_to<>>& get_tool_data() {
+    static std::unordered_map<std::string, ToolData, ToolNameHash, std::equal_to<>> tool_data = {
         // clang-format off
-        {"Select",       {TOOLS_SELECT,          PREFS_PAGE_TOOLS_SELECTOR,       "/tools/select",          false}},
-        {"Node",         {TOOLS_NODES,           PREFS_PAGE_TOOLS_NODE,           "/tools/nodes",           false}},
-        {"ShapeBuilder", {TOOLS_BOOLEANS,        PREFS_PAGE_TOOLS,/*No Page*/     "/tools/booleans",        false}},
-        {"Marker",       {TOOLS_MARKER,          PREFS_PAGE_TOOLS,/*No Page*/     "/tools/marker",          false}},
-        {"Rect",         {TOOLS_SHAPES_RECT,     PREFS_PAGE_TOOLS_SHAPES_RECT,    "/tools/shapes/rect",     true }},
-        {"Ellipse",      {TOOLS_SHAPES_ELLIPSE,  PREFS_PAGE_TOOLS_SHAPES_ELLIPSE, "/tools/shapes/ellipse",  true }},
-        {"Star",         {TOOLS_SHAPES_STAR,     PREFS_PAGE_TOOLS_SHAPES_STAR,    "/tools/shapes/star",     true }},
-        {"Polygon",      {TOOLS_SHAPES_POLYGON,  PREFS_PAGE_TOOLS_SHAPES_POLYGON, "/tools/shapes/polygon",  true }},
-        {"3DBox",        {TOOLS_SHAPES_3DBOX,    PREFS_PAGE_TOOLS_SHAPES_3DBOX,   "/tools/shapes/3dbox",    true }},
-        {"Spiral",       {TOOLS_SHAPES_SPIRAL,   PREFS_PAGE_TOOLS_SHAPES_SPIRAL,  "/tools/shapes/spiral",   true }},
-        {"Pencil",       {TOOLS_FREEHAND_PENCIL, PREFS_PAGE_TOOLS_PENCIL,         "/tools/freehand/pencil", true }},
-        {"Pen",          {TOOLS_FREEHAND_PEN,    PREFS_PAGE_TOOLS_PEN,            "/tools/freehand/pen",    true }},
-        {"Calligraphic", {TOOLS_CALLIGRAPHIC,    PREFS_PAGE_TOOLS_CALLIGRAPHY,    "/tools/calligraphic",    true }},
-        {"Text",         {TOOLS_TEXT,            PREFS_PAGE_TOOLS_TEXT,           "/tools/text",            true }},
-        {"Gradient",     {TOOLS_GRADIENT,        PREFS_PAGE_TOOLS_GRADIENT,       "/tools/gradient",        true }},
-        {"Mesh",         {TOOLS_MESH,            PREFS_PAGE_TOOLS, /* No Page */  "/tools/mesh",            false}},
-        {"Zoom",         {TOOLS_ZOOM,            PREFS_PAGE_TOOLS_ZOOM,           "/tools/zoom",            false}},
-        {"Measure",      {TOOLS_MEASURE,         PREFS_PAGE_TOOLS_MEASURE,        "/tools/measure",         false}},
-        {"Dropper",      {TOOLS_DROPPER,         PREFS_PAGE_TOOLS_DROPPER,        "/tools/dropper",         false}},
-        {"Tweak",        {TOOLS_TWEAK,           PREFS_PAGE_TOOLS_TWEAK,          "/tools/tweak",           false}},
-        {"Spray",        {TOOLS_SPRAY,           PREFS_PAGE_TOOLS_SPRAY,          "/tools/spray",           false}},
-        {"Connector",    {TOOLS_CONNECTOR,       PREFS_PAGE_TOOLS_CONNECTOR,      "/tools/connector",       true }},
-        {"PaintBucket",  {TOOLS_PAINTBUCKET,     PREFS_PAGE_TOOLS_PAINTBUCKET,    "/tools/paintbucket",     false}},
-        {"Eraser",       {TOOLS_ERASER,          PREFS_PAGE_TOOLS_ERASER,         "/tools/eraser",          false}},
-        {"LPETool",      {TOOLS_LPETOOL,         PREFS_PAGE_TOOLS, /* No Page */  "/tools/lpetool",         false}},
-        {"Pages",        {TOOLS_PAGES,           PREFS_PAGE_TOOLS,                "/tools/pages",           false}},
-        {"Picker",       {TOOLS_PICKER,          PREFS_PAGE_TOOLS, /* No Page */  "/tools/picker",          false}}
+        {"Select",       {ToolEnum::Select,          PREFS_PAGE_TOOLS_SELECTOR,       "/tools/select",          false}},
+        {"Node",         {ToolEnum::Nodes,           PREFS_PAGE_TOOLS_NODE,           "/tools/nodes",           false}},
+        {"ShapeBuilder", {ToolEnum::Booleans,        PREFS_PAGE_TOOLS,/*No Page*/     "/tools/booleans",        false}},
+        {"Marker",       {ToolEnum::Marker,          PREFS_PAGE_TOOLS,/*No Page*/     "/tools/marker",          false}},
+        {"Rect",         {ToolEnum::ShapesRect,     PREFS_PAGE_TOOLS_SHAPES_RECT,    "/tools/shapes/rect",     true }},
+        {"Ellipse",      {ToolEnum::ShapesEllipse,  PREFS_PAGE_TOOLS_SHAPES_ELLIPSE, "/tools/shapes/ellipse",  true }},
+        {"Star",         {ToolEnum::ShapesStar,     PREFS_PAGE_TOOLS_SHAPES_STAR,    "/tools/shapes/star",     true }},
+        {"Polygon",      {ToolEnum::ShapesPolygon,  PREFS_PAGE_TOOLS_SHAPES_POLYGON, "/tools/shapes/polygon",  true }},
+        {"3DBox",        {ToolEnum::Shapes3DBox,    PREFS_PAGE_TOOLS_SHAPES_3DBOX,   "/tools/shapes/3dbox",    true }},
+        {"Spiral",       {ToolEnum::ShapesSpiral,   PREFS_PAGE_TOOLS_SHAPES_SPIRAL,  "/tools/shapes/spiral",   true }},
+        {"Pencil",       {ToolEnum::FreehandPencil, PREFS_PAGE_TOOLS_PENCIL,         "/tools/freehand/pencil", true }},
+        {"Pen",          {ToolEnum::FreehandPen,    PREFS_PAGE_TOOLS_PEN,            "/tools/freehand/pen",    true }},
+        {"Calligraphic", {ToolEnum::Calligraphic,    PREFS_PAGE_TOOLS_CALLIGRAPHY,    "/tools/calligraphic",    true }},
+        {"Text",         {ToolEnum::Text,            PREFS_PAGE_TOOLS_TEXT,           "/tools/text",            true }},
+        {"Gradient",     {ToolEnum::Gradient,        PREFS_PAGE_TOOLS_GRADIENT,       "/tools/gradient",        true }},
+        {"Mesh",         {ToolEnum::Mesh,            PREFS_PAGE_TOOLS, /* No Page */  "/tools/mesh",            false}},
+        {"Zoom",         {ToolEnum::Zoom,            PREFS_PAGE_TOOLS_ZOOM,           "/tools/zoom",            false}},
+        {"Measure",      {ToolEnum::Measure,         PREFS_PAGE_TOOLS_MEASURE,        "/tools/measure",         false}},
+        {"Dropper",      {ToolEnum::Dropper,         PREFS_PAGE_TOOLS_DROPPER,        "/tools/dropper",         false}},
+        {"Tweak",        {ToolEnum::Tweak,           PREFS_PAGE_TOOLS_TWEAK,          "/tools/tweak",           false}},
+        {"Spray",        {ToolEnum::Spray,           PREFS_PAGE_TOOLS_SPRAY,          "/tools/spray",           false}},
+        {"Connector",    {ToolEnum::Connector,       PREFS_PAGE_TOOLS_CONNECTOR,      "/tools/connector",       true }},
+        {"PaintBucket",  {ToolEnum::PaintBucket,     PREFS_PAGE_TOOLS_PAINTBUCKET,    "/tools/paintbucket",     false}},
+        {"Eraser",       {ToolEnum::Eraser,          PREFS_PAGE_TOOLS_ERASER,         "/tools/eraser",          false}},
+        {"LPETool",      {ToolEnum::LpeTool,         PREFS_PAGE_TOOLS, /* No Page */  "/tools/lpetool",         false}},
+        {"Pages",        {ToolEnum::Pages,           PREFS_PAGE_TOOLS,                "/tools/pages",           false}},
+        {"Picker",       {ToolEnum::Picker,          PREFS_PAGE_TOOLS, /* No Page */  "/tools/picker",          false}}
         // clang-format on
     };
     return tool_data;

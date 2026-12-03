@@ -82,6 +82,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     _connectorWidget = new ConnectorWidget(this);
     _zoomWidget = new ZoomWidget(this);
     _nodeWidget = new NodeWidget(this);
+    _shapeBuilderWidget = new ShapeBuilderWidget(this);
 
     // Tool-option panels live in a stacked widget so switching tools swaps
     // the current page instead of show/hide reflowing the container layout.
@@ -170,6 +171,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     _stackedWidget->addWidget(_guidesPanel);
     _stackedWidget->addWidget(_pagesPanel);
     _stackedWidget->addWidget(_stylesPanel);
+    _stackedWidget->addWidget(_shapeBuilderWidget);
 
     // Apply left/right padding as content margins to the child panels.
     // The appearance panel is skipped: it receives the padding values in its
@@ -209,6 +211,7 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
     }
 
     _selectionChangedConnection.disconnect();
+    _toolChangedConnection.disconnect();
     _selection = selection;
     _desktop = desktop;
     _document = document;
@@ -248,6 +251,7 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
     _connectorWidget->setDesktop(desktop);
     _zoomWidget->setDesktop(desktop);
     _nodeWidget->setDesktop(desktop);
+    _shapeBuilderWidget->setDesktop(desktop);
 
     if (desktop) {
         _editor = std::make_unique<Props::Editor>(desktop, TAG);
@@ -262,18 +266,24 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
         // no tool panel applies), hiding the stack when nothing matches.
         using namespace Props::Cond;
         _binder->switchTo(_toolWidgetStack, {
-            {toolIs<TOOLS_SELECT>,          _selectWidget},
-            {toolIs<TOOLS_FREEHAND_PEN>,    _penWidget},
-            {toolIs<TOOLS_FREEHAND_PENCIL>, _pencilWidget},
-            {toolIs<TOOLS_CALLIGRAPHIC>,    _calligraphicWidget},
-            {toolIs<TOOLS_ERASER>,          _eraserWidget},
-            {toolIs<TOOLS_TWEAK>,           _tweakWidget},
-            {toolIs<TOOLS_SPRAY>,           _sprayWidget},
-            {toolIs<TOOLS_PAINTBUCKET>,     _paintbucketWidget},
-            {toolIs<TOOLS_CONNECTOR>,       _connectorWidget},
-            {toolIs<TOOLS_NODES>,           _nodeWidget},
-            {toolIs<TOOLS_ZOOM>,            _zoomWidget},
+            {toolIs<ToolEnum::Select>,          _selectWidget},
+            {toolIs<ToolEnum::FreehandPen>,     _penWidget},
+            {toolIs<ToolEnum::FreehandPencil>,  _pencilWidget},
+            {toolIs<ToolEnum::Calligraphic>,    _calligraphicWidget},
+            {toolIs<ToolEnum::Eraser>,          _eraserWidget},
+            {toolIs<ToolEnum::Tweak>,           _tweakWidget},
+            {toolIs<ToolEnum::Spray>,           _sprayWidget},
+            {toolIs<ToolEnum::PaintBucket>,     _paintbucketWidget},
+            {toolIs<ToolEnum::Connector>,       _connectorWidget},
+            {toolIs<ToolEnum::Nodes>,           _nodeWidget},
+            {toolIs<ToolEnum::Zoom>,            _zoomWidget},
         });
+
+        // Re-resolve the panel page on tool change — showProperties routes
+        // to the shape builder page while the tool is active and back to
+        // the normal page when it exits.
+        _toolChangedConnection = desktop->connectEventContextChanged(
+            [this](auto, auto) { showProperties(_desktop->selectedVirtualNode()); });
 
         _selectionChangedConnection = _selection->connectChanged([this](auto selection) { onSelectionChanged(); });
 
@@ -302,8 +312,17 @@ void DocumentPropertiesPanel::onSelectionChanged() {
     showObjectProperties();
 }
 
+bool DocumentPropertiesPanel::shapeBuilderActive() const {
+    return _desktop && _desktop->currentTool() == ToolEnum::Booleans;
+}
+
 void DocumentPropertiesPanel::showProperties(Linea::UI::VirtualNodeType node) {
     if (!_desktop) return;
+
+    if (shapeBuilderActive()) {
+        _stackedWidget->setCurrentWidget(_shapeBuilderWidget);
+        return;
+    }
 
     auto scoped(_updatingFromSelection.block());
 
@@ -356,7 +375,8 @@ void DocumentPropertiesPanel::showGuides(SPNamedView* namedview) {
 }
 
 void DocumentPropertiesPanel::showObjectProperties() {
-    _stackedWidget->setCurrentWidget(_containerWidget);
+    _stackedWidget->setCurrentWidget(
+        shapeBuilderActive() ? static_cast<QWidget*>(_shapeBuilderWidget) : _containerWidget);
 }
 
 void DocumentPropertiesPanel::showDocumentProperties(SPDocument* document) {

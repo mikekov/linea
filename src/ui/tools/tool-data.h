@@ -2,51 +2,60 @@
 #ifndef INKSCAPE_UI_TOOLS_TOOL_DATA_H
 #define INKSCAPE_UI_TOOLS_TOOL_DATA_H
 
+#include <functional>
+#include <glibmm/ustring.h>
 #include <map>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 
-enum tools_enum // Todo: Make enum class.
-{
-    TOOLS_INVALID,
-    TOOLS_SELECT,
-    TOOLS_NODES,
-    TOOLS_BOOLEANS,
-    TOOLS_MARKER,
-    TOOLS_TWEAK,
-    TOOLS_SPRAY,
-    TOOLS_SHAPES_RECT,
-    TOOLS_SHAPES_3DBOX,
-    TOOLS_SHAPES_ELLIPSE,
-    TOOLS_SHAPES_STAR,
-    TOOLS_SHAPES_POLYGON,
-    TOOLS_SHAPES_SPIRAL,
-    TOOLS_FREEHAND_PENCIL,
-    TOOLS_FREEHAND_PEN,
-    TOOLS_CALLIGRAPHIC,
-    TOOLS_TEXT,
-    TOOLS_GRADIENT,
-    TOOLS_MESH,
-    TOOLS_ZOOM,
-    TOOLS_MEASURE,
-    TOOLS_DROPPER,
-    TOOLS_CONNECTOR,
-    TOOLS_PAINTBUCKET,
-    TOOLS_ERASER,
-    TOOLS_LPETOOL,
-    TOOLS_PAGES,
-    TOOLS_PICKER
+enum class ToolEnum {
+    Invalid,
+    Select,
+    Nodes,
+    Booleans,
+    Marker,
+    Tweak,
+    Spray,
+    ShapesRect,
+    Shapes3DBox,
+    ShapesEllipse,
+    ShapesStar,
+    ShapesPolygon,
+    ShapesSpiral,
+    FreehandPencil,
+    FreehandPen,
+    Calligraphic,
+    Text,
+    Gradient,
+    Mesh,
+    Zoom,
+    Measure,
+    Dropper,
+    Connector,
+    PaintBucket,
+    Eraser,
+    LpeTool,
+    Pages,
+    Picker
 };
 
-struct ToolData
-{
-    int tool = TOOLS_INVALID; // Todo: Change type to tools_enum
+struct ToolData {
+    ToolEnum tool = ToolEnum::Invalid;
     int pref = 0;
     std::string pref_path;
     bool ownStyle = false; // Whether this tool has its own style (that can be used to draw new objects)
 };
 
-const std::map<std::string, ToolData, std::less<>>& get_tool_data();
+struct ToolNameHash {
+    using is_transparent = void;
+    size_t operator () (std::string_view name) const { return std::hash<std::string_view>{}(name); }
+    size_t operator () (const std::string& name) const { return (*this)(std::string_view{name}); }
+    size_t operator () (const char* name) const { return (*this)(std::string_view{name}); }
+    size_t operator () (const Glib::ustring& name) const { return (*this)(name.raw()); }
+};
+
+const std::unordered_map<std::string, ToolData, ToolNameHash, std::equal_to<>>& get_tool_data();
 
 const std::map<std::string, std::string>& get_tool_msg();
 

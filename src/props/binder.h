@@ -99,9 +99,9 @@ public:
     // hide the stack.
     //
     //   b.switchTo(_toolStack, {
-    //       {Cond::hasSelection && Cond::toolIs<TOOLS_SELECT>, _selectWidget},
-    //       {Cond::hasSelection && Cond::toolIs<TOOLS_NODES>,   _nodeWidget},
-    //       {Cond::toolIs<TOOLS_ZOOM>,                          _zoomWidget},
+    //       {Cond::hasSelection && Cond::toolIs<ToolEnum::Select>, _selectWidget},
+    //       {Cond::hasSelection && Cond::toolIs<ToolEnum::Nodes>,   _nodeWidget},
+    //       {Cond::toolIs<ToolEnum::Zoom>,                          _zoomWidget},
     //   });
     struct SwitchCase {
         StatePredicate pred;

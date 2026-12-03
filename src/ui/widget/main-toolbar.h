@@ -70,10 +70,6 @@ private:
     Linea::UI::PaintIndicator* _paintIndicator = nullptr;
     QWidget* _extraSlot = nullptr;
     QToolButton* _shapeBuilder = nullptr;
-    QToolButton* _shapeBuilderAdd = nullptr;
-    QToolButton* _shapeBuilderSubtract = nullptr;
-    QToolButton* _shapeBuilderOK = nullptr;
-    QToolButton* _shapeBuilderCancel = nullptr;
     QToolButton* _pathOps = nullptr;
     QToolButton* _singlePathOps = nullptr;
     QToolButton* _maskOps = nullptr;

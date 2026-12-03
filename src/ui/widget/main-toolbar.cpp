@@ -110,27 +110,6 @@ MainToolbar::MainToolbar(QWidget* parent)
     _shapeBuilder->setParent(_extraSlot);
     extraSlotLayout->addWidget(_shapeBuilder);
 
-    // Shape-builder additive/subtractive mode radios — checkable actions in
-    // an exclusive QActionGroup, bound to the /tools/booleans/mode pref the
-    // tool itself reads. Shift still inverts the mode per gesture.
-    _shapeBuilderAdd = createButton("shapebuilder-additive-mode");
-    _shapeBuilderAdd->setParent(_extraSlot);
-    extraSlotLayout->addWidget(_shapeBuilderAdd);
-
-    _shapeBuilderSubtract = createButton("shapebuilder-subtractive-mode");
-    _shapeBuilderSubtract->setParent(_extraSlot);
-    extraSlotLayout->addWidget(_shapeBuilderSubtract);
-
-    // Shape-builder accept/cancel push buttons — shown only while the
-    // shape-builder tool is active.
-    _shapeBuilderOK = createButton("tool-shape-builder-accept");
-    _shapeBuilderOK->setParent(_extraSlot);
-    extraSlotLayout->addWidget(_shapeBuilderOK);
-
-    _shapeBuilderCancel = createButton("tool-shape-builder-cancel");
-    _shapeBuilderCancel->setParent(_extraSlot);
-    extraSlotLayout->addWidget(_shapeBuilderCancel);
-
     // Single-item path-operations popup button — shown instead of _pathOps
     // when exactly one pathable item is selected.
     auto singlePathPopup = new PathOperationsSinglePopup;
@@ -240,14 +219,12 @@ void MainToolbar::setIsolationExitVisible(bool visible) {
 void MainToolbar::updateExtraVisibility() {
     // The slot layout packs visible widgets left-to-right and reports their
     // summed width as the slot's sizeHint.
-    _shapeBuilder->setVisible(_shapeBuilderVisible && !_shapeBuilderCancelVisible);
-    _shapeBuilderAdd->setVisible(_shapeBuilderCancelVisible);
-    _shapeBuilderSubtract->setVisible(_shapeBuilderCancelVisible);
-    _shapeBuilderOK->setVisible(_shapeBuilderCancelVisible);
-    _shapeBuilderCancel->setVisible(_shapeBuilderCancelVisible);
+    _shapeBuilder->setVisible(_shapeBuilderVisible);
     _singlePathOps->setVisible(_singlePathOpsVisible);
     _pathOps->setVisible(_pathOpsVisible);
+    _pathOps->setEnabled(!_shapeBuilderCancelVisible);
     _maskOps->setVisible(_maskOpsVisible);
+    _maskOps->setEnabled(!_shapeBuilderCancelVisible);
     _exitGroupEditing->setVisible(_isolationExitVisible);
     const int target = _extraSlot->layout()->sizeHint().width();
     _extraTargetWidth = target;

@@ -27,10 +27,10 @@ SelectionStateModel::SelectionStateModel(SPDesktop* desktop)
     // scope returns empty and the model falls back to the selection.
     // The rebuild re-evaluates the scope and updates has_text_subselection.
     _toolChangedConn = _desktop->connectEventContextChanged([this](auto, auto tool) {
-        tools_enum next = TOOLS_INVALID;
+        ToolEnum next = ToolEnum::Invalid;
         if (tool) {
             if (auto data = getToolData(tool->get_name())) {
-                next = static_cast<tools_enum>(data->tool);
+                next = data->tool;
             }
         }
         if (next != _activeTool) {
@@ -79,7 +79,7 @@ void SelectionStateModel::rebuildNow() {
 
     next.element.count.has_text_subselection = forEachLeafItem([&next](SPObject* item) { merge_item(next, item); });
     next.element.count.activeTool = _activeTool;
-    next.element.count.text_tool_active = (_activeTool == TOOLS_TEXT);
+    next.element.count.text_tool_active = (_activeTool == ToolEnum::Text);
     if (next.element.count.text_tool_active) {
         // A placed caret means the tool is editing a text (textItem() is null
         // for a nascent object with no text typed yet).

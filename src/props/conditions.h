@@ -148,16 +148,16 @@ struct TextToolActive {
 inline constexpr TextToolActive textToolActive{};
 
 // Current tool is the given tool (panel visibility).
-//   Cond::toolIs<TOOLS_TEXT>  -> "text tool is active"
+//   Cond::toolIs<ToolEnum::Text>  -> "text tool is active"
 // For multiple tools, combine with ||:
-//   Cond::toolIs<TOOLS_SHAPES_RECT> || Cond::toolIs<TOOLS_SHAPES_ELLIPSE>
-template <tools_enum Tool>
+//   Cond::toolIs<ToolEnum::ShapesRect> || Cond::toolIs<ToolEnum::ShapesEllipse>
+template <ToolEnum Tool>
 struct ToolIs {
     bool operator () (const SelectionState& s) const {
         return s.element.count.activeTool == Tool;
     }
 };
-template <tools_enum Tool>
+template <ToolEnum Tool>
 inline constexpr ToolIs<Tool> toolIs{};
 
 // --- Property primitives (store PropertyDef pointer + optional value) ------

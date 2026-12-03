@@ -57,6 +57,8 @@ target_sources(linea_base PRIVATE
     ui/zoom-widget.ui
     ui/select-widget.cpp
     ui/select-widget.ui
+    ui/shape-builder-widget.cpp
+    ui/shape-builder-widget.ui
     ui/ellipse-widget.cpp
     ui/ellipse-widget.ui
     ui/star-widget.cpp

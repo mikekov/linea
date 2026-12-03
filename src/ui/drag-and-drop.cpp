@@ -260,7 +260,7 @@ bool on_drop(Glib::ValueBase const &value, double x, double y, SPDesktopWidget *
             }
         }
 
-        //if (tools_active(desktop, TOOLS_TEXT)) {
+        //if (tools_active(desktop, ToolEnum::Text)) {
         //    if (sp_text_context_drop_color(c, button_doc)) {
         //        SPDocumentUndo::done(doc , RC_("Undo", "Drop color on gradient stop"), "");
         //    }

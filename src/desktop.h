@@ -30,6 +30,7 @@
 #include "message-context.h"
 #include "object/sp-gradient.h" // TODO refactor enums out to their own .h file
 #include "preferences.h"
+#include "ui/tools/tool-data.h"
 #include "util/element-properties.h"
 #include "qt/util/virtual-node-type.h"
 
@@ -286,10 +287,10 @@ public:
 
     // Tool management
     void setTool(std::string toolName);
-    Inkscape::UI::Tools::ToolBase* currentTool() const { return _currentTool.get(); }
     // Tool access (stub)
-    Inkscape::UI::Tools::ToolBase* getTool() const { return currentTool(); }
+    Inkscape::UI::Tools::ToolBase* getTool() const { return _currentTool.get(); }
     const std::string& getActiveTool() const { return _currentToolName; }
+    ToolEnum currentTool() const;
 
     bool isSelectTool() const;
     bool isNodeTool() const;

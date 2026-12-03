@@ -75,7 +75,7 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     // insertion point when the text tool is active. The model re-evaluates
     // the scope on each rebuild, including cursor and tool changes.
     _stateModel->setTextScope([this]() -> std::vector<SPItem*> {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(currentTool())) {
+        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(getTool())) {
             return tool->get_subselection(true);
         }
         return {};
@@ -87,7 +87,7 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     // the Editor falls back to the selection items. The scope is invoked per
     // edit call, so iterators are re-fetched and re-validated every time.
     _stateModel->setTargetScope([this]() -> std::optional<Linea::Props::EditTarget> {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(currentTool())) {
+        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(getTool())) {
             return tool->targetSelection();
         }
         return std::nullopt;
@@ -368,6 +368,13 @@ void SPDesktop::setTool(std::string tool_name) {
     }
 
     _event_context_changed_signal.emit(this, _currentTool.get());
+}
+
+ToolEnum SPDesktop::currentTool() const {
+    if (!_currentTool) return ToolEnum::Invalid;
+
+    auto toolData = getToolData(_currentTool->get_name());
+    return toolData ? toolData->tool : ToolEnum::Invalid;
 }
 
 bool SPDesktop::isSelectTool() const {
