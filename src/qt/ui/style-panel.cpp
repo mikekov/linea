@@ -568,6 +568,7 @@ void StylePanel::bind(Props::Binder& binder) {
     binder.visibleWhen(_fill.alpha, editable && fillDefined &&
         [this](const Props::SelectionState&) { return !_fill.isExpanded || !_fill.isExpanded(); });
     binder.visibleWhen(_fill.clearBtn, editable && fillDefined);
+    binder.visibleWhen(_ui->fillOptionsBtn, editable && fillDefined);
     binder.visibleWhen(_fill.selectorContainer, editable && fillDefined &&
         [this](const Props::SelectionState&) { return _fill.isExpanded && _fill.isExpanded(); });
     // binder.visibleWhen(_ui->fillSelectorLabel, editable && fillDefined &&
