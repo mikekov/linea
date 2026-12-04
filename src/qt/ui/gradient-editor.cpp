@@ -237,9 +237,13 @@ void GradientEditor::setGradientInternal(SPGradient* gradient) {
     SPGradient* vector = gradient ? gradient->getVector() : nullptr;
 
     // re-sync selection-dependent controls when the vector is changed outside
-    // this editor (e.g. undo/redo)
+    // this editor (e.g. undo/redo); the gradient itself is watched too since
+    // its x1..y2 endpoints (the displayed angle) live on it, not the vector
     _vectorModified = vector
         ? vector->connectModified([this](SPObject*, guint) { onVectorModified(); })
+        : sigc::connection();
+    _gradientModified = gradient && gradient != vector
+        ? gradient->connectModified([this](SPObject*, guint) { onGradientModified(); })
         : sigc::connection();
 
     if (vector) {
@@ -416,8 +420,16 @@ SPStop* GradientEditor::getNthStop(size_t index) {
     return nullptr;
 }
 
+void GradientEditor::onGradientModified() {
+    if (_update.pending()) return;
+
+    // update widget on outside change
+    updateAngleSpin();
+}
+
 void GradientEditor::onVectorModified() {
     if (_update.pending()) return;
+
     // outside change (e.g. undo/redo): re-sync the selected stop's controls
     stopSelectedInternal();
 }

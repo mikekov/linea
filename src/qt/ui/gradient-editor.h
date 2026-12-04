@@ -108,6 +108,7 @@ private:
     void connectSignals();
     void setGradientInternal(SPGradient* gradient);
     void onVectorModified();
+    void onGradientModified();
     void stopSelectedInternal();
     void insertStopAt(double offset);
     void addStop(int index);
@@ -150,6 +151,7 @@ private:
     // Connections
     sigc::scoped_connection _colorChanged;
     sigc::scoped_connection _vectorModified;
+    sigc::scoped_connection _gradientModified;
 };
 
 // SPGradientSpread modes, names and icons
