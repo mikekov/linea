@@ -164,6 +164,28 @@ void settleLayout(QWidget* widget);
 class Expander;
 
 /**
+ * Resync every visible widget's WA_UnderMouse to where the cursor actually is.
+ * Popup windows grab the mouse while open, so a widget the cursor left during
+ * the grab never gets a Leave event and its hover state sticks — Qt only
+ * synthesizes Enter for the widget under the cursor when the grab ends.
+ */
+void resyncHoverStates();
+
+/**
+ * App-level event filter that runs resyncHoverStates() whenever a Qt::Popup
+ * window (QMenus, custom popups) hides — clears the stuck :hover state that
+ * popup-grab leaves on tool buttons. Install once on the application object;
+ * parented to it.
+ */
+class PopupHoverFix final : public QObject {
+public:
+    explicit PopupHoverFix(QObject* parent) : QObject(parent) {}
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+};
+
+/**
  * Wire `expander` to expand/collapse `containers` with a smooth height
  * animation, seeding `expander`'s state from preferences under `prefsPath`
  * (if non-empty) and persisting it on toggle. All containers share one

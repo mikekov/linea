@@ -7,6 +7,8 @@
 #include "widget-utils.h"
 
 #include <QAbstractButton>
+#include <QApplication>
+#include <QCursor>
 #include <QCoreApplication>
 #include <QEasingCurve>
 #include <QEvent>
@@ -404,12 +406,12 @@ void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
             int row, col, rowspan, colspan;
             grid->getItemPosition(i, &row, &col, &rowspan, &colspan);
             if (col != column) continue;
-            if (auto* btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget())) btn->setFixedSize(size);
+            if (auto btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget())) btn->setFixedSize(size);
         }
     }
     else if (auto box = widget->findChild<QBoxLayout*>()) {
         for (int i = 0; i < box->count(); ++i) {
-            if (auto* btn = qobject_cast<QToolButton*>(box->itemAt(i)->widget())) btn->setFixedSize(size);
+            if (auto btn = qobject_cast<QToolButton*>(box->itemAt(i)->widget())) btn->setFixedSize(size);
         }
     }
 }
@@ -661,6 +663,28 @@ std::function<bool()> setupCollapsibleSection(Expander* expander, std::vector<QW
     auto controller = new CollapsibleSectionController(expander, std::move(containers), prefsPath, defaultExpanded);
     QPointer<CollapsibleSectionController> guard(controller);
     return [guard]() { return guard ? guard->isExpanded() : false; };
+}
+
+void resyncHoverStates() {
+    const QPoint pos = QCursor::pos();
+    for (auto w : QApplication::allWidgets()) {
+        if (!w->isVisible()) continue;
+        const bool under = w->rect().contains(w->mapFromGlobal(pos));
+        if (w->testAttribute(Qt::WA_UnderMouse) != under) {
+            w->setAttribute(Qt::WA_UnderMouse, under);
+            w->update();
+        }
+    }
+}
+
+bool PopupHoverFix::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::Hide) {
+        auto w = qobject_cast<QWidget*>(watched);
+        if (w && (w->windowFlags() & Qt::Popup) == Qt::Popup) {
+            resyncHoverStates();
+        }
+    }
+    return QObject::eventFilter(watched, event);
 }
 
 } // namespace Linea::UI

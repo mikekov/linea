@@ -37,6 +37,7 @@
 #include "extension/init.h"
 #include "preferences.h"
 #include "theme.h"
+#include "ui/widget-utils.h"
 #include "util/statics.h"
 
 // macOS delivers "Open With", Dock-icon drops and document double-clicks as
@@ -103,6 +104,7 @@ int main(int argc, char* argv[]) {
         Inkscape::Application::create(true);
         LineaApplication::create();
         app.installEventFilter(new FileOpenFilter(&app));
+        app.installEventFilter(new Linea::UI::PopupHoverFix(&app));
         Inkscape::AutoSave::getInstance().init(&LineaApplication::instance());
 
         auto setTheme = []{
