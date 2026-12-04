@@ -742,10 +742,10 @@ LineKnotHolder::LineKnotHolder(SPDesktop* desktop, SPItem* item)
     LineKnotHolderEntityP1* entity_p1 = new LineKnotHolderEntityP1();
     LineKnotHolderEntityP2* entity_p2 = new LineKnotHolderEntityP2();
 
-    entity_p1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END, "Line:p1",
+    entity_p1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p1",
                       _("Adjust the <b>start point</b> of the line"));
 
-    entity_p2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END, "Line:p2",
+    entity_p2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p2",
                       _("Adjust the <b>end point</b> of the line"));
 
     entity.push_back(entity_p1);

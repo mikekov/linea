@@ -63,7 +63,7 @@ public:
     void knot_clicked_handler(SPKnot *knot, unsigned int state);
     void knot_grabbed_handler(SPKnot *knot, unsigned state);
     void knot_ungrabbed_handler(SPKnot *knot, unsigned int state);
-    void transform_selected(Geom::Affine transform);
+    void transform_selected(Geom::Affine transform, unsigned state = 0);
     void add(KnotHolderEntity *e);
     void remove(KnotHolderEntity *e);
     void add_pattern_knotholder();

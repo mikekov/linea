@@ -201,12 +201,11 @@ KnotHolder::knot_clicked_handler(SPKnot *knot, guint state)
     }
 }
 
-void
-KnotHolder::transform_selected(Geom::Affine transform){
+void KnotHolder::transform_selected(Geom::Affine transform, unsigned state) {
     for (auto & i : entity) {
         SPKnot *knot = i->knot;
         if (knot->is_selected()) {
-            knot_moved_handler(knot, knot->pos * transform , 0);
+            knot_moved_handler(knot, knot->pos * transform, state);
             knot->selectKnot(true);
         }
     }

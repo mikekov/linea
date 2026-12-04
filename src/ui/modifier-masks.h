@@ -27,6 +27,10 @@ constexpr int INK_BUTTON3_MASK = 1 << 10;
 constexpr int INK_BUTTON4_MASK = 1 << 11;
 constexpr int INK_BUTTON5_MASK = 1 << 12;
 
+// Synthetic flags never produced by real events; used to carry intent through
+// the state bitmask (e.g. keyboard knot moves must not snap).
+constexpr int INK_NO_SNAP_MASK = 1 << 24;
+
 /// All keyboard modifiers used by Inkscape.
 constexpr int INK_MODIFIER_MASK = INK_SHIFT_MASK | INK_CONTROL_MASK | INK_ALT_MASK | INK_META_MASK;
 

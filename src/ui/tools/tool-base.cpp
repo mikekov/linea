@@ -354,7 +354,9 @@ bool ToolBase::_keyboardMove(KeyEvent const &event, Geom::Point const &dir)
     if (shape_editor && shape_editor->has_knotholder()) {
         auto &knotholder = shape_editor->knotholder;
         if (knotholder && knotholder->knot_selected()) {
-            knotholder->transform_selected(Geom::Translate(delta));
+            // Keyboard nudges must not snap: a step of a few pixels stays within
+            // the snap radius of the knot's own position and would be pulled back.
+            knotholder->transform_selected(Geom::Translate(delta), INK_NO_SNAP_MASK);
             moved = true;
         }
     } else {
@@ -366,7 +368,7 @@ bool ToolBase::_keyboardMove(KeyEvent const &event, Geom::Point const &dir)
                 if (shape_editor && shape_editor->has_knotholder()) {
                     auto &knotholder = shape_editor->knotholder;
                     if (knotholder && knotholder->knot_selected()) {
-                        knotholder->transform_selected(Geom::Translate(delta));
+                        knotholder->transform_selected(Geom::Translate(delta), INK_NO_SNAP_MASK);
                         moved = true;
                     }
                 }
