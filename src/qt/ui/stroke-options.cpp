@@ -35,6 +35,22 @@
 using Linea::Util::new_css_attr;
 using Linea::Util::PaintEditDelegate;
 
+namespace {
+
+// stroke-miterlimit is a ratio (miter length / stroke width); the UI shows the
+// minimum join angle it keeps instead: deg = 2·asin(1/m) ⇄ m = 1/sin(deg/2).
+double miterToDegrees(double m) {
+    if (m <= 1.0) return 180.0;
+    return 2.0 * std::asin(1.0 / m) * 180.0 / M_PI;
+}
+
+double degreesToMiter(double deg) {
+    if (deg <= 0.0) return 1e9;
+    return 1.0 / std::sin(deg * M_PI / 360.0);
+}
+
+} // namespace
+
 namespace Linea::UI {
 
 StrokeOptions::StrokeOptions(QWidget* parent)
@@ -156,7 +172,7 @@ void StrokeOptions::connectSignals() {
     // Miter limit
     connect(_ui->miterLimit, &NumberEdit::valueChanged, this, [this](double value) {
         if (_update.pending()) return;
-        Q_EMIT miterChanged(value);
+        Q_EMIT miterChanged(degreesToMiter(value));
     });
 
     // Paint order
@@ -188,7 +204,7 @@ void StrokeOptions::applyDash(Props::Editor* editor, const std::vector<double>& 
 void StrokeOptions::updateWidgets(SPStyle& style) {
     auto scope(_update.block());
 
-    _ui->miterLimit->setValue(style.stroke_miterlimit.value);
+    _ui->miterLimit->setValue(miterToDegrees(style.stroke_miterlimit.value));
 
     _joinToggle->setValue(static_cast<int>(style.stroke_linejoin.value));
     setMiterEnabled(style.stroke_linejoin.value == SP_STROKE_LINEJOIN_MITER
@@ -207,7 +223,7 @@ void StrokeOptions::updateWidgets(const Linea::PresentationState& props) {
 
     // miter limit
     if (props.stroke_miterlimit.is_single()) {
-        _ui->miterLimit->setValue(props.stroke_miterlimit.value());
+        _ui->miterLimit->setValue(miterToDegrees(props.stroke_miterlimit.value()));
     }
 
     // line join
@@ -315,8 +331,23 @@ void StrokeOptions::bind(Props::Binder& binder) {
     binder.bind(Props::stroke_linejoin, _joinToggle);
     binder.bind(Props::stroke_linecap,  _capToggle);
 
-    // Miter limit — NumberEdit already has WidgetTraits<double>.
-    binder.bind(Props::stroke_miterlimit, _ui->miterLimit);
+    // Miter limit — the model stores the stroke-miterlimit ratio while the
+    // widget displays it as a join angle in degrees: bindField + track for the
+    // conversion in each direction (same split as stroke-width in style-panel).
+    binder.bindField(Props::Field::stroke_miterlimit, [this](const Props::SelectionState& s) {
+        QSignalBlocker b(_ui->miterLimit);
+        if (s.style.stroke_miterlimit.is_single()) {
+            _ui->miterLimit->setMixedMode(false);
+            _ui->miterLimit->setValue(miterToDegrees(s.style.stroke_miterlimit.value()));
+        } else {
+            _ui->miterLimit->setMixedMode(true);
+        }
+    });
+
+    binder.track(connect(_ui->miterLimit, &NumberEdit::valueChanged, this,
+                         [this, editor = binder.editor()](double degrees) {
+        editor->set(Props::stroke_miterlimit, degreesToMiter(degrees));
+    }));
 
     // Miter field is enabled when join is not uniformly non-miter and not
     // uniformly hairline. Enabled in mixed mode (editing applies the new

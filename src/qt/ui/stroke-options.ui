@@ -244,22 +244,28 @@
       <item row="11" column="1">
         <widget class="Linea::UI::NumberEdit" name="miterLimit">
           <property name="minimum">
-            <double>0.0</double>
+            <double>1.0</double>
           </property>
           <property name="maximum">
-            <double>100000.0</double>
+            <double>180.0</double>
           </property>
           <property name="singleStep">
-            <double>0.1</double>
+            <double>1.0</double>
           </property>
           <property name="decimals">
-            <number>3</number>
+            <number>0</number>
+          </property>
+          <property name="suffix">
+            <string>°</string>
           </property>
           <property name="toolTip">
-            <string>Maximum length of the miter (in units of stroke width)</string>
+            <string>Minimum join angle kept as a miter, in degrees (below it the join is beveled)</string>
           </property>
           <property name="keptFractionDigits">
-            <number>1</number>
+            <number>0</number>
+          </property>
+          <property name="suffix">
+            <string>°</string>
           </property>
         </widget>
       </item>
@@ -268,7 +274,7 @@
       <item row="12" column="0" colspan="2">
         <widget class="QLabel" name="markersLabel">
           <property name="text">
-            <string>Markers and Caps</string>
+            <string>Markers &amp; Caps</string>
           </property>
           <property name="class" stdset="0">
             <string>panel-label</string>
