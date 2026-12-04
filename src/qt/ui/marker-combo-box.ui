@@ -130,9 +130,9 @@
 
       <item>
         <widget class="Linea::UI::Expander" name="paramsExpander">
-          <property name="class" stdset="0">
+          <!-- <property name="class" stdset="0">
             <string>panel-expander</string>
-          </property>
+          </property> -->
           <property name="label">
             <string>Adjust</string>
           </property>

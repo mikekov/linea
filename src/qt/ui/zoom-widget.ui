@@ -35,7 +35,7 @@
       <string>Zoom</string>
      </property>
      <property name="class" stdset="0">
-      <string>panel-label</string>
+      <string>panel-heading</string>
      </property>
     </widget>
    </item>

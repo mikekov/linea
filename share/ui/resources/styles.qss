@@ -452,7 +452,7 @@ QToolButton[class="popup-button"]::menu-indicator {
     width: 0;
 }
 QToolButton[class="popup-button"] {
-    padding: 1px; /* to center the icon */
+    padding: 2px; /* to center the icon */
 }
 
 /* Custom tool menu styling */

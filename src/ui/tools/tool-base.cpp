@@ -143,7 +143,7 @@ static Gtk::Widget* find_first_focusable_input(Gtk::Widget* container) {
         return nullptr;
     }
 
-    if (auto* combo = dynamic_cast<UI::Widget::ComboBoxEntryToolItem*>(container)) {
+    if (auto combo = dynamic_cast<UI::Widget::ComboBoxEntryToolItem*>(container)) {
         Gtk::Entry* entry = combo->get_entry();
         return (entry && entry->get_sensitive()) ? entry : nullptr;
     }
@@ -155,7 +155,7 @@ static Gtk::Widget* find_first_focusable_input(Gtk::Widget* container) {
 
     // If the widget is not an input type itself, it might be a generic container. Search its children.
     for (auto child = container->get_first_child(); child != nullptr; child = child->get_next_sibling()) {
-        if (auto* found_widget = find_first_focusable_input(child)) {
+        if (auto found_widget = find_first_focusable_input(child)) {
             return found_widget;
         }
     }
@@ -171,7 +171,7 @@ void ToolBase::focus_first_widget()
 {
     if (!_desktop) return;
 
-    auto* dt_widget = _desktop->getDesktopWidget();
+    auto dt_widget = _desktop->getDesktopWidget();
     if (!dt_widget) return;
 
     //QT TODO

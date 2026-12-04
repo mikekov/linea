@@ -8,6 +8,7 @@
 #include "feature-support.h"
 
 #include "layer-manager.h"
+#include "object/sp-image.h"
 #include "object/sp-item-group.h"
 #include "path/path-util.h"
 #include "props/binder.h"
@@ -33,11 +34,12 @@ bool pathOperationsSupported(const Props::SelectionState& state) {
 
 bool singlePathOperationsSupported(Inkscape::Selection* sel) {
     // Mirror _pathBoolOp's operand extraction: the item must yield a curve
-    // (curve_for_item handles shapes, text and flowed text and returns
-    // nullopt for anything else — images, groups, pages), and the curve
-    // must contain at least one subpath for the ops to act on.
+    // and contain at least one subpath for the ops to act on. Images are
+    // excluded explicitly: curve_for_item returns their frame outline, but
+    // every op in the popup keys off path/shape/text/LPE state and is dead
+    // on an image.
     auto item = sel ? sel->singleItem() : nullptr;
-    if (!item) return false;
+    if (!item || is<SPImage>(item)) return false;
     auto curve = curve_for_item(item);
     return curve.has_value() && !curve->empty();
 }

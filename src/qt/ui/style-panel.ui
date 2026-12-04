@@ -46,49 +46,28 @@
         </widget>
       </item>
 
-      <item row="4" column="5" colspan="1" alignment="Qt::AlignRight">
-        <widget class="QWidget" name="fillButtons" native="true">
-          <layout class="QHBoxLayout" name="fillButtonsLayout">
-            <property name="spacing">
-              <number>4</number>
-            </property>
-            <property name="leftMargin">
-              <number>0</number>
-            </property>
-            <property name="topMargin">
-              <number>0</number>
-            </property>
-            <property name="rightMargin">
-              <number>0</number>
-            </property>
-            <property name="bottomMargin">
-              <number>0</number>
-            </property>
-            <item>
-              <widget class="QToolButton" name="fillAdd">
-                <property name="toolTip">
-                  <string>Add fill</string>
-                </property>
-                <property name="icon">
-                  <iconset>
-                    <normaloff>:/icons/plus</normaloff>
-                  </iconset>
-                </property>
-              </widget>
-            </item>
-            <item>
-              <widget class="QToolButton" name="fillClear">
-                <property name="toolTip">
-                  <string>No fill</string>
-                </property>
-                <property name="icon">
-                  <iconset>
-                    <normaloff>:/icons/minus</normaloff>
-                  </iconset>
-                </property>
-              </widget>
-            </item>
-          </layout>
+      <item row="4" column="5">
+        <widget class="QToolButton" name="fillAdd">
+          <property name="toolTip">
+            <string>Add fill</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/plus</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+      <item row="4" column="5">
+        <widget class="QToolButton" name="fillClear">
+          <property name="toolTip">
+            <string>No fill</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/minus</normaloff>
+            </iconset>
+          </property>
         </widget>
       </item>
       <!-- Row 5: Fill controls + expand/collapse -->
@@ -194,49 +173,28 @@
         </widget>
       </item>
 
-      <item row="9" column="5" colspan="1" alignment="Qt::AlignRight">
-        <widget class="QWidget" name="strokeButtons" native="true">
-          <layout class="QHBoxLayout" name="strokeButtonsLayout">
-            <property name="spacing">
-              <number>4</number>
-            </property>
-            <property name="leftMargin">
-              <number>0</number>
-            </property>
-            <property name="topMargin">
-              <number>0</number>
-            </property>
-            <property name="rightMargin">
-              <number>0</number>
-            </property>
-            <property name="bottomMargin">
-              <number>0</number>
-            </property>
-            <item>
-              <widget class="QToolButton" name="strokeAdd">
-                <property name="toolTip">
-                  <string>Add stroke</string>
-                </property>
-                <property name="icon">
-                  <iconset>
-                    <normaloff>:/icons/plus</normaloff>
-                  </iconset>
-                </property>
-              </widget>
-            </item>
-            <item>
-              <widget class="QToolButton" name="strokeClear">
-                <property name="toolTip">
-                  <string>No stroke</string>
-                </property>
-                <property name="icon">
-                  <iconset>
-                    <normaloff>:/icons/minus</normaloff>
-                  </iconset>
-                </property>
-              </widget>
-            </item>
-          </layout>
+      <item row="9" column="5">
+        <widget class="QToolButton" name="strokeAdd">
+          <property name="toolTip">
+            <string>Add stroke</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/plus</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+      <item row="9" column="5">
+        <widget class="QToolButton" name="strokeClear">
+          <property name="toolTip">
+            <string>No stroke</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/minus</normaloff>
+            </iconset>
+          </property>
         </widget>
       </item>
       <!-- Row 10: Stroke controls + expand/collapse -->

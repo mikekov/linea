@@ -65,7 +65,7 @@ void PathWidget::bind(Props::Binder& binder) {
     binder.bindField(Props::Field::id, [this](const Props::SelectionState&) { updatePointObject(); });
 
     // only show when there is a single path, polygon, or polyline selected
-    binder.visibleWhen(this, Props::Cond::single<
+    binder.visibleWhen(this, Props::Cond::singleSelection && Props::Cond::single<
         &Props::Counts::paths, &Props::Counts::polygons, &Props::Counts::polylines>);
 }
 

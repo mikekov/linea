@@ -288,20 +288,9 @@ StylePanel::StylePanel(unsigned int tag, QWidget* parent)
     , _ui(std::make_unique<Ui::StylePanel>())
     , _tag(tag) {
     _ui->setupUi(this);
-    fixColumnToolButtons(this);
-
-    // Keep column 2 at least a reset-button wide even when the buttons are
-    // hidden by visibility rules — otherwise the adjacent controls widen to
-    // fill the gap. setColumnMinimumWidth holds the column without retaining
-    // the hidden widgets' height (RetainSizeWhenHidden kept the rows from
-    // collapsing when everything was hidden).
-    // if (auto grid = qobject_cast<QGridLayout*>(layout())) {
-    //     grid->setColumnMinimumWidth(2, _ui->resetOpacity->sizeHint().width());
-    // }
-
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-
     construct();
+    fixColumnToolButtons(this);
 }
 
 StylePanel::~StylePanel() = default;
