@@ -16,6 +16,7 @@
 
 #include "document.h"
 #include "desktop-style.h"
+#include "object/sp-lpe-item.h"
 #include "object/sp-shape.h"
 #include "object/sp-defs.h"
 #include "object/sp-paint-server.h"
@@ -224,6 +225,13 @@ void lpe_shape_revert_stroke_and_fill(SPShape *shape, double width)
     if (linked) {
         // Remove attr now to prevent this code path getting hit again when we delete the object
         shape->removeAttribute("inkscape:linked-fill");
+        // The linked fill carries a fill_between_many effect that lists this
+        // shape as a satellite — deleting it directly would take the shape
+        // down too. Strip its effects with keep_paths first so the satellite
+        // deletion is skipped.
+        if (auto lpeitem = cast<SPLPEItem>(linked)) {
+            lpeitem->removeAllPathEffects(true, false);
+        }
         linked->deleteObject();
     }
 }
