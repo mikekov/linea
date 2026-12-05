@@ -260,14 +260,21 @@ private:
 
 } // namespace
 
-ScrollBarAutoHide::ScrollBarAutoHide(QScrollArea* scrollArea, Mode mode)
+ScrollBarAutoHide::ScrollBarAutoHide(QScrollArea* scrollArea, Mode mode, Qt::Orientation orientation)
     : QObject(scrollArea)
     , _scrollArea(scrollArea)
-    , _mode(mode) {
-    auto bar = scrollArea->verticalScrollBar();
+    , _mode(mode)
+    , _orientation(orientation) {
+    _bar = _orientation == Qt::Vertical ? scrollArea->verticalScrollBar()
+                                        : scrollArea->horizontalScrollBar();
+    auto bar = _bar;
     if (_mode == Overlay) {
-        scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        _overlayBar = new QScrollBar(Qt::Vertical, scrollArea);
+        if (_orientation == Qt::Vertical) {
+            scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        } else {
+            scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        }
+        _overlayBar = new QScrollBar(_orientation, scrollArea);
         _overlayBar->setCursor(Qt::ArrowCursor);
         _overlayBar->setAttribute(Qt::WA_OpaquePaintEvent, false);
         _overlayBar->hide();
@@ -319,7 +326,7 @@ bool ScrollBarAutoHide::eventFilter(QObject* watched, QEvent* event) {
         return false;
     }
 
-    if (_mode == Reserved && watched == _scrollArea->verticalScrollBar()) {
+    if (_mode == Reserved && watched == _bar) {
         if (type == QEvent::StyleChange || type == QEvent::ShowToParent) {
             scheduleApply();
         }
@@ -344,15 +351,21 @@ void ScrollBarAutoHide::updateOverlayGeometry() {
     _overlayBar->ensurePolished();
     _overlayBar->setAttribute(Qt::WA_OpaquePaintEvent, false);
     const QRect cr = _scrollArea->contentsRect();
-    const int w = _overlayBar->sizeHint().width();
-    const QRect barRect =
-        QStyle::visualRect(_scrollArea->layoutDirection(), cr, QRect(cr.right() - w + 1, cr.top(), w, cr.height()));
+    QRect barRect;
+    if (_orientation == Qt::Vertical) {
+        const int w = _overlayBar->sizeHint().width();
+        barRect =
+            QStyle::visualRect(_scrollArea->layoutDirection(), cr, QRect(cr.right() - w + 1, cr.top(), w, cr.height()));
+    } else {
+        const int h = _overlayBar->sizeHint().height();
+        barRect = QRect(cr.left(), cr.bottom() - h + 1, cr.width(), h);
+    }
     _overlayBar->setGeometry(barRect);
     _overlayBar->raise();
 }
 
 void ScrollBarAutoHide::apply() {
-    auto bar = _scrollArea->verticalScrollBar();
+    auto bar = _bar;
     const bool shouldShow = bar->maximum() > 0 && !_forceHidden;
     if (_mode == Overlay) {
         {
@@ -367,7 +380,9 @@ void ScrollBarAutoHide::apply() {
         return;
     }
 
-    if (_scrollArea->verticalScrollBarPolicy() != Qt::ScrollBarAlwaysOn) return;
+    const auto policy = _orientation == Qt::Vertical ? _scrollArea->verticalScrollBarPolicy()
+                                                   : _scrollArea->horizontalScrollBarPolicy();
+    if (policy != Qt::ScrollBarAlwaysOn) return;
     auto sp = bar->sizePolicy();
     if (!sp.retainSizeWhenHidden()) {
         sp.setRetainSizeWhenHidden(true);

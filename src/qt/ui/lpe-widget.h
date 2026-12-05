@@ -13,6 +13,7 @@
 
 #include <QWidget>
 #include <memory>
+#include <vector>
 #include <sigc++/scoped_connection.h>
 
 #include "ui/operation-blocker.h"
@@ -42,6 +43,7 @@ class LpeWidget;
 
 namespace Linea::UI {
 
+class Expander;
 class PopupMenu;
 
 /**
@@ -81,7 +83,6 @@ private:
     void removeLpe(int index);
     void flattenLpe(int index);
     void toggleLpeVisibility(int index);
-    void showLpeParams(int index, QWidget* anchorWidget);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -94,11 +95,10 @@ private:
     QLineEdit* _searchEdit = nullptr;
     QListWidget* _addList = nullptr;
 
-    // Parameter popup (one at a time)
-    std::unique_ptr<PopupMenu> _paramPopup;
-
     SPObject* _object = nullptr;
     SPDesktop* _desktop = nullptr;
+    Inkscape::LivePathEffect::Effect* _expandedEffect = nullptr;
+    std::vector<std::pair<Expander*, QWidget*>> _lpeRows;
     sigc::scoped_connection _objectRelease;
     OperationBlocker _update;
 };

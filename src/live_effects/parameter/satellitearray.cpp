@@ -131,7 +131,7 @@ QWidget* SatelliteArrayParam::param_newWidget()
     label->setAlignment(Qt::AlignCenter);
     auto f = label->font();
     f.setBold(true);
-    f.setPointSize(f.pointSize() * 2);
+    f.setPointSize(f.pointSize() * 1.4);
     label->setFont(f);
     return label;
 }

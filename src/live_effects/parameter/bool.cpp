@@ -13,6 +13,7 @@
 #include <QHBoxLayout>
 
 #include "live_effects/effect.h"
+#include "qt/ui/eliding-label.h"
 #include "util/numeric/converters.h"
 
 
@@ -75,15 +76,23 @@ BoolParam::param_newWidget()
     auto layout = new QHBoxLayout(container);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto checkbox = new QCheckBox(normalize_label_text(param_label));
+    // Text lives in a separate fading label: a QCheckBox's minimumSizeHint
+    // includes its full text width, which would pin the grid column's minimum.
+    auto checkbox = new QCheckBox();
     checkbox->setChecked(value);
+    layout->addWidget(checkbox);
+
+    auto label = new Linea::UI::ElidingLabel();
+    label->setFullText(normalize_label_text(param_label));
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    label->setMinimumWidth(0);
+    layout->addWidget(label, 1);
 
     QObject::connect(checkbox, &QCheckBox::toggled, [this](bool v) {
         param_setValue(v);
         param_write_to_repr(value ? "true" : "false");
     });
 
-    layout->addWidget(checkbox);
     return container;
 }
 

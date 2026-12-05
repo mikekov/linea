@@ -47,6 +47,12 @@ public:
 
     QWidget* param_newWidget() override {
         auto combo = new QComboBox();
+        // Don't let the longest item's text set the layout minimum — the
+        // current text clips when the panel is narrower.
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->setMinimumContentsLength(0);
+        combo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        combo->setMinimumWidth(0);
         int current_index = 0;
         for (unsigned int i = 0; i < enumdataconv->_length; ++i) {
             auto const& entry = enumdataconv->data(i);

@@ -15,6 +15,7 @@
 #include <QHBoxLayout>
 #include <QWidget>
 
+#include "qt/ui/eliding-label.h"
 #include "qt/ui/number-edit.h"
 #include "qt/ui/spin-scale.h"
 
@@ -45,7 +46,7 @@ Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, 
     , widget_is_enabled(true)
     , param_tooltip(std::move(tip))
     , param_effect(effect)
-    , _default_width(110)
+    , _default_width(90)
 {
 }
 
@@ -233,8 +234,13 @@ QString Parameter::normalize_label_text(const Glib::ustring& text) {
 }
 
 QLabel* Parameter::create_param_label(const Glib::ustring& text) {
-    auto label = new QLabel(normalize_label_text(text));
+    auto label = new Linea::UI::ElidingLabel();
+    label->setFullText(normalize_label_text(text));
     label->setProperty("class", "panel-label");
+    // Ignored drops the text width from the layout's minimum so a long label
+    // fades out instead of forcing the panel wide.
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    label->setMinimumWidth(0);
     return label;
 }
 
@@ -242,6 +248,7 @@ Linea::UI::NumberEdit* Parameter::create_param_spin() const {
     auto spin = new Linea::UI::NumberEdit();
     spin->setRange(1e-6, 1e6);
     spin->setDecimals(6);
+    spin->setKeptFractionDigits(6);
     spin->setMinimumWidth(_default_width);
     return spin;
 }
@@ -374,6 +381,7 @@ QWidget* ScalarParam::param_newWidget() {
         auto scale = new Linea::UI::SpinScale();
         scale->setRange(min, max);
         scale->setDecimals(digits);
+        scale->numberEdit()->setKeptFractionDigits(digits);
         scale->numberEdit()->setSingleStep(inc_step);
         scale->numberEdit()->setMinimumWidth(70);
         scale->setValue(value);
@@ -388,6 +396,7 @@ QWidget* ScalarParam::param_newWidget() {
         auto spin = new Linea::UI::NumberEdit();
         spin->setRange(min, max);
         spin->setDecimals(digits);
+        spin->setKeptFractionDigits(digits);
         spin->setSingleStep(inc_step);
         spin->setValue(value);
         spin->setSuffix(QString::fromStdString(_unit));

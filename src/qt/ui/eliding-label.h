@@ -19,8 +19,8 @@ class ElidingLabel : public QLabel {
 
 public:
     enum class OverflowMode {
-        Elide, ///< Replace overflow with "…" (default)
-        Fade,  ///< Fade out overflow with a horizontal alpha gradient
+        Elide, ///< Replace overflow with "…"
+        Fade,  ///< Fade out overflow with a horizontal alpha gradient (default)
     };
 
     explicit ElidingLabel(QWidget* parent = nullptr);

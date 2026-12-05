@@ -14,12 +14,17 @@
 #include <QListWidgetItem>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QResizeEvent>
+#include <QScrollBar>
+#include <QScrollArea>
+#include <QSizePolicy>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <algorithm>
 
 #include "desktop.h"
 #include "document-undo.h"
+#include "expander.h"
 #include "inkscape.h"
 #include "live_effects/effect-enum.h"
 #include "live_effects/effect.h"
@@ -46,6 +51,71 @@ namespace Linea::UI {
 
 namespace {
 
+class ParamsScrollArea : public QScrollArea {
+public:
+    explicit ParamsScrollArea(QWidget* parent = nullptr)
+        : QScrollArea(parent) {
+        setWidgetResizable(false);
+        setFrameShape(QFrame::NoFrame);
+        setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        // Floating horizontal bar over the viewport's bottom edge — appears
+        // only when needed and reserves no layout space.
+        new ScrollBarAutoHide(this, ScrollBarAutoHide::Overlay, Qt::Horizontal);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    }
+
+    void setWidget(QWidget* content) {
+        QScrollArea::setWidget(content);
+        syncContentSize();
+    }
+
+protected:
+    void resizeEvent(QResizeEvent* event) override {
+        QScrollArea::resizeEvent(event);
+        syncContentSize();
+    }
+
+    bool event(QEvent* event) override {
+        const bool result = QScrollArea::event(event);
+        if (event->type() == QEvent::Show || event->type() == QEvent::LayoutRequest ||
+            event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange) {
+            syncContentSize();
+        }
+        return result;
+    }
+
+private:
+    void syncContentSize() {
+        auto content = widget();
+        if (!content) return;
+
+        content->ensurePolished();
+
+        const QSize minimumHint = content->minimumSizeHint();
+        const int minimumWidth = qMax(content->minimumWidth(), minimumHint.width());
+        const int contentWidth = qMax(viewport()->width(), minimumWidth);
+
+        int contentHeight = content->hasHeightForWidth() ? content->heightForWidth(contentWidth) : -1;
+        if (contentHeight < 0) {
+            contentHeight = content->sizeHint().height();
+        }
+        contentHeight = qMax(contentHeight, qMax(content->minimumHeight(), minimumHint.height()));
+        if (contentHeight < 0) return;
+
+        const QSize contentSize(contentWidth, contentHeight);
+        if (content->size() != contentSize) {
+            content->resize(contentSize);
+        }
+
+        // The overlay scrollbar reserves no space in the layout.
+        const int outerHeight = contentHeight + 2 * frameWidth();
+        if (minimumHeight() != outerHeight || maximumHeight() != outerHeight) {
+            setMinimumHeight(outerHeight);
+            setMaximumHeight(outerHeight);
+        }
+    }
+};
+
 /// Apply an LPE of the given type to the item.
 void apply_lpeffect(SPItem* item, LivePathEffect::EffectType type) {
     if (!item) return;
@@ -56,22 +126,31 @@ void apply_lpeffect(SPItem* item, LivePathEffect::EffectType type) {
 }
 
 /// Remove the LPE at the given index from the object.
-void remove_lpeffect(SPObject* object, int index) {
+/// Returns the item the caller should keep referencing — removal can delete
+/// or replace the original item (e.g. join type). nullptr means the object
+/// itself is gone.
+SPLPEItem* remove_lpeffect(SPObject* object, int index) {
     auto lpe_item = cast<SPLPEItem>(object);
-    if (!lpe_item || !lpe_item->path_effect_list) return;
+    if (!lpe_item || !lpe_item->path_effect_list) return nullptr;
 
     int i = 0;
     for (auto&& lpe : *lpe_item->path_effect_list) {
         if (index == i) {
-            if (auto effect = lpe->lpeobject ? lpe->lpeobject->get_lpe() : nullptr) {
-                lpe_item->removePathEffect(effect, false);
-                DocumentUndo::done(object->document, RC_("Undo", "Removed live path effect"),
+            if (!(lpe->lpeobject && lpe->lpeobject->get_lpe())) return lpe_item;
+            // The document may be released along with the object during
+            // removal — capture it beforehand.
+            auto doc = object->document;
+            lpe_item->setCurrentPathEffect(lpe);
+            auto result = lpe_item->removeCurrentPathEffect(false);
+            if (doc) {
+                DocumentUndo::done(doc, RC_("Undo", "Removed live path effect"),
                                    INKSCAPE_ICON("dialog-path-effects"));
             }
-            break;
+            return result;
         }
         i++;
     }
+    return lpe_item;
 }
 
 /// Get the list of applied LPEs as (effect, index) pairs.
@@ -128,11 +207,15 @@ LpeWidget::~LpeWidget() = default;
 
 void LpeWidget::setObject(SPObject* object) {
     _objectRelease.disconnect();
+    if (object != _object) {
+        _expandedEffect = nullptr;
+    }
     _object = object;
     if (_object) {
         _objectRelease = _object->connectRelease([this](SPObject* released) {
             if (released != _object) return;
             _object = nullptr;
+            _expandedEffect = nullptr;
             refreshAppliedLpes();
         });
     }
@@ -180,6 +263,7 @@ void LpeWidget::refreshAppliedLpes() {
     auto scoped = _update.block();
 
     // Clear existing rows (keep the stretch item at the end)
+    _lpeRows.clear();
     while (_ui->listLayout->count() > 1) {
         auto item = _ui->listLayout->takeAt(0);
         if (item->widget()) item->widget()->deleteLater();
@@ -192,24 +276,68 @@ void LpeWidget::refreshAppliedLpes() {
 
     auto applied = get_applied_lpes(_object);
     if (applied.empty()) {
+        _expandedEffect = nullptr;
         return;
     }
 
+    bool expandedEffectExists = std::any_of(applied.begin(), applied.end(), [this](const auto& appliedEffect) {
+        return appliedEffect.first == _expandedEffect;
+    });
+    if (!expandedEffectExists) {
+        _expandedEffect = nullptr;
+    }
+
     for (auto& [effect, index] : applied) {
+        auto entry = new QWidget();
+        auto entryLayout = new QVBoxLayout(entry);
+        entryLayout->setContentsMargins(0, 0, 0, 0);
+        entryLayout->setSpacing(0);
+
         auto row = new QWidget();
         auto rowLayout = new QHBoxLayout(row);
-        rowLayout->setContentsMargins(2, 2, 0, 2);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
         rowLayout->setSpacing(4);
 
         auto icon_name = LivePathEffect::LPETypeConverter.get_icon(effect->effectType());
 
-        auto lpeBtn = new QPushButton(row);
+        auto lpeBtn = new Expander(row);
         lpeBtn->setIcon(QIcon(":/icons/" + QString::fromStdString(icon_name)));
-        lpeBtn->setText(QString::fromStdString(effect->getName().raw()));
+        lpeBtn->setLabel(QString::fromStdString(effect->getName().raw()));
         lpeBtn->setToolTip(QString::fromUtf8(_("Click to edit parameters")));
-        lpeBtn->setStyleSheet("text-align: left; padding-left: 6px;");
-        connect(lpeBtn, &QPushButton::clicked, this, [this, index, lpeBtn]() {
-            showLpeParams(index, lpeBtn);
+        // lpeBtn->setStyleSheet("text-align: left; padding-left: 0px;");
+
+        // parameter UI expanded inline below the row; horizontal scrollbar
+        // kicks in when the available width drops below 200px
+        auto paramsArea = new ParamsScrollArea();
+        paramsArea->setVisible(false);
+
+        connect(lpeBtn, &Expander::stateChanged, this, [this, effect, paramsArea, lpeBtn](Expander::State state) {
+            const bool expanded = state == Expander::Expanded;
+            if (expanded) {
+                _expandedEffect = effect;
+                // Accordion: at most one param panel open at a time.
+                for (auto [otherBtn, otherArea] : _lpeRows) {
+                    if (otherBtn != lpeBtn) {
+                        otherBtn->setExpanded(false);
+                    }
+                }
+            } else if (effect == _expandedEffect) {
+                _expandedEffect = nullptr;
+            }
+            if (expanded && !paramsArea->widget()) {
+                QWidget* params = effect->buildUI();
+                if (!params) {
+                    auto noParams = new QLabel(QString::fromUtf8(_("<small>Without parameters</small>")));
+                    noParams->setMargin(5);
+                    params = noParams;
+                }
+                params->setMinimumWidth(200);
+                if (auto paramsLayout = params->layout()) {
+                    paramsLayout->setContentsMargins(15, 0, 0, 10);
+                }
+                paramsArea->setWidget(params);
+            }
+            paramsArea->setVisible(expanded);
         });
         rowLayout->addWidget(lpeBtn, 1);
 
@@ -250,7 +378,13 @@ void LpeWidget::refreshAppliedLpes() {
 
         rowLayout->addWidget(removeBtn);
 
-        _ui->listLayout->insertWidget(_ui->listLayout->count() - 1, row);
+        entryLayout->addWidget(row);
+        entryLayout->addWidget(paramsArea);
+        _lpeRows.emplace_back(lpeBtn, paramsArea);
+        _ui->listLayout->insertWidget(_ui->listLayout->count() - 1, entry);
+        if (effect == _expandedEffect) {
+            lpeBtn->setExpanded(true);
+        }
     }
 }
 
@@ -348,16 +482,26 @@ void LpeWidget::applyLpe(int lpeTypeInt) {
     auto item = cast<SPItem>(_object);
     if (!item) return;
 
+    size_t previousCount = get_applied_lpes(item).size();
     auto type = static_cast<LivePathEffect::EffectType>(lpeTypeInt);
     apply_lpeffect(item, type);
+
+    auto applied = get_applied_lpes(item);
+    _expandedEffect = applied.size() > previousCount ? applied.back().first : nullptr;
     refreshAppliedLpes();
 }
 
 void LpeWidget::removeLpe(int index) {
     if (!_object) return;
 
-    remove_lpeffect(_object, index);
-    refreshAppliedLpes();
+    auto item = remove_lpeffect(_object, index);
+    if (item != _object) {
+        // The item was deleted or replaced by the removal — follow whatever
+        // survived (or clear the widget if nothing did).
+        setObject(item);
+    } else {
+        refreshAppliedLpes();
+    }
 }
 
 void LpeWidget::flattenLpe(int index) {
@@ -395,43 +539,6 @@ void LpeWidget::toggleLpeVisibility(int index) {
                                : RC_("Undo", "Deactivate path effect"),
                        INKSCAPE_ICON("dialog-path-effects"));
     refreshAppliedLpes();
-}
-
-void LpeWidget::showLpeParams(int index, QWidget* anchorWidget) {
-    if (!_object) return;
-
-    auto effect = get_effect_at_index(_object, index);
-    if (!effect) return;
-
-    // Close any existing param popup
-    _paramPopup.reset();
-
-    auto popup = std::make_unique<PopupMenu>(this);
-
-    auto content = new QWidget();
-    auto contentLayout = new QVBoxLayout(content);
-    contentLayout->setContentsMargins(0, 0, 0, 0);
-    contentLayout->setSpacing(4);
-
-    // Header with effect name
-    auto header = new QLabel(QString::fromStdString(effect->getName().raw()), content);
-    QFont headerFont = header->font();
-    headerFont.setBold(true);
-    header->setFont(headerFont);
-    contentLayout->addWidget(header);
-
-    // The parameter widget from the LPE
-    if (auto paramWidget = effect->buildUI()) {
-        contentLayout->addWidget(paramWidget);
-    } else {
-        auto noParams = new QLabel(QString::fromUtf8(_("<small>Without parameters</small>")), content);
-        noParams->setMargin(5);
-        contentLayout->addWidget(noParams);
-    }
-
-    popup->setContent(content);
-    _paramPopup = std::move(popup);
-    _paramPopup->showBelowWidget(anchorWidget);
 }
 
 bool LpeWidget::eventFilter(QObject* watched, QEvent* event) {

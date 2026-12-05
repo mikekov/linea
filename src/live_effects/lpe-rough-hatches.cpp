@@ -283,7 +283,7 @@ LPERoughHatches::~LPERoughHatches() = default;
 std::vector<PlanNode> LPERoughHatches::getPlan() {
     return {
         row({p(&dist_rdm), p(&growth)}),
-        p(&do_bend),
+        p(&do_bend, 2),
         // edge variations: top/bottom pairs
         row({p(&top_edge_variation), p(&bot_edge_variation)}),
         // tangent variations: top/bottom pairs
@@ -293,7 +293,7 @@ std::vector<PlanNode> LPERoughHatches::getPlan() {
         row({p(&scale_bf), p(&scale_bb)}),
         // smoothness randomness: top/bottom pairs
         row({p(&top_smth_variation), p(&bot_smth_variation)}),
-        p(&fat_output),
+        p(&fat_output, 2),
         // stroke widths: top/bottom pair
         row({p(&stroke_width_top), p(&stroke_width_bot)}),
         // thickness: front/back pair

@@ -9,9 +9,13 @@
 #ifndef LINEA_UI_EXPANDER_H
 #define LINEA_UI_EXPANDER_H
 
+#include <QIcon>
 #include <QString>
 #include <QWidget>
+#include "eliding-label.h"
+#include "icon-widget.h"
 
+class QHBoxLayout;
 class QToolButton;
 
 namespace Linea::UI {
@@ -19,6 +23,7 @@ namespace Linea::UI {
 class Expander : public QWidget {
     Q_OBJECT
     Q_PROPERTY(QString label READ label WRITE setLabel)
+    Q_PROPERTY(QIcon icon READ icon WRITE setIcon)
     Q_PROPERTY(State state READ state WRITE setState NOTIFY stateChanged)
 
 public:
@@ -32,6 +37,9 @@ public:
     QString label() const;
     void setLabel(const QString& label);
 
+    QIcon icon() const { return _icon; }
+    void setIcon(const QIcon& icon);
+
     State state() const { return _state; }
     void setState(State state);
 
@@ -44,10 +52,16 @@ Q_SIGNALS:
 
 private:
     void updateIcon();
+    void syncIconContent();
 
     void changeEvent(QEvent* event) override;
 
     QToolButton* _button;
+    QHBoxLayout* _contentLayout = nullptr;
+    IconWidget* _iconLabel = nullptr;
+    ElidingLabel* _textLabel = nullptr;
+    QIcon _icon;
+    QString _label;
     State _state = Collapsed;
 };
 

@@ -70,20 +70,21 @@ void fixColumnToolButtons(QWidget* widget, int column = 5, QSize size = defaultB
 void highlightEmbeddedIconsOnHover(QLineEdit* edit);
 
 /**
- * Companion for a QScrollArea that hides the vertical scroll bar whenever
- * there is nothing to scroll (maximum() == 0):
+ * Companion for a QScrollArea that hides the scroll bar for `orientation`
+ * whenever there is nothing to scroll (maximum() == 0):
  *
  * - Reserved (default): for a QScrollArea using Qt::ScrollBarAlwaysOn — keeps
- *   the gutter reserved so content width is stable, but hides the vertical
- *   scroll bar itself whenever there is nothing to scroll. The scroll area
- *   force-shows the bar on every layout pass, so visibility is re-applied
- *   after LayoutRequest/Resize events on the area and its viewport. Only
- *   manages the bar while the policy is ScrollBarAlwaysOn — switching the
- *   policy (e.g. ScrollBarAlwaysOff) is left to Qt.
+ *   the gutter reserved so content size is stable, but hides the scroll bar
+ *   itself whenever there is nothing to scroll. The scroll area force-shows
+ *   the bar on every layout pass, so visibility is re-applied after
+ *   LayoutRequest/Resize events on the area and its viewport. Only manages
+ *   the bar while the policy is ScrollBarAlwaysOn — switching the policy
+ *   (e.g. ScrollBarAlwaysOff) is left to Qt.
  *
  * - Overlay: sets Qt::ScrollBarAlwaysOff on the scroll area so no gutter space
- *   is reserved, and floats a vertical QScrollBar directly over the right edge
- *   of the viewport whenever content is scrollable.
+ *   is reserved, and floats a QScrollBar directly over the viewport edge
+ *   (right edge for Qt::Vertical, bottom edge for Qt::Horizontal) whenever
+ *   content is scrollable.
  *
  * Parented to the scroll area; construct it and forget it. setForceHidden()
  * additionally suppresses the bar even when content is scrollable.
@@ -92,7 +93,8 @@ class ScrollBarAutoHide : public QObject {
 public:
     enum Mode { Reserved, Overlay };
 
-    explicit ScrollBarAutoHide(QScrollArea* scrollArea, Mode mode = Reserved);
+    explicit ScrollBarAutoHide(QScrollArea* scrollArea, Mode mode = Reserved,
+                               Qt::Orientation orientation = Qt::Vertical);
     void setForceHidden(bool hidden);
 
 protected:
@@ -104,8 +106,10 @@ private:
     void updateOverlayGeometry();
 
     QScrollArea* _scrollArea;
+    QScrollBar* _bar;
     QScrollBar* _overlayBar = nullptr;
     Mode _mode;
+    Qt::Orientation _orientation;
     bool _forceHidden = false;
     bool _applyScheduled = false;
 };
