@@ -99,7 +99,7 @@
             </spacer>
           </item>
           <item>
-            <widget class="QPushButton" name="optionsButton">
+            <widget class="QToolButton" name="optionsButton">
               <property name="toolTip">
                 <string>Font preview options</string>
               </property>

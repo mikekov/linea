@@ -19,6 +19,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QToolButton>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QSignalBlocker>
@@ -123,7 +124,7 @@ FontBrowser::FontBrowser(QWidget* parent)
     auto options = new FontBrowserOptions;
     _optionsPopup = new PopupMenu(this);
     _optionsPopup->setContent(options);
-    connect(ui->optionsButton, &QPushButton::clicked, this, [this] {
+    connect(ui->optionsButton, &QToolButton::clicked, this, [this] {
         _optionsPopup->showBelowWidget(ui->optionsButton);
     });
 
