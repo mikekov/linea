@@ -17,6 +17,8 @@ class QFont;
 
 namespace Linea {
 
+QFont resolve_qfont_families(QFont font);
+
 /// Convert a QFont to a Pango-compatible font spec string (e.g. "Sans Serif 12pt").
 /// Used when storing font choices from Qt widgets (QFontComboBox) for LPE consumption.
 Glib::ustring qfont_to_pango_string(const QFont& font);

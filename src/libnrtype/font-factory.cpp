@@ -136,10 +136,23 @@ std::string getSubstituteFontName(std::string const &font)
 {
     auto descr = pango_font_description_new();
     pango_font_description_set_family(descr, font.c_str());
-    auto fontinstance = FontFactory::get().Face(descr);
-    auto descr2 = pango_font_describe(fontinstance->get_font());
-    auto name = std::string(sp_font_description_get_family(descr2));
+    auto name = getSubstituteFontName(descr);
     pango_font_description_free(descr);
+    return name;
+}
+
+std::string getSubstituteFontName(const PangoFontDescription* descr) {
+    if (!descr) return {};
+
+    auto copy = pango_font_description_copy(descr);
+    auto fontinstance = FontFactory::get().Face(copy);
+    pango_font_description_free(copy);
+    if (!fontinstance) return {};
+
+    auto resolved = pango_font_describe(fontinstance->get_font());
+    auto family = pango_font_description_get_family(resolved);
+    auto name = family ? std::string(family) : std::string();
+    pango_font_description_free(resolved);
     return name;
 }
 

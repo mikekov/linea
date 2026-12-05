@@ -34,7 +34,8 @@ class FontInstance;
 char const *sp_font_description_get_family(PangoFontDescription const *fontDescr);
 
 // Map a non-existent font name to an existing one.
-std::string getSubstituteFontName(std::string const &font);
+std::string getSubstituteFontName(const std::string& font);
+std::string getSubstituteFontName(const PangoFontDescription* descr);
 
 // Class for style strings: both CSS and as suggested by font.
 struct StyleNames
@@ -102,6 +103,7 @@ public:
 
     PangoContext *get_font_context() const { return fontContext; }
     PangoFontDescription *parsePostscriptName(std::string const &name, bool substitute);
+    Glib::RefPtr<Pango::FontMap> get_font_map() const { return _font_map; }
 
 private:
     FontFactory();

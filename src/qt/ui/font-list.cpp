@@ -17,6 +17,7 @@
 #include <QPainter>
 #include <QPolygon>
 #include <QTextOption>
+#include "libnrtype/font-qt-bridge.h"
 #include "util/font-discovery.h"
 #include "util/font-tags.h"
 
@@ -333,6 +334,7 @@ QFontMetrics FontList::makePreviewFont(const QString& familyName, const QString&
     if (!styleName.isEmpty()) {
         outFont.setStyleName(styleName);
     }
+    outFont = resolve_qfont_families(outFont);
     return QFontMetrics(outFont);
 }
 
