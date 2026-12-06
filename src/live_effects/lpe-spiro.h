@@ -9,6 +9,7 @@
  */
 
 #include "live_effects/effect.h"
+#include "live_effects/parameter/message.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -23,6 +24,10 @@ public:
     LPEPathFlashType pathFlashType() const override { return SUPPRESS_FLASH; }
 
     void doEffect(Geom::PathVector & curve) override;
+    std::vector<PlanNode> getPlan() override;
+
+private:
+    MessageParam _info;
 };
 
 void sp_spiro_do_effect(Geom::PathVector &curve);

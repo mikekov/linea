@@ -6,38 +6,33 @@
  */
 
 #include "point.h"
-#include "ui/modifier-masks.h"
-
-#include <utility>
-#include <glibmm/i18n.h>
 
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QWidget>
-
-#include "qt/ui/number-edit.h"
+#include <utility>
+#include <glibmm/i18n.h>
 
 #include "inkscape.h"
 #include "live_effects/effect.h"
+#include "qt/ui/number-edit.h"
 #include "svg/stringstream.h"
 #include "svg/svg.h"
 #include "ui/knot/knot-enums.h"
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
 #include "ui/knot/knot.h"
+#include "ui/modifier-masks.h"
 
 namespace Inkscape::LivePathEffect {
 
-PointParam::PointParam(const Glib::ustring& label, const Glib::ustring& tip,
-                       const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
-                       Effect * const effect, std::optional<Glib::ustring> htip, Geom::Point default_value,
-                       bool live_update )
+PointParam::PointParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                       Inkscape::UI::Widget::Registry* wr, Effect* const effect, std::optional<Glib::ustring> htip,
+                       Geom::Point default_value, bool live_update)
     : Parameter(label, tip, key, wr, effect)
     , defvalue{std::move(default_value)}
     , liveupdate(live_update)
-    , handle_tip{std::move(htip)}
-{
-}
+    , handle_tip{std::move(htip)} {}
 
 PointParam::~PointParam() {
     if (_knot_entity && _knot_entity->parent_holder) {
@@ -46,50 +41,40 @@ PointParam::~PointParam() {
     }
 }
 
-void
-PointParam::param_set_default()
-{
-    param_setValue(defvalue,true);
+void PointParam::param_set_default() {
+    param_setValue(defvalue, true);
 }
 
-void
-PointParam::param_set_liveupdate( bool live_update)
-{
+void PointParam::param_set_liveupdate(bool live_update) {
     liveupdate = live_update;
 }
 
-Geom::Point 
-PointParam::param_get_default() const{
+Geom::Point PointParam::param_get_default() const {
     return defvalue;
 }
 
-void
-PointParam::param_update_default(Geom::Point default_point)
-{
+void PointParam::param_update_default(Geom::Point default_point) {
     defvalue = default_point;
 }
 
-void
-PointParam::param_update_default(char const * const default_point)
-{
-    gchar ** strarray = g_strsplit(default_point, ",", 2);
+void PointParam::param_update_default(const char* const default_point) {
+    gchar** strarray = g_strsplit(default_point, ",", 2);
     double newx, newy;
     unsigned int success = sp_svg_number_read_d(strarray[0], &newx);
     success += sp_svg_number_read_d(strarray[1], &newy);
-    g_strfreev (strarray);
+    g_strfreev(strarray);
     if (success == 2) {
-        param_update_default( Geom::Point(newx, newy) );
+        param_update_default(Geom::Point(newx, newy));
     }
 }
 
-void 
-PointParam::param_hide_knot(bool hide) {
+void PointParam::param_hide_knot(bool hide) {
     if (_knot_entity) {
         bool update = false;
         if (hide && _knot_entity->knot->flags & SP_KNOT_VISIBLE) {
             update = true;
             _knot_entity->knot->hide();
-        } else if(!hide && !(_knot_entity->knot->flags & SP_KNOT_VISIBLE)) {
+        } else if (!hide && !(_knot_entity->knot->flags & SP_KNOT_VISIBLE)) {
             update = true;
             _knot_entity->knot->show();
         }
@@ -99,60 +84,48 @@ PointParam::param_hide_knot(bool hide) {
     }
 }
 
-void
-PointParam::param_setValue(Geom::Point newpoint, bool write)
-{
-    *dynamic_cast<Geom::Point *>( this ) = newpoint;
-    if(write){
+void PointParam::param_setValue(Geom::Point newpoint, bool write) {
+    *dynamic_cast<Geom::Point*>(this) = newpoint;
+    if (write) {
         Inkscape::SVGOStringStream os;
         os << newpoint;
         param_write_to_repr(os.str().c_str());
     }
-    if(_knot_entity && liveupdate){
+    if (_knot_entity && liveupdate) {
         _knot_entity->update_knot();
     }
 }
 
-bool
-PointParam::param_readSVGValue(char const * const strvalue)
-{
-    gchar ** strarray = g_strsplit(strvalue, ",", 2);
+bool PointParam::param_readSVGValue(const char* const strvalue) {
+    gchar** strarray = g_strsplit(strvalue, ",", 2);
     double newx, newy;
     unsigned int success = sp_svg_number_read_d(strarray[0], &newx);
     success += sp_svg_number_read_d(strarray[1], &newy);
-    g_strfreev (strarray);
+    g_strfreev(strarray);
     if (success == 2) {
-        param_setValue( Geom::Point(newx, newy) );
+        param_setValue(Geom::Point(newx, newy));
         return true;
     }
     return false;
 }
 
-Glib::ustring
-PointParam::param_getSVGValue() const
-{
+Glib::ustring PointParam::param_getSVGValue() const {
     Inkscape::SVGOStringStream os;
-    os << *dynamic_cast<Geom::Point const *>( this );
+    os << *dynamic_cast<const Geom::Point*>(this);
     return os.str();
 }
 
-Glib::ustring
-PointParam::param_getDefaultSVGValue() const
-{
+Glib::ustring PointParam::param_getDefaultSVGValue() const {
     Inkscape::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
 
-void
-PointParam::param_transform_multiply(Geom::Affine const& postmul, bool /*set*/)
-{
-    param_setValue( (*this) * postmul, true);
+void PointParam::param_transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
+    param_setValue((*this) * postmul, true);
 }
 
-QWidget*
-PointParam::param_newWidget()
-{
+QWidget* PointParam::param_newWidget() {
     auto container = new QWidget();
     auto layout = new QHBoxLayout(container);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -178,85 +151,72 @@ PointParam::param_newWidget()
     return container;
 }
 
-void PointParam::on_value_changed()
-{
+void PointParam::on_value_changed() {
     param_effect->refresh_widgets = true;
 }
 
-void PointParam::set_oncanvas_looks(CanvasItemCtrlShape shape, std::uint32_t const color)
-{
+void PointParam::set_oncanvas_looks(CanvasItemCtrlShape shape, const std::uint32_t color) {
     knot_shape = shape;
     knot_color = color;
 }
 
 class PointParamKnotHolderEntity final : public KnotHolderEntity {
 public:
-    PointParamKnotHolderEntity(PointParam * const p) : pparam{p} {}
-    ~PointParamKnotHolderEntity() final { this->pparam->_knot_entity = nullptr;}
+    PointParamKnotHolderEntity(PointParam* const p)
+        : pparam{p} {}
+    ~PointParamKnotHolderEntity() final { this->pparam->_knot_entity = nullptr; }
 
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned state) final;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned state) final;
     Geom::Point knot_get() const final;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, unsigned state) final;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, unsigned state) final;
     void knot_click(unsigned state) final;
 
 private:
-    PointParam *pparam = nullptr;
+    PointParam* pparam = nullptr;
 };
 
-void
-PointParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom::Point const &origin,
-                                     unsigned const state)
-{
+void PointParamKnotHolderEntity::knot_set(const Geom::Point& p, const Geom::Point& origin, const unsigned state) {
     Geom::Point s = snap_knot_position(p, state);
     if (state & INK_CONTROL_MASK) {
-        Geom::Point A(origin[Geom::X],p[Geom::Y]);
-        Geom::Point B(p[Geom::X],origin[Geom::Y]);
-        double distanceA = Geom::distance(A,p);
-        double distanceB = Geom::distance(B,p);
-        if(distanceA > distanceB){
+        Geom::Point A(origin[Geom::X], p[Geom::Y]);
+        Geom::Point B(p[Geom::X], origin[Geom::Y]);
+        double distanceA = Geom::distance(A, p);
+        double distanceB = Geom::distance(B, p);
+        if (distanceA > distanceB) {
             s = B;
         } else {
             s = A;
         }
     }
-    if(this->pparam->liveupdate){
+    if (this->pparam->liveupdate) {
         pparam->param_setValue(s, true);
     } else {
         pparam->param_setValue(s);
     }
 }
 
-void
-PointParamKnotHolderEntity::knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin,
-                                           unsigned const state)
-{
+void PointParamKnotHolderEntity::knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, const unsigned state) {
     pparam->param_effect->makeUndoDone(RC_("Undo", "Move handle"));
 }
 
-Geom::Point
-PointParamKnotHolderEntity::knot_get() const
-{
+Geom::Point PointParamKnotHolderEntity::knot_get() const {
     return *pparam;
 }
 
-void
-PointParamKnotHolderEntity::knot_click(unsigned const state)
-{
+void PointParamKnotHolderEntity::knot_click(const unsigned state) {
     if (state & INK_CONTROL_MASK) {
         if (state & INK_ALT_MASK) {
             this->pparam->param_set_default();
-            pparam->param_setValue(*pparam,true);
+            pparam->param_setValue(*pparam, true);
         }
     }
 }
 
-void
-PointParam::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
-{
+void PointParam::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knot_entity = new PointParamKnotHolderEntity(this);
     // TODO: can we ditch handleTip() etc. because we have access to handle_tip etc. itself???
-    _knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point",
-                         handleTip(), knot_color);
+    _knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point", handleTip(),
+                         knot_color);
     knotholder->add(_knot_entity);
 }
 

@@ -248,8 +248,8 @@ QLabel* Parameter::create_param_label(const Glib::ustring& text) {
 Linea::UI::NumberEdit* Parameter::create_param_spin() const {
     auto spin = new Linea::UI::NumberEdit();
     spin->setRange(1e-6, 1e6);
-    spin->setDecimals(6);
-    spin->setKeptFractionDigits(6);
+    spin->setDecimals(3);
+    spin->setKeptFractionDigits(3);
     spin->setMinimumWidth(_default_width);
     return spin;
 }
