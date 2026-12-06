@@ -21,10 +21,17 @@
 #include "object/sp-defs.h"
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
+#include "preferences.h"
 #include "style.h"
 #include "util/cast.h"
 
 namespace Linea::FilterShadow {
+
+/**
+ * Preference key root shared with the Drop Shadow filter effect's parameter
+ * storage (InxParameter::pref_name()).
+ */
+#define DROP_SHADOW_PREF "/extensions/org.inkscape.effect.filter.ColorDropShadow."
 
 /**
  * The primitive sequence ColorizableDropShadow::get_filter_text generates —
@@ -258,6 +265,31 @@ SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params
     sp_style_set_property_url(item, "filter", filter, false);
     return filter;
 }
+
+DropShadowParams get_drop_shadow_defaults() {
+    auto prefs = Inkscape::Preferences::get();
+    DropShadowParams params;
+    params.blur = prefs->getDouble(DROP_SHADOW_PREF "blur", 3.0);
+    params.xoffset = prefs->getDouble(DROP_SHADOW_PREF "xoffset", 6.0);
+    params.yoffset = prefs->getDouble(DROP_SHADOW_PREF "yoffset", 6.0);
+    params.color = prefs->getColor(DROP_SHADOW_PREF "color", "#0000007f");
+    params.type = prefs->getString(DROP_SHADOW_PREF "type", "outer").raw();
+    params.objcolor = prefs->getBool(DROP_SHADOW_PREF "objcolor", false);
+    return params;
+}
+
+void store_drop_shadow_defaults(const DropShadowParams& params) {
+    auto prefs = Inkscape::Preferences::get();
+    prefs->setDouble(DROP_SHADOW_PREF "blur", params.blur);
+    prefs->setDouble(DROP_SHADOW_PREF "xoffset", params.xoffset);
+    prefs->setDouble(DROP_SHADOW_PREF "yoffset", params.yoffset);
+    prefs->setColor(DROP_SHADOW_PREF "color", params.color);
+    prefs->setString(DROP_SHADOW_PREF "type", params.type);
+    prefs->setBool(DROP_SHADOW_PREF "objcolor", params.objcolor);
+}
+
+#undef DROP_SHADOW_PREF
+
 
 FilterDisplayInfo get_filter_display_info(SPObject* object) {
     FilterDisplayInfo info;

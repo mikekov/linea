@@ -50,6 +50,12 @@ std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object
 // first if it is shared with other items
 SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params);
 
+// Last-used Drop Shadow parameters, persisted under the same preference keys
+// as the Drop Shadow filter effect (/extensions/org.inkscape.effect.filter.
+// ColorDropShadow.*), so this UI and the extension dialog share settings.
+DropShadowParams get_drop_shadow_defaults();
+void store_drop_shadow_defaults(const DropShadowParams& params);
+
 /// Information about the filter currently attached to an object, for display.
 struct FilterDisplayInfo {
     size_t count = 0;

@@ -138,6 +138,7 @@ FilterWidget::FilterWidget(QWidget* parent)
         auto scoped = _update.block();
         mutate(*params);
         if (FilterShadow::modify_filter_drop_shadow(item, *params)) {
+            FilterShadow::store_drop_shadow_defaults(*params);
             DocumentUndo::maybeDone(_object->document, "change-drop-shadow", RC_("Undo", "Change drop shadow"),
                                     INKSCAPE_ICON("dialog-filters"));
         }
@@ -337,10 +338,14 @@ void FilterWidget::onAddButtonClicked() {
         connect(shadowTile, &QToolButton::clicked, this, [this] {
             auto spitem = cast<SPItem>(_object);
             if (!spitem) return;
-            // Apply directly with default parameters — the panel exposes all
-            // of them for live editing right after.
+            // Apply with the last-used parameters (shared with the extension
+            // dialog's prefs); the panel exposes all of them for live editing
+            // right after.
             if (auto effect = lookupEffect("org.inkscape.effect.filter.ColorDropShadow")) {
-                applyFilterAndUndo(spitem, _update, [&] { effect->apply_filter(spitem); });
+                applyFilterAndUndo(spitem, _update, [&] {
+                    effect->apply_filter(spitem);
+                    FilterShadow::modify_filter_drop_shadow(spitem, FilterShadow::get_drop_shadow_defaults());
+                });
             }
             _addPopup->hide();
             refreshFilters();
