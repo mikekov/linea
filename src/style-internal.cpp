@@ -1619,12 +1619,20 @@ void SPIColorInterpolation::read(gchar const *str)
         } else {
             _color_space = Colors::Manager::get().findSvgColorSpace(str);
         }
+        if (_color_space) {
+            _value.reset();
+        } else {
+            _value = str;
+        }
     }
 }
 
 const Glib::ustring SPIColorInterpolation::get_value() const
 {
-    return _color_space ? _color_space->getSvgName() : "";
+    if (_color_space) {
+        return _color_space->getSvgName();
+    }
+    return _value ? *_value : "";
 }
 
 void SPIColorInterpolation::cascade(const SPIBase* const parent)
@@ -1632,6 +1640,7 @@ void SPIColorInterpolation::cascade(const SPIBase* const parent)
     if(auto p = dynamic_cast<const SPIColorInterpolation*>(parent)) {
         if(!set || inherit) {
             _color_space = p->_color_space;
+            _value = p->_value;
         }
     }
 }
@@ -1642,6 +1651,7 @@ void SPIColorInterpolation::merge(const SPIBase* const parent)
         set           = p->set;
         inherit       = p->inherit;
         _color_space  = p->_color_space;
+        _value        = p->_value;
     }
 }
 

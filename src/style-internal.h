@@ -835,6 +835,9 @@ public:
     Inkscape::Colors::DocumentCMS const &getCMS() const;
 private:
     std::shared_ptr<Inkscape::Colors::Space::AnySpace> _color_space;
+    // Raw value kept when it doesn't resolve to a known color space, so
+    // unrecognized values round-trip instead of being dropped.
+    std::optional<Glib::ustring> _value;
 };
 
 // Normal maybe should be moved out as is done in other classes.
