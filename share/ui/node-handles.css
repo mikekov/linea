@@ -86,13 +86,35 @@ Notes:
     specified in the former
 
     Color can be #RRGGBB or name
+
+    Custom properties (--name) may be declared in :root (or any
+    selector) and referenced as var(--name) or var(--name, fallback).
+    They are resolved after all stylesheets are parsed, so theme files
+    can retint handles by redefining them in :root.
 */
 
+:root {
+    --handle-fill: white;
+    --handle-stroke: #3489ba;
+    --handle-outline: white;
+    --handle-selected: #308aff;
+    --handle-hover: #0a60e0;
+    --lpe: #fd8936;
+    --lpe-selected: #fe730f;
+    --lpe-hover: #e05e00;
+    --adj: #565656;
+    --adj-selected: #4992fe;
+    --adj-hover: #6da7ff;
+    --selection: #277fff;
+    --deselect: #f299d6;
+    --invert: #444444;
+}
+
 * {
-    fill: white;
+    fill: var(--handle-fill);
     fill-opacity: 0.7;
-    stroke: #3489ba;
-    outline: white;
+    stroke: var(--handle-stroke);
+    outline: var(--handle-outline);
     stroke-width: 1.0px;
     outline-width: 1.45px;
     outline-opacity: 75%;
@@ -103,22 +125,23 @@ Notes:
 
 *:selected,
 *:click {
-    fill: #308aff;
+    fill: var(--handle-selected);
 }
 
 *:hover {
-    fill: #0a60e0;
+    fill: var(--handle-hover);
 }
 
 .inkscape-lpe { /* several path effects */
     shape: "star";
     scale: 3.0;
-    size-extra: 2px;
-    fill: #fd8936;  /* orange */
+    size-extra: 1px;
+    fill: var(--lpe);
+    fill-opacity: 0.85;
 }
 .inkscape-lpe:selected,
-.inkscape-lpe:click { fill: #fe730f; }
-.inkscape-lpe:hover { fill: #e05e00; }
+.inkscape-lpe:click { fill: var(--lpe-selected); }
+.inkscape-lpe:hover { fill: var(--lpe-hover); }
 
 .inkscape-node-cusp,
 .inkscape-shaper { /* box 3d, connector tool, gradient stops */
@@ -200,7 +223,11 @@ Notes:
     shape: "spade";
     scale: 2.256758; /* 4 / sqrt(PI) */
     size-extra: 2px;
+    fill: var(--lpe);
 }
+.inkscape-filter-blur:selected,
+.inkscape-filter-blur:click { fill: var(--lpe-selected); }
+.inkscape-filter-blur:hover { fill: var(--lpe-hover); }
 
 .inkscape-mesh:selected {
     shape: "triangle";
@@ -210,7 +237,7 @@ Notes:
 .inkscape-adj-salign, .inkscape-adj-calign, .inkscape-adj-malign,
 .inkscape-adj-center {
     fill-opacity: 1;
-    fill: #565656;
+    fill: var(--adj);
     stroke-width: 0px;
     outline-width: 1.0px;
     size-extra: 7px;
@@ -220,13 +247,13 @@ Notes:
 .inkscape-adj-handle:selected, .inkscape-adj-skew:selected, .inkscape-adj-rotate:selected,
 .inkscape-adj-salign:selected, .inkscape-adj-calign:selected, .inkscape-adj-malign:selected,
 .inkscape-adj-center:selected {
-    fill: #4992fe;
+    fill: var(--adj-selected);
 }
 
 .inkscape-adj-handle:hover, .inkscape-adj-skew:hover, .inkscape-adj-rotate:hover,
 .inkscape-adj-salign:hover, .inkscape-adj-calign:hover, .inkscape-adj-malign:hover,
 .inkscape-adj-center:hover {
-    fill: #6da7ff;
+    fill: var(--adj-hover);
 }
 
 .inkscape-adj-handle {
@@ -310,9 +337,9 @@ Notes:
 .inkscape-selection-rect, /* default selection box */
 .inkscape-selection-lasso, /* node tool while holding "Alt" key */
 .inkscape-selection-touchrect { /* select tool with "touch to select" mode */
-   fill: #277fff;
+   fill: var(--selection);
    fill-opacity: 10%;
-   stroke: #277fff;
+   stroke: var(--selection);
    stroke-width: 1px;
    outline-width: 1px;
    outline-opacity: 0.75;
@@ -321,7 +348,7 @@ Notes:
 /* select tool while holding "Alt" key */
 .inkscape-selection-path.selector {
    fill-opacity: 0%;
-   stroke: #277fff;
+   stroke: var(--selection);
    stroke-width: 1px;
    outline-width: 1px;
    outline-opacity: 0.75;
@@ -346,26 +373,26 @@ Notes:
 
 /* selection rubberbands while in the remove operation (Ctrl) */
 .inkscape-selection-deselect {
-   fill: #f299d6;
+   fill: var(--deselect);
    fill-opacity: 10%;
-   stroke: #f299d6;
+   stroke: var(--deselect);
 }
 
 /* select tool while holding "Alt" key (remove operation) */
 .inkscape-selection-deselect.selector {
    fill-opacity: 0%;
-   stroke: #f299d6;
+   stroke: var(--deselect);
 }
 
 /* selection rubberbands while in the remove operation (Ctrl) */
 .inkscape-selection-invert {
-   fill: #444444;
+   fill: var(--invert);
    fill-opacity: 10%;
-   stroke: #444444;
+   stroke: var(--invert);
 }
 
 /* select tool while holding "Alt" key (remove operation) */
 .inkscape-selection-invert.selector {
    fill-opacity: 0%;
-   stroke: #444444;
+   stroke: var(--invert);
 }

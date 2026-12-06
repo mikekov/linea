@@ -107,6 +107,10 @@ struct Style
     Property<float> size_extra{1.0};
     Property<float> stroke_scale{0.125};
 
+    // CSS custom properties (--name) collected during parsing, used to
+    // resolve var(--name) references in other properties.
+    std::unordered_map<std::string, Property<std::string>> custom_props;
+
     uint32_t getFill() const;
     uint32_t getStroke() const;
     uint32_t getOutline() const;

@@ -14,4 +14,12 @@
        fill: #ff1a5e !important;
     }
 
+ * node-handles.css defines its colors as custom properties in :root, so
+ *   a whole palette can be retinted by redefining them, e.g.:
+
+    :root {
+       --handle-selected: #ff1a5e;
+       --handle-hover: #e05e00;
+    }
+
 */
