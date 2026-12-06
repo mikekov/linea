@@ -142,7 +142,7 @@ void ensurePopupOnScreen(QPoint& pos, QSize size);
  * instead of eliding with "..." (the painter's font must already be set).
  */
 void paintFadedText(QPainter& painter, const QRect& rect, const QString& text,
-                    const QColor& color, Qt::Alignment alignment);
+                    const QColor& color, int flags);
 
 /**
  * Settle `widget`'s layout geometry synchronously after visibility changes.

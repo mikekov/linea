@@ -471,10 +471,10 @@ void ensurePopupOnScreen(QPoint& pos, QSize size) {
 }
 
 void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color,
-                    Qt::Alignment alignment) {
-    if (painter.fontMetrics().horizontalAdvance(text) <= rect.width()) {
+                    int flags) {
+    if (painter.fontMetrics().size(flags, text).width() <= rect.width()) {
         painter.setPen(color);
-        painter.drawText(rect, alignment, text);
+        painter.drawText(rect, flags, text);
         return;
     }
 
@@ -489,7 +489,7 @@ void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, c
     painter.save();
     painter.setClipRect(rect);
     painter.setPen(QPen(QBrush(gradient), 1));
-    painter.drawText(rect, alignment, text);
+    painter.drawText(rect, flags, text);
     painter.restore();
 }
 

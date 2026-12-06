@@ -61,8 +61,8 @@
 #include "util/style-utils.h"
 
 constexpr int PANEL_MARGIN = 10;
-constexpr int LEFT_PANEL_WIDTH = 400;
-constexpr int RIGHT_PANEL_WIDTH = 400;
+constexpr int LEFT_PANEL_WIDTH = 450;
+constexpr int RIGHT_PANEL_WIDTH = 450;
 
 namespace Linea::UI {
 

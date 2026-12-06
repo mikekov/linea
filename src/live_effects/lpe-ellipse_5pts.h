@@ -15,6 +15,7 @@
 #include <2geom/pathvector.h>
 
 #include "live_effects/effect.h"
+#include "live_effects/parameter/message.h"
 #include "message.h"
 
 #ifndef SEEN_LPE_ELLIPSE_5PTS_H
@@ -32,11 +33,13 @@ public:
     LPEEllipse5Pts& operator=(LPEEllipse5Pts const &) = delete;
 
     Geom::PathVector doEffect_path(Geom::PathVector const &path_in) final;
+    std::vector<PlanNode> getPlan() override;
 
 private:
     void _flashWarning(char const *message);
     void _clearWarning();
 
+    MessageParam _info;
     std::optional<MessageId> _error = std::nullopt;
     Geom::PathVector const _unit_circle;
 };

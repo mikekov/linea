@@ -36,8 +36,19 @@ namespace Inkscape::LivePathEffect {
 
 LPEEllipse5Pts::LPEEllipse5Pts(LivePathEffectObject *lpeobject)
     : Effect(lpeobject)
+    , _info("", "", "message", &wr, this,
+            _("Constructs an ellipse through the first five nodes of the first subpath. "
+              "Use the Node tool to move these nodes and reshape the ellipse. "
+              "If the points do not define a unique ellipse, the original path is left unchanged."))
     , _unit_circle{buildUnitCircle()}
-{}
+{
+    registerParameter(&_info);
+}
+
+std::vector<PlanNode> LPEEllipse5Pts::getPlan()
+{
+    return {p(&_info)};
+}
 
 /** Flash a warning message on the status bar. */
 void LPEEllipse5Pts::_flashWarning(char const *message)

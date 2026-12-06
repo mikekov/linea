@@ -785,7 +785,7 @@ std::vector<PlanNode> LPETiling::getPlan() {
 
     nodes.push_back(btn("Randomize", [this]() {
         seed.randomize();
-    }, "randomize", "Change seed for random mode parameters", 1));
+    }, "randomize", "Change seed for random mode parameters", 2));
 
     // 11. mirrortrans + shrink_interp + split_items + link_styles
     nodes.push_back(p(&mirrortrans, 2));

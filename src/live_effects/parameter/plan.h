@@ -37,6 +37,7 @@ struct PlanButton {
     bool checkable = false;
     bool is_checked = false;
     int colspan = 1;  ///< Grid column span (0 = single column).
+    bool text_under_icon = false;
 };
 
 /// A single toggle/radio button in a radio group.
@@ -71,6 +72,7 @@ struct PlanRadioGroup {
     std::vector<PlanNode> items;
     int colspan = 1;  ///< Grid column span (0 = single column).
     bool vertical = false;
+    bool uniform_width = false;
 };
 
 /// A group node — optionally labeled container holding child plan nodes.
@@ -98,13 +100,13 @@ inline PlanNode p(Parameter* param, std::function<void()> on_changed = {}) {
 }
 
 inline PlanNode btn(Glib::ustring label, std::function<void()> callback,
-                    Glib::ustring icon = {}, Glib::ustring tooltip = {}, int colspan = 1) {
-    return PlanButton{std::move(label), std::move(callback), std::move(icon), std::move(tooltip), false, false, colspan};
+                    Glib::ustring icon = {}, Glib::ustring tooltip = {}, int colspan = 1, bool text_under_icon = false) {
+    return PlanButton{std::move(label), std::move(callback), std::move(icon), std::move(tooltip), false, false, colspan, text_under_icon};
 }
 
 inline PlanNode chk_btn(Glib::ustring label, std::function<void()> callback,
-                    Glib::ustring icon = {}, Glib::ustring tooltip = {}, bool is_checked = false, int colspan = 1) {
-    return PlanButton{std::move(label), std::move(callback), std::move(icon), std::move(tooltip), true, is_checked, colspan};
+                    Glib::ustring icon = {}, Glib::ustring tooltip = {}, bool is_checked = false, int colspan = 1, bool text_under_icon = false) {
+    return PlanButton{std::move(label), std::move(callback), std::move(icon), std::move(tooltip), true, is_checked, colspan, text_under_icon};
 }
 
 inline PlanNode grp(Glib::ustring label, std::vector<PlanNode> children) {
@@ -119,14 +121,14 @@ inline PlanNode row(std::vector<PlanNode> children) {
     return PlanGroup{{}, std::move(children), false};
 }
 
-inline PlanNode radiogroup(std::vector<PlanNode> items, int colspan = 1) {
+inline PlanNode radiogroup(std::vector<PlanNode> items, int colspan = 1, bool uniform_width = false) {
     // plain radio group with horizontal layout
-    return PlanRadioGroup{{}, std::move(items), colspan, false};
+    return PlanRadioGroup{{}, std::move(items), colspan, false, uniform_width};
 }
 
-inline PlanNode radiogroup(Glib::ustring label, std::vector<PlanNode> items, int colspan = 1) {
+inline PlanNode radiogroup(Glib::ustring label, std::vector<PlanNode> items, int colspan = 1, bool uniform_width = false, bool vertical = true) {
     // radio group with label and vertical layout
-    return PlanRadioGroup{std::move(label), std::move(items), colspan, true};
+    return PlanRadioGroup{std::move(label), std::move(items), colspan, vertical, uniform_width};
 }
 
 inline PlanNode gap(int size = 10) {

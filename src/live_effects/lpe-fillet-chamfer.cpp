@@ -23,7 +23,6 @@
 #include "object/sp-rect.h"
 #include "object/sp-shape.h"
 #include "ui/knot/knot-holder.h"
-#include "ui/tools/tool-base.h"
 #include "util/units.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
@@ -38,21 +37,28 @@ static const Util::EnumData<Filletmethod> FilletmethodData[] = {
 };
 static const Util::EnumDataConverter<Filletmethod> FMConverter(FilletmethodData, FM_END);
 
+static const std::map<NodeSatelliteType, Glib::ustring> nodesatellite_type_to_name_map = boost::assign::map_list_of(
+    FILLET, "F")(INVERSE_FILLET, "IF")(CHAMFER, "C")(INVERSE_CHAMFER, "IC")(INVALID_SATELLITE, "KO");
+
+static const std::map<std::string, NodeSatelliteType> name_to_nodesatellite_type_map = boost::assign::map_list_of(
+    "F", FILLET)("IF", INVERSE_FILLET)("C", CHAMFER)("IC", INVERSE_CHAMFER)("KO", INVALID_SATELLITE);
+
+
 LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject *lpeobject)
     : Effect(lpeobject),
-      unit(_("Unit:"), _("Unit"), "unit", &wr, this, "px"),
+      unit(_("Unit"), _("Unit"), "unit", &wr, this, "px"),
       nodesatellites_param("NodeSatellite_param", "NodeSatellite_param",
                        "nodesatellites_param", &wr, this),
-      method(_("Method:"), _("Method to calculate the fillet or chamfer"),
+      method(_("Method"), _("Method to calculate the fillet or chamfer"),
              "method", FMConverter, &wr, this, FM_AUTO),
-      mode(_("Mode:"), _("Mode, e.g. fillet or chamfer"),
+      mode(_("Mode"), _("Mode, e.g. fillet or chamfer"),
              "mode", &wr, this, "F", true),
-      radius(_("Radius:"), _("Radius, in unit or %"), "radius", &wr,
+      radius(_("Radius"), _("Radius, in unit or %"), "radius", &wr,
              this, 0.0),
-      chamfer_steps(_("Chamfer steps:"), _("Chamfer steps"), "chamfer_steps",
+      chamfer_steps(_("Chamfer steps"), _("Chamfer steps"), "chamfer_steps",
                     &wr, this, 1),
-      chamfer_scale(_("Chamfer scale (%):"), _("Scale chamfer steps toward the single-step chamfer line"),
-                   "chamfer_scale", &wr, this, 100.0),
+      chamfer_scale(_("Chamfer scale"), _("Scale chamfer steps toward the single-step chamfer line"),
+                   "chamfer_scale", &wr, this, 100.0, "%"),
       flexible(_("Radius in %"), _("Flexible radius size (%)"),
                "flexible", &wr, this, false),
       only_selected(_("Change only selected nodes"),
@@ -68,7 +74,7 @@ LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject *lpeobject)
       _pathvector_nodesatellites(nullptr)
 {
     // fix legacy < 1.2:
-    const gchar * satellites_param = getLPEObj()->getAttribute("satellites_param");
+    const char* satellites_param = getLPEObj()->getAttribute("satellites_param");
     if (satellites_param){
         getLPEObj()->setAttribute("nodesatellites_param", satellites_param);
     };
@@ -132,7 +138,6 @@ void LPEFilletChamfer::doOnApply(SPLPEItem const *lpeItem)
         }
     }
 
-
     NodeSatellites nodesatellites;
     if (!flexible && Geom::are_near(a, 0)) {
         auto trans = lpeItem->transform.inverse();
@@ -142,13 +147,10 @@ void LPEFilletChamfer::doOnApply(SPLPEItem const *lpeItem)
 
     NodeSatelliteType nodesatellite_type = FILLET;
 
-    std::map<std::string, NodeSatelliteType> gchar_map_to_nodesatellite_type = boost::assign::map_list_of(
-        "F", FILLET)("IF", INVERSE_FILLET)("C", CHAMFER)("IC", INVERSE_CHAMFER)("KO", INVALID_SATELLITE);
-
     auto mode_str = mode.param_getSVGValue();
-    auto it = gchar_map_to_nodesatellite_type.find(mode_str.raw());
+    auto it = name_to_nodesatellite_type_map.find(mode_str.raw());
 
-    if (it != gchar_map_to_nodesatellite_type.end()) {
+    if (it != name_to_nodesatellite_type_map.end()) {
         nodesatellite_type = it->second;
     }
     if (!_pathvector_nodesatellites) {
@@ -168,37 +170,47 @@ void LPEFilletChamfer::doOnApply(SPLPEItem const *lpeItem)
 std::vector<PlanNode> LPEFilletChamfer::getPlan() {
     // Params in registration order, with radius and chamfer_steps getting
     // extra on_changed callbacks (matching the old GTK newWidget behavior).
+    constexpr int colspan = 2;
     return {
         p(&nodesatellites_param),
         row({
             p(&radius, [this]() { updateAmount(); }),
             p(&unit),
         }),
-        p(&method),
-        p(&chamfer_steps, [this]() { updateChamferSteps(); }),
-        p(&chamfer_scale, [this]() { updateChamferScale(); }),
-        p(&flexible, 2),
-        p(&use_knot_distance, 2),
-        p(&apply_no_radius, 2),
-        p(&apply_with_radius, 2),
-        p(&only_selected, 2),
-        p(&hide_knots, 2),
-        // Fillet / Inverse fillet buttons
+        p(&method, colspan),
         row({
-            btn(_("Fillet"), [this]() { updateNodeSatelliteType(FILLET); }),
-            btn(_("Inverse fillet"), [this]() { updateNodeSatelliteType(INVERSE_FILLET); }),
+            p(&chamfer_steps, [this]() { updateChamferSteps(); }),
+            p(&chamfer_scale, [this]() { updateChamferScale(); }),
         }),
-        // Chamfer / Inverse chamfer buttons
-        row({
-            btn(_("Chamfer"), [this]() { updateNodeSatelliteType(CHAMFER); }),
-            btn(_("Inverse chamfer"), [this]() { updateNodeSatelliteType(INVERSE_CHAMFER); }),
-        }),
+        p(&flexible, colspan),
+        p(&use_knot_distance, colspan),
+        p(&apply_no_radius, colspan),
+        p(&apply_with_radius, colspan),
+        p(&only_selected, colspan),
+        p(&hide_knots, colspan),
+        // Fillet / Inverse fillet buttons / Chamfer / Inverse chamfer buttons
+        radiogroup(_("Apply"), {
+            chk_btn(_("Fillet"), [this]() { updateNodeSatelliteType(FILLET); }, "lpe-fillet-corners", _("Fillet"), mode.get_value() == "F", 1, true),
+            chk_btn(_("Inverse fillet"), [this]() { updateNodeSatelliteType(INVERSE_FILLET); }, "lpe-inverse-fillet-corners", _("Inverse fillet"), mode.get_value() == "IF", 1, true),
+            chk_btn(_("Chamfer"), [this]() { updateNodeSatelliteType(CHAMFER); }, "lpe-chamfer-corners", _("Chamfer"), mode.get_value() == "C", 1, true),
+            chk_btn(_("Inverse chamfer"), [this]() { updateNodeSatelliteType(INVERSE_CHAMFER); }, "lpe-inverse-chamfer-corners", _("Inverse chamfer"), mode.get_value() == "IC", 1, true),
+        }, colspan, true, false),
     };
+}
+
+bool LPEFilletChamfer::ensureNodeSatellites() {
+    if (!_pathvector_nodesatellites) {
+        auto lpeitems = getCurrrentLPEItems();
+        if (lpeitems.size() == 1) {
+            sp_lpe_item_update_patheffect(lpeitems.front(), false, false);
+        }
+    }
+    return _pathvector_nodesatellites != nullptr;
 }
 
 void LPEFilletChamfer::updateAmount()
 {
-    if (!_pathvector_nodesatellites) { // empty item
+    if (!ensureNodeSatellites()) { // empty item
         return;
     }
     setSelected(_pathvector_nodesatellites);
@@ -219,7 +231,7 @@ void LPEFilletChamfer::updateAmount()
 
 void LPEFilletChamfer::updateChamferSteps()
 {
-    if (!_pathvector_nodesatellites) { // empty item
+    if (!ensureNodeSatellites()) { // empty item
         return;
     }
     setSelected(_pathvector_nodesatellites);
@@ -229,7 +241,7 @@ void LPEFilletChamfer::updateChamferSteps()
 
 void LPEFilletChamfer::updateChamferScale()
 {
-    if (!_pathvector_nodesatellites) { // empty item
+    if (!ensureNodeSatellites()) { // empty item
         return;
     }
     setSelected(_pathvector_nodesatellites);
@@ -239,12 +251,10 @@ void LPEFilletChamfer::updateChamferScale()
 
 void LPEFilletChamfer::updateNodeSatelliteType(NodeSatelliteType nodesatellitetype)
 {
-    if (!_pathvector_nodesatellites) { // empty item
+    if (!ensureNodeSatellites()) { // empty item
         return;
     }
-    std::map<NodeSatelliteType, gchar const *> nodesatellite_type_to_gchar_map = boost::assign::map_list_of(
-        FILLET, "F")(INVERSE_FILLET, "IF")(CHAMFER, "C")(INVERSE_CHAMFER, "IC")(INVALID_SATELLITE, "KO");
-    mode.param_setValue((Glib::ustring)nodesatellite_type_to_gchar_map.at(nodesatellitetype));
+    mode.param_setValue(nodesatellite_type_to_name_map.at(nodesatellitetype), true);
     setSelected(_pathvector_nodesatellites);
     _pathvector_nodesatellites->updateNodeSatelliteType(nodesatellitetype, apply_no_radius, apply_with_radius,
                                                         only_selected);
@@ -353,11 +363,9 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
             }
             _adjust_path = false; // not wait till effect finish
             NodeSatelliteType nodesatellite_type = FILLET;
-            std::map<std::string, NodeSatelliteType> gchar_map_to_nodesatellite_type = boost::assign::map_list_of(
-                "F", FILLET)("IF", INVERSE_FILLET)("C", CHAMFER)("IC", INVERSE_CHAMFER)("KO", INVALID_SATELLITE);
             auto mode_str = mode.param_getSVGValue();
-            auto it = gchar_map_to_nodesatellite_type.find(mode_str.raw());
-            if (it != gchar_map_to_nodesatellite_type.end()) {
+            auto it = name_to_nodesatellite_type_map.find(mode_str.raw());
+            if (it != name_to_nodesatellite_type_map.end()) {
                 nodesatellite_type = it->second;
             }
             NodeSatellite nodesatellite(nodesatellite_type);

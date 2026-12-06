@@ -45,6 +45,7 @@ enum CanvasItemCtrlShape {
     CANVAS_ITEM_CTRL_SHAPE_PADDLE,  // Circle with a rounded tab on the right.
     CANVAS_ITEM_CTRL_SHAPE_RSQUARE_DOT, // Rounded square with a dot inside.
     CANVAS_ITEM_CTRL_SHAPE_PIN,         // Circle with a sharp tip on the right.
+    CANVAS_ITEM_CTRL_SHAPE_STAR,        // Scalloped star/blob shape.
 };
 
 enum CanvasItemCtrlType {

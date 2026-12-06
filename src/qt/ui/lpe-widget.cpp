@@ -21,6 +21,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <iterator>
 
 #include "desktop.h"
 #include "document-undo.h"
@@ -208,7 +209,38 @@ LpeWidget::~LpeWidget() = default;
 void LpeWidget::setObject(SPObject* object) {
     _objectRelease.disconnect();
     if (object != _object) {
+        std::erase_if(_panelStates, [](const auto& state) { return !state.object; });
+        auto findState = [this](SPObject* target) {
+            return std::find_if(_panelStates.begin(), _panelStates.end(), [target](const auto& state) {
+                return state.object.get() == target;
+            });
+        };
+        if (_object) {
+            auto state = findState(_object);
+            if (state == _panelStates.end()) {
+                _panelStates.emplace_back();
+                state = std::prev(_panelStates.end());
+                state->object = _object;
+            }
+            state->expanded = _expandPanels;
+            state->effect.reset();
+            for (auto [effect, index] : get_applied_lpes(_object)) {
+                if (effect == _expandedEffect) {
+                    state->effect = effect->getLPEObj();
+                    break;
+                }
+            }
+        }
         _expandedEffect = nullptr;
+        if (auto state = findState(object); state != _panelStates.end()) {
+            _expandPanels = state->expanded;
+            for (auto [effect, index] : get_applied_lpes(object)) {
+                if (effect->getLPEObj() == state->effect.get()) {
+                    _expandedEffect = effect;
+                    break;
+                }
+            }
+        }
     }
     _object = object;
     if (_object) {
@@ -237,7 +269,10 @@ void LpeWidget::bind(Linea::Props::Binder& binder) {
     auto updateObject = [this](const Linea::Props::SelectionState&) {
         if (!_desktop) return;
         auto sel = _desktop->getSelection();
-        setObject(sel ? sel->single() : nullptr);
+        auto object = sel ? sel->single() : nullptr;
+        if (object != _object) {
+            setObject(object);
+        }
     };
     binder.bindField(Linea::Props::Field::counts, updateObject);
     binder.bindField(Linea::Props::Field::id, updateObject);
@@ -284,7 +319,7 @@ void LpeWidget::refreshAppliedLpes() {
         return appliedEffect.first == _expandedEffect;
     });
     if (!expandedEffectExists) {
-        _expandedEffect = nullptr;
+        _expandedEffect = _expandPanels ? applied.front().first : nullptr;
     }
 
     for (auto& [effect, index] : applied) {
@@ -315,6 +350,7 @@ void LpeWidget::refreshAppliedLpes() {
             const bool expanded = state == Expander::Expanded;
             if (expanded) {
                 _expandedEffect = effect;
+                _expandPanels = true;
                 // Accordion: at most one param panel open at a time.
                 for (auto [otherBtn, otherArea] : _lpeRows) {
                     if (otherBtn != lpeBtn) {
@@ -323,6 +359,7 @@ void LpeWidget::refreshAppliedLpes() {
                 }
             } else if (effect == _expandedEffect) {
                 _expandedEffect = nullptr;
+                _expandPanels = false;
             }
             if (expanded && !paramsArea->widget()) {
                 QWidget* params = effect->buildUI();

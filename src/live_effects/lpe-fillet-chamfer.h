@@ -52,6 +52,7 @@ public:
     NodeSatelliteArrayParam nodesatellites_param;
 
 private:
+    bool ensureNodeSatellites();
     UnitParam unit;
     EnumParam<Filletmethod> method;
     ScalarParam radius;

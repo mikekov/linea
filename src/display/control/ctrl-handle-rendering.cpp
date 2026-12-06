@@ -9,6 +9,9 @@
 #include <boost/container_hash/hash.hpp>
 #include <cairomm/context.h>
 #include <2geom/point.h>
+#include <2geom/pathvector.h>
+#include <2geom/svg-path-parser.h>
+#include <2geom/transforms.h>
 
 #include "colors/color.h"
 #include "display/control/canvas-item-enums.h"
@@ -445,6 +448,44 @@ void draw_pin(Cairo::Context& cr, double size) {
     cr.close_path();                       // back to the tip
 }
 
+void draw_star(Cairo::Context& cr, double size) {
+    // SVG path data for the scalloped star shape, in its own coordinate
+    // system; it is scaled uniformly to fit the size x size box below.
+    static const char* const path_data =
+        "M 0 0 "
+        "C 2.2 0 1.72 3.18 3.76 4.02 "
+        "  5.79 4.86 7.7 2.28 9.26 3.83 "
+        "  10.82 5.39 8.23 7.3 9.07 9.33 "
+        "c 0.84 2.03 4.02 1.56 4.02 3.76 "
+        "  0 2.2 -3.18 1.72 -4.02 3.76 "
+        "  -0.84 2.03 1.74 3.94 0.19 5.5 "
+        "C 7.7 23.91 5.79 21.32 3.76 22.16 "
+        "  1.73 23 2.2 26.18 0 26.18 "
+        "c -2.2 0 -1.72 -3.18 -3.76 -4.02 "
+        "  -2.03 -0.84 -3.94 1.74 -5.5 0.19 "
+        "  -1.56 -1.56 1.03 -3.47 0.19 -5.5 "
+        "  -0.84 -2.03 -4.02 -1.56 -4.02 -3.76 "
+        "  0 -2.2 3.18 -1.72 4.02 -3.76 "
+        "  0.84 -2.03 -1.74 -3.94 -0.19 -5.5 "
+        "  1.56 -1.56 3.47 1.03 5.5 0.19 "
+        "C -1.73 3.18 -2.2 0 0 0 Z";
+
+    static const Geom::PathVector pathv = Geom::parse_svg_path(path_data);
+    static const Geom::Rect bbox = *pathv.boundsFast();
+
+    if (bbox.width() <= 0 || bbox.height() <= 0) {
+        return;
+    }
+
+    // Uniformly scale the path to fill the size x size box, keeping it centered.
+    const double scale = std::min(size / bbox.width(), size / bbox.height());
+    const double dx = (size - bbox.width() * scale) / 2.0;
+    const double dy = (size - bbox.height() * scale) / 2.0;
+    const Geom::Affine tr = Geom::Translate(-bbox.min()) * Geom::Scale(scale) * Geom::Translate(dx, dy);
+
+    feed_pathvector_to_cairo(cr.cobj(), pathv * tr);
+}
+
 void draw_diamond(Cairo::Context &cr, double size)
 {
     cr.translate(size / 2.0, size / 2.0);
@@ -575,6 +616,10 @@ void draw_cairo_path(CanvasItemCtrlShape shape, Cairo::Context &cr, double size,
 
         case CANVAS_ITEM_CTRL_SHAPE_PIN:
             draw_pin(cr, size);
+            break;
+
+        case CANVAS_ITEM_CTRL_SHAPE_STAR:
+            draw_star(cr, size);
             break;
 
         case CANVAS_ITEM_CTRL_SHAPE_DIAMOND:

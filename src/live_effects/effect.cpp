@@ -16,11 +16,13 @@
 // include effects:
 #include <cstring>
 
+#include <QAbstractButton>
 #include <QButtonGroup>
 #include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QPushButton>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -1841,6 +1843,51 @@ QWidget* Effect::newWidget() {
 /// Recursively build widgets from a plan tree into a parent layout.
 static std::pair<int, int> buildPlanNodes(const std::vector<PlanNode>& nodes, QGridLayout* parent, int row, int col, bool vertical);
 
+/// Mark each maximal run of adjacent buttons in a grid row with the
+/// segment-first/-middle/-last style classes so they draw as one continuous
+/// segmented control. Runs are broken by spacers and non-button cells, so
+/// explicit gap() separators still split segments.
+static void applyButtonSegmentStyles(QGridLayout* grid) {
+    for (int r = 0; r < grid->rowCount(); ++r) {
+        std::vector<QAbstractButton*> run;
+        for (int c = 0; c <= grid->columnCount(); ++c) {
+            QAbstractButton* button = nullptr;
+            if (c < grid->columnCount()) {
+                if (auto item = grid->itemAtPosition(r, c)) {
+                    button = dynamic_cast<QAbstractButton*>(item->widget());
+                }
+            }
+            if (button) {
+                if (run.empty() || run.back() != button) {
+                    run.push_back(button);
+                }
+                continue;
+            }
+            if (run.size() > 1) {
+                for (size_t i = 0; i < run.size(); ++i) {
+                    auto cls = run[i]->property("class").toString();
+                    auto seg = i == 0 ? QStringLiteral("segment-first")
+                             : i + 1 == run.size() ? QStringLiteral("segment-last")
+                             : QStringLiteral("segment-middle");
+                    run[i]->setProperty("class", cls.isEmpty() ? seg : cls + " " + seg);
+                }
+            }
+            run.clear();
+        }
+    }
+}
+
+static void addPlanButtonsToGroup(QLayout* layout, QButtonGroup* group) {
+    for (int i = 0; i < layout->count(); ++i) {
+        auto item = layout->itemAt(i);
+        if (auto button = dynamic_cast<QAbstractButton*>(item->widget())) {
+            group->addButton(button);
+        } else if (auto child = item->layout()) {
+            addPlanButtonsToGroup(child, group);
+        }
+    }
+}
+
 static std::pair<int, int> buildPlanNode(const PlanNode& node, QGridLayout* parent, int row, int col) {
     std::visit([&](const auto& n) {
         using T = std::decay_t<decltype(n)>;
@@ -1870,7 +1917,25 @@ static std::pair<int, int> buildPlanNode(const PlanNode& node, QGridLayout* pare
             }
             col += span;
         } else if constexpr (std::is_same_v<T, PlanButton>) {
-            auto btn = new QPushButton();
+            QAbstractButton* btn;
+            if (n.text_under_icon) {
+                auto toolButton = new QToolButton();
+                toolButton->setProperty("class", "lpe-icon-button");
+                toolButton->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                toolButton->setIconSize(QSize(24, 24));
+                auto font = toolButton->font();
+                if (font.pointSizeF() > 0) {
+                    font.setPointSizeF(font.pointSizeF() * 0.8);
+                } else {
+                    font.setPixelSize(qMax(1, qRound(font.pixelSize() * 0.8)));
+                }
+                toolButton->setFont(font);
+                toolButton->setAutoRaise(false);
+                toolButton->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Fixed);
+                btn = toolButton;
+            } else {
+                btn = new QPushButton();
+            }
             if (!n.label.empty()) {
                 btn->setText(QString::fromStdString(n.label.raw()));
             }
@@ -1887,7 +1952,7 @@ static std::pair<int, int> buildPlanNode(const PlanNode& node, QGridLayout* pare
                 }
             }
             if (n.callback) {
-                QObject::connect(btn, &QPushButton::clicked, n.callback);
+                QObject::connect(btn, &QAbstractButton::clicked, n.callback);
             }
             parent->addWidget(btn, row++, col, 1, n.colspan);
             col += n.colspan;
@@ -1895,14 +1960,15 @@ static std::pair<int, int> buildPlanNode(const PlanNode& node, QGridLayout* pare
             // Mutually-exclusive toggle buttons in a horizontal row.
             if (!n.label.empty()) {
                 auto label = Parameter::create_param_label(n.label);
-                parent->addWidget(label, row++, col);
+                parent->addWidget(label, row++, col, 1, n.colspan);
             }
             else {
                 row++;
             }
             auto grid = new QGridLayout();
             grid->setContentsMargins(0, 0, 0, 0);
-            grid->setSpacing(4);
+            grid->setHorizontalSpacing(2);
+            grid->setVerticalSpacing(4);
             auto hbox = new QHBoxLayout();
             hbox->setContentsMargins(0, 0, 0, 0);
             hbox->setSpacing(0);
@@ -1910,14 +1976,20 @@ static std::pair<int, int> buildPlanNode(const PlanNode& node, QGridLayout* pare
             auto group = new QButtonGroup(parent);
             group->setExclusive(true);
             buildPlanNodes(n.items, grid, 0, 0, n.vertical);
-            for (int i = 0; i < grid->count(); ++i) {
-                if (auto item = grid->itemAt(i)) {
-                    if (auto button = dynamic_cast<QPushButton*>(item->widget())) {
-                        group->addButton(button);
-                    }
+            addPlanButtonsToGroup(grid, group);
+            applyButtonSegmentStyles(grid);
+            if (n.uniform_width) {
+                int minimumWidth = 0;
+                for (int i = 0; i < grid->count(); ++i) {
+                    minimumWidth = std::max(minimumWidth, grid->itemAt(i)->minimumSize().width());
                 }
+                for (int i = 0; i < grid->columnCount(); ++i) {
+                    grid->setColumnMinimumWidth(i, minimumWidth);
+                    grid->setColumnStretch(i, 1);
+                }
+            } else {
+                hbox->addStretch();
             }
-            hbox->addStretch();
             parent->addLayout(hbox, row++, col, 1, n.colspan);
             col += n.colspan;
         } else if constexpr (std::is_same_v<T, PlanGroup>) {

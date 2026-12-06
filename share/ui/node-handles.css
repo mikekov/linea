@@ -40,6 +40,7 @@ Where 'shape' is one of:
     'dotted-circle'
     'spade'
     'paddle'
+    'star'
 
 All available selectors:
     * (all handles)
@@ -110,8 +111,8 @@ Notes:
 }
 
 .inkscape-lpe { /* several path effects */
-    shape: "diamond";
-    scale: 2.828427; /* 2 * sqrt(2) */
+    shape: "star";
+    scale: 3.0;
     size-extra: 2px;
     fill: #fd8936;  /* orange */
 }

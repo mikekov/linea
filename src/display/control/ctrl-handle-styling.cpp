@@ -105,6 +105,7 @@ std::unordered_map<std::string, CanvasItemCtrlShape> const ctrl_shape_map = {
     {"'spade'",           CANVAS_ITEM_CTRL_SHAPE_SPADE},
     {"'paddle'",          CANVAS_ITEM_CTRL_SHAPE_PADDLE},
     {"'pin'",             CANVAS_ITEM_CTRL_SHAPE_PIN},
+    {"'star'",            CANVAS_ITEM_CTRL_SHAPE_STAR},
     {"'triangle'",        CANVAS_ITEM_CTRL_SHAPE_TRIANGLE},
     {"'triangle-angled'", CANVAS_ITEM_CTRL_SHAPE_TRIANGLE_ANGLED},
     {"'cross'",           CANVAS_ITEM_CTRL_SHAPE_CROSS},

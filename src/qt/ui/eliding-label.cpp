@@ -8,6 +8,7 @@
 
 #include <QPainter>
 #include <QResizeEvent>
+#include <QStyle>
 
 #include "widget-utils.h"
 
@@ -58,8 +59,15 @@ void ElidingLabel::paintEvent(QPaintEvent* event) {
         return;
     }
 
+    int flags = Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine;
+    if (buddy()) {
+        flags |= Qt::TextShowMnemonic;
+        if (!style()->styleHint(QStyle::SH_UnderlineShortcut, nullptr, this)) {
+            flags |= Qt::TextHideMnemonic;
+        }
+    }
     auto metrics = fontMetrics();
-    int textWidth = metrics.horizontalAdvance(_fullText);
+    int textWidth = metrics.size(flags, _fullText).width();
     if (textWidth <= width()) {
         QLabel::paintEvent(event);
         return;
@@ -69,12 +77,12 @@ void ElidingLabel::paintEvent(QPaintEvent* event) {
     // with a horizontal alpha gradient fading out the right edge.
     QPainter p(this);
     paintFadedText(p, rect(), _fullText, palette().color(QPalette::WindowText),
-                   Qt::AlignLeft | Qt::AlignVCenter);
+                   flags);
 }
 
 void ElidingLabel::updateElidedText() {
     auto metrics = fontMetrics();
-    setText(metrics.elidedText(_fullText, Qt::ElideRight, width()));
+    setText(metrics.elidedText(_fullText, Qt::ElideRight, width(), buddy() ? Qt::TextShowMnemonic : 0));
 }
 
 } // namespace Linea::UI

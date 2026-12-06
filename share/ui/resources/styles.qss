@@ -593,7 +593,8 @@ Linea--UI--SpinScale:disabled {
     border-radius: 4px;
 }
 
-QPushButton {
+QPushButton,
+QToolButton.lpe-icon-button {
     background-color: palette(button);
     color: palette(window-text);
     min-width: 22px;
@@ -609,16 +610,20 @@ QPushButton.padded {
     /* extra padding on demand */
     padding: 0 5px 0 5px;
 }
-QPushButton:disabled {
+QPushButton:disabled,
+QToolButton.lpe-icon-button:disabled {
     color: palette(disabled-text);
 }
-QPushButton:hover {
+QPushButton:hover,
+QToolButton.lpe-icon-button:hover {
     background-color: palette(midlight);
 }
-QPushButton:pressed {
+QPushButton:pressed,
+QToolButton.lpe-icon-button:pressed {
     background-color: palette(mid);
 }
-QPushButton:checked {
+QPushButton:checked,
+QToolButton.lpe-icon-button:checked {
     background-color: palette(highlight);
 }
 QPushButton::menu-indicator {

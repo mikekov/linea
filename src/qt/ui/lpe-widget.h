@@ -16,6 +16,7 @@
 #include <vector>
 #include <sigc++/scoped_connection.h>
 
+#include "object/weakptr.h"
 #include "ui/operation-blocker.h"
 
 QT_BEGIN_NAMESPACE
@@ -98,6 +99,13 @@ private:
     SPObject* _object = nullptr;
     SPDesktop* _desktop = nullptr;
     Inkscape::LivePathEffect::Effect* _expandedEffect = nullptr;
+    bool _expandPanels = false;
+    struct PanelState {
+        Inkscape::SPWeakPtr<SPObject> object;
+        Inkscape::SPWeakPtr<SPObject> effect;
+        bool expanded = false;
+    };
+    std::vector<PanelState> _panelStates;
     std::vector<std::pair<Expander*, QWidget*>> _lpeRows;
     sigc::scoped_connection _objectRelease;
     OperationBlocker _update;

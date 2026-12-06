@@ -11,6 +11,7 @@
 
 #include <QCheckBox>
 #include <QHBoxLayout>
+#include <QMouseEvent>
 
 #include "live_effects/effect.h"
 #include "qt/ui/eliding-label.h"
@@ -20,6 +21,41 @@
 namespace Inkscape {
 
 namespace LivePathEffect {
+
+namespace {
+
+class BoolParamLabel : public Linea::UI::ElidingLabel {
+public:
+    explicit BoolParamLabel(QCheckBox* checkbox) : _checkbox(checkbox) {}
+
+protected:
+    void mousePressEvent(QMouseEvent* event) override {
+        if (event->button() != Qt::LeftButton || !_checkbox->isEnabled()) {
+            Linea::UI::ElidingLabel::mousePressEvent(event);
+            return;
+        }
+        _pressed = true;
+        event->accept();
+    }
+
+    void mouseReleaseEvent(QMouseEvent* event) override {
+        if (event->button() != Qt::LeftButton || !_pressed) {
+            Linea::UI::ElidingLabel::mouseReleaseEvent(event);
+            return;
+        }
+        _pressed = false;
+        event->accept();
+        if (rect().contains(event->position().toPoint())) {
+            _checkbox->click();
+        }
+    }
+
+private:
+    QCheckBox* _checkbox;
+    bool _pressed = false;
+};
+
+}
 
 BoolParam::BoolParam( const Glib::ustring& label, const Glib::ustring& tip,
                       const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
@@ -82,7 +118,8 @@ BoolParam::param_newWidget()
     checkbox->setChecked(value);
     layout->addWidget(checkbox);
 
-    auto label = new Linea::UI::ElidingLabel();
+    auto label = new BoolParamLabel(checkbox);
+    label->setBuddy(checkbox);
     label->setFullText(normalize_label_text(param_label));
     label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     label->setMinimumWidth(0);

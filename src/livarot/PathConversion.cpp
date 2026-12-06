@@ -10,6 +10,7 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <algorithm>
 #include <glib.h>
 #include <2geom/bezier.h>
 #include <2geom/transforms.h>
@@ -327,7 +328,10 @@ void Path::ConvertEvenLines(double treshhold)
                     nexcur = nextX - curX;
                     const double segL = Geom::L2(nexcur);
                     if ( (segL > treshhold) && (treshhold > 0) ) {
-                        for (double i = treshhold; i < segL; i += treshhold) {
+                        // cap the number of subdivisions: a tiny threshold would
+                        // otherwise generate segL/treshhold points per segment
+                        const double step = std::max(treshhold, segL / 1024.0);
+                        for (double i = step; i < segL; i += step) {
                             Geom::Point nX;
                             nX = (segL - i) * curX + i * nextX;
                             nX /= segL;
@@ -357,7 +361,10 @@ void Path::ConvertEvenLines(double treshhold)
                 Geom::Point nexcur = nextX - curX;
                 const double segL = L2(nexcur);
                 if ( (segL > treshhold) && (treshhold > 0)) {
-                    for (double i = treshhold; i < segL; i += treshhold) {
+                    // cap the number of subdivisions: a tiny threshold would
+                    // otherwise generate segL/treshhold points per segment
+                    const double step = std::max(treshhold, segL / 1024.0);
+                    for (double i = step; i < segL; i += step) {
                         Geom::Point nX = ((segL - i) * curX + i * nextX) / segL;
                         AddPoint(nX);
                     }
