@@ -13,6 +13,7 @@
 
 #include <QLabel>
 #include <QHBoxLayout>
+#include <QPointer>
 #include <QWidget>
 
 #include "qt/ui/eliding-label.h"
@@ -334,6 +335,7 @@ void ScalarParam::param_set_value(double const val)
         value = max;
     if (value < min)
         value = min;
+    emit_changed();
 }
 
 void ScalarParam::param_set_range(double const min, double const max)
@@ -391,6 +393,14 @@ QWidget* ScalarParam::param_newWidget() {
             param_set_value(v);
             param_write_to_repr(param_getSVGValue().c_str());
         });
+        // Model -> widget: reflect external changes (canvas knots, transforms,
+        // undo/redo). Skipped while the edit is focused so the user's typing
+        // isn't clobbered by the repr write echo.
+        signal_changed().connect([this, w = QPointer<Linea::UI::SpinScale>(scale)]() {
+            if (w && !w->numberEdit()->hasFocus()) {
+                w->setValue(value);
+            }
+        });
         return scale;
     } else {
         auto spin = new Linea::UI::NumberEdit();
@@ -410,6 +420,12 @@ QWidget* ScalarParam::param_newWidget() {
         QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this](double v) {
             param_set_value(v);
             param_write_to_repr(param_getSVGValue().c_str());
+        });
+        // Model -> widget: see the SpinScale branch above.
+        signal_changed().connect([this, w = QPointer<Linea::UI::NumberEdit>(spin)]() {
+            if (w && !w->hasFocus()) {
+                w->setValue(value);
+            }
         });
         return spin;
     }

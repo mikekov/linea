@@ -83,6 +83,11 @@ public:
     virtual void param_widget_is_enabled(bool is_enabled) { widget_is_enabled = is_enabled; }
     void write_to_SVG();
     void read_from_SVG();
+    /// Emitted whenever the parameter value changes, from any source:
+    /// widget edits, on-canvas knot drags, transforms, and repr attribute
+    /// changes (undo/redo, setParameter). Widgets connect to this to pull
+    /// fresh values; they should skip refreshing while focused/editing.
+    sigc::signal<void()>& signal_changed() { return _signal_changed; }
     void setUpdating(bool updating) { _updating = updating; }
     bool getUpdating() const { return _updating; }
     virtual void param_set_default() = 0;
@@ -126,7 +131,10 @@ public:
 protected:
     std::tuple<QWidget*, QVBoxLayout*, QHBoxLayout*> create_param_container(const Glib::ustring& label = {});
 
+    void emit_changed() { _signal_changed.emit(); }
+
     int _default_width = 0;
+    sigc::signal<void()> _signal_changed;
     bool _updating = false;
     Inkscape::Display::TemporaryItem *ownerlocator = nullptr;
     Effect *param_effect;
