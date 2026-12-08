@@ -325,6 +325,7 @@ std::vector<AttributeInfo> getKnownAttrs()
         AttributeInfo("text-decoration-line", true),
         AttributeInfo("text-decoration-stroke", true),
         AttributeInfo("text-decoration-style", true),
+        AttributeInfo("text-decoration-thickness", true),
         AttributeInfo("text-indent", true),
         AttributeInfo("text-orientation", true),
         AttributeInfo("text-rendering", true),
@@ -438,6 +439,7 @@ std::vector<AttributeInfo> getKnownAttrs()
         AttributeInfo("inkscape:persp3d", true),
         AttributeInfo("inkscape:persp3d-origin", true),
         AttributeInfo("inkscape:perspectiveID", true),
+        AttributeInfo("inkscape:preserve-aspect-ratio", true),
         AttributeInfo("inkscape:radius", true),
         AttributeInfo("inkscape:randomized", true),
         AttributeInfo("inkscape:rounded", true),
@@ -531,6 +533,12 @@ std::vector<AttributeInfo> getKnownAttrs()
         AttributeInfo("borderopacity", true),
         AttributeInfo("pagecolor", true),
         AttributeInfo("labelstyle", true),
+        AttributeInfo("fit-margin-top", true),
+        AttributeInfo("fit-margin-left", true),
+        AttributeInfo("fit-margin-right", true),
+        AttributeInfo("fit-margin-bottom", true),
+        AttributeInfo("cliptopage", true),
+        AttributeInfo("behinddrawing", true),
 
         // SPGrid
         AttributeInfo("originx", true),
