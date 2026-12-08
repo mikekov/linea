@@ -16,21 +16,21 @@
 
 #include <glibmm/i18n.h>
 
-#include "attributes.h"        // for SPAttr
-#include "object/sp-object.h"  // for SP_OBJECT_WRITE_BUILD
-#include "object/sp-shape.h"   // for SPShape
-#include "sp-polygon.h"        // for sp_poly_parse_curve
-#include "xml/document.h"      // for Document
-#include "xml/node.h"          // for Node
+#include "attributes.h"       // for SPAttr
+#include "object/sp-object.h" // for SP_OBJECT_WRITE_BUILD
+#include "object/sp-shape.h"  // for SPShape
+#include "sp-polygon.h"       // for sp_poly_parse_curve
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
 class SPDocument;
 
-SPPolyLine::SPPolyLine() : SPShape() {
-}
+SPPolyLine::SPPolyLine()
+    : SPShape() {}
 
 SPPolyLine::~SPPolyLine() = default;
 
-void SPPolyLine::build(SPDocument * document, Inkscape::XML::Node * repr) {
+void SPPolyLine::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPShape::build(document, repr);
 
     this->readAttr(SPAttr::POINTS);
@@ -49,7 +49,7 @@ void SPPolyLine::set(SPAttr key, const gchar* value) {
     }
 }
 
-Inkscape::XML::Node* SPPolyLine::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPPolyLine::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:polyline");
     }
@@ -68,5 +68,5 @@ const char* SPPolyLine::typeName() const {
 }
 
 gchar* SPPolyLine::description() const {
-	return g_strdup(_("<b>Polyline</b>"));
+    return g_strdup(_("<b>Polyline</b>"));
 }

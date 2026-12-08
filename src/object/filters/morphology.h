@@ -13,26 +13,24 @@
 #ifndef SP_FEMORPHOLOGY_H_SEEN
 #define SP_FEMORPHOLOGY_H_SEEN
 
-#include "sp-filter-primitive.h"
-#include "number-opt-number.h"
 #include "display/nr-filter-morphology.h"
+#include "number-opt-number.h"
+#include "sp-filter-primitive.h"
 
-class SPFeMorphology final
-    : public SPFilterPrimitive
-{
+class SPFeMorphology final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
-    Geom::Rect calculate_region(Geom::Rect const &region) const override;
+    Geom::Rect calculate_region(const Geom::Rect& region) const override;
 
 private:
     Inkscape::Filters::FilterMorphologyOperator Operator = Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE;
     NumberOptNumber radius = NumberOptNumber(0);
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FEMORPHOLOGY_H_SEEN

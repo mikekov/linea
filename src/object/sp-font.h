@@ -42,7 +42,7 @@ protected:
     void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
     void remove_child(Inkscape::XML::Node* child) override;
 
-    void set(SPAttr key, char const* value) override;
+    void set(SPAttr key, const char* value) override;
 
     void update(SPCtx* ctx, unsigned int flags) override;
 
@@ -52,4 +52,4 @@ private:
     bool _block = false;
 };
 
-#endif //#ifndef SP_FONT_H_SEEN
+#endif // #ifndef SP_FONT_H_SEEN

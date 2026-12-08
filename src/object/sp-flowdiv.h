@@ -13,83 +13,88 @@
 /*
  */
 
-#include "sp-object.h"
 #include "sp-item.h"
+#include "sp-object.h"
 
 // these 3 are derivatives of SPItem to get the automatic style handling
 class SPFlowdiv final : public SPItem {
 public:
-	SPFlowdiv();
-	~SPFlowdiv() override;
+    SPFlowdiv();
+    ~SPFlowdiv() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	void release() override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
 
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 class SPFlowtspan final : public SPItem {
 public:
-	SPFlowtspan();
-	~SPFlowtspan() override;
+    SPFlowtspan();
+    ~SPFlowtspan() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	void release() override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
 
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 class SPFlowpara final : public SPItem {
 public:
-	SPFlowpara();
-	~SPFlowpara() override;
+    SPFlowpara();
+    ~SPFlowpara() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	void release() override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
 
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 // these do not need any style
 class SPFlowline final : public SPObject {
 public:
-	SPFlowline();
-	~SPFlowline() override;
+    SPFlowline();
+    ~SPFlowline() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void release() override;
-	void modified(unsigned int flags) override;
+    void release() override;
+    void modified(unsigned int flags) override;
 
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 class SPFlowregionbreak final : public SPObject {
 public:
-	SPFlowregionbreak();
-	~SPFlowregionbreak() override;
+    SPFlowregionbreak();
+    ~SPFlowregionbreak() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void release() override;
-	void modified(unsigned int flags) override;
+    void release() override;
+    void modified(unsigned int flags) override;
 
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 #endif

@@ -19,21 +19,18 @@
 
 #include <cstring>
 #include <string>
-
 #include <glibmm/i18n.h>
 
-#include "bad-uri-exception.h"
-#include "svg/svg.h"
 #include "attributes.h"
-#include "path/path-curve.h"
-
+#include "bad-uri-exception.h"
+#include "enums.h"
 #include "livarot/Path.h"
 #include "livarot/Shape.h"
-
-#include "enums.h"
+#include "path/path-curve.h"
 #include "preferences.h"
 #include "sp-text.h"
 #include "sp-use-reference.h"
+#include "svg/svg.h"
 #include "uri.h"
 
 class SPDocument;
@@ -65,29 +62,29 @@ class SPDocument;
 
 static void refresh_offset_source(SPOffset* offset);
 
-static void sp_offset_quit_listening(SPOffset *offset);
-static void sp_offset_href_changed(SPObject *old_ref, SPObject *ref, SPOffset *offset);
-static void sp_offset_move_compensate(Geom::Affine const *mp, SPItem *original, SPOffset *self);
-static void sp_offset_delete_self(SPObject *deleted, SPOffset *self);
-static void sp_offset_source_modified (SPObject *iSource, guint flags, SPItem *item);
-
+static void sp_offset_quit_listening(SPOffset* offset);
+static void sp_offset_href_changed(SPObject* old_ref, SPObject* ref, SPOffset* offset);
+static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* original, SPOffset* self);
+static void sp_offset_delete_self(SPObject* deleted, SPOffset* self);
+static void sp_offset_source_modified(SPObject* iSource, guint flags, SPItem* item);
 
 // slow= source path->polygon->offset of polygon->polygon->path
 // fast= source path->offset of source path->polygon->path
 // fast is not mathematically correct, because computing the offset of a single
 // cubic bezier patch is not trivial; in particular, there are problems with holes
 // reappearing in offset when the radius becomes too large
-//TODO: need fix for bug: #384688 with fix released in r.14156
-//but reverted because bug #1507049 seems has more priority.
-static bool   use_slow_but_correct_offset_method = false;
+// TODO: need fix for bug: #384688 with fix released in r.14156
+// but reverted because bug #1507049 seems has more priority.
+static bool use_slow_but_correct_offset_method = false;
 
-SPOffset::SPOffset() : SPShape() {
+SPOffset::SPOffset()
+    : SPShape() {
     this->rad = 1.0;
     this->original = nullptr;
     this->originalPath = nullptr;
     this->knotSet = false;
-    this->sourceDirty=false;
-    this->isUpdating=false;
+    this->sourceDirty = false;
+    this->isUpdating = false;
     // init various connections
     this->sourceHref = nullptr;
     this->sourceRepr = nullptr;
@@ -95,7 +92,8 @@ SPOffset::SPOffset() : SPShape() {
 
     // set up the uri reference
     this->sourceRef = new SPUseReference(this);
-    this->_changed_connection = this->sourceRef->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_offset_href_changed), this));
+    this->_changed_connection =
+        this->sourceRef->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_offset_href_changed), this));
 }
 
 SPOffset::~SPOffset() {
@@ -107,16 +105,16 @@ SPOffset::~SPOffset() {
     this->_transformed_connection.disconnect();
 }
 
-void SPOffset::build(SPDocument *document, Inkscape::XML::Node *repr) {
+void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPShape::build(document, repr);
 
-    //XML Tree being used directly here while it shouldn't be.
+    // XML Tree being used directly here while it shouldn't be.
     if (this->getRepr()->attribute("inkscape:radius")) {
         this->readAttr(SPAttr::INKSCAPE_RADIUS);
     } else {
-        //XML Tree being used directly here (as object->getRepr) 
-        //in all the below lines in the block while it shouldn't be.
-        gchar const *oldA = this->getRepr()->attribute("sodipodi:radius");
+        // XML Tree being used directly here (as object->getRepr)
+        // in all the below lines in the block while it shouldn't be.
+        const gchar* oldA = this->getRepr()->attribute("sodipodi:radius");
         this->setAttribute("inkscape:radius", oldA);
         this->removeAttribute("sodipodi:radius");
 
@@ -126,7 +124,7 @@ void SPOffset::build(SPDocument *document, Inkscape::XML::Node *repr) {
     if (this->getRepr()->attribute("inkscape:original")) {
         this->readAttr(SPAttr::INKSCAPE_ORIGINAL);
     } else {
-        gchar const *oldA = this->getRepr()->attribute("sodipodi:original");
+        const gchar* oldA = this->getRepr()->attribute("sodipodi:original");
         this->setAttribute("inkscape:original", oldA);
         this->removeAttribute("sodipodi:original");
 
@@ -136,16 +134,16 @@ void SPOffset::build(SPDocument *document, Inkscape::XML::Node *repr) {
     if (this->getRepr()->attribute("xlink:href")) {
         this->readAttr(SPAttr::XLINK_HREF);
     } else {
-        gchar const *oldA = this->getRepr()->attribute("inkscape:href");
+        const gchar* oldA = this->getRepr()->attribute("inkscape:href");
 
         if (oldA) {
             size_t lA = strlen(oldA);
-            char *nA=(char*)malloc((1+lA+1)*sizeof(char));
+            char* nA = (char*)malloc((1 + lA + 1) * sizeof(char));
 
-            memcpy(nA+1,oldA,lA*sizeof(char));
+            memcpy(nA + 1, oldA, lA * sizeof(char));
 
-            nA[0]='#';
-            nA[lA+1]=0;
+            nA[0] = '#';
+            nA[lA + 1] = 0;
 
             this->setAttribute("xlink:href", nA);
 
@@ -158,7 +156,7 @@ void SPOffset::build(SPDocument *document, Inkscape::XML::Node *repr) {
     }
 }
 
-Inkscape::XML::Node* SPOffset::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPOffset::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:path");
     }
@@ -173,7 +171,6 @@ Inkscape::XML::Node* SPOffset::write(Inkscape::XML::Document *xml_doc, Inkscape:
         repr->setAttribute("inkscape:original", this->original);
         repr->setAttribute("inkscape:href", this->sourceHref);
     }
-
 
     // Make sure the offset has curve
     if (!_curve) {
@@ -190,11 +187,11 @@ Inkscape::XML::Node* SPOffset::write(Inkscape::XML::Document *xml_doc, Inkscape:
 
 void SPOffset::release() {
     if (this->original) {
-    	free (this->original);
+        free(this->original);
     }
 
     if (this->originalPath) {
-    	delete ((Path *) this->originalPath);
+        delete ((Path*)this->originalPath);
     }
 
     this->original = nullptr;
@@ -213,38 +210,37 @@ void SPOffset::release() {
 }
 
 void SPOffset::set(SPAttr key, const gchar* value) {
-    if ( this->sourceDirty ) {
-    	refresh_offset_source(this);
+    if (this->sourceDirty) {
+        refresh_offset_source(this);
     }
 
     SVGLength::Unit unit;
     double temp;
     /* fixme: we should really collect updates */
-    switch (key)
-    {
+    switch (key) {
         case SPAttr::INKSCAPE_ORIGINAL:
         case SPAttr::SODIPODI_ORIGINAL:
             if (value == nullptr) {
             } else {
                 if (this->original) {
-                    free (this->original);
-                    delete ((Path *) this->originalPath);
+                    free(this->original);
+                    delete ((Path*)this->originalPath);
 
                     this->original = nullptr;
                     this->originalPath = nullptr;
                 }
 
-                this->original = strdup (value);
+                this->original = strdup(value);
 
                 Geom::PathVector pv = sp_svg_read_pathv(this->original);
 
                 this->originalPath = new Path;
-                reinterpret_cast<Path *>(this->originalPath)->LoadPathVector(pv);
+                reinterpret_cast<Path*>(this->originalPath)->LoadPathVector(pv);
 
                 this->knotSet = false;
 
-                if ( this->isUpdating == false ) {
-                	this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+                if (this->isUpdating == false) {
+                    this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
                 }
             }
             break;
@@ -252,74 +248,71 @@ void SPOffset::set(SPAttr key, const gchar* value) {
         case SPAttr::INKSCAPE_RADIUS:
         case SPAttr::SODIPODI_RADIUS:
             if (!parse_number_with_unit(value, unit, temp, this->rad, true)) {
-                if (fabs (this->rad) < 0.01) {
+                if (fabs(this->rad) < 0.01) {
                     this->rad = (this->rad < 0) ? -0.01 : 0.01;
                 }
 
                 this->knotSet = false; // knotset=false because it's not set from the context
             }
 
-            if ( this->isUpdating == false ) {
-            	this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            if (this->isUpdating == false) {
+                this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
 
         case SPAttr::INKSCAPE_HREF:
         case SPAttr::XLINK_HREF:
-            if ( value == nullptr ) {
+            if (value == nullptr) {
                 sp_offset_quit_listening(this);
-                if ( this->sourceHref ) {
-                	g_free(this->sourceHref);
+                if (this->sourceHref) {
+                    g_free(this->sourceHref);
                 }
 
                 this->sourceHref = nullptr;
                 this->sourceRef->detach();
             } else {
-                if ( this->sourceHref && ( strcmp(value, this->sourceHref) == 0 ) ) {
+                if (this->sourceHref && (strcmp(value, this->sourceHref) == 0)) {
                 } else {
-                    if ( this->sourceHref ) {
-                    	g_free(this->sourceHref);
+                    if (this->sourceHref) {
+                        g_free(this->sourceHref);
                     }
 
                     this->sourceHref = g_strdup(value);
 
                     try {
                         this->sourceRef->attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException &e) {
+                    } catch (Inkscape::BadURIException& e) {
                         g_warning("%s", e.what());
                         this->sourceRef->detach();
                     }
                 }
             }
             break;
-            
+
         default:
             SPShape::set(key, value);
             break;
     }
 }
 
-void SPOffset::update(SPCtx *ctx, guint flags) {
-    this->isUpdating=true; // prevent sp_offset_set from requesting updates
-    
-    if ( this->sourceDirty ) {
-    	refresh_offset_source(this);
+void SPOffset::update(SPCtx* ctx, guint flags) {
+    this->isUpdating = true; // prevent sp_offset_set from requesting updates
+
+    if (this->sourceDirty) {
+        refresh_offset_source(this);
     }
-    
-    if (flags &
-        (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
-         SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-    	
+
+    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         this->set_shape();
     }
-    
-    this->isUpdating=false;
+
+    this->isUpdating = false;
 
     SPShape::update(ctx, flags);
 }
 
 const char* SPOffset::displayName() const {
-    if ( this->sourceHref ) {
+    if (this->sourceHref) {
         return _("Linked Offset");
     } else {
         return _("Dynamic Offset");
@@ -332,29 +325,28 @@ const char* SPOffset::typeName() const {
 
 gchar* SPOffset::description() const {
     // TRANSLATORS COMMENT: %s is either "outset" or "inset" depending on sign
-    return g_strdup_printf(_("%s by %f pt"), (this->rad >= 0) ?
-            _("outset") : _("inset"), fabs (this->rad));
+    return g_strdup_printf(_("%s by %f pt"), (this->rad >= 0) ? _("outset") : _("inset"), fabs(this->rad));
 }
 
 void SPOffset::set_shape() {
-    if ( this->originalPath == nullptr ) {
+    if (this->originalPath == nullptr) {
         // oops : no path?! (the offset object should do harakiri)
         return;
     }
 #ifdef OFFSET_VERBOSE
-    g_print ("rad=%g\n", offset->rad);
+    g_print("rad=%g\n", offset->rad);
 #endif
     // au boulot
 
-    if ( fabs(this->rad) < 0.01 ) {
+    if (fabs(this->rad) < 0.01) {
         // grosso modo: 0
-        // just put the source of this (almost-non-offsetted) object as being the actual offset, 
+        // just put the source of this (almost-non-offsetted) object as being the actual offset,
         // no one will notice. it's also useless to compute the offset with a 0 radius
 
-        //XML Tree being used directly here while it shouldn't be.
-        const char *res_d = this->getRepr()->attribute("inkscape:original");
+        // XML Tree being used directly here while it shouldn't be.
+        const char* res_d = this->getRepr()->attribute("inkscape:original");
 
-        if ( res_d ) {
+        if (res_d) {
             setCurveInsync(sp_svg_read_pathv(res_d));
             setCurveBeforeLPE(curve());
         }
@@ -363,64 +355,57 @@ void SPOffset::set_shape() {
     }
 
     // extra paranoiac careful check. the preceding if () should take care of this case
-    if (fabs (this->rad) < 0.01) {
-    	this->rad = (this->rad < 0) ? -0.01 : 0.01;
+    if (fabs(this->rad) < 0.01) {
+        this->rad = (this->rad < 0) ? -0.01 : 0.01;
     }
 
-    Path *orig = new Path;
-    orig->Copy ((Path *)this->originalPath);
+    Path* orig = new Path;
+    orig->Copy((Path*)this->originalPath);
 
-    if ( use_slow_but_correct_offset_method == false ) {
+    if (use_slow_but_correct_offset_method == false) {
         // version par outline
-        Shape *theShape = new Shape;
-        Shape *theRes = new Shape;
-        Path *originaux[1];
-        Path *res = new Path;
-        res->SetBackData (false);
+        Shape* theShape = new Shape;
+        Shape* theRes = new Shape;
+        Path* originaux[1];
+        Path* res = new Path;
+        res->SetBackData(false);
 
         // and now: offset
         float o_width;
-        if (this->rad >= 0)
-        {
+        if (this->rad >= 0) {
             o_width = this->rad;
-            orig->OutsideOutline (res, o_width, join_round, butt_straight, 20.0);
-        }
-        else
-        {
+            orig->OutsideOutline(res, o_width, join_round, butt_straight, 20.0);
+        } else {
             o_width = -this->rad;
-            orig->OutsideOutline (res, -o_width, join_round, butt_straight, 20.0);
+            orig->OutsideOutline(res, -o_width, join_round, butt_straight, 20.0);
         }
 
-        if (o_width >= 1.0)
-        {
+        if (o_width >= 1.0) {
             //      res->ConvertForOffset (1.0, orig, offset->rad);
-            res->ConvertWithBackData (1.0);
-        }
-        else
-        {
+            res->ConvertWithBackData(1.0);
+        } else {
             //      res->ConvertForOffset (o_width, orig, offset->rad);
-            res->ConvertWithBackData (o_width);
+            res->ConvertWithBackData(o_width);
         }
-        res->Fill (theShape, 0);
-        theRes->ConvertToShape (theShape, fill_positive);
+        res->Fill(theShape, 0);
+        theRes->ConvertToShape(theShape, fill_positive);
         originaux[0] = res;
 
-        theRes->ConvertToForme (orig, 1, originaux);
+        theRes->ConvertToForme(orig, 1, originaux);
 
         Geom::OptRect bbox = this->documentVisualBounds();
 
-        if ( bbox ) {
+        if (bbox) {
             gdouble size = L2(bbox->dimensions());
-            gdouble const exp = this->transform.descrim();
+            const gdouble exp = this->transform.descrim();
 
             if (exp != 0) {
                 size /= exp;
             }
 
-            orig->Coalesce (size * 0.001);
-            //g_print ("coa %g    exp %g    item %p\n", size * 0.001, exp, item);
+            orig->Coalesce(size * 0.001);
+            // g_print ("coa %g    exp %g    item %p\n", size * 0.001, exp, item);
         }
-
 
         //  if (o_width >= 1.0)
         //  {
@@ -441,199 +426,197 @@ void SPOffset::set_shape() {
         delete res;
     } else {
         // version par makeoffset
-        Shape *theShape = new Shape;
-        Shape *theRes = new Shape;
-
+        Shape* theShape = new Shape;
+        Shape* theRes = new Shape;
 
         // and now: offset
         float o_width;
-        if (this->rad >= 0)
-        {
+        if (this->rad >= 0) {
             o_width = this->rad;
-        }
-        else
-        {
+        } else {
             o_width = -this->rad;
         }
 
         // one has to have a measure of the details
-        if (o_width >= 1.0)
-        {
-            orig->ConvertWithBackData (0.5);
-        }
-        else
-        {
-            orig->ConvertWithBackData (0.5*o_width);
+        if (o_width >= 1.0) {
+            orig->ConvertWithBackData(0.5);
+        } else {
+            orig->ConvertWithBackData(0.5 * o_width);
         }
 
-        orig->Fill (theShape, 0);
-        theRes->ConvertToShape (theShape, fill_positive);
+        orig->Fill(theShape, 0);
+        theRes->ConvertToShape(theShape, fill_positive);
 
-        Path *originaux[1];
-        originaux[0]=orig;
+        Path* originaux[1];
+        originaux[0] = orig;
 
-        Path *res = new Path;
-        theRes->ConvertToForme (res, 1, originaux);
+        Path* res = new Path;
+        theRes->ConvertToForme(res, 1, originaux);
 
-        int    nbPart=0;
-        Path** parts=res->SubPaths(nbPart,true);
-        char   *holes=(char*)malloc(nbPart*sizeof(char));
+        int nbPart = 0;
+        Path** parts = res->SubPaths(nbPart, true);
+        char* holes = (char*)malloc(nbPart * sizeof(char));
 
         // we offset contours separately, because we can.
         // this way, we avoid doing a unique big ConvertToShape when dealing with big shapes with lots of holes
         {
-            Shape* onePart=new Shape;
-            Shape* oneCleanPart=new Shape;
+            Shape* onePart = new Shape;
+            Shape* oneCleanPart = new Shape;
 
             theShape->Reset();
 
-            for (int i=0;i<nbPart;i++) {
-                double partSurf=parts[i]->Surface();
+            for (int i = 0; i < nbPart; i++) {
+                double partSurf = parts[i]->Surface();
                 parts[i]->Convert(1.0);
 
                 {
                     // raffiner si besoin
-                    double  bL,bT,bR,bB;
-                    parts[i]->PolylineBoundingBox(bL,bT,bR,bB);
-                    double  measure=((bR-bL)+(bB-bT))*0.5;
-                    if ( measure < 10.0 ) {
-                        parts[i]->Convert(0.02*measure);
+                    double bL, bT, bR, bB;
+                    parts[i]->PolylineBoundingBox(bL, bT, bR, bB);
+                    double measure = ((bR - bL) + (bB - bT)) * 0.5;
+                    if (measure < 10.0) {
+                        parts[i]->Convert(0.02 * measure);
                     }
                 }
 
-                if ( partSurf < 0 ) { // inverse par rapport a la realite
+                if (partSurf < 0) { // inverse par rapport a la realite
                     // plein
-                    holes[i]=0;
-                    parts[i]->Fill(oneCleanPart,0);
-                    onePart->ConvertToShape(oneCleanPart,fill_positive); // there aren't intersections in that one, but maybe duplicate points and null edges
-                    oneCleanPart->MakeOffset(onePart,this->rad,join_round,20.0);
-                    onePart->ConvertToShape(oneCleanPart,fill_positive);
+                    holes[i] = 0;
+                    parts[i]->Fill(oneCleanPart, 0);
+                    onePart->ConvertToShape(oneCleanPart, fill_positive); // there aren't intersections in that one, but
+                                                                          // maybe duplicate points and null edges
+                    oneCleanPart->MakeOffset(onePart, this->rad, join_round, 20.0);
+                    onePart->ConvertToShape(oneCleanPart, fill_positive);
 
                     onePart->CalcBBox();
-                    double  typicalSize=0.5*((onePart->rightX-onePart->leftX)+(onePart->bottomY-onePart->topY));
+                    double typicalSize =
+                        0.5 * ((onePart->rightX - onePart->leftX) + (onePart->bottomY - onePart->topY));
 
-                    if ( typicalSize < 0.05 ) {
-                    	typicalSize=0.05;
+                    if (typicalSize < 0.05) {
+                        typicalSize = 0.05;
                     }
 
-                    typicalSize*=0.01;
+                    typicalSize *= 0.01;
 
-                    if ( typicalSize > 1.0 ) {
-                    	typicalSize=1.0;
+                    if (typicalSize > 1.0) {
+                        typicalSize = 1.0;
                     }
 
-                    onePart->ConvertToForme (parts[i]);
-                    parts[i]->ConvertEvenLines (typicalSize);
-                    parts[i]->Simplify (typicalSize);
+                    onePart->ConvertToForme(parts[i]);
+                    parts[i]->ConvertEvenLines(typicalSize);
+                    parts[i]->Simplify(typicalSize);
 
-                    double nPartSurf=parts[i]->Surface();
+                    double nPartSurf = parts[i]->Surface();
 
-                    if ( nPartSurf >= 0 ) {
+                    if (nPartSurf >= 0) {
                         // inversion de la surface -> disparait
                         delete parts[i];
-                        parts[i]=nullptr;
+                        parts[i] = nullptr;
                     } else {
                     }
 
-/*          int  firstP=theShape->nbPt;
-            for (int j=0;j<onePart->nbPt;j++) theShape->AddPoint(onePart->pts[j].x);
-            for (int j=0;j<onePart->nbAr;j++) theShape->AddEdge(firstP+onePart->aretes[j].st,firstP+onePart->aretes[j].en);*/
+                    /*          int  firstP=theShape->nbPt;
+                                for (int j=0;j<onePart->nbPt;j++) theShape->AddPoint(onePart->pts[j].x);
+                                for (int j=0;j<onePart->nbAr;j++)
+                       theShape->AddEdge(firstP+onePart->aretes[j].st,firstP+onePart->aretes[j].en);*/
                 } else {
                     // trou
-                    holes[i]=1;
-                    parts[i]->Fill(oneCleanPart,0,false,true,true);
-                    onePart->ConvertToShape(oneCleanPart,fill_positive);
-                    oneCleanPart->MakeOffset(onePart,-this->rad,join_round,20.0);
-                    onePart->ConvertToShape(oneCleanPart,fill_positive);
-//          for (int j=0;j<onePart->nbAr;j++) onePart->Inverse(j); // pas oublier de reinverser
+                    holes[i] = 1;
+                    parts[i]->Fill(oneCleanPart, 0, false, true, true);
+                    onePart->ConvertToShape(oneCleanPart, fill_positive);
+                    oneCleanPart->MakeOffset(onePart, -this->rad, join_round, 20.0);
+                    onePart->ConvertToShape(oneCleanPart, fill_positive);
+                    //          for (int j=0;j<onePart->nbAr;j++) onePart->Inverse(j); // pas oublier de reinverser
 
                     onePart->CalcBBox();
-                    double  typicalSize=0.5*((onePart->rightX-onePart->leftX)+(onePart->bottomY-onePart->topY));
+                    double typicalSize =
+                        0.5 * ((onePart->rightX - onePart->leftX) + (onePart->bottomY - onePart->topY));
 
-                    if ( typicalSize < 0.05 ) {
-                    	typicalSize=0.05;
+                    if (typicalSize < 0.05) {
+                        typicalSize = 0.05;
                     }
 
-                    typicalSize*=0.01;
+                    typicalSize *= 0.01;
 
-                    if ( typicalSize > 1.0 ) {
-                    	typicalSize=1.0;
+                    if (typicalSize > 1.0) {
+                        typicalSize = 1.0;
                     }
 
-                    onePart->ConvertToForme (parts[i]);
-                    parts[i]->ConvertEvenLines (typicalSize);
-                    parts[i]->Simplify (typicalSize);
-                    double nPartSurf=parts[i]->Surface();
+                    onePart->ConvertToForme(parts[i]);
+                    parts[i]->ConvertEvenLines(typicalSize);
+                    parts[i]->Simplify(typicalSize);
+                    double nPartSurf = parts[i]->Surface();
 
-                    if ( nPartSurf >= 0 ) {
+                    if (nPartSurf >= 0) {
                         // inversion de la surface -> disparait
                         delete parts[i];
-                        parts[i]=nullptr;
+                        parts[i] = nullptr;
                     } else {
                     }
 
                     /*         int  firstP=theShape->nbPt;
                                for (int j=0;j<onePart->nbPt;j++) theShape->AddPoint(onePart->pts[j].x);
-                               for (int j=0;j<onePart->nbAr;j++) theShape->AddEdge(firstP+onePart->aretes[j].en,firstP+onePart->aretes[j].st);*/
+                               for (int j=0;j<onePart->nbAr;j++)
+                       theShape->AddEdge(firstP+onePart->aretes[j].en,firstP+onePart->aretes[j].st);*/
                 }
-//        delete parts[i];
+                //        delete parts[i];
             }
-//      theShape->MakeOffset(theRes,offset->rad,join_round,20.0);
+            //      theShape->MakeOffset(theRes,offset->rad,join_round,20.0);
             delete onePart;
             delete oneCleanPart;
         }
 
-        if ( nbPart > 1 ) {
+        if (nbPart > 1) {
             theShape->Reset();
 
-            for (int i=0;i<nbPart;i++) {
-                if ( parts[i] ) {
+            for (int i = 0; i < nbPart; i++) {
+                if (parts[i]) {
                     parts[i]->ConvertWithBackData(1.0);
 
-                    if ( holes[i] ) {
-                        parts[i]->Fill(theShape,i,true,true,true);
+                    if (holes[i]) {
+                        parts[i]->Fill(theShape, i, true, true, true);
                     } else {
-                        parts[i]->Fill(theShape,i,true,true,false);
+                        parts[i]->Fill(theShape, i, true, true, false);
                     }
                 }
             }
 
-            theRes->ConvertToShape (theShape, fill_positive);
-            theRes->ConvertToForme (orig,nbPart,parts);
+            theRes->ConvertToShape(theShape, fill_positive);
+            theRes->ConvertToForme(orig, nbPart, parts);
 
-            for (int i=0;i<nbPart;i++) {
-            	if ( parts[i] ) {
-            		delete parts[i];
-            	}
+            for (int i = 0; i < nbPart; i++) {
+                if (parts[i]) {
+                    delete parts[i];
+                }
             }
-        } else if ( nbPart == 1 ) {
+        } else if (nbPart == 1) {
             orig->Copy(parts[0]);
 
-            for (int i=0;i<nbPart;i++) {
-            	if ( parts[i] ) {
-            		delete parts[i];
-            	}
+            for (int i = 0; i < nbPart; i++) {
+                if (parts[i]) {
+                    delete parts[i];
+                }
             }
         } else {
             orig->Reset();
         }
-//    theRes->ConvertToShape (theShape, fill_positive);
-//    theRes->ConvertToForme (orig);
+        //    theRes->ConvertToShape (theShape, fill_positive);
+        //    theRes->ConvertToForme (orig);
 
-/*    if (o_width >= 1.0) {
-      orig->ConvertEvenLines (1.0);
-      orig->Simplify (1.0);
-      } else {
-      orig->ConvertEvenLines (1.0*o_width);
-      orig->Simplify (1.0 * o_width);
-      }*/
+        /*    if (o_width >= 1.0) {
+              orig->ConvertEvenLines (1.0);
+              orig->Simplify (1.0);
+              } else {
+              orig->ConvertEvenLines (1.0*o_width);
+              orig->Simplify (1.0 * o_width);
+              }*/
 
-        if ( parts ) {
-        	free(parts);
+        if (parts) {
+            free(parts);
         }
 
-        if ( holes ) {
-        	free(holes);
+        if (holes) {
+            free(holes);
         }
 
         delete res;
@@ -657,7 +640,8 @@ void SPOffset::set_shape() {
     }
 }
 
-void SPOffset::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const {
+void SPOffset::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                          const Inkscape::SnapPreferences* snapprefs) const {
     SPShape::snappoints(p, snapprefs);
 }
 
@@ -680,16 +664,14 @@ void SPOffset::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape
  *  dot(A, rot90(B))*dot(C, rot90(B)) == -1.
  *    -- njh
  */
-static bool
-vectors_are_clockwise (Geom::Point A, Geom::Point B, Geom::Point C)
-{
+static bool vectors_are_clockwise(Geom::Point A, Geom::Point B, Geom::Point C) {
     using Geom::rot90;
     double ab_s = dot(A, rot90(B));
     double ab_c = dot(A, B);
     double ca_s = dot(C, rot90(A));
     double ca_c = dot(C, A);
 
-    double ab_a = acos (ab_c);
+    double ab_a = acos(ab_c);
 
     if (ab_c <= -1.0) {
         ab_a = M_PI;
@@ -703,7 +685,7 @@ vectors_are_clockwise (Geom::Point A, Geom::Point B, Geom::Point C)
         ab_a = 2 * M_PI - ab_a;
     }
 
-    double ca_a = acos (ca_c);
+    double ca_a = acos(ca_c);
 
     if (ca_c <= -1.0) {
         ca_a = M_PI;
@@ -734,16 +716,14 @@ vectors_are_clockwise (Geom::Point A, Geom::Point B, Geom::Point C)
  * so result > 0 ==outset and result < 0 ==inset. thus result<0 means
  * 'px inside source'.
  */
-double
-sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
-{
-    if (offset == nullptr || offset->originalPath == nullptr || ((Path *) offset->originalPath)->descr_cmd.size() <= 1) {
+double sp_offset_distance_to_original(SPOffset* offset, Geom::Point px) {
+    if (offset == nullptr || offset->originalPath == nullptr || ((Path*)offset->originalPath)->descr_cmd.size() <= 1) {
         return 1.0;
     }
 
     double dist = 1.0;
-    Shape *theShape = new Shape;
-    Shape *theRes = new Shape;
+    Shape* theShape = new Shape;
+    Shape* theRes = new Shape;
 
     /** \todo
      * Awfully damn stupid method: uncross the source path EACH TIME you
@@ -755,73 +735,59 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
      * delay of one context.
      */
     // move
-    ((Path *) offset->originalPath)->Convert (1.0);
-    ((Path *) offset->originalPath)->Fill (theShape, 0);
-    theRes->ConvertToShape (theShape, fill_oddEven);
+    ((Path*)offset->originalPath)->Convert(1.0);
+    ((Path*)offset->originalPath)->Fill(theShape, 0);
+    theRes->ConvertToShape(theShape, fill_oddEven);
 
-    if (theRes->numberOfEdges() <= 1)
-    {
-
-    }
-    else
-    {
+    if (theRes->numberOfEdges() <= 1) {
+    } else {
         double ptDist = -1.0;
         bool ptSet = false;
         double arDist = -1.0;
         bool arSet = false;
 
         // first get the minimum distance to the points
-        for (int i = 0; i < theRes->numberOfPoints(); i++)
-        {
-            if (theRes->getPoint(i).totalDegree() > 0)
-            {
+        for (int i = 0; i < theRes->numberOfPoints(); i++) {
+            if (theRes->getPoint(i).totalDegree() > 0) {
                 Geom::Point nx = theRes->getPoint(i).x;
-                Geom::Point nxpx = px-nx;
-                double ndist = sqrt (dot(nxpx,nxpx));
+                Geom::Point nxpx = px - nx;
+                double ndist = sqrt(dot(nxpx, nxpx));
 
-                if (ptSet == false || fabs (ndist) < fabs (ptDist))
-                {
+                if (ptSet == false || fabs(ndist) < fabs(ptDist)) {
                     // we have a new minimum distance
                     // now we need to wheck if px is inside or outside (for the sign)
                     nx = px - theRes->getPoint(i).x;
-                    double nlen = sqrt (dot(nx , nx));
+                    double nlen = sqrt(dot(nx, nx));
                     nx /= nlen;
                     int pb, cb, fb;
                     fb = theRes->getPoint(i).incidentEdge[LAST];
                     pb = theRes->getPoint(i).incidentEdge[LAST];
                     cb = theRes->getPoint(i).incidentEdge[FIRST];
 
-                    do
-                    {
+                    do {
                         // one angle
                         Geom::Point prx, nex;
                         prx = theRes->getEdge(pb).dx;
-                        nlen = sqrt (dot(prx, prx));
+                        nlen = sqrt(dot(prx, prx));
                         prx /= nlen;
                         nex = theRes->getEdge(cb).dx;
-                        nlen = sqrt (dot(nex , nex));
+                        nlen = sqrt(dot(nex, nex));
                         nex /= nlen;
 
-                        if (theRes->getEdge(pb).en == i)
-                        {
+                        if (theRes->getEdge(pb).en == i) {
                             prx = -prx;
                         }
 
-                        if (theRes->getEdge(cb).en == i)
-                        {
+                        if (theRes->getEdge(cb).en == i) {
                             nex = -nex;
                         }
 
-                        if (vectors_are_clockwise (nex, nx, prx))
-                        {
+                        if (vectors_are_clockwise(nex, nx, prx)) {
                             // we're in that angle. set the sign, and exit that loop
-                            if (theRes->getEdge(cb).st == i)
-                            {
+                            if (theRes->getEdge(cb).st == i) {
                                 ptDist = -ndist;
                                 ptSet = true;
-                            }
-                            else
-                            {
+                            } else {
                                 ptDist = ndist;
                                 ptSet = true;
                             }
@@ -829,7 +795,7 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
                         }
 
                         pb = cb;
-                        cb = theRes->NextAt (i, cb);
+                        cb = theRes->NextAt(i, cb);
                     }
 
                     while (cb >= 0 && pb >= 0 && pb != fb);
@@ -838,25 +804,21 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
         }
 
         // loop over the edges to try to improve the distance
-        for (int i = 0; i < theRes->numberOfEdges(); i++)
-        {
+        for (int i = 0; i < theRes->numberOfEdges(); i++) {
             Geom::Point sx = theRes->getPoint(theRes->getEdge(i).st).x;
             Geom::Point ex = theRes->getPoint(theRes->getEdge(i).en).x;
             Geom::Point nx = ex - sx;
-            double len = sqrt (dot(nx,nx));
+            double len = sqrt(dot(nx, nx));
 
-            if (len > 0.0001)
-            {
-                Geom::Point   pxsx=px-sx;
-                double ab = dot(nx,pxsx);
+            if (len > 0.0001) {
+                Geom::Point pxsx = px - sx;
+                double ab = dot(nx, pxsx);
 
-                if (ab > 0 && ab < len * len)
-                {
+                if (ab > 0 && ab < len * len) {
                     // we're in the zone of influence of the segment
                     double ndist = (cross(nx, pxsx)) / len;
 
-                    if (arSet == false || fabs (ndist) < fabs (arDist))
-                    {
+                    if (arSet == false || fabs(ndist) < fabs(arDist)) {
                         arDist = ndist;
                         arSet = true;
                     }
@@ -864,8 +826,7 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
             }
         }
 
-        if (arSet || ptSet)
-        {
+        if (arSet || ptSet) {
             if (arSet == false) {
                 arDist = ptDist;
             }
@@ -874,7 +835,7 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
                 ptDist = arDist;
             }
 
-            if (fabs (ptDist) < fabs (arDist)) {
+            if (fabs(ptDist) < fabs(arDist)) {
                 dist = ptDist;
             } else {
                 dist = arDist;
@@ -894,48 +855,42 @@ sp_offset_distance_to_original (SPOffset * offset, Geom::Point px)
  *
  * \return the topmost point on the offset.
  */
-void
-sp_offset_top_point (SPOffset const * offset, Geom::Point *px)
-{
+void sp_offset_top_point(const SPOffset* offset, Geom::Point* px) {
     (*px) = Geom::Point(0, 0);
 
     if (offset == nullptr) {
         return;
     }
 
-    if (offset->knotSet)
-    {
+    if (offset->knotSet) {
         (*px) = offset->knot;
         return;
     }
 
-    auto const *curve = offset->curve();
+    const auto* curve = offset->curve();
 
-    if (curve == nullptr)
-    {
-    	const_cast<SPOffset*>(offset)->set_shape();
+    if (curve == nullptr) {
+        const_cast<SPOffset*>(offset)->set_shape();
 
         curve = offset->curve();
 
-        if (curve == nullptr)
-            return;
+        if (curve == nullptr) return;
     }
 
     if (curve->empty()) {
         return;
     }
 
-    Path *finalPath = new Path;
+    Path* finalPath = new Path;
     finalPath->LoadPathVector(*curve);
 
-    Shape *theShape = new Shape;
+    Shape* theShape = new Shape;
 
-    finalPath->Convert (1.0);
-    finalPath->Fill (theShape, 0);
+    finalPath->Convert(1.0);
+    finalPath->Fill(theShape, 0);
 
-    if (theShape->hasPoints())
-    {
-        theShape->SortPoints ();
+    if (theShape->hasPoints()) {
+        theShape->SortPoints();
         *px = theShape->getPoint(0).x;
     }
 
@@ -944,9 +899,8 @@ sp_offset_top_point (SPOffset const * offset, Geom::Point *px)
 }
 
 // the listening functions
-static void sp_offset_start_listening(SPOffset *offset, SPItem *to)
-{
-    if ( to == nullptr ) {
+static void sp_offset_start_listening(SPOffset* offset, SPItem* to) {
+    if (to == nullptr) {
         return;
     }
 
@@ -954,13 +908,14 @@ static void sp_offset_start_listening(SPOffset *offset, SPItem *to)
     offset->sourceRepr = to->getRepr();
 
     offset->_delete_connection = to->connectDelete(sigc::bind(sigc::ptr_fun(&sp_offset_delete_self), offset));
-    offset->_transformed_connection = to->connectTransformed(sigc::bind(sigc::ptr_fun(&sp_offset_move_compensate), offset));
-    offset->_modified_connection = to->connectModified(sigc::bind<2>(sigc::ptr_fun(&sp_offset_source_modified), offset));
+    offset->_transformed_connection =
+        to->connectTransformed(sigc::bind(sigc::ptr_fun(&sp_offset_move_compensate), offset));
+    offset->_modified_connection =
+        to->connectModified(sigc::bind<2>(sigc::ptr_fun(&sp_offset_source_modified), offset));
 }
 
-static void sp_offset_quit_listening(SPOffset *offset)
-{
-    if ( offset->sourceObject == nullptr ) {
+static void sp_offset_quit_listening(SPOffset* offset) {
+    if (offset->sourceObject == nullptr) {
         return;
     }
 
@@ -972,32 +927,29 @@ static void sp_offset_quit_listening(SPOffset *offset)
     offset->sourceObject = nullptr;
 }
 
-static void
-sp_offset_href_changed(SPObject */*old_ref*/, SPObject */*ref*/, SPOffset *offset)
-{
+static void sp_offset_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SPOffset* offset) {
     sp_offset_quit_listening(offset);
 
     if (offset->sourceRef) {
-        SPItem *refobj = offset->sourceRef->getObject();
+        SPItem* refobj = offset->sourceRef->getObject();
 
         if (refobj) {
-        	sp_offset_start_listening(offset,refobj);
+            sp_offset_start_listening(offset, refobj);
         }
 
-        offset->sourceDirty=true;
+        offset->sourceDirty = true;
         offset->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 }
 
-static void sp_offset_move_compensate(Geom::Affine const *mp, SPItem */*original*/, SPOffset *self)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* /*original*/, SPOffset* self) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
 
     Geom::Affine m(*mp);
 
     if (!(m.isTranslation()) || mode == SP_CLONE_COMPENSATION_NONE) {
-        self->sourceDirty=true;
+        self->sourceDirty = true;
         self->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         return;
     }
@@ -1019,7 +971,7 @@ static void sp_offset_move_compensate(Geom::Affine const *mp, SPItem */*original
         g_assert_not_reached();
     }
 
-    self->sourceDirty=true;
+    self->sourceDirty = true;
 
     // commit the compensation
     self->transform *= offset_move;
@@ -1027,18 +979,16 @@ static void sp_offset_move_compensate(Geom::Affine const *mp, SPItem */*original
     self->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-static void
-sp_offset_delete_self(SPObject */*deleted*/, SPOffset *offset)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    guint const mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
+static void sp_offset_delete_self(SPObject* /*deleted*/, SPOffset* offset) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    const guint mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
 
     if (mode == SP_CLONE_ORPHANS_UNLINK) {
         // leave it be. just forget about the source
         sp_offset_quit_listening(offset);
 
-        if ( offset->sourceHref ) {
-        	g_free(offset->sourceHref);
+        if (offset->sourceHref) {
+            g_free(offset->sourceHref);
         }
 
         offset->sourceHref = nullptr;
@@ -1048,32 +998,28 @@ sp_offset_delete_self(SPObject */*deleted*/, SPOffset *offset)
     }
 }
 
-static void
-sp_offset_source_modified (SPObject */*iSource*/, guint flags, SPItem *item)
-{
+static void sp_offset_source_modified(SPObject* /*iSource*/, guint flags, SPItem* item) {
     auto offset = cast<SPOffset>(item);
-    offset->sourceDirty=true;
+    offset->sourceDirty = true;
 
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG)) {
         offset->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 }
 
-static void
-refresh_offset_source(SPOffset* offset)
-{
-    if ( offset == nullptr ) {
-    	return;
+static void refresh_offset_source(SPOffset* offset) {
+    if (offset == nullptr) {
+        return;
     }
 
-    offset->sourceDirty=false;
+    offset->sourceDirty = false;
 
     // le mauvais cas: pas d'attribut d => il faut verifier que c'est une SPShape puis prendre le contour
     // The bad case: no d attribute.  Must check that it's an SPShape and then take the outline.
-    SPItem *item = offset->sourceObject;
+    SPItem* item = offset->sourceObject;
 
     if (item == nullptr) {
-    	return;
+        return;
     }
 
     Geom::PathVector curve;
@@ -1089,11 +1035,11 @@ refresh_offset_source(SPOffset* offset)
         return;
     }
 
-    Path *orig = new Path;
+    Path* orig = new Path;
     orig->LoadPathVector(curve);
 
     if (!item->transform.isIdentity()) {
-        gchar const *t_attr = item->getRepr()->attribute("transform");
+        const gchar* t_attr = item->getRepr()->attribute("transform");
 
         if (t_attr) {
             Geom::Affine t;
@@ -1106,40 +1052,35 @@ refresh_offset_source(SPOffset* offset)
 
     // Finish up.
     {
-        SPCSSAttr *css;
-        const gchar *val;
-        Shape *theShape = new Shape;
-        Shape *theRes = new Shape;
+        SPCSSAttr* css;
+        const gchar* val;
+        Shape* theShape = new Shape;
+        Shape* theRes = new Shape;
 
-        orig->ConvertWithBackData (1.0);
-        orig->Fill (theShape, 0);
+        orig->ConvertWithBackData(1.0);
+        orig->Fill(theShape, 0);
 
-        css = sp_repr_css_attr (offset->sourceRepr , "style");
-        val = sp_repr_css_property (css, "fill-rule", nullptr);
+        css = sp_repr_css_attr(offset->sourceRepr, "style");
+        val = sp_repr_css_property(css, "fill-rule", nullptr);
 
-        if (val && strcmp (val, "nonzero") == 0)
-        {
-            theRes->ConvertToShape (theShape, fill_nonZero);
-        }
-        else if (val && strcmp (val, "evenodd") == 0)
-        {
-            theRes->ConvertToShape (theShape, fill_oddEven);
-        }
-        else
-        {
-            theRes->ConvertToShape (theShape, fill_nonZero);
+        if (val && strcmp(val, "nonzero") == 0) {
+            theRes->ConvertToShape(theShape, fill_nonZero);
+        } else if (val && strcmp(val, "evenodd") == 0) {
+            theRes->ConvertToShape(theShape, fill_oddEven);
+        } else {
+            theRes->ConvertToShape(theShape, fill_nonZero);
         }
 
-        Path *originaux[1];
+        Path* originaux[1];
         originaux[0] = orig;
-        Path *res = new Path;
-        theRes->ConvertToForme (res, 1, originaux);
+        Path* res = new Path;
+        theRes->ConvertToForme(res, 1, originaux);
 
         delete theShape;
         delete theRes;
 
         // TODO fix:
-        //XML Tree being used directly here while it shouldn't be.
+        // XML Tree being used directly here while it shouldn't be.
         offset->setAttribute("inkscape:original", res->svg_dump_path().c_str());
 
         delete res;
@@ -1147,8 +1088,7 @@ refresh_offset_source(SPOffset* offset)
     }
 }
 
-SPItem *sp_offset_get_source(SPOffset *offset)
-{
+SPItem* sp_offset_get_source(SPOffset* offset) {
     if (offset && offset->sourceRef) {
         return offset->sourceRef->getObject();
     }

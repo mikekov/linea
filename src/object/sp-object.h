@@ -17,6 +17,7 @@
 
 #include <set>
 #include <glibmm/ustring.h>
+
 #include "util/const_char_ptr.h"
 #include "xml/node-observer.h"
 /* SPObject flags */
@@ -56,9 +57,9 @@ class SPObject;
 
 /* Flags that will propagate downstreams */
 /* Parent, Style, Viewport, User */
-#define SP_OBJECT_MODIFIED_CASCADE ((SP_OBJECT_FLAGS_ALL | SP_OBJECT_USER_TAGS_ALL) & ~(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))
-inline unsigned cascade_flags(unsigned flags)
-{
+#define SP_OBJECT_MODIFIED_CASCADE \
+    ((SP_OBJECT_FLAGS_ALL | SP_OBJECT_USER_TAGS_ALL) & ~(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))
+inline unsigned cascade_flags(unsigned flags) {
     // Unset object-modified and child-modified, set parent-modified if object-modified.
     static_assert(SP_OBJECT_PARENT_MODIFIED_FLAG == SP_OBJECT_MODIFIED_FLAG << 2);
     return (flags & SP_OBJECT_MODIFIED_CASCADE) | (flags & SP_OBJECT_MODIFIED_FLAG) << 2;
@@ -70,16 +71,17 @@ inline unsigned cascade_flags(unsigned flags)
 #define SP_OBJECT_WRITE_ALL (1 << 2)
 #define SP_OBJECT_WRITE_NO_CHILDREN (1 << 3)
 
-#include <vector>
 #include <cassert>
 #include <cstddef>
+#include <vector>
 #include <boost/intrusive/list.hpp>
-#include <2geom/point.h> // Used for dpi only
 #include <sigc++/connection.h>
 #include <sigc++/functors/slot.h>
 #include <sigc++/signal.h>
-#include "util/forward-pointer-iterator.h"
+#include <2geom/point.h> // Used for dpi only
+
 #include "tags.h"
+#include "util/forward-pointer-iterator.h"
 #include "version.h"
 
 enum class SPAttr;
@@ -87,26 +89,26 @@ enum class SPAttr;
 class SPCSSAttr;
 class SPStyle;
 
-namespace Inkscape::XML { class Node; struct Document; }
+namespace Inkscape::XML {
+class Node;
+struct Document;
+} // namespace Inkscape::XML
 
 /// Unused
-struct SPCtx
-{
+struct SPCtx {
     unsigned int flags;
 };
 
-enum
-{
-    SP_XML_SPACE_DEFAULT,
-    SP_XML_SPACE_PRESERVE
-};
+enum { SP_XML_SPACE_DEFAULT, SP_XML_SPACE_PRESERVE };
 
 class SPDocument;
 
 /// Internal class consisting of two bits.
 class SPIXmlSpace {
-public:    
-    SPIXmlSpace(): set(0), value(SP_XML_SPACE_DEFAULT) {};
+public:
+    SPIXmlSpace()
+        : set(0)
+        , value(SP_XML_SPACE_DEFAULT) {};
     unsigned int set : 1;
     unsigned int value : 1;
 };
@@ -126,7 +128,7 @@ public:
  * \pre object points to real object
  * @todo need to move this to be a member of SPObject.
  */
-SPObject *sp_object_ref(SPObject *object, SPObject *owner=nullptr);
+SPObject* sp_object_ref(SPObject* object, SPObject* owner = nullptr);
 
 /**
  * Decrease reference count of object, with possible debugging and
@@ -137,7 +139,7 @@ SPObject *sp_object_ref(SPObject *object, SPObject *owner=nullptr);
  * \pre object points to real object
  * @todo need to move this to be a member of SPObject.
  */
-SPObject *sp_object_unref(SPObject *object, SPObject *owner=nullptr);
+SPObject* sp_object_unref(SPObject* object, SPObject* owner = nullptr);
 
 /**
  * SPObject is an abstract base class of all of the document nodes at the
@@ -156,40 +158,34 @@ SPObject *sp_object_unref(SPObject *object, SPObject *owner=nullptr);
  * provides document level functionality such as the undo stack,
  * dictionary and so on. Source: doc/architecture.txt
  */
-class SPObject : private Inkscape::XML::NodeObserver
-{
+class SPObject : private Inkscape::XML::NodeObserver {
 public:
-    enum CollectionPolicy
-    {
-        COLLECT_WITH_PARENT,
-        ALWAYS_COLLECT
-    };
-    enum class LinkedObjectNature
-    {
+    enum CollectionPolicy { COLLECT_WITH_PARENT, ALWAYS_COLLECT };
+    enum class LinkedObjectNature {
         DEPENDENT = -1,
         ANY = 0,
         DEPENDENCY = 1,
     };
 
     SPObject();
-    SPObject(SPObject const &) = delete;
-    SPObject &operator=(SPObject const &) = delete;
+    SPObject(const SPObject&) = delete;
+    SPObject& operator = (const SPObject&) = delete;
     ~SPObject() override;
     virtual int tag() const { return tag_of<decltype(*this)>; }
 
     unsigned int cloned : 1;
-    SPObject *clone_original{nullptr};
+    SPObject* clone_original{nullptr};
     unsigned int uflags : 16;
     unsigned int mflags : 16;
     SPIXmlSpace xml_space;
     unsigned int hrefcount{0};        /* number of xlink:href references */
     unsigned int _total_hrefcount{0}; /* our hrefcount + total descendants */
-    SPDocument *document{nullptr};    /* Document we are part of */
-    SPObject *parent{nullptr};        /* Our parent (only one allowed) */
+    SPDocument* document{nullptr};    /* Document we are part of */
+    SPObject* parent{nullptr};        /* Our parent (only one allowed) */
 
 private:
-    char *id{nullptr};                  /* Our very own unique id */
-    Inkscape::XML::Node *repr{nullptr}; /* Our xml representation */
+    char* id{nullptr};                  /* Our very own unique id */
+    Inkscape::XML::Node* repr{nullptr}; /* Our xml representation */
 
     /**
      * The value of the `xml:lang` or `lang` attribute, if set.
@@ -198,14 +194,14 @@ private:
 
 public:
     int refCount{1};
-    std::list<SPObject *> hrefList;
+    std::list<SPObject*> hrefList;
 
     /**
      * Returns the objects current ID string.
      */
-    char const* getId() const;
+    const char* getId() const;
 
-    void getIds(std::set<std::string> &ret) const;
+    void getIds(std::set<std::string>& ret) const;
 
     /**
      * Get the id in a URL format.
@@ -217,13 +213,13 @@ public:
      *
      * To get the effective language of this object, use getLanguage() instead.
      */
-    std::optional<Glib::ustring> const &getLangAttribute() const { return _lang_attribute; }
+    const std::optional<Glib::ustring>& getLangAttribute() const { return _lang_attribute; }
 
     /**
      * Get the effective language of this object, either set by the `xml:lang`/`lang` attributes or inherited from
      * the parent.
      */
-    char const *getLanguage() const;
+    const char* getLanguage() const;
 
     /**
      * Set the language of this object. Use std::nullopt to unset and inherit from the parent.
@@ -233,16 +229,15 @@ public:
     /**
      * Returns the XML representation of tree
      */
-//protected:
-    Inkscape::XML::Node * getRepr();
+    // protected:
+    Inkscape::XML::Node* getRepr();
 
     /**
      * Returns the XML representation of tree
      */
-    Inkscape::XML::Node const* getRepr() const;
+    const Inkscape::XML::Node* getRepr() const;
 
 public:
-
     /**
      * Cleans up an SPObject, releasing its references and
      * requesting that references to it be released
@@ -256,9 +251,7 @@ public:
      *
      * @return the sigc::connection formed
      */
-    sigc::connection connectRelease(sigc::slot<void (SPObject *)> slot) {
-        return _release_signal.connect(slot);
-    }
+    sigc::connection connectRelease(sigc::slot<void(SPObject*)> slot) { return _release_signal.connect(slot); }
 
     /**
      * Represents the style properties, whether from presentation attributes, the <tt>style</tt>
@@ -267,24 +260,22 @@ public:
      * Note that some non-SPItem SPObject's, such as SPStop, do need styling information,
      * and need to inherit properties even through other non-SPItem parents like \<defs\>.
      */
-    SPStyle *style;
+    SPStyle* style;
 
     /**
      * Represents the style that should be used to resolve 'context-fill' and 'context-stroke'
      */
-    SPStyle *context_style;
+    SPStyle* context_style;
 
     /// Switch containing next() method.
     struct ParentIteratorStrategy {
-        static SPObject const *next(SPObject const *object) {
-            return object->parent;
-        }
+        static const SPObject* next(const SPObject* object) { return object->parent; }
     };
 
     typedef Inkscape::Util::ForwardPointerIterator<SPObject, ParentIteratorStrategy> ParentIterator;
-    typedef Inkscape::Util::ForwardPointerIterator<SPObject const, ParentIteratorStrategy> ConstParentIterator;
+    typedef Inkscape::Util::ForwardPointerIterator<const SPObject, ParentIteratorStrategy> ConstParentIterator;
 
-    bool isSiblingOf(SPObject const *object) const {
+    bool isSiblingOf(const SPObject* object) const {
         if (object == nullptr) return false;
         return this->parent && this->parent == object->parent;
     }
@@ -295,7 +286,8 @@ public:
      * @arg[out] objects - A list which is added to of all found links in this direction.
      * @arg direction - Which objects to include in the output
      */
-    virtual void getLinked(std::vector<SPObject *> &objects, LinkedObjectNature direction = LinkedObjectNature::ANY) const;
+    virtual void getLinked(std::vector<SPObject*>& objects,
+                           LinkedObjectNature direction = LinkedObjectNature::ANY) const;
 
     /**
      * Get objects which are linked, like above. But returns a new vector of objects.
@@ -303,8 +295,8 @@ public:
      * @arg direction - Which objects to include in the output
      * @returns A list of SPObjects directly linked to this object in the direction specified.
      */
-    std::vector<SPObject *> getLinked(LinkedObjectNature direction = LinkedObjectNature::ANY) const {
-        std::vector<SPObject *> ret;
+    std::vector<SPObject*> getLinked(LinkedObjectNature direction = LinkedObjectNature::ANY) const {
+        std::vector<SPObject*> ret;
         getLinked(ret, direction);
         return ret;
     }
@@ -312,36 +304,36 @@ public:
     /**
      * True if object is non-NULL and this is some in/direct parent of object.
      */
-    bool isAncestorOf(SPObject const *object) const;
+    bool isAncestorOf(const SPObject* object) const;
 
     /**
      * Returns youngest object being parent to this and object.
      */
-    SPObject const *nearestCommonAncestor(SPObject const *object) const;
+    const SPObject* nearestCommonAncestor(const SPObject* object) const;
 
     /**
      * Returns ancestor non layer.
      */
-    SPObject const * getTopAncestorNonLayer() const;
+    const SPObject* getTopAncestorNonLayer() const;
 
     /* Returns next object in sibling list or NULL. */
-    SPObject *getNext();
+    SPObject* getNext();
 
     /**
      * Returns previous object in sibling list or NULL.
      */
-    SPObject *getPrev();
+    SPObject* getPrev();
 
-    bool hasChildren() const { return ( children.size() > 0 ); }
+    bool hasChildren() const { return (children.size() > 0); }
 
-    SPObject *firstChild() { return children.empty() ? nullptr : &children.front(); }
-    SPObject const *firstChild() const { return children.empty() ? nullptr : &children.front(); }
+    SPObject* firstChild() { return children.empty() ? nullptr : &children.front(); }
+    const SPObject* firstChild() const { return children.empty() ? nullptr : &children.front(); }
 
-    SPObject *lastChild() { return children.empty() ? nullptr : &children.back(); }
-    SPObject const *lastChild() const { return children.empty() ? nullptr : &children.back(); }
+    SPObject* lastChild() { return children.empty() ? nullptr : &children.back(); }
+    const SPObject* lastChild() const { return children.empty() ? nullptr : &children.back(); }
 
-    SPObject *nthChild(unsigned index);
-    SPObject const *nthChild(unsigned index) const;
+    SPObject* nthChild(unsigned index);
+    const SPObject* nthChild(unsigned index) const;
 
     enum Action { ActionGeneral, ActionBBox, ActionUpdate, ActionShow };
 
@@ -350,7 +342,6 @@ public:
      * in the process, if add_ref is specified.
      */
     std::vector<SPObject*> childList(bool add_ref, Action action = ActionGeneral);
-
 
     /**
      * Retrieves a list of ancestors of the object, as an easy to use vector
@@ -362,18 +353,18 @@ public:
      * Append repr as child of this object.
      * \pre this is not a cloned object
      */
-    SPObject *appendChildRepr(Inkscape::XML::Node *repr);
+    SPObject* appendChildRepr(Inkscape::XML::Node* repr);
 
     /**
      * Gets the author-visible label property for the object or a default if
      * no label is defined.
      */
-    char const *label() const;
+    const char* label() const;
 
     /**
      * Returns a default label property for this object.
      */
-    char const *defaultLabel() const;
+    const char* defaultLabel() const;
 
     virtual const char* typeName() const;
     virtual const char* displayName() const;
@@ -383,14 +374,14 @@ public:
      *
      * @param label the new label.
      */
-    void setLabel(char const *label);
+    void setLabel(const char* label);
 
     /**
      * Returns the title of this object, or NULL if there is none.
      * The caller must free the returned string using g_free() - see comment
      * for getTitleOrDesc() below.
      */
-    char *title() const;
+    char* title() const;
 
     /**
      * Sets the title of this object.
@@ -398,14 +389,14 @@ public:
      * (if any) should be deleted.
      * The second argument is optional - @see setTitleOrDesc() below for details.
      */
-    bool setTitle(char const *title, bool verbatim = false);
+    bool setTitle(const char* title, bool verbatim = false);
 
     /**
      * Returns the description of this object, or NULL if there is none.
      * The caller must free the returned string using g_free() - see comment
      * for getTitleOrDesc() below.
      */
-    char *desc() const;
+    char* desc() const;
 
     /**
      * Sets the description of this object.
@@ -413,7 +404,7 @@ public:
      * description (if any) should be deleted.
      * The second argument is optional - @see setTitleOrDesc() below for details.
      */
-    bool setDesc(char const *desc, bool verbatim=false);
+    bool setDesc(const char* desc, bool verbatim = false);
 
     /**
      * Get and set the exportable filename on this object. Usually sp-item or sp-page
@@ -456,9 +447,7 @@ public:
      *
      * @see SPObject::collectionPolicy
      */
-    void setCollectionPolicy(CollectionPolicy policy) {
-        _collection_policy = policy;
-    }
+    void setCollectionPolicy(CollectionPolicy policy) { _collection_policy = policy; }
 
     /**
      * Requests a later automatic call to collectOrphan().
@@ -482,7 +471,7 @@ public:
      * @see SPObject::deleteObject
      */
     void collectOrphan() {
-        if ( _total_hrefcount == 0 ) {
+        if (_total_hrefcount == 0) {
             deleteObject(false);
         }
     }
@@ -511,7 +500,7 @@ public:
     /**
      * Check if object is referenced by any other object.
      */
-    bool isReferenced() { return ( _total_hrefcount > 0 ); }
+    bool isReferenced() { return (_total_hrefcount > 0); }
 
     /**
      * Deletes an object, unparenting it from its parent.
@@ -531,21 +520,18 @@ public:
      * @param propagate Notify observers of this object and its children that they have been
      *                  deleted?
      */
-    void deleteObject(bool propagate = true)
-    {
-        deleteObject(propagate, propagate);
-    }
+    void deleteObject(bool propagate = true) { deleteObject(propagate, propagate); }
 
     /**
      * Removes all children except for the given object, it's children and it's ancesstors.
      */
-    void cropToObject(SPObject *except);
-    void cropToObjects(std::vector<SPObject *> except_objects);
+    void cropToObject(SPObject* except);
+    void cropToObjects(std::vector<SPObject*> except_objects);
 
     /**
      * Get all child objects except for any in the list.
      */
-    void getObjectsExcept(std::vector<SPObject *> &objects, const std::vector<SPObject *> &except);
+    void getObjectsExcept(std::vector<SPObject*>& objects, const std::vector<SPObject*>& except);
 
     /**
      * Grows the input list with all linked items recursively in both child nodes and links of links.
@@ -553,7 +539,8 @@ public:
      * @arg[out] objects - The list of objects to append to
      * @arg direction - see SPObject::getLinked direction arg.
      */
-    void getLinkedRecursive(std::vector<SPObject *> &objects, LinkedObjectNature direction = LinkedObjectNature::ANY) const;
+    void getLinkedRecursive(std::vector<SPObject*>& objects,
+                            LinkedObjectNature direction = LinkedObjectNature::ANY) const;
 
     /**
      * Connects a slot to be called when an object is deleted.
@@ -567,11 +554,9 @@ public:
      *
      * @see SPObject::deleteObject
      */
-    sigc::connection connectDelete(sigc::slot<void (SPObject *)> slot) {
-        return _delete_signal.connect(slot);
-    }
+    sigc::connection connectDelete(sigc::slot<void(SPObject*)> slot) { return _delete_signal.connect(slot); }
 
-    sigc::connection connectPositionChanged(sigc::slot<void (SPObject *)> slot) {
+    sigc::connection connectPositionChanged(sigc::slot<void(SPObject*)> slot) {
         return _position_changed_signal.connect(slot);
     }
 
@@ -581,12 +566,12 @@ public:
      * This is mainly useful for ensuring we can correctly perform a series of moves or deletes,
      * even if the objects in question have been replaced in the middle of the sequence.
      */
-    SPObject *successor() { return _successor; }
+    SPObject* successor() { return _successor; }
 
     /**
      * Indicates that another object supercedes this one.
      */
-    void setSuccessor(SPObject *successor) {
+    void setSuccessor(SPObject* successor) {
         assert(successor != NULL);
         assert(_successor == NULL);
         assert(successor->_successor == NULL);
@@ -597,7 +582,7 @@ public:
     /**
      * Indicates that another object supercedes temporaty this one.
      */
-    void setTmpSuccessor(SPObject *tmpsuccessor);
+    void setTmpSuccessor(SPObject* tmpsuccessor);
 
     /**
      * Unset object supercedes.
@@ -627,7 +612,7 @@ public:
      *
      * @return the updated repr
      */
-    Inkscape::XML::Node *updateRepr(unsigned int flags = SP_OBJECT_WRITE_EXT);
+    Inkscape::XML::Node* updateRepr(unsigned int flags = SP_OBJECT_WRITE_EXT);
 
     /**
      * Updates the given repr based on the object's state.
@@ -653,7 +638,7 @@ public:
      *
      * @return the updated repr
      */
-    Inkscape::XML::Node *updateRepr(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned int flags);
+    Inkscape::XML::Node* updateRepr(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags);
 
     /**
      * Queues an deferred update of this object's display.
@@ -696,7 +681,7 @@ public:
      * @param flags flags indicating what to update (in addition
      *               to any already set flags)
      */
-    void updateDisplay(SPCtx *ctx, unsigned int flags);
+    void updateDisplay(SPCtx* ctx, unsigned int flags);
 
     /**
      * Requests that a modification notification signal
@@ -727,9 +712,7 @@ public:
      *
      * @return the connection formed thereby
      */
-    sigc::connection connectModified(
-      sigc::slot<void (SPObject *, unsigned int)> slot
-    ) {
+    sigc::connection connectModified(sigc::slot<void(SPObject*, unsigned int)> slot) {
         return _modified_signal.connect(slot);
     }
 
@@ -748,15 +731,15 @@ public:
      */
     void _requireSVGVersion(Inkscape::Version version);
 
-    sigc::signal<void (SPObject *)> _release_signal;
-    sigc::signal<void (SPObject *)> _delete_signal;
-    sigc::signal<void (SPObject *)> _position_changed_signal;
-    sigc::signal<void (SPObject *, unsigned int)> _modified_signal;
-    SPObject *_successor{nullptr};
-    SPObject *_tmpsuccessor{nullptr};
+    sigc::signal<void(SPObject*)> _release_signal;
+    sigc::signal<void(SPObject*)> _delete_signal;
+    sigc::signal<void(SPObject*)> _position_changed_signal;
+    sigc::signal<void(SPObject*, unsigned int)> _modified_signal;
+    SPObject* _successor{nullptr};
+    SPObject* _tmpsuccessor{nullptr};
     CollectionPolicy _collection_policy{SPObject::COLLECT_WITH_PARENT};
-    char *_label{nullptr};
-    mutable char *_default_label{nullptr};
+    char* _label{nullptr};
+    mutable char* _default_label{nullptr};
 
     // WARNING:
     // Methods below should not be used outside of the SP tree,
@@ -767,68 +750,64 @@ public:
      * Put object into object tree, under parent, and behind prev;
      * also update object's XML space.
      */
-    void attach(SPObject *object, SPObject *prev);
+    void attach(SPObject* object, SPObject* prev);
 
     /**
      * In list of object's children, move object behind prev.
      */
-    void reorder(SPObject* obj, SPObject *prev);
+    void reorder(SPObject* obj, SPObject* prev);
 
     /**
      * Remove object from parent's children, release and unref it.
      */
-    void detach(SPObject *object);
+    void detach(SPObject* object);
 
     /**
      * Return object's child whose node pointer equals repr.
      */
-    SPObject *get_child_by_repr(Inkscape::XML::Node *repr);
+    SPObject* get_child_by_repr(Inkscape::XML::Node* repr);
 
-    void invoke_build(SPDocument *document, Inkscape::XML::Node *repr, unsigned int cloned);
+    void invoke_build(SPDocument* document, Inkscape::XML::Node* repr, unsigned int cloned);
 
-    int getIntAttribute(char const *key, int def);
+    int getIntAttribute(const char* key, int def);
 
     unsigned getPosition();
 
-    char const * getAttribute(char const *name) const;
+    const char* getAttribute(const char* name) const;
 
-    void appendChild(Inkscape::XML::Node *child);
+    void appendChild(Inkscape::XML::Node* child);
 
-    void addChild(Inkscape::XML::Node *child,Inkscape::XML::Node *prev=nullptr);
+    void addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev = nullptr);
 
     /**
      * Call virtual set() function of object.
      */
-    void setKeyValue(SPAttr key, char const *value);
+    void setKeyValue(SPAttr key, const char* value);
 
-
-    void setAttribute(Inkscape::Util::const_char_ptr key,
-                      Inkscape::Util::const_char_ptr value);
+    void setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value);
 
     void setAttributeDouble(Inkscape::Util::const_char_ptr key, double value);
     double getAttributeDouble(Inkscape::Util::const_char_ptr key, double def);
 
-    void setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key,
-                                     Inkscape::Util::const_char_ptr value) {
-        this->setAttribute(key.data(),
-                          (value.data() == nullptr || value.data()[0]=='\0') ? nullptr : value.data());
+    void setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
+        this->setAttribute(key.data(), (value.data() == nullptr || value.data()[0] == '\0') ? nullptr : value.data());
     }
 
     /**
      * Read value of key attribute from XML node into object.
      */
-    void readAttr(char const *key);
+    void readAttr(const char* key);
     void readAttr(SPAttr keyid);
 
-    char const *getTagName() const;
+    const char* getTagName() const;
 
-    void removeAttribute(char const *key);
+    void removeAttribute(const char* key);
 
-    void setCSS(SPCSSAttr *css, char const *attr);
+    void setCSS(SPCSSAttr* css, const char* attr);
 
-    void changeCSS(SPCSSAttr *css, char const *attr);
+    void changeCSS(SPCSSAttr* css, const char* attr);
 
-    bool storeAsDouble( char const *key, double *val ) const;
+    bool storeAsDouble(const char* key, double* val) const;
 
 private:
     // Private member functions used in the definitions of setTitle(),
@@ -851,7 +830,7 @@ private:
      * The return value is true if a change was made to the title/description,
      * and usually false otherwise.
      */
-    bool setTitleOrDesc(char const *value, char const *svg_tagname, bool verbatim);
+    bool setTitleOrDesc(const char* value, const char* svg_tagname, bool verbatim);
 
     /**
      * Returns the title or description of this object, or NULL if there is none.
@@ -863,13 +842,13 @@ private:
      * Consequently, the return value is a newly allocated string (or NULL), and
      * must be freed (using g_free()) by the caller.
      */
-    char * getTitleOrDesc(char const *svg_tagname) const;
+    char* getTitleOrDesc(const char* svg_tagname) const;
 
     /**
      * Find the first child of this object with a given tag name,
      * and return it.  Returns NULL if there is no matching child.
      */
-    SPObject * findFirstChild(char const *tagname) const;
+    SPObject* findFirstChild(const char* tagname) const;
 
     /**
      * Return the full textual content of an element (typically all the
@@ -882,60 +861,53 @@ private:
 
 private:
     // XML::NodeObserver functions
-    void notifyAttributeChanged(Inkscape::XML::Node &node, GQuark key, Inkscape::Util::ptr_shared oldval,
+    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared oldval,
                                 Inkscape::Util::ptr_shared newval) final;
 
-    void notifyContentChanged(Inkscape::XML::Node &node, Inkscape::Util::ptr_shared oldcontent,
+    void notifyContentChanged(Inkscape::XML::Node& node, Inkscape::Util::ptr_shared oldcontent,
                               Inkscape::Util::ptr_shared newcontent) final;
 
-    void notifyChildAdded(Inkscape::XML::Node &node, Inkscape::XML::Node &child,
-                          Inkscape::XML::Node *prev) final;
+    void notifyChildAdded(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) final;
 
-    void notifyChildRemoved(Inkscape::XML::Node &node, Inkscape::XML::Node &child,
-                            Inkscape::XML::Node *prev) final;
+    void notifyChildRemoved(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) final;
 
-    void notifyChildOrderChanged(Inkscape::XML::Node &node, Inkscape::XML::Node &child, Inkscape::XML::Node *old_prev,
-                                 Inkscape::XML::Node *new_prev) final;
+    void notifyChildOrderChanged(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* old_prev,
+                                 Inkscape::XML::Node* new_prev) final;
 
-    void notifyElementNameChanged(Inkscape::XML::Node &node, GQuark old_name, GQuark new_name) final;
+    void notifyElementNameChanged(Inkscape::XML::Node& node, GQuark old_name, GQuark new_name) final;
 
     friend class SPObjectImpl;
 
 protected:
-    virtual void build(SPDocument *doc, Inkscape::XML::Node *repr);
+    virtual void build(SPDocument* doc, Inkscape::XML::Node* repr);
     virtual void release();
 
-    virtual void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref);
-    virtual void remove_child(Inkscape::XML::Node *child);
+    virtual void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref);
+    virtual void remove_child(Inkscape::XML::Node* child);
 
-    virtual void order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_repr,
-                               Inkscape::XML::Node *new_repr);
-    virtual void position_changed(SPObject *prev);
-    virtual void tag_name_changed(gchar const *oldname, gchar const *newname);
+    virtual void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
+                               Inkscape::XML::Node* new_repr);
+    virtual void position_changed(SPObject* prev);
+    virtual void tag_name_changed(const gchar* oldname, const gchar* newname);
 
-    virtual void set(SPAttr key, const char *value);
+    virtual void set(SPAttr key, const char* value);
 
-    virtual void update(SPCtx *ctx, unsigned int flags);
+    virtual void update(SPCtx* ctx, unsigned int flags);
     virtual void modified(unsigned int flags);
 
-    virtual Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned int flags);
+    virtual Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags);
 
     typedef boost::intrusive::list_member_hook<> ListHook;
     ListHook _child_hook;
 
 public:
-    using ChildrenList = boost::intrusive::list<
-        SPObject,
-        boost::intrusive::member_hook<
-            SPObject,
-            ListHook,
-            &SPObject::_child_hook
-        >>;
+    using ChildrenList =
+        boost::intrusive::list<SPObject, boost::intrusive::member_hook<SPObject, ListHook, &SPObject::_child_hook>>;
     ChildrenList children;
     virtual void read_content();
 
     void recursivePrintTree(unsigned level = 0); // For debugging
-    void objectTrace(std::string const &, bool in = true, unsigned flags = 0);
+    void objectTrace(const std::string&, bool in = true, unsigned flags = 0);
 
     /**
      * @brief Generate a document-wide unique id for this object.
@@ -944,10 +916,10 @@ public:
      * If default_id is specified, it will be returned if possible.
      * Otherwise, an id will be generated based on the object's name.
      */
-    std::string generate_unique_id(char const *default_id = nullptr) const;
+    std::string generate_unique_id(const char* default_id = nullptr) const;
 };
 
-std::ostream &operator<<(std::ostream &out, const SPObject &o);
+std::ostream& operator << (std::ostream& out, const SPObject& o);
 
 /**
  * Compares height of objects in tree.
@@ -958,7 +930,7 @@ std::ostream &operator<<(std::ostream &out, const SPObject &o);
  *    1    first object's position is greater than the second
  *   -1    first object's position is less than the second   \endverbatim
  */
-int sp_object_compare_position(SPObject const *first, SPObject const *second);
-bool sp_object_compare_position_bool(SPObject const *first, SPObject const *second);
+int sp_object_compare_position(const SPObject* first, const SPObject* second);
+bool sp_object_compare_position_bool(const SPObject* first, const SPObject* second);
 
 #endif // SP_OBJECT_H_SEEN

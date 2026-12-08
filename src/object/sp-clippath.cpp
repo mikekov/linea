@@ -16,32 +16,27 @@
 #include "sp-clippath.h"
 
 #include <cstring>
-
 #include <2geom/transforms.h>
 
-#include "enums.h"
 #include "attributes.h"
+#include "display/drawing-group.h"
+#include "display/drawing-item.h"
 #include "document.h"
-#include "style.h"
-
-#include "sp-item.h"
+#include "enums.h"
 #include "sp-defs.h"
+#include "sp-item.h"
 #include "sp-text.h"
 #include "sp-use.h"
+#include "style.h"
 
-#include "display/drawing-item.h"
-#include "display/drawing-group.h"
-
-SPClipPath::SPClipPath()
-{
+SPClipPath::SPClipPath() {
     clipPathUnits_set = false;
     clipPathUnits = SP_CONTENT_UNITS_USERSPACEONUSE;
 }
 
 SPClipPath::~SPClipPath() = default;
 
-void SPClipPath::build(SPDocument *doc, Inkscape::XML::Node *repr)
-{
+void SPClipPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPObjectGroup::build(doc, repr);
 
     readAttr(SPAttr::STYLE);
@@ -50,8 +45,7 @@ void SPClipPath::build(SPDocument *doc, Inkscape::XML::Node *repr)
     doc->addResource("clipPath", this);
 }
 
-void SPClipPath::release()
-{
+void SPClipPath::release() {
     if (document) {
         document->removeResource("clipPath", this);
     }
@@ -61,13 +55,12 @@ void SPClipPath::release()
     SPObjectGroup::release();
 }
 
-void SPClipPath::set(SPAttr key, char const *value)
-{
+void SPClipPath::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::CLIPPATHUNITS:
             clipPathUnits = SP_CONTENT_UNITS_USERSPACEONUSE;
             clipPathUnits_set = false;
-            
+
             if (value) {
                 if (!std::strcmp(value, "userSpaceOnUse")) {
                     clipPathUnits_set = true;
@@ -76,7 +69,7 @@ void SPClipPath::set(SPAttr key, char const *value)
                     clipPathUnits_set = true;
                 }
             }
-            
+
             requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
@@ -91,12 +84,11 @@ void SPClipPath::set(SPAttr key, char const *value)
     }
 }
 
-void SPClipPath::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPClipPath::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPObjectGroup::child_added(child, ref);
 
     if (auto item = cast<SPItem>(document->getObjectByRepr(child))) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto ac = item->invoke_show(v.drawingitem->drawing(), v.key, SP_ITEM_REFERENCE_FLAGS);
             if (ac) {
                 v.drawingitem->prependChild(ac);
@@ -105,9 +97,8 @@ void SPClipPath::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *re
     }
 }
 
-void SPClipPath::update(SPCtx *ctx, unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPClipPath::update(SPCtx* ctx, unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto c : childList(true)) {
         if (cflags || (c->uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
@@ -116,13 +107,12 @@ void SPClipPath::update(SPCtx *ctx, unsigned flags)
         sp_object_unref(c);
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         update_view(v);
     }
 }
 
-void SPClipPath::update_view(View &v)
-{
+void SPClipPath::update_view(View& v) {
     if (clipPathUnits == SP_CONTENT_UNITS_OBJECTBOUNDINGBOX && v.bbox) {
         v.drawingitem->setChildTransform(Geom::Scale(v.bbox->dimensions()) * Geom::Translate(v.bbox->min()));
     } else {
@@ -130,9 +120,8 @@ void SPClipPath::update_view(View &v)
     }
 }
 
-void SPClipPath::modified(unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPClipPath::modified(unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto c : childList(true)) {
         if (cflags || (c->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
@@ -142,8 +131,7 @@ void SPClipPath::modified(unsigned flags)
     }
 }
 
-Inkscape::XML::Node *SPClipPath::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPClipPath::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:clipPath");
     }
@@ -153,13 +141,12 @@ Inkscape::XML::Node *SPClipPath::write(Inkscape::XML::Document *xml_doc, Inkscap
     return repr;
 }
 
-Inkscape::DrawingItem *SPClipPath::show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox)
-{
+Inkscape::DrawingItem* SPClipPath::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
     views.emplace_back(make_drawingitem<Inkscape::DrawingGroup>(drawing), bbox, key);
-    auto &v = views.back();
+    auto& v = views.back();
     auto root = v.drawingitem.get();
 
-    for (auto &child : children) {
+    for (auto& child : children) {
         if (auto item = cast<SPItem>(&child)) {
             auto ac = item->invoke_show(drawing, key, SP_ITEM_REFERENCE_FLAGS);
             if (ac) {
@@ -176,17 +163,14 @@ Inkscape::DrawingItem *SPClipPath::show(Inkscape::Drawing &drawing, unsigned key
     return root;
 }
 
-void SPClipPath::hide(unsigned key)
-{
-    for (auto &child : children) {
+void SPClipPath::hide(unsigned key) {
+    for (auto& child : children) {
         if (auto item = cast<SPItem>(&child)) {
             item->invoke_hide(key);
         }
     }
 
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
 
     if (it == views.end()) {
         return;
@@ -195,22 +179,18 @@ void SPClipPath::hide(unsigned key)
     views.erase(it);
 }
 
-void SPClipPath::setBBox(unsigned key, Geom::OptRect const &bbox)
-{
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+void SPClipPath::setBBox(unsigned key, const Geom::OptRect& bbox) {
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
     assert(it != views.end());
-    auto &v = *it;
+    auto& v = *it;
 
     v.bbox = bbox;
     update_view(v);
 }
 
-Geom::OptRect SPClipPath::geometricBounds(Geom::Affine const &transform) const
-{
+Geom::OptRect SPClipPath::geometricBounds(const Geom::Affine& transform) const {
     Geom::OptRect bbox;
-    for (auto &child : children) {
+    for (auto& child : children) {
         if (auto item = cast<SPItem>(&child)) {
             bbox.unionWith(item->geometricBounds(item->transform * transform));
         }
@@ -218,15 +198,13 @@ Geom::OptRect SPClipPath::geometricBounds(Geom::Affine const &transform) const
     return bbox;
 }
 
-Geom::OptRect SPClipPath::visualBounds(Geom::Affine const &transform) const
-{
+Geom::OptRect SPClipPath::visualBounds(const Geom::Affine& transform) const {
     // Clips don't support visual modifiers like filters (unlike say, masks), so just provide the geometric bounds
     return geometricBounds(transform);
 }
 
-void SPClipPath::transform_multiply(Geom::Affine postmul, bool set)
-{
-    for (auto &clip : children) {
+void SPClipPath::transform_multiply(Geom::Affine postmul, bool set) {
+    for (auto& clip : children) {
         if (auto item = cast<SPItem>(&clip)) {
             if (set) {
                 item->doWriteTransform(item->transform * postmul);
@@ -237,9 +215,8 @@ void SPClipPath::transform_multiply(Geom::Affine postmul, bool set)
     }
 }
 
-void SPClipPath::removeTransformsRecursively(SPObject const *root)
-{
-    for (auto &clip : children) {
+void SPClipPath::removeTransformsRecursively(const SPObject* root) {
+    for (auto& clip : children) {
         if (auto item = cast<SPItem>(&clip)) {
             item->removeTransformsRecursively(root);
         }
@@ -250,15 +227,14 @@ void SPClipPath::removeTransformsRecursively(SPObject const *root)
  * This gets a compiled path vector from all the objects. Sub-groups are not allowed
  * in clipping path objects (SVG spec) so we assume we are non-recursive.
  */
-Geom::PathVector SPClipPath::getPathVector(Geom::Affine const &transform) const
-{
+Geom::PathVector SPClipPath::getPathVector(const Geom::Affine& transform) const {
     Geom::PathVector ret;
-    auto add_curve = [&ret](SPObject const *obj, Geom::Affine const &tr) {
+    auto add_curve = [&ret](const SPObject* obj, const Geom::Affine& tr) {
         if (auto shape = cast<SPShape>(obj)) {
             if (!shape->curve()) {
                 return;
             }
-            for (auto &path : *shape->curve()) {
+            for (auto& path : *shape->curve()) {
                 if (!path.empty()) {
                     ret.push_back(path * (shape->transform * tr));
                 }
@@ -266,7 +242,7 @@ Geom::PathVector SPClipPath::getPathVector(Geom::Affine const &transform) const
         }
     };
 
-    for (auto &child : children) {
+    for (auto& child : children) {
         if (auto use = cast<SPUse>(&child)) {
             if (auto orig = use->get_original()) {
                 add_curve(orig, use->transform * transform);
@@ -281,10 +257,9 @@ Geom::PathVector SPClipPath::getPathVector(Geom::Affine const &transform) const
 /**
  * This gets a text object, if the clip path is made up of a single sp-text.
  */
-SPText const *SPClipPath::getTextObject() const
-{
-    SPText const *ret = nullptr;
-    for (auto &child : children) {
+const SPText* SPClipPath::getTextObject() const {
+    const SPText* ret = nullptr;
+    for (auto& child : children) {
         if (auto text = cast<SPText>(&child)) {
             if (ret) { // One text object only.
                 return nullptr;
@@ -298,8 +273,7 @@ SPText const *SPClipPath::getTextObject() const
 }
 
 // Create a mask element (using passed elements), add it to <defs>
-char const *SPClipPath::create(std::vector<Inkscape::XML::Node*> &reprs, SPDocument *document)
-{
+const char* SPClipPath::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document) {
     auto defsrepr = document->getDefs()->getRepr();
 
     auto xml_doc = document->getReprDoc();
@@ -318,8 +292,7 @@ char const *SPClipPath::create(std::vector<Inkscape::XML::Node*> &reprs, SPDocum
     return id;
 }
 
-bool SPClipPathReference::_acceptObject(SPObject *obj) const
-{
+bool SPClipPathReference::_acceptObject(SPObject* obj) const {
     if (!is<SPClipPath>(obj)) {
         return false;
     }
@@ -328,15 +301,15 @@ bool SPClipPathReference::_acceptObject(SPObject *obj) const
         return true;
     }
 
-    auto const owner = getOwner();
-    //XML Tree being used directly here while it shouldn't be...
-    auto const owner_repr = owner->getRepr();
-    //XML Tree being used directly here while it shouldn't be...
-    auto const obj_repr = obj->getRepr();
-    char const *owner_name = "";
-    char const *owner_clippath = "";
-    char const *obj_name = "";
-    char const *obj_id = "";
+    const auto owner = getOwner();
+    // XML Tree being used directly here while it shouldn't be...
+    const auto owner_repr = owner->getRepr();
+    // XML Tree being used directly here while it shouldn't be...
+    const auto obj_repr = obj->getRepr();
+    const char* owner_name = "";
+    const char* owner_clippath = "";
+    const char* obj_name = "";
+    const char* obj_id = "";
     if (owner_repr) {
         owner_name = owner_repr->name();
         owner_clippath = owner_repr->attribute("clippath");
@@ -346,8 +319,10 @@ bool SPClipPathReference::_acceptObject(SPObject *obj) const
         obj_id = obj_repr->attribute("id");
     }
     std::cerr << "WARNING: Ignoring recursive clippath reference "
-        << "<" << (owner_name ? owner_name : "(null)") << " clippath=\"" <<  (owner_clippath ? owner_clippath : "(null)") << "\">"
-        << " in <" << (obj_name ? obj_name : "(null)") << " id=\"" << (obj_id ? obj_id : "(null)") << "\">" << std::endl;
+              << "<" << (owner_name ? owner_name : "(null)") << " clippath=\""
+              << (owner_clippath ? owner_clippath : "(null)") << "\">"
+              << " in <" << (obj_name ? obj_name : "(null)") << " id=\"" << (obj_id ? obj_id : "(null)") << "\">"
+              << std::endl;
 
     return false;
 }

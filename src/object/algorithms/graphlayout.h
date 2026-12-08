@@ -20,10 +20,10 @@
 
 class SPItem;
 
-void graphlayout(std::vector<SPItem*> const &items);
+void graphlayout(const std::vector<SPItem*>& items);
 
-bool isConnector(SPItem const *const item);
+bool isConnector(const SPItem* const item);
 
-void filterConnectors(std::vector<SPItem*> const &items, std::list<SPItem *> &filtered);
+void filterConnectors(const std::vector<SPItem*>& items, std::list<SPItem*>& filtered);
 
 #endif // SEEN_GRAPHLAYOUT_H

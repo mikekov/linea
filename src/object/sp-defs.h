@@ -18,16 +18,17 @@
 
 class SPDefs final : public SPObject {
 public:
-	SPDefs();
-	~SPDefs() override;
+    SPDefs();
+    ~SPDefs() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-        void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 #endif // !SEEN_SP_DEFS_H

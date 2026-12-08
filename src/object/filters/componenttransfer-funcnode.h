@@ -16,17 +16,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "object/sp-object.h"
 #include "display/nr-filter-component-transfer.h"
+#include "object/sp-object.h"
 
-class SPFeFuncNode final
-    : public SPObject
-{
+class SPFeFuncNode final : public SPObject {
 public:
-    enum Channel
-    {
-        R, G, B, A
-    };
+    enum Channel { R, G, B, A };
 
     SPFeFuncNode(Channel channel)
         : channel(channel) {}
@@ -42,9 +37,9 @@ public:
     Channel channel;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-	void release() override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
 };
 
 #endif // SP_FECOMPONENTTRANSFER_FUNCNODE_H_SEEN

@@ -29,12 +29,10 @@ class DrawingItem;
 class DrawingGroup;
 } // namespace Inkscape
 
-class SPMask final
-    : public SPObjectGroup
-{
+class SPMask final : public SPObjectGroup {
 public:
-	SPMask();
-	~SPMask() override;
+    SPMask();
+    ~SPMask() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     bool mask_content_units() const { return maskContentUnits; }
@@ -42,24 +40,24 @@ public:
     // Fixme: Hack used by cairo-renderer.
     Geom::OptRect get_last_bbox() const { return views.back().bbox; }
 
-    static char const *create(std::vector<Inkscape::XML::Node*> &reprs, SPDocument *document);
+    static const char* create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document);
 
-    Inkscape::DrawingItem *show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox);
+    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
     void hide(unsigned key);
-    void setBBox(unsigned key, Geom::OptRect const &bbox);
+    void setBBox(unsigned key, const Geom::OptRect& bbox);
 
-    Geom::OptRect geometricBounds(Geom::Affine const &transform) const;
-    Geom::OptRect visualBounds(Geom::Affine const &transform) const;
+    Geom::OptRect geometricBounds(const Geom::Affine& transform) const;
+    Geom::OptRect visualBounds(const Geom::Affine& transform) const;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-	void release() override;
-    void set(SPAttr key, char const *value) override;
-    void update(SPCtx *ctx, unsigned flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned flags) override;
     void modified(unsigned flags) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
 
 private:
     bool maskUnits_set : 1;
@@ -70,20 +68,15 @@ private:
 
     using View = ObjectView<Inkscape::DrawingGroup>;
     std::vector<View> views;
-    void update_view(View &v);
+    void update_view(View& v);
 };
 
-class SPMaskReference
-    : public Inkscape::URIReference
-{
+class SPMaskReference : public Inkscape::URIReference {
 public:
-    SPMaskReference(SPObject *obj)
+    SPMaskReference(SPObject* obj)
         : URIReference(obj) {}
 
-    SPMask *getObject() const
-    {
-        return static_cast<SPMask*>(URIReference::getObject());
-	}
+    SPMask* getObject() const { return static_cast<SPMask*>(URIReference::getObject()); }
 
     sigc::connection modified_connection;
 
@@ -94,7 +87,7 @@ protected:
      * \return false if obj is not a mask or if obj is a parent of this
      *         reference's owner element. True otherwise.
      */
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 #endif // SEEN_SP_MASK_H

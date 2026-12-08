@@ -15,17 +15,17 @@
 
 #define noSP_ANCHOR_VERBOSE
 
+#include "sp-anchor.h"
+
 #include <glibmm/i18n.h>
 
 #include "attributes.h"
 #include "document.h"
-#include "sp-anchor.h"
+#include "xml/document.h"              // for Document
+#include "xml/href-attribute-helper.h" // for setHrefAttribute
+#include "xml/quote.h"                 // for xml_quote_strdup
 
-#include "xml/document.h"               // for Document
-#include "xml/href-attribute-helper.h"  // for setHrefAttribute
-#include "xml/quote.h"                  // for xml_quote_strdup
-
-void SPAnchor::build(SPDocument *document, Inkscape::XML::Node *repr) {
+void SPAnchor::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPGroup::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_TYPE);
@@ -61,32 +61,32 @@ void SPAnchor::release() {
 
 void SPAnchor::set(SPAttr key, const gchar* value) {
     switch (key) {
-	case SPAttr::XLINK_HREF:
+        case SPAttr::XLINK_HREF:
             g_free(this->href);
             this->href = g_strdup(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             this->updatePageAnchor();
             break;
-	case SPAttr::XLINK_TYPE:
+        case SPAttr::XLINK_TYPE:
             g_free(this->type);
             this->type = g_strdup(value);
             this->updatePageAnchor();
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
-	case SPAttr::XLINK_ROLE:
-	case SPAttr::XLINK_ARCROLE:
-	case SPAttr::XLINK_TITLE:
+        case SPAttr::XLINK_ROLE:
+        case SPAttr::XLINK_ARCROLE:
+        case SPAttr::XLINK_TITLE:
             g_free(this->title);
             this->title = g_strdup(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
-	case SPAttr::XLINK_SHOW:
-	case SPAttr::XLINK_ACTUATE:
-	case SPAttr::TARGET:
+        case SPAttr::XLINK_SHOW:
+        case SPAttr::XLINK_ACTUATE:
+        case SPAttr::TARGET:
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
 
-	default:
+        default:
             SPGroup::set(key, value);
             break;
     }
@@ -100,7 +100,7 @@ void SPAnchor::updatePageAnchor() {
     if (this->type && !strcmp(this->type, "page")) {
         local_link.reset();
         if (this->href && !this->page) {
-             this->page = this->document->createChildDoc(this->href);
+            this->page = this->document->createChildDoc(this->href);
         }
     } else if (this->href) {
         local_link = std::make_unique<Inkscape::URIReference>(this);
@@ -108,9 +108,9 @@ void SPAnchor::updatePageAnchor() {
     }
 }
 
-#define COPY_ATTR(rd,rs,key) (rd)->setAttribute((key), rs->attribute(key));
+#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key));
 
-Inkscape::XML::Node* SPAnchor::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPAnchor::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:a");
     }
@@ -144,17 +144,16 @@ const char* SPAnchor::displayName() const {
 
 gchar* SPAnchor::description() const {
     if (this->href) {
-        char *quoted_href = xml_quote_strdup(this->href);
-        char *ret = g_strdup_printf(_("to %s"), quoted_href);
+        char* quoted_href = xml_quote_strdup(this->href);
+        char* ret = g_strdup_printf(_("to %s"), quoted_href);
         g_free(quoted_href);
         return ret;
     } else {
-        return g_strdup (_("without URI"));
+        return g_strdup(_("without URI"));
     }
 }
 
-void SPAnchor::getLinked(std::vector<SPObject *> &objects, LinkedObjectNature direction) const
-{
+void SPAnchor::getLinked(std::vector<SPObject*>& objects, LinkedObjectNature direction) const {
     if (direction == LinkedObjectNature::ANY || direction == LinkedObjectNature::DEPENDENCY) {
         if (auto linked = (local_link ? local_link->getObject() : nullptr)) {
             objects.emplace_back(linked);

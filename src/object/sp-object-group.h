@@ -19,17 +19,18 @@
 
 class SPObjectGroup : public SPObject {
 public:
-	SPObjectGroup();
-	~SPObjectGroup() override;
+    SPObjectGroup();
+    ~SPObjectGroup() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-	void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
 
-	void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old, Inkscape::XML::Node* new_repr) override;
+    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old, Inkscape::XML::Node* new_repr) override;
 
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 #endif // SEEN_SP_OBJECTGROUP_H

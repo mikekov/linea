@@ -14,14 +14,13 @@
  * SPLinearGradient: SVG <lineargradient> implementation
  */
 
-#include "sp-gradient.h"
-#include "svg/svg-length.h"
 #include <2geom/line.h>
 
+#include "sp-gradient.h"
+#include "svg/svg-length.h"
+
 /** Linear gradient. */
-class SPLinearGradient final
-    : public SPGradient
-{
+class SPLinearGradient final : public SPGradient {
 public:
     SPLinearGradient();
     ~SPLinearGradient() override;
@@ -41,15 +40,14 @@ public:
     PaintServerType getPaintType() const override { return PaintServerType::LINEAR_GRADIENT; }
     std::vector<double> getGradientGeom() const override;
 
-    Geom::Line getLine() const {
-        return Geom::Line({x1.computed, y1.computed}, {x2.computed, y2.computed});
-    }
+    Geom::Line getLine() const { return Geom::Line({x1.computed, y1.computed}, {x2.computed, y2.computed}); }
 
 protected:
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
-    void update(SPCtx *ctx, guint flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, guint flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 #endif /* !SP_LINEAR_GRADIENT_H */

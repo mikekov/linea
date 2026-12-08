@@ -15,54 +15,48 @@
 
 #include "bad-uri-exception.h"
 #include "enums.h"
-
 #include "livarot/Path.h"
 #include "preferences.h"
 #include "sp-shape.h"
 #include "sp-text.h"
 #include "uri.h"
 
-bool SPUseReference::_acceptObject(SPObject * const obj) const
-{
-    if (!is<SPItem>(obj))
-        return false;
+bool SPUseReference::_acceptObject(SPObject* const obj) const {
+    if (!is<SPItem>(obj)) return false;
     return URIReference::_acceptObject(obj);
 }
 
+static void sp_usepath_href_changed(SPObject* old_ref, SPObject* ref, SPUsePath* offset);
+static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, SPUsePath* self);
+static void sp_usepath_delete_self(SPObject* deleted, SPUsePath* offset);
+static void sp_usepath_source_modified(SPObject* iSource, guint flags, SPUsePath* offset);
 
-static void sp_usepath_href_changed(SPObject *old_ref, SPObject *ref, SPUsePath *offset);
-static void sp_usepath_move_compensate(Geom::Affine const *mp, SPItem *original, SPUsePath *self);
-static void sp_usepath_delete_self(SPObject *deleted, SPUsePath *offset);
-static void sp_usepath_source_modified(SPObject *iSource, guint flags, SPUsePath *offset);
-
-SPUsePath::SPUsePath(SPObject* i_owner): SPUseReference(i_owner)
-    , owner(i_owner)
-{
-    _changed_connection = changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_usepath_href_changed), this)); // listening to myself, this should be virtual instead
+SPUsePath::SPUsePath(SPObject* i_owner)
+    : SPUseReference(i_owner)
+    , owner(i_owner) {
+    _changed_connection = changedSignal().connect(sigc::bind(
+        sigc::ptr_fun(sp_usepath_href_changed), this)); // listening to myself, this should be virtual instead
     user_unlink = nullptr;
 }
 
-SPUsePath::~SPUsePath()
-{
+SPUsePath::~SPUsePath() {
     _changed_connection.disconnect(); // to do before unlinking
 
     quit_listening();
     unlink();
 }
 
-void
-SPUsePath::link(char *to)
-{
-    if ( to == nullptr ) {
+void SPUsePath::link(char* to) {
+    if (to == nullptr) {
         quit_listening();
         unlink();
     } else {
-        if ( !sourceHref || ( strcmp(to, sourceHref) != 0 ) ) {
+        if (!sourceHref || (strcmp(to, sourceHref) != 0)) {
             g_free(sourceHref);
             sourceHref = g_strdup(to);
             try {
                 attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException &e) {
+            } catch (Inkscape::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */
@@ -73,17 +67,14 @@ SPUsePath::link(char *to)
     }
 }
 
-void
-SPUsePath::unlink()
-{
+void SPUsePath::unlink() {
     g_free(sourceHref);
     sourceHref = nullptr;
     detach();
 }
 
-void SPUsePath::start_listening(SPItem *to)
-{
-    if ( to == nullptr ) {
+void SPUsePath::start_listening(SPItem* to) {
+    if (to == nullptr) {
         return;
     }
     sourceObject = to;
@@ -93,10 +84,8 @@ void SPUsePath::start_listening(SPItem *to)
     _modified_connection = to->connectModified(sigc::bind<2>(sigc::ptr_fun(&sp_usepath_source_modified), this));
 }
 
-void
-SPUsePath::quit_listening()
-{
-    if ( sourceObject == nullptr ) {
+void SPUsePath::quit_listening() {
+    if (sourceObject == nullptr) {
         return;
     }
     _modified_connection.disconnect();
@@ -106,22 +95,18 @@ SPUsePath::quit_listening()
     sourceObject = nullptr;
 }
 
-static void
-sp_usepath_href_changed(SPObject */*old_ref*/, SPObject */*ref*/, SPUsePath *offset)
-{
+static void sp_usepath_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SPUsePath* offset) {
     offset->quit_listening();
-    SPItem *refobj = offset->getObject();
-    if ( refobj ) {
+    SPItem* refobj = offset->getObject();
+    if (refobj) {
         offset->start_listening(refobj);
     }
-    offset->sourceDirty=true;
+    offset->sourceDirty = true;
     offset->owner->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-static void
-sp_usepath_move_compensate(Geom::Affine const *mp, SPItem *original, SPUsePath *self)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, SPUsePath* self) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
     if (mode == SP_CLONE_COMPENSATION_NONE) {
         return;
@@ -161,38 +146,32 @@ sp_usepath_move_compensate(Geom::Affine const *mp, SPItem *original, SPUsePath *
     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-static void
-sp_usepath_delete_self(SPObject */*deleted*/, SPUsePath *offset)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    guint const mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
+static void sp_usepath_delete_self(SPObject* /*deleted*/, SPUsePath* offset) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    const guint mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
 
     if (mode == SP_CLONE_ORPHANS_UNLINK) {
         // leave it be. just forget about the source
         offset->quit_listening();
         offset->unlink();
-        if (offset->user_unlink)
-            offset->user_unlink(offset->owner);
+        if (offset->user_unlink) offset->user_unlink(offset->owner);
     } else if (mode == SP_CLONE_ORPHANS_DELETE) {
         offset->owner->deleteObject();
     }
 }
 
-static void
-sp_usepath_source_modified(SPObject */*iSource*/, guint /*flags*/, SPUsePath *offset)
-{
+static void sp_usepath_source_modified(SPObject* /*iSource*/, guint /*flags*/, SPUsePath* offset) {
     offset->sourceDirty = true;
     offset->owner->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPUsePath::refresh_source()
-{
+void SPUsePath::refresh_source() {
     sourceDirty = false;
 
     originalPath.reset();
 
-    SPObject *refobj = sourceObject;
-    if ( refobj == nullptr ) return;
+    SPObject* refobj = sourceObject;
+    if (refobj == nullptr) return;
 
     if (auto shape = cast<SPShape>(refobj)) {
         if (shape->curve()) {

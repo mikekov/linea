@@ -12,10 +12,10 @@
 #ifndef INKSCAPE_URI_H
 #define INKSCAPE_URI_H
 
-#include <libxml/uri.h>
-#include <libxml/xmlmemory.h>
 #include <memory>
 #include <string>
+#include <libxml/uri.h>
+#include <libxml/xmlmemory.h>
 
 namespace Inkscape {
 
@@ -35,7 +35,6 @@ namespace Inkscape {
  */
 class URI {
 public:
-
     /* Blank constructor */
     URI();
 
@@ -47,8 +46,8 @@ public:
      *
      * @throw MalformedURIException
      */
-    explicit URI(char const *preformed, char const *baseuri = nullptr);
-    explicit URI(char const *preformed, URI const &baseuri);
+    explicit URI(const char* preformed, const char* baseuri = nullptr);
+    explicit URI(const char* preformed, URI const& baseuri);
 
     /**
      * Determines if the URI represented is an 'opaque' URI.
@@ -97,7 +96,7 @@ public:
     /**
      * Return the scheme, e.g.\ "http", or \c NULL if this is not an absolute URI.
      */
-    const char *getScheme() const;
+    const char* getScheme() const;
 
     /**
      * Return the path.
@@ -106,39 +105,39 @@ public:
      *
      * For an opaque URI, this is identical to getOpaque()
      */
-    const char *getPath() const;
+    const char* getPath() const;
 
     /**
      * Return the query, which is the part between "?" and the optional fragment hash ("#")
      */
-    const char *getQuery() const;
+    const char* getQuery() const;
 
     /**
      * Return the fragment, which is everything after "#"
      */
-    const char *getFragment() const;
+    const char* getFragment() const;
 
     /**
      * For an opaque URI, return everything between the scheme colon (":") and the optional
      * fragment hash ("#"). For non-opaque URIs, return NULL.
      */
-    const char *getOpaque() const;
+    const char* getOpaque() const;
 
     /**
      * Construct a "file" URI from an absolute filename.
      */
-    static URI from_native_filename(char const *path);
+    static URI from_native_filename(const char* path);
 
     /**
      * URI of a local directory. The URI path will end with a slash.
      */
-    static URI from_dirname(char const *path);
+    static URI from_dirname(const char* path);
 
     /**
      * Convenience function for the common use case given a xlink:href attribute and a local
      * directory as the document base. Returns an empty URI on failure.
      */
-    static URI from_href_and_basedir(char const *href, char const *basedir);
+    static URI from_href_and_basedir(const char* href, const char* basedir);
 
     /**
      * Convert this URI to a native filename.
@@ -154,7 +153,7 @@ public:
      *
      * @param baseuri Return a relative path if this URI shares protocol and host with @a baseuri
      */
-    std::string str(char const *baseuri = nullptr) const;
+    std::string str(const char* baseuri = nullptr) const;
 
     /**
      * Get the MIME type (e.g.\ "image/png")
@@ -173,21 +172,19 @@ public:
      *
      * @param baseuri Return a relative path if this URI shares protocol and host with @a baseuri
      */
-    std::string cssStr(char const *baseuri = nullptr) const {
-        return "url(" + str(baseuri) + ")";
-    }
+    std::string cssStr(const char* baseuri = nullptr) const { return "url(" + str(baseuri) + ")"; }
 
     /**
      * True if the scheme equals the given string (not case sensitive)
      */
-    bool hasScheme(const char *scheme) const;
+    bool hasScheme(const char* scheme) const;
 
 private:
     std::shared_ptr<xmlURI> m_shared;
 
-    void init(xmlURI *ptr) { m_shared.reset(ptr, xmlFreeURI); }
+    void init(xmlURI* ptr) { m_shared.reset(ptr, xmlFreeURI); }
 
-    xmlURI *_xmlURIPtr() const { return m_shared.get(); }
+    xmlURI* _xmlURIPtr() const { return m_shared.get(); }
 };
 
 /**
@@ -199,8 +196,8 @@ private:
  * @param uri URI or part of a URI
  * @return IRI equivalent of \c uri
  */
-std::string uri_to_iri(const char *uri);
+std::string uri_to_iri(const char* uri);
 
-}  /* namespace Inkscape */
+} /* namespace Inkscape */
 
 #endif

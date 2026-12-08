@@ -10,25 +10,26 @@
 
 #include "sp-linear-gradient.h"
 
-#include "attributes.h"                   // for SPAttr
-#include <2geom/rect.h>                   // for Rect
-#include "style-internal.h"               // for SPIFontSize
-#include "style.h"                        // for SPStyle
+#include <2geom/rect.h> // for Rect
 
-#include "display/drawing-paintserver.h"  // for DrawingLinearGradient, Draw...
-#include "object/sp-gradient.h"           // for SPGradient
-#include "object/sp-item.h"               // for SPItemCtx
-#include "object/sp-object.h"             // for SP_OBJECT_MODIFIED_FLAG
-#include "object/sp-paint-server-data.h"  // for SPGradientVector, SPGradientUnits
-#include "xml/document.h"                 // for Document
-#include "xml/node.h"                     // for Node
+#include "attributes.h"                  // for SPAttr
+#include "display/drawing-paintserver.h" // for DrawingLinearGradient, Draw...
+#include "object/sp-gradient.h"          // for SPGradient
+#include "object/sp-item.h"              // for SPItemCtx
+#include "object/sp-object.h"            // for SP_OBJECT_MODIFIED_FLAG
+#include "object/sp-paint-server-data.h" // for SPGradientVector, SPGradientUnits
+#include "style-internal.h"              // for SPIFontSize
+#include "style.h"                       // for SPStyle
+#include "xml/document.h"                // for Document
+#include "xml/node.h"                    // for Node
 
 class SPDocument;
 
 /*
  * Linear Gradient
  */
-SPLinearGradient::SPLinearGradient() : SPGradient() {
+SPLinearGradient::SPLinearGradient()
+    : SPGradient() {
     this->x1.unset(SVGLength::PERCENT, 0.0, 0.0);
     this->y1.unset(SVGLength::PERCENT, 0.0, 0.0);
     this->x2.unset(SVGLength::PERCENT, 1.0, 1.0);
@@ -37,7 +38,7 @@ SPLinearGradient::SPLinearGradient() : SPGradient() {
 
 SPLinearGradient::~SPLinearGradient() = default;
 
-void SPLinearGradient::build(SPDocument *document, Inkscape::XML::Node *repr) {
+void SPLinearGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::X1);
     this->readAttr(SPAttr::Y1);
     this->readAttr(SPAttr::X2);
@@ -77,25 +78,22 @@ void SPLinearGradient::set(SPAttr key, const gchar* value) {
     }
 }
 
-void
-SPLinearGradient::update(SPCtx *ctx, guint flags)
-{
+void SPLinearGradient::update(SPCtx* ctx, guint flags) {
     // To do: Verify flags.
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-
         // Walk up the reference tree to find values.
         if (!x1._set) x1.unset(find_x1());
         if (!y1._set) y1.unset(find_y1());
         if (!x2._set) x2.unset(find_x2());
         if (!y2._set) y2.unset(find_y2());
 
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
         if (getUnits() == SP_GRADIENT_UNITS_USERSPACEONUSE) {
             double w = ictx->viewport.width();
             double h = ictx->viewport.height();
-            double const em = style->font_size.computed;
-            double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+            const double em = style->font_size.computed;
+            const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
             this->x1.update(em, ex, w);
             this->y1.update(em, ex, h);
@@ -110,7 +108,7 @@ SPLinearGradient::update(SPCtx *ctx, guint flags)
 /**
  * Callback: write attributes to associated repr.
  */
-Inkscape::XML::Node* SPLinearGradient::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPLinearGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:linearGradient");
     }
@@ -136,7 +134,6 @@ Inkscape::XML::Node* SPLinearGradient::write(Inkscape::XML::Document *xml_doc, I
     return repr;
 }
 
-std::vector<double> SPLinearGradient::getGradientGeom() const
-{
+std::vector<double> SPLinearGradient::getGradientGeom() const {
     return {x1.computed, y1.computed, x2.computed, y2.computed};
 }

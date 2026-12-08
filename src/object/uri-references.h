@@ -16,8 +16,8 @@
  */
 
 #include <cstddef>
-#include <vector>
 #include <set>
+#include <vector>
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
 #include <sigc++/trackable.h>
@@ -46,11 +46,11 @@ public:
      * @param owner The object on whose behalf this URIReference
      *              is holding a reference to the target object.
      */
-    URIReference(SPObject *owner);
-    URIReference(SPDocument *owner_document);
+    URIReference(SPObject* owner);
+    URIReference(SPDocument* owner_document);
 
     /* Definition-less to prevent accidental use. */
-    void operator=(URIReference const& ref) = delete;
+    void operator = (const URIReference& ref) = delete;
 
     /**
      * Destructor.  Calls shutdown() if the reference has not been
@@ -72,7 +72,7 @@ public:
      * Try to attach to a URI. Return false if URL is malformed and detach any
      * previous attachment.
      */
-    bool try_attach(char const *uri);
+    bool try_attach(const char* uri);
 
     /**
      * Detaches from the currently attached URI target, if any;
@@ -86,14 +86,14 @@ public:
      *
      * @return a pointer to the referenced SPObject or NULL
      */
-    SPObject *getObject() const { return _obj; }
+    SPObject* getObject() const { return _obj; }
 
     /**
      * @brief Returns a pointer to the URIReference's owner
      *
      * @return a pointer to the URIReference's owner
      */
-    SPObject *getOwner() const { return _owner; }
+    SPObject* getOwner() const { return _owner; }
 
     /**
      * Accessor for the referrent change notification signal;
@@ -105,9 +105,7 @@ public:
      *
      * @returns a signal
      */
-    sigc::signal<void (SPObject *, SPObject *)> changedSignal() {
-        return _changed_signal;
-    }
+    sigc::signal<void(SPObject*, SPObject*)> changedSignal() { return _changed_signal; }
 
     /**
      * Returns a pointer to a URI containing the currently attached
@@ -115,45 +113,42 @@ public:
      *
      * @returns the currently attached URI, or NULL
      */
-    URI const* getURI() const {
-        return _uri;
-    }
+    URI const* getURI() const { return _uri; }
 
     /**
      * Returns true if there is currently an attached URI
      *
      * @returns true if there is an attached URI
      */
-    bool isAttached() const {
-        return (bool)_uri;
-    }
+    bool isAttached() const { return (bool)_uri; }
 
-    SPDocument *getOwnerDocument() { return _owner_document; }
-    SPObject   *getOwnerObject()   { return _owner; }
+    SPDocument* getOwnerDocument() { return _owner_document; }
+    SPObject* getOwnerObject() { return _owner; }
 
 protected:
-    virtual bool _acceptObject(SPObject *obj) const;
+    virtual bool _acceptObject(SPObject* obj) const;
+
 private:
-    SPObject *_owner;
-    SPDocument *_owner_document;
+    SPObject* _owner;
+    SPDocument* _owner_document;
     sigc::connection _connection;
     sigc::connection _release_connection;
-    SPObject *_obj;
-    URI *_uri;
+    SPObject* _obj;
+    URI* _uri;
 
-    sigc::signal<void (SPObject *, SPObject *)> _changed_signal;
+    sigc::signal<void(SPObject*, SPObject*)> _changed_signal;
 
-    void _setObject(SPObject *object);
-    void _release(SPObject *object);
+    void _setObject(SPObject* object);
+    void _release(SPObject* object);
 };
 
-}
+} // namespace Inkscape
 
 /**
  * Resolves an item referenced by a URI in CSS form contained in "url(...)"
  */
-SPObject* sp_css_uri_reference_resolve( SPDocument *document, const char *uri );
+SPObject* sp_css_uri_reference_resolve(SPDocument* document, const char* uri);
 
-SPObject *sp_uri_reference_resolve (SPDocument *document, const char *uri);
+SPObject* sp_uri_reference_resolve(SPDocument* document, const char* uri);
 
 #endif // SEEN_SP_URI_REFERENCES_H

@@ -18,16 +18,14 @@
 #include "display/drawing-item-ptr.h"
 
 template <typename DrawingItemType>
-struct ObjectView
-{
+struct ObjectView {
     DrawingItemPtr<DrawingItemType> drawingitem;
     Geom::OptRect bbox;
     unsigned key;
-    ObjectView(DrawingItemPtr<DrawingItemType> drawingitem, Geom::OptRect const &bbox, unsigned key)
+    ObjectView(DrawingItemPtr<DrawingItemType> drawingitem, const Geom::OptRect& bbox, unsigned key)
         : drawingitem{std::move(drawingitem)}
         , bbox{bbox}
-        , key{key}
-    {}
+        , key{key} {}
 };
 
 #endif

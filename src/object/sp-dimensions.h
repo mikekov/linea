@@ -22,15 +22,14 @@ class Node;
 class SPItemCtx;
 
 class SPDimensions {
-
 public:
     SVGLength x;
     SVGLength y;
     SVGLength width;
     SVGLength height;
-    void calcDimsFromParentViewport(const SPItemCtx *ictx, bool assign_to_set = false,
-                                    SPDimensions const *use = nullptr);
-    void writeDimensions(Inkscape::XML::Node *) const;
+    void calcDimsFromParentViewport(const SPItemCtx* ictx, bool assign_to_set = false,
+                                    const SPDimensions* use = nullptr);
+    void writeDimensions(Inkscape::XML::Node*) const;
 };
 
 #endif

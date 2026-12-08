@@ -12,54 +12,55 @@
 #ifndef SEEN_SP_PAGE_H
 #define SEEN_SP_PAGE_H
 
-#include <2geom/rect.h>
 #include <vector>
+#include <2geom/rect.h>
 
 #include "display/control/canvas-page.h"
 #include "page-manager.h"
 #include "sp-object.h"
-#include "svg/svg-length.h"
 #include "svg/svg-box.h"
+#include "svg/svg-length.h"
 #include "viewbox.h"
 
 class SPDesktop;
 class SPItem;
 namespace Inkscape {
-    class ObjectSet;
+class ObjectSet;
 }
 
-class SPPage final : public SPObject, private SPViewBox
-{
+class SPPage final
+    : public SPObject
+    , private SPViewBox {
 public:
     SPPage();
     ~SPPage() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     void movePage(Geom::Affine translate, bool with_objects);
-    void swapPage(SPPage *other, bool with_objects);
-    static void moveItems(Geom::Affine translate, std::vector<SPItem *> const &objects);
+    void swapPage(SPPage* other, bool with_objects);
+    static void moveItems(Geom::Affine translate, const std::vector<SPItem*>& objects);
 
     // Canvas visualisation
-    void showPage(Inkscape::CanvasItemGroup *fg, Inkscape::CanvasItemGroup *bg);
-    void hidePage(Inkscape::UI::Widget::Canvas *canvas) { _canvas_item->remove(canvas); }
+    void showPage(Inkscape::CanvasItemGroup* fg, Inkscape::CanvasItemGroup* bg);
+    void hidePage(Inkscape::UI::Widget::Canvas* canvas) { _canvas_item->remove(canvas); }
     void showPage() { _canvas_item->show(); }
     void hidePage() { _canvas_item->hide(); }
     void set_guides_visible(bool show);
 
     double getMarginSide(int side);
-    const SVGBox &getMarginBox() const { return margin; }
-    void setMargin(const std::string &value);
+    const SVGBox& getMarginBox() const { return margin; }
+    void setMargin(const std::string& value);
     void setMarginSide(int pos, double value, bool confine = false);
-    void setMarginSide(int side, const std::string &value, bool confine = false);
+    void setMarginSide(int side, const std::string& value, bool confine = false);
     std::string getMarginLabel() const;
 
     double getBleedSide(int side);
     void setBleedSide(int side, double value);
-    const SVGBox &getBleedBox() const { return bleed; }
-    void setBleed(const std::string &value);
+    const SVGBox& getBleedBox() const { return bleed; }
+    void setBleed(const std::string& value);
     std::string getBleedLabel() const;
 
-    void copyFrom(SPPage *page);
+    void copyFrom(SPPage* page);
     void setSelected(bool selected);
     bool setDefaultAttributes();
     void setSizeLabel(std::string label);
@@ -70,10 +71,8 @@ public:
     bool isBarePage() const;
 
     // To sort the pages in the set by index/page number
-    struct PageIndexOrder
-    {
-        bool operator()(const SPPage* Page1, const SPPage* Page2) const
-        {
+    struct PageIndexOrder {
+        bool operator () (const SPPage* Page1, const SPPage* Page2) const {
             return (Page1->getPageIndex() < Page2->getPageIndex());
         }
     };
@@ -96,9 +95,9 @@ public:
     void setDocumentRect(Geom::Rect rect, bool add_margins = false);
 
     void setSize(double width, double height);
-    std::vector<SPItem *> getExclusiveItems(bool hidden = true, bool in_bleed = false, bool in_layers = true) const;
-    std::vector<SPItem *> getOverlappingItems(bool hidden = true, bool in_bleed = false, bool in_layers = true) const;
-    bool itemOnPage(SPItem const *item, bool contains = false, bool groups = true) const;
+    std::vector<SPItem*> getExclusiveItems(bool hidden = true, bool in_bleed = false, bool in_layers = true) const;
+    std::vector<SPItem*> getOverlappingItems(bool hidden = true, bool in_bleed = false, bool in_layers = true) const;
+    bool itemOnPage(const SPItem* item, bool contains = false, bool groups = true) const;
     bool isViewportPage() const;
     std::string getDefaultLabel() const;
     std::string getLabel() const;
@@ -107,16 +106,17 @@ public:
     const char* displayName() const override;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
-    void update(SPCtx *ctx, unsigned int flags) override;
-    void set(SPAttr key, const char *value) override;
-    void position_changed(SPObject *prev) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    void position_changed(SPObject* prev) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) override;
 
     void update_relatives();
+
 private:
-    Inkscape::CanvasPage *_canvas_item = nullptr;
+    Inkscape::CanvasPage* _canvas_item = nullptr;
 
     SVGBox margin;
     SVGBox bleed;

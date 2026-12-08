@@ -17,11 +17,12 @@
 #include <glibmm/i18n.h>
 
 #include "attributes.h"
-#include "style.h"
-#include "sp-guide.h"
 #include "path/path-curve.h"
+#include "sp-guide.h"
+#include "style.h"
 
-SPLine::SPLine() : SPShape() {
+SPLine::SPLine()
+    : SPShape() {
     this->x1.unset();
     this->y1.unset();
     this->x2.unset();
@@ -30,7 +31,7 @@ SPLine::SPLine() : SPShape() {
 
 SPLine::~SPLine() = default;
 
-void SPLine::build(SPDocument * document, Inkscape::XML::Node * repr) {
+void SPLine::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPShape::build(document, repr);
 
     this->readAttr(SPAttr::X1);
@@ -69,14 +70,14 @@ void SPLine::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPLine::update(SPCtx *ctx, guint flags) {
+void SPLine::update(SPCtx* ctx, guint flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-        SPStyle const *style = this->style;
-        SPItemCtx const *ictx = (SPItemCtx const *) ctx;
-        double const w = ictx->viewport.width();
-        double const h = ictx->viewport.height();
-        double const em = style->font_size.computed;
-        double const ex = em * 0.5;  // fixme: get from pango or libnrtype.
+        const SPStyle* style = this->style;
+        const SPItemCtx* ictx = (const SPItemCtx*)ctx;
+        const double w = ictx->viewport.width();
+        const double h = ictx->viewport.height();
+        const double em = style->font_size.computed;
+        const double ex = em * 0.5; // fixme: get from pango or libnrtype.
 
         this->x1.update(em, ex, w);
         this->x2.update(em, ex, w);
@@ -89,7 +90,7 @@ void SPLine::update(SPCtx *ctx, guint flags) {
     SPShape::update(ctx, flags);
 }
 
-Inkscape::XML::Node* SPLine::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPLine::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:line");
     }
@@ -118,16 +119,15 @@ const char* SPLine::displayName() const {
 
 void SPLine::convert_to_guides() const {
     Geom::Point points[2];
-    Geom::Affine const i2dt(this->i2dt_affine());
+    const Geom::Affine i2dt(this->i2dt_affine());
 
-    points[0] = Geom::Point(this->x1.computed, this->y1.computed)*i2dt;
-    points[1] = Geom::Point(this->x2.computed, this->y2.computed)*i2dt;
+    points[0] = Geom::Point(this->x1.computed, this->y1.computed) * i2dt;
+    points[1] = Geom::Point(this->x2.computed, this->y2.computed) * i2dt;
 
     SPGuide::createSPGuide(this->document, points[0], points[1]);
 }
 
-
-Geom::Affine SPLine::set_transform(Geom::Affine const &transform) {
+Geom::Affine SPLine::set_transform(const Geom::Affine& transform) {
     Geom::Point points[2];
 
     points[0] = Geom::Point(this->x1.computed, this->y1.computed);
@@ -148,8 +148,7 @@ Geom::Affine SPLine::set_transform(Geom::Affine const &transform) {
     return Geom::identity();
 }
 
-void SPLine::set_shape()
-{
+void SPLine::set_shape() {
     auto c = Geom::LineSegment{Geom::Point{x1.computed, y1.computed}, Geom::Point{x2.computed, y2.computed}};
 
     // *_insync does not call update, avoiding infinite recursion when set_shape is called by update

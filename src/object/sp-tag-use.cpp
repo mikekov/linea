@@ -16,28 +16,25 @@
 #include <glibmm/i18n.h>
 #include <sigc++/functors/mem_fun.h>
 
-#include "attributes.h"                 // for SPAttr
-#include "bad-uri-exception.h"          // for BadURIException
-#include "sp-item.h"                    // for SPItem
-#include "sp-object.h"                  // for SPObject, sp_object_unref
-#include "sp-factory.h"                 // for NodeTraits, SPFactory
-#include "sp-tag-use-reference.h"       // for SPTagUseReference
-#include "uri.h"                        // for URI
-
-#include "xml/document.h"               // for Document
-#include "xml/href-attribute-helper.h"  // for getHrefAttribute
-#include "xml/node.h"                   // for Node
+#include "attributes.h"                // for SPAttr
+#include "bad-uri-exception.h"         // for BadURIException
+#include "sp-factory.h"                // for NodeTraits, SPFactory
+#include "sp-item.h"                   // for SPItem
+#include "sp-object.h"                 // for SPObject, sp_object_unref
+#include "sp-tag-use-reference.h"      // for SPTagUseReference
+#include "uri.h"                       // for URI
+#include "xml/document.h"              // for Document
+#include "xml/href-attribute-helper.h" // for getHrefAttribute
+#include "xml/node.h"                  // for Node
 
 class SPDocument;
 
 SPTagUse::SPTagUse()
-    : ref{std::make_unique<SPTagUseReference>(this)}
-{
+    : ref{std::make_unique<SPTagUseReference>(this)} {
     _changed_connection = ref->changedSignal().connect(sigc::mem_fun(*this, &SPTagUse::href_changed));
 }
 
-SPTagUse::~SPTagUse()
-{
+SPTagUse::~SPTagUse() {
     if (child) {
         detach(child);
         child = nullptr;
@@ -47,9 +44,7 @@ SPTagUse::~SPTagUse()
     ref.reset();
 }
 
-void
-SPTagUse::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPTagUse::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
     readAttr(SPAttr::XLINK_HREF);
 
@@ -58,9 +53,7 @@ SPTagUse::build(SPDocument *document, Inkscape::XML::Node *repr)
     // which will call sp_tag_use_href_changed, and that will take care of the child
 }
 
-void
-SPTagUse::release()
-{
+void SPTagUse::release() {
     if (child) {
         detach(child);
         child = nullptr;
@@ -75,10 +68,7 @@ SPTagUse::release()
     SPObject::release();
 }
 
-void
-SPTagUse::set(SPAttr key, char const *value)
-{
-
+void SPTagUse::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::XLINK_HREF: {
             if (value && href && *href == value) {
@@ -93,7 +83,7 @@ SPTagUse::set(SPAttr key, char const *value)
                     // Now do the attaching, which emits the changed signal.
                     try {
                         ref->attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException const &e) {
+                    } catch (const Inkscape::BadURIException& e) {
                         g_warning("%s", e.what());
                         ref->detach();
                     }
@@ -105,20 +95,18 @@ SPTagUse::set(SPAttr key, char const *value)
         }
 
         default:
-                SPObject::set(key, value);
+            SPObject::set(key, value);
             break;
     }
 }
 
-Inkscape::XML::Node *
-SPTagUse::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPTagUse::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("inkscape:tagref");
     }
 
     SPObject::write(xml_doc, repr, flags);
-    
+
     if (ref->getURI()) {
         auto uri_string = ref->getURI()->str();
         auto href_key = Inkscape::getHrefAttribute(*repr).first;
@@ -136,25 +124,21 @@ SPTagUse::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, uns
  * Note that the returned is the clone object, i.e. the child of an SPTagUse (of the argument one for
  * the trivial case) and not the "true original".
  */
- 
-SPItem * SPTagUse::root()
-{
-    SPObject *orig = child;
+
+SPItem* SPTagUse::root() {
+    SPObject* orig = child;
     while (orig && is<SPTagUse>(orig)) {
         orig = cast<SPTagUse>(orig)->child;
     }
-    if (!orig || !is<SPItem>(orig))
-        return nullptr;
+    if (!orig || !is<SPItem>(orig)) return nullptr;
     return cast<SPItem>(orig);
 }
 
-void
-SPTagUse::href_changed(SPObject * /*old_ref*/, SPObject * /*ref*/)
-{
+void SPTagUse::href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/) {
     if (href) {
-        SPItem *refobj = ref->getObject();
+        SPItem* refobj = ref->getObject();
         if (refobj) {
-            Inkscape::XML::Node *childrepr = refobj->getRepr();
+            Inkscape::XML::Node* childrepr = refobj->getRepr();
             const std::string typeString = NodeTraits::get_type_string(*childrepr);
             SPObject* child_ = SPFactory::createObject(typeString);
             if (child_) {
@@ -162,14 +146,12 @@ SPTagUse::href_changed(SPObject * /*old_ref*/, SPObject * /*ref*/)
                 attach(child_, lastChild());
                 sp_object_unref(child_, nullptr);
                 child_->invoke_build(this->document, childrepr, TRUE);
-
             }
         }
     }
 }
 
-SPItem * SPTagUse::get_original()
-{
+SPItem* SPTagUse::get_original() {
     if (ref) {
         return ref->getObject();
     }

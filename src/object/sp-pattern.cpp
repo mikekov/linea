@@ -15,44 +15,35 @@
 
 #include "sp-pattern.h"
 
-#include <string>
 #include <cstring>
-
-#include <2geom/transforms.h>
-
+#include <string>
 #include <glibmm.h>
+#include <2geom/transforms.h>
 
 #include "attributes.h"
 #include "bad-uri-exception.h"
+#include "display/cairo-utils.h"
+#include "display/drawing-context.h"
+#include "display/drawing-group.h"
+#include "display/drawing-image.h"
+#include "display/drawing-pattern.h"
+#include "display/drawing-surface.h"
+#include "display/drawing.h"
 #include "document.h"
-
 #include "sp-defs.h"
 #include "sp-factory.h"
 #include "sp-item.h"
-
-#include "display/cairo-utils.h"
-#include "display/drawing-context.h"
-#include "display/drawing-image.h"
-#include "display/drawing-surface.h"
-#include "display/drawing.h"
-#include "display/drawing-group.h"
-#include "display/drawing-pattern.h"
-
 #include "svg/svg.h"
 #include "xml/href-attribute-helper.h"
 
-SPPatternReference::SPPatternReference(SPPattern *owner)
-    : URIReference(owner)
-{
-}
+SPPatternReference::SPPatternReference(SPPattern* owner)
+    : URIReference(owner) {}
 
-SPPattern *SPPatternReference::getObject() const
-{
+SPPattern* SPPatternReference::getObject() const {
     return static_cast<SPPattern*>(URIReference::getObject());
 }
 
-bool SPPatternReference::_acceptObject(SPObject *obj) const
-{
+bool SPPatternReference::_acceptObject(SPObject* obj) const {
     return is<SPPattern>(obj) && URIReference::_acceptObject(obj);
 }
 
@@ -67,15 +58,13 @@ SPPattern::SPPattern()
     , _pattern_content_units(UNITS_USERSPACEONUSE)
     , _pattern_content_units_set(false)
     , _pattern_transform_set(false)
-    , shown(nullptr)
-{
+    , shown(nullptr) {
     ref.changedSignal().connect(sigc::mem_fun(*this, &SPPattern::_onRefChanged));
 }
 
 SPPattern::~SPPattern() = default;
 
-void SPPattern::build(SPDocument *doc, Inkscape::XML::Node *repr)
-{
+void SPPattern::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPPaintServer::build(doc, repr);
 
     readAttr(SPAttr::PATTERNUNITS);
@@ -93,8 +82,7 @@ void SPPattern::build(SPDocument *doc, Inkscape::XML::Node *repr)
     doc->addResource("pattern", this);
 }
 
-void SPPattern::release()
-{
+void SPPattern::release() {
     if (document) {
         document->removeResource("pattern", this);
     }
@@ -111,8 +99,7 @@ void SPPattern::release()
     SPPaintServer::release();
 }
 
-void SPPattern::set(SPAttr key, char const *value)
-{
+void SPPattern::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::PATTERNUNITS:
             _pattern_units = UNITS_OBJECTBOUNDINGBOX;
@@ -207,7 +194,7 @@ void SPPattern::set(SPAttr key, char const *value)
                 // Attempt to attach ref, which emits the changed signal.
                 try {
                     ref.attach(Inkscape::URI(href.data()));
-                } catch (Inkscape::BadURIException const &e) {
+                } catch (const Inkscape::BadURIException& e) {
                     g_warning("%s", e.what());
                     href.clear();
                     ref.detach();
@@ -222,24 +209,22 @@ void SPPattern::set(SPAttr key, char const *value)
     }
 }
 
-void SPPattern::update(SPCtx *ctx, unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPPattern::update(SPCtx* ctx, unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto c : childList(true)) {
         if (cflags || (c->uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             c->updateDisplay(ctx, cflags);
         }
         sp_object_unref(c, nullptr);
-    }    
+    }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         update_view(v);
     }
 }
 
-void SPPattern::update_view(View &v)
-{
+void SPPattern::update_view(View& v) {
     // * "width" and "height" determine tile size.
     // * "viewBox" (if defined) or "patternContentUnits" determines placement of content inside tile.
     // * "x", "y", and "patternTransform" transform tile to user space after tile is generated.
@@ -267,8 +252,7 @@ void SPPattern::update_view(View &v)
         c2p.setIdentity();
         apply_viewbox(pattern_tile);
         content2ps = c2p;
-    }
-    else {
+    } else {
         // Content to bbox
         if (v.bbox && patternContentUnits() == UNITS_OBJECTBOUNDINGBOX) {
             content2ps = Geom::Affine(v.bbox->width(), 0.0, 0.0, v.bbox->height(), 0, 0);
@@ -283,9 +267,8 @@ void SPPattern::update_view(View &v)
     v.drawingitem->setPatternToUserTransform(ps2user);
 }
 
-void SPPattern::modified(unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPPattern::modified(unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto c : childList(true)) {
         if (auto lpeitem = cast<SPLPEItem>(c)) {
@@ -302,14 +285,13 @@ void SPPattern::modified(unsigned flags)
 
 // The following three functions are based on SPGroup.
 
-void SPPattern::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPPattern::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPPaintServer::child_added(child, ref);
 
     auto last_child = lastChild();
     if (last_child && last_child->getRepr() == child) {
         if (auto item = cast<SPItem>(last_child)) {
-            for (auto &v : attached_views) {
+            for (auto& v : attached_views) {
                 auto ac = item->invoke_show(v.drawingitem->drawing(), v.key, SP_ITEM_SHOW_DISPLAY);
                 if (ac) {
                     v.drawingitem->appendChild(ac);
@@ -319,7 +301,7 @@ void SPPattern::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref
     } else {
         if (auto item = cast<SPItem>(get_child_by_repr(child))) {
             unsigned position = item->pos_in_parent();
-            for (auto &v : attached_views) {
+            for (auto& v : attached_views) {
                 auto ac = item->invoke_show(v.drawingitem->drawing(), v.key, SP_ITEM_SHOW_DISPLAY);
                 if (ac) {
                     v.drawingitem->prependChild(ac);
@@ -332,20 +314,19 @@ void SPPattern::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::remove_child(Inkscape::XML::Node *child)
-{
+void SPPattern::remove_child(Inkscape::XML::Node* child) {
     SPPaintServer::remove_child(child);
     // no need to do anything as child will automatically remove itself
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_prev, Inkscape::XML::Node *new_prev)
-{
+void SPPattern::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_prev,
+                              Inkscape::XML::Node* new_prev) {
     SPPaintServer::order_changed(child, old_prev, new_prev);
 
     if (auto item = cast<SPItem>(get_child_by_repr(child))) {
         unsigned position = item->pos_in_parent();
-        for (auto &v : attached_views) {
+        for (auto& v : attached_views) {
             auto ac = item->get_arenaitem(v.key);
             ac->setZOrder(position);
         }
@@ -354,8 +335,7 @@ void SPPattern::order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *o
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::_onRefChanged(SPObject *old_ref, SPObject *ref)
-{
+void SPPattern::_onRefChanged(SPObject* old_ref, SPObject* ref) {
     if (old_ref) {
         _modified_connection.disconnect();
     }
@@ -367,19 +347,17 @@ void SPPattern::_onRefChanged(SPObject *old_ref, SPObject *ref)
     _onRefModified(ref, 0);
 }
 
-void SPPattern::_onRefModified(SPObject */*ref*/, unsigned /*flags*/)
-{
+void SPPattern::_onRefModified(SPObject* /*ref*/, unsigned /*flags*/) {
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::set_shown(SPPattern *new_shown)
-{
+void SPPattern::set_shown(SPPattern* new_shown) {
     if (shown == new_shown) {
         return;
     }
 
     if (shown) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             shown->unattach_view(v.drawingitem.get());
         }
 
@@ -389,21 +367,18 @@ void SPPattern::set_shown(SPPattern *new_shown)
     shown = new_shown;
 
     if (shown) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             shown->attach_view(v.drawingitem.get(), v.key);
         }
 
-        shown_released_connection = shown->connectRelease([this] (auto) {
-            set_shown(nullptr);
-        });
+        shown_released_connection = shown->connectRelease([this](auto) { set_shown(nullptr); });
     }
 }
 
-void SPPattern::attach_view(Inkscape::DrawingPattern *di, unsigned key)
-{
+void SPPattern::attach_view(Inkscape::DrawingPattern* di, unsigned key) {
     attached_views.push_back({di, key});
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto child = cast<SPItem>(&c)) {
             auto item = child->invoke_show(di->drawing(), key, SP_ITEM_SHOW_DISPLAY);
             di->appendChild(item);
@@ -416,14 +391,12 @@ void SPPattern::attach_view(Inkscape::DrawingPattern *di, unsigned key)
     }
 }
 
-void SPPattern::unattach_view(Inkscape::DrawingPattern *di)
-{
-    auto it = std::find_if(attached_views.begin(), attached_views.end(), [di] (auto const &v) {
-        return v.drawingitem == di;
-    });
+void SPPattern::unattach_view(Inkscape::DrawingPattern* di) {
+    auto it =
+        std::find_if(attached_views.begin(), attached_views.end(), [di](const auto& v) { return v.drawingitem == di; });
     assert(it != attached_views.end());
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto child = cast<SPItem>(&c)) {
             child->invoke_hide(it->key);
         }
@@ -432,14 +405,12 @@ void SPPattern::unattach_view(Inkscape::DrawingPattern *di)
     attached_views.erase(it);
 }
 
-unsigned SPPattern::_countHrefs(SPObject *o) const
-{
-    if (!o)
-        return 1;
+unsigned SPPattern::_countHrefs(SPObject* o) const {
+    if (!o) return 1;
 
     guint i = 0;
 
-    SPStyle *style = o->style;
+    SPStyle* style = o->style;
     if (style && style->fill.isPaintserver() && is<SPPattern>(SP_STYLE_FILL_SERVER(style)) &&
         cast<SPPattern>(SP_STYLE_FILL_SERVER(style)) == this) {
         i++;
@@ -449,19 +420,18 @@ unsigned SPPattern::_countHrefs(SPObject *o) const
         i++;
     }
 
-    for (auto& child: o->children) {
+    for (auto& child : o->children) {
         i += _countHrefs(&child);
     }
 
     return i;
 }
 
-SPPattern *SPPattern::_chain() const
-{
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *defsrepr = document->getDefs()->getRepr();
+SPPattern* SPPattern::_chain() const {
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-    Inkscape::XML::Node *repr = xml_doc->createElement("svg:pattern");
+    Inkscape::XML::Node* repr = xml_doc->createElement("svg:pattern");
     repr->setAttribute("inkscape:collect", "always");
     Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id"));
     Inkscape::setHrefAttribute(*repr, parent_ref);
@@ -469,21 +439,20 @@ SPPattern *SPPattern::_chain() const
     repr->setAttribute("preserveAspectRatio", getRepr()->attribute("preserveAspectRatio"));
 
     defsrepr->appendChild(repr);
-    SPObject *child = document->getObjectByRepr(repr);
+    SPObject* child = document->getObjectByRepr(repr);
     assert(child == document->getObjectById(repr->attribute("id")));
     g_assert(is<SPPattern>(child));
 
     return cast<SPPattern>(child);
 }
 
-SPPattern *SPPattern::clone_if_necessary(SPItem *item, const gchar *property)
-{
-    SPPattern *pattern = this;
+SPPattern* SPPattern::clone_if_necessary(SPItem* item, const gchar* property) {
+    SPPattern* pattern = this;
     if (pattern->href.empty() || pattern->hrefcount > _countHrefs(item)) {
         pattern = _chain();
         Glib::ustring href = Glib::ustring::compose("url(#%1)", pattern->getRepr()->attribute("id"));
 
-        SPCSSAttr *css = sp_repr_css_attr_new();
+        SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, property, href.c_str());
         sp_repr_css_change_recursive(item->getRepr(), css, "style");
     }
@@ -500,8 +469,7 @@ static std::string write_transform(const Geom::Affine& transform) {
     return sp_svg_transform_write(transform);
 }
 
-void SPPattern::transform_multiply(Geom::Affine postmul, bool set)
-{
+void SPPattern::transform_multiply(Geom::Affine postmul, bool set) {
     // this formula is for a different interpretation of pattern transforms as described in (*) in sp-pattern.cpp
     // for it to work, we also need    sp_object_read_attr( item, "transform");
     // pattern->patternTransform = premul * item->transform * pattern->patternTransform * item->transform.inverse() *
@@ -510,8 +478,7 @@ void SPPattern::transform_multiply(Geom::Affine postmul, bool set)
     // otherwise the formula is much simpler
     if (set) {
         _pattern_transform = postmul;
-    }
-    else {
+    } else {
         _pattern_transform = getTransform() * postmul;
     }
     _pattern_transform_set = true;
@@ -519,13 +486,12 @@ void SPPattern::transform_multiply(Geom::Affine postmul, bool set)
     setAttributeOrRemoveIfEmpty("patternTransform", write_transform(_pattern_transform));
 }
 
-char const *SPPattern::produce(std::vector<Inkscape::XML::Node*> const &reprs, Geom::Rect const &bounds,
-                               SPDocument *document, Geom::Affine const &transform, Geom::Affine const &move)
-{
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *defsrepr = document->getDefs()->getRepr();
+const char* SPPattern::produce(const std::vector<Inkscape::XML::Node*>& reprs, const Geom::Rect& bounds,
+                               SPDocument* document, const Geom::Affine& transform, const Geom::Affine& move) {
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-    Inkscape::XML::Node *repr = xml_doc->createElement("svg:pattern");
+    Inkscape::XML::Node* repr = xml_doc->createElement("svg:pattern");
     repr->setAttribute("patternUnits", "userSpaceOnUse");
     repr->setAttributeSvgDouble("width", bounds.dimensions()[Geom::X]);
     repr->setAttributeSvgDouble("height", bounds.dimensions()[Geom::Y]);
@@ -533,8 +499,8 @@ char const *SPPattern::produce(std::vector<Inkscape::XML::Node*> const &reprs, G
     // by default use uniform scaling
     repr->setAttribute("preserveAspectRatio", "xMidYMid");
     defsrepr->appendChild(repr);
-    const gchar *pd = repr->attribute("id");
-    SPObject *pat_object = document->getObjectById(pd);
+    const gchar* pd = repr->attribute("id");
+    SPObject* pat_object = document->getObjectById(pd);
     bool can_colorize = false;
 
     for (auto node : reprs) {
@@ -553,15 +519,13 @@ char const *SPPattern::produce(std::vector<Inkscape::XML::Node*> const &reprs, G
                     paint->clear();
                 }
             }
-        }
-        else {
+        } else {
             // no color - it will be inherited
             can_colorize = true;
         }
 
         Geom::Affine dup_transform;
-        if (!sp_svg_transform_read(node->attribute("transform"), &dup_transform))
-            dup_transform = Geom::identity();
+        if (!sp_svg_transform_read(node->attribute("transform"), &dup_transform)) dup_transform = Geom::identity();
         dup_transform *= move;
 
         copy->doWriteTransform(dup_transform, nullptr, false);
@@ -576,46 +540,39 @@ char const *SPPattern::produce(std::vector<Inkscape::XML::Node*> const &reprs, G
     return pd;
 }
 
-SPPattern const *SPPattern::rootPattern() const
-{
+const SPPattern* SPPattern::rootPattern() const {
     for (auto p = this; p; p = p->ref.getObject()) {
         if (p->firstChild()) { // find the first one with children
             return p;
         }
     }
-    return this; // document is broken, we can't get to root; but at least we can return ourself which is supposedly a valid pattern
+    return this; // document is broken, we can't get to root; but at least we can return ourself which is supposedly a
+                 // valid pattern
 }
 
-SPPattern *SPPattern::rootPattern()
-{
+SPPattern* SPPattern::rootPattern() {
     return const_cast<SPPattern*>(std::as_const(*this).rootPattern());
 }
 
 // Access functions that look up fields up the chain of referenced patterns and return the first one which is set
 
-SPPattern::PatternUnits SPPattern::patternUnits() const
-{
+SPPattern::PatternUnits SPPattern::patternUnits() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_pattern_units_set)
-            return p->_pattern_units;
+        if (p->_pattern_units_set) return p->_pattern_units;
     }
     return _pattern_units;
 }
 
-SPPattern::PatternUnits SPPattern::patternContentUnits() const
-{
+SPPattern::PatternUnits SPPattern::patternContentUnits() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_pattern_content_units_set)
-            return p->_pattern_content_units;
+        if (p->_pattern_content_units_set) return p->_pattern_content_units;
     }
     return _pattern_content_units;
 }
 
-Geom::Affine const &SPPattern::getTransform() const
-{
+const Geom::Affine& SPPattern::getTransform() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_pattern_transform_set)
-            return p->_pattern_transform;
+        if (p->_pattern_transform_set) return p->_pattern_transform;
     }
     return _pattern_transform;
 }
@@ -624,44 +581,35 @@ const Geom::Affine& SPPattern::get_this_transform() const {
     return _pattern_transform;
 }
 
-double SPPattern::x() const
-{
+double SPPattern::x() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_x._set)
-            return p->_x.computed;
+        if (p->_x._set) return p->_x.computed;
     }
     return 0;
 }
 
-double SPPattern::y() const
-{
+double SPPattern::y() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_y._set)
-            return p->_y.computed;
+        if (p->_y._set) return p->_y.computed;
     }
     return 0;
 }
 
-double SPPattern::width() const
-{
+double SPPattern::width() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_width._set)
-            return p->_width.computed;
+        if (p->_width._set) return p->_width.computed;
     }
     return 0;
 }
 
-double SPPattern::height() const
-{
+double SPPattern::height() const {
     for (auto p = this; p; p = p->ref.getObject()) {
-        if (p->_height._set)
-            return p->_height.computed;
+        if (p->_height._set) return p->_height.computed;
     }
     return 0;
 }
 
-Geom::OptRect SPPattern::viewbox() const
-{
+Geom::OptRect SPPattern::viewbox() const {
     Geom::OptRect viewbox;
     for (auto p = this; p; p = p->ref.getObject()) {
         if (p->viewBox_set) {
@@ -672,21 +620,18 @@ Geom::OptRect SPPattern::viewbox() const
     return viewbox;
 }
 
-bool SPPattern::hasItemChildren() const
-{
+bool SPPattern::hasItemChildren() const {
     return std::any_of(children.begin(), children.end(),
-                       [](SPObject const &child) -> bool { return is<SPItem>(&child); });
+                       [](const SPObject& child) -> bool { return is<SPItem>(&child); });
 }
 
-bool SPPattern::isValid() const
-{
+bool SPPattern::isValid() const {
     return width() > 0 && height() > 0;
 }
 
-Inkscape::DrawingPattern *SPPattern::show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox)
-{
+Inkscape::DrawingPattern* SPPattern::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
     views.emplace_back(make_drawingitem<Inkscape::DrawingPattern>(drawing), bbox, key);
-    auto &v = views.back();
+    auto& v = views.back();
     auto root = v.drawingitem.get();
 
     if (shown) {
@@ -700,11 +645,8 @@ Inkscape::DrawingPattern *SPPattern::show(Inkscape::Drawing &drawing, unsigned k
     return root;
 }
 
-void SPPattern::hide(unsigned key)
-{
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+void SPPattern::hide(unsigned key) {
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
 
     if (it == views.end()) {
         return;
@@ -717,13 +659,10 @@ void SPPattern::hide(unsigned key)
     views.erase(it);
 }
 
-void SPPattern::setBBox(unsigned key, Geom::OptRect const &bbox)
-{
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+void SPPattern::setBBox(unsigned key, const Geom::OptRect& bbox) {
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
     assert(it != views.end());
-    auto &v = *it;
+    auto& v = *it;
 
     v.bbox = bbox;
     update_view(v);

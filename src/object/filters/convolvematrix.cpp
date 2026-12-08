@@ -15,14 +15,14 @@
 
 #include "convolvematrix.h"
 
-#include <cmath>                                 // for floor
-#include <cstring>                               // for strcmp
-#include <vector>                                // for vector
+#include <cmath>   // for floor
+#include <cstring> // for strcmp
+#include <vector>  // for vector
 
-#include "attributes.h"                          // for SPAttr
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
-#include "util/numeric/converters.h"             // for read_number, read_bool
+#include "attributes.h"                         // for SPAttr
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
+#include "util/numeric/converters.h"            // for read_number, read_bool
 
 class SPDocument;
 
@@ -36,9 +36,8 @@ class Node;
 } // namespace XML
 } // namespace Inkscape
 
-void SPFeConvolveMatrix::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPFilterPrimitive::build(document, repr);
+void SPFeConvolveMatrix::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::ORDER);
     readAttr(SPAttr::KERNELMATRIX);
@@ -51,88 +50,87 @@ void SPFeConvolveMatrix::build(SPDocument *document, Inkscape::XML::Node *repr)
     readAttr(SPAttr::PRESERVEALPHA);
 }
 
-static Inkscape::Filters::FilterConvolveMatrixEdgeMode read_edgemode(char const *value)
-{
+static Inkscape::Filters::FilterConvolveMatrixEdgeMode read_edgemode(const char* value) {
     if (!value) {
         return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
     }
-    
+
     switch (value[0]) {
         case 'd':
             if (std::strcmp(value, "duplicate") == 0) {
-            	return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
+                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
             }
             break;
         case 'w':
             if (std::strcmp(value, "wrap") == 0) {
-            	return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP;
+                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP;
             }
             break;
         case 'n':
             if (std::strcmp(value, "none") == 0) {
-            	return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_NONE;
+                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_NONE;
             }
             break;
     }
-    
-    return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; //duplicate is default
+
+    return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
 }
 
-void SPFeConvolveMatrix::set(SPAttr key, gchar const *value)
-{
+void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::ORDER:
             order.set(value);
-            
+
             // From SVG spec: If <orderY> is not provided, it defaults to <orderX>.
             if (!order.optNumIsSet()) {
                 order.setOptNumber(order.getNumber());
             }
-            
+
             if (!targetXIsSet) {
                 targetX = std::floor(order.getNumber() / 2);
             }
-            
+
             if (!targetYIsSet) {
                 targetY = std::floor(order.getOptNumber() / 2);
             }
-            
+
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::KERNELMATRIX:
             if (value) {
                 kernelMatrixIsSet = true;
                 kernelMatrix = Inkscape::Util::read_vector(value);
-                
+
                 if (!divisorIsSet) {
                     divisor = 0;
-                    
+
                     for (double i : kernelMatrix) {
                         divisor += i;
                     }
-                    
+
                     if (divisor == 0) {
                         divisor = 1;
                     }
                 }
-                
+
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
             } else {
                 g_warning("For feConvolveMatrix you MUST pass a kernelMatrix parameter!");
             }
             break;
         case SPAttr::DIVISOR: {
-            if (value) { 
+            if (value) {
                 double n_num = Inkscape::Util::read_number(value);
-                
+
                 if (n_num == 0) {
-                    // This should actually be an error, but given our UI it is more useful to simply set divisor to the default.
+                    // This should actually be an error, but given our UI it is more useful to simply set divisor to the
+                    // default.
                     if (kernelMatrixIsSet) {
                         for (double i : kernelMatrix) {
                             n_num += i;
                         }
                     }
-                    
+
                     if (n_num == 0) {
                         n_num = 1;
                     }
@@ -164,14 +162,15 @@ void SPFeConvolveMatrix::set(SPAttr key, gchar const *value)
         case SPAttr::TARGETX:
             if (value) {
                 int n_int = Inkscape::Util::read_number(value);
-                
+
                 if (n_int < 0 || n_int > order.getNumber()) {
-                    g_warning("targetX must be a value between 0 and orderX! Assuming floor(orderX/2) as default value.");
+                    g_warning(
+                        "targetX must be a value between 0 and orderX! Assuming floor(orderX/2) as default value.");
                     n_int = std::floor(order.getNumber() / 2.0);
                 }
-                
+
                 targetXIsSet = true;
-                
+
                 if (n_int != targetX) {
                     targetX = n_int;
                     requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -181,15 +180,16 @@ void SPFeConvolveMatrix::set(SPAttr key, gchar const *value)
         case SPAttr::TARGETY:
             if (value) {
                 int n_int = Inkscape::Util::read_number(value);
-                
+
                 if (n_int < 0 || n_int > order.getOptNumber()) {
-                    g_warning("targetY must be a value between 0 and orderY! Assuming floor(orderY/2) as default value.");
+                    g_warning(
+                        "targetY must be a value between 0 and orderY! Assuming floor(orderY/2) as default value.");
                     n_int = std::floor(order.getOptNumber() / 2.0);
                 }
-                
+
                 targetYIsSet = true;
-                
-                if (n_int != targetY){
+
+                if (n_int != targetY) {
                     targetY = n_int;
                     requestModified(SP_OBJECT_MODIFIED_FLAG);
                 }
@@ -205,12 +205,12 @@ void SPFeConvolveMatrix::set(SPAttr key, gchar const *value)
         }
         case SPAttr::KERNELUNITLENGTH:
             kernelUnitLength.set(value);
-            
-            //From SVG spec: If the <dy> value is not specified, it defaults to the same value as <dx>.
+
+            // From SVG spec: If the <dy> value is not specified, it defaults to the same value as <dx>.
             if (!kernelUnitLength.optNumIsSet()) {
                 kernelUnitLength.setOptNumber(kernelUnitLength.getNumber());
             }
-            
+
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::PRESERVEALPHA: {
@@ -222,13 +222,12 @@ void SPFeConvolveMatrix::set(SPAttr key, gchar const *value)
             break;
         }
         default:
-        	SPFilterPrimitive::set(key, value);
+            SPFilterPrimitive::set(key, value);
             break;
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeConvolveMatrix::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeConvolveMatrix::build_renderer(Inkscape::DrawingItem*) const {
     auto convolve = std::make_unique<Inkscape::Filters::FilterConvolveMatrix>();
     build_renderer_common(convolve.get());
 

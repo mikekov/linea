@@ -17,17 +17,17 @@
 
 class SPMissingGlyph final : public SPObject {
 public:
-	SPMissingGlyph();
-	~SPMissingGlyph() override;
+    SPMissingGlyph();
+    ~SPMissingGlyph() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-	char* d;
+    char* d;
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 
 private:
     double horiz_adv_x;

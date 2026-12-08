@@ -21,18 +21,18 @@
 
 class SPString final : public SPObject {
 public:
-	SPString();
-	~SPString() override;
+    SPString();
+    ~SPString() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    Glib::ustring  string;
+    Glib::ustring string;
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
 
-	void read_content() override;
+    void read_content() override;
 
-	void update(SPCtx* ctx, unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 };
 
 #endif

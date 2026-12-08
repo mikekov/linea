@@ -14,15 +14,15 @@
 #ifndef SEEN_SP_PATTERN_H
 #define SEEN_SP_PATTERN_H
 
+#include <cstddef>
 #include <memory>
 #include <vector>
-#include <cstddef>
 #include <glibmm/ustring.h>
 #include <sigc++/connection.h>
 
 #include "object-view.h"
-#include "svg/svg-length.h"
 #include "sp-paint-server.h"
+#include "svg/svg-length.h"
 #include "uri-references.h"
 #include "viewbox.h"
 
@@ -35,27 +35,20 @@ class Node;
 } // namespace XML
 } // namespace Inkscape
 
-class SPPatternReference
-    : public Inkscape::URIReference
-{
+class SPPatternReference : public Inkscape::URIReference {
 public:
-    SPPatternReference(SPPattern *owner);
-    SPPattern *getObject() const;
+    SPPatternReference(SPPattern* owner);
+    SPPattern* getObject() const;
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 class SPPattern final
     : public SPPaintServer
-    , public SPViewBox
-{
+    , public SPViewBox {
 public:
-    enum PatternUnits
-    {
-        UNITS_USERSPACEONUSE,
-        UNITS_OBJECTBOUNDINGBOX
-    };
+    enum PatternUnits { UNITS_USERSPACEONUSE, UNITS_OBJECTBOUNDINGBOX };
 
     SPPattern();
     ~SPPattern() override;
@@ -69,63 +62,60 @@ public:
     double y() const;
     double width() const;
     double height() const;
-    Geom::Rect getBox() const {
-        return Geom::Rect::from_xywh(x(), y(), width(), height());
-    }
+    Geom::Rect getBox() const { return Geom::Rect::from_xywh(x(), y(), width(), height()); }
     Geom::OptRect viewbox() const;
     SPPattern::PatternUnits patternUnits() const;
     SPPattern::PatternUnits patternContentUnits() const;
-    Geom::Affine const &getTransform() const;
-    SPPattern const *rootPattern() const;
-    SPPattern *rootPattern();
+    const Geom::Affine& getTransform() const;
+    const SPPattern* rootPattern() const;
+    SPPattern* rootPattern();
     const Geom::Affine& get_this_transform() const;
 
-    SPPattern *clone_if_necessary(SPItem *item, char const *property);
+    SPPattern* clone_if_necessary(SPItem* item, const char* property);
     void transform_multiply(Geom::Affine postmul, bool set);
 
     /**
      * @brief create a new pattern in XML tree
      * @return created pattern id
      */
-    static char const *produce(std::vector<Inkscape::XML::Node*> const &reprs, Geom::Rect const &bounds,
-                               SPDocument *document, Geom::Affine const &transform, Geom::Affine const &move);
+    static const char* produce(const std::vector<Inkscape::XML::Node*>& reprs, const Geom::Rect& bounds,
+                               SPDocument* document, const Geom::Affine& transform, const Geom::Affine& move);
 
     bool isValid() const override;
     bool hasItemChildren() const;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
-    void set(SPAttr key, char const *value) override;
-    void update(SPCtx *ctx, unsigned flags) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned flags) override;
     void modified(unsigned flags) override;
 
     void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
     void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_ref, Inkscape::XML::Node *new_ref) override;
+    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) override;
 
-    Inkscape::DrawingPattern *show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox) override;
+    Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
     void hide(unsigned key) override;
-    void setBBox(unsigned key, Geom::OptRect const &bbox) override;
+    void setBBox(unsigned key, const Geom::OptRect& bbox) override;
 
 private:
-
-    SPPattern *_chain() const;
+    SPPattern* _chain() const;
 
     /**
      * Count how many times pattern is used by the styles of o and its descendants
      */
-    unsigned _countHrefs(SPObject *o) const;
+    unsigned _countHrefs(SPObject* o) const;
 
     /**
      * Gets called when the pattern is reattached to another <pattern>
      */
-    void _onRefChanged(SPObject *old_ref, SPObject *ref);
+    void _onRefChanged(SPObject* old_ref, SPObject* ref);
 
     /**
      * Gets called when the referenced <pattern> is changed
      */
-    void _onRefModified(SPObject *ref, unsigned flags);
+    void _onRefModified(SPObject* ref, unsigned flags);
 
     /* patternUnits and patternContentUnits attribute */
     PatternUnits _pattern_units : 1;
@@ -149,26 +139,25 @@ private:
      * will be nulled. Later (asynchronously), 'shown' will be re-resolved to another Pattern and our
      * DrawingPattern will be re-attached to that.
      */
-    SPPattern *shown;
+    SPPattern* shown;
     sigc::connection shown_released_connection;
-    void set_shown(SPPattern *new_shown);
+    void set_shown(SPPattern* new_shown);
 
     /**
      * Drawing items belonging to other patterns with this pattern at the end of their href chain.
      * They will be updated in sync with this pattern's children.
      */
-    struct AttachedView
-    {
-        Inkscape::DrawingPattern *drawingitem;
+    struct AttachedView {
+        Inkscape::DrawingPattern* drawingitem;
         unsigned key;
     };
     std::vector<AttachedView> attached_views;
-    void attach_view(Inkscape::DrawingPattern *di, unsigned key);
-    void unattach_view(Inkscape::DrawingPattern *di);
+    void attach_view(Inkscape::DrawingPattern* di, unsigned key);
+    void unattach_view(Inkscape::DrawingPattern* di);
 
     using View = ObjectView<Inkscape::DrawingPattern>;
     std::vector<View> views;
-    void update_view(View &v);
+    void update_view(View& v);
 };
 
 #endif // SEEN_SP_PATTERN_H

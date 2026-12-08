@@ -14,13 +14,12 @@
 
 #include "flood.h"
 
-#include <cstring>                               // for strncmp
+#include <cstring> // for strncmp
 
-#include "attributes.h"                          // for SPAttr
-
-#include "display/nr-filter-flood.h"             // for FilterFlood
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
+#include "attributes.h"                         // for SPAttr
+#include "display/nr-filter-flood.h"            // for FilterFlood
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
 
 class SPDocument;
 
@@ -34,19 +33,16 @@ class Node;
 } // namespace XML
 } // namespace Inkscape
 
-void SPFeFlood::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPFilterPrimitive::build(document, repr);
+void SPFeFlood::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::FLOOD_OPACITY);
     readAttr(SPAttr::FLOOD_COLOR);
 }
 
-void SPFeFlood::set(SPAttr key, char const *value)
-{
+void SPFeFlood::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::FLOOD_COLOR: {
-
             flood_color = Inkscape::Colors::Color::parse(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
@@ -54,7 +50,7 @@ void SPFeFlood::set(SPAttr key, char const *value)
         case SPAttr::FLOOD_OPACITY: {
             double n_opacity;
             if (value) {
-                char *end_ptr = nullptr;
+                char* end_ptr = nullptr;
                 n_opacity = g_ascii_strtod(value, &end_ptr);
 
                 if (end_ptr && *end_ptr) {
@@ -72,13 +68,12 @@ void SPFeFlood::set(SPAttr key, char const *value)
             break;
         }
         default:
-        	SPFilterPrimitive::set(key, value);
+            SPFilterPrimitive::set(key, value);
             break;
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeFlood::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeFlood::build_renderer(Inkscape::DrawingItem*) const {
     auto flood = std::make_unique<Inkscape::Filters::FilterFlood>();
     build_renderer_common(flood.get());
     flood->set_color(flood_color ? flood_color->toRGBA(opacity) : 0x0);

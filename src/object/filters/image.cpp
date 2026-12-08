@@ -16,49 +16,43 @@
 
 #include "image.h"
 
-#include <algorithm>                             // for find_if
-#include <cassert>                               // for assert
-#include <cstring>                               // for strcmp, memcpy
+#include <algorithm>       // for find_if
+#include <cassert>         // for assert
+#include <cstring>         // for strcmp, memcpy
+#include <sigc++/signal.h> // for signal
 
-#include <sigc++/signal.h>                       // for signal
-
-#include "attributes.h"                          // for SPAttr
-#include "bad-uri-exception.h"                   // for BadURIException
-#include "document.h"                            // for SPDocument
-
-#include "display/cairo-utils.h"                 // for Pixbuf
-#include "display/drawing-image.h"               // for DrawingImage
-#include "display/drawing-item.h"                // for DrawingItem
-#include "display/nr-filter-image.h"             // for FilterImage
-#include "display/nr-filter-primitive.h"         // for FilterPrimitive
-#include "display/nr-filter.h"                   // for Filter
-
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-item.h"                      // for SPItem, SP_ITEM_SHOW...
-#include "object/sp-object.h"                    // for SPObject, SP_OBJECT_...
-#include "object/uri-references.h"               // for URIReference
-#include "object/uri.h"                          // for URI
+#include "attributes.h"                         // for SPAttr
+#include "bad-uri-exception.h"                  // for BadURIException
+#include "display/cairo-utils.h"                // for Pixbuf
+#include "display/drawing-image.h"              // for DrawingImage
+#include "display/drawing-item.h"               // for DrawingItem
+#include "display/nr-filter-image.h"            // for FilterImage
+#include "display/nr-filter-primitive.h"        // for FilterPrimitive
+#include "display/nr-filter.h"                  // for Filter
+#include "document.h"                           // for SPDocument
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-item.h"                     // for SPItem, SP_ITEM_SHOW...
+#include "object/sp-object.h"                   // for SPObject, SP_OBJECT_...
+#include "object/uri-references.h"              // for URIReference
+#include "object/uri.h"                         // for URI
 
 namespace Inkscape::XML {
 class Node;
 } // namespace Inkscape::XML
-
 
 SPFeImage::SPFeImage()
     : elemref(std::make_unique<Inkscape::URIReference>(this)) {}
 
 SPFeImage::~SPFeImage() = default;
 
-void SPFeImage::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPFeImage::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::XLINK_HREF);
     readAttr(SPAttr::PRESERVEASPECTRATIO);
 }
 
-void SPFeImage::set(SPAttr key, char const *value)
-{
+void SPFeImage::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::XLINK_HREF:
             href = value ? value : "";
@@ -70,18 +64,20 @@ void SPFeImage::set(SPAttr key, char const *value)
             /* Copied from sp-image.cpp */
             /* Do setup before, so we can use break to escape */
             aspect_align = SP_ASPECT_XMID_YMID; // Default
-            aspect_clip = SP_ASPECT_MEET; // Default
+            aspect_clip = SP_ASPECT_MEET;       // Default
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             if (value) {
                 int len;
                 char c[256];
-                char const *p, *e;
+                const char *p, *e;
                 unsigned int align, clip;
                 p = value;
-                while (*p && *p == 32) p += 1;
+                while (*p && *p == 32)
+                    p += 1;
                 if (!*p) break;
                 e = p;
-                while (*e && *e != 32) e += 1;
+                while (*e && *e != 32)
+                    e += 1;
                 len = e - p;
                 if (len > 8) break;
                 std::memcpy(c, value, len);
@@ -112,7 +108,8 @@ void SPFeImage::set(SPAttr key, char const *value)
                     break;
                 }
                 clip = SP_ASPECT_MEET;
-                while (*e && *e == 32) e += 1;
+                while (*e && *e == 32)
+                    e += 1;
                 if (*e) {
                     if (!std::strcmp(e, "meet")) {
                         clip = SP_ASPECT_MEET;
@@ -126,7 +123,7 @@ void SPFeImage::set(SPAttr key, char const *value)
                 aspect_clip = clip;
             } else {
                 aspect_align = SP_ASPECT_XMID_YMID; // Default
-                aspect_clip = SP_ASPECT_MEET; // Default
+                aspect_clip = SP_ASPECT_MEET;       // Default
             }
             break;
 
@@ -136,8 +133,7 @@ void SPFeImage::set(SPAttr key, char const *value)
     }
 }
 
-void SPFeImage::try_load_image()
-{
+void SPFeImage::try_load_image() {
     /* TODO: If feImageHref is absolute, then use that (preferably handling the
      * case that it's not a file URI). Otherwise, go up the tree looking
      * for an xml:base attribute, and use that as the base URI for resolving
@@ -146,7 +142,7 @@ void SPFeImage::try_load_image()
      * (i.e. interpreting it as relative to our current working directory).
      * (See http://www.w3.org/TR/xmlbase/#resolution .) */
 
-    auto try_assign = [this] (char const *name) {
+    auto try_assign = [this](const char* name) {
         if (!g_file_test(name, G_FILE_TEST_IS_REGULAR)) {
             return false;
         }
@@ -176,22 +172,21 @@ void SPFeImage::try_load_image()
     }
 }
 
-void SPFeImage::reread_href()
-{
+void SPFeImage::reread_href() {
     // Disconnect from modification signals.
     _href_changed_connection.disconnect();
     if (type == ELEM) {
         _href_modified_connection.disconnect();
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         destroy_view(v);
     }
 
     // Set type, elemref, elem and pixbuf.
     try {
         elemref->attach(Inkscape::URI(href.data()));
-    } catch (Inkscape::BadURIException const &) {
+    } catch (const Inkscape::BadURIException&) {
         elemref->detach();
     }
     pixbuf.reset();
@@ -213,24 +208,25 @@ void SPFeImage::reread_href()
         }
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         create_view(v);
     }
 
     // Connect to modification signals.
-    _href_changed_connection = elemref->changedSignal().connect([this] (SPObject*, SPObject *to) { on_href_changed(to); });
+    _href_changed_connection =
+        elemref->changedSignal().connect([this](SPObject*, SPObject* to) { on_href_changed(to); });
     if (type == ELEM) {
-        _href_modified_connection = elemref->getObject()->connectModified([this] (SPObject*, unsigned) { on_href_modified(); });
+        _href_modified_connection =
+            elemref->getObject()->connectModified([this](SPObject*, unsigned) { on_href_modified(); });
     }
 }
 
-void SPFeImage::on_href_changed(SPObject *new_obj)
-{
+void SPFeImage::on_href_changed(SPObject* new_obj) {
     if (type == ELEM) {
         _href_modified_connection.disconnect();
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         destroy_view(v);
     }
 
@@ -254,24 +250,22 @@ void SPFeImage::on_href_changed(SPObject *new_obj)
         }
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         create_view(v);
     }
 
     if (type == ELEM) {
-        _href_modified_connection = elem->connectModified([this] (SPObject*, unsigned) { on_href_modified(); });
+        _href_modified_connection = elem->connectModified([this](SPObject*, unsigned) { on_href_modified(); });
     }
 
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeImage::on_href_modified()
-{
+void SPFeImage::on_href_modified() {
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeImage::release()
-{
+void SPFeImage::release() {
     _href_changed_connection.disconnect();
     _href_modified_connection.disconnect();
     elemref.reset();
@@ -283,8 +277,7 @@ void SPFeImage::release()
     SPFilterPrimitive::release();
 }
 
-void SPFeImage::destroy_view(View &v)
-{
+void SPFeImage::destroy_view(View& v) {
     if (type == ELEM) {
         elem->invoke_hide(v.inner_key);
     } else if (type == IMAGE) {
@@ -295,8 +288,7 @@ void SPFeImage::destroy_view(View &v)
     v.parent->setFilterRenderer(nullptr);
 }
 
-void SPFeImage::create_view(View &v)
-{
+void SPFeImage::create_view(View& v) {
     if (type == ELEM) {
         auto ai = elem->invoke_show(v.parent->drawing(), v.inner_key, SP_ITEM_SHOW_DISPLAY);
         v.child = ai;
@@ -314,10 +306,9 @@ void SPFeImage::create_view(View &v)
     }
 }
 
-void SPFeImage::show(Inkscape::DrawingItem *parent)
-{
+void SPFeImage::show(Inkscape::DrawingItem* parent) {
     views.emplace_back();
-    auto &v = views.back();
+    auto& v = views.back();
 
     v.parent = parent;
     v.inner_key = SPItem::display_key_new(1);
@@ -325,13 +316,10 @@ void SPFeImage::show(Inkscape::DrawingItem *parent)
     create_view(v);
 }
 
-void SPFeImage::hide(Inkscape::DrawingItem *parent)
-{
-    auto it = std::find_if(views.begin(), views.end(), [parent] (auto &v) {
-        return v.parent == parent;
-    });
+void SPFeImage::hide(Inkscape::DrawingItem* parent) {
+    auto it = std::find_if(views.begin(), views.end(), [parent](auto& v) { return v.parent == parent; });
     assert(it != views.end());
-    auto &v = *it;
+    auto& v = *it;
 
     destroy_view(v);
 
@@ -342,20 +330,16 @@ void SPFeImage::hide(Inkscape::DrawingItem *parent)
  * Check if the object is being used in the filter's definition
  * and returns true if it is being used (to avoid infinite loops)
  */
-bool SPFeImage::valid_for(SPObject const *obj) const
-{
+bool SPFeImage::valid_for(const SPObject* obj) const {
     // elem could be nullptr, but this should still work.
     return obj && cast<SPItem>(obj) != elem;
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeImage::build_renderer(Inkscape::DrawingItem *parent) const
-{
-    Inkscape::DrawingItem *child = nullptr;
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeImage::build_renderer(Inkscape::DrawingItem* parent) const {
+    Inkscape::DrawingItem* child = nullptr;
 
     if (type != NONE) {
-        auto it = std::find_if(views.begin(), views.end(), [parent] (auto &v) {
-            return v.parent == parent;
-        });
+        auto it = std::find_if(views.begin(), views.end(), [parent](auto& v) { return v.parent == parent; });
         assert(it != views.end());
         child = it->child;
     }

@@ -13,17 +13,16 @@
 #define SP_FECOLORMATRIX_H_SEEN
 
 #include <vector>
-#include "sp-filter-primitive.h"
-#include "display/nr-filter-colormatrix.h"
 
-class SPFeColorMatrix final
-    : public SPFilterPrimitive
-{
+#include "display/nr-filter-colormatrix.h"
+#include "sp-filter-primitive.h"
+
+class SPFeColorMatrix final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     Inkscape::Filters::FilterColorMatrixType get_type() const { return type; }
-    std::vector<double> const &get_values() const { return values; }
+    const std::vector<double>& get_values() const { return values; }
     double get_value() const { return value; }
 
 private:
@@ -33,10 +32,10 @@ private:
     bool value_set = false;
 
 protected:
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FECOLORMATRIX_H_SEEN

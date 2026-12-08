@@ -14,17 +14,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "sp-paint-server-reference.h"
 #include "sp-paint-server.h"
-#include "display/drawing-paintserver.h"
 
-SPPaintServer *SPPaintServerReference::getObject() const
-{
-    return static_cast<SPPaintServer *>(URIReference::getObject());
+#include "display/drawing-paintserver.h"
+#include "sp-paint-server-reference.h"
+
+SPPaintServer* SPPaintServerReference::getObject() const {
+    return static_cast<SPPaintServer*>(URIReference::getObject());
 }
 
-bool SPPaintServerReference::_acceptObject(SPObject *obj) const
-{
+bool SPPaintServerReference::_acceptObject(SPObject* obj) const {
     return is<SPPaintServer>(obj) && URIReference::_acceptObject(obj);
 }
 
@@ -32,25 +31,19 @@ SPPaintServer::SPPaintServer() = default;
 
 SPPaintServer::~SPPaintServer() = default;
 
-bool SPPaintServer::isSwatch() const
-{
+bool SPPaintServer::isSwatch() const {
     return swatch;
 }
 
-bool SPPaintServer::isValid() const
-{
+bool SPPaintServer::isValid() const {
     return true;
 }
 
-Inkscape::DrawingPattern *SPPaintServer::show(Inkscape::Drawing &/*drawing*/, unsigned /*key*/, Geom::OptRect const &/*bbox*/)
-{
+Inkscape::DrawingPattern* SPPaintServer::show(Inkscape::Drawing& /*drawing*/, unsigned /*key*/,
+                                              const Geom::OptRect& /*bbox*/) {
     return nullptr;
 }
 
-void SPPaintServer::hide(unsigned key)
-{
-}
+void SPPaintServer::hide(unsigned key) {}
 
-void SPPaintServer::setBBox(unsigned key, Geom::OptRect const &bbox)
-{
-}
+void SPPaintServer::setBBox(unsigned key, const Geom::OptRect& bbox) {}

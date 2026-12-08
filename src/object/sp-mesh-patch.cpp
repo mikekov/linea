@@ -16,13 +16,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 #include "sp-mesh-patch.h"
-#include "style.h"
 
 #include "attributes.h"
+#include "style.h"
 
-SPMeshpatch* SPMeshpatch::getNextMeshpatch()
-{
-    SPMeshpatch *result = nullptr;
+SPMeshpatch* SPMeshpatch::getNextMeshpatch() {
+    SPMeshpatch* result = nullptr;
 
     for (SPObject* obj = getNext(); obj && !result; obj = obj->getNext()) {
         if (is<SPMeshpatch>(obj)) {
@@ -33,9 +32,8 @@ SPMeshpatch* SPMeshpatch::getNextMeshpatch()
     return result;
 }
 
-SPMeshpatch* SPMeshpatch::getPrevMeshpatch()
-{
-    SPMeshpatch *result = nullptr;
+SPMeshpatch* SPMeshpatch::getPrevMeshpatch() {
+    SPMeshpatch* result = nullptr;
 
     for (SPObject* obj = getPrev(); obj; obj = obj->getPrev()) {
         // The closest previous SPObject that is an SPMeshpatch *should* be ourself.
@@ -54,20 +52,20 @@ SPMeshpatch* SPMeshpatch::getPrevMeshpatch()
     return result;
 }
 
-
 /*
  * Mesh Patch
  */
-SPMeshpatch::SPMeshpatch() : SPObject() {
+SPMeshpatch::SPMeshpatch()
+    : SPObject() {
     this->tensor_string = nullptr;
 }
 
 SPMeshpatch::~SPMeshpatch() = default;
 
 void SPMeshpatch::build(SPDocument* doc, Inkscape::XML::Node* repr) {
-	SPObject::build(doc, repr);
+    SPObject::build(doc, repr);
 
-	this->readAttr(SPAttr::TENSOR);
+    this->readAttr(SPAttr::TENSOR);
 }
 
 /**
@@ -77,7 +75,7 @@ void SPMeshpatch::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::TENSOR: {
             if (value) {
-                this->tensor_string = new Glib::ustring( value );
+                this->tensor_string = new Glib::ustring(value);
                 // std::cout << "sp_meshpatch_set: Tensor string: " << patch->tensor_string->c_str() << std::endl;
             }
             break;
@@ -92,22 +90,21 @@ void SPMeshpatch::set(SPAttr key, const gchar* value) {
  * modified
  */
 void SPMeshpatch::modified(unsigned int flags) {
-
     flags &= SP_OBJECT_MODIFIED_CASCADE;
-    std::vector<SPObject *> l;
-    for (auto& child: children) {
+    std::vector<SPObject*> l;
+    for (auto& child : children) {
         sp_object_ref(&child);
         l.push_back(&child);
     }
 
-    for (auto child:l) {
-        if ((flags & SP_OBJECT_FLAGS_ALL) || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
+    for (auto child : l) {
+        if ((flags & SP_OBJECT_FLAGS_ALL) ||
+            (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             child->emitModified(flags);
         }
         sp_object_unref(child);
     }
 }
-
 
 /**
  * Virtual set: set attribute to value.

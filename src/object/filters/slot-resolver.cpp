@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "slot-resolver.h"
+
 #include <cstring>
 #include <optional>
-#include "slot-resolver.h"
+
 #include "display/nr-filter-types.h"
 
-static auto read_special_name(std::string const &name) -> std::optional<int>
-{
-    static auto const dict = std::unordered_map<std::string, int>{
-        { "SourceGraphic",   Inkscape::Filters::NR_FILTER_SOURCEGRAPHIC },
-        { "SourceAlpha",     Inkscape::Filters::NR_FILTER_SOURCEALPHA },
-        { "StrokePaint",     Inkscape::Filters::NR_FILTER_STROKEPAINT },
-        { "FillPaint",       Inkscape::Filters::NR_FILTER_FILLPAINT },
-        { "BackgroundImage", Inkscape::Filters::NR_FILTER_BACKGROUNDIMAGE },
-        { "BackgroundAlpha", Inkscape::Filters::NR_FILTER_BACKGROUNDALPHA }
-    };
+static auto read_special_name(const std::string& name) -> std::optional<int> {
+    static const auto dict =
+        std::unordered_map<std::string, int>{{"SourceGraphic", Inkscape::Filters::NR_FILTER_SOURCEGRAPHIC},
+                                             {"SourceAlpha", Inkscape::Filters::NR_FILTER_SOURCEALPHA},
+                                             {"StrokePaint", Inkscape::Filters::NR_FILTER_STROKEPAINT},
+                                             {"FillPaint", Inkscape::Filters::NR_FILTER_FILLPAINT},
+                                             {"BackgroundImage", Inkscape::Filters::NR_FILTER_BACKGROUNDIMAGE},
+                                             {"BackgroundAlpha", Inkscape::Filters::NR_FILTER_BACKGROUNDALPHA}};
 
     if (auto it = dict.find(name); it != dict.end()) {
         return it->second;
@@ -22,13 +22,11 @@ static auto read_special_name(std::string const &name) -> std::optional<int>
     return {};
 }
 
-int SlotResolver::read(std::optional<std::string> const &name) const
-{
+int SlotResolver::read(const std::optional<std::string>& name) const {
     return name ? read(*name) : Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
-int SlotResolver::read(std::string const &name) const
-{
+int SlotResolver::read(const std::string& name) const {
     if (auto ret = read_special_name(name)) {
         return *ret;
     }
@@ -40,13 +38,11 @@ int SlotResolver::read(std::string const &name) const
     return Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
-int SlotResolver::write(std::optional<std::string> const &name)
-{
+int SlotResolver::write(const std::optional<std::string>& name) {
     return name ? write(*name) : Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
-int SlotResolver::write(std::string const &name)
-{
+int SlotResolver::write(const std::string& name) {
     auto [it, ret] = map.try_emplace(name);
 
     if (ret) {

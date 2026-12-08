@@ -18,29 +18,27 @@
 
 #include "object/sp-object.h"
 
-class SPFePointLight final
-    : public SPObject
-{
+class SPFePointLight final : public SPObject {
 public:
-	SPFePointLight();
-	~SPFePointLight() override;
+    SPFePointLight();
+    ~SPFePointLight() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     /// x coordinate of the light source
-    float x; 
+    float x;
     bool x_set : 1;
     /// y coordinate of the light source
-    float y; 
+    float y;
     bool y_set : 1;
     /// z coordinate of the light source
-    float z; 
+    float z;
     bool z_set : 1;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-	void release() override;
-    void set(SPAttr key, char const *value) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 };
 
 #endif // SP_FEPOINTLIGHT_H_SEEN

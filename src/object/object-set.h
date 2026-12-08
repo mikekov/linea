@@ -18,20 +18,18 @@
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
-
-#include <boost/multi_index_container.hpp>
-#include <boost/multi_index/identity.hpp>
-#include <boost/multi_index/sequenced_index.hpp>
 #include <boost/multi_index/hashed_index.hpp>
+#include <boost/multi_index/identity.hpp>
 #include <boost/multi_index/random_access_index.hpp>
-
+#include <boost/multi_index/sequenced_index.hpp>
+#include <boost/multi_index_container.hpp>
 #include <sigc++/connection.h>
 
-#include "sp-object.h"
-#include "sp-item.h"
-#include "sp-item-group.h"
-#include "sp-root.h"
 #include "livarot/LivarotDefs.h"
+#include "sp-item-group.h"
+#include "sp-item.h"
+#include "sp-object.h"
+#include "sp-root.h"
 #include "util-string/context-string.h"
 
 /**
@@ -41,12 +39,12 @@
  * while dragging objects
  */
 enum class SiblingState {
-    SIBLING_NONE,		// no relation to item
-    SIBLING_CLONE_ORIGINAL,	// moving both a clone and its original or any ancestor
-    SIBLING_OFFSET_SOURCE,	// moving both an offset and its source
-    SIBLING_TEXT_PATH,		// moving both a text-on-path and its path
-    SIBLING_TEXT_FLOW_FRAME,	// moving both a flowtext and its frame
-    SIBLING_TEXT_SHAPE_INSIDE,	// moving object containing sub object
+    SIBLING_NONE,              // no relation to item
+    SIBLING_CLONE_ORIGINAL,    // moving both a clone and its original or any ancestor
+    SIBLING_OFFSET_SOURCE,     // moving both an offset and its source
+    SIBLING_TEXT_PATH,         // moving both a text-on-path and its path
+    SIBLING_TEXT_FLOW_FRAME,   // moving both a flowtext and its frame
+    SIBLING_TEXT_SHAPE_INSIDE, // moving object containing sub object
 };
 
 class SPDocument;
@@ -61,45 +59,36 @@ namespace XML {
 class Node;
 }
 
-struct hashed{};
-struct random_access{};
+struct hashed {};
+struct random_access {};
 
-inline constexpr auto object_to_node = [] (SPObject *obj) {
-    return obj->getRepr();
-};
+inline constexpr auto object_to_node = [](SPObject* obj) { return obj->getRepr(); };
 
 using MultiIndexContainer = boost::multi_index_container<
-        SPObject*,
-        boost::multi_index::indexed_by<
-                boost::multi_index::sequenced<>,
-                boost::multi_index::random_access<
-                        boost::multi_index::tag<random_access>>,
-                boost::multi_index::hashed_unique<
-                        boost::multi_index::tag<hashed>,
-                        boost::multi_index::identity<SPObject*>>
-        >>;
+    SPObject*,
+    boost::multi_index::indexed_by<
+        boost::multi_index::sequenced<>, boost::multi_index::random_access<boost::multi_index::tag<random_access>>,
+        boost::multi_index::hashed_unique<boost::multi_index::tag<hashed>, boost::multi_index::identity<SPObject*>>>>;
 
 /// Type returned by ObjectSet::objects() — the random_access index of the
 /// multi_index container. Exposed so callers can iterate the selection
 /// without materializing a copy.
 using RandomAccessIndex = MultiIndexContainer::index<random_access>::type;
 
-class ObjectSet
-{
+class ObjectSet {
 public:
-    enum CompareSize {HORIZONTAL, VERTICAL, AREA};
+    enum CompareSize { HORIZONTAL, VERTICAL, AREA };
 
     ObjectSet() = default;
-    explicit ObjectSet(SPDesktop *desktop);
-    explicit ObjectSet(SPDocument *document) : _document{document} {}
+    explicit ObjectSet(SPDesktop* desktop);
+    explicit ObjectSet(SPDocument* document)
+        : _document{document} {}
     virtual ~ObjectSet();
 
-    ObjectSet(ObjectSet const &) = delete;
-    ObjectSet &operator=(ObjectSet const &) = delete;
+    ObjectSet(const ObjectSet&) = delete;
+    ObjectSet& operator = (const ObjectSet&) = delete;
 
-    void setDocument(SPDocument *document) {
-        _document = document;
-    }
+    void setDocument(SPDocument* document) { _document = document; }
 
     /**
      * Add an SPObject to the set of selected objects.
@@ -107,14 +96,14 @@ public:
      * @param obj the SPObject to add
      * @param nosignal true if no signals should be sent
      */
-    bool add(SPObject *object, bool nosignal = false);
+    bool add(SPObject* object, bool nosignal = false);
 
     /**
      * Add an XML node's SPObject to the set of selected objects.
      *
      * @param the xml node of the item to add
      */
-    void add(XML::Node *repr);
+    void add(XML::Node* repr);
 
     /**  Add items from an STL iterator range to the selection.
      *  \param from the begin iterator
@@ -122,7 +111,7 @@ public:
      */
     template <typename InputIterator>
     void add(InputIterator from, InputIterator to) {
-        for(auto it = from; it != to; ++it) {
+        for (auto it = from; it != to; ++it) {
             _add(*it);
         }
         _emitChanged();
@@ -142,21 +131,21 @@ public:
     /**
      * Returns true if the given object is selected.
      */
-    bool includes(SPObject *object, bool anyAncestor = false);
-    bool includes(Inkscape::XML::Node *node, bool anyAncestor = false);
+    bool includes(SPObject* object, bool anyAncestor = false);
+    bool includes(Inkscape::XML::Node* node, bool anyAncestor = false);
 
     /**
      * Returns ancestor if the given object has ancestor selected.
      */
-    SPObject * includesAncestor(SPObject *object);
+    SPObject* includesAncestor(SPObject* object);
 
     /**
      * Set the selection to a single specific object.
      *
      * @param obj the object to select
      */
-    void set(SPObject *object, bool persist_selection_context = false);
-    void set(XML::Node *repr);
+    void set(SPObject* object, bool persist_selection_context = false);
+    void set(XML::Node* repr);
     /**
      * Unselects all selected objects.
      */
@@ -178,14 +167,14 @@ public:
      *
      * @param item the item to unselect
      */
-    void toggle(SPObject *obj);
+    void toggle(SPObject* obj);
 
     /**
      * Returns a single selected object.
      *
      * @return NULL unless exactly one object is selected
      */
-    SPObject *single();
+    SPObject* single();
     const SPObject* single() const;
 
     /**
@@ -193,83 +182,67 @@ public:
      *
      * @return NULL unless exactly one object is selected
      */
-    SPItem *singleItem();
+    SPItem* singleItem();
     const SPItem* singleItem() const;
 
     /**
      * Returns the first selected item, returns nullptr if no items selected.
      */
-    SPItem *firstItem() const;
+    SPItem* firstItem() const;
 
     /**
      * Returns the last selected item, returns nullptr if no items selected.
      */
-    SPItem *lastItem() const;
+    SPItem* lastItem() const;
 
     /**
      * Returns the smallest item from this selection.
      */
-    SPItem *smallestItem(CompareSize compare);
+    SPItem* smallestItem(CompareSize compare);
 
     /**
      * Returns the largest item from this selection.
      */
-    SPItem *largestItem(CompareSize compare);
+    SPItem* largestItem(CompareSize compare);
 
     /** Returns the list of selected objects. */
-    auto &objects() {
-        return _container.get<random_access>();
-    }
+    auto& objects() { return _container.get<random_access>(); }
 
     /** Returns the list of selected objects (const version). */
-    const auto& objects() const {
-        return _container.get<random_access>();
-    }
+    const auto& objects() const { return _container.get<random_access>(); }
 
     template <typename T>
-    requires std::is_base_of_v<SPObject, T>
+        requires std::is_base_of_v<SPObject, T>
     auto objects_of_type() {
-        return objects()
-            | std::views::filter([](auto object) { return is<T>(object) && !is<SPRoot>(object); })
-            | std::views::transform(cast_unsafe<T>);
+        return objects() | std::views::filter([](auto object) { return is<T>(object) && !is<SPRoot>(object); }) |
+               std::views::transform(cast_unsafe<T>);
     }
 
     template <typename T>
-    requires std::is_base_of_v<SPObject, T>
+        requires std::is_base_of_v<SPObject, T>
     auto objects_of_type() const {
-        return objects()
-            | std::views::filter([](auto object) { return is<T>(object) && !is<SPRoot>(object); })
-            | std::views::transform(cast_unsafe<T>);
+        return objects() | std::views::filter([](auto object) { return is<T>(object) && !is<SPRoot>(object); }) |
+               std::views::transform(cast_unsafe<T>);
     }
 
     /** Returns a range of selected SPItems. */
-    auto items() {
-        return objects_of_type<SPItem>();
-    }
+    auto items() { return objects_of_type<SPItem>(); }
 
     /** Returns a range of selected SPItems (const version). */
-    auto items() const {
-        return objects_of_type<SPItem>();
-    }
+    auto items() const { return objects_of_type<SPItem>(); }
 
-    std::vector<SPItem *> items_vector() {
+    std::vector<SPItem*> items_vector() {
         auto i = items();
         return {i.begin(), i.end()};
     }
 
     /** Returns a range of selected groups. */
-    auto groups() {
-        return objects_of_type<SPGroup>();
-    }
+    auto groups() { return objects_of_type<SPGroup>(); }
 
     /** Returns a range of the xml nodes of all selected items. */
-    auto xmlNodes() {
-        return objects()
-            | std::views::filter(is<SPItem>)
-            | std::views::transform(object_to_node);
-    }
+    auto xmlNodes() { return objects() | std::views::filter(is<SPItem>) | std::views::transform(object_to_node); }
 
-    std::vector<XML::Node *> xmlNodes_vector() {
+    std::vector<XML::Node*> xmlNodes_vector() {
         auto i = xmlNodes();
         return {i.begin(), i.end()};
     }
@@ -279,12 +252,12 @@ public:
      *
      * @return NULL unless exactly one object is selected
      */
-    XML::Node *singleRepr();
+    XML::Node* singleRepr();
 
     /**
      * The top-most item, or NULL if the selection is empty.
      */
-    XML::Node *topRepr() const;
+    XML::Node* topRepr() const;
 
     /**
      * Selects exactly the specified objects.
@@ -292,8 +265,8 @@ public:
      * @param objs the objects to select
      */
     template <class T>
-    requires std::is_base_of_v<SPObject, T>
-    void setList(std::vector<T *> const &objs) {
+        requires std::is_base_of_v<SPObject, T>
+    void setList(const std::vector<T*>& objs) {
         _clear();
         addList(objs);
     }
@@ -305,7 +278,7 @@ public:
      *
      * @param list the repr list to add
      */
-    void setReprList(std::vector<XML::Node*> const &list);
+    void setReprList(const std::vector<XML::Node*>& list);
 
     /**
      * Assign IDs to selected objects that don't have an ID attribute
@@ -319,9 +292,9 @@ public:
      * @param objs the objects to select
      */
     template <class T>
-    requires std::is_base_of_v<SPObject, T>
-    void addList(std::vector<T *> const &objs) {
-        for (auto obj: objs) {
+        requires std::is_base_of_v<SPObject, T>
+    void addList(const std::vector<T*>& objs) {
+        for (auto obj : objs) {
             if (!includes(obj)) {
                 add(obj, true);
             }
@@ -335,9 +308,9 @@ public:
      * @param objs the objects to select
      */
     template <class T>
-    requires std::is_base_of_v<SPObject, T>
-    void removeList(std::vector<T *> const &objs) {
-        for (auto obj: objs) {
+        requires std::is_base_of_v<SPObject, T>
+    void removeList(const std::vector<T*>& objs) {
+        for (auto obj : objs) {
             remove(obj);
         }
         _emitChanged();
@@ -371,30 +344,30 @@ public:
 
     /** Returns a list of all perspectives which have a 3D box in the current selection.
        (these may also be nested in groups) */
-    std::list<Persp3D *> const perspList();
+    const std::list<Persp3D*> perspList();
 
     /**
      * Returns a list of all 3D boxes in the current selection which are associated to @c
      * persp. If @c pers is @c NULL, return all selected boxes.
      */
-    std::list<SPBox3D *> const box3DList(Persp3D *persp = nullptr);
+    const std::list<SPBox3D*> box3DList(Persp3D* persp = nullptr);
 
     /**
      * Returns the desktop the selection is bound to
      *
      * @return the desktop the selection is bound to, or NULL if in console mode
      */
-    SPDesktop *desktop() { return _desktop; }
+    SPDesktop* desktop() { return _desktop; }
 
     /**
      * Returns the document the selection is bound to
      *
      * @return the document the selection is bound to, or NULL if in console mode
      */
-    SPDocument *document() { return _document; }
+    SPDocument* document() { return _document; }
 
-    //item groups operations
-    //in selection-chemistry.cpp
+    // item groups operations
+    // in selection-chemistry.cpp
     void deleteItems(bool skip_undo = false);
     void duplicate(bool suppressDone = false, bool duplicateLayer = false, bool includeHidden = false);
     void clone(bool skip_undo = false);
@@ -420,8 +393,8 @@ public:
     void ungroup(bool skip_undo = false);
     void ungroup_all(bool skip_undo = false);
 
-    //z-order management
-    //in selection-chemistry.cpp
+    // z-order management
+    // in selection-chemistry.cpp
     void stackUp(bool skip_undo = false);
     void raise(bool skip_undo = false);
     void raiseToTop(bool skip_undo = false);
@@ -430,11 +403,11 @@ public:
     void lowerToBottom(bool skip_undo = false);
     void toNextLayer(bool skip_undo = false);
     void toPrevLayer(bool skip_undo = false);
-    void toLayer(SPObject *layer);
-    void toLayer(SPObject *layer, Inkscape::XML::Node *after);
+    void toLayer(SPObject* layer);
+    void toLayer(SPObject* layer, Inkscape::XML::Node* after);
 
-    //clipboard management
-    //in selection-chemistry.cpp
+    // clipboard management
+    // in selection-chemistry.cpp
     void copy();
     void cut();
     void pasteStyle();
@@ -442,8 +415,8 @@ public:
     void pasteSizeSeparately(bool apply_x, bool apply_y);
     void pastePathEffect();
 
-    //path operations
-    //in path-chemistry.cpp
+    // path operations
+    // in path-chemistry.cpp
     void combine(bool skip_undo = false, bool silent = false);
     void breakApart(bool skip_undo = false, bool overlapping = true, bool silent = false);
     void toCurves(bool skip_undo = false, bool clonesjustunlink = false);
@@ -456,12 +429,12 @@ public:
     bool simplifyPaths(bool skip_undo = false);
 
     // Boolean operations
-    void pathUnion    (bool skip_undo = false, bool silent = false);
+    void pathUnion(bool skip_undo = false, bool silent = false);
     void pathIntersect(bool skip_undo = false, bool silent = false);
-    void pathDiff     (bool skip_undo = false, bool silent = false);
-    void pathSymDiff  (bool skip_undo = false, bool silent = false);
-    void pathCut      (bool skip_undo = false, bool silent = false);
-    void pathSlice    (bool skip_undo = false, bool silent = false);
+    void pathDiff(bool skip_undo = false, bool silent = false);
+    void pathSymDiff(bool skip_undo = false, bool silent = false);
+    void pathCut(bool skip_undo = false, bool silent = false);
+    void pathSlice(bool skip_undo = false, bool silent = false);
 
     // Other path operations
     // in selection-chemistry.cpp
@@ -484,14 +457,15 @@ public:
     void removeFilter();
     void reapplyAffine();
     void clearLastAffine();
-    void applyAffine(Geom::Affine const &affine, bool set_i2d=true,bool compensate=true, bool adjust_transf_center=true);
+    void applyAffine(const Geom::Affine& affine, bool set_i2d = true, bool compensate = true,
+                     bool adjust_transf_center = true);
     void removePathTransforms();
     void removeTransform();
     void setScaleAbsolute(double, double, double, double);
     void scaleRelative(const Geom::Point&, const Geom::Scale&);
     void rotateRelative(const Geom::Point&, double);
     void skewRelative(const Geom::Point&, double, double);
-    void moveRelative(const Geom::Point &move, bool compensate = true);
+    void moveRelative(const Geom::Point& move, bool compensate = true);
     void moveRelative(double dx, double dy);
     void move(double dx, double dy);
     void moveScreen(double dx, double dy);
@@ -504,8 +478,8 @@ public:
     void swapFillStroke();
     void fillBetweenMany();
 
-    SiblingState getSiblingState(SPItem *item);
-    void insertSiblingState(SPObject *object, SiblingState state);
+    SiblingState getSiblingState(SPItem* item);
+    void insertSiblingState(SPObject* object, SiblingState state);
     void clearSiblingStates();
 
 protected:
@@ -515,27 +489,29 @@ protected:
     void _add(SPObject* object);
     void _clear();
     void _remove(SPObject* object);
-    bool _anyAncestorIsInSet(SPObject *object);
-    void _removeDescendantsFromSet(SPObject *object);
-    void _removeAncestorsFromSet(SPObject *object);
-    SPItem *_sizeistItem(bool sml, CompareSize compare);
-    SPObject *_getMutualAncestor(SPObject *object);
-    virtual void _add3DBoxesRecursively(SPObject *obj);
-    virtual void _remove3DBoxesRecursively(SPObject *obj);
+    bool _anyAncestorIsInSet(SPObject* object);
+    void _removeDescendantsFromSet(SPObject* object);
+    void _removeAncestorsFromSet(SPObject* object);
+    SPItem* _sizeistItem(bool sml, CompareSize compare);
+    SPObject* _getMutualAncestor(SPObject* object);
+    virtual void _add3DBoxesRecursively(SPObject* obj);
+    virtual void _remove3DBoxesRecursively(SPObject* obj);
 
     MultiIndexContainer _container;
-    SPDesktop *_desktop = nullptr;
-    SPDocument *_document = nullptr;
-    std::list<SPBox3D *> _3dboxes;
+    SPDesktop* _desktop = nullptr;
+    SPDocument* _document = nullptr;
+    std::list<SPBox3D*> _3dboxes;
     std::unordered_map<SPObject*, sigc::connection> _releaseConnections;
 
 private:
-    void _pathBoolOpIterative(BooleanOp bop, char const *icon_name, Inkscape::Util::Internal::ContextString description, bool skip_undo, bool silent);
-    void _pathBoolOp(BooleanOp bop, char const *icon_name, Inkscape::Util::Internal::ContextString description, bool skip_undo, bool silent);
+    void _pathBoolOpIterative(BooleanOp bop, const char* icon_name, Inkscape::Util::Internal::ContextString description,
+                              bool skip_undo, bool silent);
+    void _pathBoolOp(BooleanOp bop, const char* icon_name, Inkscape::Util::Internal::ContextString description,
+                     bool skip_undo, bool silent);
     void _pathBoolOp(BooleanOp bop);
 
     void _disconnect(SPObject* object);
-    std::map<SPObject *, SiblingState> _sibling_state;
+    std::map<SPObject*, SiblingState> _sibling_state;
 
     Geom::Affine _last_affine;
 };

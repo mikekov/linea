@@ -16,28 +16,23 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "uri-references.h"
-
 #include "sp-object.h"
 #include "sp-shape.h"
+#include "uri-references.h"
 
 class SPDocument;
 
 class SPShapeReference : public Inkscape::URIReference {
 public:
     ~SPShapeReference() override;
-    SPShapeReference(SPObject *obj);
-    SPShape *getObject() const {
-        return static_cast<SPShape *>(URIReference::getObject());
-    }
+    SPShapeReference(SPObject* obj);
+    SPShape* getObject() const { return static_cast<SPShape*>(URIReference::getObject()); }
 
 protected:
-    bool _acceptObject(SPObject *obj) const override {
-        return is<SPShape>(obj) && URIReference::_acceptObject(obj);
-    };
+    bool _acceptObject(SPObject* obj) const override { return is<SPShape>(obj) && URIReference::_acceptObject(obj); };
 
-  private:
-    void on_shape_modified(SPObject *, unsigned flags);
+private:
+    void on_shape_modified(SPObject*, unsigned flags);
 
     sigc::connection _shape_modified_connection;
     sigc::connection _owner_release_connection;

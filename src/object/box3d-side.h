@@ -15,8 +15,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "sp-polygon.h"
 #include "axis-manip.h"
+#include "sp-polygon.h"
 
 class SPBox3D;
 class Persp3D;
@@ -24,31 +24,31 @@ class Persp3D;
 // FIXME: Would it be better to inherit from SPPath instead?
 class Box3DSide final : public SPPolygon {
 public:
-	Box3DSide();
-	~Box3DSide() override;
+    Box3DSide();
+    ~Box3DSide() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     Box3D::Axis dir1;
     Box3D::Axis dir2;
     Box3D::FrontOrRear front_or_rear;
     int getFaceId();
-    static Box3DSide * createBox3DSide(SPBox3D *box);
+    static Box3DSide* createBox3DSide(SPBox3D* box);
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
-	void update(SPCtx *ctx, unsigned int flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 
-	void set_shape() override;
+    void set_shape() override;
 
     void position_set(); // FIXME: Replace this by Box3DSide::set_shape??
 
-    const Glib::ustring &axes_string() const;
+    const Glib::ustring& axes_string() const;
 
-    Persp3D *perspective() const;
+    Persp3D* perspective() const;
 
-
-    Inkscape::XML::Node *convert_to_path() const;
+    Inkscape::XML::Node* convert_to_path() const;
 };
 
 #endif // SEEN_BOX3D_SIDE_H

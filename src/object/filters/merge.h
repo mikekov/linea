@@ -13,21 +13,19 @@
 
 #include "sp-filter-primitive.h"
 
-class SPFeMerge final
-    : public SPFilterPrimitive
-{
+class SPFeMerge final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
     void modified(unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) override;
-    void remove_child(Inkscape::XML::Node *child) override;
-    void order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_ref, Inkscape::XML::Node *new_ref) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
+    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) override;
 
-    void resolve_slots(SlotResolver &) override;
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    void resolve_slots(SlotResolver&) override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FEMERGE_H_SEEN

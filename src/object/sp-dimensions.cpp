@@ -15,6 +15,7 @@
  */
 
 #include "sp-dimensions.h"
+
 #include "sp-item.h"
 #include "svg/svg.h"
 
@@ -25,13 +26,17 @@
  * @param assign_to_set Set `_set` to true for x/y/width/height.
  * @param use If not NULL, then overwrite computed width and height from there.
  */
-void SPDimensions::calcDimsFromParentViewport(const SPItemCtx *ictx, bool assign_to_set, //
-                                              SPDimensions const *use)
-{
-#define ASSIGN(field) { if (assign_to_set) { field._set = true; } }
+void SPDimensions::calcDimsFromParentViewport(const SPItemCtx* ictx, bool assign_to_set, //
+                                              const SPDimensions* use) {
+#define ASSIGN(field)          \
+    {                          \
+        if (assign_to_set) {   \
+            field._set = true; \
+        }                      \
+    }
 
-    auto const *effectivewidth = &this->width;
-    auto const *effectiveheight = &this->height;
+    const auto* effectivewidth = &this->width;
+    const auto* effectiveheight = &this->height;
 
     if (use) {
         assert(!assign_to_set);
@@ -73,8 +78,7 @@ void SPDimensions::calcDimsFromParentViewport(const SPItemCtx *ictx, bool assign
 /**
  * Write the geometric properties (x/y/width/height) to XML attributes, if they are set.
  */
-void SPDimensions::writeDimensions(Inkscape::XML::Node *repr) const
-{
+void SPDimensions::writeDimensions(Inkscape::XML::Node* repr) const {
     if (x._set) {
         repr->setAttribute("x", sp_svg_length_write_with_units(x));
     }

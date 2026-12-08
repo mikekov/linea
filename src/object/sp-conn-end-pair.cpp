@@ -16,8 +16,8 @@
 
 #include <cstring>
 #include <glibmm/stringutils.h>
-#include <libavoid/router.h>
 #include <libavoid/connector.h>
+#include <libavoid/router.h>
 #include <2geom/path-sink.h>
 
 #include "attributes.h"
@@ -27,36 +27,30 @@
 #include "sp-path.h"
 #include "sp-use.h"
 #include "uri.h"
-
 #include "xml/node.h"
 
-SPConnEndPair::SPConnEndPair(SPPath *const owner)
+SPConnEndPair::SPConnEndPair(SPPath* const owner)
     : _path(owner)
     , _connRef(nullptr)
     , _connType(SP_CONNECTOR_NOAVOID)
     , _connCurvature(0.0)
-    , _transformed_connection()
-{
+    , _transformed_connection() {
     for (unsigned handle_ix = 0; handle_ix <= 1; ++handle_ix) {
         this->_connEnd[handle_ix] = new SPConnEnd(owner);
-        this->_connEnd[handle_ix]->_changed_connection
-            = this->_connEnd[handle_ix]->ref.changedSignal()
-            .connect(sigc::bind(sigc::ptr_fun(sp_conn_end_href_changed),
-                                this->_connEnd[handle_ix], owner, handle_ix));
+        this->_connEnd[handle_ix]->_changed_connection = this->_connEnd[handle_ix]->ref.changedSignal().connect(
+            sigc::bind(sigc::ptr_fun(sp_conn_end_href_changed), this->_connEnd[handle_ix], owner, handle_ix));
     }
 }
 
-SPConnEndPair::~SPConnEndPair()
-{
-    for (auto & handle_ix : this->_connEnd) {
+SPConnEndPair::~SPConnEndPair() {
+    for (auto& handle_ix : this->_connEnd) {
         delete handle_ix;
         handle_ix = nullptr;
     }
 }
 
-void SPConnEndPair::release()
-{
-    for (auto & handle_ix : this->_connEnd) {
+void SPConnEndPair::release() {
+    for (auto& handle_ix : this->_connEnd) {
         handle_ix->_changed_connection.disconnect();
         handle_ix->_delete_connection.disconnect();
         handle_ix->_transformed_connection.disconnect();
@@ -77,8 +71,7 @@ void SPConnEndPair::release()
     _transformed_connection.disconnect();
 }
 
-void sp_conn_end_pair_build(SPObject *object)
-{
+void sp_conn_end_pair_build(SPObject* object) {
     object->readAttr(SPAttr::CONNECTOR_TYPE);
     object->readAttr(SPAttr::CONNECTION_START);
     object->readAttr(SPAttr::CONNECTION_START_POINT);
@@ -87,76 +80,69 @@ void sp_conn_end_pair_build(SPObject *object)
     object->readAttr(SPAttr::CONNECTOR_CURVATURE);
 }
 
-
-static void avoid_conn_transformed(Geom::Affine const */*mp*/, SPItem *moved_item)
-{
+static void avoid_conn_transformed(const Geom::Affine* /*mp*/, SPItem* moved_item) {
     auto path = cast<SPPath>(moved_item);
     if (path->connEndPair.isAutoRoutingConn()) {
         path->connEndPair.tellLibavoidNewEndpoints();
     }
 }
 
-
-void SPConnEndPair::setAttr(const SPAttr key, gchar const *const value)
-{
+void SPConnEndPair::setAttr(const SPAttr key, const gchar* const value) {
     switch (key) {
-    case SPAttr::CONNECTOR_TYPE:
-        if (value && (strcmp(value, "polyline") == 0 || strcmp(value, "orthogonal") == 0)) {
-            int new_conn_type = strcmp(value, "polyline") ? SP_CONNECTOR_ORTHOGONAL : SP_CONNECTOR_POLYLINE;
+        case SPAttr::CONNECTOR_TYPE:
+            if (value && (strcmp(value, "polyline") == 0 || strcmp(value, "orthogonal") == 0)) {
+                int new_conn_type = strcmp(value, "polyline") ? SP_CONNECTOR_ORTHOGONAL : SP_CONNECTOR_POLYLINE;
 
-            if (!_connRef) {
-                _connType = new_conn_type;
-                Avoid::Router *router = _path->document->getRouter();
-                _connRef = new Avoid::ConnRef(router);
-                _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ?
-                    Avoid::ConnType_PolyLine : Avoid::ConnType_Orthogonal);
-                _transformed_connection = _path->connectTransformed(sigc::ptr_fun(&avoid_conn_transformed));
-            } else if (new_conn_type != _connType) {
-                _connType = new_conn_type;
-                _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ?
-                    Avoid::ConnType_PolyLine : Avoid::ConnType_Orthogonal);
-                sp_conn_reroute_path(_path);
-            }
-        } else {
-            _connType = SP_CONNECTOR_NOAVOID;
+                if (!_connRef) {
+                    _connType = new_conn_type;
+                    Avoid::Router* router = _path->document->getRouter();
+                    _connRef = new Avoid::ConnRef(router);
+                    _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ? Avoid::ConnType_PolyLine
+                                                                                    : Avoid::ConnType_Orthogonal);
+                    _transformed_connection = _path->connectTransformed(sigc::ptr_fun(&avoid_conn_transformed));
+                } else if (new_conn_type != _connType) {
+                    _connType = new_conn_type;
+                    _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ? Avoid::ConnType_PolyLine
+                                                                                    : Avoid::ConnType_Orthogonal);
+                    sp_conn_reroute_path(_path);
+                }
+            } else {
+                _connType = SP_CONNECTOR_NOAVOID;
 
-            if (_connRef) {
-                _connRef->router()->deleteConnector(_connRef);
-                _connRef = nullptr;
-                _transformed_connection.disconnect();
+                if (_connRef) {
+                    _connRef->router()->deleteConnector(_connRef);
+                    _connRef = nullptr;
+                    _transformed_connection.disconnect();
+                }
             }
-        }
-        break;
-    case SPAttr::CONNECTOR_CURVATURE:
-        if (value) {
-            _connCurvature = g_strtod(value, nullptr);
-            if (_connRef && _connRef->isInitialised()) {
-                // Redraw the connector, but only if it has been initialised.
-                sp_conn_reroute_path(_path);
+            break;
+        case SPAttr::CONNECTOR_CURVATURE:
+            if (value) {
+                _connCurvature = g_strtod(value, nullptr);
+                if (_connRef && _connRef->isInitialised()) {
+                    // Redraw the connector, but only if it has been initialised.
+                    sp_conn_reroute_path(_path);
+                }
             }
-        }
-        break;
-    case SPAttr::CONNECTION_START:
-        this->_connEnd[0]->setAttacherHref(value);
-        break;
-    case SPAttr::CONNECTION_START_POINT:
-        this->_connEnd[0]->setAttacherSubHref(value);
-        break;
-    case SPAttr::CONNECTION_END:
-        this->_connEnd[1]->setAttacherHref(value);
-        break;
-    case SPAttr::CONNECTION_END_POINT:
-        this->_connEnd[1]->setAttacherSubHref(value);
-        break;
+            break;
+        case SPAttr::CONNECTION_START:
+            this->_connEnd[0]->setAttacherHref(value);
+            break;
+        case SPAttr::CONNECTION_START_POINT:
+            this->_connEnd[0]->setAttacherSubHref(value);
+            break;
+        case SPAttr::CONNECTION_END:
+            this->_connEnd[1]->setAttacherHref(value);
+            break;
+        case SPAttr::CONNECTION_END_POINT:
+            this->_connEnd[1]->setAttacherSubHref(value);
+            break;
     }
 }
 
-void SPConnEndPair::writeRepr(Inkscape::XML::Node *const repr) const
-{
-    char const * const attrs[] = {
-        "inkscape:connection-start", "inkscape:connection-end"};
-    char const * const point_attrs[] = {
-        "inkscape:connection-start-point", "inkscape:connection-end-point"};
+void SPConnEndPair::writeRepr(Inkscape::XML::Node* const repr) const {
+    const char* const attrs[] = {"inkscape:connection-start", "inkscape:connection-end"};
+    const char* const point_attrs[] = {"inkscape:connection-start-point", "inkscape:connection-end-point"};
     for (unsigned handle_ix = 0; handle_ix < 2; ++handle_ix) {
         const Inkscape::URI* U = this->_connEnd[handle_ix]->ref.getURI();
         if (U) {
@@ -171,29 +157,29 @@ void SPConnEndPair::writeRepr(Inkscape::XML::Node *const repr) const
     }
     if (_connType == SP_CONNECTOR_POLYLINE || _connType == SP_CONNECTOR_ORTHOGONAL) {
         repr->setAttribute("inkscape:connector-curvature", Glib::Ascii::dtostr(_connCurvature));
-        repr->setAttribute("inkscape:connector-type", _connType == SP_CONNECTOR_POLYLINE ? "polyline" : "orthogonal" );
+        repr->setAttribute("inkscape:connector-type", _connType == SP_CONNECTOR_POLYLINE ? "polyline" : "orthogonal");
     }
 }
 
-void SPConnEndPair::getAttachedItems(SPItem *h2attItem[2]) const {
+void SPConnEndPair::getAttachedItems(SPItem* h2attItem[2]) const {
     for (unsigned h = 0; h < 2; ++h) {
         auto obj = this->_connEnd[h]->ref.getObject();
         auto sub_obj = this->_connEnd[h]->sub_ref.getObject();
 
-        if(sub_obj) {
+        if (sub_obj) {
             // For sub objects, we have to go fishing for the virtual/shadow
             // object which has the correct position for this use/symbol
             auto use = cast<SPUse>(obj);
-            if(use) {
+            if (use) {
                 auto root = use->root();
                 bool found = false;
-                for (auto& child: root->children) {
-                    if(!g_strcmp0(child.getAttribute("id"), sub_obj->getId())) {
-                        h2attItem[h] = (SPItem *) &child;
+                for (auto& child : root->children) {
+                    if (!g_strcmp0(child.getAttribute("id"), sub_obj->getId())) {
+                        h2attItem[h] = (SPItem*)&child;
                         found = true;
                     }
                 }
-                if(!found) {
+                if (!found) {
                     g_warning("Couldn't find sub connector point!");
                 }
             }
@@ -217,10 +203,9 @@ void SPConnEndPair::getAttachedItems(SPItem *h2attItem[2]) const {
     }
 }
 
-void SPConnEndPair::getEndpoints(Geom::Point endPts[]) const
-{
-    auto const *curve = _path->curveForEdit();
-    SPItem *h2attItem[2] = {nullptr};
+void SPConnEndPair::getEndpoints(Geom::Point endPts[]) const {
+    const auto* curve = _path->curveForEdit();
+    SPItem* h2attItem[2] = {nullptr};
     getAttachedItems(h2attItem);
     Geom::Affine i2d = _path->i2doc_affine();
 
@@ -237,25 +222,20 @@ void SPConnEndPair::getEndpoints(Geom::Point endPts[]) const
     }
 }
 
-gdouble SPConnEndPair::getCurvature() const
-{
+gdouble SPConnEndPair::getCurvature() const {
     return _connCurvature;
 }
 
-SPConnEnd** SPConnEndPair::getConnEnds()
-{
+SPConnEnd** SPConnEndPair::getConnEnds() {
     return _connEnd;
 }
 
-bool SPConnEndPair::isOrthogonal() const
-{
+bool SPConnEndPair::isOrthogonal() const {
     return _connType == SP_CONNECTOR_ORTHOGONAL;
 }
 
-
-static void redrawConnectorCallback(void *ptr)
-{
-    auto path = static_cast<SPPath *>(ptr);
+static void redrawConnectorCallback(void* ptr) {
+    auto path = static_cast<SPPath*>(ptr);
     if (path->document == nullptr) {
         // This can happen when the document is being destroyed.
         return;
@@ -263,15 +243,12 @@ static void redrawConnectorCallback(void *ptr)
     sp_conn_redraw_path(path);
 }
 
-void SPConnEndPair::rerouteFromManipulation()
-{
+void SPConnEndPair::rerouteFromManipulation() {
     sp_conn_reroute_path_immediate(_path);
 }
 
-
 // Called from SPPath::update to initialise the endpoints.
-void SPConnEndPair::update()
-{
+void SPConnEndPair::update() {
     if (_connType != SP_CONNECTOR_NOAVOID) {
         g_assert(_connRef != nullptr);
         if (!_connRef->isInitialised()) {
@@ -281,8 +258,7 @@ void SPConnEndPair::update()
     }
 }
 
-void SPConnEndPair::_updateEndPoints()
-{
+void SPConnEndPair::_updateEndPoints() {
     Geom::Point endPt[2];
     getEndpoints(endPt);
 
@@ -292,14 +268,11 @@ void SPConnEndPair::_updateEndPoints()
     _connRef->setEndpoints(src, dst);
 }
 
-
-bool SPConnEndPair::isAutoRoutingConn() const
-{
+bool SPConnEndPair::isAutoRoutingConn() const {
     return _connType != SP_CONNECTOR_NOAVOID;
 }
 
-void SPConnEndPair::makePathInvalid()
-{
+void SPConnEndPair::makePathInvalid() {
     g_assert(_connRef != nullptr);
 
     _connRef->makePathInvalid();
@@ -307,11 +280,10 @@ void SPConnEndPair::makePathInvalid()
 
 // Redraws the curve along the recalculated route
 // Straight or curved
-Geom::PathVector SPConnEndPair::createCurve(Avoid::ConnRef *connRef, double curvature)
-{
+Geom::PathVector SPConnEndPair::createCurve(Avoid::ConnRef* connRef, double curvature) {
     g_assert(connRef);
 
-    bool straight = curvature<1e-3;
+    bool straight = curvature < 1e-3;
 
     Avoid::PolyLine route = connRef->displayRoute();
     if (!straight) route = route.curvedPolyline(curvature);
@@ -335,9 +307,9 @@ Geom::PathVector SPConnEndPair::createCurve(Avoid::ConnRef *connRef, double curv
                     break;
                 case 'C':
                     g_assert(i + 2 < pn);
-                    curve.curveTo(p, Geom::Point(route.ps[i+1].x, route.ps[i+1].y),
-                                  Geom::Point(route.ps[i+2].x, route.ps[i+2].y));
-                    i+=2;
+                    curve.curveTo(p, Geom::Point(route.ps[i + 1].x, route.ps[i + 1].y),
+                                  Geom::Point(route.ps[i + 2].x, route.ps[i + 2].y));
+                    i += 2;
                     break;
             }
         }
@@ -347,8 +319,7 @@ Geom::PathVector SPConnEndPair::createCurve(Avoid::ConnRef *connRef, double curv
     return std::move(curve.peek());
 }
 
-void SPConnEndPair::tellLibavoidNewEndpoints(bool const processTransaction)
-{
+void SPConnEndPair::tellLibavoidNewEndpoints(const bool processTransaction) {
     if (_connRef == nullptr || !isAutoRoutingConn()) {
         // Do nothing
         return;
@@ -362,8 +333,7 @@ void SPConnEndPair::tellLibavoidNewEndpoints(bool const processTransaction)
     return;
 }
 
-bool SPConnEndPair::reroutePathFromLibavoid()
-{
+bool SPConnEndPair::reroutePathFromLibavoid() {
     if (!_connRef || !isAutoRoutingConn()) {
         // Do nothing
         return false;

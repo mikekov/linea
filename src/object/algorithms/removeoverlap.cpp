@@ -12,43 +12,48 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "removeoverlap.h"
+
 #include <libvpsc/rectangle.h>
 #include <2geom/transforms.h>
 
-#include "removeoverlap.h"
-
-#include "object/sp-item.h"
 #include "object/sp-item-transform.h"
+#include "object/sp-item.h"
 
 using vpsc::Rectangle;
 
 namespace {
 
 struct Record {
-    SPItem * item;
+    SPItem* item;
     Geom::Point midpoint;
-    Rectangle * vspc_rect;
+    Rectangle* vspc_rect;
 
-    Record() : item(nullptr), vspc_rect(nullptr) {}
-    Record(SPItem * i, Geom::Point m, Rectangle * r)
-        : item(i), midpoint(m), vspc_rect(r) {}
+    Record()
+        : item(nullptr)
+        , vspc_rect(nullptr) {}
+    Record(SPItem* i, Geom::Point m, Rectangle* r)
+        : item(i)
+        , midpoint(m)
+        , vspc_rect(r) {}
 };
 
-}
+} // namespace
 
 /**
-* Takes a list of inkscape items and moves them as little as possible
-* such that rectangular bounding boxes are separated by at least xGap
-* horizontally and yGap vertically
-*/
-void removeoverlap(std::vector<SPItem*> const & items, double const xGap, double const yGap) {
+ * Takes a list of inkscape items and moves them as little as possible
+ * such that rectangular bounding boxes are separated by at least xGap
+ * horizontally and yGap vertically
+ */
+void removeoverlap(const std::vector<SPItem*>& items, const double xGap, const double yGap) {
     std::vector<SPItem*> selected = items;
     std::vector<Record> records;
     std::vector<Rectangle*> rs;
 
-    Geom::Point const gap(xGap, yGap);
-    for (SPItem * item: selected) {
-        using Geom::X; using Geom::Y;
+    const Geom::Point gap(xGap, yGap);
+    for (SPItem* item : selected) {
+        using Geom::X;
+        using Geom::Y;
         Geom::OptRect item_box(item->desktopVisualBounds());
         if (item_box) {
             Geom::Point min(item_box->min() - .5 * gap);
@@ -64,7 +69,7 @@ void removeoverlap(std::vector<SPItem*> const & items, double const xGap, double
             if (max[Y] < min[Y]) {
                 min[Y] = max[Y] = (min[Y] + max[Y]) / 2.;
             }
-            Rectangle * vspc_rect = new Rectangle(min[X], max[X], min[Y], max[Y]);
+            Rectangle* vspc_rect = new Rectangle(min[X], max[X], min[Y], max[Y]);
             records.emplace_back(item, item_box->midpoint(), vspc_rect);
             rs.push_back(vspc_rect);
         }
@@ -72,9 +77,9 @@ void removeoverlap(std::vector<SPItem*> const & items, double const xGap, double
     if (!rs.empty()) {
         removeoverlaps(rs);
     }
-    for (Record & rec: records) {
-        Geom::Point const curr = rec.midpoint;
-        Geom::Point const dest(rec.vspc_rect->getCentreX(), rec.vspc_rect->getCentreY());
+    for (Record& rec : records) {
+        const Geom::Point curr = rec.midpoint;
+        const Geom::Point dest(rec.vspc_rect->getCentreX(), rec.vspc_rect->getCentreY());
         rec.item->move_rel(Geom::Translate(dest - curr));
         delete rec.vspc_rect;
     }

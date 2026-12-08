@@ -14,8 +14,8 @@
 #include <cstddef>
 #include <sigc++/sigc++.h>
 
-#include "uri-references.h"
 #include "persp3d.h"
+#include "uri-references.h"
 
 class SPObject;
 
@@ -23,23 +23,21 @@ namespace Inkscape {
 namespace XML {
 class Node;
 }
-}
+} // namespace Inkscape
 
 class Persp3DReference : public Inkscape::URIReference {
 public:
-    Persp3DReference(SPObject *obj);
+    Persp3DReference(SPObject* obj);
     ~Persp3DReference() override;
 
-    Persp3D *getObject() const {
-        return cast<Persp3D>(URIReference::getObject());
-    }
+    Persp3D* getObject() const { return cast<Persp3D>(URIReference::getObject()); }
 
-    SPObject *owner;
+    SPObject* owner;
 
     // concerning the Persp3D (we only use SPBox3D) that is referred to:
-    char *persp_href;
-    Inkscape::XML::Node *persp_repr;
-    Persp3D *persp;
+    char* persp_href;
+    Inkscape::XML::Node* persp_repr;
+    Persp3D* persp;
 
     sigc::connection _changed_connection;
     sigc::connection _modified_connection;
@@ -51,7 +49,7 @@ public:
     void quit_listening();
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 #endif /* !SEEN_PERSP3D_REFERENCE_H */

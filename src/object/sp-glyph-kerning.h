@@ -17,10 +17,11 @@
 #include "unicoderange.h"
 
 class GlyphNames {
-public: 
-    GlyphNames(char const* value);
+public:
+    GlyphNames(const char* value);
     ~GlyphNames();
-    bool contains(char const* name);
+    bool contains(const char* name);
+
 private:
     char* names;
 };
@@ -41,7 +42,7 @@ public:
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
-    void set(SPAttr key, char const* value) override;
+    void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };

@@ -13,12 +13,13 @@
 class object_subtree_iterator {
 public:
     using iterator_category = std::forward_iterator_tag;
-    using difference_type   = std::ptrdiff_t;
-    using value_type        = SPObject*;
-    using pointer           = SPObject*;
-    using reference         = SPObject*;
+    using difference_type = std::ptrdiff_t;
+    using value_type = SPObject*;
+    using pointer = SPObject*;
+    using reference = SPObject*;
 
-    object_subtree_iterator(SPObject* start) : _p(start) {
+    object_subtree_iterator(SPObject* start)
+        : _p(start) {
         if (!_p) return;
 
         // descend
@@ -41,7 +42,7 @@ public:
     bool operator == (const object_subtree_iterator& it) const { return it._p == _p; }
 
     value_type operator * () const { return _p; }
-    value_type operator -> () const { return _p; }
+    value_type operator ->() const { return _p; }
 
     object_subtree_iterator& operator ++ () {
         _p = find_next(_p->getNext());
@@ -64,8 +65,7 @@ private:
                 next = child;
             }
             return next;
-        }
-        else {
+        } else {
             // reached the last node at the current level, go back up
             return _p ? _p->parent : nullptr;
         }
@@ -81,7 +81,7 @@ inline object_subtree_iterator begin(SPObject* ob) {
     return object_subtree_iterator(ob);
 }
 
-inline  object_subtree_iterator end(SPObject* ob) {
+inline object_subtree_iterator end(SPObject* ob) {
     return object_subtree_iterator::get_end(ob);
 }
 

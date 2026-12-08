@@ -15,10 +15,7 @@
 class SPUsePath;
 class Path;
 
-enum TextPathSide {
-    SP_TEXT_PATH_SIDE_LEFT,
-    SP_TEXT_PATH_SIDE_RIGHT
-};
+enum TextPathSide { SP_TEXT_PATH_SIDE_LEFT, SP_TEXT_PATH_SIDE_RIGHT };
 
 class SPTextPath final : public SPItem {
 public:
@@ -30,9 +27,9 @@ public:
     SVGLength startOffset;
     TextPathSide side;
 
-    Path *originalPath;
+    Path* originalPath;
     bool isUpdating;
-    SPUsePath *sourcePath;
+    SPUsePath* sourcePath;
 
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
@@ -44,10 +41,12 @@ public:
     Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };
 
-inline bool SP_IS_TEXT_TEXTPATH(SPObject const *obj) { return is<SPText>(obj) && obj->firstChild() && is<SPTextPath>(obj->firstChild()); }
+inline bool SP_IS_TEXT_TEXTPATH(const SPObject* obj) {
+    return is<SPText>(obj) && obj->firstChild() && is<SPTextPath>(obj->firstChild());
+}
 
-SPItem *sp_textpath_get_path_item(SPTextPath const *tp);
-void sp_textpath_to_text(SPObject *tp);
-SPText *create_text_on_path (SPGroup *parent, SPCSSAttr *css, SPShape *path, double offset, int align, bool right_side);
+SPItem* sp_textpath_get_path_item(const SPTextPath* tp);
+void sp_textpath_to_text(SPObject* tp);
+SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, double offset, int align, bool right_side);
 
 #endif /* !INKSCAPE_SP_TEXTPATH_H */

@@ -14,47 +14,45 @@
 
 #include "unclump.h"
 
-#include <2geom/transforms.h>
 #include <algorithm>
 #include <map>
+#include <2geom/transforms.h>
 
 #include "object/sp-item.h"
 
-class Unclump
-{
+class Unclump {
 public:
-    double dist(SPItem *item1, SPItem *item2);
-    double average(SPItem *item, std::list<SPItem *> &others);
-    SPItem *closest(SPItem *item, std::list<SPItem *> &others);
-    SPItem *farthest(SPItem *item, std::list<SPItem *> &others);
-    std::vector<SPItem *> unclump_remove_behind(SPItem *item, SPItem *closest, std::list<SPItem *> &rest);
-    void push(SPItem *from, SPItem *what, double dist);
-    void pull(SPItem *to, SPItem *what, double dist);
+    double dist(SPItem* item1, SPItem* item2);
+    double average(SPItem* item, std::list<SPItem*>& others);
+    SPItem* closest(SPItem* item, std::list<SPItem*>& others);
+    SPItem* farthest(SPItem* item, std::list<SPItem*>& others);
+    std::vector<SPItem*> unclump_remove_behind(SPItem* item, SPItem* closest, std::list<SPItem*>& rest);
+    void push(SPItem* from, SPItem* what, double dist);
+    void pull(SPItem* to, SPItem* what, double dist);
 
 private:
-    Geom::Point unclump_center(SPItem *item);
-    Geom::Point unclump_wh(SPItem *item);
+    Geom::Point unclump_center(SPItem* item);
+    Geom::Point unclump_wh(SPItem* item);
 
     // Taking bbox of an item is an expensive operation, and we need to do it many times, so here we
     // cache the centers, widths, and heights of items
 
-    std::map<const gchar *, Geom::Point> c_cache;
-    std::map<const gchar *, Geom::Point> wh_cache;
+    std::map<const gchar*, Geom::Point> c_cache;
+    std::map<const gchar*, Geom::Point> wh_cache;
 };
 
 /**
 Center of bbox of item
 */
-Geom::Point Unclump::unclump_center(SPItem *item)
-{
-    std::map<const gchar *, Geom::Point>::iterator i = c_cache.find(item->getId());
+Geom::Point Unclump::unclump_center(SPItem* item) {
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(item->getId());
     if (i != c_cache.end()) {
         return i->second;
     }
 
     Geom::OptRect r = item->desktopVisualBounds();
     if (r) {
-        Geom::Point const c = r->midpoint();
+        const Geom::Point c = r->midpoint();
         c_cache[item->getId()] = c;
         return c;
     } else {
@@ -63,10 +61,9 @@ Geom::Point Unclump::unclump_center(SPItem *item)
     }
 }
 
-Geom::Point Unclump::unclump_wh(SPItem *item)
-{
+Geom::Point Unclump::unclump_wh(SPItem* item) {
     Geom::Point wh;
-    std::map<const gchar *, Geom::Point>::iterator i = wh_cache.find(item->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = wh_cache.find(item->getId());
     if (i != wh_cache.end()) {
         wh = i->second;
     } else {
@@ -87,8 +84,7 @@ Distance between "edges" of item1 and item2. An item is considered to be an elli
 so its radius (distance from center to edge) depends on the w/h and the angle towards the other item.
 May be negative if the edge of item1 is between the center and the edge of item2.
 */
-double Unclump::dist(SPItem *item1, SPItem *item2)
-{
+double Unclump::dist(SPItem* item1, SPItem* item2) {
     Geom::Point c1 = unclump_center(item1);
     Geom::Point c2 = unclump_center(item2);
 
@@ -98,13 +94,11 @@ double Unclump::dist(SPItem *item1, SPItem *item2)
     // angle from each item's center to the other's, unsqueezed by its w/h, normalized to 0..pi/2
     double a1 = atan2((c2 - c1)[Geom::Y], (c2 - c1)[Geom::X] * wh1[Geom::Y] / wh1[Geom::X]);
     a1 = fabs(a1);
-    if (a1 > M_PI / 2)
-        a1 = M_PI - a1;
+    if (a1 > M_PI / 2) a1 = M_PI - a1;
 
     double a2 = atan2((c1 - c2)[Geom::Y], (c1 - c2)[Geom::X] * wh2[Geom::Y] / wh2[Geom::X]);
     a2 = fabs(a2);
-    if (a2 > M_PI / 2)
-        a2 = M_PI - a2;
+    if (a2 > M_PI / 2) a2 = M_PI - a2;
 
     // get the radius of each item for the given angle
     double r1 = 0.5 * (wh1[Geom::X] + (wh1[Geom::Y] - wh1[Geom::X]) * (a1 / (M_PI / 2)));
@@ -181,13 +175,11 @@ double Unclump::dist(SPItem *item1, SPItem *item2)
 /**
 Average dist from item to others
 */
-double Unclump::average(SPItem *item, std::list<SPItem *> &others)
-{
+double Unclump::average(SPItem* item, std::list<SPItem*>& others) {
     int n = 0;
     double sum = 0;
-    for (SPItem *other : others) {
-        if (other == item)
-            continue;
+    for (SPItem* other : others) {
+        if (other == item) continue;
 
         n++;
         sum += dist(item, other);
@@ -202,14 +194,12 @@ double Unclump::average(SPItem *item, std::list<SPItem *> &others)
 /**
 Closest to item among others
  */
-SPItem *Unclump::closest(SPItem *item, std::list<SPItem *> &others)
-{
+SPItem* Unclump::closest(SPItem* item, std::list<SPItem*>& others) {
     double min = HUGE_VAL;
-    SPItem *closest = nullptr;
+    SPItem* closest = nullptr;
 
-    for (SPItem *other : others) {
-        if (other == item)
-            continue;
+    for (SPItem* other : others) {
+        if (other == item) continue;
 
         double dist = this->dist(item, other);
         if (dist < min && fabs(dist) < 1e6) {
@@ -224,14 +214,12 @@ SPItem *Unclump::closest(SPItem *item, std::list<SPItem *> &others)
 /**
 Most distant from item among others
  */
-SPItem *Unclump::farthest(SPItem *item, std::list<SPItem *> &others)
-{
+SPItem* Unclump::farthest(SPItem* item, std::list<SPItem*>& others) {
     double max = -HUGE_VAL;
-    SPItem *farthest = nullptr;
+    SPItem* farthest = nullptr;
 
-    for (SPItem *other : others) {
-        if (other == item)
-            continue;
+    for (SPItem* other : others) {
+        if (other == item) continue;
 
         double dist = this->dist(item, other);
         if (dist > max && fabs(dist) < 1e6) {
@@ -248,8 +236,7 @@ Removes from the \a rest list those items that are "behind" \a closest as seen f
 i.e. those on the other side of the line through \a closest perpendicular to the direction from \a
 item to \a closest. Returns a newly created list which must be freed.
  */
-std::vector<SPItem *> Unclump::unclump_remove_behind(SPItem *item, SPItem *closest, std::list<SPItem *> &rest)
-{
+std::vector<SPItem*> Unclump::unclump_remove_behind(SPItem* item, SPItem* closest, std::list<SPItem*>& rest) {
     Geom::Point it = unclump_center(item);
     Geom::Point p1 = unclump_center(closest);
 
@@ -265,10 +252,9 @@ std::vector<SPItem *> Unclump::unclump_remove_behind(SPItem *item, SPItem *close
     // substitute the item into it:
     double val_item = A * it[Geom::X] + B * it[Geom::Y] + C;
 
-    std::vector<SPItem *> out;
-    for (SPItem *other : rest) {
-        if (other == item)
-            continue;
+    std::vector<SPItem*> out;
+    for (SPItem* other : rest) {
+        if (other == item) continue;
 
         Geom::Point o = unclump_center(other);
         double val_other = A * o[Geom::X] + B * o[Geom::Y] + C;
@@ -286,15 +272,14 @@ std::vector<SPItem *> Unclump::unclump_remove_behind(SPItem *item, SPItem *close
 /**
 Moves \a what away from \a from by \a dist
  */
-void Unclump::push(SPItem *from, SPItem *what, double dist)
-{
+void Unclump::push(SPItem* from, SPItem* what, double dist) {
     Geom::Point it = unclump_center(what);
     Geom::Point p = unclump_center(from);
     Geom::Point by = dist * Geom::unit_vector(-(p - it));
 
     Geom::Affine move = Geom::Translate(by);
 
-    std::map<const gchar *, Geom::Point>::iterator i = c_cache.find(what->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId());
     if (i != c_cache.end()) {
         i->second *= move;
     }
@@ -309,15 +294,14 @@ void Unclump::push(SPItem *from, SPItem *what, double dist)
 /**
 Moves \a what towards \a to by \a dist
  */
-void Unclump::pull(SPItem *to, SPItem *what, double dist)
-{
+void Unclump::pull(SPItem* to, SPItem* what, double dist) {
     Geom::Point it = unclump_center(what);
     Geom::Point p = unclump_center(to);
     Geom::Point by = dist * Geom::unit_vector(p - it);
 
     Geom::Affine move = Geom::Translate(by);
 
-    std::map<const gchar *, Geom::Point>::iterator i = c_cache.find(what->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId());
     if (i != c_cache.end()) {
         i->second *= move;
     }
@@ -334,25 +318,24 @@ Unclumps the items in \a items, reducing local unevenness in their distribution.
 similar to "engraver dots". The only distribution which is unchanged by unclumping is a hexagonal
 grid. May be called repeatedly for stronger effect.
  */
-void unclump(std::vector<SPItem *> &items)
-{
+void unclump(std::vector<SPItem*>& items) {
     Unclump unclump;
 
-    for (SPItem *item : items) { //  for each original/clone x:
-        std::list<SPItem *> nei;
+    for (SPItem* item : items) { //  for each original/clone x:
+        std::list<SPItem*> nei;
 
-        std::list<SPItem *> rest;
+        std::list<SPItem*> rest;
         for (size_t i = 0; i < items.size(); i++) {
             rest.push_front(items[items.size() - i - 1]);
         }
         rest.remove(item);
 
         while (!rest.empty()) {
-            SPItem *closest = unclump.closest(item, rest);
+            SPItem* closest = unclump.closest(item, rest);
             if (closest) {
                 nei.push_front(closest);
                 rest.remove(closest);
-                std::vector<SPItem *> new_rest = unclump.unclump_remove_behind(item, closest, rest);
+                std::vector<SPItem*> new_rest = unclump.unclump_remove_behind(item, closest, rest);
                 rest.clear();
                 for (size_t i = 0; i < new_rest.size(); i++) {
                     rest.push_front(new_rest[new_rest.size() - i - 1]);
@@ -365,8 +348,8 @@ void unclump(std::vector<SPItem *> &items)
         if ((nei.size()) >= 2) {
             double ave = unclump.average(item, nei);
 
-            SPItem *closest = unclump.closest(item, nei);
-            SPItem *farthest = unclump.farthest(item, nei);
+            SPItem* closest = unclump.closest(item, nei);
+            SPItem* farthest = unclump.farthest(item, nei);
 
             double dist_closest = unclump.dist(closest, item);
             double dist_farthest = unclump.dist(farthest, item);

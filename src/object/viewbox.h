@@ -16,8 +16,8 @@
  *
  */
 
-#include <2geom/rect.h>
 #include <glib.h>
+#include <2geom/rect.h>
 
 namespace Inkscape::XML {
 class Node;
@@ -26,33 +26,32 @@ class Node;
 class SPItemCtx;
 
 class SPViewBox {
-
 public:
-  SPViewBox();
+    SPViewBox();
 
-  /* viewBox; */
-  bool viewBox_set;
-  Geom::Rect viewBox;  // Could use optrect
+    /* viewBox; */
+    bool viewBox_set;
+    Geom::Rect viewBox; // Could use optrect
 
-  /* preserveAspectRatio */
-  bool aspect_set;
-  unsigned int aspect_align;  // enum
-  unsigned int aspect_clip;   // enum
+    /* preserveAspectRatio */
+    bool aspect_set;
+    unsigned int aspect_align; // enum
+    unsigned int aspect_clip;  // enum
 
-  /* Child to parent additional transform */
-  Geom::Affine c2p;
+    /* Child to parent additional transform */
+    Geom::Affine c2p;
 
-  void set_viewBox(const gchar* value);
-  void set_preserveAspectRatio(const gchar* value);
-  void write_viewBox(Inkscape::XML::Node *repr) const;
-  void write_preserveAspectRatio(Inkscape::XML::Node *repr) const;
+    void set_viewBox(const gchar* value);
+    void set_preserveAspectRatio(const gchar* value);
+    void write_viewBox(Inkscape::XML::Node* repr) const;
+    void write_preserveAspectRatio(Inkscape::XML::Node* repr) const;
 
-  /* Adjusts c2p for viewbox */
-  void apply_viewbox(const Geom::Rect& in, double scale_none = 1.0);
+    /* Adjusts c2p for viewbox */
+    void apply_viewbox(const Geom::Rect& in, double scale_none = 1.0);
 
-  SPItemCtx get_rctx( const SPItemCtx* ictx, double scale_none = 1.0);
+    SPItemCtx get_rctx(const SPItemCtx* ictx, double scale_none = 1.0);
 
-  Geom::OptRect get_paintbox(double width, double height, Geom::OptRect const &size) const;
+    Geom::OptRect get_paintbox(double width, double height, const Geom::OptRect& size) const;
 };
 
 #endif

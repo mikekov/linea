@@ -16,12 +16,12 @@
 
 #include "colormatrix.h"
 
-#include <cstring>                               // for strcmp
+#include <cstring> // for strcmp
 
-#include "attributes.h"                          // for SPAttr
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
-#include "util/numeric/converters.h"             // for read_number, read_ve...
+#include "attributes.h"                         // for SPAttr
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
+#include "util/numeric/converters.h"            // for read_number, read_ve...
 
 class SPDocument;
 
@@ -35,18 +35,16 @@ class Node;
 } // namespace XML
 } // namespace Inkscape
 
-void SPFeColorMatrix::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPFilterPrimitive::build(document, repr);
+void SPFeColorMatrix::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::TYPE);
     readAttr(SPAttr::VALUES);
 }
 
-static Inkscape::Filters::FilterColorMatrixType read_type(char const *str)
-{
+static Inkscape::Filters::FilterColorMatrixType read_type(const char* str) {
     if (!str) {
-    	return Inkscape::Filters::COLORMATRIX_MATRIX; //matrix is default
+        return Inkscape::Filters::COLORMATRIX_MATRIX; // matrix is default
     }
 
     switch (str[0]) {
@@ -64,15 +62,14 @@ static Inkscape::Filters::FilterColorMatrixType read_type(char const *str)
             break;
     }
 
-    return Inkscape::Filters::COLORMATRIX_MATRIX; //matrix is default
+    return Inkscape::Filters::COLORMATRIX_MATRIX; // matrix is default
 }
 
-void SPFeColorMatrix::set(SPAttr key, char const *str)
-{
+void SPFeColorMatrix::set(SPAttr key, const char* str) {
     auto set_default_value = [this] {
         switch (type) {
             case Inkscape::Filters::COLORMATRIX_MATRIX:
-                values = {1, 0, 0, 0, 0,  0, 1, 0, 0, 0,  0, 0, 1, 0, 0,  0, 0, 0, 1, 0};
+                values = {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0};
                 break;
             case Inkscape::Filters::COLORMATRIX_SATURATE:
                 // Default value for saturate is 1.0 ("values" not used).
@@ -90,7 +87,7 @@ void SPFeColorMatrix::set(SPAttr key, char const *str)
     switch (key) {
         case SPAttr::TYPE: {
             auto n_type = ::read_type(str);
-            if (type != n_type){
+            if (type != n_type) {
                 type = n_type;
                 if (!value_set) set_default_value();
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -109,13 +106,12 @@ void SPFeColorMatrix::set(SPAttr key, char const *str)
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         default:
-        	SPFilterPrimitive::set(key, str);
+            SPFilterPrimitive::set(key, str);
             break;
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeColorMatrix::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeColorMatrix::build_renderer(Inkscape::DrawingItem*) const {
     auto colormatrix = std::make_unique<Inkscape::Filters::FilterColorMatrix>();
     build_renderer_common(colormatrix.get());
 

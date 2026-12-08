@@ -21,54 +21,51 @@
 
 #include "sp-object.h"
 
-enum FontFaceStyleType{
-	SP_FONTFACE_STYLE_ALL,
-	SP_FONTFACE_STYLE_NORMAL,
-	SP_FONTFACE_STYLE_ITALIC,
-	SP_FONTFACE_STYLE_OBLIQUE
+enum FontFaceStyleType {
+    SP_FONTFACE_STYLE_ALL,
+    SP_FONTFACE_STYLE_NORMAL,
+    SP_FONTFACE_STYLE_ITALIC,
+    SP_FONTFACE_STYLE_OBLIQUE
 };
 
-enum FontFaceVariantType{
-	SP_FONTFACE_VARIANT_NORMAL,
-	SP_FONTFACE_VARIANT_SMALL_CAPS
+enum FontFaceVariantType { SP_FONTFACE_VARIANT_NORMAL, SP_FONTFACE_VARIANT_SMALL_CAPS };
+
+enum FontFaceWeightType {
+    SP_FONTFACE_WEIGHT_ALL,
+    SP_FONTFACE_WEIGHT_NORMAL,
+    SP_FONTFACE_WEIGHT_BOLD,
+    SP_FONTFACE_WEIGHT_100,
+    SP_FONTFACE_WEIGHT_200,
+    SP_FONTFACE_WEIGHT_300,
+    SP_FONTFACE_WEIGHT_400,
+    SP_FONTFACE_WEIGHT_500,
+    SP_FONTFACE_WEIGHT_600,
+    SP_FONTFACE_WEIGHT_700,
+    SP_FONTFACE_WEIGHT_800,
+    SP_FONTFACE_WEIGHT_900
 };
 
-enum FontFaceWeightType{
-	SP_FONTFACE_WEIGHT_ALL,
-	SP_FONTFACE_WEIGHT_NORMAL,
-	SP_FONTFACE_WEIGHT_BOLD,
-	SP_FONTFACE_WEIGHT_100,
-	SP_FONTFACE_WEIGHT_200,
-	SP_FONTFACE_WEIGHT_300,
-	SP_FONTFACE_WEIGHT_400,
-	SP_FONTFACE_WEIGHT_500,
-	SP_FONTFACE_WEIGHT_600,
-	SP_FONTFACE_WEIGHT_700,
-	SP_FONTFACE_WEIGHT_800,
-	SP_FONTFACE_WEIGHT_900
+enum FontFaceStretchType {
+    SP_FONTFACE_STRETCH_ALL,
+    SP_FONTFACE_STRETCH_NORMAL,
+    SP_FONTFACE_STRETCH_ULTRA_CONDENSED,
+    SP_FONTFACE_STRETCH_EXTRA_CONDENSED,
+    SP_FONTFACE_STRETCH_CONDENSED,
+    SP_FONTFACE_STRETCH_SEMI_CONDENSED,
+    SP_FONTFACE_STRETCH_SEMI_EXPANDED,
+    SP_FONTFACE_STRETCH_EXPANDED,
+    SP_FONTFACE_STRETCH_EXTRA_EXPANDED,
+    SP_FONTFACE_STRETCH_ULTRA_EXPANDED
 };
 
-enum FontFaceStretchType{
-	SP_FONTFACE_STRETCH_ALL,
-	SP_FONTFACE_STRETCH_NORMAL,
-	SP_FONTFACE_STRETCH_ULTRA_CONDENSED,
-	SP_FONTFACE_STRETCH_EXTRA_CONDENSED,
-	SP_FONTFACE_STRETCH_CONDENSED,
-	SP_FONTFACE_STRETCH_SEMI_CONDENSED,
-	SP_FONTFACE_STRETCH_SEMI_EXPANDED,
-	SP_FONTFACE_STRETCH_EXPANDED,
-	SP_FONTFACE_STRETCH_EXTRA_EXPANDED,
-	SP_FONTFACE_STRETCH_ULTRA_EXPANDED
-};
-
-enum FontFaceUnicodeRangeType{
-	FONTFACE_UNICODERANGE_FIXME_HERE,
+enum FontFaceUnicodeRangeType {
+    FONTFACE_UNICODERANGE_FIXME_HERE,
 };
 
 class SPFontFace final : public SPObject {
 public:
-	SPFontFace();
-	~SPFontFace() override;
+    SPFontFace();
+    ~SPFontFace() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     char* font_family;
@@ -106,17 +103,17 @@ public:
     double overline_thickness;
 
 protected:
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
 
-	void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-	void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
 
-	void set(SPAttr key, const char* value) override;
+    void set(SPAttr key, const char* value) override;
 
-	void update(SPCtx* ctx, unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };
 
 #endif // SEEN_SP_FONTFACE_H

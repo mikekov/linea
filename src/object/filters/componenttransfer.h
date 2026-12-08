@@ -20,21 +20,19 @@ class FilterComponentTransfer;
 } // namespace Filters
 } // namespace Inkscape
 
-class SPFeComponentTransfer final
-    : public SPFilterPrimitive
-{
+class SPFeComponentTransfer final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-	void release() override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
     void modified(unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) override;
-    void remove_child(Inkscape::XML::Node *child) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FECOMPONENTTRANSFER_H_SEEN

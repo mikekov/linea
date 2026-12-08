@@ -15,56 +15,54 @@
 
 #include "sp-object-group.h"
 
-#include "object/sp-object.h"                        // for SPObject, SP_OBJ...
-#include "xml/document.h"                            // for Document
-#include "xml/node.h"                                // for Node
+#include "object/sp-object.h" // for SPObject, SP_OBJ...
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
-SPObjectGroup::SPObjectGroup() : SPObject() {
-}
+SPObjectGroup::SPObjectGroup()
+    : SPObject() {}
 
 SPObjectGroup::~SPObjectGroup() = default;
 
-void SPObjectGroup::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) {
-	SPObject::child_added(child, ref);
+void SPObjectGroup::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+    SPObject::child_added(child, ref);
 
-	this->requestModified(SP_OBJECT_MODIFIED_FLAG);
+    this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
+void SPObjectGroup::remove_child(Inkscape::XML::Node* child) {
+    SPObject::remove_child(child);
 
-void SPObjectGroup::remove_child(Inkscape::XML::Node *child) {
-	SPObject::remove_child(child);
-
-	this->requestModified(SP_OBJECT_MODIFIED_FLAG);
+    this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
+void SPObjectGroup::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref,
+                                  Inkscape::XML::Node* new_ref) {
+    SPObject::order_changed(child, old_ref, new_ref);
 
-void SPObjectGroup::order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_ref, Inkscape::XML::Node *new_ref) {
-	SPObject::order_changed(child, old_ref, new_ref);
-
-	this->requestModified(SP_OBJECT_MODIFIED_FLAG);
+    this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-
-Inkscape::XML::Node *SPObjectGroup::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPObjectGroup::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = xml_doc->createElement("svg:g");
         }
 
-        std::vector<Inkscape::XML::Node *> l;
-        for (auto& child: children) {
-            Inkscape::XML::Node *crepr = child.updateRepr(xml_doc, nullptr, flags);
+        std::vector<Inkscape::XML::Node*> l;
+        for (auto& child : children) {
+            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
             if (crepr) {
                 l.push_back(crepr);
             }
         }
-        for (auto i=l.rbegin();i!=l.rend();++i) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto& child: children) {
+        for (auto& child : children) {
             child.updateRepr(flags);
         }
     }

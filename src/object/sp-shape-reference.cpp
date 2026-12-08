@@ -6,15 +6,15 @@
  */
 
 #include "sp-shape-reference.h"
+
 #include "object/sp-text.h"
 
-SPShapeReference::SPShapeReference(SPObject *obj)
-    : URIReference(obj)
-{
+SPShapeReference::SPShapeReference(SPObject* obj)
+    : URIReference(obj) {
     // The text object can be detached from the document but still be
     // referenced, and its style (who's the owner of the SPShapeReference)
     // can also still be referenced even after the object got destroyed.
-    _owner_release_connection = obj->connectRelease([this](SPObject *text_object) {
+    _owner_release_connection = obj->connectRelease([this](SPObject* text_object) {
         assert(text_object == this->getOwner());
 
         // Fully detach to prevent reconnecting with a shape's modified signal
@@ -32,7 +32,7 @@ SPShapeReference::SPShapeReference(SPObject *obj)
     }
 
     // Listen to the shape's modified event to keep the text layout updated
-    changedSignal().connect([this](SPObject *, SPObject *shape_object) {
+    changedSignal().connect([this](SPObject*, SPObject* shape_object) {
         this->_shape_modified_connection.disconnect();
 
         if (shape_object) {
@@ -42,8 +42,7 @@ SPShapeReference::SPShapeReference(SPObject *obj)
     });
 }
 
-SPShapeReference::~SPShapeReference()
-{ //
+SPShapeReference::~SPShapeReference() { //
     _shape_modified_connection.disconnect();
     _owner_release_connection.disconnect();
 }
@@ -51,9 +50,8 @@ SPShapeReference::~SPShapeReference()
 /**
  * Slot to connect to the shape's modified signal. Requests display update of the text object.
  */
-void SPShapeReference::on_shape_modified(SPObject *shape_object, unsigned flags)
-{
-    auto *text_object = getOwner();
+void SPShapeReference::on_shape_modified(SPObject* shape_object, unsigned flags) {
+    auto* text_object = getOwner();
 
     assert(text_object);
     assert(shape_object == getObject());

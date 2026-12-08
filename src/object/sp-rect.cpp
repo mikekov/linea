@@ -18,33 +18,30 @@
 
 #include "attributes.h"
 #include "document.h"
+#include "path/path-curve.h"
 #include "preferences.h"
 #include "snap-candidate.h"
 #include "snap-preferences.h"
 #include "sp-guide.h"
 #include "style.h"
-
-#include "path/path-curve.h"
 #include "svg/svg.h"
 
 #define noRECT_VERBOSE
 
-//#define OBJECT_TRACE
+// #define OBJECT_TRACE
 
-SPRect::SPRect() : SPShape()
-    ,type(SP_GENERIC_RECT_UNDEFINED) 
-{
-}
+SPRect::SPRect()
+    : SPShape()
+    , type(SP_GENERIC_RECT_UNDEFINED) {}
 
 SPRect::~SPRect() = default;
 
 /*
-* Ellipse and rects are the only SP object who's repr element tag name changes
-* during it's lifetime. During undo and redo these changes can cause
-* the SP object to become unstuck from the repr's true state.
-*/
-void SPRect::tag_name_changed(gchar const* oldname, gchar const* newname)
-{
+ * Ellipse and rects are the only SP object who's repr element tag name changes
+ * during it's lifetime. During undo and redo these changes can cause
+ * the SP object to become unstuck from the repr's true state.
+ */
+void SPRect::tag_name_changed(const gchar* oldname, const gchar* newname) {
     const std::string typeString = newname;
     if (typeString == "svg:rect") {
         type = SP_GENERIC_RECT;
@@ -55,7 +52,7 @@ void SPRect::tag_name_changed(gchar const* oldname, gchar const* newname)
 
 void SPRect::build(SPDocument* doc, Inkscape::XML::Node* repr) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::build" );
+    objectTrace("SPRect::build");
 #endif
 
     SPShape::build(doc, repr);
@@ -68,68 +65,67 @@ void SPRect::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::RY);
 
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::build", false );
+    objectTrace("SPRect::build", false);
 #endif
 }
 
-void SPRect::set(SPAttr key, gchar const *value) {
-
+void SPRect::set(SPAttr key, const gchar* value) {
 #ifdef OBJECT_TRACE
     std::stringstream temp;
-    temp << "SPRect::set: " << sp_attribute_name(key)  << " " << (value?value:"null");
-    objectTrace( temp.str() );
+    temp << "SPRect::set: " << sp_attribute_name(key) << " " << (value ? value : "null");
+    objectTrace(temp.str());
 #endif
 
     /* fixme: We need real error processing some time */
 
     // We must update the SVGLengths immediately or nodes may be misplaced after they are moved.
-    double const w = viewport.width();
-    double const h = viewport.height();
-    double const em = style->font_size.computed;
-    double const ex = em * 0.5;
+    const double w = viewport.width();
+    const double h = viewport.height();
+    const double em = style->font_size.computed;
+    const double ex = em * 0.5;
 
     switch (key) {
         case SPAttr::X:
             this->x.readOrUnset(value);
-            this->x.update( em, ex, w );
+            this->x.update(em, ex, w);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::Y:
             this->y.readOrUnset(value);
-            this->y.update( em, ex, h );
+            this->y.update(em, ex, h);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::WIDTH:
             if (!this->width.read(value) || this->width.value < 0.0) {
-            	this->width.unset();
+                this->width.unset();
             }
-            this->width.update( em, ex, w );
+            this->width.update(em, ex, w);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::HEIGHT:
             if (!this->height.read(value) || this->height.value < 0.0) {
-            	this->height.unset();
+                this->height.unset();
             }
-            this->height.update( em, ex, h );
+            this->height.update(em, ex, h);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::RX:
             if (!this->rx.read(value) || this->rx.value <= 0.0) {
-            	this->rx.unset();
+                this->rx.unset();
             }
-            this->rx.update( em, ex, w );
+            this->rx.update(em, ex, w);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::RY:
             if (!this->ry.read(value) || this->ry.value <= 0.0) {
-            	this->ry.unset();
+                this->ry.unset();
             }
-            this->ry.update( em, ex, h );
+            this->ry.update(em, ex, h);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
@@ -138,23 +134,22 @@ void SPRect::set(SPAttr key, gchar const *value) {
             break;
     }
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::set", false );
+    objectTrace("SPRect::set", false);
 #endif
 }
 
 void SPRect::update(SPCtx* ctx, unsigned int flags) {
-
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::update", true, flags );
+    objectTrace("SPRect::update", true, flags);
 #endif
 
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
-        double const w = ictx->viewport.width();
-        double const h = ictx->viewport.height();
-        double const em = style->font_size.computed;
-        double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+        const double w = ictx->viewport.width();
+        const double h = ictx->viewport.height();
+        const double em = style->font_size.computed;
+        const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
         this->x.update(em, ex, w);
         this->y.update(em, ex, h);
@@ -164,28 +159,26 @@ void SPRect::update(SPCtx* ctx, unsigned int flags) {
         this->ry.update(em, ex, h);
         this->set_shape();
 
-        flags &= ~SP_OBJECT_USER_MODIFIED_FLAG_B; // since we change the description, it's not a "just translation" anymore
+        flags &=
+            ~SP_OBJECT_USER_MODIFIED_FLAG_B; // since we change the description, it's not a "just translation" anymore
     }
 
     SPShape::update(ctx, flags);
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::update", false, flags );
+    objectTrace("SPRect::update", false, flags);
 #endif
 }
 
-Inkscape::XML::Node * SPRect::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
-
+Inkscape::XML::Node* SPRect::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::write", true, flags );
+    objectTrace("SPRect::write", true, flags);
 #endif
     GenericRectType new_type = SP_GENERIC_RECT;
     if (hasPathEffectOnClipOrMaskRecursive(this)) {
         new_type = SP_GENERIC_PATH;
     }
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
-
-        switch ( new_type ) {
-
+        switch (new_type) {
             case SP_GENERIC_RECT:
                 repr = xml_doc->createElement("svg:rect");
                 break;
@@ -214,11 +207,11 @@ Inkscape::XML::Node * SPRect::write(Inkscape::XML::Document *xml_doc, Inkscape::
     repr->setAttributeSvgLength("height", this->height);
 
     if (this->rx._set) {
-    	repr->setAttributeSvgLength("rx", this->rx);
+        repr->setAttributeSvgLength("rx", this->rx);
     }
 
     if (this->ry._set) {
-    	repr->setAttributeSvgLength("ry", this->ry);
+        repr->setAttributeSvgLength("ry", this->ry);
     }
 
     repr->setAttributeSvgLength("x", this->x);
@@ -232,7 +225,7 @@ Inkscape::XML::Node * SPRect::write(Inkscape::XML::Document *xml_doc, Inkscape::
     SPShape::write(xml_doc, repr, flags);
 
 #ifdef OBJECT_TRACE
-    objectTrace( "SPRect::write", false, flags );
+    objectTrace("SPRect::write", false, flags);
 #endif
 
     return repr;
@@ -248,36 +241,27 @@ const char* SPRect::displayName() const {
 
 #define C1 0.554
 
-void SPRect::set_shape()
-{
+void SPRect::set_shape() {
     if (checkBrokenPathEffect()) {
         return;
     }
     if ((this->height.computed < 1e-18) || (this->width.computed < 1e-18)) {
-    	this->setCurveInsync(nullptr);
-    	this->setCurveBeforeLPE(nullptr);
+        this->setCurveInsync(nullptr);
+        this->setCurveBeforeLPE(nullptr);
         return;
     }
 
     Geom::Path c;
 
-    double const x = this->x.computed;
-    double const y = this->y.computed;
-    double const w = this->width.computed;
-    double const h = this->height.computed;
-    double const w2 = w / 2;
-    double const h2 = h / 2;
-    double const rx = std::min(( this->rx._set
-                                 ? this->rx.computed
-                                 : ( this->ry._set
-                                     ? this->ry.computed
-                                     : 0.0 ) ),
+    const double x = this->x.computed;
+    const double y = this->y.computed;
+    const double w = this->width.computed;
+    const double h = this->height.computed;
+    const double w2 = w / 2;
+    const double h2 = h / 2;
+    const double rx = std::min((this->rx._set ? this->rx.computed : (this->ry._set ? this->ry.computed : 0.0)),
                                .5 * this->width.computed);
-    double const ry = std::min(( this->ry._set
-                                 ? this->ry.computed
-                                 : ( this->rx._set
-                                     ? this->rx.computed
-                                     : 0.0 ) ),
+    const double ry = std::min((this->ry._set ? this->ry.computed : (this->rx._set ? this->rx.computed : 0.0)),
                                .5 * this->height.computed);
     /* TODO: Handle negative rx or ry as per
      * http://www.w3.org/TR/SVG11/shapes.html#RectElementRXAttribute once Inkscape has proper error
@@ -294,25 +278,29 @@ void SPRect::set_shape()
             c.appendNew<Geom::LineSegment>(Geom::Point{x + w - rx, y});
         }
 
-        c.appendNew<Geom::CubicBezier>(Geom::Point{x + w - rx * (1 - C1), y}, Geom::Point{x + w, y + ry * (1 - C1)}, Geom::Point{x + w, y + ry});
+        c.appendNew<Geom::CubicBezier>(Geom::Point{x + w - rx * (1 - C1), y}, Geom::Point{x + w, y + ry * (1 - C1)},
+                                       Geom::Point{x + w, y + ry});
 
         if (ry < h2) {
             c.appendNew<Geom::LineSegment>(Geom::Point{x + w, y + h - ry});
         }
 
-        c.appendNew<Geom::CubicBezier>(Geom::Point{x + w, y + h - ry * (1 - C1)}, Geom::Point{x + w - rx * (1 - C1), y + h}, Geom::Point{x + w - rx, y + h});
+        c.appendNew<Geom::CubicBezier>(Geom::Point{x + w, y + h - ry * (1 - C1)},
+                                       Geom::Point{x + w - rx * (1 - C1), y + h}, Geom::Point{x + w - rx, y + h});
 
         if (rx < w2) {
             c.appendNew<Geom::LineSegment>(Geom::Point{x + rx, y + h});
         }
 
-        c.appendNew<Geom::CubicBezier>(Geom::Point{x + rx * (1 - C1), y + h}, Geom::Point{x, y + h - ry * (1 - C1)}, Geom::Point{x, y + h - ry});
+        c.appendNew<Geom::CubicBezier>(Geom::Point{x + rx * (1 - C1), y + h}, Geom::Point{x, y + h - ry * (1 - C1)},
+                                       Geom::Point{x, y + h - ry});
 
         if (ry < h2) {
             c.appendNew<Geom::LineSegment>(Geom::Point{x, y + ry});
         }
 
-        c.appendNew<Geom::CubicBezier>(Geom::Point{x, y + ry * (1 - C1)}, Geom::Point{x + rx * (1 - C1), y}, Geom::Point{x + rx, y});
+        c.appendNew<Geom::CubicBezier>(Geom::Point{x, y + ry * (1 - C1)}, Geom::Point{x + rx * (1 - C1), y},
+                                       Geom::Point{x + rx, y});
         c.close();
     } else {
         c = Geom::Path{Geom::Rect::from_xywh(x, y, w, h)};
@@ -321,8 +309,7 @@ void SPRect::set_shape()
     prepareShapeForLPE(std::move(c));
 }
 
-bool SPRect::set_rect_path_attribute(Inkscape::XML::Node *repr)
-{
+bool SPRect::set_rect_path_attribute(Inkscape::XML::Node* repr) {
     // Make sure our pathvector is up to date.
     this->set_shape();
 
@@ -335,8 +322,7 @@ bool SPRect::set_rect_path_attribute(Inkscape::XML::Node *repr)
     return true;
 }
 
-void SPRect::modified(guint flags)
-{
+void SPRect::modified(guint flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         this->set_shape();
     }
@@ -359,7 +345,7 @@ void SPRect::setRx(bool set, gdouble value) {
     this->rx._set = set;
 
     if (set) {
-    	this->rx = value;
+        this->rx = value;
     }
 
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
@@ -369,7 +355,7 @@ void SPRect::setRy(bool set, gdouble value) {
     this->ry._set = set;
 
     if (set) {
-    	this->ry = value;
+        this->ry = value;
     }
 
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
@@ -382,7 +368,7 @@ void SPRect::update_patheffect(bool write) {
     SPShape::update_patheffect(write);
 }
 
-Geom::Affine SPRect::set_transform(Geom::Affine const& xform) {
+Geom::Affine SPRect::set_transform(const Geom::Affine& xform) {
     if (pathEffectsEnabled() && !optimizeTransforms()) {
         return xform;
     }
@@ -392,8 +378,8 @@ Geom::Affine SPRect::set_transform(Geom::Affine const& xform) {
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
     Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    gdouble const sw = hypot(ret[0], ret[1]);
-    gdouble const sh = hypot(ret[2], ret[3]);
+    const gdouble sw = hypot(ret[0], ret[1]);
+    const gdouble sh = hypot(ret[2], ret[3]);
 
     if (sw > 1e-9) {
         ret[0] /= sw;
@@ -412,15 +398,15 @@ Geom::Affine SPRect::set_transform(Geom::Affine const& xform) {
     }
 
     /* Preserve units */
-    this->width.scale( sw );
-    this->height.scale( sh );
+    this->width.scale(sw);
+    this->height.scale(sh);
 
     if (this->rx._set) {
-    	this->rx.scale( sw );
+        this->rx.scale(sw);
     }
 
     if (this->ry._set) {
-    	this->ry.scale( sh );
+        this->ry.scale(sh);
     }
 
     /* Find start in item coords */
@@ -442,7 +428,6 @@ Geom::Affine SPRect::set_transform(Geom::Affine const& xform) {
     return ret;
 }
 
-
 /**
 Returns the ratio in which the vector from p0 to p1 is stretched by transform
  */
@@ -458,10 +443,8 @@ void SPRect::setVisibleRx(gdouble rx) {
     if (rx == 0) {
         this->rx.unset();
     } else {
-    	this->rx = rx / SPRect::vectorStretch(
-            Geom::Point(this->x.computed + 1, this->y.computed),
-            Geom::Point(this->x.computed, this->y.computed),
-            this->i2doc_affine());
+        this->rx = rx / SPRect::vectorStretch(Geom::Point(this->x.computed + 1, this->y.computed),
+                                              Geom::Point(this->x.computed, this->y.computed), this->i2doc_affine());
     }
 
     this->updateRepr();
@@ -469,12 +452,10 @@ void SPRect::setVisibleRx(gdouble rx) {
 
 void SPRect::setVisibleRy(gdouble ry) {
     if (ry == 0) {
-    	this->ry.unset();
+        this->ry.unset();
     } else {
-    	this->ry = ry / SPRect::vectorStretch(
-            Geom::Point(this->x.computed, this->y.computed + 1),
-            Geom::Point(this->x.computed, this->y.computed),
-            this->i2doc_affine());
+        this->ry = ry / SPRect::vectorStretch(Geom::Point(this->x.computed, this->y.computed + 1),
+                                              Geom::Point(this->x.computed, this->y.computed), this->i2doc_affine());
     }
 
     this->updateRepr();
@@ -485,10 +466,9 @@ gdouble SPRect::getVisibleRx() const {
         return 0;
     }
 
-    return this->rx.computed * SPRect::vectorStretch(
-        Geom::Point(this->x.computed + 1, this->y.computed),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    return this->rx.computed * SPRect::vectorStretch(Geom::Point(this->x.computed + 1, this->y.computed),
+                                                     Geom::Point(this->x.computed, this->y.computed),
+                                                     this->i2doc_affine());
 }
 
 gdouble SPRect::getVisibleRy() const {
@@ -496,10 +476,9 @@ gdouble SPRect::getVisibleRy() const {
         return 0;
     }
 
-    return this->ry.computed * SPRect::vectorStretch(
-        Geom::Point(this->x.computed, this->y.computed + 1),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    return this->ry.computed * SPRect::vectorStretch(Geom::Point(this->x.computed, this->y.computed + 1),
+                                                     Geom::Point(this->x.computed, this->y.computed),
+                                                     this->i2doc_affine());
 }
 
 Geom::Rect SPRect::getRect() const {
@@ -535,8 +514,8 @@ void SPRect::compensateRxRy(Geom::Affine xform) {
         this->rx = r / eX;
         this->ry = r / eY;
     } else {
-    	this->rx = this->rx.computed / eX;
-    	this->ry = this->ry.computed / eY;
+        this->rx = this->rx.computed / eX;
+        this->ry = this->ry.computed / eY;
     }
 
     // Note that a radius may end up larger than half-side if the rect is scaled down;
@@ -545,21 +524,18 @@ void SPRect::compensateRxRy(Geom::Affine xform) {
 }
 
 void SPRect::setVisibleWidth(gdouble width) {
-    this->width = width / SPRect::vectorStretch(
-        Geom::Point(this->x.computed + 1, this->y.computed),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    this->width = width / SPRect::vectorStretch(Geom::Point(this->x.computed + 1, this->y.computed),
+                                                Geom::Point(this->x.computed, this->y.computed), this->i2doc_affine());
 
     this->updateRepr();
 }
 
 void SPRect::setVisibleHeight(gdouble height) {
-    this->height = height / SPRect::vectorStretch(
-        Geom::Point(this->x.computed, this->y.computed + 1),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    this->height =
+        height / SPRect::vectorStretch(Geom::Point(this->x.computed, this->y.computed + 1),
+                                       Geom::Point(this->x.computed, this->y.computed), this->i2doc_affine());
 
-	this->updateRepr();
+    this->updateRepr();
 }
 
 gdouble SPRect::getVisibleWidth() const {
@@ -567,10 +543,9 @@ gdouble SPRect::getVisibleWidth() const {
         return 0;
     }
 
-    return this->width.computed * SPRect::vectorStretch(
-        Geom::Point(this->x.computed + 1, this->y.computed),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    return this->width.computed * SPRect::vectorStretch(Geom::Point(this->x.computed + 1, this->y.computed),
+                                                        Geom::Point(this->x.computed, this->y.computed),
+                                                        this->i2doc_affine());
 }
 
 gdouble SPRect::getVisibleHeight() const {
@@ -578,13 +553,13 @@ gdouble SPRect::getVisibleHeight() const {
         return 0;
     }
 
-    return this->height.computed * SPRect::vectorStretch(
-        Geom::Point(this->x.computed, this->y.computed + 1),
-        Geom::Point(this->x.computed, this->y.computed),
-        this->i2doc_affine());
+    return this->height.computed * SPRect::vectorStretch(Geom::Point(this->x.computed, this->y.computed + 1),
+                                                         Geom::Point(this->x.computed, this->y.computed),
+                                                         this->i2doc_affine());
 }
 
-void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const {
+void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                        const Inkscape::SnapPreferences* snapprefs) const {
     /* This method overrides sp_shape_snappoints, which is the default for any shape. The default method
     returns all eight points along the path of a rounded rectangle, but not the real corners. Snapping
     the startpoint and endpoint of each rounded corner is not very useful and really confusing. Instead
@@ -592,11 +567,12 @@ void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::
     but it should be noted that this might be confusing in some cases with relatively large radii. With
     small radii though the user will easily understand which point is snapping. */
 
-    Geom::Affine const i2dt (this->i2dt_affine ());
+    const Geom::Affine i2dt(this->i2dt_affine());
 
     Geom::Point p0 = Geom::Point(this->x.computed, this->y.computed) * i2dt;
     Geom::Point p1 = Geom::Point(this->x.computed, this->y.computed + this->height.computed) * i2dt;
-    Geom::Point p2 = Geom::Point(this->x.computed + this->width.computed, this->y.computed + this->height.computed) * i2dt;
+    Geom::Point p2 =
+        Geom::Point(this->x.computed + this->width.computed, this->y.computed + this->height.computed) * i2dt;
     Geom::Point p3 = Geom::Point(this->x.computed + this->width.computed, this->y.computed) * i2dt;
 
     if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_RECT_CORNER)) {
@@ -607,33 +583,34 @@ void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::
     }
 
     if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_LINE_MIDPOINT)) {
-        p.emplace_back((p0 + p1)/2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p1 + p2)/2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p2 + p3)/2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p3 + p0)/2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p0 + p1) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p1 + p2) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p2 + p3) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p3 + p0) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
     }
 
     if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
-        p.emplace_back((p0 + p2)/2, Inkscape::SNAPSOURCE_OBJECT_MIDPOINT, Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+        p.emplace_back((p0 + p2) / 2, Inkscape::SNAPSOURCE_OBJECT_MIDPOINT, Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
     }
 }
 
 void SPRect::convert_to_guides() const {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     if (!prefs->getBool("/tools/shapes/rect/convertguides", true)) {
-    	// Use bounding box instead of edges
-    	SPShape::convert_to_guides();
+        // Use bounding box instead of edges
+        SPShape::convert_to_guides();
         return;
     }
 
-    std::list<std::pair<Geom::Point, Geom::Point> > pts;
+    std::list<std::pair<Geom::Point, Geom::Point>> pts;
 
-    Geom::Affine const i2dt(this->i2dt_affine());
+    const Geom::Affine i2dt(this->i2dt_affine());
 
     Geom::Point A1(Geom::Point(this->x.computed, this->y.computed) * i2dt);
     Geom::Point A2(Geom::Point(this->x.computed, this->y.computed + this->height.computed) * i2dt);
-    Geom::Point A3(Geom::Point(this->x.computed + this->width.computed, this->y.computed + this->height.computed) * i2dt);
+    Geom::Point A3(Geom::Point(this->x.computed + this->width.computed, this->y.computed + this->height.computed) *
+                   i2dt);
     Geom::Point A4(Geom::Point(this->x.computed + this->width.computed, this->y.computed) * i2dt);
 
     pts.emplace_back(A1, A2);

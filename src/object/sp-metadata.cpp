@@ -14,38 +14,38 @@
 
 #include <regex>
 
-#include "xml/node-iterators.h"
 #include "document.h"
-
 #include "sp-item-group.h"
 #include "sp-root.h"
+#include "xml/node-iterators.h"
 
 #define noDEBUG_METADATA
 #ifdef DEBUG_METADATA
-# define debug(f, a...) { g_print("%s(%d) %s:", \
-                                  __FILE__,__LINE__,__FUNCTION__); \
-                          g_print(f, ## a); \
-                          g_print("\n"); \
-                        }
+#define debug(f, a...)                                           \
+    {                                                            \
+        g_print("%s(%d) %s:", __FILE__, __LINE__, __FUNCTION__); \
+        g_print(f, ##a);                                         \
+        g_print("\n");                                           \
+    }
 #else
-# define debug(f, a...) /**/
+#define debug(f, a...) /**/
 #endif
 
 /* Metadata base class */
 
-SPMetadata::SPMetadata() : SPObject() {
-}
+SPMetadata::SPMetadata()
+    : SPObject() {}
 
 SPMetadata::~SPMetadata() = default;
 
 namespace {
 
-void strip_ids_recursively(Inkscape::XML::Node *node) {
+void strip_ids_recursively(Inkscape::XML::Node* node) {
     using Inkscape::XML::NodeSiblingIterator;
-    if ( node->type() == Inkscape::XML::NodeType::ELEMENT_NODE ) {
+    if (node->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
         node->removeAttribute("id");
     }
-    for ( NodeSiblingIterator iter=node->firstChild() ; iter ; ++iter ) {
+    for (NodeSiblingIterator iter = node->firstChild(); iter; ++iter) {
         strip_ids_recursively(iter);
     }
 }
@@ -53,9 +53,8 @@ void strip_ids_recursively(Inkscape::XML::Node *node) {
 /**
  * Return true if the given metadata belongs to a CorelDraw layer.
  */
-bool is_corel_layer_metadata(SPMetadata const &metadata)
-{
-    char const *id = metadata.getId();
+bool is_corel_layer_metadata(const SPMetadata& metadata) {
+    const char* id = metadata.getId();
     return id &&                                  //
            g_str_has_prefix(id, "CorelCorpID") && //
            g_str_has_suffix(id, "Corel-Layer");
@@ -64,28 +63,26 @@ bool is_corel_layer_metadata(SPMetadata const &metadata)
 /**
  * Get the label of a CorelDraw layer.
  */
-std::string corel_layer_get_label(SPGroup const &layer)
-{
-    char const *id = layer.getId();
+std::string corel_layer_get_label(const SPGroup& layer) {
+    const char* id = layer.getId();
     if (id) {
         return std::regex_replace(id, std::regex("_x0020_"), " ");
     }
     return "<unnamed-corel-layer>";
 }
-}
-
+} // namespace
 
 void SPMetadata::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     using Inkscape::XML::NodeSiblingIterator;
 
-    debug("0x%08x",(unsigned int)this);
+    debug("0x%08x", (unsigned int)this);
 
     /* clean up our mess from earlier versions; elements under rdf:RDF should not
      * have id= attributes... */
-    static GQuark const rdf_root_name = g_quark_from_static_string("rdf:RDF");
+    static const GQuark rdf_root_name = g_quark_from_static_string("rdf:RDF");
 
-    for ( NodeSiblingIterator iter=repr->firstChild() ; iter ; ++iter ) {
-        if ( (GQuark)iter->code() == rdf_root_name ) {
+    for (NodeSiblingIterator iter = repr->firstChild(); iter; ++iter) {
+        if ((GQuark)iter->code() == rdf_root_name) {
             strip_ids_recursively(iter);
         }
     }
@@ -94,7 +91,7 @@ void SPMetadata::build(SPDocument* doc, Inkscape::XML::Node* repr) {
 }
 
 void SPMetadata::release() {
-    debug("0x%08x",(unsigned int)this);
+    debug("0x%08x", (unsigned int)this);
 
     // handle ourself
 
@@ -102,20 +99,17 @@ void SPMetadata::release() {
 }
 
 void SPMetadata::set(SPAttr key, const gchar* value) {
-    debug("0x%08x %s(%u): '%s'",(unsigned int)this,
-          sp_attribute_name(key),key,value);
+    debug("0x%08x %s(%u): '%s'", (unsigned int)this, sp_attribute_name(key), key, value);
 
     // see if any parents need this value
     SPObject::set(key, value);
 }
 
 void SPMetadata::update(SPCtx* /*ctx*/, unsigned int flags) {
-    debug("0x%08x",(unsigned int)this);
-    //auto metadata = cast<SPMetadata>(object);
+    debug("0x%08x", (unsigned int)this);
+    // auto metadata = cast<SPMetadata>(object);
 
-    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
-                 SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-
+    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         /* do something? */
 
         // Detect CorelDraw layers
@@ -130,13 +124,13 @@ void SPMetadata::update(SPCtx* /*ctx*/, unsigned int flags) {
         }
     }
 
-//    SPObject::onUpdate(ctx, flags);
+    //    SPObject::onUpdate(ctx, flags);
 }
 
 Inkscape::XML::Node* SPMetadata::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
-    debug("0x%08x",(unsigned int)this);
+    debug("0x%08x", (unsigned int)this);
 
-    if ( repr != this->getRepr() ) {
+    if (repr != this->getRepr()) {
         if (repr) {
             repr->mergeFrom(this->getRepr(), "id");
         } else {
@@ -152,15 +146,13 @@ Inkscape::XML::Node* SPMetadata::write(Inkscape::XML::Document* doc, Inkscape::X
 /**
  * Retrieves the metadata object associated with a document.
  */
-SPMetadata *sp_document_metadata(SPDocument *document)
-{
-    SPObject *nv;
+SPMetadata* sp_document_metadata(SPDocument* document) {
+    SPObject* nv;
 
-    g_return_val_if_fail (document != nullptr, NULL);
+    g_return_val_if_fail(document != nullptr, NULL);
 
-    nv = sp_item_group_get_child_by_name( document->getRoot(), nullptr,
-                                        "metadata");
-    g_assert (nv != nullptr);
+    nv = sp_item_group_get_child_by_name(document->getRoot(), nullptr, "metadata");
+    g_assert(nv != nullptr);
 
-    return (SPMetadata *)nv;
+    return (SPMetadata*)nv;
 }

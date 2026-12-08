@@ -14,16 +14,17 @@
 
 class SPPolyLine final : public SPShape {
 public:
-	SPPolyLine();
-	~SPPolyLine() override;
+    SPPolyLine();
+    ~SPPolyLine() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 
-        const char* typeName() const override;
-	char* description() const override;
+    const char* typeName() const override;
+    char* description() const override;
 };
 
 #endif // SEEN_SP_POLYLINE_H

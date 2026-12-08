@@ -7,17 +7,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <optional>
 #include <string>
 #include <unordered_map>
-#include <optional>
 
-class SlotResolver final
-{
+class SlotResolver final {
 public:
-    int read(std::optional<std::string> const &name) const;
-    int read(std::string const &name) const;
-    int write(std::optional<std::string> const &name);
-    int write(std::string const &name);
+    int read(const std::optional<std::string>& name) const;
+    int read(const std::string& name) const;
+    int write(const std::optional<std::string>& name);
+    int write(const std::string& name);
 
 private:
     std::unordered_map<std::string, int> map;

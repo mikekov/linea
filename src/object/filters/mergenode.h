@@ -18,25 +18,24 @@
 
 #include <optional>
 #include <string>
-#include "object/sp-object.h"
+
 #include "display/nr-filter-types.h"
+#include "object/sp-object.h"
 
 class SlotResolver;
 
-class SPFeMergeNode final
-    : public SPObject
-{
+class SPFeMergeNode final : public SPObject {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     int get_in() const { return in_slot; }
 
     void invalidate_parent_slots();
-    void resolve_slots(SlotResolver const &);
+    void resolve_slots(const SlotResolver&);
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
 
 private:
     std::optional<std::string> in_name;

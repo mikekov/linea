@@ -9,19 +9,19 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cairo.h>
-
 #include "sp-solid-color.h"
 
+#include <cairo.h>
+
 #include "attributes.h"
-#include "style.h"
 #include "display/drawing-paintserver.h"
+#include "style.h"
 
 /*
  * Solid Color
  */
-SPSolidColor::SPSolidColor() : SPPaintServer() {
-}
+SPSolidColor::SPSolidColor()
+    : SPPaintServer() {}
 
 SPSolidColor::~SPSolidColor() = default;
 
@@ -38,7 +38,6 @@ void SPSolidColor::build(SPDocument* doc, Inkscape::XML::Node* repr) {
  */
 
 void SPSolidColor::set(SPAttr key, const gchar* value) {
-
     if (SP_ATTRIBUTE_IS_CSS(key)) {
         style->clear(key);
         this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
@@ -47,8 +46,7 @@ void SPSolidColor::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPSolidColor::update(SPCtx *ctx, guint flags)
-{
+void SPSolidColor::update(SPCtx* ctx, guint flags) {
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         style->readFromObject(this);
     }
@@ -70,7 +68,6 @@ Inkscape::XML::Node* SPSolidColor::write(Inkscape::XML::Document* xml_doc, Inksc
     return repr;
 }
 
-Inkscape::Colors::Color const SPSolidColor::getSolidColor() const
-{
+const Inkscape::Colors::Color SPSolidColor::getSolidColor() const {
     return style->solid_color.getColor().withOpacity(style->solid_opacity.as_double());
 }

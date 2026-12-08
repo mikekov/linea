@@ -25,8 +25,7 @@ namespace Inkscape {
 
 ColorProfile::~ColorProfile() = default;
 
-void ColorProfile::release()
-{
+void ColorProfile::release() {
     // Unregister ourselves
     if (this->document) {
         this->document->removeResource("iccprofile", this);
@@ -38,8 +37,7 @@ void ColorProfile::release()
 /**
  * Callback: set attributes from associated repr.
  */
-void ColorProfile::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void ColorProfile::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_HREF);
@@ -56,8 +54,7 @@ void ColorProfile::build(SPDocument *document, Inkscape::XML::Node *repr)
 /**
  * Callback: set attribute.
  */
-void ColorProfile::set(SPAttr key, gchar const *value)
-{
+void ColorProfile::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::XLINK_HREF:
             // Href is the filename or the data of the icc profile itself and is used before local
@@ -86,7 +83,7 @@ void ColorProfile::set(SPAttr key, gchar const *value)
             // color CMS system and not here.
             _intent = Colors::RenderingIntent::UNKNOWN;
             if (value) {
-                for (auto &pair : Colors::intentIds) {
+                for (auto& pair : Colors::intentIds) {
                     if (pair.second == value) {
                         _intent = pair.first;
                         break;
@@ -104,8 +101,7 @@ void ColorProfile::set(SPAttr key, gchar const *value)
 /**
  * Callback: write attributes to associated repr.
  */
-Inkscape::XML::Node *ColorProfile::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* ColorProfile::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:color-profile");
     }
@@ -128,14 +124,13 @@ Inkscape::XML::Node *ColorProfile::write(Inkscape::XML::Document *xml_doc, Inksc
  * Return the profile data, if any. Returns empty string if none
  * is available.
  */
-std::string ColorProfile::getProfileData() const
-{
+std::string ColorProfile::getProfileData() const {
     // Note: The returned data could be Megabytes in length, but we're
     // copying the data. We should find a way to pass the const string back
     if (_uri) {
         try {
             return _uri->getContents();
-        } catch (const Gio::Error &e) {
+        } catch (const Gio::Error& e) {
             g_warning("Couldn't get color profile: %s", e.what());
         }
     }
@@ -145,8 +140,7 @@ std::string ColorProfile::getProfileData() const
 /**
  * Set the rendering intent for this color profile.
  */
-void ColorProfile::setRenderingIntent(Colors::RenderingIntent intent)
-{
+void ColorProfile::setRenderingIntent(Colors::RenderingIntent intent) {
     setAttribute("rendering-intent", Colors::intentIds[intent]);
 }
 
@@ -164,10 +158,9 @@ void ColorProfile::setRenderingIntent(Colors::RenderingIntent intent)
  *   - LOCAL_ID  - The profile's unique id will be stored, no href will be added.
  * @args intent  - Optional, The rendering intent to store in this profile.
  */
-ColorProfile *ColorProfile::createFromProfile(SPDocument *doc, Colors::CMS::Profile const &profile,
-                                              std::string const &name, ColorProfileStorage storage,
-                                              std::optional<Colors::RenderingIntent> intent)
-{
+ColorProfile* ColorProfile::createFromProfile(SPDocument* doc, const Colors::CMS::Profile& profile,
+                                              const std::string& name, ColorProfileStorage storage,
+                                              std::optional<Colors::RenderingIntent> intent) {
     if (name.empty()) {
         g_error("Refusing to create a color profile with an empty name!");
         return nullptr;

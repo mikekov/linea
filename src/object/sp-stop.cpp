@@ -15,14 +15,15 @@
  */
 
 #include "sp-stop.h"
-#include "style.h"
 
 #include "attributes.h"
 #include "streq.h"
-#include "svg/svg.h"
+#include "style.h"
 #include "svg/css-ostringstream.h"
+#include "svg/svg.h"
 
-SPStop::SPStop() : SPObject() {
+SPStop::SPStop()
+    : SPObject() {
     this->offset = 0.0;
 }
 
@@ -66,8 +67,7 @@ void SPStop::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPStop::modified(guint flags)
-{
+void SPStop::modified(guint flags) {
     if (parent && !(flags & SP_OBJECT_PARENT_MODIFIED_FLAG)) {
         parent->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
     }
@@ -96,7 +96,7 @@ Inkscape::XML::Node* SPStop::write(Inkscape::XML::Document* xml_doc, Inkscape::X
 
 // A stop might have some non-stop siblings
 SPStop* SPStop::getNextStop() {
-    SPStop *result = nullptr;
+    SPStop* result = nullptr;
 
     for (SPObject* obj = getNext(); obj && !result; obj = obj->getNext()) {
         if (is<SPStop>(obj)) {
@@ -108,7 +108,7 @@ SPStop* SPStop::getNextStop() {
 }
 
 SPStop* SPStop::getPrevStop() {
-    SPStop *result = nullptr;
+    SPStop* result = nullptr;
 
     for (SPObject* obj = getPrev(); obj; obj = obj->getPrev()) {
         // The closest previous SPObject that is an SPStop *should* be ourself.
@@ -127,10 +127,10 @@ SPStop* SPStop::getPrevStop() {
     return result;
 }
 
-Inkscape::Colors::Color SPStop::getColor() const
-{
+Inkscape::Colors::Color SPStop::getColor() const {
     // Copy color from the right place
-    Inkscape::Colors::Color color = style->stop_color.currentcolor ? style->color.getColor() : style->stop_color.getColor();
+    Inkscape::Colors::Color color =
+        style->stop_color.currentcolor ? style->color.getColor() : style->stop_color.getColor();
     // Bundle stop opacity into the color
     color.addOpacity(style->stop_opacity.as_double());
     return color;
@@ -139,17 +139,15 @@ Inkscape::Colors::Color SPStop::getColor() const
 /**
  * Sets the stop color and stop opacity in the style attribute.
  */
-void SPStop::setColor(Inkscape::Colors::Color const &color)
-{
+void SPStop::setColor(const Inkscape::Colors::Color& color) {
     setColorRepr(getRepr(), color);
 }
 
 /**
  * Set the color and opacity directly into the given xml repr.
  */
-void SPStop::setColorRepr(Inkscape::XML::Node *node, Inkscape::Colors::Color const &color)
-{
+void SPStop::setColorRepr(Inkscape::XML::Node* node, const Inkscape::Colors::Color& color) {
     Inkscape::CSSOStringStream os;
-    os << "stop-color:" << sp_color_to_css(color) << ";stop-opacity:" << color.getOpacity() <<";";
+    os << "stop-color:" << sp_color_to_css(color) << ";stop-opacity:" << color.getOpacity() << ";";
     node->setAttribute("style", os.str());
 }

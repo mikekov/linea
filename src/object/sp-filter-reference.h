@@ -10,23 +10,23 @@
 #ifndef SEEN_SP_FILTER_REFERENCE_H
 #define SEEN_SP_FILTER_REFERENCE_H
 
-#include "uri-references.h"
 #include "sp-filter.h" // Required for the static_cast.
+#include "uri-references.h"
 
 class SPObject;
 class SPDocument;
 
 class SPFilterReference : public Inkscape::URIReference {
 public:
-    SPFilterReference(SPObject *obj) : URIReference(obj) {}
-    SPFilterReference(SPDocument *doc) : URIReference(doc) {}
+    SPFilterReference(SPObject* obj)
+        : URIReference(obj) {}
+    SPFilterReference(SPDocument* doc)
+        : URIReference(doc) {}
 
-    SPFilter *getObject() const {
-        return static_cast<SPFilter *>(URIReference::getObject());
-    }
+    SPFilter* getObject() const { return static_cast<SPFilter*>(URIReference::getObject()); }
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 #endif /* !SEEN_SP_FILTER_REFERENCE_H */

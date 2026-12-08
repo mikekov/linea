@@ -16,33 +16,34 @@
 
 #include "sp-root.h"
 
-#include <2geom/affine.h>                            // for identity, Affine
-#include "attributes.h"                              // for SPAttr
-#include "display/drawing-group.h"                   // for DrawingGroup
-#include "display/drawing-item-ptr.h"                // for DrawingItemPtr
-#include "document.h"                                // for SPDocument
-#include "inkscape-version.h"
-#include "print.h"                                   // for SPPrintContext
-#include <2geom/rect.h>                              // for Rect
-#include "sp-defs.h"                                 // for SPDefs
-#include "sp-namedview.h"                            // for SPNamedView
-#include "sp-use.h"                                  // for SPUse
-#include "sp-item-group.h"                           // for SPGroup
-#include "sp-item.h"                                 // for SPItemCtx, SPIte...
-#include "sp-object.h"                               // for SP_OBJECT_VIEWPO...
-#include "viewbox.h"                                 // for SPViewBox
+#include <2geom/affine.h> // for identity, Affine
+#include <2geom/rect.h>   // for Rect
 
-#include "svg/svg-length.h"                          // for SVGLength
-#include "svg/svg.h"                                 // for sp_svg_length_wr...
-#include "util/units.h"                              // for Quantity
-#include "xml/document.h"                            // for Document
+#include "attributes.h"               // for SPAttr
+#include "display/drawing-group.h"    // for DrawingGroup
+#include "display/drawing-item-ptr.h" // for DrawingItemPtr
+#include "document.h"                 // for SPDocument
+#include "inkscape-version.h"
+#include "print.h"          // for SPPrintContext
+#include "sp-defs.h"        // for SPDefs
+#include "sp-item-group.h"  // for SPGroup
+#include "sp-item.h"        // for SPItemCtx, SPIte...
+#include "sp-namedview.h"   // for SPNamedView
+#include "sp-object.h"      // for SP_OBJECT_VIEWPO...
+#include "sp-use.h"         // for SPUse
+#include "svg/svg-length.h" // for SVGLength
+#include "svg/svg.h"        // for sp_svg_length_wr...
+#include "util/units.h"     // for Quantity
+#include "viewbox.h"        // for SPViewBox
+#include "xml/document.h"   // for Document
 
 namespace Inkscape {
 class Drawing;
 } // namespace Inkscape
 
-SPRoot::SPRoot() : SPGroup(), SPViewBox()
-{
+SPRoot::SPRoot()
+    : SPGroup()
+    , SPViewBox() {
     this->onload = nullptr;
 
     this->unset_x_and_y();
@@ -52,18 +53,15 @@ SPRoot::SPRoot() : SPGroup(), SPViewBox()
     this->defs = nullptr;
 }
 
-SPRoot::~SPRoot()
-= default;
+SPRoot::~SPRoot() = default;
 
-void SPRoot::unset_x_and_y()
-{
+void SPRoot::unset_x_and_y() {
     this->x.unset(SVGLength::PERCENT, 0.0, 0.0); // Ignored for root SVG element
     this->y.unset(SVGLength::PERCENT, 0.0, 0.0);
 }
 
-void SPRoot::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-    //XML Tree being used directly here while it shouldn't be.
+void SPRoot::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    // XML Tree being used directly here while it shouldn't be.
     if (!this->getRepr()->attribute("version")) {
         repr->setAttribute("version", SVG_VERSION);
     }
@@ -82,7 +80,7 @@ void SPRoot::build(SPDocument *document, Inkscape::XML::Node *repr)
     SPGroup::build(document, repr);
 
     // Search for first <defs> node
-    for (auto& o: children) {
+    for (auto& o : children) {
         if (is<SPDefs>(&o)) {
             this->defs = cast<SPDefs>(&o);
             break;
@@ -93,101 +91,97 @@ void SPRoot::build(SPDocument *document, Inkscape::XML::Node *repr)
     this->transform = Geom::identity();
 }
 
-void SPRoot::release()
-{
+void SPRoot::release() {
     this->defs = nullptr;
 
     SPGroup::release();
 }
 
-
-void SPRoot::set(SPAttr key, const gchar *value)
-{
+void SPRoot::set(SPAttr key, const gchar* value) {
     switch (key) {
-    case SPAttr::VERSION:
-        if (auto version = Inkscape::Version::from_string(value)) {
-            svg_version = *version;
-        } else {
-            svg_version = *Inkscape::Version::from_string(SVG_VERSION);
-        }
-        break;
+        case SPAttr::VERSION:
+            if (auto version = Inkscape::Version::from_string(value)) {
+                svg_version = *version;
+            } else {
+                svg_version = *Inkscape::Version::from_string(SVG_VERSION);
+            }
+            break;
 
-    case SPAttr::INKSCAPE_VERSION:
-        if (auto version = Inkscape::Version::from_string(value)) {
-            inkscape_version = *version;
-        }
-        break;
+        case SPAttr::INKSCAPE_VERSION:
+            if (auto version = Inkscape::Version::from_string(value)) {
+                inkscape_version = *version;
+            }
+            break;
 
-    case SPAttr::X:
-        /* Valid for non-root SVG elements; ex, em not handled correctly. */
-        if (!this->x.read(value)) {
-            this->x.unset(SVGLength::PERCENT, 0.0, 0.0);
-        }
-        root_x = x;
+        case SPAttr::X:
+            /* Valid for non-root SVG elements; ex, em not handled correctly. */
+            if (!this->x.read(value)) {
+                this->x.unset(SVGLength::PERCENT, 0.0, 0.0);
+            }
+            root_x = x;
 
-        /* fixme: I am almost sure these do not require viewport flag (Lauris) */
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+            /* fixme: I am almost sure these do not require viewport flag (Lauris) */
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::Y:
-        /* Valid for non-root SVG elements; ex, em not handled correctly. */
-        if (!this->y.read(value)) {
-            this->y.unset(SVGLength::PERCENT, 0.0, 0.0);
-        }
-        root_y = y;
+        case SPAttr::Y:
+            /* Valid for non-root SVG elements; ex, em not handled correctly. */
+            if (!this->y.read(value)) {
+                this->y.unset(SVGLength::PERCENT, 0.0, 0.0);
+            }
+            root_y = y;
 
-        /* fixme: I am almost sure these do not require viewport flag (Lauris) */
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+            /* fixme: I am almost sure these do not require viewport flag (Lauris) */
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::WIDTH:
-        if (!this->width.read(value) || !(this->width.computed > 0.0)) {
-            this->width.unset(SVGLength::PERCENT, 1.0, 1.0);
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+        case SPAttr::WIDTH:
+            if (!this->width.read(value) || !(this->width.computed > 0.0)) {
+                this->width.unset(SVGLength::PERCENT, 1.0, 1.0);
+            }
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::HEIGHT:
-        if (!this->height.read(value) || !(this->height.computed > 0.0)) {
-            this->height.unset(SVGLength::PERCENT, 1.0, 1.0);
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+        case SPAttr::HEIGHT:
+            if (!this->height.read(value) || !(this->height.computed > 0.0)) {
+                this->height.unset(SVGLength::PERCENT, 1.0, 1.0);
+            }
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::VIEWBOX:
-        set_viewBox( value );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+        case SPAttr::VIEWBOX:
+            set_viewBox(value);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::PRESERVEASPECTRATIO:
-        set_preserveAspectRatio( value );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
-        break;
+        case SPAttr::PRESERVEASPECTRATIO:
+            set_preserveAspectRatio(value);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::ONLOAD:
-        this->onload = (char *) value;
-        break;
+        case SPAttr::ONLOAD:
+            this->onload = (char*)value;
+            break;
 
-    default:
-        /* Pass the set event to the parent */
-        SPGroup::set(key, value);
-        break;
+        default:
+            /* Pass the set event to the parent */
+            SPGroup::set(key, value);
+            break;
     }
 }
 
-void SPRoot::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPRoot::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPGroup::child_added(child, ref);
 
-    SPObject *co = this->document->getObjectByRepr(child);
+    SPObject* co = this->document->getObjectByRepr(child);
     // NOTE: some XML nodes do not have corresponding SP objects,
     // for instance inkscape:clipboard used in the clipboard code.
     // See LP bug #1227827
-    //g_assert (co != NULL || !strcmp("comment", child->name())); // comment repr node has no object
+    // g_assert (co != NULL || !strcmp("comment", child->name())); // comment repr node has no object
 
     if (co && is<SPDefs>(co)) {
         // We search for first <defs> node - it is not beautiful, but works
-        for (auto& c: children) {
+        for (auto& c : children) {
             if (is<SPDefs>(&c)) {
                 this->defs = cast<SPDefs>(&c);
                 break;
@@ -196,16 +190,15 @@ void SPRoot::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
     }
 }
 
-void SPRoot::remove_child(Inkscape::XML::Node *child)
-{
+void SPRoot::remove_child(Inkscape::XML::Node* child) {
     if (this->defs && (this->defs->getRepr() == child)) {
-        SPObject *iter = nullptr;
+        SPObject* iter = nullptr;
 
         // We search for first remaining <defs> node - it is not beautiful, but works
-        for (auto& child: children) {
+        for (auto& child : children) {
             iter = &child;
-            if (is<SPDefs>(iter) && (SPDefs *)iter != this->defs) {
-                this->defs = (SPDefs *)iter;
+            if (is<SPDefs>(iter) && (SPDefs*)iter != this->defs) {
+                this->defs = (SPDefs*)iter;
                 break;
             }
         }
@@ -219,8 +212,7 @@ void SPRoot::remove_child(Inkscape::XML::Node *child)
     SPGroup::remove_child(child);
 }
 
-void SPRoot::setRootDimensions()
-{
+void SPRoot::setRootDimensions() {
     /*
      * This is the root SVG element:
      *
@@ -232,33 +224,31 @@ void SPRoot::setRootDimensions()
      *   x, y are ignored.
      *   initial viewport = (0 0 width height)
      */
-    if( this->viewBox_set ) {
-
-        if( this->width._set ) {
+    if (this->viewBox_set) {
+        if (this->width._set) {
             // Check if this is necessary
             if (this->width.unit == SVGLength::PERCENT) {
-                this->width.computed  = this->width.value  * this->viewBox.width();
+                this->width.computed = this->width.value * this->viewBox.width();
             }
         } else {
-            this->width.set( SVGLength::PX, this->viewBox.width(),  this->viewBox.width()  );
+            this->width.set(SVGLength::PX, this->viewBox.width(), this->viewBox.width());
         }
 
-        if( this->height._set ) {
+        if (this->height._set) {
             if (this->height.unit == SVGLength::PERCENT) {
                 this->height.computed = this->height.value * this->viewBox.height();
             }
         } else {
-            this->height.set(SVGLength::PX, this->viewBox.height(), this->viewBox.height() );
+            this->height.set(SVGLength::PX, this->viewBox.height(), this->viewBox.height());
         }
 
     } else {
-
-        if( !this->width._set || this->width.unit == SVGLength::PERCENT) {
-            this->width.set(  SVGLength::PX, 300,  300 ); // CSS/SVG default
+        if (!this->width._set || this->width.unit == SVGLength::PERCENT) {
+            this->width.set(SVGLength::PX, 300, 300); // CSS/SVG default
         }
 
-        if( !this->height._set || this->height.unit == SVGLength::PERCENT) {
-            this->height.set( SVGLength::PX, 150,  150 ); // CSS/SVG default
+        if (!this->height._set || this->height.unit == SVGLength::PERCENT) {
+            this->height.set(SVGLength::PX, 150, 150); // CSS/SVG default
         }
     }
 
@@ -266,11 +256,10 @@ void SPRoot::setRootDimensions()
     this->unset_x_and_y();
 }
 
-void SPRoot::update(SPCtx *ctx, guint flags)
-{
-    SPItemCtx const *ictx = (SPItemCtx const *) ctx;
+void SPRoot::update(SPCtx* ctx, guint flags) {
+    const SPItemCtx* ictx = (const SPItemCtx*)ctx;
 
-    if( !this->parent ) {
+    if (!this->parent) {
         this->setRootDimensions();
     }
 
@@ -285,22 +274,21 @@ void SPRoot::update(SPCtx *ctx, guint flags)
 
     // Calculate new viewport
     SPItemCtx rctx = *ictx;
-    rctx.viewport = Geom::Rect::from_xywh( this->x.computed, this->y.computed,
-                                           this->width.computed, this->height.computed );
-    rctx = get_rctx( &rctx, Inkscape::Util::Quantity::convert(1, this->document->getDisplayUnit(), "px") );
+    rctx.viewport =
+        Geom::Rect::from_xywh(this->x.computed, this->y.computed, this->width.computed, this->height.computed);
+    rctx = get_rctx(&rctx, Inkscape::Util::Quantity::convert(1, this->document->getDisplayUnit(), "px"));
 
     /* And invoke parent method */
-    SPGroup::update((SPCtx *) &rctx, flags);
+    SPGroup::update((SPCtx*)&rctx, flags);
 
     /* As last step set additional transform of drawing group */
-    for (auto &v : views) {
+    for (auto& v : views) {
         auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
         g->setChildTransform(c2p);
     }
 }
 
-void SPRoot::modified(unsigned int flags)
-{
+void SPRoot::modified(unsigned int flags) {
     SPGroup::modified(flags);
 
     if (!this->parent && (flags & SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
@@ -309,9 +297,7 @@ void SPRoot::modified(unsigned int flags)
     }
 }
 
-
-Inkscape::XML::Node *SPRoot::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPRoot::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:svg");
     }
@@ -351,9 +337,8 @@ Inkscape::XML::Node *SPRoot::write(Inkscape::XML::Document *xml_doc, Inkscape::X
     return repr;
 }
 
-Inkscape::DrawingItem *SPRoot::show(Inkscape::Drawing &drawing, unsigned int key, unsigned int flags)
-{
-    Inkscape::DrawingItem *ai = SPGroup::show(drawing, key, flags);
+Inkscape::DrawingItem* SPRoot::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
+    Inkscape::DrawingItem* ai = SPGroup::show(drawing, key, flags);
 
     if (ai) {
         auto g = cast<Inkscape::DrawingGroup>(ai);
@@ -372,8 +357,7 @@ Inkscape::DrawingItem *SPRoot::show(Inkscape::Drawing &drawing, unsigned int key
     return ai;
 }
 
-void SPRoot::print(SPPrintContext *ctx)
-{
+void SPRoot::print(SPPrintContext* ctx) {
     ctx->bind(this->c2p, 1.0);
 
     SPGroup::print(ctx);
@@ -381,15 +365,14 @@ void SPRoot::print(SPPrintContext *ctx)
     ctx->release();
 }
 
-const char *SPRoot::typeName() const {
+const char* SPRoot::typeName() const {
     return "image";
 }
 
-const char *SPRoot::displayName() const {
-    return "SVG";  // Do not translate
+const char* SPRoot::displayName() const {
+    return "SVG"; // Do not translate
 }
 
-void SPRoot::updateDocVersion()
-{
+void SPRoot::updateDocVersion() {
     getRepr()->setAttribute("inkscape:version", Inkscape::version_string);
 }

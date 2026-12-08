@@ -12,19 +12,18 @@
 #include "uri.h"
 
 #include <cstring>
-
 #include <giomm/contenttype.h>
 #include <giomm/file.h>
 #include <glibmm/base64.h>
 #include <glibmm/convert.h>
-#include <glibmm/ustring.h>
 #include <glibmm/miscutils.h>
+#include <glibmm/ustring.h>
 
 #include "bad-uri-exception.h"
 
 namespace Inkscape {
 
-auto const URI_ALLOWED_NON_ALNUM = "!#$%&'()*+,-./:;=?@_~";
+const auto URI_ALLOWED_NON_ALNUM = "!#$%&'()*+,-./:;=?@_~";
 
 /**
  * Return true if the given URI string contains characters that need escaping.
@@ -32,9 +31,8 @@ auto const URI_ALLOWED_NON_ALNUM = "!#$%&'()*+,-./:;=?@_~";
  * Note: It does not check if valid characters appear in invalid context (e.g.
  * '%' not followed by two hex digits).
  */
-static bool uri_needs_escaping(char const *uri)
-{
-    for (auto *p = uri; *p; ++p) {
+static bool uri_needs_escaping(const char* uri) {
+    for (auto* p = uri; *p; ++p) {
         if (!g_ascii_isalnum(*p) && !strchr(URI_ALLOWED_NON_ALNUM, *p)) {
             return true;
         }
@@ -46,35 +44,34 @@ URI::URI() {
     init(xmlCreateURI());
 }
 
-URI::URI(gchar const *preformed, char const *baseuri)
-{
+URI::URI(const gchar* preformed, const char* baseuri) {
     xmlURIPtr uri;
     if (!preformed) {
         throw MalformedURIException();
     }
 
     // check for invalid characters, escape if needed
-    xmlChar *escaped = nullptr;
+    xmlChar* escaped = nullptr;
     if (uri_needs_escaping(preformed)) {
-        escaped = xmlURIEscapeStr(      //
-            (xmlChar const *)preformed, //
-            (xmlChar const *)URI_ALLOWED_NON_ALNUM);
+        escaped = xmlURIEscapeStr(     //
+            (const xmlChar*)preformed, //
+            (const xmlChar*)URI_ALLOWED_NON_ALNUM);
         preformed = (decltype(preformed))escaped;
     }
 
     // make absolute
-    xmlChar *full = nullptr;
+    xmlChar* full = nullptr;
     if (baseuri) {
-        full = xmlBuildURI(             //
-            (xmlChar const *)preformed, //
-            (xmlChar const *)baseuri);
+        full = xmlBuildURI(            //
+            (const xmlChar*)preformed, //
+            (const xmlChar*)baseuri);
 #if LIBXML_VERSION < 20905
         // libxml2 bug: "file:/some/file" instead of "file:///some/file"
-        auto f = (gchar const *)full;
+        auto f = (const gchar*)full;
         if (f && g_str_has_prefix(f, "file:/") && f[6] != '/') {
             auto fixed = std::string(f, 6) + "//" + std::string(f + 6);
             xmlFree(full);
-            full = (xmlChar *)xmlMemStrdup(fixed.c_str());
+            full = (xmlChar*)xmlMemStrdup(fixed.c_str());
         }
 #endif
         preformed = (decltype(preformed))full;
@@ -94,10 +91,8 @@ URI::URI(gchar const *preformed, char const *baseuri)
     init(uri);
 }
 
-URI::URI(char const *preformed, URI const &baseuri)
-    : URI::URI(preformed, baseuri.str().c_str())
-{
-}
+URI::URI(const char* preformed, URI const& baseuri)
+    : URI::URI(preformed, baseuri.str().c_str()) {}
 
 // From RFC 2396:
 //
@@ -134,7 +129,7 @@ bool URI::isNetPath() const {
 
 bool URI::isRelativePath() const {
     if (isRelative() && !_xmlURIPtr()->server) {
-        const gchar *path = getPath();
+        const gchar* path = getPath();
         return path && path[0] != '/';
     }
     return false;
@@ -142,31 +137,31 @@ bool URI::isRelativePath() const {
 
 bool URI::isAbsolutePath() const {
     if (isRelative() && !_xmlURIPtr()->server) {
-        const gchar *path = getPath();
+        const gchar* path = getPath();
         return path && path[0] == '/';
     }
     return false;
 }
 
-const gchar *URI::getScheme() const {
-    return (gchar *)_xmlURIPtr()->scheme;
+const gchar* URI::getScheme() const {
+    return (gchar*)_xmlURIPtr()->scheme;
 }
 
-const gchar *URI::getPath() const {
-    return (gchar *)_xmlURIPtr()->path;
+const gchar* URI::getPath() const {
+    return (gchar*)_xmlURIPtr()->path;
 }
 
-const gchar *URI::getQuery() const {
-    return (gchar *)_xmlURIPtr()->query;
+const gchar* URI::getQuery() const {
+    return (gchar*)_xmlURIPtr()->query;
 }
 
-const gchar *URI::getFragment() const {
-    return (gchar *)_xmlURIPtr()->fragment;
+const gchar* URI::getFragment() const {
+    return (gchar*)_xmlURIPtr()->fragment;
 }
 
-const gchar *URI::getOpaque() const {
+const gchar* URI::getOpaque() const {
     if (!isRelative() && !_xmlURIPtr()->server) {
-        const gchar *path = getPath();
+        const gchar* path = getPath();
         if (path && path[0] != '/') {
             return path;
         }
@@ -174,8 +169,7 @@ const gchar *URI::getOpaque() const {
     return nullptr;
 }
 
-std::string URI::toNativeFilename() const
-{
+std::string URI::toNativeFilename() const {
     auto uristr = str();
 
     // remove fragment identifier
@@ -187,15 +181,14 @@ std::string URI::toNativeFilename() const
 }
 
 /* TODO !!! proper error handling */
-URI URI::from_native_filename(gchar const *path) {
-    gchar *uri = g_filename_to_uri(path, nullptr, nullptr);
+URI URI::from_native_filename(const gchar* path) {
+    gchar* uri = g_filename_to_uri(path, nullptr, nullptr);
     URI result(uri);
-    g_free( uri );
+    g_free(uri);
     return result;
 }
 
-URI URI::from_dirname(gchar const *path)
-{
+URI URI::from_dirname(const gchar* path) {
     std::string pathstr = path ? path : ".";
 
     if (!Glib::path_is_absolute(pathstr)) {
@@ -211,8 +204,7 @@ URI URI::from_dirname(gchar const *path)
     return URI(uristr.c_str());
 }
 
-URI URI::from_href_and_basedir(char const *href, char const *basedir)
-{
+URI URI::from_href_and_basedir(const char* href, const char* basedir) {
     try {
         return URI(href, URI::from_dirname(basedir));
     } catch (...) {
@@ -231,8 +223,7 @@ URI URI::from_href_and_basedir(char const *href, char const *basedir)
  * @param base an absolute URI without any ".." path segments
  * @return relative URI if possible, otherwise @a uri unchanged
  */
-static std::string build_relative_uri(char const *uri, char const *base)
-{
+static std::string build_relative_uri(const char* uri, const char* base) {
     size_t n_slash = 0;
     size_t i = 0;
 
@@ -278,12 +269,11 @@ static std::string build_relative_uri(char const *uri, char const *base)
     return relative;
 }
 
-std::string URI::str(char const *baseuri) const
-{
+std::string URI::str(const char* baseuri) const {
     std::string s;
     auto saveuri = xmlSaveUri(_xmlURIPtr());
     if (saveuri) {
-        auto save = (const char *)saveuri;
+        auto save = (const char*)saveuri;
         if (baseuri && baseuri[0]) {
             s = build_relative_uri(save, baseuri);
         } else {
@@ -294,13 +284,12 @@ std::string URI::str(char const *baseuri) const
     return s;
 }
 
-std::string URI::getMimeType() const
-{
-    const char *path = getPath();
+std::string URI::getMimeType() const {
+    const char* path = getPath();
 
     if (path) {
         if (hasScheme("data")) {
-            for (const char *p = path; *p; ++p) {
+            for (const char* p = path; *p; ++p) {
                 if (*p == ';' || *p == ',') {
                     return std::string(path, p);
                 }
@@ -315,13 +304,12 @@ std::string URI::getMimeType() const
     return "unknown/unknown";
 }
 
-std::string URI::getContents() const
-{
+std::string URI::getContents() const {
     if (hasScheme("data")) {
         // handle data URIs
 
-        const char *p = getPath();
-        const char *tok = nullptr;
+        const char* p = getPath();
+        const char* tok = nullptr;
 
         // scan "[<media type>][;base64]," header
         for (; *p && *p != ','; ++p) {
@@ -345,7 +333,7 @@ std::string URI::getContents() const
         auto file = Gio::File::create_for_uri(str());
 
         gsize length = 0;
-        char *buffer = nullptr;
+        char* buffer = nullptr;
 
         if (file->load_contents(buffer, length)) {
             auto contents = std::string(buffer, buffer + length);
@@ -359,17 +347,15 @@ std::string URI::getContents() const
     return "";
 }
 
-bool URI::hasScheme(const char *scheme) const
-{
-    const char *s = getScheme();
+bool URI::hasScheme(const char* scheme) const {
+    const char* s = getScheme();
     return s && g_ascii_strcasecmp(s, scheme) == 0;
 }
 
 /**
  * If \c s starts with a "%XX" triplet, return its byte value, 0 otherwise.
  */
-static int uri_unescape_triplet(const char *s)
-{
+static int uri_unescape_triplet(const char* s) {
     int H1, H2;
 
     if (s[0] == '%'                                //
@@ -390,8 +376,7 @@ static int uri_unescape_triplet(const char *s)
  * @param[out] out out-buffer, must have at least size 5
  * @return number of bytes read from \c s
  */
-static int uri_unescape_utf8_codepoint(const char *s, char *out)
-{
+static int uri_unescape_utf8_codepoint(const char* s, char* out) {
     int n = 0;
     int value = uri_unescape_triplet(s);
 
@@ -424,13 +409,12 @@ static int uri_unescape_utf8_codepoint(const char *s, char *out)
     return n * 3;
 }
 
-std::string uri_to_iri(const char *uri)
-{
+std::string uri_to_iri(const char* uri) {
     std::string iri;
 
     char utf8buf[5];
 
-    for (const char *p = uri; *p;) {
+    for (const char* p = uri; *p;) {
         int n = uri_unescape_utf8_codepoint(p, utf8buf);
         if (n) {
             iri.append(utf8buf);

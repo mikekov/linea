@@ -49,13 +49,13 @@ class SPUseReference;
  */
 class SPOffset final : public SPShape {
 public:
-	SPOffset();
-	~SPOffset() override;
+    SPOffset();
+    ~SPOffset() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void *originalPath; ///< will be a livarot Path, just don't declare it here to please the gcc linker FIXME what?
-    char *original;     ///< SVG description of the source path
-    double rad;          ///< offset radius
+    void* originalPath; ///< will be a livarot Path, just don't declare it here to please the gcc linker FIXME what?
+    char* original;     ///< SVG description of the source path
+    double rad;         ///< offset radius
 
     /// for interactive setting of the radius
     bool knotSet;
@@ -64,33 +64,34 @@ public:
     bool sourceDirty;
     bool isUpdating;
 
-    char                 *sourceHref;
-    SPUseReference       *sourceRef;
-    Inkscape::XML::Node  *sourceRepr; ///< the repr associated with that id
-    SPItem               *sourceObject;
+    char* sourceHref;
+    SPUseReference* sourceRef;
+    Inkscape::XML::Node* sourceRepr; ///< the repr associated with that id
+    SPItem* sourceObject;
 
     sigc::connection _modified_connection;
     sigc::connection _delete_connection;
     sigc::connection _changed_connection;
     sigc::connection _transformed_connection;
 
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	void set(SPAttr key, char const* value) override;
-	void update(SPCtx *ctx, unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned flags) override;
-	void release() override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    void release() override;
 
-	void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
-        const char* displayName() const override;
-  const char* typeName() const override;
-	char* description() const override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
+    const char* displayName() const override;
+    const char* typeName() const override;
+    char* description() const override;
 
-	void set_shape() override;
+    void set_shape() override;
 };
 
-double sp_offset_distance_to_original (SPOffset * offset, Geom::Point px);
-void sp_offset_top_point (SPOffset const *offset, Geom::Point *px);
+double sp_offset_distance_to_original(SPOffset* offset, Geom::Point px);
+void sp_offset_top_point(const SPOffset* offset, Geom::Point* px);
 
-SPItem *sp_offset_get_source (SPOffset *offset);
+SPItem* sp_offset_get_source(SPOffset* offset);
 
 #endif

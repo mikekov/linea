@@ -4,7 +4,7 @@
 
 /** \file
  * SVG <tref> implementation, see sp-tref.cpp.
- * 
+ *
  * This file was created based on skeleton.h
  */
 /*
@@ -24,48 +24,48 @@
 
 class SPTRef final : public SPItem {
 public:
-	SPTRef();
-	~SPTRef() override;
+    SPTRef();
+    ~SPTRef() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     // Attributes that are used in the same way they would be in a tspan
     TextTagAttributes attributes;
-    
+
     // Text stored in the xlink:href attribute
-    char *href;
-    
+    char* href;
+
     // URI reference to original object
     SPTRefReference uriOriginalRef;
-    
+
     // Shortcut pointer to the child of the tref (which is a copy
     // of the character data stored at and/or below the node
     // referenced by uriOriginalRef)
-    SPObject *stringChild;
-    
+    SPObject* stringChild;
+
     // The sigc connections for various notifications
     sigc::connection _delete_connection;
     sigc::connection _changed_connection;
-    
-    SPObject * getObjectReferredTo();
-    SPObject const *getObjectReferredTo() const;
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
-	void set(SPAttr key, char const* value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) override;
+    SPObject* getObjectReferredTo();
+    const SPObject* getObjectReferredTo() const;
 
-	Geom::OptRect bbox(Geom::Affine const &transform, SPItem::BBoxType type) const override;
-        const char* typeName() const override;
-        const char* displayName() const override;
-	char* description() const override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) override;
+
+    Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
+    const char* typeName() const override;
+    const char* displayName() const override;
+    char* description() const override;
 };
 
-void sp_tref_update_text(SPTRef *tref);
-bool sp_tref_reference_allowed(SPTRef *tref, SPObject *possible_ref);
-bool sp_tref_fully_contained(SPObject *start_item, Glib::ustring::iterator &start, 
-                             SPObject *end_item, Glib::ustring::iterator &end);
-SPObject * sp_tref_convert_to_tspan(SPObject *item);
+void sp_tref_update_text(SPTRef* tref);
+bool sp_tref_reference_allowed(SPTRef* tref, SPObject* possible_ref);
+bool sp_tref_fully_contained(SPObject* start_item, Glib::ustring::iterator& start, SPObject* end_item,
+                             Glib::ustring::iterator& end);
+SPObject* sp_tref_convert_to_tspan(SPObject* item);
 
 #endif /* !SP_TREF_H */

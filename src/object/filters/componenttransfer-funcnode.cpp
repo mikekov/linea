@@ -16,18 +16,18 @@
 
 #include "componenttransfer-funcnode.h"
 
-#include <cstring>                    // for strcmp
-#include "attributes.h"               // for SPAttr
-#include "document.h"                 // for SPDocument
-#include "util/numeric/converters.h"  // for read_number, read_vector
+#include <cstring> // for strcmp
+
+#include "attributes.h"              // for SPAttr
+#include "document.h"                // for SPDocument
+#include "util/numeric/converters.h" // for read_number, read_vector
 
 namespace Inkscape::XML {
 class Node;
 } // namespace Inkscape::XML
 
-void SPFeFuncNode::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPObject::build(document, repr);
+void SPFeFuncNode::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPObject::build(document, repr);
 
     readAttr(SPAttr::TYPE);
     readAttr(SPAttr::TABLEVALUES);
@@ -40,8 +40,7 @@ void SPFeFuncNode::build(SPDocument *document, Inkscape::XML::Node *repr)
     document->addResource("fefuncnode", this);
 }
 
-void SPFeFuncNode::release()
-{
+void SPFeFuncNode::release() {
     if (document) {
         document->removeResource("fefuncnode", this);
     }
@@ -51,50 +50,48 @@ void SPFeFuncNode::release()
     SPObject::release();
 }
 
-static Inkscape::Filters::FilterComponentTransferType sp_feComponenttransfer_read_type(char const *value)
-{
+static Inkscape::Filters::FilterComponentTransferType sp_feComponenttransfer_read_type(const char* value) {
     if (!value) {
-    	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR; //type attribute is REQUIRED.
+        return Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR; // type attribute is REQUIRED.
     }
 
     switch (value[0]) {
         case 'i':
             if (!std::strcmp(value, "identity")) {
-            	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
+                return Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
             }
             break;
         case 't':
             if (!std::strcmp(value, "table")) {
-            	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_TABLE;
+                return Inkscape::Filters::COMPONENTTRANSFER_TYPE_TABLE;
             }
             break;
         case 'd':
             if (!std::strcmp(value, "discrete")) {
-            	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_DISCRETE;
+                return Inkscape::Filters::COMPONENTTRANSFER_TYPE_DISCRETE;
             }
             break;
         case 'l':
             if (!std::strcmp(value, "linear")) {
-            	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_LINEAR;
+                return Inkscape::Filters::COMPONENTTRANSFER_TYPE_LINEAR;
             }
             break;
         case 'g':
             if (!std::strcmp(value, "gamma")) {
-            	return Inkscape::Filters::COMPONENTTRANSFER_TYPE_GAMMA;
+                return Inkscape::Filters::COMPONENTTRANSFER_TYPE_GAMMA;
             }
             break;
         default:
             break;
     }
 
-    return Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR; //type attribute is REQUIRED.
+    return Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR; // type attribute is REQUIRED.
 }
 
-void SPFeFuncNode::set(SPAttr key, char const *value)
-{
+void SPFeFuncNode::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::TYPE: {
-            auto const new_type = sp_feComponenttransfer_read_type(value);
+            const auto new_type = sp_feComponenttransfer_read_type(value);
 
             if (type != new_type) {
                 type = new_type;
@@ -157,7 +154,7 @@ void SPFeFuncNode::set(SPAttr key, char const *value)
             break;
         }
         default:
-        	SPObject::set(key, value);
+            SPObject::set(key, value);
             break;
     }
 }

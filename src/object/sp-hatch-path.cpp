@@ -13,26 +13,26 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "sp-hatch-path.h"
+
 #include <string>
 #include <2geom/path.h>
 
-#include "style.h"
-#include "svg/svg.h"
-#include "path/path-curve.h"
-#include "display/drawing.h"
-#include "display/drawing-shape.h"
-#include "helper/geom.h"
 #include "attributes.h"
+#include "display/drawing-shape.h"
+#include "display/drawing.h"
+#include "helper/geom.h"
+#include "path/path-curve.h"
 #include "sp-item.h"
-#include "sp-hatch-path.h"
+#include "style.h"
 #include "svg/css-ostringstream.h"
+#include "svg/svg.h"
 
 SPHatchPath::SPHatchPath() = default;
 
 SPHatchPath::~SPHatchPath() = default;
 
-void SPHatchPath::build(SPDocument *doc, Inkscape::XML::Node *repr)
-{
+void SPHatchPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     readAttr(SPAttr::D);
@@ -42,79 +42,74 @@ void SPHatchPath::build(SPDocument *doc, Inkscape::XML::Node *repr)
     style->fill.setNone();
 }
 
-void SPHatchPath::release()
-{
+void SPHatchPath::release() {
     views.clear();
     SPObject::release();
 }
 
-void SPHatchPath::set(SPAttr key, gchar const *value)
-{
+void SPHatchPath::set(SPAttr key, const gchar* value) {
     switch (key) {
-    case SPAttr::D:
-        if (value) {
-            Geom::PathVector pv;
-            _readHatchPathVector(value, pv, _continuous);
-            _curve.emplace(std::move(pv));
-        } else {
-            _curve.reset();
-        }
+        case SPAttr::D:
+            if (value) {
+                Geom::PathVector pv;
+                _readHatchPathVector(value, pv, _continuous);
+                _curve.emplace(std::move(pv));
+            } else {
+                _curve.reset();
+            }
 
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::OFFSET:
-        offset.readOrUnset(value);
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::OFFSET:
+            offset.readOrUnset(value);
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    default:
-        if (SP_ATTRIBUTE_IS_CSS(key)) {
-            style->clear(key);
-            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
-        } else {
-            SPObject::set(key, value);
-        }
-        break;
+        default:
+            if (SP_ATTRIBUTE_IS_CSS(key)) {
+                style->clear(key);
+                requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
+            } else {
+                SPObject::set(key, value);
+            }
+            break;
     }
 }
 
-void SPHatchPath::update(SPCtx *ctx, unsigned int flags)
-{
+void SPHatchPath::update(SPCtx* ctx, unsigned int flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         flags &= ~SP_OBJECT_USER_MODIFIED_FLAG_B;
     }
 
     if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         if (style->stroke_width.unit == SP_CSS_UNIT_PERCENT) {
-            //TODO: Check specification
+            // TODO: Check specification
 
-            SPItemCtx *ictx = static_cast<SPItemCtx *>(ctx);
-            double const aw = (ictx) ? 1.0 / ictx->i2vp.descrim() : 1.0;
+            SPItemCtx* ictx = static_cast<SPItemCtx*>(ctx);
+            const double aw = (ictx) ? 1.0 / ictx->i2vp.descrim() : 1.0;
             style->stroke_width.computed = style->stroke_width.value * aw;
 
-            for (auto &v : views) {
+            for (auto& v : views) {
                 v.drawingitem->setStyle(style);
             }
         }
     }
 
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_PARENT_MODIFIED_FLAG)) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             _updateView(v);
         }
     }
 }
 
-bool SPHatchPath::isValid() const
-{
+bool SPHatchPath::isValid() const {
     return !_curve || _repeatLength() > 0;
 }
 
-Inkscape::DrawingItem *SPHatchPath::show(Inkscape::Drawing &drawing, unsigned int key, Geom::OptInterval extents)
-{
+Inkscape::DrawingItem* SPHatchPath::show(Inkscape::Drawing& drawing, unsigned int key, Geom::OptInterval extents) {
     views.emplace_back(make_drawingitem<Inkscape::DrawingShape>(drawing), extents, key);
-    auto &v = views.back();
+    auto& v = views.back();
     auto s = v.drawingitem.get();
 
     _updateView(v);
@@ -122,11 +117,8 @@ Inkscape::DrawingItem *SPHatchPath::show(Inkscape::Drawing &drawing, unsigned in
     return s;
 }
 
-void SPHatchPath::hide(unsigned int key)
-{
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+void SPHatchPath::hide(unsigned int key) {
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
 
     if (it != views.end()) {
         views.erase(it);
@@ -136,9 +128,8 @@ void SPHatchPath::hide(unsigned int key)
     g_assert_not_reached();
 }
 
-void SPHatchPath::setStripExtents(unsigned int key, Geom::OptInterval const &extents)
-{
-    for (auto &v : views) {
+void SPHatchPath::setStripExtents(unsigned int key, const Geom::OptInterval& extents) {
+    for (auto& v : views) {
         if (v.key == key) {
             v.extents = extents;
             break;
@@ -146,8 +137,7 @@ void SPHatchPath::setStripExtents(unsigned int key, Geom::OptInterval const &ext
     }
 }
 
-Geom::Interval SPHatchPath::bounds() const
-{
+Geom::Interval SPHatchPath::bounds() const {
     Geom::OptRect bbox;
     Geom::Interval result;
 
@@ -166,9 +156,8 @@ Geom::Interval SPHatchPath::bounds() const
     return result;
 }
 
-Geom::PathVector SPHatchPath::calculateRenderCurve(unsigned key) const
-{
-    for (auto const &v : views) {
+Geom::PathVector SPHatchPath::calculateRenderCurve(unsigned key) const {
+    for (const auto& v : views) {
         if (v.key == key) {
             return _calculateRenderCurve(v);
         }
@@ -177,8 +166,7 @@ Geom::PathVector SPHatchPath::calculateRenderCurve(unsigned key) const
     return {};
 }
 
-double SPHatchPath::_repeatLength() const
-{
+double SPHatchPath::_repeatLength() const {
     double val = 0;
 
     if (_curve && !_curve->empty()) {
@@ -188,8 +176,7 @@ double SPHatchPath::_repeatLength() const
     return val;
 }
 
-void SPHatchPath::_updateView(View &view)
-{
+void SPHatchPath::_updateView(View& view) {
     auto calculated_curve = _calculateRenderCurve(view);
 
     Geom::Affine offset_transform = Geom::Translate(offset.computed, 0);
@@ -199,8 +186,7 @@ void SPHatchPath::_updateView(View &view)
     view.drawingitem->setPath(std::make_shared<Geom::PathVector>(std::move(calculated_curve)));
 }
 
-Geom::PathVector SPHatchPath::_calculateRenderCurve(View const &view) const
-{
+Geom::PathVector SPHatchPath::_calculateRenderCurve(const View& view) const {
     if (!view.extents) {
         return {};
     }
@@ -208,8 +194,9 @@ Geom::PathVector SPHatchPath::_calculateRenderCurve(View const &view) const
     Geom::PathVector calculated_curve;
 
     if (!_curve) {
-        calculated_curve = path_from_curve(Geom::LineSegment{Geom::Point{0, view.extents->min()}, Geom::Point{0, view.extents->max()}});
-        //TODO: if hatch has a dasharray defined, adjust line ends
+        calculated_curve = path_from_curve(
+            Geom::LineSegment{Geom::Point{0, view.extents->min()}, Geom::Point{0, view.extents->max()}});
+        // TODO: if hatch has a dasharray defined, adjust line ends
     } else {
         double repeatLength = _repeatLength();
         if (repeatLength > 0) {
@@ -234,8 +221,7 @@ Geom::PathVector SPHatchPath::_calculateRenderCurve(View const &view) const
     return calculated_curve;
 }
 
-void SPHatchPath::_readHatchPathVector(char const *str, Geom::PathVector &pathv, bool &continous_join)
-{
+void SPHatchPath::_readHatchPathVector(const char* str, Geom::PathVector& pathv, bool& continous_join) {
     if (!str) {
         return;
     }
@@ -246,8 +232,7 @@ void SPHatchPath::_readHatchPathVector(char const *str, Geom::PathVector &pathv,
         str_ptr++;
     }
 
-    if (*str_ptr == 'M' ||
-        *str_ptr == 'm') {
+    if (*str_ptr == 'M' || *str_ptr == 'm') {
         // Hatch path is not continuous.
         pathv = sp_svg_read_pathv(str);
         if (pathv.empty()) {
@@ -267,9 +252,9 @@ void SPHatchPath::_readHatchPathVector(char const *str, Geom::PathVector &pathv,
         Glib::ustring str3 = Glib::ustring::compose("M%1,0 %2", stream.str(), str);
         Geom::PathVector pathv3 = sp_svg_read_pathv(str3.c_str());
 
-        //Path can be composed of relative commands only. In this case final point
-        //coordinates would depend on first point position. If this happens, fall
-        //back to using 0,0 as first path point
+        // Path can be composed of relative commands only. In this case final point
+        // coordinates would depend on first point position. If this happens, fall
+        // back to using 0,0 as first path point
         if (pathv3.back().finalPoint().y() == pathv.back().finalPoint().y()) {
             pathv = pathv3;
         }
@@ -277,7 +262,8 @@ void SPHatchPath::_readHatchPathVector(char const *str, Geom::PathVector &pathv,
     }
 }
 
-SPHatchPath::View::View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, Geom::OptInterval const &extents, unsigned key)
+SPHatchPath::View::View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, const Geom::OptInterval& extents,
+                        unsigned key)
     : drawingitem(std::move(drawingitem))
     , extents(extents)
     , key(key) {}

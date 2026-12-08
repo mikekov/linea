@@ -20,15 +20,15 @@ namespace Inkscape {
 namespace XML {
 class Node;
 }
-}
+} // namespace Inkscape
 
 struct SPFactory {
-    static SPObject *createObject(std::string const &id);
-    static bool supportsType(std::string const &id);
+    static SPObject* createObject(const std::string& id);
+    static bool supportsType(const std::string& id);
 };
 
 struct NodeTraits {
-    static std::string get_type_string(Inkscape::XML::Node const &node);
+    static std::string get_type_string(const Inkscape::XML::Node& node);
 };
 
 #endif

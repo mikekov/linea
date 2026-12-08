@@ -13,23 +13,23 @@
 
 #include "sp-font.h"
 
-#include "attributes.h"                              // for SPAttr
-#include "document.h"                                // for SPDocument
-#include "sp-glyph.h"                                // for SPGlyph
+#include "attributes.h"       // for SPAttr
+#include "document.h"         // for SPDocument
+#include "object/sp-object.h" // for SPObject, SP_OBJ...
+#include "sp-glyph.h"         // for SPGlyph
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
-#include "object/sp-object.h"                        // for SPObject, SP_OBJ...
-#include "xml/document.h"                            // for Document
-#include "xml/node.h"                                // for Node
-
-
-//I think we should have extra stuff here and in the set method in order to set default value as specified at http://www.w3.org/TR/SVG/fonts.html
+// I think we should have extra stuff here and in the set method in order to set default value as specified at
+// http://www.w3.org/TR/SVG/fonts.html
 
 // TODO determine better values and/or make these dynamic:
 double FNT_DEFAULT_ADV = 1024;   // TODO determine proper default
 double FNT_DEFAULT_ASCENT = 768; // TODO determine proper default
 double FNT_UNITS_PER_EM = 1024;  // TODO determine proper default
 
-SPFont::SPFont() : SPObject() {
+SPFont::SPFont()
+    : SPObject() {
     this->horiz_origin_x = 0;
     this->horiz_origin_y = 0;
     this->horiz_adv_x = FNT_DEFAULT_ADV;
@@ -40,28 +40,27 @@ SPFont::SPFont() : SPObject() {
 
 SPFont::~SPFont() = default;
 
-void SPFont::build(SPDocument *document, Inkscape::XML::Node *repr) {
-	SPObject::build(document, repr);
+void SPFont::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPObject::build(document, repr);
 
-	this->readAttr(SPAttr::HORIZ_ORIGIN_X);
-	this->readAttr(SPAttr::HORIZ_ORIGIN_Y);
-	this->readAttr(SPAttr::HORIZ_ADV_X);
-	this->readAttr(SPAttr::VERT_ORIGIN_X);
-	this->readAttr(SPAttr::VERT_ORIGIN_Y);
-	this->readAttr(SPAttr::VERT_ADV_Y);
+    this->readAttr(SPAttr::HORIZ_ORIGIN_X);
+    this->readAttr(SPAttr::HORIZ_ORIGIN_Y);
+    this->readAttr(SPAttr::HORIZ_ADV_X);
+    this->readAttr(SPAttr::VERT_ORIGIN_X);
+    this->readAttr(SPAttr::VERT_ORIGIN_Y);
+    this->readAttr(SPAttr::VERT_ADV_Y);
 
-	document->addResource("font", this);
+    document->addResource("font", this);
 }
 
 /**
  * Callback for child_added event.
  */
-void SPFont::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) {
+void SPFont::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     if (!_block) this->parent->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
-
 
 /**
  * Callback for remove_child event.
@@ -78,71 +77,65 @@ void SPFont::release() {
     SPObject::release();
 }
 
-void SPFont::set(SPAttr key, const gchar *value) {
+void SPFont::set(SPAttr key, const gchar* value) {
     // TODO these are floating point, so some epsilon comparison would be good
     switch (key) {
-        case SPAttr::HORIZ_ORIGIN_X:
-        {
+        case SPAttr::HORIZ_ORIGIN_X: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
 
-            if (number != this->horiz_origin_x){
+            if (number != this->horiz_origin_x) {
                 this->horiz_origin_x = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::HORIZ_ORIGIN_Y:
-        {
+        case SPAttr::HORIZ_ORIGIN_Y: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
 
-            if (number != this->horiz_origin_y){
+            if (number != this->horiz_origin_y) {
                 this->horiz_origin_y = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::HORIZ_ADV_X:
-        {
+        case SPAttr::HORIZ_ADV_X: {
             double number = value ? g_ascii_strtod(value, nullptr) : FNT_DEFAULT_ADV;
 
-            if (number != this->horiz_adv_x){
+            if (number != this->horiz_adv_x) {
                 this->horiz_adv_x = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ORIGIN_X:
-        {
+        case SPAttr::VERT_ORIGIN_X: {
             double number = value ? g_ascii_strtod(value, nullptr) : FNT_DEFAULT_ADV / 2.0;
 
-            if (number != this->vert_origin_x){
+            if (number != this->vert_origin_x) {
                 this->vert_origin_x = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ORIGIN_Y:
-        {
+        case SPAttr::VERT_ORIGIN_Y: {
             double number = value ? g_ascii_strtod(value, nullptr) : FNT_DEFAULT_ASCENT;
 
-            if (number != this->vert_origin_y){
+            if (number != this->vert_origin_y) {
                 this->vert_origin_y = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ADV_Y:
-        {
+        case SPAttr::VERT_ADV_Y: {
             double number = value ? g_ascii_strtod(value, nullptr) : FNT_UNITS_PER_EM;
 
-            if (number != this->vert_adv_y){
+            if (number != this->vert_adv_y) {
                 this->vert_adv_y = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
         default:
-        	SPObject::set(key, value);
+            SPObject::set(key, value);
             break;
     }
 }
@@ -150,7 +143,7 @@ void SPFont::set(SPAttr key, const gchar *value) {
 /**
  * Receives update notifications.
  */
-void SPFont::update(SPCtx *ctx, guint flags) {
+void SPFont::update(SPCtx* ctx, guint flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG)) {
         this->readAttr(SPAttr::HORIZ_ORIGIN_X);
         this->readAttr(SPAttr::HORIZ_ORIGIN_Y);
@@ -163,9 +156,9 @@ void SPFont::update(SPCtx *ctx, guint flags) {
     SPObject::update(ctx, flags);
 }
 
-#define COPY_ATTR(rd,rs,key) (rd)->setAttribute((key), rs->attribute(key));
+#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key));
 
-Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:font");
     }
@@ -178,7 +171,7 @@ Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document *xml_doc, Inkscape::X
     repr->setAttributeSvgDouble("vert-adv-y", this->vert_adv_y);
 
     if (repr != this->getRepr()) {
-        // All the below COPY_ATTR functions are directly using 
+        // All the below COPY_ATTR functions are directly using
         //  the XML Tree while they shouldn't
         COPY_ATTR(repr, this->getRepr(), "horiz-origin-x");
         COPY_ATTR(repr, this->getRepr(), "horiz-origin-y");
@@ -196,7 +189,6 @@ Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document *xml_doc, Inkscape::X
 using Inkscape::XML::Node;
 
 SPGlyph* SPFont::create_new_glyph(const char* name, const char* unicode) {
-
     Inkscape::XML::Document* xml_doc = document->getReprDoc();
 
     // create a new glyph
@@ -226,7 +218,7 @@ void SPFont::sort_glyphs() {
     std::vector<std::pair<SPGlyph*, Node*>> glyphs;
     glyphs.reserve(repr->childCount());
 
-    // collect all glyphs (SPGlyph and their representations) 
+    // collect all glyphs (SPGlyph and their representations)
     for (auto&& node : children) {
         if (auto g = cast<SPGlyph>(&node)) {
             glyphs.emplace_back(g, g->getRepr());
@@ -236,13 +228,14 @@ void SPFont::sort_glyphs() {
     }
 
     // now sort by unicode point
-    std::stable_sort(begin(glyphs), end(glyphs), [](const std::pair<SPGlyph*, Node*>& a, const std::pair<SPGlyph*, Node*>& b) {
-        // compare individual unicode points in each string one by one to establish glyph order
-        // note: ustring operator< doesn't work as expected
-        const auto& str1 = a.first->unicode;
-        const auto& str2 = b.first->unicode;
-        return std::lexicographical_compare(str1.begin(), str1.end(), str2.begin(), str2.end());
-    });
+    std::stable_sort(begin(glyphs), end(glyphs),
+                     [](const std::pair<SPGlyph*, Node*>& a, const std::pair<SPGlyph*, Node*>& b) {
+                         // compare individual unicode points in each string one by one to establish glyph order
+                         // note: ustring operator< doesn't work as expected
+                         const auto& str1 = a.first->unicode;
+                         const auto& str2 = b.first->unicode;
+                         return std::lexicographical_compare(str1.begin(), str1.end(), str2.begin(), str2.end());
+                     });
 
     // remove all glyph nodes from the document; block notifications
     _block = true;

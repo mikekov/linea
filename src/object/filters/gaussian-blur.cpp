@@ -14,12 +14,13 @@
  */
 
 #include "gaussian-blur.h"
-#include "attributes.h"                          // for SPAttr
-#include "display/nr-filter-gaussian.h"          // for FilterGaussian
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
-#include "util/numeric/converters.h"             // for format_number
-#include "xml/node.h"                            // for Node
+
+#include "attributes.h"                         // for SPAttr
+#include "display/nr-filter-gaussian.h"         // for FilterGaussian
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
+#include "util/numeric/converters.h"            // for format_number
+#include "xml/node.h"                           // for Node
 
 class SPDocument;
 
@@ -30,27 +31,24 @@ class FilterPrimitive;
 } // namespace Filters
 } // namespace Inkscape
 
-void SPGaussianBlur::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPGaussianBlur::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
     readAttr(SPAttr::STDDEVIATION);
 }
 
-void SPGaussianBlur::set(SPAttr key, char const *value)
-{
+void SPGaussianBlur::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::STDDEVIATION:
             stdDeviation.set(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         default:
-        	SPFilterPrimitive::set(key, value);
+            SPFilterPrimitive::set(key, value);
             break;
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPGaussianBlur::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPGaussianBlur::build_renderer(Inkscape::DrawingItem*) const {
     auto blur = std::make_unique<Inkscape::Filters::FilterGaussian>();
     build_renderer_common(blur.get());
 
@@ -68,8 +66,7 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPGaussianBlur::build_render
     return blur;
 }
 
-void SPGaussianBlur::set_deviation(const NumberOptNumber &stdDeviation)
-{
+void SPGaussianBlur::set_deviation(const NumberOptNumber& stdDeviation) {
     double num = stdDeviation.getNumber();
     std::string arg = Inkscape::Util::format_number(num);
 
@@ -84,8 +81,7 @@ void SPGaussianBlur::set_deviation(const NumberOptNumber &stdDeviation)
  *
  * @param region The original shape's region or previous primitive's region output.
  */
-Geom::Rect SPGaussianBlur::calculate_region(Geom::Rect const &region) const
-{
+Geom::Rect SPGaussianBlur::calculate_region(const Geom::Rect& region) const {
     double x = stdDeviation.getNumber();
     double y = stdDeviation.getOptNumber();
     if (y == -1.0) {

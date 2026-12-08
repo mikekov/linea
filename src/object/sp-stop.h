@@ -24,7 +24,7 @@
 typedef unsigned int guint32;
 
 namespace Inkscape::Colors {
-    class Color;
+class Color;
 }
 
 /** Gradient stop. */
@@ -43,9 +43,9 @@ public:
     SPStop* getPrevStop();
 
     Inkscape::Colors::Color getColor() const;
-    void setColor(Inkscape::Colors::Color const &color);
+    void setColor(const Inkscape::Colors::Color& color);
 
-    static void setColorRepr(Inkscape::XML::Node *node, Inkscape::Colors::Color const &color);
+    static void setColorRepr(Inkscape::XML::Node* node, const Inkscape::Colors::Color& color);
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;

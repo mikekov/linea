@@ -10,44 +10,39 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <memory>
 #include <sigc++/sigc++.h>
 #include <2geom/pathvector.h>
 
 #include "sp-item.h"
 #include "uri-references.h"
 
-#include <memory>
-
 namespace Inkscape {
 namespace XML {
 class Node;
 }
-}
-
+} // namespace Inkscape
 
 class SPUseReference : public Inkscape::URIReference {
 public:
-    SPUseReference(SPObject *owner) : URIReference(owner) {}
+    SPUseReference(SPObject* owner)
+        : URIReference(owner) {}
 
-    SPItem *getObject() const {
-        return static_cast<SPItem *>(URIReference::getObject());
-    }
+    SPItem* getObject() const { return static_cast<SPItem*>(URIReference::getObject()); }
 
 protected:
-    bool _acceptObject(SPObject * const obj) const override;
-
+    bool _acceptObject(SPObject* const obj) const override;
 };
-
 
 class SPUsePath : public SPUseReference {
 public:
     std::optional<Geom::PathVector> originalPath;
     bool sourceDirty{false};
 
-    SPObject            *owner;
-    char                *sourceHref{nullptr};
-    Inkscape::XML::Node *sourceRepr{nullptr};
-    SPObject            *sourceObject{nullptr};
+    SPObject* owner;
+    char* sourceHref{nullptr};
+    Inkscape::XML::Node* sourceRepr{nullptr};
+    SPObject* sourceObject{nullptr};
 
     sigc::connection _modified_connection;
     sigc::connection _delete_connection;
@@ -63,7 +58,7 @@ public:
     void quit_listening();
     void refresh_source();
 
-    void (*user_unlink) (SPObject *user);
+    void (*user_unlink)(SPObject* user);
 };
 
 #endif /* !SEEN_SP_USE_REFERENCE_H */

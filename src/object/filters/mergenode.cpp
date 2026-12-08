@@ -16,10 +16,10 @@
 
 #include "mergenode.h"
 
-#include "attributes.h"     // for SPAttr
-#include "merge.h"          // for SPFeMerge
-#include "slot-resolver.h"  // for SlotResolver
-#include "util/optstr.h"    // for assign
+#include "attributes.h"    // for SPAttr
+#include "merge.h"         // for SPFeMerge
+#include "slot-resolver.h" // for SlotResolver
+#include "util/optstr.h"   // for assign
 
 class SPDocument;
 
@@ -27,13 +27,11 @@ namespace Inkscape::XML {
 class Node;
 } // namespace Inkscape::XML
 
-void SPFeMergeNode::build(SPDocument */*document*/, Inkscape::XML::Node */*repr*/)
-{
+void SPFeMergeNode::build(SPDocument* /*document*/, Inkscape::XML::Node* /*repr*/) {
     readAttr(SPAttr::IN_);
 }
 
-void SPFeMergeNode::set(SPAttr key, char const *value)
-{
+void SPFeMergeNode::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::IN_:
             if (Inkscape::Util::assign(in_name, value)) {
@@ -47,14 +45,12 @@ void SPFeMergeNode::set(SPAttr key, char const *value)
     }
 }
 
-void SPFeMergeNode::invalidate_parent_slots()
-{
+void SPFeMergeNode::invalidate_parent_slots() {
     if (auto merge = cast<SPFeMerge>(parent)) {
         merge->invalidate_parent_slots();
     }
 }
 
-void SPFeMergeNode::resolve_slots(SlotResolver const &resolver)
-{
+void SPFeMergeNode::resolve_slots(const SlotResolver& resolver) {
     in_slot = resolver.read(in_name);
 }

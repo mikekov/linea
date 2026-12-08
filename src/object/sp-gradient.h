@@ -17,13 +17,13 @@
 
 #include <functional>
 #include <vector>
-#include <sigc++/connection.h>
 #include <glibmm/ustring.h>
+#include <sigc++/connection.h>
 #include <2geom/affine.h>
 
-#include "sp-paint-server.h"
-#include "sp-paint-server-data.h"
 #include "sp-mesh-array.h"
+#include "sp-paint-server-data.h"
+#include "sp-paint-server.h"
 #include "svg/svg-length.h"
 
 class SPGradientReference;
@@ -36,11 +36,7 @@ enum SPGradientType {
     SP_GRADIENT_TYPE_MESH
 };
 
-enum SPGradientState {
-    SP_GRADIENT_STATE_UNKNOWN,
-    SP_GRADIENT_STATE_VECTOR,
-    SP_GRADIENT_STATE_PRIVATE
-};
+enum SPGradientState { SP_GRADIENT_STATE_UNKNOWN, SP_GRADIENT_STATE_VECTOR, SP_GRADIENT_STATE_PRIVATE };
 
 enum GrPointType {
     POINT_LG_BEGIN = 0,
@@ -62,15 +58,12 @@ enum GrPointType {
 
 namespace Inkscape {
 
-enum PaintTarget {
-    FOR_FILL,
-    FOR_STROKE
-};
+enum PaintTarget { FOR_FILL, FOR_STROKE };
 
 /**
  * Convenience function to access a common vector of all enum values.
  */
-std::vector<PaintTarget> const &allPaintTargets();
+const std::vector<PaintTarget>& allPaintTargets();
 
 } // namespace Inkscape
 
@@ -80,12 +73,10 @@ std::vector<PaintTarget> const &allPaintTargets();
  * Implement spread, stops list
  * \todo fixme: Implement more here (Lauris)
  */
-class SPGradient
-    : public SPPaintServer
-{
+class SPGradient : public SPPaintServer {
 public:
-	SPGradient();
-	~SPGradient() override;
+    SPGradient();
+    ~SPGradient() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
@@ -99,9 +90,8 @@ protected:
      *
      * \pre is<SPGradient>(src).
      */
-    template <typename G, typename Pred>   // G is SPGradient or SPGradient const
-    static G *chase_hrefs(G *src, Pred match)
-    {
+    template <typename G, typename Pred> // G is SPGradient or SPGradient const
+    static G* chase_hrefs(G* src, Pred match) {
         g_return_val_if_fail(src, nullptr);
 
         G *p1 = src, *p2 = src;
@@ -111,7 +101,7 @@ protected:
                 return p2;
             }
 
-            p2 = p2->ref->getObject();   // SPGradient* converts to G*
+            p2 = p2->ref->getObject(); // SPGradient* converts to G*
             if (!p2) {
                 return nullptr;
             }
@@ -121,21 +111,20 @@ protected:
             do1 = !do1;
 
             if (p2 == p1) {
-                return nullptr;          // cycle
+                return nullptr; // cycle
             }
         }
     }
 
     /** SVGLength attributes (used by sp-linear-gradient.h and sp-radial-gradient.h) */
     template <typename Derived>
-    static SVGLength find_attr_length(const Derived *src, SVGLength Derived::*attr);
+    static SVGLength find_attr_length(const Derived* src, SVGLength Derived::* attr);
 
     /** gradientUnits attribute */
     SPGradientUnits units;
     unsigned int units_set : 1;
 
 public:
-
     /** gradientTransform attribute */
     Geom::Affine gradientTransform;
     unsigned int gradientTransform_set : 1;
@@ -156,16 +145,16 @@ private:
 
 public:
     /** Reference (href) */
-    SPGradientReference *ref;
+    SPGradientReference* ref;
 
     /** State in Inkscape gradient system */
     unsigned int state;
-    
+
     /** Linear and Radial Gradients */
 
     /** Composed vector */
     mutable SPGradientVector vector;
-    SPGradientVector const *getGradientVector() const override;
+    const SPGradientVector* getGradientVector() const override;
     virtual std::vector<double> getGradientGeom() const { return {}; }
 
     sigc::connection modified_connection;
@@ -175,11 +164,11 @@ public:
     SPStop* getFirstStop();
     int getStopCount() const;
 
-    bool isEquivalent(SPGradient *b);
-    bool isAligned(SPGradient *b);
+    bool isEquivalent(SPGradient* b);
+    bool isAligned(SPGradient* b);
 
     mutable SPGradientMesh mesh;
-    SPGradientMesh const *getGradientMesh() const override;
+    const SPGradientMesh* getGradientMesh() const override;
     virtual std::vector<std::vector<SPGradientPatch>> getGradientPatches() const { return {}; }
 
     /** Mesh Gradients **************/
@@ -187,7 +176,7 @@ public:
     /** Composed array (for mesh gradients) */
     mutable SPMeshNodeArray array;
     mutable SPMeshNodeArray array_smoothed; // Smoothed version of array
-    
+
     bool hasPatches() const;
 
     /** All Gradients **************/
@@ -195,33 +184,31 @@ public:
     SPGradientUnits getUnits() const override;
     void setUnits(SPGradientUnits units);
 
-
     bool isSpreadSet() const;
     SPGradientSpread getSpread() const override;
 
     bool isTransformSet() const;
     Geom::Affine getGradientTransform() const override { return gradientTransform; }
 
-/**
- * Returns private vector of given gradient (the gradient at the end of the href chain which has
- * stops), optionally normalizing it.
- *
- * \pre is<SPGradient>(gradient).
- * \pre There exists a gradient in the chain that has stops.
- */
-    SPGradient *getVector(bool force_private = false);
-    SPGradient const *getVector(bool force_private = false) const
-    {
-        return const_cast<SPGradient *>(this)->getVector(force_private);
+    /**
+     * Returns private vector of given gradient (the gradient at the end of the href chain which has
+     * stops), optionally normalizing it.
+     *
+     * \pre is<SPGradient>(gradient).
+     * \pre There exists a gradient in the chain that has stops.
+     */
+    SPGradient* getVector(bool force_private = false);
+    const SPGradient* getVector(bool force_private = false) const {
+        return const_cast<SPGradient*>(this)->getVector(force_private);
     }
 
- /**
- * Returns private mesh of given gradient (the gradient at the end of the href chain which has
- * patches), optionally normalizing it.
- */
-    SPGradient *getArray(bool force_private = false) const;
+    /**
+     * Returns private mesh of given gradient (the gradient at the end of the href chain which has
+     * patches), optionally normalizing it.
+     */
+    SPGradient* getArray(bool force_private = false) const;
 
-    //static GType getType();
+    // static GType getType();
 
     /** Forces vector to be built, if not present (i.e. changed) */
     void ensureVector();
@@ -244,24 +231,22 @@ public:
 
     bool isSolid() const;
 
-    static void gradientRefModified(SPObject *href, unsigned int flags, SPGradient *gradient);
-    static void gradientRefChanged(SPObject *old_ref, SPObject *ref, SPGradient *gr);
+    static void gradientRefModified(SPObject* href, unsigned int flags, SPGradient* gradient);
+    static void gradientRefChanged(SPObject* old_ref, SPObject* ref, SPGradient* gr);
 
     /* Gradient repr methods */
     void repr_write_vector();
     void repr_clear_vector();
 
-    void forEachPreviewPatternStop(std::function<void (double offset, Inkscape::Colors::Color const &col)> const &callback);
+    void
+    forEachPreviewPatternStop(const std::function<void(double offset, const Inkscape::Colors::Color& col)>& callback);
     Inkscape::Colors::Color getPreviewAverageColor();
-    cairo_pattern_t *create_preview_pattern(double width);
+    cairo_pattern_t* create_preview_pattern(double width);
 
     /** Transforms to/from gradient position space in given environment */
-    Geom::Affine get_g2d_matrix(Geom::Affine const &ctm,
-                                Geom::Rect const &bbox) const;
-    Geom::Affine get_gs2d_matrix(Geom::Affine const &ctm,
-                                 Geom::Rect const &bbox) const;
-    void set_gs2d_matrix(Geom::Affine const &ctm, Geom::Rect const &bbox,
-                         Geom::Affine const &gs2d);
+    Geom::Affine get_g2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox) const;
+    Geom::Affine get_gs2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox) const;
+    void set_gs2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox, const Geom::Affine& gs2d);
 
     Geom::OptRect getAllItemsBox() const;
 
@@ -272,22 +257,19 @@ private:
     void rebuildArray() const;
 
 protected:
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
     void release() override;
     void modified(unsigned int flags) override;
-    void update(SPCtx *ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 
-    void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) override;
-    void remove_child(Inkscape::XML::Node *child) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
 
-    void set(SPAttr key, char const *value) override;
+    void set(SPAttr key, const char* value) override;
 };
 
-void
-sp_gradient_pattern_common_setup(cairo_pattern_t *cp,
-                                 SPGradient *gr,
-                                 Geom::OptRect const &bbox,
-                                 double opacity);
+void sp_gradient_pattern_common_setup(cairo_pattern_t* cp, SPGradient* gr, const Geom::OptRect& bbox, double opacity);
 
 #endif // SEEN_SP_GRADIENT_H

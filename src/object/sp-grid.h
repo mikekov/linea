@@ -18,32 +18,28 @@
 #ifndef SEEN_SP_GRID_H_
 #define SEEN_SP_GRID_H_
 
+#include <memory>
+#include <vector>
+
 #include "colors/color.h"
 #include "display/control/canvas-item-ptr.h"
 #include "object/sp-object.h"
+#include "svg/svg-angle.h"
 #include "svg/svg-bool.h"
 #include "svg/svg-length.h"
-#include "svg/svg-angle.h"
-#include <memory>
-#include <vector>
 
 class SPDesktop;
 
 namespace Inkscape {
-    class CanvasItemGrid;
-    class Snapper;
+class CanvasItemGrid;
+class Snapper;
 
-    namespace Util {
-        class Unit;
-    }
+namespace Util {
+class Unit;
+}
 } // namespace Inkscape
 
-enum class GridType
-{
-    RECTANGULAR,
-    AXONOMETRIC,
-    MODULAR
-};
+enum class GridType { RECTANGULAR, AXONOMETRIC, MODULAR };
 
 class SPGrid final : public SPObject {
 public:
@@ -51,12 +47,12 @@ public:
     ~SPGrid() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    static void create_new(SPDocument *doc, Inkscape::XML::Node *parent, GridType type);
+    static void create_new(SPDocument* doc, Inkscape::XML::Node* parent, GridType type);
 
     void setPrefValues();
 
-    void show(SPDesktop *desktop);
-    void hide(SPDesktop const *desktop);
+    void show(SPDesktop* desktop);
+    void hide(const SPDesktop* desktop);
 
     bool isEnabled() const;
     void setEnabled(bool v);
@@ -76,17 +72,17 @@ public:
     bool getBehindDrawing() const { return _behind_drawing; }
     void setBehindDrawing(bool v);
 
-    Inkscape::Colors::Color const &getMajorColor() const { return _major_color; }
-    void setMajorColor(Inkscape::Colors::Color const &color);
+    const Inkscape::Colors::Color& getMajorColor() const { return _major_color; }
+    void setMajorColor(const Inkscape::Colors::Color& color);
 
-    Inkscape::Colors::Color const &getMinorColor() const { return _minor_color; }
-    void setMinorColor(Inkscape::Colors::Color const &color);
+    const Inkscape::Colors::Color& getMinorColor() const { return _minor_color; }
+    void setMinorColor(const Inkscape::Colors::Color& color);
 
     Geom::Point getOrigin() const;
-    void setOrigin(Geom::Point const &new_origin);
+    void setOrigin(const Geom::Point& new_origin);
 
     Geom::Point getSpacing() const;
-    void setSpacing(Geom::Point const &spacing);
+    void setSpacing(const Geom::Point& spacing);
 
     guint32 getMajorLineInterval() const { return _major_line_interval; }
     void setMajorLineInterval(guint32 interval);
@@ -107,34 +103,35 @@ public:
     const char* displayName() const override;
 
     GridType getType() const { return _grid_type; }
-    const char *getSVGType() const;
-    void setSVGType(const char *svgtype);
+    const char* getSVGType() const;
+    void setSVGType(const char* svgtype);
 
-    void setUnit(const Glib::ustring &units);
-    const Inkscape::Util::Unit *getUnit() const;
+    void setUnit(const Glib::ustring& units);
+    const Inkscape::Util::Unit* getUnit() const;
 
     bool isPixel() const { return _pixel; }
     bool isLegacy() const { return _legacy; }
 
-    void scale(const Geom::Scale &scale);
-    Inkscape::CanvasItemGrid *getAssociatedView(SPDesktop const *desktop);
+    void scale(const Geom::Scale& scale);
+    Inkscape::CanvasItemGrid* getAssociatedView(const SPDesktop* desktop);
 
-    Inkscape::Snapper *snapper();
+    Inkscape::Snapper* snapper();
 
     std::pair<Geom::Point, Geom::Point> getEffectiveOriginAndSpacing(int index = -1) const;
 
     std::vector<CanvasItemPtr<Inkscape::CanvasItemGrid>> views;
 
     void setType(GridType type);
+
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, const char *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
     void release() override;
     void modified(unsigned int flags) override;
-    void update(SPCtx *ctx, unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 
 private:
-    void _checkOldGrid(SPDocument *doc, Inkscape::XML::Node *repr);
+    void _checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr);
     void _recreateViews();
     void _syncViewGroups();
 
@@ -148,10 +145,11 @@ private:
     SVGLength _origin_y;
     SVGLength _spacing_x;
     SVGLength _spacing_y;
-    SVGAngle _angle_x; // only for axonomgrid, stored in degrees
-    SVGAngle _angle_z; // only for axonomgrid, stored in degrees
-    SVGBool _angle_y_vertical; // only for axonomgrid, whether y axis is vertical (isometric) or derived from x and z angles
-    SVGLength _gap_x; // only for modular grid
+    SVGAngle _angle_x;         // only for axonomgrid, stored in degrees
+    SVGAngle _angle_z;         // only for axonomgrid, stored in degrees
+    SVGBool _angle_y_vertical; // only for axonomgrid, whether y axis is vertical (isometric) or derived from x and z
+                               // angles
+    SVGLength _gap_x;          // only for modular grid
     SVGLength _gap_y;
     SVGLength _margin_x; // only for modular grid
     SVGLength _margin_y;
@@ -161,14 +159,14 @@ private:
     Inkscape::Colors::Color _major_color;
     Inkscape::Colors::Color _minor_color;
 
-    bool _pixel;        // is in user units
-    bool _legacy;       // a grid from versions prior to inkscape 0.98
+    bool _pixel;  // is in user units
+    bool _legacy; // a grid from versions prior to inkscape 0.98
 
     GridType _grid_type;
 
     std::unique_ptr<Inkscape::Snapper> _snapper;
 
-    Inkscape::Util::Unit const *_display_unit = nullptr;
+    const Inkscape::Util::Unit* _display_unit = nullptr;
 
     sigc::connection _page_selected_connection;
     sigc::connection _page_modified_connection;

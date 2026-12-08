@@ -15,20 +15,24 @@
 #ifndef SEEN_INKSCAPE_SP_IMAGE_H
 #define SEEN_INKSCAPE_SP_IMAGE_H
 
-#include "sp-item.h"
-
 #include <memory>
-
 #include <glibmm/ustring.h>
 #include <2geom/pathvector.h>
 
 #include "sp-dimensions.h"
+#include "sp-item.h"
 #include "viewbox.h"
 
 #define SP_IMAGE_HREF_MODIFIED_FLAG SP_OBJECT_USER_MODIFIED_FLAG_A
 
-namespace Inkscape { class Pixbuf; class URI; }
-class SPImage final : public SPItem, public SPViewBox, public SPDimensions {
+namespace Inkscape {
+class Pixbuf;
+class URI;
+} // namespace Inkscape
+class SPImage final
+    : public SPItem
+    , public SPViewBox
+    , public SPDimensions {
 public:
     SPImage();
     ~SPImage() override;
@@ -42,43 +46,46 @@ public:
 
     std::optional<Geom::PathVector> curve; // This curve is at the image's boundary for snapping
 
-    char *href;
-    char *color_profile;
+    char* href;
+    char* color_profile;
 
-    std::shared_ptr<Inkscape::Pixbuf const> pixbuf;
+    std::shared_ptr<const Inkscape::Pixbuf> pixbuf;
     bool missing = true;
 
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
     void release() override;
-    void set(SPAttr key, char const* value) override;
-    void update(SPCtx *ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
     void modified(unsigned int flags) override;
 
-    Geom::OptRect bbox(Geom::Affine const &transform, SPItem::BBoxType type) const override;
-    void print(SPPrintContext *ctx) override;
+    Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
+    void print(SPPrintContext* ctx) override;
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing &drawing, unsigned int key, unsigned int flags) override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
-    Geom::Affine set_transform(Geom::Affine const &transform) override;
+    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
+    Geom::Affine set_transform(const Geom::Affine& transform) override;
 
-    void apply_profile(Inkscape::Pixbuf *pixbuf);
+    void apply_profile(Inkscape::Pixbuf* pixbuf);
 
-    Geom::PathVector const *get_curve() const;
+    const Geom::PathVector* get_curve() const;
     void refresh_if_outdated();
     bool cropToArea(Geom::Rect area);
-    bool cropToArea(const Geom::IntRect &area);
+    bool cropToArea(const Geom::IntRect& area);
 
     Inkscape::URI getURI() const;
+
 private:
-    static Inkscape::Pixbuf *readImage(gchar const *href, gchar const *absref, gchar const *base, double svgdpi = 0);
-    static Inkscape::Pixbuf *getBrokenImage(double width, double height);
+    static Inkscape::Pixbuf* readImage(const gchar* href, const gchar* absref, const gchar* base, double svgdpi = 0);
+    static Inkscape::Pixbuf* getBrokenImage(double width, double height);
 };
 
 /* Return duplicate of curve or NULL */
-void sp_embed_image(Inkscape::XML::Node *imgnode, Inkscape::Pixbuf *pb);
-void sp_embed_svg(Inkscape::XML::Node *image_node, std::string const &fn);
+void sp_embed_image(Inkscape::XML::Node* imgnode, Inkscape::Pixbuf* pb);
+void sp_embed_svg(Inkscape::XML::Node* image_node, const std::string& fn);
 
 #endif

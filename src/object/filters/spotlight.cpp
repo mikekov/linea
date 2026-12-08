@@ -16,9 +16,9 @@
 
 #include "spotlight.h"
 
-#include "attributes.h"  // for SPAttr
-#include "document.h"    // for SPDocument
-#include "xml/node.h"    // for Node
+#include "attributes.h" // for SPAttr
+#include "document.h"   // for SPDocument
+#include "xml/node.h"   // for Node
 
 namespace Inkscape::XML {
 struct Document;
@@ -40,15 +40,12 @@ SPFeSpotLight::SPFeSpotLight()
     , specularExponent(1)
     , specularExponent_set(false)
     , limitingConeAngle(90)
-    , limitingConeAngle_set(false)
-{
-}
+    , limitingConeAngle_set(false) {}
 
 SPFeSpotLight::~SPFeSpotLight() = default;
 
-void SPFeSpotLight::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPObject::build(document, repr);
+void SPFeSpotLight::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPObject::build(document, repr);
 
     readAttr(SPAttr::X);
     readAttr(SPAttr::Y);
@@ -70,11 +67,10 @@ void SPFeSpotLight::release() {
     SPObject::release();
 }
 
-void SPFeSpotLight::set(SPAttr key, char const *value)
-{
-    auto read_float = [=] (float &var, float def = 0) -> bool {
+void SPFeSpotLight::set(SPAttr key, const char* value) {
+    auto read_float = [=](float& var, float def = 0) -> bool {
         if (value) {
-            char *end_ptr;
+            char* end_ptr;
             auto tmp = g_ascii_strtod(value, &end_ptr);
             if (end_ptr) {
                 var = tmp;
@@ -124,27 +120,19 @@ void SPFeSpotLight::set(SPAttr key, char const *value)
     }
 }
 
-Inkscape::XML::Node *SPFeSpotLight::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) {
+Inkscape::XML::Node* SPFeSpotLight::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }
 
-    if (x_set)
-        repr->setAttributeCssDouble("x", x);
-    if (y_set)
-        repr->setAttributeCssDouble("y", y);
-    if (z_set)
-        repr->setAttributeCssDouble("z", z);
-    if (pointsAtX_set)
-        repr->setAttributeCssDouble("pointsAtX", pointsAtX);
-    if (pointsAtY_set)
-        repr->setAttributeCssDouble("pointsAtY", pointsAtY);
-    if (pointsAtZ_set)
-        repr->setAttributeCssDouble("pointsAtZ", pointsAtZ);
-    if (specularExponent_set)
-        repr->setAttributeCssDouble("specularExponent", specularExponent);
-    if (limitingConeAngle_set)
-        repr->setAttributeCssDouble("limitingConeAngle", limitingConeAngle);
+    if (x_set) repr->setAttributeCssDouble("x", x);
+    if (y_set) repr->setAttributeCssDouble("y", y);
+    if (z_set) repr->setAttributeCssDouble("z", z);
+    if (pointsAtX_set) repr->setAttributeCssDouble("pointsAtX", pointsAtX);
+    if (pointsAtY_set) repr->setAttributeCssDouble("pointsAtY", pointsAtY);
+    if (pointsAtZ_set) repr->setAttributeCssDouble("pointsAtZ", pointsAtZ);
+    if (specularExponent_set) repr->setAttributeCssDouble("specularExponent", specularExponent);
+    if (limitingConeAngle_set) repr->setAttributeCssDouble("limitingConeAngle", limitingConeAngle);
 
     SPObject::write(doc, repr, flags);
 

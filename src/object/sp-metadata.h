@@ -19,19 +19,19 @@
 
 class SPMetadata final : public SPObject {
 public:
-	SPMetadata();
-	~SPMetadata() override;
+    SPMetadata();
+    ~SPMetadata() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
 
-	void set(SPAttr key, const char* value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };
 
-SPMetadata * sp_document_metadata (SPDocument *document);
+SPMetadata* sp_document_metadata(SPDocument* document);
 
 #endif

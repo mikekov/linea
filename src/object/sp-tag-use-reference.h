@@ -11,41 +11,38 @@
  */
 
 #include <cstddef>
-#include <sigc++/sigc++.h>
 #include <glib.h>
+#include <sigc++/sigc++.h>
 
-#include "sp-object.h"
 #include "sp-item.h"
+#include "sp-object.h"
 #include "uri-references.h"
 
 namespace Inkscape {
 namespace XML {
-    class Node;
+class Node;
 }
-}
+} // namespace Inkscape
 
 class SPTagUseReference : public Inkscape::URIReference {
 public:
-    SPTagUseReference(SPObject *owner) : URIReference(owner) {}
+    SPTagUseReference(SPObject* owner)
+        : URIReference(owner) {}
 
-    SPItem *getObject() const {
-        return static_cast<SPItem *>(URIReference::getObject());
-    }
+    SPItem* getObject() const { return static_cast<SPItem*>(URIReference::getObject()); }
 
 protected:
-    bool _acceptObject(SPObject * const obj) const override;
-
+    bool _acceptObject(SPObject* const obj) const override;
 };
-
 
 class SPTagUsePath : public SPTagUseReference {
 public:
     bool sourceDirty;
 
-    SPObject            *owner;
-    gchar               *sourceHref;
-    Inkscape::XML::Node *sourceRepr;
-    SPObject            *sourceObject;
+    SPObject* owner;
+    gchar* sourceHref;
+    Inkscape::XML::Node* sourceRepr;
+    SPObject* sourceObject;
 
     sigc::connection _delete_connection;
     sigc::connection _changed_connection;
@@ -59,7 +56,7 @@ public:
     void quit_listening();
     void refresh_source();
 
-    void (*user_unlink) (SPObject *user);
+    void (*user_unlink)(SPObject* user);
 };
 
 #endif /* !SEEN_SP_USE_REFERENCE_H */

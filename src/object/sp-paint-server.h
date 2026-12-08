@@ -18,11 +18,11 @@
 
 #include <memory>
 #include <cairo.h>
-#include <2geom/rect.h>
 #include <sigc++/slot.h>
-#include "sp-object.h"
+#include <2geom/rect.h>
 
 #include "object/sp-paint-server-data.h"
+#include "sp-object.h"
 
 namespace Inkscape {
 class Drawing;
@@ -32,9 +32,7 @@ class DrawingPaintServer;
 
 using namespace Inkscape;
 
-class SPPaintServer
-    : public SPObject
-{
+class SPPaintServer : public SPObject {
 public:
     SPPaintServer();
     ~SPPaintServer() override;
@@ -49,16 +47,16 @@ public:
 
     // Provide the paint server rendering data in a neutral format that rendering
     // code can consume without needing to import sp-object (and limit unit testing)
-    virtual Colors::Color    const  getSolidColor() const { return Colors::Color::transparent(); }
-    virtual SPGradientMesh   const *getGradientMesh() const { return nullptr; }
-    virtual SPGradientVector const *getGradientVector() const { return nullptr; }
+    virtual const Colors::Color getSolidColor() const { return Colors::Color::transparent(); }
+    virtual const SPGradientMesh* getGradientMesh() const { return nullptr; }
+    virtual const SPGradientVector* getGradientVector() const { return nullptr; }
     virtual SPGradientSpread getSpread() const { return SP_GRADIENT_SPREAD_UNDEFINED; }
-    virtual SPGradientUnits  getUnits() const { return SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX; }
-    virtual Geom::Affine     getGradientTransform() const { return Geom::identity(); }
+    virtual SPGradientUnits getUnits() const { return SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX; }
+    virtual Geom::Affine getGradientTransform() const { return Geom::identity(); }
 
-    virtual Inkscape::DrawingPattern *show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox);
+    virtual Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
     virtual void hide(unsigned key);
-    virtual void setBBox(unsigned key, Geom::OptRect const &bbox);
+    virtual void setBBox(unsigned key, const Geom::OptRect& bbox);
 
 protected:
     bool swatch = false;

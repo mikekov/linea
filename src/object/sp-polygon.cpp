@@ -15,27 +15,27 @@
 #include "sp-polygon.h"
 
 #include <glibmm/i18n.h>
+#include <2geom/curve.h>      // for Curve
+#include <2geom/path.h>       // for Path, BaseIterator
+#include <2geom/pathvector.h> // for PathVector
+#include <2geom/point.h>      // for Point
 
-#include "attributes.h"          // for SPAttr
-#include <2geom/curve.h>         // for Curve
-#include "helper/geom-curves.h"  // for is_straight_curve
-#include "object/sp-object.h"    // for SP_OBJECT_WRITE_BUILD
-#include "object/sp-shape.h"     // for SPShape
-#include <2geom/path.h>          // for Path, BaseIterator
-#include <2geom/pathvector.h>    // for PathVector
-#include <2geom/point.h>         // for Point
-#include "svg/stringstream.h"    // for SVGOStringStream
-#include "xml/document.h"        // for Document
-#include "xml/node.h"            // for Node
+#include "attributes.h"         // for SPAttr
+#include "helper/geom-curves.h" // for is_straight_curve
+#include "object/sp-object.h"   // for SP_OBJECT_WRITE_BUILD
+#include "object/sp-shape.h"    // for SPShape
+#include "svg/stringstream.h"   // for SVGOStringStream
+#include "xml/document.h"       // for Document
+#include "xml/node.h"           // for Node
 class SPDocument;
 
-SPPolygon::SPPolygon() : SPShape() {
-}
+SPPolygon::SPPolygon()
+    : SPShape() {}
 
 SPPolygon::~SPPolygon() = default;
 
-void SPPolygon::build(SPDocument *document, Inkscape::XML::Node *repr) {
-	SPPolygon* object = this;
+void SPPolygon::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPPolygon* object = this;
 
     SPShape::build(document, repr);
 
@@ -47,14 +47,12 @@ void SPPolygon::build(SPDocument *document, Inkscape::XML::Node *repr) {
  * pathv may only contain paths with only straight line segments
  * Return value: points attribute string.
  */
-static char *sp_svg_write_polygon(Geom::PathVector const &pathv)
-{
+static char* sp_svg_write_polygon(const Geom::PathVector& pathv) {
     Inkscape::SVGOStringStream os;
 
-    for (const auto & pit : pathv) {
+    for (const auto& pit : pathv) {
         for (Geom::Path::const_iterator cit = pit.begin(); cit != pit.end_default(); ++cit) {
-            if ( is_straight_curve(*cit) )
-            {
+            if (is_straight_curve(*cit)) {
                 os << cit->finalPoint()[0] << "," << cit->finalPoint()[1] << " ";
             } else {
                 g_error("sp_svg_write_polygon: polygon path contains non-straight line segments");
@@ -65,10 +63,10 @@ static char *sp_svg_write_polygon(Geom::PathVector const &pathv)
     return g_strdup(os.str().c_str());
 }
 
-Inkscape::XML::Node* SPPolygon::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPPolygon::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     // Tolerable workaround: we need to update the object's curve before we set points=
     // because it's out of sync when e.g. some extension attrs of the polygon or star are changed in XML editor
-	this->set_shape();
+    this->set_shape();
 
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:polygon");
@@ -77,7 +75,7 @@ Inkscape::XML::Node* SPPolygon::write(Inkscape::XML::Document *xml_doc, Inkscape
     /* We can safely write points here, because all subclasses require it too (Lauris) */
     /* While saving polygon element without points attribute _curve is NULL (see bug 1202753) */
     if (_curve) {
-        char *str = sp_svg_write_polygon(*_curve);
+        char* str = sp_svg_write_polygon(*_curve);
         repr->setAttribute("points", str);
         g_free(str);
     }
@@ -94,8 +92,7 @@ Inkscape::XML::Node* SPPolygon::write(Inkscape::XML::Document *xml_doc, Inkscape
  * @param[out] v The parsed value.
  * @return Parse status.
  */
-SPPolyParseError sp_poly_get_value(char const **p, double *v)
-{
+SPPolyParseError sp_poly_get_value(const char** p, double* v) {
     while (**p != '\0' && (**p == ',' || **p == '\x20' || **p == '\x9' || **p == '\xD' || **p == '\xA')) {
         (*p)++;
     }
@@ -104,7 +101,7 @@ SPPolyParseError sp_poly_get_value(char const **p, double *v)
         return POLY_END_OF_STRING;
     }
 
-    gchar *e = nullptr;
+    gchar* e = nullptr;
     double value = g_ascii_strtod(*p, &e);
     if (e == *p) {
         return POLY_INVALID_NUMBER;
@@ -124,19 +121,18 @@ SPPolyParseError sp_poly_get_value(char const **p, double *v)
 /**
  * @brief Print a warning message related to the parsing of a 'points' attribute.
  */
-static void sp_poly_print_warning(char const *points, char const *error_location, SPPolyParseError error)
-{
+static void sp_poly_print_warning(const char* points, const char* error_location, SPPolyParseError error) {
     switch (error) {
         case POLY_END_OF_STRING: // Unexpected end of string!
-            {
-                size_t constexpr MAX_DISPLAY_SIZE = 64;
-                Glib::ustring s{points};
-                if (s.size() > MAX_DISPLAY_SIZE) {
-                    s = "... " + s.substr(s.size() - MAX_DISPLAY_SIZE);
-                }
-                g_warning("Error parsing a 'points' attribute: string ended unexpectedly!\n\t\"%s\"", s.c_str());
-                break;
+        {
+            size_t constexpr MAX_DISPLAY_SIZE = 64;
+            Glib::ustring s{points};
+            if (s.size() > MAX_DISPLAY_SIZE) {
+                s = "... " + s.substr(s.size() - MAX_DISPLAY_SIZE);
             }
+            g_warning("Error parsing a 'points' attribute: string ended unexpectedly!\n\t\"%s\"", s.c_str());
+            break;
+        }
         case POLY_INVALID_NUMBER:
             g_warning("Invalid number in the 'points' attribute:\n\t\"(...) %s\"", error_location);
             break;
@@ -161,10 +157,9 @@ static void sp_poly_print_warning(char const *points, char const *error_location
  * @param points The points attribute.
  * @return The corresponding polyline curve (open).
  */
-std::optional<Geom::Path> sp_poly_parse_curve(char const *points)
-{
+std::optional<Geom::Path> sp_poly_parse_curve(const char* points) {
     std::optional<Geom::Path> result;
-    char const *cptr = points;
+    const char* cptr = points;
 
     while (true) {
         double x, y;

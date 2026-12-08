@@ -10,69 +10,64 @@
 /*
  */
 
-#include <glibmm/i18n.h>
+#include "sp-flowtext.h"
+
 #include <cstring>
+#include <glibmm/i18n.h>
 
 #include "attributes.h"
 #include "desktop-style.h"
 #include "desktop.h"
+#include "display/drawing-group.h"
 #include "document.h"
 #include "layer-manager.h"
+#include "libnrtype/font-factory.h"
+#include "libnrtype/font-instance.h"
+#include "livarot/Shape.h"
+#include "path/path-curve.h"
 #include "snap-candidate.h"
 #include "snap-preferences.h"
-#include "style.h"
-#include "style-text.h"
-#include "text-editing.h"
-#include "text-tag-attributes.h"
-
 #include "sp-flowdiv.h"
 #include "sp-flowregion.h"
-#include "sp-flowtext.h"
 #include "sp-rect.h"
 #include "sp-string.h"
 #include "sp-text.h"
 #include "sp-use.h"
-
-#include "path/path-curve.h"
-#include "display/drawing-group.h"
-#include "libnrtype/font-factory.h"
-#include "libnrtype/font-instance.h"
-#include "livarot/Shape.h"
+#include "style-text.h"
+#include "style.h"
 #include "svg/svg.h"
+#include "text-editing.h"
+#include "text-tag-attributes.h"
 #include "xml/repr.h"
 
-
-SPFlowtext::SPFlowtext() : SPItem(),
-    par_indent(0),
-    _optimizeScaledText(false)
-{
-}
+SPFlowtext::SPFlowtext()
+    : SPItem()
+    , par_indent(0)
+    , _optimizeScaledText(false) {}
 
 SPFlowtext::~SPFlowtext() = default;
 
-void SPFlowtext::release()
-{
+void SPFlowtext::release() {
     view_style_attachments.clear();
     SPItem::release();
 }
 
 void SPFlowtext::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
-	SPItem::child_added(child, ref);
+    SPItem::child_added(child, ref);
 
-	this->requestModified(SP_OBJECT_MODIFIED_FLAG);
+    this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
-
 
 /* fixme: hide (Lauris) */
 
 void SPFlowtext::remove_child(Inkscape::XML::Node* child) {
-	SPItem::remove_child(child);
+    SPItem::remove_child(child);
 
-	this->requestModified(SP_OBJECT_MODIFIED_FLAG);
+    this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
 void SPFlowtext::update(SPCtx* ctx, unsigned int flags) {
-    SPItemCtx *ictx = (SPItemCtx *) ctx;
+    SPItemCtx* ictx = (SPItemCtx*)ctx;
     SPItemCtx cctx = *ictx;
 
     unsigned childflags = flags;
@@ -81,22 +76,22 @@ void SPFlowtext::update(SPCtx* ctx, unsigned int flags) {
     }
     childflags &= SP_OBJECT_MODIFIED_CASCADE;
 
-    std::vector<SPObject *> l;
-    for (auto& child: children) {
+    std::vector<SPObject*> l;
+    for (auto& child : children) {
         sp_object_ref(&child);
         l.push_back(&child);
     }
 
-    for (auto child:l) {
+    for (auto child : l) {
         g_assert(child != nullptr);
 
         if (childflags || (child->uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             auto item = cast<SPItem>(child);
             if (item) {
-                SPItem const &chi = *item;
+                const SPItem& chi = *item;
                 cctx.i2doc = chi.transform * ictx->i2doc;
                 cctx.i2vp = chi.transform * ictx->i2vp;
-                child->updateDisplay((SPCtx *)&cctx, childflags);
+                child->updateDisplay((SPCtx*)&cctx, childflags);
             } else {
                 child->updateDisplay(ctx, childflags);
             }
@@ -111,8 +106,8 @@ void SPFlowtext::update(SPCtx* ctx, unsigned int flags) {
 
     Geom::OptRect pbox = this->geometricBounds();
 
-    for (auto &v : views) {
-        auto &sa = view_style_attachments[v.key];
+    for (auto& v : views) {
+        auto& sa = view_style_attachments[v.key];
         sa.unattachAll();
         auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
         _clearFlow(g);
@@ -123,20 +118,20 @@ void SPFlowtext::update(SPCtx* ctx, unsigned int flags) {
 }
 
 void SPFlowtext::modified(unsigned int flags) {
-    SPObject *region = nullptr;
+    SPObject* region = nullptr;
 
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
-    	flags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
+        flags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
     }
 
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 
     // FIXME: the below stanza is copied over from sp_text_modified, consider factoring it out
-    if (flags & ( SP_OBJECT_STYLE_MODIFIED_FLAG )) {
+    if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG)) {
         Geom::OptRect pbox = geometricBounds();
 
-        for (auto &v : views) {
-            auto &sa = view_style_attachments[v.key];
+        for (auto& v : views) {
+            auto& sa = view_style_attachments[v.key];
             sa.unattachAll();
             auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
             _clearFlow(g);
@@ -145,7 +140,7 @@ void SPFlowtext::modified(unsigned int flags) {
         }
     }
 
-    for (auto& o: children) {
+    for (auto& o : children) {
         if (is<SPFlowregion>(&o)) {
             region = &o;
             break;
@@ -164,20 +159,20 @@ void SPFlowtext::build(SPDocument* doc, Inkscape::XML::Node* repr) {
 
     SPItem::build(doc, repr);
 
-    this->readAttr(SPAttr::LAYOUT_OPTIONS);     // must happen after css has been read
+    this->readAttr(SPAttr::LAYOUT_OPTIONS); // must happen after css has been read
 }
 
 void SPFlowtext::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::LAYOUT_OPTIONS: {
             // deprecated attribute, read for backward compatibility only
-            //XML Tree being directly used while it shouldn't be.
-            SPCSSAttr *opts = sp_repr_css_attr(this->getRepr(), "inkscape:layoutOptions");
+            // XML Tree being directly used while it shouldn't be.
+            SPCSSAttr* opts = sp_repr_css_attr(this->getRepr(), "inkscape:layoutOptions");
             {
-                gchar const *val = sp_repr_css_property(opts, "justification", nullptr);
+                const gchar* val = sp_repr_css_property(opts, "justification", nullptr);
 
                 if (val != nullptr && !this->style->text_align.set) {
-                    if ( strcmp(val, "0") == 0 || strcmp(val, "false") == 0 ) {
+                    if (strcmp(val, "0") == 0 || strcmp(val, "false") == 0) {
                         this->style->text_align.value = SP_CSS_TEXT_ALIGN_LEFT;
                     } else {
                         this->style->text_align.value = SP_CSS_TEXT_ALIGN_JUSTIFY;
@@ -196,18 +191,17 @@ void SPFlowtext::set(SPAttr key, const gchar* value) {
                 } else {
                     if ( strcmp(val, "better") == 0 ) {     // knuth-plass, never worked for general cases
                         group->algo = 2;
-                    } else if ( strcmp(val, "simple") == 0 ) {   // greedy, but allowed lines to be compressed by up to 20% if it would make them fit
-                        group->algo = 1;
-                    } else if ( strcmp(val, "default") == 0 ) {    // the same one we use, a standard greedy
-                        group->algo = 0;
+                    } else if ( strcmp(val, "simple") == 0 ) {   // greedy, but allowed lines to be compressed by up to
+            20% if it would make them fit group->algo = 1; } else if ( strcmp(val, "default") == 0 ) {    // the same
+            one we use, a standard greedy group->algo = 0;
                     }
                 }
             }
             */
-            {   // This would probably translate to padding-left, if SPStyle had it.
-                gchar const *val = sp_repr_css_property(opts, "par-indent", nullptr);
+            { // This would probably translate to padding-left, if SPStyle had it.
+                const gchar* val = sp_repr_css_property(opts, "par-indent", nullptr);
 
-                if ( val == nullptr ) {
+                if (val == nullptr) {
                     this->par_indent = 0.0;
                 } else {
                     this->par_indent = g_ascii_strtod(val, nullptr);
@@ -220,61 +214,63 @@ void SPFlowtext::set(SPAttr key, const gchar* value) {
         }
 
         default:
-        	SPItem::set(key, value);
+            SPItem::set(key, value);
             break;
     }
 }
 
 Inkscape::XML::Node* SPFlowtext::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
-    if ( flags & SP_OBJECT_WRITE_BUILD ) {
-        if ( repr == nullptr ) {
+    if (flags & SP_OBJECT_WRITE_BUILD) {
+        if (repr == nullptr) {
             repr = doc->createElement("svg:flowRoot");
         }
 
-        std::vector<Inkscape::XML::Node *> l;
+        std::vector<Inkscape::XML::Node*> l;
 
-        for (auto& child: children) {
-            Inkscape::XML::Node *c_repr = nullptr;
+        for (auto& child : children) {
+            Inkscape::XML::Node* c_repr = nullptr;
 
-            if (is<SPFlowdiv>(&child) || is<SPFlowpara>(&child) || is<SPFlowregion>(&child) || is<SPFlowregionExclude>(&child)) {
+            if (is<SPFlowdiv>(&child) || is<SPFlowpara>(&child) || is<SPFlowregion>(&child) ||
+                is<SPFlowregionExclude>(&child)) {
                 c_repr = child.updateRepr(doc, nullptr, flags);
             }
 
-            if ( c_repr ) {
+            if (c_repr) {
                 l.push_back(c_repr);
             }
         }
 
-        for (auto i=l.rbegin();i!=l.rend();++i) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto& child: children) {
-            if (is<SPFlowdiv>(&child) || is<SPFlowpara>(&child) || is<SPFlowregion>(&child) || is<SPFlowregionExclude>(&child)) {
+        for (auto& child : children) {
+            if (is<SPFlowdiv>(&child) || is<SPFlowpara>(&child) || is<SPFlowregion>(&child) ||
+                is<SPFlowregionExclude>(&child)) {
                 child.updateRepr(flags);
             }
         }
     }
 
-    this->rebuildLayout();  // copied from update(), see LP Bug 1339305
+    this->rebuildLayout(); // copied from update(), see LP Bug 1339305
 
     SPItem::write(doc, repr, flags);
 
     return repr;
 }
 
-Geom::OptRect SPFlowtext::bbox(Geom::Affine const &transform, SPItem::BBoxType type) const {
+Geom::OptRect SPFlowtext::bbox(const Geom::Affine& transform, SPItem::BBoxType type) const {
     return this->layout.bounds(transform, type == SPItem::VISUAL_BBOX);
 }
 
-void SPFlowtext::print(SPPrintContext *ctx) {
+void SPFlowtext::print(SPPrintContext* ctx) {
     Geom::OptRect pbox, bbox, dbox;
     pbox = this->geometricBounds();
     bbox = this->desktopVisualBounds();
-    dbox = Geom::Rect::from_xywh(Geom::Point(0,0), this->document->getDimensions());
+    dbox = Geom::Rect::from_xywh(Geom::Point(0, 0), this->document->getDimensions());
 
-    Geom::Affine const ctm (this->i2dt_affine());
+    const Geom::Affine ctm(this->i2dt_affine());
 
     this->layout.print(ctx, pbox, dbox, bbox, ctm);
 }
@@ -292,30 +288,32 @@ const char* SPFlowtext::displayName() const {
 }
 
 gchar* SPFlowtext::description() const {
-    int const nChars = layout.iteratorToCharIndex(layout.end());
-    char const *trunc = (layout.inputTruncated()) ? _(" [truncated]") : "";
+    const int nChars = layout.iteratorToCharIndex(layout.end());
+    const char* trunc = (layout.inputTruncated()) ? _(" [truncated]") : "";
 
     return g_strdup_printf(ngettext("(%d character%s)", "(%d characters%s)", nChars), nChars, trunc);
 }
 
-void SPFlowtext::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const {
+void SPFlowtext::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                            const Inkscape::SnapPreferences* snapprefs) const {
     if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_TEXT_BASELINE)) {
         // Choose a point on the baseline for snapping from or to, with the horizontal position
         // of this point depending on the text alignment (left vs. right)
-        Inkscape::Text::Layout const *layout = te_get_layout((SPItem *) this);
+        const Inkscape::Text::Layout* layout = te_get_layout((SPItem*)this);
 
         if (layout != nullptr && layout->outputExists()) {
             std::optional<Geom::Point> pt = layout->baselineAnchorPoint();
 
             if (pt) {
-                p.emplace_back((*pt) * this->i2dt_affine(), Inkscape::SNAPSOURCE_TEXT_ANCHOR, Inkscape::SNAPTARGET_TEXT_ANCHOR);
+                p.emplace_back((*pt) * this->i2dt_affine(), Inkscape::SNAPSOURCE_TEXT_ANCHOR,
+                               Inkscape::SNAPTARGET_TEXT_ANCHOR);
             }
         }
     }
 }
 
-Inkscape::DrawingItem* SPFlowtext::show(Inkscape::Drawing &drawing, unsigned int key, unsigned int /*flags*/) {
-    Inkscape::DrawingGroup *flowed = new Inkscape::DrawingGroup(drawing);
+Inkscape::DrawingItem* SPFlowtext::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int /*flags*/) {
+    Inkscape::DrawingGroup* flowed = new Inkscape::DrawingGroup(drawing);
     flowed->setPickChildren(false);
     flowed->setStyle(this->style);
 
@@ -326,11 +324,10 @@ Inkscape::DrawingItem* SPFlowtext::show(Inkscape::Drawing &drawing, unsigned int
     return flowed;
 }
 
-void SPFlowtext::hide(unsigned key)
-{
+void SPFlowtext::hide(unsigned key) {
     view_style_attachments.erase(key);
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         if (v.key == key) {
             auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
             _clearFlow(g);
@@ -338,14 +335,12 @@ void SPFlowtext::hide(unsigned key)
     }
 }
 
-void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclusion_shape,
-                                   SPObject **pending_line_break_object)
-{
+void SPFlowtext::_buildLayoutInput(SPObject* root, std::unique_ptr<Shape> exclusion_shape,
+                                   SPObject** pending_line_break_object) {
     Inkscape::Text::Layout::OptionalTextTagAttrs pi;
     bool with_indent = false;
 
     if (is<SPFlowpara>(root) || is<SPFlowdiv>(root)) {
-
         layout.wrap_mode = Inkscape::Text::Layout::WRAP_SHAPE_INSIDE;
 
         layout.strut.reset();
@@ -355,20 +350,20 @@ void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclus
                 font->FontMetrics(layout.strut.ascent, layout.strut.descent, layout.strut.xheight);
             }
             layout.strut *= style->font_size.computed;
-            if (style->line_height.normal ) {
-                layout.strut.computeEffective( Inkscape::Text::Layout::LINE_HEIGHT_NORMAL ); 
+            if (style->line_height.normal) {
+                layout.strut.computeEffective(Inkscape::Text::Layout::LINE_HEIGHT_NORMAL);
             } else if (style->line_height.unit == SP_CSS_UNIT_NONE) {
-                layout.strut.computeEffective( style->line_height.computed );
+                layout.strut.computeEffective(style->line_height.computed);
             } else {
-                if( style->font_size.computed > 0.0 ) {
-                    layout.strut.computeEffective( style->line_height.computed/style->font_size.computed );
+                if (style->font_size.computed > 0.0) {
+                    layout.strut.computeEffective(style->line_height.computed / style->font_size.computed);
                 }
             }
         }
 
         // emulate par-indent with the first char's kern
-        SPObject *t = root;
-        SPFlowtext *ft = nullptr;
+        SPObject* t = root;
+        SPFlowtext* ft = nullptr;
         while (t && !ft) {
             ft = cast<SPFlowtext>(t);
             t = t->parent;
@@ -395,7 +390,7 @@ void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclus
         *pending_line_break_object = nullptr;
     }
 
-    for (auto& child: root->children) {
+    for (auto& child : root->children) {
         auto str = cast<SPString>(&child);
         if (str) {
             if (*pending_line_break_object) {
@@ -413,7 +408,7 @@ void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclus
             }
         } else {
             if (auto region = cast<SPFlowregion>(&child)) {
-                for (auto &it : region->computed) {
+                for (auto& it : region->computed) {
                     auto shape = std::make_unique<Shape>();
                     if (exclusion_shape->hasEdges()) {
                         shape->Booleen(it.get(), exclusion_shape.get(), bool_op_diff);
@@ -429,7 +424,7 @@ void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclus
             }
         }
     }
-    
+
     if (is<SPFlowdiv>(root) || is<SPFlowpara>(root) || is<SPFlowregionbreak>(root) || is<SPFlowline>(root)) {
         if (!root->hasChildren()) {
             layout.appendText("", root->style, root);
@@ -438,12 +433,11 @@ void SPFlowtext::_buildLayoutInput(SPObject *root, std::unique_ptr<Shape> exclus
     }
 }
 
-std::unique_ptr<Shape> SPFlowtext::_buildExclusionShape() const
-{
+std::unique_ptr<Shape> SPFlowtext::_buildExclusionShape() const {
     auto shape = std::make_unique<Shape>();
     auto shape_temp = std::make_unique<Shape>();
 
-    for (auto &child : children) {
+    for (auto& child : children) {
         // RH: is it right that this shouldn't be recursive?
         auto c_child = cast<SPFlowregionExclude>(const_cast<SPObject*>(&child));
         if (!c_child) {
@@ -461,10 +455,9 @@ std::unique_ptr<Shape> SPFlowtext::_buildExclusionShape() const
     return shape;
 }
 
-void SPFlowtext::rebuildLayout()
-{
+void SPFlowtext::rebuildLayout() {
     layout.clear();
-    SPObject *pending_line_break_object = nullptr;
+    SPObject* pending_line_break_object = nullptr;
     _buildLayoutInput(this, _buildExclusionShape(), &pending_line_break_object);
     layout.calculateFlow();
 #if DEBUG_TEXTLAYOUT_DUMPASTEXT
@@ -472,40 +465,36 @@ void SPFlowtext::rebuildLayout()
 #endif
 }
 
-void SPFlowtext::_clearFlow(Inkscape::DrawingGroup *in_arena)
-{
+void SPFlowtext::_clearFlow(Inkscape::DrawingGroup* in_arena) {
     in_arena->clearChildren();
 }
 
-Geom::PathVector SPFlowtext::getNormalizedBpath() const
-{
+Geom::PathVector SPFlowtext::getNormalizedBpath() const {
     return layout.convertToCurves();
 }
 
-Inkscape::XML::Node *SPFlowtext::getAsText()
-{
+Inkscape::XML::Node* SPFlowtext::getAsText() {
     if (!this->layout.outputExists()) {
         return nullptr;
     }
 
-    Inkscape::XML::Document *xml_doc = this->document->getReprDoc();
-    Inkscape::XML::Node *repr = xml_doc->createElement("svg:text");
+    Inkscape::XML::Document* xml_doc = this->document->getReprDoc();
+    Inkscape::XML::Node* repr = xml_doc->createElement("svg:text");
     repr->setAttribute("xml:space", "preserve");
     repr->setAttribute("style", this->getRepr()->attribute("style"));
     Geom::Point anchor_point = this->layout.characterAnchorPoint(this->layout.begin());
     repr->setAttributeSvgDouble("x", anchor_point[Geom::X]);
     repr->setAttributeSvgDouble("y", anchor_point[Geom::Y]);
 
-    for (Inkscape::Text::Layout::iterator it = this->layout.begin() ; it != this->layout.end() ; ) {
-        Inkscape::XML::Node *line_tspan = xml_doc->createElement("svg:tspan");
+    for (Inkscape::Text::Layout::iterator it = this->layout.begin(); it != this->layout.end();) {
+        Inkscape::XML::Node* line_tspan = xml_doc->createElement("svg:tspan");
         line_tspan->setAttribute("sodipodi:role", "line");
 
         Inkscape::Text::Layout::iterator it_line_end = it;
         it_line_end.nextStartOfLine();
 
         while (it != it_line_end) {
-
-            Inkscape::XML::Node *span_tspan = xml_doc->createElement("svg:tspan");
+            Inkscape::XML::Node* span_tspan = xml_doc->createElement("svg:tspan");
             Geom::Point anchor_point = this->layout.characterAnchorPoint(it);
             // use kerning to simulate justification and whatnot
             Inkscape::Text::Layout::iterator it_span_end = it;
@@ -526,49 +515,50 @@ Inkscape::XML::Node *SPFlowtext::getAsText()
                 }
                 Inkscape::Text::Layout::iterator it_shape_start = it;
                 it_shape_start.thisStartOfShape();
-                if (it == it_shape_start)
-                    set_y = true;
+                if (it == it_shape_start) set_y = true;
             }
-            if (set_x && !attrs.dx.empty())
-                attrs.dx[0] = 0.0;
+            if (set_x && !attrs.dx.empty()) attrs.dx[0] = 0.0;
             TextTagAttributes(attrs).writeTo(span_tspan);
             if (set_x)
-                span_tspan->setAttributeSvgDouble("x", anchor_point[Geom::X]);  // FIXME: this will pick up the wrong end of counter-directional runs
-            if (set_y)
-                span_tspan->setAttributeSvgDouble("y", anchor_point[Geom::Y]);
+                span_tspan->setAttributeSvgDouble("x", anchor_point[Geom::X]); // FIXME: this will pick up the wrong end
+                                                                               // of counter-directional runs
+            if (set_y) span_tspan->setAttributeSvgDouble("y", anchor_point[Geom::Y]);
             if (line_tspan->childCount() == 0) {
-                line_tspan->setAttributeSvgDouble("x", anchor_point[Geom::X]);  // FIXME: this will pick up the wrong end of counter-directional runs
+                line_tspan->setAttributeSvgDouble("x", anchor_point[Geom::X]); // FIXME: this will pick up the wrong end
+                                                                               // of counter-directional runs
                 line_tspan->setAttributeSvgDouble("y", anchor_point[Geom::Y]);
             }
 
-            SPObject *source_obj = nullptr;
+            SPObject* source_obj = nullptr;
             Glib::ustring::iterator span_text_start_iter;
             this->layout.getSourceOfCharacter(it, &source_obj, &span_text_start_iter);
 
-            Glib::ustring style_text = (cast<SPString>(source_obj) ? source_obj->parent : source_obj)
-                                           ->style->writeIfDiff(this->style);
+            Glib::ustring style_text =
+                (cast<SPString>(source_obj) ? source_obj->parent : source_obj)->style->writeIfDiff(this->style);
             span_tspan->setAttributeOrRemoveIfEmpty("style", style_text);
 
             auto str = cast<SPString>(source_obj);
             if (str) {
-                Glib::ustring *string = &(str->string); // TODO fixme: dangerous, unsafe premature-optimization
-                SPObject *span_end_obj = nullptr;
+                Glib::ustring* string = &(str->string); // TODO fixme: dangerous, unsafe premature-optimization
+                SPObject* span_end_obj = nullptr;
                 Glib::ustring::iterator span_text_end_iter;
                 this->layout.getSourceOfCharacter(it_span_end, &span_end_obj, &span_text_end_iter);
                 if (span_end_obj != source_obj) {
                     if (it_span_end == this->layout.end()) {
                         span_text_end_iter = span_text_start_iter;
-                        for (int i = this->layout.iteratorToCharIndex(it_span_end) - this->layout.iteratorToCharIndex(it) ; i ; --i)
+                        for (int i =
+                                 this->layout.iteratorToCharIndex(it_span_end) - this->layout.iteratorToCharIndex(it);
+                             i; --i)
                             ++span_text_end_iter;
                     } else
-                        span_text_end_iter = string->end();    // spans will never straddle a source boundary
+                        span_text_end_iter = string->end(); // spans will never straddle a source boundary
                 }
 
                 if (span_text_start_iter != span_text_end_iter) {
                     Glib::ustring new_string;
                     while (span_text_start_iter != span_text_end_iter)
-                        new_string += *span_text_start_iter++;    // grr. no substr() with iterators
-                    Inkscape::XML::Node *new_text = xml_doc->createTextNode(new_string.c_str());
+                        new_string += *span_text_start_iter++; // grr. no substr() with iterators
+                    Inkscape::XML::Node* new_text = xml_doc->createTextNode(new_string.c_str());
                     span_tspan->appendChild(new_text);
                     Inkscape::GC::release(new_text);
                 }
@@ -585,18 +575,16 @@ Inkscape::XML::Node *SPFlowtext::getAsText()
     return repr;
 }
 
-SPItem const *SPFlowtext::get_frame(SPItem const *after) const
-{
-    SPItem *item = const_cast<SPFlowtext *>(this)->get_frame(after);
+const SPItem* SPFlowtext::get_frame(const SPItem* after) const {
+    SPItem* item = const_cast<SPFlowtext*>(this)->get_frame(after);
     return item;
 }
 
-SPItem *SPFlowtext::get_frame(SPItem const *after)
-{
-    SPItem *frame = nullptr;
+SPItem* SPFlowtext::get_frame(const SPItem* after) {
+    SPItem* frame = nullptr;
 
-    SPObject *region = nullptr;
-    for (auto& o: children) {
+    SPObject* region = nullptr;
+    for (auto& o : children) {
         if (is<SPFlowregion>(&o)) {
             region = &o;
             break;
@@ -606,10 +594,10 @@ SPItem *SPFlowtext::get_frame(SPItem const *after)
     if (region) {
         bool past = false;
 
-        for (auto& o: region->children) {
+        for (auto& o : region->children) {
             auto item = cast<SPItem>(&o);
             if (item) {
-                if ( (after == nullptr) || past ) {
+                if ((after == nullptr) || past) {
                     frame = item;
                 } else {
                     if (item == after) {
@@ -620,40 +608,39 @@ SPItem *SPFlowtext::get_frame(SPItem const *after)
         }
 
         auto use = cast<SPUse>(frame);
-        if ( use ) {
+        if (use) {
             frame = use->get_original();
         }
     }
     return frame;
 }
 
-bool SPFlowtext::has_internal_frame() const
-{
-    SPItem const *frame = get_frame(nullptr);
+bool SPFlowtext::has_internal_frame() const {
+    const SPItem* frame = get_frame(nullptr);
 
     return (frame && isAncestorOf(frame) && cast<SPRect>(frame));
 }
 
-SPItem *create_flowtext_with_internal_frame (SPGroup *parent, SPCSSAttr *css, Geom::Rect rect_doc)
-{
-    SPDocument *doc = parent->document;
+SPItem* create_flowtext_with_internal_frame(SPGroup* parent, SPCSSAttr* css, Geom::Rect rect_doc) {
+    SPDocument* doc = parent->document;
 
-    Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node *root_repr = xml_doc->createElement("svg:flowRoot");
+    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Inkscape::XML::Node* root_repr = xml_doc->createElement("svg:flowRoot");
     root_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
     root_repr->setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(parent->i2doc_affine().inverse()));
 
     auto ft_item = cast<SPItem>(parent->appendChildRepr(root_repr));
     g_assert(ft_item != nullptr);
-    SPObject *root_object = doc->getObjectByRepr(root_repr);
+    SPObject* root_object = doc->getObjectByRepr(root_repr);
     g_assert(cast<SPFlowtext>(root_object) != nullptr);
 
-    Inkscape::XML::Node *region_repr = xml_doc->createElement("svg:flowRegion");
+    Inkscape::XML::Node* region_repr = xml_doc->createElement("svg:flowRegion");
     root_repr->appendChild(region_repr);
-    SPObject *region_object = doc->getObjectByRepr(region_repr);
+    SPObject* region_object = doc->getObjectByRepr(region_repr);
     g_assert(cast<SPFlowregion>(region_object) != nullptr);
 
-    Inkscape::XML::Node *rect_repr = xml_doc->createElement("svg:rect"); // FIXME: use path!!! after rects are converted to use path
+    Inkscape::XML::Node* rect_repr =
+        xml_doc->createElement("svg:rect"); // FIXME: use path!!! after rects are converted to use path
     region_repr->appendChild(rect_repr);
 
     auto rect = cast<SPRect>(doc->getObjectByRepr(rect_repr));
@@ -662,12 +649,12 @@ SPItem *create_flowtext_with_internal_frame (SPGroup *parent, SPCSSAttr *css, Ge
     rect->setPosition(rect_doc.min()[Geom::X], rect_doc.min()[Geom::Y], rect_doc.width(), rect_doc.height());
     rect->updateRepr();
 
-    Inkscape::XML::Node *para_repr = xml_doc->createElement("svg:flowPara");
+    Inkscape::XML::Node* para_repr = xml_doc->createElement("svg:flowPara");
     root_repr->appendChild(para_repr);
-    SPObject *para_object = doc->getObjectByRepr(para_repr);
+    SPObject* para_object = doc->getObjectByRepr(para_repr);
     g_assert(cast<SPFlowpara>(para_object) != nullptr);
 
-    Inkscape::XML::Node *text = xml_doc->createTextNode("");
+    Inkscape::XML::Node* text = xml_doc->createTextNode("");
     para_repr->appendChild(text);
 
     Inkscape::GC::release(root_repr);
@@ -678,15 +665,15 @@ SPItem *create_flowtext_with_internal_frame (SPGroup *parent, SPCSSAttr *css, Ge
     return ft_item;
 }
 
-void SPFlowtext::fix_overflow_flowregion(bool inverse)
-{
-    SPObject *object = this;
+void SPFlowtext::fix_overflow_flowregion(bool inverse) {
+    SPObject* object = this;
     for (auto child : object->childList(false)) {
         auto flowregion = cast<SPFlowregion>(child);
         if (flowregion) {
             object = flowregion;
             for (auto childshapes : object->childList(false)) {
-                Geom::Scale scale = Geom::Scale(1000); //200? maybe find better way to fix overglow issue removing new lines...
+                Geom::Scale scale =
+                    Geom::Scale(1000); // 200? maybe find better way to fix overglow issue removing new lines...
                 if (inverse) {
                     scale = scale.inverse();
                 }
@@ -697,24 +684,23 @@ void SPFlowtext::fix_overflow_flowregion(bool inverse)
     }
 }
 
-Geom::Affine SPFlowtext::set_transform (Geom::Affine const &xform)
-{
-    if ((this->_optimizeScaledText && !xform.withoutTranslation().isNonzeroUniformScale())
-        || (!this->_optimizeScaledText && !xform.isNonzeroUniformScale())) {
+Geom::Affine SPFlowtext::set_transform(const Geom::Affine& xform) {
+    if ((this->_optimizeScaledText && !xform.withoutTranslation().isNonzeroUniformScale()) ||
+        (!this->_optimizeScaledText && !xform.isNonzeroUniformScale())) {
         this->_optimizeScaledText = false;
         return xform;
     }
     this->_optimizeScaledText = false;
-    
-    SPText *text = reinterpret_cast<SPText *>(this);
-    
-    double const ex = xform.descrim();
+
+    SPText* text = reinterpret_cast<SPText*>(this);
+
+    const double ex = xform.descrim();
     if (ex == 0) {
         return xform;
     }
 
-    SPObject *region = nullptr;
-    for (auto& o: children) {
+    SPObject* region = nullptr;
+    for (auto& o : children) {
         if (is<SPFlowregion>(&o)) {
             region = &o;
             break;
@@ -735,10 +721,10 @@ Geom::Affine SPFlowtext::set_transform (Geom::Affine const &xform)
     ret[3] /= ex;
 
     // Adjust font size
-    text->_adjustFontsizeRecursive (this, ex);
+    text->_adjustFontsizeRecursive(this, ex);
 
     // Adjust stroke width
-    this->adjust_stroke_width_recursive (ex);
+    this->adjust_stroke_width_recursive(ex);
 
     // Adjust pattern fill
     this->adjust_pattern(xform * ret.inverse());
@@ -752,8 +738,7 @@ Geom::Affine SPFlowtext::set_transform (Geom::Affine const &xform)
 /**
  * Get the position of the baseline point for this text object.
  */
-std::optional<Geom::Point> SPFlowtext::getBaselinePoint() const
-{
+std::optional<Geom::Point> SPFlowtext::getBaselinePoint() const {
     if (layout.outputExists()) {
         return layout.baselineAnchorPoint();
     }

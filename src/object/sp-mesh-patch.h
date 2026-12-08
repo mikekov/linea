@@ -14,6 +14,7 @@
  */
 
 #include <glibmm/ustring.h>
+
 #include "sp-object.h"
 
 /** Gradient Meshpatch. */
@@ -25,9 +26,9 @@ public:
 
     SPMeshpatch* getNextMeshpatch();
     SPMeshpatch* getPrevMeshpatch();
-    Glib::ustring * tensor_string;
-    //SVGLength tx[4];  // Tensor points
-    //SVGLength ty[4];  // Tensor points
+    Glib::ustring* tensor_string;
+    // SVGLength tx[4];  // Tensor points
+    // SVGLength ty[4];  // Tensor points
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;

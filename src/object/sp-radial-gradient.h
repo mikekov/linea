@@ -37,7 +37,7 @@ public:
     // Walk up the reference tree to find values.
     SVGLength find_cx() const { return find_attr_length(this, &SPRadialGradient::cx); }
     SVGLength find_cy() const { return find_attr_length(this, &SPRadialGradient::cy); }
-    SVGLength find_r()  const { return find_attr_length(this, &SPRadialGradient::r);  }
+    SVGLength find_r() const { return find_attr_length(this, &SPRadialGradient::r); }
     SVGLength find_fx() const { return find_attr_length(this, &SPRadialGradient::fx); }
     SVGLength find_fy() const { return find_attr_length(this, &SPRadialGradient::fy); }
     SVGLength find_fr() const { return find_attr_length(this, &SPRadialGradient::fr); }
@@ -46,10 +46,11 @@ public:
     std::vector<double> getGradientGeom() const override;
 
 protected:
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
-    void update(SPCtx *ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 };
 
 #endif /* !SP_RADIAL_GRADIENT_H */

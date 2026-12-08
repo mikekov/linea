@@ -27,7 +27,6 @@
 #include "sp-tspan.h"
 
 #include <iomanip>
-
 #include <glibmm/i18n.h>
 #include <glibmm/regex.h>
 
@@ -46,13 +45,14 @@
 /*#####################################################
 #  SPTSPAN
 #####################################################*/
-SPTSpan::SPTSpan() : SPItem() {
+SPTSpan::SPTSpan()
+    : SPItem() {
     this->role = SP_TSPAN_ROLE_UNSPECIFIED;
 }
 
 SPTSpan::~SPTSpan() = default;
 
-void SPTSpan::build(SPDocument *doc, Inkscape::XML::Node *repr) {
+void SPTSpan::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::X);
     this->readAttr(SPAttr::Y);
     this->readAttr(SPAttr::DX);
@@ -62,7 +62,7 @@ void SPTSpan::build(SPDocument *doc, Inkscape::XML::Node *repr) {
     // Strip sodipodi:role from SVG 2 flowed text.
     // this->role = SP_TSPAN_ROLE_UNSPECIFIED;
     auto text = cast<SPText>(parent);
-    if (text && !(text->has_shape_inside()|| text->has_inline_size())) {
+    if (text && !(text->has_shape_inside() || text->has_inline_size())) {
         this->readAttr(SPAttr::SODIPODI_ROLE);
     }
 
@@ -88,13 +88,14 @@ void SPTSpan::set(SPAttr key, const gchar* value) {
                     this->role = SP_TSPAN_ROLE_UNSPECIFIED;
                 }
                 break;
-                
+
             case SPAttr::STYLE:
                 if (value) {
                     Glib::ustring style(value);
                     Glib::RefPtr<Glib::Regex> regex = Glib::Regex::create("visibility\\s*:\\s*hidden;*");
-                    Glib::ustring stripped = regex->replace_literal(style, 0, "", static_cast<Glib::Regex::MatchFlags >(0));
-                    Inkscape::XML::Node *repr = getRepr();
+                    Glib::ustring stripped =
+                        regex->replace_literal(style, 0, "", static_cast<Glib::Regex::MatchFlags>(0));
+                    Inkscape::XML::Node* repr = getRepr();
                     repr->setAttributeOrRemoveIfEmpty("style", stripped);
                 }
                 // Fall through
@@ -105,109 +106,105 @@ void SPTSpan::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPTSpan::update(SPCtx *ctx, guint flags) {
+void SPTSpan::update(SPCtx* ctx, guint flags) {
     unsigned childflags = flags;
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         childflags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
     }
     childflags &= SP_OBJECT_MODIFIED_CASCADE;
 
-    for (auto& ochild: children) {
-        if ( flags || ( ochild.uflags & SP_OBJECT_MODIFIED_FLAG )) {
-        	ochild.updateDisplay(ctx, childflags);
+    for (auto& ochild : children) {
+        if (flags || (ochild.uflags & SP_OBJECT_MODIFIED_FLAG)) {
+            ochild.updateDisplay(ctx, childflags);
         }
     }
 
     SPItem::update(ctx, flags);
 
-    if (flags & ( SP_OBJECT_STYLE_MODIFIED_FLAG |
-                  SP_OBJECT_CHILD_MODIFIED_FLAG |
-                  SP_TEXT_LAYOUT_MODIFIED_FLAG   ) )
-    {
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
+    if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_TEXT_LAYOUT_MODIFIED_FLAG)) {
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
-        double const w = ictx->viewport.width();
-        double const h = ictx->viewport.height();
-        double const em = style->font_size.computed;
-        double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+        const double w = ictx->viewport.width();
+        const double h = ictx->viewport.height();
+        const double em = style->font_size.computed;
+        const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
-        attributes.update( em, ex, w, h );
+        attributes.update(em, ex, w, h);
     }
 }
 
 void SPTSpan::modified(unsigned int flags) {
-//    SPItem::onModified(flags);
+    //    SPItem::onModified(flags);
 
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         flags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
     }
-    
+
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if ((flags & SP_OBJECT_FLAGS_ALL) || (ochild.mflags & SP_OBJECT_MODIFIED_FLAG)) {
             ochild.emitModified(flags);
         }
     }
 }
 
-Geom::OptRect SPTSpan::bbox(Geom::Affine const &transform, SPItem::BBoxType type) const {
+Geom::OptRect SPTSpan::bbox(const Geom::Affine& transform, SPItem::BBoxType type) const {
     Geom::OptRect bbox;
     // find out the ancestor text which holds our layout
-    SPObject const *parent_text = this;
-    
+    const SPObject* parent_text = this;
+
     while (parent_text && !is<SPText>(parent_text)) {
         parent_text = parent_text->parent;
     }
-    
+
     if (parent_text == nullptr) {
         return bbox;
     }
 
     // get the bbox of our portion of the layout
-    return cast<SPText>(parent_text)->layout.bounds(transform,
-            type == SPItem::VISUAL_BBOX,
-            sp_text_get_length_upto(parent_text, this),
-            sp_text_get_length_upto(this, nullptr) - 1);
+    return cast<SPText>(parent_text)
+        ->layout.bounds(transform, type == SPItem::VISUAL_BBOX, sp_text_get_length_upto(parent_text, this),
+                        sp_text_get_length_upto(this, nullptr) - 1);
 }
 
-Inkscape::XML::Node* SPTSpan::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPTSpan::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:tspan");
     }
 
     this->attributes.writeTo(repr);
 
-    if ( flags&SP_OBJECT_WRITE_BUILD ) {
-        std::vector<Inkscape::XML::Node *> l;
+    if (flags & SP_OBJECT_WRITE_BUILD) {
+        std::vector<Inkscape::XML::Node*> l;
 
-        for (auto& child: children) {
-            Inkscape::XML::Node* c_repr=nullptr;
+        for (auto& child : children) {
+            Inkscape::XML::Node* c_repr = nullptr;
 
-            if ( is<SPTSpan>(&child) || is<SPTRef>(&child) ) {
+            if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
-            } else if ( is<SPTextPath>(&child) ) {
-                //c_repr = child.updateRepr(xml_doc, NULL, flags); // shouldn't happen
-            } else if ( is<SPString>(&child) ) {
+            } else if (is<SPTextPath>(&child)) {
+                // c_repr = child.updateRepr(xml_doc, NULL, flags); // shouldn't happen
+            } else if (is<SPString>(&child)) {
                 c_repr = xml_doc->createTextNode(cast<SPString>(&child)->string.c_str());
             }
 
-            if ( c_repr ) {
+            if (c_repr) {
                 l.push_back(c_repr);
             }
         }
 
-        for (auto i = l.rbegin(); i!= l.rend(); ++i) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild((*i), nullptr);
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto& child: children) {
-            if ( is<SPTSpan>(&child) || is<SPTRef>(&child) ) {
+        for (auto& child : children) {
+            if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 child.updateRepr(flags);
-            } else if ( is<SPTextPath>(&child) ) {
-                //c_repr = child->updateRepr(xml_doc, NULL, flags); // shouldn't happen
-            } else if ( is<SPString>(&child) ) {
+            } else if (is<SPTextPath>(&child)) {
+                // c_repr = child->updateRepr(xml_doc, NULL, flags); // shouldn't happen
+            } else if (is<SPString>(&child)) {
                 child.getRepr()->setContent(cast<SPString>(&child)->string.c_str());
             }
         }
@@ -226,17 +223,17 @@ const char* SPTSpan::displayName() const {
     return _("Text Span");
 }
 
-
 /*#####################################################
 #  SPTEXTPATH
 #####################################################*/
-void   refresh_textpath_source(SPTextPath* offset);
+void refresh_textpath_source(SPTextPath* offset);
 
-SPTextPath::SPTextPath() : SPItem() {
+SPTextPath::SPTextPath()
+    : SPItem() {
     this->startOffset._set = false;
     this->side = SP_TEXT_PATH_SIDE_LEFT;
     this->originalPath = nullptr;
-    this->isUpdating=false;
+    this->isUpdating = false;
 
     // set up the uri reference
     this->sourcePath = new SPUsePath(this);
@@ -244,10 +241,10 @@ SPTextPath::SPTextPath() : SPItem() {
 }
 
 SPTextPath::~SPTextPath() {
-	delete this->sourcePath;
+    delete this->sourcePath;
 }
 
-void SPTextPath::build(SPDocument *doc, Inkscape::XML::Node *repr) {
+void SPTextPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::X);
     this->readAttr(SPAttr::Y);
     this->readAttr(SPAttr::DX);
@@ -263,10 +260,10 @@ void SPTextPath::build(SPDocument *doc, Inkscape::XML::Node *repr) {
 }
 
 void SPTextPath::release() {
-    //this->attributes.~TextTagAttributes();
+    // this->attributes.~TextTagAttributes();
 
     if (this->originalPath) {
-    	delete this->originalPath;
+        delete this->originalPath;
     }
 
     this->originalPath = nullptr;
@@ -275,7 +272,6 @@ void SPTextPath::release() {
 }
 
 void SPTextPath::set(SPAttr key, const gchar* value) {
-
     if (this->attributes.readSingleAttribute(key, value, style, &viewport)) {
         this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     } else {
@@ -288,12 +284,12 @@ void SPTextPath::set(SPAttr key, const gchar* value) {
                     return;
                 }
 
-                if      (strncmp(value, "left",  4) == 0)
+                if (strncmp(value, "left", 4) == 0)
                     side = SP_TEXT_PATH_SIDE_LEFT;
                 else if (strncmp(value, "right", 5) == 0)
                     side = SP_TEXT_PATH_SIDE_RIGHT;
                 else {
-                    std::cerr << "SPTextPath: Bad side value: " << (value?value:"null") << std::endl;
+                    std::cerr << "SPTextPath: Bad side value: " << (value ? value : "null") << std::endl;
                     side = SP_TEXT_PATH_SIDE_LEFT;
                 }
                 sourcePath->sourceDirty = true;
@@ -311,7 +307,7 @@ void SPTextPath::set(SPAttr key, const gchar* value) {
 }
 
 void SPTextPath::setStartOffset(double offset) {
-    auto const precision = Inkscape::Util::get_default_numeric_precision();
+    const auto precision = Inkscape::Util::get_default_numeric_precision();
     auto val = Inkscape::ustring::format_classic(std::fixed, std::setprecision(precision), offset, "%");
     setAttribute("startOffset", val);
 }
@@ -320,10 +316,10 @@ void SPTextPath::setSide(TextPathSide new_side) {
     setAttribute("side", new_side ? "right" : "left");
 }
 
-void SPTextPath::update(SPCtx *ctx, guint flags) {
+void SPTextPath::update(SPCtx* ctx, guint flags) {
     this->isUpdating = true;
 
-    if ( this->sourcePath->sourceDirty ) {
+    if (this->sourcePath->sourceDirty) {
         refresh_textpath_source(this);
     }
 
@@ -334,7 +330,7 @@ void SPTextPath::update(SPCtx *ctx, guint flags) {
         childflags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
     }
 
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if (childflags || (ochild.uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             ochild.updateDisplay(ctx, childflags);
         }
@@ -342,32 +338,27 @@ void SPTextPath::update(SPCtx *ctx, guint flags) {
 
     SPItem::update(ctx, flags);
 
-    if (flags & ( SP_OBJECT_STYLE_MODIFIED_FLAG |
-                  SP_OBJECT_CHILD_MODIFIED_FLAG |
-                  SP_TEXT_LAYOUT_MODIFIED_FLAG   ) )
-    {
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
+    if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_TEXT_LAYOUT_MODIFIED_FLAG)) {
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
-        double const w = ictx->viewport.width();
-        double const h = ictx->viewport.height();
-        double const em = style->font_size.computed;
-        double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+        const double w = ictx->viewport.width();
+        const double h = ictx->viewport.height();
+        const double em = style->font_size.computed;
+        const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
-        attributes.update( em, ex, w, h );
+        attributes.update(em, ex, w, h);
     }
 }
 
-
-void refresh_textpath_source(SPTextPath* tp)
-{
-    if ( tp == nullptr ) {
-    	return;
+void refresh_textpath_source(SPTextPath* tp) {
+    if (tp == nullptr) {
+        return;
     }
 
     tp->sourcePath->refresh_source();
-    tp->sourcePath->sourceDirty=false;
+    tp->sourcePath->sourceDirty = false;
 
-    if ( tp->sourcePath->originalPath ) {
+    if (tp->sourcePath->originalPath) {
         if (tp->originalPath) {
             delete tp->originalPath;
         }
@@ -385,7 +376,7 @@ void refresh_textpath_source(SPTextPath* tp)
 }
 
 void SPTextPath::modified(unsigned int flags) {
-//    SPItem::onModified(flags);
+    //    SPItem::onModified(flags);
 
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         flags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
@@ -393,14 +384,14 @@ void SPTextPath::modified(unsigned int flags) {
 
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if ((flags & SP_OBJECT_FLAGS_ALL) || (ochild.mflags & SP_OBJECT_MODIFIED_FLAG)) {
             ochild.emitModified(flags);
         }
     }
 }
 
-Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:textPath");
     }
@@ -413,7 +404,7 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document *xml_doc, Inkscap
 
     if (this->startOffset._set) {
         if (this->startOffset.unit == SVGLength::PERCENT) {
-	        Inkscape::SVGOStringStream os;
+            Inkscape::SVGOStringStream os;
             os << (this->startOffset.computed * 100.0) << "%";
             this->setAttribute("startOffset", os.str());
         } else {
@@ -423,40 +414,40 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document *xml_doc, Inkscap
         }
     }
 
-    if ( this->sourcePath->sourceHref ) {
+    if (this->sourcePath->sourceHref) {
         Inkscape::setHrefAttribute(*repr, this->sourcePath->sourceHref);
     }
 
-    if ( flags & SP_OBJECT_WRITE_BUILD ) {
-        std::vector<Inkscape::XML::Node *> l;
+    if (flags & SP_OBJECT_WRITE_BUILD) {
+        std::vector<Inkscape::XML::Node*> l;
 
-        for (auto& child: children) {
-            Inkscape::XML::Node* c_repr=nullptr;
+        for (auto& child : children) {
+            Inkscape::XML::Node* c_repr = nullptr;
 
-            if ( is<SPTSpan>(&child) || is<SPTRef>(&child) ) {
+            if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
-            } else if ( is<SPTextPath>(&child) ) {
-                //c_repr = child->updateRepr(xml_doc, NULL, flags); // shouldn't happen
-            } else if ( is<SPString>(&child) ) {
+            } else if (is<SPTextPath>(&child)) {
+                // c_repr = child->updateRepr(xml_doc, NULL, flags); // shouldn't happen
+            } else if (is<SPString>(&child)) {
                 c_repr = xml_doc->createTextNode(cast<SPString>(&child)->string.c_str());
             }
 
-            if ( c_repr ) {
+            if (c_repr) {
                 l.push_back(c_repr);
             }
         }
 
-        for( auto i = l.rbegin(); i != l.rend(); ++i ) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto& child: children) {
-            if ( is<SPTSpan>(&child) || is<SPTRef>(&child) ) {
+        for (auto& child : children) {
+            if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 child.updateRepr(flags);
-            } else if ( is<SPTextPath>(&child) ) {
-                //c_repr = child.updateRepr(xml_doc, NULL, flags); // shouldn't happen
-            } else if ( is<SPString>(&child) ) {
+            } else if (is<SPTextPath>(&child)) {
+                // c_repr = child.updateRepr(xml_doc, NULL, flags); // shouldn't happen
+            } else if (is<SPString>(&child)) {
                 child.getRepr()->setContent(cast<SPString>(&child)->string.c_str());
             }
         }
@@ -467,29 +458,26 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document *xml_doc, Inkscap
     return repr;
 }
 
-
-SPItem *sp_textpath_get_path_item(SPTextPath const *tp)
-{
+SPItem* sp_textpath_get_path_item(const SPTextPath* tp) {
     if (tp && tp->sourcePath) {
         return tp->sourcePath->getObject();
     }
     return nullptr;
 }
 
-void sp_textpath_to_text(SPObject *tp)
-{
-    SPObject *text = tp->parent;
-    
-    // make a list of textpath children
-    std::vector<Inkscape::XML::Node *> tp_reprs;
+void sp_textpath_to_text(SPObject* tp) {
+    SPObject* text = tp->parent;
 
-    for (auto& o: tp->children) {
+    // make a list of textpath children
+    std::vector<Inkscape::XML::Node*> tp_reprs;
+
+    for (auto& o : tp->children) {
         tp_reprs.push_back(o.getRepr());
     }
 
     for (auto i = tp_reprs.rbegin(); i != tp_reprs.rend(); ++i) {
         // make a copy of each textpath child
-        Inkscape::XML::Node *copy = (*i)->duplicate(text->getRepr()->document());
+        Inkscape::XML::Node* copy = (*i)->duplicate(text->getRepr()->document());
         // remove the old repr from under textpath
         tp->getRepr()->removeChild(*i);
         // put its copy under text
@@ -502,7 +490,7 @@ void sp_textpath_to_text(SPObject *tp)
     // path may not exist (we don't support this yet).
     Geom::Point midpoint;
     if (auto path = cast<SPTextPath>(tp)->originalPath) {
-        SVGLength const startOffset = cast<SPTextPath>(tp)->startOffset;
+        const SVGLength startOffset = cast<SPTextPath>(tp)->startOffset;
         double offset = 0.0;
         if (startOffset._set) {
             if (startOffset.unit == SVGLength::PERCENT)
@@ -511,7 +499,7 @@ void sp_textpath_to_text(SPObject *tp)
                 offset = startOffset.computed;
         }
         int unused = 0;
-        Path::cut_position *cut_pos = path->CurvilignToPosition(1, &offset, unused);
+        Path::cut_position* cut_pos = path->CurvilignToPosition(1, &offset, unused);
         if (cut_pos) {
             Geom::Point tangent;
             path->PointAndTangentAt(cut_pos[0].piece, cut_pos[0].t, midpoint, tangent);
@@ -522,6 +510,6 @@ void sp_textpath_to_text(SPObject *tp)
     text->getRepr()->setAttributeSvgDouble("x", midpoint[Geom::X]);
     text->getRepr()->setAttributeSvgDouble("y", midpoint[Geom::Y]);
 
-    //remove textpath
+    // remove textpath
     tp->deleteObject();
 }

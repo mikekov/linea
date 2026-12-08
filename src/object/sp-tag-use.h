@@ -14,14 +14,13 @@
 #define SEEN_SP_TAG_USE_H
 
 #include <memory>
-#include <string>
 #include <optional>
-
+#include <string>
 #include <sigc++/scoped_connection.h>
 
-#include "sp-object.h"          // for SPObject
-#include "util/cast.h"          // for tag_of
-#include "xml/node.h"           // for Node
+#include "sp-object.h" // for SPObject
+#include "util/cast.h" // for tag_of
+#include "xml/node.h"  // for Node
 
 class SPDocument;
 class SPItem;
@@ -37,21 +36,21 @@ class SPTagUse final : public SPObject {
 
     // item built from the original's repr (the visible clone)
     // relative to the SPUse itself, it is treated as a child, similar to a grouped item relative to its group
-    SPObject *child = nullptr;
+    SPObject* child = nullptr;
     std::optional<std::string> href;
 
 public:
     SPTagUse();
     ~SPTagUse() override;
-    
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
+
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
     Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
     void release() override;
-    
+
     virtual void href_changed(SPObject* old_ref, SPObject* ref);
-    
-    //virtual SPItem* unlink();
+
+    // virtual SPItem* unlink();
     virtual SPItem* get_original();
     virtual SPItem* root();
 

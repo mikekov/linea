@@ -17,8 +17,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "sp-shape.h"
 #include "sp-conn-end-pair.h"
+#include "sp-shape.h"
 #include "style-internal.h" // For SPStyleSrc
 
 /**
@@ -34,22 +34,24 @@ public:
     friend class SPConnEndPair;
     SPConnEndPair connEndPair;
 
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
     void release() override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
-    void set(SPAttr key, char const* value) override;
+    void set(SPAttr key, const char* value) override;
     void update_patheffect(bool write) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Geom::Affine set_transform(Geom::Affine const &transform) override;
-    void removeTransformsRecursively(SPObject const *root) override;
+    Geom::Affine set_transform(const Geom::Affine& transform) override;
+    void removeTransformsRecursively(const SPObject* root) override;
     void convert_to_guides() const override;
+
 private:
-    SPStyleSrc d_source;  // Source of 'd' value, saved for output.
+    SPStyleSrc d_source; // Source of 'd' value, saved for output.
 };
 
 #endif // SEEN_SP_PATH_H

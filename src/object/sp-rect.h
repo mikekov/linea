@@ -17,71 +17,73 @@
 
 #include <2geom/forward.h>
 
-#include "svg/svg-length.h"
 #include "sp-shape.h"
+#include "svg/svg-length.h"
 
 enum GenericRectType {
-	SP_GENERIC_RECT_UNDEFINED, // FIXME shouldn't exist
-    SP_GENERIC_RECT, // Default
-    SP_GENERIC_PATH // LPE
+    SP_GENERIC_RECT_UNDEFINED, // FIXME shouldn't exist
+    SP_GENERIC_RECT,           // Default
+    SP_GENERIC_PATH            // LPE
 };
 
 class SPRect final : public SPShape {
 public:
-	SPRect();
-	~SPRect() override;
+    SPRect();
+    ~SPRect() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void tag_name_changed(gchar const* oldname, gchar const* newname) override;
+    void tag_name_changed(const gchar* oldname, const gchar* newname) override;
 
-	void setPosition(double x, double y, double width, double height);
+    void setPosition(double x, double y, double width, double height);
 
-	/* If SET if FALSE, VALUE is just ignored */
-	void setRx(bool set, double value);
-	void setRy(bool set, double value);
+    /* If SET if FALSE, VALUE is just ignored */
+    void setRx(bool set, double value);
+    void setRy(bool set, double value);
 
-	double getVisibleRx() const;
-	void setVisibleRx(double rx);
+    double getVisibleRx() const;
+    void setVisibleRx(double rx);
 
-	double getVisibleRy() const;
-	void setVisibleRy(double ry);
+    double getVisibleRy() const;
+    void setVisibleRy(double ry);
 
-	Geom::Rect getRect() const;
+    Geom::Rect getRect() const;
 
-	double getVisibleWidth() const;
-	void setVisibleWidth(double rx);
+    double getVisibleWidth() const;
+    void setVisibleWidth(double rx);
 
-	double getVisibleHeight() const;
-	void setVisibleHeight(double ry);
+    double getVisibleHeight() const;
+    void setVisibleHeight(double ry);
 
-	void compensateRxRy(Geom::Affine xform);
+    void compensateRxRy(Geom::Affine xform);
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
 
-	void set(SPAttr key, char const *value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-  void modified(unsigned int flags) override;
-  bool set_rect_path_attribute(Inkscape::XML::Node *repr);
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
+    bool set_rect_path_attribute(Inkscape::XML::Node* repr);
 
-  Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
-  const char* typeName() const override;
-  const char* displayName() const override;
-  void update_patheffect(bool write) override;
-	void set_shape() override;
-	Geom::Affine set_transform(Geom::Affine const& xform) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
+    const char* typeName() const override;
+    const char* displayName() const override;
+    void update_patheffect(bool write) override;
+    void set_shape() override;
+    Geom::Affine set_transform(const Geom::Affine& xform) override;
 
-	void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
-	void convert_to_guides() const override;
-	GenericRectType type;
-	SVGLength x;
-	SVGLength y;
-	SVGLength width;
-	SVGLength height;
-	SVGLength rx;
-	SVGLength ry;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void convert_to_guides() const override;
+    GenericRectType type;
+    SVGLength x;
+    SVGLength y;
+    SVGLength width;
+    SVGLength height;
+    SVGLength rx;
+    SVGLength ry;
 
 private:
-	static double vectorStretch(Geom::Point p0, Geom::Point p1, Geom::Affine xform);
+    static double vectorStretch(Geom::Point p0, Geom::Point p1, Geom::Affine xform);
 };
 
 #endif // SEEN_SP_RECT_H

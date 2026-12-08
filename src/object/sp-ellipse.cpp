@@ -15,8 +15,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
+#include "sp-ellipse.h"
 
+#include <glibmm/i18n.h>
 #include <2geom/angle.h>
 #include <2geom/circle.h>
 #include <2geom/path-sink.h>
@@ -24,10 +25,8 @@
 #include "attributes.h"
 #include "preferences.h"
 #include "snap-candidate.h"
-#include "snap-preferences.h"   // for SnapPreferences
-#include "sp-ellipse.h"
+#include "snap-preferences.h" // for SnapPreferences
 #include "style.h"
-
 #include "svg/svg.h"
 
 #define SP_2PI (2 * M_PI)
@@ -37,20 +36,16 @@ SPGenericEllipse::SPGenericEllipse()
     , start(0)
     , end(SP_2PI)
     , type(SP_GENERIC_ELLIPSE_UNDEFINED)
-    , arc_type(SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE)
-{
-}
+    , arc_type(SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE) {}
 
-SPGenericEllipse::~SPGenericEllipse()
-= default;
+SPGenericEllipse::~SPGenericEllipse() = default;
 
 /*
  * Ellipse and rect is the only SP object who's repr element tag name changes
  * during it's lifetime. During undo and redo these changes can cause
  * the SP object to become unstuck from the repr's true state.
  */
-void SPGenericEllipse::tag_name_changed(gchar const* oldname, gchar const* newname)
-{
+void SPGenericEllipse::tag_name_changed(const gchar* oldname, const gchar* newname) {
     const std::string typeString = newname;
     if (typeString == "svg:circle") {
         type = SP_GENERIC_ELLIPSE_CIRCLE;
@@ -63,12 +58,11 @@ void SPGenericEllipse::tag_name_changed(gchar const* oldname, gchar const* newna
     }
 }
 
-void SPGenericEllipse::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPGenericEllipse::build(SPDocument* document, Inkscape::XML::Node* repr) {
     // std::cout << "SPGenericEllipse::build: Entrance: " << this->type
     //           << "  ("  << g_quark_to_string(repr->code()) << ")" << std::endl;
 
-    switch ( type ) {
+    switch (type) {
         case SP_GENERIC_ELLIPSE_ARC:
             this->readAttr(SPAttr::SODIPODI_CX);
             this->readAttr(SPAttr::SODIPODI_CY);
@@ -104,118 +98,116 @@ void SPGenericEllipse::build(SPDocument *document, Inkscape::XML::Node *repr)
     SPShape::build(document, repr);
 }
 
-void SPGenericEllipse::set(SPAttr key, gchar const *value)
-{
+void SPGenericEllipse::set(SPAttr key, const gchar* value) {
     // There are multiple ways to set internal cx, cy, rx, and ry (via SVG attributes or Sodipodi
     // attributes) thus we don't want to unset them if a read fails (e.g., when we explicitly clear
     // an attribute by setting it to NULL).
 
     // We must update the SVGLengths immediately or nodes may be misplaced after they are moved.
-    double const w = viewport.width();
-    double const h = viewport.height();
-    double const d = hypot(w, h) / sqrt(2); // diagonal
-    double const em = style->font_size.computed;
-    double const ex = em * 0.5;
+    const double w = viewport.width();
+    const double h = viewport.height();
+    const double d = hypot(w, h) / sqrt(2); // diagonal
+    const double em = style->font_size.computed;
+    const double ex = em * 0.5;
 
     switch (key) {
-    case SPAttr::CX:
-    case SPAttr::SODIPODI_CX:
-        cx.readOrUnset(value);
-        cx.update( em, ex, w );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::CX:
+        case SPAttr::SODIPODI_CX:
+            cx.readOrUnset(value);
+            cx.update(em, ex, w);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::CY:
-    case SPAttr::SODIPODI_CY:
-        cy.readOrUnset(value);
-        cy.update( em, ex, h );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::CY:
+        case SPAttr::SODIPODI_CY:
+            cy.readOrUnset(value);
+            cy.update(em, ex, h);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::RX:
-    case SPAttr::SODIPODI_RX:
-        rx.readOrUnset(value);
-        rx.update( em, ex, w );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::RX:
+        case SPAttr::SODIPODI_RX:
+            rx.readOrUnset(value);
+            rx.update(em, ex, w);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::RY:
-    case SPAttr::SODIPODI_RY:
-        ry.readOrUnset(value);
-        ry.update( em, ex, h );
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::RY:
+        case SPAttr::SODIPODI_RY:
+            ry.readOrUnset(value);
+            ry.update(em, ex, h);
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::R:
-        rx.readOrUnset(value);
-        rx.update( em, ex, d );
-        ry = rx;
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+        case SPAttr::R:
+            rx.readOrUnset(value);
+            rx.update(em, ex, d);
+            ry = rx;
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    case SPAttr::SODIPODI_START:
-        if (value) {
-            sp_svg_number_read_d(value, &this->start);
-        } else {
-            this->start = 0;
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::SODIPODI_END:
-        if (value) {
-            sp_svg_number_read_d(value, &this->end);
-        } else {
-            this->end = 2 * M_PI;
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::SODIPODI_OPEN:
-        // This is for reading in old files.
-        if ((!value) || strcmp(value,"true")) {
-            // We rely on this to reset arc_type when changing an arc to
-            // an ellipse/circle, so it is drawn as a closed path.
-            // A clone will not even change it's this->type
-            this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE;
-        } else {
-            this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_ARC;
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::SODIPODI_ARC_TYPE:
-        // To read in old files that use 'open', we need to not set if value is null.
-        // We could also check inkscape version.
-        if (value) {
-            if (!strcmp(value,"arc")) {
-                this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_ARC;
-            } else if (!strcmp(value,"chord")) {
-                this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_CHORD;
+        case SPAttr::SODIPODI_START:
+            if (value) {
+                sp_svg_number_read_d(value, &this->start);
             } else {
-                this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE;
+                this->start = 0;
             }
-        }
-        this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    default:
-        SPShape::set(key, value);
-        break;
+        case SPAttr::SODIPODI_END:
+            if (value) {
+                sp_svg_number_read_d(value, &this->end);
+            } else {
+                this->end = 2 * M_PI;
+            }
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::SODIPODI_OPEN:
+            // This is for reading in old files.
+            if ((!value) || strcmp(value, "true")) {
+                // We rely on this to reset arc_type when changing an arc to
+                // an ellipse/circle, so it is drawn as a closed path.
+                // A clone will not even change it's this->type
+                this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE;
+            } else {
+                this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_ARC;
+            }
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::SODIPODI_ARC_TYPE:
+            // To read in old files that use 'open', we need to not set if value is null.
+            // We could also check inkscape version.
+            if (value) {
+                if (!strcmp(value, "arc")) {
+                    this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_ARC;
+                } else if (!strcmp(value, "chord")) {
+                    this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_CHORD;
+                } else {
+                    this->arc_type = SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE;
+                }
+            }
+            this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        default:
+            SPShape::set(key, value);
+            break;
     }
 }
 
-void SPGenericEllipse::update(SPCtx *ctx, guint flags)
-{
+void SPGenericEllipse::update(SPCtx* ctx, guint flags) {
     // std::cout << "\nSPGenericEllipse::update: Entrance" << std::endl;
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-        Geom::Rect const &viewbox = ((SPItemCtx const *) ctx)->viewport;
+        const Geom::Rect& viewbox = ((const SPItemCtx*)ctx)->viewport;
 
-        double const dx = viewbox.width();
-        double const dy = viewbox.height();
-        double const dr = hypot(dx, dy) / sqrt(2);
-        double const em = this->style->font_size.computed;
-        double const ex = em * 0.5; // fixme: get from pango or libnrtype
+        const double dx = viewbox.width();
+        const double dy = viewbox.height();
+        const double dr = hypot(dx, dy) / sqrt(2);
+        const double em = this->style->font_size.computed;
+        const double ex = em * 0.5; // fixme: get from pango or libnrtype
 
         this->cx.update(em, ex, dx);
         this->cy.update(em, ex, dy);
@@ -229,16 +221,15 @@ void SPGenericEllipse::update(SPCtx *ctx, guint flags)
     // std::cout << "SPGenericEllipse::update: Exit\n" << std::endl;
 }
 
-Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPGenericEllipse::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     // std::cout << "\nSPGenericEllipse::write: Entrance ("
     //           << (repr == NULL ? " NULL" : g_quark_to_string(repr->code()))
     //           << ")" << std::endl;
 
     GenericEllipseType new_type = SP_GENERIC_ELLIPSE_UNDEFINED;
-    if (_isSlice() || hasPathEffectOnClipOrMaskRecursive(this) ) {
+    if (_isSlice() || hasPathEffectOnClipOrMaskRecursive(this)) {
         new_type = SP_GENERIC_ELLIPSE_ARC;
-    } else if ( rx.computed == ry.computed ) {
+    } else if (rx.computed == ry.computed) {
         new_type = SP_GENERIC_ELLIPSE_CIRCLE;
     } else {
         new_type = SP_GENERIC_ELLIPSE_ELLIPSE;
@@ -246,9 +237,7 @@ Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, I
     // std::cout << "  new_type: " << new_type << std::endl;
 
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
-
-        switch ( new_type ) {
-
+        switch (new_type) {
             case SP_GENERIC_ELLIPSE_ARC:
                 repr = xml_doc->createElement("svg:path");
                 break;
@@ -288,12 +277,12 @@ Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, I
     //           << "  ry: " << ry.write() << " " << ry.computed << std::endl;
 
     // remember these attributes because removeAttribute() may unset them
-    auto const save_cx = cx;
-    auto const save_cy = cy;
-    auto const save_rx = rx;
-    auto const save_ry = ry;
+    const auto save_cx = cx;
+    const auto save_cy = cy;
+    const auto save_rx = rx;
+    const auto save_ry = ry;
 
-    switch ( type ) {
+    switch (type) {
         case SP_GENERIC_ELLIPSE_UNDEFINED:
         case SP_GENERIC_ELLIPSE_ARC:
 
@@ -304,7 +293,6 @@ Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, I
             repr->removeAttribute("r");
 
             if (flags & SP_OBJECT_WRITE_EXT) {
-
                 repr->setAttribute("sodipodi:type", "arc");
                 repr->setAttributeSvgLength("sodipodi:cx", save_cx);
                 repr->setAttributeSvgLength("sodipodi:cy", save_cy);
@@ -316,7 +304,7 @@ Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, I
                     repr->setAttributeSvgDouble("sodipodi:start", start);
                     repr->setAttributeSvgDouble("sodipodi:end", end);
 
-                    switch ( arc_type ) {
+                    switch (arc_type) {
                         case SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE:
                             repr->removeAttribute("sodipodi:open"); // For backwards compat.
                             repr->setAttribute("sodipodi:arc-type", "slice");
@@ -392,8 +380,7 @@ Inkscape::XML::Node *SPGenericEllipse::write(Inkscape::XML::Document *xml_doc, I
     return repr;
 }
 
-const char *SPGenericEllipse::typeName() const
-{
+const char* SPGenericEllipse::typeName() const {
     switch (type) {
         case SP_GENERIC_ELLIPSE_UNDEFINED:
         case SP_GENERIC_ELLIPSE_ARC:
@@ -405,13 +392,12 @@ const char *SPGenericEllipse::typeName() const
     }
 }
 
-const char *SPGenericEllipse::displayName() const
-{
-    switch ( type ) {
+const char* SPGenericEllipse::displayName() const {
+    switch (type) {
         case SP_GENERIC_ELLIPSE_UNDEFINED:
         case SP_GENERIC_ELLIPSE_ARC:
             if (_isSlice()) {
-                switch ( arc_type ) {
+                switch (arc_type) {
                     case SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE:
                         return _("Slice");
                         break;
@@ -433,8 +419,7 @@ const char *SPGenericEllipse::displayName() const
 }
 
 // Create path for rendering shape on screen
-void SPGenericEllipse::set_shape()
-{
+void SPGenericEllipse::set_shape() {
     // std::cout << "SPGenericEllipse::set_shape: Entrance" << std::endl;
     if (checkBrokenPathEffect()) {
         return;
@@ -451,19 +436,20 @@ void SPGenericEllipse::set_shape()
 
     if (!this->_isSlice()) {
         start = 0.0;
-        end = 2.0*M_PI;
+        end = 2.0 * M_PI;
     }
     double incr = end - start; // arc angle
-    if (incr < 0.0) incr += 2.0*M_PI;    
+    if (incr < 0.0) incr += 2.0 * M_PI;
 
-    int numsegs = 1 + int(incr*2.0/M_PI); // number of arc segments
+    int numsegs = 1 + int(incr * 2.0 / M_PI); // number of arc segments
     if (numsegs > 4) numsegs = 4;
 
-    incr = incr/numsegs; // limit arc angle to less than 90 degrees
+    incr = incr / numsegs; // limit arc angle to less than 90 degrees
     Geom::Path path(Geom::Point::polar(start));
     Geom::EllipticalArc* arc;
     for (int seg = 0; seg < numsegs; seg++) {
-        arc = circle.arc(Geom::Point::polar(start + seg*incr), Geom::Point::polar(start + (seg + 0.5)*incr), Geom::Point::polar(start + (seg + 1.0)*incr));
+        arc = circle.arc(Geom::Point::polar(start + seg * incr), Geom::Point::polar(start + (seg + 0.5) * incr),
+                         Geom::Point::polar(start + (seg + 1.0) * incr));
         path.append(*arc);
         delete arc;
     }
@@ -491,8 +477,7 @@ void SPGenericEllipse::set_shape()
     prepareShapeForLPE(std::move(c));
 }
 
-Geom::Affine SPGenericEllipse::set_transform(Geom::Affine const &xform)
-{
+Geom::Affine SPGenericEllipse::set_transform(const Geom::Affine& xform) {
     if (pathEffectsEnabled() && !optimizeTransforms()) {
         return xform;
     }
@@ -503,8 +488,8 @@ Geom::Affine SPGenericEllipse::set_transform(Geom::Affine const &xform)
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
     Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    gdouble const sw = hypot(ret[0], ret[1]);
-    gdouble const sh = hypot(ret[2], ret[3]);
+    const gdouble sw = hypot(ret[0], ret[1]);
+    const gdouble sh = hypot(ret[2], ret[3]);
 
     if (sw > 1e-9) {
         ret[0] /= sw;
@@ -523,11 +508,11 @@ Geom::Affine SPGenericEllipse::set_transform(Geom::Affine const &xform)
     }
 
     if (this->rx._set) {
-        this->rx.scale( sw );
+        this->rx.scale(sw);
     }
 
     if (this->ry._set) {
-        this->ry.scale( sh );
+        this->ry.scale(sh);
     }
 
     /* Find start in item coords */
@@ -537,15 +522,14 @@ Geom::Affine SPGenericEllipse::set_transform(Geom::Affine const &xform)
 
     this->set_shape();
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool should_scale_stroke = prefs->getBool("/options/transform/stroke", true);
 
     // Adjust stroke width
     if (should_scale_stroke && (!g_strcmp0(getAttribute("sodipodi:arc-type"), "slice") ||
                                 !g_strcmp0(getAttribute("sodipodi:arc-type"), "chord") ||
-                                !g_strcmp0(getAttribute("sodipodi:arc-type"), "arc")))
-    {
-        double const expansion = transform.descrim();
+                                !g_strcmp0(getAttribute("sodipodi:arc-type"), "arc"))) {
+        const double expansion = transform.descrim();
         adjust_stroke_width_recursive(expansion);
     }
     this->adjust_stroke(sqrt(fabs(sw * sh)));
@@ -559,12 +543,12 @@ Geom::Affine SPGenericEllipse::set_transform(Geom::Affine const &xform)
     return ret;
 }
 
-void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const
-{
-	// CPPIFY: is this call necessary?
-	const_cast<SPGenericEllipse*>(this)->normalize();
+void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                                  const Inkscape::SnapPreferences* snapprefs) const {
+    // CPPIFY: is this call necessary?
+    const_cast<SPGenericEllipse*>(this)->normalize();
 
-    Geom::Affine const i2dt = this->i2dt_affine();
+    const Geom::Affine i2dt = this->i2dt_affine();
 
     // Snap to the 4 quadrant points of the ellipse, but only if the arc
     // spans far enough to include them
@@ -572,14 +556,14 @@ void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, 
         for (double angle = 0; angle < SP_2PI; angle += M_PI_2) {
             if (Geom::AngleInterval(this->start, this->end, true).contains(angle)) {
                 Geom::Point pt = this->getPointAtAngle(angle) * i2dt;
-                p.emplace_back(pt, Inkscape::SNAPSOURCE_ELLIPSE_QUADRANT_POINT, Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT);
+                p.emplace_back(pt, Inkscape::SNAPSOURCE_ELLIPSE_QUADRANT_POINT,
+                               Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT);
             }
         }
     }
 
     double cx = this->cx.computed;
     double cy = this->cy.computed;
-    
 
     bool slice = this->_isSlice();
 
@@ -611,8 +595,7 @@ void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, 
     }
 }
 
-void SPGenericEllipse::modified(guint flags)
-{
+void SPGenericEllipse::modified(guint flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         this->set_shape();
     }
@@ -624,16 +607,14 @@ void SPGenericEllipse::update_patheffect(bool write) {
     SPShape::update_patheffect(write);
 }
 
-void SPGenericEllipse::normalize()
-{
+void SPGenericEllipse::normalize() {
     Geom::AngleInterval a(this->start, this->end, true);
 
     this->start = a.initialAngle().radians0();
     this->end = a.finalAngle().radians0();
 }
 
-Geom::Point SPGenericEllipse::getPointAtAngle(double arg) const
-{
+Geom::Point SPGenericEllipse::getPointAtAngle(double arg) const {
     return Geom::Point::polar(arg) * Geom::Scale(rx.computed, ry.computed) * Geom::Translate(cx.computed, cy.computed);
 }
 
@@ -645,8 +626,7 @@ Geom::Point SPGenericEllipse::getPointAtAngle(double arg) const
  * See SVG 1.0 Specification W3C Recommendation
  * ``F.6 Elliptical arc implementation notes'' for more detail.
  */
-bool SPGenericEllipse::set_elliptical_path_attribute(Inkscape::XML::Node *repr)
-{
+bool SPGenericEllipse::set_elliptical_path_attribute(Inkscape::XML::Node* repr) {
     // Make sure our pathvector is up to date.
     this->set_shape();
 
@@ -659,14 +639,13 @@ bool SPGenericEllipse::set_elliptical_path_attribute(Inkscape::XML::Node *repr)
     return true;
 }
 
-void SPGenericEllipse::position_set(gdouble x, gdouble y, gdouble rx, gdouble ry)
-{
+void SPGenericEllipse::position_set(gdouble x, gdouble y, gdouble rx, gdouble ry) {
     this->cx = x;
     this->cy = y;
     this->rx = rx;
     this->ry = ry;
 
-    Inkscape::Preferences * prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     // those pref values are in degrees, while we want radians
     if (prefs->getDouble("/tools/shapes/arc/start", 0.0) != 0) {
@@ -686,49 +665,42 @@ void SPGenericEllipse::position_set(gdouble x, gdouble y, gdouble rx, gdouble ry
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-bool SPGenericEllipse::_isSlice() const
-{
+bool SPGenericEllipse::_isSlice() const {
     Geom::AngleInterval a(this->start, this->end, true);
 
     return !(Geom::are_near(a.extent(), 0) || Geom::are_near(a.extent(), SP_2PI));
 }
 
 /// Returns the ratio in which a unit vector n is stretched by transform.
-static double vectorStretch(Geom::Point const &n, Geom::Affine const &trans)
-{
+static double vectorStretch(const Geom::Point& n, const Geom::Affine& trans) {
     return (n * trans.withoutTranslation()).length();
 }
 
-void SPGenericEllipse::setVisibleCx(double cx_)
-{
+void SPGenericEllipse::setVisibleCx(double cx_) {
     cx = cx_ / vectorStretch({1, 0}, i2doc_affine());
     updateRepr();
 }
 
-void SPGenericEllipse::setVisibleCy(double cy_)
-{
+void SPGenericEllipse::setVisibleCy(double cy_) {
     cy = cy_ / vectorStretch({0, 1}, i2doc_affine());
     updateRepr();
 }
 
-double SPGenericEllipse::getVisibleCx() const
-{
+double SPGenericEllipse::getVisibleCx() const {
     if (!cx._set) {
         return 0;
     }
     return cx.computed * vectorStretch({1, 0}, i2doc_affine());
 }
 
-double SPGenericEllipse::getVisibleCy() const
-{
+double SPGenericEllipse::getVisibleCy() const {
     if (!cy._set) {
         return 0;
     }
     return cy.computed * vectorStretch({0, 1}, i2doc_affine());
 }
 
-void SPGenericEllipse::setVisibleRx(double rx_)
-{
+void SPGenericEllipse::setVisibleRx(double rx_) {
     if (rx_ == 0) {
         rx.unset();
     } else {
@@ -737,8 +709,7 @@ void SPGenericEllipse::setVisibleRx(double rx_)
     updateRepr();
 }
 
-void SPGenericEllipse::setVisibleRy(double ry_)
-{
+void SPGenericEllipse::setVisibleRy(double ry_) {
     if (ry_ == 0) {
         ry.unset();
     } else {
@@ -747,16 +718,14 @@ void SPGenericEllipse::setVisibleRy(double ry_)
     updateRepr();
 }
 
-double SPGenericEllipse::getVisibleRx() const
-{
+double SPGenericEllipse::getVisibleRx() const {
     if (!rx._set) {
         return 0;
     }
     return rx.computed * vectorStretch({1, 0}, i2doc_affine());
 }
 
-double SPGenericEllipse::getVisibleRy() const
-{
+double SPGenericEllipse::getVisibleRy() const {
     if (!ry._set) {
         return 0;
     }

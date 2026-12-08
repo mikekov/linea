@@ -14,8 +14,8 @@
 
 #include "xml/node.h"
 
-SPDesc::SPDesc() : SPObject() {
-}
+SPDesc::SPDesc()
+    : SPObject() {}
 
 SPDesc::~SPDesc() = default;
 

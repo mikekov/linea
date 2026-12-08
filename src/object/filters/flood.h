@@ -13,26 +13,24 @@
 #ifndef SP_FEFLOOD_H_SEEN
 #define SP_FEFLOOD_H_SEEN
 
-#include <optional>
 #include <cstdint>
+#include <optional>
+
 #include "sp-filter-primitive.h"
 
-class SPFeFlood final
-    : public SPFilterPrimitive
-{
+class SPFeFlood final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
 private:
-
     std::optional<Inkscape::Colors::Color> flood_color;
     double opacity = 1.0;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FEFLOOD_H_SEEN

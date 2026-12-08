@@ -14,42 +14,39 @@
 
 #include "uri-references.h"
 
-#include <glib.h>
-#include <iostream>
 #include <cstring>
-
+#include <iostream>
+#include <glib.h>
 #include <glibmm/miscutils.h>
-#include "live_effects/lpeobject.h"
+
 #include "bad-uri-exception.h"
 #include "document.h"
+#include "live_effects/lpeobject.h"
 #include "sp-object.h"
+#include "sp-tag-use.h"
 #include "uri.h"
 #include "util/uri.h"
-#include "sp-tag-use.h"
 
 namespace Inkscape {
 
-URIReference::URIReference(SPObject *owner)
+URIReference::URIReference(SPObject* owner)
     : _owner(owner)
     , _owner_document(nullptr)
     , _obj(nullptr)
-    , _uri(nullptr)
-{
+    , _uri(nullptr) {
     g_assert(_owner != nullptr);
     /* FIXME !!! attach to owner's destroy signal to clean up in case */
 }
 
-URIReference::URIReference(SPDocument *owner_document)
+URIReference::URIReference(SPDocument* owner_document)
     : _owner(nullptr)
     , _owner_document(owner_document)
     , _obj(nullptr)
-    , _uri(nullptr)
-{
+    , _uri(nullptr) {
     g_assert(_owner_document != nullptr);
 }
 
-URIReference::~URIReference()
-{
+URIReference::~URIReference() {
     detach();
 }
 
@@ -69,37 +66,35 @@ URIReference::~URIReference()
  * Then we keep a set of already visited elements, and do a DFS on this graph. if we find obj, then BOOM.
  */
 
-bool URIReference::_acceptObject(SPObject *obj) const
-{
+bool URIReference::_acceptObject(SPObject* obj) const {
     // we go back following hrefList and parent to find if the object already references ourselves indirectly
-    std::set<SPObject *> done;
-    SPObject *owner = getOwner();
-    //allow LPE as owner has any URI attached
+    std::set<SPObject*> done;
+    SPObject* owner = getOwner();
+    // allow LPE as owner has any URI attached
     auto lpobj = cast<LivePathEffectObject>(obj);
-    if (!owner || lpobj)
-        return true;
+    if (!owner || lpobj) return true;
 
     while (owner->cloned) {
-        if(!owner->clone_original)//happens when the clone is existing and linking to something, even before the original objects exists.
-                                  //for instance, it can happen when you paste a filtered object in a already cloned group: The construction of the
-                                  //clone representation of the filtered object will finish before the original object, so the cloned repr will
-                                  //have to _accept the filter even though the original does not exist yet. In that case, we'll accept iff the parent of the
-                                  //original can accept it: loops caused by other relations than parent-child would be prevented when created on their base object.
-                                  //Fixes bug 1636533.
+        if (!owner->clone_original) // happens when the clone is existing and linking to something, even before the
+                                    // original objects exists. for instance, it can happen when you paste a filtered
+                                    // object in a already cloned group: The construction of the clone representation of
+                                    // the filtered object will finish before the original object, so the cloned repr
+                                    // will have to _accept the filter even though the original does not exist yet. In
+                                    // that case, we'll accept iff the parent of the original can accept it: loops
+                                    // caused by other relations than parent-child would be prevented when created on
+                                    // their base object. Fixes bug 1636533.
             owner = owner->parent;
         else
             owner = owner->clone_original;
     }
     // once we have the "original" object (hopefully) we look at who is referencing it
-    if (obj == owner)
-        return false;
-    std::list<SPObject *> todo(owner->hrefList);
+    if (obj == owner) return false;
+    std::list<SPObject*> todo(owner->hrefList);
     todo.push_front(owner->parent);
     while (!todo.empty()) {
-        SPObject *e = todo.front();
+        SPObject* e = todo.front();
         todo.pop_front();
-        if (!e)
-            continue;
+        if (!e) continue;
         if (done.insert(e).second) {
             if (e == obj) {
                 return false;
@@ -111,9 +106,8 @@ bool URIReference::_acceptObject(SPObject *obj) const
     return true;
 }
 
-void URIReference::attach(const URI &uri)
-{
-    SPDocument *document = nullptr;
+void URIReference::attach(const URI& uri) {
+    SPDocument* document = nullptr;
 
     // Attempt to get the document that contains the URI
     if (_owner) {
@@ -124,7 +118,7 @@ void URIReference::attach(const URI &uri)
 
     // createChildDoc() assumes that the referenced file is an SVG.
     // PNG and JPG files are allowed (in the case of feImage).
-    gchar const *filename = uri.getPath() ? uri.getPath() : "";
+    const gchar* filename = uri.getPath() ? uri.getPath() : "";
     bool skip = false;
     if (g_str_has_suffix(filename, ".jpg") || g_str_has_suffix(filename, ".JPG") ||
         g_str_has_suffix(filename, ".png") || g_str_has_suffix(filename, ".PNG")) {
@@ -138,13 +132,13 @@ void URIReference::attach(const URI &uri)
 
     // The path contains references to separate document files to load.
     if (document && uri.getPath() && !skip) {
-        char const *base = document->getDocumentBase();
+        const char* base = document->getDocumentBase();
         auto absuri = URI::from_href_and_basedir(uri.str().c_str(), base);
         std::string path;
 
         try {
             path = absuri.toNativeFilename();
-        } catch (const Glib::Error &e) {
+        } catch (const Glib::Error& e) {
             g_warning("%s", e.what());
         }
 
@@ -160,7 +154,7 @@ void URIReference::attach(const URI &uri)
         return;
     }
 
-    gchar const *fragment = uri.getFragment();
+    const gchar* fragment = uri.getFragment();
     if (uri.getQuery() || !fragment) {
         throw UnsupportedURIException();
     }
@@ -169,7 +163,7 @@ void URIReference::attach(const URI &uri)
     /* for now this handles the minimal xpointer form that SVG 1.0
      * requires of us
      */
-    gchar *id = nullptr;
+    gchar* id = nullptr;
     if (!strncmp(fragment, "xpointer(", 9)) {
         /* FIXME !!! this is wasteful */
         /* FIXME: It looks as though this is including "))" in the id.  I suggest moving
@@ -177,7 +171,7 @@ void URIReference::attach(const URI &uri)
            the id without the "))".  -- pjrm */
         if (!strncmp(fragment, "xpointer(id(", 12)) {
             id = g_strdup(fragment + 12);
-            size_t const len = strlen(id);
+            const size_t len = strlen(id);
             if (len < 3 || strcmp(id + len - 2, "))")) {
                 g_free(id);
                 throw MalformedURIException();
@@ -200,16 +194,15 @@ void URIReference::attach(const URI &uri)
     g_free(id);
 }
 
-bool URIReference::try_attach(char const *uri)
-{
+bool URIReference::try_attach(const char* uri) {
     if (uri && uri[0]) {
         try {
             attach(Inkscape::URI(uri));
             return true;
-        } catch (Inkscape::UnsupportedURIException &e) {
+        } catch (Inkscape::UnsupportedURIException& e) {
             // Explicitly SILENCE this (no g_warning).
             // Just fall through to detach() and return false.
-        } catch (Inkscape::BadURIException &e) {
+        } catch (Inkscape::BadURIException& e) {
             g_warning("%s", e.what());
         }
     }
@@ -217,24 +210,21 @@ bool URIReference::try_attach(char const *uri)
     return false;
 }
 
-void URIReference::detach()
-{
+void URIReference::detach() {
     _connection.disconnect();
     delete _uri;
     _uri = nullptr;
     _setObject(nullptr);
 }
 
-void URIReference::_setObject(SPObject *obj)
-{
+void URIReference::_setObject(SPObject* obj) {
     if (obj && !_acceptObject(obj)) {
         obj = nullptr;
     }
 
-    if (obj == _obj)
-        return;
+    if (obj == _obj) return;
 
-    SPObject *old_obj = _obj;
+    SPObject* old_obj = _obj;
     _obj = obj;
 
     _release_connection.disconnect();
@@ -253,19 +243,15 @@ void URIReference::_setObject(SPObject *obj)
  * it on its "release" signal, rather than later, when its ID is actually
  * unregistered from the document.
  */
-void URIReference::_release(SPObject *obj)
-{
+void URIReference::_release(SPObject* obj) {
     g_assert(_obj == obj);
     _setObject(nullptr);
 }
 
 } /* namespace Inkscape */
 
-
-
-SPObject *sp_css_uri_reference_resolve(SPDocument *document, const gchar *uri)
-{
-    SPObject *ref = nullptr;
+SPObject* sp_css_uri_reference_resolve(SPDocument* document, const gchar* uri) {
+    SPObject* ref = nullptr;
 
     if (document && uri && (strncmp(uri, "url(", 4) == 0)) {
         auto trimmed = extract_uri(uri);
@@ -277,9 +263,8 @@ SPObject *sp_css_uri_reference_resolve(SPDocument *document, const gchar *uri)
     return ref;
 }
 
-SPObject *sp_uri_reference_resolve(SPDocument *document, const gchar *uri)
-{
-    SPObject *ref = nullptr;
+SPObject* sp_uri_reference_resolve(SPDocument* document, const gchar* uri) {
+    SPObject* ref = nullptr;
 
     if (uri && (*uri == '#')) {
         ref = document->getObjectById(uri + 1);

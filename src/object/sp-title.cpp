@@ -12,21 +12,21 @@
 
 #include "sp-title.h"
 
+#include "object/sp-object.h" // for SPObject
 #include "xml/node.h"
-#include "object/sp-object.h"  // for SPObject
-#include "xml/node.h"          // for Node
+#include "xml/node.h" // for Node
 
 namespace Inkscape::XML {
 struct Document;
 } // namespace Inkscape::XML
 
-SPTitle::SPTitle() : SPObject() {
-}
+SPTitle::SPTitle()
+    : SPObject() {}
 
 SPTitle::~SPTitle() = default;
 
-Inkscape::XML::Node* SPTitle::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
-	SPTitle* object = this;
+Inkscape::XML::Node* SPTitle::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+    SPTitle* object = this;
 
     if (!repr) {
         repr = object->getRepr()->duplicate(xml_doc);

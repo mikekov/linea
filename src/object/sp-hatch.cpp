@@ -16,49 +16,40 @@
 #include "sp-hatch.h"
 
 #include <cstring>
-
-#include <2geom/transforms.h>
 #include <sigc++/functors/mem_fun.h>
+#include <2geom/transforms.h>
 
-#include "style.h"
 #include "attributes.h"
 #include "bad-uri-exception.h"
-#include "document.h"
-
-#include "display/drawing.h"
 #include "display/drawing-pattern.h"
-
+#include "display/drawing.h"
+#include "document.h"
 #include "sp-defs.h"
 #include "sp-hatch-path.h"
 #include "sp-item.h"
-
+#include "style.h"
 #include "svg/svg.h"
 #include "xml/href-attribute-helper.h"
 
-SPHatchReference::SPHatchReference(SPHatch *obj)
-    : URIReference(obj)
-{}
+SPHatchReference::SPHatchReference(SPHatch* obj)
+    : URIReference(obj) {}
 
-SPHatch *SPHatchReference::getObject() const
-{
+SPHatch* SPHatchReference::getObject() const {
     return cast_unsafe<SPHatch>(URIReference::getObject());
 }
 
-bool SPHatchReference::_acceptObject(SPObject *obj) const
-{
+bool SPHatchReference::_acceptObject(SPObject* obj) const {
     return is<SPHatch>(obj) && URIReference::_acceptObject(obj);
 }
 
 SPHatch::SPHatch()
-    : ref{this}
-{
+    : ref{this} {
     ref.changedSignal().connect(sigc::mem_fun(*this, &SPHatch::_onRefChanged));
 }
 
 SPHatch::~SPHatch() = default;
 
-void SPHatch::build(SPDocument *doc, Inkscape::XML::Node *repr)
-{
+void SPHatch::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPPaintServer::build(doc, repr);
 
     readAttr(SPAttr::HATCHUNITS);
@@ -75,15 +66,14 @@ void SPHatch::build(SPDocument *doc, Inkscape::XML::Node *repr)
     doc->addResource("hatch", this);
 }
 
-void SPHatch::release()
-{
+void SPHatch::release() {
     if (document) {
         // Unregister ourselves
         document->removeResource("hatch", this);
     }
 
     auto children = hatchPaths();
-    for (auto &v : views) {
+    for (auto& v : views) {
         for (auto child : children) {
             child->hide(v.key);
         }
@@ -97,14 +87,13 @@ void SPHatch::release()
     SPPaintServer::release();
 }
 
-void SPHatch::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref)
-{
+void SPHatch::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     auto path_child = cast<SPHatchPath>(document->getObjectByRepr(child));
 
     if (path_child) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             Geom::OptInterval extents = _calculateStripExtents(v.bbox);
             auto ac = path_child->show(v.drawingitem->drawing(), v.key, extents);
 
@@ -114,128 +103,123 @@ void SPHatch::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref)
             }
         }
     }
-    //FIXME: notify all hatches that refer to this child set
+    // FIXME: notify all hatches that refer to this child set
 }
 
-void SPHatch::set(SPAttr key, char const *value)
-{
+void SPHatch::set(SPAttr key, const char* value) {
     switch (key) {
-    case SPAttr::HATCHUNITS:
-        if (value) {
-            if (!std::strcmp(value, "userSpaceOnUse")) {
-                _hatch_units = HatchUnits::UserSpaceOnUse;
-            } else {
-                _hatch_units = HatchUnits::ObjectBoundingBox;
-            }
-        } else {
-            _hatch_units = {};
-        }
-
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::HATCHCONTENTUNITS:
-        if (value) {
-            if (!std::strcmp(value, "userSpaceOnUse")) {
-                _hatch_content_units = HatchUnits::UserSpaceOnUse;
-            } else {
-                _hatch_content_units = HatchUnits::ObjectBoundingBox;
-            }
-        } else {
-            _hatch_content_units = {};
-        }
-
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::TRANSFORM: {
-        Geom::Affine t;
-        if (value && sp_svg_transform_read(value, &t)) {
-            _hatch_transform = t;
-        } else {
-            _hatch_transform = {};
-        }
-
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-    }
-    case SPAttr::X:
-        _x.readOrUnset(value);
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::Y:
-        _y.readOrUnset(value);
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::PITCH:
-        _pitch.readOrUnset(value);
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::ROTATE:
-        _rotate.readOrUnset(value);
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
-
-    case SPAttr::XLINK_HREF:
-        if (value && href == value) {
-            // Href unchanged, do nothing.
-        } else {
-            href.clear();
-
+        case SPAttr::HATCHUNITS:
             if (value) {
-                // First, set the href field; it's only used in the "unchanged" check above.
-                href = value;
-                // Now do the attaching, which emits the changed signal.
+                if (!std::strcmp(value, "userSpaceOnUse")) {
+                    _hatch_units = HatchUnits::UserSpaceOnUse;
+                } else {
+                    _hatch_units = HatchUnits::ObjectBoundingBox;
+                }
+            } else {
+                _hatch_units = {};
+            }
+
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::HATCHCONTENTUNITS:
+            if (value) {
+                if (!std::strcmp(value, "userSpaceOnUse")) {
+                    _hatch_content_units = HatchUnits::UserSpaceOnUse;
+                } else {
+                    _hatch_content_units = HatchUnits::ObjectBoundingBox;
+                }
+            } else {
+                _hatch_content_units = {};
+            }
+
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::TRANSFORM: {
+            Geom::Affine t;
+            if (value && sp_svg_transform_read(value, &t)) {
+                _hatch_transform = t;
+            } else {
+                _hatch_transform = {};
+            }
+
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+        }
+        case SPAttr::X:
+            _x.readOrUnset(value);
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::Y:
+            _y.readOrUnset(value);
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::PITCH:
+            _pitch.readOrUnset(value);
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::ROTATE:
+            _rotate.readOrUnset(value);
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
+
+        case SPAttr::XLINK_HREF:
+            if (value && href == value) {
+                // Href unchanged, do nothing.
+            } else {
+                href.clear();
+
                 if (value) {
-                    try {
-                        ref.attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException const &e) {
-                        g_warning("%s", e.what());
+                    // First, set the href field; it's only used in the "unchanged" check above.
+                    href = value;
+                    // Now do the attaching, which emits the changed signal.
+                    if (value) {
+                        try {
+                            ref.attach(Inkscape::URI(value));
+                        } catch (const Inkscape::BadURIException& e) {
+                            g_warning("%s", e.what());
+                            ref.detach();
+                        }
+                    } else {
                         ref.detach();
                     }
-                } else {
-                    ref.detach();
                 }
             }
-        }
-        requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-        break;
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+            break;
 
-    default:
-        if (SP_ATTRIBUTE_IS_CSS(key)) {
-            style->clear(key);
-            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
-        } else {
-            SPPaintServer::set(key, value);
-        }
-        break;
+        default:
+            if (SP_ATTRIBUTE_IS_CSS(key)) {
+                style->clear(key);
+                requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
+            } else {
+                SPPaintServer::set(key, value);
+            }
+            break;
     }
 }
 
-bool SPHatch::_hasHatchPatchChildren(SPHatch const *hatch)
-{
-    return std::any_of(hatch->children.begin(),
-                       hatch->children.end(),
-                       [] (auto &c) { return is<SPHatchPath>(&c); });
+bool SPHatch::_hasHatchPatchChildren(const SPHatch* hatch) {
+    return std::any_of(hatch->children.begin(), hatch->children.end(), [](auto& c) { return is<SPHatchPath>(&c); });
 }
 
 Geom::Affine SPHatch::get_this_transform() const {
     return _hatch_transform.value_or(Geom::identity());
 }
 
-std::vector<SPHatchPath *> SPHatch::hatchPaths()
-{
-    auto const src = rootHatch();
+std::vector<SPHatchPath*> SPHatch::hatchPaths() {
+    const auto src = rootHatch();
     if (!src) {
         return {};
     }
 
-    std::vector<SPHatchPath *> list;
+    std::vector<SPHatchPath*> list;
 
-    for (auto &child : src->children) {
+    for (auto& child : src->children) {
         if (auto hatch_path = cast<SPHatchPath>(&child)) {
             list.push_back(hatch_path);
         }
@@ -244,16 +228,15 @@ std::vector<SPHatchPath *> SPHatch::hatchPaths()
     return list;
 }
 
-std::vector<SPHatchPath const *> SPHatch::hatchPaths() const
-{
-    auto const src = rootHatch();
+std::vector<const SPHatchPath*> SPHatch::hatchPaths() const {
+    const auto src = rootHatch();
     if (!src) {
         return {};
     }
 
-    std::vector<SPHatchPath const *> list;
+    std::vector<const SPHatchPath*> list;
 
-    for (auto &child : src->children) {
+    for (auto& child : src->children) {
         if (auto hatch_path = cast<SPHatchPath>(&child)) {
             list.push_back(hatch_path);
         }
@@ -264,46 +247,46 @@ std::vector<SPHatchPath const *> SPHatch::hatchPaths() const
 
 // TODO: ::remove_child and ::order_changed handles - see SPPattern
 
-void SPHatch::update(SPCtx* ctx, unsigned flags)
-{
+void SPHatch::update(SPCtx* ctx, unsigned flags) {
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         flags |= SP_OBJECT_PARENT_MODIFIED_FLAG;
     }
 
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 
-    std::vector<SPHatchPath *> children(hatchPaths());
+    std::vector<SPHatchPath*> children(hatchPaths());
 
     for (auto child : children) {
         sp_object_ref(child, nullptr);
 
-        for (auto &v : views) {
+        for (auto& v : views) {
             Geom::OptInterval strip_extents = _calculateStripExtents(v.bbox);
             child->setStripExtents(v.key, strip_extents);
         }
 
-        if ((flags & SP_OBJECT_FLAGS_ALL) || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
+        if ((flags & SP_OBJECT_FLAGS_ALL) ||
+            (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             child->updateDisplay(ctx, flags);
         }
 
         sp_object_unref(child, nullptr);
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         _updateView(v);
     }
 }
 
-void SPHatch::modified(unsigned flags)
-{
+void SPHatch::modified(unsigned flags) {
     flags = cascade_flags(flags);
 
-    std::vector<SPHatchPath *> children(hatchPaths());
+    std::vector<SPHatchPath*> children(hatchPaths());
 
     for (auto child : children) {
         sp_object_ref(child, nullptr);
 
-        if ((flags & SP_OBJECT_FLAGS_ALL) || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
+        if ((flags & SP_OBJECT_FLAGS_ALL) ||
+            (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             child->emitModified(flags);
         }
 
@@ -311,8 +294,7 @@ void SPHatch::modified(unsigned flags)
     }
 }
 
-void SPHatch::_onRefChanged(SPObject *old_ref, SPObject *ref)
-{
+void SPHatch::_onRefChanged(SPObject* old_ref, SPObject* ref) {
     if (old_ref) {
         _modified_connection.disconnect();
     }
@@ -323,10 +305,10 @@ void SPHatch::_onRefChanged(SPObject *old_ref, SPObject *ref)
     }
 
     if (!_hasHatchPatchChildren(this)) {
-        SPHatch *old_shown = nullptr;
-        SPHatch *new_shown = nullptr;
-        std::vector<SPHatchPath *> oldhatchPaths;
-        std::vector<SPHatchPath *> newhatchPaths;
+        SPHatch* old_shown = nullptr;
+        SPHatch* new_shown = nullptr;
+        std::vector<SPHatchPath*> oldhatchPaths;
+        std::vector<SPHatchPath*> newhatchPaths;
 
         auto old_hatch = cast<SPHatch>(old_ref);
         if (old_hatch) {
@@ -338,8 +320,7 @@ void SPHatch::_onRefChanged(SPObject *old_ref, SPObject *ref)
             newhatchPaths = new_shown->hatchPaths();
         }
         if (old_shown != new_shown) {
-
-            for (auto &v : views) {
+            for (auto& v : views) {
                 Geom::OptInterval extents = _calculateStripExtents(v.bbox);
 
                 for (auto child : oldhatchPaths) {
@@ -351,7 +332,6 @@ void SPHatch::_onRefChanged(SPObject *old_ref, SPObject *ref)
                     if (cai) {
                         v.drawingitem->appendChild(cai);
                     }
-
                 }
             }
         }
@@ -360,25 +340,23 @@ void SPHatch::_onRefChanged(SPObject *old_ref, SPObject *ref)
     _onRefModified(ref, 0);
 }
 
-void SPHatch::_onRefModified(SPObject *, unsigned)
-{
+void SPHatch::_onRefModified(SPObject*, unsigned) {
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-SPHatch const *SPHatch::rootHatch() const
-{
+const SPHatch* SPHatch::rootHatch() const {
     for (auto p = this; p; p = p->ref.getObject()) {
         if (_hasHatchPatchChildren(p)) { // find the first one with hatch patch children
             return p;
         }
     }
-    return this; // document is broken, we can't get to root; but at least we can return ourself which is supposedly a valid hatch
+    return this; // document is broken, we can't get to root; but at least we can return ourself which is supposedly a
+                 // valid hatch
 }
 
 // Access functions that look up fields up the chain of referenced hatchs and return the first one which is set
 
-SPHatch::HatchUnits SPHatch::hatchUnits() const
-{
+SPHatch::HatchUnits SPHatch::hatchUnits() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_hatch_units) {
             return *hatch->_hatch_units;
@@ -387,8 +365,7 @@ SPHatch::HatchUnits SPHatch::hatchUnits() const
     return HatchUnits::ObjectBoundingBox;
 }
 
-SPHatch::HatchUnits SPHatch::hatchContentUnits() const
-{
+SPHatch::HatchUnits SPHatch::hatchContentUnits() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_hatch_content_units) {
             return *hatch->_hatch_content_units;
@@ -397,8 +374,7 @@ SPHatch::HatchUnits SPHatch::hatchContentUnits() const
     return HatchUnits::UserSpaceOnUse;
 }
 
-Geom::Affine SPHatch::hatchTransform() const
-{
+Geom::Affine SPHatch::hatchTransform() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_hatch_transform) {
             return *hatch->_hatch_transform;
@@ -407,8 +383,7 @@ Geom::Affine SPHatch::hatchTransform() const
     return Geom::identity();
 }
 
-double SPHatch::x() const
-{
+double SPHatch::x() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_x._set) {
             return hatch->_x.computed;
@@ -417,8 +392,7 @@ double SPHatch::x() const
     return 0;
 }
 
-double SPHatch::y() const
-{
+double SPHatch::y() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_y._set) {
             return hatch->_y.computed;
@@ -427,8 +401,7 @@ double SPHatch::y() const
     return 0;
 }
 
-double SPHatch::pitch() const
-{
+double SPHatch::pitch() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_pitch._set) {
             return hatch->_pitch.computed;
@@ -437,8 +410,7 @@ double SPHatch::pitch() const
     return 0;
 }
 
-double SPHatch::rotate() const
-{
+double SPHatch::rotate() const {
     for (auto hatch = this; hatch; hatch = hatch->ref.getObject()) {
         if (hatch->_rotate._set) {
             return hatch->_rotate.computed;
@@ -447,15 +419,14 @@ double SPHatch::rotate() const
     return 0;
 }
 
-int SPHatch::_countHrefs(SPObject *obj) const
-{
+int SPHatch::_countHrefs(SPObject* obj) const {
     if (!obj) {
         return 1;
     }
 
     int i = 0;
 
-    SPStyle *style = obj->style;
+    SPStyle* style = obj->style;
     if (style && style->fill.isPaintserver() && style->getFillPaintServer() == this) {
         i++;
     }
@@ -463,35 +434,34 @@ int SPHatch::_countHrefs(SPObject *obj) const
         i++;
     }
 
-    for (auto &child : obj->children) {
+    for (auto& child : obj->children) {
         i += _countHrefs(&child);
     }
 
     return i;
 }
 
-SPHatch *SPHatch::clone_if_necessary(SPItem *item, char const *property)
-{
-    SPHatch *hatch = this;
+SPHatch* SPHatch::clone_if_necessary(SPItem* item, const char* property) {
+    SPHatch* hatch = this;
     if (hatch->href.empty() || hatch->hrefcount > _countHrefs(item)) {
-        Inkscape::XML::Document *xml_doc = document->getReprDoc();
-        Inkscape::XML::Node *defsrepr = document->getDefs()->getRepr();
+        Inkscape::XML::Document* xml_doc = document->getReprDoc();
+        Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:hatch");
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:hatch");
         repr->setAttribute("inkscape:collect", "always");
         Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id"));
         Inkscape::setHrefAttribute(*repr, parent_ref);
 
         defsrepr->addChild(repr, nullptr);
-        char const *child_id = repr->attribute("id");
-        SPObject *child = document->getObjectById(child_id);
+        const char* child_id = repr->attribute("id");
+        SPObject* child = document->getObjectById(child_id);
         g_assert(is<SPHatch>(child));
 
         hatch = cast<SPHatch>(child);
 
         Glib::ustring href = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id"));
 
-        SPCSSAttr *css = sp_repr_css_attr_new();
+        SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, property, href.c_str());
         sp_repr_css_change_recursive(item->getRepr(), css, "style");
         sp_repr_css_attr_unref(css);
@@ -500,39 +470,34 @@ SPHatch *SPHatch::clone_if_necessary(SPItem *item, char const *property)
     return hatch;
 }
 
-void SPHatch::transform_multiply(Geom::Affine const &postmul, bool set)
-{
+void SPHatch::transform_multiply(const Geom::Affine& postmul, bool set) {
     _hatch_transform = set ? postmul : hatchTransform() * postmul;
     setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(*_hatch_transform));
 }
 
-bool SPHatch::isValid() const
-{
+bool SPHatch::isValid() const {
     if (pitch() <= 0) {
         return false;
     }
 
-    auto const children = hatchPaths();
+    const auto children = hatchPaths();
     if (children.empty()) {
         return false;
     }
 
-    return std::all_of(children.begin(),
-                       children.end(),
-                       [] (auto c) { return c->isValid(); });
+    return std::all_of(children.begin(), children.end(), [](auto c) { return c->isValid(); });
 }
 
-Inkscape::DrawingPattern *SPHatch::show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox)
-{
+Inkscape::DrawingPattern* SPHatch::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
     views.emplace_back(make_drawingitem<Inkscape::DrawingPattern>(drawing), bbox, key);
-    auto &v = views.back();
+    auto& v = views.back();
     auto ai = v.drawingitem.get();
 
     auto children = hatchPaths();
 
     Geom::OptInterval extents = _calculateStripExtents(bbox);
     for (auto child : children) {
-        Inkscape::DrawingItem *cai = child->show(drawing, key, extents);
+        Inkscape::DrawingItem* cai = child->show(drawing, key, extents);
         if (cai) {
             ai->appendChild(cai);
         }
@@ -543,17 +508,14 @@ Inkscape::DrawingPattern *SPHatch::show(Inkscape::Drawing &drawing, unsigned key
     return ai;
 }
 
-void SPHatch::hide(unsigned key)
-{
-    auto const children = hatchPaths();
+void SPHatch::hide(unsigned key) {
+    const auto children = hatchPaths();
 
     for (auto child : children) {
         child->hide(key);
     }
 
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
 
     if (it != views.end()) {
         views.erase(it);
@@ -563,8 +525,7 @@ void SPHatch::hide(unsigned key)
     g_assert_not_reached();
 }
 
-Geom::Interval SPHatch::bounds() const
-{
+Geom::Interval SPHatch::bounds() const {
     Geom::Interval result;
     auto children = hatchPaths();
 
@@ -578,9 +539,8 @@ Geom::Interval SPHatch::bounds() const
     return result;
 }
 
-SPHatch::RenderInfo SPHatch::calculateRenderInfo(unsigned key) const
-{
-    for (auto const &v : views) {
+SPHatch::RenderInfo SPHatch::calculateRenderInfo(unsigned key) const {
+    for (const auto& v : views) {
         if (v.key == key) {
             return _calculateRenderInfo(v);
         }
@@ -589,13 +549,12 @@ SPHatch::RenderInfo SPHatch::calculateRenderInfo(unsigned key) const
     return {};
 }
 
-void SPHatch::_updateView(View &view)
-{
+void SPHatch::_updateView(View& view) {
     RenderInfo info = _calculateRenderInfo(view);
-    //The rendering of hatch overflow is implemented by repeated drawing
-    //of hatch paths over one strip. Within each iteration paths are moved by pitch value.
-    //The movement progresses from right to left. This gives the same result
-    //as drawing whole strips in left-to-right order.
+    // The rendering of hatch overflow is implemented by repeated drawing
+    // of hatch paths over one strip. Within each iteration paths are moved by pitch value.
+    // The movement progresses from right to left. This gives the same result
+    // as drawing whole strips in left-to-right order.
 
     view.drawingitem->setChildTransform(info.child_transform);
     view.drawingitem->setPatternToUserTransform(info.pattern_to_user_transform);
@@ -604,9 +563,8 @@ void SPHatch::_updateView(View &view)
     view.drawingitem->setOverflow(info.overflow_initial_transform, info.overflow_steps, info.overflow_step_transform);
 }
 
-SPHatch::RenderInfo SPHatch::_calculateRenderInfo(View const &view) const
-{
-    auto const extents = _calculateStripExtents(view.bbox);
+SPHatch::RenderInfo SPHatch::_calculateRenderInfo(const View& view) const {
+    const auto extents = _calculateStripExtents(view.bbox);
     if (!extents) {
         return {};
     }
@@ -669,9 +627,8 @@ SPHatch::RenderInfo SPHatch::_calculateRenderInfo(View const &view) const
     return info;
 }
 
-//calculates strip extents in content space
-Geom::OptInterval SPHatch::_calculateStripExtents(Geom::OptRect const &bbox) const
-{
+// calculates strip extents in content space
+Geom::OptInterval SPHatch::_calculateStripExtents(const Geom::OptRect& bbox) const {
     if (bbox.hasZeroArea()) {
         return {};
     }
@@ -686,7 +643,7 @@ Geom::OptInterval SPHatch::_calculateStripExtents(Geom::OptRect const &bbox) con
     Geom::Interval extents;
     for (int i = 0; i < 4; ++i) {
         Geom::Point corner = bbox->corner(i);
-        Geom::Point corner_ps  =  corner * user2ps;
+        Geom::Point corner_ps = corner * user2ps;
         if (i == 0 || corner_ps.y() < extents.min()) {
             extents.setMin(corner_ps.y());
         }
@@ -702,9 +659,8 @@ Geom::OptInterval SPHatch::_calculateStripExtents(Geom::OptRect const &bbox) con
     return extents;
 }
 
-void SPHatch::setBBox(unsigned key, Geom::OptRect const &bbox)
-{
-    for (auto &v : views) {
+void SPHatch::setBBox(unsigned key, const Geom::OptRect& bbox) {
+    for (auto& v : views) {
         if (v.key == key) {
             v.bbox = bbox;
             break;

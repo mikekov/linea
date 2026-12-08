@@ -23,158 +23,146 @@
  */
 
 #define noSP_GRADIENT_VERBOSE
-//#define OBJECT_TRACE
+// #define OBJECT_TRACE
 
 #include "sp-gradient.h"
 
 #include <cstring>
-
-#include <2geom/transforms.h>
-
 #include <cairo.h>
-
-#include <sigc++/functors/ptr_fun.h>
 #include <sigc++/adaptors/bind.h>
+#include <sigc++/functors/ptr_fun.h>
+#include <2geom/transforms.h>
 
 #include "attributes.h"
 #include "bad-uri-exception.h"
-#include "document.h"
-#include "gradient-chemistry.h"
-
-#include "sp-gradient-reference.h"
-#include "sp-linear-gradient.h"
-#include "sp-radial-gradient.h"
-#include "sp-mesh-gradient.h"
-#include "sp-mesh-row.h"
-#include "sp-mesh-patch.h"
-#include "sp-stop.h"
-
 #include "colors/gradient-averager.h"
 #include "display/cairo-utils.h"
-
-#include "svg/svg.h"
+#include "document.h"
+#include "gradient-chemistry.h"
+#include "sp-gradient-reference.h"
+#include "sp-linear-gradient.h"
+#include "sp-mesh-gradient.h"
+#include "sp-mesh-patch.h"
+#include "sp-mesh-row.h"
+#include "sp-radial-gradient.h"
+#include "sp-stop.h"
 #include "svg/css-ostringstream.h"
+#include "svg/svg.h"
 #include "xml/href-attribute-helper.h"
 
 using namespace Inkscape::Colors;
 
 template <typename Derived>
-SVGLength SPGradient::find_attr_length(const Derived* src, SVGLength Derived::*attr)
-{
-    SPGradient const *start = src;
-    auto found = chase_hrefs(start, [attr](SPGradient const *g) {
-        auto d = dynamic_cast<Derived const*>(g);
+SVGLength SPGradient::find_attr_length(const Derived* src, SVGLength Derived::* attr) {
+    const SPGradient* start = src;
+    auto found = chase_hrefs(start, [attr](const SPGradient* g) {
+        auto d = dynamic_cast<const Derived*>(g);
         return d && (d->*attr)._set;
     });
 
     // If found, make a copy (so we don't violate constantness), setting _found to true.
     if (found) {
-        SVGLength l = static_cast<Derived const *>(found)->*attr;
+        SVGLength l = static_cast<const Derived*>(found)->*attr;
         l._found = true;
         return l;
     }
 
     // If not found, return the original SVGLength as to not overwrite defaults.
-    return static_cast<Derived const *>(start)->*attr;
+    return static_cast<const Derived*>(start)->*attr;
 }
 // Needed to keep the definition in the .cpp file.
-template SVGLength SPGradient::find_attr_length<SPRadialGradient>(
-    SPRadialGradient const *, SVGLength SPRadialGradient::*);
-template SVGLength SPGradient::find_attr_length<SPLinearGradient>(
-    SPLinearGradient const *, SVGLength SPLinearGradient::*);
+template SVGLength SPGradient::find_attr_length<SPRadialGradient>(const SPRadialGradient*,
+                                                                  SVGLength SPRadialGradient::*);
+template SVGLength SPGradient::find_attr_length<SPLinearGradient>(const SPLinearGradient*,
+                                                                  SVGLength SPLinearGradient::*);
 
-bool SPGradient::hasStops() const
-{
+bool SPGradient::hasStops() const {
     return has_stops;
 }
 
-bool SPGradient::hasPatches() const
-{
+bool SPGradient::hasPatches() const {
     return has_patches;
 }
 
-bool SPGradient::isUnitsSet() const
-{
+bool SPGradient::isUnitsSet() const {
     return units_set;
 }
 
-SPGradientUnits SPGradient::getUnits() const
-{
+SPGradientUnits SPGradient::getUnits() const {
     return units;
 }
 
-bool SPGradient::isSpreadSet() const
-{
+bool SPGradient::isSpreadSet() const {
     return spread_set;
 }
 
-SPGradientSpread SPGradient::getSpread() const
-{
+SPGradientSpread SPGradient::getSpread() const {
     return spread;
 }
 
-bool SPGradient::isTransformSet() const
-{
+bool SPGradient::isTransformSet() const {
     return gradientTransform_set;
 }
 
-void SPGradient::setSwatch( bool swatch )
-{
-    if ( swatch != isSwatch() ) {
+void SPGradient::setSwatch(bool swatch) {
+    if (swatch != isSwatch()) {
         this->swatch = swatch; // to make isSolid() work, this happens first
-        gchar const* paintVal = swatch ? (isSolid() ? "solid" : "gradient") : nullptr;
-        setAttribute( "inkscape:swatch", paintVal);
+        const gchar* paintVal = swatch ? (isSolid() ? "solid" : "gradient") : nullptr;
+        setAttribute("inkscape:swatch", paintVal);
 
-        requestModified( SP_OBJECT_MODIFIED_FLAG );
+        requestModified(SP_OBJECT_MODIFIED_FLAG);
     }
 }
 
-void SPGradient::setPinned(bool pinned)
-{
+void SPGradient::setPinned(bool pinned) {
     if (pinned != isPinned()) {
         setAttribute("inkscape:pinned", pinned ? "true" : "false");
         requestModified(SP_OBJECT_MODIFIED_FLAG);
     }
 }
 
-
 /**
  * return true if this gradient is "equivalent" to that gradient.
  * Equivalent meaning they have the same stop count, same stop colors and same stop opacity
  * @param that - A gradient to compare this to
  */
-bool SPGradient::isEquivalent(SPGradient *that)
-{
-    //TODO Make this work for mesh gradients
+bool SPGradient::isEquivalent(SPGradient* that) {
+    // TODO Make this work for mesh gradients
 
     bool status = false;
-    
-    while(true){ // not really a loop, used to avoid deep nesting or multiple exit points from function
-        if (this->getStopCount() != that->getStopCount()) { break; }
-        if (this->hasStops() != that->hasStops()) { break; }
-        if (!this->getVector() || !that->getVector()) { break; }
-        if (this->isSwatch() != that->isSwatch()) {  break; }
-        if ( this->isSwatch() ){
-           // drop down to check stops.
-        }
-        else if (
-            (is<SPLinearGradient>(this) && is<SPLinearGradient>(that)) ||
-            (is<SPRadialGradient>(this) && is<SPRadialGradient>(that)) ||
-            (is<SPMeshGradient>(this)   && is<SPMeshGradient>(that))) {
-            if(!this->isAligned(that))break;
-        }
-        else { break; }  // this should never happen, some unhandled type of gradient
 
-        SPStop *as = this->getVector()->getFirstStop();
-        SPStop *bs = that->getVector()->getFirstStop();
+    while (true) { // not really a loop, used to avoid deep nesting or multiple exit points from function
+        if (this->getStopCount() != that->getStopCount()) {
+            break;
+        }
+        if (this->hasStops() != that->hasStops()) {
+            break;
+        }
+        if (!this->getVector() || !that->getVector()) {
+            break;
+        }
+        if (this->isSwatch() != that->isSwatch()) {
+            break;
+        }
+        if (this->isSwatch()) {
+            // drop down to check stops.
+        } else if ((is<SPLinearGradient>(this) && is<SPLinearGradient>(that)) ||
+                   (is<SPRadialGradient>(this) && is<SPRadialGradient>(that)) ||
+                   (is<SPMeshGradient>(this) && is<SPMeshGradient>(that))) {
+            if (!this->isAligned(that)) break;
+        } else {
+            break;
+        } // this should never happen, some unhandled type of gradient
+
+        SPStop* as = this->getVector()->getFirstStop();
+        SPStop* bs = that->getVector()->getFirstStop();
 
         bool effective = true;
         while (effective && (as && bs)) {
             if (!as->getColor().isClose(bs->getColor(), 0.001) || as->offset != bs->offset) {
                 effective = false;
                 break;
-            } 
-            else {
+            } else {
                 as = as->getNextStop();
                 bs = bs->getNextStop();
             }
@@ -192,70 +180,101 @@ bool SPGradient::isEquivalent(SPGradient *that)
  * Aligned means that they have exactly the same coordinates and transform.
  * @param that - A gradient to compare this to
  */
-bool SPGradient::isAligned(SPGradient *that)
-{
+bool SPGradient::isAligned(SPGradient* that) {
     bool status = false;
-    
-   /*  Some gradients have coordinates/other values specified, some don't.  
-           yes/yes check the coordinates/other values
-           no/no   aligned (because both have all default values)
-           yes/no  not aligned
-           no/yes  not aligned
-       It is NOT safe to just compare the computed values because if that field has
-       not been set the computed value could be full of garbage.
-       
-       In theory the yes/no and no/yes cases could be aligned if the specified value
-       matches the default value.
-    */
 
-    while(true){ // not really a loop, used to avoid deep nesting or multiple exit points from function
-        if(this->gradientTransform_set != that->gradientTransform_set) { break; }
-        if(this->gradientTransform_set && 
-            (this->gradientTransform != that->gradientTransform)) { break; }
+    /*  Some gradients have coordinates/other values specified, some don't.
+            yes/yes check the coordinates/other values
+            no/no   aligned (because both have all default values)
+            yes/no  not aligned
+            no/yes  not aligned
+        It is NOT safe to just compare the computed values because if that field has
+        not been set the computed value could be full of garbage.
+
+        In theory the yes/no and no/yes cases could be aligned if the specified value
+        matches the default value.
+     */
+
+    while (true) { // not really a loop, used to avoid deep nesting or multiple exit points from function
+        if (this->gradientTransform_set != that->gradientTransform_set) {
+            break;
+        }
+        if (this->gradientTransform_set && (this->gradientTransform != that->gradientTransform)) {
+            break;
+        }
         if (is<SPLinearGradient>(this) && is<SPLinearGradient>(that)) {
             auto sg = cast<SPLinearGradient>(this);
             auto tg = cast<SPLinearGradient>(that);
- 
-            if( sg->x1._set != tg->x1._set) { break; }
-            if( sg->y1._set != tg->y1._set) { break; }
-            if( sg->x2._set != tg->x2._set) { break; }
-            if( sg->y2._set != tg->y2._set) { break; }
-            if( sg->x1._set && sg->y1._set && sg->x2._set && sg->y2._set) {
-                if( (sg->x1.computed != tg->x1.computed) ||
-                    (sg->y1.computed != tg->y1.computed) ||
-                    (sg->x2.computed != tg->x2.computed) ||
-                    (sg->y2.computed != tg->y2.computed) )  { break; }
-            } else if( sg->x1._set || sg->y1._set || sg->x2._set || sg->y2._set) { break; } // some mix of set and not set
+
+            if (sg->x1._set != tg->x1._set) {
+                break;
+            }
+            if (sg->y1._set != tg->y1._set) {
+                break;
+            }
+            if (sg->x2._set != tg->x2._set) {
+                break;
+            }
+            if (sg->y2._set != tg->y2._set) {
+                break;
+            }
+            if (sg->x1._set && sg->y1._set && sg->x2._set && sg->y2._set) {
+                if ((sg->x1.computed != tg->x1.computed) || (sg->y1.computed != tg->y1.computed) ||
+                    (sg->x2.computed != tg->x2.computed) || (sg->y2.computed != tg->y2.computed)) {
+                    break;
+                }
+            } else if (sg->x1._set || sg->y1._set || sg->x2._set || sg->y2._set) {
+                break;
+            } // some mix of set and not set
             // none set? assume aligned and fall through
         } else if (is<SPRadialGradient>(this) && is<SPLinearGradient>(that)) {
             auto sg = cast<SPRadialGradient>(this);
             auto tg = cast<SPRadialGradient>(that);
 
-            if( sg->cx._set != tg->cx._set) { break; }
-            if( sg->cy._set != tg->cy._set) { break; }
-            if( sg->r._set  != tg->r._set)  { break; }
-            if( sg->fx._set != tg->fx._set) { break; }
-            if( sg->fy._set != tg->fy._set) { break; }
-            if( sg->cx._set && sg->cy._set && sg->fx._set && sg->fy._set && sg->r._set) {
-                if( (sg->cx.computed != tg->cx.computed) ||
-                    (sg->cy.computed != tg->cy.computed) ||
-                    (sg->r.computed  != tg->r.computed ) ||
-                    (sg->fx.computed != tg->fx.computed) ||
-                    (sg->fy.computed != tg->fy.computed)  ) { break; }
-            } else if(  sg->cx._set || sg->cy._set || sg->fx._set || sg->fy._set || sg->r._set ) { break; } // some mix of set and not set
+            if (sg->cx._set != tg->cx._set) {
+                break;
+            }
+            if (sg->cy._set != tg->cy._set) {
+                break;
+            }
+            if (sg->r._set != tg->r._set) {
+                break;
+            }
+            if (sg->fx._set != tg->fx._set) {
+                break;
+            }
+            if (sg->fy._set != tg->fy._set) {
+                break;
+            }
+            if (sg->cx._set && sg->cy._set && sg->fx._set && sg->fy._set && sg->r._set) {
+                if ((sg->cx.computed != tg->cx.computed) || (sg->cy.computed != tg->cy.computed) ||
+                    (sg->r.computed != tg->r.computed) || (sg->fx.computed != tg->fx.computed) ||
+                    (sg->fy.computed != tg->fy.computed)) {
+                    break;
+                }
+            } else if (sg->cx._set || sg->cy._set || sg->fx._set || sg->fy._set || sg->r._set) {
+                break;
+            } // some mix of set and not set
             // none set? assume aligned and fall through
         } else if (is<SPMeshGradient>(this) && is<SPMeshGradient>(that)) {
             auto sg = cast<SPMeshGradient>(this);
             auto tg = cast<SPMeshGradient>(that);
- 
-            if( sg->x._set  !=  !tg->x._set) { break; }
-            if( sg->y._set  !=  !tg->y._set) { break; }
-            if( sg->x._set  &&  sg->y._set) { 
-                if( (sg->x.computed != tg->x.computed) ||
-                    (sg->y.computed != tg->y.computed) ) { break; }
-            } else if( sg->x._set || sg->y._set) { break; } // some mix of set and not set
-            // none set? assume aligned and fall through
-         } else {
+
+            if (sg->x._set != !tg->x._set) {
+                break;
+            }
+            if (sg->y._set != !tg->y._set) {
+                break;
+            }
+            if (sg->x._set && sg->y._set) {
+                if ((sg->x.computed != tg->x.computed) || (sg->y.computed != tg->y.computed)) {
+                    break;
+                }
+            } else if (sg->x._set || sg->y._set) {
+                break;
+            } // some mix of set and not set
+              // none set? assume aligned and fall through
+        } else {
             break;
         }
         status = true;
@@ -276,9 +295,7 @@ SPGradient::SPGradient()
     , vector()
     , mesh()
     , array()
-    , array_smoothed()
-{
-
+    , array_smoothed() {
     this->ref = new SPGradientReference(this);
     this->ref->changedSignal().connect(sigc::bind(sigc::ptr_fun(SPGradient::gradientRefChanged), this));
 
@@ -309,10 +326,9 @@ SPGradient::~SPGradient() = default;
 /**
  * Virtual build: set gradient attributes from its associated repr.
  */
-void SPGradient::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
     // Work-around in case a swatch had been marked for immediate collection:
-    if ( repr->attribute("inkscape:swatch") && repr->attribute("inkscape:collect") ) {
+    if (repr->attribute("inkscape:swatch") && repr->attribute("inkscape:collect")) {
         repr->removeAttribute("inkscape:collect");
     }
 
@@ -320,13 +336,13 @@ void SPGradient::build(SPDocument *document, Inkscape::XML::Node *repr)
 
     SPPaintServer::build(document, repr);
 
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if (is<SPStop>(&ochild)) {
             this->has_stops = TRUE;
             break;
         }
         if (is<SPMeshrow>(&ochild)) {
-            for (auto& ochild2: ochild.children) {
+            for (auto& ochild2 : ochild.children) {
                 if (is<SPMeshpatch>(&ochild2)) {
                     this->has_patches = TRUE;
                     break;
@@ -352,9 +368,7 @@ void SPGradient::build(SPDocument *document, Inkscape::XML::Node *repr)
 /**
  * Virtual release of SPGradient members before destruction.
  */
-void SPGradient::release()
-{
-
+void SPGradient::release() {
 #ifdef SP_GRADIENT_VERBOSE
     g_print("Releasing this %s\n", this->getId());
 #endif
@@ -377,12 +391,11 @@ void SPGradient::release()
 /**
  * Set gradient attribute to value.
  */
-void SPGradient::set(SPAttr key, gchar const *value)
-{
+void SPGradient::set(SPAttr key, const gchar* value) {
 #ifdef OBJECT_TRACE
     std::stringstream temp;
-    temp << "SPGradient::set: " << sp_attribute_name(key)  << " " << (value?value:"null");
-    objectTrace( temp.str() );
+    temp << "SPGradient::set: " << sp_attribute_name(key) << " " << (value ? value : "null");
+    objectTrace(temp.str());
 #endif
 
     switch (key) {
@@ -438,7 +451,7 @@ void SPGradient::set(SPAttr key, gchar const *value)
             if (value) {
                 try {
                     this->ref->attach(Inkscape::URI(value));
-                } catch (Inkscape::BadURIException &e) {
+                } catch (Inkscape::BadURIException& e) {
                     g_warning("%s", e.what());
                     this->ref->detach();
                 }
@@ -447,15 +460,13 @@ void SPGradient::set(SPAttr key, gchar const *value)
             }
             break;
 
-        case SPAttr::INKSCAPE_PINNED:
-        {
+        case SPAttr::INKSCAPE_PINNED: {
             if (value) {
                 this->_pinned = !strcmp(value, "true");
             }
             break;
         }
-        case SPAttr::INKSCAPE_SWATCH:
-        {
+        case SPAttr::INKSCAPE_SWATCH: {
             bool newVal = (value != nullptr);
             bool modified = false;
 
@@ -466,10 +477,10 @@ void SPGradient::set(SPAttr key, gchar const *value)
 
             if (newVal) {
                 // Might need to flip solid/gradient
-                Glib::ustring paintVal = ( this->hasStops() && (this->getStopCount() <= 1) ) ? "solid" : "gradient";
+                Glib::ustring paintVal = (this->hasStops() && (this->getStopCount() <= 1)) ? "solid" : "gradient";
 
-                if ( paintVal != value ) {
-                    this->setAttribute( "inkscape:swatch", paintVal);
+                if (paintVal != value) {
+                    this->setAttribute("inkscape:swatch", paintVal);
                     modified = true;
                 }
             }
@@ -477,30 +488,27 @@ void SPGradient::set(SPAttr key, gchar const *value)
             if (modified) {
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
-        }
-            break;
+        } break;
         default:
             SPPaintServer::set(key, value);
             break;
     }
 
 #ifdef OBJECT_TRACE
-    objectTrace( "SPGradient::set", false );
+    objectTrace("SPGradient::set", false);
 #endif
 }
 
 /**
  * Gets called when the gradient is (re)attached to another gradient.
  */
-void SPGradient::gradientRefChanged(SPObject *old_ref, SPObject *ref, SPGradient *gr)
-{
+void SPGradient::gradientRefChanged(SPObject* old_ref, SPObject* ref, SPGradient* gr) {
     if (old_ref) {
         gr->modified_connection.disconnect();
     }
-    if ( is<SPGradient>(ref)
-         && ref != gr )
-    {
-        gr->modified_connection = ref->connectModified(sigc::bind<2>(sigc::ptr_fun(&SPGradient::gradientRefModified), gr));
+    if (is<SPGradient>(ref) && ref != gr) {
+        gr->modified_connection =
+            ref->connectModified(sigc::bind<2>(sigc::ptr_fun(&SPGradient::gradientRefModified), gr));
     }
 
     // Per SVG, all unset attributes must be inherited from linked gradient.
@@ -523,23 +531,22 @@ void SPGradient::gradientRefChanged(SPObject *old_ref, SPObject *ref, SPGradient
 /**
  * Callback for child_added event.
  */
-void SPGradient::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPGradient::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     this->invalidateVector();
 
     SPPaintServer::child_added(child, ref);
 
-    SPObject *ochild = this->get_child_by_repr(child);
-    if ( ochild && is<SPStop>(ochild) ) {
+    SPObject* ochild = this->get_child_by_repr(child);
+    if (ochild && is<SPStop>(ochild)) {
         this->has_stops = TRUE;
-        if ( this->getStopCount() > 1 ) {
-            gchar const * attr = this->getAttribute("inkscape:swatch");
-            if ( attr && strcmp(attr, "gradient") ) {
-               this->setAttribute( "inkscape:swatch", "gradient" );
+        if (this->getStopCount() > 1) {
+            const gchar* attr = this->getAttribute("inkscape:swatch");
+            if (attr && strcmp(attr, "gradient")) {
+                this->setAttribute("inkscape:swatch", "gradient");
             }
         }
     }
-    if ( ochild && is<SPMeshrow>(ochild) ) {
+    if (ochild && is<SPMeshrow>(ochild)) {
         this->has_patches = TRUE;
     }
 
@@ -550,21 +557,20 @@ void SPGradient::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *re
 /**
  * Callback for remove_child event.
  */
-void SPGradient::remove_child(Inkscape::XML::Node *child)
-{
+void SPGradient::remove_child(Inkscape::XML::Node* child) {
     this->invalidateVector();
 
     SPPaintServer::remove_child(child);
 
     this->has_stops = FALSE;
     this->has_patches = FALSE;
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if (is<SPStop>(&ochild)) {
             this->has_stops = TRUE;
             break;
         }
         if (is<SPMeshrow>(&ochild)) {
-            for (auto& ochild2: ochild.children) {
+            for (auto& ochild2 : ochild.children) {
                 if (is<SPMeshpatch>(&ochild2)) {
                     this->has_patches = TRUE;
                     break;
@@ -576,11 +582,11 @@ void SPGradient::remove_child(Inkscape::XML::Node *child)
         }
     }
 
-    if ( this->getStopCount() <= 1 ) {
-        gchar const * attr = this->getAttribute("inkscape:swatch");
+    if (this->getStopCount() <= 1) {
+        const gchar* attr = this->getAttribute("inkscape:swatch");
 
-        if ( attr && strcmp(attr, "solid") ) {
-            this->setAttribute( "inkscape:swatch", "solid" );
+        if (attr && strcmp(attr, "solid")) {
+            this->setAttribute("inkscape:swatch", "solid");
         }
     }
 
@@ -591,10 +597,9 @@ void SPGradient::remove_child(Inkscape::XML::Node *child)
 /**
  * Callback for modified event.
  */
-void SPGradient::modified(guint flags)
-{
+void SPGradient::modified(guint flags) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPGradient::modified" );
+    objectTrace("SPGradient::modified");
 #endif
     if (flags & SP_OBJECT_CHILD_MODIFIED_FLAG) {
         if (is<SPMeshGradient>(this)) {
@@ -616,28 +621,28 @@ void SPGradient::modified(guint flags)
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 
     // FIXME: climb up the ladder of hrefs
-    std::vector<SPObject *> l;
-    for (auto& child: children) {
+    std::vector<SPObject*> l;
+    for (auto& child : children) {
         sp_object_ref(&child);
         l.push_back(&child);
     }
- 
-    for (auto child:l) {
-        if ((flags & SP_OBJECT_FLAGS_ALL) || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
+
+    for (auto child : l) {
+        if ((flags & SP_OBJECT_FLAGS_ALL) ||
+            (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             child->emitModified(flags);
         }
         sp_object_unref(child);
     }
 
 #ifdef OBJECT_TRACE
-    objectTrace( "SPGradient::modified", false );
+    objectTrace("SPGradient::modified", false);
 #endif
 }
 
-SPStop* SPGradient::getFirstStop()
-{
+SPStop* SPGradient::getFirstStop() {
     SPStop* first = nullptr;
-    for (auto& ochild: children) {
+    for (auto& ochild : children) {
         if (is<SPStop>(&ochild)) {
             first = cast<SPStop>(&ochild);
             break;
@@ -646,14 +651,13 @@ SPStop* SPGradient::getFirstStop()
     return first;
 }
 
-int SPGradient::getStopCount() const
-{
+int SPGradient::getStopCount() const {
     int count = 0;
     // fixed off-by one count
-    SPStop *stop = const_cast<SPGradient*>(this)->getFirstStop();
+    SPStop* stop = const_cast<SPGradient*>(this)->getFirstStop();
     while (stop) {
-       count++;
-       stop = stop->getNextStop();
+        count++;
+        stop = stop->getNextStop();
     }
 
     return count;
@@ -662,26 +666,25 @@ int SPGradient::getStopCount() const
 /**
  * Write gradient attributes to repr.
  */
-Inkscape::XML::Node *SPGradient::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPGradient::write" );
+    objectTrace("SPGradient::write");
 #endif
 
     SPPaintServer::write(xml_doc, repr, flags);
 
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node *> l;
+        std::vector<Inkscape::XML::Node*> l;
 
-        for (auto& child: children) {
-            Inkscape::XML::Node *crepr = child.updateRepr(xml_doc, nullptr, flags);
+        for (auto& child : children) {
+            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
             if (crepr) {
                 l.push_back(crepr);
             }
         }
 
-        for (auto i=l.rbegin();i!=l.rend();++i) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
             Inkscape::GC::release(*i);
         }
@@ -726,18 +729,18 @@ Inkscape::XML::Node *SPGradient::write(Inkscape::XML::Document *xml_doc, Inkscap
         }
     }
 
-    if ( (flags & SP_OBJECT_WRITE_EXT) && this->isSwatch() ) {
-        if ( this->isSolid() ) {
-            repr->setAttribute( "inkscape:swatch", "solid" );
+    if ((flags & SP_OBJECT_WRITE_EXT) && this->isSwatch()) {
+        if (this->isSolid()) {
+            repr->setAttribute("inkscape:swatch", "solid");
         } else {
-            repr->setAttribute( "inkscape:swatch", "gradient" );
+            repr->setAttribute("inkscape:swatch", "gradient");
         }
     } else {
         repr->removeAttribute("inkscape:swatch");
     }
 
 #ifdef OBJECT_TRACE
-    objectTrace( "SPGradient::write", false );
+    objectTrace("SPGradient::write", false);
 #endif
     return repr;
 }
@@ -747,15 +750,13 @@ Inkscape::XML::Node *SPGradient::write(Inkscape::XML::Document *xml_doc, Inkscap
  *
  * \pre is<SPGradient>(gradient).
  */
-void SPGradient::ensureVector()
-{
-    if ( !vector.built ) {
+void SPGradient::ensureVector() {
+    if (!vector.built) {
         rebuildVector();
     }
 }
 
-SPGradientVector const *SPGradient::getGradientVector() const
-{
+const SPGradientVector* SPGradient::getGradientVector() const {
     if (!vector.built) {
         rebuildVector();
     }
@@ -770,16 +771,14 @@ SPGradientVector const *SPGradient::getGradientVector() const
  *
  * \pre is<SPGradient>(gradient).
  */
-void SPGradient::ensureArray() const
-{
-    //std::cout << "SPGradient::ensureArray()" << std::endl;
-    if ( !array.built ) {
+void SPGradient::ensureArray() const {
+    // std::cout << "SPGradient::ensureArray()" << std::endl;
+    if (!array.built) {
         rebuildArray();
     }
 }
 
-SPGradientMesh const *SPGradient::getGradientMesh() const
-{
+const SPGradientMesh* SPGradient::getGradientMesh() const {
     if (!mesh.built) {
         ensureArray();
         mesh.patches = getGradientPatches();
@@ -791,8 +790,7 @@ SPGradientMesh const *SPGradient::getGradientMesh() const
 /**
  * Set units property of gradient and emit modified.
  */
-void SPGradient::setUnits(SPGradientUnits units)
-{
+void SPGradient::setUnits(SPGradientUnits units) {
     if (units != this->units) {
         this->units = units;
         units_set = TRUE;
@@ -803,8 +801,7 @@ void SPGradient::setUnits(SPGradientUnits units)
 /**
  * Set spread property of gradient and emit modified.
  */
-void SPGradient::setSpread(SPGradientSpread spread)
-{
+void SPGradient::setSpread(SPGradientSpread spread) {
     if (spread != this->spread) {
         this->spread = spread;
         spread_set = TRUE;
@@ -815,45 +812,37 @@ void SPGradient::setSpread(SPGradientSpread spread)
 /**
  * True if gradient has stops.
  */
-static bool has_stopsFN(SPGradient const *gr)
-{
+static bool has_stopsFN(const SPGradient* gr) {
     return gr->hasStops();
 }
 
 /**
  * True if gradient has patches (i.e. a mesh).
  */
-static bool has_patchesFN(SPGradient const *gr)
-{
+static bool has_patchesFN(const SPGradient* gr) {
     return gr->hasPatches();
 }
 
 /**
  * True if gradient has spread set.
  */
-static bool has_spread_set(SPGradient const *gr)
-{
+static bool has_spread_set(const SPGradient* gr) {
     return gr->isSpreadSet();
 }
 
 /**
  * True if gradient has units set.
  */
-static bool
-has_units_set(SPGradient const *gr)
-{
+static bool has_units_set(const SPGradient* gr) {
     return gr->isUnitsSet();
 }
 
-static bool
-has_transform_set(SPGradient const *gr)
-{
+static bool has_transform_set(const SPGradient* gr) {
     return gr->isTransformSet();
 }
 
-SPGradient *SPGradient::getVector(bool force_vector)
-{
-    SPGradient * src = chase_hrefs(this, has_stopsFN);
+SPGradient* SPGradient::getVector(bool force_vector) {
+    SPGradient* src = chase_hrefs(this, has_stopsFN);
     if (src == nullptr) {
         src = this;
     }
@@ -864,13 +853,12 @@ SPGradient *SPGradient::getVector(bool force_vector)
     return src;
 }
 
-SPGradient *SPGradient::getArray(bool force_vector) const
-{
-    SPGradient const * src = chase_hrefs(const_cast<SPGradient *>(this), has_patchesFN);
+SPGradient* SPGradient::getArray(bool force_vector) const {
+    const SPGradient* src = chase_hrefs(const_cast<SPGradient*>(this), has_patchesFN);
     if (src == nullptr) {
         src = this;
     }
-    return const_cast<SPGradient *>(src);
+    return const_cast<SPGradient*>(src);
 }
 
 /**
@@ -878,13 +866,10 @@ SPGradient *SPGradient::getArray(bool force_vector) const
  *
  * \pre is<SPGradient>(gradient).
  */
-SPGradientSpread SPGradient::fetchSpread() const
-{
+SPGradientSpread SPGradient::fetchSpread() const {
     // TODO: chase_hrefs should allow for const
-    SPGradient const *src = chase_hrefs(const_cast<SPGradient *>(this), has_spread_set);
-    return ( src
-             ? src->spread
-             : SP_GRADIENT_SPREAD_PAD ); // pad is the default
+    const SPGradient* src = chase_hrefs(const_cast<SPGradient*>(this), has_spread_set);
+    return (src ? src->spread : SP_GRADIENT_SPREAD_PAD); // pad is the default
 }
 
 /**
@@ -892,46 +877,36 @@ SPGradientSpread SPGradient::fetchSpread() const
  *
  * \pre is<SPGradient>(gradient).
  */
-SPGradientUnits SPGradient::fetchUnits()
-{
-    SPGradient const *src = chase_hrefs(this, has_units_set);
-    return ( src
-             ? src->units
-             : SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX ); // bbox is the default
+SPGradientUnits SPGradient::fetchUnits() {
+    const SPGradient* src = chase_hrefs(this, has_units_set);
+    return (src ? src->units : SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX); // bbox is the default
 }
-
 
 /**
  * Returns the effective transform of given gradient (climbing up the refs chain if needed).
  *
  * \pre is<SPGradient>(gradient).
  */
-Geom::Affine SPGradient::fetchTransform()
-{
-    SPGradient const *src = chase_hrefs(this, has_transform_set);
-    return ( src
-             ? src->gradientTransform
-             : Geom::Affine{} );
+Geom::Affine SPGradient::fetchTransform() {
+    const SPGradient* src = chase_hrefs(this, has_transform_set);
+    return (src ? src->gradientTransform : Geom::Affine{});
 }
-
 
 /**
  * Clears the gradient's svg:stop children from its repr.
  */
-void
-SPGradient::repr_clear_vector()
-{
-    Inkscape::XML::Node *repr = getRepr();
+void SPGradient::repr_clear_vector() {
+    Inkscape::XML::Node* repr = getRepr();
 
     /* Collect stops from original repr */
-    std::vector<Inkscape::XML::Node *> l;
-    for (Inkscape::XML::Node *child = repr->firstChild() ; child != nullptr; child = child->next() ) {
+    std::vector<Inkscape::XML::Node*> l;
+    for (Inkscape::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
         if (!strcmp(child->name(), "svg:stop")) {
             l.push_back(child);
         }
     }
     /* Remove all stops */
-    for (auto i=l.rbegin();i!=l.rend();++i) {
+    for (auto i = l.rbegin(); i != l.rend(); ++i) {
         /** \todo
          * fixme: This should work, unless we make gradient
          * into generic group.
@@ -944,24 +919,21 @@ SPGradient::repr_clear_vector()
  * Writes the gradient's internal vector (whether from its own stops, or
  * inherited from refs) into the gradient repr as svg:stop elements.
  */
-void
-SPGradient::repr_write_vector()
-{
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *repr = getRepr();
+void SPGradient::repr_write_vector() {
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* repr = getRepr();
 
     /* We have to be careful, as vector may be our own, so construct repr list at first */
-    std::vector<Inkscape::XML::Node *> l;
+    std::vector<Inkscape::XML::Node*> l;
 
-    for (auto & stop : vector.stops) {
+    for (auto& stop : vector.stops) {
         Inkscape::CSSOStringStream os;
-        Inkscape::XML::Node *child = xml_doc->createElement("svg:stop");
+        Inkscape::XML::Node* child = xml_doc->createElement("svg:stop");
         child->setAttributeCssDouble("offset", stop.offset);
         /* strictly speaking, offset an SVG <number> rather than a CSS one, but exponents make no
          * sense for offset proportions. */
         auto obj = cast<SPStop>(document->getObjectByRepr(child));
-        if (auto color = stop.color)
-            obj->setColor(*color);
+        if (auto color = stop.color) obj->setColor(*color);
         /* Order will be reversed here */
         l.push_back(child);
     }
@@ -969,25 +941,22 @@ SPGradient::repr_write_vector()
     repr_clear_vector();
 
     /* And insert new children from list */
-    for (auto i=l.rbegin();i!=l.rend();++i) {
-        Inkscape::XML::Node *child = *i;
+    for (auto i = l.rbegin(); i != l.rend(); ++i) {
+        Inkscape::XML::Node* child = *i;
         repr->addChild(child, nullptr);
         Inkscape::GC::release(child);
     }
 }
 
-
-void SPGradient::gradientRefModified(SPObject */*href*/, guint /*flags*/, SPGradient *gradient)
-{
-    if ( gradient->invalidateVector() ) {
+void SPGradient::gradientRefModified(SPObject* /*href*/, guint /*flags*/, SPGradient* gradient) {
+    if (gradient->invalidateVector()) {
         gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
         // Conditional to avoid causing infinite loop if there's a cycle in the href chain.
     }
 }
 
 /** Return true if change made. */
-bool SPGradient::invalidateVector()
-{
+bool SPGradient::invalidateVector() {
     bool ret = false;
 
     if (vector.built) {
@@ -1000,8 +969,7 @@ bool SPGradient::invalidateVector()
 }
 
 /** Return true if change made. */
-bool SPGradient::invalidateArray()
-{
+bool SPGradient::invalidateArray() {
     bool ret = false;
 
     if (array.built) {
@@ -1015,21 +983,20 @@ bool SPGradient::invalidateArray()
 }
 
 /** Creates normalized color vector */
-void SPGradient::rebuildVector() const
-{
+void SPGradient::rebuildVector() const {
     gint len = 0;
-    for (auto& child: children) {
+    for (auto& child : children) {
         if (is<SPStop>(&child)) {
-            len ++;
+            len++;
         }
     }
 
     vector.stops.clear();
 
-    SPGradient *reffed = ref ? ref->getObject() : nullptr;
-    if ( !hasStops() && reffed ) {
+    SPGradient* reffed = ref ? ref->getObject() : nullptr;
+    if (!hasStops() && reffed) {
         /* Copy vector from referenced gradient */
-        vector.built = true;   // Prevent infinite recursion.
+        vector.built = true; // Prevent infinite recursion.
         reffed->ensureVector();
         if (!reffed->vector.stops.empty()) {
             vector.built = reffed->vector.built;
@@ -1038,7 +1005,7 @@ void SPGradient::rebuildVector() const
         }
     }
 
-    for (auto& child: children) {
+    for (auto& child : children) {
         if (is<SPStop>(&child)) {
             auto stop = cast<SPStop>(&child);
 
@@ -1102,53 +1069,39 @@ void SPGradient::rebuildVector() const
 }
 
 /** Creates normalized color mesh patch array */
-void SPGradient::rebuildArray() const
-{
+void SPGradient::rebuildArray() const {
     // std::cout << "SPGradient::rebuildArray()" << std::endl;
 
-    if( !is<SPMeshGradient>(this) ) {
-        g_warning( "SPGradient::rebuildArray() called for non-mesh gradient" );
+    if (!is<SPMeshGradient>(this)) {
+        g_warning("SPGradient::rebuildArray() called for non-mesh gradient");
         return;
     }
 
-    array.read( cast<SPMeshGradient>( this ) );
+    array.read(cast<SPMeshGradient>(this));
     has_patches = array.patch_columns() > 0;
 }
 
-Geom::Affine
-SPGradient::get_g2d_matrix(Geom::Affine const &ctm, Geom::Rect const &bbox) const
-{
+Geom::Affine SPGradient::get_g2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox) const {
     if (getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX) {
-        return ( Geom::Scale(bbox.dimensions())
-                 * Geom::Translate(bbox.min())
-                 * Geom::Affine(ctm) );
+        return (Geom::Scale(bbox.dimensions()) * Geom::Translate(bbox.min()) * Geom::Affine(ctm));
     } else {
         return ctm;
     }
 }
 
-Geom::Affine
-SPGradient::get_gs2d_matrix(Geom::Affine const &ctm, Geom::Rect const &bbox) const
-{
+Geom::Affine SPGradient::get_gs2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox) const {
     if (getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX) {
-        return ( gradientTransform
-                 * Geom::Scale(bbox.dimensions())
-                 * Geom::Translate(bbox.min())
-                 * Geom::Affine(ctm) );
+        return (gradientTransform * Geom::Scale(bbox.dimensions()) * Geom::Translate(bbox.min()) * Geom::Affine(ctm));
     } else {
         return gradientTransform * ctm;
     }
 }
 
-void
-SPGradient::set_gs2d_matrix(Geom::Affine const &ctm,
-                            Geom::Rect const &bbox, Geom::Affine const &gs2d)
-{
+void SPGradient::set_gs2d_matrix(const Geom::Affine& ctm, const Geom::Rect& bbox, const Geom::Affine& gs2d) {
     gradientTransform = gs2d * ctm.inverse();
-    if (getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX ) {
-        gradientTransform = ( gradientTransform
-                                  * Geom::Translate(-bbox.min())
-                                  * Geom::Scale(bbox.dimensions()).inverse() );
+    if (getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX) {
+        gradientTransform =
+            (gradientTransform * Geom::Translate(-bbox.min()) * Geom::Scale(bbox.dimensions()).inverse());
     }
     gradientTransform_set = TRUE;
 
@@ -1159,9 +1112,8 @@ SPGradient::set_gs2d_matrix(Geom::Affine const &ctm,
  * Return a visual bounding box that covers every item this gradient
  * would paint added together.
  */
-Geom::OptRect SPGradient::getAllItemsBox() const
-{
-    std::vector<SPObject *> links;
+Geom::OptRect SPGradient::getAllItemsBox() const {
+    std::vector<SPObject*> links;
     getLinkedRecursive(links, SPObject::LinkedObjectNature::DEPENDENT);
 
     Geom::OptRect bbox;
@@ -1175,29 +1127,24 @@ Geom::OptRect SPGradient::getAllItemsBox() const
 
 /* CAIRO RENDERING STUFF */
 
-void
-sp_gradient_pattern_common_setup(cairo_pattern_t *cp,
-                                 SPGradient *gr,
-                                 Geom::OptRect const &bbox,
-                                 double opacity)
-{
+void sp_gradient_pattern_common_setup(cairo_pattern_t* cp, SPGradient* gr, const Geom::OptRect& bbox, double opacity) {
     // set spread type
     switch (gr->getSpread()) {
-    case SP_GRADIENT_SPREAD_REFLECT:
-        cairo_pattern_set_extend(cp, CAIRO_EXTEND_REFLECT);
-        break;
-    case SP_GRADIENT_SPREAD_REPEAT:
-        cairo_pattern_set_extend(cp, CAIRO_EXTEND_REPEAT);
-        break;
-    case SP_GRADIENT_SPREAD_PAD:
-    default:
-        cairo_pattern_set_extend(cp, CAIRO_EXTEND_PAD);
-        break;
+        case SP_GRADIENT_SPREAD_REFLECT:
+            cairo_pattern_set_extend(cp, CAIRO_EXTEND_REFLECT);
+            break;
+        case SP_GRADIENT_SPREAD_REPEAT:
+            cairo_pattern_set_extend(cp, CAIRO_EXTEND_REPEAT);
+            break;
+        case SP_GRADIENT_SPREAD_PAD:
+        default:
+            cairo_pattern_set_extend(cp, CAIRO_EXTEND_PAD);
+            break;
     }
 
     // add stops
     if (!is<SPMeshGradient>(gr)) {
-        for (auto & stop : gr->vector.stops) {
+        for (auto& stop : gr->vector.stops) {
             // multiply stop opacity by paint opacity
             ink_cairo_pattern_add_color_stop(cp, stop.offset, stop.color->withOpacity(opacity));
         }
@@ -1213,17 +1160,16 @@ sp_gradient_pattern_common_setup(cairo_pattern_t *cp,
 }
 
 /// Iterate over the stops of the preview linear gradient.
-void SPGradient::forEachPreviewPatternStop(std::function<void (double, Color const &)> const &callback)
-{
+void SPGradient::forEachPreviewPatternStop(const std::function<void(double, const Color&)>& callback) {
     if (!is<SPMeshGradient>(this)) {
         ensureVector();
 
-        for (auto const &stop : vector.stops) {
+        for (const auto& stop : vector.stops) {
             if (stop.color) {
                 callback(stop.offset, *stop.color);
             }
         }
-    } else if (int const num_columns = array.patch_columns()) {
+    } else if (const int num_columns = array.patch_columns()) {
         // For the moment, use the top row of nodes for preview.
         double offset = 1.0 / num_columns;
 
@@ -1237,35 +1183,29 @@ void SPGradient::forEachPreviewPatternStop(std::function<void (double, Color con
 }
 
 /// Returns the average colour of the preview linear gradient.
-Color SPGradient::getPreviewAverageColor()
-{
+Color SPGradient::getPreviewAverageColor() {
     LinearGradientAverager grad;
 
-    forEachPreviewPatternStop([&] (double offset, Color const &col) {
-        grad.addStop(offset, col);
-    });
+    forEachPreviewPatternStop([&](double offset, const Color& col) { grad.addStop(offset, col); });
 
     try {
         return grad.finish();
-    } catch (std::logic_error const &) {
+    } catch (const std::logic_error&) {
         return Color::transparent();
     }
 }
 
 /// Deprecated, use GtkSnapshot.
-cairo_pattern_t *SPGradient::create_preview_pattern(double width)
-{
+cairo_pattern_t* SPGradient::create_preview_pattern(double width) {
     auto result = cairo_pattern_create_linear(0, 0, width, 0);
 
-    forEachPreviewPatternStop([&] (double offset, Color const &col) {
-        ink_cairo_pattern_add_color_stop(result, offset, col);
-    });
+    forEachPreviewPatternStop(
+        [&](double offset, const Color& col) { ink_cairo_pattern_add_color_stop(result, offset, col); });
 
     return result;
 }
 
-bool SPGradient::isSolid() const
-{
+bool SPGradient::isSolid() const {
     if (swatch && hasStops() && getStopCount() == 1) {
         return true;
     }
@@ -1274,7 +1214,7 @@ bool SPGradient::isSolid() const
 
 void SPGradient::update(SPCtx* ctx, unsigned int flags) {
     if (flags & SP_OBJECT_STYLESHEET_MODIFIED_FLAG) {
-        auto const childflags = cascade_flags(flags);
+        const auto childflags = cascade_flags(flags);
         for (auto& child : children) {
             child.updateDisplay(ctx, childflags);
         }

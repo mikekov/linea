@@ -17,8 +17,8 @@
 #ifndef SEEN_SP_ELLIPSE_H
 #define SEEN_SP_ELLIPSE_H
 
-#include "svg/svg-length.h"
 #include "sp-shape.h"
+#include "svg/svg-length.h"
 
 enum GenericEllipseType {
     SP_GENERIC_ELLIPSE_UNDEFINED, // FIXME shouldn't exist
@@ -54,22 +54,24 @@ public:
     GenericEllipseType type;
     GenericEllipseArcType arc_type;
 
-    void tag_name_changed(gchar const* oldname, gchar const* newname) override;
+    void tag_name_changed(const gchar* oldname, const gchar* newname) override;
 
-    void build(SPDocument *document, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
 
-    void set(SPAttr key, char const *value) override;
-    void update(SPCtx *ctx, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 
-    Inkscape::XML::Node *write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
-    const char *typeName() const override;
-    const char *displayName() const override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
+    const char* typeName() const override;
+    const char* displayName() const override;
 
     void set_shape() override;
     void update_patheffect(bool write) override;
-    Geom::Affine set_transform(Geom::Affine const &xform) override;
+    Geom::Affine set_transform(const Geom::Affine& xform) override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
 
     void modified(unsigned int flags) override;
 
@@ -80,7 +82,7 @@ public:
 
     Geom::Point getPointAtAngle(double arg) const;
 
-    bool set_elliptical_path_attribute(Inkscape::XML::Node *repr);
+    bool set_elliptical_path_attribute(Inkscape::XML::Node* repr);
     void position_set(double x, double y, double rx, double ry);
 
     double getVisibleCx() const;

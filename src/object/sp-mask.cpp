@@ -17,17 +17,15 @@
 #include <string>
 #include <2geom/transforms.h>
 
+#include "attributes.h" // for SPAttr
 #include "display/drawing-group.h"
+#include "document.h"     // for SPDocument
+#include "enums.h"        // for SP_CONTENT_UNITS...
+#include "sp-defs.h"      // for SPDefs
+#include "sp-item.h"      // for SPItem, SP_ITEM_...
+#include "xml/document.h" // for Document
 
-#include "attributes.h"                              // for SPAttr
-#include "document.h"                                // for SPDocument
-#include "enums.h"                                   // for SP_CONTENT_UNITS...
-#include "sp-defs.h"                                 // for SPDefs
-#include "sp-item.h"                                 // for SPItem, SP_ITEM_...
-#include "xml/document.h"                            // for Document
-
-SPMask::SPMask()
-{
+SPMask::SPMask() {
     maskUnits_set = false;
     maskUnits = SP_CONTENT_UNITS_OBJECTBOUNDINGBOX;
 
@@ -37,8 +35,7 @@ SPMask::SPMask()
 
 SPMask::~SPMask() = default;
 
-void SPMask::build(SPDocument *doc, Inkscape::XML::Node *repr)
-{
+void SPMask::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPObjectGroup::build(doc, repr);
 
     readAttr(SPAttr::MASKUNITS);
@@ -48,8 +45,7 @@ void SPMask::build(SPDocument *doc, Inkscape::XML::Node *repr)
     doc->addResource("mask", this);
 }
 
-void SPMask::release()
-{
+void SPMask::release() {
     if (document) {
         document->removeResource("mask", this);
     }
@@ -64,8 +60,7 @@ void SPMask::release()
     SPObjectGroup::release();
 }
 
-void SPMask::set(SPAttr key, char const *value)
-{
+void SPMask::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::MASKUNITS:
             maskUnits = SP_CONTENT_UNITS_OBJECTBOUNDINGBOX;
@@ -105,11 +100,10 @@ void SPMask::set(SPAttr key, char const *value)
     }
 }
 
-Geom::OptRect SPMask::geometricBounds(Geom::Affine const &transform) const
-{
+Geom::OptRect SPMask::geometricBounds(const Geom::Affine& transform) const {
     Geom::OptRect bbox;
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto item = cast<SPItem>(&c)) {
             bbox.unionWith(item->geometricBounds(item->transform * transform));
         }
@@ -118,11 +112,10 @@ Geom::OptRect SPMask::geometricBounds(Geom::Affine const &transform) const
     return bbox;
 }
 
-Geom::OptRect SPMask::visualBounds(Geom::Affine const &transform) const
-{
+Geom::OptRect SPMask::visualBounds(const Geom::Affine& transform) const {
     Geom::OptRect bbox;
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto item = cast<SPItem>(&c)) {
             bbox.unionWith(item->visualBounds(item->transform * transform));
         }
@@ -131,12 +124,11 @@ Geom::OptRect SPMask::visualBounds(Geom::Affine const &transform) const
     return bbox;
 }
 
-void SPMask::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPMask::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPObjectGroup::child_added(child, ref);
 
     if (auto item = cast<SPItem>(document->getObjectByRepr(child))) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto ac = item->invoke_show(v.drawingitem->drawing(), v.key, SP_ITEM_REFERENCE_FLAGS);
             if (ac) {
                 // Fixme: Must take position into account.
@@ -146,9 +138,8 @@ void SPMask::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
     }
 }
 
-void SPMask::update(SPCtx *ctx, unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPMask::update(SPCtx* ctx, unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto child : childList(true)) {
         if (cflags || (child->uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
@@ -157,13 +148,12 @@ void SPMask::update(SPCtx *ctx, unsigned flags)
         sp_object_unref(child);
     }
 
-    for (auto &v : views) {
+    for (auto& v : views) {
         update_view(v);
     }
 }
 
-void SPMask::update_view(View &v)
-{
+void SPMask::update_view(View& v) {
     if (maskContentUnits == SP_CONTENT_UNITS_OBJECTBOUNDINGBOX && v.bbox) {
         v.drawingitem->setChildTransform(Geom::Scale(v.bbox->dimensions()) * Geom::Translate(v.bbox->min()));
     } else {
@@ -171,9 +161,8 @@ void SPMask::update_view(View &v)
     }
 }
 
-void SPMask::modified(unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPMask::modified(unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto child : childList(true)) {
         if (cflags || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
@@ -183,8 +172,7 @@ void SPMask::modified(unsigned flags)
     }
 }
 
-Inkscape::XML::Node *SPMask::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPMask::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:mask");
     }
@@ -195,18 +183,17 @@ Inkscape::XML::Node *SPMask::write(Inkscape::XML::Document *xml_doc, Inkscape::X
 }
 
 // Create a mask element (using passed elements), add it to <defs>
-char const *SPMask::create(std::vector<Inkscape::XML::Node*> &reprs, SPDocument *document)
-{
+const char* SPMask::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document) {
     auto defsrepr = document->getDefs()->getRepr();
 
     auto xml_doc = document->getReprDoc();
     auto repr = xml_doc->createElement("svg:mask");
     repr->setAttribute("maskUnits", "userSpaceOnUse");
-    
+
     defsrepr->appendChild(repr);
-    char const *mask_id = repr->attribute("id");
+    const char* mask_id = repr->attribute("id");
     auto mask_object = document->getObjectById(mask_id);
-    
+
     for (auto node : reprs) {
         mask_object->appendChildRepr(node);
     }
@@ -214,18 +201,17 @@ char const *SPMask::create(std::vector<Inkscape::XML::Node*> &reprs, SPDocument 
     if (repr != defsrepr->lastChild()) {
         defsrepr->changeOrder(repr, defsrepr->lastChild()); // workaround for bug 989084
     }
-    
+
     Inkscape::GC::release(repr);
     return mask_id;
 }
 
-Inkscape::DrawingItem *SPMask::show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox)
-{
+Inkscape::DrawingItem* SPMask::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
     views.emplace_back(make_drawingitem<Inkscape::DrawingGroup>(drawing), bbox, key);
-    auto &v = views.back();
+    auto& v = views.back();
     auto root = v.drawingitem.get();
 
-    for (auto &child : children) {
+    for (auto& child : children) {
         if (auto item = cast<SPItem>(&child)) {
             auto ac = item->invoke_show(drawing, key, SP_ITEM_REFERENCE_FLAGS);
             if (ac) {
@@ -239,36 +225,29 @@ Inkscape::DrawingItem *SPMask::show(Inkscape::Drawing &drawing, unsigned key, Ge
     return root;
 }
 
-void SPMask::hide(unsigned key)
-{
-    for (auto &child : children) {
+void SPMask::hide(unsigned key) {
+    for (auto& child : children) {
         if (auto item = cast<SPItem>(&child)) {
             item->invoke_hide(key);
         }
     }
 
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
     assert(it != views.end());
 
     views.erase(it);
 }
 
-void SPMask::setBBox(unsigned key, Geom::OptRect const &bbox)
-{
-    auto it = std::find_if(views.begin(), views.end(), [=] (auto &v) {
-        return v.key == key;
-    });
+void SPMask::setBBox(unsigned key, const Geom::OptRect& bbox) {
+    auto it = std::find_if(views.begin(), views.end(), [=](auto& v) { return v.key == key; });
     assert(it != views.end());
-    auto &v = *it;
+    auto& v = *it;
 
     v.bbox = bbox;
     update_view(v);
 }
 
-bool SPMaskReference::_acceptObject(SPObject *obj) const
-{
+bool SPMaskReference::_acceptObject(SPObject* obj) const {
     if (!is<SPMask>(obj)) {
         return false;
     }
@@ -277,15 +256,15 @@ bool SPMaskReference::_acceptObject(SPObject *obj) const
         return true;
     }
 
-    auto const owner = getOwner();
-    //XML Tree being used directly here while it shouldn't be...
-    auto const owner_repr = owner->getRepr();
-    //XML Tree being used directly here while it shouldn't be...
-    auto const obj_repr = obj->getRepr();
-    char const *owner_name = "";
-    char const *owner_mask = "";
-    char const *obj_name = "";
-    char const *obj_id = "";
+    const auto owner = getOwner();
+    // XML Tree being used directly here while it shouldn't be...
+    const auto owner_repr = owner->getRepr();
+    // XML Tree being used directly here while it shouldn't be...
+    const auto obj_repr = obj->getRepr();
+    const char* owner_name = "";
+    const char* owner_mask = "";
+    const char* obj_name = "";
+    const char* obj_id = "";
     if (owner_repr) {
         owner_name = owner_repr->name();
         owner_mask = owner_repr->attribute("mask");
@@ -295,8 +274,10 @@ bool SPMaskReference::_acceptObject(SPObject *obj) const
         obj_id = obj_repr->attribute("id");
     }
     std::cerr << "WARNING: Ignoring recursive mask reference "
-        << "<" << (owner_name ? owner_name : "(null)") << " mask=\"" <<  (owner_mask ? owner_mask : "(null)") << "\">"
-        << " in <" << (obj_name ? obj_name : "(null)") << " id=\"" << (obj_id ? obj_id : "(null)") << "\">" << std::endl;
+              << "<" << (owner_name ? owner_name : "(null)") << " mask=\"" << (owner_mask ? owner_mask : "(null)")
+              << "\">"
+              << " in <" << (obj_name ? obj_name : "(null)") << " id=\"" << (obj_id ? obj_id : "(null)") << "\">"
+              << std::endl;
 
     return false;
 }

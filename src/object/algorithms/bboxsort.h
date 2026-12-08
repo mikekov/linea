@@ -19,16 +19,14 @@
  */
 
 class BBoxSort {
-
 public:
-    BBoxSort(SPItem *item, Geom::Rect const &bounds, Geom::Dim2 orientation, double begin, double end)
+    BBoxSort(SPItem* item, const Geom::Rect& bounds, Geom::Dim2 orientation, double begin, double end)
         : item(item)
-        , bbox(bounds)
-    {
+        , bbox(bounds) {
         anchor = begin * bbox.min()[orientation] + end * bbox.max()[orientation];
     }
 
-    BBoxSort(const BBoxSort &rhs) = default; // Should really be vector of pointers to avoid copying class when sorting.
+    BBoxSort(const BBoxSort& rhs) = default; // Should really be vector of pointers to avoid copying class when sorting.
     ~BBoxSort() = default;
 
     double anchor = 0.0;
@@ -36,7 +34,7 @@ public:
     Geom::Rect bbox;
 };
 
-static bool operator< (const BBoxSort &a, const BBoxSort &b) {
+static bool operator < (const BBoxSort& a, const BBoxSort& b) {
     return a.anchor < b.anchor;
 }
 

@@ -14,25 +14,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "sp-object.h"
 #include "document.h"
+#include "sp-object.h"
 
 /* SPScript */
 class SPScript final : public SPObject {
 public:
-	SPScript();
-	~SPScript() override;
+    SPScript();
+    ~SPScript() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-	char *xlinkhref;
+    char* xlinkhref;
 
 protected:
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
-	void set(SPAttr key, char const* value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };
 
 #endif

@@ -17,47 +17,47 @@
 
 #include "sp-polygon.h"
 
-enum SPStarPoint {
-	SP_STAR_POINT_KNOT1,
-	SP_STAR_POINT_KNOT2
-};
+enum SPStarPoint { SP_STAR_POINT_KNOT1, SP_STAR_POINT_KNOT2 };
 
 class SPStar final : public SPShape {
 public:
-	SPStar();
-	~SPStar() override;
+    SPStar();
+    ~SPStar() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-	int sides;
+    int sides;
 
-	Geom::Point center;
-	double r[2];
-	double arg[2];
-	bool flatsided;
+    Geom::Point center;
+    double r[2];
+    double arg[2];
+    bool flatsided;
 
-	double rounded;
-	double randomized;
+    double rounded;
+    double randomized;
 
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
-	void set(SPAttr key, char const* value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
 
-        const char* typeName() const override;
-        const char* displayName() const override;
-	char* description() const override;
-	void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
+    const char* typeName() const override;
+    const char* displayName() const override;
+    char* description() const override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
     void update_patheffect(bool write) override;
-	void set_shape() override;
-	Geom::Affine set_transform(Geom::Affine const& xform) override;
-	double getSideLength() const;
-	void setSideLength(double length);
-	void turn_upright();
+    void set_shape() override;
+    Geom::Affine set_transform(const Geom::Affine& xform) override;
+    double getSideLength() const;
+    void setSideLength(double length);
+    void turn_upright();
 };
 
-void sp_star_position_set (SPStar *star, int sides, Geom::Point center, double r1, double r2, double arg1, double arg2, bool isflat, double rounded, double randomized);
+void sp_star_position_set(SPStar* star, int sides, Geom::Point center, double r1, double r2, double arg1, double arg2,
+                          bool isflat, double rounded, double randomized);
 void sp_star_set_regular_polygon(SPStar* star, int sides, Geom::Point center, double side_length);
 
-Geom::Point sp_star_get_xy (SPStar const *star, SPStarPoint point, int index, bool randomized = false);
+Geom::Point sp_star_get_xy(const SPStar* star, SPStarPoint point, int index, bool randomized = false);
 
 #endif

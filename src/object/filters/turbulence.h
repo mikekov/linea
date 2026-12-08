@@ -14,13 +14,11 @@
 #ifndef SP_FETURBULENCE_H_SEEN
 #define SP_FETURBULENCE_H_SEEN
 
-#include "sp-filter-primitive.h"
-#include "number-opt-number.h"
 #include "display/nr-filter-turbulence.h"
+#include "number-opt-number.h"
+#include "sp-filter-primitive.h"
 
-class SPFeTurbulence final
-    : public SPFilterPrimitive
-{
+class SPFeTurbulence final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
@@ -35,11 +33,11 @@ private:
     SVGLength x, y, height, width;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FETURBULENCE_H_SEEN

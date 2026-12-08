@@ -14,24 +14,22 @@
 #ifndef SP_FEBLEND_H_SEEN
 #define SP_FEBLEND_H_SEEN
 
-#include "sp-filter-primitive.h"
 #include "display/nr-filter-blend.h"
+#include "sp-filter-primitive.h"
 
-class SPFeBlend final
-    : public SPFilterPrimitive
-{
+class SPFeBlend final : public SPFilterPrimitive {
 public:
     SPBlendMode get_blend_mode() const { return blend_mode; }
     int get_in2() const { return in2_slot; }
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 
-    void resolve_slots(SlotResolver &) override;
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    void resolve_slots(SlotResolver&) override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 
 private:
     SPBlendMode blend_mode = SP_CSS_BLEND_NORMAL;

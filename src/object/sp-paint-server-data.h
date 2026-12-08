@@ -12,17 +12,10 @@
 
 #include <vector>
 #include <2geom/point.h>
+
 #include "colors/color.h"
 
-enum class PaintServerType
-{
-    INVALID,
-    SOLID_COLOR,
-    HATCH_PATTERN,
-    LINEAR_GRADIENT,
-    RADIAL_GRADIENT,
-    MESH_GRADIENT
-};
+enum class PaintServerType { INVALID, SOLID_COLOR, HATCH_PATTERN, LINEAR_GRADIENT, RADIAL_GRADIENT, MESH_GRADIENT };
 
 enum SPGradientSpread {
     SP_GRADIENT_SPREAD_PAD,
@@ -31,10 +24,7 @@ enum SPGradientSpread {
     SP_GRADIENT_SPREAD_UNDEFINED = INT_MAX
 };
 
-enum SPGradientUnits {
-    SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX,
-    SP_GRADIENT_UNITS_USERSPACEONUSE
-};
+enum SPGradientUnits { SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX, SP_GRADIENT_UNITS_USERSPACEONUSE };
 
 /**
  * Differs from SPStop in that SPStop mirrors the \<stop\> element in the document, whereas
@@ -63,8 +53,7 @@ struct SPGradientVector {
 /**
  * The data store for a single Mesh gradient patch (i.e. the mesh equiv of a stop)
  */
-struct SPGradientPatch
-{
+struct SPGradientPatch {
     Geom::Point points[4][4];
     char pathtype[4];
     bool tensorIsSet[4];
@@ -75,8 +64,7 @@ struct SPGradientPatch
 /**
  * The effective gradient patch set (mesh), once processed correctly
  */
-struct SPGradientMesh
-{
+struct SPGradientMesh {
     bool built;
 
     std::vector<std::vector<SPGradientPatch>> patches;

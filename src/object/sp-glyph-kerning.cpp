@@ -14,27 +14,24 @@
 
 #include "sp-glyph-kerning.h"
 
-#include "attributes.h"        // for SPAttr
-#include "object/sp-object.h"  // for SPObject, SP_OBJECT_MODIFIED_FLAG, SPC...
-#include "unicoderange.h"      // for UnicodeRange
-#include "xml/document.h"      // for Document
-#include "xml/node.h"          // for Node
+#include "attributes.h"       // for SPAttr
+#include "object/sp-object.h" // for SPObject, SP_OBJECT_MODIFIED_FLAG, SPC...
+#include "unicoderange.h"     // for UnicodeRange
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
 class SPDocument;
 
-SPGlyphKerning::SPGlyphKerning() 
+SPGlyphKerning::SPGlyphKerning()
     : SPObject()
-//TODO: correct these values:
+    // TODO: correct these values:
     , u1(nullptr)
     , g1(nullptr)
     , u2(nullptr)
     , g2(nullptr)
-    , k(0)
-{
-}
+    , k(0) {}
 
-void SPGlyphKerning::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPGlyphKerning::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::U1);
@@ -44,98 +41,87 @@ void SPGlyphKerning::build(SPDocument *document, Inkscape::XML::Node *repr)
     this->readAttr(SPAttr::K);
 }
 
-void SPGlyphKerning::release()
-{
+void SPGlyphKerning::release() {
     SPObject::release();
 }
 
-GlyphNames::GlyphNames(const gchar* value)
-{
+GlyphNames::GlyphNames(const gchar* value) {
     names = value ? g_strdup(value) : nullptr;
 }
 
-GlyphNames::~GlyphNames()
-{
+GlyphNames::~GlyphNames() {
     if (names) {
-    	g_free(names);
+        g_free(names);
     }
 }
 
-bool GlyphNames::contains(const char* name)
-{
+bool GlyphNames::contains(const char* name) {
     if (!(this->names) || !name) {
-    	return false;
+        return false;
     }
-    
+
     std::istringstream is(this->names);
     std::string str;
     std::string s(name);
-    
+
     while (is >> str) {
         if (str == s) {
             return true;
         }
     }
-    
+
     return false;
 }
 
-void SPGlyphKerning::set(SPAttr key, const gchar *value)
-{
+void SPGlyphKerning::set(SPAttr key, const gchar* value) {
     switch (key) {
-        case SPAttr::U1:
-        {
+        case SPAttr::U1: {
             if (this->u1) {
                 delete this->u1;
             }
-            
+
             this->u1 = new UnicodeRange(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::U2:
-        {
+        case SPAttr::U2: {
             if (this->u2) {
                 delete this->u2;
             }
-            
+
             this->u2 = new UnicodeRange(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::G1:
-        {
+        case SPAttr::G1: {
             if (this->g1) {
                 delete this->g1;
             }
-            
+
             this->g1 = new GlyphNames(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::G2:
-        {
+        case SPAttr::G2: {
             if (this->g2) {
                 delete this->g2;
             }
-            
+
             this->g2 = new GlyphNames(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
-             break;
+            break;
         }
-        case SPAttr::K:
-        {
+        case SPAttr::K: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
-            
-            if (number != this->k){
+
+            if (number != this->k) {
                 this->k = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        default:
-        {
-        	SPObject::set(key, value);
+        default: {
+            SPObject::set(key, value);
             break;
         }
     }
@@ -144,8 +130,7 @@ void SPGlyphKerning::set(SPAttr key, const gchar *value)
 /**
  * Receives update notifications.
  */
-void SPGlyphKerning::update(SPCtx *ctx, guint flags)
-{
+void SPGlyphKerning::update(SPCtx* ctx, guint flags) {
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         /* do something to trigger redisplay, updates? */
         this->readAttr(SPAttr::U1);
@@ -157,10 +142,9 @@ void SPGlyphKerning::update(SPCtx *ctx, guint flags)
     SPObject::update(ctx, flags);
 }
 
-#define COPY_ATTR(rd,rs,key) (rd)->setAttribute((key), rs->attribute(key));
+#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key));
 
-Inkscape::XML::Node* SPGlyphKerning::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPGlyphKerning::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:glyphkerning"); // fix this!
     }

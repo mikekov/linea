@@ -16,13 +16,13 @@
 
 #define noSPIRAL_VERBOSE
 
-#define SP_EPSILON       1e-5
-#define SP_EPSILON_2     (SP_EPSILON * SP_EPSILON)
-#define SP_HUGE          1e5
+#define SP_EPSILON 1e-5
+#define SP_EPSILON_2 (SP_EPSILON * SP_EPSILON)
+#define SP_HUGE 1e5
 
 #define SPIRAL_TOLERANCE 3.0
-#define SAMPLE_STEP      (1.0/4.0) ///< step per 2PI
-#define SAMPLE_SIZE      8         ///< sample size per one bezier
+#define SAMPLE_STEP (1.0 / 4.0) ///< step per 2PI
+#define SAMPLE_SIZE 8           ///< sample size per one bezier
 
 /**
  * A spiral Shape.
@@ -31,49 +31,52 @@
  * \verbatim
    x(t) = rad * t^exp cos(2 * Pi * revo*t + arg) + cx
    y(t) = rad * t^exp sin(2 * Pi * revo*t + arg) + cy    \endverbatim
- * where spiral curve is drawn for {t | t0 <= t <= 1}. The  rad and arg 
- * parameters can also be represented by transformation. 
+ * where spiral curve is drawn for {t | t0 <= t <= 1}. The  rad and arg
+ * parameters can also be represented by transformation.
  *
  * \todo Should I remove these attributes?
  */
 class SPSpiral final : public SPShape {
 public:
-	SPSpiral();
-	~SPSpiral() override;
+    SPSpiral();
+    ~SPSpiral() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-	double cx, cy;
-	double exp;  ///< Spiral expansion factor
-	double revo; ///< Spiral revolution factor
-	double rad;  ///< Spiral radius
-	double arg;  ///< Spiral argument
-	double t0;
+    double cx, cy;
+    double exp;  ///< Spiral expansion factor
+    double revo; ///< Spiral revolution factor
+    double rad;  ///< Spiral radius
+    double arg;  ///< Spiral argument
+    double t0;
 
-	/* Lowlevel interface */
-	void setPosition(double cx, double cy, double exp, double revo, double rad, double arg, double t0);
-	Geom::Affine set_transform(Geom::Affine const& xform) override;
+    /* Lowlevel interface */
+    void setPosition(double cx, double cy, double exp, double revo, double rad, double arg, double t0);
+    Geom::Affine set_transform(const Geom::Affine& xform) override;
 
-	Geom::Point getXY(double t) const;
+    Geom::Point getXY(double t) const;
 
-	void getPolar(double t, double* rad, double* arg) const;
+    void getPolar(double t, double* rad, double* arg) const;
 
-	bool isInvalid() const;
+    bool isInvalid() const;
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
-	void update(SPCtx *ctx, unsigned int flags) override;
-	void set(SPAttr key, char const* value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
 
-	void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
     const char* typeName() const override;
     const char* displayName() const override;
-	char* description() const override;
+    char* description() const override;
     void update_patheffect(bool write) override;
-	void set_shape() override;
+    void set_shape() override;
 
 private:
-	Geom::Point getTangent(double t) const;
-    void fitAndDraw(Geom::Path &c, double dstep, Geom::Point darray[], Geom::Point const& hat1, Geom::Point& hat2, double* t) const;
+    Geom::Point getTangent(double t) const;
+    void fitAndDraw(Geom::Path& c, double dstep, Geom::Point darray[], const Geom::Point& hat1, Geom::Point& hat2,
+                    double* t) const;
 };
 
 #endif // SEEN_SP_SPIRAL_H

@@ -13,10 +13,11 @@
 #ifndef SP_FEDIFFUSELIGHTING_H_SEEN
 #define SP_FEDIFFUSELIGHTING_H_SEEN
 
-#include <optional>
 #include <cstdint>
-#include "sp-filter-primitive.h"
+#include <optional>
+
 #include "number-opt-number.h"
+#include "sp-filter-primitive.h"
 
 namespace Inkscape {
 namespace Filters {
@@ -24,9 +25,7 @@ class FilterDiffuseLighting;
 } // namespace Filters
 } // namespace Inkscape
 
-class SPFeDiffuseLighting final
-    : public SPFilterPrimitive
-{
+class SPFeDiffuseLighting final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
@@ -42,16 +41,17 @@ private:
     NumberOptNumber kernelUnitLength; // TODO
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
     void modified(unsigned flags) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref) override;
-    void remove_child(Inkscape::XML::Node *child) override;
-    void order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_repr, Inkscape::XML::Node *new_repr) override;
+    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void remove_child(Inkscape::XML::Node* child) override;
+    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
+                       Inkscape::XML::Node* new_repr) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 };
 
 #endif // SP_FEDIFFUSELIGHTING_H_SEEN

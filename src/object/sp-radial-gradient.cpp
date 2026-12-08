@@ -10,17 +10,17 @@
 
 #include "sp-radial-gradient.h"
 
-#include "attributes.h"                   // for SPAttr
-#include <2geom/rect.h>                   // for Rect
-#include "style.h"                        // for SPStyle
+#include <2geom/rect.h> // for Rect
 
+#include "attributes.h"                   // for SPAttr
 #include "display/drawing-paintserver.h"  // for DrawingRadialGradient, Draw...
-#include "object/sp-gradient.h"           // for SPGradient
 #include "object/sp-gradient-reference.h" // for SPGradientReference
+#include "object/sp-gradient.h"           // for SPGradient
 #include "object/sp-item.h"               // for SPItemCtx
 #include "object/sp-object.h"             // for SP_OBJECT_MODIFIED_FLAG
 #include "object/sp-paint-server-data.h"  // for SPGradientVector, SPGradientUnits
 #include "style-internal.h"               // for SPIFontSize
+#include "style.h"                        // for SPStyle
 #include "xml/document.h"                 // for Document
 #include "xml/node.h"                     // for Node
 
@@ -29,7 +29,8 @@ class SPDocument;
 /*
  * Radial Gradient
  */
-SPRadialGradient::SPRadialGradient() : SPGradient() {
+SPRadialGradient::SPRadialGradient()
+    : SPGradient() {
     this->cx.unset(SVGLength::PERCENT, 0.5, 0.5);
     this->cy.unset(SVGLength::PERCENT, 0.5, 0.5);
     this->r.unset(SVGLength::PERCENT, 0.5, 0.5);
@@ -43,7 +44,7 @@ SPRadialGradient::~SPRadialGradient() = default;
 /**
  * Set radial gradient attributes from associated repr.
  */
-void SPRadialGradient::build(SPDocument *document, Inkscape::XML::Node *repr) {
+void SPRadialGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPGradient::build(document, repr);
 
     this->readAttr(SPAttr::CX);
@@ -57,8 +58,7 @@ void SPRadialGradient::build(SPDocument *document, Inkscape::XML::Node *repr) {
 /**
  * Set radial gradient attribute.
  */
-void SPRadialGradient::set(SPAttr key, gchar const *value) {
-
+void SPRadialGradient::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::CX:
             if (!this->cx.read(value)) {
@@ -121,16 +121,13 @@ void SPRadialGradient::set(SPAttr key, gchar const *value) {
     }
 }
 
-void
-SPRadialGradient::update(SPCtx *ctx, guint flags)
-{
+void SPRadialGradient::update(SPCtx* ctx, guint flags) {
     // To do: Verify flags.
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-
         // Walk up the reference tree to find values.
         if (!cx._set) cx.unset(find_cx());
         if (!cy._set) cy.unset(find_cy());
-        if (! r._set)  r.unset(find_r());
+        if (!r._set) r.unset(find_r());
         if (!fx._set) fx.unset(find_fx());
         if (!fy._set) fy.unset(find_fy());
         if (!fr._set) fr.unset(find_fr());
@@ -144,14 +141,14 @@ SPRadialGradient::update(SPCtx *ctx, guint flags)
         fx._found = false;
         fy._found = false;
 
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
         if (getUnits() == SP_GRADIENT_UNITS_USERSPACEONUSE) {
             double w = ictx->viewport.width();
             double h = ictx->viewport.height();
-            double d = sqrt ((w*w + h*h)/2.0);
-            double const em = style->font_size.computed;
-            double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+            double d = sqrt((w * w + h * h) / 2.0);
+            const double em = style->font_size.computed;
+            const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
             this->cx.update(em, ex, w);
             this->cy.update(em, ex, h);
@@ -168,33 +165,33 @@ SPRadialGradient::update(SPCtx *ctx, guint flags)
 /**
  * Write radial gradient attributes to associated repr.
  */
-Inkscape::XML::Node* SPRadialGradient::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* SPRadialGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:radialGradient");
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->cx._set) {
-    	repr->setAttributeSvgDouble("cx", this->cx.computed);
+        repr->setAttributeSvgDouble("cx", this->cx.computed);
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->cy._set) {
-    	repr->setAttributeSvgDouble("cy", this->cy.computed);
+        repr->setAttributeSvgDouble("cy", this->cy.computed);
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->r._set) {
-    	repr->setAttributeSvgDouble("r", this->r.computed);
+        repr->setAttributeSvgDouble("r", this->r.computed);
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->fx._set) {
-    	repr->setAttributeSvgDouble("fx", this->fx.computed);
+        repr->setAttributeSvgDouble("fx", this->fx.computed);
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->fy._set) {
-    	repr->setAttributeSvgDouble("fy", this->fy.computed);
+        repr->setAttributeSvgDouble("fy", this->fy.computed);
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->fr._set) {
-    	repr->setAttributeSvgDouble("fr", this->fr.computed);
+        repr->setAttributeSvgDouble("fr", this->fr.computed);
     }
 
     SPGradient::write(xml_doc, repr, flags);
@@ -202,7 +199,6 @@ Inkscape::XML::Node* SPRadialGradient::write(Inkscape::XML::Document *xml_doc, I
     return repr;
 }
 
-std::vector<double> SPRadialGradient::getGradientGeom() const
-{
+std::vector<double> SPRadialGradient::getGradientGeom() const {
     return {cx.computed, cy.computed, r.computed, fx.computed, fy.computed, fr.computed};
 }

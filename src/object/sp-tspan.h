@@ -17,31 +17,27 @@
 #include "sp-item.h"
 #include "text-tag-attributes.h"
 
-enum {
-    SP_TSPAN_ROLE_UNSPECIFIED,
-    SP_TSPAN_ROLE_PARAGRAPH,
-    SP_TSPAN_ROLE_LINE
-};
+enum { SP_TSPAN_ROLE_UNSPECIFIED, SP_TSPAN_ROLE_PARAGRAPH, SP_TSPAN_ROLE_LINE };
 
 class SPTSpan final : public SPItem {
 public:
-	SPTSpan();
-	~SPTSpan() override;
+    SPTSpan();
+    ~SPTSpan() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     unsigned int role : 2;
     TextTagAttributes attributes;
 
-	void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-	void release() override;
-	void set(SPAttr key, const char* value) override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 
-	Geom::OptRect bbox(Geom::Affine const &transform, SPItem::BBoxType type) const override;
-        const char* typeName() const override;
-        const char* displayName() const override;
+    Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
+    const char* typeName() const override;
+    const char* displayName() const override;
 };
 
 #endif /* !INKSCAPE_SP_TSPAN_H */

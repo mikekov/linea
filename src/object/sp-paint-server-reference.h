@@ -24,12 +24,14 @@ class SPPaintServer;
 
 class SPPaintServerReference : public Inkscape::URIReference {
 public:
-    SPPaintServerReference (SPObject *obj) : URIReference(obj) {}
-    SPPaintServerReference (SPDocument *doc) : URIReference(doc) {}
-    SPPaintServer *getObject() const;
+    SPPaintServerReference(SPObject* obj)
+        : URIReference(obj) {}
+    SPPaintServerReference(SPDocument* doc)
+        : URIReference(doc) {}
+    SPPaintServer* getObject() const;
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 #endif // SEEN_SP_PAINT_SERVER_REFERENCE_H

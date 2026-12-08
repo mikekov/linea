@@ -18,22 +18,20 @@ namespace Inkscape {
 
 class URI;
 
-enum class ColorProfileStorage
-{
+enum class ColorProfileStorage {
     HREF_DATA,
     HREF_FILE,
     LOCAL_ID,
 };
 
-class ColorProfile final : public SPObject
-{
+class ColorProfile final : public SPObject {
 public:
     ColorProfile() = default;
     ~ColorProfile() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    static ColorProfile *createFromProfile(SPDocument *doc, Colors::CMS::Profile const &profile,
-                                           std::string const &name, ColorProfileStorage storage,
+    static ColorProfile* createFromProfile(SPDocument* doc, const Colors::CMS::Profile& profile,
+                                           const std::string& name, ColorProfileStorage storage,
                                            std::optional<Colors::RenderingIntent> intent);
 
     std::string getName() const { return _name; }
@@ -46,15 +44,15 @@ public:
     void setRenderingIntent(Colors::RenderingIntent intent);
 
     // For unit test usage
-    Inkscape::URI const *getUri() const { return _uri.get(); }
+    const Inkscape::URI* getUri() const { return _uri.get(); }
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
 
-    void set(SPAttr key, char const *value) override;
+    void set(SPAttr key, const char* value) override;
 
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 
 private:
     std::string _name;

@@ -16,29 +16,26 @@
 
 #include "pointlight.h"
 
-#include "attributes.h"  // for SPAttr
-#include "document.h"    // for SPDocument
-#include "xml/node.h"    // for Node
+#include "attributes.h" // for SPAttr
+#include "document.h"   // for SPDocument
+#include "xml/node.h"   // for Node
 
 namespace Inkscape::XML {
 struct Document;
 } // namespace Inkscape::XML
 
-SPFePointLight::SPFePointLight() 
+SPFePointLight::SPFePointLight()
     : x(0)
     , x_set(false)
     , y(0)
     , y_set(false)
     , z(0)
-    , z_set(false)
-{
-}
+    , z_set(false) {}
 
 SPFePointLight::~SPFePointLight() = default;
 
-void SPFePointLight::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPObject::build(document, repr);
+void SPFePointLight::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPObject::build(document, repr);
 
     readAttr(SPAttr::X);
     readAttr(SPAttr::Y);
@@ -47,8 +44,7 @@ void SPFePointLight::build(SPDocument *document, Inkscape::XML::Node *repr)
     document->addResource("fepointlight", this);
 }
 
-void SPFePointLight::release()
-{
+void SPFePointLight::release() {
     if (document) {
         document->removeResource("fepointlight", this);
     }
@@ -56,12 +52,10 @@ void SPFePointLight::release()
     SPObject::release();
 }
 
-
-void SPFePointLight::set(SPAttr key, char const *value)
-{
-    auto read_float = [=] (float &var, float def = 0) -> bool {
+void SPFePointLight::set(SPAttr key, const char* value) {
+    auto read_float = [=](float& var, float def = 0) -> bool {
         if (value) {
-            char *end_ptr;
+            char* end_ptr;
             auto tmp = g_ascii_strtod(value, &end_ptr);
             if (end_ptr) {
                 var = tmp;
@@ -91,17 +85,14 @@ void SPFePointLight::set(SPAttr key, char const *value)
     }
 }
 
-Inkscape::XML::Node *SPFePointLight::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) {
+Inkscape::XML::Node* SPFePointLight::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }
 
-    if (x_set)
-        repr->setAttributeCssDouble("x", x);
-    if (y_set)
-        repr->setAttributeCssDouble("y", y);
-    if (z_set)
-        repr->setAttributeCssDouble("z", z);
+    if (x_set) repr->setAttributeCssDouble("x", x);
+    if (y_set) repr->setAttributeCssDouble("y", y);
+    if (z_set) repr->setAttributeCssDouble("z", z);
 
     SPObject::write(doc, repr, flags);
 

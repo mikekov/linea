@@ -18,6 +18,6 @@
 
 class SPItem;
 
-void removeoverlap(std::vector<SPItem*> const &items, double xGap, double yGap);
+void removeoverlap(const std::vector<SPItem*>& items, double xGap, double yGap);
 
 #endif // SEEN_REMOVEOVERLAP_H

@@ -15,55 +15,53 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <sigc++/adaptors/bind.h>
+#include <sigc++/functors/ptr_fun.h>
+#include <2geom/path-intersection.h>
+#include <2geom/pathvector.h>
 #include <2geom/rect.h>
 #include <2geom/transforms.h>
-#include <2geom/pathvector.h>
-#include <2geom/path-intersection.h>
-#include "helper/geom.h"
-#include "helper/geom-nodetype.h"
 
-#include <sigc++/functors/ptr_fun.h>
-#include <sigc++/adaptors/bind.h>
-
-#include "display/drawing-shape.h"
-#include "print.h"
-#include "document.h"
-#include "style.h"
-#include "sp-marker.h"
-#include "sp-root.h"
-#include "sp-path.h"
-#include "preferences.h"
 #include "attributes.h"
+#include "display/drawing-shape.h"
+#include "document.h"
+#include "helper/geom-nodetype.h"
+#include "helper/geom.h"
+#include "live_effects/lpeobject.h"
 #include "path/path-outline.h" // For bound box calculation
-
-#include "svg/svg.h"
-#include "svg/path-string.h"
+#include "preferences.h"
+#include "print.h"
 #include "snap-candidate.h"
 #include "snap-preferences.h"
-#include "live_effects/lpeobject.h"
+#include "sp-marker.h"
+#include "sp-path.h"
+#include "sp-root.h"
+#include "style.h"
+#include "svg/path-string.h"
+#include "svg/svg.h"
 
 #define noSHAPE_VERBOSE
 
-static void sp_shape_update_marker_view (SPShape *shape, Inkscape::DrawingItem *ai);
+static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* ai);
 
-SPShape::SPShape() : SPLPEItem() {
-    for (auto & i : this->_marker) {
+SPShape::SPShape()
+    : SPLPEItem() {
+    for (auto& i : this->_marker) {
         i = nullptr;
     }
 }
 
 SPShape::~SPShape() {
-    for ( int i = 0 ; i < SP_MARKER_LOC_QTY ; i++ ) {
+    for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
         this->_release_connect[i].disconnect();
         this->_modified_connect[i].disconnect();
     }
 }
 
-void SPShape::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPShape::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPLPEItem::build(document, repr);
 
-    for (int i = 0 ; i < SP_MARKER_LOC_QTY ; i++) {
+    for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
         set_marker(i, style->marker_ptrs[i]->value());
     }
     if (!hasPathEffectOnClipOrMaskRecursive(this)) {
@@ -88,12 +86,10 @@ void SPShape::build(SPDocument *document, Inkscape::XML::Node *repr)
  *
  * \see SPObject::release()
  */
-void SPShape::release()
-{
+void SPShape::release() {
     for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
         if (_marker[i]) {
-
-            for (auto &v : views) {
+            for (auto& v : views) {
                 sp_marker_hide(_marker[i], v.drawingitem->key() + ITEM_KEY_MARKERS + i);
             }
 
@@ -103,22 +99,21 @@ void SPShape::release()
             _marker[i] = nullptr;
         }
     }
-    
+
     _curve.reset();
-    
+
     _curve_before_lpe.reset();
 
     SPLPEItem::release();
 }
 
 void SPShape::set(SPAttr key, const gchar* value) {
-	SPLPEItem::set(key, value);
+    SPLPEItem::set(key, value);
 }
 
-
-Inkscape::XML::Node* SPShape::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
-	SPLPEItem::write(xml_doc, repr, flags);
-	return repr;
+Inkscape::XML::Node* SPShape::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+    SPLPEItem::write(xml_doc, repr, flags);
+    return repr;
 }
 
 void SPShape::update(SPCtx* ctx, guint flags) {
@@ -136,17 +131,17 @@ void SPShape::update(SPCtx* ctx, guint flags) {
      * that the appropriate marker objects are present (or absent) to
      * match the style.
      */
-    for (int i = 0 ; i < SP_MARKER_LOC_QTY ; i++) {
+    for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
         set_marker(i, style->marker_ptrs[i]->value());
     }
 
     if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         if (this->style->stroke_width.unit == SP_CSS_UNIT_PERCENT) {
-            SPItemCtx *ictx = (SPItemCtx *) ctx;
-            double const aw = 1.0 / ictx->i2vp.descrim();
+            SPItemCtx* ictx = (SPItemCtx*)ctx;
+            const double aw = 1.0 / ictx->i2vp.descrim();
             this->style->stroke_width.computed = this->style->stroke_width.value * aw;
 
-            for (auto &v : views) {
+            for (auto& v : views) {
                 auto sh = cast<Inkscape::DrawingShape>(v.drawingitem.get());
                 if (hasMarkers()) {
                     context_style = style;
@@ -164,7 +159,7 @@ void SPShape::update(SPCtx* ctx, guint flags) {
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_PARENT_MODIFIED_FLAG)) {
         /* This is suboptimal, because changing parent style schedules recalculation */
         /* But on the other hand - how can we know that parent does not tie style and transform */
-        for (auto &v : views) {
+        for (auto& v : views) {
             if (flags & SP_OBJECT_MODIFIED_FLAG) {
                 auto sh = cast_unsafe<Inkscape::DrawingShape>(v.drawingitem.get());
                 sh->setPath(_curve);
@@ -172,25 +167,25 @@ void SPShape::update(SPCtx* ctx, guint flags) {
         }
     }
 
-    if (this->hasMarkers ()) {
-
+    if (this->hasMarkers()) {
         /* Dimension marker views */
-        for (auto &v : views) {
+        for (auto& v : views) {
             SPItem::ensure_key(v.drawingitem.get());
             for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
                 if (_marker[i]) {
-                    sp_marker_show_dimension(_marker[i], v.drawingitem->key() + ITEM_KEY_MARKERS + i, numberOfMarkers(i));
+                    sp_marker_show_dimension(_marker[i], v.drawingitem->key() + ITEM_KEY_MARKERS + i,
+                                             numberOfMarkers(i));
                 }
             }
         }
 
         /* Update marker views */
-        for (auto &v : views) {
-            sp_shape_update_marker_view (this, v.drawingitem.get());
+        for (auto& v : views) {
+            sp_shape_update_marker_view(this, v.drawingitem.get());
         }
-    
+
         // Marker selector needs this here or marker previews are not rendered.
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto sh = static_cast<Inkscape::DrawingShape*>(v.drawingitem.get());
             sh->setChildrenStyle(this->context_style); // Resolve 'context-xxx' in children.
         }
@@ -198,40 +193,38 @@ void SPShape::update(SPCtx* ctx, guint flags) {
 
     /* Update stroke/dashes for relative units. */
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
+        const SPItemCtx* ictx = reinterpret_cast<const SPItemCtx*>(ctx);
 
-        SPItemCtx const *ictx = reinterpret_cast<SPItemCtx const *>(ctx);
-
-        double const w = ictx->viewport.width();
-        double const h = ictx->viewport.height();
-        double const d = sqrt(w*w + h*h) * M_SQRT1_2; // diagonal per SVG spec
-        double const em = style->font_size.computed;
-        double const ex = 0.5 * em;  // fixme: get x height from pango or libnrtype.
+        const double w = ictx->viewport.width();
+        const double h = ictx->viewport.height();
+        const double d = sqrt(w * w + h * h) * M_SQRT1_2; // diagonal per SVG spec
+        const double em = style->font_size.computed;
+        const double ex = 0.5 * em; // fixme: get x height from pango or libnrtype.
 
         if (style->stroke_width.unit == SP_CSS_UNIT_EM) {
             style->stroke_width.computed = style->stroke_width.value * em;
-        }
-        else if (style->stroke_width.unit == SP_CSS_UNIT_EX) {
+        } else if (style->stroke_width.unit == SP_CSS_UNIT_EX) {
             style->stroke_width.computed = style->stroke_width.value * ex;
-        }
-        else if (style->stroke_width.unit == SP_CSS_UNIT_PERCENT) {
+        } else if (style->stroke_width.unit == SP_CSS_UNIT_PERCENT) {
             style->stroke_width.computed = style->stroke_width.value * d;
         }
 
         if (style->stroke_dasharray.values.size() != 0) {
-            for (auto&& i: style->stroke_dasharray.values) {
-                if      (i.unit == SP_CSS_UNIT_EM)      i.computed = i.value * em;
-                else if (i.unit == SP_CSS_UNIT_EX)      i.computed = i.value * ex;
-                else if (i.unit == SP_CSS_UNIT_PERCENT) i.computed = i.value * d;
+            for (auto&& i : style->stroke_dasharray.values) {
+                if (i.unit == SP_CSS_UNIT_EM)
+                    i.computed = i.value * em;
+                else if (i.unit == SP_CSS_UNIT_EX)
+                    i.computed = i.value * ex;
+                else if (i.unit == SP_CSS_UNIT_PERCENT)
+                    i.computed = i.value * d;
             }
         }
 
         if (style->stroke_dashoffset.unit == SP_CSS_UNIT_EM) {
             style->stroke_dashoffset.computed = style->stroke_dashoffset.value * em;
-        }
-        else if (style->stroke_dashoffset.unit == SP_CSS_UNIT_EX) {
+        } else if (style->stroke_dashoffset.unit == SP_CSS_UNIT_EX) {
             style->stroke_dashoffset.computed = style->stroke_dashoffset.value * ex;
-        }
-        else if (style->stroke_dashoffset.unit == SP_CSS_UNIT_PERCENT) {
+        } else if (style->stroke_dashoffset.unit == SP_CSS_UNIT_PERCENT) {
             style->stroke_dashoffset.computed = style->stroke_dashoffset.value * d;
         }
     }
@@ -243,17 +236,15 @@ void SPShape::update(SPCtx* ctx, guint flags) {
  * @note The transform returned is not premultiplied by `marker->c2p`. The caller should
  *       ensure to apply any required premultiplication(s).
  */
-std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_markers() const
-{
-    std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> markers;
+std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> SPShape::get_markers() const {
+    std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> markers;
 
-    Geom::PathVector const &pathv = *_curve;
-    if (pathv.empty())
-        return markers; // empty list
+    const Geom::PathVector& pathv = *_curve;
+    if (pathv.empty()) return markers; // empty list
 
     auto width = style->stroke_width.computed;
-    auto add_marker = [this, &markers, width](SPMarkerLoc marker_type, Geom::Affine const &m, bool start) {
-        if (SPMarker *marker = _marker[marker_type]) {
+    auto add_marker = [this, &markers, width](SPMarkerLoc marker_type, const Geom::Affine& m, bool start) {
+        if (SPMarker* marker = _marker[marker_type]) {
             // TODO: We shouldn't need to return the marker type
             markers.emplace_back(marker_type, marker, marker->get_marker_transform(m, width, start));
         }
@@ -261,7 +252,7 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
 
     // START marker
     {
-        Geom::Affine const m(sp_shape_marker_get_transform_at_start(pathv.front().front()));
+        const Geom::Affine m(sp_shape_marker_get_transform_at_start(pathv.front().front()));
         for (auto marker_type : {SP_MARKER_LOC, SP_MARKER_LOC_START}) {
             add_marker(marker_type, m, true);
         }
@@ -272,7 +263,7 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
         // START position
         // if this is the last path and it is a moveto-only, don't draw mid marker there
         if (path_it != pathv.begin() && !((path_it == (pathv.end() - 1)) && (path_it->size_default() == 0))) {
-            Geom::Affine const m(sp_shape_marker_get_transform_at_start(path_it->front()));
+            const Geom::Affine m(sp_shape_marker_get_transform_at_start(path_it->front()));
             for (auto marker_type : {SP_MARKER_LOC, SP_MARKER_LOC_MID}) {
                 add_marker(marker_type, m, false);
             }
@@ -286,7 +277,7 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
                  * Loop to end_default (so including closing segment), because when a path is closed,
                  * there should be a midpoint marker between last segment and closing straight line segment
                  */
-                Geom::Affine const m(sp_shape_marker_get_transform(*curve_it1, *curve_it2));
+                const Geom::Affine m(sp_shape_marker_get_transform(*curve_it1, *curve_it2));
                 for (auto marker_type : {SP_MARKER_LOC, SP_MARKER_LOC_MID}) {
                     add_marker(marker_type, m, false);
                 }
@@ -296,8 +287,8 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
         }
         // END position
         if (path_it != (pathv.end() - 1) && !path_it->empty()) {
-            Geom::Curve const &lastcurve = path_it->back_default();
-            Geom::Affine const m = sp_shape_marker_get_transform_at_end(lastcurve);
+            const Geom::Curve& lastcurve = path_it->back_default();
+            const Geom::Affine m = sp_shape_marker_get_transform_at_end(lastcurve);
             for (auto marker_type : {SP_MARKER_LOC, SP_MARKER_LOC_MID}) {
                 add_marker(marker_type, m, false);
             }
@@ -308,10 +299,10 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
     {
         /* Get reference to last curve in the path.
          * For moveto-only path, this returns the "closing line segment". */
-        Geom::Path const &path_last = pathv.back();
+        const Geom::Path& path_last = pathv.back();
         auto index = path_last.size_default();
-        Geom::Curve const &lastcurve = path_last[index > 0 ? index - 1 : index];
-        Geom::Affine const m = sp_shape_marker_get_transform_at_end(lastcurve);
+        const Geom::Curve& lastcurve = path_last[index > 0 ? index - 1 : index];
+        const Geom::Affine m = sp_shape_marker_get_transform_at_end(lastcurve);
 
         for (auto marker_type : {SP_MARKER_LOC, SP_MARKER_LOC_END}) {
             add_marker(marker_type, m, false);
@@ -336,20 +327,19 @@ std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> SPShape::get_mark
  * Reference for behaviour of zero-length segments:
  * http://www.w3.org/TR/SVG11/implnote.html#PathElementImplementationNotes
  */
-Geom::Affine sp_shape_marker_get_transform(Geom::Curve const & c1, Geom::Curve const & c2)
-{
+Geom::Affine sp_shape_marker_get_transform(const Geom::Curve& c1, const Geom::Curve& c2) {
     Geom::Point p = c1.pointAt(1);
-    Geom::Curve * c1_reverse = c1.reverse();
-    Geom::Point tang1 = - c1_reverse->unitTangentAt(0);
+    Geom::Curve* c1_reverse = c1.reverse();
+    Geom::Point tang1 = -c1_reverse->unitTangentAt(0);
     delete c1_reverse;
     Geom::Point tang2 = c2.unitTangentAt(0);
 
-    double const angle1 = Geom::atan2(tang1);
-    double const angle2 = Geom::atan2(tang2);
+    const double angle1 = Geom::atan2(tang1);
+    const double angle2 = Geom::atan2(tang2);
 
     double ret_angle = .5 * (angle1 + angle2);
 
-    if ( fabs( angle2 - angle1 ) > M_PI ) {
+    if (fabs(angle2 - angle1) > M_PI) {
         /* ret_angle is in the middle of the larger of the two sectors between angle1 and
          * angle2, so flip it by 180degrees to force it to the middle of the smaller sector.
          *
@@ -362,14 +352,13 @@ Geom::Affine sp_shape_marker_get_transform(Geom::Curve const & c1, Geom::Curve c
     return Geom::Rotate(ret_angle) * Geom::Translate(p);
 }
 
-Geom::Affine sp_shape_marker_get_transform_at_start(Geom::Curve const & c)
-{
+Geom::Affine sp_shape_marker_get_transform_at_start(const Geom::Curve& c) {
     Geom::Point p = c.pointAt(0);
     Geom::Affine ret = Geom::Translate(p);
 
-    if ( !c.isDegenerate() ) {
+    if (!c.isDegenerate()) {
         Geom::Point tang = c.unitTangentAt(0);
-        double const angle = Geom::atan2(tang);
+        const double angle = Geom::atan2(tang);
         ret = Geom::Rotate(angle) * Geom::Translate(p);
     } else {
         /* FIXME: the svg spec says to search for a better alternative than zero angle directionality:
@@ -379,16 +368,15 @@ Geom::Affine sp_shape_marker_get_transform_at_start(Geom::Curve const & c)
     return ret;
 }
 
-Geom::Affine sp_shape_marker_get_transform_at_end(Geom::Curve const & c)
-{
+Geom::Affine sp_shape_marker_get_transform_at_end(const Geom::Curve& c) {
     Geom::Point p = c.pointAt(1);
     Geom::Affine ret = Geom::Translate(p);
 
-    if ( !c.isDegenerate() ) {
-        Geom::Curve * c_reverse = c.reverse();
-        Geom::Point tang = - c_reverse->unitTangentAt(0);
+    if (!c.isDegenerate()) {
+        Geom::Curve* c_reverse = c.reverse();
+        Geom::Point tang = -c_reverse->unitTangentAt(0);
         delete c_reverse;
-        double const angle = Geom::atan2(tang);
+        const double angle = Geom::atan2(tang);
         ret = Geom::Rotate(angle) * Geom::Translate(p);
     } else {
         /* FIXME: the svg spec says to search for a better alternative than zero angle directionality:
@@ -405,10 +393,8 @@ Geom::Affine sp_shape_marker_get_transform_at_end(Geom::Curve const & c)
  *
  * @todo figure out what to do when both 'marker' and for instance 'marker-end' are set.
  */
-static void sp_shape_update_marker_view(SPShape *shape, Inkscape::DrawingItem *ai)
-{
-    if (!shape->curve())
-        return;
+static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* ai) {
+    if (!shape->curve()) return;
 
     // the first vertex should get a start marker, the last an end marker, and all the others a mid marker
     // see bug 456148
@@ -418,17 +404,17 @@ static void sp_shape_update_marker_view(SPShape *shape, Inkscape::DrawingItem *a
     unsigned int z_order = 0;
 
     // C++23: Use std::ranges::enumerate for z_order
-    for (auto const &[type, marker, tr] : shape->get_markers()) {
+    for (const auto& [type, marker, tr] : shape->get_markers()) {
         sp_marker_show_instance(marker, ai, type, counter[type]++, z_order++, tr, shape->style->stroke_width.computed);
     }
 }
 
 void SPShape::modified(unsigned int flags) {
-    // std::cout << "SPShape::modified(): " << (getId()?getId():"null") << std::endl; 
+    // std::cout << "SPShape::modified(): " << (getId()?getId():"null") << std::endl;
     SPLPEItem::modified(flags);
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto sh = cast<Inkscape::DrawingShape>(v.drawingitem.get());
             if (hasMarkers()) {
                 this->context_style = this->style;
@@ -455,8 +441,7 @@ void SPShape::modified(unsigned int flags) {
     }
 }
 
-bool SPShape::checkBrokenPathEffect()
-{
+bool SPShape::checkBrokenPathEffect() {
     if (hasBrokenPathEffect()) {
         g_warning("The shape has unknown LPE on it. Convert to path to make it editable preserving the appearance; "
                   "editing it will remove the bad LPE");
@@ -475,9 +460,8 @@ bool SPShape::checkBrokenPathEffect()
 /* Reset the shape's curve to the "original_curve"
  *  This is very important for LPEs to work properly! (the bbox might be recalculated depending on the curve in shape)*/
 
-bool SPShape::prepareShapeForLPE(Geom::PathVector &&c)
-{
-    auto const before = curveBeforeLPE();
+bool SPShape::prepareShapeForLPE(Geom::PathVector&& c) {
+    const auto before = curveBeforeLPE();
     if (before && *before != c) {
         setCurveBeforeLPE(std::move(c));
         sp_lpe_item_update_patheffect(this, true, false);
@@ -496,7 +480,7 @@ bool SPShape::prepareShapeForLPE(Geom::PathVector &&c)
     return false;
 }
 
-Geom::OptRect SPShape::bbox(Geom::Affine const &transform, SPItem::BBoxType bboxtype) const {
+Geom::OptRect SPShape::bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype) const {
     // If the object is clipped, the update function that invalidates
     // the cache doesn't get called if the object is moved, so we need
     // to compare the transformations as well.
@@ -520,9 +504,8 @@ Geom::OptRect SPShape::bbox(Geom::Affine const &transform, SPItem::BBoxType bbox
     }
 }
 
-Geom::OptRect SPShape::either_bbox(Geom::Affine const &transform, SPItem::BBoxType bboxtype, bool cache_is_valid,
-                                   Geom::OptRect const &bbox_cache, Geom::Affine const &transform_cache) const
-{
+Geom::OptRect SPShape::either_bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype, bool cache_is_valid,
+                                   const Geom::OptRect& bbox_cache, const Geom::Affine& transform_cache) const {
     // Return the cache if possible.
     if (cache_is_valid && bbox_cache) {
         auto delta = transform_cache.inverse() * transform;
@@ -540,20 +523,20 @@ Geom::OptRect SPShape::either_bbox(Geom::Affine const &transform, SPItem::BBoxTy
     Geom::OptRect bbox;
 
     if (!_curve || _curve->empty()) {
-    	return bbox;
+        return bbox;
     }
 
     bbox = bounds_exact_transformed(*_curve, transform);
 
     if (!bbox) {
-    	return bbox;
+        return bbox;
     }
 
     if (bboxtype == SPItem::VISUAL_BBOX) {
         // convert the stroke to a path and calculate that path's geometric bbox
 
         if (!this->style->stroke.isNone() && !this->style->stroke_extensions.hairline) {
-            Geom::PathVector *pathv = item_to_outline(this, true);  // calculate bbox_only
+            Geom::PathVector* pathv = item_to_outline(this, true); // calculate bbox_only
 
             if (pathv) {
                 bbox |= bounds_exact_transformed(*pathv, transform);
@@ -562,8 +545,8 @@ Geom::OptRect SPShape::either_bbox(Geom::Affine const &transform, SPItem::BBoxTy
         }
 
         if (this->hasMarkers()) {
-            for (auto const &[_, marker, tr] : this->get_markers()) {
-                if (auto const marker_item = sp_item_first_item_child(marker)) {
+            for (const auto& [_, marker, tr] : this->get_markers()) {
+                if (const auto marker_item = sp_item_first_item_child(marker)) {
                     bbox |= marker_item->visualBounds(marker_item->transform * marker->c2p * tr * transform);
                 }
             }
@@ -575,26 +558,26 @@ Geom::OptRect SPShape::either_bbox(Geom::Affine const &transform, SPItem::BBoxTy
 
 void SPShape::print(SPPrintContext* ctx) {
     if (!this->_curve) {
-    	return;
+        return;
     }
 
-    Geom::PathVector const &pathv = *_curve;
-    
+    const Geom::PathVector& pathv = *_curve;
+
     if (pathv.empty()) {
-    	return;
+        return;
     }
 
     /* fixme: Think (Lauris) */
-	Geom::OptRect pbox, dbox, bbox;
+    Geom::OptRect pbox, dbox, bbox;
     pbox = this->geometricBounds();
     bbox = this->desktopVisualBounds();
-    dbox = Geom::Rect::from_xywh(Geom::Point(0,0), this->document->getDimensions());
-    
-    Geom::Affine const i2dt(this->i2dt_affine());
+    dbox = Geom::Rect::from_xywh(Geom::Point(0, 0), this->document->getDimensions());
+
+    const Geom::Affine i2dt(this->i2dt_affine());
 
     // Copy the style for this printable item
-    SPStyle *style = this->style;
-    SPStyle *new_style = nullptr;
+    SPStyle* style = this->style;
+    SPStyle* new_style = nullptr;
 
     if (ctx->context_item) {
         new_style = new SPStyle(document, this);
@@ -612,11 +595,11 @@ void SPShape::print(SPPrintContext* ctx) {
     }
 
     if (!style->fill.isNone()) {
-        ctx->fill (pathv, i2dt, style, pbox, dbox, bbox);
+        ctx->fill(pathv, i2dt, style, pbox, dbox, bbox);
     }
 
     if (!style->stroke.isNone()) {
-        ctx->stroke (pathv, i2dt, style, pbox, dbox, bbox);
+        ctx->stroke(pathv, i2dt, style, pbox, dbox, bbox);
     }
 
     if (new_style) {
@@ -624,9 +607,9 @@ void SPShape::print(SPPrintContext* ctx) {
         delete new_style;
     }
 
-    for (auto const &[_, marker, tr] : this->get_markers()) {
+    for (const auto& [_, marker, tr] : this->get_markers()) {
         if (auto marker_item = sp_item_first_item_child(marker)) {
-            auto const old_tr = marker_item->transform;
+            const auto old_tr = marker_item->transform;
             marker_item->transform = old_tr * marker->c2p * tr;
             marker_item->invoke_print(ctx);
             marker_item->transform = old_tr;
@@ -637,30 +620,28 @@ void SPShape::print(SPPrintContext* ctx) {
     ctx->context_item = nullptr;
 }
 
-std::optional<Geom::PathVector> SPShape::documentExactBounds() const
-{
+std::optional<Geom::PathVector> SPShape::documentExactBounds() const {
     if (_curve) {
         return *_curve * i2doc_affine();
     }
     return {};
 }
 
-void SPShape::update_patheffect(bool write)
-{
+void SPShape::update_patheffect(bool write) {
     if (!curveForEdit()) {
         set_shape();
     }
     if (curveForEdit()) {
         auto c_lpe = *curveForEdit();
         /* if a path has an lpeitem applied, then reset the curve to the _curve_before_lpe.
-         * This is very important for LPEs to work properly! (the bbox might be recalculated depending on the curve in shape)*/
+         * This is very important for LPEs to work properly! (the bbox might be recalculated depending on the curve in
+         * shape)*/
         setCurveInsync(&c_lpe);
-       
 
         bool success = false;
         // avoid update lpe in each selection
         // must be set also to non effect items (satellites or parents)
-        lpe_initialized = true; 
+        lpe_initialized = true;
         if (hasPathEffect() && pathEffectsEnabled()) {
             success = this->performPathEffect(c_lpe, this);
             if (success) {
@@ -671,7 +652,7 @@ void SPShape::update_patheffect(bool write)
                 applyToClipPath(this);
                 applyToMask(this);
             }
-        } 
+        }
         if (write && success) {
             if (auto repr = getRepr()) {
                 repr->setAttribute("d", sp_svg_write_path(c_lpe));
@@ -683,9 +664,9 @@ void SPShape::update_patheffect(bool write)
     }
 }
 
-Inkscape::DrawingItem* SPShape::show(Inkscape::Drawing &drawing, unsigned int /*key*/, unsigned int /*flags*/) {
+Inkscape::DrawingItem* SPShape::show(Inkscape::Drawing& drawing, unsigned int /*key*/, unsigned int /*flags*/) {
     // std::cout << "SPShape::show(): " << (getId()?getId():"null") << std::endl;
-    Inkscape::DrawingShape *s = new Inkscape::DrawingShape(drawing);
+    Inkscape::DrawingShape* s = new Inkscape::DrawingShape(drawing);
 
     bool has_markers = this->hasMarkers();
 
@@ -729,11 +710,10 @@ Inkscape::DrawingItem* SPShape::show(Inkscape::Drawing &drawing, unsigned int /*
 /**
  * Sets style, path, and paintbox.  Updates marker views, including dimensions.
  */
-void SPShape::hide(unsigned key)
-{
+void SPShape::hide(unsigned key) {
     for (int i = 0; i < SP_MARKER_LOC_QTY; ++i) {
         if (_marker[i]) {
-            for (auto &v : views) {
+            for (auto& v : views) {
                 if (key == v.key) {
                     sp_marker_hide(_marker[i], v.drawingitem->key() + ITEM_KEY_MARKERS + i);
                 }
@@ -741,54 +721,45 @@ void SPShape::hide(unsigned key)
         }
     }
 
-    //SPLPEItem::onHide(key);
+    // SPLPEItem::onHide(key);
 }
 
 /**
-* \param shape Shape.
-* \return TRUE if the shape has any markers, or FALSE if not.
-*/
-int SPShape::hasMarkers() const
-{
+ * \param shape Shape.
+ * \return TRUE if the shape has any markers, or FALSE if not.
+ */
+int SPShape::hasMarkers() const {
     /* Note, we're ignoring 'marker' settings, which technically should apply for
        all three settings.  This should be fixed later such that if 'marker' is
        specified, then all three should appear. */
 
     // Ignore markers for objects which are inside markers themselves.
-    for (SPObject *parent = this->parent; parent != nullptr; parent = parent->parent) {
-      if (is<SPMarker>(parent)) {
-        return 0;
-      }
+    for (SPObject* parent = this->parent; parent != nullptr; parent = parent->parent) {
+        if (is<SPMarker>(parent)) {
+            return 0;
+        }
     }
 
-    return (
-        this->_curve &&
-        (this->_marker[SP_MARKER_LOC] ||
-         this->_marker[SP_MARKER_LOC_START] ||
-         this->_marker[SP_MARKER_LOC_MID] ||
-         this->_marker[SP_MARKER_LOC_END])
-        );
+    return (this->_curve && (this->_marker[SP_MARKER_LOC] || this->_marker[SP_MARKER_LOC_START] ||
+                             this->_marker[SP_MARKER_LOC_MID] || this->_marker[SP_MARKER_LOC_END]));
 }
 
 /**
-* \param shape Shape.
-* \param type Marker type (e.g. SP_MARKER_LOC_START)
-* \return Number of markers that the shape has of this type.
-*/
-int SPShape::numberOfMarkers(int type) const
-{
-    Geom::PathVector const &pathv = *_curve;
+ * \param shape Shape.
+ * \param type Marker type (e.g. SP_MARKER_LOC_START)
+ * \return Number of markers that the shape has of this type.
+ */
+int SPShape::numberOfMarkers(int type) const {
+    const Geom::PathVector& pathv = *_curve;
 
     if (pathv.empty()) {
         return 0;
     }
     switch (type) {
-
-        case SP_MARKER_LOC:
-        {
-            if ( this->_marker[SP_MARKER_LOC] ) {
+        case SP_MARKER_LOC: {
+            if (this->_marker[SP_MARKER_LOC]) {
                 guint n = 0;
-                for(const auto & path_it : pathv) {
+                for (const auto& path_it : pathv) {
                     n += path_it.size_default() + 1;
                 }
                 return n;
@@ -800,11 +771,10 @@ int SPShape::numberOfMarkers(int type) const
             // there is only a start marker on the first path of a pathvector
             return this->_marker[SP_MARKER_LOC_START] ? 1 : 0;
 
-        case SP_MARKER_LOC_MID:
-        {
-            if ( this->_marker[SP_MARKER_LOC_MID] ) {
+        case SP_MARKER_LOC_MID: {
+            if (this->_marker[SP_MARKER_LOC_MID]) {
                 guint n = 0;
-                for(const auto & path_it : pathv) {
+                for (const auto& path_it : pathv) {
                     n += path_it.size_default() + 1;
                 }
                 n = (n > 1) ? (n - 2) : 0; // Minus the start and end marker, but never negative.
@@ -815,8 +785,7 @@ int SPShape::numberOfMarkers(int type) const
             }
         }
 
-        case SP_MARKER_LOC_END:
-        {
+        case SP_MARKER_LOC_END: {
             // there is only an end marker on the last path of a pathvector
             return this->_marker[SP_MARKER_LOC_END] ? 1 : 0;
         }
@@ -831,16 +800,14 @@ int SPShape::numberOfMarkers(int type) const
  * releases it by calling sp_marker_hide.  Also detaches signals
  * and unrefs the marker from the shape.
  */
-static void
-sp_shape_marker_release(SPObject *marker, SPShape *shape)
-{
+static void sp_shape_marker_release(SPObject* marker, SPShape* shape) {
     auto item = shape;
     g_return_if_fail(item != nullptr);
 
     for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
         if (marker == shape->_marker[i]) {
             /* Hide marker */
-            for (auto &v : item->views) {
+            for (auto& v : item->views) {
                 sp_marker_hide(shape->_marker[i], v.drawingitem->key() + ITEM_KEY_MARKERS + i);
             }
             /* Detach marker */
@@ -855,7 +822,7 @@ sp_shape_marker_release(SPObject *marker, SPShape *shape)
 /**
  * No-op.  Exists for handling 'modified' messages
  */
-static void sp_shape_marker_modified (SPObject* marker, guint flags, SPItem* item) {
+static void sp_shape_marker_modified(SPObject* marker, guint flags, SPItem* item) {
     if ((flags & SP_OBJECT_MODIFIED_FLAG) && item && marker) {
         // changing marker can impact object's visual bounding box, so request update on this object itself
         item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
@@ -869,8 +836,7 @@ static void sp_shape_marker_modified (SPObject* marker, guint flags, SPItem* ite
  * registered at the given position, it is removed first.  Then the
  * new marker is hrefed and its signals connected.
  */
-void SPShape::set_marker(unsigned key, char const *value)
-{
+void SPShape::set_marker(unsigned key, const char* value) {
     if (key > SP_MARKER_LOC_END) {
         return;
     }
@@ -885,7 +851,7 @@ void SPShape::set_marker(unsigned key, char const *value)
             _modified_connect[key].disconnect();
 
             /* Hide marker */
-            for (auto &v : views) {
+            for (auto& v : views) {
                 sp_marker_hide(_marker[key], v.drawingitem->key() + ITEM_KEY_MARKERS + key);
             }
 
@@ -896,15 +862,17 @@ void SPShape::set_marker(unsigned key, char const *value)
         if (marker) {
             _marker[key] = marker;
             _marker[key]->hrefObject(this);
-            _release_connect[key] = marker->connectRelease(sigc::bind<1>(sigc::ptr_fun(&sp_shape_marker_release), this));
-            _modified_connect[key] = marker->connectModified(sigc::bind<2>(sigc::ptr_fun(&sp_shape_marker_modified), this));
+            _release_connect[key] =
+                marker->connectRelease(sigc::bind<1>(sigc::ptr_fun(&sp_shape_marker_release), this));
+            _modified_connect[key] =
+                marker->connectModified(sigc::bind<2>(sigc::ptr_fun(&sp_shape_marker_modified), this));
         }
     }
 }
 
 // CPPIFY: make pure virtual
 void SPShape::set_shape() {
-	//throw;
+    // throw;
 }
 
 /* Shape section */
@@ -914,15 +882,13 @@ void SPShape::set_shape() {
  * Any existing curve in the shape will be unreferenced first.
  * This routine also triggers a request to update the display.
  */
-void SPShape::setCurve(Geom::PathVector new_curve)
-{
+void SPShape::setCurve(Geom::PathVector new_curve) {
     _curve = std::make_shared<Geom::PathVector>(std::move(new_curve));
     if (document) {
         requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 }
-void SPShape::setCurve(Geom::PathVector const *new_curve)
-{
+void SPShape::setCurve(const Geom::PathVector* new_curve) {
     if (new_curve) {
         setCurve(*new_curve);
     } else {
@@ -933,12 +899,10 @@ void SPShape::setCurve(Geom::PathVector const *new_curve)
 /**
  * Sets _curve_before_lpe to a copy of `new_curve`
  */
-void SPShape::setCurveBeforeLPE(Geom::PathVector new_curve)
-{
+void SPShape::setCurveBeforeLPE(Geom::PathVector new_curve) {
     _curve_before_lpe = std::move(new_curve);
 }
-void SPShape::setCurveBeforeLPE(Geom::PathVector const *new_curve)
-{
+void SPShape::setCurveBeforeLPE(const Geom::PathVector* new_curve) {
     if (new_curve) {
         setCurveBeforeLPE(*new_curve);
     } else {
@@ -949,12 +913,10 @@ void SPShape::setCurveBeforeLPE(Geom::PathVector const *new_curve)
 /**
  * Same as setCurve() but without updating the display
  */
-void SPShape::setCurveInsync(Geom::PathVector new_curve)
-{
+void SPShape::setCurveInsync(Geom::PathVector new_curve) {
     _curve = std::make_shared<Geom::PathVector>(std::move(new_curve));
 }
-void SPShape::setCurveInsync(Geom::PathVector const *new_curve)
-{
+void SPShape::setCurveInsync(const Geom::PathVector* new_curve) {
     if (new_curve) {
         setCurveInsync(*new_curve);
     } else {
@@ -965,64 +927,63 @@ void SPShape::setCurveInsync(Geom::PathVector const *new_curve)
 /**
  * Return a borrowed pointer to the curve (if any exists) or NULL if there is no curve
  */
-Geom::PathVector const *SPShape::curve() const
-{
+const Geom::PathVector* SPShape::curve() const {
     return _curve.get();
 }
 
 /**
  * Return a borrowed pointer of the curve *before* LPE (if any exists) or NULL if there is no curve
  */
-Geom::PathVector const *SPShape::curveBeforeLPE() const
-{
+const Geom::PathVector* SPShape::curveBeforeLPE() const {
     return _curve_before_lpe ? &*_curve_before_lpe : nullptr;
 }
 
 /**
  * Return a borrowed pointer of the curve for edit
  */
-Geom::PathVector const *SPShape::curveForEdit() const
-{
+const Geom::PathVector* SPShape::curveForEdit() const {
     return _curve_before_lpe ? &*_curve_before_lpe : curve();
 }
 
-void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const
-{
+void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                         const Inkscape::SnapPreferences* snapprefs) const {
     if (this->_curve == nullptr) {
         return;
     }
 
-    Geom::PathVector const &pathv = *_curve;
+    const Geom::PathVector& pathv = *_curve;
 
     if (pathv.empty()) {
         return;
     }
 
-    Geom::Affine const i2dt (this->i2dt_affine ());
+    const Geom::Affine i2dt(this->i2dt_affine());
 
     if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
         Geom::OptRect bbox = this->desktopVisualBounds();
 
         if (bbox) {
-            p.emplace_back(bbox->midpoint(), Inkscape::SNAPSOURCE_OBJECT_MIDPOINT, Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+            p.emplace_back(bbox->midpoint(), Inkscape::SNAPSOURCE_OBJECT_MIDPOINT,
+                           Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
         }
     }
 
-    for(const auto & path_it : pathv) {
+    for (const auto& path_it : pathv) {
         if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP)) {
             // Add the first point of the path
-            p.emplace_back(path_it.initialPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP, Inkscape::SNAPTARGET_NODE_CUSP);
+            p.emplace_back(path_it.initialPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP,
+                           Inkscape::SNAPTARGET_NODE_CUSP);
         }
 
-        Geom::Path::const_iterator curve_it1 = path_it.begin();      // incoming curve
-        Geom::Path::const_iterator curve_it2 = ++(path_it.begin());  // outgoing curve
+        Geom::Path::const_iterator curve_it1 = path_it.begin();     // incoming curve
+        Geom::Path::const_iterator curve_it2 = ++(path_it.begin()); // outgoing curve
 
-        while (curve_it1 != path_it.end_default())
-        {
+        while (curve_it1 != path_it.end_default()) {
             // For each path: consider midpoints of line segments for snapping
             if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_LINE_MIDPOINT)) {
-                if (Geom::LineSegment const* line_segment = dynamic_cast<Geom::LineSegment const*>(&(*curve_it1))) {
-                    p.emplace_back(Geom::middle_point(*line_segment) * i2dt, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+                if (const Geom::LineSegment* line_segment = dynamic_cast<const Geom::LineSegment*>(&(*curve_it1))) {
+                    p.emplace_back(Geom::middle_point(*line_segment) * i2dt, Inkscape::SNAPSOURCE_LINE_MIDPOINT,
+                                   Inkscape::SNAPTARGET_LINE_MIDPOINT);
                 }
             }
 
@@ -1030,7 +991,8 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape:
                 if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) && !path_it.closed()) {
                     // Add the last point of the path, but only for open paths
                     // (for closed paths the first and last point will coincide)
-                    p.emplace_back((*curve_it1).finalPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP, Inkscape::SNAPTARGET_NODE_CUSP);
+                    p.emplace_back((*curve_it1).finalPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP,
+                                   Inkscape::SNAPTARGET_NODE_CUSP);
                 }
             } else {
                 /* Test whether to add the node between curve_it1 and curve_it2.
@@ -1038,27 +1000,29 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape:
 
                 Geom::NodeType nodetype = Geom::get_nodetype(*curve_it1, *curve_it2);
 
-                bool c1 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) && (nodetype == Geom::NODE_CUSP || nodetype == Geom::NODE_NONE);
-                bool c2 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_SMOOTH) && (nodetype == Geom::NODE_SMOOTH || nodetype == Geom::NODE_SYMM);
+                bool c1 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) &&
+                          (nodetype == Geom::NODE_CUSP || nodetype == Geom::NODE_NONE);
+                bool c2 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_SMOOTH) &&
+                          (nodetype == Geom::NODE_SMOOTH || nodetype == Geom::NODE_SYMM);
 
                 if (c1 || c2) {
                     Inkscape::SnapSourceType sst;
                     Inkscape::SnapTargetType stt;
 
                     switch (nodetype) {
-                    case Geom::NODE_CUSP:
-                        sst = Inkscape::SNAPSOURCE_NODE_CUSP;
-                        stt = Inkscape::SNAPTARGET_NODE_CUSP;
-                        break;
-                    case Geom::NODE_SMOOTH:
-                    case Geom::NODE_SYMM:
-                        sst = Inkscape::SNAPSOURCE_NODE_SMOOTH;
-                        stt = Inkscape::SNAPTARGET_NODE_SMOOTH;
-                        break;
-                    default:
-                        sst = Inkscape::SNAPSOURCE_UNDEFINED;
-                        stt = Inkscape::SNAPTARGET_UNDEFINED;
-                        break;
+                        case Geom::NODE_CUSP:
+                            sst = Inkscape::SNAPSOURCE_NODE_CUSP;
+                            stt = Inkscape::SNAPTARGET_NODE_CUSP;
+                            break;
+                        case Geom::NODE_SMOOTH:
+                        case Geom::NODE_SYMM:
+                            sst = Inkscape::SNAPSOURCE_NODE_SMOOTH;
+                            stt = Inkscape::SNAPTARGET_NODE_SMOOTH;
+                            break;
+                        default:
+                            sst = Inkscape::SNAPSOURCE_UNDEFINED;
+                            stt = Inkscape::SNAPTARGET_UNDEFINED;
+                            break;
                     }
 
                     p.emplace_back(curve_it1->finalPoint() * i2dt, sst, stt);
@@ -1071,23 +1035,24 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape:
 
         // Find the internal intersections of each path and consider these for snapping
         // (using "Method 1" as described in Inkscape::ObjectSnapper::_collectNodes())
-        if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_PATH_INTERSECTION) || snapprefs->isSourceSnappable(Inkscape::SNAPSOURCE_PATH_INTERSECTION)) {
+        if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_PATH_INTERSECTION) ||
+            snapprefs->isSourceSnappable(Inkscape::SNAPSOURCE_PATH_INTERSECTION)) {
             Geom::Crossings cs;
 
             try {
                 cs = self_crossings(path_it); // This can be slow!
 
                 if (!cs.empty()) { // There might be multiple intersections...
-                    for (const auto & c : cs) {
+                    for (const auto& c : cs) {
                         Geom::Point p_ix = path_it.pointAt(c.ta);
-                        p.emplace_back(p_ix * i2dt, Inkscape::SNAPSOURCE_PATH_INTERSECTION, Inkscape::SNAPTARGET_PATH_INTERSECTION);
+                        p.emplace_back(p_ix * i2dt, Inkscape::SNAPSOURCE_PATH_INTERSECTION,
+                                       Inkscape::SNAPTARGET_PATH_INTERSECTION);
                     }
                 }
-            } catch (Geom::RangeError &e) {
+            } catch (Geom::RangeError& e) {
                 // do nothing
                 // The exception could be Geom::InfiniteSolutions: then no snappoints should be added
             }
-
         }
     }
 }

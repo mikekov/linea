@@ -23,26 +23,31 @@ class SPPath;
 class SPItem;
 class SPObject;
 
-namespace Avoid { class ConnRef; }
-namespace Geom { class Point; }
-namespace Inkscape::XML { class Node; }
+namespace Avoid {
+class ConnRef;
+}
+namespace Geom {
+class Point;
+}
+namespace Inkscape::XML {
+class Node;
+}
 
-class SPConnEndPair
-{
+class SPConnEndPair {
 public:
-    explicit SPConnEndPair(SPPath *);
+    explicit SPConnEndPair(SPPath*);
     ~SPConnEndPair();
 
     void release();
-    void setAttr(const SPAttr key, char const *const value);
-    void writeRepr(Inkscape::XML::Node *const repr) const;
-    void getAttachedItems(SPItem *[2]) const;
+    void setAttr(const SPAttr key, const char* const value);
+    void writeRepr(Inkscape::XML::Node* const repr) const;
+    void getAttachedItems(SPItem* [2]) const;
     void getEndpoints(Geom::Point endPts[]) const;
     double getCurvature() const;
-    SPConnEnd **getConnEnds();
+    SPConnEnd** getConnEnds();
     bool isOrthogonal() const;
-    static Geom::PathVector createCurve(Avoid::ConnRef *connRef, double curvature);
-    void tellLibavoidNewEndpoints(bool const processTransaction = false);
+    static Geom::PathVector createCurve(Avoid::ConnRef* connRef, double curvature);
+    void tellLibavoidNewEndpoints(const bool processTransaction = false);
     bool reroutePathFromLibavoid();
     void makePathInvalid();
     void update();
@@ -52,12 +57,12 @@ public:
 private:
     void _updateEndPoints();
 
-    SPConnEnd *_connEnd[2];
+    SPConnEnd* _connEnd[2];
 
-    SPPath *_path;
+    SPPath* _path;
 
     // libavoid's internal representation of the item.
-    Avoid::ConnRef *_connRef;
+    Avoid::ConnRef* _connRef;
 
     int _connType;
     double _connCurvature;
@@ -66,15 +71,13 @@ private:
     sigc::connection _transformed_connection;
 };
 
-
-void sp_conn_end_pair_build(SPObject *object);
-
+void sp_conn_end_pair_build(SPObject* object);
 
 // _connType options:
 enum {
-    SP_CONNECTOR_NOAVOID,     // Basic connector - a straight line.
-    SP_CONNECTOR_POLYLINE,    // Object avoiding polyline.
-    SP_CONNECTOR_ORTHOGONAL   // Object avoiding orthogonal polyline (only horizontal and vertical segments).
+    SP_CONNECTOR_NOAVOID,   // Basic connector - a straight line.
+    SP_CONNECTOR_POLYLINE,  // Object avoiding polyline.
+    SP_CONNECTOR_ORTHOGONAL // Object avoiding orthogonal polyline (only horizontal and vertical segments).
 };
 
 #endif /* !SEEN_SP_CONN_END_PAIR */

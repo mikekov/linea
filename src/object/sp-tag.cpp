@@ -13,12 +13,12 @@
 
 #include "sp-tag.h"
 
-#include <cstring>             // for strcmp
+#include <cstring> // for strcmp
 
-#include "attributes.h"        // for SPAttr
-#include "object/sp-object.h"  // for SPObject, SPCtx (ptr only), SP_OBJECT_...
-#include "xml/document.h"      // for Document
-#include "xml/node.h"          // for Node
+#include "attributes.h"       // for SPAttr
+#include "object/sp-object.h" // for SPObject, SPCtx (ptr only), SP_OBJECT_...
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
 class SPDocument;
 
@@ -27,10 +27,9 @@ class SPDocument;
  * \param  target - the SPItem to move into or after
  * \param  intoafter - move to after the target (false), move inside (sublayer) of the target (true)
  */
-void SPTag::moveTo(SPObject *target, gboolean intoafter) {
-
-    Inkscape::XML::Node *target_ref = ( target ? target->getRepr() : nullptr );
-    Inkscape::XML::Node *our_ref = getRepr();
+void SPTag::moveTo(SPObject* target, gboolean intoafter) {
+    Inkscape::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
+    Inkscape::XML::Node* our_ref = getRepr();
     gboolean first = FALSE;
 
     if (target_ref == our_ref) {
@@ -66,9 +65,7 @@ void SPTag::moveTo(SPObject *target, gboolean intoafter) {
  * our name must be associated with a repr via "sp_object_type_register".  Best done through
  * sp-object-repr.cpp's repr_name_entries array.
  */
-void
-SPTag::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPTag::build(SPDocument* document, Inkscape::XML::Node* repr) {
     readAttr(SPAttr::INKSCAPE_EXPANDED);
     SPObject::build(document, repr);
 }
@@ -76,40 +73,31 @@ SPTag::build(SPDocument *document, Inkscape::XML::Node *repr)
 /**
  * Sets a specific value in the SPTag.
  */
-void
-SPTag::set(SPAttr key, gchar const *value)
-{
-    
-    switch (key)
-    {
+void SPTag::set(SPAttr key, const gchar* value) {
+    switch (key) {
         case SPAttr::INKSCAPE_EXPANDED:
-            if ( value && !strcmp(value, "true") ) {
+            if (value && !strcmp(value, "true")) {
                 setExpanded(true);
             }
             break;
         default:
-                SPObject::set(key, value);
+            SPObject::set(key, value);
             break;
     }
 }
 
 void SPTag::setExpanded(bool isexpanded) {
-    //if ( _expanded != isexpanded ){
-        _expanded = isexpanded;
+    // if ( _expanded != isexpanded ){
+    _expanded = isexpanded;
     //}
 }
 
 /**
  * Receives update notifications.
  */
-void
-SPTag::update(SPCtx *ctx, guint flags)
-{
-    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
-                 SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
-
+void SPTag::update(SPCtx* ctx, guint flags) {
+    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         /* do something to trigger redisplay, updates? */
-
     }
     SPObject::update(ctx, flags);
 }
@@ -117,13 +105,11 @@ SPTag::update(SPCtx *ctx, guint flags)
 /**
  * Writes its settings to an incoming repr object, if any.
  */
-Inkscape::XML::Node *
-SPTag::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPTag::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = doc->createElement("inkscape:tag");
     }
-    
+
     // Inkscape-only object, not copied during an "plain SVG" dump:
     if (flags & SP_OBJECT_WRITE_EXT) {
         if (_expanded) {

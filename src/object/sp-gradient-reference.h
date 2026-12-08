@@ -10,20 +10,18 @@
 #ifndef SEEN_SP_GRADIENT_REFERENCE_H
 #define SEEN_SP_GRADIENT_REFERENCE_H
 
-#include "uri-references.h"
 #include "sp-gradient.h"
+#include "uri-references.h"
 
-class SPGradientReference : public Inkscape::URIReference
-{
+class SPGradientReference : public Inkscape::URIReference {
 public:
-    SPGradientReference(SPGradient *grad) : URIReference(grad) {}
+    SPGradientReference(SPGradient* grad)
+        : URIReference(grad) {}
 
-    SPGradient *getObject() const {
-        return static_cast<SPGradient *>(URIReference::getObject());
-    }
+    SPGradient* getObject() const { return static_cast<SPGradient*>(URIReference::getObject()); }
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
 #endif /* !SEEN_SP_GRADIENT_REFERENCE_H */

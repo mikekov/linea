@@ -16,11 +16,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 #include "sp-mesh-row.h"
+
 #include "style.h"
 
-SPMeshrow* SPMeshrow::getNextMeshrow()
-{
-    SPMeshrow *result = nullptr;
+SPMeshrow* SPMeshrow::getNextMeshrow() {
+    SPMeshrow* result = nullptr;
 
     for (SPObject* obj = getNext(); obj && !result; obj = obj->getNext()) {
         if (is<SPMeshrow>(obj)) {
@@ -31,9 +31,8 @@ SPMeshrow* SPMeshrow::getNextMeshrow()
     return result;
 }
 
-SPMeshrow* SPMeshrow::getPrevMeshrow()
-{
-    SPMeshrow *result = nullptr;
+SPMeshrow* SPMeshrow::getPrevMeshrow() {
+    SPMeshrow* result = nullptr;
 
     for (SPObject* obj = getPrev(); obj; obj = obj->getPrev()) {
         // The closest previous SPObject that is an SPMeshrow *should* be ourself.
@@ -52,46 +51,42 @@ SPMeshrow* SPMeshrow::getPrevMeshrow()
     return result;
 }
 
-
 /*
  * Mesh Row
  */
-SPMeshrow::SPMeshrow() : SPObject() {
-}
+SPMeshrow::SPMeshrow()
+    : SPObject() {}
 
 SPMeshrow::~SPMeshrow() = default;
 
 void SPMeshrow::build(SPDocument* doc, Inkscape::XML::Node* repr) {
-	SPObject::build(doc, repr);
+    SPObject::build(doc, repr);
 }
-
 
 /**
  * Virtual build: set meshrow attributes from its associated XML node.
  */
-void SPMeshrow::set(SPAttr /*key*/, const gchar* /*value*/) {
-}
+void SPMeshrow::set(SPAttr /*key*/, const gchar* /*value*/) {}
 
 /**
  * modified
  */
 void SPMeshrow::modified(unsigned int flags) {
-
     flags &= SP_OBJECT_MODIFIED_CASCADE;
-    std::vector<SPObject *> l;
-    for (auto& child: children) {
+    std::vector<SPObject*> l;
+    for (auto& child : children) {
         sp_object_ref(&child);
         l.push_back(&child);
     }
 
-    for (auto child:l) {
-        if ((flags & SP_OBJECT_FLAGS_ALL) || (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
+    for (auto child : l) {
+        if ((flags & SP_OBJECT_FLAGS_ALL) ||
+            (child->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             child->emitModified(flags);
         }
         sp_object_unref(child);
     }
 }
-
 
 /**
  * Virtual set: set attribute to value.

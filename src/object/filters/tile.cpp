@@ -13,7 +13,7 @@
 
 #include "tile.h"
 
-#include "display/nr-filter-tile.h"  // for FilterTile
+#include "display/nr-filter-tile.h" // for FilterTile
 
 namespace Inkscape {
 class DrawingItem;
@@ -22,8 +22,7 @@ class FilterPrimitive;
 } // namespace Filters
 } // namespace Inkscape
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeTile::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeTile::build_renderer(Inkscape::DrawingItem*) const {
     auto tile = std::make_unique<Inkscape::Filters::FilterTile>();
     build_renderer_common(tile.get());
     return tile;

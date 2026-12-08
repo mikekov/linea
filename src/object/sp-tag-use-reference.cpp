@@ -18,9 +18,7 @@
 #include "sp-text.h"
 #include "uri.h"
 
-
-bool SPTagUseReference::_acceptObject(SPObject * const obj) const
-{
+bool SPTagUseReference::_acceptObject(SPObject* const obj) const {
     if (is<SPItem>(obj)) {
         return URIReference::_acceptObject(obj);
     } else {
@@ -28,43 +26,40 @@ bool SPTagUseReference::_acceptObject(SPObject * const obj) const
     }
 }
 
+static void sp_usepath_href_changed(SPObject* old_ref, SPObject* ref, SPTagUsePath* offset);
+static void sp_usepath_delete_self(SPObject* deleted, SPTagUsePath* offset);
 
-static void sp_usepath_href_changed(SPObject *old_ref, SPObject *ref, SPTagUsePath *offset);
-static void sp_usepath_delete_self(SPObject *deleted, SPTagUsePath *offset);
-
-SPTagUsePath::SPTagUsePath(SPObject* i_owner):SPTagUseReference(i_owner)
-{
-    owner=i_owner;
-    sourceDirty=false;
+SPTagUsePath::SPTagUsePath(SPObject* i_owner)
+    : SPTagUseReference(i_owner) {
+    owner = i_owner;
+    sourceDirty = false;
     sourceHref = nullptr;
     sourceRepr = nullptr;
     sourceObject = nullptr;
-    _changed_connection = changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_usepath_href_changed), this)); // listening to myself, this should be virtual instead
+    _changed_connection = changedSignal().connect(sigc::bind(
+        sigc::ptr_fun(sp_usepath_href_changed), this)); // listening to myself, this should be virtual instead
 
     user_unlink = nullptr;
 }
 
-SPTagUsePath::~SPTagUsePath()
-{
+SPTagUsePath::~SPTagUsePath() {
     _changed_connection.disconnect(); // to do before unlinking
 
     quit_listening();
     unlink();
 }
 
-void
-SPTagUsePath::link(char *to)
-{
-    if ( to == nullptr ) {
+void SPTagUsePath::link(char* to) {
+    if (to == nullptr) {
         quit_listening();
         unlink();
     } else {
-        if ( !sourceHref || ( strcmp(to, sourceHref) != 0 ) ) {
+        if (!sourceHref || (strcmp(to, sourceHref) != 0)) {
             g_free(sourceHref);
             sourceHref = g_strdup(to);
             try {
                 attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException &e) {
+            } catch (Inkscape::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */
@@ -75,18 +70,14 @@ SPTagUsePath::link(char *to)
     }
 }
 
-void
-SPTagUsePath::unlink()
-{
+void SPTagUsePath::unlink() {
     g_free(sourceHref);
     sourceHref = nullptr;
     detach();
 }
 
-void
-SPTagUsePath::start_listening(SPObject* to)
-{
-    if ( to == nullptr ) {
+void SPTagUsePath::start_listening(SPObject* to) {
+    if (to == nullptr) {
         return;
     }
     sourceObject = to;
@@ -94,10 +85,8 @@ SPTagUsePath::start_listening(SPObject* to)
     _delete_connection = to->connectDelete(sigc::bind(sigc::ptr_fun(&sp_usepath_delete_self), this));
 }
 
-void
-SPTagUsePath::quit_listening()
-{
-    if ( sourceObject == nullptr ) {
+void SPTagUsePath::quit_listening() {
+    if (sourceObject == nullptr) {
         return;
     }
     _delete_connection.disconnect();
@@ -105,18 +94,14 @@ SPTagUsePath::quit_listening()
     sourceObject = nullptr;
 }
 
-static void
-sp_usepath_href_changed(SPObject */*old_ref*/, SPObject */*ref*/, SPTagUsePath *offset)
-{
+static void sp_usepath_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SPTagUsePath* offset) {
     offset->quit_listening();
-    SPItem *refobj = offset->getObject();
-    if ( refobj ) {
+    SPItem* refobj = offset->getObject();
+    if (refobj) {
         offset->start_listening(refobj);
     }
 }
 
-static void
-sp_usepath_delete_self(SPObject */*deleted*/, SPTagUsePath *offset)
-{
+static void sp_usepath_delete_self(SPObject* /*deleted*/, SPTagUsePath* offset) {
     offset->owner->deleteObject();
 }

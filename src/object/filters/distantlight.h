@@ -18,12 +18,10 @@
 
 #include "object/sp-object.h"
 
-class SPFeDistantLight final
-    : public SPObject
-{
+class SPFeDistantLight final : public SPObject {
 public:
-	SPFeDistantLight();
-	~SPFeDistantLight() override;
+    SPFeDistantLight();
+    ~SPFeDistantLight() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     /// azimuth attribute
@@ -34,10 +32,10 @@ public:
     bool elevation_set : 1;
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-	void release() override;
-    void set(SPAttr key, char const *value) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
 };
 
 #endif // SP_FEDISTANTLIGHT_H_SEEN

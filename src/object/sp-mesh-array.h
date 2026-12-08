@@ -18,7 +18,7 @@
    be shared between two patches and the corners between up to four.
 
    The order of the points for each side always goes from left to right or top to bottom.
-   For sides 2 and 3 the points must be reversed when used (as in calls to cairo functions). 
+   For sides 2 and 3 the points must be reversed when used (as in calls to cairo functions).
 
    Two patches: (C=corner, S=side, H=handle, T=tensor)
 
@@ -49,161 +49,145 @@
 // For color picking
 #include "sp-item.h"
 
-enum SPMeshType {
-  SP_MESH_TYPE_COONS,
-  SP_MESH_TYPE_BICUBIC
-};
+enum SPMeshType { SP_MESH_TYPE_COONS, SP_MESH_TYPE_BICUBIC };
 
-enum SPMeshGeometry {
-  SP_MESH_GEOMETRY_NORMAL,
-  SP_MESH_GEOMETRY_CONICAL
-};
+enum SPMeshGeometry { SP_MESH_GEOMETRY_NORMAL, SP_MESH_GEOMETRY_CONICAL };
 
-enum NodeType {
-  MG_NODE_TYPE_UNKNOWN,
-  MG_NODE_TYPE_CORNER,
-  MG_NODE_TYPE_HANDLE,
-  MG_NODE_TYPE_TENSOR
-};
+enum NodeType { MG_NODE_TYPE_UNKNOWN, MG_NODE_TYPE_CORNER, MG_NODE_TYPE_HANDLE, MG_NODE_TYPE_TENSOR };
 
 // Is a node along an edge?
 enum NodeEdge {
-  MG_NODE_EDGE_NONE,
-  MG_NODE_EDGE_TOP = 1,
-  MG_NODE_EDGE_LEFT = 2,
-  MG_NODE_EDGE_BOTTOM = 4,
-  MG_NODE_EDGE_RIGHT = 8
+    MG_NODE_EDGE_NONE,
+    MG_NODE_EDGE_TOP = 1,
+    MG_NODE_EDGE_LEFT = 2,
+    MG_NODE_EDGE_BOTTOM = 4,
+    MG_NODE_EDGE_RIGHT = 8
 };
 
 enum MeshCornerOperation {
-  MG_CORNER_SIDE_TOGGLE,
-  MG_CORNER_SIDE_ARC,
-  MG_CORNER_TENSOR_TOGGLE,
-  MG_CORNER_COLOR_SMOOTH,
-  MG_CORNER_COLOR_PICK,
-  MG_CORNER_INSERT
+    MG_CORNER_SIDE_TOGGLE,
+    MG_CORNER_SIDE_ARC,
+    MG_CORNER_TENSOR_TOGGLE,
+    MG_CORNER_COLOR_SMOOTH,
+    MG_CORNER_COLOR_PICK,
+    MG_CORNER_INSERT
 };
 
-enum MeshNodeOperation {
-  MG_NODE_NO_SCALE,
-  MG_NODE_SCALE,
-  MG_NODE_SCALE_HANDLE
-};
+enum MeshNodeOperation { MG_NODE_NO_SCALE, MG_NODE_SCALE, MG_NODE_SCALE_HANDLE };
 
 class SPStop;
 
 class SPMeshNode {
 public:
-  SPMeshNode() = default;
+    SPMeshNode() = default;
 
-  NodeType node_type = MG_NODE_TYPE_UNKNOWN;
-  unsigned node_edge = MG_NODE_EDGE_NONE;
-  bool set = false;
-  Geom::Point p;
-  unsigned draggable = -1;  // index of on-screen node
-  char path_type = 'u';
-  std::optional<Inkscape::Colors::Color> color;
-  SPStop *stop = nullptr; // Stop corresponding to node.
+    NodeType node_type = MG_NODE_TYPE_UNKNOWN;
+    unsigned node_edge = MG_NODE_EDGE_NONE;
+    bool set = false;
+    Geom::Point p;
+    unsigned draggable = -1; // index of on-screen node
+    char path_type = 'u';
+    std::optional<Inkscape::Colors::Color> color;
+    SPStop* stop = nullptr; // Stop corresponding to node.
 };
 
 // I for Internal to distinguish it from the Object class
 // This is a convenience class...
 class SPMeshPatchI {
 private:
-  std::vector<std::vector< SPMeshNode* > > *nodes;
-  int row;
-  int col;
+    std::vector<std::vector<SPMeshNode*>>* nodes;
+    int row;
+    int col;
 
 public:
-  SPMeshPatchI( std::vector<std::vector< SPMeshNode* > > *n, int r, int c );
-  Geom::Point getPoint( unsigned side, unsigned point );
-  std::vector< Geom::Point > getPointsForSide( unsigned i );
-  void        setPoint( unsigned side, unsigned point, Geom::Point const &p, bool set = true );
-  char getPathType( unsigned i );
-  void  setPathType( unsigned, char t );
-  Geom::Point getTensorPoint( unsigned i );
-  void        setTensorPoint( unsigned i, Geom::Point const &p );
-  bool tensorIsSet();
-  bool tensorIsSet( unsigned i );
-  Geom::Point coonsTensorPoint( unsigned i );
-  void    updateNodes();
-  std::optional<Inkscape::Colors::Color> getColor(unsigned i);
-  void    setColor(unsigned i, Inkscape::Colors::Color const &c);
-  SPStop* getStopPtr( unsigned i );
-  void    setStopPtr( unsigned i, SPStop* );
+    SPMeshPatchI(std::vector<std::vector<SPMeshNode*>>* n, int r, int c);
+    Geom::Point getPoint(unsigned side, unsigned point);
+    std::vector<Geom::Point> getPointsForSide(unsigned i);
+    void setPoint(unsigned side, unsigned point, const Geom::Point& p, bool set = true);
+    char getPathType(unsigned i);
+    void setPathType(unsigned, char t);
+    Geom::Point getTensorPoint(unsigned i);
+    void setTensorPoint(unsigned i, const Geom::Point& p);
+    bool tensorIsSet();
+    bool tensorIsSet(unsigned i);
+    Geom::Point coonsTensorPoint(unsigned i);
+    void updateNodes();
+    std::optional<Inkscape::Colors::Color> getColor(unsigned i);
+    void setColor(unsigned i, const Inkscape::Colors::Color& c);
+    SPStop* getStopPtr(unsigned i);
+    void setStopPtr(unsigned i, SPStop*);
 };
 
 class SPMeshGradient;
 
 // An array of mesh nodes.
 class SPMeshNodeArray {
-// Should be private
+    // Should be private
 public:
-  std::vector< std::vector< SPMeshNode* > > nodes;
+    std::vector<std::vector<SPMeshNode*>> nodes;
 
 public:
-  // Draggables to nodes.
-  std::vector< SPMeshNode* > corners;
-  std::vector< SPMeshNode* > handles;
-  std::vector< SPMeshNode* > tensors;
+    // Draggables to nodes.
+    std::vector<SPMeshNode*> corners;
+    std::vector<SPMeshNode*> handles;
+    std::vector<SPMeshNode*> tensors;
 
-  friend class SPMeshPatchI;
+    friend class SPMeshPatchI;
 
-  SPMeshNodeArray() { built = false; };
-  SPMeshNodeArray( SPMeshGradient *mg );
-  SPMeshNodeArray( const SPMeshNodeArray& rhs );
-  SPMeshNodeArray& operator=(const SPMeshNodeArray& rhs);
+    SPMeshNodeArray() { built = false; };
+    SPMeshNodeArray(SPMeshGradient* mg);
+    SPMeshNodeArray(const SPMeshNodeArray& rhs);
+    SPMeshNodeArray& operator = (const SPMeshNodeArray& rhs);
 
-  ~SPMeshNodeArray() { clear(); };
-  bool built;
+    ~SPMeshNodeArray() { clear(); };
+    bool built;
 
-  void update_node_vectors();
+    void update_node_vectors();
 
-  bool read( SPMeshGradient const *mg );
-  void write( SPMeshGradient *mg );
-  void create( SPMeshGradient *mg, SPItem *item, Geom::OptRect bbox );
-  void clear();
-  void print();
+    bool read(const SPMeshGradient* mg);
+    void write(SPMeshGradient* mg);
+    void create(SPMeshGradient* mg, SPItem* item, Geom::OptRect bbox);
+    void clear();
+    void print();
 
-  // Fill 'smooth' with a smoothed version by subdividing each patch.
-  void bicubic( SPMeshNodeArray* smooth, SPMeshType type);
+    // Fill 'smooth' with a smoothed version by subdividing each patch.
+    void bicubic(SPMeshNodeArray* smooth, SPMeshType type);
 
-  // Get size of patch
-  unsigned patch_rows();
-  unsigned patch_columns();
+    // Get size of patch
+    unsigned patch_rows();
+    unsigned patch_columns();
 
-  SPMeshNode * node( unsigned i, unsigned j ) { return nodes[i][j]; }
+    SPMeshNode* node(unsigned i, unsigned j) { return nodes[i][j]; }
 
-  // Operations on corners
-  bool adjacent_corners(unsigned i, unsigned j, SPMeshNode *n[4]);
-  unsigned side_toggle  (std::vector<unsigned> const &);
-  unsigned side_arc     (std::vector<unsigned> const &);
-  unsigned tensor_toggle(std::vector<unsigned> const &);
-  unsigned color_smooth (std::vector<unsigned> const &);
-  unsigned color_pick   (std::vector<unsigned> const &, SPGradient *, SPItem *);
-  unsigned insert       (std::vector<unsigned> const &);
+    // Operations on corners
+    bool adjacent_corners(unsigned i, unsigned j, SPMeshNode* n[4]);
+    unsigned side_toggle(const std::vector<unsigned>&);
+    unsigned side_arc(const std::vector<unsigned>&);
+    unsigned tensor_toggle(const std::vector<unsigned>&);
+    unsigned color_smooth(const std::vector<unsigned>&);
+    unsigned color_pick(const std::vector<unsigned>&, SPGradient*, SPItem*);
+    unsigned insert(const std::vector<unsigned>&);
 
-  // Update other nodes in response to a node move.
-  void update_handles(unsigned corner,
-                      std::vector<unsigned> const &selected_corners,
-                      Geom::Point const &old_p, MeshNodeOperation op);
+    // Update other nodes in response to a node move.
+    void update_handles(unsigned corner, const std::vector<unsigned>& selected_corners, const Geom::Point& old_p,
+                        MeshNodeOperation op);
 
-  // Return outline path
-  Geom::PathVector outline_path() const;
+    // Return outline path
+    Geom::PathVector outline_path() const;
 
-  // Transform array
-  void transform(Geom::Affine const &m);
+    // Transform array
+    void transform(const Geom::Affine& m);
 
-  // Transform mesh to fill box. Return true if not identity transform.
-  bool fill_box(SPMeshGradient *mg, Geom::OptRect &box);
+    // Transform mesh to fill box. Return true if not identity transform.
+    bool fill_box(SPMeshGradient* mg, Geom::OptRect& box);
 
-  // Find bounding box
-  // Geom::OptRect findBoundingBox();
+    // Find bounding box
+    // Geom::OptRect findBoundingBox();
 
-  void split_row( unsigned i, unsigned n );
-  void split_column( unsigned j, unsigned n );
-  void split_row( unsigned i, double coord );
-  void split_column( unsigned j, double coord );
+    void split_row(unsigned i, unsigned n);
+    void split_column(unsigned j, unsigned n);
+    void split_row(unsigned i, double coord);
+    void split_column(unsigned j, double coord);
 };
 
 #endif /* !SEEN_SP_MESH_ARRAY_H */

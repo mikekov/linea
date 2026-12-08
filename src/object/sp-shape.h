@@ -17,6 +17,7 @@
  */
 
 #include <cstddef>
+#include <memory>
 #include <sigc++/connection.h>
 #include <2geom/forward.h>
 #include <2geom/pathvector.h>
@@ -24,38 +25,38 @@
 #include "sp-lpe-item.h"
 #include "sp-marker-loc.h"
 
-#include <memory>
-
 #define SP_SHAPE_WRITE_PATH (1 << 2)
 
 class SPDesktop;
 class SPMarker;
-namespace Inkscape { class DrawingItem; }
+namespace Inkscape {
+class DrawingItem;
+}
 
 /**
  * Base class for shapes, including <path> element
  */
 class SPShape : public SPLPEItem {
 public:
-	SPShape();
-	~SPShape() override;
+    SPShape();
+    ~SPShape() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    Geom::PathVector const *curve() const;
-    Geom::PathVector const *curveBeforeLPE() const;
-    Geom::PathVector const *curveForEdit() const;
+    const Geom::PathVector* curve() const;
+    const Geom::PathVector* curveBeforeLPE() const;
+    const Geom::PathVector* curveForEdit() const;
 
 public:
-    void setCurve(Geom::PathVector const *);
+    void setCurve(const Geom::PathVector*);
     void setCurve(Geom::PathVector);
-    void setCurveInsync(Geom::PathVector const *);
+    void setCurveInsync(const Geom::PathVector*);
     void setCurveInsync(Geom::PathVector);
-    void setCurveBeforeLPE(Geom::PathVector const *);
+    void setCurveBeforeLPE(const Geom::PathVector*);
     void setCurveBeforeLPE(Geom::PathVector);
     bool checkBrokenPathEffect();
-    bool prepareShapeForLPE(Geom::PathVector &&c);
-    int hasMarkers () const;
-    int numberOfMarkers (int type) const;
+    bool prepareShapeForLPE(Geom::PathVector&& c);
+    int hasMarkers() const;
+    int numberOfMarkers(int type) const;
 
     // bbox cache
     mutable bool bbox_geom_cache_is_valid = false;
@@ -67,41 +68,43 @@ public:
 
 protected:
     std::optional<Geom::PathVector> _curve_before_lpe;
-    std::shared_ptr<Geom::PathVector const> _curve;
+    std::shared_ptr<const Geom::PathVector> _curve;
 
 public:
-    SPMarker *_marker[SP_MARKER_LOC_QTY];
-    sigc::connection _release_connect [SP_MARKER_LOC_QTY];
-    sigc::connection _modified_connect [SP_MARKER_LOC_QTY];
+    SPMarker* _marker[SP_MARKER_LOC_QTY];
+    sigc::connection _release_connect[SP_MARKER_LOC_QTY];
+    sigc::connection _modified_connect[SP_MARKER_LOC_QTY];
 
-	void build(SPDocument *document, Inkscape::XML::Node *repr) override;
-	void release() override;
-	void update(SPCtx* ctx, unsigned int flags) override;
-	void modified(unsigned int flags) override;
+    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void release() override;
+    void update(SPCtx* ctx, unsigned int flags) override;
+    void modified(unsigned int flags) override;
 
-	void set(SPAttr key, char const* value) override;
-	Inkscape::XML::Node* write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, unsigned int flags) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                               unsigned int flags) override;
 
-	Geom::OptRect bbox(Geom::Affine const &transform, SPItem::BBoxType bboxtype) const override;
-    Geom::OptRect either_bbox(Geom::Affine const &transform, SPItem::BBoxType bboxtype, bool cache_is_valid,
-                              Geom::OptRect const &bbox_cache, Geom::Affine const &transform_cache) const;
+    Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype) const override;
+    Geom::OptRect either_bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype, bool cache_is_valid,
+                              const Geom::OptRect& bbox_cache, const Geom::Affine& transform_cache) const;
     void print(SPPrintContext* ctx) override;
     std::optional<Geom::PathVector> documentExactBounds() const override;
 
-	Inkscape::DrawingItem* show(Inkscape::Drawing &drawing, unsigned int key, unsigned int flags) override;
-	void hide(unsigned int key) override;
+    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    void hide(unsigned int key) override;
 
-	void snappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const override;
+    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                    const Inkscape::SnapPreferences* snapprefs) const override;
 
-	virtual void set_shape();
-	void update_patheffect(bool write) override;
+    virtual void set_shape();
+    void update_patheffect(bool write) override;
 
-    void set_marker(unsigned key, char const *value);
-    std::vector<std::tuple<SPMarkerLoc, SPMarker *, Geom::Affine>> get_markers() const;
+    void set_marker(unsigned key, const char* value);
+    std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> get_markers() const;
 };
 
-Geom::Affine sp_shape_marker_get_transform(Geom::Curve const & c1, Geom::Curve const & c2);
-Geom::Affine sp_shape_marker_get_transform_at_start(Geom::Curve const & c);
-Geom::Affine sp_shape_marker_get_transform_at_end(Geom::Curve const & c);
+Geom::Affine sp_shape_marker_get_transform(const Geom::Curve& c1, const Geom::Curve& c2);
+Geom::Affine sp_shape_marker_get_transform_at_start(const Geom::Curve& c);
+Geom::Affine sp_shape_marker_get_transform_at_end(const Geom::Curve& c);
 
 #endif // SEEN_SP_SHAPE_H

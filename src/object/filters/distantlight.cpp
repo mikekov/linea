@@ -16,28 +16,24 @@
 
 #include "distantlight.h"
 
-#include "attributes.h"  // for SPAttr
-#include "document.h"    // for SPDocument
-#include "xml/node.h"    // for Node
+#include "attributes.h" // for SPAttr
+#include "document.h"   // for SPDocument
+#include "xml/node.h"   // for Node
 
 namespace Inkscape::XML {
 struct Document;
 } // namespace Inkscape::XML
 
-
 SPFeDistantLight::SPFeDistantLight()
     : azimuth(0)
     , azimuth_set(false)
     , elevation(0)
-    , elevation_set(false)
-{
-}
+    , elevation_set(false) {}
 
 SPFeDistantLight::~SPFeDistantLight() = default;
 
-void SPFeDistantLight::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPObject::build(document, repr);
+void SPFeDistantLight::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPObject::build(document, repr);
 
     readAttr(SPAttr::AZIMUTH);
     readAttr(SPAttr::ELEVATION);
@@ -45,8 +41,7 @@ void SPFeDistantLight::build(SPDocument *document, Inkscape::XML::Node *repr)
     document->addResource("fedistantlight", this);
 }
 
-void SPFeDistantLight::release()
-{
+void SPFeDistantLight::release() {
     if (document) {
         document->removeResource("fedistantlight", this);
     }
@@ -54,11 +49,10 @@ void SPFeDistantLight::release()
     SPObject::release();
 }
 
-void SPFeDistantLight::set(SPAttr key, char const *value)
-{
-    auto read_float = [=] (float &var, float def = 0) -> bool {
+void SPFeDistantLight::set(SPAttr key, const char* value) {
+    auto read_float = [=](float& var, float def = 0) -> bool {
         if (value) {
-            char *end_ptr;
+            char* end_ptr;
             auto tmp = g_ascii_strtod(value, &end_ptr);
             if (end_ptr) {
                 var = tmp;
@@ -84,8 +78,7 @@ void SPFeDistantLight::set(SPAttr key, char const *value)
     }
 }
 
-Inkscape::XML::Node *SPFeDistantLight::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPFeDistantLight::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }

@@ -17,12 +17,11 @@
 #include "sp-filter.h"
 
 #include <cstring>
+#include <unordered_map>
 #include <utility>
 #include <vector>
-#include <unordered_map>
-
-#include <2geom/transforms.h>
 #include <glibmm.h>
+#include <2geom/transforms.h>
 
 #include "attributes.h"
 #include "bad-uri-exception.h"
@@ -30,30 +29,28 @@
 #include "display/nr-filter.h"
 #include "document.h"
 #include "filters/composite.h"
+#include "filters/slot-resolver.h"
 #include "filters/sp-filter-primitive.h"
 #include "sp-filter-reference.h"
 #include "uri.h"
-#include "filters/slot-resolver.h"
 #include "xml/href-attribute-helper.h"
 
 SPFilter::SPFilter()
     : filterUnits(SP_FILTER_UNITS_OBJECTBOUNDINGBOX)
     , filterUnits_set(false)
     , primitiveUnits(SP_FILTER_UNITS_USERSPACEONUSE)
-    , primitiveUnits_set(false)
-{
+    , primitiveUnits_set(false) {
     href = std::make_unique<SPFilterReference>(this);
 
     // Gets called when the filter is (re)attached to another filter.
-    href->changedSignal().connect([this] (SPObject *old_ref, SPObject *ref) {
+    href->changedSignal().connect([this](SPObject* old_ref, SPObject* ref) {
         if (old_ref) {
             modified_connection.disconnect();
         }
 
         if (is<SPFilter>(ref) && ref != this) {
-            modified_connection = ref->connectModified([this] (SPObject*, unsigned) {
-                requestModified(SP_OBJECT_MODIFIED_FLAG);
-            });
+            modified_connection =
+                ref->connectModified([this](SPObject*, unsigned) { requestModified(SP_OBJECT_MODIFIED_FLAG); });
         }
 
         requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -68,8 +65,7 @@ SPFilter::SPFilter()
 
 SPFilter::~SPFilter() = default;
 
-void SPFilter::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPFilter::build(SPDocument* document, Inkscape::XML::Node* repr) {
     // Read values of key attributes from XML nodes into object.
     readAttr(SPAttr::STYLE); // struct not derived from SPItem, we need to do this ourselves.
     readAttr(SPAttr::FILTERUNITS);
@@ -88,8 +84,7 @@ void SPFilter::build(SPDocument *document, Inkscape::XML::Node *repr)
     document->addResource("filter", this);
 }
 
-void SPFilter::release()
-{
+void SPFilter::release() {
     document->removeResource("filter", this);
 
     if (href) {
@@ -101,8 +96,7 @@ void SPFilter::release()
     SPObject::release();
 }
 
-void SPFilter::set(SPAttr key, char const *value)
-{
+void SPFilter::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::FILTERUNITS:
             if (value) {
@@ -160,7 +154,7 @@ void SPFilter::set(SPAttr key, char const *value)
             if (value) {
                 try {
                     href->attach(Inkscape::URI(value));
-                } catch (Inkscape::BadURIException const &e) {
+                } catch (const Inkscape::BadURIException& e) {
                     g_warning("%s", e.what());
                     href->detach();
                 }
@@ -178,19 +172,18 @@ void SPFilter::set(SPAttr key, char const *value)
 /**
  * Returns the number of references to the filter.
  */
-unsigned SPFilter::getRefCount()
-{
+unsigned SPFilter::getRefCount() {
     // NOTE: this is currently updated by sp_style_filter_ref_changed() in style.cpp
     return _refcount;
 }
 
-void SPFilter::update(SPCtx *ctx, unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPFilter::update(SPCtx* ctx, unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     ensure_slots();
 
-    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
+    if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
+                 SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         auto ictx = static_cast<SPItemCtx*>(ctx);
 
         // Do here since we know viewport (Bounding box case handled during rendering)
@@ -202,7 +195,7 @@ void SPFilter::update(SPCtx *ctx, unsigned flags)
     }
 
     // Update filter primitives in order to update filter primitive area
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (cflags || (c.uflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             c.updateDisplay(ctx, cflags);
         }
@@ -211,16 +204,15 @@ void SPFilter::update(SPCtx *ctx, unsigned flags)
     SPObject::update(ctx, flags);
 }
 
-void SPFilter::modified(unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPFilter::modified(unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     // We are not an LPE, do not update filter regions on load.
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG)) {
         update_filter_all_regions();
     }
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (cflags || (c.mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
             c.emitModified(cflags);
         }
@@ -231,16 +223,15 @@ void SPFilter::modified(unsigned flags)
     }
 }
 
-Inkscape::XML::Node *SPFilter::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPFilter::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
     // Original from sp-item-group.cpp
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = doc->createElement("svg:filter");
         }
 
-        std::vector<Inkscape::XML::Node *> l;
-        for (auto &child : children) {
+        std::vector<Inkscape::XML::Node*> l;
+        for (auto& child : children) {
             auto crepr = child.updateRepr(doc, nullptr, flags);
             if (crepr) {
                 l.push_back(crepr);
@@ -252,7 +243,7 @@ Inkscape::XML::Node *SPFilter::write(Inkscape::XML::Document *doc, Inkscape::XML
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto &child : children) {
+        for (auto& child : children) {
             child.updateRepr(flags);
         }
     }
@@ -327,15 +318,14 @@ Inkscape::XML::Node *SPFilter::write(Inkscape::XML::Document *doc, Inkscape::XML
  * Automatic region only updated if auto_region is false
  * and filterUnits is not UserSpaceOnUse
  */
-void SPFilter::update_filter_all_regions()
-{
+void SPFilter::update_filter_all_regions() {
     if (!auto_region || filterUnits == SP_FILTER_UNITS_USERSPACEONUSE) {
         return;
     }
 
     // Combine all items into one region for updating.
     Geom::OptRect opt_r;
-    for (auto &obj : hrefList) {
+    for (auto& obj : hrefList) {
         auto item = cast<SPItem>(obj);
         opt_r.unionWith(get_automatic_filter_region(item));
     }
@@ -350,8 +340,7 @@ void SPFilter::update_filter_all_regions()
  *
  * @param item - The item whose coords are used as the basis for the area.
  */
-void SPFilter::update_filter_region(SPItem *item)
-{
+void SPFilter::update_filter_region(SPItem* item) {
     if (!auto_region || filterUnits == SP_FILTER_UNITS_USERSPACEONUSE) {
         return; // No adjustment for dead box
     }
@@ -367,8 +356,7 @@ void SPFilter::update_filter_region(SPItem *item)
  *
  * @param item - The item whose coords are used as the basis for the area.
  */
-Geom::Rect SPFilter::get_automatic_filter_region(SPItem const *item) const
-{
+Geom::Rect SPFilter::get_automatic_filter_region(const SPItem* item) const {
     // Calling bbox instead of visualBound() avoids re-requesting filter regions
     Geom::OptRect v_box = item->bbox(Geom::identity(), SPItem::VISUAL_BBOX);
     Geom::OptRect g_box = item->bbox(Geom::identity(), SPItem::GEOMETRIC_BBOX);
@@ -382,7 +370,7 @@ Geom::Rect SPFilter::get_automatic_filter_region(SPItem const *item) const
     // visual boxes ourselves or find them cut off by renderers of all kinds.
     Geom::Rect inbox = *g_box;
     Geom::Rect outbox = *v_box;
-    for (auto &primitive_obj : children) {
+    for (auto& primitive_obj : children) {
         auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
         if (primitive) {
             // Update the region with the primitive's options
@@ -435,8 +423,7 @@ Geom::Rect SPFilter::get_automatic_filter_region(SPItem const *item) const
 /**
  * Set the filter region attributes from a bounding box
  */
-void SPFilter::set_filter_region(double x, double y, double width, double height)
-{
+void SPFilter::set_filter_region(double x, double y, double width, double height) {
     if (width != 0 && height != 0) {
         // TODO: set it in UserSpaceOnUse instead?
         auto repr = getRepr();
@@ -450,9 +437,8 @@ void SPFilter::set_filter_region(double x, double y, double width, double height
 /**
  * Check each filter primitive for conflicts with this object.
  */
-bool SPFilter::valid_for(SPObject const *obj) const
-{
-    for (auto &primitive_obj : children) {
+bool SPFilter::valid_for(const SPObject* obj) const {
+    for (auto& primitive_obj : children) {
         auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
         if (primitive && !primitive->valid_for(obj)) {
             return false;
@@ -461,12 +447,11 @@ bool SPFilter::valid_for(SPObject const *obj) const
     return true;
 }
 
-void SPFilter::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPFilter::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             f->show(v);
         }
     }
@@ -474,10 +459,9 @@ void SPFilter::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
     invalidate_slots();
 }
 
-void SPFilter::remove_child(Inkscape::XML::Node *child)
-{
+void SPFilter::remove_child(Inkscape::XML::Node* child) {
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             f->hide(v);
         }
     }
@@ -487,35 +471,31 @@ void SPFilter::remove_child(Inkscape::XML::Node *child)
     invalidate_slots();
 }
 
-void SPFilter::order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_repr, Inkscape::XML::Node *new_repr)
-{
+void SPFilter::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr, Inkscape::XML::Node* new_repr) {
     SPObject::order_changed(child, old_repr, new_repr);
     invalidate_slots();
 }
 
-void SPFilter::invalidate_slots()
-{
+void SPFilter::invalidate_slots() {
     if (!slots_valid) return;
     slots_valid = false;
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFilter::ensure_slots()
-{
+void SPFilter::ensure_slots() {
     if (slots_valid) return;
     slots_valid = true;
 
     SlotResolver resolver;
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto prim = cast<SPFilterPrimitive>(&c)) {
             prim->resolve_slots(resolver);
         }
     }
 }
 
-std::unique_ptr<Inkscape::Filters::Filter> SPFilter::build_renderer(Inkscape::DrawingItem *item)
-{
+std::unique_ptr<Inkscape::Filters::Filter> SPFilter::build_renderer(Inkscape::DrawingItem* item) {
     auto nr_filter = std::make_unique<Inkscape::Filters::Filter>(primitive_count());
 
     ensure_slots();
@@ -536,7 +516,7 @@ std::unique_ptr<Inkscape::Filters::Filter> SPFilter::build_renderer(Inkscape::Dr
     }
 
     nr_filter->clear_primitives();
-    for (auto &primitive_obj : children) {
+    for (auto& primitive_obj : children) {
         if (auto primitive = cast<SPFilterPrimitive>(&primitive_obj)) {
             nr_filter->add_primitive(primitive->build_renderer(item));
         }
@@ -545,11 +525,10 @@ std::unique_ptr<Inkscape::Filters::Filter> SPFilter::build_renderer(Inkscape::Dr
     return nr_filter;
 }
 
-int SPFilter::primitive_count() const
-{
+int SPFilter::primitive_count() const {
     int count = 0;
 
-    for (auto const &primitive_obj : children) {
+    for (const auto& primitive_obj : children) {
         if (is<SPFilterPrimitive>(&primitive_obj)) {
             count++;
         }
@@ -558,11 +537,10 @@ int SPFilter::primitive_count() const
     return count;
 }
 
-Glib::ustring SPFilter::get_new_result_name() const
-{
+Glib::ustring SPFilter::get_new_result_name() const {
     int largest = 0;
 
-    for (auto const &primitive_obj : children) {
+    for (const auto& primitive_obj : children) {
         if (is<SPFilterPrimitive>(&primitive_obj)) {
             auto repr = primitive_obj.getRepr();
             auto result = repr->attribute("result");
@@ -580,11 +558,10 @@ Glib::ustring SPFilter::get_new_result_name() const
     return "result" + Glib::Ascii::dtostr(largest + 1);
 }
 
-void SPFilter::show(Inkscape::DrawingItem *item)
-{
+void SPFilter::show(Inkscape::DrawingItem* item) {
     views.emplace_back(item);
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto f = cast<SPFilterPrimitive>(&c)) {
             f->show(item);
         }
@@ -593,13 +570,12 @@ void SPFilter::show(Inkscape::DrawingItem *item)
     item->setFilterRenderer(build_renderer(item));
 }
 
-void SPFilter::hide(Inkscape::DrawingItem *item)
-{
+void SPFilter::hide(Inkscape::DrawingItem* item) {
     auto it = std::find(views.begin(), views.end(), item);
     assert(it != views.end());
     views.erase(it);
 
-    for (auto &c : children) {
+    for (auto& c : children) {
         if (auto f = cast<SPFilterPrimitive>(&c)) {
             f->hide(item);
         }

@@ -12,27 +12,24 @@
 #ifndef SP_FECOMPOSITE_H_SEEN
 #define SP_FECOMPOSITE_H_SEEN
 
-#include "sp-filter-primitive.h"
 #include "display/nr-filter-types.h"
+#include "sp-filter-primitive.h"
 
-enum FeCompositeOperator
-{
+enum FeCompositeOperator {
     // Default value is 'over', but let's distinguish specifying the
     // default and implicitly using the default
     COMPOSITE_DEFAULT,
-    COMPOSITE_OVER,              /* Source Over */
-    COMPOSITE_IN,                /* Source In   */
-    COMPOSITE_OUT,               /* Source Out  */
-    COMPOSITE_ATOP,              /* Source Atop */
+    COMPOSITE_OVER, /* Source Over */
+    COMPOSITE_IN,   /* Source In   */
+    COMPOSITE_OUT,  /* Source Out  */
+    COMPOSITE_ATOP, /* Source Atop */
     COMPOSITE_XOR,
-    COMPOSITE_ARITHMETIC,        /* Not a fundamental PorterDuff operator, nor Cairo */
-    COMPOSITE_LIGHTER,           /* Plus, Add (Not a fundamental PorterDuff operator  */
-    COMPOSITE_ENDOPERATOR        /* Cairo Saturate is not included in CSS */
+    COMPOSITE_ARITHMETIC, /* Not a fundamental PorterDuff operator, nor Cairo */
+    COMPOSITE_LIGHTER,    /* Plus, Add (Not a fundamental PorterDuff operator  */
+    COMPOSITE_ENDOPERATOR /* Cairo Saturate is not included in CSS */
 };
 
-class SPFeComposite final
-    : public SPFilterPrimitive
-{
+class SPFeComposite final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
@@ -40,12 +37,12 @@ public:
     int get_in2() const { return in2_slot; }
 
 protected:
-    void build(SPDocument *doc, Inkscape::XML::Node *repr) override;
-    void set(SPAttr key, char const *value) override;
-    Inkscape::XML::Node *write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, guint flags) override;
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void set(SPAttr key, const char* value) override;
+    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) override;
 
-    void resolve_slots(SlotResolver &) override;
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem *item) const override;
+    void resolve_slots(SlotResolver&) override;
+    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
 
 private:
     FeCompositeOperator composite_operator = COMPOSITE_DEFAULT;

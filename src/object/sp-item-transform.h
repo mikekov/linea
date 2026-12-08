@@ -14,8 +14,13 @@
 
 class SPItem;
 
-Geom::Affine get_scale_transform_for_uniform_stroke (Geom::Rect const &bbox_visual, double stroke_x, double stroke_y, bool transform_stroke, bool preserve, double x0, double y0, double x1, double y1);
-Geom::Affine get_scale_transform_for_variable_stroke (Geom::Rect const &bbox_visual, Geom::Rect const &bbox_geom, bool transform_stroke, bool preserve, double x0, double y0, double x1, double y1);
-Geom::Rect get_visual_bbox (Geom::OptRect const &initial_geom_bbox, Geom::Affine const &abs_affine, double const initial_strokewidth, bool const transform_stroke);
+Geom::Affine get_scale_transform_for_uniform_stroke(const Geom::Rect& bbox_visual, double stroke_x, double stroke_y,
+                                                    bool transform_stroke, bool preserve, double x0, double y0,
+                                                    double x1, double y1);
+Geom::Affine get_scale_transform_for_variable_stroke(const Geom::Rect& bbox_visual, const Geom::Rect& bbox_geom,
+                                                     bool transform_stroke, bool preserve, double x0, double y0,
+                                                     double x1, double y1);
+Geom::Rect get_visual_bbox(const Geom::OptRect& initial_geom_bbox, const Geom::Affine& abs_affine,
+                           const double initial_strokewidth, const bool transform_stroke);
 
 #endif // SEEN_SP_ITEM_TRANSFORM_H

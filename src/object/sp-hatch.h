@@ -21,9 +21,9 @@
 #include <sigc++/connection.h>
 
 #include "object-view.h"
-#include "svg/svg-length.h"
-#include "svg/svg-angle.h"
 #include "sp-paint-server.h"
+#include "svg/svg-angle.h"
+#include "svg/svg-length.h"
 #include "uri-references.h"
 
 class SPHatchReference;
@@ -33,30 +33,25 @@ class SPItem;
 namespace Inkscape {
 class Drawing;
 class DrawingPattern;
-namespace XML { class Node; }
+namespace XML {
+class Node;
+}
 } // namespace Inkscape
 
-class SPHatchReference : public Inkscape::URIReference
-{
+class SPHatchReference : public Inkscape::URIReference {
 public:
-    SPHatchReference(SPHatch *obj);
-    SPHatch *getObject() const;
+    SPHatchReference(SPHatch* obj);
+    SPHatch* getObject() const;
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 };
 
-class SPHatch final : public SPPaintServer
-{
+class SPHatch final : public SPPaintServer {
 public:
-    enum class HatchUnits
-    {
-        UserSpaceOnUse,
-        ObjectBoundingBox
-    };
+    enum class HatchUnits { UserSpaceOnUse, ObjectBoundingBox };
 
-    struct RenderInfo
-    {
+    struct RenderInfo {
         Geom::Affine child_transform;
         Geom::Affine pattern_to_user_transform;
         Geom::Rect tile_rect;
@@ -83,30 +78,30 @@ public:
     HatchUnits hatchUnits() const;
     HatchUnits hatchContentUnits() const;
     Geom::Affine hatchTransform() const;
-    SPHatch const *rootHatch() const;
-    SPHatch *rootHatch() { return const_cast<SPHatch *>(std::as_const(*this).rootHatch()); }
+    const SPHatch* rootHatch() const;
+    SPHatch* rootHatch() { return const_cast<SPHatch*>(std::as_const(*this).rootHatch()); }
     Geom::Affine get_this_transform() const;
 
-    std::vector<SPHatchPath *> hatchPaths();
-    std::vector<SPHatchPath const *> hatchPaths() const;
+    std::vector<SPHatchPath*> hatchPaths();
+    std::vector<const SPHatchPath*> hatchPaths() const;
 
-    SPHatch *clone_if_necessary(SPItem *item, char const *property);
-    void transform_multiply(Geom::Affine const &postmul, bool set);
+    SPHatch* clone_if_necessary(SPItem* item, const char* property);
+    void transform_multiply(const Geom::Affine& postmul, bool set);
 
     bool isValid() const override;
 
-    Inkscape::DrawingPattern *show(Inkscape::Drawing &drawing, unsigned key, Geom::OptRect const &bbox) override;
+    Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
     void hide(unsigned key) override;
 
     RenderInfo calculateRenderInfo(unsigned key) const;
     Geom::Interval bounds() const;
-    void setBBox(unsigned int key, Geom::OptRect const &bbox) override;
+    void setBBox(unsigned int key, const Geom::OptRect& bbox) override;
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void release() override;
     void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void set(SPAttr key, char const *value) override;
+    void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
 
@@ -114,26 +109,26 @@ private:
     using View = ObjectView<Inkscape::DrawingPattern>;
     std::vector<View> views;
 
-    static bool _hasHatchPatchChildren(SPHatch const *hatch);
+    static bool _hasHatchPatchChildren(const SPHatch* hatch);
 
-    void _updateView(View &view);
-    RenderInfo _calculateRenderInfo(View const &view) const;
-    Geom::OptInterval _calculateStripExtents(Geom::OptRect const &bbox) const;
+    void _updateView(View& view);
+    RenderInfo _calculateRenderInfo(const View& view) const;
+    Geom::OptInterval _calculateStripExtents(const Geom::OptRect& bbox) const;
 
     /**
      * Count how many times hatch is used by the styles of o and its descendants
-    */
-    int _countHrefs(SPObject *o) const;
+     */
+    int _countHrefs(SPObject* o) const;
 
     /**
      * Gets called when the hatch is reattached to another <hatch>
      */
-    void _onRefChanged(SPObject *old_ref, SPObject *ref);
+    void _onRefChanged(SPObject* old_ref, SPObject* ref);
 
     /**
      * Gets called when the referenced <hatch> is changed
      */
-    void _onRefModified(SPObject *ref, unsigned flags);
+    void _onRefModified(SPObject* ref, unsigned flags);
 
     // patternUnits and patternContentUnits attribute
     std::optional<HatchUnits> _hatch_units;

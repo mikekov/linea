@@ -16,16 +16,16 @@
 
 #include "sp-glyph.h"
 
-#include "attributes.h"        // for SPAttr
-#include "object/sp-object.h"  // for SP_OBJECT_MODIFIED_FLAG, SPObject, SPC...
-#include "xml/document.h"      // for Document
-#include "xml/node.h"          // for Node
+#include "attributes.h"       // for SPAttr
+#include "object/sp-object.h" // for SP_OBJECT_MODIFIED_FLAG, SPObject, SPC...
+#include "xml/document.h"     // for Document
+#include "xml/node.h"         // for Node
 
 class SPDocument;
 
 SPGlyph::SPGlyph()
-    : SPObject() 
-//TODO: correct these values:
+    : SPObject()
+    // TODO: correct these values:
     , d(nullptr)
     , orientation(GLYPH_ORIENTATION_BOTH)
     , arabic_form(GLYPH_ARABIC_FORM_INITIAL)
@@ -33,12 +33,9 @@ SPGlyph::SPGlyph()
     , horiz_adv_x(0)
     , vert_origin_x(0)
     , vert_origin_y(0)
-    , vert_adv_y(0)
-{
-}
+    , vert_adv_y(0) {}
 
-void SPGlyph::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPGlyph::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::UNICODE);
@@ -57,43 +54,42 @@ void SPGlyph::release() {
     SPObject::release();
 }
 
-static glyphArabicForm sp_glyph_read_arabic_form(gchar const *value){
+static glyphArabicForm sp_glyph_read_arabic_form(const gchar* value) {
     if (!value) {
-    	return GLYPH_ARABIC_FORM_INITIAL; //TODO: verify which is the default default (for me, the spec is not clear)
+        return GLYPH_ARABIC_FORM_INITIAL; // TODO: verify which is the default default (for me, the spec is not clear)
     }
-    
-    switch(value[0]){
+
+    switch (value[0]) {
         case 'i':
             if (strncmp(value, "initial", 7) == 0) {
-            	return GLYPH_ARABIC_FORM_INITIAL;
+                return GLYPH_ARABIC_FORM_INITIAL;
             }
-            
+
             if (strncmp(value, "isolated", 8) == 0) {
-            	return GLYPH_ARABIC_FORM_ISOLATED;
+                return GLYPH_ARABIC_FORM_ISOLATED;
             }
             break;
         case 'm':
             if (strncmp(value, "medial", 6) == 0) {
-            	return GLYPH_ARABIC_FORM_MEDIAL;
+                return GLYPH_ARABIC_FORM_MEDIAL;
             }
             break;
         case 't':
             if (strncmp(value, "terminal", 8) == 0) {
-            	return GLYPH_ARABIC_FORM_TERMINAL;
+                return GLYPH_ARABIC_FORM_TERMINAL;
             }
             break;
     }
-    
-    return GLYPH_ARABIC_FORM_INITIAL; //TODO: VERIFY DEFAULT!
+
+    return GLYPH_ARABIC_FORM_INITIAL; // TODO: VERIFY DEFAULT!
 }
 
-static glyphOrientation sp_glyph_read_orientation(gchar const *value)
-{
+static glyphOrientation sp_glyph_read_orientation(const gchar* value) {
     if (!value) {
-    	return GLYPH_ORIENTATION_BOTH;
+        return GLYPH_ORIENTATION_BOTH;
     }
-    
-    switch(value[0]){
+
+    switch (value[0]) {
         case 'h':
             return GLYPH_ORIENTATION_HORIZONTAL;
             break;
@@ -101,119 +97,107 @@ static glyphOrientation sp_glyph_read_orientation(gchar const *value)
             return GLYPH_ORIENTATION_VERTICAL;
             break;
     }
-    
-//ERROR? TODO: VERIFY PROPER ERROR HANDLING
+
+    // ERROR? TODO: VERIFY PROPER ERROR HANDLING
     return GLYPH_ORIENTATION_BOTH;
 }
 
-void SPGlyph::set(SPAttr key, const gchar *value)
-{
+void SPGlyph::set(SPAttr key, const gchar* value) {
     switch (key) {
-        case SPAttr::UNICODE:
-        {
+        case SPAttr::UNICODE: {
             this->unicode.clear();
-            
+
             if (value) {
-            	this->unicode.append(value);
+                this->unicode.append(value);
             }
-            
+
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::GLYPH_NAME:
-        {
+        case SPAttr::GLYPH_NAME: {
             this->glyph_name.clear();
-            
+
             if (value) {
-            	this->glyph_name.append(value);
+                this->glyph_name.append(value);
             }
-            
+
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::D:
-        {
+        case SPAttr::D: {
             if (this->d) {
-            	g_free(this->d);
+                g_free(this->d);
             }
-            
+
             this->d = g_strdup(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::ORIENTATION:
-        {
+        case SPAttr::ORIENTATION: {
             glyphOrientation orient = sp_glyph_read_orientation(value);
-            
-            if (this->orientation != orient){
+
+            if (this->orientation != orient) {
                 this->orientation = orient;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::ARABIC_FORM:
-        {
+        case SPAttr::ARABIC_FORM: {
             glyphArabicForm form = sp_glyph_read_arabic_form(value);
-            
-            if (this->arabic_form != form){
+
+            if (this->arabic_form != form) {
                 this->arabic_form = form;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::LANG:
-        {
+        case SPAttr::LANG: {
             if (this->lang) {
-            	g_free(this->lang);
+                g_free(this->lang);
             }
-            
+
             this->lang = g_strdup(value);
             this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
-        case SPAttr::HORIZ_ADV_X:
-        {
+        case SPAttr::HORIZ_ADV_X: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
-            
-            if (number != this->horiz_adv_x){
+
+            if (number != this->horiz_adv_x) {
                 this->horiz_adv_x = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ORIGIN_X:
-        {
+        case SPAttr::VERT_ORIGIN_X: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
-            
-            if (number != this->vert_origin_x){
+
+            if (number != this->vert_origin_x) {
                 this->vert_origin_x = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ORIGIN_Y:
-        {
+        case SPAttr::VERT_ORIGIN_Y: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
-            
-            if (number != this->vert_origin_y){
+
+            if (number != this->vert_origin_y) {
                 this->vert_origin_y = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        case SPAttr::VERT_ADV_Y:
-        {
+        case SPAttr::VERT_ADV_Y: {
             double number = value ? g_ascii_strtod(value, nullptr) : 0;
-            
-            if (number != this->vert_adv_y){
+
+            if (number != this->vert_adv_y) {
                 this->vert_adv_y = number;
                 this->requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
             break;
         }
-        default:
-        {
-        	SPObject::set(key, value);
+        default: {
+            SPObject::set(key, value);
             break;
         }
     }
@@ -222,8 +206,7 @@ void SPGlyph::set(SPAttr key, const gchar *value)
 /**
  * Receives update notifications.
  */
-void SPGlyph::update(SPCtx *ctx, guint flags)
-{
+void SPGlyph::update(SPCtx* ctx, guint flags) {
     if (flags & SP_OBJECT_MODIFIED_FLAG) {
         /* do something to trigger redisplay, updates? */
         this->readAttr(SPAttr::UNICODE);
@@ -241,10 +224,9 @@ void SPGlyph::update(SPCtx *ctx, guint flags)
     SPObject::update(ctx, flags);
 }
 
-#define COPY_ATTR(rd,rs,key) (rd)->setAttribute((key), rs->attribute(key));
+#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key));
 
-Inkscape::XML::Node* SPGlyph::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPGlyph::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:glyph");
     }

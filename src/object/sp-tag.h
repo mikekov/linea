@@ -23,17 +23,17 @@ public:
     ~SPTag() override = default;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void build(SPDocument * doc, Inkscape::XML::Node *repr) override;
-    //virtual void release();
+    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    // virtual void release();
     void set(SPAttr key, const gchar* value) override;
-    void update(SPCtx * ctx, unsigned flags) override;
+    void update(SPCtx* ctx, unsigned flags) override;
 
     Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) override;
 
     bool expanded() const { return _expanded; }
     void setExpanded(bool isexpanded);
 
-    void moveTo(SPObject *target, gboolean intoafter);
+    void moveTo(SPObject* target, gboolean intoafter);
 
 private:
     bool _expanded;

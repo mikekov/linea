@@ -13,10 +13,12 @@
  */
 
 #include "sp-script.h"
+
 #include "attributes.h"
 
-SPScript::SPScript() : SPObject() {
-	this->xlinkhref = nullptr;
+SPScript::SPScript()
+    : SPObject() {
+    this->xlinkhref = nullptr;
 }
 
 SPScript::~SPScript() = default;
@@ -24,7 +26,7 @@ SPScript::~SPScript() = default;
 void SPScript::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     SPObject::build(doc, repr);
 
-    //Read values of key attributes from XML nodes into object.
+    // Read values of key attributes from XML nodes into object.
     this->readAttr(SPAttr::XLINK_HREF);
 
     doc->addResource("script", this);
@@ -45,30 +47,26 @@ void SPScript::release() {
     SPObject::release();
 }
 
-void SPScript::update(SPCtx* /*ctx*/, unsigned int /*flags*/) {
-}
+void SPScript::update(SPCtx* /*ctx*/, unsigned int /*flags*/) {}
 
-
-void SPScript::modified(unsigned int /*flags*/) {
-}
-
+void SPScript::modified(unsigned int /*flags*/) {}
 
 void SPScript::set(SPAttr key, const gchar* value) {
     switch (key) {
-	case SPAttr::XLINK_HREF:
+        case SPAttr::XLINK_HREF:
             if (this->xlinkhref) {
-            	g_free(this->xlinkhref);
+                g_free(this->xlinkhref);
             }
 
             this->xlinkhref = g_strdup(value);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
-	default:
+        default:
             SPObject::set(key, value);
             break;
     }
 }
 
 Inkscape::XML::Node* SPScript::write(Inkscape::XML::Document* /*doc*/, Inkscape::XML::Node* repr, guint /*flags*/) {
-	return repr;
+    return repr;
 }

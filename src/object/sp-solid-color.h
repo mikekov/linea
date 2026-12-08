@@ -18,22 +18,20 @@ typedef struct _cairo cairo_t;
 typedef struct _cairo_pattern cairo_pattern_t;
 
 /** Gradient SolidColor. */
-class SPSolidColor final
-    : public SPPaintServer
-{
+class SPSolidColor final : public SPPaintServer {
 public:
     SPSolidColor();
     ~SPSolidColor() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
     PaintServerType getPaintType() const override { return PaintServerType::SOLID_COLOR; }
-    Inkscape::Colors::Color const getSolidColor() const override;
+    const Inkscape::Colors::Color getSolidColor() const override;
 
-    void update(SPCtx *ctx, guint flags) override;
+    void update(SPCtx* ctx, guint flags) override;
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-    void set(SPAttr key, char const* value) override;
+    void set(SPAttr key, const char* value) override;
     Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
 };
 

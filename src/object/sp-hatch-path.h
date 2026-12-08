@@ -16,17 +16,17 @@
 #ifndef SEEN_SP_HATCH_PATH_H
 #define SEEN_SP_HATCH_PATH_H
 
-#include <vector>
 #include <cstddef>
 #include <optional>
+#include <vector>
 #include <glibmm/ustring.h>
 #include <sigc++/connection.h>
 #include <2geom/generic-interval.h>
 #include <2geom/pathvector.h>
 
-#include "svg/svg-length.h"
-#include "object/sp-object.h"
 #include "display/drawing-item-ptr.h"
+#include "object/sp-object.h"
+#include "svg/svg-length.h"
 
 namespace Inkscape {
 
@@ -36,8 +36,7 @@ class DrawingItem;
 
 } // namespace Inkscape
 
-class SPHatchPath final : public SPObject
-{
+class SPHatchPath final : public SPObject {
 public:
     SPHatchPath();
     ~SPHatchPath() override;
@@ -47,10 +46,10 @@ public:
 
     bool isValid() const;
 
-    Inkscape::DrawingItem *show(Inkscape::Drawing &drawing, unsigned int key, Geom::OptInterval extents);
+    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, Geom::OptInterval extents);
     void hide(unsigned int key);
 
-    void setStripExtents(unsigned int key, Geom::OptInterval const &extents);
+    void setStripExtents(unsigned int key, const Geom::OptInterval& extents);
     Geom::Interval bounds() const;
 
     Geom::PathVector calculateRenderCurve(unsigned key) const;
@@ -62,20 +61,19 @@ protected:
     void update(SPCtx* ctx, unsigned int flags) override;
 
 private:
-    struct View
-    {
+    struct View {
         DrawingItemPtr<Inkscape::DrawingShape> drawingitem;
         Geom::OptInterval extents;
         unsigned key;
-        View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, Geom::OptInterval const &extents, unsigned key);
+        View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, const Geom::OptInterval& extents, unsigned key);
     };
     std::vector<View> views;
 
     gdouble _repeatLength() const;
-    void _updateView(View &view);
-    Geom::PathVector _calculateRenderCurve(View const &view) const;
+    void _updateView(View& view);
+    Geom::PathVector _calculateRenderCurve(const View& view) const;
 
-    void _readHatchPathVector(char const *str, Geom::PathVector &pathv, bool &continous_join);
+    void _readHatchPathVector(const char* str, Geom::PathVector& pathv, bool& continous_join);
 
     std::optional<Geom::PathVector> _curve;
     bool _continuous = false;

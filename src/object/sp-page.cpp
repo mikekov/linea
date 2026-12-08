@@ -11,31 +11,27 @@
  */
 
 #include "sp-page.h"
-#include "page-manager.h"
 
 #include <glibmm/i18n.h>
 
 #include "attributes.h"
-#include "document.h"
-
 #include "display/control/canvas-page.h"
+#include "document.h"
 #include "object/object-set.h"
+#include "page-manager.h"
 #include "util/units.h"
 
 SPPage::SPPage()
-    : SPObject()
-{
+    : SPObject() {
     _canvas_item = new Inkscape::CanvasPage();
 }
 
-SPPage::~SPPage()
-{
+SPPage::~SPPage() {
     delete _canvas_item;
     _canvas_item = nullptr;
 }
 
-void SPPage::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPPage::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
 
     // SVG 2.0 Attributes
@@ -51,8 +47,7 @@ void SPPage::build(SPDocument *document, Inkscape::XML::Node *repr)
     document->addResource("page", this);
 }
 
-void SPPage::release()
-{
+void SPPage::release() {
     if (this->document) {
         // Unregister ourselves
         hidePage();
@@ -62,8 +57,7 @@ void SPPage::release()
     SPObject::release();
 }
 
-void SPPage::set(SPAttr key, const gchar *value)
-{
+void SPPage::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::VIEWBOX:
             set_viewBox(value);
@@ -85,30 +79,25 @@ void SPPage::set(SPAttr key, const gchar *value)
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPage::position_changed(SPObject *prev)
-{
+void SPPage::position_changed(SPObject* prev) {
     document->getPageManager().reorderPages();
 }
 
 /**
  * Update the percentage values of the svg boxes
  */
-void SPPage::update_relatives()
-{
+void SPPage::update_relatives() {
     if (viewBox_set) {
         auto rect = getRect();
-        if (this->margin)
-            this->margin.update(12, 6, rect.width(), rect.height());
-        if (this->bleed)
-            this->bleed.update(12, 6, rect.width(), rect.height());
+        if (this->margin) this->margin.update(12, 6, rect.width(), rect.height());
+        if (this->bleed) this->bleed.update(12, 6, rect.width(), rect.height());
     }
 }
 
 /**
  * Returns true if the only aspect to this page is its size
  */
-bool SPPage::isBarePage() const
-{
+bool SPPage::isBarePage() const {
     if (margin || bleed) {
         return false;
     }
@@ -118,44 +107,38 @@ bool SPPage::isBarePage() const
 /**
  * Gets the rectangle in document units
  */
-Geom::Rect SPPage::getRect() const
-{
+Geom::Rect SPPage::getRect() const {
     return viewBox;
 }
 
 /**
  * Get the rectangle of the page, in desktop units
  */
-Geom::Rect SPPage::getDesktopRect() const
-{
+Geom::Rect SPPage::getDesktopRect() const {
     return getDocumentRect() * document->doc2dt();
 }
 
 /**
  * Get document rect, minus the margin amounts.
  */
-Geom::Rect SPPage::getDocumentMargin() const
-{
+Geom::Rect SPPage::getDocumentMargin() const {
     auto rect = getRect();
     rect.setTop(rect.top() + margin.top().computed);
     rect.setLeft(rect.left() + margin.left().computed);
     rect.setBottom(rect.bottom() - margin.bottom().computed);
     rect.setRight(rect.right() - margin.right().computed);
-    if (rect.hasZeroArea())
-        return getDocumentRect(); // Cancel!
+    if (rect.hasZeroArea()) return getDocumentRect(); // Cancel!
     return rect * document->getDocumentScale();
 }
 
-Geom::Rect SPPage::getDesktopMargin() const
-{
+Geom::Rect SPPage::getDesktopMargin() const {
     return getDocumentMargin() * document->doc2dt();
 }
 
 /**
  * Get page rect enlarged by bleed amounts
  */
-Geom::Rect SPPage::getBleed() const
-{
+Geom::Rect SPPage::getBleed() const {
     auto rect = getRect();
     rect.setTop(rect.top() - bleed.top().computed);
     rect.setLeft(rect.left() - bleed.left().computed);
@@ -171,21 +154,18 @@ Geom::Rect SPPage::getBleed() const
 /**
  * Get document rect, plus the bleed amounts.
  */
-Geom::Rect SPPage::getDocumentBleed() const
-{
+Geom::Rect SPPage::getDocumentBleed() const {
     return getBleed() * document->getDocumentScale();
 }
 
-Geom::Rect SPPage::getDesktopBleed() const
-{
+Geom::Rect SPPage::getDesktopBleed() const {
     return getDocumentBleed() * document->doc2dt();
 }
 
 /**
  * Get the rectangle of the page, scaled to the document.
  */
-Geom::Rect SPPage::getDocumentRect() const
-{
+Geom::Rect SPPage::getDocumentRect() const {
     return getRect() * document->getDocumentScale();
 }
 
@@ -193,8 +173,7 @@ Geom::Rect SPPage::getDocumentRect() const
  * Like getDesktopRect but returns a slightly shrunken rectangle
  * so interactions don't confuse the border with the object.
  */
-Geom::Rect SPPage::getSensitiveRect() const
-{
+Geom::Rect SPPage::getSensitiveRect() const {
     auto rect = getDesktopRect();
     rect.expandBy(-0.1);
     return rect;
@@ -203,8 +182,7 @@ Geom::Rect SPPage::getSensitiveRect() const
 /**
  * Set the page rectangle in its native units.
  */
-void SPPage::setRect(Geom::Rect rect)
-{
+void SPPage::setRect(Geom::Rect rect) {
     viewBox = rect;
 
     // always clear size label, toolbar is responsible for putting it back if needed.
@@ -220,8 +198,7 @@ void SPPage::setRect(Geom::Rect rect)
 /**
  * Set the page rectangle in document coordinates.
  */
-void SPPage::setDocumentRect(Geom::Rect rect, bool add_margins)
-{
+void SPPage::setDocumentRect(Geom::Rect rect, bool add_margins) {
     rect *= document->getDocumentScale().inverse();
     if (add_margins) {
         // Add margins to rectangle.
@@ -236,8 +213,7 @@ void SPPage::setDocumentRect(Geom::Rect rect, bool add_margins)
 /**
  * Set the page rectangle in desktop coordinates.
  */
-void SPPage::setDesktopRect(Geom::Rect rect)
-{
+void SPPage::setDesktopRect(Geom::Rect rect) {
     setDocumentRect(rect * document->dt2doc());
 }
 
@@ -249,8 +225,7 @@ void SPPage::setDesktopRect(Geom::Rect rect)
  * @param width The desired width in document/desktop units.
  * @param height The desired height in document/desktop units.
  */
-void SPPage::setSize(double width, double height)
-{
+void SPPage::setSize(double width, double height) {
     auto rect = getDocumentRect();
     rect.setMax(rect.corner(0) + Geom::Point(width, height));
     setDocumentRect(rect);
@@ -259,8 +234,7 @@ void SPPage::setSize(double width, double height)
 /**
  * Set the page's margin
  */
-void SPPage::setMargin(const std::string &value)
-{
+void SPPage::setMargin(const std::string& value) {
     this->margin.fromString(value, document->getDisplayUnit()->abbr, document->getDocumentScale());
     this->updateRepr();
 }
@@ -268,8 +242,7 @@ void SPPage::setMargin(const std::string &value)
 /**
  * Set the page's bleed
  */
-void SPPage::setBleed(const std::string &value)
-{
+void SPPage::setBleed(const std::string& value) {
     this->bleed.fromString(value, document->getDisplayUnit()->abbr, document->getDocumentScale());
     this->updateRepr();
 }
@@ -277,16 +250,14 @@ void SPPage::setBleed(const std::string &value)
 /**
  * Get the margin side of the box.
  */
-double SPPage::getMarginSide(int side)
-{
+double SPPage::getMarginSide(int side) {
     return this->margin.get((BoxSide)side);
 }
 
 /**
  * Set the margin at this side of the box in user units.
  */
-void SPPage::setMarginSide(int side, double value, bool confine)
-{
+void SPPage::setMarginSide(int side, double value, bool confine) {
     if (confine && !margin) {
         this->margin.set(value, value, value, value);
     } else {
@@ -297,8 +268,7 @@ void SPPage::setMarginSide(int side, double value, bool confine)
 /**
  * Set the margin at this side in display units.
  */
-void SPPage::setMarginSide(int side, const std::string &value, bool confine)
-{
+void SPPage::setMarginSide(int side, const std::string& value, bool confine) {
     auto scale = document->getDocumentScale();
     auto unit = document->getDisplayUnit()->abbr;
     if (confine && !margin) {
@@ -309,31 +279,25 @@ void SPPage::setMarginSide(int side, const std::string &value, bool confine)
     this->updateRepr();
 }
 
-std::string SPPage::getMarginLabel() const
-{
-    if (!margin || margin.isZero())
-        return "";
+std::string SPPage::getMarginLabel() const {
+    if (!margin || margin.isZero()) return "";
     auto scale = document->getDocumentScale();
     auto unit = document->getDisplayUnit()->abbr;
     return margin.toString(unit, scale, 2);
 }
 
-std::string SPPage::getBleedLabel() const
-{
-    if (!bleed || bleed.isZero())
-        return "";
+std::string SPPage::getBleedLabel() const {
+    if (!bleed || bleed.isZero()) return "";
     auto scale = document->getDocumentScale();
     auto unit = document->getDisplayUnit()->abbr;
     return bleed.toString(unit, scale, 2);
 }
 
-double SPPage::getBleedSide(int side)
-{
+double SPPage::getBleedSide(int side) {
     return this->bleed.get((BoxSide)side);
 }
 
-void SPPage::setBleedSide(int side, double value)
-{
+void SPPage::setBleedSide(int side, double value) {
     this->bleed.set((BoxSide)side, value, false);
     this->updateRepr();
 }
@@ -349,9 +313,9 @@ void SPPage::setBleedSide(int side, double value)
  * @param in_bleed - Use the bleed box instead of the page box
  * @param in_layers - Should layers be traversed to find items (default: true)
  */
-std::vector<SPItem *> SPPage::getExclusiveItems(bool hidden, bool in_bleed, bool in_layers) const
-{
-    return document->getItemsInBox(0, in_bleed ? getDocumentBleed() : getDocumentRect(), hidden, true, true, false, in_layers);
+std::vector<SPItem*> SPPage::getExclusiveItems(bool hidden, bool in_bleed, bool in_layers) const {
+    return document->getItemsInBox(0, in_bleed ? getDocumentBleed() : getDocumentRect(), hidden, true, true, false,
+                                   in_layers);
 }
 
 /**
@@ -361,9 +325,9 @@ std::vector<SPItem *> SPPage::getExclusiveItems(bool hidden, bool in_bleed, bool
  * @param in_bleed - Use the bleed box instead of the page box
  * @param in_layers - Should layers be traversed to find items (default: true)
  */
-std::vector<SPItem *> SPPage::getOverlappingItems(bool hidden, bool in_bleed, bool in_layers) const
-{
-    return document->getItemsPartiallyInBox(0, in_bleed ? getDocumentBleed() : getDocumentRect(), hidden, true, true, false, in_layers);
+std::vector<SPItem*> SPPage::getOverlappingItems(bool hidden, bool in_bleed, bool in_layers) const {
+    return document->getItemsPartiallyInBox(0, in_bleed ? getDocumentBleed() : getDocumentRect(), hidden, true, true,
+                                            false, in_layers);
 }
 
 /**
@@ -375,17 +339,14 @@ std::vector<SPItem *> SPPage::getOverlappingItems(bool hidden, bool in_bleed, bo
  * @param groups - If true, groups will be tested as a whole object instead of one
  *                 object at a time.
  */
-bool SPPage::itemOnPage(SPItem const *item, bool contains, bool groups) const
-{
+bool SPPage::itemOnPage(const SPItem* item, bool contains, bool groups) const {
     if (!item) return false;
 
     if (!groups && is<SPGroup>(item)) {
-        return std::any_of(item->children.begin(),
-                   item->children.end(),
-                   [this](auto const &obj) {
-                       auto const *as_item = cast<SPItem>(&obj);
-                       return as_item && itemOnPage(as_item);
-                   });
+        return std::any_of(item->children.begin(), item->children.end(), [this](const auto& obj) {
+            const auto* as_item = cast<SPItem>(&obj);
+            return as_item && itemOnPage(as_item);
+        });
     }
     if (auto box = item->desktopGeometricBounds()) {
         if (contains) {
@@ -399,8 +360,7 @@ bool SPPage::itemOnPage(SPItem const *item, bool contains, bool groups) const
 /**
  * Returns true if this page is the same as the viewport.
  */
-bool SPPage::isViewportPage() const
-{
+bool SPPage::isViewportPage() const {
     auto rect = document->preferredBounds();
     return _can_be_viewport && getDocumentRect().corner(0).floor() == rect->corner(0).floor();
 }
@@ -408,8 +368,7 @@ bool SPPage::isViewportPage() const
 /**
  * Shows the page in the given canvas item group.
  */
-void SPPage::showPage(Inkscape::CanvasItemGroup *fg, Inkscape::CanvasItemGroup *bg)
-{
+void SPPage::showPage(Inkscape::CanvasItemGroup* fg, Inkscape::CanvasItemGroup* bg) {
     _canvas_item->add(getDesktopRect(), fg, bg);
     setDefaultAttributes();
     // The final steps are completed in an update cycle
@@ -419,8 +378,7 @@ void SPPage::showPage(Inkscape::CanvasItemGroup *fg, Inkscape::CanvasItemGroup *
 /**
  * Sets the default attributes from the namedview.
  */
-bool SPPage::setDefaultAttributes()
-{
+bool SPPage::setDefaultAttributes() {
     if (document->getPageManager().setDefaultAttributes(_canvas_item)) {
         this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         return true;
@@ -431,8 +389,7 @@ bool SPPage::setDefaultAttributes()
 /**
  * Set the selected high-light for this page.
  */
-void SPPage::setSelected(bool sel)
-{
+void SPPage::setSelected(bool sel) {
     // _canvas_item may be gone when called during page destruction.
     if (!_canvas_item || _canvas_item->is_selected == sel) {
         return;
@@ -444,8 +401,7 @@ void SPPage::setSelected(bool sel)
 /**
  * Returns the page number (order of pages) starting at 1
  */
-int SPPage::getPageIndex() const
-{
+int SPPage::getPageIndex() const {
     return document->getPageManager().getPageIndex(this);
 }
 
@@ -457,12 +413,11 @@ int SPPage::getPageIndex() const
  *
  * @returns true if page has been moved.
  */
-bool SPPage::setPageIndex(int index, bool swap_page)
-{
+bool SPPage::setPageIndex(int index, bool swap_page) {
     int current = getPageIndex();
 
     if (current != index) {
-        auto &page_manager = document->getPageManager();
+        auto& page_manager = document->getPageManager();
 
         // The page we're going to be shifting to
         auto sibling = page_manager.getPage(index);
@@ -505,8 +460,7 @@ bool SPPage::setPageIndex(int index, bool swap_page)
  * @param translate - The positional translation to apply.
  * @param with_objects - Flag to request that connected objects also move.
  */
-void SPPage::movePage(Geom::Affine translate, bool with_objects)
-{
+void SPPage::movePage(Geom::Affine translate, bool with_objects) {
     if (translate.isTranslation()) {
         if (with_objects) {
             // Move each item that is overlapping this page too
@@ -522,13 +476,12 @@ void SPPage::movePage(Geom::Affine translate, bool with_objects)
  * @param translate - The movement to be applied
  * @param objects - a vector of SPItems to move
  */
-void SPPage::moveItems(Geom::Affine translate, std::vector<SPItem *> const &items)
-{
+void SPPage::moveItems(Geom::Affine translate, const std::vector<SPItem*>& items) {
     if (items.empty()) {
         return;
     }
     Inkscape::ObjectSet set(items[0]->document);
-    for (auto &item : items) {
+    for (auto& item : items) {
         if (item->isLocked()) {
             continue;
         }
@@ -543,8 +496,7 @@ void SPPage::moveItems(Geom::Affine translate, std::vector<SPItem *> const &item
  * @param other - The other page to swap with
  * @param with_objects - Should the page objects move too.
  */
-void SPPage::swapPage(SPPage *other, bool with_objects)
-{
+void SPPage::swapPage(SPPage* other, bool with_objects) {
     // Flip direction so we know which page will be the viewport
     if (other->isViewportPage()) {
         other->swapPage(this, with_objects);
@@ -554,8 +506,7 @@ void SPPage::swapPage(SPPage *other, bool with_objects)
     // Swapping with the viewport page must be handled gracefully.
     if (this->isViewportPage()) {
         auto other_rect = other->getDesktopRect();
-        auto new_rect = Geom::Rect(Geom::Point(0, 0),
-            Geom::Point(other_rect.width(), other_rect.height()));
+        auto new_rect = Geom::Rect(Geom::Point(0, 0), Geom::Point(other_rect.width(), other_rect.height()));
         this->document->fitToRect(new_rect, false);
     }
 
@@ -573,23 +524,22 @@ void SPPage::swapPage(SPPage *other, bool with_objects)
     other->_can_be_viewport = true;
 }
 
-void SPPage::update(SPCtx * /*ctx*/, unsigned int /*flags*/)
-{
+void SPPage::update(SPCtx* /*ctx*/, unsigned int /*flags*/) {
     // This is manual because this is not an SPItem, but it's own visual identity.
     auto lbl = label();
-    char *alt = nullptr;
+    char* alt = nullptr;
     if (document->getPageManager().showDefaultLabel()) {
         alt = g_strdup_printf("%d", getPagePosition());
     }
-    _canvas_item->update(getDesktopRect(), getDesktopMargin(), getDesktopBleed(), lbl ? lbl : alt, false, document->yaxisdown());
+    _canvas_item->update(getDesktopRect(), getDesktopMargin(), getDesktopBleed(), lbl ? lbl : alt, false,
+                         document->yaxisdown());
     g_free(alt);
 }
 
 /**
  * Write out the page's data into its xml structure.
  */
-Inkscape::XML::Node *SPPage::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags)
-{
+Inkscape::XML::Node* SPPage::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:view");
     }
@@ -602,23 +552,20 @@ Inkscape::XML::Node *SPPage::write(Inkscape::XML::Document *xml_doc, Inkscape::X
     return SPObject::write(xml_doc, repr, flags);
 }
 
-void SPPage::setSizeLabel(std::string label)
-{
+void SPPage::setSizeLabel(std::string label) {
     _size_label = label;
     // This is needed to update the xml
     this->updateRepr();
 }
 
-std::string SPPage::getDefaultLabel() const
-{
-    gchar *format = g_strdup_printf(_("Page %d"), getPagePosition());
+std::string SPPage::getDefaultLabel() const {
+    gchar* format = g_strdup_printf(_("Page %d"), getPagePosition());
     auto ret = std::string(format);
     g_free(format);
     return ret;
 }
 
-std::string SPPage::getLabel() const
-{
+std::string SPPage::getLabel() const {
     auto ret = label();
     if (!ret) {
         return getDefaultLabel();
@@ -626,8 +573,7 @@ std::string SPPage::getLabel() const
     return std::string(ret);
 }
 
-std::string SPPage::getSizeLabel() const
-{
+std::string SPPage::getSizeLabel() const {
     return _size_label;
 }
 
@@ -642,13 +588,12 @@ const char* SPPage::displayName() const {
 /**
  * Copy non-size attributes from the given page.
  */
-void SPPage::copyFrom(SPPage *page)
-{
+void SPPage::copyFrom(SPPage* page) {
     _size_label = page->_size_label;
-    if (auto const &margin_box = page->getMarginBox()) {
+    if (const auto& margin_box = page->getMarginBox()) {
         margin.read(margin_box.write(), document->getDocumentScale());
     }
-    if (auto const &bleed_box = page->getBleedBox()) {
+    if (const auto& bleed_box = page->getBleedBox()) {
         bleed.read(bleed_box.write(), document->getDocumentScale());
     }
     updateRepr();

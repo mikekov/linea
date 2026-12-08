@@ -13,15 +13,15 @@
 
 #include "dropshadow.h"
 
-#include <2geom/transforms.h>                    // for Translate
 #include <cstring>
+#include <2geom/transforms.h> // for Translate
 
-#include "attributes.h"                          // for SPAttr
-#include "display/nr-filter-dropshadow.h"        // for FilterDropShadow (to be created)
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
-#include "util/numeric/converters.h"             // for read_number
-#include "colors/color.h"                        // for Colors::Color
+#include "attributes.h"                         // for SPAttr
+#include "colors/color.h"                       // for Colors::Color
+#include "display/nr-filter-dropshadow.h"       // for FilterDropShadow (to be created)
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
+#include "util/numeric/converters.h"            // for read_number
 
 class SPDocument;
 
@@ -35,8 +35,7 @@ class Node;
 } // namespace XML
 } // namespace Inkscape
 
-void SPFeDropShadow::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPFeDropShadow::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::DX);
@@ -46,9 +45,8 @@ void SPFeDropShadow::build(SPDocument *document, Inkscape::XML::Node *repr)
     readAttr(SPAttr::FLOOD_OPACITY);
 }
 
-void SPFeDropShadow::set(SPAttr key, char const *value)
-{
-    switch(key) {
+void SPFeDropShadow::set(SPAttr key, const char* value) {
+    switch (key) {
         case SPAttr::DX: {
             double read_num = value ? Inkscape::Util::read_number(value) : 2.0;
             if (read_num != dx) {
@@ -92,8 +90,7 @@ void SPFeDropShadow::set(SPAttr key, char const *value)
     }
 }
 
-Geom::Rect SPFeDropShadow::calculate_region(Geom::Rect const &region) const
-{
+Geom::Rect SPFeDropShadow::calculate_region(const Geom::Rect& region) const {
     Geom::Rect expanded_region = region;
 
     // Expand region to accommodate offset and blur
@@ -109,8 +106,7 @@ Geom::Rect SPFeDropShadow::calculate_region(Geom::Rect const &region) const
     return expanded_region;
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDropShadow::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDropShadow::build_renderer(Inkscape::DrawingItem*) const {
     auto dropshadow = std::make_unique<Inkscape::Filters::FilterDropShadow>();
     build_renderer_common(dropshadow.get());
 
@@ -118,7 +114,7 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDropShadow::build_render
     dropshadow->set_dy(dy);
     dropshadow->set_stdDeviation(stdDeviation);
     dropshadow->set_flood_color(flood_color ? flood_color->toRGBA(flood_opacity) : 0x000000ff);
-    dropshadow->set_flood_opacity(1.0);  // Opacity is already included in the color
+    dropshadow->set_flood_opacity(1.0); // Opacity is already included in the color
 
     return std::move(dropshadow);
 }

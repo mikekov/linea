@@ -24,14 +24,15 @@
  */
 
 #include "sp-string.h"
+
 #include "style.h"
 
 /*#####################################################
 #  SPSTRING
 #####################################################*/
 
-SPString::SPString() : SPObject() {
-
+SPString::SPString()
+    : SPObject() {
     // This is dangerous but strings shouldn't have style.
     // delete (style);
     // style = nullptr;
@@ -39,8 +40,7 @@ SPString::SPString() : SPObject() {
 
 SPString::~SPString() = default;
 
-void SPString::build(SPDocument *doc, Inkscape::XML::Node *repr) {
-
+void SPString::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     read_content();
 
     SPObject::build(doc, repr);
@@ -50,13 +50,11 @@ void SPString::release() {
     SPObject::release();
 }
 
-
 void SPString::read_content() {
-
     string.clear();
 
-    //XML Tree being used directly here while it shouldn't be.
-    gchar const *xml_string = getRepr()->content();
+    // XML Tree being used directly here while it shouldn't be.
+    const gchar* xml_string = getRepr()->content();
 
     // std::cout << ">" << (xml_string?xml_string:"Null") << "<" << std::endl;
 
@@ -76,25 +74,25 @@ void SPString::read_content() {
     //  See algorithms described in svg 1.1 section 10.15
 
     bool collapse_space = true;
-    bool collapse_line  = true;
-    bool is_css         = false;
+    bool collapse_line = true;
+    bool is_css = false;
 
     // Strings don't have style, check parent for style
-    if( parent && parent->style ) {
-        if( parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRE     ||
+    if (parent && parent->style) {
+        if (parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRE ||
             parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PREWRAP ||
-            parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRELINE  ) {
+            parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRELINE) {
             collapse_line = false;
         }
-        if( parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRE     ||
-            parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PREWRAP ) {
+        if (parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PRE ||
+            parent->style->white_space.computed == SP_CSS_WHITE_SPACE_PREWRAP) {
             collapse_space = false;
         }
-        if( parent->style->white_space.computed != SP_CSS_WHITE_SPACE_NORMAL ) {
+        if (parent->style->white_space.computed != SP_CSS_WHITE_SPACE_NORMAL) {
             is_css = true; // If white-space not normal, we assume white-space is set.
         }
     }
-    if( !is_css ) {
+    if (!is_css) {
         // SVG 2: Use 'xml:space' only if 'white-space' not 'normal'.
         if (xml_space.value == SP_XML_SPACE_PRESERVE) {
             collapse_space = false;
@@ -102,8 +100,7 @@ void SPString::read_content() {
     }
 
     bool white_space = false;
-    for ( ; *xml_string ; xml_string = g_utf8_next_char(xml_string) ) {
-
+    for (; *xml_string; xml_string = g_utf8_next_char(xml_string)) {
         gunichar c = g_utf8_get_char(xml_string);
         switch (c) {
             case 0xd: // Carriage return
@@ -113,32 +110,32 @@ void SPString::read_content() {
                 continue;
                 break;
             case 0xa: // Line feed
-                if( collapse_line ) {
-                    if( !is_css && collapse_space ) continue; // xml:space == 'default' strips LFs.
-                    white_space = true;        // Convert to space and collapse
+                if (collapse_line) {
+                    if (!is_css && collapse_space) continue; // xml:space == 'default' strips LFs.
+                    white_space = true;                      // Convert to space and collapse
                 } else {
-                    string += c;       // Preserve line feed
+                    string += c; // Preserve line feed
                     continue;
                 }
                 break;
             case '\t': // Tab
-                if( collapse_space ) {
-                    white_space = true;        // Convert to space and collapse
+                if (collapse_space) {
+                    white_space = true; // Convert to space and collapse
                 } else {
-                    string += c;       // Preserve tab
+                    string += c; // Preserve tab
                     continue;
                 }
                 break;
             case ' ': // Space
-                if( collapse_space ) {
-                    white_space = true;        // Collapse white space
+                if (collapse_space) {
+                    white_space = true; // Collapse white space
                 } else {
-                    string += c;       // Preserve space
+                    string += c; // Preserve space
                     continue;
                 }
                 break;
             default:
-                if( white_space && (!string.empty() || (getPrev() != nullptr))) {
+                if (white_space && (!string.empty() || (getPrev() != nullptr))) {
                     string += ' ';
                 }
                 string += c;
@@ -148,7 +145,8 @@ void SPString::read_content() {
     } // End loop
 
     // Insert white space at end if more text follows
-    if (white_space && getRepr()->next() != nullptr) { // can't use SPObject::getNext() when the SPObject tree is still being built
+    if (white_space && getRepr()->next() != nullptr) { // can't use SPObject::getNext() when the SPObject tree is still
+                                                       // being built
         string += ' ';
     }
 
@@ -156,10 +154,10 @@ void SPString::read_content() {
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPString::update(SPCtx * /*ctx*/, unsigned /*flags*/) {
-
+void SPString::update(SPCtx* /*ctx*/, unsigned /*flags*/) {
     // if (flags & (SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_MODIFIED_FLAG)) {
     //     /* Parent style or we ourselves changed, so recalculate */
-    //     flags &= ~SP_OBJECT_USER_MODIFIED_FLAG_B; // won't be "just a transformation" anymore, we're going to recompute "x" and "y" attributes
+    //     flags &= ~SP_OBJECT_USER_MODIFIED_FLAG_B; // won't be "just a transformation" anymore, we're going to
+    //     recompute "x" and "y" attributes
     // }
 }

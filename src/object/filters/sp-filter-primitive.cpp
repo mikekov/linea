@@ -14,17 +14,17 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "sp-filter-primitive.h"
+
 #include <cstring>
 
-#include "sp-filter-primitive.h"
 #include "attributes.h"
 #include "display/nr-filter-primitive.h"
-#include "style.h"
 #include "slot-resolver.h"
+#include "style.h"
 #include "util/optstr.h"
 
-SPFilterPrimitive::SPFilterPrimitive()
-{
+SPFilterPrimitive::SPFilterPrimitive() {
     // We must keep track if a value is set or not, if not set then the region defaults to 0%, 0%,
     // 100%, 100% ("x", "y", "width", "height") of the -> filter <- region. If set then
     // percentages are in terms of bounding box or viewbox, depending on value of "primitiveUnits"
@@ -38,8 +38,7 @@ SPFilterPrimitive::SPFilterPrimitive()
 
 SPFilterPrimitive::~SPFilterPrimitive() = default;
 
-void SPFilterPrimitive::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void SPFilterPrimitive::build(SPDocument* document, Inkscape::XML::Node* repr) {
     readAttr(SPAttr::STYLE); // struct not derived from SPItem, we need to do this ourselves.
     readAttr(SPAttr::IN_);
     readAttr(SPAttr::RESULT);
@@ -51,13 +50,11 @@ void SPFilterPrimitive::build(SPDocument *document, Inkscape::XML::Node *repr)
     SPObject::build(document, repr);
 }
 
-void SPFilterPrimitive::release()
-{
+void SPFilterPrimitive::release() {
     SPObject::release();
 }
 
-void SPFilterPrimitive::set(SPAttr key, char const *value)
-{
+void SPFilterPrimitive::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::IN_:
             if (Inkscape::Util::assign(in_name, value)) {
@@ -93,21 +90,17 @@ void SPFilterPrimitive::set(SPAttr key, char const *value)
     }
 }
 
-void SPFilterPrimitive::update(SPCtx *ctx, unsigned flags)
-{
-    auto ictx = static_cast<SPItemCtx const*>(ctx);
+void SPFilterPrimitive::update(SPCtx* ctx, unsigned flags) {
+    auto ictx = static_cast<const SPItemCtx*>(ctx);
 
     // Do here since we know viewport (Bounding box case handled during rendering)
     if (auto parent_filter = cast<SPFilter>(parent);
-        parent_filter &&
-        parent_filter->primitiveUnits == SP_FILTER_UNITS_USERSPACEONUSE)
-    {
+        parent_filter && parent_filter->primitiveUnits == SP_FILTER_UNITS_USERSPACEONUSE) {
         calcDimsFromParentViewport(ictx, true);
     }
 }
 
-Inkscape::XML::Node *SPFilterPrimitive::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPFilterPrimitive::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }
@@ -121,24 +114,21 @@ Inkscape::XML::Node *SPFilterPrimitive::write(Inkscape::XML::Document *doc, Inks
     return repr;
 }
 
-void SPFilterPrimitive::invalidate_parent_slots()
-{
+void SPFilterPrimitive::invalidate_parent_slots() {
     if (auto filter = cast<SPFilter>(parent)) {
         filter->invalidate_slots();
     }
 }
 
-void SPFilterPrimitive::resolve_slots(SlotResolver &resolver)
-{
+void SPFilterPrimitive::resolve_slots(SlotResolver& resolver) {
     in_slot = resolver.read(in_name);
     out_slot = resolver.write(out_name);
 }
 
 // Common initialization for filter primitives
-void SPFilterPrimitive::build_renderer_common(Inkscape::Filters::FilterPrimitive *primitive) const
-{
+void SPFilterPrimitive::build_renderer_common(Inkscape::Filters::FilterPrimitive* primitive) const {
     g_assert(primitive);
-    
+
     primitive->set_input(in_slot);
     primitive->set_output(out_slot);
 
@@ -154,7 +144,6 @@ void SPFilterPrimitive::build_renderer_common(Inkscape::Filters::FilterPrimitive
  *
  * @param current_region The original shape's region or previous primitive's calculate_region output.
  */
-Geom::Rect SPFilterPrimitive::calculate_region(Geom::Rect const &region) const
-{
+Geom::Rect SPFilterPrimitive::calculate_region(const Geom::Rect& region) const {
     return region; // No change.
 }

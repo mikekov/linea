@@ -16,17 +16,16 @@
 
 #include "specularlighting.h"
 
-#include "attributes.h"                          // for SPAttr
-#include "distantlight.h"                        // for SPFeDistantLight
-#include "pointlight.h"                          // for SPFePointLight
-#include "spotlight.h"                           // for SPFeSpotLight
-#include "strneq.h"                              // for strneq
-
-#include "display/nr-filter-specularlighting.h"  // for FilterSpecularLighting
-#include "display/nr-light-types.h"              // for SpotLightData, Light...
-#include "object/filters/sp-filter-primitive.h"  // for SPFilterPrimitive
-#include "object/sp-object.h"                    // for SP_OBJECT_MODIFIED_FLAG
-#include "xml/node.h"                            // for Node
+#include "attributes.h"                         // for SPAttr
+#include "display/nr-filter-specularlighting.h" // for FilterSpecularLighting
+#include "display/nr-light-types.h"             // for SpotLightData, Light...
+#include "distantlight.h"                       // for SPFeDistantLight
+#include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
+#include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
+#include "pointlight.h"                         // for SPFePointLight
+#include "spotlight.h"                          // for SPFeSpotLight
+#include "strneq.h"                             // for strneq
+#include "xml/node.h"                           // for Node
 
 class SPDocument;
 
@@ -40,9 +39,8 @@ class Document;
 } // namespace XML
 } // namespace Inkscape
 
-void SPFeSpecularLighting::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
-	SPFilterPrimitive::build(document, repr);
+void SPFeSpecularLighting::build(SPDocument* document, Inkscape::XML::Node* repr) {
+    SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::SURFACESCALE);
     readAttr(SPAttr::SPECULARCONSTANT);
@@ -51,12 +49,11 @@ void SPFeSpecularLighting::build(SPDocument *document, Inkscape::XML::Node *repr
     readAttr(SPAttr::LIGHTING_COLOR);
 }
 
-void SPFeSpecularLighting::set(SPAttr key, char const *value)
-{
+void SPFeSpecularLighting::set(SPAttr key, const char* value) {
     // TODO test forbidden values
     switch (key) {
         case SPAttr::SURFACESCALE: {
-            char *end_ptr = nullptr;
+            char* end_ptr = nullptr;
             if (value) {
                 surfaceScale = g_ascii_strtod(value, &end_ptr);
                 if (end_ptr) {
@@ -74,7 +71,7 @@ void SPFeSpecularLighting::set(SPAttr key, char const *value)
             break;
         }
         case SPAttr::SPECULARCONSTANT: {
-            char *end_ptr = nullptr;
+            char* end_ptr = nullptr;
             if (value) {
                 specularConstant = g_ascii_strtod(value, &end_ptr);
                 if (end_ptr && specularConstant >= 0) {
@@ -92,7 +89,7 @@ void SPFeSpecularLighting::set(SPAttr key, char const *value)
             break;
         }
         case SPAttr::SPECULAREXPONENT: {
-            char *end_ptr = nullptr;
+            char* end_ptr = nullptr;
             if (value) {
                 specularExponent = g_ascii_strtod(value, &end_ptr);
                 if (specularExponent >= 1 && specularExponent <= 128) {
@@ -101,7 +98,7 @@ void SPFeSpecularLighting::set(SPAttr key, char const *value)
                     end_ptr = nullptr;
                     g_warning("this: specularExponent should be a number in range [1, 128] ... defaulting to 1");
                 }
-            } 
+            }
             if (!value || !end_ptr) {
                 specularExponent = 1;
                 specularExponent_set = FALSE;
@@ -120,14 +117,13 @@ void SPFeSpecularLighting::set(SPAttr key, char const *value)
             break;
         }
         default:
-        	SPFilterPrimitive::set(key, value);
+            SPFilterPrimitive::set(key, value);
             break;
     }
 }
 
-void SPFeSpecularLighting::modified(unsigned flags)
-{
-    auto const cflags = cascade_flags(flags);
+void SPFeSpecularLighting::modified(unsigned flags) {
+    const auto cflags = cascade_flags(flags);
 
     for (auto c : childList(true)) {
         if (cflags || (c->mflags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG))) {
@@ -137,13 +133,13 @@ void SPFeSpecularLighting::modified(unsigned flags)
     }
 }
 
-Inkscape::XML::Node *SPFeSpecularLighting::write(Inkscape::XML::Document *doc, Inkscape::XML::Node *repr, unsigned flags)
-{
+Inkscape::XML::Node* SPFeSpecularLighting::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr,
+                                                 unsigned flags) {
     /* TODO: Don't just clone, but create a new repr node and write all
      * relevant values _and children_ into it */
     if (!repr) {
         repr = getRepr()->duplicate(doc);
-        //repr = doc->createElement("svg:feSpecularLighting");
+        // repr = doc->createElement("svg:feSpecularLighting");
     }
 
     if (surfaceScale_set) {
@@ -159,7 +155,7 @@ Inkscape::XML::Node *SPFeSpecularLighting::write(Inkscape::XML::Document *doc, I
     }
 
     // TODO kernelUnits
-    
+
     if (lighting_color) {
         repr->setAttributeOrRemoveIfEmpty("lighting-color", lighting_color->toString());
     }
@@ -168,26 +164,23 @@ Inkscape::XML::Node *SPFeSpecularLighting::write(Inkscape::XML::Document *doc, I
     return repr;
 }
 
-void SPFeSpecularLighting::child_added(Inkscape::XML::Node *child, Inkscape::XML::Node *ref)
-{
+void SPFeSpecularLighting::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     SPFilterPrimitive::child_added(child, ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeSpecularLighting::remove_child(Inkscape::XML::Node *child)
-{
+void SPFeSpecularLighting::remove_child(Inkscape::XML::Node* child) {
     SPFilterPrimitive::remove_child(child);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeSpecularLighting::order_changed(Inkscape::XML::Node *child, Inkscape::XML::Node *old_ref, Inkscape::XML::Node *new_ref)
-{
+void SPFeSpecularLighting::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref,
+                                         Inkscape::XML::Node* new_ref) {
     SPFilterPrimitive::order_changed(child, old_ref, new_ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeSpecularLighting::build_renderer(Inkscape::DrawingItem*) const
-{
+std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeSpecularLighting::build_renderer(Inkscape::DrawingItem*) const {
     auto specularlighting = std::make_unique<Inkscape::Filters::FilterSpecularLighting>();
     build_renderer_common(specularlighting.get());
 
