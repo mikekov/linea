@@ -546,7 +546,7 @@ HSL srgb_to_okhsl(RGB rgb)
 
 	float C = sqrtf(lab.a * lab.a + lab.b * lab.b);
 	if (C <= ACHROMATIC_CHROMA) {
-		return {0, 0, lab.L};
+		return {0, 0, toe(lab.L)};
 	}
 
 	float a_ = lab.a / C;
@@ -647,7 +647,7 @@ HSV srgb_to_okhsv(RGB rgb)
 
 	float C = sqrtf(lab.a * lab.a + lab.b * lab.b);
 	if (C <= ACHROMATIC_CHROMA) {
-		return {0, 0, lab.L};
+		return {0, 0, toe(lab.L)};
 	}
 
 	float a_ = lab.a / C;
