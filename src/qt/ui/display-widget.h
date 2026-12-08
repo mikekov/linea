@@ -42,6 +42,7 @@ private:
     void onColorChanged(const Inkscape::Colors::Color& color, PageProperties::Color element);
     void onCheckToggled(bool checked, PageProperties::Check element);
     void onUnitChanged(const Inkscape::Util::Unit* unit, PageProperties::Units element);
+    void onCanvasThemeChanged(PageProperties::Theme theme);
 
     void updateDisplayUnitUi(SPNamedView* nv);
 

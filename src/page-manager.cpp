@@ -10,42 +10,42 @@
 #include "page-manager.h"
 
 #include <glibmm/i18n.h>
+
 #include "attributes.h"
 #include "colors/manager.h"
 #include "desktop.h"
+#include "display/canvas-themes.h"
 #include "display/control/canvas-page.h"
 #include "document.h"
 #include "extension/template.h"
 #include "object/object-set.h"
-#include "object/sp-item.h"
 #include "object/sp-defs.h"
 #include "object/sp-guide.h"
+#include "object/sp-item.h"
 #include "object/sp-namedview.h"
 #include "object/sp-page.h"
 #include "object/sp-root.h"
 #include "preferences.h"
 #include "selection-chemistry.h"
-#include "util/parse-int-range.h"
 #include "util/numeric/converters.h"
+#include "util/parse-int-range.h"
 #include "util/units.h"
 
 namespace Inkscape {
 
-bool PageManager::move_objects()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+bool PageManager::move_objects() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     return prefs->getBool("/tools/pages/move_objects", true);
 }
 
-PageManager::PageManager(SPDocument *document)
+PageManager::PageManager(SPDocument* document)
     : border_show(true)
     , border_on_top(true)
     , shadow_show(true)
     , background_color{CanvasPage::DEFAULT_BACKGROUND_COLOR}
     , margin_color{CanvasPage::DEFAULT_MARGIN_COLOR}
     , bleed_color{CanvasPage::DEFAULT_BLEED_COLOR}
-    , border_color{CanvasPage::DEFAULT_BORDER_COLOR}
-{
+    , border_color{CanvasPage::DEFAULT_BORDER_COLOR} {
     _document = document;
 
     // We use resource signals to avoid adding pages which are not built yet (have no id)
@@ -67,18 +67,14 @@ PageManager::PageManager(SPDocument *document)
         }
     });
     // Watch the document for modifications, so that if its NamedView "origin-correction" attr changes, we pick it up
-    _doc_modified_conn = _document->connectModified([this](unsigned int) {
-        checkOriginChanged();
-    });
+    _doc_modified_conn = _document->connectModified([this](unsigned int) { checkOriginChanged(); });
 }
 
-PageManager::~PageManager()
-{
+PageManager::~PageManager() {
     deactivate();
 }
 
-void PageManager::deactivate()
-{
+void PageManager::deactivate() {
     _pages.clear();
     _selected_page = nullptr;
     _document = nullptr;
@@ -87,8 +83,7 @@ void PageManager::deactivate()
 /**
  * Add a page to this manager, called from namedview parent.
  */
-void PageManager::addPage(SPPage *page)
-{
+void PageManager::addPage(SPPage* page) {
     g_assert(page->document == _document);
     if (std::find(_pages.begin(), _pages.end(), page) != _pages.end()) {
         // Refuse to double add pages to list.
@@ -103,10 +98,9 @@ void PageManager::addPage(SPPage *page)
 /**
  * Remove a page from this manager
  */
-void PageManager::removePage(Inkscape::XML::Node *child)
-{
+void PageManager::removePage(Inkscape::XML::Node* child) {
     for (unsigned i = 0; i < _pages.size(); i++) {
-        SPPage *page = _pages[i];
+        SPPage* page = _pages[i];
         if (page->getRepr() == child) {
             _pages.erase(_pages.begin() + i);
 
@@ -140,10 +134,9 @@ void PageManager::removePage(Inkscape::XML::Node *child)
  * Reorder pages within the internal list to keep it up to date by tracking
  * their order in the object tree.
  */
-void PageManager::reorderPages()
-{
+void PageManager::reorderPages() {
     bool changes = false;
-    std::sort(_pages.begin(), _pages.end(), [this, &changes](SPPage *first, SPPage *second) {
+    std::sort(_pages.begin(), _pages.end(), [this, &changes](SPPage* first, SPPage* second) {
         auto ret = sp_repr_compare_position_bool(first->getRepr(), second->getRepr());
         changes |= ret;
         return ret;
@@ -157,8 +150,7 @@ void PageManager::reorderPages()
  * Enables multi page support by turning the document viewBox into
  * the first page. Ensures that there is a selected page.
  */
-void PageManager::enablePages()
-{
+void PageManager::enablePages() {
     if (!hasPages()) {
         _selected_page = newDocumentPage(*_document->preferredBounds(), true);
     } else if (!_selected_page) {
@@ -171,8 +163,7 @@ void PageManager::enablePages()
  * the size of the viewBox if no pages exist, or the size
  * of the selected page.
  */
-SPPage *PageManager::newPage()
-{
+SPPage* PageManager::newPage() {
     enablePages();
     auto rect = _selected_page->getRect();
     auto new_page = newPage(rect.width(), rect.height());
@@ -183,8 +174,7 @@ SPPage *PageManager::newPage()
 /**
  * Add a new page of the given width and height.
  */
-SPPage *PageManager::newPage(double width, double height)
-{
+SPPage* PageManager::newPage(double width, double height) {
     auto loc = nextPageLocation();
     return newPage(Geom::Rect::from_xywh(loc, Geom::Point(width, height)));
 }
@@ -192,12 +182,11 @@ SPPage *PageManager::newPage(double width, double height)
 /**
  * Return the location of the next created page.
  */
-Geom::Point PageManager::nextPageLocation() const
-{
+Geom::Point PageManager::nextPageLocation() const {
     // Get a new location for the page.
     double top = 0.0;
     double left = 0.0;
-    for (auto &page : _pages) {
+    for (auto& page : _pages) {
         auto rect = page->getRect();
         if (rect.right() > left) {
             left = rect.right() + 10;
@@ -209,8 +198,7 @@ Geom::Point PageManager::nextPageLocation() const
 /**
  * Add a new page with the given rectangle.
  */
-SPPage *PageManager::newPage(Geom::Rect rect, bool first_page)
-{
+SPPage* PageManager::newPage(Geom::Rect rect, bool first_page) {
     // This turns on pages support, which will make two pages if none exist yet.
     // The first is the ViewBox page, and the second is made below as the "second"
     if (!hasPages() && !first_page) {
@@ -233,8 +221,7 @@ SPPage *PageManager::newPage(Geom::Rect rect, bool first_page)
 /**
  * Create a new page, resizing the rectangle from desktop coordinates.
  */
-SPPage *PageManager::newDesktopPage(Geom::Rect rect, bool first_page)
-{
+SPPage* PageManager::newDesktopPage(Geom::Rect rect, bool first_page) {
     rect *= _document->dt2doc();
     return newDocumentPage(rect, first_page);
 }
@@ -242,8 +229,7 @@ SPPage *PageManager::newDesktopPage(Geom::Rect rect, bool first_page)
 /**
  * Create a new page, using document coordinates.
  */
-SPPage *PageManager::newDocumentPage(Geom::Rect rect, bool first_page)
-{
+SPPage* PageManager::newDocumentPage(Geom::Rect rect, bool first_page) {
     return newPage(rect * _document->getDocumentScale().inverse(), first_page);
 }
 
@@ -253,16 +239,15 @@ SPPage *PageManager::newDocumentPage(Geom::Rect rect, bool first_page)
  * @param page - The page to be deleted.
  * @param content - Also remove the svg objects that are inside the page.
  */
-void PageManager::deletePage(SPPage *page, bool content)
-{
+void PageManager::deletePage(SPPage* page, bool content) {
     if (page) {
         if (content) {
-            auto const exclusive_items = page->getExclusiveItems();
+            const auto exclusive_items = page->getExclusiveItems();
 
             ObjectSet items_to_delete{_document};
             items_to_delete.add(exclusive_items.begin(), exclusive_items.end());
 
-            for (auto *item : page->getOverlappingItems()) {
+            for (auto* item : page->getOverlappingItems()) {
                 // Only delete objects when they rest on one page.
                 if (getPagesFor(item, false).size() == 1) {
                     items_to_delete.add(item);
@@ -287,10 +272,9 @@ void PageManager::deletePage(SPPage *page, bool content)
         if (getPageCount() == 1) {
             auto rect = page->getDesktopRect();
             // We delete the page, only if it's bare (no margins etc)
-            if (page->isBarePage())
-                deletePage(page, false);
+            if (page->isBarePage()) deletePage(page, false);
             _document->fitToRect(rect, false);
-         }
+        }
     }
 }
 
@@ -298,8 +282,7 @@ void PageManager::deletePage(SPPage *page, bool content)
  * Creates a new page of the size of the currently selected page,
  * and makes a deep copy of its overlapping elements.
  */
-SPPage *PageManager::duplicatePage()
-{
+SPPage* PageManager::duplicatePage() {
     enablePages();
 
     auto contents = ObjectSet(_document);
@@ -324,27 +307,23 @@ SPPage *PageManager::duplicatePage()
  *
  * @param content - Also remove the svg objects that are inside the page.
  */
-void PageManager::deletePage(bool content)
-{
+void PageManager::deletePage(bool content) {
     deletePage(_selected_page, content);
 }
 
 /**
  * Disables multi page supply by removing all the page objects.
  */
-void PageManager::disablePages()
-{
+void PageManager::disablePages() {
     while (hasPages()) {
         deletePage(getLastPage(), false);
     }
 }
 
-
 /**
  * Get page index, returns -1 if the page is not found in this document.
  */
-int PageManager::getPageIndex(const SPPage *page) const
-{
+int PageManager::getPageIndex(const SPPage* page) const {
     if (page) {
         auto it = std::find(_pages.begin(), _pages.end(), page);
         if (it != _pages.end()) {
@@ -358,16 +337,14 @@ int PageManager::getPageIndex(const SPPage *page) const
 /**
  * Return the index of the page in the index
  */
-int PageManager::getSelectedPageIndex() const
-{
+int PageManager::getSelectedPageIndex() const {
     return getPageIndex(_selected_page);
 }
 
 /**
  * Returns the selected page rect, OR the viewbox rect.
  */
-Geom::Rect PageManager::getSelectedPageRect() const
-{
+Geom::Rect PageManager::getSelectedPageRect() const {
     return _selected_page ? _selected_page->getDesktopRect() : *(_document->preferredBounds());
 }
 
@@ -400,8 +377,7 @@ void PageManager::checkOriginChanged() {
  * Called when the pages vector is updated, either page
  * deleted or page created (but not if the page is modified)
  */
-void PageManager::pagesChanged(SPPage *new_page)
-{
+void PageManager::pagesChanged(SPPage* new_page) {
     if (_pages.empty() || getSelectedPageIndex() == -1) {
         selectPage(nullptr);
     }
@@ -409,7 +385,7 @@ void PageManager::pagesChanged(SPPage *new_page)
     _pages_changed_signal.emit(new_page);
 
     if (!_selected_page) {
-        for (auto &page : _pages) {
+        for (auto& page : _pages) {
             selectPage(page);
             break;
         }
@@ -421,8 +397,7 @@ void PageManager::pagesChanged(SPPage *new_page)
  *
  * @param page - The page to set as the selected page.
  */
-bool PageManager::selectPage(SPPage *page)
-{
+bool PageManager::selectPage(SPPage* page) {
     if (!page || getPageIndex(page) >= 0) {
         // Flag the canvas item here rather than relying on connectPageSelected
         // listeners: PagesTool (which owns the highlight upstream) is only
@@ -442,7 +417,7 @@ bool PageManager::selectPage(SPPage *page)
             // Modified signal for when the attributes themselves are modified.
             _page_modified_connection.disconnect();
             if (page) {
-                _page_modified_connection = page->connectModified([this](SPObject *, unsigned int) {
+                _page_modified_connection = page->connectModified([this](SPObject*, unsigned int) {
                     _page_modified_signal.emit(_selected_page);
                     // Page rect might have changed, so notify for a possible origin change
                     checkOriginChanged();
@@ -461,14 +436,13 @@ bool PageManager::selectPage(SPPage *page)
  * If the item is between two pages and one of them is already selected
  * then don't change the selection.
  */
-bool PageManager::selectPage(SPItem *item, bool contains)
-{
-// printf("sel page man: %p\n" , this);
-// printf("sel page: %p\n" ,_selected_page);
+bool PageManager::selectPage(SPItem* item, bool contains) {
+    // printf("sel page man: %p\n" , this);
+    // printf("sel page: %p\n" ,_selected_page);
     if (_selected_page && _selected_page->itemOnPage(item, contains)) {
         return true;
     }
-    for (auto &page : getPagesFor(item, contains)) {
+    for (auto& page : getPagesFor(item, contains)) {
         return selectPage(page);
     }
     return false;
@@ -479,8 +453,7 @@ bool PageManager::selectPage(SPItem *item, bool contains)
  *
  * @param index - The page index (from 0) of the page.
  */
-SPPage *PageManager::getPage(int index) const
-{
+SPPage* PageManager::getPage(int index) const {
     if (index < 0 || index >= _pages.size()) {
         return nullptr;
     }
@@ -495,8 +468,7 @@ SPPage *PageManager::getPage(int index) const
  *
  * @returns A vector of SPPage objects found. Not found pages are ignored.
  */
-std::vector<SPPage *> PageManager::getPages(const std::string &pages, bool inverse) const
-{
+std::vector<SPPage*> PageManager::getPages(const std::string& pages, bool inverse) const {
     return getPages(parseIntRange(pages, 1, getPageCount()), inverse);
 }
 
@@ -508,9 +480,8 @@ std::vector<SPPage *> PageManager::getPages(const std::string &pages, bool inver
  *
  * @returns A vector of SPPage objects found. Not found pages are ignored.
  */
-std::vector<SPPage *> PageManager::getPages(std::set<unsigned int> page_pos, bool inverse) const
-{
-    std::vector<SPPage *> ret;
+std::vector<SPPage*> PageManager::getPages(std::set<unsigned int> page_pos, bool inverse) const {
+    std::vector<SPPage*> ret;
     for (auto page : _pages) {
         bool contains = page_pos.find(page->getPagePosition()) != page_pos.end();
         if (contains != inverse) {
@@ -523,10 +494,9 @@ std::vector<SPPage *> PageManager::getPages(std::set<unsigned int> page_pos, boo
 /**
  * Return a list of pages this item is on.
  */
-std::vector<SPPage *> PageManager::getPagesFor(SPItem *item, bool contains) const
-{
-    std::vector<SPPage *> ret;
-    for (auto &page : _pages) {
+std::vector<SPPage*> PageManager::getPagesFor(SPItem* item, bool contains) const {
+    std::vector<SPPage*> ret;
+    for (auto& page : _pages) {
         if (page->itemOnPage(item, contains)) {
             ret.push_back(page);
         }
@@ -537,13 +507,11 @@ std::vector<SPPage *> PageManager::getPagesFor(SPItem *item, bool contains) cons
 /**
  * Return the first page that contains the given item
  */
-SPPage *PageManager::getPageFor(SPItem *item, bool contains) const
-{
+SPPage* PageManager::getPageFor(SPItem* item, bool contains) const {
     if (!item) return nullptr;
 
-    for (auto &page : _pages) {
-        if (page->itemOnPage(item, contains))
-            return page;
+    for (auto& page : _pages) {
+        if (page->itemOnPage(item, contains)) return page;
     }
     return nullptr;
 }
@@ -551,9 +519,8 @@ SPPage *PageManager::getPageFor(SPItem *item, bool contains) const
 /**
  * Get a page at a specific starting location.
  */
-SPPage *PageManager::getPageAt(Geom::Point pos) const
-{
-    for (auto &page : _pages) {
+SPPage* PageManager::getPageAt(Geom::Point pos) const {
+    for (auto& page : _pages) {
         if (page->getDesktopRect().corner(0) == pos) {
             return page;
         }
@@ -565,11 +532,10 @@ SPPage *PageManager::getPageAt(Geom::Point pos) const
  * This provides a simple way of selecting a page based on their layering
  * Pages which are entirely contained within another are selected before
  * their larger parents.
-*/
-SPPage *PageManager::findPageAt(Geom::Point pos) const
-{
+ */
+SPPage* PageManager::findPageAt(Geom::Point pos) const {
     SPPage* ret = nullptr;
-    for (auto &page : getPages()) {
+    for (auto& page : getPages()) {
         auto rect = page->getSensitiveRect();
         // If the point is inside the page boundry
         if (rect.contains(pos)) {
@@ -600,9 +566,8 @@ bool PageManager::isPointInViewport(Geom::Point pos) const {
  * Returns the page attached to the viewport, or nullptr if no pages
  * or none of the pages are the viewport page.
  */
-SPPage *PageManager::getViewportPage() const
-{
-    for (auto &page : _pages) {
+SPPage* PageManager::getViewportPage() const {
+    for (auto& page : _pages) {
         if (page->isViewportPage()) {
             return page;
         }
@@ -613,10 +578,9 @@ SPPage *PageManager::getViewportPage() const
 /**
  * Returns the total area of all the pages in desktop units.
  */
-Geom::OptRect PageManager::getDesktopRect() const
-{
+Geom::OptRect PageManager::getDesktopRect() const {
     Geom::OptRect total_area;
-    for (auto &page : _pages) {
+    for (auto& page : _pages) {
         if (total_area) {
             total_area->unionWith(page->getDesktopRect());
         } else {
@@ -629,11 +593,9 @@ Geom::OptRect PageManager::getDesktopRect() const
 /**
  * Center/zoom on the given page.
  */
-void PageManager::zoomToPage(SPDesktop *desktop, SPPage *page, bool width_only)
-{
+void PageManager::zoomToPage(SPDesktop* desktop, SPPage* page, bool width_only) {
     Geom::Rect rect = page ? page->getDesktopRect() : *(_document->preferredBounds());
-    if (rect.minExtent() < 1.0)
-        return;
+    if (rect.minExtent() < 1.0) return;
     if (width_only) {
         desktop->set_display_width(rect, 10);
     } else {
@@ -644,8 +606,7 @@ void PageManager::zoomToPage(SPDesktop *desktop, SPPage *page, bool width_only)
 /**
  * Center without zooming on the given page
  */
-void PageManager::centerToPage(SPDesktop *desktop, SPPage *page)
-{
+void PageManager::centerToPage(SPDesktop* desktop, SPPage* page) {
     Geom::Rect rect = page ? page->getDesktopRect() : *(_document->preferredBounds());
     desktop->set_display_center(rect);
 }
@@ -653,9 +614,8 @@ void PageManager::centerToPage(SPDesktop *desktop, SPPage *page)
 /**
  * Change page size, margins and bleeds by a set amount
  */
-void PageManager::scalePages(Geom::Scale const &scale)
-{
-    for (auto &page : _pages) {
+void PageManager::scalePages(const Geom::Scale& scale) {
+    for (auto& page : _pages) {
         page->setRect(page->getRect() * scale);
         for (int side = 0; side < 4; side++) {
             page->setMarginSide(side, page->getMarginSide(side) * scale.vector()[0]);
@@ -664,13 +624,11 @@ void PageManager::scalePages(Geom::Scale const &scale)
     }
 }
 
-void PageManager::resizePage(double width, double height)
-{
+void PageManager::resizePage(double width, double height) {
     resizePage(_selected_page, width, height);
 }
 
-void PageManager::resizePage(SPPage *page, double width, double height)
-{
+void PageManager::resizePage(SPPage* page, double width, double height) {
     if (_pages.empty() || page) {
         // Resizing the Viewport, means the page gets updated automatically
         if (_pages.empty() || (page && page->isViewportPage())) {
@@ -686,20 +644,19 @@ void PageManager::resizePage(SPPage *page, double width, double height)
  * Resize the document itself — the svg root's page — to width x height in the
  * given unit, keeping the lower-left origin stationary. Callers own undo.
  */
-void PageManager::resizeDocument(double width, double height, const Util::Unit* unit)
-{
+void PageManager::resizeDocument(double width, double height, const Util::Unit* unit) {
     if (!unit) return;
 
     auto new_w = Inkscape::Util::Quantity(width, unit);
     auto new_h = Inkscape::Util::Quantity(height, unit);
     auto rect = Geom::Rect(Geom::Point(0, 0), Geom::Point(new_w.value("px"), new_h.value("px")));
-    auto const old_height_q = _document->getHeight();
+    const auto old_height_q = _document->getHeight();
     _document->fitToRect(rect, false);
 
     // The origin for the user is in the lower left corner; this point should remain stationary when
     // changing the page size. The SVG's origin however is in the upper left corner, so we must compensate.
     if (!_document->yaxisdown()) {
-        auto const vert_offset = Geom::Translate(Geom::Point(0, old_height_q.value("px") - new_h.value("px")));
+        const auto vert_offset = Geom::Translate(Geom::Point(0, old_height_q.value("px") - new_h.value("px")));
         _document->getRoot()->translateChildItems(vert_offset);
     } else {
         // When yaxisdown is true, we need to translate just the guides.
@@ -718,12 +675,11 @@ void PageManager::resizeDocument(double width, double height, const Util::Unit* 
 /**
  * Rotate the selected page by the given number of 90 degree rotations.
  */
-void PageManager::rotatePage(int turns)
-{
+void PageManager::rotatePage(int turns) {
     Geom::Rect page_size = getSelectedPageRect();
-    Geom::Translate const center(page_size.midpoint());
-    Geom::Rotate const rotate(Geom::Rotate::from_degrees(turns * 90));
-    Geom::Affine const tr(center.inverse() * rotate * center);
+    const Geom::Translate center(page_size.midpoint());
+    const Geom::Rotate rotate(Geom::Rotate::from_degrees(turns * 90));
+    const Geom::Affine tr(center.inverse() * rotate * center);
 
     auto contents = ObjectSet();
     if (_selected_page) {
@@ -740,8 +696,7 @@ void PageManager::rotatePage(int turns)
 /**
  * Change page orientation, landscape to portrait and back.
  */
-void PageManager::changeOrientation()
-{
+void PageManager::changeOrientation() {
     auto rect = getSelectedPageRect();
     resizePage(rect.height(), rect.width());
 }
@@ -750,8 +705,7 @@ void PageManager::changeOrientation()
  * Resize the page to the given selection. If nothing is selected,
  * Resize to all the items on the selected page.
  */
-void PageManager::fitToSelection(ObjectSet *selection, bool add_margins)
-{
+void PageManager::fitToSelection(ObjectSet* selection, bool add_margins) {
     auto desktop = selection->desktop();
 
     if (!selection || selection->isEmpty()) {
@@ -777,8 +731,7 @@ void PageManager::fitToSelection(ObjectSet *selection, bool add_margins)
 /**
  * Fit the selected page to the given rectangle.
  */
-void PageManager::fitToRect(Geom::OptRect rect, SPPage *page, bool add_margins)
-{
+void PageManager::fitToRect(Geom::OptRect rect, SPPage* page, bool add_margins) {
     if (!rect) return;
     bool viewport = true;
     if (page) {
@@ -795,12 +748,11 @@ void PageManager::fitToRect(Geom::OptRect rect, SPPage *page, bool add_margins)
     }
 }
 
-
 /**
  * Return a list of objects touching this page, or viewbox (of single page document)
  */
-std::vector<SPItem *> PageManager::getOverlappingItems(SPDesktop *desktop, SPPage *page, bool hidden, bool in_bleed, bool in_layers)
-{
+std::vector<SPItem*> PageManager::getOverlappingItems(SPDesktop* desktop, SPPage* page, bool hidden, bool in_bleed,
+                                                      bool in_layers) {
     if (page) {
         return page->getOverlappingItems(hidden, in_bleed, in_layers);
     }
@@ -811,8 +763,7 @@ std::vector<SPItem *> PageManager::getOverlappingItems(SPDesktop *desktop, SPPag
 /**
  * Manage the page subset of attributes from sp-namedview and store them.
  */
-bool PageManager::subset(SPAttr key, const gchar *value)
-{
+bool PageManager::subset(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::SHOWBORDER:
             this->border_show.readOrUnset(value);
@@ -821,7 +772,7 @@ bool PageManager::subset(SPAttr key, const gchar *value)
             this->border_on_top.readOrUnset(value);
             break;
         case SPAttr::BORDERCOLOR: {
-            auto const old_opacity = border_color.getOpacity();
+            const auto old_opacity = border_color.getOpacity();
             border_color = Colors::Color::parse(value).value_or(CanvasPage::DEFAULT_BORDER_COLOR);
             border_color.setOpacity(old_opacity);
             break;
@@ -840,11 +791,11 @@ bool PageManager::subset(SPAttr key, const gchar *value)
             return false; // propagate further
         case SPAttr::PAGELABELSTYLE:
             label_style = value ? value : "default";
-            //TODO
-            // Update user action button
-            // if (auto action = _document->getActionGroup()->lookup_action("page-label-style")) {
-            //     action->change_state(label_style == "below");
-            // }
+            // TODO
+            //  Update user action button
+            //  if (auto action = _document->getActionGroup()->lookup_action("page-label-style")) {
+            //      action->change_state(label_style == "below");
+            //  }
             break;
         default:
             return false;
@@ -853,10 +804,52 @@ bool PageManager::subset(SPAttr key, const gchar *value)
 }
 
 /**
+ * When the named view's canvas theme is not Custom, theme colors from
+ * canvas-themes.css override the stored pagecolor/bordercolor attributes
+ * (which are kept intact so switching back to Custom restores them).
+ */
+CanvasTheme PageManager::getCanvasTheme() const {
+    auto nv = _document ? _document->getNamedView() : nullptr;
+    return nv ? nv->getCanvasTheme() : CanvasTheme::Custom;
+}
+
+Colors::Color PageManager::getDeskColor() const {
+    auto nv = _document->getNamedView();
+    auto theme = getCanvasTheme();
+    auto color = (theme == CanvasTheme::Light || theme == CanvasTheme::Dark) ? canvasThemeColors(theme).desk
+                                                                             : nv->getDeskColor();
+    // Desk transparency follows the page background opacity.
+    auto bgn = getBackgroundColor();
+    color.setOpacity(bgn.hasOpacity() ? bgn.getOpacity() : 1.0);
+    return color;
+}
+
+Colors::Color PageManager::getBackgroundColor() const {
+    auto theme = getCanvasTheme();
+    if (theme == CanvasTheme::Light || theme == CanvasTheme::Dark) {
+        auto color = canvasThemeColors(theme).page;
+        // Page opacity is a document attribute, independent of the theme;
+        // keep the stored pagecolor's alpha on the themed color.
+        if (background_color.hasOpacity()) {
+            color.setOpacity(background_color.getOpacity());
+        }
+        return color;
+    }
+    return background_color;
+}
+
+Colors::Color PageManager::getBorderColor() const {
+    auto theme = getCanvasTheme();
+    if (theme == CanvasTheme::Light || theme == CanvasTheme::Dark) {
+        return canvasThemeColors(theme).border;
+    }
+    return border_color;
+}
+
+/**
  * Update the canvas item with the default display attributes.
  */
-bool PageManager::setDefaultAttributes(Inkscape::CanvasPage *item)
-{
+bool PageManager::setDefaultAttributes(Inkscape::CanvasPage* item) {
     auto bdcolor = getBorderColor();
 
     if (!border_show) {
@@ -864,7 +857,7 @@ bool PageManager::setDefaultAttributes(Inkscape::CanvasPage *item)
     }
 
     auto bgcolor = getBackgroundColor();
-    auto dkcolor = _document->getNamedView()->getDeskColor();
+    auto dkcolor = getDeskColor();
 
     bool ret = item->setOnTop(border_on_top);
     // fixed shadow size, not configurable; shadow changes size with zoom
@@ -877,14 +870,12 @@ bool PageManager::setDefaultAttributes(Inkscape::CanvasPage *item)
 /**
  * Return a page's size label, or match via width and height.
  */
-std::string PageManager::getSizeLabel(SPPage *page)
-{
+std::string PageManager::getSizeLabel(SPPage* page) {
     auto box = *_document->preferredBounds();
     if (page) {
         box = page->getDesktopRect();
         auto label = page->getSizeLabel();
-        if (!label.empty())
-            return _(label.c_str());
+        if (!label.empty()) return _(label.c_str());
     }
     return getSizeLabel(box.width(), box.height());
 }
@@ -895,8 +886,7 @@ std::string PageManager::getSizeLabel(SPPage *page)
  * @param width - The X axis size in pixels
  * @param height - The Y axis size in pixels
  */
-std::string PageManager::getSizeLabel(double width, double height)
-{
+std::string PageManager::getSizeLabel(double width, double height) {
     using namespace Inkscape::Util;
 
     if (auto preset = Inkscape::Extension::Template::get_any_preset(width, height)) {
@@ -905,30 +895,20 @@ std::string PageManager::getSizeLabel(double width, double height)
 
     static auto px = Inkscape::Util::UnitTable::get().getUnit("px");
     auto unit = _document->getDisplayUnit();
-    return format_number(Quantity::convert(width, px, unit), 2)
-             + " × " +
-           format_number(Quantity::convert(height, px, unit), 2)
-             + " " + unit->abbr;
+    return format_number(Quantity::convert(width, px, unit), 2) + " × " +
+           format_number(Quantity::convert(height, px, unit), 2) + " " + unit->abbr;
 }
 
-Colors::Color const &PageManager::getShadowColor() const
-{
-    if (_document) {
-        auto desk = _document->getNamedView()->getDeskColor();
-        if (auto desk_hsl = desk.converted(Colors::Space::Type::HSL); desk_hsl && (*desk_hsl)[2] < 0.05) {
-            return CanvasPage::DEFAULT_SHADOW_COLOR_LIGHT;
-        }
-    }
-    return CanvasPage::DEFAULT_SHADOW_COLOR;
+Colors::Color PageManager::getShadowColor() const {
+    return getBorderColor();
 }
 
 /**
  * Called when the viewbox is resized.
  */
-void PageManager::movePages(Geom::Affine tr)
-{
+void PageManager::movePages(Geom::Affine tr) {
     // Adjust each page against the change in position of the viewbox.
-    for (auto &page : _pages) {
+    for (auto& page : _pages) {
         page->movePage(tr, false);
     }
 }

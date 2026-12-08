@@ -38,6 +38,8 @@ class SPGrid;
 
 enum { SP_BORDER_LAYER_BOTTOM, SP_BORDER_LAYER_TOP };
 
+enum class CanvasTheme { Light, Dark, Custom };
+
 class SPNamedView final : public SPObjectGroup {
 public:
     SPNamedView();
@@ -124,6 +126,7 @@ public:
 
     SPGrid* getFirstEnabledGrid();
 
+    CanvasTheme getCanvasTheme() const { return _canvas_theme; }
     Inkscape::Colors::Color getDeskColor() const;
     Inkscape::Colors::Color getGuideColor() const;
     Inkscape::Colors::Color getGuideHiColor() const;
@@ -136,6 +139,7 @@ private:
 
     friend class SPDocument;
 
+    CanvasTheme _canvas_theme = CanvasTheme::Light;
     std::unique_ptr<Inkscape::CanvasPage> _viewport;
     std::optional<Inkscape::Colors::Color> _desk_color;
     std::optional<Inkscape::Colors::Color> _guide_color;

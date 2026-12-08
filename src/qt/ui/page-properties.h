@@ -64,6 +64,10 @@ public:
     enum class Units { Display, Document };
     void setUnit(Units unit, const QString& abbr);
 
+    // Keep values in sync with ::CanvasTheme (sp-namedview.h)
+    enum class Theme { Light, Dark, Custom };
+    void setCanvasTheme(Theme theme);
+
 Q_SIGNALS:
     void colorChanged(const Inkscape::Colors::Color& color, PageProperties::Color element);
     void checkToggled(bool checked, PageProperties::Check element);
@@ -71,6 +75,7 @@ Q_SIGNALS:
     void dimensionChanged(double x, double y, const Inkscape::Util::Unit* unit,
                           PageProperties::Dimension dimension);
     void unitChanged(const Inkscape::Util::Unit* unit, PageProperties::Units which);
+    void canvasThemeChanged(PageProperties::Theme theme);
     void resizeToFit();
     void originChanged(bool originOnCurrentPage);
 
@@ -100,6 +105,8 @@ private:
     void swapWidthHeight();
     void updatePreviewColor(Color element, const Inkscape::Colors::Color& color);
     ColorPicker* getColorPicker(Color element);
+    void onThemeClicked(Theme theme);
+    void applyThemeToUi(Theme theme);
 
     std::unique_ptr<Ui::PageProperties> _ui;
     std::unique_ptr<UnitTracker> _pageUnitsTracker;

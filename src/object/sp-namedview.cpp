@@ -85,6 +85,7 @@ void SPNamedView::build(SPDocument* document, Inkscape::XML::Node* repr) {
     readAttr(SPAttr::BORDERCOLOR);
     readAttr(SPAttr::BORDEROPACITY);
     readAttr(SPAttr::PAGECOLOR);
+    readAttr(SPAttr::CANVAS_THEME);
     readAttr(SPAttr::PAGELABELSTYLE);
     readAttr(SPAttr::INKSCAPE_DESK_COLOR);
     readAttr(SPAttr::INKSCAPE_DESK_CHECKERBOARD);
@@ -147,7 +148,7 @@ static const auto default_guide_color = Inkscape::Colors::Color::rgb(0x6aabcb);
 static const auto default_guide_hi_color = Inkscape::Colors::Color::rgb(0xfd7e14);
 
 Inkscape::Colors::Color SPNamedView::getDeskColor() const {
-    auto& bgn = document->getPageManager().getBackgroundColor();
+    auto bgn = document->getPageManager().getBackgroundColor();
     auto color = _desk_color.value_or(default_desk_color);
     color.setOpacity(bgn.hasOpacity() ? bgn.getOpacity() : 1.0);
     return color;
@@ -166,13 +167,13 @@ Inkscape::Colors::Color SPNamedView::getGuideHiColor() const {
 }
 
 bool SPNamedView::desk_checkerboard() const {
-    auto& bgn = document->getPageManager().getBackgroundColor();
+    auto bgn = document->getPageManager().getBackgroundColor();
     return bgn.hasOpacity() && bgn.getOpacity() < 1.0;
 }
 
 void SPNamedView::set_desk_color(SPDesktop* desktop) {
     if (desktop) {
-        auto dkcolor = getDeskColor();
+        auto dkcolor = document->getPageManager().getDeskColor();
         desktop->getCanvas()->set_desk(dkcolor.toRGBA());
         // Update pages, whose colours sometimes change whe the desk color changes.
         document->getPageManager().setDefaultAttributes(_viewport.get());
@@ -326,6 +327,11 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
         case SPAttr::GUIDEHIOPACITY:
             _guide_hi_opacity = value ? g_ascii_strtod(value, nullptr) : 0.5;
             update_guides();
+            break;
+        case SPAttr::CANVAS_THEME:
+            _canvas_theme = value && !strcmp(value, "dark")    ? CanvasTheme::Dark
+                            : value && !strcmp(value, "custom") ? CanvasTheme::Custom
+                                                                : CanvasTheme::Light;
             break;
         case SPAttr::INKSCAPE_DESK_COLOR:
             _desk_color = Inkscape::Colors::Color::parse(value);

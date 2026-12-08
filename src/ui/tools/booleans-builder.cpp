@@ -25,6 +25,7 @@
 #include "object/sp-clippath.h"
 #include "object/sp-namedview.h"
 #include "object/sp-defs.h"
+#include "page-manager.h"
 #include "ui/widget/canvas.h"
 #include "svg/svg.h"
 
@@ -85,7 +86,7 @@ void BooleanBuilder::redraw_items()
         return;
     }
 
-    _dark = Colors::get_perceptual_lightness(_set->desktop()->getNamedView()->getDeskColor()) < 0.5;
+    _dark = Colors::get_perceptual_lightness(_set->desktop()->getNamedView()->document->getPageManager().getDeskColor()) < 0.5;
 
     _screen_items.clear();
 

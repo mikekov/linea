@@ -654,46 +654,160 @@
             </item>
 
             <item row="3" column="0" colspan="3">
+              <spacer>
+                <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                </property>
+                <property name="sizeType">
+                  <enum>QSizePolicy::Fixed</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                  <size>
+                    <width>0</width>
+                    <height>10</height>
+                  </size>
+                </property>
+              </spacer>
+            </item>
+
+            <item row="4" column="0" colspan="3">
               <widget class="QLabel" name="colors">
                 <property name="text">
-                  <string>Colors</string>
+                  <string>Canvas Theme</string>
                 </property>
                 <property name="class" stdset="0">
                   <string>panel-heading</string>
                 </property>
               </widget>
             </item>
-
-            <item row="4" column="0" colspan="1">
-              <widget class="QLabel" name="allPagesLabel">
-                <property name="text">
-                  <string>All Pages</string>
-                </property>
-                <property name="class" stdset="0">
-                  <string>panel-label</string>
-                </property>
+            <item row="5" column="0" colspan="3">
+              <widget class="QWidget" name="colorThemeSection">
+                <layout class="QHBoxLayout">
+                  <property name="spacing">
+                    <number>2</number>
+                  </property>
+                  <item>
+                    <widget class="QPushButton" name="lightTheme">
+                      <property name="class" stdset="0">
+                        <string>segment-first</string>
+                      </property>
+                      <property name="text">
+                        <string>Light</string>
+                      </property>
+                      <property name="icon">
+                        <iconset>
+                          <normaloff>:/icons/canvas-light</normaloff>
+                        </iconset>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="darkTheme">
+                      <property name="text">
+                        <string>Dark</string>
+                      </property>
+                      <property name="class" stdset="0">
+                        <string>segment-middle</string>
+                      </property>
+                      <property name="icon">
+                        <iconset>
+                          <normaloff>:/icons/canvas-dark</normaloff>
+                        </iconset>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="userTheme">
+                      <property name="text">
+                        <string>Custom</string>
+                      </property>
+                      <property name="class" stdset="0">
+                        <string>segment-last</string>
+                      </property>
+                      <!-- <property name="icon">
+                        <iconset>
+                          <normaloff>:/icons/canvas-custom</normaloff>
+                        </iconset>
+                      </property> -->
+                    </widget>
+                  </item>
+                </layout>
               </widget>
             </item>
-            <item row="4" column="1" colspan="1">
+
+            <item row="6" column="0" colspan="3">
+              <widget class="QWidget" name="customSection">
+                <layout class="QGridLayout" name="gridLayout" columnstretch="1,1,1">
+                  <property name="spacing">
+                    <number>2</number>
+                  </property>
+                  <item row="0" column="0">
+                    <widget class="QLabel" name="allPagesLabel">
+                      <property name="text">
+                        <string>Pages</string>
+                      </property>
+                      <property name="class" stdset="0">
+                        <string>panel-label</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item row="0" column="1">
+                    <widget class="QLabel" name="borderColorLabel">
+                      <property name="text">
+                        <string>Border</string>
+                      </property>
+                      <property name="class" stdset="0">
+                        <string>panel-label</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item row="0" column="2">
+                    <widget class="QLabel" name="deskColorLabel">
+                      <property name="text">
+                        <string>Desk</string>
+                      </property>
+                      <property name="class" stdset="0">
+                        <string>panel-label</string>
+                      </property>
+                    </widget>
+                  </item>
+
+                  <item row="1" column="0">
+                    <widget class="Linea::UI::ColorPicker" name="backgroundColorButton" native="true">
+                      <property name="sizePolicy">
+                        <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
+                      </property>
+                    </widget>
+                  </item>
+                  <item row="1" column="1">
+                    <widget class="Linea::UI::ColorPicker" name="borderColorButton" native="true">
+                      <property name="sizePolicy">
+                        <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
+                      </property>
+                    </widget>
+                  </item>
+                  <item row="1" column="2">
+                    <widget class="Linea::UI::ColorPicker" name="deskColorButton" native="true">
+                      <property name="sizePolicy">
+                        <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </widget>
+            </item>
+
+            <item row="7" column="0" colspan="2">
               <widget class="QLabel" name="allPagesOpacity">
                 <property name="text">
-                  <string>Opacity</string>
+                  <string>Page Opacity</string>
                 </property>
                 <property name="class" stdset="0">
                   <string>panel-label</string>
                 </property>
               </widget>
             </item>
-
-            <item row="5" column="0">
-              <widget class="Linea::UI::ColorPicker" name="backgroundColorButton" native="true">
-                <property name="sizePolicy">
-                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
-                </property>
-              </widget>
-            </item>
-
-            <item row="5" column="1">
+            <item row="8" column="0" colspan="2">
               <widget class="Linea::UI::NumberEdit" name="pageColorOpacity">
                 <property name="minimum">
                   <double>0.0</double>
@@ -718,45 +832,8 @@
               </widget>
             </item>
 
-            <!-- Row 6: Color grid (labels row 0, pickers row 1, three columns) -->
-            <item row="6" column="0">
-              <widget class="QLabel" name="borderColorLabel">
-                <property name="text">
-                  <string>Border</string>
-                </property>
-                <property name="class" stdset="0">
-                  <string>panel-label</string>
-                </property>
-              </widget>
-            </item>
-            <item row="6" column="1">
-              <widget class="QLabel" name="deskColorLabel">
-                <property name="text">
-                  <string>Desk</string>
-                </property>
-                <property name="class" stdset="0">
-                  <string>panel-label</string>
-                </property>
-              </widget>
-            </item>
-
-            <item row="7" column="0">
-              <widget class="Linea::UI::ColorPicker" name="borderColorButton" native="true">
-                <property name="sizePolicy">
-                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
-                </property>
-              </widget>
-            </item>
-            <item row="7" column="1">
-              <widget class="Linea::UI::ColorPicker" name="deskColorButton" native="true">
-                <property name="sizePolicy">
-                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
-                </property>
-              </widget>
-            </item>
-
-            <!-- Row 8: Decorators label -->
-            <item row="8" column="0" colspan="3">
+            <!-- Row 18: Decorators label -->
+            <item row="18" column="0" colspan="3">
               <widget class="QLabel" name="decoratorsLabel">
                 <property name="text">
                   <string>Decorators</string>
@@ -767,8 +844,8 @@
               </widget>
             </item>
 
-            <!-- Rows 9–11: Decorator checkboxes in a vertical box -->
-            <item row="9" column="0" colspan="3">
+            <!-- Rows 19–21: Decorator checkboxes in a vertical box -->
+            <item row="19" column="0" colspan="3">
               <layout class="QVBoxLayout" name="decoratorsLayout">
                 <property name="spacing">
                   <number>10</number>
@@ -840,7 +917,7 @@
               </layout>
             </item>
 
-            <item row="10" column="0" colspan="3">
+            <item row="20" column="0" colspan="3">
               <spacer>
                 <property name="orientation">
                   <enum>Qt::Vertical</enum>
@@ -857,8 +934,8 @@
               </spacer>
             </item>
 
-            <!-- Row 11: Rendering label -->
-            <item row="11" column="0" colspan="3">
+            <!-- Row 21: Rendering label -->
+            <item row="21" column="0" colspan="3">
               <widget class="QLabel" name="renderingOptionsLabel">
                 <property name="text">
                   <string>Rendering</string>
@@ -869,8 +946,8 @@
               </widget>
             </item>
 
-            <!-- Rows 12–13: Rendering checkboxes in a vertical box -->
-            <item row="12" column="0" colspan="3">
+            <!-- Rows 22–23: Rendering checkboxes in a vertical box -->
+            <item row="22" column="0" colspan="3">
               <layout class="QVBoxLayout" name="renderingOptionsLayout">
                 <property name="spacing">
                   <number>10</number>
@@ -905,7 +982,7 @@
             </item>
 
             <!-- Bottom stretch -->
-            <item row="20" column="0" colspan="3">
+            <item row="30" column="0" colspan="3">
               <spacer>
                 <property name="orientation">
                   <enum>Qt::Vertical</enum>

@@ -11,8 +11,8 @@
 #include <QIcon>
 #include <QMenu>
 #include <QRadioButton>
-#include <QToolButton>
 #include <QSignalBlocker>
+#include <QToolButton>
 #include <algorithm>
 #include <cmath>
 
@@ -102,6 +102,13 @@ PageProperties::PageProperties(QWidget* parent)
 
     _ui->deskColorButton->setUseTransparency(false);
     _ui->pageColorOpacity->setFactor(100);
+
+    // Canvas theme buttons are mutually exclusive
+    for (auto b : {_ui->lightTheme, _ui->darkTheme, _ui->userTheme}) {
+        b->setCheckable(true);
+        b->setAutoExclusive(true);
+    }
+    applyThemeToUi(Theme::Light);
 
     fixColumnToolButtons(this, 2);
     buildTemplateMenu();
@@ -247,6 +254,11 @@ void PageProperties::setupConnections() {
         updatePreviewColor(Color::Desk, c);
         if (!_update.pending()) Q_EMIT colorChanged(c, Color::Desk);
     });
+
+    // Canvas theme buttons
+    connect(_ui->lightTheme, &QPushButton::clicked, this, [this]() { onThemeClicked(Theme::Light); });
+    connect(_ui->darkTheme, &QPushButton::clicked, this, [this]() { onThemeClicked(Theme::Dark); });
+    connect(_ui->userTheme, &QPushButton::clicked, this, [this]() { onThemeClicked(Theme::Custom); });
 
     // Unit trackers
     connect(_pageUnitsTracker.get(), &UnitTracker::unitChanged, this, [this](const Unit* unit) {
@@ -445,8 +457,7 @@ void PageProperties::onLandscapeClicked() {
 
 void PageProperties::onLinkWidthHeightToggled(bool locked) {
     _lockedSizeRatio = locked;
-    _ui->pageSizePair->setLinkToolTip(locked ? tr("Unlock width/height ratio")
-                                           : tr("Lock width/height ratio"));
+    _ui->pageSizePair->setLinkToolTip(locked ? tr("Unlock width/height ratio") : tr("Lock width/height ratio"));
 }
 
 void PageProperties::onLinkScaleContentToggled(bool checked) {
@@ -459,6 +470,26 @@ void PageProperties::onViewboxToggled(bool expanded) {
 }
 
 // ---- Incoming setters ----
+
+void PageProperties::setCanvasTheme(Theme theme) {
+    auto scoped = _update.block();
+    applyThemeToUi(theme);
+}
+
+void PageProperties::applyThemeToUi(Theme theme) {
+    QSignalBlocker bl(_ui->lightTheme), bd(_ui->darkTheme), bu(_ui->userTheme);
+    _ui->lightTheme->setChecked(theme == Theme::Light);
+    _ui->darkTheme->setChecked(theme == Theme::Dark);
+    _ui->userTheme->setChecked(theme == Theme::Custom);
+    // Custom color pickers only apply to the Custom theme
+    _ui->customSection->setVisible(theme == Theme::Custom);
+}
+
+void PageProperties::onThemeClicked(Theme theme) {
+    if (_update.pending()) return;
+    applyThemeToUi(theme);
+    Q_EMIT canvasThemeChanged(theme);
+}
 
 void PageProperties::setColor(Color element, const Inkscape::Colors::Color& color) {
     auto scoped = _update.block();

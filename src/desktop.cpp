@@ -335,7 +335,7 @@ void SPDesktop::updatePageInfo() {
     auto bgcolor = pm.getBackgroundColor();
     // bgcolor.setOpacity(pm.isCheckerboard() ? 0.0 : 1.0);
 
-    auto dkcolor = nv->getDeskColor();
+    auto dkcolor = pm.getDeskColor();
     // dkcolor.setOpacity(nv->desk_checkerboard() ? 0.0 : 1.0);
 
     auto toRGBA = [](Inkscape::Colors::Color const &c) -> uint32_t {

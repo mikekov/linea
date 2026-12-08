@@ -1,0 +1,27 @@
+/*
+ * Canvas theme colors.
+ *
+ * Each block defines the canvas colors used when the document's
+ * "canvas-theme" namedview attribute selects a predefined theme.
+ * Keys map to CanvasThemeColors fields in src/qt/ui/canvas-themes.h.
+ * Values are parsed with the same CSS color parser used for document
+ * colors, so #hex, rgb(), rgba() and named colors all work.
+ */
+
+.light {
+    page:      #ffffff;
+    border:    rgba(0, 0, 0, 0.10);
+    desk:      #e1e1e1;
+    grid:      #c0c0c0;
+    guide:     #6aabcb;
+    guide-hi:  #fd7e14;
+}
+
+.dark {
+    page:      hwb(214 12.9 84.3);
+    border:    rgba(255, 255, 255, 0.12);
+    desk:      hwb(210 10.2 87.45);
+    grid:      #555555;
+    guide:     #6aabcb;
+    guide-hi:  #fd7e14;
+}

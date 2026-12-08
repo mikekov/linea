@@ -39,6 +39,16 @@ void set_namedview_color(SPNamedView* nv, const char* key, Inkscape::Util::Inter
     DocumentUndo::maybeDone(nv->document, key, operation, "");
 }
 
+void canvas_theme_change(SPDocument* doc, SPNamedView* nv, PageProperties::Theme theme) {
+    if (!nv) return;
+    const char* value = theme == PageProperties::Theme::Dark    ? "dark"
+                        : theme == PageProperties::Theme::Custom ? "custom"
+                                                                 : "light";
+    nv->setAttribute("canvas-theme", value);
+    nv->document->setModifiedSinceSave();
+    DocumentUndo::done(doc, RC_("Undo", "Set canvas theme"), "");
+}
+
 void display_unit_change(SPDocument* doc, SPNamedView* nv, const Inkscape::Util::Unit* unit) {
     if (!nv || !unit) return;
     nv->setAttribute("inkscape:document-units", unit->abbr);
@@ -59,6 +69,7 @@ DisplayWidget::DisplayWidget(QWidget* parent)
     connect(_page, &PageProperties::colorChanged, this, &DisplayWidget::onColorChanged);
     connect(_page, &PageProperties::checkToggled, this, &DisplayWidget::onCheckToggled);
     connect(_page, &PageProperties::unitChanged, this, &DisplayWidget::onUnitChanged);
+    connect(_page, &PageProperties::canvasThemeChanged, this, &DisplayWidget::onCanvasThemeChanged);
 }
 
 void DisplayWidget::setDocument(SPDocument* document) {
@@ -123,6 +134,13 @@ void DisplayWidget::onUnitChanged(const Inkscape::Util::Unit* unit, PageProperti
     }
 }
 
+void DisplayWidget::onCanvasThemeChanged(PageProperties::Theme theme) {
+    if (_update.pending() || !_document) return;
+
+    auto scoped = _update.block();
+    canvas_theme_change(_document, _document->getNamedView(), theme);
+}
+
 void DisplayWidget::updateDisplayUnitUi(SPNamedView* nv) {
     if (!nv || !nv->display_units) return;
     _page->setUnit(PageProperties::Units::Display, QString::fromStdString(nv->display_units->abbr));
@@ -133,16 +151,17 @@ void DisplayWidget::update(SPNamedView* nv) {
     auto scoped = _update.block();
 
     updateDisplayUnitUi(nv);
+    _page->setCanvasTheme(static_cast<PageProperties::Theme>(nv->getCanvasTheme()));
     // _page->setCheck(PageProperties::Check::Checkerboard, nv->desk_checkerboard);
     _page->setColor(PageProperties::Color::Desk, nv->getDeskColor());
     _page->setCheck(PageProperties::Check::AntiAlias, nv->antialias_rendering);
     _page->setCheck(PageProperties::Check::ClipToPage, nv->clip_to_page);
 
     auto& pm = _document->getPageManager();
-    _page->setColor(PageProperties::Color::Background, pm.getBackgroundColor());
+    _page->setColor(PageProperties::Color::Background, pm.getDefaultBackgroundColor());
     _page->setCheck(PageProperties::Check::Border, pm.getShowBorder());
     _page->setCheck(PageProperties::Check::BorderOnTop, pm.getBorderOnTop());
-    _page->setColor(PageProperties::Color::Border, pm.getBorderColor());
+    _page->setColor(PageProperties::Color::Border, pm.getDefaultBorderColor());
     _page->setCheck(PageProperties::Check::Shadow, pm.getShowShadow());
     _page->setCheck(PageProperties::Check::PageLabelStyle, pm.getLabelStyle() != "default");
 }
