@@ -389,7 +389,7 @@ target_include_directories(linea_base PRIVATE
 )
 
 # Qt definitions and link libraries for linea_base
-target_compile_definitions(linea_base PRIVATE WITH_QT6 QT_NO_KEYWORDS QT_DISABLE_DEPRECATED_UP_TO=0x060B00)
+target_compile_definitions(linea_base PUBLIC WITH_QT6 QT_NO_KEYWORDS QT_DISABLE_DEPRECATED_UP_TO=0x060B00)
 target_link_libraries(linea_base PUBLIC
     Qt6::Core
     Qt6::Gui

@@ -46,6 +46,9 @@ function(add_unit_test test_name)
 
     add_executable(${test_name} ${test_sources})
     target_include_directories(${test_name} SYSTEM PRIVATE ${GTEST_INCLUDE_DIRS})
+    # src/ headers assume the Qt keywords (emit/foreach/signals) are disabled,
+    # matching linea_base's PUBLIC compile definitions.
+    target_compile_definitions(${test_name} PRIVATE QT_NO_KEYWORDS)
     set_target_properties(${test_name} PROPERTIES LINKER_LANGUAGE CXX)
 
     make_target_unit_testable(${test_name})

@@ -118,6 +118,11 @@ option(WITH_GSOURCEVIEW "Compile with support of gsourceview (text syntax colori
 option(WITH_NLS "Compile with Native Language Support (using gettext)" ON)
 option(WITH_JEMALLOC "Compile with JEMALLOC support" OFF)
 option(WITH_ASAN "Compile with Clang's AddressSanitizer (for debugging purposes)" OFF)
+if(WITH_ASAN)
+    option(TESTS_WITH_ASAN "Compile unit tests with Clang's AddressSanitizer" ON)
+else()
+    option(TESTS_WITH_ASAN "Compile unit tests with Clang's AddressSanitizer" OFF)
+endif()
 option(WITH_INTERNAL_2GEOM "Prefer internal copy of lib2geom" OFF)
 option(WITH_INTERNAL_UEMF "Prefer internal copy of libuemf" OFF)
 option(WITH_INTERNAL_DEPIXELIZE "Prefer internal copy of libdepixelize" OFF)
@@ -149,7 +154,21 @@ if(ENABLE_NLS)
 endif()
 
 
-
+# -----------------------------------------------------------------------------
+# Test Harness
+# -----------------------------------------------------------------------------
+if(BUILD_TESTING OR NOT DEFINED BUILD_TESTING)
+    find_package(GTest)
+    if(GTEST_FOUND)
+        set(DART_TESTING_TIMEOUT 180 CACHE STRING "Test timeout") # if running for > 180 s something must be wrong)
+        include(CTest)
+        add_subdirectory(testfiles EXCLUDE_FROM_ALL)
+    else()
+        set(BUILD_TESTING OFF)
+        message(WARNING "No gtest found! Disabling testing...\n"
+                        "Consider installing it via package manager (install 'googletest' or equivalent).")
+    endif()
+endif()
 
 
 # -----------------------------------------------------------------------------
@@ -254,6 +273,8 @@ message("WITH_LIBWPG:                 ${WITH_LIBWPG}")
 message("WITH_NLS:                    ${WITH_NLS}")
 message("WITH_JEMALLOC:               ${WITH_JEMALLOC}")
 message("WITH_ASAN:                   ${WITH_ASAN}")
+message("BUILD_TESTING:               ${BUILD_TESTING}")
+message("TESTS_WITH_ASAN:             ${TESTS_WITH_ASAN}")
 message("WITH_INTERNAL_2GEOM:         ${WITH_INTERNAL_2GEOM}")
 message("WITH_INTERNAL_UEMF:          ${WITH_INTERNAL_UEMF}")
 message("WITH_INTERNAL_DEPIXELIZE:    ${WITH_INTERNAL_DEPIXELIZE}")
