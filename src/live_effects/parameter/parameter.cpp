@@ -7,28 +7,24 @@
 
 #include "parameter.h"
 
-#include <utility>
-
-#include <glibmm/i18n.h>
-
-#include <QLabel>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QPointer>
 #include <QWidget>
+#include <utility>
+#include <glibmm/i18n.h>
 
+#include "display/control/canvas-item-bpath.h"
+#include "inkscape.h"
+#include "live_effects/effect-enum.h"
+#include "live_effects/effect.h"
+#include "object/sp-lpe-item.h"
+#include "path/path-curve.h"
+#include "preferences.h"
 #include "qt/ui/eliding-label.h"
 #include "qt/ui/number-edit.h"
 #include "qt/ui/spin-scale.h"
-
-#include "inkscape.h"
-#include "preferences.h"
 #include "selection.h"
-
-#include "display/control/canvas-item-bpath.h"
-#include "path/path-curve.h"
-#include "live_effects/effect.h"
-#include "live_effects/effect-enum.h"
-#include "object/sp-lpe-item.h"
 #include "svg/stringstream.h"
 #include "svg/svg.h"
 #include "xml/node.h"
@@ -37,8 +33,8 @@
 
 namespace Inkscape::LivePathEffect {
 
-Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Inkscape::UI::Widget::Registry *wr,
-                     Effect *effect)
+Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Inkscape::UI::Widget::Registry* wr,
+                     Effect* effect)
     : param_key(std::move(key))
     , param_wr(wr)
     , param_label(std::move(label))
@@ -47,33 +43,28 @@ Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, 
     , widget_is_enabled(true)
     , param_tooltip(std::move(tip))
     , param_effect(effect)
-    , _default_width(90)
-{
-}
+    , _default_width(90) {}
 
 Parameter::~Parameter() {
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop && ownerlocator) {
         desktop->remove_temporary_canvasitem(ownerlocator);
     }
 }
 
-void Parameter::param_write_to_repr(const char *svgd)
-{
-    if (param_effect->getRepr()) {
+void Parameter::param_write_to_repr(const char* svgd) {
+    if (param_persistent && param_effect->getRepr()) {
         param_effect->getRepr()->setAttribute(param_key, svgd);
     }
 }
 
-void Parameter::write_to_SVG()
-{
+void Parameter::write_to_SVG() {
     param_write_to_repr(param_getSVGValue().c_str());
 }
 
-EffectType Parameter::effectType() const 
-{ 
+EffectType Parameter::effectType() const {
     if (param_effect) {
-        return param_effect->effectType(); 
+        return param_effect->effectType();
     }
     return INVALID_LPE;
 };
@@ -82,30 +73,30 @@ EffectType Parameter::effectType() const
  * sometimes for example on ungrouping or loading documents we need to relay in stored value instead the volatile
  * version in the parameter
  */
-void Parameter::read_from_SVG()
-{
-    if (auto const val = param_effect->getRepr()->attribute(param_key.c_str())) {
+void Parameter::read_from_SVG() {
+    if (!param_persistent) return;
+
+    if (const auto val = param_effect->getRepr()->attribute(param_key.c_str())) {
         param_readSVGValue(val);
     }
 }
 
-void Parameter::param_higlight(bool highlight)
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+void Parameter::param_higlight(bool highlight) {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop) {
         if (!highlight && ownerlocator) {
             desktop->remove_temporary_canvasitem(ownerlocator);
             ownerlocator = nullptr;
         }
         if (highlight) {
-            std::vector<SPLPEItem *> lpeitems = param_effect->getCurrrentLPEItems();
+            std::vector<SPLPEItem*> lpeitems = param_effect->getCurrrentLPEItems();
             if (lpeitems.size() == 1 && param_effect->is_visible) {
                 Geom::PathVector c;
                 std::vector<Geom::PathVector> cs; // = param_effect->getCanvasIndicators(lpeitems[0]);
                 Geom::OptRect bbox = lpeitems[0]->documentVisualBounds();
 
                 if (param_effect->helperLineSatellites) {
-                    std::vector<SPObject *> satellites = param_get_satellites();
+                    std::vector<SPObject*> satellites = param_get_satellites();
                     for (auto iter : satellites) {
                         auto satelliteitem = cast<SPItem>(iter);
                         if (satelliteitem) {
@@ -119,7 +110,7 @@ void Parameter::param_higlight(bool highlight)
                     out.push_back(p);
                 }
                 cs.push_back(out);
-                for (auto &p2 : cs) {
+                for (auto& p2 : cs) {
                     p2 *= desktop->dt2doc();
                     pathvector_append(c, p2);
                 }
@@ -135,41 +126,39 @@ void Parameter::param_higlight(bool highlight)
     }
 }
 
-void Parameter::change_selection(Inkscape::Selection *selection)
-{
+void Parameter::change_selection(Inkscape::Selection* selection) {
     update_satellites();
 }
 
-void Parameter::connect_selection_changed()
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+void Parameter::connect_selection_changed() {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop) {
-        Inkscape::Selection *selection = desktop->getSelection();
+        Inkscape::Selection* selection = desktop->getSelection();
         if (selection) {
-            std::vector<SPObject *> satellites = param_get_satellites();
+            std::vector<SPObject*> satellites = param_get_satellites();
             if (!selection_changed_connection) {
-                selection_changed_connection = selection->connectChangedFirst(
-                    sigc::mem_fun(*this, &Parameter::change_selection));
+                selection_changed_connection =
+                    selection->connectChangedFirst(sigc::mem_fun(*this, &Parameter::change_selection));
             }
         }
     }
 }
 
-void Parameter::update_satellites()
-{
-    if (paramType() == ParamType::SATELLITE || paramType() == ParamType::SATELLITE_ARRAY || paramType() == ParamType::PATH ||
-        paramType() == ParamType::PATH_ARRAY || paramType() == ParamType::ORIGINAL_PATH || paramType() == ParamType::ORIGINAL_SATELLITE) {
-        // maybe we remove desktop by change with selection get from actions-helper 
-        // but this function call param_higlight with also need 
+void Parameter::update_satellites() {
+    if (paramType() == ParamType::SATELLITE || paramType() == ParamType::SATELLITE_ARRAY ||
+        paramType() == ParamType::PATH || paramType() == ParamType::PATH_ARRAY ||
+        paramType() == ParamType::ORIGINAL_PATH || paramType() == ParamType::ORIGINAL_SATELLITE) {
+        // maybe we remove desktop by change with selection get from actions-helper
+        // but this function call param_higlight with also need
         // desktop to update helper canvas item
-        if (SPDesktop *desktop = SP_ACTIVE_DESKTOP) {
-            std::vector<SPLPEItem *> lpeitems = param_effect->getCurrrentLPEItems();
-            if (lpeitems.size() == 1){
+        if (SPDesktop* desktop = SP_ACTIVE_DESKTOP) {
+            std::vector<SPLPEItem*> lpeitems = param_effect->getCurrrentLPEItems();
+            if (lpeitems.size() == 1) {
                 DocumentUndo::ScopedInsensitive _no_undo(desktop->getDocument());
                 param_higlight(false);
-                Inkscape::Selection *selection = desktop->getSelection();
+                Inkscape::Selection* selection = desktop->getSelection();
                 if (selection) {
-                    std::vector<SPObject *> satellites = param_get_satellites();
+                    std::vector<SPObject*> satellites = param_get_satellites();
                     connect_selection_changed();
                     if (selection->singleItem()) {
                         if (param_effect->isOnClipboard()) {
@@ -179,12 +168,14 @@ void Parameter::update_satellites()
                         for (auto iter : satellites) {
                             // if selection is current ref we highlight original sp_lpe_item to
                             // give visual feedback to the user to know what's the LPE item that generated the selection
-                            if (iter && selection->includes(iter, true) && param_effect->getLPEObj()->getId() && lpeitems[0]->getId()) {
+                            if (iter && selection->includes(iter, true) && param_effect->getLPEObj()->getId() &&
+                                lpeitems[0]->getId()) {
                                 auto rootsatellites = cast<SPItem>(iter)->rootsatellites;
                                 Glib::ustring lpeid = Glib::ustring(param_effect->getLPEObj()->getId());
                                 Glib::ustring itemid = Glib::ustring(lpeitems[0]->getId());
                                 std::pair<Glib::ustring, Glib::ustring> rootsatellite = std::make_pair(itemid, lpeid);
-                                if (! (std::find(rootsatellites.begin(), rootsatellites.end(), rootsatellite) != rootsatellites.end()) ) {
+                                if (!(std::find(rootsatellites.begin(), rootsatellites.end(), rootsatellite) !=
+                                      rootsatellites.end())) {
                                     cast<SPItem>(iter)->rootsatellites.push_back(rootsatellite);
                                 }
                                 param_higlight(true);
@@ -203,9 +194,8 @@ void Parameter::update_satellites()
 /*
  * we get satellites of parameter, virtual function overided by some parameter with linked satellites
  */
-std::vector<SPObject *> Parameter::param_get_satellites()
-{
-    std::vector<SPObject *> objs;
+std::vector<SPObject*> Parameter::param_get_satellites() {
+    std::vector<SPObject*> objs;
     return objs;
 };
 
@@ -257,9 +247,9 @@ Linea::UI::NumberEdit* Parameter::create_param_spin() const {
 /*###########################################
  *   REAL PARAM
  */
-ScalarParam::ScalarParam(const Glib::ustring &label, const Glib::ustring &tip, const Glib::ustring &key,
-                         Inkscape::UI::Widget::Registry * const wr, Effect * const effect,
-                         double const default_value, const Glib::ustring& unit)
+ScalarParam::ScalarParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                         Inkscape::UI::Widget::Registry* const wr, Effect* const effect, const double default_value,
+                         const Glib::ustring& unit)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
     , min(-SCALARPARAM_G_MAXDOUBLE)
@@ -273,12 +263,9 @@ ScalarParam::ScalarParam(const Glib::ustring &label, const Glib::ustring &tip, c
     , _set_undo(true)
     , _no_leading_zeros(false)
     , _width_chars(-1)
-    , _unit(unit)
-{
-}
+    , _unit(unit) {}
 
-bool ScalarParam::param_readSVGValue(char const * const strvalue)
-{
+bool ScalarParam::param_readSVGValue(const char* const strvalue) {
     double newval;
     unsigned int success = sp_svg_number_read_d(strvalue, &newval);
     if (success == 1) {
@@ -288,26 +275,27 @@ bool ScalarParam::param_readSVGValue(char const * const strvalue)
     return false;
 }
 
-Glib::ustring ScalarParam::param_getSVGValue() const
-{
+Glib::ustring ScalarParam::param_getSVGValue() const {
     Inkscape::SVGOStringStream os;
     os << value;
     return os.str();
 }
 
-Glib::ustring ScalarParam::param_getDefaultSVGValue() const
-{
+Glib::ustring ScalarParam::param_getDefaultSVGValue() const {
     Inkscape::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
 
-void ScalarParam::param_set_default() { param_set_value(defvalue); }
+void ScalarParam::param_set_default() {
+    param_set_value(defvalue);
+}
 
-void ScalarParam::param_update_default(double const default_value) { defvalue = default_value; }
+void ScalarParam::param_update_default(const double default_value) {
+    defvalue = default_value;
+}
 
-void ScalarParam::param_update_default(char const * const default_value)
-{
+void ScalarParam::param_update_default(const char* const default_value) {
     double newval;
     unsigned int success = sp_svg_number_read_d(default_value, &newval);
     if (success == 1) {
@@ -315,10 +303,9 @@ void ScalarParam::param_update_default(char const * const default_value)
     }
 }
 
-void ScalarParam::param_transform_multiply(Geom::Affine const &postmul, bool set)
-{
+void ScalarParam::param_transform_multiply(const Geom::Affine& postmul, bool set) {
     // Check if proportional stroke-width scaling is on
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke || set) {
         param_set_value(value * postmul.descrim());
@@ -326,20 +313,15 @@ void ScalarParam::param_transform_multiply(Geom::Affine const &postmul, bool set
     }
 }
 
-void ScalarParam::param_set_value(double const val)
-{
+void ScalarParam::param_set_value(const double val) {
     value = val;
-    if (integer)
-        value = round(value);
-    if (value > max)
-        value = max;
-    if (value < min)
-        value = min;
+    if (integer) value = round(value);
+    if (value > max) value = max;
+    if (value < min) value = min;
     emit_changed();
 }
 
-void ScalarParam::param_set_range(double const min, double const max)
-{
+void ScalarParam::param_set_range(const double min, const double max) {
     // if you look at client code, you'll see that many effects
     // has a tendency to set an upper range of Geom::infinity().
     // Once again, in gtk2, this is not a problem. But in gtk3,
@@ -358,8 +340,7 @@ void ScalarParam::param_set_range(double const min, double const max)
     param_set_value(value); // reset value to see whether it is in ranges
 }
 
-void ScalarParam::param_make_integer(bool yes)
-{
+void ScalarParam::param_make_integer(bool yes) {
     integer = yes;
     digits = 0;
     inc_step = 1;
@@ -374,7 +355,9 @@ void ScalarParam::param_set_width_chars(gint width_chars) {
     _width_chars = width_chars;
 }
 
-void ScalarParam::param_set_undo(bool set_undo) { _set_undo = set_undo; }
+void ScalarParam::param_set_undo(bool set_undo) {
+    _set_undo = set_undo;
+}
 
 QWidget* ScalarParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
@@ -431,10 +414,11 @@ QWidget* ScalarParam::param_newWidget() {
     }
 }
 
-void ScalarParam::param_set_digits(unsigned digits) { this->digits = digits; }
+void ScalarParam::param_set_digits(unsigned digits) {
+    this->digits = digits;
+}
 
-void ScalarParam::param_set_increments(double step, double page)
-{
+void ScalarParam::param_set_increments(double step, double page) {
     inc_step = step;
     inc_page = page;
 }

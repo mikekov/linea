@@ -35,6 +35,7 @@ MessageParam::MessageParam( const Glib::ustring& label, const Glib::ustring& tip
     if (_legend == Glib::ustring("Use Label")) {
         _legend.clear();
     }
+    param_persistent = false;
     _label  = nullptr;
     _min_height = -1;
 }

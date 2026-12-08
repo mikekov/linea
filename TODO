@@ -76,7 +76,7 @@ x math expressions for number edit widget
 - obj tree - cannot rearrange layers, they cannot be dragged
 - adjust number edit with mouse drag
 - add collapsible sections in addition or instead of popups
-- add stroke hairline option somehow
+- add stroke hairline option somehow?
 x expose rgb_hex_colors setting
 - rect panel - corners lpe button doesn't work (should retain/replace current rounded corners)
 - add dropper tool mode that keeps selected tool to stop props panel from resizing
@@ -157,19 +157,19 @@ x add missing export functionality
 ## Glitches
 
 - hide DPI entry for bitmap image, keep it for SVG only
-- blend mode combo -> add separators betwen items to group them
+x blend mode combo -> add separators betwen items to group them
 - fix multiline edit rounded corners
 - page tool - wrong page is being adjusted after switching to "Pages"
 - expression evaluator - processes garbage input on app start up and throws
 
 ## Feature requests
 
-- add virtual node Symbols if document has them
+- add virtual node Symbols if document has them?
 - add Resources virtual node with a content of old Resources dialog, stats and individual nodes?
 - should individual pages have background color, can they?
 - impl scrollbars?
-- add RecentColors to a document, connected to undo signals
-- consider adding ruler units to 'Display' section
+x add RecentColors to a document, connected to undo signals
+- consider adding ruler units to 'Display' section?
 - add guide and grid default colors to css file; rename node-handles.css or add a new one?
 x text tool / text frame: there's no text editor other than on-canvas
 - display units -> option to use doc units (default to doc instead of explicit choice)
