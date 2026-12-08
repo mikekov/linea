@@ -1,8 +1,12 @@
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="shape-image">
-<g id=".image">
-<path id="Union" d="M15 15H1V1H15V15ZM2 14H14V2H2V14Z" fill="black"/>
-<path id="Union_2" opacity="0.5" d="M13 8V13H3V11L6 8L7.5 9.5L11 6L13 8ZM5 4C5.55228 4 6 4.44772 6 5C6 5.55228 5.55228 6 5 6C4.44772 6 4 5.55228 4 5C4 4.44772 4.44772 4 5 4Z" fill="black"/>
-</g>
-</g>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" version="2.0" id="svg1" inkscape:version="1.5-dev-linea (5a20777, 2026-12-06, custom)" sodipodi:docname="shape-image-symbolic.svg" standalone="no" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <defs id="defs1" />
+  <sodipodi:namedview id="namedview1" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.1" inkscape:showpageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" inkscape:zoom="27.25000001" inkscape:cx="8.01834862" inkscape:cy="7.999999996" inkscape:window-width="1512" inkscape:window-height="916" inkscape:window-maximized="0" inkscape:current-layer="svg1" />
+  <rect style="fill:#000000;opacity:0.2" id="rect1" width="12" height="12" x="2" y="2" />
+  <g id="shape-image">
+    <g id=".image">
+      <path id="Union" d="M15 15H1V1H15V15ZM2 14H14V2H2V14Z" fill="black" />
+      <path id="Union_2" opacity="0.5" d="M13 8V13H3V11L6 8L7.5 9.5L11 6L13 8ZM5 4C5.55228 4 6 4.44772 6 5C6 5.55228 5.55228 6 5 6C4.44772 6 4 5.55228 4 5C4 4.44772 4.44772 4 5 4Z" fill="black" style="opacity:0.5" />
+    </g>
+  </g>
 </svg>

@@ -27,6 +27,7 @@ class QLayout;
 namespace Linea::UI {
 
 constexpr QSize defaultButtonSize = {24, 24};
+constexpr QSize defaultIconSize = {16, 16};
 
 /**
  * Apply left/right padding as content margins to a widget's layout, leaving

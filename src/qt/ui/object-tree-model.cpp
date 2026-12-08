@@ -16,6 +16,7 @@
 #include <cassert>
 #include <cstring>
 #include <functional>
+#include <optional>
 
 #include "document.h"
 #include "object/sp-defs.h"
@@ -39,7 +40,9 @@
 #include "object/sp-text.h"
 #include "object/sp-title.h"
 #include "object/sp-use.h"
+#include "highlight-colors.h"
 #include "preferences.h"
+#include "theme.h"
 #include "ui/util.h"
 #include "util/cast.h"
 #include "xml/node-observer.h"
@@ -49,7 +52,7 @@ namespace {
 
 constexpr double iconOpacity = 0.50;
 
-inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity);
+inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity, QColor tint = {});
 
 inline QIcon visibilityIcon(bool hidden) {
     return composeOverlay(QIcon(hidden ? ":/icons/object-hidden" : ":/icons/object-visible"), 0,
@@ -73,14 +76,21 @@ inline bool ancestorState(SPObject* obj, bool locked) {
     return false;
 }
 
-inline QIcon baseIconForType(const char* type) {
+inline QIcon baseIconForType(const char* type, bool outline) {
     if (!type) return {};
 
     static std::unordered_map<std::string, QIcon> cache;
-    auto key = std::string(type);
+    auto key = std::string(type) + (outline ? "-o" : "");
     if (auto it = cache.find(key); it != cache.end()) return it->second;
     const QString base = QString::fromUtf8(type);
-    const std::vector<QString> candidates = {QStringLiteral("shape-") + base, base, QStringLiteral("shape-unknown")};
+    const QString suffix = outline ? QStringLiteral("-o") : QString();
+    std::vector<QString> candidates = {QStringLiteral("shape-") + base + suffix, base + suffix};
+    if (outline) {
+        // Not every type has an outline variant; fall back to the filled one.
+        candidates.push_back(QStringLiteral("shape-") + base);
+        candidates.push_back(base);
+    }
+    candidates.push_back(QStringLiteral("shape-unknown"));
     QIcon icon;
     for (const auto& name : candidates) {
         QIcon candidate(QStringLiteral(":/icons/") + name);
@@ -93,9 +103,9 @@ inline QIcon baseIconForType(const char* type) {
     return icon;
 }
 
-inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity) {
+inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity, QColor tint) {
     if (base.isNull()) return base;
-    if (clipmask == 0 && opacity == 1.0) return base;
+    if (clipmask == 0 && opacity == 1.0 && !tint.isValid()) return base;
 
     const int iconSize = 16;
     QPixmap basePixmap = base.pixmap(iconSize, iconSize);
@@ -105,8 +115,15 @@ inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity
     combined.setDevicePixelRatio(basePixmap.devicePixelRatio());
     combined.fill(Qt::transparent);
     QPainter painter(&combined);
-    painter.setOpacity(opacity);
+    // A set highlight means the icon IS that color: paint the base at full
+    // opacity so SourceIn produces a solid tint rather than a faded one.
+    painter.setOpacity(tint.isValid() ? 1.0 : opacity);
     painter.drawPixmap(0, 0, basePixmap);
+    if (tint.isValid()) {
+        painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        painter.fillRect(combined.rect(), tint);
+        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+    }
     if (clipmask != 0) {
         QString overlayName;
         if (clipmask == 3) {
@@ -130,10 +147,16 @@ inline QIcon composeOverlay(const QIcon& base, unsigned clipmask, double opacity
 inline QIcon objectIcon(SPObject* obj) {
     if (!obj) return {};
 
-    QIcon base = baseIconForType(obj->typeName());
     auto item = cast<SPItem>(obj);
     const unsigned clipmask = item ? ((item->getClipObject() ? 1U : 0U) | (item->getMaskObject() ? 2U : 0U)) : 0U;
-    return composeOverlay(base, clipmask, iconOpacity);
+    // highlightColor() is inherited: it reports the nearest explicitly
+    // assigned semantic tag on the item or an ancestor (typically its layer).
+    const auto tag = item ? item->highlightColor() : std::nullopt;
+    // Untinted items use the "-o" outline icon variants; tinted items use
+    // the regular filled artwork so the tint reads as a solid color.
+    QIcon base = baseIconForType(obj->typeName(), !tag.has_value());
+    const QColor tint = tag ? Linea::UI::toQColor(Linea::UI::highlightColor(*tag, Linea::UI::isDarkTheme())) : QColor();
+    return composeOverlay(base, clipmask, iconOpacity, tint);
 }
 
 } // namespace
@@ -538,8 +561,10 @@ void ObjectNodeWatcher::notifyAttributeChanged(Inkscape::XML::Node& node, GQuark
     static const GQuark q_display = g_quark_from_static_string("display");
     static const GQuark q_insens = g_quark_from_static_string("sodipodi:insensitive");
     static const GQuark q_grpmode = g_quark_from_static_string("inkscape:groupmode");
+    static const GQuark q_highlight = g_quark_from_static_string("inkscape:highlight-color");
 
-    if (key == q_id || key == q_label || key == q_style || key == q_display || key == q_insens) {
+    if (key == q_id || key == q_label || key == q_style || key == q_display || key == q_insens ||
+        key == q_highlight) {
         updateRow();
     }
     if (key == q_grpmode) {

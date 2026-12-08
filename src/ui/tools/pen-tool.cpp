@@ -40,6 +40,7 @@
 #define INKSCAPE_LPE_BSPLINE_C
 #include "live_effects/lpe-bspline.h" // for sp_bspline_do_effect
 #include "object/sp-namedview.h"
+#include "qt/ui/highlight-colors.h"
 #include "util/units.h"
 
 // Given an optionally-present Geom::PathVector, e.g. a smart/raw pointer or an optional,
@@ -1207,14 +1208,14 @@ void PenTool::_setAngleDistanceStatusMessage(Geom::Point const p, int pc_point_t
 void PenTool::_bsplineSpiroColor()
 {
     static Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    auto highlight = currentLayer()->highlight_color();
     auto other = prefs->getColor("/tools/nodes/highlight_color", "#ff0000ff");
+    const auto layer_color = Linea::UI::effectiveHighlightColor(currentLayer(), other);
     if (this->spiro){
         this->red_color = 0xff000000;
         this->green_color = 0x00ff0000;
     } else if(this->bspline) {
-        highlight_color = highlight.toRGBA();
-        if(other == highlight) {
+        highlight_color = layer_color.toRGBA();
+        if(other == layer_color) {
             this->green_color = 0xff00007f;
             this->red_color = 0xff00007f;
         } else {
@@ -1222,9 +1223,9 @@ void PenTool::_bsplineSpiroColor()
             this->red_color = this->highlight_color;
         }
     } else {
-        highlight_color = highlight.toRGBA();
+        highlight_color = layer_color.toRGBA();
         this->red_color = 0xff00007f;
-        if(other == highlight) {
+        if(other == layer_color) {
             this->green_color = 0x00ff007f;
         } else {
             this->green_color = this->highlight_color;

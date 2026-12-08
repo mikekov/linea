@@ -25,6 +25,7 @@
 #include "object/sp-mask.h"
 #include "object/sp-namedview.h"
 #include "object/sp-shape.h"
+#include "qt/ui/highlight-colors.h"
 #include "rubberband.h"
 #include "selection-chemistry.h"
 #include "selection.h"
@@ -480,7 +481,8 @@ bool NodeTool::root_handler(CanvasEvent const &event)
             auto c = *shape->curveForEdit() * over_item->i2dt_affine();
 
             auto flash = new Inkscape::CanvasItemBpath(_desktop->getCanvasTemp(), c, true);
-            flash->set_stroke(over_item->highlight_color().toRGBA());
+            auto fallback = prefs->getColor("/tools/nodes/highlight_color", "#aaaaaaff");
+            flash->set_stroke(Linea::UI::effectiveHighlightColor(over_item, fallback).toRGBA());
             flash->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill.
             flash_tempitem =
                 _desktop->add_temporary_canvasitem(flash, prefs->getInt("/tools/nodes/pathflash_timeout", 500));

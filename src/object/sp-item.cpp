@@ -16,26 +16,31 @@
 #include "sp-item.h"
 
 #include <algorithm>
+#include <cstring>
+#include <optional>
 #include <glibmm/i18n.h>
 
-#include "colors/manager.h"
-#include "helper/geom.h"
-#include "path/path-util.h"
-#include "svg/svg.h"
-#include "print.h"
-#include "display/drawing-item.h"
 #include "attributes.h"
-#include "document.h"
-#include "preferences.h"
-
-#include "inkscape.h"
-#include "desktop.h"
-#include "gradient-chemistry.h"
-#include "conn-avoid-ref.h"
+#include "colors/manager.h"
 #include "conditions.h"
+#include "conn-avoid-ref.h"
+#include "desktop.h"
+#include "display/drawing-item.h"
+#include "display/nr-filter.h"
+#include "document.h"
 #include "enums.h"
 #include "filter-chemistry.h"
-
+#include "gradient-chemistry.h"
+#include "helper/geom.h"
+#include "inkscape.h"
+#include "live_effects/effect.h"
+#include "live_effects/lpeobject-reference.h"
+#include "live_effects/lpeobject.h"
+#include "path/path-util.h"
+#include "preferences.h"
+#include "print.h"
+#include "snap-candidate.h"
+#include "snap-preferences.h"
 #include "sp-clippath.h"
 #include "sp-desc.h"
 #include "sp-guide.h"
@@ -49,16 +54,8 @@
 #include "sp-textpath.h"
 #include "sp-title.h"
 #include "sp-use.h"
-
 #include "style.h"
-#include "display/nr-filter.h"
-#include "snap-preferences.h"
-#include "snap-candidate.h"
-
-#include "live_effects/lpeobject.h"
-#include "live_effects/effect.h"
-#include "live_effects/lpeobject-reference.h"
-
+#include "svg/svg.h"
 #include "ui/util.h"
 #include "util/numeric/converters.h"
 #include "util/units.h"
@@ -66,15 +63,14 @@
 
 #define noSP_ITEM_DEBUG_IDLE
 
-//#define OBJECT_TRACE
+// #define OBJECT_TRACE
 
 SPItemView::SPItemView(unsigned flags, unsigned key, DrawingItemPtr<Inkscape::DrawingItem> drawingitem)
     : flags(flags)
     , key(key)
     , drawingitem(std::move(drawingitem)) {}
 
-SPItem::SPItem()
-{
+SPItem::SPItem() {
     sensitive = TRUE;
     bbox_valid = FALSE;
 
@@ -92,17 +88,16 @@ SPItem::SPItem()
     clip_ref = nullptr;
     mask_ref = nullptr;
 
-    style->signal_fill_ps_changed.connect  ([this] (auto old_obj, auto obj) { fill_ps_ref_changed  (old_obj, obj); });
-    style->signal_stroke_ps_changed.connect([this] (auto old_obj, auto obj) { stroke_ps_ref_changed(old_obj, obj); });
-    style->signal_filter_changed.connect   ([this] (auto old_obj, auto obj) { filter_ref_changed   (old_obj, obj); });
+    style->signal_fill_ps_changed.connect([this](auto old_obj, auto obj) { fill_ps_ref_changed(old_obj, obj); });
+    style->signal_stroke_ps_changed.connect([this](auto old_obj, auto obj) { stroke_ps_ref_changed(old_obj, obj); });
+    style->signal_filter_changed.connect([this](auto old_obj, auto obj) { filter_ref_changed(old_obj, obj); });
 
     avoidRef = nullptr;
 }
 
 SPItem::~SPItem() = default;
 
-SPClipPath *SPItem::getClipObject() const
-{
+SPClipPath* SPItem::getClipObject() const {
     return clip_ref ? clip_ref->getObject() : nullptr;
 }
 
@@ -111,8 +106,7 @@ SPClipPath *SPItem::getClipObject() const
  *
  * @return The clip, or none if no clip.
  */
-std::optional<Geom::PathVector> SPItem::getClipPathVector() const
-{
+std::optional<Geom::PathVector> SPItem::getClipPathVector() const {
     if (auto clip = getClipObject()) {
         return clip->getPathVector(Geom::identity());
     }
@@ -125,8 +119,7 @@ std::optional<Geom::PathVector> SPItem::getClipPathVector() const
  *
  * @return The text object, or nulptr if no clip or not a text clip.
  */
-SPText const *SPItem::getClipTextObject() const
-{
+const SPText* SPItem::getClipTextObject() const {
     if (auto clip = getClipObject()) {
         return clip->getTextObject();
     }
@@ -139,17 +132,17 @@ SPText const *SPItem::getClipTextObject() const
  *
  * @arg root The root to combine clipping regions from.
  * @return The clip, or none if no clip.
-*/
-std::optional<Geom::PathVector> SPItem::getClipPathVector(SPItem const *root) const
-{
+ */
+std::optional<Geom::PathVector> SPItem::getClipPathVector(const SPItem* root) const {
     auto intersection = getClipPathVector();
 
     auto cumulative_transform = transform.inverse();
 
     // Traverse ancestors from parent to root inclusive.
-    for (auto anc = parent; ; anc = anc->parent) {
+    for (auto anc = parent;; anc = anc->parent) {
         if (!anc) {
-            std::cerr << "SPItem::getClipPathVector: precondition violation: root specified but not an ancestor" << std::endl;
+            std::cerr << "SPItem::getClipPathVector: precondition violation: root specified but not an ancestor"
+                      << std::endl;
             break;
         }
 
@@ -158,7 +151,7 @@ std::optional<Geom::PathVector> SPItem::getClipPathVector(SPItem const *root) co
             return intersection;
         }
 
-        auto const anc_item = cast<SPItem>(anc);
+        const auto anc_item = cast<SPItem>(anc);
         assert(anc_item);
 
         // Combine with clip of ancestor.
@@ -176,33 +169,29 @@ std::optional<Geom::PathVector> SPItem::getClipPathVector(SPItem const *root) co
     return intersection;
 }
 
-SPMask *SPItem::getMaskObject() const
-{
+SPMask* SPItem::getMaskObject() const {
     return mask_ref ? mask_ref->getObject() : nullptr;
 }
 
-SPMaskReference &SPItem::getMaskRef()
-{
+SPMaskReference& SPItem::getMaskRef() {
     if (!mask_ref) {
         mask_ref = new SPMaskReference(this);
-        mask_ref->changedSignal().connect([this] (auto old_obj, auto obj) { mask_ref_changed(old_obj, obj); });
+        mask_ref->changedSignal().connect([this](auto old_obj, auto obj) { mask_ref_changed(old_obj, obj); });
     }
 
     return *mask_ref;
 }
 
-SPClipPathReference &SPItem::getClipRef()
-{
+SPClipPathReference& SPItem::getClipRef() {
     if (!clip_ref) {
         clip_ref = new SPClipPathReference(this);
-        clip_ref->changedSignal().connect([this] (auto old_obj, auto obj) { clip_ref_changed(old_obj, obj); });
+        clip_ref->changedSignal().connect([this](auto old_obj, auto obj) { clip_ref_changed(old_obj, obj); });
     }
 
     return *clip_ref;
 }
 
-SPAvoidRef &SPItem::getAvoidRef()
-{
+SPAvoidRef& SPItem::getAvoidRef() {
     if (!avoidRef) {
         avoidRef = new SPAvoidRef(this);
     }
@@ -218,8 +207,8 @@ bool SPItem::isVisibleAndUnlocked(unsigned display_key) const {
 }
 
 bool SPItem::isLocked() const {
-    for (SPObject const *o = this; o != nullptr; o = o->parent) {
-        SPItem const *item = cast<SPItem>(o);
+    for (const SPObject* o = this; o != nullptr; o = o->parent) {
+        const SPItem* item = cast<SPItem>(o);
         if (item && !(item->sensitive)) {
             return true;
         }
@@ -228,46 +217,42 @@ bool SPItem::isLocked() const {
 }
 
 void SPItem::setPreserveAspectRatio(bool preserve) {
-    setAttribute(sp_attribute_name(SPAttr::INKSCAPE_PRESERVE_ASPECT_RATIO),
-                 preserve ? "true" : nullptr);
+    setAttribute(sp_attribute_name(SPAttr::INKSCAPE_PRESERVE_ASPECT_RATIO), preserve ? "true" : nullptr);
     updateRepr();
     document->_emitModified();
 }
 
 void SPItem::setLocked(bool locked, bool recursive) {
-    setAttribute("sodipodi:insensitive",
-                 ( locked ? "1" : nullptr ));
+    setAttribute("sodipodi:insensitive", (locked ? "1" : nullptr));
     updateRepr();
     document->_emitModified();
 
     // Recursively unlock parents too
     if (recursive) {
-        if (SPItem *p_item = cast<SPItem>(parent)) {
+        if (SPItem* p_item = cast<SPItem>(parent)) {
             p_item->setLocked(locked, recursive);
         }
     }
 }
 
 bool SPItem::isHidden() const {
-    if (!isEvaluated())
-        return true;
+    if (!isEvaluated()) return true;
     return style->display.computed == SP_CSS_DISPLAY_NONE;
 }
 
 void SPItem::setHidden(bool hide) {
     style->display.set = TRUE;
-    style->display.value = ( hide ? SP_CSS_DISPLAY_NONE : SP_CSS_DISPLAY_INLINE );
+    style->display.value = (hide ? SP_CSS_DISPLAY_NONE : SP_CSS_DISPLAY_INLINE);
     style->display.computed = style->display.value;
     style->display.inherit = FALSE;
     updateRepr();
 }
 
-bool SPItem::isHidden(unsigned display_key) const
-{
+bool SPItem::isHidden(unsigned display_key) const {
     if (!isEvaluated()) {
         return true;
     }
-    for (auto &v : views) {
+    for (auto& v : views) {
         if (v.key == display_key) {
             g_assert(v.drawingitem);
             for (auto di = v.drawingitem.get(); di; di = di->parent()) {
@@ -281,26 +266,54 @@ bool SPItem::isHidden(unsigned display_key) const
     return true;
 }
 
-void SPItem::setHighlight(Inkscape::Colors::Color color) {
-    _highlightColor = std::move(color);
+namespace {
+const std::pair<ItemHighlight, const char*> highlight_names[] = {
+    {ItemHighlight::Red, "red"},     {ItemHighlight::Orange, "orange"}, {ItemHighlight::Yellow, "yellow"},
+    {ItemHighlight::Green, "green"}, {ItemHighlight::Blue, "blue"},     {ItemHighlight::Purple, "purple"},
+    {ItemHighlight::Gray, "gray"},
+};
+} // namespace
+
+const char* itemHighlightName(ItemHighlight highlight) {
+    for (const auto& [tag, name] : highlight_names) {
+        if (tag == highlight) return name;
+    }
+    return "";
+}
+
+std::optional<ItemHighlight> itemHighlightFromName(const char* name) {
+    if (name) {
+        for (const auto& [tag, n] : highlight_names) {
+            if (std::strcmp(name, n) == 0) return tag;
+        }
+    }
+    return std::nullopt;
+}
+
+void SPItem::setHighlight(ItemHighlight highlight) {
+    _highlight = highlight;
+    updateRepr();
+}
+
+void SPItem::clearHighlight() {
+    _highlight.reset();
     updateRepr();
 }
 
 bool SPItem::isHighlightSet() const {
-    return _highlightColor.has_value();
+    return _highlight.has_value();
 }
 
-Inkscape::Colors::Color SPItem::highlight_color() const {
+std::optional<ItemHighlight> SPItem::highlightColor() const {
     if (isHighlightSet()) {
-        return *_highlightColor;
+        return _highlight;
     }
 
-    SPItem const *item = cast<SPItem>(parent);
+    const SPItem* item = cast<SPItem>(parent);
     if (parent && (parent != this) && item) {
-        return item->highlight_color();
+        return item->highlightColor();
     }
-    auto prefs = Inkscape::Preferences::get();
-    return prefs->getColor("/tools/nodes/highlight_color", "#aaaaaaff");
+    return std::nullopt;
 }
 
 void SPItem::setEvaluated(bool evaluated) {
@@ -309,13 +322,14 @@ void SPItem::setEvaluated(bool evaluated) {
 }
 
 void SPItem::resetEvaluated() {
-    if ( StatusCalculated == _evaluated_status ) {
+    if (StatusCalculated == _evaluated_status) {
         _evaluated_status = StatusUnknown;
         bool oldValue = _is_evaluated;
-        if ( oldValue != isEvaluated() ) {
+        if (oldValue != isEvaluated()) {
             requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
         }
-    } if ( StatusSet == _evaluated_status ) {
+    }
+    if (StatusSet == _evaluated_status) {
         auto switchItem = cast<SPSwitch>(parent);
         if (switchItem) {
             switchItem->resetChildEvaluated();
@@ -324,35 +338,33 @@ void SPItem::resetEvaluated() {
 }
 
 bool SPItem::isEvaluated() const {
-    if ( StatusUnknown == _evaluated_status ) {
+    if (StatusUnknown == _evaluated_status) {
         _is_evaluated = sp_item_evaluate(this);
         _evaluated_status = StatusCalculated;
     }
     return _is_evaluated;
 }
 
-bool SPItem::isExplicitlyHidden() const
-{
-    return (style->display.set
-            && style->display.value == SP_CSS_DISPLAY_NONE);
+bool SPItem::isExplicitlyHidden() const {
+    return (style->display.set && style->display.value == SP_CSS_DISPLAY_NONE);
 }
 
 void SPItem::setExplicitlyHidden(bool val) {
     style->display.set = val;
-    style->display.value = ( val ? SP_CSS_DISPLAY_NONE : SP_CSS_DISPLAY_INLINE );
+    style->display.value = (val ? SP_CSS_DISPLAY_NONE : SP_CSS_DISPLAY_INLINE);
     style->display.computed = style->display.value;
     updateRepr();
 }
 
-void SPItem::setCenter(Geom::Point const &object_centre) {
+void SPItem::setCenter(const Geom::Point& object_centre) {
     document->ensureUpToDate();
 
     // Copied from DocumentProperties::onDocUnitChange()
     gdouble viewscale = 1.0;
     Geom::Rect vb = this->document->getRoot()->viewBox;
-    if ( !vb.hasZeroArea() ) {
+    if (!vb.hasZeroArea()) {
         gdouble viewscale_w = this->document->getWidth().value("px") / vb.width();
-        gdouble viewscale_h = this->document->getHeight().value("px")/ vb.height();
+        gdouble viewscale_h = this->document->getHeight().value("px") / vb.height();
         viewscale = std::min(viewscale_h, viewscale_w);
     }
 
@@ -361,17 +373,16 @@ void SPItem::setCenter(Geom::Point const &object_centre) {
     if (bbox) {
         // object centre is document coordinates (i.e. in pixels), so we need to consider the viewbox
         // to translate to user units; transform_center_x/y is in user units
-        transform_center_x = (object_centre[Geom::X] - bbox->midpoint()[Geom::X])/viewscale;
+        transform_center_x = (object_centre[Geom::X] - bbox->midpoint()[Geom::X]) / viewscale;
         if (Geom::are_near(transform_center_x, 0)) // rounding error
             transform_center_x = 0;
-        transform_center_y = (object_centre[Geom::Y] - bbox->midpoint()[Geom::Y])/viewscale;
+        transform_center_y = (object_centre[Geom::Y] - bbox->midpoint()[Geom::Y]) / viewscale;
         if (Geom::are_near(transform_center_y, 0)) // rounding error
             transform_center_y = 0;
     }
 }
 
-bool SPItem::updateCenterIfSet(Geom::Point const &center)
-{
+bool SPItem::updateCenterIfSet(const Geom::Point& center) {
     if (isCenterSet()) {
         setCenter(center);
         return true;
@@ -379,8 +390,7 @@ bool SPItem::updateCenterIfSet(Geom::Point const &center)
     return false;
 }
 
-void
-SPItem::unsetCenter() {
+void SPItem::unsetCenter() {
     transform_center_x = 0;
     transform_center_y = 0;
 }
@@ -394,32 +404,30 @@ Geom::Point SPItem::getCenter(bool ensure_uptodate) const {
     // This call is very bad as it can cascade to thousands of calls
     // it should be removed in future refactoring as document scale should be
     // cached and controlled properly elsewhere.
-    if (ensure_uptodate)
-        document->ensureUpToDate();
+    if (ensure_uptodate) document->ensureUpToDate();
 
     // Copied from DocumentProperties::onDocUnitChange()
     gdouble viewscale = 1.0;
     Geom::Rect vb = this->document->getRoot()->viewBox;
-    if ( !vb.hasZeroArea() ) {
+    if (!vb.hasZeroArea()) {
         gdouble viewscale_w = this->document->getWidth().value("px") / vb.width();
-        gdouble viewscale_h = this->document->getHeight().value("px")/ vb.height();
+        gdouble viewscale_h = this->document->getHeight().value("px") / vb.height();
         viewscale = std::min(viewscale_h, viewscale_w);
     }
 
     // FIXME this is seriously wrong
     Geom::OptRect bbox = desktopGeometricBounds();
     if (bbox) {
-        // transform_center_x/y are stored in user units, so we have to take the viewbox into account to translate to document coordinates
-        return bbox->midpoint() + Geom::Point (transform_center_x*viewscale, transform_center_y*viewscale);
+        // transform_center_x/y are stored in user units, so we have to take the viewbox into account to translate to
+        // document coordinates
+        return bbox->midpoint() + Geom::Point(transform_center_x * viewscale, transform_center_y * viewscale);
 
     } else {
         return Geom::Point(0, 0); // something's wrong!
     }
-
 }
 
-void
-SPItem::scaleCenter(Geom::Scale const &sc) {
+void SPItem::scaleCenter(const Geom::Scale& sc) {
     transform_center_x *= sc[Geom::X];
     transform_center_y *= sc[Geom::Y];
 }
@@ -437,7 +445,7 @@ void SPItem::raiseToTop() {
 bool SPItem::raiseOne() {
     auto next_higher = std::find_if(++parent->children.iterator_to(*this), parent->children.end(), is<SPItem>);
     if (next_higher != parent->children.end()) {
-        Inkscape::XML::Node *ref = next_higher->getRepr();
+        Inkscape::XML::Node* ref = next_higher->getRepr();
         getRepr()->parent()->changeOrder(getRepr(), ref);
         return true;
     }
@@ -466,7 +474,7 @@ bool SPItem::lowerOne() {
 void SPItem::lowerToBottom() {
     auto bottom = std::find_if(parent->children.begin(), parent->children.iterator_to(*this), is<SPItem>);
     if (bottom != parent->children.iterator_to(*this)) {
-        Inkscape::XML::Node *ref = nullptr;
+        Inkscape::XML::Node* ref = nullptr;
         if (bottom != parent->children.begin()) {
             bottom--;
             ref = bottom->getRepr();
@@ -478,15 +486,13 @@ void SPItem::lowerToBottom() {
 /**
  * Return the parent, only if it's a group object.
  */
-SPGroup *SPItem::getParentGroup() const
-{
+SPGroup* SPItem::getParentGroup() const {
     return cast<SPGroup>(parent);
 }
 
-void SPItem::moveTo(SPItem *target, bool intoafter) {
-
-    Inkscape::XML::Node *target_ref = ( target ? target->getRepr() : nullptr );
-    Inkscape::XML::Node *our_ref = getRepr();
+void SPItem::moveTo(SPItem* target, bool intoafter) {
+    Inkscape::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
+    Inkscape::XML::Node* our_ref = getRepr();
 
     if (!target_ref) {
         // Assume move to the "first" in the top node, find the top node
@@ -517,9 +523,9 @@ void SPItem::moveTo(SPItem *target, bool intoafter) {
     }
 }
 
-void SPItem::build(SPDocument *document, Inkscape::XML::Node *repr) {
+void SPItem::build(SPDocument* document, Inkscape::XML::Node* repr) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPItem::build");
+    objectTrace("SPItem::build");
 #endif
 
     SPItem* object = this;
@@ -537,12 +543,11 @@ void SPItem::build(SPDocument *document, Inkscape::XML::Node *repr) {
 
     SPObject::build(document, repr);
 #ifdef OBJECT_TRACE
-    objectTrace( "SPItem::build", false);
+    objectTrace("SPItem::build", false);
 #endif
 }
 
-void SPItem::release()
-{
+void SPItem::release() {
     // Note: do this here before the clip_ref is deleted, since calling
     // ensureUpToDate() for triggered routing may reference
     // the deleted clip_ref.
@@ -565,13 +570,13 @@ void SPItem::release()
     views.clear();
 }
 
-void SPItem::set(SPAttr key, gchar const* value) {
+void SPItem::set(SPAttr key, const gchar* value) {
 #ifdef OBJECT_TRACE
     std::stringstream temp;
-    temp << "SPItem::set: " << sp_attribute_name(key)  << " " << (value?value:"null");
-    objectTrace( temp.str() );
+    temp << "SPItem::set: " << sp_attribute_name(key) << " " << (value ? value : "null");
+    objectTrace(temp.str());
 #endif
-    SPItem *item = this;
+    SPItem* item = this;
     SPItem* object = item;
 
     switch (key) {
@@ -598,17 +603,15 @@ void SPItem::set(SPAttr key, gchar const* value) {
             }
             break;
         }
-        case SPAttr::SODIPODI_INSENSITIVE:
-        {
+        case SPAttr::SODIPODI_INSENSITIVE: {
             item->sensitive = !value;
-            for (auto &v : item->views) {
+            for (auto& v : item->views) {
                 v.drawingitem->setSensitive(item->sensitive);
             }
             break;
         }
-        case SPAttr::INKSCAPE_HIGHLIGHT_COLOR:
-        {
-            item->_highlightColor = Inkscape::Colors::Color::parse(value);
+        case SPAttr::INKSCAPE_HIGHLIGHT_COLOR: {
+            item->_highlight = itemHighlightFromName(value);
             break;
         }
         case SPAttr::CONNECTOR_AVOID:
@@ -638,11 +641,10 @@ void SPItem::set(SPAttr key, gchar const* value) {
             break;
         case SPAttr::SYSTEM_LANGUAGE:
         case SPAttr::REQUIRED_FEATURES:
-        case SPAttr::REQUIRED_EXTENSIONS:
-            {
-                item->resetEvaluated();
-                // pass to default handler
-            }
+        case SPAttr::REQUIRED_EXTENSIONS: {
+            item->resetEvaluated();
+            // pass to default handler
+        }
         default:
             if (SP_ATTRIBUTE_IS_CSS(key)) {
                 // FIXME: See if this is really necessary. Also, check after modifying SPIPaint to preserve
@@ -657,18 +659,17 @@ void SPItem::set(SPAttr key, gchar const* value) {
             break;
     }
 #ifdef OBJECT_TRACE
-    objectTrace( "SPItem::set", false);
+    objectTrace("SPItem::set", false);
 #endif
 }
 
 template <typename F>
-class lazy
-{
+class lazy {
 public:
-    explicit lazy(F &&f): f(std::move(f)) {}
+    explicit lazy(F&& f)
+        : f(std::move(f)) {}
 
-    auto operator()()
-    {
+    auto operator () () {
         if (!result) result = f();
         return *result;
     }
@@ -678,11 +679,10 @@ private:
     std::optional<typename std::invoke_result<F>::type> result;
 };
 
-void SPItem::clip_ref_changed(SPObject *old_clip, SPObject *clip)
-{
+void SPItem::clip_ref_changed(SPObject* old_clip, SPObject* clip) {
     if (old_clip) {
         clip_ref->modified_connection.disconnect();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto oldPath = cast<SPClipPath>(old_clip);
             g_assert(oldPath);
             oldPath->hide(v.drawingitem->key() + ITEM_KEY_CLIP);
@@ -691,12 +691,12 @@ void SPItem::clip_ref_changed(SPObject *old_clip, SPObject *clip)
     auto clipPath = cast<SPClipPath>(clip);
     if (clipPath) {
         Geom::OptRect bbox = geometricBounds();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto clip_key = SPItem::ensure_key(v.drawingitem.get()) + ITEM_KEY_CLIP;
             auto ai = clipPath->show(v.drawingitem->drawing(), clip_key, bbox);
             v.drawingitem->setClip(ai);
         }
-        clip_ref->modified_connection = clipPath->connectModified([this] (auto, unsigned flags) {
+        clip_ref->modified_connection = clipPath->connectModified([this](auto, unsigned flags) {
             if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG)) {
                 requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
@@ -705,11 +705,10 @@ void SPItem::clip_ref_changed(SPObject *old_clip, SPObject *clip)
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG); // To update bbox.
 }
 
-void SPItem::mask_ref_changed(SPObject *old_mask, SPObject *mask)
-{
+void SPItem::mask_ref_changed(SPObject* old_mask, SPObject* mask) {
     if (old_mask) {
         mask_ref->modified_connection.disconnect();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto maskItem = cast<SPMask>(old_mask);
             g_assert(maskItem);
             maskItem->hide(v.drawingitem->key() + ITEM_KEY_MASK);
@@ -718,12 +717,12 @@ void SPItem::mask_ref_changed(SPObject *old_mask, SPObject *mask)
     auto maskItem = cast<SPMask>(mask);
     if (maskItem) {
         Geom::OptRect bbox = geometricBounds();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto mask_key = SPItem::ensure_key(v.drawingitem.get()) + ITEM_KEY_MASK;
             auto ai = maskItem->show(v.drawingitem->drawing(), mask_key, bbox);
             v.drawingitem->setMask(ai);
         }
-        mask_ref->modified_connection = maskItem->connectModified([this] (auto, unsigned flags) {
+        mask_ref->modified_connection = maskItem->connectModified([this](auto, unsigned flags) {
             if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG)) {
                 requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
@@ -732,11 +731,10 @@ void SPItem::mask_ref_changed(SPObject *old_mask, SPObject *mask)
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG); // To update bbox.
 }
 
-void SPItem::fill_ps_ref_changed(SPObject *old_ps, SPObject *ps)
-{
+void SPItem::fill_ps_ref_changed(SPObject* old_ps, SPObject* ps) {
     auto old_fill_ps = cast<SPPaintServer>(old_ps);
     if (old_fill_ps) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             old_fill_ps->hide(v.drawingitem->key() + ITEM_KEY_FILL);
         }
     }
@@ -744,7 +742,7 @@ void SPItem::fill_ps_ref_changed(SPObject *old_ps, SPObject *ps)
     auto new_fill_ps = cast<SPPaintServer>(ps);
     if (new_fill_ps) {
         Geom::OptRect bbox = geometricBounds();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto fill_key = SPItem::ensure_key(v.drawingitem.get()) + ITEM_KEY_FILL;
             auto pi = new_fill_ps->show(v.drawingitem->drawing(), fill_key, bbox);
             v.drawingitem->setFillPattern(pi);
@@ -752,11 +750,10 @@ void SPItem::fill_ps_ref_changed(SPObject *old_ps, SPObject *ps)
     }
 }
 
-void SPItem::stroke_ps_ref_changed(SPObject *old_ps, SPObject *ps)
-{
+void SPItem::stroke_ps_ref_changed(SPObject* old_ps, SPObject* ps) {
     auto old_stroke_ps = cast<SPPaintServer>(old_ps);
     if (old_stroke_ps) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             old_stroke_ps->hide(v.drawingitem->key() + ITEM_KEY_STROKE);
         }
     }
@@ -764,7 +761,7 @@ void SPItem::stroke_ps_ref_changed(SPObject *old_ps, SPObject *ps)
     auto new_stroke_ps = cast<SPPaintServer>(ps);
     if (new_stroke_ps) {
         Geom::OptRect bbox = geometricBounds();
-        for (auto &v : views) {
+        for (auto& v : views) {
             auto stroke_key = SPItem::ensure_key(v.drawingitem.get()) + ITEM_KEY_STROKE;
             auto pi = new_stroke_ps->show(v.drawingitem->drawing(), stroke_key, bbox);
             v.drawingitem->setStrokePattern(pi);
@@ -772,26 +769,24 @@ void SPItem::stroke_ps_ref_changed(SPObject *old_ps, SPObject *ps)
     }
 }
 
-void SPItem::filter_ref_changed(SPObject *old_obj, SPObject *obj)
-{
+void SPItem::filter_ref_changed(SPObject* old_obj, SPObject* obj) {
     auto old_filter = cast<SPFilter>(old_obj);
     if (old_filter) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             old_filter->hide(v.drawingitem.get());
         }
     }
 
     auto new_filter = cast<SPFilter>(obj);
     if (new_filter) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             new_filter->show(v.drawingitem.get());
         }
     }
 }
 
-void SPItem::update(SPCtx *ctx, unsigned flags)
-{
-    auto ictx = static_cast<SPItemCtx const*>(ctx);
+void SPItem::update(SPCtx* ctx, unsigned flags) {
+    auto ictx = static_cast<const SPItemCtx*>(ctx);
 
     // Any of the modifications defined in sp-object.h might change bbox,
     // so we invalidate it unconditionally
@@ -799,23 +794,18 @@ void SPItem::update(SPCtx *ctx, unsigned flags)
 
     viewport = ictx->viewport; // Cache viewport
 
-    auto bbox = lazy([this] {
-        return geometricBounds();
-    });
+    auto bbox = lazy([this] { return geometricBounds(); });
 
-    if (flags & (SP_OBJECT_CHILD_MODIFIED_FLAG |
-                 SP_OBJECT_MODIFIED_FLAG |
-                 SP_OBJECT_STYLE_MODIFIED_FLAG))
-    {
+    if (flags & (SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG)) {
         if (flags & SP_OBJECT_MODIFIED_FLAG) {
-            for (auto &v : views) {
+            for (auto& v : views) {
                 v.drawingitem->setTransform(transform);
             }
         }
 
-        auto set_bboxes = [&, this] (auto obj, int type) {
+        auto set_bboxes = [&, this](auto obj, int type) {
             if (obj) {
-                for (auto &v : views) {
+                for (auto& v : views) {
                     obj->setBBox(v.drawingitem->key() + type, bbox());
                 }
             }
@@ -827,9 +817,11 @@ void SPItem::update(SPCtx *ctx, unsigned flags)
         set_bboxes(style->getStrokePaintServer(), ITEM_KEY_STROKE);
 
         if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
-            for (auto &v : views) {
+            for (auto& v : views) {
                 v.drawingitem->setOpacity(style->opacity.as_double());
-                v.drawingitem->setAntialiasing(style->shape_rendering.computed == SP_CSS_SHAPE_RENDERING_CRISPEDGES ? Inkscape::Antialiasing::None : Inkscape::Antialiasing::Good);
+                v.drawingitem->setAntialiasing(style->shape_rendering.computed == SP_CSS_SHAPE_RENDERING_CRISPEDGES
+                                                   ? Inkscape::Antialiasing::None
+                                                   : Inkscape::Antialiasing::Good);
                 v.drawingitem->setIsolation(style->isolation.value);
                 v.drawingitem->setBlendMode(style->mix_blend_mode.value);
                 v.drawingitem->setVisible(!isHidden());
@@ -839,7 +831,7 @@ void SPItem::update(SPCtx *ctx, unsigned flags)
 
     // Update bounding box in user space, used for filter and objectBoundingBox units.
     if (style->filter.set) {
-        for (auto &v : views) {
+        for (auto& v : views) {
             if (v.drawingitem) {
                 v.drawingitem->setItemBounds(bbox());
             }
@@ -852,36 +844,35 @@ void SPItem::update(SPCtx *ctx, unsigned flags)
     }
 }
 
-void SPItem::modified(unsigned int /*flags*/)
-{
+void SPItem::modified(unsigned int /*flags*/) {
 #ifdef OBJECT_TRACE
-    objectTrace( "SPItem::modified" );
-    objectTrace( "SPItem::modified", false );
+    objectTrace("SPItem::modified");
+    objectTrace("SPItem::modified", false);
 #endif
 }
 
-Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
-    SPItem *item = this;
+Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+    SPItem* item = this;
     SPItem* object = item;
 
     // in the case of SP_OBJECT_WRITE_BUILD, the item should always be newly created,
     // so we need to add any children from the underlying object to the new repr
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node *>l;
-        for (auto& child: object->children) {
+        std::vector<Inkscape::XML::Node*> l;
+        for (auto& child : object->children) {
             if (is<SPTitle>(&child) || is<SPDesc>(&child)) {
-                Inkscape::XML::Node *crepr = child.updateRepr(xml_doc, nullptr, flags);
+                Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
                 if (crepr) {
                     l.push_back(crepr);
                 }
             }
         }
-        for (auto i = l.rbegin(); i!= l.rend(); ++i) {
+        for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
             Inkscape::GC::release(*i);
         }
     } else {
-        for (auto& child: object->children) {
+        for (auto& child : object->children) {
             if (is<SPTitle>(&child) || is<SPDesc>(&child)) {
                 child.updateRepr(flags);
             }
@@ -891,7 +882,7 @@ Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document *xml_doc, Inkscape::X
     repr->setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(item->transform));
 
     if (flags & SP_OBJECT_WRITE_EXT) {
-        repr->setAttribute("sodipodi:insensitive", ( item->sensitive ? nullptr : "true" ));
+        repr->setAttribute("sodipodi:insensitive", (item->sensitive ? nullptr : "true"));
         if (item->transform_center_x != 0)
             repr->setAttributeSvgDouble("inkscape:transform-center-x", item->transform_center_x);
         else
@@ -902,8 +893,7 @@ Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document *xml_doc, Inkscape::X
             repr->setAttributeSvgDouble("inkscape:transform-center-y", y);
         } else
             repr->removeAttribute("inkscape:transform-center-y");
-        repr->setAttribute("inkscape:preserve-aspect-ratio",
-                           item->preserve_aspect_ratio ? "true" : nullptr);
+        repr->setAttribute("inkscape:preserve-aspect-ratio", item->preserve_aspect_ratio ? "true" : nullptr);
     }
 
     if (getClipObject()) {
@@ -915,7 +905,7 @@ Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document *xml_doc, Inkscape::X
         repr->setAttributeOrRemoveIfEmpty("mask", value);
     }
     if (item->isHighlightSet()) {
-        repr->setAttribute("inkscape:highlight-color", item->_highlightColor->toString());
+        repr->setAttribute("inkscape:highlight-color", itemHighlightName(*item->_highlight));
     } else {
         repr->removeAttribute("inkscape:highlight-color");
     }
@@ -926,23 +916,19 @@ Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document *xml_doc, Inkscape::X
 }
 
 // CPPIFY: make pure virtual
-Geom::OptRect SPItem::bbox(Geom::Affine const & /*transform*/, SPItem::BBoxType /*type*/) const {
-    //throw;
+Geom::OptRect SPItem::bbox(const Geom::Affine& /*transform*/, SPItem::BBoxType /*type*/) const {
+    // throw;
     return Geom::OptRect();
 }
 
-Geom::OptRect SPItem::geometricBounds(Geom::Affine const &transform) const
-{
+Geom::OptRect SPItem::geometricBounds(const Geom::Affine& transform) const {
     return bbox(transform, SPItem::GEOMETRIC_BBOX);
 }
 
-Geom::OptRect SPItem::visualBounds(Geom::Affine const &transform, bool wfilter, bool wclip, bool wmask) const
-{
+Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, bool wclip, bool wmask) const {
     Geom::OptRect bbox;
 
-    auto gbox = lazy([this] {
-        return geometricBounds();
-    });
+    auto gbox = lazy([this] { return geometricBounds(); });
 
     if (auto filter = style ? style->getFilter() : nullptr; filter && wfilter) {
         // call the subclass method
@@ -966,19 +952,17 @@ Geom::OptRect SPItem::visualBounds(Geom::Affine const &transform, bool wfilter, 
         if (filter->width._set) w = filter->width;
         if (filter->height._set) h = filter->height;
 
-        auto const len = bbox ? bbox->dimensions() : Geom::Point();
+        const auto len = bbox ? bbox->dimensions() : Geom::Point();
         x.update(12, 6, len.x());
         y.update(12, 6, len.y());
         w.update(12, 6, len.x());
         h.update(12, 6, len.y());
 
         if (filter->filterUnits == SP_FILTER_UNITS_OBJECTBOUNDINGBOX && bbox) {
-            bbox = Geom::Rect::from_xywh(
-                       bbox->left() + x.computed * (x.unit == SVGLength::PERCENT ? 1.0 : len.x()),
-                       bbox->top()  + y.computed * (y.unit == SVGLength::PERCENT ? 1.0 : len.y()),
-                                      w.computed * (w.unit == SVGLength::PERCENT ? 1.0 : len.x()),
-                                      h.computed * (h.unit == SVGLength::PERCENT ? 1.0 : len.y())
-                   );
+            bbox = Geom::Rect::from_xywh(bbox->left() + x.computed * (x.unit == SVGLength::PERCENT ? 1.0 : len.x()),
+                                         bbox->top() + y.computed * (y.unit == SVGLength::PERCENT ? 1.0 : len.y()),
+                                         w.computed * (w.unit == SVGLength::PERCENT ? 1.0 : len.x()),
+                                         h.computed * (h.unit == SVGLength::PERCENT ? 1.0 : len.y()));
         } else {
             bbox = Geom::Rect::from_xywh(x.computed, y.computed, w.computed, h.computed);
         }
@@ -994,13 +978,13 @@ Geom::OptRect SPItem::visualBounds(Geom::Affine const &transform, bool wfilter, 
         }
     }
 
-    auto transform_with_units = [&] (bool contentunits) {
+    auto transform_with_units = [&](bool contentunits) {
         return contentunits == SP_CONTENT_UNITS_OBJECTBOUNDINGBOX && gbox()
-             ? Geom::Scale(gbox()->dimensions()) * Geom::Translate(gbox()->min()) * transform
-             : transform;
+                   ? Geom::Scale(gbox()->dimensions()) * Geom::Translate(gbox()->min()) * transform
+                   : transform;
     };
 
-    auto apply_clip_or_mask_bbox = [&] (auto const *obj, bool contentunits) {
+    auto apply_clip_or_mask_bbox = [&](const auto* obj, bool contentunits) {
         bbox.intersectWith(obj->visualBounds(transform_with_units(contentunits)));
     };
 
@@ -1015,8 +999,7 @@ Geom::OptRect SPItem::visualBounds(Geom::Affine const &transform, bool wfilter, 
     return bbox;
 }
 
-Geom::OptRect SPItem::bounds(BBoxType type, Geom::Affine const &transform) const
-{
+Geom::OptRect SPItem::bounds(BBoxType type, const Geom::Affine& transform) const {
     if (type == GEOMETRIC_BBOX) {
         return geometricBounds(transform);
     } else {
@@ -1024,8 +1007,7 @@ Geom::OptRect SPItem::bounds(BBoxType type, Geom::Affine const &transform) const
     }
 }
 
-Geom::OptRect SPItem::documentPreferredBounds() const
-{
+Geom::OptRect SPItem::documentPreferredBounds() const {
     if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return documentBounds(SPItem::VISUAL_BBOX);
     } else {
@@ -1033,21 +1015,18 @@ Geom::OptRect SPItem::documentPreferredBounds() const
     }
 }
 
-Geom::OptRect SPItem::documentGeometricBounds() const
-{
+Geom::OptRect SPItem::documentGeometricBounds() const {
     return geometricBounds(i2doc_affine());
 }
 
-Geom::OptRect SPItem::documentVisualBounds() const
-{
+Geom::OptRect SPItem::documentVisualBounds() const {
     if (!bbox_valid) {
         doc_bbox = visualBounds(i2doc_affine());
         bbox_valid = true;
     }
     return doc_bbox;
 }
-Geom::OptRect SPItem::documentBounds(BBoxType type) const
-{
+Geom::OptRect SPItem::documentBounds(BBoxType type) const {
     if (type == GEOMETRIC_BBOX) {
         return documentGeometricBounds();
     } else {
@@ -1055,8 +1034,7 @@ Geom::OptRect SPItem::documentBounds(BBoxType type) const
     }
 }
 
-std::optional<Geom::PathVector> SPItem::documentExactBounds() const
-{
+std::optional<Geom::PathVector> SPItem::documentExactBounds() const {
     std::optional<Geom::PathVector> result;
     if (auto bounding_rect = visualBounds()) {
         result = Geom::Path(*bounding_rect) * i2doc_affine();
@@ -1064,13 +1042,11 @@ std::optional<Geom::PathVector> SPItem::documentExactBounds() const
     return result;
 }
 
-Geom::OptRect SPItem::desktopGeometricBounds() const
-{
+Geom::OptRect SPItem::desktopGeometricBounds() const {
     return geometricBounds(i2dt_affine());
 }
 
-Geom::OptRect SPItem::desktopVisualBounds() const
-{
+Geom::OptRect SPItem::desktopVisualBounds() const {
     Geom::OptRect ret = documentVisualBounds();
     if (ret) {
         *ret *= document->doc2dt();
@@ -1078,8 +1054,7 @@ Geom::OptRect SPItem::desktopVisualBounds() const
     return ret;
 }
 
-Geom::OptRect SPItem::desktopPreferredBounds() const
-{
+Geom::OptRect SPItem::desktopPreferredBounds() const {
     if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return desktopBounds(SPItem::VISUAL_BBOX);
     } else {
@@ -1087,8 +1062,7 @@ Geom::OptRect SPItem::desktopPreferredBounds() const
     }
 }
 
-Geom::OptRect SPItem::desktopBounds(BBoxType type) const
-{
+Geom::OptRect SPItem::desktopBounds(BBoxType type) const {
     if (type == GEOMETRIC_BBOX) {
         return desktopGeometricBounds();
     } else {
@@ -1101,7 +1075,7 @@ unsigned int SPItem::pos_in_parent() const {
 
     unsigned int pos = 0;
 
-    for (auto& iter: parent->children) {
+    for (auto& iter : parent->children) {
         if (&iter == this) {
             return pos;
         }
@@ -1116,17 +1090,18 @@ unsigned int SPItem::pos_in_parent() const {
 }
 
 // CPPIFY: make pure virtual, see below!
-void SPItem::snappoints(std::vector<Inkscape::SnapCandidatePoint> & /*p*/, Inkscape::SnapPreferences const */*snapprefs*/) const {
-    //throw;
+void SPItem::snappoints(std::vector<Inkscape::SnapCandidatePoint>& /*p*/,
+                        const Inkscape::SnapPreferences* /*snapprefs*/) const {
+    // throw;
 }
-    /* This will only be called if the derived class doesn't override this.
-     * see for example sp_genericellipse_snappoints in sp-ellipse.cpp
-     * We don't know what shape we could be dealing with here, so we'll just
-     * do nothing
-     */
+/* This will only be called if the derived class doesn't override this.
+ * see for example sp_genericellipse_snappoints in sp-ellipse.cpp
+ * We don't know what shape we could be dealing with here, so we'll just
+ * do nothing
+ */
 
-void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscape::SnapPreferences const *snapprefs) const
-{
+void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
+                           const Inkscape::SnapPreferences* snapprefs) const {
     // Get the snappoints of the item
     snappoints(p, snapprefs);
 
@@ -1138,19 +1113,17 @@ void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscap
     // Get the snappoints of clipping paths and mask, if any
     auto desktop = SP_ACTIVE_DESKTOP;
 
-    auto gbox = lazy([this] {
-        return geometricBounds();
-    });
+    auto gbox = lazy([this] { return geometricBounds(); });
 
-    auto add_clip_or_mask_points = [&, this] (SPObject const *obj, bool contentunits) {
+    auto add_clip_or_mask_points = [&, this](const SPObject* obj, bool contentunits) {
         // obj is a group object, the children are the actual clippers
-        for (auto &child: obj->children) {
+        for (auto& child : obj->children) {
             if (auto item = cast<SPItem>(&child)) {
                 std::vector<Inkscape::SnapCandidatePoint> p_clip_or_mask;
                 // Please note the recursive call here!
                 item->getSnappoints(p_clip_or_mask, snapprefs);
                 // Take into account the transformation of the item being clipped or masked
-                for (auto const &p_orig : p_clip_or_mask) {
+                for (const auto& p_orig : p_clip_or_mask) {
                     // All snappoints are in desktop coordinates, but the item's transformation is
                     // in document coordinates. Hence the awkward construction below
                     auto pt = p_orig.getPoint();
@@ -1175,11 +1148,10 @@ void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint> &p, Inkscap
 
 // CPPIFY: make pure virtual
 void SPItem::print(SPPrintContext* /*ctx*/) {
-    //throw;
+    // throw;
 }
 
-void SPItem::invoke_print(SPPrintContext *ctx)
-{
+void SPItem::invoke_print(SPPrintContext* ctx) {
     if (!isHidden()) {
         if (!transform.isIdentity() || style->opacity.value != SP_SCALE24_MAX) {
             ctx->bind(transform, style->opacity.as_double());
@@ -1213,25 +1185,24 @@ gchar* SPItem::description() const {
     return g_strdup("");
 }
 
-gchar *SPItem::detailedDescription() const {
-        gchar* s = g_strdup_printf("<b>%s</b> %s",
-                    this->displayName(), this->description());
+gchar* SPItem::detailedDescription() const {
+    gchar* s = g_strdup_printf("<b>%s</b> %s", this->displayName(), this->description());
 
     if (s && getClipObject()) {
-        char *snew = g_strdup_printf(_("%s; <i>clipped</i>"), s);
+        char* snew = g_strdup_printf(_("%s; <i>clipped</i>"), s);
         g_free(s);
         s = snew;
     }
 
     if (s && getMaskObject()) {
-        char *snew = g_strdup_printf(_("%s; <i>masked</i>"), s);
+        char* snew = g_strdup_printf(_("%s; <i>masked</i>"), s);
         g_free(s);
         s = snew;
     }
 
     if (style && style->filter.href && style->filter.href->getObject()) {
-        char const *label = style->filter.href->getObject()->label();
-        char *snew = nullptr;
+        const char* label = style->filter.href->getObject()->label();
+        char* snew = nullptr;
 
         if (label) {
             snew = g_strdup_printf(_("%s; <i>filtered (%s)</i>"), s, _(label));
@@ -1266,8 +1237,7 @@ SPObject* SPItem::isInClipPath() const {
     return parent;
 }
 
-unsigned SPItem::display_key_new(unsigned numkeys)
-{
+unsigned SPItem::display_key_new(unsigned numkeys) {
     static unsigned dkey = 1;
 
     dkey += numkeys;
@@ -1275,8 +1245,7 @@ unsigned SPItem::display_key_new(unsigned numkeys)
     return dkey - numkeys;
 }
 
-unsigned SPItem::ensure_key(Inkscape::DrawingItem *di)
-{
+unsigned SPItem::ensure_key(Inkscape::DrawingItem* di) {
     if (!di->key()) {
         di->setKey(SPItem::display_key_new(ITEM_KEY_SIZE));
     }
@@ -1285,18 +1254,17 @@ unsigned SPItem::ensure_key(Inkscape::DrawingItem *di)
 
 // CPPIFY: make pure virtual
 Inkscape::DrawingItem* SPItem::show(Inkscape::Drawing& /*drawing*/, unsigned int /*key*/, unsigned int /*flags*/) {
-    //throw;
+    // throw;
     return nullptr;
 }
 
-Inkscape::DrawingItem *SPItem::invoke_show(Inkscape::Drawing &drawing, unsigned key, unsigned flags)
-{
+Inkscape::DrawingItem* SPItem::invoke_show(Inkscape::Drawing& drawing, unsigned key, unsigned flags) {
     auto ai = show(drawing, key, flags);
     if (!ai) {
         return nullptr;
     }
 
-    auto const bbox = geometricBounds();
+    const auto bbox = geometricBounds();
 
     ai->setItem(this);
     ai->setItemBounds(bbox);
@@ -1337,15 +1305,14 @@ Inkscape::DrawingItem *SPItem::invoke_show(Inkscape::Drawing &drawing, unsigned 
 
 // CPPIFY: make pure virtual
 void SPItem::hide(unsigned int /*key*/) {
-    //throw;
+    // throw;
 }
 
-void SPItem::invoke_hide(unsigned key)
-{
+void SPItem::invoke_hide(unsigned key) {
     hide(key);
 
-    for (auto it = views.begin(); it != views.end(); ) {
-        auto &v = *it;
+    for (auto it = views.begin(); it != views.end();) {
+        auto& v = *it;
         if (v.key == key) {
             unsigned ai_key = v.drawingitem->key();
 
@@ -1378,19 +1345,15 @@ void SPItem::invoke_hide(unsigned key)
 /**
  * Invoke hide on all non-group items, except for the list of items to keep.
  */
-void SPItem::invoke_hide_except(unsigned key, const std::vector<SPItem const *> &to_keep)
-{
+void SPItem::invoke_hide_except(unsigned key, const std::vector<const SPItem*>& to_keep) {
     // If item is not in the list of items to keep.
     if (to_keep.end() == find(to_keep.begin(), to_keep.end(), this)) {
         // Only hide the item if it's not a group, root or use.
-        if (!is<SPRoot>(this) &&
-            !is<SPGroup>(this) &&
-            !is<SPUse>(this)
-            ) {
+        if (!is<SPRoot>(this) && !is<SPGroup>(this) && !is<SPUse>(this)) {
             this->invoke_hide(key);
         }
         // recurse
-        for (auto &obj : this->children) {
+        for (auto& obj : this->children) {
             if (auto child = cast<SPItem>(&obj)) {
                 child->invoke_hide_except(key, to_keep);
             }
@@ -1400,8 +1363,7 @@ void SPItem::invoke_hide_except(unsigned key, const std::vector<SPItem const *> 
 
 // Adjusters
 
-SPPattern* SPItem::adjust_pattern(Geom::Affine const &postmul, bool set, PaintServerTransform pt)
-{
+SPPattern* SPItem::adjust_pattern(const Geom::Affine& postmul, bool set, PaintServerTransform pt) {
     SPPattern* result = nullptr;
 
     if ((pt == TRANSFORM_FILL || pt == TRANSFORM_BOTH) && style && style->fill.isPaintserver()) {
@@ -1422,8 +1384,7 @@ SPPattern* SPItem::adjust_pattern(Geom::Affine const &postmul, bool set, PaintSe
     return result;
 }
 
-SPHatch* SPItem::adjust_hatch(Geom::Affine const &postmul, bool set, PaintServerTransform pt)
-{
+SPHatch* SPItem::adjust_hatch(const Geom::Affine& postmul, bool set, PaintServerTransform pt) {
     SPHatch* result = nullptr;
 
     if ((pt == TRANSFORM_FILL || pt == TRANSFORM_BOTH) && style && style->fill.isPaintserver()) {
@@ -1444,13 +1405,11 @@ SPHatch* SPItem::adjust_hatch(Geom::Affine const &postmul, bool set, PaintServer
     return result;
 }
 
-void SPItem::adjust_gradient( Geom::Affine const &postmul, bool set )
-{
-    if ( style && style->fill.isPaintserver() ) {
-        SPPaintServer *server = style->getFillPaintServer();
+void SPItem::adjust_gradient(const Geom::Affine& postmul, bool set) {
+    if (style && style->fill.isPaintserver()) {
+        SPPaintServer* server = style->getFillPaintServer();
         auto serverGrad = cast<SPGradient>(server);
-        if ( serverGrad ) {
-
+        if (serverGrad) {
             /**
              * \note Bbox units for a gradient are generally a bad idea because
              * with them, you cannot preserve the relative position of the
@@ -1460,46 +1419,42 @@ void SPItem::adjust_gradient( Geom::Affine const &postmul, bool set )
              * \todo FIXME: convert back to bbox units after transforming with
              * the item, so as to preserve the original units.
              */
-            SPGradient *gradient = sp_gradient_convert_to_userspace( serverGrad, this, "fill" );
+            SPGradient* gradient = sp_gradient_convert_to_userspace(serverGrad, this, "fill");
 
-            sp_gradient_transform_multiply( gradient, postmul, set );
+            sp_gradient_transform_multiply(gradient, postmul, set);
         }
     }
 
-    if ( style && style->stroke.isPaintserver() ) {
-        SPPaintServer *server = style->getStrokePaintServer();
+    if (style && style->stroke.isPaintserver()) {
+        SPPaintServer* server = style->getStrokePaintServer();
         auto serverGrad = cast<SPGradient>(server);
-        if ( serverGrad ) {
-            SPGradient *gradient = sp_gradient_convert_to_userspace( serverGrad, this, "stroke");
-            sp_gradient_transform_multiply( gradient, postmul, set );
+        if (serverGrad) {
+            SPGradient* gradient = sp_gradient_convert_to_userspace(serverGrad, this, "stroke");
+            sp_gradient_transform_multiply(gradient, postmul, set);
         }
     }
 }
 
-void SPItem::adjust_clip(Geom::Affine const &postmul, bool set)
-{
+void SPItem::adjust_clip(const Geom::Affine& postmul, bool set) {
     if (auto clip_group = getClipObject()) {
         clip_group->transform_multiply(postmul, set);
     }
 }
 
-void SPItem::remove_clip_transforms()
-{
+void SPItem::remove_clip_transforms() {
     if (auto clip_group = getClipObject()) {
         clip_group->removeTransformsRecursively(clip_group->parent);
     }
 }
 
-void SPItem::adjust_stroke( gdouble ex )
-{
+void SPItem::adjust_stroke(gdouble ex) {
     if (freeze_stroke_width) {
         return;
     }
-    SPStyle *style = this->style;
+    SPStyle* style = this->style;
 
     if (style && !Geom::are_near(ex, 1.0, Geom::EPSILON) && !style->stroke_extensions.hairline &&
         (!style->stroke.isNone() || style->stroke_width.set)) {
-
         // If there are any pending attribute updates, SPStyle::read overwrites the new stroke_width when
         // updateRepr applies those other attributes. Write out any pending updates before adjusting stroke.
         updateRepr();
@@ -1507,12 +1462,12 @@ void SPItem::adjust_stroke( gdouble ex )
         style->stroke_width.computed *= ex;
         style->stroke_width.set = TRUE;
 
-        if ( !style->stroke_dasharray.values.empty() ) {
-            for (auto & value : style->stroke_dasharray.values) {
-                value.value    *= ex;
+        if (!style->stroke_dasharray.values.empty()) {
+            for (auto& value : style->stroke_dasharray.values) {
+                value.value *= ex;
                 value.computed *= ex;
             }
-            style->stroke_dashoffset.value    *= ex;
+            style->stroke_dashoffset.value *= ex;
             style->stroke_dashoffset.computed *= ex;
         }
 
@@ -1523,10 +1478,9 @@ void SPItem::adjust_stroke( gdouble ex )
 /**
  * Find out the inverse of previous transform of an item (from its repr)
  */
-Geom::Affine sp_item_transform_repr (SPItem *item)
-{
+Geom::Affine sp_item_transform_repr(SPItem* item) {
     Geom::Affine t_old(Geom::identity());
-    gchar const *t_attr = item->getRepr()->attribute("transform");
+    const gchar* t_attr = item->getRepr()->attribute("transform");
     if (t_attr) {
         Geom::Affine t;
         if (sp_svg_transform_read(t_attr, &t)) {
@@ -1537,14 +1491,12 @@ Geom::Affine sp_item_transform_repr (SPItem *item)
     return t_old;
 }
 
+void SPItem::adjust_stroke_width_recursive(double expansion) {
+    adjust_stroke(expansion);
 
-void SPItem::adjust_stroke_width_recursive(double expansion)
-{
-    adjust_stroke (expansion);
-
-// A clone's child is the ghost of its original - we must not touch it, skip recursion
+    // A clone's child is the ghost of its original - we must not touch it, skip recursion
     if (!is<SPUse>(this)) {
-        for (auto& o: children) {
+        for (auto& o : children) {
             auto item = cast<SPItem>(&o);
             if (item) {
                 item->adjust_stroke_width_recursive(expansion);
@@ -1553,13 +1505,12 @@ void SPItem::adjust_stroke_width_recursive(double expansion)
     }
 }
 
-void SPItem::freeze_stroke_width_recursive(bool freeze)
-{
+void SPItem::freeze_stroke_width_recursive(bool freeze) {
     freeze_stroke_width = freeze;
 
-// A clone's child is the ghost of its original - we must not touch it, skip recursion
+    // A clone's child is the ghost of its original - we must not touch it, skip recursion
     if (!is<SPUse>(this)) {
-        for (auto& o: children) {
+        for (auto& o : children) {
             auto item = cast<SPItem>(&o);
             if (item) {
                 item->freeze_stroke_width_recursive(freeze);
@@ -1571,15 +1522,13 @@ void SPItem::freeze_stroke_width_recursive(bool freeze)
 /**
  * Recursively adjust rx and ry of rects.
  */
-static void
-sp_item_adjust_rects_recursive(SPItem *item, Geom::Affine advertized_transform)
-{
+static void sp_item_adjust_rects_recursive(SPItem* item, Geom::Affine advertized_transform) {
     auto rect = cast<SPRect>(item);
     if (rect) {
         rect->compensateRxRy(advertized_transform);
     }
 
-    for(auto& o: item->children) {
+    for (auto& o : item->children) {
         auto itm = cast<SPItem>(&o);
         if (itm) {
             sp_item_adjust_rects_recursive(itm, advertized_transform);
@@ -1587,19 +1536,18 @@ sp_item_adjust_rects_recursive(SPItem *item, Geom::Affine advertized_transform)
     }
 }
 
-void SPItem::adjust_paint_recursive(Geom::Affine advertized_transform, Geom::Affine t_ancestors, PaintServerType type)
-{
-// _Before_ full pattern/gradient transform: t_paint * t_item * t_ancestors
-// _After_ full pattern/gradient transform: t_paint_new * t_item * t_ancestors * advertised_transform
-// By equating these two expressions we get t_paint_new = t_paint * paint_delta, where:
-    Geom::Affine t_item = sp_item_transform_repr (this);
+void SPItem::adjust_paint_recursive(Geom::Affine advertized_transform, Geom::Affine t_ancestors, PaintServerType type) {
+    // _Before_ full pattern/gradient transform: t_paint * t_item * t_ancestors
+    // _After_ full pattern/gradient transform: t_paint_new * t_item * t_ancestors * advertised_transform
+    // By equating these two expressions we get t_paint_new = t_paint * paint_delta, where:
+    Geom::Affine t_item = sp_item_transform_repr(this);
     Geom::Affine paint_delta = t_item * t_ancestors * advertized_transform * t_ancestors.inverse() * t_item.inverse();
 
-// Within text, we do not fork gradients, and so must not recurse to avoid double compensation;
-// also we do not recurse into clones, because a clone's child is the ghost of its original -
-// we must not touch it
+    // Within text, we do not fork gradients, and so must not recurse to avoid double compensation;
+    // also we do not recurse into clones, because a clone's child is the ghost of its original -
+    // we must not touch it
     if (!(cast<SPText>(this) || cast<SPUse>(this))) {
-        for (auto& o: children) {
+        for (auto& o : children) {
             auto item = cast<SPItem>(&o);
             if (item) {
                 // At the level of the transformed item, t_ancestors is identity;
@@ -1609,10 +1557,10 @@ void SPItem::adjust_paint_recursive(Geom::Affine advertized_transform, Geom::Aff
         }
     }
 
-// We recursed into children first, and are now adjusting this object second;
-// this is so that adjustments in a tree are done from leaves up to the root,
-// and paintservers on leaves inheriting their values from ancestors could adjust themselves properly
-// before ancestors themselves are adjusted, probably differently (bug 1286535)
+    // We recursed into children first, and are now adjusting this object second;
+    // this is so that adjustments in a tree are done from leaves up to the root,
+    // and paintservers on leaves inheriting their values from ancestors could adjust themselves properly
+    // before ancestors themselves are adjusted, probably differently (bug 1286535)
 
     switch (type) {
         case PATTERN: {
@@ -1629,26 +1577,24 @@ void SPItem::adjust_paint_recursive(Geom::Affine advertized_transform, Geom::Aff
     }
 }
 
-bool SPItem::collidesWith(Geom::PathVector const &shape) const
-{
+bool SPItem::collidesWith(const Geom::PathVector& shape) const {
     auto our_shape = documentExactBounds();
     return our_shape ? pathvs_have_nonempty_overlap(*our_shape, shape) : false;
 }
 
-bool SPItem::collidesWith(SPItem const &other) const
-{
+bool SPItem::collidesWith(const SPItem& other) const {
     auto other_shape = other.documentExactBounds();
     return other_shape ? collidesWith(*other_shape) : false;
 }
 
 // CPPIFY:: make pure virtual?
 // Not all SPItems must necessarily have a set transform method!
-Geom::Affine SPItem::set_transform(Geom::Affine const &transform) {
-//	throw;
+Geom::Affine SPItem::set_transform(const Geom::Affine& transform) {
+    //	throw;
     return transform;
 }
 
-void SPItem::removeTransformsRecursively(SPObject const *root) {
+void SPItem::removeTransformsRecursively(const SPObject* root) {
     // The default action is to remove the transform from it's parents
     // but retain it in the given shape. Other item types may remove the
     // transform entirely.
@@ -1658,9 +1604,8 @@ void SPItem::removeTransformsRecursively(SPObject const *root) {
 /**
  * Return true if the item is referenced by an LPE.
  */
-static bool is_satellite_item(SPItem const &item)
-{
-    for (SPObject const *ref : item.hrefList) {
+static bool is_satellite_item(const SPItem& item) {
+    for (const SPObject* ref : item.hrefList) {
         if (is<LivePathEffectObject>(ref)) {
             return true;
         }
@@ -1681,32 +1626,31 @@ bool SPItem::unoptimized() {
     return false;
 }
 
-void SPItem::doWriteTransform(Geom::Affine const &transform, Geom::Affine const *adv, bool compensate)
-{
+void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine* adv, bool compensate) {
     // Transform delta between the transform currently in the repr and the new transform.
     // This must be used for compensation (stroke, patterns, etc.), otherwise passing an
     // absolute transform via `adv` can cause repeated compensation on pure translations.
-    Geom::Affine const relative_transform = sp_item_transform_repr(this).inverse() * transform;
+    const Geom::Affine relative_transform = sp_item_transform_repr(this).inverse() * transform;
 
     // calculate the relative transform, if not given by the adv attribute
     auto advertized_transform = adv != nullptr ? *adv : relative_transform;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (compensate) {
-        // recursively compensating for stroke scaling will not always work, because it can be scaled to zero or infinite
-        // from which we cannot ever recover by applying an inverse scale; therefore we temporarily block any changes
-        // to the strokewidth in such a case instead, and unblock these after the transformation
-        // (as reported in https://bugs.launchpad.net/inkscape/+bug/825840/comments/4)
+        // recursively compensating for stroke scaling will not always work, because it can be scaled to zero or
+        // infinite from which we cannot ever recover by applying an inverse scale; therefore we temporarily block any
+        // changes to the strokewidth in such a case instead, and unblock these after the transformation (as reported in
+        // https://bugs.launchpad.net/inkscape/+bug/825840/comments/4)
         if (!prefs->getBool("/options/transform/stroke", true)) {
-            double const expansion = 1. / relative_transform.descrim();
+            const double expansion = 1. / relative_transform.descrim();
             if (expansion < 1e-9 || expansion > 1e9) {
                 freeze_stroke_width_recursive(true);
-                // This will only work if the item has a set_transform method (in this method adjust_stroke() will be called)
-                // We will still have to apply the inverse scaling to other items, not having a set_transform method
-                // such as ellipses and stars
-                // PS: We cannot use this freeze_stroke_width_recursive() trick in all circumstances. For example, it will
-                // break pasting objects within their group (because in such a case the transformation of the group will affect
-                // the strokewidth, and has to be compensated for. See https://bugs.launchpad.net/inkscape/+bug/959223/comments/10)
+                // This will only work if the item has a set_transform method (in this method adjust_stroke() will be
+                // called) We will still have to apply the inverse scaling to other items, not having a set_transform
+                // method such as ellipses and stars PS: We cannot use this freeze_stroke_width_recursive() trick in all
+                // circumstances. For example, it will break pasting objects within their group (because in such a case
+                // the transformation of the group will affect the strokewidth, and has to be compensated for. See
+                // https://bugs.launchpad.net/inkscape/+bug/959223/comments/10)
             } else {
                 adjust_stroke_width_recursive(expansion);
             }
@@ -1738,7 +1682,7 @@ void SPItem::doWriteTransform(Geom::Affine const &transform, Geom::Affine const 
     } // endif(compensate)
 
     gint preserve = prefs->getBool("/options/preservetransform/value", false);
-    Geom::Affine transform_attr (transform);
+    Geom::Affine transform_attr(transform);
 
     // CPPIFY: check this code.
     // If onSetTransform is not overridden, CItem::onSetTransform will return the transform it was given as a parameter.
@@ -1750,14 +1694,12 @@ void SPItem::doWriteTransform(Geom::Affine const &transform, Geom::Affine const 
     bool unoptimiced = unoptimized();
     if ( // run the object's set_transform (i.e. embed transform) only if:
         (cast<SPText>(this) && firstChild() && cast<SPTextPath>(firstChild())) ||
-             (!preserve && // user did not chose to preserve all transforms
-             !getClipObject() && // the object does not have a clippath
-             !getMaskObject() && // the object does not have a mask
-             !(!transform.isTranslation() && style && style->getFilter()) &&
-             !unoptimiced)
-                // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
-        )
-    {
+        (!preserve &&        // user did not chose to preserve all transforms
+         !getClipObject() && // the object does not have a clippath
+         !getMaskObject() && // the object does not have a mask
+         !(!transform.isTranslation() && style && style->getFilter()) && !unoptimiced)
+        // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
+    ) {
         transform_attr = this->set_transform(transform);
     }
     if (freeze_stroke_width) {
@@ -1765,8 +1707,9 @@ void SPItem::doWriteTransform(Geom::Affine const &transform, Geom::Affine const 
         if (compensate) {
             if (!prefs->getBool("/options/transform/stroke", true)) {
                 // Recursively compensate for stroke scaling, depending on user preference
-                // (As to why we need to do this, see the comment a few lines above near the freeze_stroke_width_recursive(true) call)
-                double const expansion = 1. / relative_transform.descrim();
+                // (As to why we need to do this, see the comment a few lines above near the
+                // freeze_stroke_width_recursive(true) call)
+                const double expansion = 1. / relative_transform.descrim();
                 adjust_stroke_width_recursive(expansion);
             }
         }
@@ -1795,8 +1738,7 @@ void SPItem::doWriteTransform(Geom::Affine const &transform, Geom::Affine const 
     _transformed_signal.emit(&advertized_transform, this);
 }
 
-void SPItem::set_item_transform(Geom::Affine const &transform_matrix)
-{
+void SPItem::set_item_transform(const Geom::Affine& transform_matrix) {
     if (!Geom::are_near(transform_matrix, transform, 1e-18)) {
         transform = transform_matrix;
         /* The SP_OBJECT_USER_MODIFIED_FLAG_B is used to mark the fact that it's only a
@@ -1805,13 +1747,12 @@ void SPItem::set_item_transform(Geom::Affine const &transform_matrix)
     }
 }
 
-//void SPItem::convert_to_guides() const {
+// void SPItem::convert_to_guides() const {
 //	// CPPIFY: If not overridden, call SPItem::convert_to_guides() const, see below!
 //	this->convert_to_guides();
-//}
+// }
 
-Geom::Affine i2anc_affine(SPObject const *object, SPObject const *ancestor)
-{
+Geom::Affine i2anc_affine(const SPObject* object, const SPObject* ancestor) {
     Geom::Affine ret;
 
     // Stop at first non-renderable ancestor.
@@ -1828,73 +1769,61 @@ Geom::Affine i2anc_affine(SPObject const *object, SPObject const *ancestor)
     return ret;
 }
 
-Geom::Affine
-i2i_affine(SPObject const *src, SPObject const *dest) {
+Geom::Affine i2i_affine(const SPObject* src, const SPObject* dest) {
     g_return_val_if_fail(src != nullptr && dest != nullptr, Geom::identity());
-    SPObject const *ancestor = src->nearestCommonAncestor(dest);
+    const SPObject* ancestor = src->nearestCommonAncestor(dest);
     return i2anc_affine(src, ancestor) * i2anc_affine(dest, ancestor).inverse();
 }
 
-Geom::Affine SPItem::getRelativeTransform(SPObject const *dest) const {
+Geom::Affine SPItem::getRelativeTransform(const SPObject* dest) const {
     return i2i_affine(this, dest);
 }
 
-Geom::Affine SPItem::i2doc_affine() const
-{
+Geom::Affine SPItem::i2doc_affine() const {
     return i2anc_affine(this, nullptr);
 }
 
-Geom::Affine SPItem::i2dt_affine() const
-{
+Geom::Affine SPItem::i2dt_affine() const {
     return i2doc_affine() * document->doc2dt();
 }
 
 // TODO should be named "set_i2dt_affine"
-void SPItem::set_i2d_affine(Geom::Affine const &i2dt)
-{
+void SPItem::set_i2d_affine(const Geom::Affine& i2dt) {
     Geom::Affine dt2p; /* desktop to item parent transform */
     if (parent) {
-        dt2p = static_cast<SPItem *>(parent)->i2dt_affine().inverse();
+        dt2p = static_cast<SPItem*>(parent)->i2dt_affine().inverse();
     } else {
         dt2p = document->dt2doc();
     }
 
-    Geom::Affine const i2p( i2dt * dt2p );
+    const Geom::Affine i2p(i2dt * dt2p);
     set_item_transform(i2p);
 }
 
-
-Geom::Affine SPItem::dt2i_affine() const
-{
+Geom::Affine SPItem::dt2i_affine() const {
     /* fixme: Implement the right way (Lauris) */
     return i2dt_affine().inverse();
 }
 
 // Item views
-Inkscape::DrawingItem *SPItem::get_arenaitem(unsigned key) const
-{
-    auto const view_it = std::find_if(views.begin(), views.end(), [key](SPItemView const &v) {
-        return v.key == key;
-    });
+Inkscape::DrawingItem* SPItem::get_arenaitem(unsigned key) const {
+    const auto view_it = std::find_if(views.begin(), views.end(), [key](const SPItemView& v) { return v.key == key; });
     return view_it == views.end() ? nullptr : view_it->drawingitem.get();
 }
 
-int sp_item_repr_compare_position(SPItem const *first, SPItem const *second)
-{
+int sp_item_repr_compare_position(const SPItem* first, const SPItem* second) {
     return sp_repr_compare_position(first->getRepr(), second->getRepr());
 }
 
-SPItem const *sp_item_first_item_child(SPObject const *obj)
-{
-    return sp_item_first_item_child( const_cast<SPObject *>(obj) );
+const SPItem* sp_item_first_item_child(const SPObject* obj) {
+    return sp_item_first_item_child(const_cast<SPObject*>(obj));
 }
 
-SPItem *sp_item_first_item_child(SPObject *obj)
-{
-    SPItem *child = nullptr;
-    for (auto& iter: obj->children) {
+SPItem* sp_item_first_item_child(SPObject* obj) {
+    SPItem* child = nullptr;
+    for (auto& iter : obj->children) {
         auto tmp = cast<SPItem>(&iter);
-        if ( tmp ) {
+        if (tmp) {
             child = tmp;
             break;
         }
@@ -1903,16 +1832,16 @@ SPItem *sp_item_first_item_child(SPObject *obj)
 }
 
 void SPItem::convert_to_guides() const {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     int prefs_bbox = prefs->getInt("/tools/bounding_box", 0);
 
     Geom::OptRect bbox = (prefs_bbox == 0) ? desktopVisualBounds() : desktopGeometricBounds();
     if (!bbox) {
-        g_warning ("Cannot determine item's bounding box during conversion to guides.\n");
+        g_warning("Cannot determine item's bounding box during conversion to guides.\n");
         return;
     }
 
-    std::list<std::pair<Geom::Point, Geom::Point> > pts;
+    std::list<std::pair<Geom::Point, Geom::Point>> pts;
 
     Geom::Point A((*bbox).min());
     Geom::Point C((*bbox).max());
@@ -1927,10 +1856,9 @@ void SPItem::convert_to_guides() const {
     sp_guide_pt_pairs_to_guides(document, pts);
 }
 
-void SPItem::rotate_rel(Geom::Rotate const &rotation)
-{
+void SPItem::rotate_rel(const Geom::Rotate& rotation) {
     Geom::Point center = getCenter();
-    Geom::Translate const s(getCenter());
+    const Geom::Translate s(getCenter());
     Geom::Affine affine = Geom::Affine(s).inverse() * Geom::Affine(rotation) * Geom::Affine(s);
 
     // Rotate item.
@@ -1945,22 +1873,20 @@ void SPItem::rotate_rel(Geom::Rotate const &rotation)
     }
 }
 
-void SPItem::scale_rel(Geom::Scale const &scale)
-{
+void SPItem::scale_rel(const Geom::Scale& scale) {
     Geom::OptRect bbox = desktopVisualBounds();
     if (bbox) {
-        Geom::Translate const s(bbox->midpoint()); // use getCenter?
+        const Geom::Translate s(bbox->midpoint()); // use getCenter?
         set_i2d_affine(i2dt_affine() * s.inverse() * scale * s);
         doWriteTransform(transform);
     }
 }
 
-void SPItem::skew_rel(double skewX, double skewY)
-{
+void SPItem::skew_rel(double skewX, double skewY) {
     Geom::Point center = getCenter();
-    Geom::Translate const s(getCenter());
+    const Geom::Translate s(getCenter());
 
-    Geom::Affine const skew(1, skewY, skewX, 1, 0, 0);
+    const Geom::Affine skew(1, skewY, skewX, 1, 0, 0);
     Geom::Affine affine = Geom::Affine(s).inverse() * skew * Geom::Affine(s);
 
     set_i2d_affine(i2dt_affine() * affine);
@@ -1973,8 +1899,7 @@ void SPItem::skew_rel(double skewX, double skewY)
     }
 }
 
-void SPItem::move_rel(Geom::Translate const &tr, bool compensate)
-{
+void SPItem::move_rel(const Geom::Translate& tr, bool compensate) {
     set_i2d_affine(i2dt_affine() * tr);
 
     doWriteTransform(transform, nullptr, compensate);

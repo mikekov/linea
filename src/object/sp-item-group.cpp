@@ -1106,30 +1106,6 @@ sp_group_perform_patheffect(SPGroup *group, SPGroup *top_group, Inkscape::LivePa
     }
 }
 
-// This is really a UI feature and doesn't belong here.
-
-// A list of default highlight colours to use when one isn't set.
-std::vector<guint32> default_highlights;
-
-/**
- * Generate a highlight colour if one isn't set and return it.
- */
-Inkscape::Colors::Color SPGroup::highlight_color() const {
-    // Parent must not be a layer (root, or similar) and this group must also be a layer
-    if (!_highlightColor && !SP_IS_LAYER(parent) && this->_layer_mode == SPGroup::LAYER && !default_highlights.empty()) {
-        char const * oid = defaultLabel();
-        if (oid && *oid) {
-            // Color based on the last few bits of the label or object id.
-            return Inkscape::Colors::Color::rgba(default_highlights[oid[(strlen(oid) - 1)] % default_highlights.size()]);
-        }
-    }
-    return SPItem::highlight_color();
-}
-
-void set_default_highlight_colors(std::vector<guint32> colors) {
-    std::swap(default_highlights, colors);
-}
-
 void SPGroup::removeTransformsRecursively(SPObject const *root)
 {
     for (auto item : item_list()) {

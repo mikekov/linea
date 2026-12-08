@@ -91,6 +91,17 @@
           </property>
         </widget>
       </item>
+      <!-- Row 6: Highlight + Set buttons -->
+      <item row="6" column="0" colspan="2">
+        <widget class="QLabel" name="tagLabel">
+          <property name="text">
+            <string>Highlight</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
     </layout>
   </widget>
   <resources/>

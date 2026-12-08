@@ -18,12 +18,15 @@
 #include "desktop.h"
 #include "document.h"
 #include "document-undo.h"
+#include "highlight-colors.h"
 #include "id-clash.h"
+#include "object/sp-item.h"
 #include "object/sp-object.h"
 #include "props/binder.h"
 #include "props/editor.h"
 #include "selection.h"
 #include "ui_description-widget.h"
+#include "util/cast.h"
 #include "util-string/context-string.h"
 
 namespace Linea::UI {
@@ -44,6 +47,10 @@ DescriptionWidget::DescriptionWidget(QWidget* parent)
         if (_update.pending()) return;
         setId();
     });
+
+    // Row 7: highlight color dots; target is set in bind() on selection change.
+    _highlightRow = new HighlightColorRow(this);
+    _ui->gridLayout->addWidget(_highlightRow, 7, 0, 1, 2);
 }
 
 DescriptionWidget::~DescriptionWidget() = default;
@@ -62,10 +69,16 @@ void DescriptionWidget::bind(Props::Binder& binder) {
     binder.visibleWhen(_ui->idEdit, Props::Cond::singleSelection);
     binder.visibleWhen(_ui->setButton, Props::Cond::singleSelection);
 
+    // Tag row: any SPItem can carry a semantic highlight, but only one item
+    // can be tagged at a time.
+    binder.visibleWhen(_ui->tagLabel, Props::Cond::singleSelection);
+    binder.visibleWhen(_highlightRow, Props::Cond::singleSelection);
+
     // ID is read-only via the property system; the Set button handles the
     // write with validation. Track the selected item for the write path.
     binder.bindField(Props::Field::id, [this, desktop](const Props::SelectionState& s) {
         _item = desktop->getSelection()->single();
+        _highlightRow->setTarget(cast<SPItem>(_item), _document);
         auto scoped = _update.block();
         if (s.object.id.is_single()) {
             _ui->idEdit->setText(QString::fromStdString(s.object.id.value()));

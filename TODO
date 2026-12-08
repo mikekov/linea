@@ -34,7 +34,11 @@ x don't open twice the same file from the home page; activate existing tab
 x right panel - reserve space for a scrollbar, so it doesn't push the content
 - rect/oval etc. cursor doesn't render in color if current tool fill is a swatch
 - zoom previous/next - verify, add shortcuts
-- rect corners lpe - expose corner styles in a popup
+- rect corners lpe - expose corner styles in a popup?
+x remember shadow filter settings in prefs
+- drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
+- share the same color picker type between fill and stroke?
+- pixel preview in outline mode makes no sense
 
 ## Missing features
 
@@ -47,19 +51,21 @@ x math expressions for number edit widget
 - linux build to AppImage + linux-specific workarounds (clipboard, etc.)
 - windows build and win-specific workarounds
 - number edit spin box - smaller step with ctrl key
+- color items by layer, layer color in obj tree
 
 ## UI Panels & Dialogs, widgets
 
 - settings dlg
 - shortcut customization in settings
-- dedicated layer edit panel
+- dedicated layer edit panel?
 - add missing panels for spiral props, path props, etc.
 - add panel for groups and clones
+- group panel - optios: convert to layer, enter group.
 - add page support (page size, margins)
 - undo/redo history panel?
 - CSS/style support, panel?
 - bmp trace panel - abort btn is todo
-- add pin options to popups in appearance panel to dock them somewhere
+- add pin options to popups to dock them somewhere?
 - tabstrip port sucks - make tabitems draw themselves and style them
 - add btn to round up coordinates of position and wire it up
 - handle old checkerboard attribute to set page color transparency
@@ -90,20 +96,20 @@ x expose rgb_hex_colors setting
 - ColorPicker: add missing current color preview
 - more comprehensive set of palette colors across all color groups (UI theme cleanup)
 - add swatches in flat color picker
-- add swatch edit panel (virtual node)
+x add swatch edit panel (virtual node)
 - customize color pallete: loading/selecting/size?, customize fixed colors
 - color palette visibility - separate setting in floating and docked dlg mode
-- add "%" unit to stroke width units
-- color picker button should have a distinct "disabled" style
+- add "%" unit to stroke width units?
+x color picker button should have a distinct "disabled" style
 - fix paint indicator swatch triangle position when stroke is below fill
 - consider using circles for swatches, not squares, incl paint indicator?
 - paint indicator should have a tooltip with current paints and tell what it is: object style or tool style
 - paint indicator - allow changing paint
 - assigning new gradient to multisel is broken
 - gradient lib - selecting gradient doesn't work
-- gradient edit -where did the cursors go; no "add" cursor
+- gradient edit -where did the cursors go; no "add" mouse cursor
 - remember custom height of the pattern editor in paint selector
-- page/border colors -> use and configure default colors instead of baked in
+- page/border colors -> use and configure default colors instead of baked in!
 - pattern preview - changing color doesn't update the preview
 - cannot assign new stroke mixed thickness selection
 
@@ -159,9 +165,9 @@ x add missing export functionality
 ## Feature requests
 
 - add virtual node Symbols if document has them
-- add Resources virtual node with a content of old Resources dialog, stats and individual nodes
+- add Resources virtual node with a content of old Resources dialog, stats and individual nodes?
 - should individual pages have background color, can they?
-- impl scrollbars
+- impl scrollbars?
 - add RecentColors to a document, connected to undo signals
 - consider adding ruler units to 'Display' section
 - add guide and grid default colors to css file; rename node-handles.css or add a new one?

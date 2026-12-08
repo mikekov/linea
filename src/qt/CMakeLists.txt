@@ -82,6 +82,11 @@ target_sources(linea_base PRIVATE
     ui/path-widget.cpp
     ui/path-widget.h
     ui/path-widget.ui
+    ui/group-widget.cpp
+    ui/group-widget.h
+    ui/group-widget.ui
+    ui/highlight-colors.cpp
+    ui/highlight-colors.h
     ui/xml-tree-widget.cpp
     ui/xml-tree-widget.h
     ui/xml-tree-widget.ui

@@ -13,6 +13,7 @@
 
 class SPDocument;
 class SPObject;
+class SPItem;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -29,6 +30,8 @@ class Editor;
 
 namespace UI {
 
+class HighlightColorRow;
+
 /**
  * Widget for editing object title, description and ID.
  *
@@ -39,6 +42,8 @@ namespace UI {
  * - Row 3: QPlainTextEdit for description
  * - Row 4: "ID" label
  * - Row 5: QLineEdit for ID + "Set" QPushButton
+ * - Row 6: "Tag" label
+ * - Row 7: HighlightColorRow color dots
  */
 class DescriptionWidget : public QWidget {
     Q_OBJECT
@@ -58,6 +63,7 @@ private:
     Props::Editor* _editor = nullptr;
     SPDocument* _document = nullptr;
     SPObject* _item = nullptr;
+    HighlightColorRow* _highlightRow = nullptr;
 };
 
 } // namespace UI

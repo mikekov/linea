@@ -54,6 +54,7 @@ class LpeWidget;
 class Separator;
 class PageWidget;
 class PathWidget;
+class GroupWidget;
 
 /**
  * Widget-based component for appearance properties.
@@ -100,6 +101,7 @@ private:
     ImageWidget* _imageWidget = nullptr;
     LpeWidget* _lpeWidget = nullptr;
     PathWidget* _pathWidget = nullptr;
+    GroupWidget* _groupWidget = nullptr;
     FilterWidget* _filterWidget = nullptr;
     Separator* _sizeSeparator = nullptr;
     Separator* _styleSeparator = nullptr;

@@ -29,8 +29,8 @@
       <property name="verticalSpacing">
         <number>4</number>
       </property>
-            
-<item row="0" column="1" colspan="3">
+
+      <item row="0" column="1" colspan="3">
         <widget class="QLabel" name="pathLabel">
           <property name="text">
             <string>Path</string>

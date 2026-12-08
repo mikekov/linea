@@ -36,6 +36,7 @@
 #include "object/sp-namedview.h"
 #include "object/sp-path.h"
 #include "path/path-boolop.h"
+#include "qt/ui/highlight-colors.h"
 #include "selection.h"
 #include "style.h"
 #include "svg/svg.h"
@@ -1103,15 +1104,15 @@ void PencilTool::_fitAndSplit()
         /// \todo fixme:
 
         auto layer = _desktop->layerManager().currentLayer();
-        auto highlight = layer->highlight_color();
         auto other = prefs->getColor("/tools/nodes/highlight_color", "#ff0000ff");
+        const auto layer_color = Linea::UI::effectiveHighlightColor(layer, other);
 
-        if (other == highlight) {
+        if (other == layer_color) {
             green_color = 0x00ff007f;
         } else {
-            green_color = highlight.toRGBA();
+            green_color = layer_color.toRGBA();
         }
-        highlight_color = highlight.toRGBA();
+        highlight_color = layer_color.toRGBA();
 
         auto cshape = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), red_curve, true);
         cshape->set_stroke(green_color);

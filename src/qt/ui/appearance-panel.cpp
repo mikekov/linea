@@ -18,6 +18,7 @@
 #include "blend-mode-combo.h"
 #include "desktop.h"
 #include "feature-support.h"
+#include "group-widget.h"
 #include "image-widget.h"
 #include "label-widget.h"
 #include "page-widget.h"
@@ -136,6 +137,9 @@ void AppearancePanel::setupUi() {
 
     _pathWidget = new PathWidget();
     layout->addWidget(_pathWidget);
+
+    _groupWidget = new GroupWidget();
+    layout->addWidget(_groupWidget);
 
     // Create style panel
     _stylePanel = new StylePanel(TAG);
@@ -271,6 +275,7 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     _filterWidget->bind(*_binder);
     _lpeWidget->bind(*_binder);
     _pathWidget->bind(*_binder);
+    _groupWidget->bind(*_binder);
 
     // path operations need two shapes/paths to work
     // _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {

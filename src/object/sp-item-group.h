@@ -93,8 +93,6 @@ public:
 
     void update_patheffect(bool write) override;
 
-    Inkscape::Colors::Color highlight_color() const override;
-
     void removeTransformsRecursively(SPObject const *root) override;
 
     /**
@@ -123,7 +121,5 @@ inline bool SP_IS_LAYER(SPObject const *obj)
     auto group = cast<SPGroup>(obj);
     return group && group->layerMode() == SPGroup::LAYER;
 }
-
-void set_default_highlight_colors(std::vector<guint32> colors);
 
 #endif
