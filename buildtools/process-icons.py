@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Process SVG icons from Dash theme to create themed versions.
-Files ending in -symbolic.svg get black/white replaced with theme colors;
-other files are passed through with their colors intact (header still
-normalized). Generates .qrc files aliasing each icon without -symbolic.
+Files under --symbolic dirs get black/white replaced with theme colors;
+files under --plain dirs are passed through with their colors intact
+(header still normalized). Generates .qrc files aliasing each icon by
+its file stem.
 """
 
 import os
@@ -65,8 +66,8 @@ def process_svg_file(input_path, output_path, color, background_color, recolor=T
         f.write(modified_content)
 
 
-def process_icons(source_dirs, output_dir, color, background_color, semantic_colors=None):
-    """Process all SVG files from every source dir into one output dir."""
+def process_icons(symbolic_dirs, plain_dirs, output_dir, color, background_color, semantic_colors=None):
+    """Process all SVG files from the source dirs into one output dir."""
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
 
@@ -75,11 +76,9 @@ def process_icons(source_dirs, output_dir, color, background_color, semantic_col
     for stale in output_path.glob('*.svg'):
         stale.unlink()
 
-    for source_dir in source_dirs:
+    for source_dir, recolor in [(d, True) for d in symbolic_dirs] + [(d, False) for d in plain_dirs]:
         for svg_file in Path(source_dir).glob('*.svg'):
             output_file = output_path / svg_file.name
-            # files without the -symbolic suffix keep their own colors
-            recolor = svg_file.stem.endswith('-symbolic')
             process_svg_file(svg_file, output_file, color, background_color, recolor,
                              semantic_colors if recolor else None)
             print(f"Processed: {svg_file.name} -> {color} on {background_color}" if recolor
@@ -96,8 +95,8 @@ def generate_qrc(icons_dir, qrc_output, prefix="/icons"):
     # Add all SVG files to qrc with relative paths from build directory
     build_dir = Path(icons_dir).parent.parent  # Go up from icons/light to build
     for svg_file in sorted(Path(icons_dir).glob('*.svg')):
-        # Extract base name without -symbolic.svg
-        base_name = svg_file.stem.replace('-symbolic', '')
+        # Alias each icon by its file stem
+        base_name = svg_file.stem
         # Get relative path from build directory
         rel_path = svg_file.relative_to(build_dir)
         qrc_content += f'        <file alias="{base_name}">{rel_path}</file>\n'
@@ -114,7 +113,8 @@ def generate_qrc(icons_dir, qrc_output, prefix="/icons"):
 
 def main():
     parser = argparse.ArgumentParser(description='Process SVG icons for theming')
-    parser.add_argument('--source', required=True, nargs='+', help='Source directories containing SVG files')
+    parser.add_argument('--symbolic', required=True, nargs='+', help='Directories of symbolic icons to recolor with theme colors')
+    parser.add_argument('--plain', nargs='*', default=[], help='Directories of icons to keep as-is')
     parser.add_argument('--build-dir', required=True, help='Build directory for output')
     parser.add_argument('--light-color', default='#262626', help='Hex color for light theme (default: #262626)')
     parser.add_argument('--dark-color', default='#ececec', help='Hex color for dark theme (default: #ececec)')
@@ -123,10 +123,11 @@ def main():
 
     args = parser.parse_args()
 
-    source_dirs = [Path(s) for s in args.source]
+    symbolic_dirs = [Path(s) for s in args.symbolic]
+    plain_dirs = [Path(s) for s in args.plain]
     build_dir = Path(args.build_dir)
 
-    for source_dir in source_dirs:
+    for source_dir in symbolic_dirs + plain_dirs:
         if not source_dir.exists():
             print(f"Error: Source directory {source_dir} does not exist")
             sys.exit(1)
@@ -138,7 +139,7 @@ def main():
     light_qrc = build_dir / 'icons-light.qrc'
     dark_qrc = build_dir / 'icons-dark.qrc'
 
-    print(f"Processing icons from: {[str(s) for s in source_dirs]}")
+    print(f"Processing icons from: {[str(s) for s in symbolic_dirs + plain_dirs]}")
     print(f"Light theme color: {args.light_color} on {args.light_bg_color}")
     print(f"Dark theme color: {args.dark_color} on {args.dark_bg_color}")
     print()
@@ -146,14 +147,14 @@ def main():
     # Process light theme icons
     # Use empty prefix so .rcc can be registered under /icons at runtime
     print("Processing light theme icons...")
-    process_icons(source_dirs, light_output, args.light_color, args.light_bg_color)
+    process_icons(symbolic_dirs, plain_dirs, light_output, args.light_color, args.light_bg_color)
     generate_qrc(light_output, light_qrc, "/")
 
     print()
 
     # Process dark theme icons
     print("Processing dark theme icons...")
-    process_icons(source_dirs, dark_output, args.dark_color, args.dark_bg_color,
+    process_icons(symbolic_dirs, plain_dirs, dark_output, args.dark_color, args.dark_bg_color,
                   SEMANTIC_DARK_COLORS)
     generate_qrc(dark_output, dark_qrc, "/")
 

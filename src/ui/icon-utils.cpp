@@ -60,7 +60,7 @@ IconRenderResult render_svg_icon(int icon_size, double scale, const std::string&
         Glib::RefPtr<Gio::File> file;
         std::string full_file_path;
         auto icons_path = Inkscape::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
-        full_file_path = Glib::build_filename(icons_path, theme_name, file_name + "-symbolic.svg");
+        full_file_path = Glib::build_filename(icons_path, theme_name, file_name + ".svg");
         file = Gio::File::create_for_path(full_file_path);
 
         if (!file->query_exists()) {
@@ -114,7 +114,7 @@ IconRenderResult render_svg_icon(int icon_size, double scale, const std::string&
 } // namespace
 
 QIcon load_svg_icon(const std::string& file_name, int icon_size, double device_pixel_ratio) {
-    auto res = render_svg_icon(icon_size, device_pixel_ratio, file_name, "Dash/symbolic/actions");
+    auto res = render_svg_icon(icon_size, device_pixel_ratio, file_name, "Dash/symbolic");
 
     if (!res.surface) {
         return QIcon();

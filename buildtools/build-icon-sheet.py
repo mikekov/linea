@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import os, sys
 
 iconsize = 16
@@ -7,7 +8,14 @@ resolution = 900
 columns = 34
 
 SPATH = os.path.dirname(os.path.realpath(__file__))
-folder = "/Users/mike/dev/linea/share/icons/Dash/symbolic/actions"
+default_folder = os.path.realpath(os.path.join(SPATH, "../share/icons/Dash/symbolic"))
+
+parser = argparse.ArgumentParser(description="Build an SVG contact sheet of icon files")
+parser.add_argument("folder", nargs="?", default=default_folder,
+                    help="Icon directory to scan (default: %(default)s)")
+args = parser.parse_args()
+folder = args.folder
+
 template_path = os.path.join(SPATH, "theme-icons-template.svg")
 output_dir = os.path.realpath(os.path.join(SPATH, "../build"))
 output_path = os.path.join(output_dir, "dash-icon-sheet.svg")
@@ -34,9 +42,7 @@ for filename in sorted(os.listdir(folder)):
     if counter % columns == 0:
         y += iconsize + icongap
     x = iconsize / 2 + (counter % columns) * (iconsize + icongap)
-    title = os.path.basename(filename)
-    if title.endswith("-symbolic.svg"):
-        title = title[:-13]
+    title = os.path.basename(filename)[:-4]
     img += '<image href="file:' + fullfile + '" y="' + str(y) + '" x="' + str(x) \
            + '" inkscape:svg-dpi="' + str(resolution) \
            + '" width="' + str(iconsize) + '" height="' + str(iconsize) \

@@ -10,8 +10,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$(cd "${1:-$ROOT/build}" && pwd)"
 
 python3 "$ROOT/buildtools/process-icons.py" \
-    --source "$ROOT/share/icons/Dash/symbolic/actions" \
-             "$ROOT/share/icons/Dash/scalable/actions" \
+    --symbolic "$ROOT/share/icons/Dash/symbolic" \
+    --plain "$ROOT/share/icons/Dash/scalable" \
     --build-dir "$BUILD_DIR"
 
 RCC="${RCC:-$(command -v rcc || true)}"
