@@ -15,10 +15,11 @@
 
 #include <memory>
 #include <cairo.h>
+
 #include "display/nr-filter-primitive.h"
 #include "display/nr-filter-types.h"
-#include "svg/svg-length.h"
 #include "object/sp-filter-units.h"
+#include "svg/svg-length.h"
 
 namespace Inkscape {
 class DrawingContext;
@@ -28,8 +29,7 @@ class RenderContext;
 
 namespace Filters {
 
-class Filter final
-{
+class Filter final {
 public:
     /// Update any embedded DrawingItems prior to rendering.
     void update();
@@ -39,7 +39,8 @@ public:
      * the results of filter rendering. @a bgarea and @a area specify bounding boxes
      * of both surfaces in world coordinates; Cairo contexts are assumed to be in default state
      * (0,0 = surface origin, no path, OVER operator) */
-    int render(Inkscape::DrawingItem const *item, DrawingContext &graphic, DrawingSurface const *bg, RenderContext &rc) const;
+    int render(const Inkscape::DrawingItem* item, DrawingContext& graphic, const DrawingSurface* bg,
+               RenderContext& rc) const;
 
     /**
      * Creates a new filter primitive under this filter object.
@@ -70,10 +71,10 @@ public:
      */
     void set_output(int slot);
 
-    void set_x(SVGLength const &length);
-    void set_y(SVGLength const &length);
-    void set_width(SVGLength const &length);
-    void set_height(SVGLength const &length);
+    void set_x(const SVGLength& length);
+    void set_y(const SVGLength& length);
+    void set_width(const SVGLength& length);
+    void set_height(const SVGLength& length);
 
     /**
      * Sets the filter effects region.
@@ -84,8 +85,7 @@ public:
      * If any of these parameters does not get set, the default value for that
      * parameter as defined in the SVG standard is used instead.
      */
-    void set_region(SVGLength const &x, SVGLength const &y,
-                    SVGLength const &width, SVGLength const &height);
+    void set_region(const SVGLength& x, const SVGLength& y, const SVGLength& width, const SVGLength& height);
 
     /**
      * Resets the filter effects region to its default value as defined
@@ -115,7 +115,7 @@ public:
     void reset_resolution();
 
     /**
-     * Set the filterUnits-property. If not set, the default value of 
+     * Set the filterUnits-property. If not set, the default value of
      * objectBoundingBox is used. If the parameter value is not a
      * valid enumeration value from SPFilterUnits, no changes to filter state
      * are made.
@@ -130,24 +130,24 @@ public:
      */
     void set_primitive_units(SPFilterUnits unit);
 
-    /** 
+    /**
      * Modifies the given area to accommodate for filters needing pixels
      * outside the rendered area.
      * When this function returns, area contains the area that needs
      * to be rendered so that after filtering, the original area is
      * drawn correctly.
      */
-    void area_enlarge(Geom::IntRect &area, Inkscape::DrawingItem const *item) const;
+    void area_enlarge(Geom::IntRect& area, const Inkscape::DrawingItem* item) const;
 
     /**
      * Returns the filter effects area in user coordinate system.
      * The given bounding box should be a bounding box as specified in
      * SVG standard and in user coordinate system.
      */
-    Geom::OptRect filter_effect_area(Geom::OptRect const &bbox) const;
+    Geom::OptRect filter_effect_area(const Geom::OptRect& bbox) const;
 
     // returns cache score factor
-    double complexity(Geom::Affine const &ctm) const;
+    double complexity(const Geom::Affine& ctm) const;
 
     // says whether the filter accesses any of the background images
     bool uses_background() const;
@@ -155,7 +155,7 @@ public:
     /** Creates a new filter with space for one filter element */
     Filter();
 
-    /** 
+    /**
      * Creates a new filter with space for n filter elements. If number of
      * filter elements is known beforehand, it's better to use this
      * constructor.
@@ -188,8 +188,7 @@ private:
 
     void _common_init();
     static int _resolution_limit(FilterQuality quality);
-    std::pair<double, double> _filter_resolution(Geom::Rect const &area,
-                                                 Geom::Affine const &trans,
+    std::pair<double, double> _filter_resolution(const Geom::Rect& area, const Geom::Affine& trans,
                                                  FilterQuality q) const;
 };
 

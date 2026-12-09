@@ -15,6 +15,7 @@
 
 #include <mutex>
 #include <cairomm/surface.h>
+
 #include "drawing-group.h"
 
 using cairo_pattern_t = struct _cairo_pattern;
@@ -29,23 +30,21 @@ namespace Inkscape {
  * It renders its children to a cairo_pattern_t structure that can be
  * applied as source for fill or stroke operations.
  */
-class DrawingPattern
-    : public DrawingGroup
-{
+class DrawingPattern : public DrawingGroup {
 public:
-    DrawingPattern(Drawing &drawing);
+    DrawingPattern(Drawing& drawing);
     int tag() const override { return tag_of<decltype(*this)>; }
 
     /**
      * Set the transformation from pattern to user coordinate systems.
      * @see SPPattern description for explanation of coordinate systems.
      */
-    void setPatternToUserTransform(Geom::Affine const &);
+    void setPatternToUserTransform(const Geom::Affine&);
 
     /**
      * Set the tile rect position and dimensions in content coordinate system
      */
-    void setTileRect(Geom::Rect const &);
+    void setTileRect(const Geom::Rect&);
 
     /**
      * Turn on overflow rendering.
@@ -53,19 +52,19 @@ public:
      * Overflow is implemented as repeated rendering of pattern contents. In every step
      * a translation transform is applied.
      */
-    void setOverflow(Geom::Affine const &initial_transform, int steps, Geom::Affine const &step_transform);
+    void setOverflow(const Geom::Affine& initial_transform, int steps, const Geom::Affine& step_transform);
 
     /**
      * Render the pattern.
      *
      * Returns cairo_pattern_t structure that can be set as source surface.
      */
-    cairo_pattern_t *renderPattern(RenderContext &rc, Geom::IntRect const &area, float opacity, int device_scale) const;
+    cairo_pattern_t* renderPattern(RenderContext& rc, const Geom::IntRect& area, float opacity, int device_scale) const;
 
 protected:
     ~DrawingPattern() override = default;
 
-    unsigned _updateItem(Geom::IntRect const &area, UpdateContext const &ctx, unsigned flags, unsigned reset) override;
+    unsigned _updateItem(const Geom::IntRect& area, const UpdateContext& ctx, unsigned flags, unsigned reset) override;
 
     void _dropPatternCache() override;
 
@@ -81,9 +80,8 @@ protected:
     // Set on update.
     Geom::IntPoint _pattern_resolution;
 
-    struct Surface
-    {
-        Surface(Geom::IntRect const &rect, int device_scale);
+    struct Surface {
+        Surface(const Geom::IntRect& rect, int device_scale);
         Geom::IntRect rect;
         Cairo::RefPtr<Cairo::ImageSurface> surface;
     };

@@ -26,15 +26,14 @@ namespace Inkscape::Handles {
 /**
  * Struct to manage type and state.
  */
-struct TypeState
-{
+struct TypeState {
     CanvasItemCtrlType type = CANVAS_ITEM_CTRL_TYPE_DEFAULT;
     bool selected = false;
     bool hover = false;
     bool click = false;
     bool dark = false; // dark canvas theme variant
 
-    auto operator<=>(TypeState const &) const = default;
+    auto operator <=> (const TypeState&) const = default;
 };
 
 } // namespace Inkscape::Handles
@@ -42,15 +41,11 @@ struct TypeState
 /**
  * TypeState hash.
  */
-template <> struct std::hash<Inkscape::Handles::TypeState>
-{
-    size_t operator()(Inkscape::Handles::TypeState const &handle) const
-    {
-        return (size_t{handle.type} << 4) |
-               (size_t{handle.selected} << 3) |
-               (size_t{handle.hover} << 2) |
-               (size_t{handle.click} << 1) |
-               size_t{handle.dark};
+template <>
+struct std::hash<Inkscape::Handles::TypeState> {
+    size_t operator () (const Inkscape::Handles::TypeState& handle) const {
+        return (size_t{handle.type} << 4) | (size_t{handle.selected} << 3) | (size_t{handle.hover} << 2) |
+               (size_t{handle.click} << 1) | size_t{handle.dark};
     }
 };
 
@@ -60,17 +55,18 @@ namespace Inkscape::Handles {
  * Template struct for properties with specificities.
  */
 template <typename T>
-class Property
-{
+class Property {
 public:
-    explicit Property(T val) : value(val) {}
-    Property(T val, int spec) : value(val), specificity(spec) {}
+    explicit Property(T val)
+        : value(val) {}
+    Property(T val, int spec)
+        : value(val)
+        , specificity(spec) {}
 
     /*
      * Set value of property based on specificity.
      */
-    void setProperty(T newValue, int newSpecificity)
-    {
+    void setProperty(T newValue, int newSpecificity) {
         if (newSpecificity >= specificity) {
             value = newValue;
             specificity = newSpecificity;
@@ -80,10 +76,7 @@ public:
     /*
      * Interface to get the value.
      */
-    T const &operator()() const
-    {
-        return value;
-    }
+    const T& operator () () const { return value; }
 
 private:
     T value;
@@ -93,8 +86,7 @@ private:
 /**
  * Struct containing all required styling for handles.
  */
-struct Style
-{
+struct Style {
     Property<CanvasItemCtrlShape> shape{CANVAS_ITEM_CTRL_SHAPE_SQUARE};
     Property<uint32_t> fill{0xffffff};
     Property<uint32_t> stroke{0xffffff};
@@ -122,8 +114,7 @@ struct Style
  * The result of parsing the handle styling CSS files, containing all information
  * needed to style a given handle.
  */
-struct Css
-{
+struct Css {
     std::unordered_map<TypeState, Style> style_map;
 };
 

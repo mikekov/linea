@@ -14,9 +14,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cassert>
-
 #include "canvas-item-quad.h"
+
+#include <cassert>
 
 #include "display/cairo-utils.h"
 #include "helper/geom.h"
@@ -26,32 +26,29 @@ namespace Inkscape {
 /**
  * Create an null control quad.
  */
-CanvasItemQuad::CanvasItemQuad(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemQuad::CanvasItemQuad(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemQuad:Null";
 }
 
 /**
  * Create a control quad. Points are in document coordinates.
  */
-CanvasItemQuad::CanvasItemQuad(CanvasItemGroup *group,
-                               Geom::Point const &p0, Geom::Point const &p1,
-                               Geom::Point const &p2, Geom::Point const &p3)
+CanvasItemQuad::CanvasItemQuad(CanvasItemGroup* group, const Geom::Point& p0, const Geom::Point& p1,
+                               const Geom::Point& p2, const Geom::Point& p3)
     : CanvasItem(group)
     , _p0(p0)
     , _p1(p1)
     , _p2(p2)
-    , _p3(p3)
-{
+    , _p3(p3) {
     _name = "CanvasItemQuad";
 }
 
 /**
  * Set a control quad. Points are in document coordinates.
  */
-void CanvasItemQuad::set_coords(Geom::Point const &p0, Geom::Point const &p1, Geom::Point const &p2, Geom::Point const &p3)
-{
+void CanvasItemQuad::set_coords(const Geom::Point& p0, const Geom::Point& p1, const Geom::Point& p2,
+                                const Geom::Point& p3) {
     defer([=, this] {
         _p0 = p0;
         _p1 = p1;
@@ -64,8 +61,7 @@ void CanvasItemQuad::set_coords(Geom::Point const &p0, Geom::Point const &p1, Ge
 /**
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of quad.
  */
-bool CanvasItemQuad::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemQuad::contains(const Geom::Point& p, double tolerance) {
     if (tolerance != 0) {
         std::cerr << "CanvasItemQuad::contains: Non-zero tolerance not implemented!" << std::endl;
     }
@@ -76,18 +72,14 @@ bool CanvasItemQuad::contains(Geom::Point const &p, double tolerance)
     Geom::Point p3 = _p3 * affine();
 
     // From 2geom rotated-rect.cpp
-    return
-        Geom::cross(p1 - p0, p - p0) >= 0 &&
-        Geom::cross(p2 - p1, p - p1) >= 0 &&
-        Geom::cross(p3 - p2, p - p2) >= 0 &&
-        Geom::cross(p0 - p3, p - p3) >= 0;
+    return Geom::cross(p1 - p0, p - p0) >= 0 && Geom::cross(p2 - p1, p - p1) >= 0 &&
+           Geom::cross(p3 - p2, p - p2) >= 0 && Geom::cross(p0 - p3, p - p3) >= 0;
 }
 
 /**
  * Update and redraw control quad.
  */
-void CanvasItemQuad::_update(bool)
-{
+void CanvasItemQuad::_update(bool) {
     if (_p0 == _p1 || _p1 == _p2 || _p2 == _p3 || _p3 == _p0) {
         _bounds = {};
         return; // Not quad or not initialized.
@@ -106,8 +98,7 @@ void CanvasItemQuad::_update(bool)
 /**
  * Render quad to screen via Cairo.
  */
-void CanvasItemQuad::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemQuad::_render(Inkscape::CanvasItemBuffer& buf) const {
     // Document to canvas
     Geom::Point p0 = _p0 * affine();
     Geom::Point p1 = _p1 * affine();
@@ -145,8 +136,7 @@ void CanvasItemQuad::_render(Inkscape::CanvasItemBuffer &buf) const
     buf.cr->restore();
 }
 
-void CanvasItemQuad::set_inverted(bool inverted)
-{
+void CanvasItemQuad::set_inverted(bool inverted) {
     defer([=, this] {
         if (_inverted == inverted) return;
         _inverted = inverted;

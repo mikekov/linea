@@ -10,20 +10,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "display/nr-light.h"
+
 #include <cmath>
 
-#include "display/nr-light.h"
+#include "colors/color.h"
 #include "display/nr-3dutils.h"
 #include "object/filters/distantlight.h"
 #include "object/filters/pointlight.h"
 #include "object/filters/spotlight.h"
-#include "colors/color.h"
 
 namespace Inkscape {
 namespace Filters {
-   
-DistantLight::DistantLight(DistantLightData const &light, guint32 lighting_color)
-{
+
+DistantLight::DistantLight(const DistantLightData& light, guint32 lighting_color) {
     color = lighting_color;
     azimuth = M_PI / 180 * light.azimuth;
     elevation = M_PI / 180 * light.elevation;
@@ -31,19 +31,20 @@ DistantLight::DistantLight(DistantLightData const &light, guint32 lighting_color
 
 DistantLight::~DistantLight() = default;
 
-void DistantLight::light_vector(NR::Fvector &v) {
-    v[X_3D] = std::cos(azimuth)*std::cos(elevation);
-    v[Y_3D] = std::sin(azimuth)*std::cos(elevation);
+void DistantLight::light_vector(NR::Fvector& v) {
+    v[X_3D] = std::cos(azimuth) * std::cos(elevation);
+    v[Y_3D] = std::sin(azimuth) * std::cos(elevation);
     v[Z_3D] = std::sin(elevation);
-} 
+}
 
-void DistantLight::light_components(NR::Fvector &lc) {
+void DistantLight::light_components(NR::Fvector& lc) {
     lc[LIGHT_RED] = SP_RGBA32_R_U(color);
     lc[LIGHT_GREEN] = SP_RGBA32_G_U(color);
     lc[LIGHT_BLUE] = SP_RGBA32_B_U(color);
 }
 
-PointLight::PointLight(PointLightData const &light, guint32 lighting_color, const Geom::Affine &trans, int device_scale) {
+PointLight::PointLight(const PointLightData& light, guint32 lighting_color, const Geom::Affine& trans,
+                       int device_scale) {
     color = lighting_color;
     l_x = light.x * device_scale;
     l_y = light.y * device_scale;
@@ -53,21 +54,20 @@ PointLight::PointLight(PointLightData const &light, guint32 lighting_color, cons
 
 PointLight::~PointLight() = default;
 
-void PointLight::light_vector(NR::Fvector &v, double x, double y, double z) {
+void PointLight::light_vector(NR::Fvector& v, double x, double y, double z) {
     v[X_3D] = l_x - x;
     v[Y_3D] = l_y - y;
     v[Z_3D] = l_z - z;
     NR::normalize_vector(v);
-} 
+}
 
-void PointLight::light_components(NR::Fvector &lc) {
+void PointLight::light_components(NR::Fvector& lc) {
     lc[LIGHT_RED] = SP_RGBA32_R_U(color);
     lc[LIGHT_GREEN] = SP_RGBA32_G_U(color);
     lc[LIGHT_BLUE] = SP_RGBA32_B_U(color);
 }
 
-SpotLight::SpotLight(SpotLightData const &light, guint32 lighting_color, const Geom::Affine &trans, int device_scale)
-{
+SpotLight::SpotLight(const SpotLightData& light, guint32 lighting_color, const Geom::Affine& trans, int device_scale) {
     double p_x, p_y, p_z;
     color = lighting_color;
     l_x = light.x * device_scale;
@@ -88,14 +88,14 @@ SpotLight::SpotLight(SpotLightData const &light, guint32 lighting_color, const G
 
 SpotLight::~SpotLight() = default;
 
-void SpotLight::light_vector(NR::Fvector &v, double x, double y, double z) {
+void SpotLight::light_vector(NR::Fvector& v, double x, double y, double z) {
     v[X_3D] = l_x - x;
     v[Y_3D] = l_y - y;
     v[Z_3D] = l_z - z;
     NR::normalize_vector(v);
-} 
+}
 
-void SpotLight::light_components(NR::Fvector &lc, const NR::Fvector &L) {
+void SpotLight::light_components(NR::Fvector& lc, const NR::Fvector& L) {
     double spmod = (-1) * NR::scalar_product(L, S);
     if (spmod <= cos_lca)
         spmod = 0;

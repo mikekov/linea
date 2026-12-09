@@ -15,6 +15,7 @@
 
 #include <vector>
 #include <2geom/forward.h>
+
 #include "display/nr-filter-primitive.h"
 
 typedef unsigned int guint32;
@@ -25,8 +26,7 @@ namespace Filters {
 
 class FilterSlot;
 
-enum FilterColorMatrixType
-{
+enum FilterColorMatrixType {
     COLORMATRIX_MATRIX,
     COLORMATRIX_SATURATE,
     COLORMATRIX_HUEROTATE,
@@ -34,27 +34,26 @@ enum FilterColorMatrixType
     COLORMATRIX_ENDTYPE
 };
 
-class FilterColorMatrix : public FilterPrimitive
-{
+class FilterColorMatrix : public FilterPrimitive {
 public:
     FilterColorMatrix();
     ~FilterColorMatrix() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    bool can_handle_affine(Geom::Affine const &) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    bool can_handle_affine(const Geom::Affine&) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     virtual void set_type(FilterColorMatrixType type);
     virtual void set_value(double value);
-    virtual void set_values(std::vector<double> const &values);
+    virtual void set_values(const std::vector<double>& values);
 
     Glib::ustring name() const override { return Glib::ustring("Color Matrix"); }
 
 public:
-    struct ColorMatrixMatrix
-    {
-        ColorMatrixMatrix(std::vector<double> const &values);
-        guint32 operator()(guint32 in) const;
+    struct ColorMatrixMatrix {
+        ColorMatrixMatrix(const std::vector<double>& values);
+        guint32 operator () (guint32 in) const;
+
     private:
         gint32 _v[20];
     };

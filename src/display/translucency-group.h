@@ -10,8 +10,8 @@
 #ifndef SEEN_DISPLAY_TRANSLUCENCY_GROUPS
 #define SEEN_DISPLAY_TRANSLUCENCY_GROUPS
 
-#include <vector>
 #include <map>
+#include <vector>
 
 class SPItem;
 
@@ -19,30 +19,30 @@ namespace Inkscape::Display {
 
 class TranslucencyGroups {
 public:
-
     TranslucencyGroups(unsigned int dkey);
 
     unsigned createGroupKey(double translucency = 0.2, bool fallback = true);
     void removeGroupKey(unsigned group_key);
     void setTranslucency(unsigned group_key, double translucency = 0.2);
 
-    void setSolidItem(unsigned group_key, SPItem *item) { _set_item(group_key, item, true); }
-    void setTranslucentItem(unsigned group_key, SPItem *item) { _set_item(group_key, item, false); }
+    void setSolidItem(unsigned group_key, SPItem* item) { _set_item(group_key, item, true); }
+    void setTranslucentItem(unsigned group_key, SPItem* item) { _set_item(group_key, item, false); }
+
 private:
     unsigned int _dkey;
 
     struct Group {
         double translucency;
-        SPItem *item = nullptr;
+        SPItem* item = nullptr;
         bool invert = true;
         bool fallback = true;
     };
 
     std::map<unsigned, Group> _groups;
-    std::vector<SPItem *> _translucent_items;
+    std::vector<SPItem*> _translucent_items;
 
-    void _set_item(unsigned group_key, SPItem *item, bool invert);
-    void _generateTranslucentItems(SPItem *item, SPItem *parent);
+    void _set_item(unsigned group_key, SPItem* item, bool invert);
+    void _generateTranslucentItems(SPItem* item, SPItem* parent);
     void _update();
 };
 

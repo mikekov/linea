@@ -25,7 +25,7 @@ namespace Filters {
  * \return 0 if the value is smaller than 0, 255 if it is greater 255, else v
  * \param v the value to clamp
  */
-inline int clamp(int const val) {
+inline int clamp(const int val) {
     if (val < 0) return 0;
     if (val > 255) return 255;
     return val;
@@ -37,7 +37,7 @@ inline int clamp(int const val) {
  * \return 0 if the value is smaller than 0, 255^3 (16581375) if it is greater than 255^3, else v
  * \param v the value to clamp
  */
-inline int clamp3(int const val) {
+inline int clamp3(const int val) {
     if (val < 0) return 0;
     if (val > 16581375) return 16581375;
     return val;
@@ -46,7 +46,7 @@ inline int clamp3(int const val) {
 /**
  * Macro to use the clamp function with double inputs and unsigned char output
  */
-#define CLAMP_D_TO_U8(v) (unsigned char) clamp((int)round((v)))
+#define CLAMP_D_TO_U8(v) (unsigned char)clamp((int)round((v)))
 
 /**
  * Clamps an integer to a value between 0 and alpha. Useful when handling
@@ -56,7 +56,7 @@ inline int clamp3(int const val) {
  * \param val the value to clamp
  * \param alpha the maximum value to clamp to
  */
-inline int clamp_alpha(int const val, int const alpha) {
+inline int clamp_alpha(const int val, const int alpha) {
     if (val < 0) return 0;
     if (val > alpha) return alpha;
     return val;
@@ -65,7 +65,7 @@ inline int clamp_alpha(int const val, int const alpha) {
 /**
  * Macro to use the clamp function with double inputs and unsigned char output
  */
-#define CLAMP_D_TO_U8_ALPHA(v,a) (unsigned char) clamp_alpha((int)round((v)),(a))
+#define CLAMP_D_TO_U8_ALPHA(v, a) (unsigned char)clamp_alpha((int)round((v)), (a))
 
 } /* namespace Filters */
 } /* namespace Inkscape */

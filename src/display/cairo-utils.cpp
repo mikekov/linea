@@ -11,14 +11,12 @@
 
 #include "display/cairo-utils.h"
 
-#include <2geom/affine.h>
-#include <2geom/curves.h>
-#include <2geom/path-sink.h>
-#include <2geom/path.h>
-#include <2geom/pathvector.h>
-#include <2geom/point.h>
-#include <2geom/sbasis-to-bezier.h>
-#include <2geom/transforms.h>
+#include <QBuffer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImageReader>
+#include <cmath>
+#include <cstdint>
 #include <boost/algorithm/string.hpp>
 #include <boost/operators.hpp>
 #include <boost/optional/optional.hpp>
@@ -27,14 +25,16 @@
 #include <cairomm/pattern.h>
 #include <cairomm/refptr.h>
 #include <cairomm/surface.h>
-#include <cmath>
-#include <cstdint>
-#include <QBuffer>
-#include <QFile>
-#include <QFileInfo>
-#include <QImageReader>
 #include <glib/gstdio.h>
 #include <glibmm/fileutils.h>
+#include <2geom/affine.h>
+#include <2geom/curves.h>
+#include <2geom/path-sink.h>
+#include <2geom/path.h>
+#include <2geom/pathvector.h>
+#include <2geom/point.h>
+#include <2geom/sbasis-to-bezier.h>
+#include <2geom/transforms.h>
 
 #include "cairo-templates.h"
 #include "colors/manager.h"
@@ -63,7 +63,7 @@ static cairo_user_data_key_t ink_color_interpolation_key;
 namespace Inkscape {
 
 /* The class below implement the following hack:
- * 
+ *
  * The pixels formats of Cairo and GdkPixbuf are different.
  * GdkPixbuf accesses pixels as bytes, alpha is not premultiplied,
  * and successive bytes of a single pixel contain R, G, B and A components.
@@ -90,50 +90,41 @@ namespace Inkscape {
 
 /** Create a Pixbuf from a Cairo image surface.
  * The constructor takes ownership of the passed surface. */
-Pixbuf::Pixbuf(cairo_surface_t *s)
-    : _image(cairo_image_surface_get_data(s),
-             cairo_image_surface_get_width(s),
-             cairo_image_surface_get_height(s),
-             cairo_image_surface_get_stride(s),
-             QImage::Format_ARGB32_Premultiplied)
+Pixbuf::Pixbuf(cairo_surface_t* s)
+    : _image(cairo_image_surface_get_data(s), cairo_image_surface_get_width(s), cairo_image_surface_get_height(s),
+             cairo_image_surface_get_stride(s), QImage::Format_ARGB32_Premultiplied)
     , _surface(s)
-    , _pixel_format(PF_CAIRO)
-{}
+    , _pixel_format(PF_CAIRO) {}
 
 Pixbuf::Pixbuf(QImage image)
     : _image(image.convertToFormat(QImage::Format_RGBA8888))
-    , _pixel_format(PF_RGBA8888)
-{}
+    , _pixel_format(PF_RGBA8888) {}
 
-Pixbuf::Pixbuf(Inkscape::Pixbuf const &other)
+Pixbuf::Pixbuf(const Inkscape::Pixbuf& other)
     : _image(other._image.copy())
     , _mime_data(other._mime_data)
     , _mime_type(other._mime_type)
     , _mod_time(other._mod_time)
     , _path(other._path)
-    , _pixel_format(other._pixel_format)
-{}
+    , _pixel_format(other._pixel_format) {}
 
-Pixbuf::~Pixbuf()
-{
+Pixbuf::~Pixbuf() {
     if (_surface) {
         cairo_surface_destroy(_surface);
     }
 }
 
-void Pixbuf::_createSurface()
-{
+void Pixbuf::_createSurface() {
     if (_surface) {
         return;
     }
     ensurePixelFormat(PF_CAIRO);
-    _surface = cairo_image_surface_create_for_data(
-        _image.bits(), CAIRO_FORMAT_ARGB32, _image.width(), _image.height(), _image.bytesPerLine());
+    _surface = cairo_image_surface_create_for_data(_image.bits(), CAIRO_FORMAT_ARGB32, _image.width(), _image.height(),
+                                                   _image.bytesPerLine());
 }
 
 /** Create a new Pixbuf with the image cropped to the given area. */
-Pixbuf *Pixbuf::cropTo(const Geom::IntRect &area) const
-{
+Pixbuf* Pixbuf::cropTo(const Geom::IntRect& area) const {
     auto result = std::make_unique<Pixbuf>(_image.copy(area.left(), area.top(), area.width(), area.height()));
     result->ensurePixelFormat(_pixel_format);
     result->_mime_data = _mime_data;
@@ -143,8 +134,7 @@ Pixbuf *Pixbuf::cropTo(const Geom::IntRect &area) const
     return result.release();
 }
 
-Pixbuf *Pixbuf::create_from_data_uri(gchar const *uri_data, double svgdpi)
-{
+Pixbuf* Pixbuf::create_from_data_uri(const gchar* uri_data, double svgdpi) {
     auto [data, type] = extract_uri_data(uri_data);
     if (!data || !*data) {
         return nullptr;
@@ -156,13 +146,12 @@ Pixbuf *Pixbuf::create_from_data_uri(gchar const *uri_data, double svgdpi)
         return nullptr;
     }
 
-    std::string buffer(reinterpret_cast<char const *>(decoded), decoded_len);
+    std::string buffer(reinterpret_cast<const char*>(decoded), decoded_len);
     g_free(decoded);
     return create_from_buffer(std::move(buffer), svgdpi, type == Base64Data::SVG ? "embedded.svg" : "");
 }
 
-Pixbuf *Pixbuf::create_from_file(std::string const &fn, double svgdpi)
-{
+Pixbuf* Pixbuf::create_from_file(const std::string& fn, double svgdpi) {
     QFile file(QString::fromUtf8(fn.c_str()));
     if (!file.open(QIODevice::ReadOnly)) {
         return nullptr;
@@ -176,8 +165,7 @@ Pixbuf *Pixbuf::create_from_file(std::string const &fn, double svgdpi)
     return pb;
 }
 
-Pixbuf *Pixbuf::create_from_buffer(std::string const &buffer, double svgdpi, std::string const &fn)
-{
+Pixbuf* Pixbuf::create_from_buffer(const std::string& buffer, double svgdpi, const std::string& fn) {
     std::string::size_type idx = fn.rfind('.');
     bool is_svg = idx != std::string::npos && boost::iequals(fn.substr(idx + 1), "svg");
 
@@ -202,7 +190,7 @@ Pixbuf *Pixbuf::create_from_buffer(std::string const &buffer, double svgdpi, std
         auto result = sp_generate_internal_bitmap(svgDoc.get(), Geom::Rect(0, 0, width, height), dpi);
         if (result) {
             result->_path = fn;
-            result->_setMimeData(reinterpret_cast<guchar const *>(buffer.data()), buffer.size(), "svg");
+            result->_setMimeData(reinterpret_cast<const guchar*>(buffer.data()), buffer.size(), "svg");
         }
         return result;
     }
@@ -230,33 +218,29 @@ Pixbuf *Pixbuf::create_from_buffer(std::string const &buffer, double svgdpi, std
     auto result = std::make_unique<Pixbuf>(image);
     result->_path = fn;
     auto mime = format == "jpg" || format == "jpeg" ? "jpeg" : format.constData();
-    result->_setMimeData(reinterpret_cast<guchar const *>(buffer.data()), buffer.size(), mime);
+    result->_setMimeData(reinterpret_cast<const guchar*>(buffer.data()), buffer.size(), mime);
     return result.release();
 }
 
-QImage Pixbuf::image(bool convert_format)
-{
+QImage Pixbuf::image(bool convert_format) {
     if (convert_format) {
         ensurePixelFormat(PF_RGBA8888);
     }
     return _image;
 }
 
-QImage Pixbuf::image() const
-{
+QImage Pixbuf::image() const {
     return _image;
 }
 
-cairo_surface_t *Pixbuf::getSurfaceRaw()
-{
+cairo_surface_t* Pixbuf::getSurfaceRaw() {
     ensurePixelFormat(PF_CAIRO);
     _createSurface();
     return _surface;
 }
 
-cairo_surface_t *Pixbuf::getSurfaceRaw() const
-{
-    return const_cast<Pixbuf *>(this)->getSurfaceRaw();
+cairo_surface_t* Pixbuf::getSurfaceRaw() const {
+    return const_cast<Pixbuf*>(this)->getSurfaceRaw();
 }
 
 #if 0
@@ -425,31 +409,37 @@ Glib::RefPtr<Gdk::Pixbuf> Pixbuf::getPixbuf(bool convert_format = true)
 */
 #endif
 
-Cairo::RefPtr<Cairo::Surface> Pixbuf::getSurface()
-{
+Cairo::RefPtr<Cairo::Surface> Pixbuf::getSurface() {
     return Cairo::RefPtr<Cairo::Surface>(new Cairo::Surface(getSurfaceRaw(), false));
 }
 
-int Pixbuf::width() const { return _image.width(); }
-int Pixbuf::height() const { return _image.height(); }
-int Pixbuf::rowstride() const { return _image.bytesPerLine(); }
-guchar const *Pixbuf::pixels() const { return _image.constBits(); }
-guchar *Pixbuf::pixels() { return _image.bits(); }
+int Pixbuf::width() const {
+    return _image.width();
+}
+int Pixbuf::height() const {
+    return _image.height();
+}
+int Pixbuf::rowstride() const {
+    return _image.bytesPerLine();
+}
+const guchar* Pixbuf::pixels() const {
+    return _image.constBits();
+}
+guchar* Pixbuf::pixels() {
+    return _image.bits();
+}
 
-void Pixbuf::markDirty()
-{
+void Pixbuf::markDirty() {
     if (_surface) {
         cairo_surface_mark_dirty(_surface);
     }
 }
 
-bool Pixbuf::hasMimeData() const
-{
+bool Pixbuf::hasMimeData() const {
     return !_mime_data.empty();
 }
 
-guchar const *Pixbuf::getMimeData(gsize &len, std::string &mimetype) const
-{
+const guchar* Pixbuf::getMimeData(gsize& len, std::string& mimetype) const {
     if (_mime_data.empty()) {
         len = 0;
         mimetype.clear();
@@ -460,28 +450,25 @@ guchar const *Pixbuf::getMimeData(gsize &len, std::string &mimetype) const
     return _mime_data.data();
 }
 
-void Pixbuf::_forceAlpha()
-{
+void Pixbuf::_forceAlpha() {
     if (_image.hasAlphaChannel()) {
         return;
     }
     _image = _image.convertToFormat(QImage::Format_RGBA8888);
 }
 
-void Pixbuf::_setMimeData(const guchar *data, gsize len, Glib::ustring const &format)
-{
+void Pixbuf::_setMimeData(const guchar* data, gsize len, const Glib::ustring& format) {
     if (!data || !len) {
         return;
     }
     _mime_data.assign(data, data + len);
-    _mime_type = format == "jpeg" || format == "jpg" ? "image/jpeg" :
-                 format == "png" ? "image/png" :
-                 format == "svg" || format == "svg+xml" ? "image/svg+xml" :
-                 "image/" + std::string(format);
+    _mime_type = format == "jpeg" || format == "jpg"      ? "image/jpeg"
+                 : format == "png"                        ? "image/png"
+                 : format == "svg" || format == "svg+xml" ? "image/svg+xml"
+                                                          : "image/" + std::string(format);
 }
 
-void Pixbuf::ensurePixelFormat(PixelFormat fmt)
-{
+void Pixbuf::ensurePixelFormat(PixelFormat fmt) {
     if (fmt == _pixel_format) {
         return;
     }
@@ -489,8 +476,7 @@ void Pixbuf::ensurePixelFormat(PixelFormat fmt)
         cairo_surface_destroy(_surface);
         _surface = nullptr;
     }
-    _image = _image.convertToFormat(fmt == PF_CAIRO ? QImage::Format_ARGB32_Premultiplied
-                                                     : QImage::Format_RGBA8888);
+    _image = _image.convertToFormat(fmt == PF_CAIRO ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGBA8888);
     _pixel_format = fmt;
 }
 
@@ -618,139 +604,128 @@ void Pixbuf::ensure_pixbuf(GdkPixbuf *pb)
  * Can be called recursively.
  * If optimize_stroke == false, the view Rect is not used.
  */
-static void
-feed_curve_to_cairo(cairo_t *cr, Geom::Curve const &c, Geom::Affine const &trans, Geom::Rect const &view, bool optimize_stroke)
-{
+static void feed_curve_to_cairo(cairo_t* cr, const Geom::Curve& c, const Geom::Affine& trans, const Geom::Rect& view,
+                                bool optimize_stroke) {
     using Geom::X;
     using Geom::Y;
 
     unsigned order = 0;
-    if (auto b = dynamic_cast<Geom::BezierCurve const*>(&c)) {
+    if (auto b = dynamic_cast<const Geom::BezierCurve*>(&c)) {
         order = b->order();
     }
 
     // handle the three typical curve cases
     switch (order) {
-    case 1:
-    {
-        Geom::Point end_tr = c.finalPoint() * trans;
-        if (!optimize_stroke) {
-            cairo_line_to(cr, end_tr[0], end_tr[1]);
-        } else {
-            Geom::Rect swept(c.initialPoint()*trans, end_tr);
-            if (swept.intersects(view)) {
+        case 1: {
+            Geom::Point end_tr = c.finalPoint() * trans;
+            if (!optimize_stroke) {
                 cairo_line_to(cr, end_tr[0], end_tr[1]);
             } else {
-                cairo_move_to(cr, end_tr[0], end_tr[1]);
+                Geom::Rect swept(c.initialPoint() * trans, end_tr);
+                if (swept.intersects(view)) {
+                    cairo_line_to(cr, end_tr[0], end_tr[1]);
+                } else {
+                    cairo_move_to(cr, end_tr[0], end_tr[1]);
+                }
             }
-        }
-    }
-    break;
-    case 2:
-    {
-        auto quadratic_bezier = static_cast<Geom::QuadraticBezier const*>(&c);
-        std::array<Geom::Point, 3> points;
-        for (int i = 0; i < 3; i++) {
-            points[i] = quadratic_bezier->controlPoint(i) * trans;
-        }
-        // degree-elevate to cubic Bezier, since Cairo doesn't do quadratic Beziers
-        Geom::Point b1 = points[0] + (2./3) * (points[1] - points[0]);
-        Geom::Point b2 = b1 + (1./3) * (points[2] - points[0]);
-        if (!optimize_stroke) {
-            cairo_curve_to(cr, b1[X], b1[Y], b2[X], b2[Y], points[2][X], points[2][Y]);
-        } else {
-            Geom::Rect swept(points[0], points[2]);
-            swept.expandTo(points[1]);
-            if (swept.intersects(view)) {
+        } break;
+        case 2: {
+            auto quadratic_bezier = static_cast<const Geom::QuadraticBezier*>(&c);
+            std::array<Geom::Point, 3> points;
+            for (int i = 0; i < 3; i++) {
+                points[i] = quadratic_bezier->controlPoint(i) * trans;
+            }
+            // degree-elevate to cubic Bezier, since Cairo doesn't do quadratic Beziers
+            Geom::Point b1 = points[0] + (2. / 3) * (points[1] - points[0]);
+            Geom::Point b2 = b1 + (1. / 3) * (points[2] - points[0]);
+            if (!optimize_stroke) {
                 cairo_curve_to(cr, b1[X], b1[Y], b2[X], b2[Y], points[2][X], points[2][Y]);
             } else {
-                cairo_move_to(cr, points[2][X], points[2][Y]);
+                Geom::Rect swept(points[0], points[2]);
+                swept.expandTo(points[1]);
+                if (swept.intersects(view)) {
+                    cairo_curve_to(cr, b1[X], b1[Y], b2[X], b2[Y], points[2][X], points[2][Y]);
+                } else {
+                    cairo_move_to(cr, points[2][X], points[2][Y]);
+                }
             }
-        }
-    }
-    break;
-    case 3:
-    {
-        auto cubic_bezier = static_cast<Geom::CubicBezier const*>(&c);
-        std::array<Geom::Point, 4> points;
-        for (int i = 0; i < 4; i++) {
-            points[i] = cubic_bezier->controlPoint(i);
-        }
-        //points[0] *= trans; // don't do this one here for fun: it is only needed for optimized strokes
-        points[1] *= trans;
-        points[2] *= trans;
-        points[3] *= trans;
-        if (!optimize_stroke) {
-            cairo_curve_to(cr, points[1][X], points[1][Y], points[2][X], points[2][Y], points[3][X], points[3][Y]);
-        } else {
-            points[0] *= trans;  // didn't transform this point yet
-            Geom::Rect swept(points[0], points[3]);
-            swept.expandTo(points[1]);
-            swept.expandTo(points[2]);
-            if (swept.intersects(view)) {
+        } break;
+        case 3: {
+            auto cubic_bezier = static_cast<const Geom::CubicBezier*>(&c);
+            std::array<Geom::Point, 4> points;
+            for (int i = 0; i < 4; i++) {
+                points[i] = cubic_bezier->controlPoint(i);
+            }
+            // points[0] *= trans; // don't do this one here for fun: it is only needed for optimized strokes
+            points[1] *= trans;
+            points[2] *= trans;
+            points[3] *= trans;
+            if (!optimize_stroke) {
                 cairo_curve_to(cr, points[1][X], points[1][Y], points[2][X], points[2][Y], points[3][X], points[3][Y]);
             } else {
-                cairo_move_to(cr, points[3][X], points[3][Y]);
-            }
-        }
-    }
-    break;
-    default:
-    {
-        if (Geom::EllipticalArc const *arc = dynamic_cast<Geom::EllipticalArc const*>(&c)) {
-            if (arc->isChord()) {
-                Geom::Point endPoint(arc->finalPoint());
-                cairo_line_to(cr, endPoint[0], endPoint[1]);
-            } else {
-                Geom::Affine xform = arc->unitCircleTransform() * trans;
-                // Don't draw anything if the angle is borked
-                if(std::isnan(arc->initialAngle()) || std::isnan(arc->finalAngle())) {
-                    g_warning("Bad angle while drawing EllipticalArc");
-                    break;
-                }
-
-                // Apply the transformation to the current context
-                auto cm = geom_to_cairo(xform);
-
-                cairo_save(cr);
-                cairo_transform(cr, &cm);
-
-                // Draw the circle
-                if (arc->sweep()) {
-                    cairo_arc(cr, 0, 0, 1, arc->initialAngle(), arc->finalAngle());
+                points[0] *= trans; // didn't transform this point yet
+                Geom::Rect swept(points[0], points[3]);
+                swept.expandTo(points[1]);
+                swept.expandTo(points[2]);
+                if (swept.intersects(view)) {
+                    cairo_curve_to(cr, points[1][X], points[1][Y], points[2][X], points[2][Y], points[3][X],
+                                   points[3][Y]);
                 } else {
-                    cairo_arc_negative(cr, 0, 0, 1, arc->initialAngle(), arc->finalAngle());
+                    cairo_move_to(cr, points[3][X], points[3][Y]);
                 }
-                // Revert the current context
-                cairo_restore(cr);
             }
-        } else {
-            // handles sbasis as well as all other curve types
-            // this is very slow
-            Geom::Path sbasis_path = Geom::cubicbezierpath_from_sbasis(c.toSBasis(), 0.1);
+        } break;
+        default: {
+            if (const Geom::EllipticalArc* arc = dynamic_cast<const Geom::EllipticalArc*>(&c)) {
+                if (arc->isChord()) {
+                    Geom::Point endPoint(arc->finalPoint());
+                    cairo_line_to(cr, endPoint[0], endPoint[1]);
+                } else {
+                    Geom::Affine xform = arc->unitCircleTransform() * trans;
+                    // Don't draw anything if the angle is borked
+                    if (std::isnan(arc->initialAngle()) || std::isnan(arc->finalAngle())) {
+                        g_warning("Bad angle while drawing EllipticalArc");
+                        break;
+                    }
 
-            // recurse to convert the new path resulting from the sbasis to svgd
-            for (const auto & iter : sbasis_path) {
-                feed_curve_to_cairo(cr, iter, trans, view, optimize_stroke);
+                    // Apply the transformation to the current context
+                    auto cm = geom_to_cairo(xform);
+
+                    cairo_save(cr);
+                    cairo_transform(cr, &cm);
+
+                    // Draw the circle
+                    if (arc->sweep()) {
+                        cairo_arc(cr, 0, 0, 1, arc->initialAngle(), arc->finalAngle());
+                    } else {
+                        cairo_arc_negative(cr, 0, 0, 1, arc->initialAngle(), arc->finalAngle());
+                    }
+                    // Revert the current context
+                    cairo_restore(cr);
+                }
+            } else {
+                // handles sbasis as well as all other curve types
+                // this is very slow
+                Geom::Path sbasis_path = Geom::cubicbezierpath_from_sbasis(c.toSBasis(), 0.1);
+
+                // recurse to convert the new path resulting from the sbasis to svgd
+                for (const auto& iter : sbasis_path) {
+                    feed_curve_to_cairo(cr, iter, trans, view, optimize_stroke);
+                }
             }
-        }
-    }
-    break;
+        } break;
     }
 }
 
-
 /** Feeds path-creating calls to the cairo context translating them from the Path */
-static void
-feed_path_to_cairo (cairo_t *ct, Geom::Path const &path)
-{
-    if (path.empty())
-        return;
+static void feed_path_to_cairo(cairo_t* ct, const Geom::Path& path) {
+    if (path.empty()) return;
 
-    cairo_move_to(ct, path.initialPoint()[0], path.initialPoint()[1] );
+    cairo_move_to(ct, path.initialPoint()[0], path.initialPoint()[1]);
 
     for (Geom::Path::const_iterator cit = path.begin(); cit != path.end_open(); ++cit) {
-        feed_curve_to_cairo(ct, *cit, Geom::identity(), Geom::Rect(), false); // optimize_stroke is false, so the view rect is not used
+        feed_curve_to_cairo(ct, *cit, Geom::identity(), Geom::Rect(),
+                            false); // optimize_stroke is false, so the view rect is not used
     }
 
     if (path.closed()) {
@@ -759,26 +734,23 @@ feed_path_to_cairo (cairo_t *ct, Geom::Path const &path)
 }
 
 /** Feeds path-creating calls to the cairo context translating them from the Path, with the given transform and shift */
-static void
-feed_path_to_cairo (cairo_t *ct, Geom::Path const &path, Geom::Affine trans, Geom::OptRect area, bool optimize_stroke, double stroke_width)
-{
-    if (!area)
-        return;
-    if (path.empty())
-        return;
+static void feed_path_to_cairo(cairo_t* ct, const Geom::Path& path, Geom::Affine trans, Geom::OptRect area,
+                               bool optimize_stroke, double stroke_width) {
+    if (!area) return;
+    if (path.empty()) return;
 
     // Transform all coordinates to coords within "area"
     Geom::Point shift = area->min();
     Geom::Rect view = *area;
-    view.expandBy (stroke_width);
+    view.expandBy(stroke_width);
     view = view * (Geom::Affine)Geom::Translate(-shift);
     //  Pass transformation to feed_curve, so that we don't need to create a whole new path.
     Geom::Affine transshift(trans * Geom::Translate(-shift));
 
     Geom::Point initial = path.initialPoint() * transshift;
-    cairo_move_to(ct, initial[0], initial[1] );
+    cairo_move_to(ct, initial[0], initial[1]);
 
-    for(Geom::Path::const_iterator cit = path.begin(); cit != path.end_open(); ++cit) {
+    for (Geom::Path::const_iterator cit = path.begin(); cit != path.end_open(); ++cit) {
         feed_curve_to_cairo(ct, *cit, transshift, view, optimize_stroke);
     }
 
@@ -788,13 +760,13 @@ feed_path_to_cairo (cairo_t *ct, Geom::Path const &path, Geom::Affine trans, Geo
         } else {
             cairo_line_to(ct, initial[0], initial[1]);
             /* We cannot use cairo_close_path(ct) here because some parts of the path may have been
-               clipped and not drawn (maybe the before last segment was outside view area), which 
+               clipped and not drawn (maybe the before last segment was outside view area), which
                would result in closing the "subpath" after the last interruption, not the entire path.
 
                However, according to cairo documentation:
-               The behavior of cairo_close_path() is distinct from simply calling cairo_line_to() with the equivalent coordinate
-               in the case of stroking. When a closed sub-path is stroked, there are no caps on the ends of the sub-path. Instead,
-               there is a line join connecting the final and initial segments of the sub-path. 
+               The behavior of cairo_close_path() is distinct from simply calling cairo_line_to() with the equivalent
+               coordinate in the case of stroking. When a closed sub-path is stroked, there are no caps on the ends of
+               the sub-path. Instead, there is a line join connecting the final and initial segments of the sub-path.
 
                The correct fix will be possible when cairo introduces methods for moving without
                ending/starting subpaths, which we will use for skipping invisible segments; then we
@@ -805,30 +777,24 @@ feed_path_to_cairo (cairo_t *ct, Geom::Path const &path, Geom::Affine trans, Geo
     }
 }
 
-/** Feeds path-creating calls to the cairo context translating them from the PathVector, with the given transform and shift
- *  One must have done cairo_new_path(ct); before calling this function. */
-void
-feed_pathvector_to_cairo (cairo_t *ct, Geom::PathVector const &pathv, Geom::Affine trans, Geom::OptRect area, bool optimize_stroke, double stroke_width)
-{
-    if (!area)
-        return;
-    if (pathv.empty())
-        return;
+/** Feeds path-creating calls to the cairo context translating them from the PathVector, with the given transform and
+ * shift One must have done cairo_new_path(ct); before calling this function. */
+void feed_pathvector_to_cairo(cairo_t* ct, const Geom::PathVector& pathv, Geom::Affine trans, Geom::OptRect area,
+                              bool optimize_stroke, double stroke_width) {
+    if (!area) return;
+    if (pathv.empty()) return;
 
-    for(const auto & it : pathv) {
+    for (const auto& it : pathv) {
         feed_path_to_cairo(ct, it, trans, area, optimize_stroke, stroke_width);
     }
 }
 
 /** Feeds path-creating calls to the cairo context translating them from the PathVector
  *  One must have done cairo_new_path(ct); before calling this function. */
-void
-feed_pathvector_to_cairo (cairo_t *ct, Geom::PathVector const &pathv)
-{
-    if (pathv.empty())
-        return;
+void feed_pathvector_to_cairo(cairo_t* ct, const Geom::PathVector& pathv) {
+    if (pathv.empty()) return;
 
-    for(const auto & it : pathv) {
+    for (const auto& it : pathv) {
         feed_path_to_cairo(ct, it);
     }
 }
@@ -841,11 +807,9 @@ feed_pathvector_to_cairo (cairo_t *ct, Geom::PathVector const &pathv)
  *
  * @returns an optioal Geom::PathVector object
  */
-std::optional<Geom::PathVector> extract_pathvector_from_cairo(cairo_t *ct)
-{
-    cairo_path_t *path = cairo_copy_path(ct);
-    if (!path)
-        return std::nullopt;
+std::optional<Geom::PathVector> extract_pathvector_from_cairo(cairo_t* ct) {
+    cairo_path_t* path = cairo_copy_path(ct);
+    if (!path) return std::nullopt;
 
     auto path_freer = scope_exit([&] { cairo_path_destroy(path); });
 
@@ -854,27 +818,23 @@ std::optional<Geom::PathVector> extract_pathvector_from_cairo(cairo_t *ct)
     for (auto p = &path->data[0]; p < end; p += p->header.length) {
         switch (p->header.type) {
             case CAIRO_PATH_MOVE_TO:
-                if (p->header.length != 2)
-                    return std::nullopt;
+                if (p->header.length != 2) return std::nullopt;
                 res.moveTo(Geom::Point(p[1].point.x, p[1].point.y));
                 break;
 
             case CAIRO_PATH_LINE_TO:
-                if (p->header.length != 2)
-                    return std::nullopt;
+                if (p->header.length != 2) return std::nullopt;
                 res.lineTo(Geom::Point(p[1].point.x, p[1].point.y));
                 break;
 
             case CAIRO_PATH_CURVE_TO:
-                if (p->header.length != 4)
-                    return std::nullopt;
+                if (p->header.length != 4) return std::nullopt;
                 res.curveTo(Geom::Point(p[1].point.x, p[1].point.y), Geom::Point(p[2].point.x, p[2].point.y),
                             Geom::Point(p[3].point.x, p[3].point.y));
                 break;
 
             case CAIRO_PATH_CLOSE_PATH:
-                if (p->header.length != 1)
-                    return std::nullopt;
+                if (p->header.length != 1) return std::nullopt;
                 res.closePath();
                 break;
             default:
@@ -886,11 +846,10 @@ std::optional<Geom::PathVector> extract_pathvector_from_cairo(cairo_t *ct)
     return res.peek();
 }
 
-SPColorInterpolation
-get_cairo_surface_ci(cairo_surface_t *surface) {
-    void* data = cairo_surface_get_user_data( surface, &ink_color_interpolation_key );
-    if( data != nullptr ) {
-        return (SPColorInterpolation)GPOINTER_TO_INT( data );
+SPColorInterpolation get_cairo_surface_ci(cairo_surface_t* surface) {
+    void* data = cairo_surface_get_user_data(surface, &ink_color_interpolation_key);
+    if (data != nullptr) {
+        return (SPColorInterpolation)GPOINTER_TO_INT(data);
     } else {
         return SP_CSS_COLOR_INTERPOLATION_AUTO;
     }
@@ -898,29 +857,24 @@ get_cairo_surface_ci(cairo_surface_t *surface) {
 
 /** Set the color_interpolation_value for a Cairo surface.
  *  Transform the surface between sRGB and linearRGB if necessary. */
-void
-set_cairo_surface_ci(cairo_surface_t *surface, SPColorInterpolation ci) {
+void set_cairo_surface_ci(cairo_surface_t* surface, SPColorInterpolation ci) {
+    if (cairo_surface_get_content(surface) != CAIRO_CONTENT_ALPHA) {
+        SPColorInterpolation ci_in = get_cairo_surface_ci(surface);
 
-    if( cairo_surface_get_content( surface ) != CAIRO_CONTENT_ALPHA ) {
-
-        SPColorInterpolation ci_in = get_cairo_surface_ci( surface );
-
-        if( ci_in == SP_CSS_COLOR_INTERPOLATION_SRGB &&
-            ci    == SP_CSS_COLOR_INTERPOLATION_LINEARRGB ) {
-            ink_cairo_surface_srgb_to_linear( surface );
+        if (ci_in == SP_CSS_COLOR_INTERPOLATION_SRGB && ci == SP_CSS_COLOR_INTERPOLATION_LINEARRGB) {
+            ink_cairo_surface_srgb_to_linear(surface);
         }
-        if( ci_in == SP_CSS_COLOR_INTERPOLATION_LINEARRGB &&
-            ci    == SP_CSS_COLOR_INTERPOLATION_SRGB ) {
-            ink_cairo_surface_linear_to_srgb( surface );
+        if (ci_in == SP_CSS_COLOR_INTERPOLATION_LINEARRGB && ci == SP_CSS_COLOR_INTERPOLATION_SRGB) {
+            ink_cairo_surface_linear_to_srgb(surface);
         }
 
-        cairo_surface_set_user_data(surface, &ink_color_interpolation_key, GINT_TO_POINTER (ci), nullptr);
+        cairo_surface_set_user_data(surface, &ink_color_interpolation_key, GINT_TO_POINTER(ci), nullptr);
     }
 }
 
-void
-copy_cairo_surface_ci(cairo_surface_t *in, cairo_surface_t *out) {
-    cairo_surface_set_user_data(out, &ink_color_interpolation_key, cairo_surface_get_user_data(in, &ink_color_interpolation_key), nullptr);
+void copy_cairo_surface_ci(cairo_surface_t* in, cairo_surface_t* out) {
+    cairo_surface_set_user_data(out, &ink_color_interpolation_key,
+                                cairo_surface_get_user_data(in, &ink_color_interpolation_key), nullptr);
 }
 
 namespace Colors = Inkscape::Colors;
@@ -933,12 +887,10 @@ namespace Colors = Inkscape::Colors;
  * @arg to_srgb - Default true, does a conversion to sRGB if needed, force no conversion
  *                to hack the data of the Cairo surface to non sRGB spaces.
  */
-void ink_cairo_set_source_color(Cairo::RefPtr<Cairo::Context> &ctx, Colors::Color const &color, bool to_srgb)
-{
+void ink_cairo_set_source_color(Cairo::RefPtr<Cairo::Context>& ctx, const Colors::Color& color, bool to_srgb) {
     ink_cairo_set_source_color(ctx->cobj(), color, to_srgb);
 }
-void ink_cairo_set_source_color(cairo_t *ctx, Colors::Color const &color, bool to_srgb)
-{
+void ink_cairo_set_source_color(cairo_t* ctx, const Colors::Color& color, bool to_srgb) {
     if (!to_srgb || *color.getSpace() == Colors::Space::Type::RGB) {
         // Do not copy the color if we don't need to.
         // This sets floats so if the Surface is RGB96F or RGBA128F your surface will have more color data.
@@ -947,16 +899,14 @@ void ink_cairo_set_source_color(cairo_t *ctx, Colors::Color const &color, bool t
         ink_cairo_set_source_color(ctx, *copy, false); // Callback
     }
 }
-void ink_cairo_pattern_add_color_stop(cairo_pattern_t *ptn, double offset, Colors::Color const &color, bool to_srgb)
-{
+void ink_cairo_pattern_add_color_stop(cairo_pattern_t* ptn, double offset, const Colors::Color& color, bool to_srgb) {
     if (!to_srgb || *color.getSpace() == Colors::Space::Type::RGB) {
         cairo_pattern_add_color_stop_rgba(ptn, offset, color[0], color[1], color[2], color.getOpacity());
     } else if (auto copy = color.converted(Colors::Space::Type::RGB)) {
         ink_cairo_pattern_add_color_stop(ptn, offset, *copy, false); // Callback
     }
 }
-cairo_pattern_t *ink_cairo_pattern_create(Colors::Color const &color, bool to_srgb)
-{
+cairo_pattern_t* ink_cairo_pattern_create(const Colors::Color& color, bool to_srgb) {
     if (!to_srgb || *color.getSpace() == Colors::Space::Type::RGB) {
         return cairo_pattern_create_rgba(color[0], color[1], color[2], color.getOpacity());
     } else if (auto copy = color.converted(Colors::Space::Type::RGB)) {
@@ -965,15 +915,12 @@ cairo_pattern_t *ink_cairo_pattern_create(Colors::Color const &color, bool to_sr
     return nullptr;
 }
 
-void ink_cairo_mesh_pattern_set_corner_color(cairo_pattern_t *pattern, unsigned corner_num, Colors::Color color)
-{
+void ink_cairo_mesh_pattern_set_corner_color(cairo_pattern_t* pattern, unsigned corner_num, Colors::Color color) {
     color.convert(Colors::Space::Type::RGB);
     cairo_mesh_pattern_set_corner_color_rgba(pattern, corner_num, color[0], color[1], color[2], color.getOpacity());
 }
 
-
-void ink_matrix_to_2geom(Geom::Affine &m, cairo_matrix_t const &cm)
-{
+void ink_matrix_to_2geom(Geom::Affine& m, const cairo_matrix_t& cm) {
     m[0] = cm.xx;
     m[2] = cm.xy;
     m[4] = cm.x0;
@@ -982,8 +929,7 @@ void ink_matrix_to_2geom(Geom::Affine &m, cairo_matrix_t const &cm)
     m[5] = cm.y0;
 }
 
-void ink_matrix_to_cairo(cairo_matrix_t &cm, Geom::Affine const &m)
-{
+void ink_matrix_to_cairo(cairo_matrix_t& cm, const Geom::Affine& m) {
     cm.xx = m[0];
     cm.xy = m[2];
     cm.x0 = m[4];
@@ -992,32 +938,25 @@ void ink_matrix_to_cairo(cairo_matrix_t &cm, Geom::Affine const &m)
     cm.y0 = m[5];
 }
 
-Geom::Affine ink_matrix_to_2geom(cairo_matrix_t const &cairo_matrix)
-{
+Geom::Affine ink_matrix_to_2geom(const cairo_matrix_t& cairo_matrix) {
     Geom::Affine result;
     ink_matrix_to_2geom(result, cairo_matrix);
     return result;
 }
 
-void
-ink_cairo_transform(cairo_t *ct, Geom::Affine const &m)
-{
+void ink_cairo_transform(cairo_t* ct, const Geom::Affine& m) {
     cairo_matrix_t cm;
     ink_matrix_to_cairo(cm, m);
     cairo_transform(ct, &cm);
 }
 
-void
-ink_cairo_pattern_set_matrix(cairo_pattern_t *cp, Geom::Affine const &m)
-{
+void ink_cairo_pattern_set_matrix(cairo_pattern_t* cp, const Geom::Affine& m) {
     cairo_matrix_t cm;
     ink_matrix_to_cairo(cm, m);
     cairo_pattern_set_matrix(cp, &cm);
 }
 
-void
-ink_cairo_set_hairline(cairo_t *ct)
-{
+void ink_cairo_set_hairline(cairo_t* ct) {
 #ifdef CAIRO_HAS_HAIRLINE
     cairo_set_hairline(ct, true);
 #else
@@ -1028,8 +967,7 @@ ink_cairo_set_hairline(cairo_t *ct)
 #endif
 }
 
-void ink_cairo_pattern_set_dither(cairo_pattern_t *pattern, bool enabled)
-{
+void ink_cairo_pattern_set_dither(cairo_pattern_t* pattern, bool enabled) {
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 18, 0)
     cairo_pattern_set_dither(pattern, enabled ? CAIRO_DITHER_BEST : CAIRO_DITHER_NONE);
 #endif
@@ -1040,10 +978,8 @@ void ink_cairo_pattern_set_dither(cairo_pattern_t *pattern, bool enabled)
  * Creates a surface that has the same type, content type, dimensions and contents
  * as the specified surface.
  */
-cairo_surface_t *
-ink_cairo_surface_copy(cairo_surface_t *s)
-{
-    cairo_surface_t *ns = ink_cairo_surface_create_identical(s);
+cairo_surface_t* ink_cairo_surface_copy(cairo_surface_t* s) {
+    cairo_surface_t* ns = ink_cairo_surface_create_identical(s);
 
     if (cairo_surface_get_type(s) == CAIRO_SURFACE_TYPE_IMAGE) {
         // use memory copy instead of using a Cairo context
@@ -1054,7 +990,7 @@ ink_cairo_surface_copy(cairo_surface_t *s)
         cairo_surface_mark_dirty(ns);
     } else {
         // generic implementation
-        cairo_t *ct = cairo_create(ns);
+        cairo_t* ct = cairo_create(ns);
         cairo_set_source_surface(ct, s, 0, 0);
         cairo_set_operator(ct, CAIRO_OPERATOR_SOURCE);
         cairo_paint(ct);
@@ -1067,10 +1003,8 @@ ink_cairo_surface_copy(cairo_surface_t *s)
 /**
  * Create an exact copy of an image surface.
  */
-Cairo::RefPtr<Cairo::ImageSurface>
-ink_cairo_surface_copy(Cairo::RefPtr<Cairo::ImageSurface> surface )
-{
-    int width  = surface->get_width();
+Cairo::RefPtr<Cairo::ImageSurface> ink_cairo_surface_copy(Cairo::RefPtr<Cairo::ImageSurface> surface) {
+    int width = surface->get_width();
     int height = surface->get_height();
     int stride = surface->get_stride();
     auto new_surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width, height); // device scale?
@@ -1087,30 +1021,25 @@ ink_cairo_surface_copy(Cairo::RefPtr<Cairo::ImageSurface> surface )
  * Creates a surface that has the same type, content type and dimensions
  * as the specified surface. Pixel contents are not copied.
  */
-cairo_surface_t *
-ink_cairo_surface_create_identical(cairo_surface_t *s)
-{
-    cairo_surface_t *ns = ink_cairo_surface_create_same_size(s, cairo_surface_get_content(s));
-    cairo_surface_set_user_data(ns, &ink_color_interpolation_key, cairo_surface_get_user_data(s, &ink_color_interpolation_key), nullptr);
+cairo_surface_t* ink_cairo_surface_create_identical(cairo_surface_t* s) {
+    cairo_surface_t* ns = ink_cairo_surface_create_same_size(s, cairo_surface_get_content(s));
+    cairo_surface_set_user_data(ns, &ink_color_interpolation_key,
+                                cairo_surface_get_user_data(s, &ink_color_interpolation_key), nullptr);
     return ns;
 }
 
-cairo_surface_t *
-ink_cairo_surface_create_same_size(cairo_surface_t *s, cairo_content_t c)
-{
+cairo_surface_t* ink_cairo_surface_create_same_size(cairo_surface_t* s, cairo_content_t c) {
     // ink_cairo_surface_get_width()/height() returns value in pixels
     // cairo_surface_create_similar() uses device units
     double x_scale = 0;
     double y_scale = 0;
-    cairo_surface_get_device_scale( s, &x_scale, &y_scale );
+    cairo_surface_get_device_scale(s, &x_scale, &y_scale);
 
-    assert (x_scale > 0);
-    assert (y_scale > 0);
+    assert(x_scale > 0);
+    assert(y_scale > 0);
 
-    cairo_surface_t *ns =
-        cairo_surface_create_similar(s, c,
-                                     ink_cairo_surface_get_width(s)/x_scale,
-                                     ink_cairo_surface_get_height(s)/y_scale);
+    cairo_surface_t* ns = cairo_surface_create_similar(s, c, ink_cairo_surface_get_width(s) / x_scale,
+                                                       ink_cairo_surface_get_height(s) / y_scale);
     return ns;
 }
 
@@ -1119,12 +1048,10 @@ ink_cairo_surface_create_same_size(cairo_surface_t *s, cairo_content_t c)
  * Creates a surface with a content type of CAIRO_CONTENT_ALPHA that contains
  * the alpha values of pixels from @a s.
  */
-cairo_surface_t *
-ink_cairo_extract_alpha(cairo_surface_t *s)
-{
-    cairo_surface_t *alpha = ink_cairo_surface_create_same_size(s, CAIRO_CONTENT_ALPHA);
+cairo_surface_t* ink_cairo_extract_alpha(cairo_surface_t* s) {
+    cairo_surface_t* alpha = ink_cairo_surface_create_same_size(s, CAIRO_CONTENT_ALPHA);
 
-    cairo_t *ct = cairo_create(alpha);
+    cairo_t* ct = cairo_create(alpha);
     cairo_set_source_surface(ct, s, 0, 0);
     cairo_set_operator(ct, CAIRO_OPERATOR_SOURCE);
     cairo_paint(ct);
@@ -1133,12 +1060,10 @@ ink_cairo_extract_alpha(cairo_surface_t *s)
     return alpha;
 }
 
-cairo_surface_t *
-ink_cairo_surface_create_output(cairo_surface_t *image, cairo_surface_t *bg)
-{
+cairo_surface_t* ink_cairo_surface_create_output(cairo_surface_t* image, cairo_surface_t* bg) {
     cairo_content_t imgt = cairo_surface_get_content(image);
     cairo_content_t bgt = cairo_surface_get_content(bg);
-    cairo_surface_t *out = nullptr;
+    cairo_surface_t* out = nullptr;
 
     if (bgt == CAIRO_CONTENT_ALPHA && imgt == CAIRO_CONTENT_ALPHA) {
         out = ink_cairo_surface_create_identical(bg);
@@ -1149,16 +1074,13 @@ ink_cairo_surface_create_output(cairo_surface_t *image, cairo_surface_t *bg)
     return out;
 }
 
-void
-ink_cairo_surface_blit(cairo_surface_t *src, cairo_surface_t *dest)
-{
+void ink_cairo_surface_blit(cairo_surface_t* src, cairo_surface_t* dest) {
     if (cairo_surface_get_type(src) == CAIRO_SURFACE_TYPE_IMAGE &&
         cairo_surface_get_type(dest) == CAIRO_SURFACE_TYPE_IMAGE &&
         cairo_image_surface_get_format(src) == cairo_image_surface_get_format(dest) &&
         cairo_image_surface_get_height(src) == cairo_image_surface_get_height(dest) &&
         cairo_image_surface_get_width(src) == cairo_image_surface_get_width(dest) &&
-        cairo_image_surface_get_stride(src) == cairo_image_surface_get_stride(dest))
-    {
+        cairo_image_surface_get_stride(src) == cairo_image_surface_get_stride(dest)) {
         // use memory copy instead of using a Cairo context
         cairo_surface_flush(src);
         int stride = cairo_image_surface_get_stride(src);
@@ -1167,7 +1089,7 @@ ink_cairo_surface_blit(cairo_surface_t *src, cairo_surface_t *dest)
         cairo_surface_mark_dirty(dest);
     } else {
         // generic implementation
-        cairo_t *ct = cairo_create(dest);
+        cairo_t* ct = cairo_create(dest);
         cairo_set_source_surface(ct, src, 0, 0);
         cairo_set_operator(ct, CAIRO_OPERATOR_SOURCE);
         cairo_paint(ct);
@@ -1178,9 +1100,7 @@ ink_cairo_surface_blit(cairo_surface_t *src, cairo_surface_t *dest)
 /**
  * Return width in pixels.
  */
-int
-ink_cairo_surface_get_width(cairo_surface_t *surface)
-{
+int ink_cairo_surface_get_width(cairo_surface_t* surface) {
     // For now only image surface is handled.
     // Later add others, e.g. cairo-gl
     assert(cairo_surface_get_type(surface) == CAIRO_SURFACE_TYPE_IMAGE);
@@ -1190,32 +1110,29 @@ ink_cairo_surface_get_width(cairo_surface_t *surface)
 /**
  * Return height in pixels.
  */
-int
-ink_cairo_surface_get_height(cairo_surface_t *surface)
-{
+int ink_cairo_surface_get_height(cairo_surface_t* surface) {
     assert(cairo_surface_get_type(surface) == CAIRO_SURFACE_TYPE_IMAGE);
     return cairo_image_surface_get_height(surface);
 }
 
-static double ink_cairo_surface_average_color_internal(cairo_surface_t *surface, cairo_surface_t *mask, double &rf, double &gf, double &bf, double &af)
-{
+static double ink_cairo_surface_average_color_internal(cairo_surface_t* surface, cairo_surface_t* mask, double& rf,
+                                                       double& gf, double& bf, double& af) {
     rf = gf = bf = af = 0.0;
 
     cairo_surface_flush(surface);
     int width = cairo_image_surface_get_width(surface);
     int height = cairo_image_surface_get_height(surface);
-    unsigned char *data = cairo_image_surface_get_data(surface);
+    unsigned char* data = cairo_image_surface_get_data(surface);
     double count = 0;
 
     if (width * 4 != cairo_image_surface_get_stride(surface)) {
         g_warning("Stride and width don't match, expect zero buffer for average color.");
     }
 
-    unsigned char *mask_data = nullptr;
+    unsigned char* mask_data = nullptr;
     if (mask) {
         cairo_surface_flush(mask);
-        if (width != cairo_image_surface_get_width(mask)
-         || height != cairo_image_surface_get_height(mask)) {
+        if (width != cairo_image_surface_get_width(mask) || height != cairo_image_surface_get_height(mask)) {
             g_warning("Mask size must be exactly the same size as the image surface.");
             mask = nullptr;
         } else {
@@ -1238,9 +1155,9 @@ static double ink_cairo_surface_average_color_internal(cairo_surface_t *surface,
 
 // We extract colors from pattern background, if we need to extract sometimes from a gradient we can add
 // a extra parameter with the spot number and use cairo_pattern_get_color_stop_rgba
-// also if the pattern is a image we can pass a boolean like solid = false to get the color by image average ink_cairo_surface_average_color
-guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t *pattern)
-{
+// also if the pattern is a image we can pass a boolean like solid = false to get the color by image average
+// ink_cairo_surface_average_color
+guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t* pattern) {
     double red = 0;
     double green = 0;
     double blue = 0;
@@ -1250,13 +1167,13 @@ guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t *pattern)
         // in ARGB32 format
         return SP_RGBA32_F_COMPOSE(alpha, red, green, blue);
     }
-        
-    cairo_surface_t *surface;
-    status = cairo_pattern_get_surface (pattern, &surface);
+
+    cairo_surface_t* surface;
+    status = cairo_pattern_get_surface(pattern, &surface);
     if (status != CAIRO_STATUS_PATTERN_TYPE_MISMATCH) {
         // first pixel only
-        auto *pxbsurface =  cairo_image_surface_get_data(surface);
-        return *reinterpret_cast<guint32 const *>(pxbsurface);
+        auto* pxbsurface = cairo_image_surface_get_data(surface);
+        return *reinterpret_cast<const guint32*>(pxbsurface);
     }
     return 0;
 }
@@ -1267,8 +1184,7 @@ guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t *pattern)
  * @arg surface - The cairo surface to get data from.
  * @arg masked - If true, ignores any truely invisible pixels.
  */
-Colors::Color ink_cairo_surface_average_color(cairo_surface_t *surface, cairo_surface_t * mask)
-{
+Colors::Color ink_cairo_surface_average_color(cairo_surface_t* surface, cairo_surface_t* mask) {
     double r, g, b, a = 0.0;
     double count = ink_cairo_surface_average_color_internal(surface, mask, r, g, b, a);
     if (a == 0.0) {
@@ -1279,44 +1195,41 @@ Colors::Color ink_cairo_surface_average_color(cairo_surface_t *surface, cairo_su
     return color;
 }
 
-static guint32 srgb_to_linear( const guint32 c, const guint32 a ) {
+static guint32 srgb_to_linear(const guint32 c, const guint32 a) {
+    const guint32 c1 = unpremul_alpha(c, a);
 
-    const guint32 c1 = unpremul_alpha( c, a );
+    double cc = c1 / 255.0;
 
-    double cc = c1/255.0;
-
-    if( cc < 0.04045 ) {
+    if (cc < 0.04045) {
         cc /= 12.92;
     } else {
-        cc = pow( (cc+0.055)/1.055, 2.4 );
+        cc = pow((cc + 0.055) / 1.055, 2.4);
     }
     cc *= 255.0;
 
     const guint32 c2 = (int)cc;
 
-    return premul_alpha( c2, a );
+    return premul_alpha(c2, a);
 }
 
-static guint32 linear_to_srgb( const guint32 c, const guint32 a ) {
+static guint32 linear_to_srgb(const guint32 c, const guint32 a) {
+    const guint32 c1 = unpremul_alpha(c, a);
 
-    const guint32 c1 = unpremul_alpha( c, a );
+    double cc = c1 / 255.0;
 
-    double cc = c1/255.0;
-
-    if( cc < 0.0031308 ) {
+    if (cc < 0.0031308) {
         cc *= 12.92;
     } else {
-        cc = pow( cc, 1.0/2.4 )*1.055-0.055;
+        cc = pow(cc, 1.0 / 2.4) * 1.055 - 0.055;
     }
     cc *= 255.0;
 
     const guint32 c2 = (int)cc;
 
-    return premul_alpha( c2, a );
+    return premul_alpha(c2, a);
 }
 
-static uint32_t srgb_to_linear_argb32(uint32_t in)
-{
+static uint32_t srgb_to_linear_argb32(uint32_t in) {
     EXTRACT_ARGB32(in, a, r, g, b);
     if (a != 0) {
         r = srgb_to_linear(r, a);
@@ -1327,8 +1240,7 @@ static uint32_t srgb_to_linear_argb32(uint32_t in)
     return out;
 }
 
-int ink_cairo_surface_srgb_to_linear(cairo_surface_t *surface)
-{
+int ink_cairo_surface_srgb_to_linear(cairo_surface_t* surface) {
     cairo_surface_flush(surface);
     int width = cairo_image_surface_get_width(surface);
     int height = cairo_image_surface_get_height(surface);
@@ -1338,8 +1250,7 @@ int ink_cairo_surface_srgb_to_linear(cairo_surface_t *surface)
     return width * height;
 }
 
-static uint32_t linear_to_srgb_argb32(uint32_t in)
-{
+static uint32_t linear_to_srgb_argb32(uint32_t in) {
     EXTRACT_ARGB32(in, a, r, g, b);
     if (a != 0) {
         r = linear_to_srgb(r, a);
@@ -1350,8 +1261,7 @@ static uint32_t linear_to_srgb_argb32(uint32_t in)
     return out;
 }
 
-SPBlendMode ink_cairo_operator_to_css_blend(cairo_operator_t cairo_operator)
-{
+SPBlendMode ink_cairo_operator_to_css_blend(cairo_operator_t cairo_operator) {
     // All of the blend modes are implemented in Cairo as of 1.10.
     // For a detailed description, see:
     // http://cairographics.org/operators/
@@ -1394,8 +1304,7 @@ SPBlendMode ink_cairo_operator_to_css_blend(cairo_operator_t cairo_operator)
     }
 }
 
-cairo_operator_t ink_css_blend_to_cairo_operator(SPBlendMode css_blend)
-{
+cairo_operator_t ink_css_blend_to_cairo_operator(SPBlendMode css_blend) {
     // All of the blend modes are implemented in Cairo as of 1.10.
     // For a detailed description, see:
     // http://cairographics.org/operators/
@@ -1439,8 +1348,7 @@ cairo_operator_t ink_css_blend_to_cairo_operator(SPBlendMode css_blend)
     }
 }
 
-int ink_cairo_surface_linear_to_srgb(cairo_surface_t *surface)
-{
+int ink_cairo_surface_linear_to_srgb(cairo_surface_t* surface) {
     cairo_surface_flush(surface);
     int width = cairo_image_surface_get_width(surface);
     int height = cairo_image_surface_get_height(surface);
@@ -1450,8 +1358,7 @@ int ink_cairo_surface_linear_to_srgb(cairo_surface_t *surface)
     return width * height;
 }
 
-Cairo::RefPtr<Cairo::Pattern> ink_cairo_pattern_create_slanting_stripes(uint32_t color)
-{
+Cairo::RefPtr<Cairo::Pattern> ink_cairo_pattern_create_slanting_stripes(uint32_t color) {
     constexpr int width = 10;
     constexpr int line_width = 10;
 
@@ -1496,30 +1403,35 @@ Cairo::RefPtr<Cairo::Pattern> ink_cairo_pattern_create_checkerboard(guint32 rgba
     return create_checkerboard_pattern(color_a.toRGBA(), color_b.toRGBA(), size);
 }
 
-/** 
+/**
  * Draw drop shadow around the 'rect' with given 'size' and 'color'; shadow extends to the right and bottom of rect.
  */
-void ink_cairo_draw_drop_shadow(const Cairo::RefPtr<Cairo::Context> &ctx, const Geom::Rect& rect, double size, guint32 color, double color_alpha) {
+void ink_cairo_draw_drop_shadow(const Cairo::RefPtr<Cairo::Context>& ctx, const Geom::Rect& rect, double size,
+                                guint32 color, double color_alpha) {
     // draw fake drop shadow built from gradients
     const auto r = SP_RGBA32_R_F(color);
     const auto g = SP_RGBA32_G_F(color);
     const auto b = SP_RGBA32_B_F(color);
     const auto a = color_alpha;
-    const Geom::Point corners[] = { rect.corner(0), rect.corner(1), rect.corner(2), rect.corner(3) };
+    const Geom::Point corners[] = {rect.corner(0), rect.corner(1), rect.corner(2), rect.corner(3)};
     // space for gradient shadow
     double sw = size;
     double half = sw / 2;
     using Geom::X;
     using Geom::Y;
     // 8 gradients total: 4 sides + 4 corners
-    auto grad_top    = Cairo::LinearGradient::create(0, corners[0][Y] + half, 0, corners[0][Y] - half);
-    auto grad_right  = Cairo::LinearGradient::create(corners[1][X], 0, corners[1][X] + sw, 0);
+    auto grad_top = Cairo::LinearGradient::create(0, corners[0][Y] + half, 0, corners[0][Y] - half);
+    auto grad_right = Cairo::LinearGradient::create(corners[1][X], 0, corners[1][X] + sw, 0);
     auto grad_bottom = Cairo::LinearGradient::create(0, corners[2][Y], 0, corners[2][Y] + sw);
-    auto grad_left   = Cairo::LinearGradient::create(corners[0][X] + half, 0, corners[0][X] - half, 0);
-    auto grad_btm_right = Cairo::RadialGradient::create(corners[2][X], corners[2][Y], 0, corners[2][X], corners[2][Y], sw);
-    auto grad_top_right = Cairo::RadialGradient::create(corners[1][X], corners[1][Y] + half, 0, corners[1][X], corners[1][Y] + half, sw);
-    auto grad_btm_left  = Cairo::RadialGradient::create(corners[3][X] + half, corners[3][Y], 0, corners[3][X] + half, corners[3][Y], sw);
-    auto grad_top_left  = Cairo::RadialGradient::create(corners[0][X], corners[0][Y], 0, corners[0][X], corners[0][Y], half);
+    auto grad_left = Cairo::LinearGradient::create(corners[0][X] + half, 0, corners[0][X] - half, 0);
+    auto grad_btm_right =
+        Cairo::RadialGradient::create(corners[2][X], corners[2][Y], 0, corners[2][X], corners[2][Y], sw);
+    auto grad_top_right =
+        Cairo::RadialGradient::create(corners[1][X], corners[1][Y] + half, 0, corners[1][X], corners[1][Y] + half, sw);
+    auto grad_btm_left =
+        Cairo::RadialGradient::create(corners[3][X] + half, corners[3][Y], 0, corners[3][X] + half, corners[3][Y], sw);
+    auto grad_top_left =
+        Cairo::RadialGradient::create(corners[0][X], corners[0][Y], 0, corners[0][X], corners[0][Y], half);
     const int N = 15; // number of gradient stops; stops used to make it non-linear
     // using easing function here: (exp(a*(1-t)) - 1) / (exp(a) - 1);
     // it has a nice property of growing from 0 to 1 for t in [0..1]
@@ -1592,25 +1504,21 @@ void ink_cairo_draw_drop_shadow(const Cairo::RefPtr<Cairo::Context> &ctx, const 
  * The returned GdkPixbuf takes ownership of the passed surface reference,
  * so it should NOT be freed after calling this function.
  */
-QImage image_from_cairo_surface(cairo_surface_t *s)
-{
+QImage image_from_cairo_surface(cairo_surface_t* s) {
     if (!s || cairo_surface_get_type(s) != CAIRO_SURFACE_TYPE_IMAGE) {
         return {};
     }
     cairo_surface_flush(s);
-    return QImage(cairo_image_surface_get_data(s),
-                  cairo_image_surface_get_width(s),
-                  cairo_image_surface_get_height(s),
-                  cairo_image_surface_get_stride(s),
-                  QImage::Format_ARGB32_Premultiplied).copy();
+    return QImage(cairo_image_surface_get_data(s), cairo_image_surface_get_width(s), cairo_image_surface_get_height(s),
+                  cairo_image_surface_get_stride(s), QImage::Format_ARGB32_Premultiplied)
+        .copy();
 }
 
 /* The following two functions use "from" instead of "to", because when you write:
    val1 = argb32_from_rgba(val1);
    the name of the format is closer to the value in that format. */
 
-guint32 argb32_from_rgba8888(guint32 c)
-{
+guint32 argb32_from_rgba8888(guint32 c) {
     uint32_t a;
     if constexpr (G_BYTE_ORDER == G_LITTLE_ENDIAN) {
         a = (c & 0xff000000) >> 24;
@@ -1649,8 +1557,7 @@ guint32 argb32_from_rgba8888(guint32 c)
  * @param c ARGB color
  * @param bgcolor Color to use if c.alpha is zero (bgcolor.alpha is ignored)
  */
-guint32 rgba8888_from_argb32(guint32 c, guint32 bgcolor)
-{
+guint32 rgba8888_from_argb32(guint32 c, guint32 bgcolor) {
     guint32 a = (c & 0xff000000) >> 24;
     if (a == 0) {
         assert(c == 0);
@@ -1683,15 +1590,13 @@ guint32 rgba8888_from_argb32(guint32 c, guint32 bgcolor)
  * Pixbuf data must have an alpha channel, otherwise the results are undefined
  * (usually a segfault).
  */
-void
-convert_pixels_rgba_to_argb32(guchar *data, int w, int h, int stride)
-{
+void convert_pixels_rgba_to_argb32(guchar* data, int w, int h, int stride) {
     if (!data || w < 1 || h < 1 || stride < 1) {
         return;
     }
 
     for (size_t i = 0; i < h; ++i) {
-        guint32 *px = reinterpret_cast<guint32*>(data + i*stride);
+        guint32* px = reinterpret_cast<guint32*>(data + i * stride);
         for (size_t j = 0; j < w; ++j) {
             *px = argb32_from_rgba8888(*px);
             ++px;
@@ -1704,14 +1609,12 @@ convert_pixels_rgba_to_argb32(guchar *data, int w, int h, int stride)
  * This will convert pixel data from GdkPixbuf format to Cairo's native pixel format.
  * This involves premultiplying alpha and shuffling around the channels.
  */
-void
-convert_pixels_argb32_to_rgba(guchar *data, int w, int h, int stride, guint32 bgcolor)
-{
+void convert_pixels_argb32_to_rgba(guchar* data, int w, int h, int stride, guint32 bgcolor) {
     if (!data || w < 1 || h < 1 || stride < 1) {
         return;
     }
     for (size_t i = 0; i < h; ++i) {
-        guint32 *px = reinterpret_cast<guint32*>(data + i*stride);
+        guint32* px = reinterpret_cast<guint32*>(data + i * stride);
         for (size_t j = 0; j < w; ++j) {
             *px = rgba8888_from_argb32(*px, bgcolor);
             ++px;
@@ -1719,25 +1622,22 @@ convert_pixels_argb32_to_rgba(guchar *data, int w, int h, int stride, guint32 bg
     }
 }
 
-guint32 argb32_from_rgba(guint32 in)
-{
+guint32 argb32_from_rgba(guint32 in) {
     guint32 r, g, b, a;
     a = (in & 0x000000ff);
     r = premul_alpha((in & 0xff000000) >> 24, a);
     g = premul_alpha((in & 0x00ff0000) >> 16, a);
-    b = premul_alpha((in & 0x0000ff00) >> 8,  a);
+    b = premul_alpha((in & 0x0000ff00) >> 8, a);
     ASSEMBLE_ARGB32(px, a, r, g, b)
     return px;
 }
-
 
 /**
  * Convert one pixel from ARGB to GdkPixbuf format.
  *
  * @param c RGBA color
  */
-guint32 rgba_from_argb32(guint32 c)
-{
+guint32 rgba_from_argb32(guint32 c) {
     guint32 a = (c & 0xff000000) >> 24;
     guint32 r = (c & 0x00ff0000) >> 16;
     guint32 g = (c & 0x0000ff00) >> 8;
@@ -1755,8 +1655,7 @@ guint32 rgba_from_argb32(guint32 c)
     return o;
 }
 
-static constexpr uint16_t get_luminance(uint32_t r, uint32_t g, uint32_t b)
-{
+static constexpr uint16_t get_luminance(uint32_t r, uint32_t g, uint32_t b) {
     return ((1063 * r + 3576 * g + 361 * b) * 257 + 2500) / 5000;
 }
 
@@ -1775,18 +1674,18 @@ static_assert(
  * For 8-but RGBA png, this is like copying.
  *
  */
-const guchar* pixbuf_to_png(guchar const**rows, guchar* px, int num_rows, int num_cols, int stride, int color_type, int bit_depth)
-{
-    int n_fields = 1 + (color_type&2) + (color_type&4)/4;
-    const guchar* new_data = (const guchar*)malloc(((n_fields * bit_depth * num_cols + 7)/8) * num_rows);
-    char* ptr = (char*) new_data;
+const guchar* pixbuf_to_png(const guchar** rows, guchar* px, int num_rows, int num_cols, int stride, int color_type,
+                            int bit_depth) {
+    int n_fields = 1 + (color_type & 2) + (color_type & 4) / 4;
+    const guchar* new_data = (const guchar*)malloc(((n_fields * bit_depth * num_cols + 7) / 8) * num_rows);
+    char* ptr = (char*)new_data;
     // Used when we write image data smaller than one byte (for instance in
     // black and white images where 1px = 1bit). Only possible with greyscale.
     int pad = 0;
     for (int row = 0; row < num_rows; ++row) {
         rows[row] = (const guchar*)ptr;
         for (int col = 0; col < num_cols; ++col) {
-            guint32 *pixel = reinterpret_cast<guint32*>(px + row*stride)+col;
+            guint32* pixel = reinterpret_cast<guint32*>(px + row * stride) + col;
 
             guint64 pix3 = (*pixel & 0xff000000) >> 24;
             guint64 pix2 = (*pixel & 0x00ff0000) >> 16;
@@ -1807,36 +1706,37 @@ const guchar* pixbuf_to_png(guchar const**rows, guchar* px, int num_rows, int nu
             }
 
             // One of possible rgb to greyscale formulas. This one is called "luminance", "luminosity" or "luma"
-            uint16_t const gray = get_luminance(r, g, b);
+            const uint16_t gray = get_luminance(r, g, b);
 
             if (color_type & 2) { // RGB or RGBA
-                // for 8bit->16bit transition, I take the FF -> FFFF convention (multiplication by 0x101). 
+                // for 8bit->16bit transition, I take the FF -> FFFF convention (multiplication by 0x101).
                 // If you prefer FF -> FF00 (multiplication by 0x100), remove the <<8, <<24, <<40 and <<56
                 // for little-endian, and remove the <<0, <<16, <<32 and <<48 for big-endian.
                 if (color_type & 4) { // RGBA
                     if (bit_depth == 8)
-                        *((guint32*)ptr) = *pixel; 
-                    else 
+                        *((guint32*)ptr) = *pixel;
+                    else
                         // This uses the samples in the order they appear in pixel rather than
                         // normalised to abgr or rgba in order to make it endian agnostic,
                         // exploiting the symmetry of the expression (0x101 is the same in both
                         // endiannesses and each sample is multiplied by that).
-                        *((guint64*)ptr) = (guint64)((pix3<<56)+(pix3<<48)+(pix2<<40)+(pix2<<32)+(pix1<<24)+(pix1<<16)+(pix0<<8)+(pix0));
+                        *((guint64*)ptr) = (guint64)((pix3 << 56) + (pix3 << 48) + (pix2 << 40) + (pix2 << 32) +
+                                                     (pix1 << 24) + (pix1 << 16) + (pix0 << 8) + (pix0));
                 } else { // RGB
                     if (bit_depth == 8) {
                         *ptr = r;
-                        *(ptr+1) = g;
-                        *(ptr+2) = b;
+                        *(ptr + 1) = g;
+                        *(ptr + 2) = b;
                     } else {
-                        *((guint16*)ptr) = (r<<8)+r;
-                        *((guint16*)(ptr+2)) = (g<<8)+g;
-                        *((guint16*)(ptr+4)) = (b<<8)+b;
+                        *((guint16*)ptr) = (r << 8) + r;
+                        *((guint16*)(ptr + 2)) = (g << 8) + g;
+                        *((guint16*)(ptr + 4)) = (b << 8) + b;
                     }
                 }
             } else { // Grayscale
                 if (bit_depth == 16) {
                     if constexpr (G_BYTE_ORDER == G_LITTLE_ENDIAN) {
-                        *(guint16*)ptr = ((gray & 0xff00)>>8) + ((gray & 0x00ff)<<8);
+                        *(guint16*)ptr = ((gray & 0xff00) >> 8) + ((gray & 0x00ff) << 8);
                     } else {
                         *(guint16*)ptr = gray;
                     }
@@ -1845,23 +1745,24 @@ const guchar* pixbuf_to_png(guchar const**rows, guchar* px, int num_rows, int nu
                     // <<8 for little-endian, and remove the unshifted value
                     // for big-endian.
                     if (color_type & 4) // Alpha channel
-                        *((guint16*)(ptr+2)) = a + (a<<8);
+                        *((guint16*)(ptr + 2)) = a + (a << 8);
                 } else if (bit_depth == 8) {
                     *ptr = guint8(gray >> 8);
                     if (color_type & 4) // Alpha channel
-                        *((guint8*)(ptr+1)) = a;
+                        *((guint8*)(ptr + 1)) = a;
                 } else {
-                    if (!pad) *ptr=0;
-                    // In PNG numbers are stored left to right, but in most significant bits first, so the first one processed is the ``big'' mask, etc.
+                    if (!pad) *ptr = 0;
+                    // In PNG numbers are stored left to right, but in most significant bits first, so the first one
+                    // processed is the ``big'' mask, etc.
                     int realpad = 8 - bit_depth - pad;
-                    *ptr += guint8((gray >> (16-bit_depth))<<realpad); // Note the "+="
-                    if (color_type & 4) // Alpha channel
-                        *(ptr+1) += guint8((a >> (8-bit_depth))<<(bit_depth + realpad));
+                    *ptr += guint8((gray >> (16 - bit_depth)) << realpad); // Note the "+="
+                    if (color_type & 4)                                    // Alpha channel
+                        *(ptr + 1) += guint8((a >> (8 - bit_depth)) << (bit_depth + realpad));
                 }
             }
 
-            pad += bit_depth*n_fields;
-            ptr += pad/8;
+            pad += bit_depth * n_fields;
+            ptr += pad / 8;
             pad %= 8;
         }
         // Align bytes on rows
@@ -1870,5 +1771,5 @@ const guchar* pixbuf_to_png(guchar const**rows, guchar* px, int num_rows, int nu
             ptr++;
         }
     }
-    return new_data; 
+    return new_data;
 }

@@ -12,27 +12,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-#include <string>
-#include <iomanip>
-#include <unordered_map>
-
 #include "snap-indicator.h"
 
-#include "desktop.h"
-#include "enums.h"
-#include "preferences.h"
-#include "util/units.h"
-#include "document.h"
-
+#include <iomanip>
+#include <string>
+#include <unordered_map>
+#include <glibmm/i18n.h>
 
 #include "canvas-item-ctrl.h"
+#include "canvas-item-curve.h"
 #include "canvas-item-rect.h"
 #include "canvas-item-text.h"
-#include "canvas-item-curve.h"
-
+#include "desktop.h"
+#include "document.h"
+#include "enums.h"
+#include "preferences.h"
 #include "ui/tools/measure-tool.h"
 #include "util-string/ustring-format.h"
+#include "util/units.h"
 
 #define DISTANCE_BG_RADIUS 0.3
 
@@ -107,27 +104,22 @@ static std::map<SnapTargetType, Glib::ustring> target2string = {
     {SNAPTARGET_CONSTRAINT, _("constraint")},
 };
 
-SnapIndicator::SnapIndicator(SPDesktop * desktop)
-    :   _snaptarget(nullptr),
-        _snaptarget_tooltip(nullptr),
-        _snaptarget_bbox(nullptr),
-        _snapsource(nullptr),
-        _snaptarget_is_presnap(false),
-        _desktop(desktop)
-{
-}
+SnapIndicator::SnapIndicator(SPDesktop* desktop)
+    : _snaptarget(nullptr)
+    , _snaptarget_tooltip(nullptr)
+    , _snaptarget_bbox(nullptr)
+    , _snapsource(nullptr)
+    , _snaptarget_is_presnap(false)
+    , _desktop(desktop) {}
 
-SnapIndicator::~SnapIndicator()
-{
+SnapIndicator::~SnapIndicator() {
     // remove item that might be present
     remove_snaptarget();
     remove_snapsource();
 }
 
-void
-SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap)
-{
-    remove_snaptarget(); //only display one snaptarget at a time
+void SnapIndicator::set_new_snaptarget(const Inkscape::SnappedPoint& p, bool pre_snap) {
+    remove_snaptarget(); // only display one snaptarget at a time
 
     g_assert(_desktop != nullptr);
 
@@ -146,7 +138,7 @@ SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap
     bool is_alignment = p.getAlignmentTarget().has_value();
     bool is_distribution = p.getTarget() & SNAPTARGET_DISTRIBUTION_CATEGORY;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double scale = prefs->getDouble("/tools/measure/scale", 100.0) / 100.0;
 
     bool value = prefs->getBool("/options/snapindicator/value", true);
@@ -165,7 +157,7 @@ SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap
             target_name = _(target2string[p.getTarget()].c_str());
             source_name = _(source2string[p.getSource()].c_str());
         }
-        //std::cout << "Snapped " << source_name << " to " << target_name << std::endl;
+        // std::cout << "Snapped " << source_name << " to " << target_name << std::endl;
 
         remove_snapsource(); // Don't set both the source and target indicators, as these will overlap
 
@@ -189,19 +181,20 @@ SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap
             if (p.getAlignmentTargetType() == SNAPTARGET_ALIGNMENT_INTERSECTION) {
                 make_alignment_indicator(p.getPoint(), *p.getAlignmentTarget2(), color, fontsize, scale);
             }
-        } 
+        }
 
         _snaptarget_is_presnap = pre_snap;
- 
+
         // Display the snap indicator (i.e. the cross)
-        Inkscape::CanvasItemCtrl *ctrl;
+        Inkscape::CanvasItemCtrl* ctrl;
 
         if (!is_alignment && !is_distribution) {
             // Display snap indicator at snap target
-            ctrl = new Inkscape::CanvasItemCtrl(_desktop->getCanvasTemp(), Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, p.getPoint());
+            ctrl = new Inkscape::CanvasItemCtrl(_desktop->getCanvasTemp(), Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER,
+                                                p.getPoint());
             ctrl->set_selected(!pre_snap);
 
-            _snaptarget = _desktop->add_temporary_canvasitem(ctrl, timeout_val*1000.0);
+            _snaptarget = _desktop->add_temporary_canvasitem(ctrl, timeout_val * 1000.0);
             // The snap indicator will be deleted after some time-out, and sp_canvas_item_dispose
             // will be called. This will set canvas->current_item to NULL if the snap indicator was
             // the current item, after which any events will go to the root handler instead of any
@@ -217,20 +210,19 @@ SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap
 
             // Display the tooltip, which reveals the type of snap source and the type of snap target
             Glib::ustring tooltip_str;
-            if ( (p.getSource() != SNAPSOURCE_GRID_PITCH) && (p.getTarget() != SNAPTARGET_UNDEFINED) ) {
+            if ((p.getSource() != SNAPSOURCE_GRID_PITCH) && (p.getTarget() != SNAPTARGET_UNDEFINED)) {
                 tooltip_str = source_name + _(" to ") + target_name;
             } else if (p.getSource() != SNAPSOURCE_UNDEFINED) {
                 tooltip_str = source_name;
             }
 
-
             if (!tooltip_str.empty()) {
                 Geom::Point tooltip_pos = p.getPoint();
-                if (dynamic_cast<Inkscape::UI::Tools::MeasureTool *>(_desktop->getTool())) {
+                if (dynamic_cast<Inkscape::UI::Tools::MeasureTool*>(_desktop->getTool())) {
                     // Make sure that the snap tooltips do not overlap the ones from the measure tool
-                    tooltip_pos += _desktop->w2d(Geom::Point(0, -3*fontsize));
+                    tooltip_pos += _desktop->w2d(Geom::Point(0, -3 * fontsize));
                 } else {
-                    tooltip_pos += _desktop->w2d(Geom::Point(0, -2*fontsize));
+                    tooltip_pos += _desktop->w2d(Geom::Point(0, -2 * fontsize));
                 }
 
                 auto canvas_tooltip = new Inkscape::CanvasItemText(_desktop->getCanvasTemp(), tooltip_pos, tooltip_str);
@@ -238,26 +230,24 @@ SnapIndicator::set_new_snaptarget(Inkscape::SnappedPoint const &p, bool pre_snap
                 canvas_tooltip->set_fill(0xffffffff);
                 canvas_tooltip->set_background(pre_snap ? 0x33337f40 : 0x33337f7f);
 
-                _snaptarget_tooltip = _desktop->add_temporary_canvasitem(canvas_tooltip, timeout_val*1000.0);
+                _snaptarget_tooltip = _desktop->add_temporary_canvasitem(canvas_tooltip, timeout_val * 1000.0);
             }
 
             // Display the bounding box, if we snapped to one
-            Geom::OptRect const bbox = p.getTargetBBox();
+            const Geom::OptRect bbox = p.getTargetBBox();
             if (bbox) {
                 auto box = new Inkscape::CanvasItemRect(_desktop->getCanvasTemp(), *bbox);
                 box->set_stroke(pre_snap ? 0x7f7f7fff : 0xff0000ff);
                 box->set_dashed(true);
                 box->set_pickable(false); // Is false by default.
                 box->lower_to_bottom();
-                _snaptarget_bbox = _desktop->add_temporary_canvasitem(box, timeout_val*1000.0);
+                _snaptarget_bbox = _desktop->add_temporary_canvasitem(box, timeout_val * 1000.0);
             }
         }
     }
 }
 
-void
-SnapIndicator::remove_snaptarget(bool only_if_presnap)
-{
+void SnapIndicator::remove_snaptarget(bool only_if_presnap) {
     if (only_if_presnap && !_snaptarget_is_presnap) {
         return;
     }
@@ -278,25 +268,24 @@ SnapIndicator::remove_snaptarget(bool only_if_presnap)
         _snaptarget_bbox = nullptr;
     }
 
-    for (auto *item : _alignment_snap_indicators) {
+    for (auto* item : _alignment_snap_indicators) {
         _desktop->remove_temporary_canvasitem(item);
     }
     _alignment_snap_indicators.clear();
 
-    for (auto *item : _distribution_snap_indicators) {
+    for (auto* item : _distribution_snap_indicators) {
         _desktop->remove_temporary_canvasitem(item);
     }
     _distribution_snap_indicators.clear();
 }
 
-void
-SnapIndicator::set_new_snapsource(Inkscape::SnapCandidatePoint const &p)
-{
+void SnapIndicator::set_new_snapsource(const Inkscape::SnapCandidatePoint& p) {
     remove_snapsource();
 
-    g_assert(_desktop != nullptr); // If this fails, then likely setup() has not been called on the snap manager (see snap.cpp -> setup())
+    g_assert(_desktop != nullptr); // If this fails, then likely setup() has not been called on the snap manager (see
+                                   // snap.cpp -> setup())
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool value = prefs->getBool("/options/snapindicator/value", true);
 
     if (value) {
@@ -306,36 +295,29 @@ SnapIndicator::set_new_snapsource(Inkscape::SnapCandidatePoint const &p)
     }
 }
 
-void
-SnapIndicator::set_new_debugging_point(Geom::Point const &p)
-{
+void SnapIndicator::set_new_debugging_point(const Geom::Point& p) {
     g_assert(_desktop != nullptr);
     auto ctrl = new Inkscape::CanvasItemCtrl(_desktop->getCanvasTemp(), Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, p);
     ctrl->set_size(Inkscape::HandleSize::LARGE);
     _debugging_points.push_back(_desktop->add_temporary_canvasitem(ctrl, 5000));
 }
 
-void
-SnapIndicator::remove_snapsource()
-{
+void SnapIndicator::remove_snapsource() {
     if (_snapsource) {
         _desktop->remove_temporary_canvasitem(_snapsource);
         _snapsource = nullptr;
     }
 }
 
-void
-SnapIndicator::remove_debugging_points()
-{
-    for (std::list<TemporaryItem *>::const_iterator i = _debugging_points.begin(); i != _debugging_points.end(); ++i) {
+void SnapIndicator::remove_debugging_points() {
+    for (std::list<TemporaryItem*>::const_iterator i = _debugging_points.begin(); i != _debugging_points.end(); ++i) {
         _desktop->remove_temporary_canvasitem(*i);
     }
     _debugging_points.clear();
 }
 
-guint32 SnapIndicator::get_guide_color(SnapTargetType t)
-{
-    switch(t) {
+guint32 SnapIndicator::get_guide_color(SnapTargetType t) {
+    switch (t) {
         case SNAPTARGET_ALIGNMENT_BBOX_CORNER:
         case SNAPTARGET_ALIGNMENT_BBOX_MIDPOINT:
         case SNAPTARGET_ALIGNMENT_BBOX_EDGE_MIDPOINT:
@@ -356,8 +338,7 @@ guint32 SnapIndicator::get_guide_color(SnapTargetType t)
     }
 }
 
-std::pair<Geom::Coord, int> get_y_and_sign(Geom::Rect const &source, Geom::Rect const &target, double const offset)
-{
+std::pair<Geom::Coord, int> get_y_and_sign(const Geom::Rect& source, const Geom::Rect& target, const double offset) {
     Geom::Coord y;
     int sign;
 
@@ -374,8 +355,7 @@ std::pair<Geom::Coord, int> get_y_and_sign(Geom::Rect const &source, Geom::Rect 
     return {y, sign};
 }
 
-std::pair<Geom::Coord, int> get_x_and_sign(Geom::Rect const &source, Geom::Rect const &target, double const offset)
-{
+std::pair<Geom::Coord, int> get_x_and_sign(const Geom::Rect& source, const Geom::Rect& target, const double offset) {
     Geom::Coord x;
     int sign;
 
@@ -392,15 +372,15 @@ std::pair<Geom::Coord, int> get_x_and_sign(Geom::Rect const &source, Geom::Rect 
     return {x, sign};
 }
 
-void SnapIndicator::make_alignment_indicator(Geom::Point const &p1, Geom::Point const &p2, guint32 color, double fontsize, double scale)
-{
-    //make sure the line is straight
+void SnapIndicator::make_alignment_indicator(const Geom::Point& p1, const Geom::Point& p2, guint32 color,
+                                             double fontsize, double scale) {
+    // make sure the line is straight
     g_assert(p1.x() == p2.x() || p1.y() == p2.y());
 
-    Preferences *prefs = Preferences::get();
+    Preferences* prefs = Preferences::get();
     bool show_distance = prefs->getBool("/options/snapindicatordistance/value", false);
 
-    Inkscape::CanvasItemCurve *line;
+    Inkscape::CanvasItemCurve* line;
 
     auto ctrl = new Inkscape::CanvasItemCtrl(_desktop->getCanvasTemp(), Inkscape::CANVAS_ITEM_CTRL_TYPE_POINT);
     ctrl->set_position(p1);
@@ -416,7 +396,7 @@ void SnapIndicator::make_alignment_indicator(Geom::Point const &p1, Geom::Point 
     double offset = (fontsize + 5) / _desktop->current_zoom();
     if (show_distance && dist > 2 * offset) {
         auto direction = Geom::unit_vector(p1 - p2);
-        auto text_pos = (p1 + p2)/2;
+        auto text_pos = (p1 + p2) / 2;
 
         Glib::ustring unit_name = _desktop->doc()->getDisplayUnit()->abbr.c_str();
         if (!unit_name.compare("")) {
@@ -425,8 +405,9 @@ void SnapIndicator::make_alignment_indicator(Geom::Point const &p1, Geom::Point 
 
         dist = Inkscape::Util::Quantity::convert(dist, "px", unit_name);
 
-        Glib::ustring distance = Inkscape::ustring::format_classic(std::fixed, std::setprecision(1), std::noshowpoint, scale*dist);
-        
+        Glib::ustring distance =
+            Inkscape::ustring::format_classic(std::fixed, std::setprecision(1), std::noshowpoint, scale * dist);
+
         auto text = new Inkscape::CanvasItemText(_desktop->getCanvasTemp(), text_pos, distance);
         text->set_fontsize(fontsize);
         text->set_fill(color);
@@ -435,13 +416,13 @@ void SnapIndicator::make_alignment_indicator(Geom::Point const &p1, Geom::Point 
         text->set_anchor({0.5, 0.5});
         _alignment_snap_indicators.push_back(_desktop->add_temporary_canvasitem(text, 0));
 
-        auto temp_point = text_pos + offset*direction;
+        auto temp_point = text_pos + offset * direction;
         line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p1, temp_point);
         line->set_stroke(color);
         line->set_bg_alpha(1.0f);
         _alignment_snap_indicators.push_back(_desktop->add_temporary_canvasitem(line, 0));
 
-        temp_point = text_pos - offset*direction;
+        temp_point = text_pos - offset * direction;
         line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), temp_point, p2);
         line->set_stroke(color);
         line->set_bg_alpha(1.0f);
@@ -454,32 +435,29 @@ void SnapIndicator::make_alignment_indicator(Geom::Point const &p1, Geom::Point 
     }
 }
 
-Inkscape::CanvasItemCurve* SnapIndicator::make_stub_line_v(Geom::Point const & p) 
-{
-    Geom::Coord length = 10/_desktop->current_zoom();
-    auto line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p + Geom::Point(0, length/2), p - Geom::Point(0, length/2));
+Inkscape::CanvasItemCurve* SnapIndicator::make_stub_line_v(const Geom::Point& p) {
+    Geom::Coord length = 10 / _desktop->current_zoom();
+    auto line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p + Geom::Point(0, length / 2),
+                                              p - Geom::Point(0, length / 2));
     line->set_stroke(0xff5f1fff);
     return line;
 }
 
-Inkscape::CanvasItemCurve* SnapIndicator::make_stub_line_h(Geom::Point const & p) 
-{
-    Geom::Coord length = 10/_desktop->current_zoom();
-    auto line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p + Geom::Point(length/2, 0), p - Geom::Point(length/2, 0));
+Inkscape::CanvasItemCurve* SnapIndicator::make_stub_line_h(const Geom::Point& p) {
+    Geom::Coord length = 10 / _desktop->current_zoom();
+    auto line = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p + Geom::Point(length / 2, 0),
+                                              p - Geom::Point(length / 2, 0));
     line->set_stroke(0xff5f1fff);
     return line;
 }
 
-void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
-                                                double fontsize,
-                                                double scale)
-{
-    Preferences *prefs = Preferences::get();
+void SnapIndicator::make_distribution_indicators(const SnappedPoint& p, double fontsize, double scale) {
+    Preferences* prefs = Preferences::get();
     bool show_distance = prefs->getBool("/options/snapindicatordistance/value", false);
 
     guint32 color = 0xff5f1fff;
     guint32 text_fill = 0xffffffff;
-    guint32 text_bg = 0xff5f1fff; //0x33337f7f
+    guint32 text_bg = 0xff5f1fff; // 0x33337f7f
     Geom::Point text_pos;
     double text_offset = (fontsize * 2);
     // double line_offset = 5/_desktop->current_zoom();
@@ -490,7 +468,8 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
         unit_name = DEFAULT_UNIT_NAME;
     }
     auto equal_dist = Inkscape::Util::Quantity::convert(p.getDistributionDistance(), "px", unit_name);
-    Glib::ustring distance = Inkscape::ustring::format_classic(std::fixed, std::setprecision(1), std::noshowpoint, scale*equal_dist);
+    Glib::ustring distance =
+        Inkscape::ustring::format_classic(std::fixed, std::setprecision(1), std::noshowpoint, scale * equal_dist);
 
     switch (p.getTarget()) {
         case SNAPTARGET_DISTRIBUTION_Y:
@@ -504,13 +483,13 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
 
             for (auto it = p.getBBoxes().begin(); it + 1 != p.getBBoxes().end(); it++) {
                 switch (p.getTarget()) {
-                    case SNAPTARGET_DISTRIBUTION_RIGHT: 
+                    case SNAPTARGET_DISTRIBUTION_RIGHT:
                     case SNAPTARGET_DISTRIBUTION_LEFT:
                     case SNAPTARGET_DISTRIBUTION_X: {
-                        auto [y, sign] = get_y_and_sign(*it, *std::next(it), 5/_desktop->current_zoom());
+                        auto [y, sign] = get_y_and_sign(*it, *std::next(it), 5 / _desktop->current_zoom());
                         p1 = Geom::Point(it->max().x() + line_offset, y);
                         p2 = Geom::Point(std::next(it)->min().x() - line_offset, y);
-                        text_pos = (p1 + p2)/2 + _desktop->w2d(Geom::Point(0, sign*text_offset));
+                        text_pos = (p1 + p2) / 2 + _desktop->w2d(Geom::Point(0, sign * text_offset));
 
                         point1 = make_stub_line_v(p1);
                         point2 = make_stub_line_v(p2);
@@ -520,10 +499,10 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
                     case SNAPTARGET_DISTRIBUTION_DOWN:
                     case SNAPTARGET_DISTRIBUTION_UP:
                     case SNAPTARGET_DISTRIBUTION_Y: {
-                        auto [x, sign] = get_x_and_sign(*it, *std::next(it), 5/_desktop->current_zoom());
+                        auto [x, sign] = get_x_and_sign(*it, *std::next(it), 5 / _desktop->current_zoom());
                         p1 = Geom::Point(x, it->max().y() + line_offset);
                         p2 = Geom::Point(x, std::next(it)->min().y() - line_offset);
-                        text_pos = (p1 + p2)/2 + _desktop->w2d(Geom::Point(sign*text_offset, 0));
+                        text_pos = (p1 + p2) / 2 + _desktop->w2d(Geom::Point(sign * text_offset, 0));
 
                         point1 = make_stub_line_h(p1);
                         point2 = make_stub_line_h(p2);
@@ -549,20 +528,21 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
                     _distribution_snap_indicators.push_back(_desktop->add_temporary_canvasitem(text, 0));
                 }
             }
-        break;
+            break;
         }
         case SNAPTARGET_DISTRIBUTION_XY: {
             Geom::Point p1, p2;
             Inkscape::CanvasItemCurve *point1, *point2;
 
             auto equal_dist2 = Inkscape::Util::Quantity::convert(p.getDistributionDistance2(), "px", unit_name);
-            Glib::ustring distance2 = Inkscape::ustring::format_classic(std::fixed, std::setprecision(1), std::noshowpoint, scale*equal_dist2);
+            Glib::ustring distance2 = Inkscape::ustring::format_classic(std::fixed, std::setprecision(1),
+                                                                        std::noshowpoint, scale * equal_dist2);
 
             for (auto it = p.getBBoxes().begin(); it + 1 != p.getBBoxes().end(); it++) {
-                auto [y, sign] = get_y_and_sign(*it, *std::next(it), 5/_desktop->current_zoom());
+                auto [y, sign] = get_y_and_sign(*it, *std::next(it), 5 / _desktop->current_zoom());
                 p1 = Geom::Point(it->max().x() + line_offset, y);
                 p2 = Geom::Point(std::next(it)->min().x() - line_offset, y);
-                text_pos = (p1 + p2)/2 + _desktop->w2d(Geom::Point(0, sign*text_offset));
+                text_pos = (p1 + p2) / 2 + _desktop->w2d(Geom::Point(0, sign * text_offset));
 
                 point1 = make_stub_line_v(p1);
                 point2 = make_stub_line_v(p2);
@@ -587,10 +567,10 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
             }
 
             for (auto it = p.getBBoxes2().begin(); it + 1 != p.getBBoxes2().end(); it++) {
-                auto [x, sign] = get_x_and_sign(*it, *std::next(it), 5/_desktop->current_zoom());
+                auto [x, sign] = get_x_and_sign(*it, *std::next(it), 5 / _desktop->current_zoom());
                 p1 = Geom::Point(x, it->max().y() + line_offset);
                 p2 = Geom::Point(x, std::next(it)->min().y() - line_offset);
-                text_pos = (p1 + p2)/2 + _desktop->w2d(Geom::Point(sign*text_offset, 0));
+                text_pos = (p1 + p2) / 2 + _desktop->w2d(Geom::Point(sign * text_offset, 0));
 
                 point1 = make_stub_line_h(p1);
                 point2 = make_stub_line_h(p2);
@@ -619,5 +599,5 @@ void SnapIndicator::make_distribution_indicators(SnappedPoint const &p,
     }
 }
 
-} //namespace Display
+} // namespace Display
 } /* namespace Inkscape */

@@ -11,6 +11,7 @@
  */
 
 #include "drawing-group.h"
+
 #include "cairo-utils.h"
 #include "drawing-context.h"
 #include "drawing-surface.h"
@@ -20,9 +21,8 @@
 
 namespace Inkscape {
 
-DrawingGroup::DrawingGroup(Drawing &drawing)
-    : DrawingItem(drawing)
-{
+DrawingGroup::DrawingGroup(Drawing& drawing)
+    : DrawingItem(drawing) {
     _class_name = "DrawingGroup";
 }
 
@@ -30,11 +30,8 @@ DrawingGroup::DrawingGroup(Drawing &drawing)
  * Set whether the group returns children from pick calls.
  * Previously this feature was called "transparent groups".
  */
-void DrawingGroup::setPickChildren(bool pick_children)
-{
-    defer([=, this] {
-        _pick_children = pick_children;
-    });
+void DrawingGroup::setPickChildren(bool pick_children) {
+    defer([=, this] { _pick_children = pick_children; });
 }
 
 /**
@@ -42,8 +39,7 @@ void DrawingGroup::setPickChildren(bool pick_children)
  * This is applied after the normal transform and mainly useful for
  * markers, clipping paths, etc.
  */
-void DrawingGroup::setChildTransform(Geom::Affine const &transform)
-{
+void DrawingGroup::setChildTransform(const Geom::Affine& transform) {
     defer([=, this] {
         auto constexpr EPS = 1e-18;
         auto current = _child_transform ? *_child_transform : Geom::identity();
@@ -54,8 +50,8 @@ void DrawingGroup::setChildTransform(Geom::Affine const &transform)
     });
 }
 
-unsigned DrawingGroup::_updateItem(Geom::IntRect const &area, UpdateContext const &ctx, unsigned flags, unsigned reset)
-{
+unsigned DrawingGroup::_updateItem(const Geom::IntRect& area, const UpdateContext& ctx, unsigned flags,
+                                   unsigned reset) {
     bool outline = _drawing.renderMode() == RenderMode::OUTLINE || _drawing.outlineOverlay();
 
     UpdateContext child_ctx(ctx);
@@ -65,7 +61,7 @@ unsigned DrawingGroup::_updateItem(Geom::IntRect const &area, UpdateContext cons
 
     _bbox = {};
 
-    for (auto &c : _children) {
+    for (auto& c : _children) {
         c.update(area, child_ctx, flags, reset);
         if (c.visible()) {
             _bbox.unionWith(outline ? c.bbox() : c.drawbox());
@@ -77,16 +73,16 @@ unsigned DrawingGroup::_updateItem(Geom::IntRect const &area, UpdateContext cons
     return STATE_ALL;
 }
 
-unsigned DrawingGroup::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags, DrawingItem const *stop_at) const
-{
+unsigned DrawingGroup::_renderItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags,
+                                   const DrawingItem* stop_at) const {
     if (!stop_at) {
         // normal rendering
-        for (auto &i : _children) {
+        for (auto& i : _children) {
             i.render(dc, rc, area, flags, stop_at);
         }
     } else {
         // background rendering
-        for (auto &i : _children) {
+        for (auto& i : _children) {
             if (&i == stop_at) {
                 return RENDER_OK; // do not render the stop_at item at all
             }
@@ -102,9 +98,8 @@ unsigned DrawingGroup::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
     return RENDER_OK;
 }
 
-void DrawingGroup::_clipItem(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area) const
-{
-    for (auto &i : _children) {
+void DrawingGroup::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area) const {
+    for (auto& i : _children) {
         i.clip(dc, rc, area);
     }
 }

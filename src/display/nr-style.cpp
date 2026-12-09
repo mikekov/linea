@@ -11,33 +11,29 @@
  */
 
 #include "display/nr-style.h"
-#include "style.h"
 
 #include "colors/manager.h"
 #include "display/cairo-utils.h"
 #include "display/drawing-context.h"
 #include "display/drawing-pattern.h"
 #include "display/drawing-surface.h"
-
 #include "object/sp-paint-server.h"
+#include "style.h"
 
 namespace Inkscape {
 
-void NRStyleData::Paint::clear()
-{
+void NRStyleData::Paint::clear() {
     server.reset();
     type = PaintType::NONE;
 }
 
-void NRStyleData::Paint::set(Colors::Color const &c)
-{
+void NRStyleData::Paint::set(const Colors::Color& c) {
     clear();
     type = PaintType::COLOR;
     color = c;
 }
 
-void NRStyleData::Paint::set(SPPaintServer *ps)
-{
+void NRStyleData::Paint::set(SPPaintServer* ps) {
     clear();
     if (ps) {
         type = PaintType::SERVER;
@@ -45,8 +41,7 @@ void NRStyleData::Paint::set(SPPaintServer *ps)
     }
 }
 
-void NRStyleData::Paint::set(SPIPaint const *paint)
-{
+void NRStyleData::Paint::set(const SPIPaint* paint) {
     if (paint->isPaintserver()) {
         SPPaintServer* server = paint->href->getObject();
         if (server && server->isValid()) {
@@ -95,23 +90,19 @@ NRStyleData::NRStyleData()
     , underline_position(0)
     , line_through_thickness(0)
     , line_through_position(0)
-    , font_size(0)
-{
+    , font_size(0) {
     paint_order_layer[0] = PAINT_ORDER_NORMAL;
 }
 
-bool NRStyleData::Paint::ditherable() const
-{
+bool NRStyleData::Paint::ditherable() const {
     return type == PaintType::SERVER && server && server->ditherable();
 }
 
-NRStyleData::NRStyleData(SPStyle const *style, SPStyle const *context_style)
-    : NRStyleData(style, FillStrokePaints(context_style ? *context_style : *style))
-{}
+NRStyleData::NRStyleData(const SPStyle* style, const SPStyle* context_style)
+    : NRStyleData(style, FillStrokePaints(context_style ? *context_style : *style)) {}
 
-NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_paints)
-{
-    auto const paints = resolve_effective_paints(*style, context_paints);
+NRStyleData::NRStyleData(const SPStyle* style, const FillStrokePaints& context_paints) {
+    const auto paints = resolve_effective_paints(*style, context_paints);
     fill.set(&paints.fill);
     fill.opacity = style->fill_opacity.as_double();
 
@@ -158,7 +149,7 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     }
     miter_limit = style->stroke_miterlimit.as_double();
 
-    int const n_dash = style->stroke_dasharray.values.size();
+    const int n_dash = style->stroke_dasharray.values.size();
     if (n_dash > 0 && style->stroke_dasharray.is_valid()) {
         dash_offset = style->stroke_dashoffset.as_double();
         dash.resize(n_dash);
@@ -170,27 +161,37 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     for (int i = 0; i < PAINT_ORDER_LAYERS; ++i) {
         switch (style->paint_order.layer[i]) {
             case SP_CSS_PAINT_ORDER_NORMAL:
-                paint_order_layer[i]=PAINT_ORDER_NORMAL;
+                paint_order_layer[i] = PAINT_ORDER_NORMAL;
                 break;
             case SP_CSS_PAINT_ORDER_FILL:
-                paint_order_layer[i]=PAINT_ORDER_FILL;
+                paint_order_layer[i] = PAINT_ORDER_FILL;
                 break;
             case SP_CSS_PAINT_ORDER_STROKE:
-                paint_order_layer[i]=PAINT_ORDER_STROKE;
+                paint_order_layer[i] = PAINT_ORDER_STROKE;
                 break;
             case SP_CSS_PAINT_ORDER_MARKER:
-                paint_order_layer[i]=PAINT_ORDER_MARKER;
+                paint_order_layer[i] = PAINT_ORDER_MARKER;
                 break;
         }
     }
 
     text_decoration_line = TEXT_DECORATION_LINE_CLEAR;
     text_decoration_thickness = 0.0;
-    if (style->text_decoration_line.inherit     ) { text_decoration_line |= TEXT_DECORATION_LINE_INHERIT;                                }
-    if (style->text_decoration_line.underline   ) { text_decoration_line |= TEXT_DECORATION_LINE_UNDERLINE   + TEXT_DECORATION_LINE_SET; }
-    if (style->text_decoration_line.overline    ) { text_decoration_line |= TEXT_DECORATION_LINE_OVERLINE    + TEXT_DECORATION_LINE_SET; }
-    if (style->text_decoration_line.line_through) { text_decoration_line |= TEXT_DECORATION_LINE_LINETHROUGH + TEXT_DECORATION_LINE_SET; }
-    if (style->text_decoration_line.blink       ) { text_decoration_line |= TEXT_DECORATION_LINE_BLINK       + TEXT_DECORATION_LINE_SET; }
+    if (style->text_decoration_line.inherit) {
+        text_decoration_line |= TEXT_DECORATION_LINE_INHERIT;
+    }
+    if (style->text_decoration_line.underline) {
+        text_decoration_line |= TEXT_DECORATION_LINE_UNDERLINE + TEXT_DECORATION_LINE_SET;
+    }
+    if (style->text_decoration_line.overline) {
+        text_decoration_line |= TEXT_DECORATION_LINE_OVERLINE + TEXT_DECORATION_LINE_SET;
+    }
+    if (style->text_decoration_line.line_through) {
+        text_decoration_line |= TEXT_DECORATION_LINE_LINETHROUGH + TEXT_DECORATION_LINE_SET;
+    }
+    if (style->text_decoration_line.blink) {
+        text_decoration_line |= TEXT_DECORATION_LINE_BLINK + TEXT_DECORATION_LINE_SET;
+    }
 
     // Note: When using spelling-error and grammar-error values, the browser disregards the other properties
     // in the text-decoration shorthand (such as text-underline-position, color, or stroke).
@@ -198,24 +199,35 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     // TODO: apply colors too? Red for spelling, green for grammar errors.
     if (style->text_decoration_line.spelling_error || style->text_decoration_line.grammar_error) {
         // remove other types, the browsers do not combine them with spelling/grammar error
-        text_decoration_line &=
-            ~(TEXT_DECORATION_LINE_UNDERLINE | TEXT_DECORATION_LINE_OVERLINE | TEXT_DECORATION_LINE_LINETHROUGH | TEXT_DECORATION_LINE_BLINK);
+        text_decoration_line &= ~(TEXT_DECORATION_LINE_UNDERLINE | TEXT_DECORATION_LINE_OVERLINE |
+                                  TEXT_DECORATION_LINE_LINETHROUGH | TEXT_DECORATION_LINE_BLINK);
         // add only the error type
-        text_decoration_line |=
-            (style->text_decoration_line.spelling_error ? TEXT_DECORATION_LINE_SPELLING_ERROR : TEXT_DECORATION_LINE_GRAMMAR_ERROR)
-            | TEXT_DECORATION_LINE_SET;
+        text_decoration_line |= (style->text_decoration_line.spelling_error ? TEXT_DECORATION_LINE_SPELLING_ERROR
+                                                                            : TEXT_DECORATION_LINE_GRAMMAR_ERROR) |
+                                TEXT_DECORATION_LINE_SET;
 
         // for errors, always use dotted style to mimic what browsers do
         text_decoration_style = TEXT_DECORATION_STYLE_DOTTED | TEXT_DECORATION_STYLE_SET;
-    }
-    else {
+    } else {
         text_decoration_style = TEXT_DECORATION_STYLE_CLEAR;
-        if (style->text_decoration_style.inherit ) { text_decoration_style |= TEXT_DECORATION_STYLE_INHERIT;                              }
-        if (style->text_decoration_style.solid   ) { text_decoration_style |= TEXT_DECORATION_STYLE_SOLID    + TEXT_DECORATION_STYLE_SET; }
-        if (style->text_decoration_style.isdouble) { text_decoration_style |= TEXT_DECORATION_STYLE_ISDOUBLE + TEXT_DECORATION_STYLE_SET; }
-        if (style->text_decoration_style.dotted  ) { text_decoration_style |= TEXT_DECORATION_STYLE_DOTTED   + TEXT_DECORATION_STYLE_SET; }
-        if (style->text_decoration_style.dashed  ) { text_decoration_style |= TEXT_DECORATION_STYLE_DASHED   + TEXT_DECORATION_STYLE_SET; }
-        if (style->text_decoration_style.wavy    ) { text_decoration_style |= TEXT_DECORATION_STYLE_WAVY     + TEXT_DECORATION_STYLE_SET; }
+        if (style->text_decoration_style.inherit) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_INHERIT;
+        }
+        if (style->text_decoration_style.solid) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_SOLID + TEXT_DECORATION_STYLE_SET;
+        }
+        if (style->text_decoration_style.isdouble) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_ISDOUBLE + TEXT_DECORATION_STYLE_SET;
+        }
+        if (style->text_decoration_style.dotted) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_DOTTED + TEXT_DECORATION_STYLE_SET;
+        }
+        if (style->text_decoration_style.dashed) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_DASHED + TEXT_DECORATION_STYLE_SET;
+        }
+        if (style->text_decoration_style.wavy) {
+            text_decoration_style |= TEXT_DECORATION_STYLE_WAVY + TEXT_DECORATION_STYLE_SET;
+        }
     }
 
     /* FIXME
@@ -241,9 +253,8 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     text_decoration_stroke_width = style_td->stroke_width.as_double();
 
     // text-decoration-color is not inherited — walk up to parent if unset
-    auto const *tdc = &style->text_decoration_color;
-    if (!tdc->set && style->object && style->object->parent &&
-        style->object->parent->style) {
+    const auto* tdc = &style->text_decoration_color;
+    if (!tdc->set && style->object && style->object->parent && style->object->parent->style) {
         tdc = &style->object->parent->style->text_decoration_color;
     }
 
@@ -254,7 +265,7 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     if (style_td->text_decoration_fill.set) {
         text_decoration_fill.set(&(style_td->text_decoration_fill));
     } else if (tdc->set) {
-        if(style->fill.isPaintserver() || style->fill.isColor()) {
+        if (style->fill.isPaintserver() || style->fill.isColor()) {
             // SVG sets color specifically
             text_decoration_fill.set(tdc->getColor());
         } else {
@@ -269,7 +280,7 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     if (style_td->text_decoration_stroke.set) {
         text_decoration_stroke.set(&style_td->text_decoration_stroke);
     } else if (tdc->set) {
-        if(style->stroke.isPaintserver() || style->stroke.isColor()) {
+        if (style->stroke.isPaintserver() || style->stroke.isColor()) {
             // SVG sets color specifically
             text_decoration_stroke.set(tdc->getColor());
         } else {
@@ -282,22 +293,21 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     }
 
     if (text_decoration_line != TEXT_DECORATION_LINE_CLEAR) {
-        phase_length           = style->text_decoration_data.phase_length;
-        tspan_line_start       = style->text_decoration_data.tspan_line_start;
-        tspan_line_end         = style->text_decoration_data.tspan_line_end;
-        tspan_width            = style->text_decoration_data.tspan_width;
-        ascender               = style->text_decoration_data.ascender;
-        descender              = style->text_decoration_data.descender;
-        underline_thickness    = style->text_decoration_data.underline_thickness;
-        underline_position     = style->text_decoration_data.underline_position;
+        phase_length = style->text_decoration_data.phase_length;
+        tspan_line_start = style->text_decoration_data.tspan_line_start;
+        tspan_line_end = style->text_decoration_data.tspan_line_end;
+        tspan_width = style->text_decoration_data.tspan_width;
+        ascender = style->text_decoration_data.ascender;
+        descender = style->text_decoration_data.descender;
+        underline_thickness = style->text_decoration_data.underline_thickness;
+        underline_position = style->text_decoration_data.underline_position;
         line_through_thickness = style->text_decoration_data.line_through_thickness;
-        line_through_position  = style->text_decoration_data.line_through_position;
-        font_size              = style->font_size;
+        line_through_position = style->text_decoration_data.line_through_position;
+        font_size = style->font_size;
 
         // CSS text-decoration-thickness override (not inherited — walk up to parent)
         const auto* tdt_ptr = &style->text_decoration_thickness;
-        if (!tdt_ptr->set && style->object && style->object->parent &&
-            style->object->parent->style) {
+        if (!tdt_ptr->set && style->object && style->object->parent && style->object->parent->style) {
             tdt_ptr = &style->object->parent->style->text_decoration_thickness;
         }
         auto& tdt = *tdt_ptr;
@@ -319,8 +329,9 @@ NRStyleData::NRStyleData(SPStyle const *style, FillStrokePaints const &context_p
     text_direction = style->direction.as_enum();
 }
 
-auto NRStyle::preparePaint(Inkscape::DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area, Geom::OptRect const &paintbox, Inkscape::DrawingPattern const *pattern, NRStyleData::Paint const &paint, CachedPattern const &cp) const -> CairoPatternUniqPtr
-{
+auto NRStyle::preparePaint(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
+                           const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern,
+                           const NRStyleData::Paint& paint, const CachedPattern& cp) const -> CairoPatternUniqPtr {
     if (paint.type == NRStyleData::PaintType::SERVER && pattern) {
         // If a DrawingPattern, then always regenerate the pattern, because it may depend on 'area'.
         // Even if not, regenerating the pattern is a no-op because DrawingPattern has a cache.
@@ -353,46 +364,46 @@ auto NRStyle::preparePaint(Inkscape::DrawingContext &dc, Inkscape::RenderContext
     return copy(cp.pattern);
 }
 
-void NRStyle::set(NRStyleData &&data_)
-{
+void NRStyle::set(NRStyleData&& data_) {
     data = std::move(data_);
     invalidate();
 }
 
-auto NRStyle::prepareFill(Inkscape::DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area, Geom::OptRect const &paintbox, Inkscape::DrawingPattern const *pattern) const -> CairoPatternUniqPtr
-{
+auto NRStyle::prepareFill(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
+                          const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern) const
+    -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.fill, fill_pattern);
 }
 
-auto NRStyle::prepareStroke(Inkscape::DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area, Geom::OptRect const &paintbox, Inkscape::DrawingPattern const *pattern) const -> CairoPatternUniqPtr
-{
+auto NRStyle::prepareStroke(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
+                            const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern) const
+    -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.stroke, stroke_pattern);
 }
 
-auto NRStyle::prepareTextDecorationFill(Inkscape::DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area, Geom::OptRect const &paintbox, Inkscape::DrawingPattern const *pattern) const -> CairoPatternUniqPtr
-{
+auto NRStyle::prepareTextDecorationFill(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc,
+                                        const Geom::IntRect& area, const Geom::OptRect& paintbox,
+                                        const Inkscape::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.text_decoration_fill, text_decoration_fill_pattern);
 }
 
-auto NRStyle::prepareTextDecorationStroke(Inkscape::DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area, Geom::OptRect const &paintbox, Inkscape::DrawingPattern const *pattern) const -> CairoPatternUniqPtr
-{
+auto NRStyle::prepareTextDecorationStroke(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc,
+                                          const Geom::IntRect& area, const Geom::OptRect& paintbox,
+                                          const Inkscape::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.text_decoration_stroke, text_decoration_stroke_pattern);
 }
 
-void NRStyle::applyFill(Inkscape::DrawingContext &dc, CairoPatternUniqPtr const &cp) const
-{
+void NRStyle::applyFill(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     dc.setFillRule(data.fill_rule);
 }
 
-void NRStyle::applyTextDecorationFill(Inkscape::DrawingContext &dc, CairoPatternUniqPtr const &cp) const
-{
+void NRStyle::applyTextDecorationFill(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     // Fill rule does not matter, no intersections.
 }
 
-void NRStyle::applyStroke(Inkscape::DrawingContext &dc, CairoPatternUniqPtr const &cp) const
-{
+void NRStyle::applyStroke(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     if (data.hairline) {
         dc.setHairline();
@@ -405,8 +416,7 @@ void NRStyle::applyStroke(Inkscape::DrawingContext &dc, CairoPatternUniqPtr cons
     dc.setDash(data.dash, data.dash_offset);
 }
 
-void NRStyle::applyTextDecorationStroke(Inkscape::DrawingContext &dc, CairoPatternUniqPtr const &cp) const
-{
+void NRStyle::applyTextDecorationStroke(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     if (data.hairline) {
         dc.setHairline();
@@ -419,8 +429,7 @@ void NRStyle::applyTextDecorationStroke(Inkscape::DrawingContext &dc, CairoPatte
     dc.setDash({}, 0.0);
 }
 
-void NRStyle::invalidate()
-{
+void NRStyle::invalidate() {
     // force pattern update
     fill_pattern.reset();
     stroke_pattern.reset();

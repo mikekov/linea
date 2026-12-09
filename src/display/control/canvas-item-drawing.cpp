@@ -14,35 +14,31 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "canvas-item-drawing.h"
+
 #include <thread>
 #include <unordered_map>
 
-#include "canvas-item-drawing.h"
-
 #include "desktop.h"
-
-#include "display/drawing.h"
 #include "display/drawing-context.h"
-#include "display/drawing-item.h"
 #include "display/drawing-group.h"
-
+#include "display/drawing-item.h"
+#include "display/drawing.h"
 #include "display/nr-filter-types.h"
-
 #include "helper/geom.h"
+#include "ui/modifiers.h"
 #include "ui/util.h"
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
-#include "ui/modifiers.h"
 
 namespace Inkscape {
 
 /**
  * Create the drawing. One per window!
  */
-CanvasItemDrawing::CanvasItemDrawing(CanvasItemGroup *group)
+CanvasItemDrawing::CanvasItemDrawing(CanvasItemGroup* group)
     : CanvasItem(group)
-    , _drawing{std::make_unique<Drawing>()}
-{
+    , _drawing{std::make_unique<Drawing>()} {
     _name = "CanvasItemDrawing";
     _pickable = true;
 
@@ -50,12 +46,8 @@ CanvasItemDrawing::CanvasItemDrawing(CanvasItemGroup *group)
     root->setPickChildren(true);
     _drawing->setRoot(root);
 
-    _drawing_updated_connection = _drawing->connectDrawingUpdated([this]() {
-        request_update();
-    });
-    _redraw_area_connection = _drawing->connectRedrewArea([this](Geom::IntRect area) {
-        redraw_drawing_area(area);
-    });
+    _drawing_updated_connection = _drawing->connectDrawingUpdated([this]() { request_update(); });
+    _redraw_area_connection = _drawing->connectRedrewArea([this](Geom::IntRect area) { redraw_drawing_area(area); });
     _active_item_deleted = _drawing->connectItemDeleted([this](unsigned key) {
         if (_active_item && _active_item->first == key) set_active(nullptr);
     });
@@ -65,8 +57,7 @@ CanvasItemDrawing::CanvasItemDrawing(CanvasItemGroup *group)
 
 CanvasItemDrawing::~CanvasItemDrawing() = default;
 
-void CanvasItemDrawing::set_active(Inkscape::DrawingItem *active)
-{
+void CanvasItemDrawing::set_active(Inkscape::DrawingItem* active) {
     if (active) {
         _active_item = {active->key(), active};
     } else {
@@ -74,8 +65,7 @@ void CanvasItemDrawing::set_active(Inkscape::DrawingItem *active)
     }
 }
 
-static auto default_numthreads()
-{
+static auto default_numthreads() {
     auto ret = std::thread::hardware_concurrency();
     return ret == 0 ? 4 : ret; // Sensible fallback if not reported.
 }
@@ -83,35 +73,48 @@ static auto default_numthreads()
 /**
  * Update the Drawing object with all the required settings from prefs
  */
-void CanvasItemDrawing::_loadPrefs()
-{
+void CanvasItemDrawing::_loadPrefs() {
     auto prefs = Inkscape::Preferences::get();
 
     // Preference is stored in MiB; convert to bytes, taking care not to overflow.
     _drawing->setCacheBudget((size_t{1} << 20) * prefs->getIntLimited("/options/renderingcache/size", 64, 0, 4096));
 
-    std::unordered_map<std::string, std::function<void (Preferences::Entry const &)>> actions;
+    std::unordered_map<std::string, std::function<void(const Preferences::Entry&)>> actions;
 
-    // Todo: (C++20) Eliminate this repetition by baking the preference metadata into the variables themselves using structural templates.
-    actions.emplace("/options/wireframecolors/default",      [this] (auto &entry) { _drawing->setOutlineColor(entry.getColor("#000000")); });
-    actions.emplace("/options/wireframecolors/clips",        [this] (auto &entry) { _drawing->setClipOutlineColor (entry.getColor("#00ff00")); });
-    actions.emplace("/options/wireframecolors/masks",        [this] (auto &entry) { _drawing->setMaskOutlineColor (entry.getColor("#0000ff")); });
-    actions.emplace("/options/wireframecolors/images",       [this] (auto &entry) { _drawing->setImageOutlineColor(entry.getColor("#ff0000")); });
-    actions.emplace("/options/rendering/imageinoutlinemode", [this] (auto &entry) { _drawing->setImageOutlineMode(entry.getBool(false)); });
-    actions.emplace("/options/filterquality/value",          [this] (auto &entry) { _drawing->setFilterQuality(entry.getIntLimited(0, Filters::FILTER_QUALITY_WORST, Filters::FILTER_QUALITY_BEST)  ); });
-    actions.emplace("/options/blurquality/value",            [this] (auto &entry) { _drawing->setBlurQuality(entry.getInt(0)); });
-    actions.emplace("/options/dithering/value",              [this] (auto &entry) { _drawing->setDithering(entry.getBool(true)); });
-    actions.emplace("/options/selection/zeroopacity",        [this] (auto &entry) { _drawing->setSelectZeroOpacity(entry.getBool(false)); });
-    actions.emplace("/options/renderingcache/size",          [this] (auto &entry) { _drawing->setCacheBudget((1 << 20) * entry.getIntLimited(64, 0, 4096)); });
-    actions.emplace("/options/threading/numthreads",         [this] (auto &entry) { _drawing->setNumDispatchThreads(entry.getIntLimited(default_numthreads(), 1, 256)); });
-
-    actions.emplace("/options/cursortolerance/value",        [this] (auto &entry) { _cursor_tolerance = entry.getDouble(1.0); });
-
-    _pref_tracker = Inkscape::Preferences::PreferencesObserver::create("/options", [actions = std::move(actions)] (auto &entry) {
-        auto it = actions.find(entry.getPath());
-        if (it == actions.end()) return;
-        it->second(entry);
+    // Todo: (C++20) Eliminate this repetition by baking the preference metadata into the variables themselves using
+    // structural templates.
+    actions.emplace("/options/wireframecolors/default",
+                    [this](auto& entry) { _drawing->setOutlineColor(entry.getColor("#000000")); });
+    actions.emplace("/options/wireframecolors/clips",
+                    [this](auto& entry) { _drawing->setClipOutlineColor(entry.getColor("#00ff00")); });
+    actions.emplace("/options/wireframecolors/masks",
+                    [this](auto& entry) { _drawing->setMaskOutlineColor(entry.getColor("#0000ff")); });
+    actions.emplace("/options/wireframecolors/images",
+                    [this](auto& entry) { _drawing->setImageOutlineColor(entry.getColor("#ff0000")); });
+    actions.emplace("/options/rendering/imageinoutlinemode",
+                    [this](auto& entry) { _drawing->setImageOutlineMode(entry.getBool(false)); });
+    actions.emplace("/options/filterquality/value", [this](auto& entry) {
+        _drawing->setFilterQuality(entry.getIntLimited(0, Filters::FILTER_QUALITY_WORST, Filters::FILTER_QUALITY_BEST));
     });
+    actions.emplace("/options/blurquality/value", [this](auto& entry) { _drawing->setBlurQuality(entry.getInt(0)); });
+    actions.emplace("/options/dithering/value", [this](auto& entry) { _drawing->setDithering(entry.getBool(true)); });
+    actions.emplace("/options/selection/zeroopacity",
+                    [this](auto& entry) { _drawing->setSelectZeroOpacity(entry.getBool(false)); });
+    actions.emplace("/options/renderingcache/size",
+                    [this](auto& entry) { _drawing->setCacheBudget((1 << 20) * entry.getIntLimited(64, 0, 4096)); });
+    actions.emplace("/options/threading/numthreads", [this](auto& entry) {
+        _drawing->setNumDispatchThreads(entry.getIntLimited(default_numthreads(), 1, 256));
+    });
+
+    actions.emplace("/options/cursortolerance/value",
+                    [this](auto& entry) { _cursor_tolerance = entry.getDouble(1.0); });
+
+    _pref_tracker =
+        Inkscape::Preferences::PreferencesObserver::create("/options", [actions = std::move(actions)](auto& entry) {
+            auto it = actions.find(entry.getPath());
+            if (it == actions.end()) return;
+            it->second(entry);
+        });
 
     // Set right away all the above values
     _pref_tracker->call();
@@ -120,8 +123,7 @@ void CanvasItemDrawing::_loadPrefs()
 /**
  * Returns true if point p (in canvas units) is inside some object in drawing.
  */
-bool CanvasItemDrawing::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemDrawing::contains(const Geom::Point& p, double tolerance) {
     if (tolerance != 0) {
         std::cerr << "CanvasItemDrawing::contains: Non-zero tolerance not implemented!" << std::endl;
     }
@@ -138,8 +140,7 @@ bool CanvasItemDrawing::contains(Geom::Point const &p, double tolerance)
 /**
  * Update and redraw drawing.
  */
-void CanvasItemDrawing::_update(bool)
-{
+void CanvasItemDrawing::_update(bool) {
     // Undo y-axis flip. This should not be here!!!!
     auto new_drawing_affine = affine();
     if (auto desktop = get_canvas()->get_desktop()) {
@@ -148,7 +149,7 @@ void CanvasItemDrawing::_update(bool)
 
     // Pixel preview: cap the drawing resolution.
     if (_pixel_preview) {
-        double const zoom = new_drawing_affine.descrim();
+        const double zoom = new_drawing_affine.descrim();
         _preview_scale = zoom > _pixel_preview_cap ? _pixel_preview_cap / zoom : 1.0;
         new_drawing_affine = new_drawing_affine * Geom::Scale(_preview_scale);
     } else {
@@ -164,7 +165,8 @@ void CanvasItemDrawing::_update(bool)
         _preview_clean.reset();
     }
 
-    _drawing->update(Geom::IntRect::infinite(), _drawing_affine, DrawingItem::STATE_ALL, affine_changed * DrawingItem::STATE_ALL);
+    _drawing->update(Geom::IntRect::infinite(), _drawing_affine, DrawingItem::STATE_ALL,
+                     affine_changed * DrawingItem::STATE_ALL);
 
     _bounds = expandedBy(_drawing->root()->drawbox(), 1); // Avoid aliasing artifacts
     if (_bounds && _preview_scale != 1.0) {
@@ -196,8 +198,7 @@ void CanvasItemDrawing::_update(bool)
 /**
  * Render drawing to screen via Cairo.
  */
-void CanvasItemDrawing::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemDrawing::_render(Inkscape::CanvasItemBuffer& buf) const {
     if (_preview_scale == 1.0 || buf.outline_pass) {
         auto dc = Inkscape::DrawingContext(buf.cr->cobj(), buf.rect.min());
         _drawing->render(dc, buf.rect, buf.outline_pass * DrawingItem::RENDER_OUTLINE);
@@ -205,8 +206,8 @@ void CanvasItemDrawing::_render(Inkscape::CanvasItemBuffer &buf) const
     }
 
     // Pixel preview: render the drawing at the capped resolution into a shared store, then magnify.
-    auto const k = _preview_scale;
-    auto const needed = (Geom::Rect(buf.rect) * Geom::Scale(k)).roundOutwards();
+    const auto k = _preview_scale;
+    const auto needed = (Geom::Rect(buf.rect) * Geom::Scale(k)).roundOutwards();
 
     auto lock = std::lock_guard(_preview_mutex);
     _ensure_preview_store(needed);
@@ -264,7 +265,7 @@ void CanvasItemDrawing::_ensure_preview_store(const Geom::IntRect& needed) const
     dirty->subtract(_preview_clean);
 
     for (int i = 0; i < dirty->get_num_rectangles(); i++) {
-        auto const rect = cairo_to_geom(dirty->get_rectangle(i));
+        const auto rect = cairo_to_geom(dirty->get_rectangle(i));
         auto dc = Inkscape::DrawingContext(_preview_surface->cobj(), _preview_rect.min());
         dc.save();
         dc.rectangle(rect);
@@ -324,16 +325,17 @@ void CanvasItemDrawing::set_pixel_preview_cap(double cap) {
 /**
  * Handle events directed at the drawing. We first attempt to handle them here.
  */
-bool CanvasItemDrawing::handle_event(CanvasEvent const &event)
-{
+bool CanvasItemDrawing::handle_event(const CanvasEvent& event) {
     bool retval = false;
 
-    inspect_event(event,
-        [&] (EnterEvent const &event) {
+    inspect_event(
+        event,
+        [&](const EnterEvent& event) {
             if (!_cursor) {
                 if (_active_item) {
                     // Fixme: This warning seems to fire a lot.
-                    std::cerr << "CanvasItemDrawing::event_handler: cursor entered drawing with an active item!" << std::endl;
+                    std::cerr << "CanvasItemDrawing::event_handler: cursor entered drawing with an active item!"
+                              << std::endl;
                 }
                 _cursor = true;
 
@@ -345,7 +347,7 @@ bool CanvasItemDrawing::handle_event(CanvasEvent const &event)
             }
         },
 
-        [&] (LeaveEvent const &event) {
+        [&](const LeaveEvent& event) {
             if (_cursor) {
                 retval = _drawing_event_signal.emit(event, get_active());
                 set_active(nullptr);
@@ -353,13 +355,12 @@ bool CanvasItemDrawing::handle_event(CanvasEvent const &event)
             }
         },
 
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             /* TODO ... event -> arena transform? */
             _c = event.pos;
 
             auto new_drawing_item = _drawing->pick(_c, _cursor_tolerance, get_canvas()->get_area_world(), get_flags());
             if (!_active_item || _active_item->second != new_drawing_item) {
-
                 /* fixme: What is wrong? */
                 if (_active_item) {
                     auto event2 = LeaveEvent();
@@ -379,7 +380,7 @@ bool CanvasItemDrawing::handle_event(CanvasEvent const &event)
             retval = retval || _drawing_event_signal.emit(event, get_active());
         },
 
-        [&] (ScrollEvent const &event) {
+        [&](const ScrollEvent& event) {
             if (Modifiers::Modifier::get(Modifiers::Type::CANVAS_ZOOM)->active(event.modifiers)) {
                 /* Zoom is emitted by the canvas as well, ignore here */
                 retval = false;
@@ -388,17 +389,15 @@ bool CanvasItemDrawing::handle_event(CanvasEvent const &event)
             retval = _drawing_event_signal.emit(event, get_active());
         },
 
-        [&] (CanvasEvent const &event) {
+        [&](const CanvasEvent& event) {
             // Just send event.
             retval = _drawing_event_signal.emit(event, get_active());
-        }
-    );
+        });
 
     return retval;
 }
 
-unsigned CanvasItemDrawing::get_flags() const
-{
+unsigned CanvasItemDrawing::get_flags() const {
     return _sticky * DrawingItem::PICK_STICKY | _pick_outline * DrawingItem::PICK_OUTLINE;
 }
 

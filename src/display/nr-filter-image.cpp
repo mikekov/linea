@@ -26,8 +26,7 @@
 namespace Inkscape {
 namespace Filters {
 
-void FilterImage::update()
-{
+void FilterImage::update() {
     if (!item) {
         return;
     }
@@ -35,8 +34,7 @@ void FilterImage::update()
     item->update();
 }
 
-void FilterImage::render_cairo(FilterSlot &slot) const
-{
+void FilterImage::render_cairo(FilterSlot& slot) const {
     if (!item) {
         return;
     }
@@ -52,9 +50,9 @@ void FilterImage::render_cairo(FilterSlot &slot) const
     Geom::Rect vp = filter_primitive_area(slot.get_units());
     slot.set_primitive_area(_output, vp); // Needed for tiling
 
-    double feImageX      = vp.left();
-    double feImageY      = vp.top();
-    double feImageWidth  = vp.width();
+    double feImageX = vp.left();
+    double feImageY = vp.top();
+    double feImageWidth = vp.width();
     double feImageHeight = vp.height();
 
     // feImage is suppose to use the same parameters as a normal SVG image.
@@ -63,19 +61,20 @@ void FilterImage::render_cairo(FilterSlot &slot) const
     // filter test expect this behavior. If the width and/or height are zero, we use
     // the width and height of the object bounding box.
     Geom::Affine m = slot.get_units().get_matrix_user2filterunits().inverse();
-    Geom::Point bbox_00 = Geom::Point(0,0) * m;
-    Geom::Point bbox_w0 = Geom::Point(1,0) * m;
-    Geom::Point bbox_0h = Geom::Point(0,1) * m;
+    Geom::Point bbox_00 = Geom::Point(0, 0) * m;
+    Geom::Point bbox_w0 = Geom::Point(1, 0) * m;
+    Geom::Point bbox_0h = Geom::Point(0, 1) * m;
     double bbox_width = Geom::distance(bbox_00, bbox_w0);
     double bbox_height = Geom::distance(bbox_00, bbox_0h);
 
-    if (feImageWidth  == 0) feImageWidth  = bbox_width;
+    if (feImageWidth == 0) feImageWidth = bbox_width;
     if (feImageHeight == 0) feImageHeight = bbox_height;
 
     int device_scale = slot.get_device_scale();
 
     Geom::Rect sa = slot.get_slot_area();
-    cairo_surface_t *out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, sa.width() * device_scale, sa.height() * device_scale);
+    cairo_surface_t* out =
+        cairo_image_surface_create(CAIRO_FORMAT_ARGB32, sa.width() * device_scale, sa.height() * device_scale);
     cairo_surface_set_device_scale(out, device_scale, device_scale);
 
     Inkscape::DrawingContext dc(out, sa.min());
@@ -99,12 +98,11 @@ void FilterImage::render_cairo(FilterSlot &slot) const
         // Now that we have the viewport, we must map image inside.
         // Partially copied from sp-image.cpp.
 
-        auto image_width  = area->width();
+        auto image_width = area->width();
         auto image_height = area->height();
 
         // Do nothing if preserveAspectRatio is "none".
         if (aspect_align != SP_ASPECT_NONE) {
-
             // Check aspect ratio of image vs. viewport
             double feAspect = feImageHeight / feImageWidth;
             double aspect = (double)image_height / image_width;
@@ -172,7 +170,7 @@ void FilterImage::render_cairo(FilterSlot &slot) const
 
                 if (ratio) {
                     // fit to height
-                    feImageX += ax * (feImageWidth - feImageHeight / aspect );
+                    feImageX += ax * (feImageWidth - feImageHeight / aspect);
                     feImageWidth = feImageHeight / aspect;
                 } else {
                     // fit to width
@@ -194,24 +192,20 @@ void FilterImage::render_cairo(FilterSlot &slot) const
     cairo_surface_destroy(out);
 }
 
-bool FilterImage::can_handle_affine(Geom::Affine const &) const
-{
+bool FilterImage::can_handle_affine(const Geom::Affine&) const {
     return true;
 }
 
-double FilterImage::complexity(Geom::Affine const &) const
-{
+double FilterImage::complexity(const Geom::Affine&) const {
     // TODO: right now we cannot actually measure this in any meaningful way.
     return 1.1;
 }
 
-void FilterImage::set_align(unsigned align)
-{
+void FilterImage::set_align(unsigned align) {
     aspect_align = align;
 }
 
-void FilterImage::set_clip(unsigned clip)
-{
+void FilterImage::set_clip(unsigned clip) {
     aspect_clip = clip;
 }
 

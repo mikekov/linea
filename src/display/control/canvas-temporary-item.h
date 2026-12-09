@@ -11,10 +11,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <sigc++/signal.h>
-#include "display/control/canvas-item-ptr.h"
 #include <QTimer>
 #include <memory>
+#include <sigc++/signal.h>
+
+#include "display/control/canvas-item-ptr.h"
 
 namespace Inkscape {
 
@@ -25,15 +26,14 @@ namespace Display {
 /**
  * Provides a class to put a canvasitem temporarily on-canvas.
  */
-class TemporaryItem final
-{
+class TemporaryItem final {
 public:
-    TemporaryItem(CanvasItem *item, int lifetime_msecs);
-    TemporaryItem(TemporaryItem const &) = delete;
-    TemporaryItem &operator=(TemporaryItem const &) = delete;
+    TemporaryItem(CanvasItem* item, int lifetime_msecs);
+    TemporaryItem(const TemporaryItem&) = delete;
+    TemporaryItem& operator = (const TemporaryItem&) = delete;
     ~TemporaryItem();
 
-    sigc::signal<void (TemporaryItem *)> signal_timeout;
+    sigc::signal<void(TemporaryItem*)> signal_timeout;
 
 protected:
     friend class TemporaryItemList;
@@ -42,7 +42,7 @@ protected:
     std::unique_ptr<QTimer> _timer;
 };
 
-} //namespace Display
-} //namespace Inkscape
+} // namespace Display
+} // namespace Inkscape
 
 #endif // INKSCAPE_CANVAS_TEMPORARY_ITEM_H

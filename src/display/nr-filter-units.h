@@ -13,9 +13,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "object/sp-filter-units.h"
 #include <2geom/affine.h>
 #include <2geom/rect.h>
+
+#include "object/sp-filter-units.h"
 
 namespace Inkscape {
 namespace Filters {
@@ -35,41 +36,41 @@ namespace Filters {
 class FilterUnits {
 public:
     FilterUnits();
-    FilterUnits(SPFilterUnits const filterUnits, SPFilterUnits const primitiveUnits);
+    FilterUnits(const SPFilterUnits filterUnits, const SPFilterUnits primitiveUnits);
 
     /**
      * Sets the current transformation matrix, i.e. transformation matrix
      * from object's user coordinates to screen coordinates
      */
-    void set_ctm(Geom::Affine const &ctm);
+    void set_ctm(const Geom::Affine& ctm);
 
     /**
      * Sets the resolution, the filter should be rendered with.
      */
-    void set_resolution(double const x_res, double const y_res);
+    void set_resolution(const double x_res, const double y_res);
 
     /**
      * Sets the item bounding box in user coordinates
      */
-    void set_item_bbox(Geom::OptRect const &bbox);
+    void set_item_bbox(const Geom::OptRect& bbox);
 
     /**
      * Sets the filter effects area in user coordinates
      */
-    void set_filter_area(Geom::OptRect const &area);
+    void set_filter_area(const Geom::OptRect& area);
 
     /**
      * Sets, if x and y axis in pixblock coordinates should be paraller
      * to x and y of user coordinates.
      */
-    void set_paraller(bool const paraller);
+    void set_paraller(const bool paraller);
 
     /**
      * Sets, if filter resolution is automatic.
      * NOTE: even if resolution is automatic, it must be set with
      * set_resolution. This only tells, if the set value is automatic.
      */
-    void set_automatic_resolution(bool const automatic);
+    void set_automatic_resolution(const bool automatic);
 
     /**
      * Gets the item bounding box in user coordinates
@@ -135,7 +136,7 @@ public:
      * by simple rectangle otherwise. */
     Geom::IntRect get_pixblock_filterarea_paraller() const;
 
-    FilterUnits& operator=(FilterUnits const &other);
+    FilterUnits& operator = (const FilterUnits& other);
 
 private:
     Geom::Affine get_matrix_units2pb(SPFilterUnits units) const;

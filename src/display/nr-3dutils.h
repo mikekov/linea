@@ -27,17 +27,15 @@ namespace NR {
  * a type of 3 gdouble components vectors
  */
 struct Fvector {
-    Fvector() {
-        v[0] = v[1] = v[2] = 0.0;
-    }
+    Fvector() { v[0] = v[1] = v[2] = 0.0; }
     Fvector(double x, double y, double z) {
         v[0] = x;
         v[1] = y;
         v[2] = z;
     }
     double v[3];
-    double &operator[](unsigned i) { return v[i]; }
-    double operator[](unsigned i) const { return v[i]; }
+    double& operator [] (unsigned i) { return v[i]; }
+    double operator [] (unsigned i) const { return v[i]; }
 };
 
 /**
@@ -51,14 +49,14 @@ const static Fvector EYE_VECTOR(0, 0, 1);
  * \param v a reference to a vector with double components
  * \return the euclidean norm of v
  */
-double norm(const Fvector &v);
+double norm(const Fvector& v);
 
 /**
  * Normalizes a vector
  *
  * \param v a reference to a vector to normalize
  */
-void normalize_vector(Fvector &v);
+void normalize_vector(Fvector& v);
 
 /**
  * Computes the scalar product between two Fvectors
@@ -67,7 +65,7 @@ void normalize_vector(Fvector &v);
  * \param b a Fvector reference
  * \return the scalar product of a and b
  */
-double scalar_product(const Fvector &a, const Fvector &b);
+double scalar_product(const Fvector& a, const Fvector& b);
 
 /**
  * Computes the normalized sum of two Fvectors
@@ -76,7 +74,7 @@ double scalar_product(const Fvector &a, const Fvector &b);
  * \param a a Fvector reference
  * \param b a Fvector reference
  */
-void normalized_sum(Fvector &r, const Fvector &a, const Fvector &b);
+void normalized_sum(Fvector& r, const Fvector& a, const Fvector& b);
 
 /**
  * Applies the transformation matrix to (x, y, z). This function assumes that
@@ -88,7 +86,7 @@ void normalized_sum(Fvector &r, const Fvector &a, const Fvector &b);
  * \param z a reference to a z coordinate
  * \param z a reference to a transformation matrix
  */
-void convert_coord(double &x, double &y, double &z, Geom::Affine const &trans);
+void convert_coord(double& x, double& y, double& z, const Geom::Affine& trans);
 
 } /* namespace NR */
 

@@ -15,21 +15,21 @@
  */
 
 #include "canvas-item-bpath.h"
-#include <cairomm/matrix.h>
-#include <cstdint>
 
-#include "path/path-curve.h"
+#include <cstdint>
+#include <cairomm/matrix.h>
+
 #include "display/cairo-utils.h"
 #include "helper/geom.h" // bounds_exact_transformed()
+#include "path/path-curve.h"
 
 namespace Inkscape {
 
 /**
  * Create a null control bpath.
  */
-CanvasItemBpath::CanvasItemBpath(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemBpath::CanvasItemBpath(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemBpath:Null";
     _pickable = true; // For now, everyone gets events from this class!
 }
@@ -37,11 +37,10 @@ CanvasItemBpath::CanvasItemBpath(CanvasItemGroup *group)
 /**
  * Create a control bpath. Path is in document coordinates.
  */
-CanvasItemBpath::CanvasItemBpath(CanvasItemGroup *group, Geom::PathVector path, bool phantom_line)
+CanvasItemBpath::CanvasItemBpath(CanvasItemGroup* group, Geom::PathVector path, bool phantom_line)
     : CanvasItem(group)
     , _path(std::move(path))
-    , _phantom_line(phantom_line)
-{
+    , _phantom_line(phantom_line) {
     _name = "CanvasItemBpath";
     _pickable = true; // For now, everyone gets events from this class!
     request_update(); // Render immediately or temporary bpaths won't show.
@@ -50,9 +49,8 @@ CanvasItemBpath::CanvasItemBpath(CanvasItemGroup *group, Geom::PathVector path, 
 /**
  * Set a control bpath. Path is in document coordinates.
  */
-void CanvasItemBpath::set_bpath(Geom::PathVector path, bool phantom_line)
-{
-    defer([=, this, path = std::move(path)] () mutable {
+void CanvasItemBpath::set_bpath(Geom::PathVector path, bool phantom_line) {
+    defer([=, this, path = std::move(path)]() mutable {
         _path = std::move(path);
         _phantom_line = phantom_line;
         request_update();
@@ -62,8 +60,7 @@ void CanvasItemBpath::set_bpath(Geom::PathVector path, bool phantom_line)
 /**
  * Set the fill color and fill rule.
  */
-void CanvasItemBpath::set_fill(uint32_t fill, SPWindRule fill_rule)
-{
+void CanvasItemBpath::set_fill(uint32_t fill, SPWindRule fill_rule) {
     defer([=, this] {
         if (_fill == fill && _fill_rule == fill_rule) return;
         _fill = fill;
@@ -72,18 +69,14 @@ void CanvasItemBpath::set_fill(uint32_t fill, SPWindRule fill_rule)
     });
 }
 
-void CanvasItemBpath::set_dashes(std::vector<double> &&dashes)
-{
-    defer([this, dashes = std::move(dashes)] () mutable {
-        _dashes = std::move(dashes);
-    });
+void CanvasItemBpath::set_dashes(std::vector<double>&& dashes) {
+    defer([this, dashes = std::move(dashes)]() mutable { _dashes = std::move(dashes); });
 }
 
 /**
  * Returns distance between point in canvas units and nearest point on bpath.
  */
-double CanvasItemBpath::closest_distance_to(Geom::Point const &p) const
-{
+double CanvasItemBpath::closest_distance_to(const Geom::Point& p) const {
     double d = Geom::infinity();
 
     // Convert p to document coordinates (quicker than converting path to canvas units).
@@ -97,8 +90,7 @@ double CanvasItemBpath::closest_distance_to(Geom::Point const &p) const
 /**
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of bpath.
  */
-bool CanvasItemBpath::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemBpath::contains(const Geom::Point& p, double tolerance) {
     if (tolerance == 0) {
         tolerance = 1; // Need a minimum tolerance value or always returns false.
     }
@@ -118,8 +110,7 @@ bool CanvasItemBpath::contains(Geom::Point const &p, double tolerance)
 /**
  * Update and redraw control bpath.
  */
-void CanvasItemBpath::_update(bool)
-{
+void CanvasItemBpath::_update(bool) {
     // Queue redraw of old area (erase previous content).
     request_redraw();
 
@@ -140,9 +131,8 @@ void CanvasItemBpath::_update(bool)
 /**
  * Render bpath to screen via Cairo.
  */
-void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer &buf) const
-{
-    bool do_fill   = (_fill   & 0xff) != 0; // Not invisible.
+void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer& buf) const {
+    bool do_fill = (_fill & 0xff) != 0;     // Not invisible.
     bool do_stroke = (_stroke & 0xff) != 0; // Not invisible.
 
     if (!do_fill && !do_stroke) {
@@ -162,8 +152,8 @@ void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer &buf) const
     // Do fill
     if (do_fill) {
         ink_cairo_set_source_color(buf.cr, Colors::Color::rgba(_fill));
-        buf.cr->set_fill_rule(_fill_rule == SP_WIND_RULE_EVENODD ?
-                               Cairo::Context::FillRule::EVEN_ODD : Cairo::Context::FillRule::WINDING);
+        buf.cr->set_fill_rule(_fill_rule == SP_WIND_RULE_EVENODD ? Cairo::Context::FillRule::EVEN_ODD
+                                                                 : Cairo::Context::FillRule::WINDING);
         buf.cr->fill_preserve();
     }
 
@@ -185,7 +175,6 @@ void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer &buf) const
 
     // Do stroke
     if (do_stroke && _stroke_width > 0) {
-
         if (!_dashes.empty()) {
             buf.cr->set_dash(_dashes, 0.0); // 0.0 is offset
         }

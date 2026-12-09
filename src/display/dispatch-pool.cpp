@@ -9,22 +9,20 @@
 
 namespace Inkscape {
 
-dispatch_pool::dispatch_pool(int size)
-{
-    int const num_threads = std::max(size, 1) - 1;
+dispatch_pool::dispatch_pool(int size) {
+    const int num_threads = std::max(size, 1) - 1;
 
     _threads.reserve(num_threads);
 
     for (int i = 0; i < num_threads; ++i) {
         // local_id of created threads is offset by 1 to allow calling thread to always be 0
-        _threads.emplace_back([i, this] (std::stop_token stop_token) { thread_func(stop_token, local_id{i + 1}); });
+        _threads.emplace_back([i, this](std::stop_token stop_token) { thread_func(stop_token, local_id{i + 1}); });
     }
 }
 
 dispatch_pool::~dispatch_pool() = default;
 
-void dispatch_pool::dispatch(int count, dispatch_func function)
-{
+void dispatch_pool::dispatch(int count, dispatch_func function) {
     std::scoped_lock lk(_dispatch_lock);
     std::unique_lock lk2(_lock);
 
@@ -43,9 +41,8 @@ void dispatch_pool::dispatch(int count, dispatch_func function)
     _function = {};
 }
 
-void dispatch_pool::thread_func(std::stop_token const &stop_token, local_id id)
-{
-    int const thread_count = size();
+void dispatch_pool::thread_func(const std::stop_token& stop_token, local_id id) {
+    const int thread_count = size();
 
     std::unique_lock lk(_lock);
 
@@ -54,12 +51,11 @@ void dispatch_pool::thread_func(std::stop_token const &stop_token, local_id id)
     }
 }
 
-void dispatch_pool::execute_batch(std::unique_lock<std::mutex> &lk, local_id id, int thread_count)
-{
+void dispatch_pool::execute_batch(std::unique_lock<std::mutex>& lk, local_id id, int thread_count) {
     // Determine how much work to take
-    global_id const batch_size = (_target_work + thread_count - 1) / thread_count;
-    global_id const start = _available_work;
-    global_id const end = std::min(start + batch_size, _target_work);
+    const global_id batch_size = (_target_work + thread_count - 1) / thread_count;
+    const global_id start = _available_work;
+    const global_id end = std::min(start + batch_size, _target_work);
 
     // Take that much work
     _available_work = end;

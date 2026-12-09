@@ -24,19 +24,18 @@ class TemporaryItem;
 /**
  * Provides a class that can contain active TemporaryItems on a desktop.
  */
-class TemporaryItemList final
-{
+class TemporaryItemList final {
 public:
     TemporaryItemList() = default;
-    TemporaryItemList(TemporaryItemList const &) = delete;
-    TemporaryItemList &operator=(TemporaryItemList const &) = delete;
+    TemporaryItemList(const TemporaryItemList&) = delete;
+    TemporaryItemList& operator = (const TemporaryItemList&) = delete;
     ~TemporaryItemList();
 
-    TemporaryItem* add_item(CanvasItem *item, int lifetime_msecs);
-    void           delete_item(TemporaryItem *tempitem);
+    TemporaryItem* add_item(CanvasItem* item, int lifetime_msecs);
+    void delete_item(TemporaryItem* tempitem);
 
 protected:
-    std::list<TemporaryItem *> itemlist; ///< List of temp items.
+    std::list<TemporaryItem*> itemlist; ///< List of temp items.
 };
 
 } // namespace Display

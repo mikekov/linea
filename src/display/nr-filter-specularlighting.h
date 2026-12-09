@@ -14,8 +14,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "display/nr-light-types.h"
 #include "display/nr-filter-primitive.h"
+#include "display/nr-light-types.h"
 
 class SPFeDistantLight;
 class SPFePointLight;
@@ -26,18 +26,16 @@ namespace Filters {
 
 class FilterSlot;
 
-class FilterSpecularLighting : public FilterPrimitive
-{
+class FilterSpecularLighting : public FilterPrimitive {
 public:
     FilterSpecularLighting();
     ~FilterSpecularLighting() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
-    union
-    {
+    union {
         DistantLightData distant;
         PointLightData point;
         SpotLightData spot;

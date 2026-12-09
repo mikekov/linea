@@ -10,16 +10,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h>
-
 #include "display/nr-3dutils.h"
+
 #include <cmath>
-#include <2geom/point.h>
+#include <glib.h>
 #include <2geom/affine.h>
+#include <2geom/point.h>
 
 namespace NR {
 
-void convert_coord(gdouble &x, gdouble &y, gdouble &z, Geom::Affine const &trans) {
+void convert_coord(gdouble& x, gdouble& y, gdouble& z, const Geom::Affine& trans) {
     Geom::Point p = Geom::Point(x, y);
     p *= trans;
     x = p[Geom::X];
@@ -27,29 +27,27 @@ void convert_coord(gdouble &x, gdouble &y, gdouble &z, Geom::Affine const &trans
     z *= trans[0];
 }
 
-gdouble norm(const Fvector &v) {
-    return sqrt(v[X_3D]*v[X_3D] + v[Y_3D]*v[Y_3D] + v[Z_3D]*v[Z_3D]);
+gdouble norm(const Fvector& v) {
+    return sqrt(v[X_3D] * v[X_3D] + v[Y_3D] * v[Y_3D] + v[Z_3D] * v[Z_3D]);
 }
 
-void normalize_vector(Fvector &v) {
+void normalize_vector(Fvector& v) {
     gdouble nv = norm(v);
-    //TODO test nv == 0
+    // TODO test nv == 0
     for (int j = 0; j < 3; j++) {
         v[j] /= nv;
     }
 }
 
-gdouble scalar_product(const Fvector &a, const Fvector &b) {
-    return  a[X_3D] * b[X_3D] +
-            a[Y_3D] * b[Y_3D] +
-            a[Z_3D] * b[Z_3D];
+gdouble scalar_product(const Fvector& a, const Fvector& b) {
+    return a[X_3D] * b[X_3D] + a[Y_3D] * b[Y_3D] + a[Z_3D] * b[Z_3D];
 }
 
-void normalized_sum(Fvector &r, const Fvector &a, const Fvector &b) {
+void normalized_sum(Fvector& r, const Fvector& a, const Fvector& b) {
     r[X_3D] = a[X_3D] + b[X_3D];
     r[Y_3D] = a[Y_3D] + b[Y_3D];
     r[Z_3D] = a[Z_3D] + b[Z_3D];
     normalize_vector(r);
 }
 
-}/* namespace NR */
+} /* namespace NR */

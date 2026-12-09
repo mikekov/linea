@@ -10,26 +10,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "drawing-shape.h"
+
 #include <glibmm.h>
 #include <2geom/curves.h>
-#include <2geom/pathvector.h>
 #include <2geom/path-sink.h>
+#include <2geom/pathvector.h>
 #include <2geom/svg-path-parser.h>
 
-#include "style.h"
-
-#include "drawing.h"
-#include "drawing-context.h"
-#include "drawing-shape.h"
 #include "control/canvas-item-drawing.h"
-
+#include "drawing-context.h"
+#include "drawing.h"
 #include "helper/geom.h"
-
+#include "style.h"
 #include "ui/widget/canvas.h" // Canvas area
 
 namespace Inkscape {
 
-DrawingShape::DrawingShape(Drawing &drawing)
+DrawingShape::DrawingShape(Drawing& drawing)
     : DrawingItem(drawing)
     , style_vector_effect_stroke(false)
     , style_stroke_extensions_hairline(false)
@@ -37,21 +35,17 @@ DrawingShape::DrawingShape(Drawing &drawing)
     , style_fill_rule(SP_WIND_RULE_EVENODD)
     , style_opacity(SP_SCALE24_MAX)
     , _last_pick(nullptr)
-    , _repick_after(0)
-{
-}
+    , _repick_after(0) {}
 
-void DrawingShape::setPath(std::shared_ptr<Geom::PathVector const> curve)
-{
-    defer([this, curve = std::move(curve)] () mutable {
+void DrawingShape::setPath(std::shared_ptr<const Geom::PathVector> curve) {
+    defer([this, curve = std::move(curve)]() mutable {
         _markForRendering();
         _curve = std::move(curve);
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingShape::setStyle(SPStyle const *style, SPStyle const *context_style)
-{
+void DrawingShape::setStyle(const SPStyle* style, const SPStyle* context_style) {
     DrawingItem::setStyle(style, context_style);
 
     auto vector_effect_stroke = false;
@@ -67,7 +61,7 @@ void DrawingShape::setStyle(SPStyle const *style, SPStyle const *context_style)
         opacity = style->opacity.value;
     }
 
-    defer([=, this, nrstyle = NRStyleData(_style, _context_style)] () mutable {
+    defer([=, this, nrstyle = NRStyleData(_style, _context_style)]() mutable {
         _nrstyle.set(std::move(nrstyle));
         style_vector_effect_stroke = vector_effect_stroke;
         style_stroke_extensions_hairline = stroke_extensions_hairline;
@@ -77,15 +71,14 @@ void DrawingShape::setStyle(SPStyle const *style, SPStyle const *context_style)
     });
 }
 
-void DrawingShape::_setContextPaints(FillStrokePaints const &context_paints)
-{
+void DrawingShape::_setContextPaints(const FillStrokePaints& context_paints) {
     _nrstyle.set(NRStyleData(_style, context_paints));
 }
 
-unsigned DrawingShape::_updateItem(Geom::IntRect const &area, UpdateContext const &ctx, unsigned flags, unsigned reset)
-{
+unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContext& ctx, unsigned flags,
+                                   unsigned reset) {
     // update markers
-    for (auto &c : _children) {
+    for (auto& c : _children) {
         c.update(area, ctx, flags, reset);
     }
 
@@ -94,13 +87,13 @@ unsigned DrawingShape::_updateItem(Geom::IntRect const &area, UpdateContext cons
         _nrstyle.invalidate();
     }
 
-    auto calc_curve_bbox = [&, this] () -> Geom::OptIntRect {
+    auto calc_curve_bbox = [&, this]() -> Geom::OptIntRect {
         if (!_curve) {
             return {};
         }
 
         // changed to "fast" bounds to speed up zoom gesture for complex documents
-        auto rect = bounds_fast_transformed(*_curve, ctx.ctm); //bounds_exact_transformed(*_curve, ctx.ctm);
+        auto rect = bounds_fast_transformed(*_curve, ctx.ctm); // bounds_exact_transformed(*_curve, ctx.ctm);
         if (!rect) {
             return {};
         }
@@ -146,7 +139,7 @@ unsigned DrawingShape::_updateItem(Geom::IntRect const &area, UpdateContext cons
     if (flags & STATE_BBOX) {
         _bbox = calc_curve_bbox();
 
-        for (auto &c : _children) {
+        for (auto& c : _children) {
             _bbox.unionWith(c.bbox());
         }
     }
@@ -154,8 +147,7 @@ unsigned DrawingShape::_updateItem(Geom::IntRect const &area, UpdateContext cons
     return _state | flags;
 }
 
-void DrawingShape::_renderFill(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area) const
-{
+void DrawingShape::_renderFill(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area) const {
     Inkscape::DrawingContext::Save save(dc);
     dc.transform(_ctm);
 
@@ -169,8 +161,8 @@ void DrawingShape::_renderFill(DrawingContext &dc, RenderContext &rc, Geom::IntR
     }
 }
 
-void DrawingShape::_renderStroke(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags) const
-{
+void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area,
+                                 unsigned flags) const {
     Inkscape::DrawingContext::Save save(dc);
     dc.transform(_ctm);
 
@@ -204,16 +196,16 @@ void DrawingShape::_renderStroke(DrawingContext &dc, RenderContext &rc, Geom::In
     }
 }
 
-void DrawingShape::_renderMarkers(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags, DrawingItem const *stop_at) const
-{
+void DrawingShape::_renderMarkers(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags,
+                                  const DrawingItem* stop_at) const {
     // marker rendering
-    for (auto &i : _children) {
+    for (auto& i : _children) {
         i.render(dc, rc, area, flags, stop_at);
     }
 }
 
-unsigned DrawingShape::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags, DrawingItem const *stop_at) const
-{
+unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags,
+                                   const DrawingItem* stop_at) const {
     if (!_curve) return RENDER_OK;
 
     auto visible = area & _bbox;
@@ -253,7 +245,7 @@ unsigned DrawingShape::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
             // update fill and stroke paints.
             // this cannot be done during nr_arena_shape_update, because we need a Cairo context
             // to render svg:pattern
-            auto has_fill   = _nrstyle.prepareFill(dc, rc, *visible, _item_bbox, _fill_pattern);
+            auto has_fill = _nrstyle.prepareFill(dc, rc, *visible, _item_bbox, _fill_pattern);
             auto has_stroke = _nrstyle.prepareStroke(dc, rc, *visible, _item_bbox, _stroke_pattern);
             if (!_nrstyle.data.hairline && _nrstyle.data.stroke_width == 0) {
                 has_stroke.reset();
@@ -290,11 +282,10 @@ unsigned DrawingShape::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
         }
         _renderMarkers(dc, rc, area, flags, stop_at);
         return RENDER_OK;
-
     }
 
     // Handle different paint orders
-    for (auto &i : _nrstyle.data.paint_order_layer) {
+    for (auto& i : _nrstyle.data.paint_order_layer) {
         switch (i) {
             case NRStyleData::PAINT_ORDER_FILL:
                 _renderFill(dc, rc, *visible);
@@ -314,8 +305,7 @@ unsigned DrawingShape::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
     return RENDER_OK;
 }
 
-void DrawingShape::_clipItem(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &/*area*/) const
-{
+void DrawingShape::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& /*area*/) const {
     if (!_curve) return;
 
     Inkscape::DrawingContext::Save save(dc);
@@ -329,10 +319,9 @@ void DrawingShape::_clipItem(DrawingContext &dc, RenderContext &rc, Geom::IntRec
     dc.fill();
 }
 
-DrawingItem *DrawingShape::_pickItem(Geom::Point const &p, double delta, Geom::OptIntRect const &area_world, unsigned flags)
-{
-    if (_repick_after > 0)
-        --_repick_after;
+DrawingItem* DrawingShape::_pickItem(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world,
+                                     unsigned flags) {
+    if (_repick_after > 0) --_repick_after;
 
     if (_repick_after > 0) { // we are a slow, huge path
         return _last_pick;   // skip this pick, returning what was returned last time
@@ -355,7 +344,8 @@ DrawingItem *DrawingShape::_pickItem(Geom::Point const &p, double delta, Geom::O
                    // this overrides display mode and stroke style considerations
     } else if (outline) {
         width = 0.5; // in outline mode, everything is stroked with the same 0.5px line width
-    } else if (_nrstyle.data.stroke.type != NRStyleData::PaintType::NONE && (_nrstyle.data.stroke.opacity > 1e-3 || _drawing.selectZeroOpacity())) {
+    } else if (_nrstyle.data.stroke.type != NRStyleData::PaintType::NONE &&
+               (_nrstyle.data.stroke.opacity > 1e-3 || _drawing.selectZeroOpacity())) {
         auto stroke_width = _nrstyle.data.hairline ? 1 : _nrstyle.data.stroke_width;
         // for normal picking calculate the distance corresponding top the stroke width
         float scale = max_expansion(_ctm);
@@ -366,21 +356,24 @@ DrawingItem *DrawingShape::_pickItem(Geom::Point const &p, double delta, Geom::O
 
     double dist = Geom::infinity();
     int wind = 0;
-    bool needfill = pick_as_clip || (_nrstyle.data.fill.type != NRStyleData::PaintType::NONE && (_nrstyle.data.fill.opacity > 1e-3  || _drawing.selectZeroOpacity()) && !outline);
+    bool needfill = pick_as_clip || (_nrstyle.data.fill.type != NRStyleData::PaintType::NONE &&
+                                     (_nrstyle.data.fill.opacity > 1e-3 || _drawing.selectZeroOpacity()) && !outline);
     bool wind_evenodd = (pick_as_clip ? style_clip_rule : style_fill_rule) == SP_WIND_RULE_EVENODD;
 
     // actual shape picking
     if (area_world) {
         Geom::Rect viewbox = *area_world;
-        viewbox.expandBy (width);
-        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill? &wind : nullptr, &dist, 0.5 * _drawing.canvasScale(), &viewbox);
+        viewbox.expandBy(width);
+        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill ? &wind : nullptr, &dist,
+                                              0.5 * _drawing.canvasScale(), &viewbox);
     } else {
-        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill? &wind : nullptr, &dist, 0.5, nullptr);
+        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill ? &wind : nullptr, &dist, 0.5,
+                                              nullptr);
     }
 
     gint64 tfinish = g_get_monotonic_time();
     gint64 this_pick = tfinish - tstart;
-    //g_print ("pick time %lu\n", this_pick);
+    // g_print ("pick time %lu\n", this_pick);
     if (this_pick > 10000) { // slow picking, remember to skip several new picks
         _repick_after = this_pick / 5000;
     }
@@ -410,8 +403,8 @@ DrawingItem *DrawingShape::_pickItem(Geom::Point const &p, double delta, Geom::O
     }
 
     // if not picked on the shape itself, try its markers
-    for (auto &i : _children) {
-        DrawingItem *ret = i.pick(p, delta, area_world, flags & ~PICK_STICKY);
+    for (auto& i : _children) {
+        DrawingItem* ret = i.pick(p, delta, area_world, flags & ~PICK_STICKY);
         if (ret) {
             _last_pick = this;
             return this;

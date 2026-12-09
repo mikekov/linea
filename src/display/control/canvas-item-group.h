@@ -20,37 +20,36 @@
 
 namespace Inkscape {
 
-class CanvasItemGroup final : public CanvasItem
-{
+class CanvasItemGroup final : public CanvasItem {
 public:
-    CanvasItemGroup(CanvasItemGroup *group);
-    CanvasItemGroup(CanvasItemContext *context);
+    CanvasItemGroup(CanvasItemGroup* group);
+    CanvasItemGroup(CanvasItemContext* context);
 
     // Geometry
-    void visit_page_rects(std::function<void(Geom::Rect const &)> const &) const override;
+    void visit_page_rects(const std::function<void(const Geom::Rect&)>&) const override;
 
     // Selection
-    CanvasItem *pick_item(Geom::Point const &p);
+    CanvasItem* pick_item(const Geom::Point& p);
 
 protected:
-    friend class CanvasItem; // access to items
+    friend class CanvasItem;        // access to items
     friend class CanvasItemContext; // access to destructor
 
     ~CanvasItemGroup() override;
 
     void _update(bool propagate) override;
     void _mark_net_invisible() override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
     void _invalidate_ctrl_handles() override;
 
     /**
      * Type for linked list storing CanvasItems.
      * Used to speed deletion when a group contains a large number of items (as in nodes for a complex path).
      */
-    using CanvasItemList = boost::intrusive::list<
-        Inkscape::CanvasItem,
-        boost::intrusive::member_hook<Inkscape::CanvasItem, boost::intrusive::list_member_hook<>,
-                                      &Inkscape::CanvasItem::member_hook>>;
+    using CanvasItemList =
+        boost::intrusive::list<Inkscape::CanvasItem,
+                               boost::intrusive::member_hook<Inkscape::CanvasItem, boost::intrusive::list_member_hook<>,
+                                                             &Inkscape::CanvasItem::member_hook>>;
 
     CanvasItemList items;
 };

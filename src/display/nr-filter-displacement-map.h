@@ -13,20 +13,19 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "object/filters/displacementmap.h"
 #include "display/nr-filter-primitive.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
+#include "object/filters/displacementmap.h"
 
 namespace Inkscape {
 namespace Filters {
 
-class FilterDisplacementMap : public FilterPrimitive
-{
+class FilterDisplacementMap : public FilterPrimitive {
 public:
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     void set_input(int slot) override;
     void set_input(int input, int slot) override;

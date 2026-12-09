@@ -32,13 +32,12 @@
 namespace Inkscape {
 namespace Filters {
 
-class FilterSkeleton : public FilterPrimitive
-{
+class FilterSkeleton : public FilterPrimitive {
 public:
     FilterSkeleton();
     ~FilterSkeleton() override;
 
-    void render_cairo(FilterSlot &slot) const override;
+    void render_cairo(FilterSlot& slot) const override;
 };
 
 } // namespace Filters

@@ -13,15 +13,14 @@
 #define SEEN_NR_FILTER_PRIMITIVE_H
 
 #include <memory>
+#include <glibmm/ustring.h>
 #include <2geom/forward.h>
 #include <2geom/rect.h>
 
-#include <glibmm/ustring.h>
-
 #include "display/cairo-utils.h" // Interpolation enums
 #include "display/nr-filter-types.h"
-#include "svg/svg-length.h"
 #include "style-enums.h"
+#include "svg/svg-length.h"
 
 class SPStyle;
 
@@ -31,15 +30,14 @@ namespace Filters {
 class FilterSlot;
 class FilterUnits;
 
-class FilterPrimitive
-{
+class FilterPrimitive {
 public:
     FilterPrimitive();
     virtual ~FilterPrimitive();
 
     virtual void update() {}
-    virtual void render_cairo(FilterSlot &slot) const;
-    virtual void area_enlarge(Geom::IntRect &area, Geom::Affine const &m) const {}
+    virtual void render_cairo(FilterSlot& slot) const;
+    virtual void area_enlarge(Geom::IntRect& area, const Geom::Affine& m) const {}
 
     /**
      * Sets the input slot number 'slot' to be used as input in rendering
@@ -75,10 +73,9 @@ public:
 
     // returns cache score factor, reflecting the cost of rendering this filter
     // this should return how many times slower this primitive is that normal rendering
-    virtual double complexity(Geom::Affine const &/*ctm*/) const { return 1.0; }
+    virtual double complexity(const Geom::Affine& /*ctm*/) const { return 1.0; }
 
-    virtual bool uses_background() const
-    {
+    virtual bool uses_background() const {
         return _input == NR_FILTER_BACKGROUNDIMAGE || _input == NR_FILTER_BACKGROUNDALPHA;
     }
 
@@ -87,17 +84,16 @@ public:
      * (length._set == false) WILL change the parameter as it is
      * important to know if a parameter is unset.
      */
-    void set_x(SVGLength const &length);
-    void set_y(SVGLength const &length);
-    void set_width(SVGLength const &length);
-    void set_height(SVGLength const &length);
-    void set_subregion(SVGLength const &x, SVGLength const &y,
-                       SVGLength const &width, SVGLength const &height);
+    void set_x(const SVGLength& length);
+    void set_y(const SVGLength& length);
+    void set_width(const SVGLength& length);
+    void set_height(const SVGLength& length);
+    void set_subregion(const SVGLength& x, const SVGLength& y, const SVGLength& width, const SVGLength& height);
 
     /**
      * Returns the filter primitive area in user coordinate system.
      */
-    Geom::Rect filter_primitive_area(FilterUnits const &units) const;
+    Geom::Rect filter_primitive_area(const FilterUnits& units) const;
 
     /**
      *Indicate whether the filter primitive can handle the given affine.
@@ -113,12 +109,12 @@ public:
      * and a translation. When all primitives of the filter return true, the rendering is
      * performed in display coordinate space and no intermediate surface is used.
      */
-    virtual bool can_handle_affine(Geom::Affine const &) const { return false; }
+    virtual bool can_handle_affine(const Geom::Affine&) const { return false; }
 
     /**
      * Sets style for access to properties used by filter primitives.
      */
-    void setStyle(SPStyle const *style);
+    void setStyle(const SPStyle* style);
 
     // Useful for debugging
     virtual Glib::ustring name() const { return "No name"; }

@@ -22,8 +22,7 @@ namespace {
  * due to the Windows-specific deadlock on exit described in
  * https://gitlab.com/inkscape/inkscape/-/issues/6003.
  */
-struct DispatchPoolHolder : Util::EnableSingleton<DispatchPoolHolder>
-{
+struct DispatchPoolHolder : Util::EnableSingleton<DispatchPoolHolder> {
     std::shared_ptr<dispatch_pool> g_dispatch_pool;
 };
 
@@ -33,16 +32,14 @@ std::atomic<int> g_num_dispatch_threads = 4;
 
 } // namespace
 
-void set_num_dispatch_threads(int num_dispatch_threads)
-{
+void set_num_dispatch_threads(int num_dispatch_threads) {
     g_num_dispatch_threads.store(num_dispatch_threads, std::memory_order_relaxed);
 }
 
-std::shared_ptr<dispatch_pool> get_global_dispatch_pool()
-{
-    int const num_threads = g_num_dispatch_threads.load(std::memory_order_relaxed);
+std::shared_ptr<dispatch_pool> get_global_dispatch_pool() {
+    const int num_threads = g_num_dispatch_threads.load(std::memory_order_relaxed);
 
-    auto &g_dispatch_pool = DispatchPoolHolder::get().g_dispatch_pool;
+    auto& g_dispatch_pool = DispatchPoolHolder::get().g_dispatch_pool;
 
     std::scoped_lock lk(g_dispatch_lock);
 

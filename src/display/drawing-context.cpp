@@ -11,8 +11,9 @@
  */
 
 #include "display/drawing-context.h"
-#include "display/drawing-surface.h"
+
 #include "display/cairo-utils.h"
+#include "display/drawing-surface.h"
 
 namespace Inkscape {
 
@@ -25,21 +26,17 @@ using Geom::Y;
  */
 
 DrawingContext::Save::Save()
-    : _dc(nullptr)
-{}
-DrawingContext::Save::Save(DrawingContext &dc)
-    : _dc(&dc)
-{
+    : _dc(nullptr) {}
+DrawingContext::Save::Save(DrawingContext& dc)
+    : _dc(&dc) {
     _dc->save();
 }
-DrawingContext::Save::~Save()
-{
+DrawingContext::Save::~Save() {
     if (_dc) {
         _dc->restore();
     }
 }
-void DrawingContext::Save::save(DrawingContext &dc)
-{
+void DrawingContext::Save::save(DrawingContext& dc) {
     if (_dc) {
         // TODO: it might be better to treat this occurrence as a bug
         _dc->restore();
@@ -59,12 +56,11 @@ void DrawingContext::Save::save(DrawingContext &dc)
  */
 
 // Uses existing Cairo surface
-DrawingContext::DrawingContext(cairo_t *ct, Geom::Point const &origin)
+DrawingContext::DrawingContext(cairo_t* ct, const Geom::Point& origin)
     : _ct(ct)
     , _surface(new DrawingSurface(cairo_get_group_target(ct), origin))
     , _delete_surface(true)
-    , _restore_context(true)
-{
+    , _restore_context(true) {
     _surface->_has_context = true;
     cairo_reference(_ct);
     cairo_save(_ct);
@@ -72,25 +68,22 @@ DrawingContext::DrawingContext(cairo_t *ct, Geom::Point const &origin)
 }
 
 // Uses existing Cairo surface
-DrawingContext::DrawingContext(cairo_surface_t *surface, Geom::Point const &origin)
+DrawingContext::DrawingContext(cairo_surface_t* surface, const Geom::Point& origin)
     : _ct(nullptr)
     , _surface(new DrawingSurface(surface, origin))
     , _delete_surface(true)
-    , _restore_context(false)
-{
+    , _restore_context(false) {
     _surface->_has_context = true;
     _ct = _surface->createRawContext();
 }
 
-DrawingContext::DrawingContext(DrawingSurface &s)
+DrawingContext::DrawingContext(DrawingSurface& s)
     : _ct(s.createRawContext())
     , _surface(&s)
     , _delete_surface(false)
-    , _restore_context(false)
-{}
+    , _restore_context(false) {}
 
-DrawingContext::~DrawingContext()
-{
+DrawingContext::~DrawingContext() {
     if (_restore_context) {
         cairo_restore(_ct);
     }
@@ -101,8 +94,7 @@ DrawingContext::~DrawingContext()
     }
 }
 
-void DrawingContext::arc(Geom::Point const &center, double radius, Geom::AngleInterval const &angle)
-{
+void DrawingContext::arc(const Geom::Point& center, double radius, const Geom::AngleInterval& angle) {
     double from = angle.initialAngle();
     double to = angle.finalAngle();
     if (to > from) {
@@ -113,33 +105,34 @@ void DrawingContext::arc(Geom::Point const &center, double radius, Geom::AngleIn
 }
 
 // Applies transform to Cairo surface
-void DrawingContext::transform(Geom::Affine const &trans) {
+void DrawingContext::transform(const Geom::Affine& trans) {
     ink_cairo_transform(_ct, trans);
 }
 
-void DrawingContext::path(Geom::PathVector const &pv) {
+void DrawingContext::path(const Geom::PathVector& pv) {
     feed_pathvector_to_cairo(_ct, pv);
 }
 
 void DrawingContext::paint(double alpha) {
-    if (alpha == 1.0) cairo_paint(_ct);
-    else cairo_paint_with_alpha(_ct, alpha);
+    if (alpha == 1.0)
+        cairo_paint(_ct);
+    else
+        cairo_paint_with_alpha(_ct, alpha);
 }
 
 void DrawingContext::setHairline() {
     ink_cairo_set_hairline(_ct);
 }
 
-void DrawingContext::setSource(Colors::Color const &color) {
+void DrawingContext::setSource(const Colors::Color& color) {
     ink_cairo_set_source_color(_ct, color);
 }
-void DrawingContext::setSource(DrawingSurface *s) {
+void DrawingContext::setSource(DrawingSurface* s) {
     Geom::Point origin = s->origin();
     cairo_set_source_surface(_ct, s->raw(), origin[X], origin[Y]);
 }
 
-Geom::Rect DrawingContext::targetLogicalBounds() const
-{
+Geom::Rect DrawingContext::targetLogicalBounds() const {
     Geom::Rect ret(_surface->area());
     return ret;
 }

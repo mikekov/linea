@@ -23,16 +23,15 @@
 namespace Inkscape {
 namespace Filters {
 
-class FilterDropShadow : public FilterPrimitive
-{
+class FilterDropShadow : public FilterPrimitive {
 public:
     FilterDropShadow();
     ~FilterDropShadow() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    bool can_handle_affine(Geom::Affine const &) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    bool can_handle_affine(const Geom::Affine&) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     void set_dx(double amount);
     void set_dy(double amount);

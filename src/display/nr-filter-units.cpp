@@ -10,11 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h>
-
 #include "display/nr-filter-units.h"
-#include "object/sp-filter-units.h"
+
+#include <glib.h>
 #include <2geom/transforms.h>
+
+#include "object/sp-filter-units.h"
 
 using Geom::X;
 using Geom::Y;
@@ -22,24 +23,27 @@ using Geom::Y;
 namespace Inkscape {
 namespace Filters {
 
-FilterUnits::FilterUnits() :
-    filterUnits(SP_FILTER_UNITS_OBJECTBOUNDINGBOX),
-    primitiveUnits(SP_FILTER_UNITS_USERSPACEONUSE),
-    resolution_x(-1), resolution_y(-1),
-    paraller_axis(false), automatic_resolution(true)
-{}
+FilterUnits::FilterUnits()
+    : filterUnits(SP_FILTER_UNITS_OBJECTBOUNDINGBOX)
+    , primitiveUnits(SP_FILTER_UNITS_USERSPACEONUSE)
+    , resolution_x(-1)
+    , resolution_y(-1)
+    , paraller_axis(false)
+    , automatic_resolution(true) {}
 
-FilterUnits::FilterUnits(SPFilterUnits const filterUnits, SPFilterUnits const primitiveUnits) :
-    filterUnits(filterUnits), primitiveUnits(primitiveUnits),
-    resolution_x(-1), resolution_y(-1),
-    paraller_axis(false), automatic_resolution(true)
-{}
+FilterUnits::FilterUnits(const SPFilterUnits filterUnits, const SPFilterUnits primitiveUnits)
+    : filterUnits(filterUnits)
+    , primitiveUnits(primitiveUnits)
+    , resolution_x(-1)
+    , resolution_y(-1)
+    , paraller_axis(false)
+    , automatic_resolution(true) {}
 
-void FilterUnits::set_ctm(Geom::Affine const &ctm) {
+void FilterUnits::set_ctm(const Geom::Affine& ctm) {
     this->ctm = ctm;
 }
 
-void FilterUnits::set_resolution(double const x_res, double const y_res) {
+void FilterUnits::set_resolution(const double x_res, const double y_res) {
     g_assert(x_res > 0);
     g_assert(y_res > 0);
 
@@ -47,19 +51,19 @@ void FilterUnits::set_resolution(double const x_res, double const y_res) {
     resolution_y = y_res;
 }
 
-void FilterUnits::set_item_bbox(Geom::OptRect const &bbox) {
+void FilterUnits::set_item_bbox(const Geom::OptRect& bbox) {
     item_bbox = bbox;
 }
 
-void FilterUnits::set_filter_area(Geom::OptRect const &area) {
+void FilterUnits::set_filter_area(const Geom::OptRect& area) {
     filter_area = area;
 }
 
-void FilterUnits::set_paraller(bool const paraller) {
+void FilterUnits::set_paraller(const bool paraller) {
     paraller_axis = paraller;
 }
 
-void FilterUnits::set_automatic_resolution(bool const automatic) {
+void FilterUnits::set_automatic_resolution(const bool automatic) {
     automatic_resolution = automatic;
 }
 
@@ -83,8 +87,7 @@ Geom::Affine FilterUnits::get_matrix_user2pb() const {
 }
 
 Geom::Affine FilterUnits::get_matrix_units2pb(SPFilterUnits units) const {
-    if ( item_bbox && (units == SP_FILTER_UNITS_OBJECTBOUNDINGBOX) ) {
-
+    if (item_bbox && (units == SP_FILTER_UNITS_OBJECTBOUNDINGBOX)) {
         Geom::Affine u2pb = get_matrix_user2pb();
 
         /* TODO: make sure that user coordinate system (0,0) is in correct
@@ -129,10 +132,8 @@ Geom::Affine FilterUnits::get_matrix_user2units(SPFilterUnits units) const {
         Geom::Point max(item_bbox->max());
         double scale_x = 1.0 / (max[X] - min[X]);
         double scale_y = 1.0 / (max[Y] - min[Y]);
-        //return Geom::Translate(min) * Geom::Scale(scale_x,scale_y); ?
-        return Geom::Affine(scale_x, 0,
-                            0, scale_y,
-                            min[X] * scale_x, min[Y] * scale_y);
+        // return Geom::Translate(min) * Geom::Scale(scale_x,scale_y); ?
+        return Geom::Affine(scale_x, 0, 0, scale_y, min[X] * scale_x, min[Y] * scale_y);
     } else if (units == SP_FILTER_UNITS_USERSPACEONUSE) {
         return Geom::identity();
     } else {
@@ -158,7 +159,7 @@ Geom::IntRect FilterUnits::get_pixblock_filterarea_paraller() const {
     return ir;
 }
 
-FilterUnits& FilterUnits::operator=(FilterUnits const &other) = default;
+FilterUnits& FilterUnits::operator = (const FilterUnits& other) = default;
 
 } /* namespace Filters */
 } /* namespace Inkscape */

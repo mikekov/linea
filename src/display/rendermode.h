@@ -18,21 +18,9 @@
 
 namespace Inkscape {
 
-enum class RenderMode {
-    NORMAL,
-    OUTLINE,
-    NO_FILTERS,
-    VISIBLE_HAIRLINES,
-    OUTLINE_OVERLAY,
-    size
-};
+enum class RenderMode { NORMAL, OUTLINE, NO_FILTERS, VISIBLE_HAIRLINES, OUTLINE_OVERLAY, size };
 
-enum class SplitMode {
-    NORMAL,
-    SPLIT,
-    XRAY,
-    size
-};
+enum class SplitMode { NORMAL, SPLIT, XRAY, size };
 
 enum class SplitDirection {
     NONE,
@@ -44,11 +32,7 @@ enum class SplitDirection {
     VERTICAL    // Only used when hovering
 };
 
-enum class ColorMode {
-    NORMAL,
-    GRAYSCALE,
-    PRINT_COLORS_PREVIEW
-};
+enum class ColorMode { NORMAL, GRAYSCALE, PRINT_COLORS_PREVIEW };
 
 } // Namespace Inkscape
 

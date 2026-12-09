@@ -9,20 +9,22 @@
 
 namespace Inkscape {
 
-std::unique_ptr<Inkscape::DrawingPaintServer> create_drawing_paintserver(SPPaintServer *ps)
-{
+std::unique_ptr<Inkscape::DrawingPaintServer> create_drawing_paintserver(SPPaintServer* ps) {
     switch (ps->getPaintType()) {
         case PaintServerType::SOLID_COLOR:
             return std::make_unique<Inkscape::DrawingSolidColor>(ps->getSolidColor());
             break;
         case PaintServerType::LINEAR_GRADIENT:
-            return std::make_unique<Inkscape::DrawingLinearGradient>(ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
+            return std::make_unique<Inkscape::DrawingLinearGradient>(
+                ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
             break;
         case PaintServerType::RADIAL_GRADIENT:
-            return std::make_unique<Inkscape::DrawingRadialGradient>(ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
+            return std::make_unique<Inkscape::DrawingRadialGradient>(
+                ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
             break;
         case PaintServerType::MESH_GRADIENT:
-            return std::make_unique<Inkscape::DrawingMeshGradient>(ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientMesh());
+            return std::make_unique<Inkscape::DrawingMeshGradient>(ps->getSpread(), ps->getUnits(),
+                                                                   ps->getGradientTransform(), ps->getGradientMesh());
             break;
     }
     return {};
@@ -33,13 +35,11 @@ DrawingPaintServer::~DrawingPaintServer() = default;
 DrawingSolidColor::DrawingSolidColor(Colors::Color color)
     : color(std::move(color)) {}
 
-cairo_pattern_t *DrawingSolidColor::create_pattern(cairo_t *, Geom::OptRect const &, double opacity) const
-{
+cairo_pattern_t* DrawingSolidColor::create_pattern(cairo_t*, const Geom::OptRect&, double opacity) const {
     return ink_cairo_pattern_create(color.withOpacity(opacity));
 }
 
-void DrawingGradient::common_setup(cairo_pattern_t *pat, Geom::OptRect const &bbox, double opacity) const
-{
+void DrawingGradient::common_setup(cairo_pattern_t* pat, const Geom::OptRect& bbox, double opacity) const {
     // set spread type
     switch (spread) {
         case SP_GRADIENT_SPREAD_REFLECT:
@@ -63,14 +63,13 @@ void DrawingGradient::common_setup(cairo_pattern_t *pat, Geom::OptRect const &bb
     ink_cairo_pattern_set_matrix(pat, gs2user.inverse());
 }
 
-cairo_pattern_t *DrawingLinearGradient::create_pattern(cairo_t *, Geom::OptRect const &bbox, double opacity) const
-{
+cairo_pattern_t* DrawingLinearGradient::create_pattern(cairo_t*, const Geom::OptRect& bbox, double opacity) const {
     auto pat = cairo_pattern_create_linear(x1, y1, x2, y2);
 
     common_setup(pat, bbox, opacity);
 
     // add stops
-    for (auto &stop : stops) {
+    for (auto& stop : stops) {
         // multiply stop opacity by paint opacity
         if (stop.color.has_value()) {
             ink_cairo_pattern_add_color_stop(pat, stop.offset, stop.color->withOpacity(opacity));
@@ -80,8 +79,7 @@ cairo_pattern_t *DrawingLinearGradient::create_pattern(cairo_t *, Geom::OptRect 
     return pat;
 }
 
-cairo_pattern_t *DrawingRadialGradient::create_pattern(cairo_t *ct, Geom::OptRect const &bbox, double opacity) const
-{
+cairo_pattern_t* DrawingRadialGradient::create_pattern(cairo_t* ct, const Geom::OptRect& bbox, double opacity) const {
     Geom::Point focus(fx, fy);
     Geom::Point center(cx, cy);
 
@@ -125,12 +123,13 @@ cairo_pattern_t *DrawingRadialGradient::create_pattern(cairo_t *ct, Geom::OptRec
         scale *= 1.0 - 2.0 * tolerance / dl;
     }
 
-    auto pat = cairo_pattern_create_radial(scale * d.x() + center.x(), scale * d.y() + center.y(), focusr, center.x(), center.y(), radius);
+    auto pat = cairo_pattern_create_radial(scale * d.x() + center.x(), scale * d.y() + center.y(), focusr, center.x(),
+                                           center.y(), radius);
 
     common_setup(pat, bbox, opacity);
 
     // add stops
-    for (auto &stop : stops) {
+    for (auto& stop : stops) {
         // multiply stop opacity by paint opacity
         if (stop.color.has_value()) {
             ink_cairo_pattern_add_color_stop(pat, stop.offset, *stop.color, opacity);
@@ -140,36 +139,35 @@ cairo_pattern_t *DrawingRadialGradient::create_pattern(cairo_t *ct, Geom::OptRec
     return pat;
 }
 
-cairo_pattern_t *DrawingMeshGradient::create_pattern(cairo_t *, Geom::OptRect const &bbox, double opacity) const
-{
+cairo_pattern_t* DrawingMeshGradient::create_pattern(cairo_t*, const Geom::OptRect& bbox, double opacity) const {
 #ifdef MESH_DEBUG
     std::cout << "sp_meshgradient_create_pattern: " << bbox << " " << opacity << std::endl;
 #endif
 
     auto pat = cairo_pattern_create_mesh();
 
-    for (auto &row : patchdata) {
-        for (auto &data : row) {
+    for (auto& row : patchdata) {
+        for (auto& data : row) {
             cairo_mesh_pattern_begin_patch(pat);
             cairo_mesh_pattern_move_to(pat, data.points[0][0].x(), data.points[0][0].y());
 
             for (int k = 0; k < 4; k++) {
                 switch (data.pathtype[k]) {
-                case 'l':
-                case 'L':
-                case 'z':
-                case 'Z':
-                    cairo_mesh_pattern_line_to(pat, data.points[k][3].x(), data.points[k][3].y());
-                    break;
-                case 'c':
-                case 'C':
-                    cairo_mesh_pattern_curve_to(pat, data.points[k][1].x(), data.points[k][1].y(),
-                            data.points[k][2].x(), data.points[k][2].y(),
-                            data.points[k][3].x(), data.points[k][3].y());
-                    break;
-                default:
-                    // Shouldn't happen
-                    std::cerr << "sp_mesh_create_pattern: path error" << std::endl;
+                    case 'l':
+                    case 'L':
+                    case 'z':
+                    case 'Z':
+                        cairo_mesh_pattern_line_to(pat, data.points[k][3].x(), data.points[k][3].y());
+                        break;
+                    case 'c':
+                    case 'C':
+                        cairo_mesh_pattern_curve_to(pat, data.points[k][1].x(), data.points[k][1].y(),
+                                                    data.points[k][2].x(), data.points[k][2].y(), data.points[k][3].x(),
+                                                    data.points[k][3].y());
+                        break;
+                    default:
+                        // Shouldn't happen
+                        std::cerr << "sp_mesh_create_pattern: path error" << std::endl;
                 }
 
                 if (data.tensorIsSet[k]) {
@@ -181,7 +179,7 @@ cairo_pattern_t *DrawingMeshGradient::create_pattern(cairo_t *, Geom::OptRect co
                     ink_cairo_mesh_pattern_set_corner_color(pat, k, data.color[k]->withOpacity(opacity));
                 } else {
                     std::cerr << "Bad mesh color at pos " << k << "\n";
-                    static auto const black = *Colors::Color::parse("black");
+                    static const auto black = *Colors::Color::parse("black");
                     ink_cairo_mesh_pattern_set_corner_color(pat, k, black.withOpacity(opacity));
                 }
             }

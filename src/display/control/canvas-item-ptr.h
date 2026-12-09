@@ -9,14 +9,14 @@
 #include <memory>
 #include <type_traits>
 
-namespace Inkscape { class CanvasItem; }
+namespace Inkscape {
+class CanvasItem;
+}
 
 /// Deleter object which calls the unlink() method of CanvasItem.
-struct CanvasItemUnlinkDeleter
-{
+struct CanvasItemUnlinkDeleter {
     template <typename T>
-    void operator()(T *t)
-    {
+    void operator () (T* t) {
         static_assert(std::is_base_of_v<Inkscape::CanvasItem, T>);
         t->unlink();
     }
@@ -28,8 +28,7 @@ using CanvasItemPtr = std::unique_ptr<T, CanvasItemUnlinkDeleter>;
 
 /// Convienence function to create a CanvasItemPtr, like std::make_unique.
 template <typename T, typename... Args>
-auto make_canvasitem(Args&&... args)
-{
+auto make_canvasitem(Args&&... args) {
     return CanvasItemPtr<T>(new T(std::forward<Args>(args)...));
 };
 

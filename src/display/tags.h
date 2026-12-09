@@ -10,6 +10,8 @@
 
 #include "util/cast.h"
 
+// clang-format off
+
 // Class hierarchy structure
 
 #define DRAWINGITEM_HIERARCHY_DATA(X)\
@@ -53,5 +55,7 @@ DRAWINGITEM_HIERARCHY_DATA(X)
 #undef X
 
 #undef DRAWINGITEM_HIERARCHY_DATA
+
+// clang-format on
 
 #endif // INKSCAPE_DRAWINGITEM_TAGS_H

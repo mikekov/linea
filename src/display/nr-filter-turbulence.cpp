@@ -18,19 +18,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "display/cairo-templates.h"
-#include "display/cairo-utils.h"
-#include "display/nr-filter.h"
 #include "display/nr-filter-turbulence.h"
-#include "display/nr-filter-units.h"
-#include "display/nr-filter-utils.h"
+
 #include <cmath>
 
-namespace Inkscape {
-namespace Filters{
+#include "display/cairo-templates.h"
+#include "display/cairo-utils.h"
+#include "display/nr-filter-units.h"
+#include "display/nr-filter-utils.h"
+#include "display/nr-filter.h"
 
-class TurbulenceGenerator
-{
+namespace Inkscape {
+namespace Filters {
+
+class TurbulenceGenerator {
 public:
     TurbulenceGenerator()
         : _tile()
@@ -47,8 +48,7 @@ public:
         , _inited(false)
         , _fractalnoise(false) {}
 
-    void init(long seed, Geom::Rect const &tile, Geom::Point const &freq, bool stitch, bool fractalnoise, int octaves)
-    {
+    void init(long seed, const Geom::Rect& tile, const Geom::Point& freq, bool stitch, bool fractalnoise, int octaves) {
         // setup random number generator
         _setupSeed(seed);
 
@@ -82,8 +82,7 @@ public:
         }
 
         // fill out the remaining part of the gradient
-        for (i = 0; i < BSize + 2; ++i)
-        {
+        for (i = 0; i < BSize + 2; ++i) {
             _latticeSelector[BSize + i] = _latticeSelector[i];
 
             for (int k = 0; k < 4; ++k) {
@@ -117,8 +116,7 @@ public:
     }
 
     G_GNUC_PURE
-    guint32 turbulencePixel(Geom::Point const &p) const
-    {
+    guint32 turbulencePixel(const Geom::Point& p) const {
         int wrapx = _wrapx, wrapy = _wrapy, wrapw = _wrapw, wraph = _wraph;
 
         double pixel[4];
@@ -126,11 +124,10 @@ public:
         double y = p[Geom::Y] * _baseFreq[Geom::Y];
         double ratio = 1.0;
 
-        for (double & k : pixel)
+        for (double& k : pixel)
             k = 0.0;
 
-        for (int octave = 0; octave < _octaves; ++octave)
-        {
+        for (int octave = 0; octave < _octaves; ++octave) {
             double tx = x + PerlinOffset;
             double bx = floor(tx);
             double rx0 = tx - bx, rx1 = rx0 - 1.0;
@@ -165,14 +162,12 @@ public:
             double result[4];
             // channel numbering: R=0, G=1, B=2, A=3
             for (int k = 0; k < 4; ++k) {
-                double const *qxa = _gradient[b00][k];
-                double const *qxb = _gradient[b10][k];
-                double a = _lerp(sx, rx0 * qxa[0] + ry0 * qxa[1],
-                                     rx1 * qxb[0] + ry0 * qxb[1]);
-                double const *qya = _gradient[b01][k];
-                double const *qyb = _gradient[b11][k];
-                double b = _lerp(sx, rx0 * qya[0] + ry1 * qya[1],
-                                     rx1 * qyb[0] + ry1 * qyb[1]);
+                const double* qxa = _gradient[b00][k];
+                const double* qxb = _gradient[b10][k];
+                double a = _lerp(sx, rx0 * qxa[0] + ry0 * qxa[1], rx1 * qxb[0] + ry0 * qxb[1]);
+                const double* qya = _gradient[b01][k];
+                const double* qyb = _gradient[b11][k];
+                double b = _lerp(sx, rx0 * qya[0] + ry1 * qya[1], rx1 * qyb[0] + ry1 * qyb[1]);
                 result[k] = _lerp(sy, a, b);
             }
 
@@ -188,41 +183,40 @@ public:
             y *= 2;
             ratio *= 2;
 
-            if(_stitchTiles)
-            {
+            if (_stitchTiles) {
                 // Update stitch values. Subtracting PerlinOffset before the multiplication and
                 // adding it afterward simplifies to subtracting it once.
                 wrapw *= 2;
                 wraph *= 2;
-                wrapx = wrapx*2 - PerlinOffset;
-                wrapy = wrapy*2 - PerlinOffset;
+                wrapx = wrapx * 2 - PerlinOffset;
+                wrapy = wrapy * 2 - PerlinOffset;
             }
         }
 
         if (_fractalnoise) {
-            guint32 r = CLAMP_D_TO_U8((pixel[0]*255.0 + 255.0) / 2);
-            guint32 g = CLAMP_D_TO_U8((pixel[1]*255.0 + 255.0) / 2);
-            guint32 b = CLAMP_D_TO_U8((pixel[2]*255.0 + 255.0) / 2);
-            guint32 a = CLAMP_D_TO_U8((pixel[3]*255.0 + 255.0) / 2);
+            guint32 r = CLAMP_D_TO_U8((pixel[0] * 255.0 + 255.0) / 2);
+            guint32 g = CLAMP_D_TO_U8((pixel[1] * 255.0 + 255.0) / 2);
+            guint32 b = CLAMP_D_TO_U8((pixel[2] * 255.0 + 255.0) / 2);
+            guint32 a = CLAMP_D_TO_U8((pixel[3] * 255.0 + 255.0) / 2);
             r = premul_alpha(r, a);
             g = premul_alpha(g, a);
             b = premul_alpha(b, a);
-            ASSEMBLE_ARGB32(pxout, a,r,g,b);
+            ASSEMBLE_ARGB32(pxout, a, r, g, b);
             return pxout;
         } else {
-            guint32 r = CLAMP_D_TO_U8(pixel[0]*255.0);
-            guint32 g = CLAMP_D_TO_U8(pixel[1]*255.0);
-            guint32 b = CLAMP_D_TO_U8(pixel[2]*255.0);
-            guint32 a = CLAMP_D_TO_U8(pixel[3]*255.0);
+            guint32 r = CLAMP_D_TO_U8(pixel[0] * 255.0);
+            guint32 g = CLAMP_D_TO_U8(pixel[1] * 255.0);
+            guint32 b = CLAMP_D_TO_U8(pixel[2] * 255.0);
+            guint32 a = CLAMP_D_TO_U8(pixel[3] * 255.0);
             r = premul_alpha(r, a);
             g = premul_alpha(g, a);
             b = premul_alpha(b, a);
-            ASSEMBLE_ARGB32(pxout, a,r,g,b);
+            ASSEMBLE_ARGB32(pxout, a, r, g, b);
             return pxout;
         }
     }
 
-    //G_GNUC_PURE
+    // G_GNUC_PURE
     /*guint32 turbulencePixel(Geom::Point const &p) const {
         if (!_fractalnoise) {
             guint32 r = CLAMP_D_TO_U8(turbulence(0, p)*255.0);
@@ -251,15 +245,13 @@ public:
     void dirty() { _inited = false; }
 
 private:
-    void _setupSeed(long seed)
-    {
+    void _setupSeed(long seed) {
         _seed = seed;
         if (_seed <= 0) _seed = -(_seed % (RAND_m - 1)) + 1;
         if (_seed > RAND_m - 1) _seed = RAND_m - 1;
     }
 
-    long _random()
-    {
+    long _random() {
         /* Produces results in the range [1, 2**31 - 2].
          * Algorithm is: r = (a * r) mod m
          * where a = 16807 and m = 2**31 - 1 = 2147483647
@@ -271,22 +263,15 @@ private:
         return _seed;
     }
 
-    static inline double _scurve(double t)
-    {
-        return t * t * (3.0 - 2.0 * t);
-    }
+    static inline double _scurve(double t) { return t * t * (3.0 - 2.0 * t); }
 
-    static inline double _lerp(double t, double a, double b)
-    {
-        return a + t * (b - a);
-    }
+    static inline double _lerp(double t, double a, double b) { return a + t * (b - a); }
 
     // random number generator constants
-    static long constexpr
-        RAND_m = 2147483647, // 2**31 - 1
-        RAND_a = 16807, // 7**5; primitive root of m
-        RAND_q = 127773, // m / a
-        RAND_r = 2836; // m % a
+    static long constexpr RAND_m = 2147483647, // 2**31 - 1
+        RAND_a = 16807,                        // 7**5; primitive root of m
+        RAND_q = 127773,                       // m / a
+        RAND_r = 2836;                         // m % a
 
     // other constants
     static int constexpr BSize = 0x100;
@@ -316,74 +301,64 @@ FilterTurbulence::FilterTurbulence()
     , numOctaves(1)
     , seed(0)
     , updated(false)
-    , fTileWidth(10) //guessed
-    , fTileHeight(10) //guessed
-    , fTileX(1) //guessed
-    , fTileY(1) //guessed
-{
-}
+    , fTileWidth(10)  // guessed
+    , fTileHeight(10) // guessed
+    , fTileX(1)       // guessed
+    , fTileY(1)       // guessed
+{}
 
 FilterTurbulence::~FilterTurbulence() = default;
 
-void FilterTurbulence::set_baseFrequency(int axis, double freq)
-{
+void FilterTurbulence::set_baseFrequency(int axis, double freq) {
     if (axis == 0) XbaseFrequency = freq;
     if (axis == 1) YbaseFrequency = freq;
     gen->dirty();
 }
 
-void FilterTurbulence::set_numOctaves(int num)
-{
+void FilterTurbulence::set_numOctaves(int num) {
     numOctaves = num;
     gen->dirty();
 }
 
-void FilterTurbulence::set_seed(double s)
-{
+void FilterTurbulence::set_seed(double s) {
     seed = s;
     gen->dirty();
 }
 
-void FilterTurbulence::set_stitchTiles(bool st)\
-{
+void FilterTurbulence::set_stitchTiles(bool st) {
     stitchTiles = st;
     gen->dirty();
 }
 
-void FilterTurbulence::set_type(FilterTurbulenceType t)
-{
+void FilterTurbulence::set_type(FilterTurbulenceType t) {
     type = t;
     gen->dirty();
 }
 
-void FilterTurbulence::set_updated(bool /*u*/)
-{
-}
+void FilterTurbulence::set_updated(bool /*u*/) {}
 
-struct Turbulence
-{
-    Turbulence(TurbulenceGenerator const &gen, Geom::Affine const &trans, int x0, int y0)
+struct Turbulence {
+    Turbulence(const TurbulenceGenerator& gen, const Geom::Affine& trans, int x0, int y0)
         : _gen(gen)
         , _trans(trans)
-        , _x0(x0), _y0(y0) {}
+        , _x0(x0)
+        , _y0(y0) {}
 
-    guint32 operator()(int x, int y)
-    {
+    guint32 operator () (int x, int y) {
         Geom::Point point(x + _x0, y + _y0);
         point *= _trans;
         return _gen.turbulencePixel(point);
     }
 
 private:
-    TurbulenceGenerator const &_gen;
+    const TurbulenceGenerator& _gen;
     Geom::Affine _trans;
     int _x0, _y0;
 };
 
-void FilterTurbulence::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *input = slot.getcairo(_input);
-    cairo_surface_t *out = ink_cairo_surface_create_same_size(input, CAIRO_CONTENT_COLOR_ALPHA);
+void FilterTurbulence::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* input = slot.getcairo(_input);
+    cairo_surface_t* out = ink_cairo_surface_create_same_size(input, CAIRO_CONTENT_COLOR_ALPHA);
 
     // It is probably possible to render at a device scale greater than one
     // but for the moment rendering at a device scale of one is the easiest.
@@ -393,10 +368,10 @@ void FilterTurbulence::render_cairo(FilterSlot &slot) const
     double x_scale = 0;
     double y_scale = 0;
     cairo_surface_get_device_scale(input, &x_scale, &y_scale);
-    int width  = ceil(cairo_image_surface_get_width( input)/x_scale/x_scale);
-    int height = ceil(cairo_image_surface_get_height(input)/y_scale/y_scale);
-    cairo_surface_t *temp = cairo_surface_create_similar (input, CAIRO_CONTENT_COLOR_ALPHA, width, height);
-    cairo_surface_set_device_scale( temp, 1, 1 );
+    int width = ceil(cairo_image_surface_get_width(input) / x_scale / x_scale);
+    int height = ceil(cairo_image_surface_get_height(input) / y_scale / y_scale);
+    cairo_surface_t* temp = cairo_surface_create_similar(input, CAIRO_CONTENT_COLOR_ALPHA, width, height);
+    cairo_surface_set_device_scale(temp, 1, 1);
 
     // color_interpolation_filter is determined by CSS value (see spec. Turbulence).
     set_cairo_surface_ci(out, color_interpolation);
@@ -404,8 +379,7 @@ void FilterTurbulence::render_cairo(FilterSlot &slot) const
     if (!gen->ready()) {
         Geom::Point ta(fTileX, fTileY);
         Geom::Point tb(fTileX + fTileWidth, fTileY + fTileHeight);
-        gen->init(seed, Geom::Rect(ta, tb),
-                  Geom::Point(XbaseFrequency, YbaseFrequency), stitchTiles,
+        gen->init(seed, Geom::Rect(ta, tb), Geom::Point(XbaseFrequency, YbaseFrequency), stitchTiles,
                   type == TURBULENCE_FRACTALNOISE, numOctaves);
     }
 
@@ -417,7 +391,7 @@ void FilterTurbulence::render_cairo(FilterSlot &slot) const
 
     // cairo_surface_write_to_png( temp, "turbulence0.png" );
 
-    cairo_t *ct = cairo_create(out);
+    cairo_t* ct = cairo_create(out);
     cairo_set_source_surface(ct, temp, 0, 0);
     cairo_paint(ct);
     cairo_destroy(ct);
@@ -430,8 +404,7 @@ void FilterTurbulence::render_cairo(FilterSlot &slot) const
     cairo_surface_destroy(out);
 }
 
-double FilterTurbulence::complexity(Geom::Affine const &) const
-{
+double FilterTurbulence::complexity(const Geom::Affine&) const {
     return 5.0;
 }
 

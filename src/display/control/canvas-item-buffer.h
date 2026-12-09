@@ -18,16 +18,15 @@
  *
  */
 
-#include <2geom/rect.h>
 #include <cairomm/context.h>
+#include <2geom/rect.h>
 
 namespace Inkscape {
 
 /**
  * Class used when rendering canvas items.
  */
-struct CanvasItemBuffer
-{
+struct CanvasItemBuffer {
     Geom::IntRect rect;
     double device_scale; // For high DPI monitors; may be fractional.
     Cairo::RefPtr<Cairo::Context> cr;

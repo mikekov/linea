@@ -35,16 +35,15 @@ FilterDropShadow::FilterDropShadow() = default;
 
 FilterDropShadow::~FilterDropShadow() = default;
 
-void FilterDropShadow::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *in = slot.getcairo(_input);
+void FilterDropShadow::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* in = slot.getcairo(_input);
     if (!in || cairo_surface_status(in) != CAIRO_STATUS_SUCCESS) {
         return;
     }
 
     set_cairo_surface_ci(in, color_interpolation);
 
-    cairo_surface_t *out = ink_cairo_surface_create_identical(in);
+    cairo_surface_t* out = ink_cairo_surface_create_identical(in);
     if (!out || cairo_surface_status(out) != CAIRO_STATUS_SUCCESS) {
         return;
     }
@@ -52,7 +51,7 @@ void FilterDropShadow::render_cairo(FilterSlot &slot) const
 
     copy_cairo_surface_ci(in, out);
     set_cairo_surface_ci(out, color_interpolation);
-    cairo_t *ct = cairo_create(out);
+    cairo_t* ct = cairo_create(out);
     if (!ct || cairo_status(ct) != CAIRO_STATUS_SUCCESS) {
         return;
     }
@@ -66,7 +65,7 @@ void FilterDropShadow::render_cairo(FilterSlot &slot) const
     double offset_y = dy * p2pb.expansionY();
 
     // Step 1: Create shadow surface
-    cairo_surface_t *shadow = ink_cairo_surface_create_identical(in);
+    cairo_surface_t* shadow = ink_cairo_surface_create_identical(in);
     if (!shadow || cairo_surface_status(shadow) != CAIRO_STATUS_SUCCESS) {
         return;
     }
@@ -74,7 +73,7 @@ void FilterDropShadow::render_cairo(FilterSlot &slot) const
 
     copy_cairo_surface_ci(in, shadow);
     set_cairo_surface_ci(shadow, color_interpolation);
-    cairo_t *shadow_ct = cairo_create(shadow);
+    cairo_t* shadow_ct = cairo_create(shadow);
     if (!shadow_ct || cairo_status(shadow_ct) != CAIRO_STATUS_SUCCESS) {
         return;
     }
@@ -128,38 +127,31 @@ void FilterDropShadow::render_cairo(FilterSlot &slot) const
     slot.set(_output, out);
 }
 
-bool FilterDropShadow::can_handle_affine(Geom::Affine const &) const
-{
+bool FilterDropShadow::can_handle_affine(const Geom::Affine&) const {
     return true;
 }
 
-void FilterDropShadow::set_dx(double amount)
-{
+void FilterDropShadow::set_dx(double amount) {
     dx = amount;
 }
 
-void FilterDropShadow::set_dy(double amount)
-{
+void FilterDropShadow::set_dy(double amount) {
     dy = amount;
 }
 
-void FilterDropShadow::set_stdDeviation(double deviation)
-{
+void FilterDropShadow::set_stdDeviation(double deviation) {
     stdDeviation = std::max(0.0, deviation);
 }
 
-void FilterDropShadow::set_flood_color(guint32 color)
-{
+void FilterDropShadow::set_flood_color(guint32 color) {
     flood_color = color;
 }
 
-void FilterDropShadow::set_flood_opacity(double opacity)
-{
+void FilterDropShadow::set_flood_opacity(double opacity) {
     flood_opacity = std::max(0.0, std::min(1.0, opacity));
 }
 
-void FilterDropShadow::area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const
-{
+void FilterDropShadow::area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const {
     Geom::Point offset(dx, dy);
     offset *= trans;
     offset[X] -= trans[4];
@@ -198,8 +190,7 @@ void FilterDropShadow::area_enlarge(Geom::IntRect &area, Geom::Affine const &tra
                                     static_cast<int>(std::ceil(x1 - x0)), static_cast<int>(std::ceil(y1 - y0)));
 }
 
-double FilterDropShadow::complexity(Geom::Affine const &ctm) const
-{
+double FilterDropShadow::complexity(const Geom::Affine& ctm) const {
     if (stdDeviation <= 0.1) {
         return 1.0;
     } else {

@@ -26,18 +26,17 @@
 
 namespace Inkscape {
 
-class CanvasItemRect final : public CanvasItem
-{
+class CanvasItemRect final : public CanvasItem {
 public:
-    CanvasItemRect(CanvasItemGroup *group);
-    CanvasItemRect(CanvasItemGroup *group, Geom::Rect const &rect);
+    CanvasItemRect(CanvasItemGroup* group);
+    CanvasItemRect(CanvasItemGroup* group, const Geom::Rect& rect);
 
     // Geometry
-    void set_rect(Geom::Rect const &rect);
-    void visit_page_rects(std::function<void(Geom::Rect const &)> const &) const override;
+    void set_rect(const Geom::Rect& rect);
+    void visit_page_rects(const std::function<void(const Geom::Rect&)>&) const override;
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Properties
     void set_is_page(bool is_page);
@@ -52,7 +51,7 @@ protected:
     ~CanvasItemRect() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
     // Geometry
     double get_shadow_size() const;

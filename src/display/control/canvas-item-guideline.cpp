@@ -14,11 +14,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/line.h>
+#include "canvas-item-guideline.h"
+
 #include <pangomm/fontdescription.h>
 #include <pangomm/layout.h>
+#include <2geom/line.h>
 
-#include "canvas-item-guideline.h"
 #include "canvas-item-ctrl.h"
 #include "colors/utils.h"
 #include "display/control/canvas-item-enums.h"
@@ -28,13 +29,12 @@ namespace Inkscape {
 /**
  * Create a control guide line. Points are in document units.
  */
-CanvasItemGuideLine::CanvasItemGuideLine(CanvasItemGroup *group, Glib::ustring label,
-                                         Geom::Point const &origin, Geom::Point const &normal)
+CanvasItemGuideLine::CanvasItemGuideLine(CanvasItemGroup* group, Glib::ustring label, const Geom::Point& origin,
+                                         const Geom::Point& normal)
     : CanvasItem(group)
     , _origin(origin)
     , _normal(normal)
-    , _label(std::move(label))
-{
+    , _label(std::move(label)) {
     _name = "CanvasItemGuideLine:" + _label;
     _pickable = true; // For now, everybody gets events from this class!
 
@@ -50,8 +50,7 @@ CanvasItemGuideLine::CanvasItemGuideLine(CanvasItemGroup *group, Glib::ustring l
 /**
  * Sets origin of guide line (place where handle is located).
  */
-void CanvasItemGuideLine::set_origin(Geom::Point const &origin)
-{
+void CanvasItemGuideLine::set_origin(const Geom::Point& origin) {
     if (_origin != origin) {
         _origin = origin;
         _origin_ctrl->set_position(_origin);
@@ -62,8 +61,7 @@ void CanvasItemGuideLine::set_origin(Geom::Point const &origin)
 /**
  * Sets orientation of guide line.
  */
-void CanvasItemGuideLine::set_normal(Geom::Point const &normal)
-{
+void CanvasItemGuideLine::set_normal(const Geom::Point& normal) {
     if (_normal != normal) {
         _normal = normal;
         request_update();
@@ -73,8 +71,7 @@ void CanvasItemGuideLine::set_normal(Geom::Point const &normal)
 /**
  * Sets the inverted nature of the line
  */
-void CanvasItemGuideLine::set_inverted(bool inverted)
-{
+void CanvasItemGuideLine::set_inverted(bool inverted) {
     if (_inverted != inverted) {
         _inverted = inverted;
         request_update();
@@ -84,8 +81,7 @@ void CanvasItemGuideLine::set_inverted(bool inverted)
 /**
  * Returns distance between point in canvas units and nearest point on guideLine.
  */
-double CanvasItemGuideLine::closest_distance_to(Geom::Point const &p)
-{
+double CanvasItemGuideLine::closest_distance_to(const Geom::Point& p) {
     // Maybe store guide as a Geom::Line?
     auto guide = Geom::Line::from_origin_and_vector(_origin, Geom::rot90(_normal));
     guide *= affine();
@@ -93,10 +89,10 @@ double CanvasItemGuideLine::closest_distance_to(Geom::Point const &p)
 }
 
 /**
- * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of guideLine (or 1 if tolerance is zero).
+ * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of guideLine (or 1 if tolerance
+ * is zero).
  */
-bool CanvasItemGuideLine::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemGuideLine::contains(const Geom::Point& p, double tolerance) {
     if (tolerance == 0) {
         tolerance = 1; // Can't pick of zero!
     }
@@ -107,16 +103,14 @@ bool CanvasItemGuideLine::contains(Geom::Point const &p, double tolerance)
 /**
  * Returns the pointer to the origin control (the "dot")
  */
-CanvasItemGuideHandle* CanvasItemGuideLine::dot() const
-{
+CanvasItemGuideHandle* CanvasItemGuideLine::dot() const {
     return _origin_ctrl.get();
 }
 
 /**
  * Update and redraw control guideLine.
  */
-void CanvasItemGuideLine::_update(bool)
-{
+void CanvasItemGuideLine::_update(bool) {
     // Required when rotating canvas
     _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
 
@@ -127,21 +121,20 @@ void CanvasItemGuideLine::_update(bool)
 /**
  * Render guideLine to screen via Cairo.
  */
-void CanvasItemGuideLine::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemGuideLine::_render(Inkscape::CanvasItemBuffer& buf) const {
     // Document to canvas
-    Geom::Point const normal = _normal * affine().withoutTranslation(); // Direction only
-    Geom::Point const origin = _origin * affine();
+    const Geom::Point normal = _normal * affine().withoutTranslation(); // Direction only
+    const Geom::Point origin = _origin * affine();
 
-    int const line_width = 1;
-    Geom::Point const aligned_origin = align_to_pixels05(origin, line_width * buf.device_scale, buf.device_scale);
+    const int line_width = 1;
+    const Geom::Point aligned_origin = align_to_pixels05(origin, line_width * buf.device_scale, buf.device_scale);
 
     // Set up the Cairo rendering context
     auto ctx = buf.cr;
     ctx->save();
     ctx->translate(-buf.rect.left(), -buf.rect.top()); // Canvas to screen
-    ctx->set_source_rgba(SP_RGBA32_R_F(_stroke), SP_RGBA32_G_F(_stroke),
-                         SP_RGBA32_B_F(_stroke), SP_RGBA32_A_F(_stroke));
+    ctx->set_source_rgba(SP_RGBA32_R_F(_stroke), SP_RGBA32_G_F(_stroke), SP_RGBA32_B_F(_stroke),
+                         SP_RGBA32_A_F(_stroke));
     ctx->set_line_width(line_width);
 
     if (_inverted) {
@@ -172,7 +165,7 @@ void CanvasItemGuideLine::_render(Inkscape::CanvasItemBuffer &buf) const
     // Don't use isHorizontal()/isVertical() as they test only exact matches.
     if (Geom::are_near(normal.y(), 0.0)) {
         // Vertical
-        double const position = aligned_origin.x();
+        const double position = aligned_origin.x();
         ctx->move_to(position, buf.rect.top());
         ctx->line_to(position, buf.rect.bottom());
     } else if (Geom::are_near(normal.x(), 0.0)) {
@@ -196,38 +189,34 @@ void CanvasItemGuideLine::_render(Inkscape::CanvasItemBuffer &buf) const
     ctx->restore();
 }
 
-void CanvasItemGuideLine::set_visible(bool visible)
-{
+void CanvasItemGuideLine::set_visible(bool visible) {
     CanvasItem::set_visible(visible);
     _origin_ctrl->set_visible(visible);
 }
 
-void CanvasItemGuideLine::set_stroke(uint32_t color)
-{
+void CanvasItemGuideLine::set_stroke(uint32_t color) {
     // Make sure the fill of the control is the same as the stroke
     // of the guide-line:
     _origin_ctrl->set_fill(color);
     CanvasItem::set_stroke(color);
 }
 
-void CanvasItemGuideLine::set_label(Glib::ustring &&label)
-{
-    defer([=, this, label = std::move(label)] () mutable {
+void CanvasItemGuideLine::set_label(Glib::ustring&& label) {
+    defer([=, this, label = std::move(label)]() mutable {
         if (_label == label) return;
         _label = std::move(label);
         request_update();
     });
 }
 
-void CanvasItemGuideLine::set_locked(bool locked)
-{
+void CanvasItemGuideLine::set_locked(bool locked) {
     defer([=, this] {
         if (_locked == locked) return;
         _locked = locked;
         if (_locked) {
             _origin_ctrl->set_shape(CANVAS_ITEM_CTRL_SHAPE_CROSS);
             _origin_ctrl->set_stroke(CONTROL_LOCKED_COLOR);
-            _origin_ctrl->set_fill(0x00000000);   // no fill
+            _origin_ctrl->set_fill(0x00000000); // no fill
         } else {
             _origin_ctrl->set_shape(CANVAS_ITEM_CTRL_SHAPE_CIRCLE);
             _origin_ctrl->set_stroke(0x00000000); // no stroke
@@ -244,19 +233,15 @@ void CanvasItemGuideLine::set_locked(bool locked)
  * @param pos   - position
  * @param line  - pointer to the corresponding guide line
  */
-CanvasItemGuideHandle::CanvasItemGuideHandle(CanvasItemGroup *group,
-                                             Geom::Point const &pos,
-                                             CanvasItemGuideLine* line)
+CanvasItemGuideHandle::CanvasItemGuideHandle(CanvasItemGroup* group, const Geom::Point& pos, CanvasItemGuideLine* line)
     : CanvasItemCtrl(group, CANVAS_ITEM_CTRL_TYPE_GUIDE_HANDLE, pos)
     , _my_line(line) // Save a pointer to our guide line
-{
-}
+{}
 
 /**
  * Return the radius of the handle dot
  */
-double CanvasItemGuideHandle::radius() const
-{
+double CanvasItemGuideHandle::radius() const {
     auto width = std::round(get_width());
     return 0.5 * static_cast<double>(width); // radius is half the width
 }

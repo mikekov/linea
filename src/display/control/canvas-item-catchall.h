@@ -20,19 +20,18 @@
 
 namespace Inkscape {
 
-class CanvasItemCatchall final : public CanvasItem
-{
+class CanvasItemCatchall final : public CanvasItem {
 public:
-    CanvasItemCatchall(CanvasItemGroup *group);
+    CanvasItemCatchall(CanvasItemGroup* group);
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance) override;
+    bool contains(const Geom::Point& p, double tolerance) override;
 
 protected:
     ~CanvasItemCatchall() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 };
 
 } // namespace Inkscape

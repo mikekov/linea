@@ -20,22 +20,16 @@ namespace Filters {
 
 class FilterSlot;
 
-enum FilterMorphologyOperator
-{
-    MORPHOLOGY_OPERATOR_ERODE,
-    MORPHOLOGY_OPERATOR_DILATE,
-    MORPHOLOGY_OPERATOR_END
-};
+enum FilterMorphologyOperator { MORPHOLOGY_OPERATOR_ERODE, MORPHOLOGY_OPERATOR_DILATE, MORPHOLOGY_OPERATOR_END };
 
-class FilterMorphology : public FilterPrimitive
-{
+class FilterMorphology : public FilterPrimitive {
 public:
     FilterMorphology();
     ~FilterMorphology() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     void set_operator(FilterMorphologyOperator o);
     void set_xradius(double x);

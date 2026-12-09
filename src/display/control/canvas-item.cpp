@@ -26,35 +26,36 @@ constexpr bool DEBUG_BOUNDS = false;
 
 namespace Inkscape {
 
-CanvasItem::CanvasItem(CanvasItemContext *context)
+CanvasItem::CanvasItem(CanvasItemContext* context)
     : _context(context)
-    , _parent(nullptr)
-{
+    , _parent(nullptr) {
     if constexpr (DEBUG_LOGGING) std::cout << "CanvasItem: create root " << get_name() << std::endl;
     request_update();
 }
 
-CanvasItem::CanvasItem(CanvasItemGroup *parent)
+CanvasItem::CanvasItem(CanvasItemGroup* parent)
     : _context(parent->_context)
-    , _parent(parent)
-{
-    if constexpr (DEBUG_LOGGING) std::cout << "CanvasItem: add " << get_name() << " to " << parent->get_name() << " " << parent->items.size() << std::endl;
+    , _parent(parent) {
+    if constexpr (DEBUG_LOGGING)
+        std::cout << "CanvasItem: add " << get_name() << " to " << parent->get_name() << " " << parent->items.size()
+                  << std::endl;
     defer([=, this] {
         parent->items.push_back(*this);
         request_update();
     });
 }
 
-void CanvasItem::unlink()
-{
+void CanvasItem::unlink() {
     defer([=, this] {
         // Clear canvas of item.
         request_redraw();
-// std::cout << "DEBUG: request_redraw() called from unlink" << std::endl;
+        // std::cout << "DEBUG: request_redraw() called from unlink" << std::endl;
         // Remove from parent.
         if (_parent) {
-// std::cout << "DEBUG: erase() called from unlink" << std::endl;
-            if constexpr (DEBUG_LOGGING) std::cout << "CanvasItem: remove " << get_name() << " from " << _parent->get_name() << " " << _parent->items.size() << std::endl;
+            // std::cout << "DEBUG: erase() called from unlink" << std::endl;
+            if constexpr (DEBUG_LOGGING)
+                std::cout << "CanvasItem: remove " << get_name() << " from " << _parent->get_name() << " "
+                          << _parent->items.size() << std::endl;
             auto it = _parent->items.iterator_to(*this);
             assert(it != _parent->items.end());
             _parent->items.erase(it);
@@ -67,14 +68,12 @@ void CanvasItem::unlink()
     });
 }
 
-CanvasItem::~CanvasItem()
-{
+CanvasItem::~CanvasItem() {
     // Clear any pointers to this object in canvas.
     get_canvas()->canvas_item_destructed(this);
 }
 
-bool CanvasItem::is_descendant_of(CanvasItem const *ancestor) const
-{
+bool CanvasItem::is_descendant_of(const CanvasItem* ancestor) const {
     auto item = this;
     while (item) {
         if (item == ancestor) {
@@ -85,8 +84,7 @@ bool CanvasItem::is_descendant_of(CanvasItem const *ancestor) const
     return false;
 }
 
-void CanvasItem::set_z_position(int zpos)
-{
+void CanvasItem::set_z_position(int zpos) {
     if (!_parent) {
         std::cerr << "CanvasItem::set_z_position: No parent!" << std::endl;
         return;
@@ -107,8 +105,7 @@ void CanvasItem::set_z_position(int zpos)
     });
 }
 
-void CanvasItem::raise_to_top()
-{
+void CanvasItem::raise_to_top() {
     if (!_parent) {
         std::cerr << "CanvasItem::raise_to_top: No parent!" << std::endl;
         return;
@@ -120,8 +117,7 @@ void CanvasItem::raise_to_top()
     });
 }
 
-void CanvasItem::lower_to_bottom()
-{
+void CanvasItem::lower_to_bottom() {
     if (!_parent) {
         std::cerr << "CanvasItem::lower_to_bottom: No parent!" << std::endl;
         return;
@@ -134,8 +130,7 @@ void CanvasItem::lower_to_bottom()
 }
 
 // Indicate geometry changed and bounds needs recalculating.
-void CanvasItem::request_update()
-{
+void CanvasItem::request_update() {
     if (_need_update || !_visible) {
         return;
     }
@@ -149,8 +144,7 @@ void CanvasItem::request_update()
     }
 }
 
-void CanvasItem::update(bool propagate)
-{
+void CanvasItem::update(bool propagate) {
     if (!_visible) {
         _mark_net_invisible();
         return;
@@ -173,8 +167,7 @@ void CanvasItem::update(bool propagate)
     }
 }
 
-void CanvasItem::_mark_net_invisible()
-{
+void CanvasItem::_mark_net_invisible() {
     if (!_net_visible) {
         return;
     }
@@ -184,8 +177,7 @@ void CanvasItem::_mark_net_invisible()
     _bounds = {};
 }
 
-double CanvasItem::align_to_pixels05(double p, int line_width, int scale_factor)
-{
+double CanvasItem::align_to_pixels05(double p, int line_width, int scale_factor) {
     /* Need to use floor()+0.5 such that Cairo will draw us axis algined lines with a width of a single pixel,
      * without any aliasing. For this we need to position the lines at exactly half pixels, see
      * https://www.cairographics.org/FAQ/#sharp_lines
@@ -198,14 +190,12 @@ double CanvasItem::align_to_pixels05(double p, int line_width, int scale_factor)
     return pixel_align_line(p, line_width, scale_factor);
 }
 
-Geom::Point CanvasItem::align_to_pixels05(Geom::Point p, int line_width, int scale_factor)
-{
+Geom::Point CanvasItem::align_to_pixels05(Geom::Point p, int line_width, int scale_factor) {
     return pixel_align_line(p, line_width, scale_factor);
 }
 
 // Grab all events!
-void CanvasItem::grab(EventMask event_mask, QCursor const &cursor)
-{
+void CanvasItem::grab(EventMask event_mask, const QCursor& cursor) {
     if constexpr (DEBUG_LOGGING) std::cout << "CanvasItem::grab: " << _name << std::endl;
 
     auto canvas = get_canvas();
@@ -219,8 +209,7 @@ void CanvasItem::grab(EventMask event_mask, QCursor const &cursor)
     canvas->set_current_canvas_item(this); // So that all events go to grabbed item.
 }
 
-void CanvasItem::ungrab()
-{
+void CanvasItem::ungrab() {
     if constexpr (DEBUG_LOGGING) std::cout << "CanvasItem::ungrab: " << _name << std::endl;
 
     auto canvas = get_canvas();
@@ -232,8 +221,7 @@ void CanvasItem::ungrab()
     canvas->set_grabbed_canvas_item(nullptr, {}); // Zero mask
 }
 
-void CanvasItem::render(CanvasItemBuffer &buf) const
-{
+void CanvasItem::render(CanvasItemBuffer& buf) const {
     if (_visible && _bounds && _bounds->interiorIntersects(buf.rect)) {
         _render(buf);
         if constexpr (DEBUG_BOUNDS) {
@@ -262,8 +250,7 @@ void CanvasItem::render(CanvasItemBuffer &buf) const
  * In the update() function, we only walk this latter subtree.
  */
 
-void CanvasItem::set_visible(bool visible)
-{
+void CanvasItem::set_visible(bool visible) {
     defer([=, this] {
         if (_visible == visible) return;
         if (_visible) {
@@ -277,16 +264,14 @@ void CanvasItem::set_visible(bool visible)
     });
 }
 
-void CanvasItem::request_redraw()
-{
+void CanvasItem::request_redraw() {
     // Queue redraw request
     if (_bounds) {
         get_canvas()->redraw_area(*_bounds);
     }
 }
 
-void CanvasItem::set_fill(uint32_t fill)
-{
+void CanvasItem::set_fill(uint32_t fill) {
     defer([=, this] {
         if (_fill == fill) return;
         _fill = fill;
@@ -294,17 +279,15 @@ void CanvasItem::set_fill(uint32_t fill)
     });
 }
 
-void CanvasItem::set_fill_pattern(Cairo::RefPtr<Cairo::Pattern> fill_pattern)
-{
-    defer([fill_pattern = std::move(fill_pattern), this] () mutable {
+void CanvasItem::set_fill_pattern(Cairo::RefPtr<Cairo::Pattern> fill_pattern) {
+    defer([fill_pattern = std::move(fill_pattern), this]() mutable {
         if (_fill_pattern == fill_pattern) return;
         _fill_pattern = std::move(fill_pattern);
         request_redraw();
     });
 }
 
-void CanvasItem::set_stroke(uint32_t stroke)
-{
+void CanvasItem::set_stroke(uint32_t stroke) {
     defer([=, this] {
         if (_stroke == stroke) return;
         _stroke = stroke;
@@ -315,8 +298,7 @@ void CanvasItem::set_stroke(uint32_t stroke)
 /**
  * Set the stroke width
  */
-void CanvasItem::set_stroke_width(double width)
-{
+void CanvasItem::set_stroke_width(double width) {
     defer([=, this] {
         if (_stroke_width == width) return;
         _stroke_width = width;
@@ -327,8 +309,7 @@ void CanvasItem::set_stroke_width(double width)
 /**
  * Set the outline color
  */
-void CanvasItem::set_outline(uint32_t color)
-{
+void CanvasItem::set_outline(uint32_t color) {
     defer([=, this] {
         if (_outline == color) return;
         _outline = color;
@@ -339,8 +320,7 @@ void CanvasItem::set_outline(uint32_t color)
 /**
  * Set the outline width. Outline is the "area" beyond the stroke
  */
-void CanvasItem::set_outline_width(double width)
-{
+void CanvasItem::set_outline_width(double width) {
     defer([=, this] {
         if (_outline_width == width) return;
         _outline_width = width;
@@ -351,26 +331,23 @@ void CanvasItem::set_outline_width(double width)
 /**
  * Get the effective outline
  */
-double CanvasItem::get_effective_outline() const
-{
+double CanvasItem::get_effective_outline() const {
     // Outline extends in two directions, so we scale by 2
     return _stroke_width + 2 * _outline_width;
 }
 
-void CanvasItem::update_canvas_item_ctrl_sizes(int size_index)
-{
+void CanvasItem::update_canvas_item_ctrl_sizes(int size_index) {
     if (auto ctrl = dynamic_cast<CanvasItemCtrl*>(this)) {
         // We can't use set_size_default as the preference file is updated ->after<- the signal is emitted!
         ctrl->set_size_via_index(size_index);
     } else if (auto group = dynamic_cast<CanvasItemGroup*>(this)) {
-        for (auto &item : group->items) {
+        for (auto& item : group->items) {
             item.update_canvas_item_ctrl_sizes(size_index);
         }
     }
 }
 
-void CanvasItem::canvas_item_print_tree(int level, int zorder) const
-{
+void CanvasItem::canvas_item_print_tree(int level, int zorder) const {
     if (level == 0) {
         std::cout << "Canvas Item Tree" << std::endl;
     }
@@ -382,9 +359,9 @@ void CanvasItem::canvas_item_print_tree(int level, int zorder) const
 
     std::cout << zorder << ": " << _name << std::endl;
 
-    if (auto group = dynamic_cast<Inkscape::CanvasItemGroup const*>(this)) {
+    if (auto group = dynamic_cast<const Inkscape::CanvasItemGroup*>(this)) {
         int i = 0;
-        for (auto &item : group->items) {
+        for (auto& item : group->items) {
             item.canvas_item_print_tree(level + 1, i);
             i++;
         }

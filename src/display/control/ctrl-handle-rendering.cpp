@@ -1,27 +1,26 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "ctrl-handle-rendering.h"
 
-#include <cairomm/enums.h>
 #include <cmath>
 #include <iostream>
 #include <mutex>
 #include <unordered_map>
 #include <boost/container_hash/hash.hpp>
 #include <cairomm/context.h>
-#include <2geom/point.h>
+#include <cairomm/enums.h>
 #include <2geom/pathvector.h>
+#include <2geom/point.h>
 #include <2geom/svg-path-parser.h>
 #include <2geom/transforms.h>
 
 #include "colors/color.h"
-#include "display/control/canvas-item-enums.h"
 #include "display/cairo-utils.h"
+#include "display/control/canvas-item-enums.h"
 
 namespace Inkscape::Handles {
 namespace {
 
-void draw_darrow(Cairo::Context &cr, double size, double angle)
-{
+void draw_darrow(Cairo::Context& cr, double size, double angle) {
     // Find points, starting from tip of one arrowhead, working clockwise.
     /*   1        4
         ╱│        │╲
@@ -33,8 +32,8 @@ void draw_darrow(Cairo::Context &cr, double size, double angle)
     */
 
     // Tip of arrow (0)
-    double tip_x = 0.5;          // At edge, allow room for stroke.
-    double tip_y = size / 2.0;   // Center
+    double tip_x = 0.5;        // At edge, allow room for stroke.
+    double tip_y = size / 2.0; // Center
 
     // separate pixel alignment logic for 45 deg rotations
     bool align_45 = std::abs(std::fmod(std::abs(angle), M_PI_2) - M_PI_4) < 0.01;
@@ -98,13 +97,12 @@ void draw_darrow(Cairo::Context &cr, double size, double angle)
     cr.close_path();
 }
 
-void draw_carrow(Cairo::Context &cr, double size)
-{
+void draw_carrow(Cairo::Context& cr, double size) {
     // Length of arrowhead (not including stroke).
     double delta = (size - 3) / 3.5; // Use unscaled width.
 
     // Tip of arrow
-    double tip_x =         1.5;  // Edge, allow room for stroke when rotated.
+    double tip_x = 1.5;                        // Edge, allow room for stroke when rotated.
     delta = std::round(tip_x + delta) - tip_x; // pixel align edge between outer corners
     double tip_y = delta + 1.5;
 
@@ -122,7 +120,7 @@ void draw_carrow(Cairo::Context &cr, double size)
     double y1 = out_y;
     double x2 = in_x;
     double y2 = in_y;
-    double x3 = size - in_y;        //double y3 = size - in_x;
+    double x3 = size - in_y; // double y3 = size - in_x;
     double x4 = size - out_y;
     double y4 = size - out_x;
     double x5 = size - tip_y;
@@ -131,7 +129,7 @@ void draw_carrow(Cairo::Context &cr, double size)
     double y6 = y4;
     double x7 = x5 - delta / 2.0;
     double y7 = y4;
-    double x8 = x1;                 //double y8 = y0 + delta/2.0;
+    double x8 = x1; // double y8 = y0 + delta/2.0;
     double x9 = x1;
     double y9 = y0 + delta;
 
@@ -185,8 +183,7 @@ void draw_triangle(Cairo::Context& cr, double size) {
     cr.line_to(p1b[0] - 1.0, s + halfb);
 }
 
-void draw_triangle_angled(Cairo::Context &cr, double size)
-{
+void draw_triangle_angled(Cairo::Context& cr, double size) {
     // Construct an arrowhead (triangle) of half size.
     double s = size / 2.0;
     double wcos = s * cos(M_PI / 9);
@@ -201,8 +198,7 @@ void draw_triangle_angled(Cairo::Context &cr, double size)
     cr.close_path();
 }
 
-void draw_pivot(Cairo::Context &cr, double size)
-{
+void draw_pivot(Cairo::Context& cr, double size) {
     double delta4 = (size - 5) / 4.0; // Keep away from edge or will clip when rotating.
     double delta8 = delta4 / 2;
 
@@ -243,8 +239,7 @@ void draw_pivot(Cairo::Context &cr, double size)
     cr.arc_negative(0, 0, delta4, 0, -2 * M_PI);
 }
 
-void draw_salign(Cairo::Context &cr, double size)
-{
+void draw_salign(Cairo::Context& cr, double size) {
     // Triangle pointing at line.
 
     // Basic units.
@@ -269,21 +264,20 @@ void draw_salign(Cairo::Context &cr, double size)
     double iline = std::round(size / 2.0 + delta8);
 
     // Draw triangle
-    cr.move_to(tip_x,        tip_y);
-    cr.line_to(outer,        outer);
+    cr.move_to(tip_x, tip_y);
+    cr.line_to(outer, outer);
     cr.line_to(size - outer, outer);
     cr.close_path();
 
     // Draw line
-    cr.move_to(outer,        iline);
+    cr.move_to(outer, iline);
     cr.line_to(size - outer, iline);
     cr.line_to(size - outer, oline);
-    cr.line_to(outer,        oline);
+    cr.line_to(outer, oline);
     cr.close_path();
 }
 
-void draw_calign(Cairo::Context &cr, double size)
-{
+void draw_calign(Cairo::Context& cr, double size) {
     // Basic units.
     double delta4 = (size - 1) / 4.0; // Use unscaled width.
     double delta8 = delta4 / 2;
@@ -326,8 +320,7 @@ void draw_calign(Cairo::Context &cr, double size)
     cr.close_path();
 }
 
-void draw_malign(Cairo::Context &cr, double size)
-{
+void draw_malign(Cairo::Context& cr, double size) {
     // Basic units.
     double delta4 = (size - 1) / 4.0; // Use unscaled width.
     double delta8 = delta4 / 2;
@@ -364,8 +357,7 @@ void draw_malign(Cairo::Context &cr, double size)
     cr.close_path();
 }
 
-void draw_circle(Cairo::Context &cr, double size, double pixel_width)
-{
+void draw_circle(Cairo::Context& cr, double size, double pixel_width) {
     double center = pixel_width * 0.5;
     cr.arc(center, center, size / 2.0, 0, 2 * M_PI);
 }
@@ -380,8 +372,7 @@ void draw_dotted_circle(Cairo::Context& cr, double size, double pixel_width) {
     cr.arc(center, center, std::max(1.0, std::round(size * 0.04)), 0, 2 * M_PI);
 }
 
-void draw_square(Cairo::Context &cr, double size)
-{
+void draw_square(Cairo::Context& cr, double size) {
     cr.rectangle(0, 0, size, size);
 }
 
@@ -402,7 +393,7 @@ void draw_spade(Cairo::Context& cr, double size) {
     // squared-off right side.
     const double rl = size / 2;
     const double side = size * 0.8;
-    const double rs = std::round(size * 0.1);                   // right (small) corner radius
+    const double rs = std::round(size * 0.1);        // right (small) corner radius
     cr.arc(rl, rl, rl, M_PI, 1.5 * M_PI);            // top left
     cr.arc(side - rs, rs, rs, -0.5 * M_PI, 0);       // top right
     cr.arc(side - rs, size - rs, rs, 0, 0.5 * M_PI); // bottom right
@@ -414,14 +405,14 @@ void draw_paddle(Cairo::Context& cr, double size) {
     // Circle with a short rounded tab sticking out on the right, drawn as a
     // single outline so no seam is stroked where the tab meets the circle.
     const double s = size / 2.0;
-    const double R = s * 0.75;                              // circle radius - small enough to leave room for the tab
-    const double ht = std::round(s + size * 0.12) - s;      // tab half-height, snapped so its edges land on pixels
-    const double xi = s + std::sqrt(R * R - ht * ht);       // where the tab edges meet the circle
-    const double a = std::atan2(ht, xi - s);                // seam angle on the circle
+    const double R = s * 0.75;                         // circle radius - small enough to leave room for the tab
+    const double ht = std::round(s + size * 0.12) - s; // tab half-height, snapped so its edges land on pixels
+    const double xi = s + std::sqrt(R * R - ht * ht);  // where the tab edges meet the circle
+    const double a = std::atan2(ht, xi - s);           // seam angle on the circle
     cr.move_to(size - ht, s - ht);
     cr.arc(size - ht, s, ht, -0.5 * M_PI, 0.5 * M_PI); // rounded cap
     cr.line_to(xi, s + ht);
-    cr.arc(s, s, R, a, 2 * M_PI - a);                  // circle, skipping the arc hidden by the tab
+    cr.arc(s, s, R, a, 2 * M_PI - a); // circle, skipping the arc hidden by the tab
     cr.close_path();
 }
 
@@ -440,35 +431,34 @@ void draw_pin(Cairo::Context& cr, double size) {
     // tangent lines from the tip to the circle, so the outline is a single
     // continuous path with no seam where they meet.
     const double s = size / 2.0;
-    const double R = s * 0.8;              // circle radius
-    const double a = std::acos(R / s);     // tangent angle from the tip
-    cr.move_to(size, s);                   // tip
+    const double R = s * 0.8;                             // circle radius
+    const double a = std::acos(R / s);                    // tangent angle from the tip
+    cr.move_to(size, s);                                  // tip
     cr.line_to(s + R * std::cos(a), s + R * std::sin(a)); // lower tangent point
-    cr.arc(s, s, R, a, 2 * M_PI - a);      // circle around the left side
-    cr.close_path();                       // back to the tip
+    cr.arc(s, s, R, a, 2 * M_PI - a);                     // circle around the left side
+    cr.close_path();                                      // back to the tip
 }
 
 void draw_star(Cairo::Context& cr, double size) {
     // SVG path data for the scalloped star shape, in its own coordinate
     // system; it is scaled uniformly to fit the size x size box below.
-    static const char* const path_data =
-        "M 0 0 "
-        "C 2.2 0 1.72 3.18 3.76 4.02 "
-        "  5.79 4.86 7.7 2.28 9.26 3.83 "
-        "  10.82 5.39 8.23 7.3 9.07 9.33 "
-        "c 0.84 2.03 4.02 1.56 4.02 3.76 "
-        "  0 2.2 -3.18 1.72 -4.02 3.76 "
-        "  -0.84 2.03 1.74 3.94 0.19 5.5 "
-        "C 7.7 23.91 5.79 21.32 3.76 22.16 "
-        "  1.73 23 2.2 26.18 0 26.18 "
-        "c -2.2 0 -1.72 -3.18 -3.76 -4.02 "
-        "  -2.03 -0.84 -3.94 1.74 -5.5 0.19 "
-        "  -1.56 -1.56 1.03 -3.47 0.19 -5.5 "
-        "  -0.84 -2.03 -4.02 -1.56 -4.02 -3.76 "
-        "  0 -2.2 3.18 -1.72 4.02 -3.76 "
-        "  0.84 -2.03 -1.74 -3.94 -0.19 -5.5 "
-        "  1.56 -1.56 3.47 1.03 5.5 0.19 "
-        "C -1.73 3.18 -2.2 0 0 0 Z";
+    static const char* const path_data = "M 0 0 "
+                                         "C 2.2 0 1.72 3.18 3.76 4.02 "
+                                         "  5.79 4.86 7.7 2.28 9.26 3.83 "
+                                         "  10.82 5.39 8.23 7.3 9.07 9.33 "
+                                         "c 0.84 2.03 4.02 1.56 4.02 3.76 "
+                                         "  0 2.2 -3.18 1.72 -4.02 3.76 "
+                                         "  -0.84 2.03 1.74 3.94 0.19 5.5 "
+                                         "C 7.7 23.91 5.79 21.32 3.76 22.16 "
+                                         "  1.73 23 2.2 26.18 0 26.18 "
+                                         "c -2.2 0 -1.72 -3.18 -3.76 -4.02 "
+                                         "  -2.03 -0.84 -3.94 1.74 -5.5 0.19 "
+                                         "  -1.56 -1.56 1.03 -3.47 0.19 -5.5 "
+                                         "  -0.84 -2.03 -4.02 -1.56 -4.02 -3.76 "
+                                         "  0 -2.2 3.18 -1.72 4.02 -3.76 "
+                                         "  0.84 -2.03 -1.74 -3.94 -0.19 -5.5 "
+                                         "  1.56 -1.56 3.47 1.03 5.5 0.19 "
+                                         "C -1.73 3.18 -2.2 0 0 0 Z";
 
     static const Geom::PathVector pathv = Geom::parse_svg_path(path_data);
     static const Geom::Rect bbox = *pathv.boundsFast();
@@ -486,18 +476,16 @@ void draw_star(Cairo::Context& cr, double size) {
     feed_pathvector_to_cairo(cr.cobj(), pathv * tr);
 }
 
-void draw_diamond(Cairo::Context &cr, double size)
-{
+void draw_diamond(Cairo::Context& cr, double size) {
     cr.translate(size / 2.0, size / 2.0);
     cr.rotate(M_PI / 4);
 
-    double const size2 = size / std::sqrt(2);
+    const double size2 = size / std::sqrt(2);
     cr.translate(-size2 / 2.0, -size2 / 2.0);
     cr.rectangle(0, 0, size2, size2);
 }
 
-void draw_cross(Cairo::Context &cr, double size)
-{
+void draw_cross(Cairo::Context& cr, double size) {
     cr.move_to(0, 0);
     cr.line_to(size, size);
 
@@ -505,9 +493,8 @@ void draw_cross(Cairo::Context &cr, double size)
     cr.line_to(size, 0);
 }
 
-void draw_plus(Cairo::Context &cr, double size)
-{
-    double const half = size / 2;
+void draw_plus(Cairo::Context& cr, double size) {
+    const double half = size / 2;
 
     cr.move_to(half, 0);
     cr.line_to(half, size);
@@ -518,8 +505,8 @@ void draw_plus(Cairo::Context &cr, double size)
 
 // bottom/left corner
 void draw_corner_bl(Cairo::Context& ctx, double size, int pass) {
-    double const t = size * 0.15;
-    double const h = size / 2.0;
+    const double t = size * 0.15;
+    const double h = size / 2.0;
     if (pass == 1) {
         ctx.move_to(h, 0);
         ctx.line_to(h, h);
@@ -535,8 +522,8 @@ void draw_corner_bl(Cairo::Context& ctx, double size, int pass) {
 
 // top/right corner
 void draw_corner_tr(Cairo::Context& ctx, double size, int pass) {
-    double const t = size * 0.15;
-    double const h = size / 2.0;
+    const double t = size * 0.15;
+    const double h = size / 2.0;
     if (pass == 1) {
         ctx.move_to(h, size);
         ctx.line_to(h, h);
@@ -550,8 +537,7 @@ void draw_corner_tr(Cairo::Context& ctx, double size, int pass) {
     }
 }
 
-void draw_cairo_path(CanvasItemCtrlShape shape, Cairo::Context &cr, double size, double width, double angle)
-{
+void draw_cairo_path(CanvasItemCtrlShape shape, Cairo::Context& cr, double size, double width, double angle) {
     switch (shape) {
         case CANVAS_ITEM_CTRL_SHAPE_DARROW:
         case CANVAS_ITEM_CTRL_SHAPE_SARROW:
@@ -649,7 +635,7 @@ void draw_cairo_path(CanvasItemCtrlShape shape, Cairo::Context &cr, double size,
     }
 }
 
-bool draw_cairo_path_2nd_pass(CanvasItemCtrlShape shape, Cairo::Context &cr, double size, double width, double angle) {
+bool draw_cairo_path_2nd_pass(CanvasItemCtrlShape shape, Cairo::Context& cr, double size, double width, double angle) {
     switch (shape) {
         case CANVAS_ITEM_CTRL_SHAPE_CORNER_BL:
             draw_corner_bl(cr, size, 2);
@@ -663,12 +649,10 @@ bool draw_cairo_path_2nd_pass(CanvasItemCtrlShape shape, Cairo::Context &cr, dou
     return false;
 }
 
-std::unordered_map<RenderParams, std::shared_ptr<Cairo::ImageSurface const>> cache;
+std::unordered_map<RenderParams, std::shared_ptr<const Cairo::ImageSurface>> cache;
 std::mutex mutex;
 
-
-std::shared_ptr<Cairo::ImageSurface const> draw_uncached(RenderParams const &p)
-{
+std::shared_ptr<const Cairo::ImageSurface> draw_uncached(const RenderParams& p) {
     const auto scale = p.device_scale;
     // to simplify pixel alignment operate in physical pixels
     float size = p.size * scale;
@@ -774,11 +758,10 @@ std::shared_ptr<Cairo::ImageSurface const> draw_uncached(RenderParams const &p)
 
 } // namespace
 
-std::shared_ptr<Cairo::ImageSurface const> draw(RenderParams const &params)
-{
+std::shared_ptr<const Cairo::ImageSurface> draw(const RenderParams& params) {
     auto lock = std::unique_lock{mutex};
 
-    auto &surface = cache[params];
+    auto& surface = cache[params];
 
     if (!surface) {
         surface = draw_uncached(params);
@@ -787,11 +770,10 @@ std::shared_ptr<Cairo::ImageSurface const> draw(RenderParams const &params)
     return surface;
 }
 
-} // namespace Inkscape
+} // namespace Inkscape::Handles
 
-size_t std::hash<Inkscape::Handles::RenderParams>::operator()(Inkscape::Handles::RenderParams const &params) const
-{
-    auto const [a, b, c, d, e, f, g, h, i, j] = params;
-    auto const tuple = std::make_tuple(a, b, c, d, e, f, g, h, i, j);
+size_t std::hash<Inkscape::Handles::RenderParams>::operator () (const Inkscape::Handles::RenderParams& params) const {
+    const auto [a, b, c, d, e, f, g, h, i, j] = params;
+    const auto tuple = std::make_tuple(a, b, c, d, e, f, g, h, i, j);
     return boost::hash<decltype(tuple)>{}(tuple);
 }

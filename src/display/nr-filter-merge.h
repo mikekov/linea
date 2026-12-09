@@ -14,19 +14,19 @@
  */
 
 #include <vector>
+
 #include "display/nr-filter-primitive.h"
 
 namespace Inkscape {
 namespace Filters {
 
-class FilterMerge : public FilterPrimitive
-{
+class FilterMerge : public FilterPrimitive {
 public:
     FilterMerge();
 
-    void render_cairo(FilterSlot &) const override;
-    bool can_handle_affine(Geom::Affine const &) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot&) const override;
+    bool can_handle_affine(const Geom::Affine&) const override;
+    double complexity(const Geom::Affine& ctm) const override;
     bool uses_background() const override;
 
     void set_input(int input) override;

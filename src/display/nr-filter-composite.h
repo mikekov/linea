@@ -13,23 +13,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "object/filters/composite.h"
 #include "display/nr-filter-primitive.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
+#include "object/filters/composite.h"
 
 namespace Inkscape {
 namespace Filters {
 
-class FilterComposite : public FilterPrimitive
-{
+class FilterComposite : public FilterPrimitive {
 public:
     FilterComposite();
     ~FilterComposite() override;
 
-    void render_cairo(FilterSlot &) const override;
-    bool can_handle_affine(Geom::Affine const &) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot&) const override;
+    bool can_handle_affine(const Geom::Affine&) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     void set_input(int input) override;
     void set_input(int input, int slot) override;

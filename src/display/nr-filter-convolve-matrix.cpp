@@ -11,10 +11,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "display/nr-filter-convolve-matrix.h"
+
 #include <vector>
+
 #include "display/cairo-templates.h"
 #include "display/cairo-utils.h"
-#include "display/nr-filter-convolve-matrix.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 #include "display/nr-filter-utils.h"
@@ -26,25 +28,19 @@ FilterConvolveMatrix::FilterConvolveMatrix() = default;
 
 FilterConvolveMatrix::~FilterConvolveMatrix() = default;
 
-enum PreserveAlphaMode
-{
-    PRESERVE_ALPHA,
-    NO_PRESERVE_ALPHA
-};
+enum PreserveAlphaMode { PRESERVE_ALPHA, NO_PRESERVE_ALPHA };
 
 template <PreserveAlphaMode preserve_alpha>
-struct ConvolveMatrix : public SurfaceSynth
-{
-    ConvolveMatrix(cairo_surface_t *s, int targetX, int targetY, int orderX, int orderY,
-                   double divisor, double bias, std::vector<double> const &kernel)
+struct ConvolveMatrix : public SurfaceSynth {
+    ConvolveMatrix(cairo_surface_t* s, int targetX, int targetY, int orderX, int orderY, double divisor, double bias,
+                   const std::vector<double>& kernel)
         : SurfaceSynth(s)
         , _kernel(kernel.size())
         , _targetX(targetX)
         , _targetY(targetY)
         , _orderX(orderX)
         , _orderY(orderY)
-        , _bias(bias)
-    {
+        , _bias(bias) {
         for (unsigned i = 0; i < _kernel.size(); ++i) {
             _kernel[i] = kernel[i] / divisor;
         }
@@ -53,8 +49,7 @@ struct ConvolveMatrix : public SurfaceSynth
         std::reverse(_kernel.begin(), _kernel.end());
     }
 
-    guint32 operator()(int x, int y) const
-    {
+    guint32 operator () (int x, int y) const {
         int startx = std::max(0, x - _targetX);
         int starty = std::max(0, y - _targetY);
         int endx = std::min(_w, startx + _orderX);
@@ -67,7 +62,7 @@ struct ConvolveMatrix : public SurfaceSynth
             for (int j = 0; j < limitx; ++j) {
                 guint32 px = pixelAt(startx + j, starty + i);
                 double coeff = _kernel[i * _orderX + j];
-                EXTRACT_ARGB32(px, a,r,g,b)
+                EXTRACT_ARGB32(px, a, r, g, b)
 
                 sumr += r * coeff;
                 sumg += g * coeff;
@@ -87,7 +82,7 @@ struct ConvolveMatrix : public SurfaceSynth
         guint32 ro = pxclamp(round(sumr + ao * _bias), 0, ao);
         guint32 go = pxclamp(round(sumg + ao * _bias), 0, ao);
         guint32 bo = pxclamp(round(sumb + ao * _bias), 0, ao);
-        ASSEMBLE_ARGB32(pxout, ao,ro,go,bo);
+        ASSEMBLE_ARGB32(pxout, ao, ro, go, bo);
         return pxout;
     }
 
@@ -97,26 +92,25 @@ private:
     double _bias;
 };
 
-void FilterConvolveMatrix::render_cairo(FilterSlot &slot) const
-{
+void FilterConvolveMatrix::render_cairo(FilterSlot& slot) const {
     static bool bias_warning = false;
     static bool edge_warning = false;
 
-    if (orderX<=0 || orderY<=0) {
+    if (orderX <= 0 || orderY <= 0) {
         g_warning("Empty kernel!");
         return;
     }
-    if (targetX<0 || targetX>=orderX || targetY<0 || targetY>=orderY) {
+    if (targetX < 0 || targetX >= orderX || targetY < 0 || targetY >= orderY) {
         g_warning("Invalid target!");
         return;
     }
-    if (kernelMatrix.size()!=(unsigned int)(orderX*orderY)) {
-        //g_warning("kernelMatrix does not have orderX*orderY elements!");
+    if (kernelMatrix.size() != (unsigned int)(orderX * orderY)) {
+        // g_warning("kernelMatrix does not have orderX*orderY elements!");
         return;
     }
 
-    cairo_surface_t *input = slot.getcairo(_input);
-    cairo_surface_t *out = ink_cairo_surface_create_identical(input);
+    cairo_surface_t* input = slot.getcairo(_input);
+    cairo_surface_t* out = ink_cairo_surface_create_identical(input);
 
     // We may need to transform input surface to correct color interpolation space. The input surface
     // might be used as input to another primitive but it is likely that all the primitives in a given
@@ -140,11 +134,11 @@ void FilterConvolveMatrix::render_cairo(FilterSlot &slot) const
         edge_warning = true;
     }
 
-    //guint32 *in_data = reinterpret_cast<guint32*>(cairo_image_surface_get_data(input));
-    //guint32 *out_data = reinterpret_cast<guint32*>(cairo_image_surface_get_data(out));
+    // guint32 *in_data = reinterpret_cast<guint32*>(cairo_image_surface_get_data(input));
+    // guint32 *out_data = reinterpret_cast<guint32*>(cairo_image_surface_get_data(out));
 
-    //int width = cairo_image_surface_get_width(input);
-    //int height = cairo_image_surface_get_height(input);
+    // int width = cairo_image_surface_get_width(input);
+    // int height = cairo_image_surface_get_height(input);
 
     // Set up predivided kernel matrix
     /*std::vector<double> kernel(kernelMatrix);
@@ -153,70 +147,60 @@ void FilterConvolveMatrix::render_cairo(FilterSlot &slot) const
     }*/
 
     if (preserveAlpha) {
-        //convolve2D<true>(out_data, in_data, width, height, &kernel.front(), orderX, orderY,
-        //    targetX, targetY, bias);
-        ink_cairo_surface_synthesize(out, ConvolveMatrix<PRESERVE_ALPHA>(input,
-            targetX, targetY, orderX, orderY, divisor, bias, kernelMatrix));
+        // convolve2D<true>(out_data, in_data, width, height, &kernel.front(), orderX, orderY,
+        //     targetX, targetY, bias);
+        ink_cairo_surface_synthesize(
+            out, ConvolveMatrix<PRESERVE_ALPHA>(input, targetX, targetY, orderX, orderY, divisor, bias, kernelMatrix));
     } else {
-        //convolve2D<false>(out_data, in_data, width, height, &kernel.front(), orderX, orderY,
-        //    targetX, targetY, bias);
-        ink_cairo_surface_synthesize(out, ConvolveMatrix<NO_PRESERVE_ALPHA>(input,
-            targetX, targetY, orderX, orderY, divisor, bias, kernelMatrix));
+        // convolve2D<false>(out_data, in_data, width, height, &kernel.front(), orderX, orderY,
+        //     targetX, targetY, bias);
+        ink_cairo_surface_synthesize(out, ConvolveMatrix<NO_PRESERVE_ALPHA>(input, targetX, targetY, orderX, orderY,
+                                                                            divisor, bias, kernelMatrix));
     }
 
     slot.set(_output, out);
     cairo_surface_destroy(out);
 }
 
-void FilterConvolveMatrix::set_targetX(int coord)
-{
+void FilterConvolveMatrix::set_targetX(int coord) {
     targetX = coord;
 }
 
-void FilterConvolveMatrix::set_targetY(int coord)
-{
+void FilterConvolveMatrix::set_targetY(int coord) {
     targetY = coord;
 }
 
-void FilterConvolveMatrix::set_orderX(int coord)
-{
+void FilterConvolveMatrix::set_orderX(int coord) {
     orderX = coord;
 }
 
-void FilterConvolveMatrix::set_orderY(int coord)
-{
+void FilterConvolveMatrix::set_orderY(int coord) {
     orderY = coord;
 }
 
-void FilterConvolveMatrix::set_divisor(double d)
-{
+void FilterConvolveMatrix::set_divisor(double d) {
     divisor = d;
 }
 
-void FilterConvolveMatrix::set_bias(double b)
-{
+void FilterConvolveMatrix::set_bias(double b) {
     bias = b;
 }
 
-void FilterConvolveMatrix::set_kernelMatrix(std::vector<gdouble> km)
-{
+void FilterConvolveMatrix::set_kernelMatrix(std::vector<gdouble> km) {
     kernelMatrix = std::move(km);
 }
 
-void FilterConvolveMatrix::set_edgeMode(FilterConvolveMatrixEdgeMode mode)
-{
+void FilterConvolveMatrix::set_edgeMode(FilterConvolveMatrixEdgeMode mode) {
     edgeMode = mode;
 }
 
-void FilterConvolveMatrix::set_preserveAlpha(bool pa)
-{
+void FilterConvolveMatrix::set_preserveAlpha(bool pa) {
     preserveAlpha = pa;
 }
 
-void FilterConvolveMatrix::area_enlarge(Geom::IntRect &area, Geom::Affine const &/*trans*/) const
-{
-    //Seems to me that since this filter's operation is resolution dependent,
-    // some spurious pixels may still appear at the borders when low zooming or rotating. Needs a better fix.
+void FilterConvolveMatrix::area_enlarge(Geom::IntRect& area, const Geom::Affine& /*trans*/) const {
+    // Seems to me that since this filter's operation is resolution dependent,
+    //  some spurious pixels may still appear at the borders when low zooming or rotating. Needs a better fix.
     area.setMin(area.min() - Geom::IntPoint(targetX, targetY));
     // This makes sure the last row/column in the original image corresponds
     // to the last row/column in the new image that can be convolved without
@@ -224,8 +208,7 @@ void FilterConvolveMatrix::area_enlarge(Geom::IntRect &area, Geom::Affine const 
     area.setMax(area.max() + Geom::IntPoint(orderX - targetX - 1, orderY - targetY - 1));
 }
 
-double FilterConvolveMatrix::complexity(Geom::Affine const &) const
-{
+double FilterConvolveMatrix::complexity(const Geom::Affine&) const {
     return kernelMatrix.size();
 }
 

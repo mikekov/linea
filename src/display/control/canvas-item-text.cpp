@@ -16,12 +16,12 @@
 
 #include "canvas-item-text.h"
 
+#include <utility> // std::move
+#include <glibmm/i18n.h>
 #include <pango/pango-types.h>
 #include <pangomm/fontdescription.h>
 #include <pangomm/layout.h>
 #include <pangomm/rectangle.h>
-#include <utility> // std::move
-#include <glibmm/i18n.h>
 
 #include "display/cairo-utils.h"
 #include "ui/util.h"
@@ -31,9 +31,8 @@ namespace Inkscape {
 /**
  * Create a null control text.
  */
-CanvasItemText::CanvasItemText(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemText::CanvasItemText(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemText";
     _fill = 0x33337fff; // Override CanvasItem default.
 }
@@ -41,12 +40,11 @@ CanvasItemText::CanvasItemText(CanvasItemGroup *group)
 /**
  * Create a control text. Point are in document coordinates.
  */
-CanvasItemText::CanvasItemText(CanvasItemGroup *group, Geom::Point const &p, Glib::ustring text, bool scaled)
+CanvasItemText::CanvasItemText(CanvasItemGroup* group, const Geom::Point& p, Glib::ustring text, bool scaled)
     : CanvasItem(group)
     , _p(p)
     , _text(std::move(text))
-    , _scaled(scaled)
-{
+    , _scaled(scaled) {
     _name = "CanvasItemText";
     _fill = 0x33337fff; // Override CanvasItem default.
 
@@ -56,8 +54,7 @@ CanvasItemText::CanvasItemText(CanvasItemGroup *group, Geom::Point const &p, Gli
 /**
  * Set a text position. Position is in document coordinates.
  */
-void CanvasItemText::set_coord(Geom::Point const &p)
-{
+void CanvasItemText::set_coord(const Geom::Point& p) {
     defer([=, this] {
         if (_p == p) return;
         _p = p;
@@ -68,8 +65,7 @@ void CanvasItemText::set_coord(Geom::Point const &p)
 /**
  * Set a text position. Position is in document coordinates.
  */
-void CanvasItemText::set_bg_radius(double rad)
-{
+void CanvasItemText::set_bg_radius(double rad) {
     defer([=, this] {
         if (_bg_rad == rad) return;
         _bg_rad = rad;
@@ -80,16 +76,14 @@ void CanvasItemText::set_bg_radius(double rad)
 /**
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of text.
  */
-bool CanvasItemText::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemText::contains(const Geom::Point& p, double tolerance) {
     return false; // We never select text.
 }
 
 /**
  * Update and redraw control text.
  */
-void CanvasItemText::_update(bool)
-{
+void CanvasItemText::_update(bool) {
     // Queue redraw of old area (erase previous content).
     request_redraw();
 
@@ -120,8 +114,7 @@ void CanvasItemText::_update(bool)
 /**
  * Render text to screen via Cairo.
  */
-void CanvasItemText::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemText::_render(Inkscape::CanvasItemBuffer& buf) const {
     buf.cr->save();
 
     // Screen to desktop coords.
@@ -143,11 +136,11 @@ void CanvasItemText::_render(Inkscape::CanvasItemBuffer &buf) const
         if (_bg_rad == 0.0) {
             buf.cr->rectangle(x, y, w, h);
         } else {
-            double radius = _bg_rad * (std::min(w ,h) / 2);
+            double radius = _bg_rad * (std::min(w, h) / 2);
             buf.cr->arc(x + w - radius, y + radius, radius, -M_PI_2, 0);
             buf.cr->arc(x + w - radius, y + h - radius, radius, 0, M_PI_2);
             buf.cr->arc(x + radius, y + h - radius, radius, M_PI_2, M_PI);
-            buf.cr->arc(x + radius, y + radius, radius, M_PI, 3*M_PI_2);
+            buf.cr->arc(x + radius, y + radius, radius, M_PI, 3 * M_PI_2);
         }
         buf.cr->set_line_width(2);
         ink_cairo_set_source_color(buf.cr, Colors::Color::rgba(_background));
@@ -166,9 +159,8 @@ void CanvasItemText::_render(Inkscape::CanvasItemBuffer &buf) const
     buf.cr->restore();
 }
 
-void CanvasItemText::set_text(Glib::ustring text)
-{
-    defer([this, text = std::move(text)] () mutable {
+void CanvasItemText::set_text(Glib::ustring text) {
+    defer([this, text = std::move(text)]() mutable {
         if (_text == text) return;
         _text = std::move(text);
         request_update(); // Might be larger than before!
@@ -180,8 +172,7 @@ void CanvasItemText::set_text(Glib::ustring text)
  *
  * @param fontsize  Font size in px.
  */
-void CanvasItemText::set_fontsize(double fontsize)
-{
+void CanvasItemText::set_fontsize(double fontsize) {
     defer([=, this] {
         if (_fontsize == fontsize) return;
         _fontsize = fontsize;
@@ -197,8 +188,7 @@ Geom::Rect CanvasItemText::get_text_size() {
 /**
  * Load the sizes of the text extent using the given font.
  */
-Geom::Rect CanvasItemText::draw_text_and_return_extents()
-{
+Geom::Rect CanvasItemText::draw_text_and_return_extents() {
     auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, 1, 1);
     auto context = Cairo::Context::create(surface);
 
@@ -214,13 +204,11 @@ Geom::Rect CanvasItemText::draw_text_and_return_extents()
     _layout->set_text(_text);
     _text_extents = _layout->get_pixel_logical_extents();
 
-    return Geom::Rect::from_xywh(0, 0,
-                                 _text_extents.get_width() + _border * 2,
+    return Geom::Rect::from_xywh(0, 0, _text_extents.get_width() + _border * 2,
                                  _text_extents.get_height() + _border * 2);
 }
 
-void CanvasItemText::set_background(uint32_t background)
-{
+void CanvasItemText::set_background(uint32_t background) {
     defer([=, this] {
         if (_background != background) {
             _background = background;
@@ -233,8 +221,7 @@ void CanvasItemText::set_background(uint32_t background)
 /**
  * Set the anchor point, x and y between 0.0 and 1.0.
  */
-void CanvasItemText::set_anchor(Geom::Point const &anchor_pt)
-{
+void CanvasItemText::set_anchor(const Geom::Point& anchor_pt) {
     defer([=, this] {
         if (_anchor_position == anchor_pt) return;
         _anchor_position = anchor_pt;
@@ -242,8 +229,7 @@ void CanvasItemText::set_anchor(Geom::Point const &anchor_pt)
     });
 }
 
-void CanvasItemText::set_adjust(Geom::Point const &adjust_pt)
-{
+void CanvasItemText::set_adjust(const Geom::Point& adjust_pt) {
     defer([=, this] {
         if (_adjust_offset == adjust_pt) return;
         _adjust_offset = adjust_pt;
@@ -251,8 +237,7 @@ void CanvasItemText::set_adjust(Geom::Point const &adjust_pt)
     });
 }
 
-void CanvasItemText::set_border(double border)
-{
+void CanvasItemText::set_border(double border) {
     defer([=, this] {
         if (_border == border) return;
         _border = border;

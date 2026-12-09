@@ -13,8 +13,7 @@
 namespace Inkscape {
 namespace Filters {
 
-enum FilterPrimitiveType
-{
+enum FilterPrimitiveType {
     NR_FILTER_BLEND,
     NR_FILTER_COLORMATRIX,
     NR_FILTER_COMPONENTTRANSFER,
@@ -35,8 +34,7 @@ enum FilterPrimitiveType
     NR_FILTER_ENDPRIMITIVETYPE // This must be last
 };
 
-enum FilterSlotType
-{
+enum FilterSlotType {
     NR_FILTER_SLOT_NOT_SET = -1,
     NR_FILTER_SOURCEGRAPHIC = -2,
     NR_FILTER_SOURCEALPHA = -3,
@@ -49,8 +47,7 @@ enum FilterSlotType
 /* Unnamed slot is for Inkscape::Filters::FilterSlot internal use. Passing it as
  * parameter to Inkscape::Filters::FilterSlot accessors may have unforeseen consequences. */
 
-enum FilterQuality
-{
+enum FilterQuality {
     FILTER_QUALITY_BEST = 2,
     FILTER_QUALITY_BETTER = 1,
     FILTER_QUALITY_NORMAL = 0,

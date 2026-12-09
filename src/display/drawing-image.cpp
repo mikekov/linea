@@ -10,65 +10,59 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "drawing-image.h"
+
 #include <2geom/bezier-curve.h>
 
-#include "drawing.h"
-#include "drawing-context.h"
-#include "drawing-image.h"
-#include "cairo-utils.h"
 #include "cairo-templates.h"
+#include "cairo-utils.h"
+#include "drawing-context.h"
+#include "drawing.h"
 
 namespace Inkscape {
 
-DrawingImage::DrawingImage(Drawing &drawing)
+DrawingImage::DrawingImage(Drawing& drawing)
     : DrawingItem(drawing)
     , style_image_rendering(SP_CSS_IMAGE_RENDERING_AUTO)
     , _extend(CAIRO_EXTEND_NONE) // NONE prevents artifacts in surrounding empty space
-{
-}
+{}
 
-void DrawingImage::setPixbuf(std::shared_ptr<Inkscape::Pixbuf const> pixbuf)
-{
-    defer([this, pixbuf = std::move(pixbuf)] () mutable {
+void DrawingImage::setPixbuf(std::shared_ptr<const Inkscape::Pixbuf> pixbuf) {
+    defer([this, pixbuf = std::move(pixbuf)]() mutable {
         _pixbuf = std::move(pixbuf);
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingImage::setScale(double sx, double sy)
-{
+void DrawingImage::setScale(double sx, double sy) {
     defer([=, this] {
         _scale = Geom::Scale(sx, sy);
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingImage::setOrigin(Geom::Point const &origin)
-{
+void DrawingImage::setOrigin(const Geom::Point& origin) {
     defer([=, this] {
         _origin = origin;
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingImage::setClipbox(Geom::Rect const &box)
-{
+void DrawingImage::setClipbox(const Geom::Rect& box) {
     defer([=, this] {
         _clipbox = box;
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingImage::setExtend(cairo_extend_t extend)
-{
+void DrawingImage::setExtend(cairo_extend_t extend) {
     defer([=, this] {
         _extend = extend;
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-Geom::Rect DrawingImage::bounds() const
-{
+Geom::Rect DrawingImage::bounds() const {
     if (!_pixbuf) return _clipbox;
 
     double pw = _pixbuf->width();
@@ -76,15 +70,14 @@ Geom::Rect DrawingImage::bounds() const
     double vw = pw * _scale[Geom::X];
     double vh = ph * _scale[Geom::Y];
     Geom::Point wh(vw, vh);
-    Geom::Rect view(_origin, _origin+wh);
+    Geom::Rect view(_origin, _origin + wh);
     Geom::OptRect res = _clipbox & view;
     Geom::Rect ret = res ? *res : _clipbox;
 
     return ret;
 }
 
-void DrawingImage::setStyle(SPStyle const *style, SPStyle const *context_style)
-{
+void DrawingImage::setStyle(const SPStyle* style, const SPStyle* context_style) {
     DrawingItem::setStyle(style, context_style);
 
     auto image_rendering = SP_CSS_IMAGE_RENDERING_AUTO;
@@ -92,13 +85,10 @@ void DrawingImage::setStyle(SPStyle const *style, SPStyle const *context_style)
         image_rendering = _style->image_rendering.computed;
     }
 
-    defer([=, this] {
-        style_image_rendering = image_rendering;
-    });
+    defer([=, this] { style_image_rendering = image_rendering; });
 }
 
-unsigned DrawingImage::_updateItem(Geom::IntRect const &, UpdateContext const &, unsigned, unsigned)
-{
+unsigned DrawingImage::_updateItem(const Geom::IntRect&, const UpdateContext&, unsigned, unsigned) {
     // Calculate bbox
     if (_pixbuf) {
         Geom::Rect r = bounds() * _ctm;
@@ -110,9 +100,9 @@ unsigned DrawingImage::_updateItem(Geom::IntRect const &, UpdateContext const &,
     return STATE_ALL;
 }
 
-unsigned DrawingImage::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &/*area*/, unsigned flags, DrawingItem const */*stop_at*/) const
-{
-    bool const outline = (flags & RENDER_OUTLINE) && !_drawing.imageOutlineMode();
+unsigned DrawingImage::_renderItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& /*area*/, unsigned flags,
+                                   const DrawingItem* /*stop_at*/) const {
+    const bool outline = (flags & RENDER_OUTLINE) && !_drawing.imageOutlineMode();
 
     if (!outline) {
         if (!_pixbuf) return RENDER_OK;
@@ -126,9 +116,10 @@ unsigned DrawingImage::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
 
         dc.translate(_origin);
         dc.scale(_scale);
-        // const_cast required since Cairo needs to modify the internal refcount variable, but we do not want to give up the
-        // benefits of const for the rest of our code. The underlying object is guaranteed to be non-const, so this is well-defined.
-        // It is also thread-safe to modify the refcount in this way, since Cairo uses atomics internally.
+        // const_cast required since Cairo needs to modify the internal refcount variable, but we do not want to give up
+        // the benefits of const for the rest of our code. The underlying object is guaranteed to be non-const, so this
+        // is well-defined. It is also thread-safe to modify the refcount in this way, since Cairo uses atomics
+        // internally.
         dc.setSource(const_cast<cairo_surface_t*>(_pixbuf->getSurfaceRaw()), 0, 0);
         dc.patternSetExtend(_extend);
 
@@ -144,18 +135,18 @@ unsigned DrawingImage::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
             case SP_CSS_IMAGE_RENDERING_PIXELATED:
             // we don't have an implementation for crisp-edges, but it should *not* smooth or blur
             case SP_CSS_IMAGE_RENDERING_CRISPEDGES:
-                dc.patternSetFilter( CAIRO_FILTER_NEAREST );
+                dc.patternSetFilter(CAIRO_FILTER_NEAREST);
                 break;
             case SP_CSS_IMAGE_RENDERING_AUTO:
             case SP_CSS_IMAGE_RENDERING_OPTIMIZEQUALITY:
             default:
                 // In recent Cairo, BEST used Lanczos3, which is prohibitively slow
-                dc.patternSetFilter( CAIRO_FILTER_GOOD );
+                dc.patternSetFilter(CAIRO_FILTER_GOOD);
                 break;
         }
 
         // Handle an exceptional case where the greyscale color mode needs to be applied per-image.
-        bool const greyscale_exception = (flags & RENDER_OUTLINE) && _drawing.colorMode() == ColorMode::GRAYSCALE;
+        const bool greyscale_exception = (flags & RENDER_OUTLINE) && _drawing.colorMode() == ColorMode::GRAYSCALE;
         if (greyscale_exception) {
             dc.pushGroup();
         }
@@ -172,7 +163,8 @@ unsigned DrawingImage::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
 
         auto rgba = Colors::Color(_drawing.imageOutlineColor());
 
-        {   Inkscape::DrawingContext::Save save(dc);
+        {
+            Inkscape::DrawingContext::Save save(dc);
             dc.transform(_ctm);
             dc.newPath();
 
@@ -202,15 +194,14 @@ unsigned DrawingImage::_renderItem(DrawingContext &dc, RenderContext &rc, Geom::
 }
 
 /** Calculates the closest distance from p to the segment a1-a2*/
-static double distance_to_segment(Geom::Point const &p, Geom::Point const &a1, Geom::Point const &a2)
-{
+static double distance_to_segment(const Geom::Point& p, const Geom::Point& a1, const Geom::Point& a2) {
     Geom::LineSegment l(a1, a2);
     Geom::Point np = l.pointAt(l.nearestTime(p));
     return Geom::distance(np, p);
 }
 
-DrawingItem *DrawingImage::_pickItem(Geom::Point const &p, double delta, Geom::OptIntRect const &area_world, unsigned flags)
-{
+DrawingItem* DrawingImage::_pickItem(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world,
+                                     unsigned flags) {
     if (!_pixbuf) return nullptr;
 
     bool outline = (flags & PICK_OUTLINE) && !_drawing.imageOutlineMode();
@@ -222,7 +213,7 @@ DrawingItem *DrawingImage::_pickItem(Geom::Point const &p, double delta, Geom::O
         // find whether any side or diagonal is within delta
         // to do so, iterate over all pairs of corners
         for (unsigned i = 0; i < 3; ++i) { // for i=3, there is nothing to do
-            for (unsigned j = i+1; j < 4; ++j) {
+            for (unsigned j = i + 1; j < 4; ++j) {
                 if (distance_to_segment(pick, r.corner(i), r.corner(j)) < delta) {
                     return this;
                 }
@@ -248,14 +239,13 @@ DrawingItem *DrawingImage::_pickItem(Geom::Point const &p, double delta, Geom::O
         int ix = floor((tp[Geom::X] - _origin[Geom::X]) / vw * width);
         int iy = floor((tp[Geom::Y] - _origin[Geom::Y]) / vh * height);
 
-        if ((ix < 0) || (iy < 0) || (ix >= width) || (iy >= height))
-            return nullptr;
+        if ((ix < 0) || (iy < 0) || (ix >= width) || (iy >= height)) return nullptr;
 
         auto pix_ptr = pixels + iy * rowstride + ix * 4;
         // pick if the image is less than 99% transparent
         guint32 alpha = 0;
         if (_pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_CAIRO) {
-            guint32 px = *reinterpret_cast<guint32 const *>(pix_ptr);
+            guint32 px = *reinterpret_cast<const guint32*>(pix_ptr);
             alpha = (px & 0xff000000) >> 24;
         } else if (_pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_RGBA8888) {
             alpha = pix_ptr[3];

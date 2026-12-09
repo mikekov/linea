@@ -19,8 +19,8 @@
 static const int POOL_THRESHOLD = 2048;
 
 #include <algorithm>
-#include <cairo.h>
 #include <cmath>
+#include <cairo.h>
 
 #include "display/cairo-utils.h"
 #include "display/dispatch-pool.h"
@@ -30,16 +30,14 @@ static const int POOL_THRESHOLD = 2048;
 template <typename T>
 struct surface_accessor {
     int stride;
-    T *data;
+    T* data;
 
-    explicit surface_accessor(cairo_surface_t *surface)
-    {
+    explicit surface_accessor(cairo_surface_t* surface) {
         stride = cairo_image_surface_get_stride(surface) / sizeof(T);
-        data = reinterpret_cast<T *>(cairo_image_surface_get_data(surface));
+        data = reinterpret_cast<T*>(cairo_image_surface_get_data(surface));
     }
 
-    guint32 get(int x, int y) const
-    {
+    guint32 get(int x, int y) const {
         if constexpr (sizeof(T) == 1) {
             return data[y * stride + x] << 24;
         } else {
@@ -47,8 +45,7 @@ struct surface_accessor {
         }
     }
 
-    void set(int x, int y, guint32 value)
-    {
+    void set(int x, int y, guint32 value) {
         if constexpr (sizeof(T) == 1) {
             data[y * stride + x] = value >> 24;
         } else {
@@ -58,8 +55,8 @@ struct surface_accessor {
 };
 
 template <typename AccOut, typename Acc1, typename Acc2, typename Blend>
-void ink_cairo_surface_blend_internal(cairo_surface_t *out, cairo_surface_t *in1, cairo_surface_t *in2, int w, int h, Blend &blend)
-{
+void ink_cairo_surface_blend_internal(cairo_surface_t* out, cairo_surface_t* in1, cairo_surface_t* in2, int w, int h,
+                                      Blend& blend) {
     surface_accessor<AccOut> acc_out(out);
     surface_accessor<Acc1> acc_in1(in1);
     surface_accessor<Acc2> acc_in2(in2);
@@ -67,7 +64,7 @@ void ink_cairo_surface_blend_internal(cairo_surface_t *out, cairo_surface_t *in1
     // NOTE
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
-    auto const pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Inkscape::get_global_dispatch_pool();
     pool->dispatch_threshold(h, (w * h) > POOL_THRESHOLD, [&](int i, int) {
         for (int j = 0; j < w; ++j) {
             acc_out.set(j, i, blend(acc_in1.get(j, i), acc_in2.get(j, i)));
@@ -76,15 +73,14 @@ void ink_cairo_surface_blend_internal(cairo_surface_t *out, cairo_surface_t *in1
 }
 
 template <typename AccOut, typename AccIn, typename Filter>
-void ink_cairo_surface_filter_internal(cairo_surface_t *out, cairo_surface_t *in, int w, int h, Filter &filter)
-{
+void ink_cairo_surface_filter_internal(cairo_surface_t* out, cairo_surface_t* in, int w, int h, Filter& filter) {
     surface_accessor<AccOut> acc_out(out);
     surface_accessor<AccIn> acc_in(in);
 
     // NOTE
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
-    auto const pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Inkscape::get_global_dispatch_pool();
     pool->dispatch_threshold(h, (w * h) > POOL_THRESHOLD, [&](int i, int) {
         for (int j = 0; j < w; ++j) {
             acc_out.set(j, i, filter(acc_in.get(j, i)));
@@ -93,17 +89,16 @@ void ink_cairo_surface_filter_internal(cairo_surface_t *out, cairo_surface_t *in
 }
 
 template <typename AccOut, typename Synth>
-void ink_cairo_surface_synthesize_internal(cairo_surface_t *out, int x0, int y0, int x1, int y1, Synth &synth)
-{
+void ink_cairo_surface_synthesize_internal(cairo_surface_t* out, int x0, int y0, int x1, int y1, Synth& synth) {
     surface_accessor<AccOut> acc_out(out);
 
     // NOTE
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
-    int const limit = (x1 - x0) * (y1 - y0);
-    auto const pool = Inkscape::get_global_dispatch_pool();
+    const int limit = (x1 - x0) * (y1 - y0);
+    const auto pool = Inkscape::get_global_dispatch_pool();
     pool->dispatch_threshold(y1 - y0, limit > POOL_THRESHOLD, [&](int y, int) {
-        int const i = y0 + y;
+        const int i = y0 + y;
 
         for (int j = x0; j < x1; ++j) {
             acc_out.set(j, i, synth(j, i));
@@ -119,8 +114,7 @@ void ink_cairo_surface_synthesize_internal(cairo_surface_t *out, int x0, int y0,
  * will also handle software fallback for GL surfaces.
  */
 template <typename Blend>
-void ink_cairo_surface_blend(cairo_surface_t *in1, cairo_surface_t *in2, cairo_surface_t *out, Blend &&blend)
-{
+void ink_cairo_surface_blend(cairo_surface_t* in1, cairo_surface_t* in2, cairo_surface_t* out, Blend&& blend) {
     cairo_surface_flush(in1);
     cairo_surface_flush(in2);
 
@@ -149,8 +143,7 @@ void ink_cairo_surface_blend(cairo_surface_t *in1, cairo_surface_t *in2, cairo_s
 }
 
 template <typename Filter>
-void ink_cairo_surface_filter(cairo_surface_t *in, cairo_surface_t *out, Filter &&filter)
-{
+void ink_cairo_surface_filter(cairo_surface_t* in, cairo_surface_t* out, Filter&& filter) {
     cairo_surface_flush(in);
 
     // ASSUMPTIONS
@@ -187,8 +180,7 @@ void ink_cairo_surface_filter(cairo_surface_t *in, cairo_surface_t *out, Filter 
  * @param synth     Synthesis functor
  */
 template <typename Synth>
-void ink_cairo_surface_synthesize(cairo_surface_t *out, cairo_rectangle_t const &out_area, Synth &&synth)
-{
+void ink_cairo_surface_synthesize(cairo_surface_t* out, const cairo_rectangle_t& out_area, Synth&& synth) {
     // ASSUMPTIONS
     // 1. Cairo ARGB32 surface strides are always divisible by 4
     // 2. We can only receive CAIRO_FORMAT_ARGB32 or CAIRO_FORMAT_A8 surfaces
@@ -207,8 +199,7 @@ void ink_cairo_surface_synthesize(cairo_surface_t *out, cairo_rectangle_t const 
 }
 
 template <typename Synth>
-void ink_cairo_surface_synthesize(cairo_surface_t *out, Synth synth)
-{
+void ink_cairo_surface_synthesize(cairo_surface_t* out, Synth synth) {
     int w = cairo_image_surface_get_width(out);
     int h = cairo_image_surface_get_height(out);
 
@@ -222,31 +213,30 @@ void ink_cairo_surface_synthesize(cairo_surface_t *out, Synth synth)
 }
 
 struct SurfaceSynth {
-    SurfaceSynth(cairo_surface_t *surface)
+    SurfaceSynth(cairo_surface_t* surface)
         : _px(cairo_image_surface_get_data(surface))
         , _w(cairo_image_surface_get_width(surface))
         , _h(cairo_image_surface_get_height(surface))
         , _stride(cairo_image_surface_get_stride(surface))
-        , _alpha(cairo_surface_get_content(surface) == CAIRO_CONTENT_ALPHA)
-    {
+        , _alpha(cairo_surface_get_content(surface) == CAIRO_CONTENT_ALPHA) {
         cairo_surface_flush(surface);
     }
 
     guint32 pixelAt(int x, int y) const {
         if (_alpha) {
-            unsigned char *px = _px + y*_stride + x;
+            unsigned char* px = _px + y * _stride + x;
             return *px << 24;
         } else {
-            unsigned char *px = _px + y*_stride + x*4;
+            unsigned char* px = _px + y * _stride + x * 4;
             return *reinterpret_cast<guint32*>(px);
         }
     }
     guint32 alphaAt(int x, int y) const {
         if (_alpha) {
-            unsigned char *px = _px + y*_stride + x;
+            unsigned char* px = _px + y * _stride + x;
             return *px;
         } else {
-            unsigned char *px = _px + y*_stride + x*4;
+            unsigned char* px = _px + y * _stride + x * 4;
             guint32 p = *reinterpret_cast<guint32*>(px);
             return (p & 0xff000000) >> 24;
         }
@@ -263,26 +253,28 @@ struct SurfaceSynth {
         guint32 xif = round((x - xf) * 255), yif = round((y - yf) * 255);
         guint32 p00, p01, p10, p11;
 
-        unsigned char *pxi = _px + yi*_stride + xi*4;
-        guint32 *pxu = reinterpret_cast<guint32*>(pxi);
-        guint32 *pxl = reinterpret_cast<guint32*>(pxi + _stride);
-        p00 = *pxu;  p10 = *(pxu + 1);
-        p01 = *pxl;  p11 = *(pxl + 1);
+        unsigned char* pxi = _px + yi * _stride + xi * 4;
+        guint32* pxu = reinterpret_cast<guint32*>(pxi);
+        guint32* pxl = reinterpret_cast<guint32*>(pxi + _stride);
+        p00 = *pxu;
+        p10 = *(pxu + 1);
+        p01 = *pxl;
+        p11 = *(pxl + 1);
 
         guint32 comp[4];
 
         for (unsigned i = 0; i < 4; ++i) {
-            guint32 shift = i*8;
+            guint32 shift = i * 8;
             guint32 mask = 0xff << shift;
             guint32 c00 = (p00 & mask) >> shift;
             guint32 c10 = (p10 & mask) >> shift;
             guint32 c01 = (p01 & mask) >> shift;
             guint32 c11 = (p11 & mask) >> shift;
 
-            guint32 iu = (255-xif) * c00 + xif * c10;
-            guint32 il = (255-xif) * c01 + xif * c11;
-            comp[i] = (255-yif) * iu + yif * il;
-            comp[i] = (comp[i] + (255*255/2)) / (255*255);
+            guint32 iu = (255 - xif) * c00 + xif * c10;
+            guint32 il = (255 - xif) * c01 + xif * c11;
+            comp[i] = (255 - yif) * iu + yif * il;
+            comp[i] = (comp[i] + (255 * 255 / 2)) / (255 * 255);
         }
 
         guint32 result = comp[0] | (comp[1] << 8) | (comp[2] << 16) | (comp[3] << 24);
@@ -296,21 +288,25 @@ struct SurfaceSynth {
         guint32 xif = round((x - xf) * 255), yif = round((y - yf) * 255);
         guint32 p00, p01, p10, p11;
         if (_alpha) {
-            unsigned char *pxu = _px + yi*_stride + xi;
-            unsigned char *pxl = pxu + _stride;
-            p00 = *pxu;  p10 = *(pxu + 1);
-            p01 = *pxl;  p11 = *(pxl + 1);
+            unsigned char* pxu = _px + yi * _stride + xi;
+            unsigned char* pxl = pxu + _stride;
+            p00 = *pxu;
+            p10 = *(pxu + 1);
+            p01 = *pxl;
+            p11 = *(pxl + 1);
         } else {
-            unsigned char *pxi = _px + yi*_stride + xi*4;
-            guint32 *pxu = reinterpret_cast<guint32*>(pxi);
-            guint32 *pxl = reinterpret_cast<guint32*>(pxi + _stride);
-            p00 = (*pxu & 0xff000000) >> 24;  p10 = (*(pxu + 1) & 0xff000000) >> 24;
-            p01 = (*pxl & 0xff000000) >> 24;  p11 = (*(pxl + 1) & 0xff000000) >> 24;
+            unsigned char* pxi = _px + yi * _stride + xi * 4;
+            guint32* pxu = reinterpret_cast<guint32*>(pxi);
+            guint32* pxl = reinterpret_cast<guint32*>(pxi + _stride);
+            p00 = (*pxu & 0xff000000) >> 24;
+            p10 = (*(pxu + 1) & 0xff000000) >> 24;
+            p01 = (*pxl & 0xff000000) >> 24;
+            p11 = (*(pxl + 1) & 0xff000000) >> 24;
         }
-        guint32 iu = (255-xif) * p00 + xif * p10;
-        guint32 il = (255-xif) * p01 + xif * p11;
-        guint32 result = (255-yif) * iu + yif * il;
-        result = (result + (255*255/2)) / (255*255);
+        guint32 iu = (255 - xif) * p00 + xif * p10;
+        guint32 il = (255 - xif) * p01 + xif * p11;
+        guint32 result = (255 - yif) * iu + yif * il;
+        result = (result + (255 * 255 / 2)) / (255 * 255);
         return result;
     }
 
@@ -320,134 +316,93 @@ struct SurfaceSynth {
         // Do not remove them, because they improve readability.
         // NOTE: fetching using alphaAt is slightly lazy.
         NR::Fvector normal;
-        double fx = -scale/255.0, fy = -scale/255.0;
+        double fx = -scale / 255.0, fy = -scale / 255.0;
         normal[Z_3D] = 1.0;
         if (G_UNLIKELY(x == 0)) {
             // leftmost column
             if (G_UNLIKELY(y == 0)) {
                 // upper left corner
-                fx *= (2.0/3.0);
-                fy *= (2.0/3.0);
-                double p00 = alphaAt(x,y),   p10 = alphaAt(x+1, y),
-                       p01 = alphaAt(x,y+1), p11 = alphaAt(x+1, y+1);
-                normal[X_3D] =
-                    -2.0 * p00 +2.0 * p10
-                    -1.0 * p01 +1.0 * p11;
-                normal[Y_3D] = 
-                    -2.0 * p00 -1.0 * p10
-                    +2.0 * p01 +1.0 * p11;
+                fx *= (2.0 / 3.0);
+                fy *= (2.0 / 3.0);
+                double p00 = alphaAt(x, y), p10 = alphaAt(x + 1, y), p01 = alphaAt(x, y + 1),
+                       p11 = alphaAt(x + 1, y + 1);
+                normal[X_3D] = -2.0 * p00 + 2.0 * p10 - 1.0 * p01 + 1.0 * p11;
+                normal[Y_3D] = -2.0 * p00 - 1.0 * p10 + 2.0 * p01 + 1.0 * p11;
             } else if (G_UNLIKELY(y == (_h - 1))) {
                 // lower left corner
-                fx *= (2.0/3.0);
-                fy *= (2.0/3.0);
-                double p00 = alphaAt(x,y-1), p10 = alphaAt(x+1, y-1),
-                       p01 = alphaAt(x,y  ), p11 = alphaAt(x+1, y);
-                normal[X_3D] =
-                    -1.0 * p00 +1.0 * p10
-                    -2.0 * p01 +2.0 * p11;
-                normal[Y_3D] = 
-                    -2.0 * p00 -1.0 * p10
-                    +2.0 * p01 +1.0 * p11;
+                fx *= (2.0 / 3.0);
+                fy *= (2.0 / 3.0);
+                double p00 = alphaAt(x, y - 1), p10 = alphaAt(x + 1, y - 1), p01 = alphaAt(x, y),
+                       p11 = alphaAt(x + 1, y);
+                normal[X_3D] = -1.0 * p00 + 1.0 * p10 - 2.0 * p01 + 2.0 * p11;
+                normal[Y_3D] = -2.0 * p00 - 1.0 * p10 + 2.0 * p01 + 1.0 * p11;
             } else {
                 // leftmost column
-                fx *= (1.0/2.0);
-                fy *= (1.0/3.0);
-                double p00 = alphaAt(x, y-1), p10 = alphaAt(x+1, y-1),
-                       p01 = alphaAt(x, y  ), p11 = alphaAt(x+1, y  ),
-                       p02 = alphaAt(x, y+1), p12 = alphaAt(x+1, y+1);
-                normal[X_3D] =
-                    -1.0 * p00 +1.0 * p10
-                    -2.0 * p01 +2.0 * p11
-                    -1.0 * p02 +1.0 * p12;
-                normal[Y_3D] =
-                    -2.0 * p00 -1.0 * p10
-                    +0.0 * p01 +0.0 * p11 // this will be optimized out
-                    +2.0 * p02 +1.0 * p12;
+                fx *= (1.0 / 2.0);
+                fy *= (1.0 / 3.0);
+                double p00 = alphaAt(x, y - 1), p10 = alphaAt(x + 1, y - 1), p01 = alphaAt(x, y),
+                       p11 = alphaAt(x + 1, y), p02 = alphaAt(x, y + 1), p12 = alphaAt(x + 1, y + 1);
+                normal[X_3D] = -1.0 * p00 + 1.0 * p10 - 2.0 * p01 + 2.0 * p11 - 1.0 * p02 + 1.0 * p12;
+                normal[Y_3D] = -2.0 * p00 - 1.0 * p10 + 0.0 * p01 + 0.0 * p11 // this will be optimized out
+                               + 2.0 * p02 + 1.0 * p12;
             }
         } else if (G_UNLIKELY(x == (_w - 1))) {
             // rightmost column
             if (G_UNLIKELY(y == 0)) {
                 // top right corner
-                fx *= (2.0/3.0);
-                fy *= (2.0/3.0);
-                double p00 = alphaAt(x-1,y),   p10 = alphaAt(x, y),
-                       p01 = alphaAt(x-1,y+1), p11 = alphaAt(x, y+1);
-                normal[X_3D] =
-                    -2.0 * p00 +2.0 * p10
-                    -1.0 * p01 +1.0 * p11;
-                normal[Y_3D] = 
-                    -1.0 * p00 -2.0 * p10
-                    +1.0 * p01 +2.0 * p11;
+                fx *= (2.0 / 3.0);
+                fy *= (2.0 / 3.0);
+                double p00 = alphaAt(x - 1, y), p10 = alphaAt(x, y), p01 = alphaAt(x - 1, y + 1),
+                       p11 = alphaAt(x, y + 1);
+                normal[X_3D] = -2.0 * p00 + 2.0 * p10 - 1.0 * p01 + 1.0 * p11;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 + 1.0 * p01 + 2.0 * p11;
             } else if (G_UNLIKELY(y == (_h - 1))) {
                 // bottom right corner
-                fx *= (2.0/3.0);
-                fy *= (2.0/3.0);
-                double p00 = alphaAt(x-1,y-1), p10 = alphaAt(x, y-1),
-                       p01 = alphaAt(x-1,y  ), p11 = alphaAt(x, y);
-                normal[X_3D] =
-                    -1.0 * p00 +1.0 * p10
-                    -2.0 * p01 +2.0 * p11;
-                normal[Y_3D] = 
-                    -1.0 * p00 -2.0 * p10
-                    +1.0 * p01 +2.0 * p11;
+                fx *= (2.0 / 3.0);
+                fy *= (2.0 / 3.0);
+                double p00 = alphaAt(x - 1, y - 1), p10 = alphaAt(x, y - 1), p01 = alphaAt(x - 1, y),
+                       p11 = alphaAt(x, y);
+                normal[X_3D] = -1.0 * p00 + 1.0 * p10 - 2.0 * p01 + 2.0 * p11;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 + 1.0 * p01 + 2.0 * p11;
             } else {
                 // rightmost column
-                fx *= (1.0/2.0);
-                fy *= (1.0/3.0);
-                double p00 = alphaAt(x-1, y-1), p10 = alphaAt(x, y-1),
-                       p01 = alphaAt(x-1, y  ), p11 = alphaAt(x, y  ),
-                       p02 = alphaAt(x-1, y+1), p12 = alphaAt(x, y+1);
-                normal[X_3D] =
-                    -1.0 * p00 +1.0 * p10
-                    -2.0 * p01 +2.0 * p11
-                    -1.0 * p02 +1.0 * p12;
-                normal[Y_3D] =
-                    -1.0 * p00 -2.0 * p10
-                    +0.0 * p01 +0.0 * p11
-                    +1.0 * p02 +2.0 * p12;
+                fx *= (1.0 / 2.0);
+                fy *= (1.0 / 3.0);
+                double p00 = alphaAt(x - 1, y - 1), p10 = alphaAt(x, y - 1), p01 = alphaAt(x - 1, y),
+                       p11 = alphaAt(x, y), p02 = alphaAt(x - 1, y + 1), p12 = alphaAt(x, y + 1);
+                normal[X_3D] = -1.0 * p00 + 1.0 * p10 - 2.0 * p01 + 2.0 * p11 - 1.0 * p02 + 1.0 * p12;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 + 0.0 * p01 + 0.0 * p11 + 1.0 * p02 + 2.0 * p12;
             }
         } else {
             // interior
             if (G_UNLIKELY(y == 0)) {
                 // top row
-                fx *= (1.0/3.0);
-                fy *= (1.0/2.0);
-                double p00 = alphaAt(x-1, y  ), p10 = alphaAt(x, y  ), p20 = alphaAt(x+1, y  ),
-                       p01 = alphaAt(x-1, y+1), p11 = alphaAt(x, y+1), p21 = alphaAt(x+1, y+1);
-                normal[X_3D] =
-                    -2.0 * p00 +0.0 * p10 +2.0 * p20
-                    -1.0 * p01 +0.0 * p11 +1.0 * p21;
-                normal[Y_3D] =
-                    -1.0 * p00 -2.0 * p10 -1.0 * p20
-                    +1.0 * p01 +2.0 * p11 +1.0 * p21;
+                fx *= (1.0 / 3.0);
+                fy *= (1.0 / 2.0);
+                double p00 = alphaAt(x - 1, y), p10 = alphaAt(x, y), p20 = alphaAt(x + 1, y),
+                       p01 = alphaAt(x - 1, y + 1), p11 = alphaAt(x, y + 1), p21 = alphaAt(x + 1, y + 1);
+                normal[X_3D] = -2.0 * p00 + 0.0 * p10 + 2.0 * p20 - 1.0 * p01 + 0.0 * p11 + 1.0 * p21;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 - 1.0 * p20 + 1.0 * p01 + 2.0 * p11 + 1.0 * p21;
             } else if (G_UNLIKELY(y == (_h - 1))) {
                 // bottom row
-                fx *= (1.0/3.0);
-                fy *= (1.0/2.0);
-                double p00 = alphaAt(x-1, y-1), p10 = alphaAt(x, y-1), p20 = alphaAt(x+1, y-1),
-                       p01 = alphaAt(x-1, y  ), p11 = alphaAt(x, y  ), p21 = alphaAt(x+1, y  );
-                normal[X_3D] =
-                    -1.0 * p00 +0.0 * p10 +1.0 * p20
-                    -2.0 * p01 +0.0 * p11 +2.0 * p21;
-                normal[Y_3D] =
-                    -1.0 * p00 -2.0 * p10 -1.0 * p20
-                    +1.0 * p01 +2.0 * p11 +1.0 * p21;
+                fx *= (1.0 / 3.0);
+                fy *= (1.0 / 2.0);
+                double p00 = alphaAt(x - 1, y - 1), p10 = alphaAt(x, y - 1), p20 = alphaAt(x + 1, y - 1),
+                       p01 = alphaAt(x - 1, y), p11 = alphaAt(x, y), p21 = alphaAt(x + 1, y);
+                normal[X_3D] = -1.0 * p00 + 0.0 * p10 + 1.0 * p20 - 2.0 * p01 + 0.0 * p11 + 2.0 * p21;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 - 1.0 * p20 + 1.0 * p01 + 2.0 * p11 + 1.0 * p21;
             } else {
                 // interior pixels
                 // note: p11 is actually unused, so we don't fetch its value
-                fx *= (1.0/4.0);
-                fy *= (1.0/4.0);
-                double p00 = alphaAt(x-1, y-1), p10 = alphaAt(x, y-1), p20 = alphaAt(x+1, y-1),
-                       p01 = alphaAt(x-1, y  ), p11 = 0.0,             p21 = alphaAt(x+1, y  ),
-                       p02 = alphaAt(x-1, y+1), p12 = alphaAt(x, y+1), p22 = alphaAt(x+1, y+1);
-                normal[X_3D] =
-                    -1.0 * p00 +0.0 * p10 +1.0 * p20
-                    -2.0 * p01 +0.0 * p11 +2.0 * p21
-                    -1.0 * p02 +0.0 * p12 +1.0 * p22;
-                normal[Y_3D] =
-                    -1.0 * p00 -2.0 * p10 -1.0 * p20
-                    +0.0 * p01 +0.0 * p11 +0.0 * p21
-                    +1.0 * p02 +2.0 * p12 +1.0 * p22;
+                fx *= (1.0 / 4.0);
+                fy *= (1.0 / 4.0);
+                double p00 = alphaAt(x - 1, y - 1), p10 = alphaAt(x, y - 1), p20 = alphaAt(x + 1, y - 1),
+                       p01 = alphaAt(x - 1, y), p11 = 0.0, p21 = alphaAt(x + 1, y), p02 = alphaAt(x - 1, y + 1),
+                       p12 = alphaAt(x, y + 1), p22 = alphaAt(x + 1, y + 1);
+                normal[X_3D] = -1.0 * p00 + 0.0 * p10 + 1.0 * p20 - 2.0 * p01 + 0.0 * p11 + 2.0 * p21 - 1.0 * p02 +
+                               0.0 * p12 + 1.0 * p22;
+                normal[Y_3D] = -1.0 * p00 - 2.0 * p10 - 1.0 * p20 + 0.0 * p01 + 0.0 * p11 + 0.0 * p21 + 1.0 * p02 +
+                               2.0 * p12 + 1.0 * p22;
             }
         }
         normal[X_3D] *= fx;
@@ -456,14 +411,13 @@ struct SurfaceSynth {
         return normal;
     }
 
-    unsigned char *_px;
+    unsigned char* _px;
     int _w, _h, _stride;
     bool _alpha;
 };
 
 // Some helpers for pixel manipulation
-G_GNUC_CONST inline gint32
-pxclamp(gint32 v, gint32 low, gint32 high) {
+G_GNUC_CONST inline gint32 pxclamp(gint32 v, gint32 low, gint32 high) {
     // NOTE: it is possible to write a "branchless" clamping operation.
     // However, it will be slower than this function, because the code below
     // is compiled to conditional moves.

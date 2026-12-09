@@ -24,37 +24,37 @@
 
 namespace Inkscape {
 
-class CanvasItemCurve final : public CanvasItem
-{
+class CanvasItemCurve final : public CanvasItem {
 public:
-    CanvasItemCurve(CanvasItemGroup *group);
-    CanvasItemCurve(CanvasItemGroup *group, Geom::Point const &p0, Geom::Point const &p1);
-    CanvasItemCurve(CanvasItemGroup *group, Geom::Point const &p0, Geom::Point const &p1,
-                                            Geom::Point const &p2, Geom::Point const &p3);
+    CanvasItemCurve(CanvasItemGroup* group);
+    CanvasItemCurve(CanvasItemGroup* group, const Geom::Point& p0, const Geom::Point& p1);
+    CanvasItemCurve(CanvasItemGroup* group, const Geom::Point& p0, const Geom::Point& p1, const Geom::Point& p2,
+                    const Geom::Point& p3);
 
     // Geometry
-    void set_coords(Geom::Point const &p0, Geom::Point const &p1);
-    void set_coords(Geom::Point const &p0, Geom::Point const &p1, Geom::Point const &p2, Geom::Point const &p3);
+    void set_coords(const Geom::Point& p0, const Geom::Point& p1);
+    void set_coords(const Geom::Point& p0, const Geom::Point& p1, const Geom::Point& p2, const Geom::Point& p3);
     void set_width(int width);
     void set_bg_alpha(float alpha);
     bool is_line() const { return _curve->size() == 2; }
 
-    double closest_distance_to(Geom::Point const &p) const;
+    double closest_distance_to(const Geom::Point& p) const;
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
- 
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
+
 protected:
     ~CanvasItemCurve() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
     // Display
     std::unique_ptr<Geom::BezierCurve> _curve;
 
     int _width = 1;
-    int background_width = 3; // this should be an odd number so that the background appears on both the sides of the curve.
+    int background_width =
+        3; // this should be an odd number so that the background appears on both the sides of the curve.
     float bg_alpha = 0.5f;
 };
 

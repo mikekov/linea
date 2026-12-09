@@ -10,8 +10,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "display/cairo-utils.h"
 #include "display/nr-filter-offset.h"
+
+#include "display/cairo-utils.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
@@ -27,13 +28,12 @@ FilterOffset::FilterOffset()
 
 FilterOffset::~FilterOffset() = default;
 
-void FilterOffset::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *in = slot.getcairo(_input);
-    cairo_surface_t *out = ink_cairo_surface_create_identical(in);
+void FilterOffset::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* in = slot.getcairo(_input);
+    cairo_surface_t* out = ink_cairo_surface_create_identical(in);
     // color_interpolation_filters for out same as in. See spec (DisplacementMap).
     copy_cairo_surface_ci(in, out);
-    cairo_t *ct = cairo_create(out);
+    cairo_t* ct = cairo_create(out);
 
     Geom::Rect vp = filter_primitive_area(slot.get_units());
     slot.set_primitive_area(_output, vp); // Needed for tiling
@@ -50,23 +50,19 @@ void FilterOffset::render_cairo(FilterSlot &slot) const
     cairo_surface_destroy(out);
 }
 
-bool FilterOffset::can_handle_affine(Geom::Affine const &) const
-{
+bool FilterOffset::can_handle_affine(const Geom::Affine&) const {
     return true;
 }
 
-void FilterOffset::set_dx(double amount)
-{
+void FilterOffset::set_dx(double amount) {
     dx = amount;
 }
 
-void FilterOffset::set_dy(double amount)
-{
+void FilterOffset::set_dy(double amount) {
     dy = amount;
 }
 
-void FilterOffset::area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const
-{
+void FilterOffset::area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const {
     Geom::Point offset(dx, dy);
     offset *= trans;
     offset[X] -= trans[4];
@@ -92,8 +88,7 @@ void FilterOffset::area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) 
     area = Geom::IntRect(x0, y0, x1, y1);
 }
 
-double FilterOffset::complexity(Geom::Affine const &) const
-{
+double FilterOffset::complexity(const Geom::Affine&) const {
     return 1.02;
 }
 

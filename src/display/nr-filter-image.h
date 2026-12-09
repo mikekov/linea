@@ -15,6 +15,7 @@
 
 #include <memory>
 #include <string>
+
 #include "display/nr-filter-primitive.h"
 
 class SPDocument;
@@ -27,22 +28,21 @@ class DrawingItem;
 namespace Filters {
 class FilterSlot;
 
-class FilterImage : public FilterPrimitive
-{
+class FilterImage : public FilterPrimitive {
 public:
     void update() override;
-    void render_cairo(FilterSlot &slot) const override;
-    bool can_handle_affine(Geom::Affine const &) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    bool can_handle_affine(const Geom::Affine&) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
-    void set_document(SPDocument *document);
-    void set_href(char const *href);
+    void set_document(SPDocument* document);
+    void set_href(const char* href);
     void set_align(unsigned align);
     void set_clip(unsigned clip);
 
     Glib::ustring name() const override { return Glib::ustring("Image"); }
 
-    Inkscape::DrawingItem *item;
+    Inkscape::DrawingItem* item;
     bool from_element = false;
 
     unsigned aspect_align, aspect_clip;

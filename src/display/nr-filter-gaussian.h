@@ -16,10 +16,10 @@
  */
 
 #include <2geom/forward.h>
+
 #include "display/nr-filter-primitive.h"
 
-enum
-{
+enum {
     BLUR_QUALITY_BEST = 2,
     BLUR_QUALITY_BETTER = 1,
     BLUR_QUALITY_NORMAL = 0,
@@ -32,16 +32,15 @@ class dispatch_pool;
 
 namespace Filters {
 
-class FilterGaussian : public FilterPrimitive
-{
+class FilterGaussian : public FilterPrimitive {
 public:
     FilterGaussian();
     ~FilterGaussian() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &m) const override;
-    bool can_handle_affine(Geom::Affine const &m) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& m) const override;
+    bool can_handle_affine(const Geom::Affine& m) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     /**
      * Set the standard deviation value for gaussian blur. Deviation along
@@ -79,7 +78,7 @@ typedef struct _cairo_surface cairo_surface_t;
  * @param surface Surface to blur (modified in-place)
  * @param stdDeviation Blur radius (standard deviation)
  */
-void blur_surface(cairo_surface_t *surface, double stdDeviation);
+void blur_surface(cairo_surface_t* surface, double stdDeviation);
 
 } // namespace Filters
 } // namespace Inkscape

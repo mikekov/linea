@@ -20,15 +20,14 @@ namespace Filters {
 
 class FilterSlot;
 
-class FilterTile : public FilterPrimitive
-{
+class FilterTile : public FilterPrimitive {
 public:
     FilterTile();
     ~FilterTile() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     Glib::ustring name() const override { return Glib::ustring("Tile"); }
 };

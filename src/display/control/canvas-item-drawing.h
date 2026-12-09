@@ -19,11 +19,11 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <sigc++/signal.h>
-#include <sigc++/scoped_connection.h>
 #include <cairomm/refptr.h>
 #include <cairomm/region.h>
 #include <cairomm/surface.h>
+#include <sigc++/scoped_connection.h>
+#include <sigc++/signal.h>
 
 #include "canvas-item.h"
 #include "preferences.h"
@@ -34,23 +34,22 @@ class Drawing;
 class DrawingItem;
 class Updatecontext;
 
-class CanvasItemDrawing final : public CanvasItem
-{
+class CanvasItemDrawing final : public CanvasItem {
 public:
-    CanvasItemDrawing(CanvasItemGroup *group);
+    CanvasItemDrawing(CanvasItemGroup* group);
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Display
-    Inkscape::Drawing *get_drawing() { return _drawing.get(); }
+    Inkscape::Drawing* get_drawing() { return _drawing.get(); }
 
     // Drawing items
-    void set_active(Inkscape::DrawingItem *active);
-    Inkscape::DrawingItem *get_active() { return _active_item ? _active_item->second : nullptr; }
+    void set_active(Inkscape::DrawingItem* active);
+    Inkscape::DrawingItem* get_active() { return _active_item ? _active_item->second : nullptr; }
 
     // Events
-    bool handle_event(CanvasEvent const &event) override;
+    bool handle_event(const CanvasEvent& event) override;
     void set_sticky(bool sticky) { _sticky = sticky; }
     void set_pick_outline(bool pick_outline) { _pick_outline = pick_outline; }
 
@@ -64,21 +63,22 @@ public:
     double get_pixel_preview_cap() const { return _pixel_preview_cap; }
 
     // Signals
-    sigc::connection connect_drawing_event(sigc::slot<bool(CanvasEvent const &, Inkscape::DrawingItem *)> slot) {
+    sigc::connection connect_drawing_event(sigc::slot<bool(const CanvasEvent&, Inkscape::DrawingItem*)> slot) {
         return _drawing_event_signal.connect(slot);
     }
 
     void setCursorTolerance(double tol) { _cursor_tolerance = tol; }
+
 protected:
     ~CanvasItemDrawing() override;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
     // Selection
     Geom::Point _c;
     double _delta = Geom::infinity();
-    std::optional<std::pair<unsigned, Inkscape::DrawingItem *>> _active_item;
+    std::optional<std::pair<unsigned, Inkscape::DrawingItem*>> _active_item;
 
     // Display
     std::unique_ptr<Inkscape::Drawing> _drawing;
@@ -88,7 +88,7 @@ protected:
     void _ensure_preview_store(const Geom::IntRect& needed) const;
     bool _pixel_preview = false;
     double _pixel_preview_cap = 1.0; // Max resolution in canvas px per document px (1.0 = 100%).
-    double _preview_scale = 1.0; // Canvas -> drawing coordinate scale (<= 1).
+    double _preview_scale = 1.0;     // Canvas -> drawing coordinate scale (<= 1).
     mutable std::mutex _preview_mutex;
     mutable Cairo::RefPtr<Cairo::ImageSurface> _preview_surface;
     mutable Geom::IntRect _preview_rect;
@@ -100,12 +100,13 @@ protected:
     bool _pick_outline = false;
 
     // Signals
-    sigc::signal<bool(CanvasEvent const &, Inkscape::DrawingItem *)> _drawing_event_signal;
+    sigc::signal<bool(const CanvasEvent&, Inkscape::DrawingItem*)> _drawing_event_signal;
 
     // Prefs
     void _loadPrefs();
     std::unique_ptr<Preferences::PreferencesObserver> _pref_tracker;
     double _cursor_tolerance = 1.0;
+
 private:
     unsigned get_flags() const;
 

@@ -17,31 +17,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/point.h>
-#include <2geom/transforms.h>
-
 #include <glibmm/ustring.h>
 #include <pangomm/layout.h>
 #include <pangomm/rectangle.h>
+#include <2geom/point.h>
+#include <2geom/transforms.h>
 
 #include "canvas-item.h"
 
 namespace Inkscape {
 
-class CanvasItemText final : public CanvasItem
-{
+class CanvasItemText final : public CanvasItem {
 public:
-    CanvasItemText(CanvasItemGroup *group);
-    CanvasItemText(CanvasItemGroup *group, Geom::Point const &p, Glib::ustring text, bool scaled = false);
+    CanvasItemText(CanvasItemGroup* group);
+    CanvasItemText(CanvasItemGroup* group, const Geom::Point& p, Glib::ustring text, bool scaled = false);
 
     // Geometry
 
-    void set_coord(Geom::Point const &p);
+    void set_coord(const Geom::Point& p);
     void set_bg_radius(double rad);
 
     // Selection
 
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Properties
 
@@ -49,8 +47,8 @@ public:
     void set_fontsize(double fontsize);
     void set_border(double border);
     void set_background(uint32_t background);
-    void set_anchor(Geom::Point const &anchor_pt);
-    void set_adjust(Geom::Point const &adjust_pt);
+    void set_anchor(const Geom::Point& anchor_pt);
+    void set_adjust(const Geom::Point& adjust_pt);
 
     // Property getters
 
@@ -60,9 +58,9 @@ protected:
     ~CanvasItemText() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
-    Geom::Point _p;  // Position of text (not box around text).
+    Geom::Point _p; // Position of text (not box around text).
     Glib::RefPtr<Pango::Layout> _layout;
     Pango::Rectangle _text_extents;
     Geom::Point _anchor_position;

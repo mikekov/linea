@@ -24,20 +24,19 @@
 namespace Inkscape {
 
 // Hardcoded grayscale color matrix values as default.
-static auto constexpr grayscale_matrix = std::array{
-    0.21, 0.72, 0.072, 0.0, 0.0,
-    0.21, 0.72, 0.072, 0.0, 0.0,
-    0.21, 0.72, 0.072, 0.0, 0.0,
-    0.0 , 0.0 , 0.0  , 1.0, 0.0
-};
+static auto constexpr grayscale_matrix = std::array{0.21, 0.72, 0.072, 0.0, 0.0, 0.21, 0.72, 0.072, 0.0, 0.0,
+                                                    0.21, 0.72, 0.072, 0.0, 0.0, 0.0,  0.0,  0.0,   1.0, 0.0};
 
-static auto rendermode_to_renderflags(RenderMode mode)
-{
+static auto rendermode_to_renderflags(RenderMode mode) {
     switch (mode) {
-        case RenderMode::OUTLINE:           return DrawingItem::RENDER_OUTLINE;
-        case RenderMode::NO_FILTERS:        return DrawingItem::RENDER_NO_FILTERS;
-        case RenderMode::VISIBLE_HAIRLINES: return DrawingItem::RENDER_VISIBLE_HAIRLINES;
-        default:                            return DrawingItem::RenderFlags::RENDER_DEFAULT;
+        case RenderMode::OUTLINE:
+            return DrawingItem::RENDER_OUTLINE;
+        case RenderMode::NO_FILTERS:
+            return DrawingItem::RENDER_NO_FILTERS;
+        case RenderMode::VISIBLE_HAIRLINES:
+            return DrawingItem::RENDER_VISIBLE_HAIRLINES;
+        default:
+            return DrawingItem::RenderFlags::RENDER_DEFAULT;
     }
 }
 
@@ -46,17 +45,14 @@ Drawing::Drawing()
     , _outline_color(Colors::Color::black())
     , _clip_outline_color(Colors::Color::black())
     , _mask_outline_color(Colors::Color::black())
-    , _image_outline_color(Colors::Color::black())
-{}
+    , _image_outline_color(Colors::Color::black()) {}
 
-Drawing::~Drawing()
-{
+Drawing::~Drawing() {
     delete _root;
     drain_obsolete();
 }
 
-void Drawing::setRoot(DrawingItem *root)
-{
+void Drawing::setRoot(DrawingItem* root) {
     delete _root;
     _root = root;
     if (_root) {
@@ -65,8 +61,7 @@ void Drawing::setRoot(DrawingItem *root)
     }
 }
 
-void Drawing::setRenderMode(RenderMode mode)
-{
+void Drawing::setRenderMode(RenderMode mode) {
     assert(mode != RenderMode::OUTLINE_OVERLAY && "Drawing::setRenderMode: OUTLINE_OVERLAY is not a true render mode");
 
     defer([=, this] {
@@ -78,8 +73,7 @@ void Drawing::setRenderMode(RenderMode mode)
     });
 }
 
-void Drawing::setColorMode(ColorMode mode)
-{
+void Drawing::setColorMode(ColorMode mode) {
     defer([=, this] {
         if (mode == _colormode) return;
         _colormode = mode;
@@ -89,8 +83,7 @@ void Drawing::setColorMode(ColorMode mode)
     });
 }
 
-void Drawing::setOutlineOverlay(bool outlineoverlay)
-{
+void Drawing::setOutlineOverlay(bool outlineoverlay) {
     defer([=, this] {
         if (outlineoverlay == _outlineoverlay) return;
         _outlineoverlay = outlineoverlay;
@@ -98,18 +91,17 @@ void Drawing::setOutlineOverlay(bool outlineoverlay)
     });
 }
 
-void Drawing::setGrayscaleMatrix(double value_matrix[20])
-{
+void Drawing::setGrayscaleMatrix(double value_matrix[20]) {
     defer([=, this] {
-        _grayscale_matrix = Filters::FilterColorMatrix::ColorMatrixMatrix(std::vector<double>(value_matrix, value_matrix + 20));
+        _grayscale_matrix =
+            Filters::FilterColorMatrix::ColorMatrixMatrix(std::vector<double>(value_matrix, value_matrix + 20));
         if (_rendermode != RenderMode::OUTLINE) {
             _root->_markForRendering();
         }
     });
 }
 
-void Drawing::setOutlineColor(Colors::Color col)
-{
+void Drawing::setOutlineColor(Colors::Color col) {
     defer([=, this] {
         _outline_color = std::move(col);
         if (_rendermode == RenderMode::OUTLINE || _outlineoverlay) {
@@ -118,8 +110,7 @@ void Drawing::setOutlineColor(Colors::Color col)
     });
 }
 
-void Drawing::setClipOutlineColor(Colors::Color col)
-{
+void Drawing::setClipOutlineColor(Colors::Color col) {
     defer([=, this] {
         _clip_outline_color = std::move(col);
         if (_rendermode == RenderMode::OUTLINE || _outlineoverlay) {
@@ -128,8 +119,7 @@ void Drawing::setClipOutlineColor(Colors::Color col)
     });
 }
 
-void Drawing::setMaskOutlineColor(Colors::Color col)
-{
+void Drawing::setMaskOutlineColor(Colors::Color col) {
     defer([=, this] {
         _mask_outline_color = std::move(col);
         if (_rendermode == RenderMode::OUTLINE || _outlineoverlay) {
@@ -138,8 +128,7 @@ void Drawing::setMaskOutlineColor(Colors::Color col)
     });
 }
 
-void Drawing::setImageOutlineColor(Colors::Color col)
-{
+void Drawing::setImageOutlineColor(Colors::Color col) {
     defer([=, this] {
         _image_outline_color = std::move(col);
         if ((_rendermode == RenderMode::OUTLINE || _outlineoverlay) && !_image_outline_mode) {
@@ -148,8 +137,7 @@ void Drawing::setImageOutlineColor(Colors::Color col)
     });
 }
 
-void Drawing::setImageOutlineMode(bool enabled)
-{
+void Drawing::setImageOutlineMode(bool enabled) {
     defer([=, this] {
         _image_outline_mode = enabled;
         if (_rendermode == RenderMode::OUTLINE || _outlineoverlay) {
@@ -158,8 +146,7 @@ void Drawing::setImageOutlineMode(bool enabled)
     });
 }
 
-void Drawing::setFilterQuality(int quality)
-{
+void Drawing::setFilterQuality(int quality) {
     defer([=, this] {
         _filter_quality = quality;
         if (!(_rendermode == RenderMode::OUTLINE || _rendermode == RenderMode::NO_FILTERS)) {
@@ -169,8 +156,7 @@ void Drawing::setFilterQuality(int quality)
     });
 }
 
-void Drawing::setBlurQuality(int quality)
-{
+void Drawing::setBlurQuality(int quality) {
     defer([=, this] {
         _blur_quality = quality;
         if (!(_rendermode == RenderMode::OUTLINE || _rendermode == RenderMode::NO_FILTERS)) {
@@ -180,29 +166,26 @@ void Drawing::setBlurQuality(int quality)
     });
 }
 
-void Drawing::setDithering(bool use_dithering)
-{
+void Drawing::setDithering(bool use_dithering) {
     defer([=, this] {
         _use_dithering = use_dithering;
-        #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 18, 0)
+#if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 18, 0)
         if (_rendermode != RenderMode::OUTLINE) {
             _root->_markForUpdate(DrawingItem::STATE_ALL, true);
             _clearCache();
         }
-        #endif
+#endif
     });
 }
 
-void Drawing::setCacheBudget(size_t bytes)
-{
+void Drawing::setCacheBudget(size_t bytes) {
     defer([=, this] {
         _cache_budget = bytes;
         _pickItemsForCaching();
     });
 }
 
-void Drawing::setCacheLimit(Geom::OptIntRect const &rect)
-{
+void Drawing::setCacheLimit(const Geom::OptIntRect& rect) {
     defer([=, this] {
         _cache_limit = rect;
         if (rect && _canvas_scale != 1.0) {
@@ -214,8 +197,7 @@ void Drawing::setCacheLimit(Geom::OptIntRect const &rect)
     });
 }
 
-void Drawing::setClip(std::optional<Geom::PathVector> &&clip)
-{
+void Drawing::setClip(std::optional<Geom::PathVector>&& clip) {
     defer([=, this] {
         if (clip == _clip) return;
         _clip = std::move(clip);
@@ -223,8 +205,7 @@ void Drawing::setClip(std::optional<Geom::PathVector> &&clip)
     });
 }
 
-void Drawing::setAntialiasingOverride(std::optional<Antialiasing> antialiasing_override)
-{
+void Drawing::setAntialiasingOverride(std::optional<Antialiasing> antialiasing_override) {
     defer([=, this] {
         _antialiasing_override = antialiasing_override;
         _root->_markForUpdate(DrawingItem::STATE_ALL, true);
@@ -232,15 +213,13 @@ void Drawing::setAntialiasingOverride(std::optional<Antialiasing> antialiasing_o
     });
 }
 
-void Drawing::setNumDispatchThreads(int num)
-{
+void Drawing::setNumDispatchThreads(int num) {
     set_num_dispatch_threads(num);
 }
 
-void Drawing::update(Geom::IntRect const &area, Geom::Affine const &affine, unsigned flags, unsigned reset)
-{
+void Drawing::update(const Geom::IntRect& area, const Geom::Affine& affine, unsigned flags, unsigned reset) {
     if (_root) {
-        _root->update(area, { affine }, flags, reset);
+        _root->update(area, {affine}, flags, reset);
     }
     if (flags & DrawingItem::STATE_CACHE) {
         // Process the updated cache scores.
@@ -248,8 +227,7 @@ void Drawing::update(Geom::IntRect const &area, Geom::Affine const &affine, unsi
     }
 }
 
-void Drawing::render(DrawingContext &dc, Geom::IntRect const &area, unsigned flags) const
-{
+void Drawing::render(DrawingContext& dc, const Geom::IntRect& area, unsigned flags) const {
     apply_antialias(dc, _antialiasing_override.value_or(Antialiasing(_root->_antialias)));
 
     auto rc = RenderContext{.outline_color = _outline_color,
@@ -268,8 +246,7 @@ void Drawing::render(DrawingContext &dc, Geom::IntRect const &area, unsigned fla
     }
 }
 
-DrawingItem *Drawing::pick(Geom::Point const &p, double delta, Geom::OptIntRect const &area_world, unsigned flags)
-{
+DrawingItem* Drawing::pick(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world, unsigned flags) {
     Geom::OptIntRect scaled_area;
     if (area_world) {
         scaled_area = (Geom::Rect(*area_world) * Geom::Scale(_canvas_scale)).roundOutwards();
@@ -277,12 +254,11 @@ DrawingItem *Drawing::pick(Geom::Point const &p, double delta, Geom::OptIntRect 
     return _root->pick(p * Geom::Scale(_canvas_scale), delta * _canvas_scale, scaled_area, flags);
 }
 
-void Drawing::_pickItemsForCaching()
-{
+void Drawing::_pickItemsForCaching() {
     // Build sorted list of items that should be cached.
     std::vector<DrawingItem*> to_cache;
     size_t used = 0;
-    for (auto &rec : _candidate_items) {
+    for (auto& rec : _candidate_items) {
         if (used + rec.cache_size > _cache_budget) break;
         to_cache.emplace_back(rec.item);
         used += rec.cache_size;
@@ -292,8 +268,7 @@ void Drawing::_pickItemsForCaching()
     // Uncache the items that are cached but should not be cached.
     // Note: setCached() modifies _cached_items, so the temporary container is necessary.
     std::vector<DrawingItem*> to_uncache;
-    std::set_difference(_cached_items.begin(), _cached_items.end(),
-                        to_cache.begin(), to_cache.end(),
+    std::set_difference(_cached_items.begin(), _cached_items.end(), to_cache.begin(), to_cache.end(),
                         std::back_inserter(to_uncache));
     for (auto item : to_uncache) {
         item->_setCached(false);
@@ -305,8 +280,7 @@ void Drawing::_pickItemsForCaching()
     }
 }
 
-void Drawing::_clearCache()
-{
+void Drawing::_clearCache() {
     // Note: setCached() modifies _cached_items, so the temporary container is necessary.
     std::vector<DrawingItem*> to_uncache;
     std::copy(_cached_items.begin(), _cached_items.end(), std::back_inserter(to_uncache));
@@ -318,9 +292,8 @@ void Drawing::_clearCache()
 /*
  * Return average color over area. Used by Calligraphic, Dropper, and Spray tools.
  */
-Colors::Color Drawing::averageColor(Geom::IntRect const &area) const
-{
-    auto const scaled = (Geom::Rect(area) * Geom::Scale(_canvas_scale)).roundOutwards();
+Colors::Color Drawing::averageColor(const Geom::IntRect& area) const {
+    const auto scaled = (Geom::Rect(area) * Geom::Scale(_canvas_scale)).roundOutwards();
     auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, scaled.width(), scaled.height());
     auto dc = Inkscape::DrawingContext(surface->cobj(), scaled.min());
     render(dc, scaled);
@@ -330,8 +303,7 @@ Colors::Color Drawing::averageColor(Geom::IntRect const &area) const
 /*
  * Return the average color inside the given path.
  */
-Colors::Color Drawing::averageColor(Geom::PathVector const &path, bool evenodd) const
-{
+Colors::Color Drawing::averageColor(const Geom::PathVector& path, bool evenodd) const {
     auto area = path.boundsExact();
     if (!area || area->hasZeroArea()) {
         return Colors::Color::transparent(); // Transparent black sRGB
@@ -368,8 +340,7 @@ Colors::Color Drawing::averageColor(Geom::PathVector const &path, bool evenodd) 
 /*
  * Convenience function to set high quality options for export.
  */
-void Drawing::setExact()
-{
+void Drawing::setExact() {
     setFilterQuality(Filters::FILTER_QUALITY_BEST);
     setBlurQuality(BLUR_QUALITY_BEST);
 }
@@ -377,8 +348,7 @@ void Drawing::setExact()
 /*
  * Set the opacity of the drawing root drawing-item
  */
-void Drawing::setOpacityOverride(std::optional<double> opacity)
-{
+void Drawing::setOpacityOverride(std::optional<double> opacity) {
     _root->setOpacityOverride(opacity);
 }
 

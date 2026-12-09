@@ -29,9 +29,8 @@ namespace Inkscape {
 /**
  * Create an null control rect.
  */
-CanvasItemRect::CanvasItemRect(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemRect::CanvasItemRect(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemRect:Null";
     _fill = 0;
 }
@@ -39,10 +38,9 @@ CanvasItemRect::CanvasItemRect(CanvasItemGroup *group)
 /**
  * Create a control rect. Point are in document coordinates.
  */
-CanvasItemRect::CanvasItemRect(CanvasItemGroup *group, Geom::Rect const &rect)
+CanvasItemRect::CanvasItemRect(CanvasItemGroup* group, const Geom::Rect& rect)
     : CanvasItem(group)
-    , _rect(rect)
-{
+    , _rect(rect) {
     _name = "CanvasItemRect";
     _fill = 0;
 }
@@ -50,8 +48,7 @@ CanvasItemRect::CanvasItemRect(CanvasItemGroup *group, Geom::Rect const &rect)
 /**
  * Set a control rect. Points are in document coordinates.
  */
-void CanvasItemRect::set_rect(Geom::Rect const &rect)
-{
+void CanvasItemRect::set_rect(const Geom::Rect& rect) {
     defer([=, this] {
         if (_rect == rect) return;
         _rect = rect;
@@ -62,8 +59,7 @@ void CanvasItemRect::set_rect(Geom::Rect const &rect)
 /**
  * Run a callback for each rectangle that should be filled and painted in the background.
  */
-void CanvasItemRect::visit_page_rects(std::function<void(Geom::Rect const &)> const &f) const
-{
+void CanvasItemRect::visit_page_rects(const std::function<void(const Geom::Rect&)>& f) const {
     if (_is_page && _fill != 0) {
         f(_rect);
     }
@@ -73,8 +69,7 @@ void CanvasItemRect::visit_page_rects(std::function<void(Geom::Rect const &)> co
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of rect.
  * Non-zero tolerance not implemented! Is valid for a rotated canvas.
  */
-bool CanvasItemRect::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemRect::contains(const Geom::Point& p, double tolerance) {
     if (tolerance != 0) {
         std::cerr << "CanvasItemRect::contains: Non-zero tolerance not implemented!" << std::endl;
     }
@@ -85,8 +80,7 @@ bool CanvasItemRect::contains(Geom::Point const &p, double tolerance)
 /**
  * Update and redraw control rect.
  */
-void CanvasItemRect::_update(bool)
-{
+void CanvasItemRect::_update(bool) {
     // Queue redraw of old area (erase previous content).
     request_redraw();
 
@@ -109,12 +103,11 @@ void CanvasItemRect::_update(bool)
 /**
  * Render rect to screen via Cairo.
  */
-void CanvasItemRect::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemRect::_render(Inkscape::CanvasItemBuffer& buf) const {
     // Are we axis aligned?
-    auto const &aff = affine();
-    bool const axis_aligned = (Geom::are_near(aff[1], 0) && Geom::are_near(aff[2], 0))
-                           || (Geom::are_near(aff[0], 0) && Geom::are_near(aff[3], 0));
+    const auto& aff = affine();
+    const bool axis_aligned = (Geom::are_near(aff[1], 0) && Geom::are_near(aff[2], 0)) ||
+                              (Geom::are_near(aff[0], 0) && Geom::are_near(aff[3], 0));
 
     auto total_thickness = get_effective_outline();
 
@@ -170,7 +163,8 @@ void CanvasItemRect::_render(Inkscape::CanvasItemBuffer &buf) const
         cairo_set_operator(buf.cr->cobj(), CAIRO_OPERATOR_DIFFERENCE);
     }
 
-    // Draw shadow first. Shadow extends under rectangle to reduce aliasing effects. Canvas draws page shadows in OpenGL mode.
+    // Draw shadow first. Shadow extends under rectangle to reduce aliasing effects. Canvas draws page shadows in OpenGL
+    // mode.
     if (_shadow_width > 0 && !_dashed && !(_is_page && get_canvas()->get_opengl_enabled())) {
         // Flip shadow upside-down if y-axis is inverted.
         auto vflip = Geom::identity();
@@ -192,7 +186,7 @@ void CanvasItemRect::_render(Inkscape::CanvasItemBuffer &buf) const
     buf.cr->close_path();
 
     // Draw border.
-    static std::valarray<double> const dashes = {4.0, 4.0};
+    static const std::valarray<double> dashes = {4.0, 4.0};
     if (_dashed) {
         buf.cr->set_dash(dashes, -0.5);
     }
@@ -258,8 +252,7 @@ void CanvasItemRect::_render(Inkscape::CanvasItemBuffer &buf) const
     buf.cr->restore();
 }
 
-void CanvasItemRect::set_is_page(bool is_page)
-{
+void CanvasItemRect::set_is_page(bool is_page) {
     defer([=, this] {
         if (_is_page == is_page) return;
         _is_page = is_page;
@@ -267,8 +260,7 @@ void CanvasItemRect::set_is_page(bool is_page)
     });
 }
 
-void CanvasItemRect::set_fill(uint32_t fill)
-{
+void CanvasItemRect::set_fill(uint32_t fill) {
     defer([=, this] {
         if (fill != _fill && _is_page) {
             get_canvas()->set_page(fill);
@@ -278,8 +270,7 @@ void CanvasItemRect::set_fill(uint32_t fill)
     });
 }
 
-void CanvasItemRect::set_dashed(bool dashed)
-{
+void CanvasItemRect::set_dashed(bool dashed) {
     defer([=, this] {
         if (_dashed == dashed) return;
         _dashed = dashed;
@@ -287,8 +278,7 @@ void CanvasItemRect::set_dashed(bool dashed)
     });
 }
 
-void CanvasItemRect::set_inverted(bool inverted)
-{
+void CanvasItemRect::set_inverted(bool inverted) {
     defer([=, this] {
         if (_inverted == inverted) return;
         _inverted = inverted;
@@ -296,8 +286,7 @@ void CanvasItemRect::set_inverted(bool inverted)
     });
 }
 
-void CanvasItemRect::set_shadow(uint32_t color, int width, bool inside)
-{
+void CanvasItemRect::set_shadow(uint32_t color, int width, bool inside) {
     defer([=, this] {
         if (_shadow_color == color && _shadow_width == width) {
             return;
@@ -312,8 +301,7 @@ void CanvasItemRect::set_shadow(uint32_t color, int width, bool inside)
     });
 }
 
-void CanvasItemRect::set_pixel_alignment(RectLineAlignment alignment)
-{
+void CanvasItemRect::set_pixel_alignment(RectLineAlignment alignment) {
     defer([=, this] {
         if (_pixel_alignment == alignment) {
             return;
@@ -323,8 +311,7 @@ void CanvasItemRect::set_pixel_alignment(RectLineAlignment alignment)
     });
 }
 
-void CanvasItemRect::set_infill_shift(bool shift)
-{
+void CanvasItemRect::set_infill_shift(bool shift) {
     defer([=, this] {
         if (_shift_infill == shift) {
             return;
@@ -334,8 +321,7 @@ void CanvasItemRect::set_infill_shift(bool shift)
     });
 }
 
-double CanvasItemRect::get_shadow_size() const
-{
+double CanvasItemRect::get_shadow_size() const {
     // gradient drop shadow needs much more room than solid one, so inflating the size;
     // fudge factor of 6 used to make sizes baked in svg documents work as steps:
     // typical value of 2 will work out to 12 pixels which is a narrow shadow (b/c of exponential fall of)
@@ -351,7 +337,8 @@ double CanvasItemRect::get_shadow_size() const
     // calculate space for gradient shadow; if divided by 'scale' it would be zoom independent (fixed in size);
     // if 'scale' is not used, drop shadow will be getting smaller with document zoom;
     // here hybrid approach is used: "unscaling" with square root of scale allows shadows to diminish
-    // more slowly at small zoom levels (so it's still perceptible) and grow more slowly at high mag (where it doesn't matter, b/c it's typically off-screen)
+    // more slowly at small zoom levels (so it's still perceptible) and grow more slowly at high mag (where it doesn't
+    // matter, b/c it's typically off-screen)
     return size / (scale > 0 ? sqrt(scale) : 1);
 }
 

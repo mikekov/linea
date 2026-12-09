@@ -16,10 +16,10 @@
 #include <optional>
 #include <set>
 #include <boost/operators.hpp>
-#include <2geom/rect.h>
-#include <2geom/pathvector.h>
 #include <sigc++/sigc++.h>
 #include <sigc++/signal.h>
+#include <2geom/pathvector.h>
+#include <2geom/rect.h>
 
 #include "colors/color.h"
 #include "display/drawing-item.h"
@@ -32,17 +32,15 @@ namespace Inkscape {
 class DrawingItem;
 class DrawingContext;
 
-class Drawing
-    : public Util::SnapshotContext<DrawingItem>
-{
+class Drawing : public Util::SnapshotContext<DrawingItem> {
 public:
     Drawing();
-    Drawing(Drawing const &) = delete;
-    Drawing &operator=(Drawing const &) = delete;
+    Drawing(const Drawing&) = delete;
+    Drawing& operator = (const Drawing&) = delete;
     ~Drawing();
 
-    void setRoot(DrawingItem *root);
-    DrawingItem *root() { return _root; }
+    void setRoot(DrawingItem* root);
+    DrawingItem* root() { return _root; }
 
     void setRenderMode(RenderMode);
     void setColorMode(ColorMode);
@@ -59,47 +57,53 @@ public:
     void setCanvasScale(double scale) { _canvas_scale = scale; }
     void setSelectZeroOpacity(bool select_zero_opacity) { _select_zero_opacity = select_zero_opacity; }
     void setCacheBudget(size_t bytes);
-    void setCacheLimit(Geom::OptIntRect const &rect);
-    void setClip(std::optional<Geom::PathVector> &&clip);
+    void setCacheLimit(const Geom::OptIntRect& rect);
+    void setClip(std::optional<Geom::PathVector>&& clip);
     void setAntialiasingOverride(std::optional<Antialiasing> antialiasing_override);
     void setNumDispatchThreads(int num);
 
     RenderMode renderMode() const { return _rendermode; }
     ColorMode colorMode() const { return _colormode; }
     bool outlineOverlay() const { return _outlineoverlay; }
-    auto &grayscaleMatrix() const { return _grayscale_matrix; }
-    Colors::Color const &outlineColor() const { return _outline_color; }
-    Colors::Color const &clipOutlineColor() const { return _clip_outline_color; }
-    Colors::Color const &maskOutlineColor() const { return _mask_outline_color; }
-    Colors::Color const &imageOutlineColor() const { return _image_outline_color; }
+    auto& grayscaleMatrix() const { return _grayscale_matrix; }
+    const Colors::Color& outlineColor() const { return _outline_color; }
+    const Colors::Color& clipOutlineColor() const { return _clip_outline_color; }
+    const Colors::Color& maskOutlineColor() const { return _mask_outline_color; }
+    const Colors::Color& imageOutlineColor() const { return _image_outline_color; }
     bool imageOutlineMode() const { return _image_outline_mode; }
     int filterQuality() const { return _filter_quality; }
     int blurQuality() const { return _blur_quality; }
     bool useDithering() const { return _use_dithering; }
     double canvasScale() const { return _canvas_scale; }
     bool selectZeroOpacity() const { return _select_zero_opacity; }
-    Geom::OptIntRect const &cacheLimit() const { return _cache_limit; }
+    const Geom::OptIntRect& cacheLimit() const { return _cache_limit; }
 
-    void update(Geom::IntRect const &area = Geom::IntRect::infinite(), Geom::Affine const &affine = Geom::identity(),
+    void update(const Geom::IntRect& area = Geom::IntRect::infinite(), const Geom::Affine& affine = Geom::identity(),
                 unsigned flags = DrawingItem::STATE_ALL, unsigned reset = 0);
-    void render(DrawingContext &dc, Geom::IntRect const &area, unsigned flags = 0) const;
-    DrawingItem *pick(Geom::Point const &p, double delta, Geom::OptIntRect const &area_world, unsigned flags);
+    void render(DrawingContext& dc, const Geom::IntRect& area, unsigned flags = 0) const;
+    DrawingItem* pick(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world, unsigned flags);
 
     // Convenience
-    Colors::Color averageColor(Geom::IntRect const &area) const;
-    Colors::Color averageColor(Geom::PathVector const &path, bool evenodd) const;
+    Colors::Color averageColor(const Geom::IntRect& area) const;
+    Colors::Color averageColor(const Geom::PathVector& path, bool evenodd) const;
     void setExact();
     void setOpacityOverride(std::optional<double> opacity = {});
 
-    sigc::connection connectDrawingUpdated(sigc::slot<void ()> const &slot) { return _drawing_updated_signal.connect(slot); }
-    sigc::connection connectRedrewArea(sigc::slot<void (Geom::IntRect)> const &slot) { return _redraw_area_signal.connect(slot); }
-    sigc::connection connectItemDeleted(sigc::slot<void (unsigned)> const &slot) { return _item_deleted_signal.connect(slot); }
+    sigc::connection connectDrawingUpdated(const sigc::slot<void()>& slot) {
+        return _drawing_updated_signal.connect(slot);
+    }
+    sigc::connection connectRedrewArea(const sigc::slot<void(Geom::IntRect)>& slot) {
+        return _redraw_area_signal.connect(slot);
+    }
+    sigc::connection connectItemDeleted(const sigc::slot<void(unsigned)>& slot) {
+        return _item_deleted_signal.connect(slot);
+    }
 
 private:
     void _pickItemsForCaching();
     void _clearCache();
 
-    DrawingItem *_root = nullptr;
+    DrawingItem* _root = nullptr;
 
     RenderMode _rendermode = RenderMode::NORMAL;
     ColorMode _colormode = ColorMode::NORMAL;
@@ -114,14 +118,14 @@ private:
     int _blur_quality = 0;
     bool _use_dithering = true;
     double _canvas_scale = 1.0; ///< Scale from canvas coordinates to drawing coordinates (pixel preview).
-    size_t _cache_budget = 0; ///< Maximum allowed size of cache.
+    size_t _cache_budget = 0;   ///< Maximum allowed size of cache.
     Geom::OptIntRect _cache_limit;
     std::optional<Geom::PathVector> _clip;
     bool _select_zero_opacity = false;
     std::optional<Antialiasing> _antialiasing_override;
 
     std::set<DrawingItem*> _cached_items; // modified by DrawingItem::_setCached()
-    CacheSet _candidate_items;           // keep this list always sorted with std::greater
+    CacheSet _candidate_items;            // keep this list always sorted with std::greater
 
     sigc::signal<void()> _drawing_updated_signal;
     sigc::signal<void(Geom::IntRect)> _redraw_area_signal;

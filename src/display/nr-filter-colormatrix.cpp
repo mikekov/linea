@@ -11,13 +11,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cmath>
+#include "display/nr-filter-colormatrix.h"
+
 #include <algorithm>
+#include <cmath>
+#include <2geom/math-utils.h>
+
 #include "display/cairo-templates.h"
 #include "display/cairo-utils.h"
-#include "display/nr-filter-colormatrix.h"
 #include "display/nr-filter-slot.h"
-#include <2geom/math-utils.h>
 
 namespace Inkscape {
 namespace Filters {
@@ -26,14 +28,13 @@ FilterColorMatrix::FilterColorMatrix() = default;
 
 FilterColorMatrix::~FilterColorMatrix() = default;
 
-FilterColorMatrix::ColorMatrixMatrix::ColorMatrixMatrix(std::vector<double> const &values)
-{
+FilterColorMatrix::ColorMatrixMatrix::ColorMatrixMatrix(const std::vector<double>& values) {
     unsigned limit = std::min(static_cast<size_t>(20), values.size());
     for (unsigned i = 0; i < limit; ++i) {
         if (i % 5 == 4) {
-            _v[i] = round(values[i]*255*255);
+            _v[i] = round(values[i] * 255 * 255);
         } else {
-            _v[i] = round(values[i]*255);
+            _v[i] = round(values[i] * 255);
         }
     }
     for (unsigned i = limit; i < 20; ++i) {
@@ -41,8 +42,7 @@ FilterColorMatrix::ColorMatrixMatrix::ColorMatrixMatrix(std::vector<double> cons
     }
 }
 
-guint32 FilterColorMatrix::ColorMatrixMatrix::operator()(guint32 in) const
-{
+guint32 FilterColorMatrix::ColorMatrixMatrix::operator () (guint32 in) const {
     EXTRACT_ARGB32(in, a, r, g, b)
     // we need to un-premultiply alpha values for this type of matrix
     // TODO: unpremul can be ignored if there is an identity mapping on the alpha channel
@@ -52,14 +52,14 @@ guint32 FilterColorMatrix::ColorMatrixMatrix::operator()(guint32 in) const
         b = unpremul_alpha(b, a);
     }
 
-    gint32 ro = r*_v[0]  + g*_v[1]  + b*_v[2]  + a*_v[3]  + _v[4];
-    gint32 go = r*_v[5]  + g*_v[6]  + b*_v[7]  + a*_v[8]  + _v[9];
-    gint32 bo = r*_v[10] + g*_v[11] + b*_v[12] + a*_v[13] + _v[14];
-    gint32 ao = r*_v[15] + g*_v[16] + b*_v[17] + a*_v[18] + _v[19];
-    ro = (pxclamp(ro, 0, 255*255) + 127) / 255;
-    go = (pxclamp(go, 0, 255*255) + 127) / 255;
-    bo = (pxclamp(bo, 0, 255*255) + 127) / 255;
-    ao = (pxclamp(ao, 0, 255*255) + 127) / 255;
+    gint32 ro = r * _v[0] + g * _v[1] + b * _v[2] + a * _v[3] + _v[4];
+    gint32 go = r * _v[5] + g * _v[6] + b * _v[7] + a * _v[8] + _v[9];
+    gint32 bo = r * _v[10] + g * _v[11] + b * _v[12] + a * _v[13] + _v[14];
+    gint32 ao = r * _v[15] + g * _v[16] + b * _v[17] + a * _v[18] + _v[19];
+    ro = (pxclamp(ro, 0, 255 * 255) + 127) / 255;
+    go = (pxclamp(go, 0, 255 * 255) + 127) / 255;
+    bo = (pxclamp(bo, 0, 255 * 255) + 127) / 255;
+    ao = (pxclamp(ao, 0, 255 * 255) + 127) / 255;
 
     ro = premul_alpha(ro, ao);
     go = premul_alpha(go, ao);
@@ -69,26 +69,29 @@ guint32 FilterColorMatrix::ColorMatrixMatrix::operator()(guint32 in) const
     return pxout;
 }
 
-struct ColorMatrixSaturate
-{
-    ColorMatrixSaturate(double v_in)
-    {
+struct ColorMatrixSaturate {
+    ColorMatrixSaturate(double v_in) {
         // clamp parameter instead of clamping color values
         double v = std::clamp(v_in, 0.0, 1.0);
-        _v[0] = 0.213+0.787*v; _v[1] = 0.715-0.715*v; _v[2] = 0.072-0.072*v;
-        _v[3] = 0.213-0.213*v; _v[4] = 0.715+0.285*v; _v[5] = 0.072-0.072*v;
-        _v[6] = 0.213-0.213*v; _v[7] = 0.715-0.715*v; _v[8] = 0.072+0.928*v;
+        _v[0] = 0.213 + 0.787 * v;
+        _v[1] = 0.715 - 0.715 * v;
+        _v[2] = 0.072 - 0.072 * v;
+        _v[3] = 0.213 - 0.213 * v;
+        _v[4] = 0.715 + 0.285 * v;
+        _v[5] = 0.072 - 0.072 * v;
+        _v[6] = 0.213 - 0.213 * v;
+        _v[7] = 0.715 - 0.715 * v;
+        _v[8] = 0.072 + 0.928 * v;
     }
 
-    guint32 operator()(guint32 in)
-    {
+    guint32 operator () (guint32 in) {
         EXTRACT_ARGB32(in, a, r, g, b)
 
         // Note: this cannot be done in fixed point, because the loss of precision
         //       causes overflow for some values of v
-        guint32 ro = r*_v[0] + g*_v[1] + b*_v[2] + 0.5;
-        guint32 go = r*_v[3] + g*_v[4] + b*_v[5] + 0.5;
-        guint32 bo = r*_v[6] + g*_v[7] + b*_v[8] + 0.5;
+        guint32 ro = r * _v[0] + g * _v[1] + b * _v[2] + 0.5;
+        guint32 go = r * _v[3] + g * _v[4] + b * _v[5] + 0.5;
+        guint32 bo = r * _v[6] + g * _v[7] + b * _v[8] + 0.5;
 
         ASSEMBLE_ARGB32(pxout, a, ro, go, bo)
         return pxout;
@@ -98,33 +101,30 @@ private:
     double _v[9];
 };
 
-struct ColorMatrixHueRotate
-{
-    ColorMatrixHueRotate(double v)
-    {
+struct ColorMatrixHueRotate {
+    ColorMatrixHueRotate(double v) {
         double sinhue, coshue;
-        Geom::sincos(v * M_PI/180.0, sinhue, coshue);
+        Geom::sincos(v * M_PI / 180.0, sinhue, coshue);
 
-        _v[0] = std::round((0.213 +0.787*coshue -0.213*sinhue)*255);
-        _v[1] = std::round((0.715 -0.715*coshue -0.715*sinhue)*255);
-        _v[2] = std::round((0.072 -0.072*coshue +0.928*sinhue)*255);
+        _v[0] = std::round((0.213 + 0.787 * coshue - 0.213 * sinhue) * 255);
+        _v[1] = std::round((0.715 - 0.715 * coshue - 0.715 * sinhue) * 255);
+        _v[2] = std::round((0.072 - 0.072 * coshue + 0.928 * sinhue) * 255);
 
-        _v[3] = std::round((0.213 -0.213*coshue +0.143*sinhue)*255);
-        _v[4] = std::round((0.715 +0.285*coshue +0.140*sinhue)*255);
-        _v[5] = std::round((0.072 -0.072*coshue -0.283*sinhue)*255);
+        _v[3] = std::round((0.213 - 0.213 * coshue + 0.143 * sinhue) * 255);
+        _v[4] = std::round((0.715 + 0.285 * coshue + 0.140 * sinhue) * 255);
+        _v[5] = std::round((0.072 - 0.072 * coshue - 0.283 * sinhue) * 255);
 
-        _v[6] = std::round((0.213 -0.213*coshue -0.787*sinhue)*255);
-        _v[7] = std::round((0.715 -0.715*coshue +0.715*sinhue)*255);
-        _v[8] = std::round((0.072 +0.928*coshue +0.072*sinhue)*255);
+        _v[6] = std::round((0.213 - 0.213 * coshue - 0.787 * sinhue) * 255);
+        _v[7] = std::round((0.715 - 0.715 * coshue + 0.715 * sinhue) * 255);
+        _v[8] = std::round((0.072 + 0.928 * coshue + 0.072 * sinhue) * 255);
     }
 
-    guint32 operator()(guint32 in)
-    {
+    guint32 operator () (guint32 in) {
         EXTRACT_ARGB32(in, a, r, g, b)
-        gint32 maxpx = a*255;
-        gint32 ro = r*_v[0] + g*_v[1] + b*_v[2];
-        gint32 go = r*_v[3] + g*_v[4] + b*_v[5];
-        gint32 bo = r*_v[6] + g*_v[7] + b*_v[8];
+        gint32 maxpx = a * 255;
+        gint32 ro = r * _v[0] + g * _v[1] + b * _v[2];
+        gint32 go = r * _v[3] + g * _v[4] + b * _v[5];
+        gint32 bo = r * _v[6] + g * _v[7] + b * _v[8];
         ro = (pxclamp(ro, 0, maxpx) + 127) / 255;
         go = (pxclamp(go, 0, maxpx) + 127) / 255;
         bo = (pxclamp(bo, 0, maxpx) + 127) / 255;
@@ -137,10 +137,8 @@ private:
     gint32 _v[9];
 };
 
-struct ColorMatrixLuminanceToAlpha
-{
-    guint32 operator()(guint32 in)
-    {
+struct ColorMatrixLuminanceToAlpha {
+    guint32 operator () (guint32 in) {
         // original computation in double: r*0.2125 + g*0.7154 + b*0.0721
         EXTRACT_ARGB32(in, a, r, g, b)
         // unpremultiply color values
@@ -149,15 +147,14 @@ struct ColorMatrixLuminanceToAlpha
             g = unpremul_alpha(g, a);
             b = unpremul_alpha(b, a);
         }
-        guint32 ao = r*54 + g*182 + b*18;
+        guint32 ao = r * 54 + g * 182 + b * 18;
         return ((ao + 127) / 255) << 24;
     }
 };
 
-void FilterColorMatrix::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *input = slot.getcairo(_input);
-    cairo_surface_t *out = nullptr;
+void FilterColorMatrix::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* input = slot.getcairo(_input);
+    cairo_surface_t* out = nullptr;
 
     // We may need to transform input surface to correct color interpolation space. The input surface
     // might be used as input to another primitive but it is likely that all the primitives in a given
@@ -173,49 +170,44 @@ void FilterColorMatrix::render_cairo(FilterSlot &slot) const
     }
 
     switch (type) {
-    case COLORMATRIX_MATRIX:
-        ink_cairo_surface_filter(input, out, FilterColorMatrix::ColorMatrixMatrix(values));
-        break;
-    case COLORMATRIX_SATURATE:
-        ink_cairo_surface_filter(input, out, ColorMatrixSaturate(value));
-        break;
-    case COLORMATRIX_HUEROTATE:
-        ink_cairo_surface_filter(input, out, ColorMatrixHueRotate(value));
-        break;
-    case COLORMATRIX_LUMINANCETOALPHA:
-        ink_cairo_surface_filter(input, out, ColorMatrixLuminanceToAlpha());
-        break;
-    case COLORMATRIX_ENDTYPE:
-    default:
-        break;
+        case COLORMATRIX_MATRIX:
+            ink_cairo_surface_filter(input, out, FilterColorMatrix::ColorMatrixMatrix(values));
+            break;
+        case COLORMATRIX_SATURATE:
+            ink_cairo_surface_filter(input, out, ColorMatrixSaturate(value));
+            break;
+        case COLORMATRIX_HUEROTATE:
+            ink_cairo_surface_filter(input, out, ColorMatrixHueRotate(value));
+            break;
+        case COLORMATRIX_LUMINANCETOALPHA:
+            ink_cairo_surface_filter(input, out, ColorMatrixLuminanceToAlpha());
+            break;
+        case COLORMATRIX_ENDTYPE:
+        default:
+            break;
     }
 
     slot.set(_output, out);
     cairo_surface_destroy(out);
 }
 
-bool FilterColorMatrix::can_handle_affine(Geom::Affine const &) const
-{
+bool FilterColorMatrix::can_handle_affine(const Geom::Affine&) const {
     return true;
 }
 
-double FilterColorMatrix::complexity(Geom::Affine const &) const
-{
+double FilterColorMatrix::complexity(const Geom::Affine&) const {
     return 2.0;
 }
 
-void FilterColorMatrix::set_type(FilterColorMatrixType t)
-{
+void FilterColorMatrix::set_type(FilterColorMatrixType t) {
     type = t;
 }
 
-void FilterColorMatrix::set_value(double v)
-{
+void FilterColorMatrix::set_value(double v) {
     value = v;
 }
 
-void FilterColorMatrix::set_values(std::vector<double> const &v)
-{
+void FilterColorMatrix::set_values(const std::vector<double>& v) {
     values = v;
 }
 

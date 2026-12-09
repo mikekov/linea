@@ -6,18 +6,15 @@
 #include <mutex>
 
 /**
- * Almost entirely analogous to std::once_flag, but with the ability to be reset if the caller knows it is safe to do so.
+ * Almost entirely analogous to std::once_flag, but with the ability to be reset if the caller knows it is safe to do
+ * so.
  */
-class InitLock
-{
+class InitLock {
 public:
     template <typename F>
-    void init(F &&f) const
-    {
+    void init(F&& f) const {
         // Make sure the fast path is a single load-acquire - not guaranteed with std::once_flag.
-        [[likely]] if (inited.load(std::memory_order_acquire)) {
-            return;
-        }
+        [[likely]] if (inited.load(std::memory_order_acquire)) { return; }
 
         std::call_once(once, [&] {
             f();
@@ -25,8 +22,7 @@ public:
         });
     }
 
-    void reset()
-    {
+    void reset() {
         inited.store(false, std::memory_order_relaxed);
 
         // Abomination, but tenuously allowed by Standard.

@@ -24,18 +24,17 @@
 
 namespace Inkscape {
 
-class CanvasItemQuad final : public CanvasItem
-{
+class CanvasItemQuad final : public CanvasItem {
 public:
-    CanvasItemQuad(CanvasItemGroup *group);
-    CanvasItemQuad(CanvasItemGroup *group, Geom::Point const &p0, Geom::Point const &p1,
-                                           Geom::Point const &p2, Geom::Point const &p3);
+    CanvasItemQuad(CanvasItemGroup* group);
+    CanvasItemQuad(CanvasItemGroup* group, const Geom::Point& p0, const Geom::Point& p1, const Geom::Point& p2,
+                   const Geom::Point& p3);
 
     // Geometry
-    void set_coords(Geom::Point const &p0, Geom::Point const &p1, Geom::Point const &p2, Geom::Point const &p3);
+    void set_coords(const Geom::Point& p0, const Geom::Point& p1, const Geom::Point& p2, const Geom::Point& p3);
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     void set_inverted(bool inverted);
 
@@ -43,7 +42,7 @@ protected:
     ~CanvasItemQuad() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
     Geom::Point _p0;
     Geom::Point _p1;

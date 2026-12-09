@@ -16,11 +16,7 @@
 
 namespace Inkscape {
 
-enum CanvasItemColor {
-    CANVAS_ITEM_PRIMARY,
-    CANVAS_ITEM_SECONDARY,
-    CANVAS_ITEM_TERTIARY
-};
+enum CanvasItemColor { CANVAS_ITEM_PRIMARY, CANVAS_ITEM_SECONDARY, CANVAS_ITEM_TERTIARY };
 
 enum CanvasItemCtrlShape {
     CANVAS_ITEM_CTRL_SHAPE_SQUARE,
@@ -39,10 +35,10 @@ enum CanvasItemCtrlShape {
     CANVAS_ITEM_CTRL_SHAPE_TRIANGLE_ANGLED,
     CANVAS_ITEM_CTRL_SHAPE_CORNER_BL,
     CANVAS_ITEM_CTRL_SHAPE_CORNER_TR,
-    CANVAS_ITEM_CTRL_SHAPE_RSQUARE, // Square with rounded corners.
-    CANVAS_ITEM_CTRL_SHAPE_DCIRCLE, // Circle with a dot inside.
-    CANVAS_ITEM_CTRL_SHAPE_SPADE,   // A spade-like shape
-    CANVAS_ITEM_CTRL_SHAPE_PADDLE,  // Circle with a rounded tab on the right.
+    CANVAS_ITEM_CTRL_SHAPE_RSQUARE,     // Square with rounded corners.
+    CANVAS_ITEM_CTRL_SHAPE_DCIRCLE,     // Circle with a dot inside.
+    CANVAS_ITEM_CTRL_SHAPE_SPADE,       // A spade-like shape
+    CANVAS_ITEM_CTRL_SHAPE_PADDLE,      // Circle with a rounded tab on the right.
     CANVAS_ITEM_CTRL_SHAPE_RSQUARE_DOT, // Rounded square with a dot inside.
     CANVAS_ITEM_CTRL_SHAPE_PIN,         // Circle with a sharp tip on the right.
     CANVAS_ITEM_CTRL_SHAPE_STAR,        // Scalloped star/blob shape.
@@ -58,7 +54,7 @@ enum CanvasItemCtrlType {
     CANVAS_ITEM_CTRL_TYPE_ADJ_CALIGN,
     CANVAS_ITEM_CTRL_TYPE_ADJ_MALIGN,
     CANVAS_ITEM_CTRL_TYPE_ANCHOR,
-    CANVAS_ITEM_CTRL_TYPE_VP, // vanishing point dragger
+    CANVAS_ITEM_CTRL_TYPE_VP,    // vanishing point dragger
     CANVAS_ITEM_CTRL_TYPE_POINT, // dot-like handle, indicator
     CANVAS_ITEM_CTRL_TYPE_ROTATE,
     CANVAS_ITEM_CTRL_TYPE_MARGIN,

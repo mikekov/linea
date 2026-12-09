@@ -27,30 +27,35 @@ typedef struct _cairo_region cairo_region_t;
 namespace Inkscape {
 class DrawingContext;
 
-class DrawingSurface
-{
+class DrawingSurface {
 public:
-    explicit DrawingSurface(Geom::IntRect const &area, int device_scale = 1);
-    DrawingSurface(Geom::Rect const &logbox, Geom::IntPoint const &pixdims, int device_scale = 1);
-    DrawingSurface(cairo_surface_t *surface, Geom::Point const &origin);
+    explicit DrawingSurface(const Geom::IntRect& area, int device_scale = 1);
+    DrawingSurface(const Geom::Rect& logbox, const Geom::IntPoint& pixdims, int device_scale = 1);
+    DrawingSurface(cairo_surface_t* surface, const Geom::Point& origin);
     virtual ~DrawingSurface();
 
-    Geom::Rect area() const { return Geom::Rect::from_xywh(_origin, dimensions()); } ///< Get the logical extents of the surface.
+    Geom::Rect area() const {
+        return Geom::Rect::from_xywh(_origin, dimensions());
+    }                                                 ///< Get the logical extents of the surface.
     Geom::IntPoint pixels() const { return _pixels; } ///< Get the pixel dimensions of the surface
-    Geom::Point dimensions() const { return _pixels / _scale.vector(); } ///< Get the logical width and weight of the surface as a point.
+    Geom::Point dimensions() const {
+        return _pixels / _scale.vector();
+    } ///< Get the logical width and weight of the surface as a point.
     Geom::Point origin() const { return _origin; }
     Geom::Scale scale() const { return _scale; }
     int device_scale() const { return _device_scale; }
-    Geom::Affine drawingTransform() const { return Geom::Translate(-_origin) * _scale; } ///< Get the transformation applied to the drawing context on construction.
+    Geom::Affine drawingTransform() const {
+        return Geom::Translate(-_origin) * _scale;
+    } ///< Get the transformation applied to the drawing context on construction.
     void dropContents();
 
-    cairo_surface_t *raw() { return _surface; }
-    cairo_t *createRawContext();
+    cairo_surface_t* raw() { return _surface; }
+    cairo_t* createRawContext();
 
 protected:
     Geom::IntRect pixelArea() const;
 
-    cairo_surface_t *_surface;
+    cairo_surface_t* _surface;
     Geom::Point _origin;
     Geom::Scale _scale;
     Geom::IntPoint _pixels;
@@ -60,26 +65,24 @@ protected:
     friend class DrawingContext;
 };
 
-class DrawingCache
-    : public DrawingSurface
-{
+class DrawingCache : public DrawingSurface {
 public:
-    explicit DrawingCache(Geom::IntRect const &area, int device_scale = 1);
+    explicit DrawingCache(const Geom::IntRect& area, int device_scale = 1);
     ~DrawingCache() override;
 
-    void markDirty(Geom::IntRect const &area = Geom::IntRect::infinite());
-    void markClean(Geom::IntRect const &area = Geom::IntRect::infinite());
-    void scheduleTransform(Geom::IntRect const &new_area, Geom::Affine const &trans);
+    void markDirty(const Geom::IntRect& area = Geom::IntRect::infinite());
+    void markClean(const Geom::IntRect& area = Geom::IntRect::infinite());
+    void scheduleTransform(const Geom::IntRect& new_area, const Geom::Affine& trans);
     void prepare();
-    void paintFromCache(DrawingContext &dc, Geom::OptIntRect &area, bool is_filter);
+    void paintFromCache(DrawingContext& dc, Geom::OptIntRect& area, bool is_filter);
 
 protected:
-    cairo_region_t *_clean_region;
+    cairo_region_t* _clean_region;
     Geom::IntRect _pending_area;
     Geom::Affine _pending_transform;
 
 private:
-    void _dumpCache(Geom::OptIntRect const &area);
+    void _dumpCache(const Geom::OptIntRect& area);
 };
 
 } // namespace Inkscape

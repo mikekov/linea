@@ -21,9 +21,8 @@ namespace Inkscape {
 /**
  * Create an null control catchall.
  */
-CanvasItemCatchall::CanvasItemCatchall(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemCatchall::CanvasItemCatchall(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemCatchall";
     _pickable = true; // Duh! That's the purpose of this class!
 }
@@ -31,24 +30,21 @@ CanvasItemCatchall::CanvasItemCatchall(CanvasItemGroup *group)
 /**
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of catchall.
  */
-bool CanvasItemCatchall::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemCatchall::contains(const Geom::Point& p, double tolerance) {
     return true; // We contain every place!
 }
 
 /**
  * Update and redraw control catchall.
  */
-void CanvasItemCatchall::_update(bool)
-{
+void CanvasItemCatchall::_update(bool) {
     _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
 }
 
 /**
  * Render catchall to screen via Cairo.
  */
-void CanvasItemCatchall::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemCatchall::_render(Inkscape::CanvasItemBuffer& buf) const {
     // Do nothing! (Needed as CanvasItem is abstract.)
 }
 

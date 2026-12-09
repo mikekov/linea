@@ -15,20 +15,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "canvas-temporary-item.h"
+
+#include <QObject>
+#include <QTimer>
+#include <memory>
 #include <glibmm/main.h>
 
-#include "canvas-temporary-item.h"
 #include "canvas-item.h"
-#include <QTimer>
-#include <QObject>
-#include <memory>
 
 namespace Inkscape {
 namespace Display {
 
-TemporaryItem::TemporaryItem(CanvasItem *item, int lifetime_msecs)
-    : canvasitem(std::move(item))
-{
+TemporaryItem::TemporaryItem(CanvasItem* item, int lifetime_msecs)
+    : canvasitem(std::move(item)) {
     // Zero lifetime means stay forever, so do not add timeout event.
     if (lifetime_msecs > 0) {
         _timer = std::make_unique<QTimer>();
@@ -42,8 +42,7 @@ TemporaryItem::TemporaryItem(CanvasItem *item, int lifetime_msecs)
     }
 }
 
-TemporaryItem::~TemporaryItem()
-{
+TemporaryItem::~TemporaryItem() {
     if (_timer) {
         _timer->stop();
     }

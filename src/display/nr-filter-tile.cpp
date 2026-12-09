@@ -10,10 +10,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "display/nr-filter-tile.h"
+
 #include <glib.h>
 
 #include "display/cairo-utils.h"
-#include "display/nr-filter-tile.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
@@ -24,10 +25,9 @@ FilterTile::FilterTile() = default;
 
 FilterTile::~FilterTile() = default;
 
-void FilterTile::render_cairo(FilterSlot &slot) const
-{
+void FilterTile::render_cairo(FilterSlot& slot) const {
     // This input source contains only the "rendering" tile.
-    cairo_surface_t *in = slot.getcairo(_input);
+    cairo_surface_t* in = slot.getcairo(_input);
 
     // For debugging
     // static int i = 0;
@@ -40,16 +40,14 @@ void FilterTile::render_cairo(FilterSlot &slot) const
     Geom::Rect tile_area = slot.get_primitive_area(_input);
 
     if (tile_area.width() == 0.0 || tile_area.height() == 0.0) {
-
         slot.set(_output, in);
         std::cerr << "FileTile::render_cairo: tile has zero width or height" << std::endl;
 
     } else {
-
-        cairo_surface_t *out = ink_cairo_surface_create_identical(in);
+        cairo_surface_t* out = ink_cairo_surface_create_identical(in);
         // color_interpolation_filters for out same as in.
         copy_cairo_surface_ci(in, out);
-        cairo_t *ct = cairo_create(out);
+        cairo_t* ct = cairo_create(out);
 
         // The rectangle of the "rendering" tile.
         Geom::Rect sa = slot.get_slot_area();
@@ -60,27 +58,27 @@ void FilterTile::render_cairo(FilterSlot &slot) const
 
         // Get tile area in pixbuf units (tile transformed).
         Geom::Rect tt = tile_area * trans;
-        
+
         // Shift between "rendering" tile and feTile tile
-        Geom::Point shift = sa.min() - tt.min(); 
+        Geom::Point shift = sa.min() - tt.min();
 
         // Create feTile tile surface
-        cairo_surface_t *tile = cairo_surface_create_similar(in, cairo_surface_get_content(in),
-                                                             tt.width(), tt.height());
-        cairo_t *ct_tile = cairo_create(tile);
+        cairo_surface_t* tile =
+            cairo_surface_create_similar(in, cairo_surface_get_content(in), tt.width(), tt.height());
+        cairo_t* ct_tile = cairo_create(tile);
         cairo_set_source_surface(ct_tile, in, shift[Geom::X], shift[Geom::Y]);
         cairo_paint(ct_tile);
 
         // Paint tiles ------------------
-        
+
         // For debugging
         // std::stringstream filename;
         // filename << "tile." << i << ".png";
         // cairo_surface_write_to_png( tile, filename.str().c_str() );
-        
+
         // Determine number of feTile rows and columns
         Geom::Rect pr = filter_primitive_area(slot.get_units());
-        int tile_cols = std::ceil(pr.width()  / tile_area.width());
+        int tile_cols = std::ceil(pr.width() / tile_area.width());
         int tile_rows = std::ceil(pr.height() / tile_area.height());
 
         // Do tiling (TO DO: restrict to slot area.)
@@ -90,7 +88,7 @@ void FilterTile::render_cairo(FilterSlot &slot) const
                 offset *= trans;
                 offset[Geom::X] -= trans[4];
                 offset[Geom::Y] -= trans[5];
-        
+
                 cairo_set_source_surface(ct, tile, offset[Geom::X], offset[Geom::Y]);
                 cairo_paint(ct);
             }
@@ -105,8 +103,7 @@ void FilterTile::render_cairo(FilterSlot &slot) const
     }
 }
 
-void FilterTile::area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const
-{
+void FilterTile::area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const {
     // Set to very large rectangle so we get tile source. It will be clipped later.
 
     // Note, setting to infinite using Geom::IntRect::infinite() causes overflow/underflow problems.
@@ -114,8 +111,7 @@ void FilterTile::area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) co
     area = Geom::IntRect(-max, -max, max, max);
 }
 
-double FilterTile::complexity(Geom::Affine const &) const
-{
+double FilterTile::complexity(const Geom::Affine&) const {
     return 1.0;
 }
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * 
+ *
  *//*
  * Authors:
  *   Martin Owens 2021
@@ -12,52 +12,54 @@
 #ifndef SEEN_CANVAS_PAGE_H
 #define SEEN_CANVAS_PAGE_H
 
-#include <2geom/rect.h>
-#include <glib.h>
 #include <vector>
+#include <glib.h>
+#include <2geom/rect.h>
 
 #include "canvas-item-ptr.h"
 #include "colors/color.h"
 
 namespace Inkscape {
-namespace UI::Widget { class Canvas; }
+namespace UI::Widget {
+class Canvas;
+}
 
 using Colors::Color;
 
 class CanvasItemGroup;
 class CanvasItemText;
 
-class CanvasPage
-{
+class CanvasPage {
 public:
     CanvasPage();
     ~CanvasPage();
 
-    void update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect bleed, const char *txt, bool outline, bool is_yaxisdown);
-    void add(Geom::Rect size, CanvasItemGroup *background_group, CanvasItemGroup *foreground_group);
-    void remove(UI::Widget::Canvas *canvas);
+    void update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect bleed, const char* txt, bool outline,
+                bool is_yaxisdown);
+    void add(Geom::Rect size, CanvasItemGroup* background_group, CanvasItemGroup* foreground_group);
+    void remove(UI::Widget::Canvas* canvas);
     void show();
     void hide();
     void set_guides_visible(bool show);
 
     bool setOnTop(bool on_top);
     bool setShadow(int shadow_size);
-    bool setPageColor(Color const &border, Color const &bg, Color const &canvas, Color const &margin,
-                      Color const &bleed, Color const &shadow);
-    bool setLabelStyle(const std::string &style);
+    bool setPageColor(const Color& border, const Color& bg, const Color& canvas, const Color& margin,
+                      const Color& bleed, const Color& shadow);
+    bool setLabelStyle(const std::string& style);
 
     bool is_selected = false;
 
-    static Color const DEFAULT_BACKGROUND_COLOR;
-    static Color const DEFAULT_BORDER_COLOR;
-    static Color const DEFAULT_CANVAS_COLOR;
-    static Color const DEFAULT_MARGIN_COLOR;
-    static Color const DEFAULT_BLEED_COLOR;
-    static Color const DEFAULT_SHADOW_COLOR;
-    static Color const DEFAULT_SHADOW_COLOR_LIGHT;
+    static const Color DEFAULT_BACKGROUND_COLOR;
+    static const Color DEFAULT_BORDER_COLOR;
+    static const Color DEFAULT_CANVAS_COLOR;
+    static const Color DEFAULT_MARGIN_COLOR;
+    static const Color DEFAULT_BLEED_COLOR;
+    static const Color DEFAULT_SHADOW_COLOR;
+    static const Color DEFAULT_SHADOW_COLOR_LIGHT;
 
 private:
-    void _updateTextItem(CanvasItemText *label, Geom::Rect page, std::string txt, bool is_yaxisdown);
+    void _updateTextItem(CanvasItemText* label, Geom::Rect page, std::string txt, bool is_yaxisdown);
 
     // This may make this look like a CanvasItemGroup, but it's not one. This
     // isn't a collection of items, but a set of items in multiple Canvases.

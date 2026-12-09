@@ -32,23 +32,17 @@
 namespace Inkscape {
 namespace Filters {
 
-enum FilterTurbulenceType
-{
-    TURBULENCE_FRACTALNOISE,
-    TURBULENCE_TURBULENCE,
-    TURBULENCE_ENDTYPE
-};
+enum FilterTurbulenceType { TURBULENCE_FRACTALNOISE, TURBULENCE_TURBULENCE, TURBULENCE_ENDTYPE };
 
 class TurbulenceGenerator;
 
-class FilterTurbulence : public FilterPrimitive
-{
+class FilterTurbulence : public FilterPrimitive {
 public:
     FilterTurbulence();
     ~FilterTurbulence() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    double complexity(const Geom::Affine& ctm) const override;
     bool uses_background() const override { return false; }
 
     void set_baseFrequency(int axis, double freq);

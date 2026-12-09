@@ -17,39 +17,37 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/transforms.h>
-#include <2geom/pathvector.h>
 #include <cstdint>
+#include <2geom/pathvector.h>
+#include <2geom/transforms.h>
 
 #include "canvas-item.h"
-
 #include "style-enums.h" // Fill rule
 
 namespace Inkscape {
 
-class CanvasItemBpath final : public CanvasItem
-{
+class CanvasItemBpath final : public CanvasItem {
 public:
-    CanvasItemBpath(CanvasItemGroup *group);
-    CanvasItemBpath(CanvasItemGroup *group, Geom::PathVector path, bool phantom_line = false);
+    CanvasItemBpath(CanvasItemGroup* group);
+    CanvasItemBpath(CanvasItemGroup* group, Geom::PathVector path, bool phantom_line = false);
 
     // Geometry
     void set_bpath(Geom::PathVector path, bool phantom_line = false);
 
-    double closest_distance_to(Geom::Point const &p) const;
+    double closest_distance_to(const Geom::Point& p) const;
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Properties
     void set_fill(uint32_t rgba, SPWindRule fill_rule);
-    void set_dashes(std::vector<double> &&dashes);
+    void set_dashes(std::vector<double>&& dashes);
 
 protected:
     ~CanvasItemBpath() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer &buf) const override;
+    void _render(Inkscape::CanvasItemBuffer& buf) const override;
 
     // Geometry
     Geom::PathVector _path;

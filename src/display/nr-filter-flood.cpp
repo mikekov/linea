@@ -12,7 +12,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #include "display/cairo-utils.h"
@@ -26,16 +26,15 @@ FilterFlood::FilterFlood() = default;
 
 FilterFlood::~FilterFlood() = default;
 
-void FilterFlood::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *input = slot.getcairo(_input);
+void FilterFlood::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* input = slot.getcairo(_input);
 
     double r = SP_RGBA32_R_F(color);
     double g = SP_RGBA32_G_F(color);
     double b = SP_RGBA32_B_F(color);
     double a = SP_RGBA32_A_F(color);
 
-    cairo_surface_t *out = ink_cairo_surface_create_same_size(input, CAIRO_CONTENT_COLOR_ALPHA);
+    cairo_surface_t* out = ink_cairo_surface_create_same_size(input, CAIRO_CONTENT_COLOR_ALPHA);
 
     // Flood color is always defined in terms of sRGB, preconvert to linearRGB
     // if color_interpolation_filters set to linearRGB (for efficiency assuming
@@ -65,7 +64,7 @@ void FilterFlood::render_cairo(FilterSlot &slot) const
         if (d.x() < 0.0) d.x() = 0.0;
         if (d.y() < 0.0) d.y() = 0.0;
 
-        cairo_t *ct = cairo_create(out);
+        cairo_t* ct = cairo_create(out);
         cairo_set_source_rgba(ct, r, g, b, a);
         cairo_set_operator(ct, CAIRO_OPERATOR_SOURCE);
         cairo_rectangle(ct, d.x(), d.y(), overlap.width(), overlap.height());
@@ -77,19 +76,16 @@ void FilterFlood::render_cairo(FilterSlot &slot) const
     cairo_surface_destroy(out);
 }
 
-bool FilterFlood::can_handle_affine(Geom::Affine const &) const
-{
+bool FilterFlood::can_handle_affine(const Geom::Affine&) const {
     // flood is a per-pixel primitive and is immutable under transformations
     return true;
 }
 
-void FilterFlood::set_color(guint32 c)
-{
+void FilterFlood::set_color(guint32 c) {
     color = c;
 }
 
-double FilterFlood::complexity(Geom::Affine const &) const
-{
+double FilterFlood::complexity(const Geom::Affine&) const {
     // flood is actually less expensive than normal rendering,
     // but when flood is processed, the object has already been rendered
     return 1.0;

@@ -13,26 +13,17 @@
 namespace Inkscape {
 namespace Filters {
 
-enum LightType
-{
-    NO_LIGHT = 0,
-    DISTANT_LIGHT,
-    POINT_LIGHT,
-    SPOT_LIGHT
-};
+enum LightType { NO_LIGHT = 0, DISTANT_LIGHT, POINT_LIGHT, SPOT_LIGHT };
 
-struct DistantLightData
-{
+struct DistantLightData {
     double azimuth, elevation;
 };
 
-struct PointLightData
-{
+struct PointLightData {
     double x, y, z;
 };
 
-struct SpotLightData
-{
+struct SpotLightData {
     double x, y, z;
     double pointsAtX, pointsAtY, pointsAtZ;
     double limitingConeAngle;

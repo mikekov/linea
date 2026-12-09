@@ -13,31 +13,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "display/nr-filter-primitive.h"
 #include <vector>
+
+#include "display/nr-filter-primitive.h"
 
 namespace Inkscape {
 namespace Filters {
 
 class FilterSlot;
 
-enum FilterConvolveMatrixEdgeMode
-{
+enum FilterConvolveMatrixEdgeMode {
     CONVOLVEMATRIX_EDGEMODE_DUPLICATE,
     CONVOLVEMATRIX_EDGEMODE_WRAP,
     CONVOLVEMATRIX_EDGEMODE_NONE,
     CONVOLVEMATRIX_EDGEMODE_ENDTYPE
 };
 
-class FilterConvolveMatrix : public FilterPrimitive
-{
+class FilterConvolveMatrix : public FilterPrimitive {
 public:
     FilterConvolveMatrix();
     ~FilterConvolveMatrix() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     void set_targetY(int coord);
     void set_targetX(int coord);

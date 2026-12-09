@@ -21,20 +21,19 @@ namespace Inkscape::Handles {
 class Css;
 
 struct ColorTheme {
-    std::string file_name;  // CSS file to load
-    std::string title;      // display name
-    bool positive;          // normal (true), inverted colors (false)
+    std::string file_name;         // CSS file to load
+    std::string title;             // display name
+    bool positive;                 // normal (true), inverted colors (false)
     unsigned int rgb_accent_color; // dominant color
 };
 
-class Manager
-{
+class Manager {
 public:
-    static Manager &get();
+    static Manager& get();
 
-    std::shared_ptr<Css const> getCss() const;
+    std::shared_ptr<const Css> getCss() const;
 
-    sigc::connection connectCssUpdated(sigc::slot<void()> &&slot);
+    sigc::connection connectCssUpdated(sigc::slot<void()>&& slot);
 
     void select_theme(int index);
 

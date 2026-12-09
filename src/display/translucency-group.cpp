@@ -13,7 +13,6 @@
 #include "translucency-group.h"
 
 #include "display/drawing-item.h"
-
 #include "document.h"
 #include "object/sp-item.h"
 #include "object/sp-root.h"
@@ -22,8 +21,7 @@
 namespace Inkscape::Display {
 
 TranslucencyGroups::TranslucencyGroups(unsigned int dkey)
-    : _dkey(dkey)
-{}
+    : _dkey(dkey) {}
 
 /**
  * Produce a new translucency group, each group overrides any previous
@@ -32,13 +30,9 @@ TranslucencyGroups::TranslucencyGroups(unsigned int dkey)
  *
  * Use `removeGroupKey(key)` when the context is finished.
  */
-unsigned TranslucencyGroups::createGroupKey(double translucency, bool fallback)
-{
+unsigned TranslucencyGroups::createGroupKey(double translucency, bool fallback) {
     static unsigned count = 0; // Reserve 0 for disabled
-    _groups[++count] = Group({
-        .translucency = translucency,
-        .fallback = fallback
-    });
+    _groups[++count] = Group({.translucency = translucency, .fallback = fallback});
     _update();
     return count;
 }
@@ -46,8 +40,7 @@ unsigned TranslucencyGroups::createGroupKey(double translucency, bool fallback)
 /**
  * Remove the given group_key, allowing us to re-request a key later if needed
  */
-void TranslucencyGroups::removeGroupKey(unsigned group_key)
-{
+void TranslucencyGroups::removeGroupKey(unsigned group_key) {
     _groups.erase(group_key);
     _update();
 }
@@ -61,8 +54,7 @@ void TranslucencyGroups::removeGroupKey(unsigned group_key)
  *                   will fallback to the previous group if falback was set to true.
  * @arg invert    - If true the translucency is inversed and this item is solid
  */
-void TranslucencyGroups::_set_item(unsigned group_key, SPItem *item, bool invert)
-{
+void TranslucencyGroups::_set_item(unsigned group_key, SPItem* item, bool invert) {
     if (auto iter = _groups.find(group_key); iter != _groups.end()) {
         // Set the target item, this prevents rerunning rendering.
         if (iter->second.item != item) {
@@ -75,9 +67,7 @@ void TranslucencyGroups::_set_item(unsigned group_key, SPItem *item, bool invert
     }
 }
 
-
-void TranslucencyGroups::setTranslucency(unsigned group_key, double translucency)
-{
+void TranslucencyGroups::setTranslucency(unsigned group_key, double translucency) {
     if (auto iter = _groups.find(group_key); iter != _groups.end()) {
         // Set the target item, this prevents rerunning rendering.
         if (iter->second.translucency != translucency) {
@@ -89,10 +79,9 @@ void TranslucencyGroups::setTranslucency(unsigned group_key, double translucency
     }
 }
 
-void TranslucencyGroups::_update()
-{
+void TranslucencyGroups::_update() {
     // Reset all the items in the list.
-    for (auto &item : _translucent_items) {
+    for (auto& item : _translucent_items) {
         if (auto arenaitem = item->get_arenaitem(_dkey)) {
             arenaitem->setOpacityOverride({});
         }
@@ -100,7 +89,7 @@ void TranslucencyGroups::_update()
     _translucent_items.clear();
 
     for (auto iter = _groups.rbegin(); iter != _groups.rend(); ++iter) {
-        auto &group = iter->second;
+        auto& group = iter->second;
         if (group.item) {
             auto root = group.item->document->getRoot();
             if (group.invert) {
@@ -110,8 +99,8 @@ void TranslucencyGroups::_update()
                 _translucent_items.push_back(group.item);
             }
 
-            for (auto &item : _translucent_items) {
-                Inkscape::DrawingItem *arenaitem = item->get_arenaitem(_dkey);
+            for (auto& item : _translucent_items) {
+                Inkscape::DrawingItem* arenaitem = item->get_arenaitem(_dkey);
                 arenaitem->setOpacityOverride(group.translucency);
             }
 
@@ -126,12 +115,10 @@ void TranslucencyGroups::_update()
 /**
  * Generate a new list of sibling items (recursive)
  */
-void TranslucencyGroups::_generateTranslucentItems(SPItem *item, SPItem *parent)
-{
-    if (parent == item)
-        return;
+void TranslucencyGroups::_generateTranslucentItems(SPItem* item, SPItem* parent) {
+    if (parent == item) return;
     if (parent->isAncestorOf(item)) {
-        for (auto &child: parent->children) {
+        for (auto& child : parent->children) {
             if (auto child_item = cast<SPItem>(&child)) {
                 _generateTranslucentItems(item, child_item);
             }

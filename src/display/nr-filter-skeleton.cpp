@@ -23,6 +23,7 @@
  */
 
 #include "display/nr-filter-skeleton.h"
+
 #include "display/cairo-utils.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
@@ -30,24 +31,19 @@
 namespace Inkscape {
 namespace Filters {
 
-FilterSkeleton::FilterSkeleton()
-{
-}
+FilterSkeleton::FilterSkeleton() {}
 
-FilterSkeleton::~FilterSkeleton()
-{
-}
+FilterSkeleton::~FilterSkeleton() {}
 
-void FilterSkeleton::render_cairo(FilterSlot &slot) const
-{
-    cairo_surface_t *in = slot.getcairo(_input);
-    cairo_surface_t *out = ink_cairo_surface_create_identical(in);
+void FilterSkeleton::render_cairo(FilterSlot& slot) const {
+    cairo_surface_t* in = slot.getcairo(_input);
+    cairo_surface_t* out = ink_cairo_surface_create_identical(in);
 
-//    cairo_t *ct = cairo_create(out);
+    //    cairo_t *ct = cairo_create(out);
 
-//    cairo_set_source_surface(ct, in, offset[X], offset[Y]);
-//    cairo_paint(ct);
-//    cairo_destroy(ct);
+    //    cairo_set_source_surface(ct, in, offset[X], offset[Y]);
+    //    cairo_paint(ct);
+    //    cairo_destroy(ct);
 
     slot.set(_output, out);
     cairo_surface_destroy(out);

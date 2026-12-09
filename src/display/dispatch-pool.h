@@ -62,8 +62,7 @@ namespace Inkscape {
  * example, is the local ID. The local ID is primarily useful if a work buffer is allocated for
  * each thread in the dispatch_pool ahead of time.
  */
-class dispatch_pool
-{
+class dispatch_pool {
 public:
     using global_id = int;
     using local_id = int;
@@ -75,8 +74,7 @@ public:
     void dispatch(int count, dispatch_func function);
 
     template <typename F>
-    void dispatch_threshold(int count, bool threshold, F &&function)
-    {
+    void dispatch_threshold(int count, bool threshold, F&& function) {
         if (threshold) {
             dispatch(count, std::forward<F>(function));
         } else {
@@ -86,15 +84,14 @@ public:
         }
     }
 
-    int size() const
-    {
+    int size() const {
         // The calling thread participates in the dispatch
         return _threads.size() + 1;
     }
 
 private:
-    void thread_func(std::stop_token const &stop_token, local_id id);
-    void execute_batch(std::unique_lock<std::mutex> &lk, local_id id, int thread_count);
+    void thread_func(const std::stop_token& stop_token, local_id id);
+    void execute_batch(std::unique_lock<std::mutex>& lk, local_id id, int thread_count);
 
     global_id _available_work{};
     global_id _completed_work{};

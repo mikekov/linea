@@ -15,10 +15,11 @@
  */
 
 #include <optional>
-#include "display/nr-light-types.h"
+
 #include "display/nr-filter-primitive.h"
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
+#include "display/nr-light-types.h"
 
 class SPFeDistantLight;
 class SPFePointLight;
@@ -27,15 +28,14 @@ class SPFeSpotLight;
 namespace Inkscape {
 namespace Filters {
 
-class FilterDiffuseLighting : public FilterPrimitive
-{
+class FilterDiffuseLighting : public FilterPrimitive {
 public:
     FilterDiffuseLighting();
     ~FilterDiffuseLighting() override;
 
-    void render_cairo(FilterSlot &slot) const override;
-    void area_enlarge(Geom::IntRect &area, Geom::Affine const &trans) const override;
-    double complexity(Geom::Affine const &ctm) const override;
+    void render_cairo(FilterSlot& slot) const override;
+    void area_enlarge(Geom::IntRect& area, const Geom::Affine& trans) const override;
+    double complexity(const Geom::Affine& ctm) const override;
 
     union {
         DistantLightData distant;

@@ -11,6 +11,7 @@
  */
 
 #include "canvas-page.h"
+
 #include "canvas-item-rect.h"
 #include "canvas-item-text.h"
 #include "colors/utils.h"
@@ -37,8 +38,7 @@ CanvasPage::~CanvasPage() = default;
 /**
  * Add the page canvas to the given canvas item groups (canvas view is implicit)
  */
-void CanvasPage::add(Geom::Rect size, CanvasItemGroup *background_group, CanvasItemGroup *border_group)
-{
+void CanvasPage::add(Geom::Rect size, CanvasItemGroup* background_group, CanvasItemGroup* border_group) {
     // Foreground 'border'
     if (auto item = new CanvasItemRect(border_group, size)) {
         item->set_name("foreground");
@@ -82,8 +82,7 @@ void CanvasPage::add(Geom::Rect size, CanvasItemGroup *background_group, CanvasI
 /**
  * Hide the page in the given canvas widget.
  */
-void CanvasPage::remove(UI::Widget::Canvas *canvas)
-{
+void CanvasPage::remove(UI::Widget::Canvas* canvas) {
     g_assert(canvas != nullptr);
     for (auto it = canvas_items.begin(); it != canvas_items.end();) {
         if (canvas == (*it)->get_canvas()) {
@@ -94,22 +93,20 @@ void CanvasPage::remove(UI::Widget::Canvas *canvas)
     }
 }
 
-void CanvasPage::show()
-{
-    for (auto &item : canvas_items) {
+void CanvasPage::show() {
+    for (auto& item : canvas_items) {
         item->set_visible(true);
     }
 }
 
-void CanvasPage::hide()
-{
-    for (auto &item : canvas_items) {
+void CanvasPage::hide() {
+    for (auto& item : canvas_items) {
         item->set_visible(false);
     }
 }
 
 void CanvasPage::set_guides_visible(bool show) {
-    for (auto& item: canvas_items) {
+    for (auto& item : canvas_items) {
         if (item->get_name() == "margin" || item->get_name() == "bleed") {
             item->set_visible(show);
         }
@@ -123,8 +120,8 @@ void CanvasPage::set_guides_visible(bool show) {
  * @param txt - An optional label for the page
  * @param outline - Disable normal rendering and show as an outline.
  */
-void CanvasPage::update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect bleed, const char *txt, bool outline, bool is_yaxisdown)
-{
+void CanvasPage::update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect bleed, const char* txt, bool outline,
+                        bool is_yaxisdown) {
     // Put these in the preferences?
     bool border_on_top = _border_on_top;
     guint32 shadow_color = _shadow_color.toRGBA();
@@ -141,8 +138,8 @@ void CanvasPage::update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect ble
         border_color = select_color;
     }
 
-    for (auto &item : canvas_items) {
-        if (auto rect = dynamic_cast<CanvasItemRect *>(item.get())) {
+    for (auto& item : canvas_items) {
+        if (auto rect = dynamic_cast<CanvasItemRect*>(item.get())) {
             if (rect->get_name() == "margin") {
                 rect->set_stroke(margin_color);
                 bool vis = margin && *margin != size;
@@ -176,23 +173,23 @@ void CanvasPage::update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect ble
             // This undoes the hide for the background rect, and additionally gives it a fill and shadow.
             if (!is_foreground) {
                 rect->set_visible(true);
-/*
-                if (_checkerboard) {
-                    // draw checkerboard pattern, ignore alpha (background color doesn't support it)
-                    rect->set_background_checkerboard(_background_color, false);
-                }
-                else {
-                    // Background color does not support transparency; draw opaque pages
-                    rect->set_background(_background_color | 0xff);
-                }
-*/
+                /*
+                                if (_checkerboard) {
+                                    // draw checkerboard pattern, ignore alpha (background color doesn't support it)
+                                    rect->set_background_checkerboard(_background_color, false);
+                                }
+                                else {
+                                    // Background color does not support transparency; draw opaque pages
+                                    rect->set_background(_background_color | 0xff);
+                                }
+                */
                 rect->set_fill(_background_color.toRGBA());
                 rect->set_shadow(shadow_color, _shadow_size, true);
             } else {
                 rect->set_fill(0x0);
                 rect->set_shadow(0x0, 0);
             }
-        } else if (auto label = dynamic_cast<CanvasItemText *>(item.get())) {
+        } else if (auto label = dynamic_cast<CanvasItemText*>(item.get())) {
             _updateTextItem(label, size, txt ? txt : "", is_yaxisdown);
         }
     }
@@ -201,8 +198,7 @@ void CanvasPage::update(Geom::Rect size, Geom::OptRect margin, Geom::OptRect ble
 /**
  * Update the page's textual label.
  */
-void CanvasPage::_updateTextItem(CanvasItemText *label, Geom::Rect page, std::string txt, bool is_yaxisdown)
-{
+void CanvasPage::_updateTextItem(CanvasItemText* label, Geom::Rect page, std::string txt, bool is_yaxisdown) {
     // Default style for the label
     int fontsize = 11.0;
     uint32_t foreground = 0xffffffff;
@@ -244,8 +240,7 @@ void CanvasPage::_updateTextItem(CanvasItemText *label, Geom::Rect page, std::st
     label->set_border(border);
 }
 
-bool CanvasPage::setOnTop(bool on_top)
-{
+bool CanvasPage::setOnTop(bool on_top) {
     if (on_top != _border_on_top) {
         _border_on_top = on_top;
         return true;
@@ -253,8 +248,7 @@ bool CanvasPage::setOnTop(bool on_top)
     return false;
 }
 
-bool CanvasPage::setShadow(int shadow)
-{
+bool CanvasPage::setShadow(int shadow) {
     if (_shadow_size != shadow) {
         _shadow_size = shadow;
         return true;
@@ -262,9 +256,8 @@ bool CanvasPage::setShadow(int shadow)
     return false;
 }
 
-bool CanvasPage::setPageColor(Color const &border, Color const &bg, Color const &canvas, Color const &margin,
-                              Color const &bleed, Color const &shadow)
-{
+bool CanvasPage::setPageColor(const Color& border, const Color& bg, const Color& canvas, const Color& margin,
+                              const Color& bleed, const Color& shadow) {
     if (std::tie(border, bg, canvas, margin, bleed, shadow) !=
         std::tie(_border_color, _background_color, _canvas_color, _margin_color, _bleed_color, _shadow_color)) {
         _border_color = border;
@@ -278,8 +271,7 @@ bool CanvasPage::setPageColor(Color const &border, Color const &bg, Color const 
     return false;
 }
 
-bool CanvasPage::setLabelStyle(const std::string &style)
-{
+bool CanvasPage::setLabelStyle(const std::string& style) {
     if (style != _label_style) {
         _label_style = style;
         return true;

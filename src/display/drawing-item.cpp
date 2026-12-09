@@ -10,31 +10,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <climits>
+#include "display/drawing-item.h"
 
+#include <chrono>
+#include <climits>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
+
+#include "display/cairo-templates.h"
+#include "display/cairo-utils.h"
+#include "display/control/canvas-item-drawing.h"
 #include "display/drawing-context.h"
 #include "display/drawing-group.h"
-#include "display/drawing-item.h"
 #include "display/drawing-pattern.h"
 #include "display/drawing-surface.h"
 #include "display/drawing-text.h"
 #include "display/drawing.h"
-
-#include "display/cairo-utils.h"
-#include "display/cairo-templates.h"
-
-#include "display/control/canvas-item-drawing.h"
-#include "ui/widget/canvas.h" // Mark area for redrawing.
-
 #include "nr-filter.h"
-#include "style.h"
-
 #include "object/sp-item.h"
-
-#include <cstdlib>
-#include <fstream>
-#include <chrono>
-#include <iomanip>
+#include "style.h"
+#include "ui/widget/canvas.h" // Mark area for redrawing.
 
 static constexpr auto CACHE_SCORE_THRESHOLD = 50000.0; ///< Do not consider objects for caching below this score.
 
@@ -45,13 +41,11 @@ namespace Inkscape {
 // TODO: remove once the rendering-glitch investigation is complete.
 namespace {
 namespace debugtiles {
-inline bool enabled()
-{
-    static bool const e = std::getenv("LINEA_DEBUG_TILES") != nullptr;
+inline bool enabled() {
+    static const bool e = std::getenv("LINEA_DEBUG_TILES") != nullptr;
     return e;
 }
-inline std::ofstream &stream()
-{
+inline std::ofstream& stream() {
     static std::ofstream f = [] {
         std::ofstream s("/tmp/linea_canvas_debug.log", std::ios::app);
         s.imbue(std::locale::classic());
@@ -60,10 +54,9 @@ inline std::ofstream &stream()
     return f;
 }
 template <typename... Args>
-void log(Args &&...args)
-{
+void log(Args&&... args) {
     if (!enabled()) return;
-    auto &f = stream();
+    auto& f = stream();
     auto now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
     f << "[" << std::fixed << std::setprecision(4) << now << "] ";
     (f << ... << args);
@@ -72,8 +65,7 @@ void log(Args &&...args)
 } // namespace debugtiles
 } // namespace
 
-struct CacheData
-{
+struct CacheData {
     mutable std::mutex mutables;
     mutable std::optional<DrawingCache> surface;
 };
@@ -98,7 +90,7 @@ struct CacheData
  * has been deleted.
  */
 
-DrawingItem::DrawingItem(Drawing &drawing)
+DrawingItem::DrawingItem(Drawing& drawing)
     : _drawing(drawing)
     , _parent(nullptr)
     , _key(0)
@@ -126,12 +118,9 @@ DrawingItem::DrawingItem(Drawing &drawing)
     , _pick_children(0)
     , _antialias(Antialiasing::Good)
     , _isolation(SP_CSS_ISOLATION_AUTO)
-    , _blend_mode(SP_CSS_BLEND_NORMAL)
-{
-}
+    , _blend_mode(SP_CSS_BLEND_NORMAL) {}
 
-DrawingItem::~DrawingItem()
-{
+DrawingItem::~DrawingItem() {
     _drawing._item_deleted_signal.emit(_key);
 
     // Remove caching candidate entry.
@@ -142,7 +131,7 @@ DrawingItem::~DrawingItem()
     // Remove from the set of cached items and delete cache.
     _setCached(false, true);
 
-    _children.clear_and_dispose([] (auto c) { delete c; });
+    _children.clear_and_dispose([](auto c) { delete c; });
     delete _clip;
     delete _mask;
     delete static_cast<DrawingItem*>(_fill_pattern);
@@ -150,16 +139,14 @@ DrawingItem::~DrawingItem()
 }
 
 /// Returns true if item is among the descendants. Will return false if item == this.
-bool DrawingItem::isAncestorOf(DrawingItem const *item) const
-{
+bool DrawingItem::isAncestorOf(const DrawingItem* item) const {
     for (auto c = item->_parent; c; c = c->_parent) {
         if (c == this) return true;
     }
     return false;
 }
 
-bool DrawingItem::unisolatedBlend() const
-{
+bool DrawingItem::unisolatedBlend() const {
     if (_blend_mode != SP_CSS_BLEND_NORMAL) {
         return true;
     } else if (_mask || _filter || hasOpacity() || _isolation == SP_CSS_ISOLATION_ISOLATE) {
@@ -169,8 +156,7 @@ bool DrawingItem::unisolatedBlend() const
     }
 }
 
-void DrawingItem::appendChild(DrawingItem *item)
-{
+void DrawingItem::appendChild(DrawingItem* item) {
     // Ok to perform non-deferred modification of child, because not part of rendering tree yet.
     assert(item->_child_type == ChildType::ORPHAN);
     item->_parent = this;
@@ -189,8 +175,7 @@ void DrawingItem::appendChild(DrawingItem *item)
     });
 }
 
-void DrawingItem::prependChild(DrawingItem *item)
-{
+void DrawingItem::prependChild(DrawingItem* item) {
     // See appendChild for explanations.
     assert(item->_child_type == ChildType::ORPHAN);
     item->_parent = this;
@@ -204,18 +189,16 @@ void DrawingItem::prependChild(DrawingItem *item)
 }
 
 // Clear this node's ordinary children, deleting them and their descendants without otherwise changing them in any way.
-void DrawingItem::clearChildren()
-{
+void DrawingItem::clearChildren() {
     defer([=, this] {
         if (_children.empty()) return;
         _markForRendering();
-        _children.clear_and_dispose([this] (auto c) { _drawing.delete_item(c); });
+        _children.clear_and_dispose([this](auto c) { _drawing.delete_item(c); });
         _markForUpdate(STATE_ALL, false);
     });
 }
 
-void DrawingItem::setTransform(Geom::Affine const &transform)
-{
+void DrawingItem::setTransform(const Geom::Affine& transform) {
     defer([=, this] {
         auto constexpr EPS = 1e-18;
         auto current = _transform ? *_transform : Geom::identity();
@@ -232,8 +215,7 @@ void DrawingItem::setTransform(Geom::Affine const &transform)
     });
 }
 
-void DrawingItem::setOpacity(float opacity)
-{
+void DrawingItem::setOpacity(float opacity) {
     defer([=, this] {
         if (opacity == _opacity) return;
         _opacity = opacity;
@@ -241,8 +223,7 @@ void DrawingItem::setOpacity(float opacity)
     });
 }
 
-void DrawingItem::setOpacityOverride(std::optional<double> opacity)
-{
+void DrawingItem::setOpacityOverride(std::optional<double> opacity) {
     defer([=, this] {
         if ((!opacity && !_opacity_override) || (opacity && _opacity_override && *opacity == *_opacity_override)) {
             return;
@@ -252,8 +233,7 @@ void DrawingItem::setOpacityOverride(std::optional<double> opacity)
     });
 }
 
-void DrawingItem::setAntialiasing(Antialiasing antialias)
-{
+void DrawingItem::setAntialiasing(Antialiasing antialias) {
     defer([=, this] {
         if (_antialias == antialias) return;
         _antialias = antialias;
@@ -261,8 +241,7 @@ void DrawingItem::setAntialiasing(Antialiasing antialias)
     });
 }
 
-void DrawingItem::setIsolation(bool isolation)
-{
+void DrawingItem::setIsolation(bool isolation) {
     defer([=, this] {
         if (isolation == _isolation) return;
         _isolation = isolation;
@@ -270,8 +249,7 @@ void DrawingItem::setIsolation(bool isolation)
     });
 }
 
-void DrawingItem::setBlendMode(SPBlendMode blend_mode)
-{
+void DrawingItem::setBlendMode(SPBlendMode blend_mode) {
     defer([=, this] {
         if (blend_mode == _blend_mode) return;
         _blend_mode = blend_mode;
@@ -279,8 +257,7 @@ void DrawingItem::setBlendMode(SPBlendMode blend_mode)
     });
 }
 
-void DrawingItem::setVisible(bool visible)
-{
+void DrawingItem::setVisible(bool visible) {
     defer([=, this] {
         if (visible == _visible) return;
         _visible = visible;
@@ -288,8 +265,7 @@ void DrawingItem::setVisible(bool visible)
     });
 }
 
-void DrawingItem::setSensitive(bool sensitive)
-{
+void DrawingItem::setSensitive(bool sensitive) {
     defer([=, this] { // Must be deferred, since in bitfield.
         _sensitive = sensitive;
     });
@@ -299,9 +275,8 @@ void DrawingItem::setSensitive(bool sensitive)
  * Enable / disable storing the rendering in memory.
  * Calling setCached(false, true) will also remove the persistent status
  */
-void DrawingItem::_setCached(bool cached, bool persistent)
-{
-    static bool const cache_env = getenv("_INKSCAPE_DISABLE_CACHE");
+void DrawingItem::_setCached(bool cached, bool persistent) {
+    static const bool cache_env = getenv("_INKSCAPE_DISABLE_CACHE");
     if (cache_env) {
         return;
     }
@@ -330,8 +305,7 @@ void DrawingItem::_setCached(bool cached, bool persistent)
  *
  * Note: _style is not used by DrawingGlyphs which uses its parent style.
  */
-void DrawingItem::setStyle(SPStyle const *style, SPStyle const *context_style)
-{
+void DrawingItem::setStyle(const SPStyle* style, const SPStyle* context_style) {
     // Ok to not defer setting the style pointer, because the pointer itself is only read by SPObject-side code.
     _style = style;
     if (context_style) {
@@ -342,14 +316,14 @@ void DrawingItem::setStyle(SPStyle const *style, SPStyle const *context_style)
 
     // Copy required information out of style.
     bool background_new = false;
-    bool vector_effect_size   = false;
+    bool vector_effect_size = false;
     bool vector_effect_rotate = false;
-    bool vector_effect_fixed  = false;
+    bool vector_effect_fixed = false;
     if (style) {
         background_new = style->enable_background.set && style->enable_background.value == SP_CSS_BACKGROUND_NEW;
-        vector_effect_size   = _style->vector_effect.size;
+        vector_effect_size = _style->vector_effect.size;
         vector_effect_rotate = _style->vector_effect.rotate;
-        vector_effect_fixed  = _style->vector_effect.fixed;
+        vector_effect_fixed = _style->vector_effect.fixed;
     }
 
     // Defer setting the style information on the DrawingItem.
@@ -361,9 +335,9 @@ void DrawingItem::setStyle(SPStyle const *style, SPStyle const *context_style)
             _markForUpdate(STATE_BACKGROUND, true);
         }
 
-        style_vector_effect_size   = vector_effect_size;
+        style_vector_effect_size = vector_effect_size;
         style_vector_effect_rotate = vector_effect_rotate;
-        style_vector_effect_fixed  = vector_effect_fixed;
+        style_vector_effect_fixed = vector_effect_fixed;
 
         _markForUpdate(STATE_ALL, false);
     });
@@ -376,8 +350,7 @@ void DrawingItem::setStyle(SPStyle const *style, SPStyle const *context_style)
  * updated like other 'clones' as marker instances are not included the SP object tree.
  * Note: this is a virtual function.
  */
-void DrawingItem::setChildrenStyle(SPStyle const *context_style)
-{
+void DrawingItem::setChildrenStyle(const SPStyle* context_style) {
     _context_style = context_style;
     if (context_style) {
         defer([this, context_paints = FillStrokePaints(*context_style)]() {
@@ -386,8 +359,7 @@ void DrawingItem::setChildrenStyle(SPStyle const *context_style)
     }
 }
 
-void DrawingItem::setClip(DrawingItem *item)
-{
+void DrawingItem::setClip(DrawingItem* item) {
     if (item) {
         assert(item->_child_type == ChildType::ORPHAN);
         item->_parent = this;
@@ -402,8 +374,7 @@ void DrawingItem::setClip(DrawingItem *item)
     });
 }
 
-void DrawingItem::setMask(DrawingItem *item)
-{
+void DrawingItem::setMask(DrawingItem* item) {
     if (item) {
         assert(item->_child_type == ChildType::ORPHAN);
         item->_parent = this;
@@ -418,8 +389,7 @@ void DrawingItem::setMask(DrawingItem *item)
     });
 }
 
-void DrawingItem::setFillPattern(DrawingPattern *pattern)
-{
+void DrawingItem::setFillPattern(DrawingPattern* pattern) {
     if (pattern) {
         assert(pattern->_child_type == ChildType::ORPHAN);
         pattern->_parent = this;
@@ -434,8 +404,7 @@ void DrawingItem::setFillPattern(DrawingPattern *pattern)
     });
 }
 
-void DrawingItem::setStrokePattern(DrawingPattern *pattern)
-{
+void DrawingItem::setStrokePattern(DrawingPattern* pattern) {
     if (pattern) {
         assert(pattern->_child_type == ChildType::ORPHAN);
         pattern->_parent = this;
@@ -451,8 +420,7 @@ void DrawingItem::setStrokePattern(DrawingPattern *pattern)
 }
 
 /// Move this item to the given place in the Z order of siblings. Does nothing if the item is not a normal child.
-void DrawingItem::setZOrder(unsigned zorder)
-{
+void DrawingItem::setZOrder(unsigned zorder) {
     if (_child_type != ChildType::NORMAL) return;
 
     defer([=, this] {
@@ -466,26 +434,21 @@ void DrawingItem::setZOrder(unsigned zorder)
     });
 }
 
-void DrawingItem::shiftFromEnd(unsigned count, unsigned position)
-{
+void DrawingItem::shiftFromEnd(unsigned count, unsigned position) {
     unsigned end = _children.size();
     unsigned start = end - count;
-    auto it_pos   = std::next(_children.begin(), position);
+    auto it_pos = std::next(_children.begin(), position);
     auto it_start = std::next(_children.begin(), start);
-    auto it_end   = std::next(_children.begin(), end);
+    auto it_end = std::next(_children.begin(), end);
     _children.splice(it_pos, _children, it_start, it_end);
 }
 
-void DrawingItem::setItemBounds(Geom::OptRect const &bounds)
-{
-    defer([=, this] {
-        _item_bbox = bounds;
-    });
+void DrawingItem::setItemBounds(const Geom::OptRect& bounds) {
+    defer([=, this] { _item_bbox = bounds; });
 }
 
-void DrawingItem::setFilterRenderer(std::unique_ptr<Filters::Filter> filter)
-{
-    defer([=, this, filter = std::move(filter)] () mutable {
+void DrawingItem::setFilterRenderer(std::unique_ptr<Filters::Filter> filter) {
+    defer([=, this, filter = std::move(filter)]() mutable {
         _filter = std::move(filter);
         _markForRendering();
     });
@@ -513,17 +476,16 @@ void DrawingItem::setFilterRenderer(std::unique_ptr<Filters::Filter> filter)
  *              propagating bounding box recomputation to children when the item's
  *              transform changes.
  */
-void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, unsigned flags, unsigned reset)
-{
+void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, unsigned flags, unsigned reset) {
     // We don't need to update what is not visible
     if (!_visible) {
         _state = STATE_ALL; // Touch the state for future change to this item
         return;
     }
 
-    bool const outline = _drawing.renderMode() == RenderMode::OUTLINE || _drawing.outlineOverlay();
-    bool const filters = _drawing.renderMode() != RenderMode::NO_FILTERS;
-    bool const forcecache = _filter && filters;
+    const bool outline = _drawing.renderMode() == RenderMode::OUTLINE || _drawing.outlineOverlay();
+    const bool filters = _drawing.renderMode() != RenderMode::NO_FILTERS;
+    const bool forcecache = _filter && filters;
 
     // Set reset flags according to propagation status
     reset |= _propagate_state;
@@ -531,7 +493,7 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
 
     _state &= ~reset; // reset state of this item
 
-    if ((~_state & flags) == 0) return;  // nothing to do
+    if ((~_state & flags) == 0) return; // nothing to do
 
     // TODO this might be wrong
     if (_state & STATE_BBOX) {
@@ -545,8 +507,7 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
     // this needs to be called before we recurse into children
     if (to_update & STATE_BACKGROUND) {
         _background_accumulate = _background_new;
-        if (_child_type == ChildType::NORMAL && _parent->_background_accumulate)
-            _background_accumulate = true;
+        if (_child_type == ChildType::NORMAL && _parent->_background_accumulate) _background_accumulate = true;
     }
 
     UpdateContext child_ctx(ctx);
@@ -586,7 +547,7 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
     }
     _ctm = child_ctx.ctm;
 
-    bool const totally_invalidated = reset & STATE_TOTAL_INV;
+    const bool totally_invalidated = reset & STATE_TOTAL_INV;
     if (totally_invalidated) {
         // Perform work that would have been done by our call to _markForRendering(),
         // had it not been overshadowed by a totally-invalidating node.
@@ -597,14 +558,14 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
     }
 
     // Decide whether this node should be a totally-invalidating node.
-    bool const totally_invalidate = _update_complexity >= 20 && affine_changed;
+    const bool totally_invalidate = _update_complexity >= 20 && affine_changed;
     if (totally_invalidate) {
         reset |= STATE_TOTAL_INV;
     }
 
     // Recalculate update complexity; to be recalculated immediately below and by _updateItem().
     _update_complexity = 1;
-    auto add_complexity_if = [&] (DrawingItem *c) {
+    auto add_complexity_if = [&](DrawingItem* c) {
         if (c) {
             _update_complexity += c->_update_complexity;
         }
@@ -677,10 +638,8 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
         }
 
         // Determine whether this item is cachable.
-        bool isolated = _mask || _filter || hasOpacity()
-            || _blend_mode != SP_CSS_BLEND_NORMAL
-            || _isolation == SP_CSS_ISOLATION_ISOLATE
-            || _child_type == ChildType::ROOT;
+        bool isolated = _mask || _filter || hasOpacity() || _blend_mode != SP_CSS_BLEND_NORMAL ||
+                        _isolation == SP_CSS_ISOLATION_ISOLATE || _child_type == ChildType::ROOT;
         bool cacheable = !_contains_unisolated_blend || isolated;
 
         // Determine whether to make this item eligible for caching, by creating a cache iterator.
@@ -734,17 +693,15 @@ void DrawingItem::update(Geom::IntRect const &area, UpdateContext const &ctx, un
     }
 }
 
-struct MaskLuminanceToAlpha
-{
-    guint32 operator()(guint32 in)
-    {
+struct MaskLuminanceToAlpha {
+    guint32 operator () (guint32 in) {
         guint r = 0, g = 0, b = 0;
         Display::ExtractRGB32(in, r, g, b);
         // the operation of unpremul -> luminance-to-alpha -> multiply by alpha
         // is equivalent to luminance-to-alpha on premultiplied color values
         // original computation in double: r*0.2125 + g*0.7154 + b*0.0721
-        guint32 ao = r*109 + g*366 + b*37; // coeffs add up to 512
-        return ((ao + 256) << 15) & 0xff000000; // equivalent to ((ao + 256) / 512) << 24
+        guint32 ao = r * 109 + g * 366 + b * 37; // coeffs add up to 512
+        return ((ao + 256) << 15) & 0xff000000;  // equivalent to ((ao + 256) / 512) << 24
     }
 };
 
@@ -758,16 +715,16 @@ struct MaskLuminanceToAlpha
  *
  * @param flags Rendering options. This deals mainly with cache control.
  */
-unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags, DrawingItem const *stop_at) const
-{
+unsigned DrawingItem::render(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags,
+                             const DrawingItem* stop_at) const {
     if (is<DrawingGlyphs>(this)) {
         // Handled by DrawingText
         return RENDER_STOP;
     }
 
-    bool const outline = flags & RENDER_OUTLINE;
-    bool const render_filters = !(flags & RENDER_NO_FILTERS);
-    bool const forcecache = _filter && render_filters;
+    const bool outline = flags & RENDER_OUTLINE;
+    const bool render_filters = !(flags & RENDER_NO_FILTERS);
+    const bool forcecache = _filter && render_filters;
 
     // stop_at is handled in DrawingGroup, but this check is required to handle the case
     // where a filtered item with background-accessing filter has enable-background: new
@@ -812,7 +769,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
     }
 
     // Device scale for HiDPI screens (typically 1 or 2)
-    int const device_scale = dc.surface()->device_scale();
+    const int device_scale = dc.surface()->device_scale();
 
     std::unique_lock<std::mutex> lock;
 
@@ -836,8 +793,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
             // was just turned on after the last update phase, or because
             // we were previously outside of the canvas.
             Geom::OptIntRect cl = _cacheRect();
-            if (!cl)
-                cl = carea;
+            if (!cl) cl = carea;
             _cache->surface.emplace(*cl, device_scale);
         }
 
@@ -849,17 +805,17 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
     }
 
     // determine whether this shape needs intermediate rendering.
-    bool const greyscale = _drawing.colorMode() == ColorMode::GRAYSCALE && !(flags & RENDER_OUTLINE);
-    bool const isolate_root = _contains_unisolated_blend || greyscale;
-    bool const needs_intermediate_rendering =
-           _clip                                  // 1. it has a clipping path
-        || _mask                                  // 2. it has a mask
-        || (_filter && render_filters)            // 3. it has a filter
-        || hasOpacity()                           // 4. it is non-opaque
-        || _blend_mode != SP_CSS_BLEND_NORMAL     // 5. it has blend mode
-        || _isolation == SP_CSS_ISOLATION_ISOLATE // 6. it is isolated
+    const bool greyscale = _drawing.colorMode() == ColorMode::GRAYSCALE && !(flags & RENDER_OUTLINE);
+    const bool isolate_root = _contains_unisolated_blend || greyscale;
+    const bool needs_intermediate_rendering =
+        _clip                                               // 1. it has a clipping path
+        || _mask                                            // 2. it has a mask
+        || (_filter && render_filters)                      // 3. it has a filter
+        || hasOpacity()                                     // 4. it is non-opaque
+        || _blend_mode != SP_CSS_BLEND_NORMAL               // 5. it has blend mode
+        || _isolation == SP_CSS_ISOLATION_ISOLATE           // 6. it is isolated
         || (_child_type == ChildType::ROOT && isolate_root) // 7. it is the root and needs isolation
-        || (bool)_cache;                          // 8. it is to be cached
+        || (bool)_cache;                                    // 8. it is to be cached
 
     auto antialias = rc.antialiasing_override.value_or(_antialias);
 
@@ -873,7 +829,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
      * value corresponding to the opacity. If there is no clipping path,
      * the entire intermediate surface is painted with alpha corresponding
      * to the opacity value.
-     * 
+     *
      */
     // Short-circuit the simple case.
     // We also use this path for filter background rendering, because masking, clipping,
@@ -903,7 +859,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
     unsigned render_result = RENDER_OK;
 
     // 1. Render clipping path with alpha = opacity.
-    ict.setSource(0,0,0, getOpacity());
+    ict.setSource(0, 0, 0, getOpacity());
     // Since clip can be combined with opacity, the result could be incorrect
     // for overlapping clip children. To fix this we use the SOURCE operator
     // instead of the default OVER.
@@ -923,7 +879,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
         ict.pushGroup();
         _mask->render(ict, rc, *carea, flags);
 
-        cairo_surface_t *mask_s = ict.rawTarget();
+        cairo_surface_t* mask_s = ict.rawTarget();
         // Convert mask's luminance to alpha
         ink_cairo_surface_filter(mask_s, mask_s, MaskLuminanceToAlpha());
         ict.popGroupToSource();
@@ -993,7 +949,7 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
     // 7. Render blend mode
     dc.setOperator(ink_css_blend_to_cairo_operator(_blend_mode));
     dc.fill();
-    dc.setSource(0,0,0,0);
+    dc.setSource(0, 0, 0, 0);
     // Web isolation only works if parent doesn't have transform
 
     // the call above is to clear a ref on the intermediate surface held by dc
@@ -1004,18 +960,15 @@ unsigned DrawingItem::render(DrawingContext &dc, RenderContext &rc, Geom::IntRec
 /**
  * A stand alone render, ignoring all other objects in the document.
  */
-unsigned DrawingItem::render(DrawingContext &dc, Geom::IntRect const &area, unsigned flags) const
-{
-    auto rc = RenderContext{
-        .outline_color = _drawing.outlineColor(),
-        .antialiasing_override = _drawing._antialiasing_override,
-        .dithering = _drawing._use_dithering
-    };
+unsigned DrawingItem::render(DrawingContext& dc, const Geom::IntRect& area, unsigned flags) const {
+    auto rc = RenderContext{.outline_color = _drawing.outlineColor(),
+                            .antialiasing_override = _drawing._antialiasing_override,
+                            .dithering = _drawing._use_dithering};
     return render(dc, rc, area, flags);
 }
 
-void DrawingItem::_renderOutline(DrawingContext &dc, RenderContext &rc, Geom::IntRect const &area, unsigned flags) const
-{
+void DrawingItem::_renderOutline(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area,
+                                 unsigned flags) const {
     // intersect with bbox rather than drawbox, as we want to render things outside
     // of the clipping path as well
     auto carea = Geom::intersect(area, _bbox);
@@ -1048,14 +1001,13 @@ void DrawingItem::_renderOutline(DrawingContext &dc, RenderContext &rc, Geom::In
  * the result of this call using the IN operator. See the implementation
  * of render() for details.
  */
-void DrawingItem::clip(DrawingContext &dc, Inkscape::RenderContext &rc, Geom::IntRect const &area) const
-{
+void DrawingItem::clip(DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area) const {
     // don't bother if the object does not implement clipping (e.g. DrawingImage)
     if (!_canClip()) return;
     if (!_visible) return;
     if (!area.intersects(_bbox)) return;
 
-    dc.setSource(0,0,0,1);
+    dc.setSource(0, 0, 0, 1);
     dc.pushGroup();
     // rasterize the clipping path
     _clipItem(dc, rc, area);
@@ -1072,7 +1024,7 @@ void DrawingItem::clip(DrawingContext &dc, Inkscape::RenderContext &rc, Geom::In
     dc.popGroupToSource();
     dc.setOperator(CAIRO_OPERATOR_OVER);
     dc.paint();
-    dc.setSource(0,0,0,0);
+    dc.setSource(0, 0, 0, 0);
 }
 
 /**
@@ -1086,12 +1038,12 @@ void DrawingItem::clip(DrawingContext &dc, Inkscape::RenderContext &rc, Geom::In
  *               When false, only visible and sensitive objects are considered.
  *               When true, invisible and insensitive objects can also be picked.
  */
-DrawingItem *DrawingItem::pick(Geom::Point const &p, double delta, Geom::OptIntRect const &area_world, unsigned flags)
-{
+DrawingItem* DrawingItem::pick(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world, unsigned flags) {
     // Sometimes there's no BBOX in state, reason unknown (bug 992817)
     // I made this not an assert to remove the warning
     if (!(_state & STATE_BBOX) || !(_state & STATE_PICK)) {
-        g_warning("Invalid state when picking: STATE_BBOX = %d, STATE_PICK = %d", _state & STATE_BBOX, _state & STATE_PICK);
+        g_warning("Invalid state when picking: STATE_BBOX = %d, STATE_PICK = %d", _state & STATE_BBOX,
+                  _state & STATE_PICK);
         return nullptr;
     }
     // ignore invisible and insensitive items unless sticky
@@ -1104,14 +1056,14 @@ DrawingItem *DrawingItem::pick(Geom::Point const &p, double delta, Geom::OptIntR
     if (!outline) {
         // pick inside clipping path; if NULL, it means the object is clipped away there
         if (_clip) {
-            DrawingItem *cpick = _clip->pick(p, delta, area_world, flags | PICK_AS_CLIP);
+            DrawingItem* cpick = _clip->pick(p, delta, area_world, flags | PICK_AS_CLIP);
             if (!cpick) {
                 return nullptr;
             }
         }
         // same for mask
         if (_mask) {
-            DrawingItem *mpick = _mask->pick(p, delta, area_world, flags);
+            DrawingItem* mpick = _mask->pick(p, delta, area_world, flags);
             if (!mpick) {
                 return nullptr;
             }
@@ -1137,8 +1089,7 @@ DrawingItem *DrawingItem::pick(Geom::Point const &p, double delta, Geom::OptIntR
 }
 
 // For debugging
-Glib::ustring DrawingItem::name() const
-{
+Glib::ustring DrawingItem::name() const {
     if (_item) {
         if (_item->getId())
             return _item->getId();
@@ -1150,8 +1101,7 @@ Glib::ustring DrawingItem::name() const
 }
 
 // For debugging: Print drawing tree structure.
-void DrawingItem::recursivePrintTree(unsigned level) const
-{
+void DrawingItem::recursivePrintTree(unsigned level) const {
     if (level == 0) {
         std::cout << "Display Item Tree" << std::endl;
     }
@@ -1160,7 +1110,7 @@ void DrawingItem::recursivePrintTree(unsigned level) const
         std::cout << "  ";
     }
     std::cout << name() << std::endl;
-    for (auto &i : _children) {
+    for (auto& i : _children) {
         i.recursivePrintTree(level + 1);
     }
 }
@@ -1171,8 +1121,7 @@ void DrawingItem::recursivePrintTree(unsigned level) const
  * For some cases (such as setting opacity) this is enough, but for others
  * _markForUpdate() also needs to be called.
  */
-void DrawingItem::_markForRendering()
-{
+void DrawingItem::_markForRendering() {
     if (is<DrawingGlyphs>(this)) {
         // Handled by DrawingText
         return;
@@ -1193,11 +1142,11 @@ void DrawingItem::_markForRendering()
 
     if (!dirty) return;
 
-    debugtiles::log("_markForRendering item=", (void const *)this,
-                     " dirty=", dirty->left(), ",", dirty->top(), ",", dirty->right(), ",", dirty->bottom());
+    debugtiles::log("_markForRendering item=", (const void*)this, " dirty=", dirty->left(), ",", dirty->top(), ",",
+                    dirty->right(), ",", dirty->bottom());
 
     // dirty the caches of all parents
-    DrawingItem *bkg_root = nullptr;
+    DrawingItem* bkg_root = nullptr;
 
     for (auto i = this; i; i = i->_parent) {
         if (i != this && i->_filter) {
@@ -1219,15 +1168,14 @@ void DrawingItem::_markForRendering()
     _drawing._redraw_area_signal.emit(*dirty);
 }
 
-void DrawingItem::_invalidateFilterBackground(Geom::IntRect const &area)
-{
+void DrawingItem::_invalidateFilterBackground(const Geom::IntRect& area) {
     if (!_drawbox.intersects(area)) return;
 
     if (_cache && _cache->surface && _filter && _filter->uses_background()) {
         _cache->surface->markDirty(area);
     }
 
-    for (auto & i : _children) {
+    for (auto& i : _children) {
         i._invalidateFilterBackground(area);
     }
 }
@@ -1247,8 +1195,7 @@ void DrawingItem::_invalidateFilterBackground(Geom::IntRect const &area)
  * With _propagate we do this during the update call, when we have to recurse
  * into children anyway.
  */
-void DrawingItem::_markForUpdate(unsigned flags, bool propagate)
-{
+void DrawingItem::_markForUpdate(unsigned flags, bool propagate) {
     if (is<DrawingGlyphs>(this)) {
         // Handled by DrawingText
         return;
@@ -1280,8 +1227,7 @@ void DrawingItem::_markForUpdate(unsigned flags, bool propagate)
  * Higher scores mean the item is more aggressively prioritized for automatic
  * caching by Inkscape::Drawing.
  */
-double DrawingItem::_cacheScore()
-{
+double DrawingItem::_cacheScore() {
     if (is<DrawingGlyphs>(this)) {
         return -1.0;
     }
@@ -1309,17 +1255,15 @@ double DrawingItem::_cacheScore()
     if (_mask) {
         score += _mask->_cacheScore();
     }
-    //g_message("caching score: %f", score);
+    // g_message("caching score: %f", score);
     return score;
 }
 
-Geom::OptIntRect DrawingItem::_cacheRect() const
-{
+Geom::OptIntRect DrawingItem::_cacheRect() const {
     return _drawbox & _drawing.cacheLimit();
 }
 
-void apply_antialias(DrawingContext &dc, Antialiasing antialias)
-{
+void apply_antialias(DrawingContext& dc, Antialiasing antialias) {
     switch (antialias) {
         case Antialiasing::None:
             cairo_set_antialias(dc.raw(), CAIRO_ANTIALIAS_NONE);
@@ -1338,8 +1282,7 @@ void apply_antialias(DrawingContext &dc, Antialiasing antialias)
     }
 }
 
-void propagate_antialias(SPShapeRendering shape_rendering, DrawingItem &item)
-{
+void propagate_antialias(SPShapeRendering shape_rendering, DrawingItem& item) {
     switch (shape_rendering) {
         case SP_CSS_SHAPE_RENDERING_AUTO:
             item.setAntialiasing(Antialiasing::Good);
@@ -1359,8 +1302,7 @@ void propagate_antialias(SPShapeRendering shape_rendering, DrawingItem &item)
 }
 
 // Remove this node from its parent, then delete it.
-void DrawingItem::unlink()
-{
+void DrawingItem::unlink() {
     defer([=, this] {
         // This only happens for the top-level deleted item.
         if (_parent) {
