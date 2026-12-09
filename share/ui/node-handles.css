@@ -52,6 +52,7 @@ All available selectors:
     .inkscape-adj-calign
     .inkscape-adj-malign
     .inkscape-anchor
+    .inkscape-vp
     .inkscape-point
     .inkscape-rotate
     .inkscape-margin
@@ -100,6 +101,7 @@ Notes:
     --handle-selected: #308aff;
     --handle-hover: #0a60e0;
     --lpe: #fd8936;
+    --vp: #ff0000;
     --lpe-selected: #fe730f;
     --lpe-hover: #e05e00;
     --adj: #565656;
@@ -188,6 +190,13 @@ Notes:
     shape: "square";
     size-extra: 2px;
 }
+
+.inkscape-vp { /* vanishing point draggers */
+    fill: var(--vp);
+}
+.inkscape-vp:selected,
+.inkscape-vp:click { fill: var(--handle-selected); }
+.inkscape-vp:hover { fill: var(--handle-hover); }
 
 .inkscape-margin, /* page tool */
 .inkscape-move { /* LPE chamfer fillet */

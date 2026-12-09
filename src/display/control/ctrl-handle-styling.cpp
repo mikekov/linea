@@ -67,6 +67,7 @@ const std::unordered_map<std::string, CanvasItemCtrlType> ctrl_type_map = {
     {".inkscape-adj-calign",                   CANVAS_ITEM_CTRL_TYPE_ADJ_CALIGN},
     {".inkscape-adj-malign",                   CANVAS_ITEM_CTRL_TYPE_ADJ_MALIGN},
     {".inkscape-anchor",                       CANVAS_ITEM_CTRL_TYPE_ANCHOR},
+    {".inkscape-vp",                           CANVAS_ITEM_CTRL_TYPE_VP},
     {".inkscape-point",                        CANVAS_ITEM_CTRL_TYPE_POINT},
     {".inkscape-rotate",                      CANVAS_ITEM_CTRL_TYPE_ROTATE},
     {".inkscape-margin",                      CANVAS_ITEM_CTRL_TYPE_MARGIN},
