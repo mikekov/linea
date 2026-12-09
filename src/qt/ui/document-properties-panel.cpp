@@ -306,9 +306,11 @@ void DocumentPropertiesPanel::onSelectionChanged() {
     // edits — selecting it shows the same panel.
     if (auto obj = _selection->single();
         obj && obj->getRepr() == Inkscape::Css::first_style_element(_document)) {
+        _desktop->setSelectedVirtualNode(Linea::UI::VirtualNodeType::Styles);
         showStyles(_document);
         return;
     }
+    _desktop->setSelectedVirtualNode(Linea::UI::VirtualNodeType::None);
     showObjectProperties();
 }
 
