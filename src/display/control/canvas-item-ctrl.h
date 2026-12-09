@@ -21,32 +21,30 @@
 #include <memory>
 #include <2geom/point.h>
 
-#include "canvas-item.h"
 #include "canvas-item-enums.h"
+#include "canvas-item.h"
 #include "ctrl-handle-styling.h"
-
-#include "enums.h" // SP_ANCHOR_X
 #include "display/initlock.h"
+#include "enums.h" // SP_ANCHOR_X
 
 namespace Inkscape {
 
 // Handle sizes relative to the preferred size
 enum class HandleSize { XTINY = -4, TINY = -2, SMALL = -1, NORMAL = 0, LARGE = 1 };
 
-class CanvasItemCtrl : public CanvasItem
-{
+class CanvasItemCtrl : public CanvasItem {
 public:
-    CanvasItemCtrl(CanvasItemGroup *group);
-    CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type);
-    CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type, Geom::Point const &p);
+    CanvasItemCtrl(CanvasItemGroup* group);
+    CanvasItemCtrl(CanvasItemGroup* group, CanvasItemCtrlType type);
+    CanvasItemCtrl(CanvasItemGroup* group, CanvasItemCtrlType type, const Geom::Point& p);
 
     // Geometry
-    void set_position(Geom::Point const &position);
+    void set_position(const Geom::Point& position);
 
-    double closest_distance_to(Geom::Point const &p) const;
+    double closest_distance_to(const Geom::Point& p) const;
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Properties
     void set_size(HandleSize rel_size);
@@ -66,11 +64,12 @@ public:
 
     // do not call directly; only used for invisible handle
     void _set_size(float size);
+
 protected:
     ~CanvasItemCtrl() override = default;
 
     void _update(bool propagate) override;
-    void _render(CanvasItemBuffer &buf) const override;
+    void _render(CanvasItemBuffer& buf) const override;
     void _invalidate_ctrl_handles() override;
 
     void build_cache(double device_scale) const;
@@ -82,7 +81,7 @@ private:
     Geom::Point _position;
     // Display
     InitLock _built;
-    mutable std::shared_ptr<Cairo::ImageSurface const> _cache;
+    mutable std::shared_ptr<const Cairo::ImageSurface> _cache;
     // Properties
     Handles::TypeState _handle;
     CanvasItemCtrlShape _shape = CANVAS_ITEM_CTRL_SHAPE_SQUARE;
@@ -94,12 +93,14 @@ private:
     bool _size_set = false;
     double _angle = 0; // Used for triangles, could be used for arrows.
     SPAnchorType _anchor = SP_ANCHOR_CENTER;
-    float _width  = 5.0f;
+    float _width = 5.0f;
     HandleSize _rel_size = HandleSize::NORMAL;
     Geom::Point _pos;
     // preferred size parity in logical pixels -1 disabled, 0-even, 1-odd >1 minimum size and parity
     int _size_parity = -1;
 
+    // Resolved style for this control, honoring the canvas's dark/light mode.
+    const Handles::Style& handle_style() const;
     // get effective stroke width
     float get_stroke_width() const;
     // for debugging only - save handles to "handle.png"

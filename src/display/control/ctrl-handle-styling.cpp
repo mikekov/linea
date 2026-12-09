@@ -18,6 +18,8 @@
 #include "3rdparty/libcroco/src/cr-string.h"
 #include "3rdparty/libcroco/src/cr-term.h"
 #include "3rdparty/libcroco/src/cr-utils.h"
+#include "colors/color.h"
+#include "colors/utils.h"        // SP_RGBA32_*_U
 #include "display/cairo-utils.h" // argb32_from_rgba()
 #include "display/control/canvas-item-enums.h"
 #include "io/resource.h"
@@ -179,11 +181,17 @@ CanvasItemCtrlShape parse_shape(const CRTerm* term) {
 
 uint32_t parse_rgb(const CRTerm* term) {
     const auto rgb = delete_with<cr_rgb_destroy>(cr_rgb_new());
-    const auto status = cr_rgb_set_from_term(rgb.get(), term);
-    if (status != CR_OK) {
-        throw Exception{Glib::ustring::compose(_("Unrecognized color '%1'"), get_string(term))};
+    if (cr_rgb_set_from_term(rgb.get(), term) == CR_OK) {
+        return Display::AssembleARGB32(255, rgb->red, rgb->green, rgb->blue);
     }
-    return Display::AssembleARGB32(255, rgb->red, rgb->green, rgb->blue);
+    // libcroco only understands classic CSS2 colors; our parser additionally
+    // understands hwb(), lab(), lch(), oklab() and oklch().
+    const auto str = get_string(term);
+    if (auto color = Colors::Color::parse(str)) {
+        const auto rgba = color->toRGBA();
+        return Display::AssembleARGB32(255, SP_RGBA32_R_U(rgba), SP_RGBA32_G_U(rgba), SP_RGBA32_B_U(rgba));
+    }
+    throw Exception{Glib::ustring::compose(_("Unrecognized color '%1'"), str)};
 }
 
 float parse_opacity(const CRTerm* term) {
@@ -337,18 +345,46 @@ std::optional<std::pair<TypeState, int>> configure_selector(CRSelector* a_select
     cr_simple_sel_compute_specificity(a_selector->simple_sel);
     int specificity = a_selector->simple_sel->specificity;
 
-    const auto selector_str = reinterpret_cast<const char*>(cr_simple_sel_one_to_string(a_selector->simple_sel));
-    if (const auto it = pseudo_only_map.find(selector_str); it != pseudo_only_map.end()) {
-        return {{TypeState{it->second}, specificity}};
+    // The last simple selector in the combinator chain is the subject;
+    // anything before it must be a ".dark" context qualifier scoping the
+    // rule to the dark canvas theme.
+    auto tail = a_selector->simple_sel;
+    bool dark = false;
+    while (tail->next) {
+        const auto str = delete_with<g_free>(cr_simple_sel_one_to_string(tail));
+        const auto str_c = str ? reinterpret_cast<const char*>(str.get()) : "";
+        if (std::string_view{str_c} != ".dark") {
+            log_unrecognised(str_c);
+            return {};
+        }
+        dark = true;
+        tail = tail->next;
     }
-    const auto tokens = Glib::Regex::split_simple(":", selector_str);
+
+    const auto tail_str = delete_with<g_free>(cr_simple_sel_one_to_string(tail));
+    std::string selector_str = tail_str ? reinterpret_cast<const char*>(tail_str.get()) : "";
+    // A ".dark" class compounded on the subject (":root.dark", "*.dark:hover")
+    // is equivalent to the ancestor form.
+    if (auto pos = selector_str.find(".dark");
+        pos != std::string::npos && (pos + 5 == selector_str.size() || selector_str[pos + 5] == ':')) {
+        selector_str.erase(pos, 5);
+        dark = true;
+    }
+
+    if (const auto it = pseudo_only_map.find(selector_str); it != pseudo_only_map.end()) {
+        TypeState selector{it->second};
+        selector.dark = dark;
+        return {{selector, specificity}};
+    }
+    const auto tokens = Glib::Regex::split_simple(":", selector_str.c_str());
     const auto type_it = tokens.empty() ? ctrl_type_map.end() : ctrl_type_map.find(tokens.front());
     if (type_it == ctrl_type_map.end()) {
-        log_unrecognised(selector_str);
+        log_unrecognised(selector_str.c_str());
         return {};
     }
 
     auto selector = TypeState{type_it->second};
+    selector.dark = dark;
     for (auto& tok : tokens | std::views::drop(1)) {
         if (tok == "*") {
             continue;
@@ -376,7 +412,7 @@ bool fits(const TypeState& selector, const TypeState& handle) {
     }
     // Any state set in selector must be set in handle.
     return !((selector.selected && !handle.selected) || (selector.hover && !handle.hover) ||
-             (selector.click && !handle.click));
+             (selector.click && !handle.click) || (selector.dark && !handle.dark));
 }
 
 /**
@@ -474,11 +510,12 @@ Css parse_css(const std::string& css_file_name) {
 
     for (int type_i = CANVAS_ITEM_CTRL_TYPE_DEFAULT; type_i < LAST_ITEM_CANVAS_ITEM_CTRL_TYPE; type_i++) {
         auto type = static_cast<CanvasItemCtrlType>(type_i);
-        for (auto state_bits = 0; state_bits < 8; state_bits++) {
-            bool selected = state_bits & (1 << 2);
-            bool hover = state_bits & (1 << 1);
-            bool click = state_bits & (1 << 0);
-            result.style_map[TypeState{type, selected, hover, click}] = {};
+        for (auto state_bits = 0; state_bits < 16; state_bits++) {
+            bool selected = state_bits & (1 << 3);
+            bool hover = state_bits & (1 << 2);
+            bool click = state_bits & (1 << 1);
+            bool dark = state_bits & (1 << 0);
+            result.style_map[TypeState{type, selected, hover, click, dark}] = {};
         }
     }
 

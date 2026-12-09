@@ -27,6 +27,7 @@
 #include "colors/manager.h"
 #include "conn-avoid-ref.h" // for defaultConnSpacing.
 #include "desktop.h"
+#include "display/control/canvas-item-context.h"
 #include "display/control/canvas-page.h"
 #include "document-undo.h"
 #include "document.h"
@@ -175,6 +176,7 @@ void SPNamedView::set_desk_color(SPDesktop* desktop) {
     if (desktop) {
         auto dkcolor = document->getPageManager().getDeskColor();
         desktop->getCanvas()->set_desk(dkcolor.toRGBA());
+        desktop->getCanvas()->canvasItemContext()->setHandlesDark(_canvas_theme == CanvasTheme::Dark);
         // Update pages, whose colours sometimes change whe the desk color changes.
         document->getPageManager().setDefaultAttributes(_viewport.get());
     }

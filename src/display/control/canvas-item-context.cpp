@@ -11,11 +11,10 @@
 
 namespace Inkscape {
 
-CanvasItemContext::CanvasItemContext(UI::Widget::Canvas *canvas)
+CanvasItemContext::CanvasItemContext(UI::Widget::Canvas* canvas)
     : _canvas(canvas)
-    , _root(new CanvasItemGroup(this))
-{
-    auto &m = Handles::Manager::get();
+    , _root(new CanvasItemGroup(this)) {
+    auto& m = Handles::Manager::get();
     _handles_css = m.getCss();
     _css_updated_conn = m.connectCssUpdated([this] {
         defer([this] {
@@ -29,8 +28,17 @@ CanvasItemContext::CanvasItemContext(UI::Widget::Canvas *canvas)
     */
 }
 
-CanvasItemContext::~CanvasItemContext()
-{
+void CanvasItemContext::setHandlesDark(bool dark) {
+    defer([this, dark] {
+        if (_dark_handles == dark) {
+            return;
+        }
+        _dark_handles = dark;
+        _root->_invalidate_ctrl_handles();
+    });
+}
+
+CanvasItemContext::~CanvasItemContext() {
     _device_scale_conn.disconnect(); // not using scoped connection to ensure disconnect happens before delete
     delete _root;
     drain_obsolete();

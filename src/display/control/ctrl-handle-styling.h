@@ -32,6 +32,7 @@ struct TypeState
     bool selected = false;
     bool hover = false;
     bool click = false;
+    bool dark = false; // dark canvas theme variant
 
     auto operator<=>(TypeState const &) const = default;
 };
@@ -45,10 +46,11 @@ template <> struct std::hash<Inkscape::Handles::TypeState>
 {
     size_t operator()(Inkscape::Handles::TypeState const &handle) const
     {
-        return (size_t{handle.type} << 3) |
-               (size_t{handle.selected} << 2) |
-               (size_t{handle.hover} << 1) |
-               (size_t{handle.click});
+        return (size_t{handle.type} << 4) |
+               (size_t{handle.selected} << 3) |
+               (size_t{handle.hover} << 2) |
+               (size_t{handle.click} << 1) |
+               size_t{handle.dark};
     }
 };
 

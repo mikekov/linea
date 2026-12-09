@@ -14,11 +14,11 @@
 
 #include "canvas-item-ctrl.h"
 
-#include <2geom/transforms.h>
 #include <algorithm>
-#include <cairomm/context.h>
 #include <cmath>
 #include <iostream>
+#include <cairomm/context.h>
+#include <2geom/transforms.h>
 
 #include "ctrl-handle-rendering.h"
 #include "preferences.h" // Default size.
@@ -37,9 +37,8 @@ namespace Inkscape {
 /**
  * Create a null control node.
  */
-CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group)
-    : CanvasItem(group)
-{
+CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup* group)
+    : CanvasItem(group) {
     _name = "CanvasItemCtrl:Null";
     _pickable = true; // Everybody gets events from this class!
 }
@@ -47,10 +46,9 @@ CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group)
 /**
  * Create a control with type.
  */
-CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type)
+CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup* group, CanvasItemCtrlType type)
     : CanvasItem(group)
-    , _handle{.type = type}
-{
+    , _handle{.type = type} {
     _name = "CanvasItemCtrl:Type_" + std::to_string(_handle.type);
     _pickable = true; // Everybody gets events from this class!
     set_size_default();
@@ -59,8 +57,7 @@ CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type)
     _dump();
 }
 
-void CanvasItemCtrl::_dump()
-{
+void CanvasItemCtrl::_dump() {
     // Ensure dead code is not emitted if flag is off.
     if (!DUMP_HANDLES) {
         return;
@@ -75,15 +72,12 @@ void CanvasItemCtrl::_dump()
     constexpr int h = MAX_INDEX;
     constexpr bool iterate_all_types = true;
     std::vector<CanvasItemCtrlType> types = {
-        CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE, CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW, CANVAS_ITEM_CTRL_TYPE_ADJ_ROTATE,
-        CANVAS_ITEM_CTRL_TYPE_ADJ_CENTER, CANVAS_ITEM_CTRL_TYPE_ADJ_SALIGN, CANVAS_ITEM_CTRL_TYPE_ADJ_CALIGN,
+        CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE, CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW,    CANVAS_ITEM_CTRL_TYPE_ADJ_ROTATE,
+        CANVAS_ITEM_CTRL_TYPE_ADJ_CENTER, CANVAS_ITEM_CTRL_TYPE_ADJ_SALIGN,  CANVAS_ITEM_CTRL_TYPE_ADJ_CALIGN,
         CANVAS_ITEM_CTRL_TYPE_ADJ_MALIGN,
         CANVAS_ITEM_CTRL_TYPE_POINT, // dot-like handle, indicator
-        CANVAS_ITEM_CTRL_TYPE_CENTER,
-        CANVAS_ITEM_CTRL_TYPE_MARKER,
-        CANVAS_ITEM_CTRL_TYPE_NODE_AUTO, CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,
-        CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH,
-        CANVAS_ITEM_CTRL_TYPE_GUIDE_HANDLE,
+        CANVAS_ITEM_CTRL_TYPE_CENTER,     CANVAS_ITEM_CTRL_TYPE_MARKER,      CANVAS_ITEM_CTRL_TYPE_NODE_AUTO,
+        CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,  CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH, CANVAS_ITEM_CTRL_TYPE_GUIDE_HANDLE,
         CANVAS_ITEM_CTRL_TYPE_POINTER, // pointy, triangular handle
     };
     // device scale to use; 1 - low res, 2 - high res, 3 - very high res
@@ -96,14 +90,13 @@ void CanvasItemCtrl::_dump()
         }
     }
 
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, (types.size() + 1) * step * scale, (h + 1) * step * scale);
+    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, (types.size() + 1) * step * scale,
+                                               (h + 1) * step * scale);
     cairo_surface_set_device_scale(surface->cobj(), 1, 1);
-    auto buf = CanvasItemBuffer{
-        .rect = Geom::IntRect(0, 0, surface->get_width(), surface->get_height()),
-        .device_scale = scale,
-        .cr = Cairo::Context::create(surface),
-        .outline_pass = false
-    };
+    auto buf = CanvasItemBuffer{.rect = Geom::IntRect(0, 0, surface->get_width(), surface->get_height()),
+                                .device_scale = scale,
+                                .cr = Cairo::Context::create(surface),
+                                .outline_pass = false};
 
     auto ctx = buf.cr;
     ctx->set_source_rgb(1, 0.9, 0.9);
@@ -151,9 +144,8 @@ void CanvasItemCtrl::_dump()
 /**
  * Create a control ctrl. Point is in document coordinates.
  */
-CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type, Geom::Point const &p)
-    : CanvasItemCtrl(group, type)
-{
+CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup* group, CanvasItemCtrlType type, const Geom::Point& p)
+    : CanvasItemCtrl(group, type) {
     _position = p;
     request_update();
 }
@@ -161,8 +153,7 @@ CanvasItemCtrl::CanvasItemCtrl(CanvasItemGroup *group, CanvasItemCtrlType type, 
 /**
  * Set the position. Point is in document coordinates.
  */
-void CanvasItemCtrl::set_position(Geom::Point const &position)
-{
+void CanvasItemCtrl::set_position(const Geom::Point& position) {
     defer([=, this] {
         if (_position == position) return;
         _position = position;
@@ -173,8 +164,7 @@ void CanvasItemCtrl::set_position(Geom::Point const &position)
 /**
  * Returns distance between point in canvas units and position of ctrl.
  */
-double CanvasItemCtrl::closest_distance_to(Geom::Point const &p) const
-{
+double CanvasItemCtrl::closest_distance_to(const Geom::Point& p) const {
     // TODO: Different criteria for different shapes.
     return Geom::distance(p, _position * affine());
 }
@@ -184,8 +174,7 @@ double CanvasItemCtrl::closest_distance_to(Geom::Point const &p) const
  * else returns true if p (in canvas units) is within tolerance (canvas units) distance of ctrl.
  * The latter assumes ctrl center anchored.
  */
-bool CanvasItemCtrl::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemCtrl::contains(const Geom::Point& p, double tolerance) {
     // TODO: Different criteria for different shapes.
     if (!_bounds) {
         return false;
@@ -197,8 +186,7 @@ bool CanvasItemCtrl::contains(Geom::Point const &p, double tolerance)
     }
 }
 
-void CanvasItemCtrl::set_fill(uint32_t fill)
-{
+void CanvasItemCtrl::set_fill(uint32_t fill) {
     defer([=, this] {
         _fill_set = true;
         if (_fill == fill) return;
@@ -208,8 +196,7 @@ void CanvasItemCtrl::set_fill(uint32_t fill)
     });
 }
 
-void CanvasItemCtrl::set_stroke(uint32_t stroke)
-{
+void CanvasItemCtrl::set_stroke(uint32_t stroke) {
     defer([=, this] {
         _stroke_set = true;
         if (_stroke == stroke) return;
@@ -219,8 +206,7 @@ void CanvasItemCtrl::set_stroke(uint32_t stroke)
     });
 }
 
-void CanvasItemCtrl::set_shape(CanvasItemCtrlShape shape)
-{
+void CanvasItemCtrl::set_shape(CanvasItemCtrlShape shape) {
     defer([=, this] {
         _shape_set = true;
         if (_shape == shape) return;
@@ -230,11 +216,10 @@ void CanvasItemCtrl::set_shape(CanvasItemCtrlShape shape)
     });
 }
 
-void CanvasItemCtrl::_set_size(float size)
-{
+void CanvasItemCtrl::_set_size(float size) {
     defer([=, this] {
         if (_width == size) return;
-        _width  = size;
+        _width = size;
         _built.reset();
         request_update(); // Geometry change
     });
@@ -249,8 +234,7 @@ void CanvasItemCtrl::set_size(HandleSize rel_size) {
     set_size_via_index(get_size_default());
 }
 
-void CanvasItemCtrl::set_size_via_index(int size_index)
-{
+void CanvasItemCtrl::set_size_via_index(int size_index) {
     // Size must always be an odd number to center on pixel.
     if (size_index < MIN_INDEX || size_index > MAX_INDEX) {
         std::cerr << "CanvasItemCtrl::set_size_via_index: size_index out of range!" << std::endl;
@@ -261,26 +245,30 @@ void CanvasItemCtrl::set_size_via_index(int size_index)
     _set_size(size);
 }
 
+const Handles::Style& CanvasItemCtrl::handle_style() const {
+    auto state = _handle;
+    state.dark = _context->handlesDark();
+    return _context->handlesCss()->style_map.at(state);
+}
+
 float CanvasItemCtrl::get_width() const {
-    auto const &style = _context->handlesCss()->style_map.at(_handle);
+    const auto& style = handle_style();
     auto size = _width * style.scale() + style.size_extra();
     return size;
 }
 
 float CanvasItemCtrl::get_total_width() const {
-    const auto& style = _context->handlesCss()->style_map.at(_handle);
+    const auto& style = handle_style();
     auto width = get_width() + get_stroke_width() + 2 * style.outline_width();
     return width;
 }
 
-void CanvasItemCtrl::set_size_default()
-{
+void CanvasItemCtrl::set_size_default() {
     int size = get_size_default();
     set_size_via_index(size);
 }
 
-void CanvasItemCtrl::set_type(CanvasItemCtrlType type)
-{
+void CanvasItemCtrl::set_type(CanvasItemCtrlType type) {
     defer([=, this] {
         if (_handle.type == type) return;
         _handle.type = type;
@@ -290,8 +278,7 @@ void CanvasItemCtrl::set_type(CanvasItemCtrlType type)
     });
 }
 
-void CanvasItemCtrl::set_selected(bool selected)
-{
+void CanvasItemCtrl::set_selected(bool selected) {
     defer([=, this] {
         _handle.selected = selected;
         _built.reset();
@@ -299,8 +286,7 @@ void CanvasItemCtrl::set_selected(bool selected)
     });
 }
 
-void CanvasItemCtrl::set_click(bool click)
-{
+void CanvasItemCtrl::set_click(bool click) {
     defer([=, this] {
         _handle.click = click;
         _built.reset();
@@ -308,8 +294,7 @@ void CanvasItemCtrl::set_click(bool click)
     });
 }
 
-void CanvasItemCtrl::set_hover(bool hover)
-{
+void CanvasItemCtrl::set_hover(bool hover) {
     defer([=, this] {
         _handle.hover = hover;
         _built.reset();
@@ -320,8 +305,7 @@ void CanvasItemCtrl::set_hover(bool hover)
 /**
  * Reset the state to normal or normal selected
  */
-void CanvasItemCtrl::set_normal(bool selected)
-{
+void CanvasItemCtrl::set_normal(bool selected) {
     defer([=, this] {
         _handle.selected = selected;
         _handle.hover = false;
@@ -331,8 +315,7 @@ void CanvasItemCtrl::set_normal(bool selected)
     });
 }
 
-void CanvasItemCtrl::set_preferred_size_parity(int value)
-{
+void CanvasItemCtrl::set_preferred_size_parity(int value) {
     defer([=, this] {
         if (_size_parity == value) {
             return;
@@ -342,8 +325,7 @@ void CanvasItemCtrl::set_preferred_size_parity(int value)
     });
 }
 
-void CanvasItemCtrl::set_angle(double angle)
-{
+void CanvasItemCtrl::set_angle(double angle) {
     defer([=, this] {
         if (_angle == angle) return;
         _angle = angle;
@@ -352,8 +334,7 @@ void CanvasItemCtrl::set_angle(double angle)
     });
 }
 
-void CanvasItemCtrl::set_anchor(SPAnchorType anchor)
-{
+void CanvasItemCtrl::set_anchor(SPAnchorType anchor) {
     defer([=, this] {
         if (_anchor == anchor) return;
         _anchor = anchor;
@@ -361,16 +342,14 @@ void CanvasItemCtrl::set_anchor(SPAnchorType anchor)
     });
 }
 
-static double angle_of(Geom::Affine const &affine)
-{
+static double angle_of(const Geom::Affine& affine) {
     return std::atan2(affine[1], affine[0]);
 }
 
 /**
  * Update and redraw control ctrl.
  */
-void CanvasItemCtrl::_update(bool)
-{
+void CanvasItemCtrl::_update(bool) {
     // Queue redraw of old area (erase previous content).
     request_redraw();
 
@@ -383,7 +362,7 @@ void CanvasItemCtrl::_update(bool)
     const auto width = static_cast<double>(get_total_width());
 
     // Get half width, rounded down.
-    double const w_half = width / 2;
+    const double w_half = width / 2;
 
     // Set _angle, and compute adjustment for anchor.
     double dx = 0;
@@ -391,115 +370,115 @@ void CanvasItemCtrl::_update(bool)
 
     CanvasItemCtrlShape shape = _shape;
     if (!_shape_set) {
-        auto const &style = _context->handlesCss()->style_map.at(_handle);
+        const auto& style = handle_style();
         shape = style.shape();
     }
 
     switch (shape) {
-    case CANVAS_ITEM_CTRL_SHAPE_DARROW:
-    case CANVAS_ITEM_CTRL_SHAPE_SARROW:
-    case CANVAS_ITEM_CTRL_SHAPE_CARROW:
-    case CANVAS_ITEM_CTRL_SHAPE_SALIGN:
-    case CANVAS_ITEM_CTRL_SHAPE_CALIGN: {
-        double angle = int{_anchor} * M_PI_4;
-        // Affine flips if view orientation has been altered (horizontal or vertical flip).
-        // But it also flips when Y axis is pointing up. We need to take both into account.
-        if (affine().flips() == _context->yaxisdown()) {
-            angle = -angle;
-        }
-        angle += angle_of(affine());
-        double const half = width / 2.0;
-
-        dx = -(half + 2) * cos(angle); // Add a bit to prevent tip from overlapping due to rounding errors.
-        dy = -(half + 2) * sin(angle);
-
-        switch (shape) {
-        case CANVAS_ITEM_CTRL_SHAPE_CARROW:
-            angle += 5 * M_PI_4;
-            break;
-
+        case CANVAS_ITEM_CTRL_SHAPE_DARROW:
         case CANVAS_ITEM_CTRL_SHAPE_SARROW:
-            angle += M_PI_2;
-            break;
-
+        case CANVAS_ITEM_CTRL_SHAPE_CARROW:
         case CANVAS_ITEM_CTRL_SHAPE_SALIGN:
-            dx = -(half / 2 + 2) * cos(angle);
-            dy = -(half / 2 + 2) * sin(angle);
-            angle -= M_PI_2;
-            break;
+        case CANVAS_ITEM_CTRL_SHAPE_CALIGN: {
+            double angle = int{_anchor} * M_PI_4;
+            // Affine flips if view orientation has been altered (horizontal or vertical flip).
+            // But it also flips when Y axis is pointing up. We need to take both into account.
+            if (affine().flips() == _context->yaxisdown()) {
+                angle = -angle;
+            }
+            angle += angle_of(affine());
+            const double half = width / 2.0;
 
-        case CANVAS_ITEM_CTRL_SHAPE_CALIGN:
-            angle -= M_PI_4;
-            dx = (half / 2 + 2) * (sin(angle) - cos(angle));
-            dy = (half / 2 + 2) * (-sin(angle) - cos(angle));
+            dx = -(half + 2) * cos(angle); // Add a bit to prevent tip from overlapping due to rounding errors.
+            dy = -(half + 2) * sin(angle);
+
+            switch (shape) {
+                case CANVAS_ITEM_CTRL_SHAPE_CARROW:
+                    angle += 5 * M_PI_4;
+                    break;
+
+                case CANVAS_ITEM_CTRL_SHAPE_SARROW:
+                    angle += M_PI_2;
+                    break;
+
+                case CANVAS_ITEM_CTRL_SHAPE_SALIGN:
+                    dx = -(half / 2 + 2) * cos(angle);
+                    dy = -(half / 2 + 2) * sin(angle);
+                    angle -= M_PI_2;
+                    break;
+
+                case CANVAS_ITEM_CTRL_SHAPE_CALIGN:
+                    angle -= M_PI_4;
+                    dx = (half / 2 + 2) * (sin(angle) - cos(angle));
+                    dy = (half / 2 + 2) * (-sin(angle) - cos(angle));
+                    break;
+
+                default:
+                    break;
+            }
+
+            if (_angle != angle) {
+                _angle = angle;
+                _built.reset();
+            }
+
+            break;
+        }
+
+        case CANVAS_ITEM_CTRL_SHAPE_PIVOT:
+        case CANVAS_ITEM_CTRL_SHAPE_MALIGN: {
+            const double angle = angle_of(affine());
+            if (_angle != angle) {
+                _angle = angle;
+                _built.reset();
+            }
+            break;
+        }
+
+        case CANVAS_ITEM_CTRL_SHAPE_TRIANGLE:
+            // Endpoint knots: draw_triangle() centers the tip-to-base extent on the
+            // canvas, so no shift is needed - the midpoint sits on the node.
             break;
 
         default:
+            switch (_anchor) {
+                case SP_ANCHOR_N:
+                case SP_ANCHOR_CENTER:
+                case SP_ANCHOR_S:
+                    break;
+
+                case SP_ANCHOR_NW:
+                case SP_ANCHOR_W:
+                case SP_ANCHOR_SW:
+                    dx = w_half;
+                    break;
+
+                case SP_ANCHOR_NE:
+                case SP_ANCHOR_E:
+                case SP_ANCHOR_SE:
+                    dx = -w_half;
+                    break;
+            }
+
+            switch (_anchor) {
+                case SP_ANCHOR_W:
+                case SP_ANCHOR_CENTER:
+                case SP_ANCHOR_E:
+                    break;
+
+                case SP_ANCHOR_NW:
+                case SP_ANCHOR_N:
+                case SP_ANCHOR_NE:
+                    dy = w_half;
+                    break;
+
+                case SP_ANCHOR_SW:
+                case SP_ANCHOR_S:
+                case SP_ANCHOR_SE:
+                    dy = -w_half;
+                    break;
+            }
             break;
-        }
-
-        if (_angle != angle) {
-            _angle = angle;
-            _built.reset();
-        }
-
-        break;
-    }
-
-    case CANVAS_ITEM_CTRL_SHAPE_PIVOT:
-    case CANVAS_ITEM_CTRL_SHAPE_MALIGN: {
-        double const angle = angle_of(affine());
-        if (_angle != angle) {
-            _angle = angle;
-            _built.reset();
-        }
-        break;
-    }
-
-    case CANVAS_ITEM_CTRL_SHAPE_TRIANGLE:
-        // Endpoint knots: draw_triangle() centers the tip-to-base extent on the
-        // canvas, so no shift is needed - the midpoint sits on the node.
-        break;
-
-    default:
-        switch (_anchor) {
-        case SP_ANCHOR_N:
-        case SP_ANCHOR_CENTER:
-        case SP_ANCHOR_S:
-            break;
-
-        case SP_ANCHOR_NW:
-        case SP_ANCHOR_W:
-        case SP_ANCHOR_SW:
-            dx = w_half;
-            break;
-
-        case SP_ANCHOR_NE:
-        case SP_ANCHOR_E:
-        case SP_ANCHOR_SE:
-            dx = -w_half;
-            break;
-        }
-
-        switch (_anchor) {
-        case SP_ANCHOR_W:
-        case SP_ANCHOR_CENTER:
-        case SP_ANCHOR_E:
-            break;
-
-        case SP_ANCHOR_NW:
-        case SP_ANCHOR_N:
-        case SP_ANCHOR_NE:
-            dy = w_half;
-            break;
-
-        case SP_ANCHOR_SW:
-        case SP_ANCHOR_S:
-        case SP_ANCHOR_SE:
-            dy = -w_half;
-            break;
-        }
-        break;
     }
 
     // Queue redraw of old area (erase previous content).
@@ -510,7 +489,7 @@ void CanvasItemCtrl::_update(bool)
 
     // The bounding box we want to invalidate in cairo, rounded out to catch any stray pixels
     _bounds = Geom::Rect::from_xywh(_pos - Geom::Point(w_half, w_half), {width, width}).roundOutwards();
-// printf("new bounds for %p %d: x: %f\n", this, _anchor, _bounds->min().x());
+    // printf("new bounds for %p %d: x: %f\n", this, _anchor, _bounds->min().x());
     // Queue redraw of new area
     request_redraw();
 }
@@ -518,8 +497,7 @@ void CanvasItemCtrl::_update(bool)
 /**
  * Render ctrl to screen via Cairo.
  */
-void CanvasItemCtrl::_render(CanvasItemBuffer &buf) const
-{
+void CanvasItemCtrl::_render(CanvasItemBuffer& buf) const {
     _built.init([&, this] { build_cache(buf.device_scale); });
 
     if (!_cache) {
@@ -531,7 +509,7 @@ void CanvasItemCtrl::_render(CanvasItemBuffer &buf) const
     auto cache_size = Geom::Point(_cache->get_width(), _cache->get_height());
     auto center_offset = (cache_size * 0.5 / _cache->get_device_scale());
 
-    auto const [x, y] =
+    const auto [x, y] =
         CanvasItem::align_to_pixels05(_pos, _cache->get_width(), buf.device_scale) - center_offset - buf.rect.min();
 
     if constexpr (DUMP_HANDLES && DRAW_BOUNDS) {
@@ -542,19 +520,19 @@ void CanvasItemCtrl::_render(CanvasItemBuffer &buf) const
         buf.cr->fill();
     }
 
-    cairo_set_source_surface(buf.cr->cobj(), const_cast<cairo_surface_t *>(_cache->cobj()), x, y); // C API is const-incorrect.
+    cairo_set_source_surface(buf.cr->cobj(), const_cast<cairo_surface_t*>(_cache->cobj()), x,
+                             y); // C API is const-incorrect.
     buf.cr->paint();
 }
 
-void CanvasItemCtrl::_invalidate_ctrl_handles()
-{
+void CanvasItemCtrl::_invalidate_ctrl_handles() {
     assert(!_context->snapshotted()); // precondition
     _built.reset();
     request_update();
 }
 
 float CanvasItemCtrl::get_stroke_width() const {
-    const auto& style = _context->handlesCss()->style_map.at(_handle);
+    const auto& style = handle_style();
     // growing stroke width with handle size, if style enables it
     auto stroke_width = style.stroke_width() * (1.0f + _width * style.stroke_scale());
     return stroke_width;
@@ -563,8 +541,7 @@ float CanvasItemCtrl::get_stroke_width() const {
 /**
  * Build object-specific cache.
  */
-void CanvasItemCtrl::build_cache(double device_scale_dbl) const
-{
+void CanvasItemCtrl::build_cache(double device_scale_dbl) const {
     int device_scale = static_cast<int>(device_scale_dbl + 0.5);
     auto width = get_width();
     if (width < 1) {
@@ -574,7 +551,7 @@ void CanvasItemCtrl::build_cache(double device_scale_dbl) const
     // take size in logical pixels and make it fit physical pixel grid
     auto pixel_fit = [=](float v) { return std::round(v * device_scale) / device_scale; };
 
-    auto const &style = _context->handlesCss()->style_map.at(_handle);
+    const auto& style = handle_style();
     // effective stroke width
     auto stroke_width = pixel_fit(get_stroke_width());
     // fixed-size outline
@@ -587,18 +564,16 @@ void CanvasItemCtrl::build_cache(double device_scale_dbl) const
         preferred_parity = (_size_parity * device_scale) & 1;
     }
 
-    _cache = Handles::draw({
-        .shape = _shape_set ? _shape : style.shape(),
-        .fill = _fill_set ? _fill : style.getFill(),
-        .stroke = _stroke_set ? _stroke : style.getStroke(),
-        .outline = style.getOutline(),
-        .stroke_width = stroke_width,
-        .outline_width = outline_width,
-        .size = size,
-        .angle = _angle,
-        .device_scale = device_scale_dbl,
-        .size_parity = preferred_parity
-    });
+    _cache = Handles::draw({.shape = _shape_set ? _shape : style.shape(),
+                            .fill = _fill_set ? _fill : style.getFill(),
+                            .stroke = _stroke_set ? _stroke : style.getStroke(),
+                            .outline = style.getOutline(),
+                            .stroke_width = stroke_width,
+                            .outline_width = outline_width,
+                            .size = size,
+                            .angle = _angle,
+                            .device_scale = device_scale_dbl,
+                            .size_parity = preferred_parity});
 }
 
 } // namespace Inkscape

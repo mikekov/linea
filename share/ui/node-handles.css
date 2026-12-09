@@ -79,6 +79,14 @@ All available pseudo-classes (states):
     :selected:hover
     :selected:click
 
+Dark canvas theme:
+    ".dark" scopes a rule to the dark canvas theme only; it may be an
+    ancestor selector (".dark *") or compounded on the subject
+    (":root.dark", ".inkscape-vp.dark"). Rules without ".dark" apply to
+    both themes, so base rules are defaults and ".dark" rules are
+    overrides. Redefining custom properties in ":root.dark" retints
+    every handle that references them via var().
+
 Notes:
     Less specific selectors will apply to more specific handles
     unless overwritten by more specific selectors. (like usual css)
@@ -110,6 +118,27 @@ Notes:
     --selection: #277fff;
     --deselect: #f299d6;
     --invert: #444444;
+}
+
+/* Dark canvas theme palette: same custom properties, tuned for dark
+ * backgrounds. Inverted resting look: dark fill, light stroke, dark
+ * outline halo. */
+:root.dark {
+    --handle-fill: #1e1e1e;
+    --handle-stroke: #e8e8e8;
+    --handle-outline: black;
+    --handle-selected: hwb(205 37.356 0);
+    --handle-hover: hwb(205 61.175 0);
+    --lpe: #ffa050;
+    --lpe-selected: #ff8f2a;
+    --lpe-hover: #ffb87a;
+    --adj: #b8b8b8;
+    --adj-selected: #66a4ff;
+    --adj-hover: #8ab8ff;
+    --selection: #5aa0ff;
+    --deselect: #f299d6;
+    --invert: #eeeeee;
+    --vp: #ff5040;
 }
 
 * {
