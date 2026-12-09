@@ -11,8 +11,9 @@
  */
 
 #include "xml/log-builder.h"
-#include "xml/event.h"
+
 #include "xml/event-fns.h"
+#include "xml/event.h"
 
 namespace Inkscape {
 namespace XML {
@@ -22,50 +23,41 @@ void LogBuilder::discard() {
     _log = nullptr;
 }
 
-Event *LogBuilder::detach() {
-    Event *log=_log;
+Event* LogBuilder::detach() {
+    Event* log = _log;
     _log = nullptr;
     return log;
 }
 
-void LogBuilder::addChild(Node &node, Node &child, Node *prev) {
+void LogBuilder::addChild(Node& node, Node& child, Node* prev) {
     _log = new Inkscape::XML::EventAdd(&node, &child, prev, _log);
     _log = _log->optimizeOne();
 }
 
-void LogBuilder::removeChild(Node &node, Node &child, Node *prev) {
+void LogBuilder::removeChild(Node& node, Node& child, Node* prev) {
     _log = new Inkscape::XML::EventDel(&node, &child, prev, _log);
     _log = _log->optimizeOne();
 }
 
-void LogBuilder::setChildOrder(Node &node, Node &child,
-                               Node *old_prev, Node *new_prev)
-{
+void LogBuilder::setChildOrder(Node& node, Node& child, Node* old_prev, Node* new_prev) {
     _log = new Inkscape::XML::EventChgOrder(&node, &child, old_prev, new_prev, _log);
     _log = _log->optimizeOne();
 }
 
-void LogBuilder::setContent(Node &node,
-                            Util::ptr_shared old_content,
-                            Util::ptr_shared new_content)
-{
+void LogBuilder::setContent(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content) {
     _log = new Inkscape::XML::EventChgContent(&node, old_content, new_content, _log);
     _log = _log->optimizeOne();
 }
 
-void LogBuilder::setAttribute(Node &node, GQuark name,
-                              Util::ptr_shared old_value,
-                              Util::ptr_shared new_value)
-{
+void LogBuilder::setAttribute(Node& node, GQuark name, Util::ptr_shared old_value, Util::ptr_shared new_value) {
     _log = new Inkscape::XML::EventChgAttr(&node, name, old_value, new_value, _log);
     _log = _log->optimizeOne();
 }
 
-void LogBuilder::setElementName(Node& node, GQuark old_name, GQuark new_name)
-{
+void LogBuilder::setElementName(Node& node, GQuark old_name, GQuark new_name) {
     _log = new Inkscape::XML::EventChgElementName(&node, old_name, new_name, _log);
     _log = _log->optimizeOne();
 }
 
-}
-}
+} // namespace XML
+} // namespace Inkscape

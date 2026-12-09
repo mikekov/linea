@@ -17,18 +17,15 @@
  */
 
 #include <cstring>
-
 #include <glib.h>
 #include <glibmm.h>
 
 #include "svg/svg-length.h"
-
-#include "xml/repr.h"
 #include "xml/repr-sorting.h"
-
+#include "xml/repr.h"
 
 struct SPXMLNs {
-    SPXMLNs *next;
+    SPXMLNs* next;
     unsigned int uri, prefix;
 };
 
@@ -37,15 +34,15 @@ struct SPXMLNs {
 #####################*/
 
 #ifndef FALSE
-# define FALSE 0
+#define FALSE 0
 #endif
 
 #ifndef TRUE
-# define TRUE (!FALSE)
+#define TRUE (!FALSE)
 #endif
 
 #ifndef MAX
-# define MAX(a,b) (((a) < (b)) ? (b) : (a))
+#define MAX(a, b) (((a) < (b)) ? (b) : (a))
 #endif
 
 /*#####################
@@ -53,7 +50,7 @@ struct SPXMLNs {
 #####################*/
 
 static void sp_xml_ns_register_defaults();
-static char *sp_xml_ns_auto_prefix(char const *uri);
+static char* sp_xml_ns_auto_prefix(const char* uri);
 
 /*#####################
 # MAIN
@@ -63,14 +60,13 @@ static char *sp_xml_ns_auto_prefix(char const *uri);
  * SPXMLNs
  */
 
-static SPXMLNs *namespaces=nullptr;
+static SPXMLNs* namespaces = nullptr;
 
 /*
  * There are the prefixes to use for the XML namespaces defined
  * in repr.h
  */
-static void sp_xml_ns_register_defaults()
-{
+static void sp_xml_ns_register_defaults() {
     static SPXMLNs defaults[11];
 
     defaults[0].uri = g_quark_from_static_string(SP_SODIPODI_NS_URI);
@@ -101,9 +97,9 @@ static void sp_xml_ns_register_defaults()
     defaults[6].prefix = g_quark_from_static_string("dc");
     defaults[6].next = &defaults[8];
 
-    //defaults[7].uri = g_quark_from_static_string("https://inkscape.org/namespaces/deprecated/osb");
-    //defaults[7].prefix = g_quark_from_static_string("osb");
-    //defaults[7].next = &defaults[8];
+    // defaults[7].uri = g_quark_from_static_string("https://inkscape.org/namespaces/deprecated/osb");
+    // defaults[7].prefix = g_quark_from_static_string("osb");
+    // defaults[7].next = &defaults[8];
 
     // Inkscape versions prior to 0.44 would write this namespace
     // URI instead of the correct sodipodi namespace; by adding this
@@ -131,10 +127,9 @@ static void sp_xml_ns_register_defaults()
     namespaces = &defaults[0];
 }
 
-char *sp_xml_ns_auto_prefix(char const *uri)
-{
-    char const *start, *end;
-    char *new_prefix;
+char* sp_xml_ns_auto_prefix(const char* uri) {
+    const char *start, *end;
+    char* new_prefix;
     start = uri;
     while ((end = strpbrk(start, ":/"))) {
         start = end + 1;
@@ -146,8 +141,8 @@ char *sp_xml_ns_auto_prefix(char const *uri)
     }
     new_prefix = g_strndup(start, end - start);
     if (sp_xml_ns_prefix_uri(new_prefix)) {
-        char *temp;
-        int counter=0;
+        char* temp;
+        int counter = 0;
         do {
             temp = g_strdup_printf("%s%d", new_prefix, counter++);
         } while (sp_xml_ns_prefix_uri(temp));
@@ -157,9 +152,8 @@ char *sp_xml_ns_auto_prefix(char const *uri)
     return new_prefix;
 }
 
-gchar const *sp_xml_ns_uri_prefix(gchar const *uri, gchar const *suggested)
-{
-    char const *prefix;
+const gchar* sp_xml_ns_uri_prefix(const gchar* uri, const gchar* suggested) {
+    const char* prefix;
 
     if (!uri) return nullptr;
 
@@ -167,27 +161,26 @@ gchar const *sp_xml_ns_uri_prefix(gchar const *uri, gchar const *suggested)
         sp_xml_ns_register_defaults();
     }
 
-    GQuark const key = g_quark_from_string(uri);
+    const GQuark key = g_quark_from_string(uri);
     prefix = nullptr;
-    for ( SPXMLNs *iter=namespaces ; iter ; iter = iter->next ) {
-        if ( iter->uri == key ) {
+    for (SPXMLNs* iter = namespaces; iter; iter = iter->next) {
+        if (iter->uri == key) {
             prefix = g_quark_to_string(iter->prefix);
             break;
         }
     }
 
     if (!prefix) {
-        char *new_prefix;
-        SPXMLNs *ns;
+        char* new_prefix;
+        SPXMLNs* ns;
         if (suggested) {
-            GQuark const prefix_key=g_quark_from_string(suggested);
+            const GQuark prefix_key = g_quark_from_string(suggested);
 
-            SPXMLNs *found=namespaces;
+            SPXMLNs* found = namespaces;
             while (found) {
                 if (found->prefix != prefix_key) {
                     found = found->next;
-                }
-                else {
+                } else {
                     break;
                 }
             }
@@ -202,7 +195,7 @@ gchar const *sp_xml_ns_uri_prefix(gchar const *uri, gchar const *suggested)
         }
 
         ns = g_new(SPXMLNs, 1);
-        g_assert( ns != nullptr );
+        g_assert(ns != nullptr);
         ns->uri = g_quark_from_string(uri);
         ns->prefix = g_quark_from_string(new_prefix);
 
@@ -217,10 +210,9 @@ gchar const *sp_xml_ns_uri_prefix(gchar const *uri, gchar const *suggested)
     return prefix;
 }
 
-gchar const *sp_xml_ns_prefix_uri(gchar const *prefix)
-{
-    SPXMLNs *iter;
-    char const *uri;
+const gchar* sp_xml_ns_prefix_uri(const gchar* prefix) {
+    SPXMLNs* iter;
+    const char* uri;
 
     if (!prefix) return nullptr;
 
@@ -228,10 +220,10 @@ gchar const *sp_xml_ns_prefix_uri(gchar const *prefix)
         sp_xml_ns_register_defaults();
     }
 
-    GQuark const key = g_quark_from_string(prefix);
+    const GQuark key = g_quark_from_string(prefix);
     uri = nullptr;
-    for ( iter = namespaces ; iter ; iter = iter->next ) {
-        if ( iter->prefix == key ) {
+    for (iter = namespaces; iter; iter = iter->next) {
+        if (iter->prefix == key) {
             uri = g_quark_to_string(iter->uri);
             break;
         }
@@ -268,8 +260,7 @@ gchar const *sp_xml_ns_prefix_uri(gchar const *prefix)
  *  - child
  *  sp_repr_compare_position(parent, child) => -1
  */
-int sp_repr_compare_position(Inkscape::XML::Node const *first, Inkscape::XML::Node const *second)
-{
+int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second) {
     int p1, p2;
     if (first->parent() == second->parent()) {
         /* Basic case - first and second have same parent */
@@ -281,7 +272,7 @@ int sp_repr_compare_position(Inkscape::XML::Node const *first, Inkscape::XML::No
            instance. */
 
         // Find the lowest common ancestor(LCA)
-        Inkscape::XML::Node const *ancestor = lowest_common_ancestor(first, second);
+        const Inkscape::XML::Node* ancestor = lowest_common_ancestor(first, second);
         g_assert(ancestor != nullptr);
 
         if (ancestor == first) {
@@ -289,8 +280,8 @@ int sp_repr_compare_position(Inkscape::XML::Node const *first, Inkscape::XML::No
         } else if (ancestor == second) {
             return 1;
         } else {
-            Inkscape::XML::Node const *to_first = find_containing_child(first, ancestor);
-            Inkscape::XML::Node const *to_second = find_containing_child(second, ancestor);
+            const Inkscape::XML::Node* to_first = find_containing_child(first, ancestor);
+            const Inkscape::XML::Node* to_second = find_containing_child(second, ancestor);
             g_assert(to_second->parent() == to_first->parent());
             p1 = to_first->position();
             p2 = to_second->position();
@@ -318,10 +309,9 @@ int sp_repr_compare_position(Inkscape::XML::Node const *first, Inkscape::XML::No
        pjrm */
 }
 
-bool sp_repr_compare_position_bool(Inkscape::XML::Node const *first, Inkscape::XML::Node const *second){
-    return sp_repr_compare_position(first, second)<0;
+bool sp_repr_compare_position_bool(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second) {
+    return sp_repr_compare_position(first, second) < 0;
 }
-
 
 /**
  * Find an element node using an unique attribute.
@@ -334,16 +324,11 @@ bool sp_repr_compare_position_bool(Inkscape::XML::Node const *first, Inkscape::X
  * @param value The value of the attribute to look for
  * @relatesalso Inkscape::XML::Node
  */
-Inkscape::XML::Node *sp_repr_lookup_child(Inkscape::XML::Node *repr,
-                                          gchar const *key,
-                                          gchar const *value)
-{
+Inkscape::XML::Node* sp_repr_lookup_child(Inkscape::XML::Node* repr, const gchar* key, const gchar* value) {
     g_return_val_if_fail(repr != nullptr, NULL);
-    for ( Inkscape::XML::Node *child = repr->firstChild() ; child ; child = child->next() ) {
-        gchar const *child_value = child->attribute(key);
-        if ( (child_value == value) ||
-             (value && child_value && !strcmp(child_value, value)) )
-        {
+    for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+        const gchar* child_value = child->attribute(key);
+        if ((child_value == value) || (value && child_value && !strcmp(child_value, value))) {
             return child;
         }
     }
@@ -353,51 +338,44 @@ Inkscape::XML::Node *sp_repr_lookup_child(Inkscape::XML::Node *repr,
 /**
  * Recursive version of sp_repr_lookup_child().
  */
-Inkscape::XML::Node const *sp_repr_lookup_descendant(Inkscape::XML::Node const *repr,
-                                                     gchar const *key,
-                                                     gchar const *value)
-{
-    Inkscape::XML::Node const *found = nullptr;
+const Inkscape::XML::Node* sp_repr_lookup_descendant(const Inkscape::XML::Node* repr, const gchar* key,
+                                                     const gchar* value) {
+    const Inkscape::XML::Node* found = nullptr;
     g_return_val_if_fail(repr != nullptr, NULL);
-    gchar const *repr_value = repr->attribute(key);
-    if ( (repr_value == value) ||
-         (repr_value && value && strcmp(repr_value, value) == 0) ) {
+    const gchar* repr_value = repr->attribute(key);
+    if ((repr_value == value) || (repr_value && value && strcmp(repr_value, value) == 0)) {
         found = repr;
     } else {
-        for (Inkscape::XML::Node const *child = repr->firstChild() ; child && !found; child = child->next() ) {
-            found = sp_repr_lookup_descendant( child, key, value );
+        for (const Inkscape::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
+            found = sp_repr_lookup_descendant(child, key, value);
         }
     }
     return found;
 }
 
-
-Inkscape::XML::Node *sp_repr_lookup_descendant(Inkscape::XML::Node *repr,
-                                              gchar const *key,
-                                              gchar const *value)
-{
-    Inkscape::XML::Node const *found = sp_repr_lookup_descendant( const_cast<Inkscape::XML::Node const *>(repr), key, value );
-    return const_cast<Inkscape::XML::Node *>(found);
+Inkscape::XML::Node* sp_repr_lookup_descendant(Inkscape::XML::Node* repr, const gchar* key, const gchar* value) {
+    const Inkscape::XML::Node* found =
+        sp_repr_lookup_descendant(const_cast<const Inkscape::XML::Node*>(repr), key, value);
+    return const_cast<Inkscape::XML::Node*>(found);
 }
 
-Inkscape::XML::Node const *sp_repr_lookup_name( Inkscape::XML::Node const *repr, gchar const *name, gint maxdepth )
-{
-    Inkscape::XML::Node const *found = nullptr;
+const Inkscape::XML::Node* sp_repr_lookup_name(const Inkscape::XML::Node* repr, const gchar* name, gint maxdepth) {
+    const Inkscape::XML::Node* found = nullptr;
     g_return_val_if_fail(repr != nullptr, NULL);
     g_return_val_if_fail(name != nullptr, NULL);
 
-    GQuark const quark = g_quark_from_string(name);
+    const GQuark quark = g_quark_from_string(name);
 
-    if ( (GQuark)repr->code() == quark ) {
+    if ((GQuark)repr->code() == quark) {
         found = repr;
-    } else if ( maxdepth != 0 ) {
+    } else if (maxdepth != 0) {
         // maxdepth == -1 means unlimited
-        if ( maxdepth == -1 ) {
+        if (maxdepth == -1) {
             maxdepth = 0;
         }
 
-        for (Inkscape::XML::Node const *child = repr->firstChild() ; child && !found; child = child->next() ) {
-            found = sp_repr_lookup_name( child, name, maxdepth - 1 );
+        for (const Inkscape::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
+            found = sp_repr_lookup_name(child, name, maxdepth - 1);
         }
     }
     return found;
@@ -416,8 +394,7 @@ Glib::ustring sp_repr_text_content(const Inkscape::XML::Node* repr) {
     return ret;
 }
 
-Glib::ustring sp_repr_lookup_content(Inkscape::XML::Node const *repr, gchar const *name, Glib::ustring otherwise)
-{
+Glib::ustring sp_repr_lookup_content(const Inkscape::XML::Node* repr, const gchar* name, Glib::ustring otherwise) {
     if (auto node = sp_repr_lookup_name(repr, name, 1)) {
         if (auto ret = node->firstChild()->content()) {
             return ret;
@@ -426,33 +403,33 @@ Glib::ustring sp_repr_lookup_content(Inkscape::XML::Node const *repr, gchar cons
     return otherwise;
 }
 
-Inkscape::XML::Node *sp_repr_lookup_name( Inkscape::XML::Node *repr, gchar const *name, gint maxdepth )
-{
-    Inkscape::XML::Node const *found = sp_repr_lookup_name( const_cast<Inkscape::XML::Node const *>(repr), name, maxdepth );
-    return const_cast<Inkscape::XML::Node *>(found);
+Inkscape::XML::Node* sp_repr_lookup_name(Inkscape::XML::Node* repr, const gchar* name, gint maxdepth) {
+    const Inkscape::XML::Node* found =
+        sp_repr_lookup_name(const_cast<const Inkscape::XML::Node*>(repr), name, maxdepth);
+    return const_cast<Inkscape::XML::Node*>(found);
 }
 
-std::vector<Inkscape::XML::Node const *> sp_repr_lookup_name_many( Inkscape::XML::Node const *repr, gchar const *name, gint maxdepth )
-{
-    std::vector<Inkscape::XML::Node const *> nodes;
-    std::vector<Inkscape::XML::Node const *> found;
+std::vector<const Inkscape::XML::Node*> sp_repr_lookup_name_many(const Inkscape::XML::Node* repr, const gchar* name,
+                                                                 gint maxdepth) {
+    std::vector<const Inkscape::XML::Node*> nodes;
+    std::vector<const Inkscape::XML::Node*> found;
     g_return_val_if_fail(repr != nullptr, nodes);
     g_return_val_if_fail(name != nullptr, nodes);
 
-    GQuark const quark = g_quark_from_string(name);
+    const GQuark quark = g_quark_from_string(name);
 
-    if ( (GQuark)repr->code() == quark ) {
+    if ((GQuark)repr->code() == quark) {
         nodes.push_back(repr);
     }
 
-    if ( maxdepth != 0 ) {
+    if (maxdepth != 0) {
         // maxdepth == -1 means unlimited
-        if ( maxdepth == -1 ) {
+        if (maxdepth == -1) {
             maxdepth = 0;
         }
 
-        for (Inkscape::XML::Node const *child = repr->firstChild() ; child; child = child->next() ) {
-            found = sp_repr_lookup_name_many( child, name, maxdepth - 1);
+        for (const Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+            found = sp_repr_lookup_name_many(child, name, maxdepth - 1);
             nodes.insert(nodes.end(), found.begin(), found.end());
         }
     }
@@ -460,27 +437,25 @@ std::vector<Inkscape::XML::Node const *> sp_repr_lookup_name_many( Inkscape::XML
     return nodes;
 }
 
-std::vector<Inkscape::XML::Node *>
-sp_repr_lookup_property_many( Inkscape::XML::Node *repr, Glib::ustring const& property,
-                              Glib::ustring const &value, int maxdepth )
-{
-    std::vector<Inkscape::XML::Node *> nodes;
-    std::vector<Inkscape::XML::Node *> found;
-    g_return_val_if_fail(repr     != nullptr, nodes);
+std::vector<Inkscape::XML::Node*> sp_repr_lookup_property_many(Inkscape::XML::Node* repr, const Glib::ustring& property,
+                                                               const Glib::ustring& value, int maxdepth) {
+    std::vector<Inkscape::XML::Node*> nodes;
+    std::vector<Inkscape::XML::Node*> found;
+    g_return_val_if_fail(repr != nullptr, nodes);
 
-    SPCSSAttr* css = sp_repr_css_attr (repr, "style");
-    if (value == sp_repr_css_property (css, property, "")) {
+    SPCSSAttr* css = sp_repr_css_attr(repr, "style");
+    if (value == sp_repr_css_property(css, property, "")) {
         nodes.push_back(repr);
     }
 
-    if ( maxdepth != 0 ) {
+    if (maxdepth != 0) {
         // maxdepth == -1 means unlimited
-        if ( maxdepth == -1 ) {
+        if (maxdepth == -1) {
             maxdepth = 0;
         }
 
-        for (Inkscape::XML::Node *child = repr->firstChild() ; child; child = child->next() ) {
-            found = sp_repr_lookup_property_many( child, property, value, maxdepth - 1);
+        for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+            found = sp_repr_lookup_property_many(child, property, value, maxdepth - 1);
             nodes.insert(nodes.end(), found.begin(), found.end());
         }
     }
@@ -491,11 +466,10 @@ sp_repr_lookup_property_many( Inkscape::XML::Node *repr, Glib::ustring const& pr
 /**
  * Determine if the node is a 'title', 'desc' or 'metadata' element.
  */
-bool sp_repr_is_meta_element(const Inkscape::XML::Node *node)
-{
+bool sp_repr_is_meta_element(const Inkscape::XML::Node* node) {
     if (node == nullptr) return false;
     if (node->type() != Inkscape::XML::NodeType::ELEMENT_NODE) return false;
-    gchar const *name = node->name();
+    const gchar* name = node->name();
     if (name == nullptr) return false;
     if (!std::strcmp(name, "svg:title")) return true;
     if (!std::strcmp(name, "svg:desc")) return true;

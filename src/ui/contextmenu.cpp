@@ -31,6 +31,7 @@
 #include <string_view>
 #include <glibmm/i18n.h>
 
+#include "actions/action-registry.h"
 #include "desktop.h"
 #include "document-undo.h"
 #include "layer-manager.h"
@@ -42,11 +43,10 @@
 #include "object/sp-text.h"
 #include "object/sp-use.h"
 #include "preferences.h"
-#include "selection.h"
-#include "ui/widget/custom-menu.h"
-#include "actions/action-registry.h"
 #include "qt/ui/highlight-colors.h"
+#include "selection.h"
 #include "ui/util.h"
+#include "ui/widget/custom-menu.h"
 
 namespace Linea::UI {
 
@@ -143,7 +143,7 @@ ContextMenu::ContextMenu(SPDesktop* desktop, SPObject* object, const std::vector
     // &ContextMenu::unhide_or_unlock), document, true)); action_group->add_action("unlock-objects-below-cursor",
     // sigc::bind(sigc::mem_fun(*this, &ContextMenu::unhide_or_unlock), document, false));
 
-    auto gmenu = this;          // Main menu
+    auto gmenu = this; // Main menu
     auto gmenu_section = gmenu;
 
     auto layer =

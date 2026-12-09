@@ -50,14 +50,14 @@ public:
      * @brief Checks whether there is an active transaction for this document
      * @return true if there's an established transaction for this document, false otherwise
      */
-    virtual bool inTransaction()=0;
+    virtual bool inTransaction() = 0;
     /**
      * @brief Begin a transaction and start recording changes
      *
      * By calling this method you effectively establish a resotre point.
      * You can undo all changes made to the document after this call using rollback().
      */
-    virtual void beginTransaction()=0;
+    virtual void beginTransaction() = 0;
     /**
      * @brief Restore the state of the document prior to the transaction
      *
@@ -65,13 +65,13 @@ public:
      * restoring the document state from before the transaction. For some implementations,
      * this function may do nothing.
      */
-    virtual void rollback()=0;
+    virtual void rollback() = 0;
     /**
      * @brief Commit a transaction and discard change data
      *
      * This method finishes the active transaction and discards the recorded changes.
      */
-    virtual void commit()=0;
+    virtual void commit() = 0;
     /**
      * @brief Commit a transaction and store the events for later use
      *
@@ -82,21 +82,21 @@ public:
      *
      * @return Event chain describing the changes, or NULL
      */
-    virtual Event *commitUndoable()=0;
+    virtual Event* commitUndoable() = 0;
     /*@}*/
 
     /**
      * @name Create new nodes
      * @{
      */
-    virtual Node *createElement(char const *name)=0;
-    virtual Node *createTextNode(char const *content)=0;
-    virtual Node *createTextNode(char const *content, bool is_CData)=0;
-    virtual Node *createComment(char const *content)=0;
-    virtual Node *createPI(char const *target, char const *content)=0;
+    virtual Node* createElement(const char* name) = 0;
+    virtual Node* createTextNode(const char* content) = 0;
+    virtual Node* createTextNode(const char* content, bool is_CData) = 0;
+    virtual Node* createComment(const char* content) = 0;
+    virtual Node* createPI(const char* target, const char* content) = 0;
     /*@}*/
 
-    Document *duplicate(Document *doc) const override = 0;
+    Document* duplicate(Document* doc) const override = 0;
 
     /**
      * @brief Get the event logger for this document
@@ -104,10 +104,10 @@ public:
      * This is an implementation detail that should not be used outside of node implementations.
      * It should be made non-public in the future.
      */
-    virtual NodeObserver *logger()=0;
+    virtual NodeObserver* logger() = 0;
 };
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif

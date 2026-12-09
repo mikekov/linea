@@ -19,7 +19,7 @@
 namespace Inkscape {
 namespace XML {
 
-bool id_permitted(Node const *node);
+bool id_permitted(const Node* node);
 
 //@{
 /**
@@ -28,11 +28,11 @@ bool id_permitted(Node const *node);
  * @return The next node in sibling order
  * @relates Inkscape::XML::Node
  */
-inline Node *next_node(Node *node) {
-    return ( node ? node->next() : nullptr );
+inline Node* next_node(Node* node) {
+    return (node ? node->next() : nullptr);
 }
-inline Node const *next_node(Node const *node) {
-    return ( node ? node->next() : nullptr );
+inline const Node* next_node(const Node* node) {
+    return (node ? node->next() : nullptr);
 }
 //@}
 
@@ -47,9 +47,9 @@ inline Node const *next_node(Node const *node) {
  * @return The previous node in sibling order, or NULL
  * @relates Inkscape::XML::Node
  */
-Node *previous_node(Node *node);
-inline Node const *previous_node(Node const *node) {
-    return previous_node(const_cast<Node *>(node));
+Node* previous_node(Node* node);
+inline const Node* previous_node(const Node* node) {
+    return previous_node(const_cast<Node*>(node));
 }
 //@}
 
@@ -60,15 +60,15 @@ inline Node const *previous_node(Node const *node) {
  * @return The node's parent
  * @relates Inkscape::XML::Node
  */
-inline Node *parent_node(Node *node) {
-    return ( node ? node->parent() : nullptr );
+inline Node* parent_node(Node* node) {
+    return (node ? node->parent() : nullptr);
 }
-inline Node const *parent_node(Node const *node) {
-    return ( node ? node->parent() : nullptr );
+inline const Node* parent_node(const Node* node) {
+    return (node ? node->parent() : nullptr);
 }
 //@}
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif /* !SEEN_XML_NODE_FNS_H */

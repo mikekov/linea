@@ -22,13 +22,12 @@ namespace XML {
 
 class InvalidOperationException : public std::logic_error {
 public:
-    InvalidOperationException(std::string const &message) :
-        std::logic_error(message)
-    { }
+    InvalidOperationException(const std::string& message)
+        : std::logic_error(message) {}
 };
 
-}
+} // namespace XML
 
-}
+} // namespace Inkscape
 
 #endif

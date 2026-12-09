@@ -17,8 +17,7 @@ namespace Inkscape {
  *
  * @return The observed key and its value
  */
-std::pair<char const *, char const *> getHrefAttribute(XML::Node const &node)
-{
+std::pair<const char*, const char*> getHrefAttribute(const XML::Node& node) {
     if (auto value = node.attribute("href")) {
         return {"href", value};
     }
@@ -34,8 +33,7 @@ std::pair<char const *, char const *> getHrefAttribute(XML::Node const &node)
  * If the 'href' attribute already exists for the given node, then set a new
  * value for it. Otherwise set the value for 'xlink:href'.
  */
-void setHrefAttribute(XML::Node &node, Util::const_char_ptr value)
-{
+void setHrefAttribute(XML::Node& node, Util::const_char_ptr value) {
     if (node.attribute("href")) {
         node.setAttribute("href", value);
     } else {

@@ -13,6 +13,6 @@
 #include "xml/node.h"
 
 namespace Inkscape {
-std::pair<char const *, char const *> getHrefAttribute(XML::Node const &);
-void setHrefAttribute(XML::Node &, Util::const_char_ptr);
+std::pair<const char*, const char*> getHrefAttribute(const XML::Node&);
+void setHrefAttribute(XML::Node&, Util::const_char_ptr);
 } // namespace Inkscape

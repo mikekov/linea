@@ -31,7 +31,8 @@ class Node;
  */
 class LogBuilder {
 public:
-    LogBuilder() : _log(nullptr) {}
+    LogBuilder()
+        : _log(nullptr) {}
     ~LogBuilder() { discard(); }
 
     /** @name Manipulate the recorded event log
@@ -44,34 +45,29 @@ public:
      * @brief Get the internal event log
      * @return The recorded event chain
      */
-    Event *detach();
+    Event* detach();
     /*@}*/
 
     /** @name Record events in the log
      * @{ */
-    void addChild(Node &node, Node &child, Node *prev);
+    void addChild(Node& node, Node& child, Node* prev);
 
-    void removeChild(Node &node, Node &child, Node *prev);
+    void removeChild(Node& node, Node& child, Node* prev);
 
-    void setChildOrder(Node &node, Node &child,
-                       Node *old_prev, Node *new_prev);
+    void setChildOrder(Node& node, Node& child, Node* old_prev, Node* new_prev);
 
-    void setContent(Node &node,
-                    Util::ptr_shared old_content,
-                    Util::ptr_shared new_content);
+    void setContent(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content);
 
-    void setAttribute(Node &node, GQuark name,
-                      Util::ptr_shared old_value,
-                      Util::ptr_shared new_value);
+    void setAttribute(Node& node, GQuark name, Util::ptr_shared old_value, Util::ptr_shared new_value);
 
     void setElementName(Node& node, GQuark old_name, GQuark new_name);
     /*@}*/
 
 private:
-    Event *_log;
+    Event* _log;
 };
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif

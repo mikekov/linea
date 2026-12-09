@@ -10,14 +10,14 @@
 
 #include "repr-sorting.h"
 
-#include "util/forward-pointer-iterator.h"  // for ForwardPointerIterator
-#include "util/longest-common-suffix.h"     // for nearest_common_ancestor
-#include "xml/node-iterators.h"             // for NodeParentIteratorStrategy
-#include "xml/node.h"                       // for Node, NodeType
+#include "util/forward-pointer-iterator.h" // for ForwardPointerIterator
+#include "util/longest-common-suffix.h"    // for nearest_common_ancestor
+#include "xml/node-iterators.h"            // for NodeParentIteratorStrategy
+#include "xml/node.h"                      // for Node, NodeType
 
-Inkscape::XML::Node const *lowest_common_ancestor(Inkscape::XML::Node const *a, Inkscape::XML::Node const *b)
-{
-    auto ancestor = Inkscape::Algorithms::nearest_common_ancestor<Inkscape::XML::NodeConstParentIterator>(a, b, nullptr);
+const Inkscape::XML::Node* lowest_common_ancestor(const Inkscape::XML::Node* a, const Inkscape::XML::Node* b) {
+    auto ancestor =
+        Inkscape::Algorithms::nearest_common_ancestor<Inkscape::XML::NodeConstParentIterator>(a, b, nullptr);
 
     if (ancestor && ancestor->type() != Inkscape::XML::NodeType::DOCUMENT_NODE) {
         return ancestor;
@@ -26,16 +26,12 @@ Inkscape::XML::Node const *lowest_common_ancestor(Inkscape::XML::Node const *a, 
     return nullptr;
 }
 
-Inkscape::XML::Node *lowest_common_ancestor(Inkscape::XML::Node *a, Inkscape::XML::Node *b)
-{
+Inkscape::XML::Node* lowest_common_ancestor(Inkscape::XML::Node* a, Inkscape::XML::Node* b) {
     return const_cast<Inkscape::XML::Node*>(
-        lowest_common_ancestor(const_cast<Inkscape::XML::Node const*>(a),
-                               const_cast<Inkscape::XML::Node const*>(b))
-        );
+        lowest_common_ancestor(const_cast<const Inkscape::XML::Node*>(a), const_cast<const Inkscape::XML::Node*>(b)));
 }
 
-bool is_descendant_of(Inkscape::XML::Node const *descendant, Inkscape::XML::Node const *ancestor)
-{
+bool is_descendant_of(const Inkscape::XML::Node* descendant, const Inkscape::XML::Node* ancestor) {
     while (true) {
         if (!descendant) {
             return false;
@@ -47,8 +43,8 @@ bool is_descendant_of(Inkscape::XML::Node const *descendant, Inkscape::XML::Node
     }
 }
 
-Inkscape::XML::Node const *find_containing_child(Inkscape::XML::Node const *descendant, Inkscape::XML::Node const *ancestor)
-{
+const Inkscape::XML::Node* find_containing_child(const Inkscape::XML::Node* descendant,
+                                                 const Inkscape::XML::Node* ancestor) {
     while (true) {
         if (!descendant) {
             return nullptr;
@@ -61,11 +57,7 @@ Inkscape::XML::Node const *find_containing_child(Inkscape::XML::Node const *desc
     }
 }
 
-Inkscape::XML::Node *find_containing_child(Inkscape::XML::Node *descendant, Inkscape::XML::Node *ancestor)
-{
-    return const_cast<Inkscape::XML::Node*>(
-        find_containing_child(
-            const_cast<Inkscape::XML::Node const*>(descendant),
-            const_cast<Inkscape::XML::Node const*>(ancestor))
-        );
+Inkscape::XML::Node* find_containing_child(Inkscape::XML::Node* descendant, Inkscape::XML::Node* ancestor) {
+    return const_cast<Inkscape::XML::Node*>(find_containing_child(const_cast<const Inkscape::XML::Node*>(descendant),
+                                                                  const_cast<const Inkscape::XML::Node*>(ancestor)));
 }

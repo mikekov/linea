@@ -14,7 +14,6 @@
 #define SEEN_INKSCAPE_XML_NODE_H
 
 #include <vector>
-
 #include <2geom/point.h>
 
 #include "gc-anchored.h"
@@ -36,8 +35,7 @@ using AttributeVector = std::vector<AttributeRecord, Inkscape::GC::Alloc<Attribu
 /**
  * @brief Enumeration containing all supported node types.
  */
-enum class NodeType
-{
+enum class NodeType {
     DOCUMENT_NODE, ///< Top-level document node. Do not confuse with the root node.
     ELEMENT_NODE,  ///< Regular element node, e.g. &lt;group /&gt;.
     TEXT_NODE, ///< Text node, e.g. "Some text" in &lt;group&gt;Some text&lt;/group&gt; is represented by a text node.
@@ -101,7 +99,7 @@ public:
      *
      * @return Name for element nodes, NULL for others
      */
-    virtual char const *name() const = 0;
+    virtual const char* name() const = 0;
     /**
      * @brief Get the integer code corresponding to the node's name
      * @return GQuark code corresponding to the name
@@ -132,7 +130,7 @@ public:
      *
      * @return The node's content
      */
-    virtual char const *content() const = 0;
+    virtual const char* content() const = 0;
 
     /**
      * @brief Get the string representation of a node's attribute
@@ -145,7 +143,7 @@ public:
      *
      * @param key The name of the node's attribute
      */
-    virtual char const *attribute(char const *key) const = 0;
+    virtual const char* attribute(const char* key) const = 0;
 
     /**
      * @brief Get a list of the node's attributes
@@ -156,7 +154,7 @@ public:
      * @todo This method should return std::map<Glib::Quark const, char const *>
      *       or something similar with a custom allocator
      */
-    virtual const AttributeVector & attributeList() const=0;
+    virtual const AttributeVector& attributeList() const = 0;
 
     /**
      * @brief Check whether this node has any attribute that matches a string
@@ -169,7 +167,7 @@ public:
      * @param partial_name The string to match against all attributes
      * @return true if there is such an attribute, false otherwise
      */
-    virtual bool matchAttributeName(char const *partial_name) const = 0;
+    virtual bool matchAttributeName(const char* partial_name) const = 0;
 
     /*@}*/
 
@@ -194,7 +192,7 @@ public:
      *
      * @param value The node's new content
      */
-    virtual void setContent(char const *value) = 0;
+    virtual void setContent(const char* value) = 0;
 
     //@{
     /**
@@ -221,7 +219,7 @@ public:
      * @return true if the attribute was set, false otherwise.
      */
 
-    bool copyAttribute(Util::const_char_ptr key, Node const *source_node, bool remove_if_empty = false);
+    bool copyAttribute(Util::const_char_ptr key, const Node* source_node, bool remove_if_empty = false);
 
     /**
      * Parses the boolean value of an attribute "key" in repr and sets val accordingly, or to false if
@@ -253,14 +251,13 @@ public:
      */
     bool setAttributeSvgDouble(Util::const_char_ptr key, double val);
 
-    bool setAttributeSvgNonDefaultDouble(Util::const_char_ptr key,
-                                         double val, double default_value);
+    bool setAttributeSvgNonDefaultDouble(Util::const_char_ptr key, double val, double default_value);
 
-    bool setAttributeSvgLength(Util::const_char_ptr key, SVGLength const &val);
+    bool setAttributeSvgLength(Util::const_char_ptr key, const SVGLength& val);
 
-    bool setAttributePoint(Util::const_char_ptr key, Geom::Point const &val);
+    bool setAttributePoint(Util::const_char_ptr key, const Geom::Point& val);
 
-    bool setAttributeRect(Util::const_char_ptr key, Geom::Rect const &val);
+    bool setAttributeRect(Util::const_char_ptr key, const Geom::Rect& val);
 
     Geom::Point getAttributePoint(Util::const_char_ptr key, Geom::Point default_value = {}) const;
 
@@ -304,8 +301,8 @@ public:
      * @brief Get the node's associated document
      * @return The document to which the node belongs. Never NULL.
      */
-    virtual Document *document() = 0;
-    virtual Document const *document() const = 0;
+    virtual Document* document() = 0;
+    virtual const Document* document() const = 0;
     //@}
 
     //@{
@@ -320,8 +317,8 @@ public:
      *
      * @return A pointer to the root element node, or NULL if the node is detached
      */
-    virtual Node *root() = 0;
-    virtual Node const *root() const = 0;
+    virtual Node* root() = 0;
+    virtual const Node* root() const = 0;
     //@}
 
     //@{
@@ -332,8 +329,8 @@ public:
      *
      * @return Pointer to the parent, or NULL
      */
-    virtual Node *parent() = 0;
-    virtual Node const *parent() const = 0;
+    virtual Node* parent() = 0;
+    virtual const Node* parent() const = 0;
     //@}
 
     //@{
@@ -347,10 +344,10 @@ public:
      * @return Pointer to the next sibling, or NULL
      * @see Inkscape::XML::previous_node()
      */
-    virtual Node *next() = 0;
-    virtual Node const *next() const = 0;
-    virtual Node *prev() = 0;
-    virtual Node const *prev() const = 0;
+    virtual Node* next() = 0;
+    virtual const Node* next() const = 0;
+    virtual Node* prev() = 0;
+    virtual const Node* prev() const = 0;
     //@}
 
     //@{
@@ -361,8 +358,8 @@ public:
      *
      * @return Pointer to the first child, or NULL
      */
-    virtual Node *firstChild() = 0;
-    virtual Node const *firstChild() const = 0;
+    virtual Node* firstChild() = 0;
+    virtual const Node* firstChild() const = 0;
     //@}
 
     //@{
@@ -373,8 +370,8 @@ public:
      *
      * @return Pointer to the last child, or NULL
      */
-    virtual Node *lastChild() = 0;
-    virtual Node const *lastChild() const = 0;
+    virtual Node* lastChild() = 0;
+    virtual const Node* lastChild() const = 0;
     //@}
 
     //@{
@@ -386,8 +383,8 @@ public:
      * @param index The zero-based index of the child to retrieve
      * @return Pointer to the appropriate child, or NULL
      */
-    virtual Node *nthChild(unsigned index) = 0;
-    virtual Node const *nthChild(unsigned index) const = 0;
+    virtual Node* nthChild(unsigned index) = 0;
+    virtual const Node* nthChild(unsigned index) const = 0;
     //@}
 
     /*@}*/
@@ -408,7 +405,7 @@ public:
      * @param doc The document in which the duplicate should be created
      * @return A pointer to the duplicated node
      */
-    virtual Node *duplicate(Document *doc) const = 0;
+    virtual Node* duplicate(Document* doc) const = 0;
 
     /**
      * @brief Insert another node as a child of this node
@@ -419,7 +416,7 @@ public:
      * @param child The node to insert
      * @param after The node after which the inserted node should be placed, or NULL
      */
-    virtual void addChild(Node *child, Node *after) = 0;
+    virtual void addChild(Node* child, Node* after) = 0;
 
     /**
      * @brief Insert another node as a child of this node
@@ -429,9 +426,8 @@ public:
      * @param child The node to insert
      * @param pos The position in parent's child order
      */
-    void addChildAtPos(Node *child, unsigned pos)
-    {
-        Node *after = (pos == 0) ? nullptr : nthChild(pos - 1);
+    void addChildAtPos(Node* child, unsigned pos) {
+        Node* after = (pos == 0) ? nullptr : nthChild(pos - 1);
         addChild(child, after);
     }
 
@@ -439,7 +435,7 @@ public:
      * @brief Append a node as the last child of this node
      * @param child The node to append
      */
-    virtual void appendChild(Node *child) = 0;
+    virtual void appendChild(Node* child) = 0;
 
     /**
      * @brief Remove a child of this node
@@ -451,7 +447,7 @@ public:
      *
      * @param child The child to remove
      */
-    virtual void removeChild(Node *child) = 0;
+    virtual void removeChild(Node* child) = 0;
 
     /**
      * @brief Move a given node in this node's child order
@@ -461,21 +457,21 @@ public:
      * @param child The node to move in the order
      * @param after The sibling node after which the moved node should be placed
      */
-    virtual void changeOrder(Node *child, Node *after) = 0;
+    virtual void changeOrder(Node* child, Node* after) = 0;
 
     /**
      * @brief Remove children whose @c key value is not present in source
      * @param source The node providing the set of children to keep
      * @param key The attribute to use as the identity attribute
      */
-    virtual void cleanOriginal(Node *source, char const *key) = 0;
+    virtual void cleanOriginal(Node* source, const char* key) = 0;
 
     /**
      * @brief Compare 2 nodes equality
      * @param other The other node to compare
      * @param recursive Recursive mode check
      */
-    virtual bool equal(Node const *other, bool recursive, bool skip_ids = false) = 0;
+    virtual bool equal(const Node* other, bool recursive, bool skip_ids = false) = 0;
     /**
      * @brief Overlay another node's contents onto this node
      *
@@ -497,10 +493,9 @@ public:
      *        this node's children only)
      */
 
-    virtual void mergeFrom(Node const *src, char const *key, bool replace_mismatched = false, bool clean = false) = 0;
+    virtual void mergeFrom(const Node* src, const char* key, bool replace_mismatched = false, bool clean = false) = 0;
 
     /*@}*/
-
 
     /**
      * @name Notify observers about operations on the node
@@ -517,12 +512,12 @@ public:
      *
      * @param observer The observer object
      */
-    virtual void addObserver(NodeObserver &observer) = 0;
+    virtual void addObserver(NodeObserver& observer) = 0;
     /**
      * @brief Remove an object from the list of observers
      * @param observer The object to be removed
      */
-    virtual void removeObserver(NodeObserver &observer) = 0;
+    virtual void removeObserver(NodeObserver& observer) = 0;
     /**
      * @brief Generate a sequence of events corresponding to the state of this node
      *
@@ -533,7 +528,7 @@ public:
      *
      * @param observer The node observer to notify of the events
      */
-    virtual void synthesizeEvents(NodeObserver &observer) = 0;
+    virtual void synthesizeEvents(NodeObserver& observer) = 0;
 
     /**
      * @brief Add an object that will be notified of the changes to this node and its descendants
@@ -545,13 +540,13 @@ public:
      *
      * @param observer The observer object
      */
-    virtual void addSubtreeObserver(NodeObserver &observer) = 0;
+    virtual void addSubtreeObserver(NodeObserver& observer) = 0;
 
     /**
      * @brief Remove an object from the subtree observers list
      * @param observer The object to be removed
      */
-    virtual void removeSubtreeObserver(NodeObserver &observer) = 0;
+    virtual void removeSubtreeObserver(NodeObserver& observer) = 0;
 
     virtual void recursivePrintTree(unsigned level) = 0;
 
@@ -565,7 +560,7 @@ public:
     iterator end() { return iterator(nullptr); }
 
     /** @brief Compare a node by looking at its name to a string */
-    bool operator==(const std::string &name) const { return this->name() == name; }
+    bool operator == (const std::string& name) const { return this->name() == name; }
 
     /** @brief depth first search to find a node
      *
@@ -578,20 +573,18 @@ public:
      * but more complex searches could be imagined.
      */
     template <typename T>
-    Node *findChildPath(T list)
-    {
+    Node* findChildPath(T list) {
         return findChildPath(list.cbegin(), list.cend());
     }
 
     /** @brief template reshuffling to make the more useful findChildPath cleaner */
     template <typename iterT>
-    Node *findChildPath(iterT itr, iterT end)
-    {
+    Node* findChildPath(iterT itr, iterT end) {
         if (itr == end) {
             return this;
         }
 
-        for (auto &child : *this) {
+        for (auto& child : *this) {
             if (child == *itr) {
                 auto found = child.findChildPath(std::next(itr), end);
                 if (found != nullptr) {
@@ -604,11 +597,10 @@ public:
     }
 
 protected:
-    Node(Node const &)
-        : Anchored()
-    {}
+    Node(const Node&)
+        : Anchored() {}
 
-    virtual void setAttributeImpl(char const *key, char const *value) = 0;
+    virtual void setAttributeImpl(const char* key, const char* value) = 0;
 };
 
 } // namespace XML

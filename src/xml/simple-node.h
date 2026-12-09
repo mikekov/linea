@@ -19,9 +19,9 @@
 #include <iostream>
 #include <vector>
 
-#include "xml/node.h"
 #include "xml/attribute-record.h"
 #include "xml/composite-node-observer.h"
+#include "xml/node.h"
 
 namespace Inkscape {
 
@@ -33,100 +33,82 @@ namespace XML {
  * @see Inkscape::XML::Node
  */
 class SimpleNode
-: virtual public Node, public Inkscape::GC::Managed<>
-{
+    : virtual public Node
+    , public Inkscape::GC::Managed<> {
 public:
-    char const *name() const override;
+    const char* name() const override;
     int code() const override { return _name; }
     void setCodeUnsafe(int code) override;
 
-    Document *document() override { return _document; }
-    Document const *document() const override {
-        return const_cast<SimpleNode *>(this)->document();
-    }
+    Document* document() override { return _document; }
+    const Document* document() const override { return const_cast<SimpleNode*>(this)->document(); }
 
-    Node *root() override;
-    Node const *root() const override {
-        return const_cast<SimpleNode *>(this)->root();
-    }
+    Node* root() override;
+    const Node* root() const override { return const_cast<SimpleNode*>(this)->root(); }
 
-    Node *parent() override { return _parent; }
-    Node const *parent() const override { return _parent; }
+    Node* parent() override { return _parent; }
+    const Node* parent() const override { return _parent; }
 
-    Node *next() override { return _next; }
-    Node const *next() const override { return _next; }
-    Node *prev() override { return _prev; }
-    Node const *prev() const override { return _prev; }
+    Node* next() override { return _next; }
+    const Node* next() const override { return _next; }
+    Node* prev() override { return _prev; }
+    const Node* prev() const override { return _prev; }
 
-    Node *firstChild() override { return _first_child; }
-    Node const *firstChild() const override { return _first_child; }
-    Node *lastChild() override { return _last_child; }
-    Node const *lastChild() const override { return _last_child; }
+    Node* firstChild() override { return _first_child; }
+    const Node* firstChild() const override { return _first_child; }
+    Node* lastChild() override { return _last_child; }
+    const Node* lastChild() const override { return _last_child; }
 
     unsigned childCount() const override { return _child_count; }
-    Node *nthChild(unsigned index) override;
-    Node const *nthChild(unsigned index) const override {
-        return const_cast<SimpleNode *>(this)->nthChild(index);
-    }
+    Node* nthChild(unsigned index) override;
+    const Node* nthChild(unsigned index) const override { return const_cast<SimpleNode*>(this)->nthChild(index); }
 
-    void addChild(Node *child, Node *ref) override;
-    void appendChild(Node *child) override {
-        SimpleNode::addChild(child, _last_child);
-    }
-    void removeChild(Node *child) override;
-    void changeOrder(Node *child, Node *ref) override;
+    void addChild(Node* child, Node* ref) override;
+    void appendChild(Node* child) override { SimpleNode::addChild(child, _last_child); }
+    void removeChild(Node* child) override;
+    void changeOrder(Node* child, Node* ref) override;
 
     unsigned position() const override;
     void setPosition(int pos) override;
 
-    char const *attribute(char const *key) const override;
-    bool matchAttributeName(char const *partial_name) const override;
+    const char* attribute(const char* key) const override;
+    bool matchAttributeName(const char* partial_name) const override;
 
-    char const *content() const override;
-    void setContent(char const *value) override;
+    const char* content() const override;
+    void setContent(const char* value) override;
 
-    void cleanOriginal(Node *source, gchar const *key) override;
-    bool equal(Node const *other, bool recursive, bool skip_ids = false) override;
-    void mergeFrom(Node const *source, char const *key, bool replace_mismatched = false, bool clean = false) override;
+    void cleanOriginal(Node* source, const gchar* key) override;
+    bool equal(const Node* other, bool recursive, bool skip_ids = false) override;
+    void mergeFrom(const Node* source, const char* key, bool replace_mismatched = false, bool clean = false) override;
 
-    const AttributeVector & attributeList() const override {
-        return _attributes;
-    }
+    const AttributeVector& attributeList() const override { return _attributes; }
 
-    void synthesizeEvents(NodeObserver &observer) override;
+    void synthesizeEvents(NodeObserver& observer) override;
 
-    void addObserver(NodeObserver &observer) override {
-        _observers.add(observer);
-    }
-    void removeObserver(NodeObserver &observer) override {
-        _observers.remove(observer);
-    }
+    void addObserver(NodeObserver& observer) override { _observers.add(observer); }
+    void removeObserver(NodeObserver& observer) override { _observers.remove(observer); }
 
-    void addSubtreeObserver(NodeObserver &observer) override {
-        _subtree_observers.add(observer);
-    }
-    void removeSubtreeObserver(NodeObserver &observer) override {
-        _subtree_observers.remove(observer);
-    }
+    void addSubtreeObserver(NodeObserver& observer) override { _subtree_observers.add(observer); }
+    void removeSubtreeObserver(NodeObserver& observer) override { _subtree_observers.remove(observer); }
 
     void recursivePrintTree(unsigned level = 0) override;
 
 protected:
-    SimpleNode(int code, Document *document);
-    SimpleNode(SimpleNode const &repr, Document *document);
+    SimpleNode(int code, Document* document);
+    SimpleNode(const SimpleNode& repr, Document* document);
 
-    void setAttributeImpl(char const *key, char const *value) override;
+    void setAttributeImpl(const char* key, const char* value) override;
 
 private:
-    void operator=(Node const &); // no assign
+    void operator = (const Node&); // no assign
 
-    void _setParent(SimpleNode *parent);
-    unsigned _childPosition(SimpleNode const &child) const;
+    void _setParent(SimpleNode* parent);
+    unsigned _childPosition(const SimpleNode& child) const;
 
-    SimpleNode *_parent;
-    SimpleNode *_next;
-    SimpleNode *_prev;
-    Document *_document;
+    SimpleNode* _parent;
+    SimpleNode* _next;
+    SimpleNode* _prev;
+    Document* _document;
     mutable unsigned _cached_position;
 
     int _name;
@@ -137,15 +119,15 @@ private:
 
     unsigned _child_count{0};
     mutable bool _cached_positions_valid{false};
-    SimpleNode *_first_child;
-    SimpleNode *_last_child;
+    SimpleNode* _first_child;
+    SimpleNode* _last_child;
 
     CompositeNodeObserver _observers;
     CompositeNodeObserver _subtree_observers;
 };
 
-}
+} // namespace XML
 
-}
+} // namespace Inkscape
 
 #endif

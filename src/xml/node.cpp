@@ -16,23 +16,21 @@
 #include <2geom/point.h>
 #include <2geom/rect.h>
 
-#include "svg/stringstream.h"
 #include "svg/css-ostringstream.h"
+#include "svg/stringstream.h"
 #include "svg/svg-length.h"
 #include "util/numeric/converters.h"
 
-namespace Inkscape{
+namespace Inkscape {
 namespace XML {
 
-void Node::setAttribute(Util::const_char_ptr key, Util::const_char_ptr value)
-{
+void Node::setAttribute(Util::const_char_ptr key, Util::const_char_ptr value) {
     this->setAttributeImpl(key.data(), value.data());
 }
 
-bool Node::copyAttribute(Util::const_char_ptr key, Node const *source_node, bool remove_if_empty)
-{
+bool Node::copyAttribute(Util::const_char_ptr key, const Node* source_node, bool remove_if_empty) {
     if (source_node) {
-        if (auto const value = source_node->attribute(key.data())) {
+        if (const auto value = source_node->attribute(key.data())) {
             if (*value || !remove_if_empty) {
                 setAttribute(key, value);
             }
@@ -48,8 +46,7 @@ bool Node::copyAttribute(Util::const_char_ptr key, Node const *source_node, bool
     return false;
 }
 
-bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) const
-{
+bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) const {
     auto v = this->attribute(key.data());
     if (v == nullptr) {
         return default_value;
@@ -58,8 +55,7 @@ bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) con
     return Inkscape::Util::read_bool(v, false);
 }
 
-int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const
-{
+int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const {
     auto v = this->attribute(key.data());
     if (v == nullptr) {
         return default_value;
@@ -67,8 +63,7 @@ int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const
     return atoi(v);
 }
 
-double Node::getAttributeDouble(Util::const_char_ptr key, double default_value) const
-{
+double Node::getAttributeDouble(Util::const_char_ptr key, double default_value) const {
     auto v = this->attribute(key.data());
     if (v == nullptr) {
         return default_value;
@@ -77,14 +72,12 @@ double Node::getAttributeDouble(Util::const_char_ptr key, double default_value) 
     return g_ascii_strtod(v, nullptr);
 }
 
-bool Node::setAttributeBoolean(Util::const_char_ptr key, bool val)
-{
+bool Node::setAttributeBoolean(Util::const_char_ptr key, bool val) {
     this->setAttribute(key, (val) ? "true" : "false");
     return true;
 }
 
-bool Node::setAttributeInt(Util::const_char_ptr key, int val)
-{
+bool Node::setAttributeInt(Util::const_char_ptr key, int val) {
     char c[32];
 
     g_snprintf(c, 32, "%d", val);
@@ -93,8 +86,7 @@ bool Node::setAttributeInt(Util::const_char_ptr key, int val)
     return true;
 }
 
-bool Node::setAttributeCssDouble(Util::const_char_ptr key, double val, int precision)
-{
+bool Node::setAttributeCssDouble(Util::const_char_ptr key, double val, int precision) {
     Inkscape::CSSOStringStream os;
     if (precision >= 0) {
         os.precision(precision);
@@ -105,8 +97,7 @@ bool Node::setAttributeCssDouble(Util::const_char_ptr key, double val, int preci
     return true;
 }
 
-bool Node::setAttributeSvgDouble(Util::const_char_ptr key, double val)
-{
+bool Node::setAttributeSvgDouble(Util::const_char_ptr key, double val) {
     g_return_val_if_fail(val == val, false); // tests for nan
 
     Inkscape::SVGOStringStream os;
@@ -116,8 +107,7 @@ bool Node::setAttributeSvgDouble(Util::const_char_ptr key, double val)
     return true;
 }
 
-bool Node::setAttributeSvgNonDefaultDouble(Util::const_char_ptr key, double val, double default_value)
-{
+bool Node::setAttributeSvgNonDefaultDouble(Util::const_char_ptr key, double val, double default_value) {
     if (val == default_value) {
         this->removeAttribute(key);
         return true;
@@ -125,14 +115,12 @@ bool Node::setAttributeSvgNonDefaultDouble(Util::const_char_ptr key, double val,
     return this->setAttributeSvgDouble(key, val);
 }
 
-bool Node::setAttributeSvgLength(Util::const_char_ptr key, SVGLength const &val)
-{
+bool Node::setAttributeSvgLength(Util::const_char_ptr key, const SVGLength& val) {
     this->setAttribute(key, val.write());
     return true;
 }
 
-bool Node::setAttributePoint(Util::const_char_ptr key, Geom::Point const &val)
-{
+bool Node::setAttributePoint(Util::const_char_ptr key, const Geom::Point& val) {
     Inkscape::SVGOStringStream os;
     os << val[Geom::X] << "," << val[Geom::Y];
 
@@ -140,25 +128,23 @@ bool Node::setAttributePoint(Util::const_char_ptr key, Geom::Point const &val)
     return true;
 }
 
-bool Node::setAttributeRect(Util::const_char_ptr key, Geom::Rect const &val)
-{
+bool Node::setAttributeRect(Util::const_char_ptr key, const Geom::Rect& val) {
     Inkscape::SVGOStringStream os;
-        os << val.left() << " "  //
-           << val.top() << " "   //
-           << val.width() << " " //
-           << val.height();
+    os << val.left() << " "  //
+       << val.top() << " "   //
+       << val.width() << " " //
+       << val.height();
     this->setAttribute(key, os.str());
     return true;
 }
 
-Geom::Point Node::getAttributePoint(Util::const_char_ptr key, Geom::Point default_value) const
-{
+Geom::Point Node::getAttributePoint(Util::const_char_ptr key, Geom::Point default_value) const {
     auto v = this->attribute(key.data());
     if (v == nullptr) {
         return default_value;
     }
 
-    char **strarray = g_strsplit(v, ",", 2);
+    char** strarray = g_strsplit(v, ",", 2);
 
     if (strarray && strarray[0] && strarray[1]) {
         double newx, newy;
@@ -172,8 +158,7 @@ Geom::Point Node::getAttributePoint(Util::const_char_ptr key, Geom::Point defaul
     return default_value;
 }
 
-void Node::setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value)
-{
+void Node::setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
     this->setAttributeImpl(key.data(), (value.data() == nullptr || value.data()[0] == '\0') ? nullptr : value.data());
 }
 

@@ -22,22 +22,21 @@ namespace XML {
  * @brief Processing instruction node, e.g. &lt;?xml version="1.0" encoding="utf-8" standalone="no"?&gt;
  */
 struct PINode : public SimpleNode {
-    PINode(GQuark target, Util::ptr_shared content, Document *doc)
-    : SimpleNode(target, doc)
-    {
+    PINode(GQuark target, Util::ptr_shared content, Document* doc)
+        : SimpleNode(target, doc) {
         setContent(content);
     }
-    PINode(PINode const &other, Document *doc)
-    : SimpleNode(other, doc) {}
+    PINode(const PINode& other, Document* doc)
+        : SimpleNode(other, doc) {}
 
     Inkscape::XML::NodeType type() const override { return Inkscape::XML::NodeType::PI_NODE; }
 
 protected:
-    SimpleNode *duplicate(Document *doc) const override { return new PINode(*this, doc); }
+    SimpleNode* duplicate(Document* doc) const override { return new PINode(*this, doc); }
 };
 
-}
+} // namespace XML
 
-}
+} // namespace Inkscape
 
 #endif

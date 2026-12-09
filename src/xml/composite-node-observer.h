@@ -13,11 +13,11 @@
 #ifndef SEEN_INKSCAPE_XML_COMPOSITE_NODE_OBSERVER_H
 #define SEEN_INKSCAPE_XML_COMPOSITE_NODE_OBSERVER_H
 
+#include <vector>
+
 #include "inkgc/gc-alloc.h"
 #include "inkgc/gc-managed.h"
 #include "xml/node-observer.h"
-
-#include <vector>
 
 namespace Inkscape {
 
@@ -31,44 +31,45 @@ namespace XML {
  * allows an observer to remove itself from this object during a method call.
  * For the documentation of callback methods, see NodeObserver.
  */
-class CompositeNodeObserver : public NodeObserver, public GC::Managed<> {
+class CompositeNodeObserver
+    : public NodeObserver
+    , public GC::Managed<> {
 public:
-    struct ObserverRecord
-    {
-        explicit ObserverRecord(NodeObserver *o) : observer(o), marked(false) {}
+    struct ObserverRecord {
+        explicit ObserverRecord(NodeObserver* o)
+            : observer(o)
+            , marked(false) {}
 
-        NodeObserver *observer;
+        NodeObserver* observer;
         bool marked; //< if marked for removal
     };
     using ObserverRecordList = std::vector<ObserverRecord, Inkscape::GC::Alloc<ObserverRecord, Inkscape::GC::ATOMIC>>;
 
     CompositeNodeObserver()
-    : _iterating(0), _active_marked(0), _pending_marked(0) {}
+        : _iterating(0)
+        , _active_marked(0)
+        , _pending_marked(0) {}
 
     /**
      * @brief Add an observer to the list
      * @param observer The observer object to add
      */
-    void add(NodeObserver &observer);
+    void add(NodeObserver& observer);
     /**
      * @brief Remove an observer from the list
      * @param observer The observer object to remove
      */
-    void remove(NodeObserver &observer);
-    
-    void notifyChildAdded(Node &node, Node &child, Node *prev) override;
+    void remove(NodeObserver& observer);
 
-    void notifyChildRemoved(Node &node, Node &child, Node *prev) override;
+    void notifyChildAdded(Node& node, Node& child, Node* prev) override;
 
-    void notifyChildOrderChanged(Node &node, Node &child,
-                                 Node *old_prev, Node *new_prev) override;
+    void notifyChildRemoved(Node& node, Node& child, Node* prev) override;
 
-    void notifyContentChanged(Node &node,
-                              Util::ptr_shared old_content,
-                              Util::ptr_shared new_content) override;
+    void notifyChildOrderChanged(Node& node, Node& child, Node* old_prev, Node* new_prev) override;
 
-    void notifyAttributeChanged(Node &node, GQuark name,
-                                Util::ptr_shared old_value,
+    void notifyContentChanged(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content) override;
+
+    void notifyAttributeChanged(Node& node, GQuark name, Util::ptr_shared old_value,
                                 Util::ptr_shared new_value) override;
 
     void notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name) override;

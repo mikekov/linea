@@ -15,6 +15,7 @@
 #define SEEN_XML_SP_REPR_ATTR_H
 
 #include <glib.h>
+
 #include "inkgc/gc-managed.h"
 #include "util/share.h"
 
@@ -31,21 +32,21 @@ namespace XML {
  * represented by this structure.
  */
 class AttributeRecord : public Inkscape::GC::Managed<> {
-    public:
-
+public:
     AttributeRecord(GQuark k, Inkscape::Util::ptr_shared v)
-    : key(k), value(v) {}
+        : key(k)
+        , value(v) {}
 
     /** @brief GQuark corresponding to the name of the attribute */
     GQuark key;
     /** @brief Shared pointer to the value of the attribute */
     Inkscape::Util::ptr_shared value;
-    bool operator== (const AttributeRecord &o) const {return key==o.key && value==o.value;}
+    bool operator == (const AttributeRecord& o) const { return key == o.key && value == o.value; }
 
     // accept default copy constructor and assignment operator
 };
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif /* !SEEN_XML_SP_REPR_ATTR_H */

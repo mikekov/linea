@@ -14,12 +14,12 @@
 #define SEEN_INKSCAPE_XML_SP_REPR_ACTION_H
 
 typedef unsigned int GQuark;
+#include <iterator>
 #include <glibmm/ustring.h>
 
-#include <iterator>
-#include "util/share.h"
-#include "util/forward-pointer-iterator.h"
 #include "inkgc/gc-managed.h"
+#include "util/forward-pointer-iterator.h"
+#include "util/share.h"
 #include "xml/node.h"
 
 namespace Inkscape {
@@ -48,19 +48,17 @@ namespace XML {
  * Event logs are built by appending to the front, so by walking the list one iterates over
  * the events in reverse chronological order.
  */
-class Event
-: public Inkscape::GC::Managed<Inkscape::GC::SCANNED, Inkscape::GC::MANUAL>
-{
-public:        
+class Event : public Inkscape::GC::Managed<Inkscape::GC::SCANNED, Inkscape::GC::MANUAL> {
+public:
     virtual ~Event() = default;
 
     /**
      * @brief Pointer to the next event in the event chain
-     * 
+     *
      * Note that the event this pointer points to actually happened before this event.
      * This is because the event log is built by appending to the front.
      */
-    Event *next;
+    Event* next;
     /**
      * @brief Serial number of the event, not used at the moment
      */
@@ -72,47 +70,43 @@ public:
      * will stay in memory as long as the event does. This simplifies rolling back
      * extensive deletions.
      */
-    Node *repr;
+    Node* repr;
 
     struct IteratorStrategy {
-        static Event const *next(Event const *action) {
-            return action->next;
-        }
+        static const Event* next(const Event* action) { return action->next; }
     };
 
     typedef Inkscape::Util::ForwardPointerIterator<Event, IteratorStrategy> Iterator;
-    typedef Inkscape::Util::ForwardPointerIterator<Event const, IteratorStrategy> ConstIterator;
+    typedef Inkscape::Util::ForwardPointerIterator<const Event, IteratorStrategy> ConstIterator;
 
     /**
      * @brief If possible, combine this event with the next to reduce memory use
      * @return Pointer to the optimized event chain, which may have changed
      */
-    Event *optimizeOne() { return _optimizeOne(); }
+    Event* optimizeOne() { return _optimizeOne(); }
     /**
      * @brief Undo this event to an observer
      *
      * This method notifies the specified observer of an action opposite to the one that
      * is described by this event.
      */
-    void undoOne(NodeObserver &observer) const {
-        _undoOne(observer);
-    }
+    void undoOne(NodeObserver& observer) const { _undoOne(observer); }
     /**
      * @brief Replay this event to an observer
      *
      * This method notifies the specified event of the same action that it describes.
      */
-    void replayOne(NodeObserver &observer) const {
-        _replayOne(observer);
-    }
+    void replayOne(NodeObserver& observer) const { _replayOne(observer); }
 
 protected:
-    Event(Node *r, Event *n)
-    : next(n), serial(_next_serial++), repr(r) {}
+    Event(Node* r, Event* n)
+        : next(n)
+        , serial(_next_serial++)
+        , repr(r) {}
 
-    virtual Event *_optimizeOne()=0;
-    virtual void _undoOne(NodeObserver &) const=0;
-    virtual void _replayOne(NodeObserver &) const=0;
+    virtual Event* _optimizeOne() = 0;
+    virtual void _undoOne(NodeObserver&) const = 0;
+    virtual void _replayOne(NodeObserver&) const = 0;
 
 private:
     static int _next_serial;
@@ -123,18 +117,20 @@ private:
  */
 class EventAdd : public Event {
 public:
-    EventAdd(Node *repr, Node *c, Node *rr, Event *next)
-    : Event(repr, next), child(c), ref(rr) {}
+    EventAdd(Node* repr, Node* c, Node* rr, Event* next)
+        : Event(repr, next)
+        , child(c)
+        , ref(rr) {}
 
     /// The added child node
-    Node *child;
+    Node* child;
     /// The node after which the child has been added, or NULL if it was added as first
-    Node *ref;
+    Node* ref;
 
 private:
-    Event *_optimizeOne() override;
-    void _undoOne(NodeObserver &observer) const override;
-    void _replayOne(NodeObserver &observer) const override;
+    Event* _optimizeOne() override;
+    void _undoOne(NodeObserver& observer) const override;
+    void _replayOne(NodeObserver& observer) const override;
 };
 
 /**
@@ -142,18 +138,20 @@ private:
  */
 class EventDel : public Event {
 public:
-    EventDel(Node *repr, Node *c, Node *rr, Event *next)
-    : Event(repr, next), child(c), ref(rr) {}
+    EventDel(Node* repr, Node* c, Node* rr, Event* next)
+        : Event(repr, next)
+        , child(c)
+        , ref(rr) {}
 
     /// The child node that was removed
-    Node *child;
+    Node* child;
     /// The node after which the removed node was in the sibling order, or NULL if it was first
-    Node *ref;
+    Node* ref;
 
 private:
-    Event *_optimizeOne() override;
-    void _undoOne(NodeObserver &observer) const override;
-    void _replayOne(NodeObserver &observer) const override;
+    Event* _optimizeOne() override;
+    void _undoOne(NodeObserver& observer) const override;
+    void _replayOne(NodeObserver& observer) const override;
 };
 
 /**
@@ -161,12 +159,11 @@ private:
  */
 class EventChgAttr : public Event {
 public:
-    EventChgAttr(Node *repr, GQuark k,
-                 Inkscape::Util::ptr_shared ov,
-                 Inkscape::Util::ptr_shared nv,
-                 Event *next)
-    : Event(repr, next), key(k),
-      oldval(ov), newval(nv) {}
+    EventChgAttr(Node* repr, GQuark k, Inkscape::Util::ptr_shared ov, Inkscape::Util::ptr_shared nv, Event* next)
+        : Event(repr, next)
+        , key(k)
+        , oldval(ov)
+        , newval(nv) {}
 
     /// GQuark corresponding to the changed attribute's name
     GQuark key;
@@ -176,9 +173,9 @@ public:
     Inkscape::Util::ptr_shared newval;
 
 private:
-    Event *_optimizeOne() override;
-    void _undoOne(NodeObserver &observer) const override;
-    void _replayOne(NodeObserver &observer) const override;
+    Event* _optimizeOne() override;
+    void _undoOne(NodeObserver& observer) const override;
+    void _replayOne(NodeObserver& observer) const override;
 };
 
 /**
@@ -186,11 +183,10 @@ private:
  */
 class EventChgContent : public Event {
 public:
-    EventChgContent(Node *repr,
-                    Inkscape::Util::ptr_shared ov,
-                    Inkscape::Util::ptr_shared nv,
-                    Event *next)
-    : Event(repr, next), oldval(ov), newval(nv) {}
+    EventChgContent(Node* repr, Inkscape::Util::ptr_shared ov, Inkscape::Util::ptr_shared nv, Event* next)
+        : Event(repr, next)
+        , oldval(ov)
+        , newval(nv) {}
 
     /// Content of the node before the change
     Inkscape::Util::ptr_shared oldval;
@@ -198,9 +194,9 @@ public:
     Inkscape::Util::ptr_shared newval;
 
 private:
-    Event *_optimizeOne() override;
-    void _undoOne(NodeObserver &observer) const override;
-    void _replayOne(NodeObserver &observer) const override;
+    Event* _optimizeOne() override;
+    void _undoOne(NodeObserver& observer) const override;
+    void _replayOne(NodeObserver& observer) const override;
 };
 
 /**
@@ -208,21 +204,23 @@ private:
  */
 class EventChgOrder : public Event {
 public:
-    EventChgOrder(Node *repr, Node *c, Node *orr, Node *nrr, Event *next)
-    : Event(repr, next), child(c),
-      oldref(orr), newref(nrr) {}
+    EventChgOrder(Node* repr, Node* c, Node* orr, Node* nrr, Event* next)
+        : Event(repr, next)
+        , child(c)
+        , oldref(orr)
+        , newref(nrr) {}
 
     /// The node that was relocated in sibling order
-    Node *child;
+    Node* child;
     /// The node after which the relocated node was in the sibling order before the change, or NULL if it was first
-    Node *oldref;
+    Node* oldref;
     /// The node after which the relocated node is after the change, or if it's first
-    Node *newref;
+    Node* newref;
 
 private:
-    Event *_optimizeOne() override;
-    void _undoOne(NodeObserver &observer) const override;
-    void _replayOne(NodeObserver &observer) const override;
+    Event* _optimizeOne() override;
+    void _undoOne(NodeObserver& observer) const override;
+    void _replayOne(NodeObserver& observer) const override;
 };
 
 /**
@@ -231,7 +229,9 @@ private:
 class EventChgElementName : public Event {
 public:
     EventChgElementName(Node* repr, GQuark old_name, GQuark new_name, Event* next)
-        : Event(repr, next), old_name(old_name), new_name(new_name) {}
+        : Event(repr, next)
+        , old_name(old_name)
+        , new_name(new_name) {}
 
     /// GQuark corresponding to the old element name.
     GQuark old_name;
@@ -244,7 +244,7 @@ private:
     void _replayOne(NodeObserver& observer) const override;
 };
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif

@@ -25,14 +25,14 @@ namespace Linea::UI {
 /**
  * Implements the Inkscape context menu.
  */
-class ContextMenu final : public QMenu
-{
+class ContextMenu final : public QMenu {
 public:
-    ContextMenu(SPDesktop *desktop, SPObject *object, std::vector<SPItem*> const &items_under_cursor, bool hide_layers_and_objects_menu_item = false);
+    ContextMenu(SPDesktop* desktop, SPObject* object, const std::vector<SPItem*>& items_under_cursor,
+                bool hide_layers_and_objects_menu_item = false);
 
 private:
     // Used for unlock and unhide actions
-    std::vector<SPItem *> items_under_cursor;
+    std::vector<SPItem*> items_under_cursor;
     void unhide_or_unlock(SPDocument* document, bool unhide);
 };
 

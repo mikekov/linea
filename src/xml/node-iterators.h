@@ -21,30 +21,22 @@ namespace XML {
 class Node;
 
 struct NodeSiblingIteratorStrategy {
-    static Node const *next(Node const *node);
+    static const Node* next(const Node* node);
 };
 
 struct NodeParentIteratorStrategy {
-    static Node const *next(Node const *node);
+    static const Node* next(const Node* node);
 };
 
-typedef Inkscape::Util::ForwardPointerIterator<Node,
-                                               NodeSiblingIteratorStrategy>
-        NodeSiblingIterator;
+typedef Inkscape::Util::ForwardPointerIterator<Node, NodeSiblingIteratorStrategy> NodeSiblingIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<Node const,
-                                               NodeSiblingIteratorStrategy>
-        NodeConstSiblingIterator;
+typedef Inkscape::Util::ForwardPointerIterator<const Node, NodeSiblingIteratorStrategy> NodeConstSiblingIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<Node,
-                                               NodeParentIteratorStrategy>
-        NodeParentIterator;
+typedef Inkscape::Util::ForwardPointerIterator<Node, NodeParentIteratorStrategy> NodeParentIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<Node const,
-                                               NodeParentIteratorStrategy>
-        NodeConstParentIterator;
+typedef Inkscape::Util::ForwardPointerIterator<const Node, NodeParentIteratorStrategy> NodeConstParentIterator;
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif

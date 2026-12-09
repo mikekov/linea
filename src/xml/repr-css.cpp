@@ -28,55 +28,52 @@
 #define SP_REPR_CSS_C
 
 #include <cstring>
-#include <string>
 #include <sstream>
-
+#include <string>
 #include <glibmm/ustring.h>
 
 #include "3rdparty/libcroco/src/cr-declaration.h"
-
 #include "svg/css-ostringstream.h"
-
 #include "xml/repr.h"
 #include "xml/simple-document.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::XML::SimpleNode;
+using Inkscape::XML::Document;
 using Inkscape::XML::Node;
 using Inkscape::XML::NodeType;
-using Inkscape::XML::Document;
+using Inkscape::XML::SimpleNode;
 
-struct SPCSSAttrImpl : public SimpleNode, public SPCSSAttr {
+struct SPCSSAttrImpl
+    : public SimpleNode
+    , public SPCSSAttr {
 public:
-    SPCSSAttrImpl(Document *doc)
-    : SimpleNode(g_quark_from_static_string("css"), doc) {}
-    SPCSSAttrImpl(SPCSSAttrImpl const &other, Document *doc)
-    : SimpleNode(other, doc) {}
+    SPCSSAttrImpl(Document* doc)
+        : SimpleNode(g_quark_from_static_string("css"), doc) {}
+    SPCSSAttrImpl(const SPCSSAttrImpl& other, Document* doc)
+        : SimpleNode(other, doc) {}
 
     NodeType type() const override { return Inkscape::XML::NodeType::ELEMENT_NODE; }
 
 protected:
-    SimpleNode *duplicate(Document *doc) const override { return new SPCSSAttrImpl(*this, doc); }
+    SimpleNode* duplicate(Document* doc) const override { return new SPCSSAttrImpl(*this, doc); }
 };
 
-static void sp_repr_css_add_components(SPCSSAttr *css, Node const *repr, gchar const *attr);
+static void sp_repr_css_add_components(SPCSSAttr* css, const Node* repr, const gchar* attr);
 
 /**
  * Creates an empty SPCSSAttr (a class for manipulating CSS style properties).
  */
-SPCSSAttr *sp_repr_css_attr_new()
-{
-    static auto const attr_doc = new Inkscape::XML::SimpleDocument();
+SPCSSAttr* sp_repr_css_attr_new() {
+    static const auto attr_doc = new Inkscape::XML::SimpleDocument();
     return new SPCSSAttrImpl(attr_doc);
 }
 
 /**
  * Unreferences an SPCSSAttr (will be garbage collected if no references remain).
  */
-void sp_repr_css_attr_unref(SPCSSAttr *css)
-{
+void sp_repr_css_attr_unref(SPCSSAttr* css) {
     g_assert(css != nullptr);
-    Inkscape::GC::release((Node *) css);
+    Inkscape::GC::release((Node*)css);
 }
 
 void intrusive_ptr_add_ref(SPCSSAttr* css) {
@@ -99,23 +96,20 @@ void intrusive_ptr_release(SPCSSAttr* css) {
  * string is parsed by libcroco which returns a CRDeclaration list (a typical C linked list) of
  * properties and values. This list is then used to fill the attributes of the new SPCSSAttr.
  */
-SPCSSAttr *sp_repr_css_attr(Node const *repr, gchar const *attr)
-{
+SPCSSAttr* sp_repr_css_attr(const Node* repr, const gchar* attr) {
     g_assert(repr != nullptr);
     g_assert(attr != nullptr);
 
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_add_components(css, repr, attr);
     return css;
 }
 
-
 /**
  * Adds an attribute to an existing SPCSAttr with the cascaded value including all parents.
- */ 
-static void sp_repr_css_attr_inherited_recursive(SPCSSAttr *css, Node const *repr, gchar const *attr)
-{
-    const Node *parent = repr->parent();
+ */
+static void sp_repr_css_attr_inherited_recursive(SPCSSAttr* css, const Node* repr, const gchar* attr) {
+    const Node* parent = repr->parent();
 
     // read the ancestors from root down, using head recursion, so that children override parents
     if (parent) {
@@ -127,12 +121,11 @@ static void sp_repr_css_attr_inherited_recursive(SPCSSAttr *css, Node const *rep
 /**
  * Creates a new SPCSSAttr with one attribute whose value is determined by cascading.
  */
-SPCSSAttr *sp_repr_css_attr_inherited(Node const *repr, gchar const *attr)
-{
+SPCSSAttr* sp_repr_css_attr_inherited(const Node* repr, const gchar* attr) {
     g_assert(repr != nullptr);
     g_assert(attr != nullptr);
 
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
 
     sp_repr_css_attr_inherited_recursive(css, repr, attr);
 
@@ -142,15 +135,14 @@ SPCSSAttr *sp_repr_css_attr_inherited(Node const *repr, gchar const *attr)
 /**
  * Adds components (style properties) to an existing SPCSAttr from the specified attribute's data
  * (nominally a style attribute).
- * 
+ *
  */
-static void sp_repr_css_add_components(SPCSSAttr *css, Node const *repr, gchar const *attr)
-{
+static void sp_repr_css_add_components(SPCSSAttr* css, const Node* repr, const gchar* attr) {
     g_assert(css != nullptr);
     g_assert(repr != nullptr);
     g_assert(attr != nullptr);
 
-    char const *data = repr->attribute(attr);
+    const char* data = repr->attribute(attr);
     sp_repr_css_attr_add_from_string(css, data);
 }
 
@@ -158,27 +150,23 @@ static void sp_repr_css_add_components(SPCSSAttr *css, Node const *repr, gchar c
  * Returns a character string of the value of a given style property or a default value if the
  * attribute is not found.
  */
-char const *sp_repr_css_property(SPCSSAttr *css, gchar const *name, gchar const *defval)
-{
+const char* sp_repr_css_property(SPCSSAttr* css, const gchar* name, const gchar* defval) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    char const *attr = ((Node *)css)->attribute(name);
-    return ( attr == nullptr
-             ? defval
-             : attr );
+    const char* attr = ((Node*)css)->attribute(name);
+    return (attr == nullptr ? defval : attr);
 }
 
 /**
  * Returns a character string of the value of a given style property or a default value if the
  * attribute is not found.
  */
-Glib::ustring sp_repr_css_property(SPCSSAttr *css, Glib::ustring const &name, Glib::ustring const &defval)
-{
+Glib::ustring sp_repr_css_property(SPCSSAttr* css, const Glib::ustring& name, const Glib::ustring& defval) {
     g_assert(css != nullptr);
 
     Glib::ustring retval = defval;
-    char const *attr = ((Node *)css)->attribute(name.c_str());
+    const char* attr = ((Node*)css)->attribute(name.c_str());
     if (attr) {
         retval = attr;
     }
@@ -189,75 +177,67 @@ Glib::ustring sp_repr_css_property(SPCSSAttr *css, Glib::ustring const &name, Gl
 /**
  * Returns true if a style property is present and its value is unset.
  */
-bool sp_repr_css_property_is_unset(SPCSSAttr *css, gchar const *name)
-{
+bool sp_repr_css_property_is_unset(SPCSSAttr* css, const gchar* name) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    char const *attr = ((Node *)css)->attribute(name);
+    const char* attr = ((Node*)css)->attribute(name);
     return (attr && !strcmp(attr, "inkscape:unset"));
 }
 
 /**
  * Set a style property to a new value (e.g. fill to #ffff00).
  */
-void sp_repr_css_set_property(SPCSSAttr *css, gchar const *name, gchar const *value)
-{
+void sp_repr_css_set_property(SPCSSAttr* css, const gchar* name, const gchar* value) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    ((Node *) css)->setAttribute(name, value);
+    ((Node*)css)->setAttribute(name, value);
 }
 
 /**
  * Set a style property to "inkscape:unset".
  */
-void sp_repr_css_unset_property(SPCSSAttr *css, gchar const *name)
-{
+void sp_repr_css_unset_property(SPCSSAttr* css, const gchar* name) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    ((Node *) css)->setAttribute(name, "inkscape:unset");
+    ((Node*)css)->setAttribute(name, "inkscape:unset");
 }
 
 /**
  * Return the value of a style property if property define, or a default value if not.
  */
-double sp_repr_css_double_property(SPCSSAttr *css, gchar const *name, double defval)
-{
+double sp_repr_css_double_property(SPCSSAttr* css, const gchar* name, double defval) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
-    
+
     return css->getAttributeDouble(name, defval);
 }
 
 /**
  * Set a style property to a new float value (e.g. opacity to 0.5).
  */
-void sp_repr_css_set_property_double(SPCSSAttr *css, gchar const *name, double value)
-{
+void sp_repr_css_set_property_double(SPCSSAttr* css, const gchar* name, double value) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
-    
-    ((Node *) css)->setAttributeCssDouble(name, value);
+
+    ((Node*)css)->setAttributeCssDouble(name, value);
 }
 
 /**
  * Set a style property to a standard string.
  */
-void sp_repr_css_set_property_string(SPCSSAttr *css, char const *name, std::string const &value)
-{
+void sp_repr_css_set_property_string(SPCSSAttr* css, const char* name, const std::string& value) {
     sp_repr_css_set_property(css, name, value.c_str());
 }
 
 /**
  * Write a style attribute string from a list of properties stored in an SPCSAttr object.
  */
-void sp_repr_css_write_string(SPCSSAttr *css, Glib::ustring &str)
-{
+void sp_repr_css_write_string(SPCSSAttr* css, Glib::ustring& str) {
     str.clear();
-    for (const auto & iter : css->attributeList())
-    {
+    for (const auto& iter : css->attributeList()) {
         if (iter.value && !strcmp(iter.value, "inkscape:unset")) {
             continue;
         }
@@ -275,8 +255,7 @@ void sp_repr_css_write_string(SPCSSAttr *css, Glib::ustring &str)
 /**
  * Sets an attribute (e.g. style) to a string created from a list of style properties.
  */
-void sp_repr_css_set(Node *repr, SPCSSAttr *css, gchar const *attr)
-{
+void sp_repr_css_set(Node* repr, SPCSSAttr* css, const gchar* attr) {
     g_assert(repr != nullptr);
     g_assert(css != nullptr);
     g_assert(attr != nullptr);
@@ -296,21 +275,18 @@ void sp_repr_css_set(Node *repr, SPCSSAttr *css, gchar const *attr)
 /**
  * Loops through a List of style properties, printing key/value pairs.
  */
-void sp_repr_css_print(SPCSSAttr *css)
-{
-    for ( const auto & attr: css->attributeList() )
-    {
-        gchar const * key = g_quark_to_string(attr.key);
-        gchar const * val = attr.value;
-        g_print("%s:\t%s\n",key,val);
+void sp_repr_css_print(SPCSSAttr* css) {
+    for (const auto& attr : css->attributeList()) {
+        const gchar* key = g_quark_to_string(attr.key);
+        const gchar* val = attr.value;
+        g_print("%s:\t%s\n", key, val);
     }
 }
 
 /**
  * Merges two SPCSSAttr's. Properties in src overwrite properties in dst if present in both.
  */
-void sp_repr_css_merge(SPCSSAttr *dst, const SPCSSAttr *src)
-{
+void sp_repr_css_merge(SPCSSAttr* dst, const SPCSSAttr* src) {
     g_assert(dst != nullptr);
     g_assert(src != nullptr);
 
@@ -324,10 +300,9 @@ void sp_repr_css_merge(SPCSSAttr *dst, const SPCSSAttr *src)
  * double quotes are used outside: e.g.:
  *   style="font-family:'DejaVu Sans'"
  */
-static void sp_repr_css_merge_from_decl(SPCSSAttr *css, CRDeclaration const *const decl)
-{
-    guchar *const str_value_unsigned = cr_term_to_string(decl->value);
-    css->setAttribute(decl->property->stryng->str, reinterpret_cast<char const *>(str_value_unsigned));
+static void sp_repr_css_merge_from_decl(SPCSSAttr* css, const CRDeclaration* const decl) {
+    guchar* const str_value_unsigned = cr_term_to_string(decl->value);
+    css->setAttribute(decl->property->stryng->str, reinterpret_cast<const char*>(str_value_unsigned));
     g_free(str_value_unsigned);
 }
 
@@ -336,8 +311,7 @@ static void sp_repr_css_merge_from_decl(SPCSSAttr *css, CRDeclaration const *con
  *
  * \pre decl_list != NULL
  */
-static void sp_repr_css_merge_from_decl_list(SPCSSAttr *css, CRDeclaration const *const decl_list)
-{
+static void sp_repr_css_merge_from_decl_list(SPCSSAttr* css, const CRDeclaration* const decl_list) {
     // read the decls from start to end, using tail recursion, so that latter declarations override
     // (Ref: http://www.w3.org/TR/REC-CSS2/cascade.html#cascading-order point 4.)
     // because sp_repr_css_merge_from_decl sets properties unconditionally
@@ -351,11 +325,10 @@ static void sp_repr_css_merge_from_decl_list(SPCSSAttr *css, CRDeclaration const
  * Use libcroco to parse a string for CSS properties and then merge
  * them into an existing SPCSSAttr.
  */
-void sp_repr_css_attr_add_from_string(SPCSSAttr *css, gchar const *p)
-{
+void sp_repr_css_attr_add_from_string(SPCSSAttr* css, const gchar* p) {
     if (p != nullptr) {
-        CRDeclaration *const decl_list
-            = cr_declaration_parse_list_from_buf(reinterpret_cast<guchar const *>(p), CR_UTF_8);
+        CRDeclaration* const decl_list =
+            cr_declaration_parse_list_from_buf(reinterpret_cast<const guchar*>(p), CR_UTF_8);
         if (decl_list) {
             sp_repr_css_merge_from_decl_list(css, decl_list);
             cr_declaration_destroy(decl_list);
@@ -368,28 +341,26 @@ void sp_repr_css_attr_add_from_string(SPCSSAttr *css, gchar const *p)
  * SPCSAttr, and then replaces that SPCSAttr with the new one. This is called, for example, for
  * each object in turn when a selection's style is updated via sp_desktop_set_style().
  */
-void sp_repr_css_change(Node *repr, SPCSSAttr *css, gchar const *attr)
-{
+void sp_repr_css_change(Node* repr, SPCSSAttr* css, const gchar* attr) {
     g_assert(repr != nullptr);
     g_assert(css != nullptr);
     g_assert(attr != nullptr);
 
-    SPCSSAttr *current = sp_repr_css_attr(repr, attr);
+    SPCSSAttr* current = sp_repr_css_attr(repr, attr);
     sp_repr_css_merge(current, css);
     sp_repr_css_set(repr, current, attr);
 
     sp_repr_css_attr_unref(current);
 }
 
-void sp_repr_css_change_recursive(Node *repr, SPCSSAttr *css, gchar const *attr)
-{
+void sp_repr_css_change_recursive(Node* repr, SPCSSAttr* css, const gchar* attr) {
     g_assert(repr != nullptr);
     g_assert(css != nullptr);
     g_assert(attr != nullptr);
 
     sp_repr_css_change(repr, css, attr);
 
-    for (Node *child = repr->firstChild(); child != nullptr; child = child->next()) {
+    for (Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
         sp_repr_css_change_recursive(child, css, attr);
     }
 }
@@ -397,11 +368,10 @@ void sp_repr_css_change_recursive(Node *repr, SPCSSAttr *css, gchar const *attr)
 /**
  * Return a new SPCSSAttr with all the properties found in the input SPCSSAttr unset.
  */
-SPCSSAttr* sp_repr_css_attr_unset_all(SPCSSAttr *css)
-{
+SPCSSAttr* sp_repr_css_attr_unset_all(SPCSSAttr* css) {
     SPCSSAttr* css_unset = sp_repr_css_attr_new();
-    for ( const auto & iter : css->attributeList() ) {
-        sp_repr_css_set_property (css_unset, g_quark_to_string(iter.key), "inkscape:unset");
+    for (const auto& iter : css->attributeList()) {
+        sp_repr_css_set_property(css_unset, g_quark_to_string(iter.key), "inkscape:unset");
     }
     return css_unset;
 }

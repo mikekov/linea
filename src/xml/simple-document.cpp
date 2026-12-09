@@ -10,14 +10,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "xml/simple-document.h"
+
 #include <glib.h> // g_assert()
 
-#include "xml/simple-document.h"
-#include "xml/event-fns.h"
-#include "xml/element-node.h"
-#include "xml/text-node.h"
 #include "xml/comment-node.h"
+#include "xml/element-node.h"
+#include "xml/event-fns.h"
 #include "xml/pi-node.h"
+#include "xml/text-node.h"
 
 namespace Inkscape {
 
@@ -31,7 +32,7 @@ void SimpleDocument::beginTransaction() {
 void SimpleDocument::rollback() {
     g_assert(_in_transaction);
     _in_transaction = false;
-    Event *log = _log_builder.detach();
+    Event* log = _log_builder.detach();
     sp_repr_undo_log(log);
     sp_repr_free_log(log);
 }
@@ -42,91 +43,73 @@ void SimpleDocument::commit() {
     _log_builder.discard();
 }
 
-Inkscape::XML::Event *SimpleDocument::commitUndoable() {
+Inkscape::XML::Event* SimpleDocument::commitUndoable() {
     g_assert(_in_transaction);
     _in_transaction = false;
     return _log_builder.detach();
 }
 
-Node *SimpleDocument::createElement(char const *name) {
+Node* SimpleDocument::createElement(const char* name) {
     return new ElementNode(g_quark_from_string(name), this);
 }
 
-Node *SimpleDocument::createTextNode(char const *content) {
+Node* SimpleDocument::createTextNode(const char* content) {
     return new TextNode(Util::share_string(content), this);
 }
 
-Node *SimpleDocument::createTextNode(char const *content, bool const is_CData) {
+Node* SimpleDocument::createTextNode(const char* content, const bool is_CData) {
     return new TextNode(Util::share_string(content), this, is_CData);
 }
 
-Node *SimpleDocument::createComment(char const *content) {
+Node* SimpleDocument::createComment(const char* content) {
     return new CommentNode(Util::share_string(content), this);
 }
 
-Node *SimpleDocument::createPI(char const *target, char const *content) {
+Node* SimpleDocument::createPI(const char* target, const char* content) {
     return new PINode(g_quark_from_string(target), Util::share_string(content), this);
 }
 
-void SimpleDocument::notifyChildAdded(Node &parent,
-                                      Node &child,
-                                      Node *prev)
-{
+void SimpleDocument::notifyChildAdded(Node& parent, Node& child, Node* prev) {
     if (_in_transaction) {
         _log_builder.addChild(parent, child, prev);
     }
 }
 
-void SimpleDocument::notifyChildRemoved(Node &parent,
-                                        Node &child,
-                                        Node *prev)
-{
+void SimpleDocument::notifyChildRemoved(Node& parent, Node& child, Node* prev) {
     if (_in_transaction) {
         _log_builder.removeChild(parent, child, prev);
     }
 }
 
-void SimpleDocument::notifyChildOrderChanged(Node &parent,
-                                             Node &child,
-                                             Node *old_prev,
-                                             Node *new_prev)
-{
+void SimpleDocument::notifyChildOrderChanged(Node& parent, Node& child, Node* old_prev, Node* new_prev) {
     if (_in_transaction) {
         _log_builder.setChildOrder(parent, child, old_prev, new_prev);
     }
 }
 
-void SimpleDocument::notifyContentChanged(Node &node,
-                                          Util::ptr_shared old_content,
-                                          Util::ptr_shared new_content)
-{
+void SimpleDocument::notifyContentChanged(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content) {
     if (_in_transaction) {
         _log_builder.setContent(node, old_content, new_content);
     }
 }
 
-void SimpleDocument::notifyAttributeChanged(Node &node,
-                                            GQuark name,
-                                            Util::ptr_shared old_value,
-                                            Util::ptr_shared new_value)
-{
+void SimpleDocument::notifyAttributeChanged(Node& node, GQuark name, Util::ptr_shared old_value,
+                                            Util::ptr_shared new_value) {
     if (_in_transaction) {
         _log_builder.setAttribute(node, name, old_value, new_value);
     }
 }
 
-void SimpleDocument::notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name)
-{
+void SimpleDocument::notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name) {
     if (_in_transaction) {
         _log_builder.setElementName(node, old_name, new_name);
     }
 }
 
-Document *SimpleDocument::duplicate(Document *) const
-{
-    auto *result = new SimpleDocument;
-    for (auto *child = firstChild(); child; child = child->next()) {
-        auto *new_child = child->duplicate(result);
+Document* SimpleDocument::duplicate(Document*) const {
+    auto* result = new SimpleDocument;
+    for (auto* child = firstChild(); child; child = child->next()) {
+        auto* new_child = child->duplicate(result);
         result->appendChild(new_child);
         GC::release(new_child);
     }

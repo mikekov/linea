@@ -8,24 +8,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "xml/rebase-hrefs.h"
+
 #include <glibmm/convert.h>
 #include <glibmm/miscutils.h>
 #include <glibmm/uriutils.h>
 #include <glibmm/utility.h>
 
-#include "../document.h"  /* Unfortunately there's a separate xml/document.h. */
-#include "streq.h"
-
+#include "../document.h" /* Unfortunately there's a separate xml/document.h. */
 #include "io/dir-util.h"
 #include "io/sys.h"
-
 #include "object/sp-object.h"
 #include "object/uri.h"
-
+#include "streq.h"
+#include "xml/href-attribute-helper.h"
 #include "xml/node.h"
 #include "xml/repr.h"
-#include "xml/rebase-hrefs.h"
-#include "xml/href-attribute-helper.h"
 
 using Inkscape::XML::AttributeRecord;
 using Inkscape::XML::AttributeVector;
@@ -33,8 +31,7 @@ using Inkscape::XML::AttributeVector;
 /**
  * Determine if a href needs rebasing.
  */
-static bool href_needs_rebasing(char const *href)
-{
+static bool href_needs_rebasing(const char* href) {
     // RFC 3986 defines empty string relative URL as referring to the
     // containing document, rather than referring to the base URI.
     if (!href[0] || href[0] == '#') {
@@ -56,11 +53,8 @@ static bool href_needs_rebasing(char const *href)
     return !scheme || g_str_equal(scheme.get(), "file");
 }
 
-AttributeVector
-Inkscape::XML::rebase_href_attrs(gchar const *const old_abs_base,
-                                 gchar const *const new_abs_base,
-                                 const AttributeVector &attributes)
-{
+AttributeVector Inkscape::XML::rebase_href_attrs(const gchar* const old_abs_base, const gchar* const new_abs_base,
+                                                 const AttributeVector& attributes) {
     using Inkscape::Util::share_string;
 
     auto ret = attributes; // copy
@@ -69,12 +63,12 @@ Inkscape::XML::rebase_href_attrs(gchar const *const old_abs_base,
         return ret;
     }
 
-    static GQuark const href_key = g_quark_from_static_string("href");
-    static GQuark const xlink_href_key = g_quark_from_static_string("xlink:href");
-    static GQuark const absref_key = g_quark_from_static_string("sodipodi:absref");
+    static const GQuark href_key = g_quark_from_static_string("href");
+    static const GQuark xlink_href_key = g_quark_from_static_string("xlink:href");
+    static const GQuark absref_key = g_quark_from_static_string("sodipodi:absref");
 
-    auto const find_record = [&ret](GQuark const key) {
-        return find_if(ret.begin(), ret.end(), [key](auto const &attr) { return attr.key == key; });
+    const auto find_record = [&ret](const GQuark key) {
+        return find_if(ret.begin(), ret.end(), [key](const auto& attr) { return attr.key == key; });
     };
 
     auto href_it = find_record(href_key);
@@ -94,7 +88,7 @@ Inkscape::XML::rebase_href_attrs(gchar const *const old_abs_base,
     std::string abs_href;
     try {
         abs_href = uri.toNativeFilename();
-    } catch (Glib::ConvertError const &) {
+    } catch (const Glib::ConvertError&) {
         return ret;
     }
 
@@ -120,8 +114,8 @@ Inkscape::XML::rebase_href_attrs(gchar const *const old_abs_base,
     return ret;
 }
 
-static void rebase_image_href(Inkscape::XML::Node *ir, std::string const &old_base_url_str, std::string const &new_base_url_str, bool const spns) {
-    
+static void rebase_image_href(Inkscape::XML::Node* ir, const std::string& old_base_url_str,
+                              const std::string& new_base_url_str, const bool spns) {
     using Inkscape::URI;
 
     auto [href_key, href_cstr] = Inkscape::getHrefAttribute(*ir);
@@ -149,7 +143,7 @@ static void rebase_image_href(Inkscape::XML::Node *ir, std::string const &old_ba
     std::string filename;
     try {
         filename = url.toNativeFilename();
-    } catch (Glib::ConvertError const &) {
+    } catch (const Glib::ConvertError&) {
         return;
     }
 
@@ -173,10 +167,10 @@ static void rebase_image_href(Inkscape::XML::Node *ir, std::string const &old_ba
     ir->setAttribute(href_key, href_str);
 }
 
-void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node *rootxml, gchar const *const old_base, gchar const *const new_base, bool const spns)
-{
-    static GQuark const code_svg_image = g_quark_from_static_string("svg:image");
-    static GQuark const code_svg_use = g_quark_from_static_string("svg:use");
+void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node* rootxml, const gchar* const old_base, const gchar* const new_base,
+                                 const bool spns) {
+    static const GQuark code_svg_image = g_quark_from_static_string("svg:image");
+    static const GQuark code_svg_use = g_quark_from_static_string("svg:use");
 
     using Inkscape::URI;
 
@@ -186,7 +180,7 @@ void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node *rootxml, gchar const *cons
     if (new_base) {
         new_base_url_str = URI::from_dirname(new_base).str();
     }
-    sp_repr_visit_descendants(rootxml, [&](Inkscape::XML::Node *ir) {
+    sp_repr_visit_descendants(rootxml, [&](Inkscape::XML::Node* ir) {
         if (ir->code() == code_svg_image) {
             rebase_image_href(ir, old_base_url_str, new_base_url_str, spns);
         } else if (ir->code() == code_svg_use) {
@@ -196,12 +190,9 @@ void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node *rootxml, gchar const *cons
     });
 }
 
-void Inkscape::XML::rebase_hrefs(SPDocument *const doc, gchar const *const new_base, bool const spns)
-{
+void Inkscape::XML::rebase_hrefs(SPDocument* const doc, const gchar* const new_base, const bool spns) {
     rebase_hrefs(doc->getReprRoot(), doc->getDocumentBase(), new_base, spns);
     doc->setDocumentBase(new_base);
 }
-
-
 
 // vi: set autoindent shiftwidth=4 tabstop=8 filetype=cpp expandtab softtabstop=4 fileencoding=utf-8 textwidth=99 :

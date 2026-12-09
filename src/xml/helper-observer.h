@@ -22,8 +22,7 @@ namespace Inkscape::XML {
 class Node;
 
 // Very simple observer that just emits a signal if anything happens to a node
-class SignalObserver : public NodeObserver
-{
+class SignalObserver : public NodeObserver {
 public:
     ~SignalObserver() override;
 
@@ -36,11 +35,11 @@ public:
     void notifyAttributeChanged(Node&, GQuark, Util::ptr_shared, Util::ptr_shared) override;
     void notifyElementNameChanged(Node&, GQuark, GQuark) override;
     enum Change { ChildAdded, ChildRemoved, Order, Attribute, Content, ElementName };
-    sigc::signal<void (Change, const char*)>& signal_changed() { return _signal_changed; }
+    sigc::signal<void(Change, const char*)>& signal_changed() { return _signal_changed; }
 
 private:
-    sigc::signal<void (Change, const char*)> _signal_changed;
-    SPObject *_oldsel = nullptr;
+    sigc::signal<void(Change, const char*)> _signal_changed;
+    SPObject* _oldsel = nullptr;
 };
 
 } // namespace Inkscape::XML

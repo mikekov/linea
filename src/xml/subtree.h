@@ -28,7 +28,7 @@ namespace XML {
  */
 class Subtree : public GC::Managed<GC::SCANNED, GC::MANUAL> {
 public:
-    Subtree(Node &root);
+    Subtree(Node& root);
     ~Subtree();
 
     /**
@@ -39,26 +39,26 @@ public:
      * Currently this is the only method that provides extra functionality compared to
      * the public methods of Node.
      */
-    void synthesizeEvents(NodeObserver &observer);
+    void synthesizeEvents(NodeObserver& observer);
     /**
      * @brief Add an observer watching for subtree changes
      *
      * Equivalent to Node::addSubtreeObserver().
      */
-    void addObserver(NodeObserver &observer);
+    void addObserver(NodeObserver& observer);
     /**
      * @brief Add an observer watching for subtree changes
      *
      * Equivalent to Node::removeSubtreeObserver().
      */
-    void removeObserver(NodeObserver &observer);
+    void removeObserver(NodeObserver& observer);
 
 private:
-    Node &_root;
+    Node& _root;
     CompositeNodeObserver _observers;
 };
 
-}
-}
+} // namespace XML
+} // namespace Inkscape
 
 #endif

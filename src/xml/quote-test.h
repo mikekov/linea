@@ -8,68 +8,46 @@
  * Copyright (C) 2013 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cxxtest/TestSuite.h>
-#include "streq.h"
-
-
 #include <cstring>
 #include <functional>
+#include <cxxtest/TestSuite.h>
 
 #include "quote.h"
+#include "streq.h"
 
-class XmlQuoteTest : public CxxTest::TestSuite
-{
+class XmlQuoteTest : public CxxTest::TestSuite {
 public:
-
-    XmlQuoteTest()
-    {
-    }
+    XmlQuoteTest() {}
     virtual ~XmlQuoteTest() {}
 
-// createSuite and destroySuite get us per-suite setup and teardown
-// without us having to worry about static initialization order, etc.
-    static XmlQuoteTest *createSuite() { return new XmlQuoteTest(); }
-    static void destroySuite( XmlQuoteTest *suite ) { delete suite; }
+    // createSuite and destroySuite get us per-suite setup and teardown
+    // without us having to worry about static initialization order, etc.
+    static XmlQuoteTest* createSuite() { return new XmlQuoteTest(); }
+    static void destroySuite(XmlQuoteTest* suite) { delete suite; }
 
-    void testXmlQuotedStrlen()
-    {
+    void testXmlQuotedStrlen() {
         struct {
-            char const *s;
+            const char* s;
             size_t len;
-        } cases[] = {
-            {"", 0},
-            {"x", 1},
-            {"Foo", 3},
-            {"\"", 6},
-            {"&", 5},
-            {"<", 4},
-            {">", 4},
-            {"a\"b", 8},
-            {"a\"b<c>d;!@#$%^*(\\)?", 30}
-        };
-        for(size_t i=0; i<G_N_ELEMENTS(cases); i++) {
-            TS_ASSERT_EQUALS( xml_quoted_strlen(cases[i].s) , cases[i].len );
+        } cases[] = {{"", 0},   {"x", 1},    {"Foo", 3},
+                     {"\"", 6}, {"&", 5},    {"<", 4},
+                     {">", 4},  {"a\"b", 8}, {"a\"b<c>d;!@#$%^*(\\)?", 30}};
+        for (size_t i = 0; i < G_N_ELEMENTS(cases); i++) {
+            TS_ASSERT_EQUALS(xml_quoted_strlen(cases[i].s), cases[i].len);
         }
     }
 
-    void testXmlQuoteStrdup()
-    {
+    void testXmlQuoteStrdup() {
         struct {
-            char const * s1;
-            char const * s2;
-        } cases[] = {
-            {"", ""},
-            {"x", "x"},
-            {"Foo", "Foo"},
-            {"\"", "&quot;"},
-            {"&", "&amp;"},
-            {"<", "&lt;"},
-            {">", "&gt;"},
-            {"a\"b<c>d;!@#$%^*(\\)?", "a&quot;b&lt;c&gt;d;!@#$%^*(\\)?"}
-        };
-        for(size_t i=0; i<G_N_ELEMENTS(cases); i++) {
+            const char* s1;
+            const char* s2;
+        } cases[] = {{"", ""},       {"x", "x"},
+                     {"Foo", "Foo"}, {"\"", "&quot;"},
+                     {"&", "&amp;"}, {"<", "&lt;"},
+                     {">", "&gt;"},  {"a\"b<c>d;!@#$%^*(\\)?", "a&quot;b&lt;c&gt;d;!@#$%^*(\\)?"}};
+        for (size_t i = 0; i < G_N_ELEMENTS(cases); i++) {
             char* str = xml_quote_strdup(cases[i].s1);
-            TS_ASSERT_RELATION( streq_rel, cases[i].s2, str );
+            TS_ASSERT_RELATION(streq_rel, cases[i].s2, str);
             g_free(str);
         }
     }

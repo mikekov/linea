@@ -10,14 +10,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "xml/node.h"
 #include "xml/subtree.h"
+
 #include "xml/node-iterators.h"
+#include "xml/node.h"
 
 namespace Inkscape {
 namespace XML {
 
-Subtree::Subtree(Node &root) : _root(root) {
+Subtree::Subtree(Node& root)
+    : _root(root) {
     _root.addSubtreeObserver(_observers);
 }
 
@@ -27,26 +29,26 @@ Subtree::~Subtree() {
 
 namespace {
 
-void synthesize_events_recursive(Node &node, NodeObserver &observer) {
+void synthesize_events_recursive(Node& node, NodeObserver& observer) {
     node.synthesizeEvents(observer);
-    for ( NodeSiblingIterator iter = node.firstChild() ; iter ; ++iter ) {
+    for (NodeSiblingIterator iter = node.firstChild(); iter; ++iter) {
         synthesize_events_recursive(*iter, observer);
     }
 }
 
-}
+} // namespace
 
-void Subtree::synthesizeEvents(NodeObserver &observer) {
+void Subtree::synthesizeEvents(NodeObserver& observer) {
     synthesize_events_recursive(_root, observer);
 }
 
-void Subtree::addObserver(NodeObserver &observer) {
+void Subtree::addObserver(NodeObserver& observer) {
     _observers.add(observer);
 }
 
-void Subtree::removeObserver(NodeObserver &observer) {
-    _observers.remove(observer); 
+void Subtree::removeObserver(NodeObserver& observer) {
+    _observers.remove(observer);
 }
 
-}
-}
+} // namespace XML
+} // namespace Inkscape

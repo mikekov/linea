@@ -14,22 +14,21 @@
 #define SEEN_INKSCAPE_XML_SIMPLE_DOCUMENT_H
 
 #include "xml/document.h"
-#include "xml/simple-node.h"
-#include "xml/node-observer.h"
 #include "xml/log-builder.h"
+#include "xml/node-observer.h"
+#include "xml/simple-node.h"
 
 namespace Inkscape {
 
 namespace XML {
 
-class SimpleDocument : public SimpleNode,
-                       public Document,
-                       public NodeObserver
-{
+class SimpleDocument
+    : public SimpleNode
+    , public Document
+    , public NodeObserver {
 public:
     explicit SimpleDocument()
-        : SimpleNode(g_quark_from_static_string("xml"), this)
-    {}
+        : SimpleNode(g_quark_from_static_string("xml"), this) {}
 
     NodeType type() const override { return Inkscape::XML::NodeType::DOCUMENT_NODE; }
 
@@ -38,47 +37,42 @@ public:
     void beginTransaction() override;
     void rollback() override;
     void commit() override;
-    Inkscape::XML::Event *commitUndoable() override;
+    Inkscape::XML::Event* commitUndoable() override;
 
-    Node *createElement(char const *name) override;
-    Node *createTextNode(char const *content) override;
-    Node *createTextNode(char const *content, bool const is_CData) override;
-    Node *createComment(char const *content) override;
-    Node *createPI(char const *target, char const *content) override;
+    Node* createElement(const char* name) override;
+    Node* createTextNode(const char* content) override;
+    Node* createTextNode(const char* content, const bool is_CData) override;
+    Node* createComment(const char* content) override;
+    Node* createPI(const char* target, const char* content) override;
 
-    Document *duplicate(Document * /* doc */) const override;
+    Document* duplicate(Document* /* doc */) const override;
 
-    void notifyChildAdded(Node &parent, Node &child, Node *prev) override;
+    void notifyChildAdded(Node& parent, Node& child, Node* prev) override;
 
-    void notifyChildRemoved(Node &parent, Node &child, Node *prev) override;
+    void notifyChildRemoved(Node& parent, Node& child, Node* prev) override;
 
-    void notifyChildOrderChanged(Node &parent, Node &child,
-                                 Node *old_prev, Node *new_prev) override;
+    void notifyChildOrderChanged(Node& parent, Node& child, Node* old_prev, Node* new_prev) override;
 
-    void notifyContentChanged(Node &node,
-                              Util::ptr_shared old_content,
-                              Util::ptr_shared new_content) override;
+    void notifyContentChanged(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content) override;
 
-    void notifyAttributeChanged(Node &node, GQuark name,
-                                Util::ptr_shared old_value,
+    void notifyAttributeChanged(Node& node, GQuark name, Util::ptr_shared old_value,
                                 Util::ptr_shared new_value) override;
 
     void notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name) override;
 
 protected:
-    SimpleDocument(SimpleDocument const &doc)
-        : SimpleNode(doc)
-    {}
+    SimpleDocument(const SimpleDocument& doc)
+        : SimpleNode(doc) {}
 
-    NodeObserver *logger() override { return this; }
+    NodeObserver* logger() override { return this; }
 
 private:
     bool _in_transaction = false;
     LogBuilder _log_builder;
 };
 
-}
+} // namespace XML
 
-}
+} // namespace Inkscape
 
 #endif

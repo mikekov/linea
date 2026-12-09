@@ -6,18 +6,17 @@
  */
 
 #include "node-iterators.h"
+
 #include "xml/node.h"
 
 namespace Inkscape {
 namespace XML {
 
-Node const *NodeSiblingIteratorStrategy::next(Node const *node)
-{
+const Node* NodeSiblingIteratorStrategy::next(const Node* node) {
     return node ? node->next() : nullptr;
 }
 
-Node const *NodeParentIteratorStrategy::next(Node const *node)
-{
+const Node* NodeParentIteratorStrategy::next(const Node* node) {
     return node ? node->parent() : nullptr;
 }
 

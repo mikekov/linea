@@ -15,7 +15,6 @@
 
 #include "xml/node.h"
 
-class SPCSSAttr : virtual public Inkscape::XML::Node {
-};
+class SPCSSAttr : virtual public Inkscape::XML::Node {};
 
 #endif

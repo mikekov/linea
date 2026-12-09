@@ -51,6 +51,7 @@ class NodeObserver {
 protected:
     /* the constructor is protected to prevent instantiation */
     NodeObserver() = default;
+
 public:
     virtual ~NodeObserver() = default;
 
@@ -66,7 +67,7 @@ public:
      * @param child The newly added child node
      * @param prev The node after which the new child was inserted into the sibling order, or NULL
      */
-    virtual void notifyChildAdded(Node &node, Node &child, Node *prev) {
+    virtual void notifyChildAdded(Node& node, Node& child, Node* prev) {
         INK_UNUSED(node);
         INK_UNUSED(child);
         INK_UNUSED(prev);
@@ -82,7 +83,7 @@ public:
      * @param child The removed child node
      * @param prev The node that was before the removed node in sibling order, or NULL
      */
-    virtual void notifyChildRemoved(Node &node, Node &child, Node *prev) {
+    virtual void notifyChildRemoved(Node& node, Node& child, Node* prev) {
         INK_UNUSED(node);
         INK_UNUSED(child);
         INK_UNUSED(prev);
@@ -101,8 +102,7 @@ public:
      * @param old_prev The node that was before @c child prior to the order change
      * @param new_prev The node that is before @c child after the order change
      */
-    virtual void notifyChildOrderChanged(Node &node, Node &child,
-                                         Node *old_prev, Node *new_prev) {
+    virtual void notifyChildOrderChanged(Node& node, Node& child, Node* old_prev, Node* new_prev) {
         INK_UNUSED(node);
         INK_UNUSED(child);
         INK_UNUSED(old_prev);
@@ -119,9 +119,7 @@ public:
      * @param old_content Old content of @c node
      * @param new_content New content of @c node
      */
-    virtual void notifyContentChanged(Node &node,
-                                      Util::ptr_shared old_content,
-                                      Util::ptr_shared new_content) {
+    virtual void notifyContentChanged(Node& node, Util::ptr_shared old_content, Util::ptr_shared new_content) {
         INK_UNUSED(node);
         INK_UNUSED(old_content);
         INK_UNUSED(new_content);
@@ -139,8 +137,7 @@ public:
      * @param new_value New value of the modified attribute.
      * Is a nullptr when the attribute is removed.
      */
-    virtual void notifyAttributeChanged(Node &node, GQuark name,
-                                        Util::ptr_shared old_value,
+    virtual void notifyAttributeChanged(Node& node, GQuark name, Util::ptr_shared old_value,
                                         Util::ptr_shared new_value) {
         INK_UNUSED(node);
         INK_UNUSED(name);
@@ -162,7 +159,6 @@ public:
         INK_UNUSED(old_name);
         INK_UNUSED(new_name);
     }
-
 };
 
 } // namespace XML

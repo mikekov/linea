@@ -21,11 +21,12 @@
  *
  */
 
+#include "xml/composite-node-observer.h"
+
 #include <algorithm>
 #include <cstring>
 #include <glib.h>
 
-#include "xml/composite-node-observer.h"
 #include "debug/event-tracker.h"
 #include "debug/simple-event.h"
 
@@ -33,11 +34,9 @@ namespace Inkscape {
 
 namespace XML {
 
-void CompositeNodeObserver::notifyChildAdded(Node &node, Node &child, Node *prev)
-{
+void CompositeNodeObserver::notifyChildAdded(Node& node, Node& child, Node* prev) {
     _startIteration();
-    for (auto & iter : _active)
-    {
+    for (auto& iter : _active) {
         if (!iter.marked) {
             iter.observer->notifyChildAdded(node, child, prev);
         }
@@ -45,12 +44,9 @@ void CompositeNodeObserver::notifyChildAdded(Node &node, Node &child, Node *prev
     _finishIteration();
 }
 
-void CompositeNodeObserver::notifyChildRemoved(Node &node, Node &child,
-                                                           Node *prev)
-{
+void CompositeNodeObserver::notifyChildRemoved(Node& node, Node& child, Node* prev) {
     _startIteration();
-    for (auto & iter : _active)
-    {
+    for (auto& iter : _active) {
         if (!iter.marked) {
             iter.observer->notifyChildRemoved(node, child, prev);
         }
@@ -58,13 +54,9 @@ void CompositeNodeObserver::notifyChildRemoved(Node &node, Node &child,
     _finishIteration();
 }
 
-void CompositeNodeObserver::notifyChildOrderChanged(Node &node, Node &child,
-                                                                Node *old_prev,
-                                                                Node *new_prev)
-{
+void CompositeNodeObserver::notifyChildOrderChanged(Node& node, Node& child, Node* old_prev, Node* new_prev) {
     _startIteration();
-    for (auto & iter : _active)
-    {
+    for (auto& iter : _active) {
         if (!iter.marked) {
             iter.observer->notifyChildOrderChanged(node, child, old_prev, new_prev);
         }
@@ -72,13 +64,10 @@ void CompositeNodeObserver::notifyChildOrderChanged(Node &node, Node &child,
     _finishIteration();
 }
 
-void CompositeNodeObserver::notifyContentChanged(
-    Node &node,
-    Util::ptr_shared old_content, Util::ptr_shared new_content
-) {
+void CompositeNodeObserver::notifyContentChanged(Node& node, Util::ptr_shared old_content,
+                                                 Util::ptr_shared new_content) {
     _startIteration();
-    for (auto & iter : _active)
-    {
+    for (auto& iter : _active) {
         if (!iter.marked) {
             iter.observer->notifyContentChanged(node, old_content, new_content);
         }
@@ -86,13 +75,10 @@ void CompositeNodeObserver::notifyContentChanged(
     _finishIteration();
 }
 
-void CompositeNodeObserver::notifyAttributeChanged(
-    Node &node, GQuark name,
-    Util::ptr_shared old_value, Util::ptr_shared new_value
-) {
+void CompositeNodeObserver::notifyAttributeChanged(Node& node, GQuark name, Util::ptr_shared old_value,
+                                                   Util::ptr_shared new_value) {
     _startIteration();
-    for (auto & iter : _active)
-    {
+    for (auto& iter : _active) {
         if (!iter.marked) {
             iter.observer->notifyAttributeChanged(node, name, old_value, new_value);
         }
@@ -100,8 +86,7 @@ void CompositeNodeObserver::notifyAttributeChanged(
     _finishIteration();
 }
 
-void CompositeNodeObserver::notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name)
-{
+void CompositeNodeObserver::notifyElementNameChanged(Node& node, GQuark old_name, GQuark new_name) {
     _startIteration();
     for (auto& iter : _active) {
         if (!iter.marked) {
@@ -111,7 +96,7 @@ void CompositeNodeObserver::notifyElementNameChanged(Node& node, GQuark old_name
     _finishIteration();
 }
 
-void CompositeNodeObserver::add(NodeObserver &observer) {
+void CompositeNodeObserver::add(NodeObserver& observer) {
     if (_iterating) {
         _pending.emplace_back(&observer);
     } else {
@@ -127,22 +112,16 @@ typedef CompositeNodeObserver::ObserverRecordList ObserverRecordList;
 template <typename ObserverPredicate>
 struct unmarked_record_satisfying {
     ObserverPredicate predicate;
-    unmarked_record_satisfying(ObserverPredicate p) : predicate(p) {}
-    bool operator()(ObserverRecord const &record) {
-        return !record.marked && predicate(record.observer);
-    }
+    unmarked_record_satisfying(ObserverPredicate p)
+        : predicate(p) {}
+    bool operator () (const ObserverRecord& record) { return !record.marked && predicate(record.observer); }
 };
 
 template <typename Predicate>
-bool mark_one(ObserverRecordList &observers, unsigned &marked_count,
-              Predicate p)
-{
-    auto found = std::find_if(
-        observers.begin(), observers.end(),
-        unmarked_record_satisfying<Predicate>(p)
-    );
+bool mark_one(ObserverRecordList& observers, unsigned& marked_count, Predicate p) {
+    auto found = std::find_if(observers.begin(), observers.end(), unmarked_record_satisfying<Predicate>(p));
 
-    if ( found != observers.end() ) {
+    if (found != observers.end()) {
         ++marked_count;
         found->marked = true;
         return true;
@@ -152,15 +131,10 @@ bool mark_one(ObserverRecordList &observers, unsigned &marked_count,
 }
 
 template <typename Predicate>
-bool remove_one(ObserverRecordList &observers, unsigned &/*marked_count*/,
-                Predicate p)
-{
-    auto found = std::find_if(
-        observers.begin(), observers.end(),
-        unmarked_record_satisfying<Predicate>(p)
-    );
+bool remove_one(ObserverRecordList& observers, unsigned& /*marked_count*/, Predicate p) {
+    auto found = std::find_if(observers.begin(), observers.end(), unmarked_record_satisfying<Predicate>(p));
 
-    if ( found != observers.end() ) {
+    if (found != observers.end()) {
         // for O(1) removal
         if (observers.size() > 3) {
             *found = std::move(observers.back());
@@ -174,10 +148,11 @@ bool remove_one(ObserverRecordList &observers, unsigned &/*marked_count*/,
     }
 }
 
-bool is_marked(ObserverRecord const &record) { return record.marked; }
+bool is_marked(const ObserverRecord& record) {
+    return record.marked;
+}
 
-void remove_all_marked(ObserverRecordList &observers, unsigned &marked_count)
-{
+void remove_all_marked(ObserverRecordList& observers, unsigned& marked_count) {
     if (marked_count) {
         g_assert(!observers.empty());
 
@@ -187,7 +162,7 @@ void remove_all_marked(ObserverRecordList &observers, unsigned &marked_count)
     }
 }
 
-}
+} // namespace
 
 void CompositeNodeObserver::_finishIteration() {
     if (!--_iterating) {
@@ -203,25 +178,22 @@ void CompositeNodeObserver::_finishIteration() {
 namespace {
 
 struct eql_observer {
-    NodeObserver const *observer;
-    eql_observer(NodeObserver const *o) : observer(o) {}
-    bool operator()(NodeObserver const *other) {
-        return observer == other;
-    }
+    const NodeObserver* observer;
+    eql_observer(const NodeObserver* o)
+        : observer(o) {}
+    bool operator () (const NodeObserver* other) { return observer == other; }
 };
 
-}
+} // namespace
 
-void CompositeNodeObserver::remove(NodeObserver &observer) {
+void CompositeNodeObserver::remove(NodeObserver& observer) {
     eql_observer p(&observer);
     if (_iterating) {
-        mark_one(_active, _active_marked, p) ||
-        mark_one(_pending, _pending_marked, p);
+        mark_one(_active, _active_marked, p) || mark_one(_pending, _pending_marked, p);
     } else {
-        remove_one(_active, _active_marked, p) ||
-        remove_one(_pending, _pending_marked, p);
+        remove_one(_active, _active_marked, p) || remove_one(_pending, _pending_marked, p);
     }
 }
-    
+
 } // namespace XML
 } // namespace Inkscape

@@ -14,8 +14,8 @@
 
 namespace Inkscape {
 namespace XML {
-extern CRNodeIface const croco_node_iface;
+extern const CRNodeIface croco_node_iface;
 }
-}
+} // namespace Inkscape
 
 #endif /* !INKSCAPE_SP_REPR_NODE_IFACE_H */

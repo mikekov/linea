@@ -12,8 +12,7 @@
 
 #include <cstddef>
 
-size_t xml_quoted_strlen(char const *val);
-char *xml_quote_strdup(char const *src);
-
+size_t xml_quoted_strlen(const char* val);
+char* xml_quote_strdup(const char* src);
 
 #endif /* !SEEN_XML_QUOTE_H */

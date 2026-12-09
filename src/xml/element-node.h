@@ -24,19 +24,19 @@ namespace XML {
  */
 class ElementNode : public SimpleNode {
 public:
-    ElementNode(int code, Document *doc)
-    : SimpleNode(code, doc) {}
-    ElementNode(ElementNode const &other, Document *doc)
-    : SimpleNode(other, doc) {}
+    ElementNode(int code, Document* doc)
+        : SimpleNode(code, doc) {}
+    ElementNode(const ElementNode& other, Document* doc)
+        : SimpleNode(other, doc) {}
 
     Inkscape::XML::NodeType type() const override { return Inkscape::XML::NodeType::ELEMENT_NODE; }
 
 protected:
-    SimpleNode *duplicate(Document *doc) const override { return new ElementNode(*this, doc); }
+    SimpleNode* duplicate(Document* doc) const override { return new ElementNode(*this, doc); }
 };
 
-}
+} // namespace XML
 
-}
+} // namespace Inkscape
 
 #endif

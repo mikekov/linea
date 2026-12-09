@@ -18,8 +18,8 @@
 #include <vector>
 #include <glibmm/quark.h>
 
-#include "xml/node.h"
 #include "xml/document.h"
+#include "xml/node.h"
 
 #define SP_SODIPODI_NS_URI "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
 #define SP_BROKEN_SODIPODI_NS_URI "http://inkscape.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -45,81 +45,76 @@ class Point;
 }
 
 /* SPXMLNs */
-char const *sp_xml_ns_uri_prefix(char const *uri, char const *suggested);
-char const *sp_xml_ns_prefix_uri(char const *prefix);
+const char* sp_xml_ns_uri_prefix(const char* uri, const char* suggested);
+const char* sp_xml_ns_prefix_uri(const char* prefix);
 
-Inkscape::XML::Document *sp_repr_document_new(char const *rootname);
+Inkscape::XML::Document* sp_repr_document_new(const char* rootname);
 
 /* IO */
 
-Inkscape::XML::Document *sp_repr_read_file(char const *filename, char const *default_ns, bool xinclude = false);
-Inkscape::XML::Document *sp_repr_read_mem(char const *buffer, int length, char const *default_ns);
-void sp_repr_write_stream(Inkscape::XML::Node *repr, Inkscape::IO::Writer &out,
-                          int indent_level,  bool add_whitespace, Glib::QueryQuark elide_prefix,
-                          int inlineattrs, int indent,
-                          char const *old_href_base = nullptr,
-                          char const *new_href_base = nullptr);
-Glib::ustring sp_repr_write_buf(Inkscape::XML::Node *repr, int indent_level, bool add_whitespace,
+Inkscape::XML::Document* sp_repr_read_file(const char* filename, const char* default_ns, bool xinclude = false);
+Inkscape::XML::Document* sp_repr_read_mem(const char* buffer, int length, const char* default_ns);
+void sp_repr_write_stream(Inkscape::XML::Node* repr, Inkscape::IO::Writer& out, int indent_level, bool add_whitespace,
+                          Glib::QueryQuark elide_prefix, int inlineattrs, int indent,
+                          const char* old_href_base = nullptr, const char* new_href_base = nullptr);
+Glib::ustring sp_repr_write_buf(Inkscape::XML::Node* repr, int indent_level, bool add_whitespace,
                                 Glib::QueryQuark elide_prefix, int inlineattrs, int indent,
-                                char const *old_href_base = nullptr, char const *new_href_base = nullptr);
-Inkscape::XML::Document *sp_repr_read_buf (const Glib::ustring &buf, const char *default_ns);
-Glib::ustring sp_repr_save_buf(Inkscape::XML::Document *doc);
+                                const char* old_href_base = nullptr, const char* new_href_base = nullptr);
+Inkscape::XML::Document* sp_repr_read_buf(const Glib::ustring& buf, const char* default_ns);
+Glib::ustring sp_repr_save_buf(Inkscape::XML::Document* doc);
 
 // TODO convert to std::string
-void sp_repr_save_stream(Inkscape::XML::Document *doc, FILE *to_file,
-                         char const *default_ns = nullptr, bool compress = false,
-                         char const *old_href_base = nullptr,
-                         char const *new_href_base = nullptr);
+void sp_repr_save_stream(Inkscape::XML::Document* doc, FILE* to_file, const char* default_ns = nullptr,
+                         bool compress = false, const char* old_href_base = nullptr,
+                         const char* new_href_base = nullptr);
 
-bool sp_repr_save_file(Inkscape::XML::Document *doc, char const *filename, char const *default_ns=nullptr);
-bool sp_repr_save_rebased_file(Inkscape::XML::Document *doc, char const *filename_utf8,
-                               char const *default_ns,
-                               char const *old_base, char const *new_base_filename);
-
+bool sp_repr_save_file(Inkscape::XML::Document* doc, const char* filename, const char* default_ns = nullptr);
+bool sp_repr_save_rebased_file(Inkscape::XML::Document* doc, const char* filename_utf8, const char* default_ns,
+                               const char* old_base, const char* new_base_filename);
 
 /* CSS stuff */
 
-SPCSSAttr *sp_repr_css_attr_new();
-void sp_repr_css_attr_unref(SPCSSAttr *css);
-SPCSSAttr *sp_repr_css_attr(Inkscape::XML::Node const *repr, char const *attr);
-SPCSSAttr *sp_repr_css_attr_inherited(Inkscape::XML::Node const *repr, char const *attr);
-SPCSSAttr *sp_repr_css_attr_unset_all(SPCSSAttr *css);
+SPCSSAttr* sp_repr_css_attr_new();
+void sp_repr_css_attr_unref(SPCSSAttr* css);
+SPCSSAttr* sp_repr_css_attr(const Inkscape::XML::Node* repr, const char* attr);
+SPCSSAttr* sp_repr_css_attr_inherited(const Inkscape::XML::Node* repr, const char* attr);
+SPCSSAttr* sp_repr_css_attr_unset_all(SPCSSAttr* css);
 void intrusive_ptr_add_ref(SPCSSAttr* css);
 void intrusive_ptr_release(SPCSSAttr* css);
 
-char const *sp_repr_css_property(SPCSSAttr *css, char const *name, char const *defval);
-Glib::ustring sp_repr_css_property(SPCSSAttr *css, Glib::ustring const &name, Glib::ustring const &defval);
-void sp_repr_css_set_property(SPCSSAttr *css, char const *name, char const *value);
-void sp_repr_css_unset_property(SPCSSAttr *css, char const *name);
-bool sp_repr_css_property_is_unset(SPCSSAttr *css, char const *name);
-double sp_repr_css_double_property(SPCSSAttr *css, char const *name, double defval);
-void sp_repr_css_set_property_double(SPCSSAttr *css, char const *name, double value);
-void sp_repr_css_set_property_string(SPCSSAttr *css, char const *name, std::string const &value);
+const char* sp_repr_css_property(SPCSSAttr* css, const char* name, const char* defval);
+Glib::ustring sp_repr_css_property(SPCSSAttr* css, const Glib::ustring& name, const Glib::ustring& defval);
+void sp_repr_css_set_property(SPCSSAttr* css, const char* name, const char* value);
+void sp_repr_css_unset_property(SPCSSAttr* css, const char* name);
+bool sp_repr_css_property_is_unset(SPCSSAttr* css, const char* name);
+double sp_repr_css_double_property(SPCSSAttr* css, const char* name, double defval);
+void sp_repr_css_set_property_double(SPCSSAttr* css, const char* name, double value);
+void sp_repr_css_set_property_string(SPCSSAttr* css, const char* name, const std::string& value);
 
-void sp_repr_css_write_string(SPCSSAttr *css, Glib::ustring &str);
-void sp_repr_css_set(Inkscape::XML::Node *repr, SPCSSAttr *css, char const *key);
-void sp_repr_css_merge(SPCSSAttr *dst, const SPCSSAttr *src);
-void sp_repr_css_attr_add_from_string(SPCSSAttr *css, const char *data);
-void sp_repr_css_change(Inkscape::XML::Node *repr, SPCSSAttr *css, char const *key);
-void sp_repr_css_change_recursive(Inkscape::XML::Node *repr, SPCSSAttr *css, char const *key);
-void sp_repr_css_print(SPCSSAttr *css);
+void sp_repr_css_write_string(SPCSSAttr* css, Glib::ustring& str);
+void sp_repr_css_set(Inkscape::XML::Node* repr, SPCSSAttr* css, const char* key);
+void sp_repr_css_merge(SPCSSAttr* dst, const SPCSSAttr* src);
+void sp_repr_css_attr_add_from_string(SPCSSAttr* css, const char* data);
+void sp_repr_css_change(Inkscape::XML::Node* repr, SPCSSAttr* css, const char* key);
+void sp_repr_css_change_recursive(Inkscape::XML::Node* repr, SPCSSAttr* css, const char* key);
+void sp_repr_css_print(SPCSSAttr* css);
 
 /* Utility finctions */
 /// Remove \a repr from children of its parent node.
-inline void sp_repr_unparent(Inkscape::XML::Node *repr) {
+inline void sp_repr_unparent(Inkscape::XML::Node* repr) {
     if (repr) {
-        Inkscape::XML::Node *parent=repr->parent();
+        Inkscape::XML::Node* parent = repr->parent();
         if (parent) {
             parent->removeChild(repr);
         }
     }
 }
 
-bool sp_repr_is_meta_element(const Inkscape::XML::Node *node);
+bool sp_repr_is_meta_element(const Inkscape::XML::Node* node);
 
-//c++-style comparison : returns (bool)(a<b)
-int sp_repr_compare_position(Inkscape::XML::Node const *first, Inkscape::XML::Node const *second);
-bool sp_repr_compare_position_bool(Inkscape::XML::Node const *first, Inkscape::XML::Node const *second);
+// c++-style comparison : returns (bool)(a<b)
+int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second);
+bool sp_repr_compare_position_bool(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second);
 
 // Searching
 /**
@@ -134,53 +129,40 @@ bool sp_repr_compare_position_bool(Inkscape::XML::Node const *first, Inkscape::X
  * @return  A pointer to the matching Inkscape::XML::Node
  * @relatesalso Inkscape::XML::Node
  */
-Inkscape::XML::Node *sp_repr_lookup_name(Inkscape::XML::Node *repr,
-                                         char const *name,
-                                         int maxdepth = -1);
+Inkscape::XML::Node* sp_repr_lookup_name(Inkscape::XML::Node* repr, const char* name, int maxdepth = -1);
 
-Inkscape::XML::Node const *sp_repr_lookup_name(Inkscape::XML::Node const *repr,
-                                               char const *name,
-                                               int maxdepth = -1);
+const Inkscape::XML::Node* sp_repr_lookup_name(const Inkscape::XML::Node* repr, const char* name, int maxdepth = -1);
 
-Glib::ustring sp_repr_lookup_content(Inkscape::XML::Node const *repr, gchar const *name, Glib::ustring otherwise = {});
+Glib::ustring sp_repr_lookup_content(const Inkscape::XML::Node* repr, const gchar* name, Glib::ustring otherwise = {});
 
 // Returns the concatenation of the content of the text children of the specified node.
 Glib::ustring sp_repr_text_content(const Inkscape::XML::Node* repr);
 
-std::vector<Inkscape::XML::Node const *> sp_repr_lookup_name_many(Inkscape::XML::Node const *repr,
-                                                                  char const *name,
-                                                                  int maxdepth = -1);
+std::vector<const Inkscape::XML::Node*> sp_repr_lookup_name_many(const Inkscape::XML::Node* repr, const char* name,
+                                                                 int maxdepth = -1);
 
 // Find an element node using an unique attribute.
-Inkscape::XML::Node *sp_repr_lookup_child(Inkscape::XML::Node *repr,
-                                          char const *key,
-                                          char const *value);
+Inkscape::XML::Node* sp_repr_lookup_child(Inkscape::XML::Node* repr, const char* key, const char* value);
 
 // Find an element node using an unique attribute recursively.
-Inkscape::XML::Node *sp_repr_lookup_descendant(Inkscape::XML::Node *repr,
-                                               char const *key,
-                                               char const *value);
+Inkscape::XML::Node* sp_repr_lookup_descendant(Inkscape::XML::Node* repr, const char* key, const char* value);
 
-Inkscape::XML::Node const *sp_repr_lookup_descendant(Inkscape::XML::Node const *repr,
-                                                     char const *key,
-                                                     char const *value);
+const Inkscape::XML::Node* sp_repr_lookup_descendant(const Inkscape::XML::Node* repr, const char* key,
+                                                     const char* value);
 
 // Find element nodes using a property value.
-std::vector<Inkscape::XML::Node *> sp_repr_lookup_property_many(Inkscape::XML::Node *repr,
-                                                                Glib::ustring const &property,
-                                                                Glib::ustring const &value,
-                                                                int maxdepth = -1);
+std::vector<Inkscape::XML::Node*> sp_repr_lookup_property_many(Inkscape::XML::Node* repr, const Glib::ustring& property,
+                                                               const Glib::ustring& value, int maxdepth = -1);
 
-inline Inkscape::XML::Node *sp_repr_document_first_child(Inkscape::XML::Document const *doc) {
-    return const_cast<Inkscape::XML::Node *>(doc->firstChild());
+inline Inkscape::XML::Node* sp_repr_document_first_child(const Inkscape::XML::Document* doc) {
+    return const_cast<Inkscape::XML::Node*>(doc->firstChild());
 }
 
-inline bool sp_repr_is_def(Inkscape::XML::Node const *node) {
-    return node->parent() != nullptr &&
-        g_strcmp0("svg:defs", node->parent()->name()) == 0;
+inline bool sp_repr_is_def(const Inkscape::XML::Node* node) {
+    return node->parent() != nullptr && g_strcmp0("svg:defs", node->parent()->name()) == 0;
 }
 
-inline bool sp_repr_is_layer(Inkscape::XML::Node const *node) {
+inline bool sp_repr_is_layer(const Inkscape::XML::Node* node) {
     return g_strcmp0("layer", node->attribute("inkscape:groupmode")) == 0;
 }
 
@@ -196,13 +178,11 @@ inline bool sp_repr_is_layer(Inkscape::XML::Node const *node) {
  * @relatesalso Inkscape::XML::Node
  */
 template <typename Visitor>
-void sp_repr_visit_descendants(Inkscape::XML::Node *node, Visitor visitor) {
+void sp_repr_visit_descendants(Inkscape::XML::Node* node, Visitor visitor) {
     if (!visitor(node)) {
         return;
     }
-    for (Inkscape::XML::Node *child = node->firstChild();
-            child != nullptr;
-            child = child->next()) {
+    for (Inkscape::XML::Node* child = node->firstChild(); child != nullptr; child = child->next()) {
         sp_repr_visit_descendants(child, visitor);
     }
 }
@@ -219,13 +199,12 @@ void sp_repr_visit_descendants(Inkscape::XML::Node *node, Visitor visitor) {
  * @relatesalso Inkscape::XML::Node
  */
 template <typename Visitor>
-void sp_repr_visit_descendants(Inkscape::XML::Node *a, Inkscape::XML::Node *b, Visitor visitor) {
+void sp_repr_visit_descendants(Inkscape::XML::Node* a, Inkscape::XML::Node* b, Visitor visitor) {
     if (!visitor(a, b)) {
         return;
     }
-    for (Inkscape::XML::Node *ac = a->firstChild(), *bc = b->firstChild();
-            ac != nullptr && bc != nullptr;
-            ac = ac->next(), bc = bc->next()) {
+    for (Inkscape::XML::Node *ac = a->firstChild(), *bc = b->firstChild(); ac != nullptr && bc != nullptr;
+         ac = ac->next(), bc = bc->next()) {
         sp_repr_visit_descendants(ac, bc, visitor);
     }
 }
