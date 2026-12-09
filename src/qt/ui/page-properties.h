@@ -104,6 +104,8 @@ private:
     void updatePageSize(bool templateSelected = false);
     void swapWidthHeight();
     void updatePreviewColor(Color element, const Inkscape::Colors::Color& color);
+    void setPageOpacity(double opacity);
+    void syncPageOpacityButtons(double opacity);
     ColorPicker* getColorPicker(Color element);
     void onThemeClicked(Theme theme);
     void applyThemeToUi(Theme theme);

@@ -808,28 +808,59 @@
               </widget>
             </item>
             <item row="8" column="0" colspan="2">
-              <widget class="Linea::UI::NumberEdit" name="pageColorOpacity">
-                <property name="minimum">
-                  <double>0.0</double>
+              <layout class="QHBoxLayout" name="pageOpacityLayout">
+                <property name="spacing">
+                  <number>10</number>
                 </property>
-                <property name="maximum">
-                  <double>100.0</double>
+                <property name="leftMargin">
+                  <number>4</number>
                 </property>
-                <property name="decimals">
-                  <number>0</number>
-                </property>
-                <property name="suffix">
-                  <string>%</string>
-                </property>
-                <property name="icon">
-                  <iconset>
-                    <normaloff>:/icons/opacity</normaloff>
-                  </iconset>
-                </property>
-                <property name="toolTip">
-                  <string>Page color opacity used by export</string>
-                </property>
-              </widget>
+                <item>
+                  <widget class="QRadioButton" name="pageOpaqueButton">
+                    <property name="text">
+                      <string>Opaque</string>
+                    </property>
+                    <property name="toolTip">
+                      <string>Opaque page background, used by export</string>
+                    </property>
+                    <attribute name="buttonGroup">
+                      <string notr="true">pageOpacityGroup</string>
+                    </attribute>
+                    <property name="checked">
+                      <bool>true</bool>
+                    </property>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QRadioButton" name="pageTransparentButton">
+                    <property name="text">
+                      <string>Transparent</string>
+                    </property>
+                    <property name="toolTip">
+                      <string>Transparent page background, used by export</string>
+                    </property>
+                    <attribute name="buttonGroup">
+                      <string notr="true">pageOpacityGroup</string>
+                    </attribute>
+                  </widget>
+                </item>
+                <item>
+                  <spacer>
+                    <property name="orientation">
+                      <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="sizeType">
+                      <enum>QSizePolicy::Expanding</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                      <size>
+                        <width>0</width>
+                        <height>0</height>
+                      </size>
+                    </property>
+                  </spacer>
+                </item>
+              </layout>
             </item>
 
             <!-- Row 18: Decorators label -->
@@ -1023,6 +1054,7 @@
   <buttongroups>
     <buttongroup name="orientationGroup"/>
     <buttongroup name="yAxisGroup"/>
+    <buttongroup name="pageOpacityGroup"/>
   </buttongroups>
 
   <resources/>

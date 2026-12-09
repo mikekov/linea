@@ -413,7 +413,6 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     nv->setDefaultAttribute("bordercolor",               "/template/base/bordercolor", "");
     nv->setDefaultAttribute("borderopacity",             "/template/base/borderopacity", "");
     nv->setDefaultAttribute("inkscape:showpageshadow",   "/template/base/pageshadow", "2");
-    nv->setDefaultAttribute("inkscape:pageopacity",      "/template/base/pageopacity", "0.0");
     nv->setDefaultAttribute("inkscape:pagecheckerboard", "/template/base/pagecheckerboard", "0");
     nv->setDefaultAttribute("inkscape:deskcolor",        "/template/base/deskcolor", "#e1e1e1");
 

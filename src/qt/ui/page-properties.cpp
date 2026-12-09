@@ -101,7 +101,8 @@ PageProperties::PageProperties(QWidget* parent)
     _ui->linkScaleContent->setIcon(QIcon(_lockedContentScale ? ":/icons/scale-linked" : ":/icons/scale-unlinked"));
 
     _ui->deskColorButton->setUseTransparency(false);
-    _ui->pageColorOpacity->setFactor(100);
+    _ui->backgroundColorButton->setUseTransparency(false);
+    _ui->pageOpaqueButton->setChecked(true);
 
     // Canvas theme buttons are mutually exclusive
     for (auto b : {_ui->lightTheme, _ui->darkTheme, _ui->userTheme}) {
@@ -229,23 +230,14 @@ void PageProperties::setupConnections() {
     _ui->backgroundColorButton->setTitle(tr("Background"));
     _ui->borderColorButton->setTitle(tr("Border"));
     _ui->deskColorButton->setTitle(tr("Desk"));
-    connect(_ui->backgroundColorButton, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& c) {
-        {
-            QSignalBlocker blocker(_ui->pageColorOpacity);
-            _ui->pageColorOpacity->setValue(c.getOpacity());
-        }
+    connect(_ui->backgroundColorButton, &ColorPicker::colorChanged, this, [this](Inkscape::Colors::Color c) {
+        // The picker changes the color only; page opacity comes from the radio buttons.
+        c.setOpacity(_ui->pageOpaqueButton->isChecked() ? 1.0 : 0.0);
         updatePreviewColor(Color::Background, c);
         if (!_update.pending()) Q_EMIT colorChanged(c, Color::Background);
     });
-    connect(_ui->pageColorOpacity, &NumberEdit::valueChanged, this, [this](double opacity) {
-        if (_update.pending()) return;
-
-        auto color = _ui->backgroundColorButton->getCurrentColor();
-        color.setOpacity(opacity);
-        _ui->backgroundColorButton->setColor(color);
-        updatePreviewColor(Color::Background, color);
-        Q_EMIT colorChanged(color, Color::Background);
-    });
+    connect(_ui->pageOpaqueButton, &QRadioButton::clicked, this, [this]() { setPageOpacity(1.0); });
+    connect(_ui->pageTransparentButton, &QRadioButton::clicked, this, [this]() { setPageOpacity(0.0); });
     connect(_ui->borderColorButton, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& c) {
         updatePreviewColor(Color::Border, c);
         if (!_update.pending()) Q_EMIT colorChanged(c, Color::Border);
@@ -495,10 +487,26 @@ void PageProperties::setColor(Color element, const Inkscape::Colors::Color& colo
     auto scoped = _update.block();
     getColorPicker(element)->setColor(color);
     if (element == Color::Background) {
-        QSignalBlocker blocker(_ui->pageColorOpacity);
-        _ui->pageColorOpacity->setValue(color.getOpacity());
+        syncPageOpacityButtons(color.getOpacity());
     }
     updatePreviewColor(element, color);
+}
+
+void PageProperties::syncPageOpacityButtons(double opacity) {
+    QSignalBlocker bo(_ui->pageOpaqueButton), bt(_ui->pageTransparentButton);
+    _ui->pageOpaqueButton->setChecked(opacity >= 0.5);
+    _ui->pageTransparentButton->setChecked(opacity < 0.5);
+}
+
+void PageProperties::setPageOpacity(double opacity) {
+    if (_update.pending()) return;
+
+    auto color = _ui->backgroundColorButton->getCurrentColor();
+    color.setOpacity(opacity);
+    _ui->backgroundColorButton->setColor(color);
+    syncPageOpacityButtons(opacity);
+    updatePreviewColor(Color::Background, color);
+    Q_EMIT colorChanged(color, Color::Background);
 }
 
 void PageProperties::setCheck(Check element, bool checked) {

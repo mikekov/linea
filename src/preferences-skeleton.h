@@ -37,7 +37,6 @@ static char const preferences_skeleton[] =
        id="base"
        pagecolor="#ffffff"
        deskcolor="#d1d1d1"
-       pageopacity="0.0"
        pagecheckerboard="0"
        bordercolor="#000000"
        borderopacity="0.1"

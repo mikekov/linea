@@ -10,11 +10,11 @@
 
 #include "icon-utils.h"
 
-#include <cairo.h>
-#include <glibmm/miscutils.h>
-#include <giomm/file.h>
-#include <string>
 #include <QImage>
+#include <string>
+#include <cairo.h>
+#include <giomm/file.h>
+#include <glibmm/miscutils.h>
 
 #include "display/cairo-utils.h"
 #include "document.h"
@@ -26,8 +26,8 @@
 #include "ui/util.h"
 #include "util/units.h"
 
-using Inkscape::IO::Resource::SYSTEM;
 using Inkscape::IO::Resource::ICONS;
+using Inkscape::IO::Resource::SYSTEM;
 
 namespace Inkscape {
 namespace {
@@ -36,8 +36,7 @@ struct IconDocCache : public Util::EnableSingleton<IconDocCache, Util::Depends<F
     std::unordered_map<std::string, std::unique_ptr<SPDocument>> map;
 };
 
-struct IconRenderResult
-{
+struct IconRenderResult {
     Cairo::RefPtr<Cairo::Surface> surface;
     Geom::IntPoint size;
 };
@@ -47,7 +46,8 @@ struct IconRenderResult
  *
  * Returns rendered icon surface and size (or empty result if we could not load the icon).
  */
-IconRenderResult render_svg_icon(int icon_size, double scale, const std::string& file_name, const std::string& theme_name) {
+IconRenderResult render_svg_icon(int icon_size, double scale, const std::string& file_name,
+                                 const std::string& theme_name) {
     // cache icon SVG documents
     auto& icon_docs = IconDocCache::get().map;
     SPRoot* root = nullptr;
@@ -101,10 +101,7 @@ IconRenderResult render_svg_icon(int icon_size, double scale, const std::string&
         return {};
     }
 
-    auto icon = IconRenderResult{
-        .surface = ink_pixbuf->getSurface(),
-        .size = {w, h}
-    };
+    auto icon = IconRenderResult{.surface = ink_pixbuf->getSurface(), .size = {w, h}};
 
     cairo_surface_set_device_scale(icon.surface->cobj(), scale, scale);
 

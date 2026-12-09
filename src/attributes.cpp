@@ -89,7 +89,7 @@ static SPStyleProp const props[] = {
     {SPAttr::FIT_MARGIN_LEFT, "fit-margin-left"},
     {SPAttr::FIT_MARGIN_RIGHT, "fit-margin-right"},
     {SPAttr::FIT_MARGIN_BOTTOM, "fit-margin-bottom"},
-    {SPAttr::INKSCAPE_PAGEOPACITY, "inkscape:pageopacity"},
+    // {SPAttr::INKSCAPE_PAGEOPACITY, "inkscape:pageopacity"},
     {SPAttr::INKSCAPE_PAGESHADOW, "inkscape:pageshadow"},
     {SPAttr::INKSCAPE_ZOOM, "inkscape:zoom"},
     {SPAttr::INKSCAPE_ROTATION, "inkscape:rotation"},

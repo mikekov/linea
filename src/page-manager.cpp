@@ -782,6 +782,12 @@ bool PageManager::subset(SPAttr key, const gchar* value) {
             break;
         case SPAttr::PAGECOLOR:
             background_color = Colors::Color::parse(value).value_or(CanvasPage::DEFAULT_BACKGROUND_COLOR);
+            // Page opacity is binary: snap any embedded alpha to 0 or 1
+            if (background_color.hasOpacity()) {
+                background_color.setOpacity(background_color.getOpacity() >= 0.5 ? 1.0 : 0.0);
+            } else {
+                background_color.setOpacity(1.0);
+            }
             break;
         case SPAttr::SHOWPAGESHADOW: // Deprecated
             this->shadow_show.readOrUnset(value);

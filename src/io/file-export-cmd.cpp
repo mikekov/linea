@@ -477,12 +477,8 @@ Inkscape::Colors::Color InkFileExportCmd::get_bgcolor(SPDocument *doc) {
             float value = CLAMP (export_background_opacity, 0.0f, 1.0f);
             bgcolor.addOpacity(value);
         }
-    } else {
-        Inkscape::XML::Node *nv = doc->getReprNamedView();
-        if (nv && nv->attribute("inkscape:pageopacity")){
-            bgcolor.addOpacity(nv->getAttributeDouble("inkscape:pageopacity", 1.0));
-        } // else it's transparent
     }
+    // Otherwise the pagecolor attribute's embedded alpha is used as-is.
     return bgcolor;
 }
 
