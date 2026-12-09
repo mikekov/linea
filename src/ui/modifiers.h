@@ -41,7 +41,7 @@ enum Triggers : Trigger {
     NODE_TOOL, BOOLEANS_TOOL, BOX3D_TOOL, CALLI_TOOL,
     DROPPER_TOOL, FLOOD_TOOL, SPIRAL_TOOL, STAR_TOOL,
     TWEAK_TOOL, GRADIENT_TOOL, MEASURE_TOOL, PENCIL_TOOL,
-    PEN_TOOL, ARC_TOOL,
+    PEN_TOOL, ARC_TOOL, GRID_TOOL,
     // Action taken to trigger this modifier, starts at
     // bit 6 so categories and triggers can be combined.
     CLICK = 32,
@@ -140,6 +140,9 @@ enum class Type {
     PEN_SWITCH_AXIS,      // Uses other axis for line {DRAG+SHIFT}
 
     PENCIL_SKETCH,        // Enables sketch mode {DRAG+ALT}
+
+    GRID_VP_CONFINE,      // Confine vanishing point movement to the horizon {DRAG+CTRL}
+    GRID_VP_MOVE_HORIZON, // Move the horizon line together with the vanishing point {DRAG+SHIFT}
 
     TWEAK_INVERT,         // Reverse the direction of the tweak {CLICK+SHIFT}
 

@@ -95,6 +95,8 @@ ModifierIdToTypeMap const &modifier_type_from_id()
         {"pen-move-prev", Type::PEN_MOVE_PREV},
         {"pen-switch-axis", Type::PEN_SWITCH_AXIS},
         {"pencil-sketch", Type::PENCIL_SKETCH},
+        {"grid-vp-confine", Type::GRID_VP_CONFINE},
+        {"grid-vp-move-horizon", Type::GRID_VP_MOVE_HORIZON},
         {"tweak-invert", Type::TWEAK_INVERT},
     };
     return static_id_to_type_map;
@@ -217,6 +219,9 @@ Modifier::Container &Modifier::_modifiers()
 
         make_modifier("pencil-sketch", _("Sketch mode"), _("Interpolate between sketched paths"), ALT, PENCIL_TOOL, DRAG),
 
+        make_modifier("grid-vp-confine", _("Confine to horizon"), _("Constrain vanishing point movement to the horizon line"), CTRL, GRID_TOOL, DRAG),
+        make_modifier("grid-vp-move-horizon", _("Move horizon"), _("Move the horizon line together with the vanishing point, keeping its angle"), SHIFT, GRID_TOOL, DRAG),
+
         make_modifier("tweak-invert", _("Invert tweak"), _("Reverse the direction of the tweak"), SHIFT, TWEAK_TOOL, CLICK),
     };
     return static_modifiers;
@@ -243,6 +248,7 @@ Modifier::CategoryNames const &Modifier::_category_names()
         {MEASURE_TOOL, _("Measure Tool")},
         {PEN_TOOL, _("Pen Tool")},
         {PENCIL_TOOL, _("Pencil Tool")},
+        {GRID_TOOL, _("Grid Tool")},
     };
     return static_category_names;
 }

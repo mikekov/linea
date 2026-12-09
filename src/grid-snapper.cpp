@@ -82,13 +82,15 @@ LineSnapper::LineList GridSnapper::_getSnapLines(Geom::Point const &p) const
         case GridType::RECTANGULAR: return get_snap_lines(p, 0);
         case GridType::AXONOMETRIC: return getSnapLinesAxonom(p);
         case GridType::MODULAR: return get_snap_lines(p, 4);
+        case GridType::PERSPECTIVE: return getSnapLinesPerspective(p);
         default: g_assert_not_reached(); return {};
     }
 }
 
-void GridSnapper::_addSnappedLine(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance,  SnapSourceType const &source, long source_num, Geom::Point const &normal_to_line, Geom::Point const &point_on_line) const
+SnappedLine &GridSnapper::_addSnappedLine(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance,  SnapSourceType const &source, long source_num, Geom::Point const &normal_to_line, Geom::Point const &point_on_line) const
 {
     isr.grid_lines.emplace_back(snapped_point, snapped_distance, source, source_num, SNAPTARGET_GRID, getSnapperTolerance(), getSnapperAlwaysSnap(source), normal_to_line, point_on_line);
+    return isr.grid_lines.back();
 }
 
 void GridSnapper::_addSnappedPoint(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, bool constrained_snap) const
@@ -262,6 +264,30 @@ LineSnapper::LineList GridSnapper::getSnapLinesAxonom(Geom::Point const &p) cons
     }
 
     return s;
+}
+
+LineSnapper::LineList GridSnapper::getSnapLinesPerspective(Geom::Point const &p) const
+{
+    auto desktop = _snapmanager->getDesktop();
+    if (!desktop || (getSnapVisibleOnly() && !_grid->isVisible())) {
+        return {};
+    }
+    auto const transform = desktop->d2w();
+    auto const inverse = transform.inverse();
+    auto const screen = p * transform;
+    auto const tolerance = std::max(8.0, getSnapperTolerance() * transform.descrim());
+    auto const bounds = Geom::Rect(screen - Geom::Point(tolerance, tolerance), screen + Geom::Point(tolerance, tolerance));
+    auto const perspective = _grid->getEffectivePerspective();
+    auto const page = getSnapVisibleOnly() ? _grid->getPageRect() : Geom::OptRect();
+    LineList result;
+    for (auto const &line : perspective.lines(bounds, transform, _grid->getMajorLineInterval(), getSnapVisibleOnly())) {
+        auto const origin = line.origin * inverse;
+        auto const direction = line.direction * inverse.withoutTranslation();
+        result.emplace_back(Geom::rot90(direction), origin, [=](Geom::Point const &point) {
+            return (!page || page->contains(point)) && line.accepts(point * transform);
+        });
+    }
+    return result;
 }
 
 } // namespace Inkscape

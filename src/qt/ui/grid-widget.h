@@ -35,6 +35,7 @@ QT_END_NAMESPACE
 
 class SPGrid;
 namespace Inkscape::XML { class Node; }
+namespace Inkscape { enum class PerspectiveGridParameter; }
 
 namespace Linea::UI {
 
@@ -75,6 +76,13 @@ private:
     Inkscape::XML::Node* repr();
 
     void connectSpin(NumberEdit* spin, const char* prop, bool unitless = false);
+
+    struct PerspectiveControl {
+        NumberEdit* widget;
+        Inkscape::PerspectiveGridParameter parameter;
+        bool linear;
+    };
+    std::vector<PerspectiveControl> _perspectiveControls;
 
     SPGrid* _grid = nullptr;
 

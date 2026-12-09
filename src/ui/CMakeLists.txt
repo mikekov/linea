@@ -48,6 +48,7 @@ target_sources(linea_base PRIVATE
 	tools/flood-tool.cpp
 	tools/freehand-base.cpp
 	tools/gradient-tool.cpp
+	tools/grid-tool.cpp
 	tools/lpe-tool.cpp
 	tools/measure-tool.cpp
 	tools/mesh-tool.cpp
@@ -175,6 +176,7 @@ target_sources(linea_base PRIVATE
 	tools/flood-tool.h
 	tools/freehand-base.h
 	tools/gradient-tool.h
+	tools/grid-tool.h
 	tools/lpe-tool.h
 	tools/measure-tool.h
 	tools/mesh-tool.h

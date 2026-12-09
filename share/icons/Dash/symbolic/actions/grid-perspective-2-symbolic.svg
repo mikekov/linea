@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" version="2.0" id="svg291" sodipodi:docname="grid-perspective-2-symbolic.svg" inkscape:export-batch-name="" inkscape:export-batch-path="/Users/hperticarati/Desktop" inkscape:version="1.5-dev-linea (e170db3, 2026-12-08)" standalone="no" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <style id="style219">.Inter { font-family: 'Inter', sans-serif; }
+.bbox { fill: none; fill-opacity: 0; opacity: 0; stroke: none; }
+.error {  }
+.success { fill: url(#linearGradient953); }
+.warning { fill: url(#linearGradient3); }
+</style>
+  <sodipodi:namedview id="namedview291" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.25" inkscape:showpageshadow="false" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="false" inkscape:deskcolor="#000000" showgrid="true" inkscape:zoom="20.11968136" inkscape:cx="19.01123548" inkscape:cy="4.075611266" inkscape:window-width="1512" inkscape:window-height="916" inkscape:window-maximized="0" inkscape:current-layer="Dialos" labelstyle="below" showguides="true" inkscape:clip-to-page="false" inkscape:recent-colors="#000000;#f73664">
+    <inkscape:grid type="xygrid" id="grid302" units="px" originx="-1575.999" originy="-1892" spacingx="1" spacingy="1" empcolor="#919191" empopacity="0.10196078" color="#919191" opacity="0.05" empspacing="4" enabled="true" visible="false" />
+    <inkscape:grid type="xygrid" id="grid389" units="px" originx="-1575.499" originy="-1891.5" spacingx="1" spacingy="1" empcolor="#c0c0c0" empopacity="0.17012266" color="#0099e5" opacity="0.00499998" empspacing="0" enabled="true" visible="false" dotted="true" snapvisiblegridlinesonly="false" />
+  </sodipodi:namedview>
+  <defs id="defs291">
+    <linearGradient id="swatch313" inkscape:swatch="solid" inkscape:label="dark-grey" gradientTransform="translate(-1345.3414,267.61969)">
+      <stop style="stop-color:#353841;stop-opacity:1;" offset="0" id="stop313" />
+    </linearGradient>
+    <linearGradient id="swatch387" inkscape:swatch="solid" inkscape:label="white" gradientTransform="matrix(1.2173562,0,0,1.3893574,-3317.4132,1744.6209)">
+      <stop style="stop-color:#ffffff;stop-opacity:1;" offset="0" id="stop387" />
+    </linearGradient>
+    <linearGradient id="swatch5" inkscape:swatch="solid" inkscape:label="success" gradientTransform="translate(5123.2617,290.90662)">
+      <stop style="stop-color:#04c8a5;stop-opacity:1;" offset="0" id="stop5" />
+    </linearGradient>
+    <linearGradient id="swatch6" inkscape:swatch="solid" inkscape:label="warning" gradientTransform="translate(5106,656.85076)">
+      <stop style="stop-color:#0a8bff;stop-opacity:1;" offset="0" id="stop6" />
+    </linearGradient>
+    <linearGradient id="swatch7" inkscape:swatch="solid" inkscape:label="error" gradientTransform="matrix(0.85714286,0,0,0.85714184,4681.8571,1175.7304)">
+      <stop style="stop-color:#f73664;stop-opacity:1;" offset="0" id="stop7" />
+    </linearGradient>
+    <linearGradient id="swatch127" inkscape:swatch="solid" inkscape:label="black" gradientTransform="matrix(0.01804371,0,0,0.04718476,-706.42367,5445.3248)">
+      <stop style="stop-color:#000000;stop-opacity:1;" offset="0" id="stop128" />
+    </linearGradient>
+  </defs>
+  <g inkscape:groupmode="layer" id="Dialos" inkscape:label="Icons - Dialogs" inkscape:highlight-color="#309184" style="display:inline" transform="translate(-1575.999,-1892)">
+    <rect style="display:inline" id="rect5795" width="16" height="16" x="1575.999" y="1892" inkscape:label="bbox" inkscape:tile-x0="3512" inkscape:tile-y0="308" class="bbox " />
+    <circle style="fill:#f73664;fill-opacity:1" id="path2" cx="1577.499" cy="1899.5" r="1.2578026" />
+    <rect style="opacity:1;fill:#000000" id="rect2" width="9" height="1" x="1579.499" y="1899" />
+    <circle style="fill:#f73664;fill-opacity:1" id="circle1" cx="1590.499" cy="1899.5" r="1.2578026" />
+    <path id="rect4" style="opacity:0.4;fill:#000000" d="M 421.7162159 2428.536744 L 420.8496095 2429.03775 L 423.1656567 2433.049676 L 418.5332032 2433.049884 L 418.5326222 2434.05089 L 423.7443111 2434.051324 L 426.3505312 2438.564562 L 427.2171377 2438.063555 L 424.9010904 2434.051629 L 429.5335439 2434.051422 L 429.534125 2433.050416 L 424.3224361 2433.049982 L 421.7162159 2428.536744 z " transform="rotate(-30)" />
+    <path id="rect6" style="opacity:0.4;fill:#000000" d="M 417.7162159 2435.464947 L 416.8496095 2435.965954 L 419.1656567 2439.97788 L 414.5332032 2439.978087 L 414.5326222 2440.979093 L 419.7443111 2440.979527 L 422.3505312 2445.492765 L 423.2171377 2444.991759 L 420.9010904 2440.979833 L 425.5335439 2440.979625 L 425.534125 2439.978619 L 420.3224361 2439.978185 L 417.7162159 2435.464947 z " transform="rotate(-30)" />
+  </g>
+  <style id="style219-9">
+.bbox { 
+    fill:none;
+    fill-opacity:0;
+    opacity:0;
+    stroke:none;
+}
+.error { fill: url(#linearGradient885); }
+.success { fill: url(#linearGradient953); }
+.warning { fill: url(#linearGradient3); }
+</style>
+</svg>

@@ -14,11 +14,7 @@
 
 #include "grid-widget.h"
 
-#include "ui_grid-options.h"
-#include "ui_grid-widget.h"
-
-#include <cmath>
-#include <glibmm/i18n.h>
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFrame>
@@ -27,22 +23,27 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
-#include <QToolButton>
 #include <QSignalBlocker>
 #include <QTimer>
+#include <QToolButton>
 #include <QWidgetAction>
+#include <array>
+#include <cmath>
+#include <glibmm/i18n.h>
 
 #include "alignment-selector.h"
 #include "color-button.h"
-#include "number-edit.h"
-#include "popup-menu.h"
-#include "unit-tracker.h"
-
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
+#include "grid-chemistry.h"
+#include "number-edit.h"
 #include "object/sp-grid.h"
-#include "util/expression-evaluator.h"
+#include "popup-menu.h"
+#include "ui_grid-options.h"
+#include "ui_grid-widget.h"
+#include "unit-tracker.h"
 #include "util-string/context-string.h"
+#include "util/expression-evaluator.h"
 #include "util/units.h"
 #include "widget-utils.h"
 #include "xml/node.h"
@@ -62,7 +63,8 @@ struct GridTypeInfo {
 const GridTypeInfo grid_types[] = {
     {NC_("Grid", "Rectangular"), GridType::RECTANGULAR, "grid-rectangular"},
     {NC_("Grid", "Axonometric"), GridType::AXONOMETRIC, "grid-axonometric"},
-    {NC_("Grid", "Modular"),     GridType::MODULAR,     "grid-modular"},
+    {NC_("Grid", "Modular"), GridType::MODULAR, "grid-modular"},
+    {NC_("Grid", "Perspective"), GridType::PERSPECTIVE, "grid-perspective"},
 };
 
 } // namespace
@@ -74,8 +76,7 @@ Inkscape::XML::Node* GridWidget::repr() {
 GridWidget::GridWidget(SPGrid* grid, QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::GridWidget>())
-    , _grid(grid)
-{
+    , _grid(grid) {
     _ui->setupUi(this);
 
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -100,16 +101,42 @@ void GridWidget::connectSpin(NumberEdit* spin, const char* prop, bool unitless) 
             }
         }
         repr()->setAttributeCssDouble(prop, value_in_px);
-        Inkscape::DocumentUndo::done(_grid->document,
-            RC_("Undo", "Change grid dimensions"), "");
+        Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
     });
 }
 
 void GridWidget::setupWidgets() {
     // Populate grid type combo
-    for (auto const& gt : grid_types) {
+    for (const auto& gt : grid_types) {
         _ui->gridTypeCombo->addItem(QIcon(":/icons/" + QString(gt.icon)),
-                                    QString::fromUtf8(g_dpgettext2(nullptr, "Grid", gt.label)));
+                                    QString::fromUtf8(g_dpgettext2(nullptr, "Grid", gt.label)),
+                                    static_cast<int>(gt.type));
+    }
+
+    const auto perspectiveButtons = std::array{_ui->onePointButton, _ui->twoPointButton, _ui->threePointButton};
+    for (int index = 0; index < static_cast<int>(perspectiveButtons.size()); ++index) {
+        _ui->perspectiveModeGroup->setId(perspectiveButtons[index], index + 1);
+    }
+    using Parameter = Inkscape::PerspectiveGridParameter;
+    _perspectiveControls = {
+        {_ui->vp1X, Parameter::VP1_X, true},
+        {_ui->vp1Y, Parameter::VP1_Y, true},
+        {_ui->vp2X, Parameter::VP2_X, true},
+        {_ui->vp2Y, Parameter::VP2_Y, true},
+        {_ui->vp3X, Parameter::VP3_X, true},
+        {_ui->vp3Y, Parameter::VP3_Y, true},
+        {_ui->horizonAngle, Parameter::HORIZON_ANGLE, false},
+        {_ui->angularDivisions, Parameter::ANGULAR_DIVISIONS, false},
+    };
+    for (const auto& control : _perspectiveControls) {
+        if (control.linear) {
+            control.widget->setRange(-1e12, 1e12);
+            control.widget->setDecimals(6);
+        }
+        // control.widget->setSingleStep(1);
+    }
+    for (auto label : _ui->perspectiveSettings->findChildren<QLabel*>(QString(), Qt::FindDirectChildrenOnly)) {
+        label->setProperty("class", "panel-label");
     }
 
     // --- Unit picker: push button that pops up a menu of units ---
@@ -122,9 +149,8 @@ void GridWidget::setupWidgets() {
     _optionsUi = std::make_unique<Ui::GridOptionsForm>();
     _optionsUi->setupUi(optContent);
     _optionsPopup->setContent(optContent);
-    connect(_ui->optionsButton, &QToolButton::clicked, this, [this]() {
-        _optionsPopup->showBelowWidget(_ui->optionsButton);
-    });
+    connect(_ui->optionsButton, &QToolButton::clicked, this,
+            [this]() { _optionsPopup->showBelowWidget(_ui->optionsButton); });
 
     // --- Angle popup menu (aspect ratio entry) ---
     auto angleMenu = new QMenu(this);
@@ -155,12 +181,10 @@ void GridWidget::setupWidgets() {
                 _ui->angleX->setValue(ang);
                 _ui->angleZ->setValue(ang);
                 if (_grid->document) {
-                    Inkscape::DocumentUndo::done(_grid->document,
-                        RC_("Undo", "Change grid dimensions"), "");
+                    Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
                 }
             }
-        }
-        catch (Inkscape::Util::EvaluatorException&) {
+        } catch (Inkscape::Util::EvaluatorException&) {
             // Ignore invalid expressions
             printf("Axonometrix grid angles: Invalid expression\n");
         }
@@ -173,9 +197,8 @@ void GridWidget::setupWidgets() {
         if (az == ax) {
             auto ratio = std::tan(Geom::rad_from_deg(ax));
             if (ratio > 0) {
-                _aspectRatioEntry->setText(ratio > 1.0
-                    ? QString("1 : %1").arg(ratio)
-                    : QString("%1 : 1").arg(1.0 / ratio));
+                _aspectRatioEntry->setText(ratio > 1.0 ? QString("1 : %1").arg(ratio)
+                                                       : QString("%1 : 1").arg(1.0 / ratio));
             }
         }
     });
@@ -193,31 +216,65 @@ void GridWidget::setupWidgets() {
 
     // --- Collect subordinate widgets ---
     _subordinateWidgets = {
-        _ui->originX, _ui->originY,
-        _ui->spacingX, _ui->spacingY,
-        _ui->gapX, _ui->gapY,
-        _ui->marginX, _ui->marginY,
-        _ui->angleX, _ui->angleZ,
+        _ui->originX,
+        _ui->originY,
+        _ui->spacingX,
+        _ui->spacingY,
+        _ui->gapX,
+        _ui->gapY,
+        _ui->marginX,
+        _ui->marginY,
+        _ui->angleX,
+        _ui->angleZ,
         _ui->noOfLines,
-        _ui->originLabel, _ui->spacingLabel, _ui->gapLabel,
-        _ui->marginLabel, _ui->angleLabel, _ui->noOfLinesLabel,
-        _ui->typeLabel, _ui->colorLabel,
+        _ui->originLabel,
+        _ui->spacingLabel,
+        _ui->gapLabel,
+        _ui->marginLabel,
+        _ui->angleLabel,
+        _ui->noOfLinesLabel,
+        _ui->typeLabel,
+        _ui->colorLabel,
         _ui->gridTypeCombo,
-        _ui->visibleToggle, _ui->colorButton, _ui->optionsButton,
-        _ui->alignButton, _ui->anglePopupButton, _ui->unitButton,
-        _optionsUi->snapVisibleCheck, _optionsUi->dottedCheck, _optionsUi->clipToPageCheck, _optionsUi->behindDrawingCheck, _optionsUi->angleYVerticalCheck,
+        _ui->visibleToggle,
+        _ui->colorButton,
+        _ui->optionsButton,
+        _ui->alignButton,
+        _ui->anglePopupButton,
+        _ui->unitButton,
+        _optionsUi->snapVisibleCheck,
+        _optionsUi->dottedCheck,
+        _optionsUi->clipToPageCheck,
+        _optionsUi->behindDrawingCheck,
+        _optionsUi->angleYVerticalCheck,
         _alignmentSelector,
+        _ui->perspectiveSettings,
     };
 }
 
 void GridWidget::connectSignals() {
     // Grid type dropdown
-    connect(_ui->gridTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](int index) {
-        if (_update.pending() || index < 0 || index >= 3) return;
-        _grid->setType(grid_types[index].type);
+    connect(_ui->gridTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (_update.pending() || !_grid || index < 0 || index >= _ui->gridTypeCombo->count()) return;
+        Inkscape::change_grid_type(_grid, static_cast<GridType>(_ui->gridTypeCombo->itemData(index).toInt()));
         update();
     });
+
+    connect(_ui->perspectiveModeGroup, &QButtonGroup::idClicked, this, [this](int points) {
+        if (_update.pending() || !_grid) return;
+        Inkscape::change_perspective_grid_parameter(_grid, Inkscape::PerspectiveGridParameter::POINTS, points);
+        update();
+    });
+    for (const auto& control : _perspectiveControls) {
+        connect(control.widget, &NumberEdit::valueChanged, this, [this, control](double value) {
+            if (_update.pending() || !_grid) return;
+            auto unit = _tracker->getActiveUnit();
+            if (control.linear && unit) {
+                value = Quantity::convert(value, unit, "px");
+            }
+            Inkscape::change_perspective_grid_parameter(_grid, control.parameter, value);
+        });
+    }
 
     // Delete button — defer deletion so that the resource-changed signal
     // (which rebuilds the panel) doesn't destroy us mid-handler.
@@ -241,8 +298,7 @@ void GridWidget::connectSignals() {
         repr()->setAttributeBoolean("enabled", enabled);
         updateSubordinateWidgets(enabled);
         if (_grid && _grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document,
-                RC_("Undo", "Change grid enabled state"), "");
+            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid enabled state"), "");
         }
     });
 
@@ -252,8 +308,7 @@ void GridWidget::connectSignals() {
 
         repr()->setAttributeBoolean("visible", visible);
         if (_grid && _grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document,
-                RC_("Undo", "Change grid visibility"), "");
+            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid visibility"), "");
         }
     });
 
@@ -284,15 +339,13 @@ void GridWidget::connectSignals() {
         repr()->setAttributeCssDouble("opacity", colorWithOpacity.getOpacity());
 
         if (_grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document,
-                RC_("Undo", "Change grid color"), "");
+            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid color"), "");
         }
         update();
     });
 
     // Options checkboxes
-    auto connectCheck = [this](QCheckBox* check, const char* attr,
-                               Inkscape::Util::Internal::ContextString undoLabel) {
+    auto connectCheck = [this](QCheckBox* check, const char* attr, Inkscape::Util::Internal::ContextString undoLabel) {
         connect(check, &QCheckBox::toggled, this, [this, attr, undoLabel](bool active) {
             if (_update.pending()) return;
             repr()->setAttributeBoolean(attr, active);
@@ -302,11 +355,11 @@ void GridWidget::connectSignals() {
         });
     };
 
-    connectCheck(_optionsUi->snapVisibleCheck,    "snapvisiblegridlinesonly", RC_("Undo", "Change grid snap settings"));
-    connectCheck(_optionsUi->dottedCheck,         "dotted",                   RC_("Undo", "Change grid dotted setting"));
-    connectCheck(_optionsUi->clipToPageCheck,     "cliptopage",               RC_("Undo", "Change grid clip-to-page setting"));
-    connectCheck(_optionsUi->behindDrawingCheck,  "behinddrawing",            RC_("Undo", "Change grid z-order"));
-    connectCheck(_optionsUi->angleYVerticalCheck, "angleyvertical",           RC_("Undo", "Change grid Y-axis mode"));
+    connectCheck(_optionsUi->snapVisibleCheck, "snapvisiblegridlinesonly", RC_("Undo", "Change grid snap settings"));
+    connectCheck(_optionsUi->dottedCheck, "dotted", RC_("Undo", "Change grid dotted setting"));
+    connectCheck(_optionsUi->clipToPageCheck, "cliptopage", RC_("Undo", "Change grid clip-to-page setting"));
+    connectCheck(_optionsUi->behindDrawingCheck, "behinddrawing", RC_("Undo", "Change grid z-order"));
+    connectCheck(_optionsUi->angleYVerticalCheck, "angleyvertical", RC_("Undo", "Change grid Y-axis mode"));
 
     connect(_optionsUi->swapAxesButton, &QToolButton::clicked, this, [this]() {
         _optionsPopup->hide();
@@ -331,15 +384,13 @@ void GridWidget::connectSignals() {
         _grid->setSpacing(Geom::Point(diag_size, diag_size));
 
         if (_grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document,
-                RC_("Undo", "Swap grid axes"), "");
+            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Swap grid axes"), "");
         }
         update();
     });
 
     // Alignment selector
-    connect(_alignmentSelector, &AlignmentSelector::alignmentClicked,
-            this, [this](int align) {
+    connect(_alignmentSelector, &AlignmentSelector::alignmentClicked, this, [this](int align) {
         if (_update.pending() || !_grid) return;
 
         auto dimensions = _grid->document->getDimensions();
@@ -360,8 +411,11 @@ void GridWidget::connectSignals() {
         }
         updateSpinUnits();
     });
-    _tracker->setActiveUnitByAbbr("px");
-    updateSpinUnits();
+    {
+        auto block = _update.block();
+        _tracker->setActiveUnit(_grid->getUnit());
+        updateSpinUnits();
+    }
 
     watchGrid();
 }
@@ -395,14 +449,50 @@ void GridWidget::update() {
     // is blocked by _update above, so updateSpinUnits() won't run otherwise.
     updateSpinUnits();
 
-    const auto modular     = _grid->getType() == GridType::MODULAR;
+    const auto modular = _grid->getType() == GridType::MODULAR;
     const auto axonometric = _grid->getType() == GridType::AXONOMETRIC;
     const auto rectangular = _grid->getType() == GridType::RECTANGULAR;
+    const auto perspective = _grid->getType() == GridType::PERSPECTIVE;
+    const auto points = _grid->getPerspective().points;
+    _ui->perspectiveSettings->setVisible(perspective);
+    const auto move_next_to = [](QGridLayout* layout, QWidget* anchor, QWidget* widget) {
+        const int index = layout->indexOf(anchor);
+        if (index < 0) return;
+        int row, column, row_span, column_span;
+        layout->getItemPosition(index, &row, &column, &row_span, &column_span);
+        layout->addWidget(widget, row, column + column_span);
+    };
+    move_next_to(perspective ? _ui->perspectiveLayout : _ui->mainGrid, perspective ? _ui->vp1Y : _ui->spacingY,
+                 _ui->unitButton);
+    const auto set_colspan = [](QGridLayout* layout, QWidget* widget, int colspan) {
+        const int index = layout->indexOf(widget);
+        if (index < 0) return;
+        int row, column, row_span, column_span;
+        layout->getItemPosition(index, &row, &column, &row_span, &column_span);
+        layout->addWidget(widget, row, column, row_span, colspan);
+    };
+    _ui->perspectiveModeGroup->button(points)->setChecked(true);
+    for (const auto& control : _perspectiveControls) {
+        const auto value = _grid->getPerspectiveParameter(control.parameter);
+        if (control.linear) {
+            setSpinValue(control.widget, value);
+        } else {
+            control.widget->setValue(value);
+        }
+    }
+    for (auto widget : std::initializer_list<QWidget*>{_ui->vp2Label, _ui->vp2X, _ui->vp2Y}) {
+        widget->setVisible(points >= 2);
+    }
+    for (auto widget : std::initializer_list<QWidget*>{_ui->vp3Label, _ui->vp3X, _ui->vp3Y}) {
+        widget->setVisible(points == 3);
+    }
+    _ui->horizonAngleLabel->setVisible(points == 1);
+    _ui->horizonAngle->setVisible(points == 1);
 
     // Grid type dropdown
     {
         QSignalBlocker blocker(_ui->gridTypeCombo);
-        _ui->gridTypeCombo->setCurrentIndex(static_cast<int>(_grid->getType()));
+        _ui->gridTypeCombo->setCurrentIndex(_ui->gridTypeCombo->findData(static_cast<int>(_grid->getType())));
     }
 
     // Origin (getOrigin returns px; setSpinValue converts px → display unit)
@@ -416,15 +506,16 @@ void GridWidget::update() {
     setSpinValue(_ui->spacingY, spacing[Geom::Y]);
 
     // Spacing label depends on grid type
-    _ui->spacingLabel->setText(QString::fromUtf8(modular ? _("Block size") : _("Spacing")));
-    _ui->spacingX->setLabel(modular ? "W" : "X");
-    _ui->spacingX->setToolTip(QString::fromUtf8(modular
-        ? _("Width of grid modules")
-        : _("Distance between vertical grid lines")));
+    _ui->spacingLabel->setText(QString::fromUtf8(perspective ? _("Parallel spacing")
+                                                 : modular   ? _("Block size")
+                                                             : _("Spacing")));
+    _ui->spacingX->setLabel(perspective ? "" : modular ? "W" : "X");
+    _ui->spacingX->setToolTip(QString::fromUtf8(perspective ? _("Distance between parallel reference lines")
+                                                : modular   ? _("Width of grid modules")
+                                                            : _("Distance between vertical grid lines")));
     _ui->spacingY->setLabel(modular ? "H" : "Y");
-    _ui->spacingY->setToolTip(QString::fromUtf8(modular
-        ? _("Height of grid modules")
-        : _("Distance between horizontal grid lines")));
+    _ui->spacingY->setToolTip(
+        QString::fromUtf8(modular ? _("Height of grid modules") : _("Distance between horizontal grid lines")));
 
     // Visibility based on grid type
     _ui->angleX->setVisible(axonometric);
@@ -450,7 +541,7 @@ void GridWidget::update() {
     _ui->marginLabel->setVisible(modular);
 
     if (modular) {
-        auto gap    = _grid->get_gap();
+        auto gap = _grid->get_gap();
         auto margin = _grid->get_margin();
         setSpinValue(_ui->gapX, gap.x());
         setSpinValue(_ui->gapY, gap.y());
@@ -462,10 +553,10 @@ void GridWidget::update() {
             auto current_unit = _tracker->getActiveUnit();
             return current_unit ? Quantity::convert(v_px, "px", current_unit) : v_px;
         };
-        _ui->gapX->setRange(to_display(-spacing.x()/2.0), 1000000);
-        _ui->gapY->setRange(to_display(-spacing.y()/2.0), 1000000);
-        _ui->marginX->setRange(to_display(-spacing.x()/2.0), to_display(gap.x()/2.0));
-        _ui->marginY->setRange(to_display(-spacing.y()/2.0), to_display(gap.y()/2.0));
+        _ui->gapX->setRange(to_display(-spacing.x() / 2.0), 1000000);
+        _ui->gapY->setRange(to_display(-spacing.y() / 2.0), 1000000);
+        _ui->marginX->setRange(to_display(-spacing.x() / 2.0), to_display(gap.x() / 2.0));
+        _ui->marginY->setRange(to_display(-spacing.y() / 2.0), to_display(gap.y() / 2.0));
     }
 
     // Color button — update swatch
@@ -505,7 +596,14 @@ void GridWidget::update() {
     _optionsUi->dottedCheck->setVisible(rectangular);
 
     // Spacing X hidden for axonometric
-    _ui->spacingX->setVisible(!axonometric);
+    _ui->spacingLabel->setVisible(!perspective || points < 3);
+    _ui->spacingX->setVisible(!axonometric && (!perspective || points < 3));
+    _ui->spacingY->setVisible(!perspective);
+    set_colspan(_ui->mainGrid, _ui->spacingX, perspective ? 2 : 1);
+    for (auto widget :
+         std::initializer_list<QWidget*>{_ui->originLabel, _ui->originX, _ui->originY, _ui->alignButton}) {
+        widget->setVisible(!perspective);
+    }
 
     updateSubordinateWidgets(_grid->isEnabled());
 
@@ -534,6 +632,11 @@ void GridWidget::updateSpinUnits() {
     _ui->marginY->setSuffix(abbr);
     _ui->originX->setSuffix(abbr);
     _ui->originY->setSuffix(abbr);
+    for (const auto& control : _perspectiveControls) {
+        if (control.linear) {
+            control.widget->setSuffix(abbr);
+        }
+    }
 }
 
 void GridWidget::setSpinValue(NumberEdit* spin, double value_px) {

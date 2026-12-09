@@ -138,6 +138,9 @@ Inkscape::SnappedPoint Inkscape::SnappedLine::intersect(SnappedLine const &line)
 
     if (inters) {
         Geom::Point inters_pt = getLine().pointAt((*inters).ta);
+        if ((validity && !validity(inters_pt)) || (line.validity && !line.validity(inters_pt))) {
+            return SnappedPoint();
+        }
         /* If a snapper has been told to "always snap", then this one should be preferred
          * over the other, if that other one has not been told so. (The preferred snapper
          * will be labelled "primary" below)

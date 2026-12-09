@@ -39,6 +39,7 @@ x remember shadow filter settings in prefs
 - drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
 - share the same color picker type between fill and stroke?
 - pixel preview in outline mode makes no sense
+- while Pages node is selected make main toolbar show "Editing pages"
 
 ## Missing features
 

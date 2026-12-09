@@ -52,6 +52,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="tool-zoom"                     keys="Z" />
   <bind action="tool-measure"                  keys="M" />
   <bind action="tool-pages"                    keys="" />
+  <bind action="tool-grid"                     keys="" />
 
   <bind action="document-new"                  keys="Cmd+N" />
   <bind action="document-open"                 keys="Cmd+O" />

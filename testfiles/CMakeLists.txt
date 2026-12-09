@@ -100,6 +100,7 @@ set(TEST_SOURCES
     path/path-boolop-test
     path/path-outline-test
     path-reverse-lpe-test
+    perspective-grid-test
     preferences-test
     rebase-hrefs-test
     stream-test

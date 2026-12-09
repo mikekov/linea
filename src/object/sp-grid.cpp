@@ -33,7 +33,9 @@
 #include "snapper.h"
 #include "sp-namedview.h"
 #include "sp-page.h"
+#include "svg/stringstream.h"
 #include "svg/svg-length.h"
+#include "util/numeric/converters.h"
 #include "util/units.h"
 
 using Inkscape::Util::UnitTable;
@@ -58,7 +60,9 @@ SPGrid::SPGrid()
 
 void SPGrid::create_new(SPDocument* document, Inkscape::XML::Node* parent, GridType type) {
     auto new_node = document->getReprDoc()->createElement("inkscape:grid");
-    if (type == GridType::AXONOMETRIC) {
+    if (type == GridType::PERSPECTIVE) {
+        new_node->setAttribute("type", "perspective");
+    } else if (type == GridType::AXONOMETRIC) {
         new_node->setAttribute("type", "axonomgrid");
     } else if (type == GridType::MODULAR) {
         new_node->setAttribute("type", "modular");
@@ -90,6 +94,10 @@ void SPGrid::build(SPDocument* doc, Inkscape::XML::Node* repr) {
     readAttr(SPAttr::ANGLE_X);
     readAttr(SPAttr::ANGLE_Z);
     readAttr(SPAttr::ANGLE_Y_VERTICAL);
+    for (auto key : {SPAttr::PERSPECTIVE_POINTS, SPAttr::PERSPECTIVE_VPS, SPAttr::PERSPECTIVE_ANGLE,
+                     SPAttr::PERSPECTIVE_DENSITY, SPAttr::PERSPECTIVE_RADIUS}) {
+        readAttr(key);
+    }
     readAttr(SPAttr::GAP_X);
     readAttr(SPAttr::GAP_Y);
     readAttr(SPAttr::MARGIN_X);
@@ -134,6 +142,8 @@ static std::optional<GridType> readGridType(const char* value) {
         return GridType::AXONOMETRIC;
     } else if (!std::strcmp(value, "modular")) {
         return GridType::MODULAR;
+    } else if (!std::strcmp(value, "perspective")) {
+        return GridType::PERSPECTIVE;
     } else {
         return {};
     }
@@ -148,6 +158,39 @@ void SPGrid::set(SPAttr key, const gchar* value) {
                 _recreateViews();
                 requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
+            break;
+        }
+        case SPAttr::PERSPECTIVE_POINTS:
+        case SPAttr::PERSPECTIVE_VPS:
+        case SPAttr::PERSPECTIVE_ANGLE:
+        case SPAttr::PERSPECTIVE_DENSITY:
+        case SPAttr::PERSPECTIVE_RADIUS: {
+            const auto defaults = Inkscape::PerspectiveGrid();
+            char* end = nullptr;
+            auto number = value ? g_ascii_strtod(value, &end) : Geom::infinity();
+            const auto finite = std::isfinite(number) && end != value && end && *end == '\0';
+            if (key == SPAttr::PERSPECTIVE_VPS) {
+                const auto coordinates = Inkscape::Util::read_vector(value ? value : "");
+                _perspective.vanishing_points = defaults.vanishing_points;
+                if (coordinates.size() == 6 && std::all_of(coordinates.begin(), coordinates.end(), [](double v) {
+                        return std::isfinite(v) && std::abs(v) <= 1e9;
+                    })) {
+                    for (int index = 0; index < 3; ++index) {
+                        _perspective.vanishing_points[index] =
+                            Geom::Point(coordinates[2 * index], coordinates[2 * index + 1]);
+                    }
+                }
+            } else if (key == SPAttr::PERSPECTIVE_POINTS) {
+                _perspective.points = finite ? static_cast<int>(std::clamp(number, 1.0, 3.0)) : defaults.points;
+            } else if (key == SPAttr::PERSPECTIVE_ANGLE) {
+                _perspective.angle = finite ? Geom::rad_from_deg(std::fmod(number, 360.0)) : defaults.angle;
+            } else if (key == SPAttr::PERSPECTIVE_DENSITY) {
+                _perspective.angular_divisions =
+                    finite ? std::clamp(static_cast<int>(std::round(number)), 4, 180) : defaults.angular_divisions;
+            } else {
+                _perspective.radius = finite ? std::clamp(number, 4.0, 200.0) : defaults.radius;
+            }
+            requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
         case SPAttr::UNITS: {
@@ -337,7 +380,11 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
 
         fix_double(SPAttr::ORIGINX, default_origin[Geom::X]);
         fix_double(SPAttr::ORIGINY, default_origin[Geom::Y]);
-        fix_double(SPAttr::SPACINGY, default_spacing[Geom::Y]);
+        const auto perspective = _grid_type == GridType::PERSPECTIVE;
+        fix_double(SPAttr::SPACINGY, perspective ? 40.0 : default_spacing[Geom::Y]);
+        if (perspective) {
+            fix_double(SPAttr::SPACINGX, 40.0);
+        }
 
         GridType type = readGridType(repr->attribute("type")).value_or(GridType::RECTANGULAR);
         switch (type) {
@@ -387,6 +434,9 @@ void SPGrid::setPrefValues() {
         case GridType::MODULAR:
             prefix = "/options/grids/modular";
             break;
+        case GridType::PERSPECTIVE:
+            prefix = "/options/grids/perspective";
+            break;
         default:
             g_assert_not_reached();
             break;
@@ -412,7 +462,10 @@ void SPGrid::setPrefValues() {
                           Quantity::convert(prefs->getDouble(prefix + "/origin_y"), _display_unit, "px")) *
               scale);
 
-    auto default_spacing = modular ? 100.0 : 1.0;
+    auto default_spacing = modular ? 100.0 : _grid_type == GridType::PERSPECTIVE ? 40.0 : 1.0;
+    if (_grid_type == GridType::PERSPECTIVE) {
+        setPerspective(Inkscape::PerspectiveGrid());
+    }
     setSpacing(
         Geom::Point(Quantity::convert(prefs->getDouble(prefix + "/spacing_x", default_spacing), _display_unit, "px"),
                     Quantity::convert(prefs->getDouble(prefix + "/spacing_y", default_spacing), _display_unit, "px")) *
@@ -421,7 +474,9 @@ void SPGrid::setPrefValues() {
     setMajorColor(
         prefs->getColor(prefix + "/empcolor", /*modular ? "#0047cb4d" :*/ GRID_DEFAULT_MAJOR_COLOR.toString()));
     setMinorColor(prefs->getColor(prefix + "/color", /*modular ? "#0047cb26" :*/ GRID_DEFAULT_MINOR_COLOR.toString()));
-    setMajorLineInterval(prefs->getInt(prefix + "/empspacing"));
+    setMajorLineInterval(prefs->getInt(prefix + "/empspacing", _grid_type == GridType::PERSPECTIVE ? 5 : 0));
+
+    setBehindDrawing(prefs->getBool(prefix + "/behinddrawing", _grid_type != GridType::PERSPECTIVE));
 
     // these prefs are bound specifically to one type of grid
     if (_grid_type == GridType::AXONOMETRIC) {
@@ -462,6 +517,8 @@ static CanvasItemPtr<Inkscape::CanvasItemGrid> create_view(GridType grid_type, I
         case GridType::MODULAR:
             return make_canvasitem<Inkscape::CanvasItemGridTiles>(canvasgrids);
             break;
+        case GridType::PERSPECTIVE:
+            return make_canvasitem<Inkscape::CanvasItemGridPerspective>(canvasgrids);
         default:
             g_assert_not_reached();
             return {};
@@ -506,10 +563,7 @@ void SPGrid::modified(unsigned int flags) {
     }
 }
 
-// tell canvas to redraw grid
-void SPGrid::update(SPCtx* ctx, unsigned int flags) {
-    auto [origin, spacing] = getEffectiveOriginAndSpacing();
-
+Geom::OptRect SPGrid::getPageRect() const {
     // Build the page rect from the union of all real pages, falling back to the
     // document preferred bounds when no pages are managed by the PageManager.
     Geom::OptRect page_rect;
@@ -528,6 +582,13 @@ void SPGrid::update(SPCtx* ctx, unsigned int flags) {
         }
     }
 
+    return page_rect;
+}
+
+// tell canvas to redraw grid
+void SPGrid::update(SPCtx* ctx, unsigned int flags) {
+    auto [origin, spacing] = getEffectiveOriginAndSpacing();
+    const auto page_rect = getPageRect();
     for (auto& view : views) {
         view->set_visible(_visible && _enabled);
         if (_enabled) {
@@ -538,6 +599,10 @@ void SPGrid::update(SPCtx* ctx, unsigned int flags) {
             view->set_dotted(_dotted);
             view->set_major_line_interval(_major_line_interval);
             view->set_page_rect(page_rect);
+
+            if (auto perspective = dynamic_cast<Inkscape::CanvasItemGridPerspective*>(view.get())) {
+                perspective->set_perspective(getEffectivePerspective());
+            }
 
             if (auto axonom = dynamic_cast<Inkscape::CanvasItemGridAxonom*>(view.get())) {
                 axonom->set_angle_x(_angle_x.computed);
@@ -593,6 +658,51 @@ void SPGrid::hide(const SPDesktop* desktop) {
 void SPGrid::scale(const Geom::Scale& scale) {
     setOrigin(getOrigin() * scale);
     setSpacing(getSpacing() * scale);
+    if (_grid_type == GridType::PERSPECTIVE) {
+        setPerspective(_perspective.transformed(scale));
+    }
+}
+
+Inkscape::PerspectiveGrid SPGrid::getEffectivePerspective() const {
+    Inkscape::PerspectiveGrid perspective;
+    const auto transform = document->getDocumentScale() * document->getPageManager().getSelectedPageOriginAffine();
+    static_cast<Inkscape::PerspectiveGridDefinition&>(perspective) = _perspective.transformed(transform);
+    const auto [origin, spacing] = getEffectiveOriginAndSpacing();
+    perspective.origin = origin;
+    perspective.spacing = spacing.x() > 0 ? spacing.x() : 40;
+    return perspective;
+}
+
+void SPGrid::setPerspective(const Inkscape::PerspectiveGridDefinition& perspective) {
+    auto repr = getRepr();
+    Inkscape::SVGOStringStream coordinates;
+    for (const auto& point : perspective.vanishing_points) {
+        coordinates << point.x() << ' ' << point.y() << ' ';
+    }
+    repr->setAttribute("perspective-vps", coordinates.str());
+    repr->setAttributeInt("perspective-points", perspective.points);
+    repr->setAttributeSvgDouble("perspective-angle", Geom::deg_from_rad(perspective.angle));
+    repr->setAttributeInt("perspective-density", perspective.angular_divisions);
+    requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+}
+
+double SPGrid::getPerspectiveParameter(Inkscape::PerspectiveGridParameter parameter) const {
+    using Parameter = Inkscape::PerspectiveGridParameter;
+    const auto coordinate = static_cast<unsigned>(parameter);
+    if (coordinate < 6) {
+        const auto point = _perspective.vanishing_points[coordinate / 2] * document->getDocumentScale();
+        return point[coordinate % 2];
+    }
+    switch (parameter) {
+        case Parameter::POINTS:
+            return _perspective.points;
+        case Parameter::HORIZON_ANGLE:
+            return Geom::deg_from_rad(_perspective.angle);
+        case Parameter::ANGULAR_DIVISIONS:
+            return _perspective.angular_divisions;
+        default:
+            return 0;
+    }
 }
 
 Inkscape::Snapper* SPGrid::snapper() {
@@ -669,6 +779,8 @@ const char* SPGrid::displayName() const {
             return _("Axonometric Grid");
         case GridType::MODULAR:
             return _("Modular Grid");
+        case GridType::PERSPECTIVE:
+            return _("Perspective Grid");
         default:
             g_assert_not_reached();
     }
@@ -682,6 +794,8 @@ const char* SPGrid::getSVGType() const {
             return "axonomgrid";
         case GridType::MODULAR:
             return "modular";
+        case GridType::PERSPECTIVE:
+            return "perspective";
         default:
             g_assert_not_reached();
     }
@@ -728,6 +842,9 @@ void SPGrid::setEnabled(bool v) {
 
 // returns values in "px"
 Geom::Point SPGrid::getOrigin() const {
+    if (_grid_type == GridType::PERSPECTIVE) {
+        return _perspective.vanishing_points[0];
+    }
     return Geom::Point(_origin_x.computed, _origin_y.computed);
 }
 
@@ -821,6 +938,8 @@ const char* SPGrid::typeName() const {
             return "grid-axonometric";
         case GridType::MODULAR:
             return "grid-modular";
+        case GridType::PERSPECTIVE:
+            return "grid-perspective";
         default:
             g_assert_not_reached();
             return "grid";
@@ -845,7 +964,9 @@ void SPGrid::setType(GridType type) {
     if (_grid_type == type) return;
 
     auto node = getRepr();
-    if (type == GridType::AXONOMETRIC) {
+    if (type == GridType::PERSPECTIVE) {
+        node->setAttribute("type", "perspective");
+    } else if (type == GridType::AXONOMETRIC) {
         node->setAttribute("type", "axonomgrid");
     } else if (type == GridType::MODULAR) {
         node->setAttribute("type", "modular");

@@ -37,6 +37,7 @@ enum class ToolEnum {
     Eraser,
     LpeTool,
     Pages,
+    Grid,
     Picker
 };
 

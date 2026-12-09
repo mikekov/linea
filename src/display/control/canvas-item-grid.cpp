@@ -20,15 +20,9 @@
 #include "helper/geom.h"
 #include "helper/mathfns.h"
 
-enum Dim3
-{
-    X,
-    Y,
-    Z
-};
+enum Dim3 { X, Y, Z };
 
-static int calculate_scaling_factor(double length, int major)
-{
+static int calculate_scaling_factor(double length, int major) {
     int multiply = 1;
     int step = std::max(major, 1);
     int watchdog = 0;
@@ -48,19 +42,18 @@ namespace Inkscape {
 /**
  * Create a null control grid.
  */
-CanvasItemGrid::CanvasItemGrid(CanvasItemGroup *group)
+CanvasItemGrid::CanvasItemGrid(CanvasItemGroup* group)
     : CanvasItem(group)
     , _origin(0, 0)
     , _spacing(1, 1)
     , _minor_color(0x0)
     , _major_color(0x0)
     , _major_line_interval(5)
-    , _dotted(false)
-{
+    , _dotted(false) {
     _no_emp_when_zoomed_out = Preferences::get()->getBool("/options/grids/no_emphasize_when_zoomedout");
     _pref_tracker =
         Preferences::PreferencesObserver::create("/options/grids/no_emphasize_when_zoomedout",
-                                                 [this](auto &entry) { set_no_emp_when_zoomed_out(entry.getBool()); });
+                                                 [this](auto& entry) { set_no_emp_when_zoomed_out(entry.getBool()); });
 
     request_update();
 }
@@ -68,20 +61,17 @@ CanvasItemGrid::CanvasItemGrid(CanvasItemGroup *group)
 /**
  * Returns true if point p (in canvas units) is within tolerance (canvas units) distance of grid.
  */
-bool CanvasItemGrid::contains(Geom::Point const &p, double tolerance)
-{
+bool CanvasItemGrid::contains(const Geom::Point& p, double tolerance) {
     return false; // We're not pickable!
 }
 
 // Find the signed distance of a point to a line. The distance is negative if
 // the point lies to the left of the line considering the line's versor.
-static double signed_distance(Geom::Point const &point, Geom::Line const &line)
-{
+static double signed_distance(const Geom::Point& point, const Geom::Line& line) {
     return Geom::cross(point - line.initialPoint(), line.versor());
 }
 
-void CanvasItemGrid::set_origin(Geom::Point const &point)
-{
+void CanvasItemGrid::set_origin(const Geom::Point& point) {
     defer([=, this] {
         if (_origin == point) {
             return;
@@ -91,8 +81,7 @@ void CanvasItemGrid::set_origin(Geom::Point const &point)
     });
 }
 
-void CanvasItemGrid::set_major_color(uint32_t color)
-{
+void CanvasItemGrid::set_major_color(uint32_t color) {
     defer([=, this] {
         if (_major_color == color) {
             return;
@@ -102,8 +91,7 @@ void CanvasItemGrid::set_major_color(uint32_t color)
     });
 }
 
-void CanvasItemGrid::set_minor_color(uint32_t color)
-{
+void CanvasItemGrid::set_minor_color(uint32_t color) {
     defer([=, this] {
         if (_minor_color == color) {
             return;
@@ -113,8 +101,7 @@ void CanvasItemGrid::set_minor_color(uint32_t color)
     });
 }
 
-void CanvasItemGrid::set_dotted(bool dotted)
-{
+void CanvasItemGrid::set_dotted(bool dotted) {
     defer([=, this] {
         if (_dotted == dotted) {
             return;
@@ -124,8 +111,7 @@ void CanvasItemGrid::set_dotted(bool dotted)
     });
 }
 
-void CanvasItemGrid::set_spacing(Geom::Point const &point)
-{
+void CanvasItemGrid::set_spacing(const Geom::Point& point) {
     defer([=, this] {
         if (_spacing == point) {
             return;
@@ -135,8 +121,7 @@ void CanvasItemGrid::set_spacing(Geom::Point const &point)
     });
 }
 
-void CanvasItemGrid::set_major_line_interval(int n)
-{
+void CanvasItemGrid::set_major_line_interval(int n) {
     if (n < 1) {
         return;
     }
@@ -149,16 +134,14 @@ void CanvasItemGrid::set_major_line_interval(int n)
     });
 }
 
-void CanvasItemGrid::set_no_emp_when_zoomed_out(bool noemp)
-{
+void CanvasItemGrid::set_no_emp_when_zoomed_out(bool noemp) {
     if (_no_emp_when_zoomed_out != noemp) {
         _no_emp_when_zoomed_out = noemp;
         request_redraw();
     }
 }
 
-void CanvasItemGrid::set_page_rect(Geom::OptRect const &rect)
-{
+void CanvasItemGrid::set_page_rect(const Geom::OptRect& rect) {
     defer([=, this] {
         if (_page_rect == rect) {
             return;
@@ -168,27 +151,26 @@ void CanvasItemGrid::set_page_rect(Geom::OptRect const &rect)
     });
 }
 
-void CanvasItemGrid::_clip_to_page(Inkscape::CanvasItemBuffer const &buf) const {
+void CanvasItemGrid::_clip_to_page(const Inkscape::CanvasItemBuffer& buf) const {
     if (!_page_rect) return;
 
     // _page_rect is in document coordinates; transform each corner to the same absolute
     // screen coordinates used for the grid geometry (ow, sw, etc.), which is also the space
     // buf.cr is in after the -buf.rect.left()/top() translation done by the caller.
-    auto const page = *_page_rect;
-    auto const page_corner = [&](unsigned index) { return page.corner(index) * affine(); };
-    auto const first_corner = page_corner(0);
+    const auto page = *_page_rect;
+    const auto page_corner = [&](unsigned index) { return page.corner(index) * affine(); };
+    const auto first_corner = page_corner(0);
     buf.cr->move_to(first_corner.x(), first_corner.y());
     for (unsigned index = 1; index < 4; ++index) {
-        auto const corner = page_corner(index);
+        const auto corner = page_corner(index);
         buf.cr->line_to(corner.x(), corner.y());
     }
     buf.cr->close_path();
     buf.cr->clip();
 }
 
-static std::pair<int, int> calculate_line_range(Geom::IntRect const &screen_rect, Geom::Point origin,
-                                                Geom::Point direction, Geom::Point normal)
-{
+static std::pair<int, int> calculate_line_range(const Geom::IntRect& screen_rect, Geom::Point origin,
+                                                Geom::Point direction, Geom::Point normal) {
     // Find the minimum and maximum distances of the buffer corners from axis.
     double min = Geom::infinity();
     double max = -Geom::infinity();
@@ -210,10 +192,9 @@ static std::pair<int, int> calculate_line_range(Geom::IntRect const &screen_rect
     return {start, stop};
 }
 
-static std::optional<Geom::Line> get_grid_line(Geom::IntRect const &screen_rect, Geom::Point origin,
-                                               Geom::Point direction, Geom::Point normal, int index, double line_thickness,
-                                               double scale_factor)
-{
+static std::optional<Geom::Line> get_grid_line(const Geom::IntRect& screen_rect, Geom::Point origin,
+                                               Geom::Point direction, Geom::Point normal, int index,
+                                               double line_thickness, double scale_factor) {
     auto grid_line = Geom::Line::from_origin_and_vector(origin + index * normal, direction);
     auto segment = grid_line.clip(screen_rect);
     if (!segment.has_value()) {
@@ -231,22 +212,20 @@ static std::optional<Geom::Line> get_grid_line(Geom::IntRect const &screen_rect,
     return Geom::Line(x[0], x[1]);
 }
 
-static void add_line(Inkscape::CanvasItemBuffer &buf, Geom::Line const &line)
-{
-    buf.cr->move_to(line.origin().x(), line.origin().y());
+template <typename Line>
+static void add_line(Inkscape::CanvasItemBuffer& buf, const Line& line) {
+    buf.cr->move_to(line.initialPoint().x(), line.initialPoint().y());
     buf.cr->line_to(line.finalPoint().x(), line.finalPoint().y());
 }
 
 /** ====== Rectangular Grid  ====== **/
 
-CanvasItemGridXY::CanvasItemGridXY(Inkscape::CanvasItemGroup *group)
-    : CanvasItemGrid(group)
-{
+CanvasItemGridXY::CanvasItemGridXY(Inkscape::CanvasItemGroup* group)
+    : CanvasItemGrid(group) {
     _name = "CanvasItemGridXY";
 }
 
-void CanvasItemGridXY::_update(bool)
-{
+void CanvasItemGridXY::_update(bool) {
     _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
 
     // Queue redraw of grid area
@@ -256,7 +235,7 @@ void CanvasItemGridXY::_update(bool)
 
     // Find suitable grid spacing for display
     for (int dim : {0, 1}) {
-        int const scaling_factor = calculate_scaling_factor(sw[dim].length(), _major_line_interval);
+        const int scaling_factor = calculate_scaling_factor(sw[dim].length(), _major_line_interval);
         sw[dim] *= scaling_factor;
         scaled[dim] = scaling_factor > 1;
     }
@@ -264,8 +243,7 @@ void CanvasItemGridXY::_update(bool)
     request_redraw();
 }
 
-void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer& buf) const {
     // no_emphasize_when_zoomedout determines color (minor or major) when only major grid lines/dots shown.
     uint32_t empcolor = ((scaled[Geom::X] || scaled[Geom::Y]) && _no_emp_when_zoomed_out) ? _minor_color : _major_color;
     uint32_t color = _minor_color;
@@ -280,10 +258,10 @@ void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer &buf) const
 
     // Add a 2px margin to the buffer rectangle to avoid missing intersections (in case of rounding errors, and due to
     // adding 0.5 by pixel alignment code)
-    auto const buf_rect_with_margin = expandedBy(buf.rect, 2);
+    const auto buf_rect_with_margin = expandedBy(buf.rect, 2);
 
     for (int dim : {0, 1}) {
-        int const nrm = dim ^ 0x1;
+        const int nrm = dim ^ 0x1;
 
         // Construct an axis line through origin with direction normal to grid spacing.
         Geom::Point dir = sw[dim];
@@ -318,7 +296,7 @@ void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer &buf) const
             add_line(buf, line.value());
 
             // Determine whether to draw with the emphasis color.
-            bool const noemp = !scaled[dim] && j % _major_line_interval != 0;
+            const bool noemp = !scaled[dim] && j % _major_line_interval != 0;
             uint32_t col = noemp ? color : empcolor;
 
             // Set dash pattern and color.
@@ -370,9 +348,8 @@ void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer &buf) const
  * than 90 degrees (measured from horizontal, 0 degrees being a line extending to the
  * right). The x-axis will always have an angle between 0 and 90 degrees.
  */
-CanvasItemGridAxonom::CanvasItemGridAxonom(Inkscape::CanvasItemGroup *group)
-    : CanvasItemGrid(group)
-{
+CanvasItemGridAxonom::CanvasItemGridAxonom(Inkscape::CanvasItemGroup* group)
+    : CanvasItemGrid(group) {
     _name = "CanvasItemGridAxonom";
     angle_y_vertical = true;
 
@@ -385,8 +362,7 @@ CanvasItemGridAxonom::CanvasItemGridAxonom(Inkscape::CanvasItemGroup *group)
     angle_rad[Z] = Geom::rad_from_deg(angle_deg[Z]);
 }
 
-void CanvasItemGridAxonom::_update(bool)
-{
+void CanvasItemGridAxonom::_update(bool) {
     _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
 
     ow = _origin * affine();
@@ -414,7 +390,7 @@ void CanvasItemGridAxonom::_update(bool)
     }
 
     auto scaled_y = len * affine().descrim();
-    int const scaling_factor = calculate_scaling_factor(scaled_y, _major_line_interval);
+    const int scaling_factor = calculate_scaling_factor(scaled_y, _major_line_interval);
     scaled = scaling_factor > 1;
 
     auto vector_transform = affine().withoutTranslation() * Geom::Scale(scaling_factor);
@@ -431,8 +407,7 @@ void CanvasItemGridAxonom::_update(bool)
 }
 
 // Shared update function for when angles change, to recalculate the derived Y angle if necessary and queue redraw.
-void CanvasItemGridAxonom::update_derived_angle_y()
-{
+void CanvasItemGridAxonom::update_derived_angle_y() {
     if (!angle_y_vertical) {
         angle_rad[Y] = Util::derived_angle_y(angle_rad[X], angle_rad[Z]);
         angle_deg[Y] = Geom::deg_from_rad(angle_rad[Y]);
@@ -440,8 +415,7 @@ void CanvasItemGridAxonom::update_derived_angle_y()
     request_update();
 }
 
-void CanvasItemGridAxonom::set_angle_y_vertical(bool vertical)
-{
+void CanvasItemGridAxonom::set_angle_y_vertical(bool vertical) {
     defer([=, this] {
         if (angle_y_vertical == vertical) {
             return;
@@ -453,8 +427,7 @@ void CanvasItemGridAxonom::set_angle_y_vertical(bool vertical)
 }
 
 // expects value given to be in degrees
-void CanvasItemGridAxonom::set_angle_x(double deg)
-{
+void CanvasItemGridAxonom::set_angle_x(double deg) {
     defer([=, this] {
         angle_deg[X] = std::clamp(deg, 0.0, 89.0); // setting to 90 and values close cause extreme slowdowns
         angle_rad[X] = Geom::rad_from_deg(angle_deg[X]);
@@ -463,8 +436,7 @@ void CanvasItemGridAxonom::set_angle_x(double deg)
 }
 
 // expects value given to be in degrees
-void CanvasItemGridAxonom::set_angle_z(double deg)
-{
+void CanvasItemGridAxonom::set_angle_z(double deg) {
     defer([=, this] {
         angle_deg[Z] = std::clamp(deg, 0.0, 89.0); // setting to 90 and values close cause extreme slowdowns
         angle_rad[Z] = Geom::rad_from_deg(angle_deg[Z]);
@@ -476,8 +448,7 @@ void CanvasItemGridAxonom::set_angle_z(double deg)
  * This function calls Cairo to render a line on a particular canvas buffer.
  * Coordinates are interpreted as SCREENcoordinates
  */
-void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer& buf) const {
     // Set correct coloring, depending preference (when zoomed out, always major coloring or minor coloring)
     uint32_t empcolor = (scaled && _no_emp_when_zoomed_out) ? _minor_color : _major_color;
     uint32_t color = _minor_color;
@@ -487,11 +458,11 @@ void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer &buf) const
     _clip_to_page(buf);
     buf.cr->set_line_width(1.0);
     buf.cr->set_line_cap(Cairo::Context::LineCap::SQUARE);
-    int const phsyical_thickness = 1 * buf.device_scale;
+    const int phsyical_thickness = 1 * buf.device_scale;
 
     // Add a 2px margin to the buffer rectangle to avoid missing intersections (in case of rounding errors, and due to
     // adding 0.5 by pixel alignment code)
-    auto const buf_rect_with_margin = expandedBy(buf.rect, 2);
+    const auto buf_rect_with_margin = expandedBy(buf.rect, 2);
 
     // render the three separate line groups representing the main-axes
     for (Dim3 axis : {X, Y, Z}) {
@@ -508,7 +479,7 @@ void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer &buf) const
             }
 
             add_line(buf, line.value());
-            bool const noemp = !scaled && j % _major_line_interval != 0;
+            const bool noemp = !scaled && j % _major_line_interval != 0;
             auto rgba = noemp ? color : empcolor;
             buf.cr->set_source_rgba(SP_RGBA32_R_F(rgba), SP_RGBA32_G_F(rgba), SP_RGBA32_B_F(rgba), SP_RGBA32_A_F(rgba));
             buf.cr->stroke();
@@ -518,14 +489,12 @@ void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer &buf) const
     buf.cr->restore();
 }
 
-CanvasItemGridTiles::CanvasItemGridTiles(Inkscape::CanvasItemGroup *group)
-    : CanvasItemGrid(group)
-{
+CanvasItemGridTiles::CanvasItemGridTiles(Inkscape::CanvasItemGroup* group)
+    : CanvasItemGrid(group) {
     _name = "CanvasItemGridTiles";
 }
 
-void CanvasItemGridTiles::set_gap_size(Geom::Point gap_size)
-{
+void CanvasItemGridTiles::set_gap_size(Geom::Point gap_size) {
     defer([=, this] {
         if (_gap == gap_size) {
             return;
@@ -535,8 +504,7 @@ void CanvasItemGridTiles::set_gap_size(Geom::Point gap_size)
     });
 }
 
-void CanvasItemGridTiles::set_margin_size(Geom::Point margin_size)
-{
+void CanvasItemGridTiles::set_margin_size(Geom::Point margin_size) {
     defer([=, this] {
         if (_margin == margin_size) {
             return;
@@ -546,8 +514,7 @@ void CanvasItemGridTiles::set_margin_size(Geom::Point margin_size)
     });
 }
 
-void CanvasItemGridTiles::_update(bool)
-{
+void CanvasItemGridTiles::_update(bool) {
     _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
 
     // Queue redraw of grid area
@@ -570,10 +537,9 @@ void CanvasItemGridTiles::_update(bool)
     request_redraw();
 }
 
-void CanvasItemGridTiles::_render(Inkscape::CanvasItemBuffer &buf) const
-{
+void CanvasItemGridTiles::_render(Inkscape::CanvasItemBuffer& buf) const {
     // minute tiles bring no real value, they look like noise, skip them
-    double const MIN_SIZE_SQ = 3 * 3;
+    const double MIN_SIZE_SQ = 3 * 3;
     if (_world_pitch[0].lengthSq() < MIN_SIZE_SQ || _world_pitch[1].lengthSq() < MIN_SIZE_SQ) {
         return;
     }
@@ -587,12 +553,12 @@ void CanvasItemGridTiles::_render(Inkscape::CanvasItemBuffer &buf) const
 
     // Add a 2px margin to the buffer rectangle to avoid missing intersections (in case of rounding errors, and due to
     // adding 0.5 by pixel alignment code)
-    auto const buf_rect_with_margin = expandedBy(buf.rect, 2);
+    const auto buf_rect_with_margin = expandedBy(buf.rect, 2);
 
     auto range_x = calculate_line_range(buf_rect_with_margin, _world_origin, _world_pitch[1], _world_pitch[0]);
     auto range_y = calculate_line_range(buf_rect_with_margin, _world_origin, _world_pitch[0], _world_pitch[1]);
 
-    auto draw_rectangles = [&](Geom::Point const(&corners)[4], uint32_t color) {
+    auto draw_rectangles = [&](const Geom::Point(&corners)[4], uint32_t color) {
         // Range start is first grid line inside the rect.
         // Since the tile goes between column x and column x+1 need to -1 for seeing the partial tiles.
         for (auto x = range_x.first - 1; x < range_x.second; x++) {
@@ -618,6 +584,59 @@ void CanvasItemGridTiles::_render(Inkscape::CanvasItemBuffer &buf) const
     auto world_margin = _world_corners[0] - _world_margin_corners[0];
     if (world_margin.lengthSq() > 0.25) {
         draw_rectangles(_world_margin_corners, _minor_color);
+    }
+    buf.cr->restore();
+}
+
+CanvasItemGridPerspective::CanvasItemGridPerspective(CanvasItemGroup* group)
+    : CanvasItemGrid(group) {
+    _name = "CanvasItemGridPerspective";
+}
+
+void CanvasItemGridPerspective::set_perspective(const PerspectiveGrid& perspective) {
+    defer([=, this] {
+        if (_perspective == perspective) {
+            return;
+        }
+        _perspective = perspective;
+        request_update();
+    });
+}
+
+void CanvasItemGridPerspective::_update(bool) {
+    _bounds = Geom::Rect(-Geom::infinity(), -Geom::infinity(), Geom::infinity(), Geom::infinity());
+    request_redraw();
+}
+
+void CanvasItemGridPerspective::_render(CanvasItemBuffer& buf) const {
+    const auto bounds = Geom::Rect(expandedBy(buf.rect, 2));
+    const auto lines = _perspective.lines(bounds, affine(), _major_line_interval);
+    buf.cr->save();
+    buf.cr->translate(-buf.rect.left(), -buf.rect.top());
+    _clip_to_page(buf);
+    buf.cr->set_line_width(1.0);
+    const auto color = [&](uint32_t rgba) {
+        buf.cr->set_source_rgba(SP_RGBA32_R_F(rgba), SP_RGBA32_G_F(rgba), SP_RGBA32_B_F(rgba), SP_RGBA32_A_F(rgba));
+    };
+    for (const auto& line : lines) {
+        color(line.major ? _major_color : _minor_color);
+        buf.cr->set_line_width(line.horizon ? 1.5 : 1.0);
+        for (const auto& segment : line.clip(bounds)) {
+            add_line(buf, segment);
+        }
+        buf.cr->stroke();
+    }
+    color(_major_color);
+    buf.cr->set_line_width(1.5);
+    for (int index = 0; index < _perspective.points; ++index) {
+        const auto point = _perspective.vanishing_points[index] * affine();
+        buf.cr->arc(point.x(), point.y(), 5, 0, 2 * M_PI);
+        buf.cr->stroke();
+        buf.cr->move_to(point.x() - 8, point.y());
+        buf.cr->line_to(point.x() + 8, point.y());
+        buf.cr->move_to(point.x(), point.y() - 8);
+        buf.cr->line_to(point.x(), point.y() + 8);
+        buf.cr->stroke();
     }
     buf.cr->restore();
 }

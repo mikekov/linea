@@ -309,6 +309,8 @@ const auto toolMeta = std::to_array<ActionSpec<SPDesktop>>({
         [](auto desk){ tool_switch("Measure", desk); }, [](auto desk){ return is_tool("Measure", desk); }},
     {"tool-pages",       N_("Pages"),          SECTION, N_("Create and edit document pages"),        "tool-pages",
         [](auto desk){ tool_switch("Pages", desk); }, [](auto desk){ return is_tool("Pages", desk); }},
+    {"tool-grid",        N_("Grid"),           SECTION, N_("Edit grid vanishing points"),            "grid-perspective",
+        [](auto desk){ tool_switch("Grid", desk); }, [](auto desk){ return is_tool("Grid", desk); }},
     // clang-format on
 });
 

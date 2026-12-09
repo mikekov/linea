@@ -19,6 +19,7 @@
 #include "ui/tools/eraser-tool.h"
 #include "ui/tools/flood-tool.h"
 #include "ui/tools/gradient-tool.h"
+#include "ui/tools/grid-tool.h"
 #include "ui/tools/lpe-tool.h"
 #include "ui/tools/measure-tool.h"
 #include "ui/tools/mesh-tool.h"
@@ -74,6 +75,8 @@ ToolBase* createObject(SPDesktop* desktop, const std::string& tool_name) {
         tool = new InteractiveBooleansTool(desktop);
     else if (tool_name == "Pages")
         tool = new PagesTool(desktop);
+    else if (tool_name == "Grid")
+        tool = new GridTool(desktop);
     else if (tool_name == "Pencil")
         tool = new PencilTool(desktop);
     else if (tool_name == "Pen")

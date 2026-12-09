@@ -24,6 +24,7 @@ target_sources(linea_base PRIVATE
 	geom.h
 	gettext.h
 	mathfns.h
+	perspective-grid.h
 	pixbuf-ops.h
 	png-write.h
 	stock-items.h

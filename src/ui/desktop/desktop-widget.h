@@ -206,8 +206,8 @@ private:
     sigc::scoped_connection _swatchesChanged;
     void _refreshDocumentSwatches();
 
-    // Pages tool auto-switching
-    void _switchToPagesTool();
+    // Virtual-node tool auto-switching (Pages → Pages tool, Grids → Grid tool)
+    void _switchToVirtualTool(const std::string& tool);
     void _restorePreviousTool();
 
     // Settings
@@ -226,6 +226,7 @@ private:
     bool _colorPaletteVisible = true;
 
     std::string _pagesPreviousTool;
+    std::string _virtualTool;
 };
 
 #endif // LINEA_UI_DESKTOP_WIDGET_H

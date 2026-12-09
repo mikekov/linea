@@ -17,30 +17,30 @@
 #include <2geom/rect.h>
 
 #include "canvas-item.h"
+#include "helper/perspective-grid.h"
 #include "preferences.h"
 
 namespace Inkscape {
 
-class CanvasItemGrid : public CanvasItem
-{
+class CanvasItemGrid : public CanvasItem {
 public:
-    CanvasItemGrid(CanvasItemGroup *group);
+    CanvasItemGrid(CanvasItemGroup* group);
 
     // Selection
-    bool contains(Geom::Point const &p, double tolerance = 0) override;
+    bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Properties
     void set_major_color(uint32_t color);
     void set_minor_color(uint32_t color);
-    void set_origin(Geom::Point const &point);
-    void set_spacing(Geom::Point const &point);
+    void set_origin(const Geom::Point& point);
+    void set_spacing(const Geom::Point& point);
     void set_dotted(bool b);
     void set_major_line_interval(int n);
     void set_no_emp_when_zoomed_out(bool noemp);
 
     // Clip grid rendering to a page boundary (document coordinates). Pass an empty
     // rect to disable clipping and let the grid cover the whole canvas again.
-    void set_page_rect(Geom::OptRect const &rect);
+    void set_page_rect(const Geom::OptRect& rect);
 
 protected:
     ~CanvasItemGrid() override = default;
@@ -49,7 +49,7 @@ protected:
     // in screen coordinates. Must be called after buf.cr has been translated to screen
     // space and before any grid drawing, while buf.cr is in a saved state so the caller
     // can undo the clip with a matching restore().
-    void _clip_to_page(Inkscape::CanvasItemBuffer const &buf) const;
+    void _clip_to_page(const Inkscape::CanvasItemBuffer& buf) const;
 
     bool _dotted;
 
@@ -69,22 +69,21 @@ private:
 };
 
 /** Canvas Item for rectangular grids */
-class CanvasItemGridXY final : public CanvasItemGrid
-{
+class CanvasItemGridXY final : public CanvasItemGrid {
 public:
-    CanvasItemGridXY(CanvasItemGroup *group);
+    CanvasItemGridXY(CanvasItemGroup* group);
 
 protected:
     friend class GridSnapperXY;
 
     void _update(bool propagate) override;
-    void _render(CanvasItemBuffer &buf) const override;
+    void _render(CanvasItemBuffer& buf) const override;
 
     bool scaled[2];    /**< Whether the grid is in scaled mode, which can
                             be different in the X or Y direction, hence two
                             variables */
-    Geom::Point ow;      /**< Transformed origin by the affine for the zoom */
-    Geom::Point sw[2];   /**< Transformed spacing by the affine for the zoom */
+    Geom::Point ow;    /**< Transformed origin by the affine for the zoom */
+    Geom::Point sw[2]; /**< Transformed spacing by the affine for the zoom */
 };
 
 class CanvasItemGridTiles final : public CanvasItemGrid {
@@ -98,7 +97,7 @@ protected:
     friend class GridSnapperXY;
 
     void _update(bool propagate) override;
-    void _render(CanvasItemBuffer &buf) const override;
+    void _render(CanvasItemBuffer& buf) const override;
 
     Geom::Point _world_origin;
     Geom::Point _world_pitch[2];
@@ -110,10 +109,9 @@ protected:
 };
 
 /** Canvas Item for axonometric grids */
-class CanvasItemGridAxonom final : public CanvasItemGrid
-{
+class CanvasItemGridAxonom final : public CanvasItemGrid {
 public:
-    CanvasItemGridAxonom(CanvasItemGroup *group);
+    CanvasItemGridAxonom(CanvasItemGroup* group);
 
     // Properties
     void set_angle_x(double value);
@@ -124,7 +122,7 @@ protected:
     friend class GridSnapperAxonom;
 
     void _update(bool propagate) override;
-    void _render(CanvasItemBuffer &buf) const override;
+    void _render(CanvasItemBuffer& buf) const override;
 
     // Helper function to update the derived Y angle
     void update_derived_angle_y();
@@ -138,6 +136,19 @@ protected:
     Geom::Point normal[3];    /**< vector perpendicular to lines, also defines spacing, in screen coordinates */
 
     Geom::Point ow; /**< Transformed origin by the affine for the zoom and rotation */
+};
+
+class CanvasItemGridPerspective final : public CanvasItemGrid {
+public:
+    CanvasItemGridPerspective(CanvasItemGroup* group);
+    void set_perspective(const PerspectiveGrid& perspective);
+
+protected:
+    void _update(bool propagate) override;
+    void _render(CanvasItemBuffer& buf) const override;
+
+private:
+    PerspectiveGrid _perspective;
 };
 
 } // namespace Inkscape

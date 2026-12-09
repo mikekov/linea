@@ -320,7 +320,9 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     connect(_leftPanel, &LeftPanel::virtualNodeSelected, this, [this](int typeInt) {
         auto type = static_cast<VirtualNodeType>(typeInt);
         if (type == VirtualNodeType::Pages) {
-            _switchToPagesTool();
+            _switchToVirtualTool("Pages");
+        } else if (type == VirtualNodeType::Grids) {
+            _switchToVirtualTool("Grid");
         } else {
             _restorePreviousTool();
         }
@@ -630,21 +632,25 @@ void SPDesktopWidget::_updateBothPanels() {
     _leftPanel->setCollapsed(!docked);
 }
 
-void SPDesktopWidget::_switchToPagesTool() {
-    if (!_desktop || _desktop->getActiveTool() == "Pages") return;
+void SPDesktopWidget::_switchToVirtualTool(const std::string& tool) {
+    if (!_desktop || _desktop->getActiveTool() == tool) return;
 
-    _pagesPreviousTool = _desktop->getActiveTool();
-    _desktop->setTool("Pages");
+    if (_virtualTool.empty()) {
+        _pagesPreviousTool = _desktop->getActiveTool();
+    }
+    _virtualTool = tool;
+    _desktop->setTool(tool);
 }
 
 void SPDesktopWidget::_restorePreviousTool() {
-    if (!_desktop || _pagesPreviousTool.empty()) return;
+    if (!_desktop || _virtualTool.empty()) return;
 
-    if (_desktop->getActiveTool() != "Pages") {
-        _pagesPreviousTool.clear();
+    if (_desktop->getActiveTool() != _virtualTool) {
+        _virtualTool.clear();
         return;
     }
     _desktop->setTool(_pagesPreviousTool);
+    _virtualTool.clear();
     _pagesPreviousTool.clear();
 }
 

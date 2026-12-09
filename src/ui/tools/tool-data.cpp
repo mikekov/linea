@@ -95,6 +95,7 @@ const std::unordered_map<std::string, ToolData, ToolNameHash, std::equal_to<>>& 
         {"Eraser",       {ToolEnum::Eraser,          PREFS_PAGE_TOOLS_ERASER,         "/tools/eraser",          false}},
         {"LPETool",      {ToolEnum::LpeTool,         PREFS_PAGE_TOOLS, /* No Page */  "/tools/lpetool",         false}},
         {"Pages",        {ToolEnum::Pages,           PREFS_PAGE_TOOLS,                "/tools/pages",           false}},
+        {"Grid",         {ToolEnum::Grid,            PREFS_PAGE_TOOLS, /* No Page */  "/tools/grid",            false}},
         {"Picker",       {ToolEnum::Picker,          PREFS_PAGE_TOOLS, /* No Page */  "/tools/picker",          false}}
         // clang-format on
     };
@@ -136,6 +137,7 @@ const std::map<std::string, std::string>& get_tool_msg() {
         {"Eraser",       _("<b>Drag</b> to erase.")                                                                                                                                                                               },
         {"LPETool",      _("Choose a subtool from the toolbar")                                                                                                                                                                   },
         {"Pages",        _("Create and manage pages.")},
+        {"Grid",         _("<b>Drag vanishing point handles</b> to edit perspective grids.")},
         {"Picker",       _("Pick objects.")}
         // clang-format on
     };

@@ -163,7 +163,7 @@
       </item>
 
       <!-- Row 3: Spacing label -->
-      <item row="3" column="0">
+      <item row="4" column="0" colspan="2">
         <widget class="QLabel" name="spacingLabel">
           <property name="text">
             <string>Spacing</string>
@@ -184,7 +184,7 @@
       </item>
 
       <!-- Row 4: Spacing X, Y, and unit combo placeholder -->
-      <item row="4" column="0">
+      <item row="5" column="0">
         <widget class="Linea::UI::NumberEdit" name="spacingX">
           <property name="minimum">
             <double>0.000000</double>
@@ -206,7 +206,7 @@
           </property>
         </widget>
       </item>
-      <item row="4" column="1">
+      <item row="5" column="1">
         <widget class="Linea::UI::NumberEdit" name="spacingY">
           <property name="minimum">
             <double>0.000000</double>
@@ -228,7 +228,7 @@
           </property>
         </widget>
       </item>
-      <item row="4" column="2">
+      <item row="5" column="2">
         <widget class="QToolButton" name="unitButton">
           <property name="toolTip">
             <string>Grid units</string>
@@ -245,7 +245,7 @@
       </item>
 
       <!-- Row 5: Angle label -->
-      <item row="5" column="0">
+      <item row="6" column="0">
         <widget class="QLabel" name="angleLabel">
           <property name="text">
             <string>Angle</string>
@@ -266,7 +266,7 @@
       </item>
 
       <!-- Row 6: Angle X, Z, and angle popup button -->
-      <item row="6" column="0">
+      <item row="7" column="0">
         <widget class="Linea::UI::NumberEdit" name="angleX">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -291,7 +291,7 @@
           </property>
         </widget>
       </item>
-      <item row="6" column="1">
+      <item row="7" column="1">
         <widget class="Linea::UI::NumberEdit" name="angleZ">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -316,7 +316,7 @@
           </property>
         </widget>
       </item>
-      <item row="6" column="2">
+      <item row="7" column="2">
         <widget class="QToolButton" name="anglePopupButton">
           <property name="text">
             <string/>
@@ -342,7 +342,7 @@
       </item>
 
       <!-- Row 7: Gap label -->
-      <item row="7" column="0">
+      <item row="8" column="0">
         <widget class="QLabel" name="gapLabel">
           <property name="text">
             <string>Gap</string>
@@ -363,7 +363,7 @@
       </item>
 
       <!-- Row 8: Gap X, Y -->
-      <item row="8" column="0">
+      <item row="9" column="0">
         <widget class="Linea::UI::NumberEdit" name="gapX">
           <property name="minimum">
             <double>0.000000</double>
@@ -385,7 +385,7 @@
           </property>
         </widget>
       </item>
-      <item row="8" column="1">
+      <item row="9" column="1">
         <widget class="Linea::UI::NumberEdit" name="gapY">
           <property name="minimum">
             <double>0.000000</double>
@@ -409,7 +409,7 @@
       </item>
 
       <!-- Row 9: Major grid line label -->
-      <item row="9" column="0" colspan="2">
+      <item row="10" column="0" colspan="2">
         <widget class="QLabel" name="noOfLinesLabel">
           <property name="text">
             <string>Major grid line every</string>
@@ -430,7 +430,7 @@
       </item>
 
       <!-- Row 10: Major grid line number edit -->
-      <item row="10" column="0" colspan="2">
+      <item row="11" column="0" colspan="2">
         <widget class="Linea::UI::NumberEdit" name="noOfLines">
           <property name="minimum">
             <double>0.000000</double>
@@ -454,7 +454,7 @@
       </item>
 
       <!-- Row 11: Color label -->
-      <item row="11" column="0">
+      <item row="12" column="0">
         <widget class="QLabel" name="colorLabel">
           <property name="text">
             <string>Color</string>
@@ -475,7 +475,7 @@
       </item>
 
       <!-- Row 12: Color button -->
-      <item row="12" column="0">
+      <item row="13" column="0">
         <widget class="Linea::UI::ColorPicker" name="colorButton">
           <property name="text">
             <string/>
@@ -487,7 +487,7 @@
       </item>
 
       <!-- Row 13: Origin label -->
-      <item row="13" column="0">
+      <item row="14" column="0">
         <widget class="QLabel" name="originLabel">
           <property name="text">
             <string>Origin</string>
@@ -508,7 +508,7 @@
       </item>
 
       <!-- Row 14: Origin X, Y, and align button -->
-      <item row="14" column="0">
+      <item row="15" column="0">
         <widget class="Linea::UI::NumberEdit" name="originX">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -530,7 +530,7 @@
           </property>
         </widget>
       </item>
-      <item row="14" column="1">
+      <item row="15" column="1">
         <widget class="Linea::UI::NumberEdit" name="originY">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -552,7 +552,7 @@
           </property>
         </widget>
       </item>
-      <item row="14" column="2">
+      <item row="15" column="2">
         <widget class="QToolButton" name="alignButton">
           <property name="text">
             <string/>
@@ -578,7 +578,7 @@
       </item>
 
       <!-- Row 15: Margin label -->
-      <item row="15" column="0">
+      <item row="16" column="0">
         <widget class="QLabel" name="marginLabel">
           <property name="text">
             <string>Margin</string>
@@ -599,7 +599,7 @@
       </item>
 
       <!-- Row 16: Margin X, Y -->
-      <item row="16" column="0">
+      <item row="17" column="0">
         <widget class="Linea::UI::NumberEdit" name="marginX">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -621,7 +621,7 @@
           </property>
         </widget>
       </item>
-      <item row="16" column="1">
+      <item row="17" column="1">
         <widget class="Linea::UI::NumberEdit" name="marginY">
           <property name="minimum">
             <double>-1000000.000000</double>
@@ -641,6 +641,238 @@
           <property name="toolTip">
             <string>Top and bottom margins</string>
           </property>
+        </widget>
+      </item>
+
+      <item row="3" column="0" colspan="3">
+        <widget class="QWidget" name="perspectiveSettings">
+          <layout class="QGridLayout" name="perspectiveLayout" columnstretch="1,1,0">
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <property name="horizontalSpacing">
+              <number>4</number>
+            </property>
+            <property name="verticalSpacing">
+              <number>4</number>
+            </property>
+            <item row="0" column="0" colspan="2">
+              <widget class="QLabel" name="perspectiveModeLabel">
+                <property name="text">
+                  <string>Vanishing points</string>
+                </property>
+              </widget>
+            </item>
+            <item row="1" column="0" colspan="2">
+              <layout class="QHBoxLayout" name="perspectiveModeLayout" stretch="1,1,1">
+                <property name="spacing">
+                  <number>2</number>
+                </property>
+                <item>
+                  <widget class="QPushButton" name="onePointButton">
+                    <property name="icon">
+                      <iconset>
+                        <normaloff>:/icons/grid-perspective-1</normaloff>
+                      </iconset>
+                    </property>
+                    <property name="checkable">
+                      <bool>true</bool>
+                    </property>
+                    <property name="class" stdset="0">
+                      <string>segment-first</string>
+                    </property>
+                    <attribute name="buttonGroup">
+                      <string notr="true">perspectiveModeGroup</string>
+                    </attribute>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QPushButton" name="twoPointButton">
+                    <property name="icon">
+                      <iconset>
+                        <normaloff>:/icons/grid-perspective-2</normaloff>
+                      </iconset>
+                    </property>
+                    <property name="checkable">
+                      <bool>true</bool>
+                    </property>
+                    <property name="class" stdset="0">
+                      <string>segment-middle</string>
+                    </property>
+                    <attribute name="buttonGroup">
+                      <string notr="true">perspectiveModeGroup</string>
+                    </attribute>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QPushButton" name="threePointButton">
+                    <property name="icon">
+                      <iconset>
+                        <normaloff>:/icons/grid-perspective-3</normaloff>
+                      </iconset>
+                    </property>
+                    <property name="checkable">
+                      <bool>true</bool>
+                    </property>
+                    <property name="class" stdset="0">
+                      <string>segment-last</string>
+                    </property>
+                    <attribute name="buttonGroup">
+                      <string notr="true">perspectiveModeGroup</string>
+                    </attribute>
+                  </widget>
+                </item>
+              </layout>
+            </item>
+            <item row="2" column="0" colspan="2">
+              <widget class="QLabel" name="vp1Label">
+                <property name="text">
+                  <string>Vanishing point 1</string>
+                </property>
+              </widget>
+            </item>
+            <item row="3" column="0">
+              <widget class="Linea::UI::NumberEdit" name="vp1X">
+                <property name="toolTip">
+                  <string>X coordinate of the first vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>X</string>
+                </property>
+              </widget>
+            </item>
+            <item row="3" column="1">
+              <widget class="Linea::UI::NumberEdit" name="vp1Y">
+                <property name="toolTip">
+                  <string>Y coordinate of the first vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>Y</string>
+                </property>
+              </widget>
+            </item>
+            <item row="4" column="0" colspan="2">
+              <widget class="QLabel" name="vp2Label">
+                <property name="text">
+                  <string>Vanishing point 2</string>
+                </property>
+              </widget>
+            </item>
+            <item row="5" column="0">
+              <widget class="Linea::UI::NumberEdit" name="vp2X">
+                <property name="toolTip">
+                  <string>X coordinate of the second vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>X</string>
+                </property>
+              </widget>
+            </item>
+            <item row="5" column="1">
+              <widget class="Linea::UI::NumberEdit" name="vp2Y">
+                <property name="toolTip">
+                  <string>Y coordinate of the second vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>Y</string>
+                </property>
+              </widget>
+            </item>
+            <item row="6" column="0" colspan="2">
+              <widget class="QLabel" name="vp3Label">
+                <property name="text">
+                  <string>Vanishing point 3</string>
+                </property>
+              </widget>
+            </item>
+            <item row="7" column="0">
+              <widget class="Linea::UI::NumberEdit" name="vp3X">
+                <property name="toolTip">
+                  <string>X coordinate of the third vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>X</string>
+                </property>
+              </widget>
+            </item>
+            <item row="7" column="1">
+              <widget class="Linea::UI::NumberEdit" name="vp3Y">
+                <property name="toolTip">
+                  <string>Y coordinate of the third vanishing point, relative to the active page</string>
+                </property>
+                <property name="label">
+                  <string>Y</string>
+                </property>
+              </widget>
+            </item>
+            <item row="8" column="0" colspan="2">
+              <widget class="QLabel" name="horizonAngleLabel">
+                <property name="text">
+                  <string>Horizon angle</string>
+                </property>
+              </widget>
+            </item>
+            <item row="9" column="0" colspan="2">
+              <widget class="Linea::UI::NumberEdit" name="horizonAngle">
+                <property name="minimum">
+                  <double>-360</double>
+                </property>
+                <property name="maximum">
+                  <double>360</double>
+                </property>
+                <property name="decimals">
+                  <number>2</number>
+                </property>
+                <property name="keptFractionDigits">
+                  <number>2</number>
+                </property>
+                <property name="suffix">
+                  <string>°</string>
+                </property>
+                <property name="toolTip">
+                  <string>Horizon angle for one-point perspective. In two- and three-point perspective, the first two vanishing points define the horizon.</string>
+                </property>
+              </widget>
+            </item>
+            <item row="10" column="0" colspan="2">
+              <widget class="QLabel" name="angularDivisionsLabel">
+                <property name="text">
+                  <string>Angular divisions</string>
+                </property>
+              </widget>
+            </item>
+            <item row="11" column="0" colspan="2">
+              <widget class="Linea::UI::NumberEdit" name="angularDivisions">
+                <property name="minimum">
+                  <double>4</double>
+                </property>
+                <property name="maximum">
+                  <double>180</double>
+                </property>
+                <property name="decimals">
+                  <number>0</number>
+                </property>
+                <property name="singleStep">
+                  <double>1</double>
+                </property>
+                <property name="keptFractionDigits">
+                  <number>0</number>
+                </property>
+                <property name="toolTip">
+                  <string>Number of converging grid lines per vanishing point. The angle between lines is 180° divided by this number.</string>
+                </property>
+              </widget>
+            </item>
+          </layout>
         </widget>
       </item>
 
@@ -674,6 +906,10 @@
       <header>separator.h</header>
     </customwidget> -->
   </customwidgets>
+
+  <buttongroups>
+    <buttongroup name="perspectiveModeGroup"/>
+  </buttongroups>
 
   <resources/>
   <connections/>

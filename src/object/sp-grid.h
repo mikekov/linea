@@ -23,6 +23,7 @@
 
 #include "colors/color.h"
 #include "display/control/canvas-item-ptr.h"
+#include "helper/perspective-grid.h"
 #include "object/sp-object.h"
 #include "svg/svg-angle.h"
 #include "svg/svg-bool.h"
@@ -39,7 +40,7 @@ class Unit;
 }
 } // namespace Inkscape
 
-enum class GridType { RECTANGULAR, AXONOMETRIC, MODULAR };
+enum class GridType { RECTANGULAR, AXONOMETRIC, MODULAR, PERSPECTIVE };
 
 class SPGrid final : public SPObject {
 public:
@@ -122,6 +123,11 @@ public:
     std::vector<CanvasItemPtr<Inkscape::CanvasItemGrid>> views;
 
     void setType(GridType type);
+    double getPerspectiveParameter(Inkscape::PerspectiveGridParameter parameter) const;
+    Inkscape::PerspectiveGridDefinition getPerspective() const { return _perspective; }
+    Inkscape::PerspectiveGrid getEffectivePerspective() const;
+    void setPerspective(const Inkscape::PerspectiveGridDefinition& perspective);
+    Geom::OptRect getPageRect() const;
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
@@ -163,6 +169,7 @@ private:
     bool _legacy; // a grid from versions prior to inkscape 0.98
 
     GridType _grid_type;
+    Inkscape::PerspectiveGridDefinition _perspective;
 
     std::unique_ptr<Inkscape::Snapper> _snapper;
 

@@ -33,6 +33,7 @@ target_sources(linea_base PRIVATE
   gradient-chemistry.cpp
   gradient-drag.cpp
   guide-snapper.cpp
+  grid-chemistry.cpp
   grid-snapper.cpp
   id-clash.cpp
   inkscape.cpp
@@ -118,6 +119,7 @@ target_sources(linea_base PRIVATE
   gradient-chemistry.h
   gradient-drag.h
   guide-snapper.h
+  grid-chemistry.h
   grid-snapper.h
   id-clash.h
   inkscape-version.h
