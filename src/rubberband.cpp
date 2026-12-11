@@ -132,9 +132,10 @@ void Inkscape::Rubberband::move(Geom::Point const &p)
     if (_rect) _rect->set_visible(false);
 
     auto const &css = Handles::Manager::get().getCss()->style_map;
-    auto const &style = css.at(Handles::TypeState{.type = _handle});
-    auto const &invert_style = css.at(Handles::TypeState{.type = _invert_handle});
-    auto const &deselect_style = css.at(Handles::TypeState{.type = _deselect_handle});
+    const bool dark = _desktop->getCanvas()->canvasItemContext()->handlesDark();
+    auto const &style = css.at(Handles::TypeState{.type = _handle, .dark = dark});
+    auto const &invert_style = css.at(Handles::TypeState{.type = _invert_handle, .dark = dark});
+    auto const &deselect_style = css.at(Handles::TypeState{.type = _deselect_handle, .dark = dark});
 
     // the initial values are for Operation::ADD
     auto fill_color = style.getFill();

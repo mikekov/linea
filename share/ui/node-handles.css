@@ -118,6 +118,8 @@ Notes:
     --selection: #277fff;
     --deselect: #f299d6;
     --invert: #444444;
+    --selection-outline-opacity: 0.5;
+    --outline-opacity: 0.75;
 }
 
 /* Dark canvas theme palette: same custom properties, tuned for dark
@@ -132,13 +134,15 @@ Notes:
     --lpe: #ffa050;
     --lpe-selected: #ff8f2a;
     --lpe-hover: #ffb87a;
-    --adj: #b8b8b8;
+    --adj: #e0e0e0;
     --adj-selected: #66a4ff;
     --adj-hover: #8ab8ff;
-    --selection: #5aa0ff;
+    --selection: #7dc3ff;
     --deselect: #f299d6;
     --invert: #eeeeee;
     --vp: #ff5040;
+    --selection-outline-opacity: 0.25;
+    --outline-opacity: 0.50;
 }
 
 * {
@@ -148,7 +152,7 @@ Notes:
     outline: var(--handle-outline);
     stroke-width: 1.0px;
     outline-width: 1.45px;
-    outline-opacity: 75%;
+    outline-opacity: var(--outline-opacity);
     scale: 2.0;
     size-extra: 1px; /* extra space to fine-tune handle size */
     stroke-scale: 0.0; /* factor for scaling stroke with handle size or 0 to disable scaling */
@@ -380,7 +384,7 @@ Notes:
    stroke: var(--selection);
    stroke-width: 1px;
    outline-width: 1px;
-   outline-opacity: 0.75;
+   outline-opacity: var(--selection-outline-opacity);
 }
 
 /* select tool while holding "Alt" key */
@@ -389,7 +393,7 @@ Notes:
    stroke: var(--selection);
    stroke-width: 1px;
    outline-width: 1px;
-   outline-opacity: 0.75;
+   outline-opacity: var(--selection-outline-opacity);
 }
 
 .inkscape-selection-path.paint-bucket {
