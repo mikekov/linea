@@ -240,6 +240,13 @@ void LpeWidget::bind(Linea::Props::Binder& binder) {
         int lpe_capable = c.paths + c.rectangles + c.ellipses + c.stars + c.polygon_paths + c.lines + c.groups;
         return lpe_capable == c.items;
     });
+
+    // The list occupies a grid row; hiding it when empty avoids the row's
+    // vertical spacing showing as dead space under the header.
+    binder.visibleWhen(_ui->listContainer, [](const Linea::Props::SelectionState& s) {
+        const auto& n = s.element.lpe_count;
+        return n.is_single() && n.value() > 0;
+    });
 }
 
 void LpeWidget::refreshAppliedLpes() {

@@ -16,6 +16,7 @@
 #include <QMouseEvent>
 #include <QSizePolicy>
 #include <QStackedWidget>
+#include <QToolTip>
 
 #include "color-picker-panel.h"
 #include "color-preview.h"
@@ -31,8 +32,8 @@
 #include "object/sp-namedview.h"
 #include "object/sp-radial-gradient.h"
 #include "object/sp-stop.h"
-#include "paint-selector.h"
 #include "paint-selector-bind.h"
+#include "paint-selector.h"
 #include "pattern-manager.h"
 #include "popup-menu.h"
 #include "props/binder.h"
@@ -51,7 +52,7 @@
 #include "widget-utils.h"
 
 using Inkscape::Colors::Color;
-using Inkscape::UI::Widget::PaintMode;
+// using Linea::UI::PaintMode;
 using Inkscape::Util::Quantity;
 using Linea::Util::new_css_attr;
 using Linea::Util::PaintEditDelegate;
@@ -68,7 +69,10 @@ public:
 
     void setFlatColor(const Color& color);
 
+    bool event(QEvent* event) override;
+
 private:
+    Linea::mixed_property<PaintMode> _paintMode;
     ColorPreview* _colorPreview = nullptr;
     IconWidget* _paintIcon = nullptr;
     QStackedWidget* _previewStack = nullptr;
@@ -110,6 +114,7 @@ void StylePanel::PaintButton::setFlatColor(const Color& color) {
     _colorPreview->setGradient({});
     _colorPreview->setRgba32(color.toRGBA());
     _colorPreview->setIndicator(ColorPreview::None);
+    _paintMode.set(PaintMode::Solid);
 }
 
 void StylePanel::PaintButton::setPreview(const Linea::mixed_property<Linea::PaintProp>& paint,
@@ -117,6 +122,11 @@ void StylePanel::PaintButton::setPreview(const Linea::mixed_property<Linea::Pain
     Q_UNUSED(opacity)
 
     _previewStack->setCurrentWidget(_colorPage);
+
+    _paintMode.reset();
+    if (paint.is_single()) {
+        _paintMode.set(paint.value().mode);
+    }
 
     if (paint.is_mixed()) {
         _colorPreview->setVisible(true);
@@ -195,6 +205,16 @@ void StylePanel::PaintButton::setPreview(const Linea::mixed_property<Linea::Pain
     }
 }
 
+bool StylePanel::PaintButton::event(QEvent* event) {
+    if (event->type() == QEvent::ToolTip) {
+        auto help = static_cast<QHelpEvent*>(event);
+        auto kind = _paintMode.is_single() ? QString("Paint: ") + get_paint_mode_name(_paintMode.value()) : tr("Multiple paints");
+        QToolTip::showText(help->globalPos(), kind.isEmpty() ? toolTip() : kind, this, rect());
+        return true;
+    }
+    return QPushButton::event(event);
+}
+
 // --- PaintStrip helpers ---
 
 void StylePanel::PaintStrip::setFlatColor(const Inkscape::Colors::Color& color) {
@@ -231,17 +251,6 @@ void StylePanel::PaintStrip::bind(Props::Binder& binder) {
         setPaintFromProps(paint, opacity, fill ? s.style.fill_rule : mixed_property<SPWindRule>{});
         setPreviewFromPaint(paint, opacity);
     });
-
-    // Fill rule has its own field — update the PaintSelector icon when it changes.
-    // if (fill) {
-    //     binder.bindField(Props::Field::fill_rule, [this](const Props::SelectionState& s) {
-    //         if (s.style.fill_rule.is_single()) {
-    //             auto rule = s.style.fill_rule.value() == SP_WIND_RULE_NONZERO ? FillRule::NonZero : FillRule::EvenOdd;
-    //             if (selector) selector->setFillRule(rule);
-    //             if (inlineSelector) inlineSelector->setFillRule(rule);
-    //         }
-    //     });
-    // }
 
     // ---- Write: PaintSelector signals → editor->apply(Op) ----
     for (auto sel : {selector, inlineSelector}) {
@@ -320,24 +329,23 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
     strip.clearBtn->setVisible(false);
     strip.toggleBtn = isFill ? _ui->fillExpander : _ui->strokeExpander;
     strip.selectorContainer = isFill ? _ui->fillSelectorContainer : _ui->strokeSelectorContainer;
-    // strip.emptyLabel = isFill ? _ui->fillExpander : _ui->strokeExpander;
-    // strip.emptyLabel->setVisible(false);
-    // strip.emptyLabel->setCursor(Qt::PointingHandCursor);
-    // strip.emptyLabel->installEventFilter(this);
 
     // Create PaintSelector popup
-    strip.selector = PaintSelector::create(false, isFill, true, false,
-        isFill ? "/style-panel/fill-paint-popup" : "/style-panel/stroke-paint-popup",
-        true, this).release();
+    strip.selector =
+        PaintSelector::create(false, isFill, true, false,
+                              isFill ? "/style-panel/fill-paint-popup" : "/style-panel/stroke-paint-popup", true, this)
+            .release();
     strip.popup = new PopupMenu(this);
     strip.popup->setContent(strip.selector);
 
     connect(strip.paintBtn, &QPushButton::clicked, this, [&strip]() { strip.popup->showBelowWidget(strip.paintBtn); });
 
     // Create inline PaintSelector for the collapsible section
-    strip.inlineSelector = PaintSelector::create(false, isFill, true, true,
-        isFill ? "/style-panel/fill-paint-inline" : "/style-panel/stroke-paint-inline",
-        false, strip.selectorContainer).release();
+    strip.inlineSelector =
+        PaintSelector::create(false, isFill, true, true,
+                              isFill ? "/style-panel/fill-paint-inline" : "/style-panel/stroke-paint-inline", false,
+                              strip.selectorContainer)
+            .release();
     strip.inlineSelector->setMinimumWidth(0);
     strip.inlineSelector->setMaximumWidth(QWIDGETSIZE_MAX);
     strip.inlineSelector->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -345,34 +353,17 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
         containerLayout->addWidget(strip.inlineSelector, 0, Qt::AlignTop);
     }
 
-    strip.isExpanded = setupCollapsibleSection(
-        strip.toggleBtn,
-        {strip.selectorContainer},
-        isFill ? "/style-panel/fill_paint_expanded" : "/style-panel/stroke_paint_expanded");
+    strip.isExpanded =
+        setupCollapsibleSection(strip.toggleBtn, {strip.selectorContainer},
+                                isFill ? "/style-panel/fill_paint_expanded" : "/style-panel/stroke_paint_expanded");
 
-    // auto typeLabel = isFill ? _ui->fillSelectorLabel : _ui->strokePaintTypeLabel;
-    // typeLabel->setVisible(strip.isExpanded());
     strip.paintBtn->setVisible(!strip.isExpanded());
     strip.alpha->setVisible(!strip.isExpanded());
     connect(strip.toggleBtn, &Expander::clicked, this, [&strip]() {
         auto expanded = strip.isExpanded();
         strip.paintBtn->setVisible(!expanded);
         strip.alpha->setVisible(!expanded);
-        // typeLabel->setVisible(expanded);
     });
-}
-
-bool StylePanel::eventFilter(QObject* watched, QEvent* event) {
-    PaintStrip* strip = nullptr;
-    // if (watched == _fill.emptyLabel) strip = &_fill;
-    // else if (watched == _stroke.emptyLabel) strip = &_stroke;
-
-    if (strip && event->type() == QEvent::MouseButtonRelease &&
-        static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
-        strip->addBtn->click();
-        return true;
-    }
-    return QWidget::eventFilter(watched, event);
 }
 
 // --- Stroke widgets ---
@@ -405,20 +396,17 @@ void StylePanel::setupStrokeWidgets() {
         ruleGroup->addAction(action);
     }
     _ui->fillOptionsBtn->setMenu(_fillRuleMenu);
-    _ui->fillOptionsBtn->setPopupMode(QToolButton::InstantPopup);
 
     // Stroke options are their own collapsible section under strokeOptionsExpander
-    _isStrokeOptionsExpanded = setupCollapsibleSection(
-        _ui->strokeOptionsExpander, {_ui->strokeOptionsContainer},
-        "/style-panel/stroke_options_expanded");
+    _isStrokeOptionsExpanded = setupCollapsibleSection(_ui->strokeOptionsExpander, {_ui->strokeOptionsContainer},
+                                                       "/style-panel/stroke_options_expanded");
 
     // Popup button and inline section are mutually exclusive: hide the button
     // while the section is expanded. This handler runs after the section
     // controller's, so the expanded flag is already updated.
     _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded());
-    connect(_ui->strokeOptionsExpander, &Expander::clicked, this, [this]() {
-        _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded());
-    });
+    connect(_ui->strokeOptionsExpander, &Expander::clicked, this,
+            [this]() { _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded()); });
 
     // Unit changed — convert displayed value to the new unit (no document write).
     connect(_unitTracker, &UnitTracker::unitChanged, this, [this](const Inkscape::Util::Unit* newUnit) {
@@ -434,7 +422,7 @@ void StylePanel::setupStrokeWidgets() {
     });
 
     // Track stroke widgets for show/hide
-    _strokeWidgets = {_ui->weightLabel, _ui->strokeWidth, _ui->unitPlaceholder, _ui->strokeOptionsExpander };
+    _strokeWidgets = {_ui->weightLabel, _ui->strokeWidth, _ui->unitPlaceholder, _ui->strokeOptionsExpander};
 }
 
 // --- Public API ---
@@ -516,10 +504,10 @@ void StylePanel::bind(Props::Binder& binder) {
 
     // Fill winding rule — write through the property system, read syncs the
     // menu's check state.
-    for (auto [action, rule] : {std::pair{_fillRuleNonZero, SP_WIND_RULE_NONZERO}, std::pair{_fillRuleEvenOdd, SP_WIND_RULE_EVENODD}}) {
-        binder.track(connect(action, &QAction::triggered, this, [editor, rule] {
-            editor->set(Props::fill_rule, rule);
-        }));
+    for (auto [action, rule] :
+         {std::pair{_fillRuleNonZero, SP_WIND_RULE_NONZERO}, std::pair{_fillRuleEvenOdd, SP_WIND_RULE_EVENODD}}) {
+        binder.track(
+            connect(action, &QAction::triggered, this, [editor, rule] { editor->set(Props::fill_rule, rule); }));
     }
     binder.bindField(Props::Field::fill_rule, [this](const Props::SelectionState& s) {
         bool nonzero = s.style.fill_rule.is_single() && s.style.fill_rule.value() == SP_WIND_RULE_NONZERO;
@@ -552,18 +540,19 @@ void StylePanel::bind(Props::Binder& binder) {
 
     binder.visibleWhen(_ui->fillExpander, editable);
     binder.enableWhen(_ui->fillExpander, editable && fillDefined);
-    binder.visibleWhen(_fill.paintBtn, editable && fillDefined &&
-        [this](const Props::SelectionState&) { return !_fill.isExpanded || !_fill.isExpanded(); });
-    binder.visibleWhen(_fill.alpha, editable && fillDefined &&
-        [this](const Props::SelectionState&) { return !_fill.isExpanded || !_fill.isExpanded(); });
+    binder.visibleWhen(
+        _fill.paintBtn, editable && fillDefined &&
+                            [this](const Props::SelectionState&) { return !_fill.isExpanded || !_fill.isExpanded(); });
+    binder.visibleWhen(
+        _fill.alpha, editable && fillDefined &&
+                         [this](const Props::SelectionState&) { return !_fill.isExpanded || !_fill.isExpanded(); });
     binder.visibleWhen(_fill.clearBtn, editable && fillDefined);
     binder.visibleWhen(_ui->fillOptionsBtn, editable && fillDefined);
-    binder.visibleWhen(_fill.selectorContainer, editable && fillDefined &&
-        [this](const Props::SelectionState&) { return _fill.isExpanded && _fill.isExpanded(); });
-    // binder.visibleWhen(_ui->fillSelectorLabel, editable && fillDefined &&
-        // [this](const Props::SelectionState&) { return _fill.isExpanded && _fill.isExpanded(); });
+    binder.visibleWhen(
+        _fill.selectorContainer, editable && fillDefined && [this](const Props::SelectionState&) {
+            return _fill.isExpanded && _fill.isExpanded();
+        });
     binder.visibleWhen(_fill.addBtn, editable && fillNotDefined);
-    // binder.visibleWhen(_fill.emptyLabel, editable && fillNotDefined);
 
     // "Stroke is defined" — same structure as fill.
     auto strokeDefined = [](const Props::SelectionState& s) {
@@ -582,17 +571,20 @@ void StylePanel::bind(Props::Binder& binder) {
     binder.visibleWhen(_ui->strokeSeparator, editable);
     binder.visibleWhen(_ui->strokeExpander, editable);
     binder.enableWhen(_ui->strokeExpander, editable && strokeDefined);
-    binder.visibleWhen(_stroke.paintBtn, editable && strokeDefined &&
-        [this](const Props::SelectionState&) { return !_stroke.isExpanded || !_stroke.isExpanded(); });
-    binder.visibleWhen(_stroke.alpha, editable && strokeDefined &&
-        [this](const Props::SelectionState&) { return !_stroke.isExpanded || !_stroke.isExpanded(); });
+    binder.visibleWhen(
+        _stroke.paintBtn, editable && strokeDefined && [this](const Props::SelectionState&) {
+            return !_stroke.isExpanded || !_stroke.isExpanded();
+        });
+    binder.visibleWhen(
+        _stroke.alpha, editable && strokeDefined && [this](const Props::SelectionState&) {
+            return !_stroke.isExpanded || !_stroke.isExpanded();
+        });
     binder.visibleWhen(_stroke.clearBtn, editable && strokeDefined);
-    binder.visibleWhen(_stroke.selectorContainer, editable && strokeDefined &&
-        [this](const Props::SelectionState&) { return _stroke.isExpanded && _stroke.isExpanded(); });
-    // binder.visibleWhen(_ui->strokePaintTypeLabel, editable && strokeDefined &&
-    //     [this](const Props::SelectionState&) { return _stroke.isExpanded && _stroke.isExpanded(); });
+    binder.visibleWhen(
+        _stroke.selectorContainer, editable && strokeDefined && [this](const Props::SelectionState&) {
+            return _stroke.isExpanded && _stroke.isExpanded();
+        });
     binder.visibleWhen(_stroke.addBtn, editable && strokeNotDefined);
-    // binder.visibleWhen(_stroke.emptyLabel, editable && strokeNotDefined);
 
     // Stroke attribute widgets: visible only when stroke is defined.
     binder.visibleWhen(_ui->appearanceSeparator, editable);
@@ -601,12 +593,16 @@ void StylePanel::bind(Props::Binder& binder) {
     }
 
     // Stroke options section: additionally gated by the expand toggle.
-    binder.visibleWhen(_ui->strokeOptionsContainer, editable && strokeDefined &&
-        [this](const Props::SelectionState&) { return _isStrokeOptionsExpanded && _isStrokeOptionsExpanded(); });
+    binder.visibleWhen(
+        _ui->strokeOptionsContainer, editable && strokeDefined && [this](const Props::SelectionState&) {
+            return _isStrokeOptionsExpanded && _isStrokeOptionsExpanded();
+        });
 
     // The popup options button is only offered while the section is collapsed.
-    binder.visibleWhen(_ui->strokeOptionsBtn, editable && strokeDefined &&
-        [this](const Props::SelectionState&) { return !_isStrokeOptionsExpanded || !_isStrokeOptionsExpanded(); });
+    binder.visibleWhen(
+        _ui->strokeOptionsBtn, editable && strokeDefined && [this](const Props::SelectionState&) {
+            return !_isStrokeOptionsExpanded || !_isStrokeOptionsExpanded();
+        });
 
     // Stroke width/dash/options/markers enabled when stroke is not uniformly
     // None and not uniformly hairline. Enabled in mixed mode (editing applies
@@ -618,7 +614,6 @@ void StylePanel::bind(Props::Binder& binder) {
     };
     binder.enableWhen(_ui->strokeWidth, hasSelection && strokeEnabled);
     binder.enableWhen(_ui->strokeOptionsBtn, hasSelection && strokeEnabled);
-    // binder.enableWhen(_ui->strokeOptionsToggle, hasSelection && strokeEnabled);
     binder.enableWhen(_ui->strokeOptions, hasSelection && strokeEnabled);
 }
 

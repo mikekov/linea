@@ -43,7 +43,7 @@ namespace Linea {
 // Paint value type for a single fill or stroke attribute, with all the
 // possible combinations of paint types decoded.
 struct PaintProp {
-    Inkscape::UI::Widget::PaintMode mode = Inkscape::UI::Widget::PaintMode::None;
+    Linea::UI::PaintMode mode = Linea::UI::PaintMode::None;
 
     // Solid: flat color value.
     std::optional<Colors::Color> color;
@@ -71,7 +71,7 @@ struct PaintProp {
     SPHatch*   hatch   = nullptr;
 
     // Derived: how the paint is inherited, if it is inherited
-    std::optional<Inkscape::UI::Widget::PaintDerivedMode> derived_mode;
+    std::optional<Linea::UI::PaintDerivedMode> derived_mode;
 
     bool operator == (const PaintProp&) const = default;
 };

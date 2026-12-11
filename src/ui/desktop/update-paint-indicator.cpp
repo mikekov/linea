@@ -18,8 +18,6 @@
 
 #include <QColor>
 
-using Inkscape::UI::Widget::PaintMode;
-
 namespace Linea::UI {
 
 namespace {

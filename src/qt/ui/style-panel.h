@@ -65,9 +65,6 @@ public:
     // Declarative binding through a Binder
     void bind(Props::Binder& binder);
 
-protected:
-    bool eventFilter(QObject* watched, QEvent* event) override;
-
 private:
     class PaintButton;
 

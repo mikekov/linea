@@ -10,6 +10,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QToolButton>
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -32,6 +33,8 @@ Expander::Expander(QWidget* parent)
     });
 
     updateIcon();
+
+    setMaximumHeight(defaultButtonSize.height());
 }
 
 Expander::Expander(const QString& label, QWidget* parent)

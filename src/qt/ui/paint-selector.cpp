@@ -50,7 +50,6 @@
 using namespace Inkscape::Colors;
 using namespace Inkscape::Colors::Space;
 using namespace Inkscape::UI;
-using namespace Inkscape::UI::Widget;
 
 namespace Linea::UI {
 
@@ -66,7 +65,7 @@ const struct {
 } paint_modes[] = {
     {PaintMode::Solid, "paint-solid", _("Flat color")},
     // {PaintMode::CssSwatch,"paint-swatch",      _("Swatch color (CSS variable)")},
-    {PaintMode::Gradient, "paint-gradient-linear", _("Linear gradient fill")},
+    {PaintMode::Gradient, "paint-gradient-linear", _("Gradient fill")},
 #ifdef WITH_MESH
     {PaintMode::Mesh, "paint-gradient-mesh", _("Mesh fill")},
 #endif
@@ -85,13 +84,6 @@ const struct {
 QString get_paint_mode_icon(PaintMode mode) {
     for (auto& p : paint_modes) {
         if (p.mode == mode) return p.icon;
-    }
-    return {};
-}
-
-QString get_paint_mode_name(PaintMode mode) {
-    for (auto& p : paint_modes) {
-        if (p.mode == mode) return p.tip;
     }
     return {};
 }

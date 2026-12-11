@@ -68,6 +68,12 @@ QLineEdit, QTextEdit, QPlainTextEdit {
     color: palette(window-text);
 }
 
+/* Scroll-area frame: border-radius only takes effect once the stylesheet
+   paints the background, replacing the native square frame. */
+QTextEdit, QPlainTextEdit {
+    background: palette(base);
+}
+
 QWidget#LineNumberArea {
     background-color: palette(window);
     border-left: 1px solid palette(midlight);

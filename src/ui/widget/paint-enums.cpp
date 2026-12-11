@@ -4,9 +4,10 @@
 //
 
 #include "paint-enums.h"
+#include <glib/gi18n.h>
 #include "style-internal.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI {
 
 std::optional<PaintDerivedMode> get_inherited_paint_mode(const SPIPaint& paint) {
     if (!paint.isDerived()) {
@@ -51,6 +52,29 @@ std::string get_inherited_paint_css_mode(PaintDerivedMode mode) {
         g_warning("get_inherited_paint_css_mode(): unknown mode");
     }
 
+    return {};
+}
+
+QString get_paint_mode_name(PaintMode mode) {
+    switch (mode) {
+    case PaintMode::None:
+        return _("No paint");
+    case PaintMode::Solid:
+        return _("Flat color");
+    case PaintMode::CssSwatch:
+    case PaintMode::LegacySwatch:
+        return _("Swatch color");
+    case PaintMode::Gradient:
+        return _("Gradient fill");
+    case PaintMode::Pattern:
+        return _("Pattern fill");
+    case PaintMode::Hatch:
+        return _("Hatch fill");
+    case PaintMode::Mesh:
+        return _("Mesh fill");
+    case PaintMode::Derived:
+        return _("Inherited");
+    }
     return {};
 }
 

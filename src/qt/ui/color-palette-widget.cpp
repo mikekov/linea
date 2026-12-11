@@ -344,14 +344,14 @@ bool ColorPaletteWidget::CurrentColor::update(const mixed_property<PaintProp>& p
 
     if (paint.is_single()) {
         auto& v = paint.value();
-        if (v.mode == Inkscape::UI::Widget::PaintMode::Solid && v.color) {
+        if (v.mode == Linea::UI::PaintMode::Solid && v.color) {
             color = QColor::fromRgba(static_cast<QRgb>(v.color->toARGB()));
-        } else if (v.mode == Inkscape::UI::Widget::PaintMode::None) {
+        } else if (v.mode == Linea::UI::PaintMode::None) {
             isNone = true;
         }
         // CssSwatch populates only cssVar — a var() reference is not a
         // color and must never match regular tiles by resolved RGB.
-        if (v.mode == Inkscape::UI::Widget::PaintMode::CssSwatch) {
+        if (v.mode == Linea::UI::PaintMode::CssSwatch) {
             var = v.css_var_name;
         }
     }

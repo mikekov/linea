@@ -3,15 +3,16 @@
 // Created by Michael Kowalski on 11/1/25.
 //
 
-#ifndef INKSCAPE_PAINT_ENUMS_H
-#define INKSCAPE_PAINT_ENUMS_H
+#ifndef LINEA_UI_WIDGET_PAINT_ENUMS_H
+#define LINEA_UI_WIDGET_PAINT_ENUMS_H
 
+#include <QString>
 #include <optional>
 #include <string>
 
 class SPIPaint;
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI {
 
 enum class PaintMode {
     Solid,
@@ -22,16 +23,16 @@ enum class PaintMode {
     Pattern,
     Hatch,
     Derived,
-    None,   // set to no paint
+    None, // set to no paint
 };
 
 // Different ways paint can be inherited:
 enum class PaintDerivedMode {
-    Unset,          // paint is not set (inherited implicitly)
-    Inherit,        // paint is set to 'inherit' keyword (inherited explicitly)
-    ContextFill,    // context-fill (markers and clones; inherited from context element)
-    ContextStroke,  // context-stroke
-    CurrentColor,   // currentColor (inherited from "color" property)
+    Unset,         // paint is not set (inherited implicitly)
+    Inherit,       // paint is set to 'inherit' keyword (inherited explicitly)
+    ContextFill,   // context-fill (markers and clones; inherited from context element)
+    ContextStroke, // context-stroke
+    CurrentColor,  // currentColor (inherited from "color" property)
 };
 
 // Take inherited paint mode and return corresponding CSS string
@@ -41,6 +42,8 @@ std::string get_inherited_paint_css_mode(PaintDerivedMode mode);
 // For paint servers and solid color the return is empty.
 std::optional<PaintDerivedMode> get_inherited_paint_mode(const SPIPaint& paint);
 
-} // namespace
+QString get_paint_mode_name(PaintMode mode);
 
-#endif //INKSCAPE_PAINT_ENUMS_H
+} // namespace Linea::UI
+
+#endif // LINEA_UI_WIDGET_PAINT_ENUMS_H

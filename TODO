@@ -158,16 +158,16 @@ x add missing export functionality
 
 ## Glitches
 
-- hide DPI entry for bitmap image, keep it for SVG only
+x hide DPI entry for bitmap image, keep it for SVG only
 x blend mode combo -> add separators betwen items to group them
 - fix multiline edit rounded corners
 - page tool - wrong page is being adjusted after switching to "Pages"
 - expression evaluator - processes garbage input on app start up and throws
+- hatch preview doesn't update when changing hatch parameters (like scale)
 
 ## Feature requests
 
-- add virtual node Symbols if document has them?
-- add Resources virtual node with a content of old Resources dialog, stats and individual nodes?
+- add Resources virtual node with a content of old Resources dialog, stats and individual nodes (it can capture all resources, like defs: symbols, gradients, patterns, masks, etc.)
 - should individual pages have background color, can they?
 - impl scrollbars?
 x add RecentColors to a document, connected to undo signals

@@ -14,8 +14,6 @@
 #include "ui/widget/paint-enums.h"
 #include "ui/operation-blocker.h"
 
-using Inkscape::UI::Widget::PaintDerivedMode;
-
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class PaintInherited;

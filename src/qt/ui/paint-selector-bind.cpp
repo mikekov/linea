@@ -17,7 +17,6 @@
 #include "util/paint-item-ops.h"
 
 using Inkscape::Colors::Color;
-using Inkscape::UI::Widget::PaintDerivedMode;
 using Linea::Util::new_css_attr;
 using Linea::Util::PaintEditDelegate;
 

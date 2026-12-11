@@ -35,7 +35,7 @@ namespace Linea {
 // Classify a paint into a PaintProp, examining all paint combinations
 // and setting the appropriate mode and associated data.
 PaintProp classify_paint(const SPIPaint& paint, double opacity) {
-    using namespace Inkscape::UI::Widget;
+    using namespace Linea::UI;
 
     PaintProp p;
     if (auto server = paint.isPaintserver() ? paint.href->getObject() : nullptr) {
