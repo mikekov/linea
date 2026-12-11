@@ -28,28 +28,27 @@ struct PathSharedData;
  * can check if the mouseovered control point is a curve drag point and update the cursor
  * accordingly, without the need to drag in the full PathManipulator header.
  */
-class CurveDragPoint : public ControlPoint
-{
+class CurveDragPoint : public ControlPoint {
 public:
-    explicit CurveDragPoint(PathManipulator &pm);
+    explicit CurveDragPoint(PathManipulator& pm);
     void setSize(double sz) { _setSize(sz); }
     void setTimeValue(double t) { _t = t; }
     double getTimeValue() const { return _t; }
     void setIterator(NodeList::iterator i) { first = i; }
     NodeList::iterator getIterator() { return first; }
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase *event_context, CanvasEvent const &event) override;
+    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
 
 protected:
     Glib::ustring _getTip(unsigned state) const override;
-    void dragged(Geom::Point &, MotionEvent const &) override;
-    bool grabbed(MotionEvent const &) override;
-    void ungrabbed(ButtonReleaseEvent const *) override;
-    bool clicked(ButtonReleaseEvent const &) override;
-    bool doubleclicked(ButtonReleaseEvent const &) override;
+    void dragged(Geom::Point&, const MotionEvent&) override;
+    bool grabbed(const MotionEvent&) override;
+    void ungrabbed(const ButtonReleaseEvent*) override;
+    bool clicked(const ButtonReleaseEvent&) override;
+    bool doubleclicked(const ButtonReleaseEvent&) override;
 
 private:
     double _t;
-    PathManipulator &_pm;
+    PathManipulator& _pm;
     NodeList::iterator first;
 
     static bool _drags_stroke;

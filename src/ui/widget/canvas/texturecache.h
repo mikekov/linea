@@ -12,8 +12,7 @@
 
 namespace Inkscape::UI::Widget {
 
-class TextureCache
-{
+class TextureCache {
 public:
     virtual ~TextureCache() = default;
 
@@ -23,7 +22,7 @@ public:
      * Request a texture of at least the given dimensions.
      * The texture is bound to GL_TEXTURE_2D.
      */
-    virtual Texture request(Geom::IntPoint const &dimensions) = 0;
+    virtual Texture request(const Geom::IntPoint& dimensions) = 0;
 
     /**
      * Return a no-longer used texture to the pool.

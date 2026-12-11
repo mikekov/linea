@@ -10,11 +10,10 @@
 
 namespace Inkscape {
 
-template<class T> class FilteredStore {
+template <class T>
+class FilteredStore {
 public:
-    FilteredStore() {
-        _store = Gio::ListStore<T>::create();
-    }
+    FilteredStore() { _store = Gio::ListStore<T>::create(); }
 
     typedef Glib::RefPtr<T> TPtr;
 
@@ -26,26 +25,19 @@ public:
         return true; // store updated
     }
 
-    void refresh() {
-        apply_filter(true);
-    }
+    void refresh() { apply_filter(true); }
 
-    const std::vector<TPtr>& get_items() const {
-        return _items;
-    }
+    const std::vector<TPtr>& get_items() const { return _items; }
 
-    void set_filter(const std::function<bool (const TPtr&)>& filter_callback) {
-        _filter_callback = filter_callback;
-    }
+    void set_filter(const std::function<bool(const TPtr&)>& filter_callback) { _filter_callback = filter_callback; }
 
     void apply_filter(bool force_refresh = false) {
         // if there's a filter, run it
         std::vector<TPtr> visible;
         if (_filter_callback) {
-            std::copy_if(_items.cbegin(), _items.cend(),
-			 std::back_inserter(visible), std::ref(_filter_callback));
+            std::copy_if(_items.cbegin(), _items.cend(), std::back_inserter(visible), std::ref(_filter_callback));
         }
-        auto const &items = _filter_callback ? visible : _items;
+        const auto& items = _filter_callback ? visible : _items;
 
         if (force_refresh) {
             update_store(items);
@@ -71,9 +63,7 @@ public:
         update_store(items);
     }
 
-    Glib::RefPtr<Gio::ListStore<T>> get_store() {
-        return _store;
-    }
+    Glib::RefPtr<Gio::ListStore<T>> get_store() { return _store; }
 
 private:
     void update_store(const std::vector<TPtr>& items) {
@@ -86,7 +76,7 @@ private:
     }
 
     Glib::RefPtr<Gio::ListStore<T>> _store;
-    std::function<bool (const TPtr&)> _filter_callback;
+    std::function<bool(const TPtr&)> _filter_callback;
     std::vector<TPtr> _items;
     std::vector<TPtr> _visible;
 };

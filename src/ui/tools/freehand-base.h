@@ -17,9 +17,9 @@
 
 #include <2geom/pathvector.h>
 
-#include "ui/tools/tool-base.h"
-#include "live_effects/effect-enum.h"
 #include "display/control/canvas-item-ptr.h"
+#include "live_effects/effect-enum.h"
+#include "ui/tools/tool-base.h"
 
 struct SPDrawAnchor;
 
@@ -30,24 +30,14 @@ class Selection;
 
 namespace Inkscape::UI::Tools {
 
-enum ShapeType
-{
-    NONE,
-    TRIANGLE_IN,
-    TRIANGLE_OUT,
-    ELLIPSE,
-    CLIPBOARD,
-    BEND_CLIPBOARD,
-    LAST_APPLIED
-};
+enum ShapeType { NONE, TRIANGLE_IN, TRIANGLE_OUT, ELLIPSE, CLIPBOARD, BEND_CLIPBOARD, LAST_APPLIED };
 
-class FreehandBase : public ToolBase
-{
+class FreehandBase : public ToolBase {
 public:
-    FreehandBase(SPDesktop *desktop, std::string &&prefs_path, std::string &&cursor_filename);
+    FreehandBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename);
     ~FreehandBase() override;
 
-    Selection *selection = nullptr;
+    Selection* selection = nullptr;
 
 protected:
     uint32_t red_color = 0xff00007f;
@@ -72,7 +62,7 @@ public:
     bool green_closed = false; // a flag meaning we hit the green anchor, so close the path on itself
 
     // White
-    SPItem *white_item = nullptr;
+    SPItem* white_item = nullptr;
     std::vector<std::shared_ptr<Geom::PathVector>> white_curves;
     std::vector<std::unique_ptr<SPDrawAnchor>> white_anchors;
 
@@ -80,10 +70,10 @@ public:
     std::shared_ptr<Geom::PathVector> sa_overwrited;
 
     // Start anchor
-    SPDrawAnchor *sa = nullptr;
+    SPDrawAnchor* sa = nullptr;
 
     // End anchor
-    SPDrawAnchor *ea = nullptr;
+    SPDrawAnchor* ea = nullptr;
 
     // Type of the LPE that is to be applied automatically to a finished path (if any)
     LivePathEffect::EffectType waiting_LPE_type = LivePathEffect::INVALID_LPE;
@@ -94,7 +84,7 @@ public:
     bool red_curve_is_valid = false;
 
     bool anchor_statusbar = false;
-    
+
     bool tablet_enabled = false;
     bool is_tablet = false;
 
@@ -103,21 +93,21 @@ public:
     void onSelectionModified();
 
 protected:
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
     void _attachSelection();
 };
 
 /**
  * Returns FIRST active anchor (the activated one).
  */
-SPDrawAnchor *spdc_test_inside(FreehandBase *dc, Geom::Point const &p);
+SPDrawAnchor* spdc_test_inside(FreehandBase* dc, const Geom::Point& p);
 
 /**
  * Concats red, blue and green.
  * If any anchors are defined, process these, optionally removing curves from white list
  * Invoke _flush_white to write result back to object.
  */
-void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed);
+void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed);
 
 /**
  *  Snaps node or handle to PI/rotationsnapsperpi degree increments.
@@ -127,20 +117,20 @@ void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed);
  *  @param o origin point.
  *  @param state  keyboard state to check if ctrl or shift was pressed.
  */
-void spdc_endpoint_snap_rotation(ToolBase *tool, Geom::Point &p, Geom::Point const &o, unsigned state);
+void spdc_endpoint_snap_rotation(ToolBase* tool, Geom::Point& p, const Geom::Point& o, unsigned state);
 
-void spdc_endpoint_snap_free(ToolBase *tool, Geom::Point &p, std::optional<Geom::Point> &start_of_line);
+void spdc_endpoint_snap_free(ToolBase* tool, Geom::Point& p, std::optional<Geom::Point>& start_of_line);
 
 /**
  * If we have an item and a waiting LPE, apply the effect to the item
  * (spiro spline mode is treated separately).
  */
-void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item);
+void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item);
 
 /**
  * Create a single dot represented by a circle.
  */
-void spdc_create_single_dot(ToolBase *tool, Geom::Point const &pt, char const *path, unsigned event_state);
+void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* path, unsigned event_state);
 
 } // namespace Inkscape::UI::Tools
 

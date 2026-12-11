@@ -12,14 +12,14 @@
 
 #include "monitor.h"
 
-#include "preferences.h"
-#include "util/units.h"
-
 #include <QGuiApplication>
 #include <QScreen>
 #include <algorithm>
 #include <cmath>
 #include <limits>
+
+#include "preferences.h"
+#include "util/units.h"
 
 namespace Linea::UI {
 

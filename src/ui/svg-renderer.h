@@ -3,10 +3,10 @@
 #ifndef SEEN_SVG_RENDERER_H
 #define SEEN_SVG_RENDERER_H
 
-#include <cairomm/surface.h>
+#include <QImage>
 #include <cstdint>
 #include <optional>
-#include <QImage>
+#include <cairomm/surface.h>
 
 class SPDocument;
 class SPRoot;
@@ -23,14 +23,13 @@ namespace Inkscape {
 
 class Pixbuf;
 
-class svg_renderer
-{
+class svg_renderer {
 public:
     // load SVG document from file (abs path)
-    explicit svg_renderer(char const *path);
+    explicit svg_renderer(const char* path);
 
     // pass in document to render
-    explicit svg_renderer(SPDocument &document);
+    explicit svg_renderer(SPDocument& document);
 
     ~svg_renderer();
 
@@ -53,11 +52,11 @@ public:
     double get_height_px() const;
 
 private:
-    Pixbuf *do_render(double device_scale);
+    Pixbuf* do_render(double device_scale);
 
-    std::unique_ptr<SPDocument> const _optional_storage;
-    SPDocument &_document;
-    SPRoot &_root;
+    const std::unique_ptr<SPDocument> _optional_storage;
+    SPDocument& _document;
+    SPRoot& _root;
 
     std::optional<uint32_t> _checkerboard;
     double _scale = 1.0;

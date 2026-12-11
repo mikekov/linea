@@ -12,7 +12,7 @@
 namespace std {
 template <>
 struct hash<QKeySequence> {
-    size_t operator()(const QKeySequence& seq) const { return qHash(seq); }
+    size_t operator () (const QKeySequence& seq) const { return qHash(seq); }
 };
 } // namespace std
 
@@ -58,6 +58,7 @@ public:
 
     ShortcutManager(const ShortcutManager&) = delete;
     ShortcutManager& operator = (const ShortcutManager&) = delete;
+
 private:
     ShortcutManager();
     ~ShortcutManager();

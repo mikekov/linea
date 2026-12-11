@@ -12,13 +12,13 @@
  */
 
 // Keyboard modifier masks (match GDK definitions)
-constexpr int INK_SHIFT_MASK   = 1 << 0;
+constexpr int INK_SHIFT_MASK = 1 << 0;
 constexpr int INK_CONTROL_MASK = 1 << 2;
-constexpr int INK_ALT_MASK     = 1 << 3;
-constexpr int INK_MOD2_MASK    = 1 << 4;  // Num Lock
-constexpr int INK_SUPER_MASK   = 1 << 26;
-constexpr int INK_HYPER_MASK   = 1 << 27;
-constexpr int INK_META_MASK    = 1 << 28;
+constexpr int INK_ALT_MASK = 1 << 3;
+constexpr int INK_MOD2_MASK = 1 << 4; // Num Lock
+constexpr int INK_SUPER_MASK = 1 << 26;
+constexpr int INK_HYPER_MASK = 1 << 27;
+constexpr int INK_META_MASK = 1 << 28;
 
 // Mouse button state masks (match GDK definitions)
 constexpr int INK_BUTTON1_MASK = 1 << 8;

@@ -11,8 +11,8 @@
 #ifndef INK_ICON_UTILITIES_H
 #define INK_ICON_UTILITIES_H
 
-#include <string>
 #include <QIcon>
+#include <string>
 
 namespace Inkscape {
 

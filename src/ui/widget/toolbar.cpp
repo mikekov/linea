@@ -107,11 +107,12 @@ void Toolbar::bindAction(QToolButton* button, QAction* action) {
     setActionTooltip(button, action);
 
     // Listen for shortcut changes using sigc++
-    ShortcutManager::instance().shortcutChanged.connect([this, button, action](const QString& actionId, const QKeySequence&) {
-        if (actionId == action->objectName()) {
-            setActionTooltip(button, action);
-        }
-    });
+    ShortcutManager::instance().shortcutChanged.connect(
+        [this, button, action](const QString& actionId, const QKeySequence&) {
+            if (actionId == action->objectName()) {
+                setActionTooltip(button, action);
+            }
+        });
 }
 
 QToolButton* Toolbar::createMenuButton(std::span<const char* const> action_ids, const QString& label) {
@@ -202,12 +203,13 @@ void Toolbar::createToolGroup(std::span<const char* const> action_ids, QAction*&
 
         auto action = a.action(action_id);
 
-        QObject::connect(action, &QAction::toggled, tool_button, [this, tool_button, action, &current_action](bool checked) {
-            if (checked) {
-                current_action = action;
-                reconnectAction(tool_button, action);
-            }
-        });
+        QObject::connect(action, &QAction::toggled, tool_button,
+                         [this, tool_button, action, &current_action](bool checked) {
+                             if (checked) {
+                                 current_action = action;
+                                 reconnectAction(tool_button, action);
+                             }
+                         });
     }
 }
 
@@ -316,17 +318,15 @@ QToolButton* Toolbar::addDropDownButton(std::span<const Linea::UI::CustomMenuIte
         Linea::UI::installRightAlignedMenuFilter(menu, ARROW_BTN_W);
         _flow_layout->insertWidget(_insert_pos++, button);
         return button;
-    }
-    else {
-        //TODO: add normal btn
+    } else {
+        // TODO: add normal btn
         qDebug() << "Toolbar::addDropDownButton: label is not empty, not implemented yet";
     }
 
     return nullptr;
 }
 
-void Toolbar::attachDynamicMenu(QToolButton* button,
-                                std::function<std::vector<Linea::UI::CustomMenuItem>()> builder) {
+void Toolbar::attachDynamicMenu(QToolButton* button, std::function<std::vector<Linea::UI::CustomMenuItem>()> builder) {
     auto menu = new QMenu(button);
     menu->setObjectName("customToolMenu");
     button->setMenu(menu);
@@ -411,8 +411,7 @@ QToolButton* Toolbar::addPushButton(const QString& label) {
     return button;
 }
 
-QToolButton* Toolbar::addCallbackButton(const QIcon& icon, const QString& tooltip,
-                                        std::function<void()> on_trigger) {
+QToolButton* Toolbar::addCallbackButton(const QIcon& icon, const QString& tooltip, std::function<void()> on_trigger) {
     auto button = new QToolButton(this);
     button->setIcon(icon);
     button->setToolTip(tooltip);

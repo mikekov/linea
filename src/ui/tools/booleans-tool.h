@@ -31,35 +31,35 @@ struct KeyPressEvent;
 namespace UI {
 namespace Tools {
 
-class InteractiveBooleansTool : public ToolBase
-{
+class InteractiveBooleansTool : public ToolBase {
 public:
-    InteractiveBooleansTool(SPDesktop *desktop);
+    InteractiveBooleansTool(SPDesktop* desktop);
     ~InteractiveBooleansTool() override;
 
-    void switching_away(std::string const &new_tool) override;
+    void switching_away(const std::string& new_tool) override;
 
     // Preferences set
-    void set(Preferences::Entry const &val) override;
+    void set(const Preferences::Entry& val) override;
 
     // Catch empty selections
     bool is_ready() const override;
 
     // Event functions
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
 
     void shape_commit();
     void shape_cancel();
     void set_opacity(double opacity = 1.0);
+
 private:
     void update_status();
     void hide_selected_objects(bool hide = true);
     bool should_add(unsigned state) const;
 
-    bool event_button_press_handler(ButtonPressEvent const &event);
-    bool event_button_release_handler(ButtonReleaseEvent const &event);
-    bool event_motion_handler(MotionEvent const &event);
-    bool event_key_press_handler(KeyPressEvent const &event);
+    bool event_button_press_handler(const ButtonPressEvent& event);
+    bool event_button_release_handler(const ButtonReleaseEvent& event);
+    bool event_motion_handler(const MotionEvent& event);
+    bool event_key_press_handler(const KeyPressEvent& event);
 
     std::unique_ptr<BooleanBuilder> boolean_builder;
 

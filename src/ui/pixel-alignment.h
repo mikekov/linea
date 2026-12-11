@@ -6,8 +6,7 @@
 #include <2geom/rect.h>
 
 namespace Inkscape {
-enum class RectLineAlignment
-{
+enum class RectLineAlignment {
     None,
     Outside,
     Inside,

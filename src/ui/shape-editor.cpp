@@ -25,13 +25,11 @@ namespace UI {
 
 bool ShapeEditor::_blockSetItem = false;
 
-ShapeEditor::ShapeEditor(SPDesktop *dt, Geom::Affine edit_transform, double edit_rotation, int edit_marker_mode)
+ShapeEditor::ShapeEditor(SPDesktop* dt, Geom::Affine edit_transform, double edit_rotation, int edit_marker_mode)
     : desktop(dt)
     , _edit_transform(edit_transform)
     , _edit_rotation(edit_rotation)
-    , _edit_marker_mode(edit_marker_mode)
-{
-}
+    , _edit_marker_mode(edit_marker_mode) {}
 
 ShapeEditor::~ShapeEditor() {
     unset_item();
@@ -39,7 +37,7 @@ ShapeEditor::~ShapeEditor() {
 
 void ShapeEditor::unset_item(bool keep_knotholder) {
     if (knotholder) {
-        Inkscape::XML::Node *old_repr = knotholder->repr;
+        Inkscape::XML::Node* old_repr = knotholder->repr;
         if (old_repr && old_repr == knotholder_listener_attached_for) {
             old_repr->removeObserver(*this);
             Inkscape::GC::release(old_repr);
@@ -51,7 +49,7 @@ void ShapeEditor::unset_item(bool keep_knotholder) {
         }
     }
     if (lpeknotholder) {
-        Inkscape::XML::Node *old_repr = lpeknotholder->repr;
+        Inkscape::XML::Node* old_repr = lpeknotholder->repr;
         bool remove = false;
         if (old_repr && old_repr == lpeknotholder_listener_attached_for) {
             old_repr->removeObserver(*this);
@@ -77,8 +75,7 @@ void ShapeEditor::update_knotholder() {
     }
 }
 
-bool ShapeEditor::has_local_change() const
-{
+bool ShapeEditor::has_local_change() const {
     return (knotholder && knotholder->local_change) || (lpeknotholder && lpeknotholder->local_change);
 }
 
@@ -91,10 +88,8 @@ void ShapeEditor::decrement_local_change() {
     }
 }
 
-void ShapeEditor::notifyAttributeChanged(Inkscape::XML::Node&, GQuark,
-                                         Inkscape::Util::ptr_shared,
-                                         Inkscape::Util::ptr_shared)
-{
+void ShapeEditor::notifyAttributeChanged(Inkscape::XML::Node&, GQuark, Inkscape::Util::ptr_shared,
+                                         Inkscape::Util::ptr_shared) {
     bool changed_kh = false;
 
     if (has_knotholder()) {
@@ -106,8 +101,7 @@ void ShapeEditor::notifyAttributeChanged(Inkscape::XML::Node&, GQuark,
     }
 }
 
-
-void ShapeEditor::set_item(SPItem *item) {
+void ShapeEditor::set_item(SPItem* item) {
     if (_blockSetItem) {
         return;
     }
@@ -117,17 +111,14 @@ void ShapeEditor::set_item(SPItem *item) {
     unset_item(true);
 
     if (item) {
-        Inkscape::XML::Node *repr;
+        Inkscape::XML::Node* repr;
         if (!knotholder) {
             // only recreate knotholder if none is present
             knotholder = create_knot_holder(item, desktop, _edit_rotation, _edit_marker_mode);
         }
         auto lpe = cast<SPLPEItem>(item);
-        if (!(lpe &&
-            lpe->getCurrentLPE() &&
-            lpe->getCurrentLPE()->isVisible() &&
-            lpe->getCurrentLPE()->providesKnotholder()))
-        {
+        if (!(lpe && lpe->getCurrentLPE() && lpe->getCurrentLPE()->isVisible() &&
+              lpe->getCurrentLPE()->providesKnotholder())) {
             lpeknotholder.reset();
         }
         if (!lpeknotholder) {
@@ -160,16 +151,18 @@ void ShapeEditor::set_item(SPItem *item) {
     }
 }
 
-
 /** FIXME: This thing is only called when the item needs to be updated in response to repr change.
    Why not make a reload function in KnotHolder? */
-void ShapeEditor::reset_item()
-{
+void ShapeEditor::reset_item() {
     if (knotholder) {
-        SPObject *obj = desktop->getDocument()->getObjectByRepr(knotholder_listener_attached_for); /// note that it is not certain that this is an SPItem; it could be a LivePathEffectObject.
+        SPObject* obj = desktop->getDocument()->getObjectByRepr(
+            knotholder_listener_attached_for); /// note that it is not certain that this is an SPItem; it could be a
+                                               /// LivePathEffectObject.
         set_item(cast<SPItem>(obj));
     } else if (lpeknotholder) {
-        SPObject *obj = desktop->getDocument()->getObjectByRepr(lpeknotholder_listener_attached_for); /// note that it is not certain that this is an SPItem; it could be a LivePathEffectObject.
+        SPObject* obj = desktop->getDocument()->getObjectByRepr(
+            lpeknotholder_listener_attached_for); /// note that it is not certain that this is an SPItem; it could be a
+                                                  /// LivePathEffectObject.
         set_item(cast<SPItem>(obj));
     }
 }

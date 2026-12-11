@@ -15,25 +15,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "ui/tools/tool-base.h"
-#include "object/weakptr.h"
-
 #include "2geom/affine.h"
+#include "object/weakptr.h"
+#include "ui/tools/tool-base.h"
 
 class SPStar;
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class StarTool : public ToolBase
-{
+class StarTool : public ToolBase {
 public:
     StarTool(SPDesktop* desktop, bool star);
     ~StarTool() override;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     bool _star_tool;
@@ -61,13 +61,13 @@ private:
 
     sigc::connection sel_changed_connection;
 
-    Modifiers::Modifier *mod_freehand_angle_snapping;
-    Modifiers::Modifier *mod_select_add_to;
+    Modifiers::Modifier* mod_freehand_angle_snapping;
+    Modifiers::Modifier* mod_select_add_to;
 
     void drag(Geom::Point p, unsigned state);
     void finishItem();
     void cancel();
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
 };
 
 } // namespace Inkscape::UI::Tools

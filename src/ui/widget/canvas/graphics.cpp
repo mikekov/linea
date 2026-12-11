@@ -13,8 +13,7 @@ namespace Inkscape::UI::Widget {
 namespace {
 
 // Convert an rgba into a pattern, turning transparency into checkerboard-ness.
-Cairo::RefPtr<Cairo::Pattern> rgba_to_pattern(std::uint32_t const rgba)
-{
+Cairo::RefPtr<Cairo::Pattern> rgba_to_pattern(const std::uint32_t rgba) {
     if (SP_RGBA32_A_U(rgba) == 255) {
         return Cairo::SolidPattern::create_rgb(SP_RGBA32_R_F(rgba), SP_RGBA32_G_F(rgba), SP_RGBA32_B_F(rgba));
     }
@@ -47,10 +46,8 @@ Cairo::RefPtr<Cairo::Pattern> rgba_to_pattern(std::uint32_t const rgba)
 } // namespace
 
 // Paint the background and pages using Cairo into the given fragment.
-void Graphics::paint_background(Fragment const &fragment, PageInfo const &pi,
-                                std::uint32_t const page, std::uint32_t const desk,
-                                Cairo::RefPtr<Cairo::Context> const &cr)
-{
+void Graphics::paint_background(const Fragment& fragment, const PageInfo& pi, const std::uint32_t page,
+                                const std::uint32_t desk, const Cairo::RefPtr<Cairo::Context>& cr) {
     cr->save();
     cr->set_operator(Cairo::Context::Operator::SOURCE);
     cr->rectangle(0, 0, fragment.rect.width(), fragment.rect.height());
@@ -68,7 +65,7 @@ void Graphics::paint_background(Fragment const &fragment, PageInfo const &pi,
         cr->rectangle(0, 0, fragment.rect.width(), fragment.rect.height());
         cr->translate(-fragment.rect.left(), -fragment.rect.top());
         cr->transform(geom_to_cairo(fragment.affine));
-        for (auto &rect : pi.pages) {
+        for (auto& rect : pi.pages) {
             cr->rectangle(rect.left(), rect.top(), rect.width(), rect.height());
         }
         cr->fill();
@@ -79,7 +76,7 @@ void Graphics::paint_background(Fragment const &fragment, PageInfo const &pi,
         cr->set_source(rgba_to_pattern(page));
         cr->translate(-fragment.rect.left(), -fragment.rect.top());
         cr->transform(geom_to_cairo(fragment.affine));
-        for (auto &rect : pi.pages) {
+        for (auto& rect : pi.pages) {
             cr->rectangle(rect.left(), rect.top(), rect.width(), rect.height());
         }
         cr->fill();
@@ -89,43 +86,54 @@ void Graphics::paint_background(Fragment const &fragment, PageInfo const &pi,
     cr->restore();
 }
 
-std::pair<Geom::IntRect, Geom::IntRect> Graphics::calc_splitview_cliprects(Geom::IntPoint const &size, Geom::Point const &split_frac, SplitDirection split_direction)
-{
+std::pair<Geom::IntRect, Geom::IntRect> Graphics::calc_splitview_cliprects(const Geom::IntPoint& size,
+                                                                           const Geom::Point& split_frac,
+                                                                           SplitDirection split_direction) {
     auto window = Geom::IntRect({0, 0}, size);
 
     auto content = window;
     auto outline = window;
-    auto split = [&] (Geom::Dim2 dim, Geom::IntRect &lo, Geom::IntRect &hi) {
+    auto split = [&](Geom::Dim2 dim, Geom::IntRect& lo, Geom::IntRect& hi) {
         int s = std::round(split_frac[dim] * size[dim]);
         lo[dim].setMax(s);
         hi[dim].setMin(s);
     };
 
     switch (split_direction) {
-        case Inkscape::SplitDirection::NORTH: split(Geom::Y, content, outline); break;
-        case Inkscape::SplitDirection::EAST:  split(Geom::X, outline, content); break;
-        case Inkscape::SplitDirection::SOUTH: split(Geom::Y, outline, content); break;
-        case Inkscape::SplitDirection::WEST:  split(Geom::X, content, outline); break;
-        default: assert(false); break;
+        case Inkscape::SplitDirection::NORTH:
+            split(Geom::Y, content, outline);
+            break;
+        case Inkscape::SplitDirection::EAST:
+            split(Geom::X, outline, content);
+            break;
+        case Inkscape::SplitDirection::SOUTH:
+            split(Geom::Y, outline, content);
+            break;
+        case Inkscape::SplitDirection::WEST:
+            split(Geom::X, content, outline);
+            break;
+        default:
+            assert(false);
+            break;
     }
 
     return std::make_pair(content, outline);
 }
 
-void Graphics::paint_splitview_controller(Geom::IntPoint const &size, Geom::Point const &split_frac, SplitDirection split_direction, SplitDirection hover_direction, Cairo::RefPtr<Cairo::Context> const &cr)
-{
+void Graphics::paint_splitview_controller(const Geom::IntPoint& size, const Geom::Point& split_frac,
+                                          SplitDirection split_direction, SplitDirection hover_direction,
+                                          const Cairo::RefPtr<Cairo::Context>& cr) {
     auto split_position = (split_frac * size).round();
 
     // Add dividing line.
     cr->set_source_rgb(0.0, 0.0, 0.0);
     cr->set_line_width(1.0);
-    if (split_direction == Inkscape::SplitDirection::EAST ||
-        split_direction == Inkscape::SplitDirection::WEST) {
-        cr->move_to(split_position.x() + 0.5, 0.0     );
+    if (split_direction == Inkscape::SplitDirection::EAST || split_direction == Inkscape::SplitDirection::WEST) {
+        cr->move_to(split_position.x() + 0.5, 0.0);
         cr->line_to(split_position.x() + 0.5, size.y());
         cr->stroke();
     } else {
-        cr->move_to(0.0     , split_position.y() + 0.5);
+        cr->move_to(0.0, split_position.y() + 0.5);
         cr->line_to(size.x(), split_position.y() + 0.5);
         cr->stroke();
     }
@@ -145,9 +153,9 @@ void Graphics::paint_splitview_controller(Geom::IntPoint const &size, Geom::Poin
         cr->rotate((i + 2) * M_PI / 2);
 
         // Draw triangle.
-        cr->move_to(-5,  8);
-        cr->line_to( 0, 18);
-        cr->line_to( 5,  8);
+        cr->move_to(-5, 8);
+        cr->line_to(0, 18);
+        cr->line_to(5, 8);
         cr->close_path();
 
         double b = (int)hover_direction == (i + 1) ? 0.9 : 0.7;
@@ -158,12 +166,10 @@ void Graphics::paint_splitview_controller(Geom::IntPoint const &size, Geom::Poin
     }
 }
 
-bool Graphics::check_single_page(Fragment const &view, PageInfo const &pi)
-{
+bool Graphics::check_single_page(const Fragment& view, const PageInfo& pi) {
     auto pl = Geom::Parallelogram(view.rect) * view.affine.inverse();
-    return std::any_of(pi.pages.begin(), pi.pages.end(), [&] (auto &rect) {
-        return Geom::Parallelogram(rect).contains(pl);
-    });
+    return std::any_of(pi.pages.begin(), pi.pages.end(),
+                       [&](auto& rect) { return Geom::Parallelogram(rect).contains(pl); });
 }
 
 } // namespace Inkscape::UI::Widget

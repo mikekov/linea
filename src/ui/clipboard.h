@@ -14,13 +14,13 @@
 #ifndef INKSCAPE_UI_CLIPBOARD_H
 #define INKSCAPE_UI_CLIPBOARD_H
 
-#include <glibmm/ustring.h>
 #include <vector>
+#include <glibmm/ustring.h>
 
 namespace Geom {
 class Rect;
 class Point;
-}
+} // namespace Geom
 
 class SPDesktop;
 class SPDocument;
@@ -28,8 +28,12 @@ class SPDocument;
 namespace Inkscape {
 
 class ObjectSet;
-namespace XML { class Node; }
-namespace LivePathEffect { class PathParam; }
+namespace XML {
+class Node;
+}
+namespace LivePathEffect {
+class PathParam;
+}
 
 namespace UI {
 
@@ -43,29 +47,30 @@ namespace UI {
  * data required (i.e. style, size, Live Path Effects parameters, etc.)
  */
 
-class ClipboardManager
-{
+class ClipboardManager {
 public:
-    virtual void copy(ObjectSet *set) = 0;
-    virtual void copyPathParameter(Inkscape::LivePathEffect::PathParam *) = 0;
+    virtual void copy(ObjectSet* set) = 0;
+    virtual void copyPathParameter(Inkscape::LivePathEffect::PathParam*) = 0;
     virtual bool copyString(Glib::ustring str) = 0;
-    virtual void copySymbol(Inkscape::XML::Node* symbol, gchar const* style, SPDocument *source, const char* symbol_set, Geom::Rect const &bbox, bool set_clipboard) = 0;
-    virtual void insertSymbol(SPDesktop *desktop, Geom::Point const &shift_dt, bool read_clipboard) = 0;
-    virtual bool paste(SPDesktop *desktop, bool in_place = false, bool on_page = false) = 0;
-    virtual bool pasteStyle(ObjectSet *set) = 0;
-    virtual bool pasteSize(ObjectSet *set, bool separately, bool apply_x, bool apply_y) = 0;
-    virtual bool pastePathEffect(ObjectSet *set) = 0;
+    virtual void copySymbol(Inkscape::XML::Node* symbol, const gchar* style, SPDocument* source, const char* symbol_set,
+                            const Geom::Rect& bbox, bool set_clipboard) = 0;
+    virtual void insertSymbol(SPDesktop* desktop, const Geom::Point& shift_dt, bool read_clipboard) = 0;
+    virtual bool paste(SPDesktop* desktop, bool in_place = false, bool on_page = false) = 0;
+    virtual bool pasteStyle(ObjectSet* set) = 0;
+    virtual bool pasteSize(ObjectSet* set, bool separately, bool apply_x, bool apply_y) = 0;
+    virtual bool pastePathEffect(ObjectSet* set) = 0;
     virtual Glib::ustring getPathParameter(SPDesktop* desktop) = 0;
-    virtual Glib::ustring getShapeOrTextObjectId(SPDesktop *desktop) = 0;
-    virtual std::vector<Glib::ustring> getElementsOfType(SPDesktop *desktop, gchar const* type = "*", gint maxdepth = -1) = 0;
+    virtual Glib::ustring getShapeOrTextObjectId(SPDesktop* desktop) = 0;
+    virtual std::vector<Glib::ustring> getElementsOfType(SPDesktop* desktop, const gchar* type = "*",
+                                                         gint maxdepth = -1) = 0;
     virtual Glib::ustring getFirstObjectID() = 0;
 
-    static ClipboardManager *get();
+    static ClipboardManager* get();
 
 protected:
     ClipboardManager() = default;
-    ClipboardManager(ClipboardManager const &) = delete;
-    ClipboardManager &operator=(ClipboardManager const &) = delete;
+    ClipboardManager(const ClipboardManager&) = delete;
+    ClipboardManager& operator = (const ClipboardManager&) = delete;
 };
 
 } // namespace UI

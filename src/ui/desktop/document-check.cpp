@@ -20,7 +20,6 @@
 #include <QAbstractButton>
 #include <QMessageBox>
 #include <QWidget>
-
 #include <glibmm/i18n.h>
 
 #include "desktop.h"
@@ -34,19 +33,17 @@
  *
  *  Returns true if document should remain open.
  */
-bool document_check_for_data_loss(SPDesktop *desktop)
-{
+bool document_check_for_data_loss(SPDesktop* desktop) {
     g_assert(desktop);
-    SPDocument *document = desktop->getDocument();
-    LineaWindow *window = desktop->getLineaWindow();
-    QWidget *parent = window ? static_cast<QWidget*>(window) : nullptr;
+    SPDocument* document = desktop->getDocument();
+    LineaWindow* window = desktop->getLineaWindow();
+    QWidget* parent = window ? static_cast<QWidget*>(window) : nullptr;
 
     if (document->isModifiedSinceSave()) {
         QString docName = QString::fromUtf8(document->getDocumentName());
-        QString message = QString::fromUtf8(
-            _("Save changes to document \"%1\" before closing?\n\n"
-              "If you close without saving, your changes will be discarded."))
-            .arg(docName);
+        QString message = QString::fromUtf8(_("Save changes to document \"%1\" before closing?\n\n"
+                                              "If you close without saving, your changes will be discarded."))
+                              .arg(docName);
 
         QMessageBox msgBox(parent);
         msgBox.setWindowTitle(QString::fromUtf8(_("Save Document")));
@@ -59,8 +56,7 @@ bool document_check_for_data_loss(SPDesktop *desktop)
         int response = msgBox.exec();
 
         switch (response) {
-            case QMessageBox::Save:
-            {
+            case QMessageBox::Save: {
                 // Save document
                 sp_namedview_document_from_window(desktop); // Save window geometry in document.
                 // TODO: Need Qt version of sp_file_save_document
@@ -77,12 +73,10 @@ bool document_check_for_data_loss(SPDesktop *desktop)
     // Check for data loss due to saving in lossy format.
     bool allow_data_loss = false;
     while (document->getReprRoot()->attribute("inkscape:dataloss") != nullptr && allow_data_loss == false) {
-        QString docName = QString::fromUtf8(
-            document->getDocumentName() ? document->getDocumentName() : _("Unnamed"));
-        QString message = QString::fromUtf8(
-            _("The file \"%1\" was saved with a format that may cause data loss!\n\n"
-              "Do you want to save this file as Inkscape SVG?"))
-            .arg(docName);
+        QString docName = QString::fromUtf8(document->getDocumentName() ? document->getDocumentName() : _("Unnamed"));
+        QString message = QString::fromUtf8(_("The file \"%1\" was saved with a format that may cause data loss!\n\n"
+                                              "Do you want to save this file as Inkscape SVG?"))
+                              .arg(docName);
 
         QMessageBox msgBox(parent);
         msgBox.setWindowTitle(QString::fromUtf8(_("Save Document")));
@@ -94,8 +88,7 @@ bool document_check_for_data_loss(SPDesktop *desktop)
         int response = msgBox.exec();
 
         switch (response) {
-            case QMessageBox::Yes:
-            {
+            case QMessageBox::Yes: {
                 // TODO: Need Qt version of sp_file_save_dialog
                 // For now, returning true to prevent data loss until save dialog is implemented
                 return true;

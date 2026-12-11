@@ -31,11 +31,8 @@ namespace UI {
 
 namespace {
 
-struct hash_nodelist_iterator
-{
-    std::size_t operator()(NodeList::iterator i) const {
-        return std::hash<NodeList::iterator::pointer>()(&*i);
-    }
+struct hash_nodelist_iterator {
+    std::size_t operator () (NodeList::iterator i) const { return std::hash<NodeList::iterator::pointer>()(&*i); }
 };
 
 typedef std::pair<NodeList::iterator, NodeList::iterator> IterPair;
@@ -45,13 +42,12 @@ typedef std::multimap<double, IterPair> DistanceMap;
 typedef std::pair<double, IterPair> DistanceMapItem;
 
 /** Find pairs of selected endnodes suitable for joining. */
-void find_join_iterators(ControlPointSelection &sel, IterPairList &pairs)
-{
+void find_join_iterators(ControlPointSelection& sel, IterPairList& pairs) {
     IterSet join_iters;
 
     // find all endnodes in selection
     for (auto i : sel) {
-        Node *node = dynamic_cast<Node*>(i);
+        Node* node = dynamic_cast<Node*>(i);
         if (!node) continue;
         NodeList::iterator iter = NodeList::get_iterator(node);
         if (!iter.next() || !iter.prev()) join_iters.insert(iter);
@@ -82,23 +78,22 @@ void find_join_iterators(ControlPointSelection &sel, IterPairList &pairs)
 
 /** After this function, first should be at the end of path and second at the beginning.
  * @returns True if the nodes are in the same subpath */
-bool prepare_join(IterPair &join_iters)
-{
+bool prepare_join(IterPair& join_iters) {
     if (&NodeList::get(join_iters.first) == &NodeList::get(join_iters.second)) {
         if (join_iters.first.next()) // if first is begin, swap the iterators
             std::swap(join_iters.first, join_iters.second);
         return true;
     }
 
-    NodeList &sp_first = NodeList::get(join_iters.first);
-    NodeList &sp_second = NodeList::get(join_iters.second);
-    if (join_iters.first.next()) { // first is begin
+    NodeList& sp_first = NodeList::get(join_iters.first);
+    NodeList& sp_second = NodeList::get(join_iters.second);
+    if (join_iters.first.next()) {      // first is begin
         if (join_iters.second.next()) { // second is begin
             sp_first.reverse();
         } else { // second is end
             std::swap(join_iters.first, join_iters.second);
         }
-    } else { // first is end
+    } else {                            // first is end
         if (join_iters.second.next()) { // second is begin
             // do nothing
         } else { // second is end
@@ -109,29 +104,20 @@ bool prepare_join(IterPair &join_iters)
 }
 } // anonymous namespace
 
-
-MultiPathManipulator::MultiPathManipulator(PathSharedData &data)
+MultiPathManipulator::MultiPathManipulator(PathSharedData& data)
     : PointManipulator(data.node_data.desktop, *data.node_data.selection)
-    , _path_data(data)
-{
-    _selection.signal_commit.connect(
-        sigc::mem_fun(*this, &MultiPathManipulator::_commit));
-    _selection.signal_selection_changed.connect(
-        sigc::hide( sigc::hide(
-            signal_coords_changed.make_slot())));
+    , _path_data(data) {
+    _selection.signal_commit.connect(sigc::mem_fun(*this, &MultiPathManipulator::_commit));
+    _selection.signal_selection_changed.connect(sigc::hide(sigc::hide(signal_coords_changed.make_slot())));
 }
 
-MultiPathManipulator::~MultiPathManipulator()
-{
+MultiPathManipulator::~MultiPathManipulator() {
     _mmap.clear();
 }
 
 /** Remove empty manipulators. */
-void MultiPathManipulator::cleanup()
-{
-    std::erase_if(_mmap, [] (auto const &i) {
-        return i.second->empty();
-    });
+void MultiPathManipulator::cleanup() {
+    std::erase_if(_mmap, [](const auto& i) { return i.second->empty(); });
 }
 
 /**
@@ -139,8 +125,7 @@ void MultiPathManipulator::cleanup()
  *
  * This method attempts to preserve as much of the state as possible.
  */
-void MultiPathManipulator::setItems(std::set<ShapeRecord> const &s)
-{
+void MultiPathManipulator::setItems(const std::set<ShapeRecord>& s) {
     std::set<ShapeRecord> shapes(s);
 
     // iterate over currently edited items, modifying / removing them as necessary
@@ -150,17 +135,14 @@ void MultiPathManipulator::setItems(std::set<ShapeRecord> const &s)
             // This item is no longer supposed to be edited - remove its manipulator
             i = _mmap.erase(i);
         } else {
-            ShapeRecord const &sr = i->first;
-            ShapeRecord const &sr_new = *si;
+            const ShapeRecord& sr = i->first;
+            const ShapeRecord& sr_new = *si;
             // if the shape record differs, replace the key only and modify other values
-            if (sr.edit_transform != sr_new.edit_transform ||
-                sr.role != sr_new.role)
-            {
+            if (sr.edit_transform != sr_new.edit_transform || sr.role != sr_new.role) {
                 std::shared_ptr<PathManipulator> hold(i->second);
-                if (sr.edit_transform != sr_new.edit_transform)
-                    hold->setControlsTransform(sr_new.edit_transform);
+                if (sr.edit_transform != sr_new.edit_transform) hold->setControlsTransform(sr_new.edit_transform);
                 if (sr.role != sr_new.role) {
-                    //hold->setOutlineColor(_getOutlineColor(sr_new.role));
+                    // hold->setOutlineColor(_getOutlineColor(sr_new.role));
                 }
                 i = _mmap.erase(i);
                 _mmap.insert(std::make_pair(sr_new, hold));
@@ -172,12 +154,12 @@ void MultiPathManipulator::setItems(std::set<ShapeRecord> const &s)
     }
 
     // add newly selected items
-    for (auto const &r : shapes) {
+    for (const auto& r : shapes) {
         if (!(is<SPPath>(r.object) || is<LivePathEffectObject>(r.object))) {
             continue;
         }
-        auto newpm = std::make_shared<PathManipulator>(*this, r.object,
-            r.edit_transform, _getOutlineColor(r.role, r.object).toRGBA(), r.lpe_key);
+        auto newpm = std::make_shared<PathManipulator>(*this, r.object, r.edit_transform,
+                                                       _getOutlineColor(r.role, r.object).toRGBA(), r.lpe_key);
         newpm->showHandles(_show_handles);
         // always show outlines for clips and masks
         newpm->showOutline(_show_outline || r.role != SHAPE_ROLE_NORMAL);
@@ -188,8 +170,7 @@ void MultiPathManipulator::setItems(std::set<ShapeRecord> const &s)
     }
 }
 
-void MultiPathManipulator::selectSubpaths()
-{
+void MultiPathManipulator::selectSubpaths() {
     if (_selection.empty()) {
         _selection.selectAll();
     } else {
@@ -197,8 +178,7 @@ void MultiPathManipulator::selectSubpaths()
     }
 }
 
-void MultiPathManipulator::shiftSelection(int dir)
-{
+void MultiPathManipulator::shiftSelection(int dir) {
     if (empty()) return;
 
     // 1. find last selected node
@@ -211,7 +191,7 @@ void MultiPathManipulator::shiftSelection(int dir)
     bool anynode_found = false;
 
     for (MapType::iterator i = _mmap.begin(); i != _mmap.end(); ++i) {
-        SubpathList &sp = i->second->subpathList();
+        SubpathList& sp = i->second->subpathList();
         for (SubpathList::iterator j = sp.begin(); j != sp.end(); ++j) {
             anynode_found = true;
             for (NodeList::iterator k = (*j)->begin(); k != (*j)->end(); ++k) {
@@ -226,7 +206,7 @@ void MultiPathManipulator::shiftSelection(int dir)
             }
         }
     }
-    exit_loop:
+exit_loop:
 
     // NOTE: we should not assume the _selection contains only nodes
     // in future it might also contain handles and other types of control points
@@ -236,11 +216,11 @@ void MultiPathManipulator::shiftSelection(int dir)
         // select first / last node
         // this should never fail because there must be at least 1 non-empty manipulator
         if (anynode_found) {
-          if (dir == 1) {
-            _selection.insert((*_mmap.begin()->second->subpathList().begin())->begin().ptr());
-          } else {
-            _selection.insert((--(*--(--_mmap.end())->second->subpathList().end())->end()).ptr());
-          }
+            if (dir == 1) {
+                _selection.insert((*_mmap.begin()->second->subpathList().begin())->begin().ptr());
+            } else {
+                _selection.insert((--(*--(--_mmap.end())->second->subpathList().end())->end()).ptr());
+            }
         }
         return;
     }
@@ -277,20 +257,18 @@ void MultiPathManipulator::shiftSelection(int dir)
     _selection.insert(last_k.ptr());
 }
 
-void MultiPathManipulator::invertSelectionInSubpaths()
-{
+void MultiPathManipulator::invertSelectionInSubpaths() {
     invokeForAll(&PathManipulator::invertSelectionInSubpaths);
 }
 
-void MultiPathManipulator::setNodeType(NodeType type)
-{
+void MultiPathManipulator::setNodeType(NodeType type) {
     if (_selection.empty()) return;
 
     // When all selected nodes are already cusp, retract their handles
     bool retract_handles = (type == NODE_CUSP);
 
     for (auto i : _selection) {
-        Node *node = dynamic_cast<Node*>(i);
+        Node* node = dynamic_cast<Node*>(i);
         if (node) {
             retract_handles &= (node->type() == NODE_CUSP);
             node->setType(type);
@@ -299,7 +277,7 @@ void MultiPathManipulator::setNodeType(NodeType type)
 
     if (retract_handles) {
         for (auto i : _selection) {
-            Node *node = dynamic_cast<Node*>(i);
+            Node* node = dynamic_cast<Node*>(i);
             if (node) {
                 node->front()->retract();
                 node->back()->retract();
@@ -310,8 +288,7 @@ void MultiPathManipulator::setNodeType(NodeType type)
     _done(retract_handles ? RC_("Undo", "Retract handles") : RC_("Undo", "Change node type"));
 }
 
-void MultiPathManipulator::setSegmentType(SegmentType type)
-{
+void MultiPathManipulator::setSegmentType(SegmentType type) {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::setSegmentType, type);
     if (type == SEGMENT_STRAIGHT) {
@@ -321,14 +298,12 @@ void MultiPathManipulator::setSegmentType(SegmentType type)
     }
 }
 
-void MultiPathManipulator::insertNodes()
-{
+void MultiPathManipulator::insertNodes() {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::insertNodes);
     _done(RC_("Undo", "Add nodes"));
 }
-void MultiPathManipulator::insertNodesAtExtrema(ExtremumType extremum)
-{
+void MultiPathManipulator::insertNodesAtExtrema(ExtremumType extremum) {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::insertNodeAtExtremum, extremum);
     _done(RC_("Undo", "Add extremum nodes"));
@@ -336,7 +311,7 @@ void MultiPathManipulator::insertNodesAtExtrema(ExtremumType extremum)
 
 bool MultiPathManipulator::canAppendNode() {
     int paths = 0;
-    for (auto &entry : _mmap) {
+    for (auto& entry : _mmap) {
         if (entry.second->canAppendNode()) {
             ++paths;
         }
@@ -350,7 +325,7 @@ bool MultiPathManipulator::appendNode(const Geom::Point& point) {
         return false;
     }
 
-    for (auto &entry : _mmap) {
+    for (auto& entry : _mmap) {
         if (entry.second->canAppendNode()) {
             return entry.second->appendNode(point);
         }
@@ -359,47 +334,42 @@ bool MultiPathManipulator::appendNode(const Geom::Point& point) {
     return false;
 }
 
-void MultiPathManipulator::insertNode(Geom::Point pt)
-{
+void MultiPathManipulator::insertNode(Geom::Point pt) {
     // When double clicking to insert nodes, we might not have a selection of nodes (and we don't need one)
     // so don't check for "_selection.empty()" here, contrary to the other methods above and below this one
     invokeForAll(&PathManipulator::insertNode, pt);
     _done(RC_("Undo", "Add nodes"));
 }
 
-void MultiPathManipulator::duplicateNodes()
-{
+void MultiPathManipulator::duplicateNodes() {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::duplicateNodes);
     _done(RC_("Undo", "Duplicate nodes"));
 }
 
-void MultiPathManipulator::copySelectedPath(Geom::PathBuilder *builder)
-{
-    if (_selection.empty())
-        return;
+void MultiPathManipulator::copySelectedPath(Geom::PathBuilder* builder) {
+    if (_selection.empty()) return;
     invokeForAll(&PathManipulator::copySelectedPath, builder);
     _done(RC_("Undo", "Copy nodes"));
 }
 
-void MultiPathManipulator::joinNodes()
-{
+void MultiPathManipulator::joinNodes() {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::hideDragPoint);
     // Node join has two parts. In the first one we join two subpaths by fusing endpoints
     // into one. In the second we fuse nodes in each subpath.
     IterPairList joins;
     NodeList::iterator preserve_pos;
-    Node *mouseover_node = dynamic_cast<Node*>(ControlPoint::mouseovered_point);
+    Node* mouseover_node = dynamic_cast<Node*>(ControlPoint::mouseovered_point);
     if (mouseover_node) {
         preserve_pos = NodeList::get_iterator(mouseover_node);
     }
     find_join_iterators(_selection, joins);
 
-    for (auto & join : joins) {
+    for (auto& join : joins) {
         bool same_path = prepare_join(join);
-        NodeList &sp_first = NodeList::get(join.first);
-        NodeList &sp_second = NodeList::get(join.second);
+        NodeList& sp_first = NodeList::get(join.first);
+        NodeList& sp_second = NodeList::get(join.second);
         join.first->setType(NODE_CUSP, false);
 
         Geom::Point joined_pos, pos_handle_front, pos_handle_back;
@@ -419,7 +389,7 @@ void MultiPathManipulator::joinNodes()
 
         // if the handles aren't degenerate, don't move them
         join.first->move(joined_pos);
-        Node *joined_node = join.first.ptr();
+        Node* joined_node = join.first.ptr();
         if (!join.second->front()->isDegenerate()) {
             joined_node->front()->setPosition(pos_handle_front);
         }
@@ -445,8 +415,7 @@ void MultiPathManipulator::joinNodes()
     _doneWithCleanup(RC_("Undo", "Join nodes"), true);
 }
 
-void MultiPathManipulator::breakNodes()
-{
+void MultiPathManipulator::breakNodes() {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::breakNodes);
     _done(RC_("Undo", "Break nodes"), true);
@@ -460,24 +429,22 @@ void MultiPathManipulator::deleteNodes() {
     deleteNodes((NodeDeleteMode)prefs->getInt("/tools/nodes/delete_mode", 0));
 }
 
-void MultiPathManipulator::deleteNodes(NodeDeleteMode mode)
-{
+void MultiPathManipulator::deleteNodes(NodeDeleteMode mode) {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::deleteNodes, mode);
     _doneWithCleanup(RC_("Undo", "Delete nodes"), true);
 }
 
 /** Join selected endpoints to create segments. */
-void MultiPathManipulator::joinSegments()
-{
+void MultiPathManipulator::joinSegments() {
     if (_selection.empty()) return;
     IterPairList joins;
     find_join_iterators(_selection, joins);
 
-    for (auto & join : joins) {
+    for (auto& join : joins) {
         bool same_path = prepare_join(join);
-        NodeList &sp_first = NodeList::get(join.first);
-        NodeList &sp_second = NodeList::get(join.second);
+        NodeList& sp_first = NodeList::get(join.first);
+        NodeList& sp_second = NodeList::get(join.second);
         join.first->setType(NODE_CUSP, false);
         join.second->setType(NODE_CUSP, false);
         if (same_path) {
@@ -494,15 +461,13 @@ void MultiPathManipulator::joinSegments()
     _doneWithCleanup(RC_("Undo", "Join segments"), true);
 }
 
-void MultiPathManipulator::deleteSegments()
-{
+void MultiPathManipulator::deleteSegments() {
     if (_selection.empty()) return;
     invokeForAll(&PathManipulator::deleteSegments);
     _doneWithCleanup(RC_("Undo", "Delete segments"), true);
 }
 
-void MultiPathManipulator::alignNodes(Geom::Dim2 d, AlignTargetNode target)
-{
+void MultiPathManipulator::alignNodes(Geom::Dim2 d, AlignTargetNode target) {
     if (_selection.empty()) return;
     _selection.align(d, target);
     if (d == Geom::X) {
@@ -512,8 +477,7 @@ void MultiPathManipulator::alignNodes(Geom::Dim2 d, AlignTargetNode target)
     }
 }
 
-void MultiPathManipulator::distributeNodes(Geom::Dim2 d)
-{
+void MultiPathManipulator::distributeNodes(Geom::Dim2 d) {
     if (_selection.empty()) return;
     _selection.distribute(d);
     if (d == Geom::X) {
@@ -523,8 +487,7 @@ void MultiPathManipulator::distributeNodes(Geom::Dim2 d)
     }
 }
 
-void MultiPathManipulator::reverseSubpaths()
-{
+void MultiPathManipulator::reverseSubpaths() {
     if (_selection.empty()) {
         invokeForAll(&PathManipulator::reverseSubpaths, false);
         _done(RC_("Undo", "Reverse subpaths"));
@@ -534,19 +497,17 @@ void MultiPathManipulator::reverseSubpaths()
     }
 }
 
-void MultiPathManipulator::move(Geom::Point const &delta)
-{
+void MultiPathManipulator::move(const Geom::Point& delta) {
     if (_selection.empty()) return;
     _selection.transform(Geom::Translate(delta));
     _done(RC_("Undo", "Move nodes"));
 }
 
-void MultiPathManipulator::scale(Geom::Point const &center, Geom::Point const &scale)
-{
+void MultiPathManipulator::scale(const Geom::Point& center, const Geom::Point& scale) {
     if (_selection.empty()) return;
 
-    Geom::Translate const n2d(-center);
-    Geom::Translate const d2n(center);
+    const Geom::Translate n2d(-center);
+    const Geom::Translate d2n(center);
     _selection.transform(n2d * Geom::Scale(scale) * d2n);
 
     _done(RC_("Undo", "Scale nodes"));
@@ -559,23 +520,20 @@ void MultiPathManipulator::roundNodes() {
     _done(RC_("Undo", "Round node coordinates"));
 }
 
-void MultiPathManipulator::showOutline(bool show)
-{
-    for (auto & i : _mmap) {
+void MultiPathManipulator::showOutline(bool show) {
+    for (auto& i : _mmap) {
         // always show outlines for clipping paths and masks
         i.second->showOutline(show || i.first.role != SHAPE_ROLE_NORMAL);
     }
     _show_outline = show;
 }
 
-void MultiPathManipulator::showHandles(bool show)
-{
+void MultiPathManipulator::showHandles(bool show) {
     invokeForAll(&PathManipulator::showHandles, show);
     _show_handles = show;
 }
 
-void MultiPathManipulator::showPathDirection(bool show)
-{
+void MultiPathManipulator::showPathDirection(bool show) {
     invokeForAll(&PathManipulator::showPathDirection, show);
     _show_path_direction = show;
 }
@@ -586,8 +544,7 @@ void MultiPathManipulator::showPathDirection(bool show)
  * or transforming nodes. Otherwise it will only update when changes are committed
  * to XML.
  */
-void MultiPathManipulator::setLiveOutline(bool set)
-{
+void MultiPathManipulator::setLiveOutline(bool set) {
     invokeForAll(&PathManipulator::setLiveOutline, set);
     _live_outline = set;
 }
@@ -598,35 +555,30 @@ void MultiPathManipulator::setLiveOutline(bool set)
  * or transforming nodes. Otherwise they will only update when changes are committed
  * to XML.
  */
-void MultiPathManipulator::setLiveObjects(bool set)
-{
+void MultiPathManipulator::setLiveObjects(bool set) {
     invokeForAll(&PathManipulator::setLiveObjects, set);
     _live_objects = set;
 }
 
-void MultiPathManipulator::updateOutlineColors()
-{
-    //for (MapType::iterator i = _mmap.begin(); i != _mmap.end(); ++i) {
-    //    i->second->setOutlineColor(_getOutlineColor(i->first.role));
-    //}
+void MultiPathManipulator::updateOutlineColors() {
+    // for (MapType::iterator i = _mmap.begin(); i != _mmap.end(); ++i) {
+    //     i->second->setOutlineColor(_getOutlineColor(i->first.role));
+    // }
 }
 
-void MultiPathManipulator::updateHandles()
-{
+void MultiPathManipulator::updateHandles() {
     invokeForAll(&PathManipulator::updateHandles);
 }
 
-void MultiPathManipulator::updatePaths()
-{
+void MultiPathManipulator::updatePaths() {
     invokeForAll(&PathManipulator::updatePath);
 }
 
-bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase *tool, CanvasEvent const &event)
-{
+bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) {
     _tracker.event(event);
     unsigned key = 0;
     if (event.type() == EventType::KEY_PRESS) {
-        key = static_cast<KeyPressEvent const &>(event).keyval;
+        key = static_cast<const KeyPressEvent&>(event).keyval;
     }
 
     // Single handle adjustments go here.
@@ -635,7 +587,7 @@ bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase *tool, CanvasEven
             auto n = dynamic_cast<Node*>(*_selection.begin());
             if (!n) break;
 
-            auto &pm = n->nodeList().subpathList().pm();
+            auto& pm = n->nodeList().subpathList().pm();
 
             int which = 0;
             if (_tracker.rightAlt() || _tracker.rightControl()) {
@@ -649,38 +601,39 @@ bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase *tool, CanvasEven
             bool one_pixel = _tracker.leftAlt() || _tracker.rightAlt();
 
             switch (key) {
-            // single handle functions
-            // rotation
-            case INK_KEY_bracketleft:
-            case INK_KEY_braceleft:
-                pm.rotateHandle(n, which, -_desktop->yaxisdir(), one_pixel);
-                return true;
-            case INK_KEY_bracketright:
-            case INK_KEY_braceright:
-                pm.rotateHandle(n, which, _desktop->yaxisdir(), one_pixel);
-                return true;
-            // adjust length
-            case INK_KEY_period:
-            case INK_KEY_greater:
-                pm.scaleHandle(n, which, 1, one_pixel);
-                return true;
-            case INK_KEY_comma:
-            case INK_KEY_less:
-                pm.scaleHandle(n, which, -1, one_pixel);
-                return true;
-            default:
-                break;
+                // single handle functions
+                // rotation
+                case INK_KEY_bracketleft:
+                case INK_KEY_braceleft:
+                    pm.rotateHandle(n, which, -_desktop->yaxisdir(), one_pixel);
+                    return true;
+                case INK_KEY_bracketright:
+                case INK_KEY_braceright:
+                    pm.rotateHandle(n, which, _desktop->yaxisdir(), one_pixel);
+                    return true;
+                // adjust length
+                case INK_KEY_period:
+                case INK_KEY_greater:
+                    pm.scaleHandle(n, which, 1, one_pixel);
+                    return true;
+                case INK_KEY_comma:
+                case INK_KEY_less:
+                    pm.scaleHandle(n, which, -1, one_pixel);
+                    return true;
+                default:
+                    break;
             }
         } while (false);
     }
 
     bool ret = false;
 
-    inspect_event(event,
-    [&] (KeyPressEvent const &event) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    inspect_event(
+        event,
+        [&](const KeyPressEvent& event) {
+            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
-        switch (key) {
+            switch (key) {
 #if 0 // those are now handled by explicit action shortcuts
         case INK_KEY_Insert:
         case INK_KEY_KP_Insert:
@@ -794,101 +747,104 @@ bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase *tool, CanvasEven
             }
             break;
 #endif
-        case INK_KEY_Delete:
-        case INK_KEY_KP_Delete:
-        case INK_KEY_BackSpace:
-            if (mod_shift(event)) {
-                deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-shift", (int)NodeDeleteMode::inverse_auto));
-            } else if (mod_alt(event)) {
-                deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-alt", (int)NodeDeleteMode::gap_nodes));
-            } else if (mod_ctrl(event)) {
-                deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-ctrl", (int)NodeDeleteMode::line_segment));
-            } else {
-                deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-default", (int)NodeDeleteMode::automatic));
-            }
+                case INK_KEY_Delete:
+                case INK_KEY_KP_Delete:
+                case INK_KEY_BackSpace:
+                    if (mod_shift(event)) {
+                        deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-shift",
+                                                                  (int)NodeDeleteMode::inverse_auto));
+                    } else if (mod_alt(event)) {
+                        deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-alt",
+                                                                  (int)NodeDeleteMode::gap_nodes));
+                    } else if (mod_ctrl(event)) {
+                        deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-ctrl",
+                                                                  (int)NodeDeleteMode::line_segment));
+                    } else {
+                        deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-default",
+                                                                  (int)NodeDeleteMode::automatic));
+                    }
 
-            // Delete any selected gradient nodes as well
-            tool->deleteSelectedDrag(mod_ctrl(event));
+                    // Delete any selected gradient nodes as well
+                    tool->deleteSelectedDrag(mod_ctrl(event));
 
-            ret = true;
-            return;
-        default:
-            break;
-        }
-    },
-    [&] (MotionEvent const &event) {
-        for (auto &it : _mmap) {
-            if (it.second->event(tool, event)) {
-                ret = true;
-                return;
+                    ret = true;
+                    return;
+                default:
+                    break;
             }
-        }
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+        },
+        [&](const MotionEvent& event) {
+            for (auto& it : _mmap) {
+                if (it.second->event(tool, event)) {
+                    ret = true;
+                    return;
+                }
+            }
+        },
+        [&](const CanvasEvent& event) {});
 
     return ret;
 }
 
 /** Commit changes to XML and add undo stack entry based on the action that was done. Invoked
  * by sub-manipulators, for example TransformHandleSet and ControlPointSelection. */
-void MultiPathManipulator::_commit(CommitEvent cps)
-{
+void MultiPathManipulator::_commit(CommitEvent cps) {
     std::optional<Inkscape::Util::Internal::ContextString> reason;
-    gchar const *key = nullptr;
+    const gchar* key = nullptr;
 
-    switch(cps) {
-    case COMMIT_MOUSE_MOVE:
-        reason = RC_("Undo", "Move nodes");
-        break;
-    case COMMIT_KEYBOARD_MOVE_X:
-        reason = RC_("Undo", "Move nodes horizontally");
-        key = "node:move:x";
-        break;
-    case COMMIT_KEYBOARD_MOVE_Y:
-        reason = RC_("Undo", "Move nodes vertically");
-        key = "node:move:y";
-        break;
-    case COMMIT_MOUSE_ROTATE:
-        reason = RC_("Undo", "Rotate nodes");
-        break;
-    case COMMIT_KEYBOARD_ROTATE:
-        reason = RC_("Undo", "Rotate nodes");
-        key = "node:rotate";
-        break;
-    case COMMIT_MOUSE_SCALE_UNIFORM:
-        reason = RC_("Undo", "Scale nodes uniformly");
-        break;
-    case COMMIT_MOUSE_SCALE:
-        reason = RC_("Undo", "Scale nodes");
-        break;
-    case COMMIT_KEYBOARD_SCALE_UNIFORM:
-        reason = RC_("Undo", "Scale nodes uniformly");
-        key = "node:scale:uniform";
-        break;
-    case COMMIT_KEYBOARD_SCALE_X:
-        reason = RC_("Undo", "Scale nodes horizontally");
-        key = "node:scale:x";
-        break;
-    case COMMIT_KEYBOARD_SCALE_Y:
-        reason = RC_("Undo", "Scale nodes vertically");
-        key = "node:scale:y";
-        break;
-    case COMMIT_MOUSE_SKEW_X:
-        reason = RC_("Undo", "Skew nodes horizontally");
-        key = "node:skew:x";
-        break;
-    case COMMIT_MOUSE_SKEW_Y:
-        reason = RC_("Undo", "Skew nodes vertically");
-        key = "node:skew:y";
-        break;
-    case COMMIT_FLIP_X:
-        reason = RC_("Undo", "Flip nodes horizontally");
-        break;
-    case COMMIT_FLIP_Y:
-        reason = RC_("Undo", "Flip nodes vertically");
-        break;
-    default: return;
+    switch (cps) {
+        case COMMIT_MOUSE_MOVE:
+            reason = RC_("Undo", "Move nodes");
+            break;
+        case COMMIT_KEYBOARD_MOVE_X:
+            reason = RC_("Undo", "Move nodes horizontally");
+            key = "node:move:x";
+            break;
+        case COMMIT_KEYBOARD_MOVE_Y:
+            reason = RC_("Undo", "Move nodes vertically");
+            key = "node:move:y";
+            break;
+        case COMMIT_MOUSE_ROTATE:
+            reason = RC_("Undo", "Rotate nodes");
+            break;
+        case COMMIT_KEYBOARD_ROTATE:
+            reason = RC_("Undo", "Rotate nodes");
+            key = "node:rotate";
+            break;
+        case COMMIT_MOUSE_SCALE_UNIFORM:
+            reason = RC_("Undo", "Scale nodes uniformly");
+            break;
+        case COMMIT_MOUSE_SCALE:
+            reason = RC_("Undo", "Scale nodes");
+            break;
+        case COMMIT_KEYBOARD_SCALE_UNIFORM:
+            reason = RC_("Undo", "Scale nodes uniformly");
+            key = "node:scale:uniform";
+            break;
+        case COMMIT_KEYBOARD_SCALE_X:
+            reason = RC_("Undo", "Scale nodes horizontally");
+            key = "node:scale:x";
+            break;
+        case COMMIT_KEYBOARD_SCALE_Y:
+            reason = RC_("Undo", "Scale nodes vertically");
+            key = "node:scale:y";
+            break;
+        case COMMIT_MOUSE_SKEW_X:
+            reason = RC_("Undo", "Skew nodes horizontally");
+            key = "node:skew:x";
+            break;
+        case COMMIT_MOUSE_SKEW_Y:
+            reason = RC_("Undo", "Skew nodes vertically");
+            key = "node:skew:y";
+            break;
+        case COMMIT_FLIP_X:
+            reason = RC_("Undo", "Flip nodes horizontally");
+            break;
+        case COMMIT_FLIP_Y:
+            reason = RC_("Undo", "Flip nodes vertically");
+            break;
+        default:
+            return;
     }
 
     _selection.signal_update.emit();
@@ -916,19 +872,19 @@ void MultiPathManipulator::_doneWithCleanup(Inkscape::Util::Internal::ContextStr
 }
 
 /** Get an outline color based on the shape's role (normal, mask, LPE parameter, etc.). */
-Colors::Color MultiPathManipulator::_getOutlineColor(ShapeRole role, SPObject *object)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    switch(role) {
-    case SHAPE_ROLE_CLIPPING_PATH:
-        return prefs->getColor("/tools/nodes/clipping_path_color", "#00ff00ff");
-    case SHAPE_ROLE_MASK:
-        return prefs->getColor("/tools/nodes/mask_color", "#0000ffff");
-    case SHAPE_ROLE_LPE_PARAM:
-        return prefs->getColor("/tools/nodes/lpe_param_color", "#009000ff");
-    case SHAPE_ROLE_NORMAL:
-    default:
-        return prefs->getColor("/tools/nodes/highlight_color", "#ff0000ff");;
+Colors::Color MultiPathManipulator::_getOutlineColor(ShapeRole role, SPObject* object) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    switch (role) {
+        case SHAPE_ROLE_CLIPPING_PATH:
+            return prefs->getColor("/tools/nodes/clipping_path_color", "#00ff00ff");
+        case SHAPE_ROLE_MASK:
+            return prefs->getColor("/tools/nodes/mask_color", "#0000ffff");
+        case SHAPE_ROLE_LPE_PARAM:
+            return prefs->getColor("/tools/nodes/lpe_param_color", "#009000ff");
+        case SHAPE_ROLE_NORMAL:
+        default:
+            return prefs->getColor("/tools/nodes/highlight_color", "#ff0000ff");
+            ;
     }
 }
 

@@ -23,11 +23,11 @@ bool isEdgeSpacer(QLayoutItem* item) {
 // Hidden widget items contribute nothing — standard layout behavior.
 // (Not isEmpty(): QSpacerItem::isEmpty() is always true and would
 // wrongly drop spacers.)
-bool itemVisible(QLayoutItem const* item) {
+bool itemVisible(const QLayoutItem* item) {
     return !item->widget() || !item->widget()->isHidden();
 }
 
-}
+} // namespace
 FlowLayout::FlowLayout(QWidget* parent, int margin, int hSpacing, int vSpacing)
     : QLayout(parent)
     , _hSpace(hSpacing)

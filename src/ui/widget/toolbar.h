@@ -12,6 +12,7 @@
 #include <memory>
 #include <span>
 #include <string>
+
 #include "ui/widget/custom-menu.h"
 
 class FlowLayout;
@@ -57,8 +58,7 @@ public:
 
     // Add a single icon button bound to a callback (for buttons without a
     // registered action).
-    QToolButton* addCallbackButton(const QIcon& icon, const QString& tooltip,
-                                   std::function<void()> on_trigger);
+    QToolButton* addCallbackButton(const QIcon& icon, const QString& tooltip, std::function<void()> on_trigger);
 
     // Add a tool group (main button + arrow popup) for a set of actions.
     // current_action tracks which action is currently active for that group.
@@ -142,8 +142,7 @@ private:
 
     QToolButton* createMenuButton(std::span<const char* const> action_ids, const QString& label);
     QToolButton* createArrowButton(QWidget* parent);
-    void attachDynamicMenu(QToolButton* button,
-                           std::function<std::vector<Linea::UI::CustomMenuItem>()> builder);
+    void attachDynamicMenu(QToolButton* button, std::function<std::vector<Linea::UI::CustomMenuItem>()> builder);
     QToolButton* createComboButton(std::span<const char* const> action_ids, QAction* button_action,
                                    bool supportCheckMarks);
     void createToolGroup(std::span<const char* const> action_ids, QAction*& current_action);

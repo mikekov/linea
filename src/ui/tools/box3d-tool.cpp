@@ -16,44 +16,41 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "ui/tools/box3d-tool.h"
+
 #include <glibmm/i18n.h>
 
 #include "context-fns.h"
 #include "document-undo.h"
 #include "message-context.h"
-#include "perspective-line.h"
-
 #include "object/box3d-side.h"
 #include "object/box3d.h"
 #include "object/sp-defs.h"
 #include "object/sp-namedview.h"
-
+#include "perspective-line.h"
 #include "ui/icon-names.h"
 #include "ui/shape-editor.h"
-#include "ui/tools/box3d-tool.h"
 #include "ui/widget/events/canvas-event.h"
 
 using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-Box3dTool::Box3dTool(SPDesktop *desktop)
+Box3dTool::Box3dTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/shapes/3dbox", "box.svg")
     , mod_box3d_extrude_one(Modifiers::Modifier::get(Modifiers::Type::BOX3D_EXTRUDE_ONE))
     , mod_box3d_extrude_two(Modifiers::Modifier::get(Modifiers::Type::BOX3D_EXTRUDE_TWO))
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
-    , mod_select_in_groups(Modifiers::Modifier::get(Modifiers::Type::SELECT_IN_GROUPS))
-{
+    , mod_select_in_groups(Modifiers::Modifier::get(Modifiers::Type::SELECT_IN_GROUPS)) {
     shape_editor = new ShapeEditor(_desktop);
 
     if (auto item = desktop->getSelection()->singleItem()) {
         shape_editor->set_item(item);
     }
 
-    sel_changed_connection = desktop->getSelection()->connectChanged(
-        sigc::mem_fun(*this, &Box3dTool::selection_changed)
-    );
+    sel_changed_connection =
+        desktop->getSelection()->connectChanged(sigc::mem_fun(*this, &Box3dTool::selection_changed));
 
     _vpdrag = std::make_unique<Box3D::VPDrag>(desktop->getDocument());
 
@@ -68,8 +65,7 @@ Box3dTool::Box3dTool(SPDesktop *desktop)
     }
 }
 
-Box3dTool::~Box3dTool()
-{
+Box3dTool::~Box3dTool() {
     ungrabCanvasEvents();
     finishItem();
 
@@ -83,8 +79,7 @@ Box3dTool::~Box3dTool()
  * Callback that processes the "changed" signal on the selection;
  * destroys old and creates new knotholder.
  */
-void Box3dTool::selection_changed(Selection *selection)
-{
+void Box3dTool::selection_changed(Selection* selection) {
     shape_editor->unset_item();
     shape_editor->set_item(selection->singleItem());
 
@@ -97,11 +92,10 @@ void Box3dTool::selection_changed(Selection *selection)
 /* Create a default perspective in document defs if none is present (which can happen, among other
  * circumstances, after 'vacuum defs' or when a pre-0.46 file is opened).
  */
-static void ensure_persp_in_defs(SPDocument *document)
-{
+static void ensure_persp_in_defs(SPDocument* document) {
     auto defs = document->getDefs();
 
-    for (auto const &child : defs->children) {
+    for (const auto& child : defs->children) {
         if (is<Persp3D>(&child)) {
             return;
         }
@@ -110,10 +104,9 @@ static void ensure_persp_in_defs(SPDocument *document)
     document->setCurrentPersp3D(Persp3D::create_xml_element(document));
 }
 
-bool Box3dTool::item_handler(SPItem *item, CanvasEvent const &event)
-{
+bool Box3dTool::item_handler(SPItem* item, const CanvasEvent& event) {
     if (event.type() == EventType::BUTTON_PRESS) {
-        auto &button_event = static_cast<ButtonPressEvent const &>(event);
+        auto& button_event = static_cast<const ButtonPressEvent&>(event);
         if (button_event.num_press == 1 && button_event.button == 1) {
             setup_for_drag_start(button_event);
         }
@@ -122,39 +115,39 @@ bool Box3dTool::item_handler(SPItem *item, CanvasEvent const &event)
     return ToolBase::item_handler(item, event);
 }
 
-bool Box3dTool::root_handler(CanvasEvent const &event)
-{
+bool Box3dTool::root_handler(const CanvasEvent& event) {
     auto document = _desktop->getDocument();
-    auto const y_dir = _desktop->yaxisdir();
+    const auto y_dir = _desktop->yaxisdir();
     auto selection = _desktop->getSelection();
 
     auto prefs = Preferences::get();
-    double const snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+    const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     auto cur_persp = document->getCurrentPersp3D();
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press != 1 || event.button != 1) {
                 return;
             }
 
-            auto const button_w = event.pos;
+            const auto button_w = event.pos;
             auto button_dt = _desktop->w2d(button_w);
 
             saveDragOrigin(button_w);
 
             // remember clicked box3d, *not* disregarding groups (since a 3D box is a group), honoring Alt
-            item_to_select = sp_event_context_find_item(_desktop, button_w,
-                                                        mod_select_force_drag->active(event.modifiers),
-                                                        mod_select_in_groups->active(event.modifiers));
+            item_to_select =
+                sp_event_context_find_item(_desktop, button_w, mod_select_force_drag->active(event.modifiers),
+                                           mod_select_in_groups->active(event.modifiers));
 
             dragging = true;
 
-            auto &m = _desktop->getNamedView()->snap_manager;
+            auto& m = _desktop->getNamedView()->snap_manager;
             m.setup(_desktop, true, box3d.get());
             m.freeSnapReturnByRef(button_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
             m.unSetup();
@@ -181,74 +174,76 @@ bool Box3dTool::root_handler(CanvasEvent const &event)
             ret = true;
         },
 
-    [&] (MotionEvent const &event) {
-        if (dragging && event.modifiers & INK_BUTTON1_MASK) {
-            if (!cur_persp) {
-                // Can happen if perspective is deleted while dragging, e.g. on document closure.
-                ret = true;
-                return;
-            }
-
-            if (!checkDragMoved(event.pos)) {
-                return;
-            }
-
-            auto const motion_w = event.pos;
-            auto motion_dt = _desktop->w2d(motion_w);
-
-            auto &m = _desktop->getNamedView()->snap_manager;
-            m.setup(_desktop, true, box3d.get());
-            m.freeSnapReturnByRef(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
-
-            two_dimension_dragged = box3d && mod_box3d_extrude_two->active(event.modifiers);
-            extruded = box3d && (mod_box3d_extrude_one->active(event.modifiers) ||
-                                 mod_box3d_extrude_two->active(event.modifiers));
-
-            if (!extruded) {
-                drag_ptB = motion_dt;
-                drag_ptC = motion_dt;
-
-                drag_ptB_proj = cur_persp->perspective_impl->tmat.preimage(motion_dt, 0, Proj::Z);
-                drag_ptC_proj = drag_ptB_proj;
-                drag_ptC_proj.normalize();
-                drag_ptC_proj[Proj::Z] = 0.25;
-            } else {
-                // Without Ctrl, motion of the extruded corner is constrained to the
-                // perspective line from drag_ptB to vanishing point Y.
-                if (!two_dimension_dragged) {
-                    // snapping
-                    auto pline = Box3D::PerspectiveLine(drag_ptB, Proj::Z, document->getCurrentPersp3D());
-                    drag_ptC = pline.closest_to(motion_dt);
-
-                    drag_ptB_proj.normalize();
-                    drag_ptC_proj = cur_persp->perspective_impl->tmat.preimage(drag_ptC, drag_ptB_proj[Proj::X], Proj::X);
-                } else {
-                    drag_ptC = motion_dt;
-
-                    drag_ptB_proj.normalize();
-                    drag_ptC_proj = cur_persp->perspective_impl->tmat.preimage(motion_dt, drag_ptB_proj[Proj::X], Proj::X);
+        [&](const MotionEvent& event) {
+            if (dragging && event.modifiers & INK_BUTTON1_MASK) {
+                if (!cur_persp) {
+                    // Can happen if perspective is deleted while dragging, e.g. on document closure.
+                    ret = true;
+                    return;
                 }
 
-                m.freeSnapReturnByRef(drag_ptC, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                if (!checkDragMoved(event.pos)) {
+                    return;
+                }
+
+                const auto motion_w = event.pos;
+                auto motion_dt = _desktop->w2d(motion_w);
+
+                auto& m = _desktop->getNamedView()->snap_manager;
+                m.setup(_desktop, true, box3d.get());
+                m.freeSnapReturnByRef(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
+
+                two_dimension_dragged = box3d && mod_box3d_extrude_two->active(event.modifiers);
+                extruded = box3d && (mod_box3d_extrude_one->active(event.modifiers) ||
+                                     mod_box3d_extrude_two->active(event.modifiers));
+
+                if (!extruded) {
+                    drag_ptB = motion_dt;
+                    drag_ptC = motion_dt;
+
+                    drag_ptB_proj = cur_persp->perspective_impl->tmat.preimage(motion_dt, 0, Proj::Z);
+                    drag_ptC_proj = drag_ptB_proj;
+                    drag_ptC_proj.normalize();
+                    drag_ptC_proj[Proj::Z] = 0.25;
+                } else {
+                    // Without Ctrl, motion of the extruded corner is constrained to the
+                    // perspective line from drag_ptB to vanishing point Y.
+                    if (!two_dimension_dragged) {
+                        // snapping
+                        auto pline = Box3D::PerspectiveLine(drag_ptB, Proj::Z, document->getCurrentPersp3D());
+                        drag_ptC = pline.closest_to(motion_dt);
+
+                        drag_ptB_proj.normalize();
+                        drag_ptC_proj =
+                            cur_persp->perspective_impl->tmat.preimage(drag_ptC, drag_ptB_proj[Proj::X], Proj::X);
+                    } else {
+                        drag_ptC = motion_dt;
+
+                        drag_ptB_proj.normalize();
+                        drag_ptC_proj =
+                            cur_persp->perspective_impl->tmat.preimage(motion_dt, drag_ptB_proj[Proj::X], Proj::X);
+                    }
+
+                    m.freeSnapReturnByRef(drag_ptC, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                }
+
+                m.unSetup();
+
+                drag();
+
+                ret = true;
+            } else if (!sp_event_context_knot_mouseover()) {
+                auto& m = _desktop->getNamedView()->snap_manager;
+                m.setup(_desktop);
+
+                const auto motion_w = event.pos;
+                auto motion_dt = _desktop->w2d(motion_w);
+                m.preSnap(Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                m.unSetup();
             }
+        },
 
-            m.unSetup();
-
-            drag();
-
-            ret = true;
-        } else if (!sp_event_context_knot_mouseover()) {
-            auto &m = _desktop->getNamedView()->snap_manager;
-            m.setup(_desktop);
-
-            auto const motion_w = event.pos;
-            auto motion_dt = _desktop->w2d(motion_w);
-            m.preSnap(Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE));
-            m.unSetup();
-        }
-    },
-
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             xyp = {};
 
             if (event.button != 1) {
@@ -263,9 +258,11 @@ bool Box3dTool::root_handler(CanvasEvent const &event)
                 if (box3d) {
                     // update while creating inside a LPE group
                     sp_lpe_item_update_patheffect(this->box3d.get(), true, true);
-                    _desktop->getSelection()->set(box3d.get()); // Updating the selection will send signals to the box3d-toolbar ...
+                    _desktop->getSelection()->set(box3d.get()); // Updating the selection will send signals to the
+                                                                // box3d-toolbar ...
                 }
-                finishItem(); // .. but finishItem() will be called from the destructor too and shall NOT fire such signals!
+                finishItem(); // .. but finishItem() will be called from the destructor too and shall NOT fire such
+                              // signals!
             } else if (item_to_select) {
                 // no dragging, select clicked box3d if any
                 if (mod_select_add_to->active(event.modifiers)) {
@@ -283,144 +280,150 @@ bool Box3dTool::root_handler(CanvasEvent const &event)
             ungrabCanvasEvents();
         },
 
-    [&] (KeyPressEvent const &event) {
-        switch (get_latin_keyval(event)) {
-        case INK_KEY_Up:
-        case INK_KEY_Down:
-        case INK_KEY_KP_Up:
-        case INK_KEY_KP_Down:
-            // prevent the zoom field from activation
-            if (!mod_ctrl_only(event)) {
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_bracketright:
-            document->getCurrentPersp3D()->rotate_VP (Proj::X, 180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_bracketleft:
-            document->getCurrentPersp3D()->rotate_VP (Proj::X, -180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_parenright:
-            document->getCurrentPersp3D()->rotate_VP (Proj::Y, 180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_parenleft:
-            document->getCurrentPersp3D()->rotate_VP (Proj::Y, -180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_braceright:
-            document->getCurrentPersp3D()->rotate_VP (Proj::Z, 180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_braceleft:
-            document->getCurrentPersp3D()->rotate_VP (Proj::Z, -180 / snaps * y_dir, mod_alt(event));
-            DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"), INKSCAPE_ICON("draw-cuboid"));
-            ret = true;
-            break;
-
-        case INK_KEY_g:
-        case INK_KEY_G:
-            if (mod_shift_only(event)) {
-                _desktop->getSelection()->toGuides();
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_p:
-        case INK_KEY_P:
-            if (mod_shift_only(event)) {
-                if (document->getCurrentPersp3D()) {
-                    document->getCurrentPersp3D()->print_debugging_info();
-                }
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_x:
-        case INK_KEY_X:
-            if (mod_shift_only(event)) {
-                Persp3D::toggle_VPs(selection->perspList(), Proj::X);
-                _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_y:
-        case INK_KEY_Y:
-            if (mod_shift_only(event)) {
-                Persp3D::toggle_VPs(selection->perspList(), Proj::Y);
-                _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_z:
-        case INK_KEY_Z:
-            if (mod_shift_only(event)) {
-                Persp3D::toggle_VPs(selection->perspList(), Proj::Z);
-                _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_Escape:
-            if (dragging) {
-                dragging = false;
-                discard_delayed_snap_event();
-                // if drawing, cancel, otherwise pass it up for deselecting
-                cancel();
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_space:
-            if (dragging) {
-                ungrabCanvasEvents();
-                dragging = false;
-                discard_delayed_snap_event();
-                if (!within_tolerance) {
-                    // we've been dragging (or switched tools if !box3d), finish the box
-                    if (box3d) {
-                        _desktop->getSelection()->set(box3d.get()); // Updating the selection will send signals to the box3d-toolbar ...
+        [&](const KeyPressEvent& event) {
+            switch (get_latin_keyval(event)) {
+                case INK_KEY_Up:
+                case INK_KEY_Down:
+                case INK_KEY_KP_Up:
+                case INK_KEY_KP_Down:
+                    // prevent the zoom field from activation
+                    if (!mod_ctrl_only(event)) {
+                        ret = true;
                     }
-                    finishItem(); // .. but finishItem() will be called from the destructor too and shall NOT fire such signals!
-                }
-                // do not return true, so that space would work switching to selector
+                    break;
+
+                case INK_KEY_bracketright:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::X, 180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_bracketleft:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::X, -180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_parenright:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::Y, 180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_parenleft:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::Y, -180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_braceright:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::Z, 180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_braceleft:
+                    document->getCurrentPersp3D()->rotate_VP(Proj::Z, -180 / snaps * y_dir, mod_alt(event));
+                    DocumentUndo::done(document, RC_("Undo", "Change perspective (angle of PLs)"),
+                                       INKSCAPE_ICON("draw-cuboid"));
+                    ret = true;
+                    break;
+
+                case INK_KEY_g:
+                case INK_KEY_G:
+                    if (mod_shift_only(event)) {
+                        _desktop->getSelection()->toGuides();
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_p:
+                case INK_KEY_P:
+                    if (mod_shift_only(event)) {
+                        if (document->getCurrentPersp3D()) {
+                            document->getCurrentPersp3D()->print_debugging_info();
+                        }
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_x:
+                case INK_KEY_X:
+                    if (mod_shift_only(event)) {
+                        Persp3D::toggle_VPs(selection->perspList(), Proj::X);
+                        _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_y:
+                case INK_KEY_Y:
+                    if (mod_shift_only(event)) {
+                        Persp3D::toggle_VPs(selection->perspList(), Proj::Y);
+                        _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_z:
+                case INK_KEY_Z:
+                    if (mod_shift_only(event)) {
+                        Persp3D::toggle_VPs(selection->perspList(), Proj::Z);
+                        _vpdrag->updateLines(); // FIXME: Shouldn't this be done automatically?
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_Escape:
+                    if (dragging) {
+                        dragging = false;
+                        discard_delayed_snap_event();
+                        // if drawing, cancel, otherwise pass it up for deselecting
+                        cancel();
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_space:
+                    if (dragging) {
+                        ungrabCanvasEvents();
+                        dragging = false;
+                        discard_delayed_snap_event();
+                        if (!within_tolerance) {
+                            // we've been dragging (or switched tools if !box3d), finish the box
+                            if (box3d) {
+                                _desktop->getSelection()->set(box3d.get()); // Updating the selection will send signals
+                                                                            // to the box3d-toolbar ...
+                            }
+                            finishItem(); // .. but finishItem() will be called from the destructor too and shall NOT
+                                          // fire such signals!
+                        }
+                        // do not return true, so that space would work switching to selector
+                    }
+                    break;
+
+                case INK_KEY_Delete:
+                case INK_KEY_KP_Delete:
+                case INK_KEY_BackSpace:
+                    ret = deleteSelectedDrag(mod_ctrl_only(event));
+                    break;
+
+                default:
+                    break;
             }
-            break;
+        },
 
-        case INK_KEY_Delete:
-        case INK_KEY_KP_Delete:
-        case INK_KEY_BackSpace:
-            ret = deleteSelectedDrag(mod_ctrl_only(event));
-            break;
-
-        default:
-            break;
-        }
-    },
-
-    [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-void Box3dTool::drag()
-{
+void Box3dTool::drag() {
     if (!box3d) {
         if (!have_viable_layer(_desktop, defaultMessageContext())) {
             return;
@@ -447,11 +450,8 @@ void Box3dTool::drag()
             side->front_or_rear = front_or_rear;
 
             // Set style
-            _desktop->applyCurrentOrToolStyle(side,
-                Glib::ustring("/tools/shapes/3dbox/") + side->axes_string(),
-                true,
-                (use_current.size() == 1) ? use_current : side->axes_string()
-            );
+            _desktop->applyCurrentOrToolStyle(side, Glib::ustring("/tools/shapes/3dbox/") + side->axes_string(), true,
+                                              (use_current.size() == 1) ? use_current : side->axes_string());
             side->updateRepr(); // calls Box3DSide::write() and updates, e.g., the axes string description
         }
 
@@ -476,13 +476,11 @@ void Box3dTool::drag()
     box3d->position_set();
 
     // status text
-    message_context->setF(Inkscape::NORMAL_MESSAGE,
-                          _("<b>3D Box</b>; with <b>%s</b> to extrude along the Z axis"),
+    message_context->setF(Inkscape::NORMAL_MESSAGE, _("<b>3D Box</b>; with <b>%s</b> to extrude along the Z axis"),
                           mod_box3d_extrude_one->get_label().c_str());
 }
 
-void Box3dTool::finishItem()
-{
+void Box3dTool::finishItem() {
     message_context->clear();
     two_dimension_dragged = false;
     extruded = false;
@@ -515,8 +513,7 @@ void Box3dTool::finishItem()
     }
 }
 
-void Box3dTool::cancel()
-{
+void Box3dTool::cancel() {
     _desktop->getSelection()->clear();
     ungrabCanvasEvents();
 

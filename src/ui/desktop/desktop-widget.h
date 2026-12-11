@@ -150,6 +150,7 @@ public:
     void showInfo(const QString& operation, const QString& msg);
     void showError(const QString& operation, const QString& msg);
     void showError(const QString& operation, const QString& filename, const QString& msg);
+
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dropEvent(QDropEvent* event) override;

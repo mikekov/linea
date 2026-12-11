@@ -25,8 +25,7 @@ inline constexpr bool DEBUG_EVENTS = false;
  * @arg prefix A string to print before the event, to help identify its context.
  * @arg merge Whether to compress consecutive motion events into one.
  */
-inline void dump_event(CanvasEvent const &event, char const *prefix, bool merge = true)
-{
+inline void dump_event(const CanvasEvent& event, const char* prefix, bool merge = true) {
     static EventType old_type = EventType::NUM_EVENTS;
     static unsigned count = 0;
 
@@ -44,42 +43,28 @@ inline void dump_event(CanvasEvent const &event, char const *prefix, bool merge 
 
     std::cout << prefix << ": ";
 
-    inspect_event(event,
-        [] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [](const ButtonPressEvent& event) {
             std::cout << "ButtonPressEvent: " << event.button;
             if (auto n = event.num_press; n != 1) {
                 std::cout << " num_press: " << n;
             }
             std::cout << std::endl;
         },
-        [] (ButtonReleaseEvent const &event) {
-            std::cout << "ButtonReleaseEvent: " << event.button << std::endl;
-        },
+        [](const ButtonReleaseEvent& event) { std::cout << "ButtonReleaseEvent: " << event.button << std::endl; },
 
-        [] (KeyPressEvent const &event) {
-            std::cout << "KeyPressEvent: " << std::hex
-                      << " keycode:  " << event.keycode
-                      << " state: "    << event.modifiers
-                      << " keyval: "   << event.keyval << std::endl;
+        [](const KeyPressEvent& event) {
+            std::cout << "KeyPressEvent: " << std::hex << " keycode:  " << event.keycode
+                      << " state: " << event.modifiers << " keyval: " << event.keyval << std::endl;
         },
-        [] (KeyReleaseEvent const &event) {
-            std::cout << "KeyReleaseEvent: " << event.keycode << std::endl;
-        },
+        [](const KeyReleaseEvent& event) { std::cout << "KeyReleaseEvent: " << event.keycode << std::endl; },
 
-        [] (MotionEvent const &event) {
-            std::cout << "MotionEvent" << std::endl;
-        },
-        [] (EnterEvent const &event) {
-            std::cout << "EnterEvent" << std::endl;
-        },
-        [] (LeaveEvent const &event) {
-            std::cout << "LeaveEvent" << std::endl;
-        },
+        [](const MotionEvent& event) { std::cout << "MotionEvent" << std::endl; },
+        [](const EnterEvent& event) { std::cout << "EnterEvent" << std::endl; },
+        [](const LeaveEvent& event) { std::cout << "LeaveEvent" << std::endl; },
 
-        [] (ScrollEvent const &event) {
-            std::cout << "ScrollEvent" << std::endl;
-        }
-    );
+        [](const ScrollEvent& event) { std::cout << "ScrollEvent" << std::endl; });
 }
 
 } // namespace Inkscape

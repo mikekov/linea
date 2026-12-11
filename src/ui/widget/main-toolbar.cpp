@@ -5,9 +5,7 @@
  */
 
 #include "main-toolbar.h"
-#include <algorithm>
-#include <array>
-#include <cstdlib>
+
 #include <QCoreApplication>
 #include <QGraphicsEffect>
 #include <QHBoxLayout>
@@ -15,13 +13,17 @@
 #include <QSignalBlocker>
 #include <QToolButton>
 #include <QVariantAnimation>
+#include <algorithm>
+#include <array>
+#include <cstdlib>
+
 #include "actions/action-registry.h"
+#include "mask-operations-popup.h"
 #include "overlay-layout.h"
 #include "paint-indicator.h"
-#include "qt/ui/widget-utils.h"
-#include "mask-operations-popup.h"
 #include "path-operations-popup.h"
 #include "path-operations-single-popup.h"
+#include "qt/ui/widget-utils.h"
 #include "qt/util/motion.h"
 #include "ui/util.h"
 
@@ -32,8 +34,7 @@ constexpr int EXTRA_ANIM_DURATION_MS = 200;
 namespace Linea::UI {
 
 MainToolbar::MainToolbar(QWidget* parent)
-    : Toolbar(parent)
-{
+    : Toolbar(parent) {
     if (layout()) {
         layout()->setSizeConstraint(QLayout::SetNoConstraint);
     }
@@ -59,27 +60,14 @@ MainToolbar::MainToolbar(QWidget* parent)
     addToolGroup(drawing_tools, _current_drawing_action);
 
     // Shape tools group (with popup menu)
-    const std::array shape_tools = {
-        "tool-rect",
-        "tool-ellipse",
-        "tool-star",
-        "tool-polygon",
-        "tool-spiral"
-    };
+    const std::array shape_tools = {"tool-rect", "tool-ellipse", "tool-star", "tool-polygon", "tool-spiral"};
     addToolGroup(shape_tools, _current_shape_action);
 
     addButton("tool-text");
 
     const std::array other_tools = {
-        "-",
-        "tool-dropper",
-        "tool-eraser",
-        "tool-tweak",
-        "tool-spray",
-        "tool-paintbucket",
-        "-",
-        "tool-gradient",
-        "tool-mesh",
+        "-", "tool-dropper",  "tool-eraser", "tool-tweak", "tool-spray", "tool-paintbucket",
+        "-", "tool-gradient", "tool-mesh",
     };
     addToolGroup(other_tools, _current_other_action);
 
@@ -113,29 +101,24 @@ MainToolbar::MainToolbar(QWidget* parent)
     // Single-item path-operations popup button — shown instead of _pathOps
     // when exactly one pathable item is selected.
     auto singlePathPopup = new PathOperationsSinglePopup;
-    _singlePathOps = createPopupButton(QIcon(":/icons/path-operation"), tr("Single item path operations"),
-                                       singlePathPopup);
+    _singlePathOps =
+        createPopupButton(QIcon(":/icons/path-operation"), tr("Single item path operations"), singlePathPopup);
     // Refresh which tiles apply as the popup opens — clicked fires on the
     // press, before the menu shows.
-    connect(_singlePathOps->menu(), &QMenu::aboutToShow, this, [this, singlePathPopup] {
-        singlePathPopup->updateButtons(_selection);
-    });
+    connect(_singlePathOps->menu(), &QMenu::aboutToShow, this,
+            [this, singlePathPopup] { singlePathPopup->updateButtons(_selection); });
     _singlePathOps->setParent(_extraSlot);
     extraSlotLayout->addWidget(_singlePathOps);
 
     // Path-operations popup button — opens the PathOperations panel.
     auto pathPopup = new PathOperationsPopup;
-    _pathOps = createPopupButton(QIcon(":/icons/path-operations"), tr("Path operations"),
-                                 pathPopup);
-    connect(_pathOps->menu(), &QMenu::aboutToShow, this, [this, pathPopup] {
-        pathPopup->updateButtons(_selection);
-    });
+    _pathOps = createPopupButton(QIcon(":/icons/path-operations"), tr("Path operations"), pathPopup);
+    connect(_pathOps->menu(), &QMenu::aboutToShow, this, [this, pathPopup] { pathPopup->updateButtons(_selection); });
     _pathOps->setParent(_extraSlot);
     extraSlotLayout->addWidget(_pathOps);
 
     // Mask-operations popup button — opens the MaskOperations panel.
-    _maskOps = createPopupButton(QIcon(":/icons/mask"), tr("Clip and mask operations"),
-                                 new MaskOperationsPopup);
+    _maskOps = createPopupButton(QIcon(":/icons/mask"), tr("Clip and mask operations"), new MaskOperationsPopup);
     _maskOps->setParent(_extraSlot);
     extraSlotLayout->addWidget(_maskOps);
 
@@ -172,12 +155,9 @@ MainToolbar::MainToolbar(QWidget* parent)
 
     _extraAnimation = new QVariantAnimation(this);
     _extraAnimation->setEasingCurve(QEasingCurve::OutCubic);
-    connect(_extraAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
-        applyExtraWidth(value.toInt());
-    });
-    connect(_extraAnimation, &QVariantAnimation::finished, this, [this]() {
-        applyExtraWidth(_extraTargetWidth);
-    });
+    connect(_extraAnimation, &QVariantAnimation::valueChanged, this,
+            [this](const QVariant& value) { applyExtraWidth(value.toInt()); });
+    connect(_extraAnimation, &QVariantAnimation::finished, this, [this]() { applyExtraWidth(_extraTargetWidth); });
 }
 
 void MainToolbar::setShapeBuilderVisible(bool visible) {
@@ -230,9 +210,7 @@ void MainToolbar::updateExtraVisibility() {
     _extraTargetWidth = target;
 
     const int distance = std::abs(target - _currentExtraWidth);
-    const int duration = (distance > 0 && isVisible())
-        ? effectiveAnimationDuration(EXTRA_ANIM_DURATION_MS)
-        : 0;
+    const int duration = (distance > 0 && isVisible()) ? effectiveAnimationDuration(EXTRA_ANIM_DURATION_MS) : 0;
 
     if (duration <= 0) {
         const QSignalBlocker blocker(_extraAnimation);

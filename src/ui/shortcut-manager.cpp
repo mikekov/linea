@@ -66,8 +66,7 @@ void ShortcutManager::load() {
     _settings.beginGroup("UserShortcuts");
     const auto keys = _settings.allKeys();
     for (const auto& key : keys) {
-        const auto seqList = QKeySequence::listFromString(
-            _settings.value(key).toString(), QKeySequence::PortableText);
+        const auto seqList = QKeySequence::listFromString(_settings.value(key).toString(), QKeySequence::PortableText);
         _userShortcuts[key] = seqList;
         for (const auto& seq : seqList) {
             if (!seq.isEmpty()) {

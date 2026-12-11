@@ -7,9 +7,9 @@
 
 namespace Inkscape::UI::View {
 
-SVGViewWidget::SVGViewWidget(SPDocument *) {}
+SVGViewWidget::SVGViewWidget(SPDocument*) {}
 SVGViewWidget::~SVGViewWidget() = default;
-void SVGViewWidget::setDocument(SPDocument *) {}
+void SVGViewWidget::setDocument(SPDocument*) {}
 void SVGViewWidget::setResize(int, int) {}
 void SVGViewWidget::on_size_allocate(int, int, int) {}
 void SVGViewWidget::doRescale() {}

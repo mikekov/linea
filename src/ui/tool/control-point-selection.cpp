@@ -10,12 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "ui/tool/control-point-selection.h"
+
 #include "desktop.h"
 #include "display/control/snap-indicator.h"
 #include "ui/tool/control-point.h"
-#include "ui/tool/control-point-selection.h"
-#include "ui/tool/transform-handle-set.h"
 #include "ui/tool/node.h"
+#include "ui/tool/transform-handle-set.h"
 #include "ui/widget/events/canvas-event.h"
 
 namespace Inkscape {
@@ -38,41 +39,34 @@ namespace UI {
  */
 /** @var ControlPointSelection::signal_point_changed
  * Fires when a control point is added to or removed from the selection.
- * The first param contains a pointer to the control point that changed sel. state. 
+ * The first param contains a pointer to the control point that changed sel. state.
  * The second says whether the point is currently selected.
  */
 /** @var ControlPointSelection::signal_commit
  * Fires when a change that needs to be committed to XML happens.
  */
 
-ControlPointSelection::ControlPointSelection(SPDesktop *d, Inkscape::CanvasItemGroup *th_group)
+ControlPointSelection::ControlPointSelection(SPDesktop* d, Inkscape::CanvasItemGroup* th_group)
     : Manipulator(d)
     , _handles(new TransformHandleSet(d, th_group))
     , _dragging(false)
     , _handles_visible(true)
-    , _one_node_handles(false)
-{
-    signal_update.connect( sigc::bind(
-        sigc::mem_fun(*this, &ControlPointSelection::_updateTransformHandles),
-        true));
+    , _one_node_handles(false) {
+    signal_update.connect(sigc::bind(sigc::mem_fun(*this, &ControlPointSelection::_updateTransformHandles), true));
     ControlPoint::signal_mouseover_change.connect(
-        sigc::hide(
-            sigc::mem_fun(*this, &ControlPointSelection::_mouseoverChanged)));
-    _handles->signal_transform.connect(
-        sigc::mem_fun(*this, &ControlPointSelection::transform));
-    _handles->signal_commit.connect(
-        sigc::mem_fun(*this, &ControlPointSelection::_commitHandlesTransform));
+        sigc::hide(sigc::mem_fun(*this, &ControlPointSelection::_mouseoverChanged)));
+    _handles->signal_transform.connect(sigc::mem_fun(*this, &ControlPointSelection::transform));
+    _handles->signal_commit.connect(sigc::mem_fun(*this, &ControlPointSelection::_commitHandlesTransform));
 }
 
-ControlPointSelection::~ControlPointSelection()
-{
+ControlPointSelection::~ControlPointSelection() {
     clear();
     delete _handles;
 }
 
 /** Add a control point to the selection. */
-std::pair<ControlPointSelection::iterator, bool> ControlPointSelection::insert(const value_type &x, bool notify, bool to_update)
-{
+std::pair<ControlPointSelection::iterator, bool> ControlPointSelection::insert(const value_type& x, bool notify,
+                                                                               bool to_update) {
     iterator found = _points.find(x);
     if (found != _points.end()) {
         return std::pair<iterator, bool>(found, false);
@@ -94,9 +88,8 @@ std::pair<ControlPointSelection::iterator, bool> ControlPointSelection::insert(c
 }
 
 /** Remove a point from the selection. */
-void ControlPointSelection::erase(iterator pos, bool to_update)
-{
-    SelectableControlPoint *erased = *pos;
+void ControlPointSelection::erase(iterator pos, bool to_update) {
+    SelectableControlPoint* erased = *pos;
     _points_list.remove(*pos);
     _points.erase(pos);
     erased->updateState();
@@ -104,8 +97,7 @@ void ControlPointSelection::erase(iterator pos, bool to_update)
         _update();
     }
 }
-ControlPointSelection::size_type ControlPointSelection::erase(const key_type &k, bool notify)
-{
+ControlPointSelection::size_type ControlPointSelection::erase(const key_type& k, bool notify) {
     iterator pos = _points.find(k);
     if (pos == _points.end()) return 0;
     erase(pos);
@@ -115,9 +107,8 @@ ControlPointSelection::size_type ControlPointSelection::erase(const key_type &k,
     }
     return 1;
 }
-void ControlPointSelection::erase(iterator first, iterator last)
-{
-    std::vector<SelectableControlPoint *> out(first, last);
+void ControlPointSelection::erase(iterator first, iterator last) {
+    std::vector<SelectableControlPoint*> out(first, last);
     while (first != last) {
         erase(first++, false);
     }
@@ -126,13 +117,12 @@ void ControlPointSelection::erase(iterator first, iterator last)
 }
 
 /** Remove all points from the selection, making it empty. */
-void ControlPointSelection::clear()
-{
+void ControlPointSelection::clear() {
     if (empty()) {
         return;
     }
 
-    std::vector<SelectableControlPoint *> out(begin(), end()); // begin() takes from _points
+    std::vector<SelectableControlPoint*> out(begin(), end()); // begin() takes from _points
     _points.clear();
     _points_list.clear();
     for (auto erased : out) {
@@ -144,21 +134,19 @@ void ControlPointSelection::clear()
 }
 
 /** Select all points that this selection can contain. */
-void ControlPointSelection::selectAll()
-{
+void ControlPointSelection::selectAll() {
     for (auto _all_point : _all_points) {
         insert(_all_point, false, false);
     }
-    std::vector<SelectableControlPoint *> out(_all_points.begin(), _all_points.end());
+    std::vector<SelectableControlPoint*> out(_all_points.begin(), _all_points.end());
     if (!out.empty()) {
         _update();
         signal_selection_changed.emit(out, true);
     }
 }
 /** Select all points inside the given rectangle (in desktop coordinates). */
-void ControlPointSelection::selectArea(Geom::Path const &path, bool invert)
-{
-    std::vector<SelectableControlPoint *> out;
+void ControlPointSelection::selectArea(const Geom::Path& path, bool invert) {
+    std::vector<SelectableControlPoint*> out;
     for (auto _all_point : _all_points) {
         if (path.winding(_all_point->position()) % 2 != 0) {
             if (invert) {
@@ -175,31 +163,26 @@ void ControlPointSelection::selectArea(Geom::Path const &path, bool invert)
     }
 }
 /** Unselect all selected points and select all unselected points. */
-void ControlPointSelection::invertSelection()
-{
-    std::vector<SelectableControlPoint *> in, out;
+void ControlPointSelection::invertSelection() {
+    std::vector<SelectableControlPoint*> in, out;
     for (auto _all_point : _all_points) {
         if (_all_point->selected()) {
             in.push_back(_all_point);
             erase(_all_point, false);
-        }
-        else {
+        } else {
             out.push_back(_all_point);
-            insert(_all_point, false, false); 
+            insert(_all_point, false, false);
         }
     }
     _update();
-    if (!in.empty())
-        signal_selection_changed.emit(in, false);
-    if (!out.empty())
-        signal_selection_changed.emit(out, true);
+    if (!in.empty()) signal_selection_changed.emit(in, false);
+    if (!out.empty()) signal_selection_changed.emit(out, true);
 }
-void ControlPointSelection::spatialGrow(SelectableControlPoint *origin, int dir)
-{
+void ControlPointSelection::spatialGrow(SelectableControlPoint* origin, int dir) {
     bool grow = (dir > 0);
     Geom::Point p = origin->position();
     double best_dist = grow ? HUGE_VAL : 0;
-    SelectableControlPoint *match = nullptr;
+    SelectableControlPoint* match = nullptr;
     for (auto _all_point : _all_points) {
         bool selected = _all_point->selected();
         if (grow && !selected) {
@@ -219,15 +202,16 @@ void ControlPointSelection::spatialGrow(SelectableControlPoint *origin, int dir)
         }
     }
     if (match) {
-        if (grow) insert(match);
-        else erase(match);
+        if (grow)
+            insert(match);
+        else
+            erase(match);
         signal_selection_changed.emit(std::vector<value_type>(1, match), grow);
     }
 }
 
 /** Transform all selected control points by the given affine transformation. */
-void ControlPointSelection::transform(Geom::Affine const &m)
-{
+void ControlPointSelection::transform(const Geom::Affine& m) {
     for (auto cur : _points) {
         cur->transform(m);
     }
@@ -243,8 +227,7 @@ void ControlPointSelection::transform(Geom::Affine const &m)
 }
 
 /** Align control points on the specified axis. */
-void ControlPointSelection::align(Geom::Dim2 axis, AlignTargetNode target)
-{
+void ControlPointSelection::align(Geom::Dim2 axis, AlignTargetNode target) {
     if (empty()) return;
     Geom::Dim2 d = static_cast<Geom::Dim2>((axis + 1) % 2);
 
@@ -253,24 +236,26 @@ void ControlPointSelection::align(Geom::Dim2 axis, AlignTargetNode target)
         bound.unionWith(Geom::OptInterval(_point->position()[d]));
     }
 
-    if (!bound) { return; }
+    if (!bound) {
+        return;
+    }
 
     double new_coord;
     switch (target) {
         case AlignTargetNode::FIRST_NODE:
-            new_coord=(_points_list.front())->position()[d];
+            new_coord = (_points_list.front())->position()[d];
             break;
         case AlignTargetNode::LAST_NODE:
-            new_coord=(_points_list.back())->position()[d];
+            new_coord = (_points_list.back())->position()[d];
             break;
         case AlignTargetNode::MID_NODE:
-            new_coord=bound->middle();
+            new_coord = bound->middle();
             break;
         case AlignTargetNode::MIN_NODE:
-            new_coord=bound->min();
+            new_coord = bound->min();
             break;
         case AlignTargetNode::MAX_NODE:
-            new_coord=bound->max();
+            new_coord = bound->max();
             break;
         default:
             return;
@@ -284,8 +269,7 @@ void ControlPointSelection::align(Geom::Dim2 axis, AlignTargetNode target)
 }
 
 /** Equdistantly distribute control points by moving them in the specified dimension. */
-void ControlPointSelection::distribute(Geom::Dim2 d)
-{
+void ControlPointSelection::distribute(Geom::Dim2 d) {
     if (empty()) return;
 
     // this needs to be a multimap, otherwise it will fail when some points have the same coord
@@ -301,7 +285,9 @@ void ControlPointSelection::distribute(Geom::Dim2 d)
         bound.unionWith(Geom::OptInterval(pos[d]));
     }
 
-    if (!bound) { return; }
+    if (!bound) {
+        return;
+    }
 
     // now we iterate over the multimap and set aligned positions.
     double step = size() == 1 ? 0 : bound->extent() / (size() - 1);
@@ -334,13 +320,11 @@ void ControlPointSelection::round() {
 /** Get the bounds of the selection.
  * @return Smallest rectangle containing the positions of all selected points,
  *         or nothing if the selection is empty */
-Geom::OptRect ControlPointSelection::pointwiseBounds()
-{
+Geom::OptRect ControlPointSelection::pointwiseBounds() {
     return _bounds;
 }
 
-Geom::OptRect ControlPointSelection::bounds()
-{
+Geom::OptRect ControlPointSelection::bounds() {
     return size() == 1 ? (*_points.begin())->bounds() : _bounds;
 }
 
@@ -348,29 +332,24 @@ Geom::OptRect ControlPointSelection::bounds()
  * The first selected point is the first selection a user makes, but only
  * if they selected exactly one point. Selecting multiples at once does nothing.
  */
-std::optional<Geom::Point> ControlPointSelection::firstSelectedPoint() const
-{
+std::optional<Geom::Point> ControlPointSelection::firstSelectedPoint() const {
     return _first_point;
 }
 
-void ControlPointSelection::showTransformHandles(bool v, bool one_node)
-{
+void ControlPointSelection::showTransformHandles(bool v, bool one_node) {
     _one_node_handles = one_node;
     _handles_visible = v;
     _updateTransformHandles(false);
 }
 
-void ControlPointSelection::hideTransformHandles()
-{
+void ControlPointSelection::hideTransformHandles() {
     _handles->setVisible(false);
 }
-void ControlPointSelection::restoreTransformHandles()
-{
+void ControlPointSelection::restoreTransformHandles() {
     _updateTransformHandles(true);
 }
 
-void ControlPointSelection::toggleTransformHandlesMode()
-{
+void ControlPointSelection::toggleTransformHandlesMode() {
     if (_handles->mode() == TransformHandleSet::MODE_SCALE) {
         _handles->setMode(TransformHandleSet::MODE_ROTATE_SKEW);
         if (size() == 1) {
@@ -381,8 +360,7 @@ void ControlPointSelection::toggleTransformHandlesMode()
     }
 }
 
-void ControlPointSelection::_pointGrabbed(SelectableControlPoint *point)
-{
+void ControlPointSelection::_pointGrabbed(SelectableControlPoint* point) {
     hideTransformHandles();
     _dragging = true;
     _grabbed_point = point;
@@ -401,8 +379,7 @@ void ControlPointSelection::_pointGrabbed(SelectableControlPoint *point)
     }
 }
 
-void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent const &event)
-{
+void ControlPointSelection::_pointDragged(Geom::Point& new_pos, const MotionEvent& event) {
     if (!_grabbed_point) {
         return;
     }
@@ -415,7 +392,7 @@ void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent cons
             Geom::Affine trans;
             trans.setIdentity();
             double dist = Geom::distance(_original_positions[cur], _original_positions[_grabbed_point]);
-            double deltafrac = 0.5 + 0.5 * cos(M_PI * dist/fdist);
+            double deltafrac = 0.5 + 0.5 * cos(M_PI * dist / fdist);
             if (dist != 0.0) {
                 // The sculpting transformation is not affine, but it can be
                 // locally approximated by one. Here we compute the local
@@ -433,8 +410,8 @@ void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent cons
                 Geom::Point origpy = _original_positions[cur] + origdy;
                 double distdx = Geom::distance(origpx, _original_positions[_grabbed_point]);
                 double distdy = Geom::distance(origpy, _original_positions[_grabbed_point]);
-                double deltafracdx = 0.5 + 0.5 * cos(M_PI * distdx/fdist);
-                double deltafracdy = 0.5 + 0.5 * cos(M_PI * distdy/fdist);
+                double deltafracdx = 0.5 + 0.5 * cos(M_PI * distdx / fdist);
+                double deltafracdy = 0.5 + 0.5 * cos(M_PI * distdy / fdist);
                 Geom::Point newp = origp + abs_delta * deltafrac;
                 Geom::Point newpx = origpx + abs_delta * deltafracdx;
                 Geom::Point newpy = origpy + abs_delta * deltafracdy;
@@ -442,8 +419,7 @@ void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent cons
                 Geom::Point newdy = (newpy - newp) / Geom::EPSILON;
 
                 Geom::Affine itrans(newdx[Geom::X], newdx[Geom::Y], newdy[Geom::X], newdy[Geom::Y], 0, 0);
-                if (itrans.isSingular())
-                    itrans.setIdentity();
+                if (itrans.isSingular()) itrans.setIdentity();
 
                 trans *= Geom::Translate(-cur->position());
                 trans *= _last_trans[cur].inverse();
@@ -454,7 +430,7 @@ void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent cons
                 trans *= Geom::Translate(-cur->position() + _original_positions[cur] + abs_delta * deltafrac);
             }
             cur->transform(trans);
-            //cur->move(_original_positions[cur] + abs_delta * deltafrac);
+            // cur->move(_original_positions[cur] + abs_delta * deltafrac);
         }
     } else {
         Geom::Point delta = new_pos - _grabbed_point->position();
@@ -469,8 +445,7 @@ void ControlPointSelection::_pointDragged(Geom::Point &new_pos, MotionEvent cons
     signal_update.emit();
 }
 
-void ControlPointSelection::_pointUngrabbed()
-{
+void ControlPointSelection::_pointUngrabbed() {
     _desktop->getSnapIndicator()->remove_snaptarget();
     _original_positions.clear();
     _last_trans.clear();
@@ -481,8 +456,7 @@ void ControlPointSelection::_pointUngrabbed()
     signal_commit.emit(COMMIT_MOUSE_MOVE);
 }
 
-bool ControlPointSelection::_pointClicked(SelectableControlPoint *p, ButtonReleaseEvent const &event)
-{
+bool ControlPointSelection::_pointClicked(SelectableControlPoint* p, const ButtonReleaseEvent& event) {
     // clicking a selected node should toggle the transform handles between rotate and scale mode,
     // if they are visible
     if (mod_none(event) && _handles_visible && p->selected()) {
@@ -492,13 +466,11 @@ bool ControlPointSelection::_pointClicked(SelectableControlPoint *p, ButtonRelea
     return false;
 }
 
-void ControlPointSelection::_mouseoverChanged()
-{
+void ControlPointSelection::_mouseoverChanged() {
     _mouseover_rot_radius = std::nullopt;
 }
 
-void ControlPointSelection::_update()
-{
+void ControlPointSelection::_update() {
     _updateBounds();
     _updateTransformHandles(false);
     if (_bounds) {
@@ -513,8 +485,7 @@ void ControlPointSelection::_update()
     }
 }
 
-void ControlPointSelection::_updateBounds()
-{
+void ControlPointSelection::_updateBounds() {
     _rot_radius = std::nullopt;
     _bounds = Geom::OptRect();
     for (auto cur : _points) {
@@ -527,15 +498,14 @@ void ControlPointSelection::_updateBounds()
     }
 }
 
-void ControlPointSelection::_updateTransformHandles(bool preserve_center)
-{
+void ControlPointSelection::_updateTransformHandles(bool preserve_center) {
     if (_dragging) return;
 
     if (_handles_visible && size() > 1) {
         _handles->setBounds(*bounds(), preserve_center);
         _handles->setVisible(true);
     } else if (_one_node_handles && size() == 1) { // only one control point in selection
-        SelectableControlPoint *p = *begin();
+        SelectableControlPoint* p = *begin();
         _handles->setBounds(p->bounds());
         _handles->rotationCenter().move(p->position());
         _handles->rotationCenter().setVisible(false);
@@ -547,14 +517,13 @@ void ControlPointSelection::_updateTransformHandles(bool preserve_center)
 
 /** Moves the selected points along the supplied unit vector according to
  * the modifier state of the supplied event. */
-bool ControlPointSelection::_keyboardMove(KeyPressEvent const &event, Geom::Point const &dir)
-{
+bool ControlPointSelection::_keyboardMove(const KeyPressEvent& event, const Geom::Point& dir) {
     if (mod_ctrl(event)) return false;
     unsigned num = 1 + Tools::gobble_key_events(event.keyval, 0);
 
     auto prefs = Preferences::get();
 
-    Geom::Point delta = dir * num; 
+    Geom::Point delta = dir * num;
     if (mod_shift(event)) delta *= 10;
     if (mod_alt(event)) {
         delta /= _desktop->current_zoom();
@@ -563,7 +532,7 @@ bool ControlPointSelection::_keyboardMove(KeyPressEvent const &event, Geom::Poin
         delta *= nudge;
     }
 
-    bool const rotated = prefs->getBool("/options/moverotated/value", true);
+    const bool rotated = prefs->getBool("/options/moverotated/value", true);
     if (rotated) {
         delta *= _desktop->current_rotation().inverse();
     }
@@ -577,8 +546,7 @@ bool ControlPointSelection::_keyboardMove(KeyPressEvent const &event, Geom::Poin
  * Computes the distance to the farthest corner of the bounding box.
  * Used to determine what it means to "rotate by one pixel".
  */
-double ControlPointSelection::_rotationRadius(Geom::Point const &rc)
-{
+double ControlPointSelection::_rotationRadius(const Geom::Point& rc) {
     if (empty()) return 1.0; // some safe value
     Geom::Rect b = *bounds();
     double maxlen = 0;
@@ -595,8 +563,7 @@ double ControlPointSelection::_rotationRadius(Geom::Point const &rc)
  * @param event Key event to take modifier state from
  * @param dir   Direction of rotation (math convention: 1 = counterclockwise, -1 = clockwise)
  */
-bool ControlPointSelection::_keyboardRotate(KeyPressEvent const &event, int dir)
-{
+bool ControlPointSelection::_keyboardRotate(const KeyPressEvent& event, int dir) {
     if (empty()) return false;
 
     Geom::Point rc;
@@ -604,8 +571,7 @@ bool ControlPointSelection::_keyboardRotate(KeyPressEvent const &event, int dir)
     // rotate around the mouseovered point, or the selection's rotation center
     // if nothing is mouseovered
     double radius;
-    SelectableControlPoint *scp =
-        dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
+    SelectableControlPoint* scp = dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
     if (scp) {
         rc = scp->position();
         if (!_mouseover_rot_radius) {
@@ -627,29 +593,26 @@ bool ControlPointSelection::_keyboardRotate(KeyPressEvent const &event, int dir)
         // to move on an arc 1 screen pixel long.
         angle = atan2(1.0 / _desktop->current_zoom(), radius) * dir;
     } else {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
         angle = M_PI * dir / snaps;
     }
 
     // translate to origin, rotate, translate back to original position
-    Geom::Affine m = Geom::Translate(-rc)
-        * Geom::Rotate(angle) * Geom::Translate(rc);
+    Geom::Affine m = Geom::Translate(-rc) * Geom::Rotate(angle) * Geom::Translate(rc);
     transform(m);
     signal_commit.emit(COMMIT_KEYBOARD_ROTATE);
     return true;
 }
 
-bool ControlPointSelection::_keyboardScale(KeyPressEvent const &event, int dir)
-{
+bool ControlPointSelection::_keyboardScale(const KeyPressEvent& event, int dir) {
     if (empty()) return false;
 
     double maxext = bounds()->maxExtent();
     if (Geom::are_near(maxext, 0)) return false;
 
     Geom::Point center;
-    SelectableControlPoint *scp =
-        dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
+    SelectableControlPoint* scp = dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
     if (scp) {
         center = scp->position();
     } else {
@@ -662,20 +625,19 @@ bool ControlPointSelection::_keyboardScale(KeyPressEvent const &event, int dir)
         // of the bounding box.
         length_change = 1.0 / _desktop->current_zoom() * dir;
     } else {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         length_change = prefs->getDoubleLimited("/options/defaultscale/value", 2, 1, 1000, "px");
         length_change *= dir;
     }
     double scale = (maxext + length_change) / maxext;
-    
+
     Geom::Affine m = Geom::Translate(-center) * Geom::Scale(scale) * Geom::Translate(center);
     transform(m);
     signal_commit.emit(COMMIT_KEYBOARD_SCALE_UNIFORM);
     return true;
 }
 
-bool ControlPointSelection::_keyboardFlip(Geom::Dim2 d)
-{
+bool ControlPointSelection::_keyboardFlip(Geom::Dim2 d) {
     if (empty()) return false;
 
     Geom::Scale scale_transform(1, 1);
@@ -685,8 +647,7 @@ bool ControlPointSelection::_keyboardFlip(Geom::Dim2 d)
         scale_transform = Geom::Scale(1, -1);
     }
 
-    SelectableControlPoint *scp =
-        dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
+    SelectableControlPoint* scp = dynamic_cast<SelectableControlPoint*>(ControlPoint::mouseovered_point);
     Geom::Point center = scp ? scp->position() : _handles->rotationCenter().position();
 
     Geom::Affine m = Geom::Translate(-center) * scale_transform * Geom::Translate(center);
@@ -695,8 +656,7 @@ bool ControlPointSelection::_keyboardFlip(Geom::Dim2 d)
     return true;
 }
 
-void ControlPointSelection::_commitHandlesTransform(CommitEvent ce)
-{
+void ControlPointSelection::_commitHandlesTransform(CommitEvent ce) {
     _updateBounds();
     _updateTransformHandles(true);
     signal_commit.emit(ce);
@@ -720,7 +680,7 @@ bool ControlPointSelection::event(Inkscape::UI::Tools::ToolBase*, const CanvasEv
         return false;
     }
 
-    auto &keyevent = static_cast<KeyPressEvent const &>(event);
+    auto& keyevent = static_cast<const KeyPressEvent&>(event);
 
     switch (keyevent.keyval) {
         // moves
@@ -779,28 +739,25 @@ bool ControlPointSelection::event(Inkscape::UI::Tools::ToolBase*, const CanvasEv
     return false;
 }
 
-void ControlPointSelection::getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint> &pts)
-{
+void ControlPointSelection::getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint>& pts) {
     pts.clear();
     for (auto _point : _points) {
         pts.emplace_back(_original_positions[_point], SNAPSOURCE_NODE_HANDLE);
     }
 }
 
-void ControlPointSelection::getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint> &pts)
-{
+void ControlPointSelection::getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint>& pts) {
     pts.clear();
-    ControlPointSelection::Set &nodes = this->allPoints();
+    ControlPointSelection::Set& nodes = this->allPoints();
     for (auto node : nodes) {
         if (!node->selected()) {
-            Node *n = static_cast<Node*>(node);
+            Node* n = static_cast<Node*>(node);
             pts.push_back(n->snapCandidatePoint());
         }
     }
 }
 
-void ControlPointSelection::setOriginalPoints()
-{
+void ControlPointSelection::setOriginalPoints() {
     _original_positions.clear();
     for (auto _point : _points) {
         _original_positions.insert(std::make_pair(_point, _point->position()));

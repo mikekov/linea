@@ -16,16 +16,17 @@
 #include <optional>
 #include <ranges>
 #include <boost/iterator/iterator_facade.hpp>
-#include <cairomm/types.h>
 #include <cairomm/refptr.h>
+#include <cairomm/types.h>
 // #include <gtkmm/notebook.h>
 // #include <gtkmm/button.h>
 // #include <gtkmm/gestureclick.h>
-#include <2geom/rect.h>
 #include <QApplication>
 #include <QCursor>
 #include <QImage>
 #include <QString>
+#include <2geom/rect.h>
+
 #include "util/mixed-property.h"
 
 class SPObject;
@@ -33,7 +34,7 @@ class SPObject;
 namespace Gtk {
 class Button;
 class ToggleButton;
-}
+} // namespace Gtk
 
 namespace Inkscape::UI::Widget {
 // class InkSpinButton;
@@ -72,7 +73,7 @@ namespace Inkscape::Colors {
 class Color;
 } // namespace Inkscape::Colors
 
-Glib::ustring ink_ellipsize_text(Glib::ustring const &src, std::size_t maxlen);
+Glib::ustring ink_ellipsize_text(const Glib::ustring& src, std::size_t maxlen);
 
 // void reveal_widget(Gtk::Widget *widget, bool show);
 
@@ -85,43 +86,43 @@ class DefocusTarget;
 // void set_icon_sizes(Gtk::Widget *parent, int pixel_size);
 // void set_icon_sizes(GtkWidget *parent, int pixel_size);
 
-void gui_warning(const std::string &msg, QWidget *parent_window = nullptr);
+void gui_warning(const std::string& msg, QWidget* parent_window = nullptr);
 
 struct NullWidgetSentinel {};
 
 template <typename T>
-class SiblingIterator : public boost::iterator_facade<SiblingIterator<T>, T, boost::bidirectional_traversal_tag>
-{
+class SiblingIterator : public boost::iterator_facade<SiblingIterator<T>, T, boost::bidirectional_traversal_tag> {
 public:
     SiblingIterator() = default;
-    explicit SiblingIterator(T *widget) : _widget(widget) {}
+    explicit SiblingIterator(T* widget)
+        : _widget(widget) {}
 
-    bool operator==(NullWidgetSentinel) const { return !_widget; };
+    bool operator == (NullWidgetSentinel) const { return !_widget; };
 
 private:
-    T *_widget = nullptr;
+    T* _widget = nullptr;
 
     void increment() { _widget = _widget->get_next_sibling(); }
     void decrement() { _widget = _widget->get_prev_sibling(); }
-    T &dereference() const { return *_widget; }
+    T& dereference() const { return *_widget; }
 
     friend class boost::iterator_core_access;
 };
 
 template <typename T>
-class ParentIterator : public boost::iterator_facade<ParentIterator<T>, T, boost::forward_traversal_tag>
-{
+class ParentIterator : public boost::iterator_facade<ParentIterator<T>, T, boost::forward_traversal_tag> {
 public:
     ParentIterator() = default;
-    explicit ParentIterator(T *widget) : _widget(widget) {}
+    explicit ParentIterator(T* widget)
+        : _widget(widget) {}
 
-    bool operator==(NullWidgetSentinel) const { return !_widget; };
+    bool operator == (NullWidgetSentinel) const { return !_widget; };
 
 private:
-    T *_widget = nullptr;
+    T* _widget = nullptr;
 
     void increment() { _widget = _widget->get_parent(); }
-    T &dereference() const { return *_widget; }
+    T& dereference() const { return *_widget; }
 
     friend class boost::iterator_core_access;
 };
@@ -130,17 +131,19 @@ private:
  * Returns a widget's direct children starting from get_first_widget() and calling get_next_sibling() each time.
  * @return A bidirectional range of Gtk::Widget [const] &, where the const is deduced.
  */
-// inline auto children(Gtk::Widget       &widget) { return std::ranges::subrange{SiblingIterator{widget.get_first_child()}, NullWidgetSentinel{}}; }
-// inline auto children(Gtk::Widget const &widget) { return std::ranges::subrange{SiblingIterator{widget.get_first_child()}, NullWidgetSentinel{}}; }
-// inline auto children(Gtk::Widget      &&widget) = delete;
+// inline auto children(Gtk::Widget       &widget) { return
+// std::ranges::subrange{SiblingIterator{widget.get_first_child()}, NullWidgetSentinel{}}; } inline auto
+// children(Gtk::Widget const &widget) { return std::ranges::subrange{SiblingIterator{widget.get_first_child()},
+// NullWidgetSentinel{}}; } inline auto children(Gtk::Widget      &&widget) = delete;
 
 /**
  * Returns a widget's parent chain starting from the widget itself and calling get_parent() each time.
  * @return A forward range of Gtk::Widget [const] &, where the const is deduced.
  */
-// inline auto parent_chain(Gtk::Widget       &widget) { return std::ranges::subrange{ParentIterator{&widget}, NullWidgetSentinel{}}; }
-// inline auto parent_chain(Gtk::Widget const &widget) { return std::ranges::subrange{ParentIterator{&widget}, NullWidgetSentinel{}}; }
-// inline auto parent_chain(Gtk::Widget      &&widget) = delete;
+// inline auto parent_chain(Gtk::Widget       &widget) { return std::ranges::subrange{ParentIterator{&widget},
+// NullWidgetSentinel{}}; } inline auto parent_chain(Gtk::Widget const &widget) { return
+// std::ranges::subrange{ParentIterator{&widget}, NullWidgetSentinel{}}; } inline auto parent_chain(Gtk::Widget
+// &&widget) = delete;
 
 /// Whether for_each_descendant() will continue or stop after calling Func per child.
 enum class ForEachResult {
@@ -150,15 +153,16 @@ enum class ForEachResult {
 };
 
 /// Opens the given path with platform-specific tools.
-void system_open(const Glib::ustring &path);
+void system_open(const Glib::ustring& path);
 /// Get the widgetʼs child at the given position. Return null if the index is invalid.
 // Gtk::Widget *get_nth_child(Gtk::Widget &widget, std::size_t index);
 /// Get the number of children of a widget.
 // std::size_t get_n_children(Gtk::Widget const &widget);
-/// For each child in get_children(widget), call widget.remove(*child). May not necessarily delete child if there are other references.
-template <typename Widget> void remove_all_children(Widget &widget)
-{
-    for (auto child = widget.get_first_child(); child; ) {
+/// For each child in get_children(widget), call widget.remove(*child). May not necessarily delete child if there are
+/// other references.
+template <typename Widget>
+void remove_all_children(Widget& widget) {
+    for (auto child = widget.get_first_child(); child;) {
         auto next = child->get_next_sibling();
         widget.remove(*child);
         child = next;
@@ -249,10 +253,10 @@ template <typename Widget> void remove_all_children(Widget &widget)
 // // convert Gdk::RGBA into 32-bit rrggbbaa color, optionally replacing alpha, if specified
 // uint32_t conv_gdk_color_to_rgba(const Gdk::RGBA& color, double replace_alpha = -1);
 
-Geom::IntRect cairo_to_geom(const Cairo::RectangleInt &rect);
-Cairo::RectangleInt geom_to_cairo(const Geom::IntRect &rect);
-Cairo::Matrix geom_to_cairo(const Geom::Affine &affine);
-Geom::IntPoint dimensions(const Cairo::RefPtr<Cairo::ImageSurface> &surface);
+Geom::IntRect cairo_to_geom(const Cairo::RectangleInt& rect);
+Cairo::RectangleInt geom_to_cairo(const Geom::IntRect& rect);
+Cairo::Matrix geom_to_cairo(const Geom::Affine& affine);
+Geom::IntPoint dimensions(const Cairo::RefPtr<Cairo::ImageSurface>& surface);
 // Geom::IntPoint dimensions(const Gdk::Rectangle &allocation);
 
 // Geom::Affine gtk_to_2geom(graphene_matrix_t const &mat);
@@ -302,7 +306,7 @@ Glib::ustring round_numbers(const Glib::ustring& text, int precision);
 
 // Get a display name for the given object using its type and ID.
 // This name can be used if the object's label is not set.
-QString get_synthetic_object_name(SPObject const* object);
+QString get_synthetic_object_name(const SPObject* object);
 
 /// Simply wraps Gtk::Native::get_surface_transform().
 // Geom::Point get_surface_transform(Gtk::Native const &native);
@@ -311,10 +315,12 @@ QString get_synthetic_object_name(SPObject const* object);
 // Geom::Affine compute_transform(Gtk::Widget const &widget, Gtk::Widget const &target);
 
 // Set the value of a spin button based on a mixed_property
-// void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop, std::optional<double> not_set_value = {});
+// void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
+// std::optional<double> not_set_value = {});
 
 // Set the value of a spin scale based on a mixed_property
-// void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop, std::optional<double> not_set_value = {});
+// void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
+// std::optional<double> not_set_value = {});
 
 /**
  * Given an event received by a widget, return the coordinate transformation that brings the event's
@@ -349,7 +355,8 @@ namespace Inkscape::UI {
 // void connect_click_with_state(Gtk::Button& button, Callback&& callback) {
 //     auto click = Gtk::GestureClick::create();
 //     click->set_propagation_phase(Gtk::PropagationPhase::CAPTURE);
-//     click->signal_released().connect([callback = std::forward<Callback>(callback), click = click.get()](int, double, double) {
+//     click->signal_released().connect([callback = std::forward<Callback>(callback), click = click.get()](int, double,
+//     double) {
 //         auto state = click->get_current_event_state();
 //         callback(state);
 //     });
@@ -369,12 +376,8 @@ void add_drop_shadow(QWidget* widget, int offset_x = 0, int offset_y = 1, int bl
 void style_overlay_panel(QWidget* panel, QWidget* container);
 
 struct OverrideCursor {
-    OverrideCursor(Qt::CursorShape shape) {
-        QApplication::setOverrideCursor(shape);
-    }
-    ~OverrideCursor() {
-        QApplication::restoreOverrideCursor();
-    }
+    OverrideCursor(Qt::CursorShape shape) { QApplication::setOverrideCursor(shape); }
+    ~OverrideCursor() { QApplication::restoreOverrideCursor(); }
 };
 
 } // namespace Inkscape::UI

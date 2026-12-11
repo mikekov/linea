@@ -11,8 +11,7 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-namespace Inkscape
-{
+namespace Inkscape {
 
 // Rough initial set. Most likely needs refinement.
 enum ControlType {

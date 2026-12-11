@@ -4,7 +4,7 @@
 
 /**
  * @file
- * Some enums used by SPKnot and by related types \& functions. 
+ * Some enums used by SPKnot and by related types \& functions.
  */
 /*
  * Authors:
@@ -33,6 +33,5 @@ enum {
     SP_KNOT_GRABBED = 1 << 3,
     SP_KNOT_SELECTED = 1 << 4
 };
-
 
 #endif /* !SEEN_KNOT_ENUMS_H */

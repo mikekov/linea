@@ -9,8 +9,8 @@
 
 #include "node.h"
 
-#include <2geom/path-sink.h>
 #include <glib/gi18n.h>
+#include <2geom/path-sink.h>
 
 #include "desktop.h"
 #include "display/control/canvas-item-bpath.h"
@@ -27,8 +27,7 @@
 
 namespace {
 
-Inkscape::CanvasItemCtrlType nodeTypeToCtrlType(Inkscape::UI::NodeType type)
-{
+Inkscape::CanvasItemCtrlType nodeTypeToCtrlType(Inkscape::UI::NodeType type) {
     Inkscape::CanvasItemCtrlType result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP;
     switch (type) {
         case Inkscape::UI::NODE_SMOOTH:
@@ -54,14 +53,12 @@ Inkscape::CanvasItemCtrlType nodeTypeToCtrlType(Inkscape::UI::NodeType type)
  *  Keeps cached value up to date with preferences option `/options/svgoutput/numericprecision`
  *  to avoid costly direct reads
  * */
-class SvgOutputPrecisionWatcher : public Inkscape::Preferences::Observer
-{
+class SvgOutputPrecisionWatcher : public Inkscape::Preferences::Observer {
 public:
     /// Returns absolute \a value`s rounding serialization error based on current preferences settings
     static double error_of(double value) { return value * instance().rel_error; }
 
-    void notify(const Inkscape::Preferences::Entry &new_val) override
-    {
+    void notify(const Inkscape::Preferences::Entry& new_val) override {
         int digits = new_val.getIntLimited(10, 1, 16);
         set_numeric_precision(digits);
     }
@@ -69,8 +66,7 @@ public:
 private:
     SvgOutputPrecisionWatcher()
         : Observer("/options/svgoutput/numericprecision")
-        , rel_error(1)
-    {
+        , rel_error(1) {
         Inkscape::Preferences::get()->addObserver(*this);
         int digits = Inkscape::Preferences::get()->getIntLimited("/options/svgoutput/numericprecision", 10, 1, 16);
         set_numeric_precision(digits);
@@ -78,8 +74,7 @@ private:
 
     ~SvgOutputPrecisionWatcher() override { Inkscape::Preferences::get()->removeObserver(*this); }
     /// Update cached value of relative error with number of significant digits
-    void set_numeric_precision(int digits)
-    {
+    void set_numeric_precision(int digits) {
         double relative_error = 0.5; // the error is half of last digit
         while (digits > 0) {
             relative_error /= 10;
@@ -88,8 +83,7 @@ private:
         rel_error = relative_error;
     }
 
-    static SvgOutputPrecisionWatcher &instance()
-    {
+    static SvgOutputPrecisionWatcher& instance() {
         static SvgOutputPrecisionWatcher _instance;
         return _instance;
     }
@@ -98,8 +92,7 @@ private:
 };
 
 /// Returns absolute error of \a point as if serialized to svg with current preferences
-double serializing_error_of(const Geom::Point &point)
-{
+double serializing_error_of(const Geom::Point& point) {
     return SvgOutputPrecisionWatcher::error_of(point.length());
 }
 
@@ -112,8 +105,7 @@ double serializing_error_of(const Geom::Point &point)
  * would declare it's check algorithm as part of the public API.
  *
  * */
-bool are_collinear_within_serializing_error(const Geom::Point &A, const Geom::Point &B, const Geom::Point &C)
-{
+bool are_collinear_within_serializing_error(const Geom::Point& A, const Geom::Point& B, const Geom::Point& C) {
     const double tolerance_factor = 10; // to account other factors which increase uncertainty
     const double tolerance_A = serializing_error_of(A) * tolerance_factor;
     const double tolerance_B = serializing_error_of(B) * tolerance_factor;
@@ -136,8 +128,7 @@ const double BSPLINE_TOL = 0.001;
 const double NO_POWER = 0.0;
 const double DEFAULT_START_POWER = 1.0 / 3.0;
 
-std::ostream &operator<<(std::ostream &out, NodeType type)
-{
+std::ostream& operator << (std::ostream& out, NodeType type) {
     switch (type) {
         case NODE_CUSP:
             out << 'c';
@@ -159,8 +150,7 @@ std::ostream &operator<<(std::ostream &out, NodeType type)
 }
 
 /** Computes an unit vector of the direction from first to second control point */
-static Geom::Point direction(Geom::Point const &first, Geom::Point const &second)
-{
+static Geom::Point direction(const Geom::Point& first, const Geom::Point& second) {
     return Geom::unit_vector(second - first);
 }
 
@@ -171,27 +161,24 @@ double Handle::_saved_length = 0.0;
 
 bool Handle::_drag_out = false;
 
-Handle::Handle(NodeSharedData const &data, Geom::Point const &initial_pos, Node *parent)
+Handle::Handle(const NodeSharedData& data, const Geom::Point& initial_pos, Node* parent)
     : ControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CONTROL,
                    data.handle_group)
     , _handle_line(make_canvasitem<CanvasItemCurve>(data.handle_line_group))
     , _parent(parent)
-    , _degenerate(true)
-{
+    , _degenerate(true) {
     setVisible(false);
 }
 
 Handle::~Handle() = default;
 
-void Handle::setVisible(bool v)
-{
+void Handle::setVisible(bool v) {
     ControlPoint::setVisible(v);
     _handle_line->set_visible(v);
     set_selected_appearance(_parent->selected());
 }
 
-void Handle::_update_bspline_handles()
-{
+void Handle::_update_bspline_handles() {
     // move the handle and its opposite the same proportion
     if (_pm()._isBSpline()) {
         setPosition(_pm()._bsplineHandleReposition(this, false));
@@ -201,13 +188,12 @@ void Handle::_update_bspline_handles()
     }
 }
 
-void Handle::move(Geom::Point const &new_pos)
-{
-    Handle *other = this->other();
-    Node *node_towards = _parent->nodeToward(this); // node in direction of this handle
-    Node *node_away = _parent->nodeAwayFrom(this);  // node in the opposite direction
-    Handle *towards = node_towards ? node_towards->handleAwayFrom(_parent) : nullptr;
-    Handle *towards_second = node_towards ? node_towards->handleToward(_parent) : nullptr;
+void Handle::move(const Geom::Point& new_pos) {
+    Handle* other = this->other();
+    Node* node_towards = _parent->nodeToward(this); // node in direction of this handle
+    Node* node_away = _parent->nodeAwayFrom(this);  // node in the opposite direction
+    Handle* towards = node_towards ? node_towards->handleAwayFrom(_parent) : nullptr;
+    Handle* towards_second = node_towards ? node_towards->handleToward(_parent) : nullptr;
     if (Geom::are_near(new_pos, _parent->position())) {
         // The handle becomes degenerate.
         // Adjust node type as necessary.
@@ -287,15 +273,14 @@ void Handle::move(Geom::Point const &new_pos)
     Inkscape::UI::Tools::sp_update_helperpath(_desktop);
 }
 
-void Handle::setPosition(Geom::Point const &p)
-{
+void Handle::setPosition(const Geom::Point& p) {
     ControlPoint::setPosition(p);
     _handle_line->set_coords(_parent->position(), position());
 
     // Orient the handle's shape away from the node, along the handle
     // direction. Compute the angle in canvas space so it stays correct
     // under view flips.
-    Geom::Point const dir = _desktop->d2w(position()) - _desktop->d2w(_parent->position());
+    const Geom::Point dir = _desktop->d2w(position()) - _desktop->d2w(_parent->position());
     if (dir.length() > 1e-4) {
         // The knot shapes point in the negative x direction.
         _canvas_item_ctrl->set_angle(std::atan2(dir.y(), dir.x()) + M_PI);
@@ -316,26 +301,21 @@ void Handle::setPosition(Geom::Point const &p)
     _parent->_updateEndShape();
 }
 
-void Handle::setLength(double len)
-{
-    if (isDegenerate())
-        return;
+void Handle::setLength(double len) {
+    if (isDegenerate()) return;
     Geom::Point dir = Geom::unit_vector(relativePos());
     setRelativePos(dir * len);
 }
 
-void Handle::retract()
-{
+void Handle::retract() {
     move(_parent->position());
 }
 
-void Handle::setDirection(Geom::Point const &from, Geom::Point const &to)
-{
+void Handle::setDirection(const Geom::Point& from, const Geom::Point& to) {
     setDirection(to - from);
 }
 
-void Handle::setDirection(Geom::Point const &dir)
-{
+void Handle::setDirection(const Geom::Point& dir) {
     Geom::Point unitdir = Geom::unit_vector(dir);
     setRelativePos(unitdir * length());
 }
@@ -343,8 +323,7 @@ void Handle::setDirection(Geom::Point const &dir)
 /**
  * See also: Node::node_type_to_localized_string(NodeType type)
  */
-char const *Handle::handle_type_to_localized_string(NodeType type)
-{
+const char* Handle::handle_type_to_localized_string(NodeType type) {
     switch (type) {
         case NODE_CUSP:
             return _("Corner node handle");
@@ -359,12 +338,11 @@ char const *Handle::handle_type_to_localized_string(NodeType type)
     }
 }
 
-bool Handle::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &event)
-{
+bool Handle::_eventHandler(Tools::ToolBase* event_context, const CanvasEvent& event) {
     bool ret = false;
     inspect_event(
         event,
-        [&](KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             switch (event.keyval) {
                 case INK_KEY_s:
                 case INK_KEY_S:
@@ -418,7 +396,7 @@ bool Handle::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &ev
             }
         },
 
-        [&](ButtonPressEvent const &event) {
+        [&](const ButtonPressEvent& event) {
             if (event.num_press != 2) {
                 return;
             }
@@ -428,14 +406,13 @@ bool Handle::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &ev
             handle_2button_press();
         },
 
-        [&](CanvasEvent const &event) {});
+        [&](const CanvasEvent& event) {});
 
     return ControlPoint::_eventHandler(event_context, event);
 }
 
 // this function moves the handle and its opposite to the position specified by DEFAULT_START_POWER
-void Handle::handle_2button_press()
-{
+void Handle::handle_2button_press() {
     if (_pm()._isBSpline()) {
         setPosition(_pm()._bsplineHandleReposition(this, DEFAULT_START_POWER));
         this->other()->setPosition(_pm()._bsplineHandleReposition(this->other(), DEFAULT_START_POWER));
@@ -443,8 +420,7 @@ void Handle::handle_2button_press()
     }
 }
 
-bool Handle::grabbed(MotionEvent const &)
-{
+bool Handle::grabbed(const MotionEvent&) {
     _saved_other_pos = other()->position();
     _saved_length = _drag_out ? 0 : length();
     _saved_dir = Geom::unit_vector(_last_drag_origin() - _parent->position());
@@ -452,16 +428,16 @@ bool Handle::grabbed(MotionEvent const &)
     return false;
 }
 
-void Handle::dragged(Geom::Point &new_pos, MotionEvent const &event)
-{
-    auto const confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE)->active(event.modifiers);
-    auto const no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
-    auto const link_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_LINK_HANDLES)->active(event.modifiers);
-    auto const preserve_length = Modifiers::Modifier::get(Modifiers::Type::NODE_PRESERVE_LENGTH)->active(event.modifiers);
+void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
+    const auto confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE)->active(event.modifiers);
+    const auto no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
+    const auto link_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_LINK_HANDLES)->active(event.modifiers);
+    const auto preserve_length =
+        Modifiers::Modifier::get(Modifiers::Type::NODE_PRESERVE_LENGTH)->active(event.modifiers);
 
     Geom::Point parent_pos = _parent->position();
     Geom::Point origin = _last_drag_origin();
-    SnapManager &sm = _desktop->getNamedView()->snap_manager;
+    SnapManager& sm = _desktop->getNamedView()->snap_manager;
     bool snap = no_snap ? false : sm.someSnapperMightSnap();
     std::optional<Inkscape::Snapper::SnapConstraint> ctrl_constraint;
 
@@ -484,7 +460,7 @@ void Handle::dragged(Geom::Point &new_pos, MotionEvent const &event)
     // with Ctrl, constrain to M_PI/rotationsnapsperpi increments from vertical
     // and the original position.
     if (confine) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         double snaps = 2 * prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
         // note: if snapping to the original position is only desired in the original
@@ -522,16 +498,16 @@ void Handle::dragged(Geom::Point &new_pos, MotionEvent const &event)
     if (snap && !_pm()._isBSpline()) {
         // We will only snap this handle to stationary path segments; some path segments may move as we move the
         // handle; those path segments are connected to the parent node of this handle.
-        ControlPointSelection::Set &nodes = _parent->_selection.allPoints();
+        ControlPointSelection::Set& nodes = _parent->_selection.allPoints();
         for (auto node : nodes) {
-            Node *n = static_cast<Node *>(node);
+            Node* n = static_cast<Node*>(node);
             if (_parent != n) { // We're adding all nodes in the path, except the parent node of this handle
                 unselected.push_back(n->snapCandidatePoint());
             }
         }
         sm.setupIgnoreSelection(_desktop, true, &unselected);
 
-        Node *node_away = _parent->nodeAwayFrom(this);
+        Node* node_away = _parent->nodeAwayFrom(this);
         if (_parent->type() == NODE_SMOOTH && Node::_is_line_segment(_parent, node_away)) {
             Inkscape::Snapper::SnapConstraint cl(_parent->position(), _parent->position() - node_away->position());
             Inkscape::SnappedPoint p;
@@ -567,8 +543,7 @@ void Handle::dragged(Geom::Point &new_pos, MotionEvent const &event)
     _pm().update();
 }
 
-void Handle::ungrabbed(ButtonReleaseEvent const *event)
-{
+void Handle::ungrabbed(const ButtonReleaseEvent* event) {
     // hide the handle if it's less than dragtolerance away from the node
     // however, never do this for cancelled drag / broken grab
     // TODO is this actually a good idea?
@@ -576,7 +551,7 @@ void Handle::ungrabbed(ButtonReleaseEvent const *event)
         auto prefs = Preferences::get();
         int drag_tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
-        auto const dist = _desktop->d2w(_parent->position()) - _desktop->d2w(position());
+        const auto dist = _desktop->d2w(_parent->position()) - _desktop->d2w(position());
         if (dist.length() <= drag_tolerance) {
             move(_parent->position());
         }
@@ -592,8 +567,7 @@ void Handle::ungrabbed(ButtonReleaseEvent const *event)
     _pm()._handleUngrabbed();
 }
 
-bool Handle::clicked(ButtonReleaseEvent const &event)
-{
+bool Handle::clicked(const ButtonReleaseEvent& event) {
     if (_pm()._nodeClicked(this->parent(), event, true)) {
         return true;
     }
@@ -601,13 +575,11 @@ bool Handle::clicked(ButtonReleaseEvent const &event)
     return true;
 }
 
-Handle const *Handle::other() const
-{
-    return const_cast<Handle *>(this)->other();
+const Handle* Handle::other() const {
+    return const_cast<Handle*>(this)->other();
 }
 
-Handle *Handle::other()
-{
+Handle* Handle::other() {
     if (this == &_parent->_front) {
         return &_parent->_back;
     } else {
@@ -615,50 +587,48 @@ Handle *Handle::other()
     }
 }
 
-static double snap_increment_degrees()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+static double snap_increment_degrees() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     return 180.0 / snaps;
 }
 
-Glib::ustring Handle::_getTip(unsigned state) const
-{
+Glib::ustring Handle::_getTip(unsigned state) const {
     /* a trick to mark as BSpline if the node has no strength;
        we are going to use it later to show the appropriate messages.
        we cannot do it in any different way because the function is constant. */
-    Handle *h = const_cast<Handle *>(this);
+    Handle* h = const_cast<Handle*>(this);
     bool isBSpline = _pm()._isBSpline();
     bool can_shift_rotate = _parent->type() == NODE_CUSP && !other()->isDegenerate();
     Glib::ustring s = C_("Status line hint",
                          "node control handle"); // not expected
 
-    auto const mod_confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE);
-    auto const mod_bspline_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES);
-    auto const mod_link_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_LINK_HANDLES);
-    auto const mod_preserve_length = Modifiers::Modifier::get(Modifiers::Type::NODE_PRESERVE_LENGTH);
+    const auto mod_confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE);
+    const auto mod_bspline_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES);
+    const auto mod_link_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_LINK_HANDLES);
+    const auto mod_preserve_length = Modifiers::Modifier::get(Modifiers::Type::NODE_PRESERVE_LENGTH);
 
     if (mod_preserve_length->active(state) && !isBSpline) {
         if (mod_confine->active(state)) {
             if (mod_link_handles->active(state) && can_shift_rotate) {
-                auto const combined = Modifiers::generate_label(mod_confine->get_and_mask() |
-                                                                mod_link_handles->get_and_mask() |
-                                                                mod_preserve_length->get_and_mask());
+                const auto combined =
+                    Modifiers::generate_label(mod_confine->get_and_mask() | mod_link_handles->get_and_mask() |
+                                              mod_preserve_length->get_and_mask());
                 s = format_tip(C_("Status line hint", "<b>%s</b>: "
                                                       "preserve length and snap rotation angle to %g° increments, "
                                                       "and rotate both handles"),
                                combined.c_str(), snap_increment_degrees());
             } else {
-                auto const combined = Modifiers::generate_label(mod_confine->get_and_mask() |
-                                                                mod_preserve_length->get_and_mask());
+                const auto combined =
+                    Modifiers::generate_label(mod_confine->get_and_mask() | mod_preserve_length->get_and_mask());
                 s = format_tip(C_("Status line hint", "<b>%s</b>: "
                                                       "preserve length and snap rotation angle to %g° increments"),
                                combined.c_str(), snap_increment_degrees());
             }
         } else {
             if (mod_link_handles->active(state) && can_shift_rotate) {
-                auto const combined = Modifiers::generate_label(mod_link_handles->get_and_mask() |
-                                                                mod_preserve_length->get_and_mask());
+                const auto combined =
+                    Modifiers::generate_label(mod_link_handles->get_and_mask() | mod_preserve_length->get_and_mask());
                 s = format_tip(C_("Path handle tip", "<b>%s</b>: preserve handle length and rotate both handles"),
                                combined.c_str());
             } else {
@@ -669,28 +639,28 @@ Glib::ustring Handle::_getTip(unsigned state) const
     } else {
         if (mod_confine->active(state)) {
             if (mod_link_handles->active(state) && can_shift_rotate && !isBSpline) {
-                auto const combined = Modifiers::generate_label(mod_confine->get_and_mask() |
-                                                                mod_link_handles->get_and_mask());
+                const auto combined =
+                    Modifiers::generate_label(mod_confine->get_and_mask() | mod_link_handles->get_and_mask());
                 s = format_tip(C_("Path handle tip", "<b>%s</b>: "
                                                      "snap rotation angle to %g° increments, and rotate both handles"),
                                combined.c_str(), snap_increment_degrees());
             } else if (isBSpline) {
-                s = format_tip(C_("Path handle tip",
-                    "<b>%s</b>: Snap handle to steps defined in BSpline Live Path Effect"),
+                s = format_tip(
+                    C_("Path handle tip", "<b>%s</b>: Snap handle to steps defined in BSpline Live Path Effect"),
                     mod_confine->get_label().c_str());
             } else {
-                s = format_tip(C_("Path handle tip",
-                    "<b>%s</b>: snap rotation angle to %g° increments, click to retract"),
+                s = format_tip(
+                    C_("Path handle tip", "<b>%s</b>: snap rotation angle to %g° increments, click to retract"),
                     mod_confine->get_label().c_str(), snap_increment_degrees());
             }
         } else if (mod_link_handles->active(state) && can_shift_rotate && !isBSpline) {
-            s = Glib::ustring::compose(C_("Path handle tip",
-                "<b>%1</b>: rotate both handles by the same angle"), mod_link_handles->get_label());
+            s = Glib::ustring::compose(C_("Path handle tip", "<b>%1</b>: rotate both handles by the same angle"),
+                                       mod_link_handles->get_label());
         } else if (mod_bspline_handles->active(state) && isBSpline) {
             s = Glib::ustring::compose(C_("Path handle tip", "<b>%1</b>: move handle"),
-                mod_bspline_handles->get_label());
+                                       mod_bspline_handles->get_label());
         } else {
-            char const *handletype = handle_type_to_localized_string(_parent->_type);
+            const char* handletype = handle_type_to_localized_string(_parent->_type);
 
             std::set<Glib::ustring> labels;
             labels.insert(mod_confine->get_label());
@@ -702,7 +672,7 @@ Glib::ustring Handle::_getTip(unsigned state) const
                 }
                 labels.insert(mod_preserve_length->get_label());
             }
-            auto const more = Inkscape::Util::join_with_separator(labels);
+            const auto more = Inkscape::Util::join_with_separator(labels);
 
             if (isBSpline) {
                 double power = _pm()._bsplineHandlePosition(h);
@@ -758,8 +728,7 @@ Glib::ustring Handle::_getTip(unsigned state) const
     return (s);
 }
 
-Glib::ustring Handle::_getDragTip(MotionEvent const & /*event*/) const
-{
+Glib::ustring Handle::_getDragTip(const MotionEvent& /*event*/) const {
     Geom::Point dist = position() - _last_drag_origin();
     // report angle in mathematical convention
     double angle = Geom::angle_between(Geom::Point(-1, 0), position() - _parent->position());
@@ -777,26 +746,23 @@ Glib::ustring Handle::_getDragTip(MotionEvent const & /*event*/) const
     return ret;
 }
 
-Node::Node(NodeSharedData const &data, Geom::Point const &initial_pos)
+Node::Node(const NodeSharedData& data, const Geom::Point& initial_pos)
     : SelectableControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,
                              *data.selection, data.node_group)
     , _front(data, initial_pos, this)
     , _back(data, initial_pos, this)
     , _type(NODE_CUSP)
-    , _handles_shown(false)
-{
+    , _handles_shown(false) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:Node");
     // NOTE we do not set type here, because the handles are still degenerate
 }
 
-Node const *Node::_next() const
-{
-    return const_cast<Node *>(this)->_next();
+const Node* Node::_next() const {
+    return const_cast<Node*>(this)->_next();
 }
 
 // NOTE: not using iterators won't make this much quicker because iterators can be 100% inlined.
-Node *Node::_next()
-{
+Node* Node::_next() {
     NodeList::iterator n = NodeList::get_iterator(this).next();
     if (n) {
         return n.ptr();
@@ -805,13 +771,11 @@ Node *Node::_next()
     }
 }
 
-Node const *Node::_prev() const
-{
-    return const_cast<Node *>(this)->_prev();
+const Node* Node::_prev() const {
+    return const_cast<Node*>(this)->_prev();
 }
 
-Node *Node::_prev()
-{
+Node* Node::_prev() {
     NodeList::iterator p = NodeList::get_iterator(this).prev();
     if (p) {
         return p.ptr();
@@ -820,8 +784,7 @@ Node *Node::_prev()
     }
 }
 
-void Node::move(Geom::Point const &new_pos)
-{
+void Node::move(const Geom::Point& new_pos) {
     // move handles when the node moves.
     Geom::Point delta = new_pos - position();
 
@@ -829,9 +792,9 @@ void Node::move(Geom::Point const &new_pos)
     double nodeWeight = NO_POWER;
     double nextNodeWeight = NO_POWER;
     double prevNodeWeight = NO_POWER;
-    Node *n = this;
-    Node *nextNode = n->nodeToward(n->front());
-    Node *prevNode = n->nodeToward(n->back());
+    Node* n = this;
+    Node* nextNode = n->nodeToward(n->front());
+    Node* prevNode = n->nodeToward(n->back());
     nodeWeight = fmax(_pm()._bsplineHandlePosition(n->front(), false), _pm()._bsplineHandlePosition(n->back(), false));
     if (prevNode) {
         prevNodeWeight = _pm()._bsplineHandlePosition(prevNode->front());
@@ -867,20 +830,19 @@ void Node::setPosition(const Geom::Point& p) {
     // whose handles are degenerate, so refresh them as well.
     _updateEndShape();
     if (ln_list) {
-        if (Node *n = _prev()) n->_updateEndShape();
-        if (Node *n = _next()) n->_updateEndShape();
+        if (Node* n = _prev()) n->_updateEndShape();
+        if (Node* n = _next()) n->_updateEndShape();
     }
 }
 
-void Node::transform(Geom::Affine const &m)
-{
+void Node::transform(const Geom::Affine& m) {
     // save the previous nodes strength to apply it again once the node is moved
     double nodeWeight = NO_POWER;
     double nextNodeWeight = NO_POWER;
     double prevNodeWeight = NO_POWER;
-    Node *n = this;
-    Node *nextNode = n->nodeToward(n->front());
-    Node *prevNode = n->nodeToward(n->back());
+    Node* n = this;
+    Node* nextNode = n->nodeToward(n->front());
+    Node* prevNode = n->nodeToward(n->back());
     nodeWeight = _pm()._bsplineHandlePosition(n->front());
     if (prevNode) {
         prevNodeWeight = _pm()._bsplineHandlePosition(prevNode->front());
@@ -909,8 +871,7 @@ void Node::transform(Geom::Affine const &m)
     }
 }
 
-Geom::Rect Node::bounds() const
-{
+Geom::Rect Node::bounds() const {
     Geom::Rect b(position(), position());
     b.expandTo(_front.position());
     b.expandTo(_back.position());
@@ -924,40 +885,33 @@ Geom::Rect Node::bounds() const
  * Call this function once you have finished called ::move or ::transform on ALL nodes
  * that are being transformed in that one operation to avoid problematic bugs.
  */
-void Node::fixNeighbors()
-{
+void Node::fixNeighbors() {
     // A confine-to-path slide recomputes the handles of this node and its
     // neighbors on every move; normalizing them here would fight that.
-    if (_short_segment_path ||
-        (_prev() && _prev()->_short_segment_path) ||
-        (_next() && _next()->_short_segment_path)) {
+    if (_short_segment_path || (_prev() && _prev()->_short_segment_path) || (_next() && _next()->_short_segment_path)) {
         _unfixed_pos.reset();
         return;
     }
 
-    if (!_unfixed_pos)
-        return;
+    if (!_unfixed_pos) return;
 
-    Geom::Point const new_pos = position();
+    const Geom::Point new_pos = position();
 
     // This method restores handle invariants for neighboring nodes,
     // and invariants that are based on positions of those nodes for this one.
 
     // Fix auto handles
-    if (_type == NODE_AUTO)
-        _updateAutoHandles();
+    if (_type == NODE_AUTO) _updateAutoHandles();
     if (*_unfixed_pos != new_pos) {
-        if (_next() && _next()->_type == NODE_AUTO)
-            _next()->_updateAutoHandles();
-        if (_prev() && _prev()->_type == NODE_AUTO)
-            _prev()->_updateAutoHandles();
+        if (_next() && _next()->_type == NODE_AUTO) _next()->_updateAutoHandles();
+        if (_prev() && _prev()->_type == NODE_AUTO) _prev()->_updateAutoHandles();
     }
 
     /* Fix smooth handles at the ends of linear segments.
        Rotate the appropriate handle to be collinear with the segment.
        If there is a smooth node at the other end of the segment, rotate it too. */
     Handle *handle, *other_handle;
-    Node *other;
+    Node* other;
     if (_is_line_segment(this, _next())) {
         handle = &_back;
         other = _next();
@@ -980,8 +934,7 @@ void Node::fixNeighbors()
     _unfixed_pos.reset();
 }
 
-void Node::_updateAutoHandles()
-{
+void Node::_updateAutoHandles() {
     // Recompute the position of automatic handles. For endnodes, retract both handles.
     // (It's only possible to create an end auto node through the XML editor.)
     if (isEndNode()) {
@@ -1009,8 +962,7 @@ void Node::_updateAutoHandles()
     }
 }
 
-void Node::showHandles(bool v)
-{
+void Node::showHandles(bool v) {
     _handles_shown = v;
     if (!_front.isDegenerate()) {
         _front.setVisible(v);
@@ -1020,8 +972,7 @@ void Node::showHandles(bool v)
     }
 }
 
-void Node::updateHandles()
-{
+void Node::updateHandles() {
     _handleControlStyling();
     _updateEndShape();
 
@@ -1029,8 +980,7 @@ void Node::updateHandles()
     _back._handleControlStyling();
 }
 
-void Node::setType(NodeType type, bool update_handles)
-{
+void Node::setType(NodeType type, bool update_handles) {
     if (type == NODE_PICK_BEST) {
         pickBestType();
         updateState(); // The size of the control might have changed
@@ -1046,14 +996,12 @@ void Node::setType(NodeType type, bool update_handles)
                 break;
             case NODE_AUTO:
                 // auto handles make no sense for endnodes
-                if (isEndNode())
-                    return;
+                if (isEndNode()) return;
                 _updateAutoHandles();
                 break;
             case NODE_SMOOTH: {
                 // ignore attempts to make smooth endnodes.
-                if (isEndNode())
-                    return;
+                if (isEndNode()) return;
                 // rotate handles to be collinear
                 // for degenerate nodes set positions like auto handles
                 bool prev_line = _is_line_segment(_prev(), this);
@@ -1097,8 +1045,7 @@ void Node::setType(NodeType type, bool update_handles)
                 }
             } break;
             case NODE_SYMMETRIC:
-                if (isEndNode())
-                    return; // symmetric handles make no sense for endnodes
+                if (isEndNode()) return; // symmetric handles make no sense for endnodes
                 if (isDegenerate()) {
                     // similar to auto handles but set the same length for both
                     Geom::Point vec_next = _next()->position() - position();
@@ -1111,7 +1058,6 @@ void Node::setType(NodeType type, bool update_handles)
                         // avoid divide by zero.)
                         return;
                     }
-
 
                     double len_next = vec_next.length(), len_prev = vec_prev.length();
                     double len = (len_next + len_prev) / 6; // take 1/3 of average
@@ -1150,8 +1096,7 @@ void Node::setType(NodeType type, bool update_handles)
     updateState();
 }
 
-void Node::pickBestType()
-{
+void Node::pickBestType() {
     _type = NODE_CUSP;
     bool front_degen = _front.isDegenerate();
     bool back_degen = _back.isDegenerate();
@@ -1159,8 +1104,7 @@ void Node::pickBestType()
     bool neither_degen = !front_degen && !back_degen;
     do {
         // if both handles are degenerate, do nothing
-        if (both_degen)
-            break;
+        if (both_degen) break;
         // if neither are degenerate, check their respective positions
         if (neither_degen) {
             // for now do not automatically make nodes symmetric, it can be annoying
@@ -1193,10 +1137,10 @@ void Node::pickBestType()
 }
 
 void Node::_updateEndShape() {
-    Node *const prev = ln_list ? _prev() : nullptr;
-    Node *const next = ln_list ? _next() : nullptr;
-    bool const first = !prev && next;
-    bool const last = !next && prev;
+    Node* const prev = ln_list ? _prev() : nullptr;
+    Node* const next = ln_list ? _next() : nullptr;
+    const bool first = !prev && next;
+    const bool last = !next && prev;
     if (!first && !last) {
         _setControlType(nodeTypeToCtrlType(_type));
         _canvas_item_ctrl->set_angle(0.0);
@@ -1207,32 +1151,27 @@ void Node::_updateEndShape() {
 
     // Direction of the path at the node: the adjacent handle if extended,
     // otherwise the chord to the adjacent node.
-    Handle const &handle = first ? _front : _back;
-    Geom::Point const inward = !handle.isDegenerate()
-        ? handle.position()
-        : (first ? next : prev)->position();
+    const Handle& handle = first ? _front : _back;
+    const Geom::Point inward = !handle.isDegenerate() ? handle.position() : (first ? next : prev)->position();
     // The first node points into the path, the last one points away from it.
-    Geom::Point const dir_doc = first ? inward - position() : position() - inward;
+    const Geom::Point dir_doc = first ? inward - position() : position() - inward;
     // Compute the angle in canvas space so it stays correct under view flips.
-    Geom::Point const dir = _desktop->d2w(position() + dir_doc) - _desktop->d2w(position());
+    const Geom::Point dir = _desktop->d2w(position() + dir_doc) - _desktop->d2w(position());
     if (dir.length() > 1e-4) {
         // draw_triangle() points in the negative x direction.
         _canvas_item_ctrl->set_angle(std::atan2(dir.y(), dir.x()) + M_PI);
     }
 }
 
-bool Node::isEndNode() const
-{
+bool Node::isEndNode() const {
     return !_prev() || !_next();
 }
 
-void Node::sink()
-{
+void Node::sink() {
     _canvas_item_ctrl->lower_to_bottom();
 }
 
-NodeType Node::parse_nodetype(char x)
-{
+NodeType Node::parse_nodetype(char x) {
     switch (x) {
         case 'a':
             return NODE_AUTO;
@@ -1247,18 +1186,17 @@ NodeType Node::parse_nodetype(char x)
     }
 }
 
-bool Node::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &event)
-{
+bool Node::_eventHandler(Tools::ToolBase* event_context, const CanvasEvent& event) {
     int dir = 0;
     int state = 0;
 
     inspect_event(
         event,
-        [&](ScrollEvent const &event) {
+        [&](const ScrollEvent& event) {
             state = event.modifiers;
             dir = Geom::sgn(event.delta.y());
         },
-        [&](KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             state = event.modifiers;
             switch (event.keyval) {
                 case INK_KEY_Page_Up:
@@ -1271,7 +1209,7 @@ bool Node::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &even
                     break;
             }
         },
-        [&](CanvasEvent const &event) {});
+        [&](const CanvasEvent& event) {});
 
     using namespace Inkscape::Modifiers;
     auto linear_grow = Modifier::get(Modifiers::Type::NODE_GROW_LINEAR)->active(state);
@@ -1289,8 +1227,7 @@ bool Node::_eventHandler(Tools::ToolBase *event_context, CanvasEvent const &even
     return ControlPoint::_eventHandler(event_context, event);
 }
 
-void Node::_linearGrow(int dir)
-{
+void Node::_linearGrow(int dir) {
     // Interestingly, we do not need any help from PathManipulator when doing linear grow.
     // First handle the trivial case of growing over an unselected node.
     if (!selected() && dir > 0) {
@@ -1337,13 +1274,10 @@ void Node::_linearGrow(int dir)
             else
                 t = rev;
         } else {
-            if (fwd)
-                t = fwd;
-            if (rev)
-                t = rev;
+            if (fwd) t = fwd;
+            if (rev) t = rev;
         }
-        if (t)
-            _selection.insert(t.ptr());
+        if (t) _selection.insert(t.ptr());
 
         // Linear shrink is more complicated. We need to find the farthest selected node.
         // This means we have to check the entire subpath. We go in the direction in which
@@ -1382,8 +1316,7 @@ void Node::_linearGrow(int dir)
             // so this check cannot go in the while condition.
             // When this happens, we need to check the last node, pointed to by the iterators.
             if (fwd && fwd == rev) {
-                if (!fwd->selected())
-                    break;
+                if (!fwd->selected()) break;
                 NodeList::iterator fwdp = fwd.prev(), revn = rev.next();
                 double df = distance_front + Geom::bezier_length(fwdp->position(), fwdp->_front.position(),
                                                                  fwd->_back.position(), fwd->position());
@@ -1407,18 +1340,14 @@ void Node::_linearGrow(int dir)
             else
                 t = last_rev;
         } else {
-            if (last_fwd)
-                t = last_fwd;
-            if (last_rev)
-                t = last_rev;
+            if (last_fwd) t = last_fwd;
+            if (last_rev) t = last_rev;
         }
-        if (t)
-            _selection.erase(t.ptr());
+        if (t) _selection.erase(t.ptr());
     }
 }
 
-void Node::_setState(State state)
-{
+void Node::_setState(State state) {
     // change node size to match type and selection state
     _canvas_item_ctrl->set_size(selected() ? HandleSize::LARGE : HandleSize::NORMAL);
     switch (state) {
@@ -1437,14 +1366,13 @@ void Node::_setState(State state)
     SelectableControlPoint::_setState(state);
 }
 
-bool Node::grabbed(MotionEvent const &event)
-{
+bool Node::grabbed(const MotionEvent& event) {
     if (SelectableControlPoint::grabbed(event)) {
         return true;
     }
 
-    if (Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_TO_PATH)->active(event.modifiers)
-        && !_pm()._isBSpline()) {
+    if (Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_TO_PATH)->active(event.modifiers) &&
+        !_pm()._isBSpline()) {
         Geom::PathBuilder builder;
 
         if (auto prev = _prev()) {
@@ -1489,7 +1417,7 @@ bool Node::grabbed(MotionEvent const &event)
         return false;
     }
 
-    Handle *h = angle_next < angle_prev ? &_front : &_back;
+    Handle* h = angle_next < angle_prev ? &_front : &_back;
 
     h->setPosition(_desktop->w2d(evp));
     h->setVisible(true);
@@ -1498,16 +1426,17 @@ bool Node::grabbed(MotionEvent const &event)
     return true;
 }
 
-void Node::dragged(Geom::Point &new_pos, MotionEvent const &event)
-{
+void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
     _fuse_target = nullptr;
-    auto const confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE)->active(event.modifiers);
-    auto const confine_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_HANDLES)->active(event.modifiers);
-    auto const confine_to_path = Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_TO_PATH)->active(event.modifiers);
-    auto const no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
+    const auto confine = Modifiers::Modifier::get(Modifiers::Type::MOVE_CONFINE)->active(event.modifiers);
+    const auto confine_handles =
+        Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_HANDLES)->active(event.modifiers);
+    const auto confine_to_path =
+        Modifiers::Modifier::get(Modifiers::Type::NODE_CONFINE_TO_PATH)->active(event.modifiers);
+    const auto no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
 
     // For a note on how snapping is implemented in Inkscape, see snap.h.
-    auto &sm = _desktop->getNamedView()->snap_manager;
+    auto& sm = _desktop->getNamedView()->snap_manager;
     // even if we won't really snap, we might still call the one of the
     // constrainedSnap() methods to enforce the constraints, so we need
     // to setup the snapmanager anyway; this is also required for someSnapperMightSnap()
@@ -1528,7 +1457,7 @@ void Node::dragged(Geom::Point &new_pos, MotionEvent const &event)
         // Build the list of unselected nodes.
         for (auto node : _selection.allPoints()) {
             if (!node->selected()) {
-                auto n = static_cast<Node *>(node);
+                auto n = static_cast<Node*>(node);
                 unselected.emplace_back(n->position(), n->_snapSourceType(), n->_snapTargetType());
             }
         }
@@ -1601,7 +1530,7 @@ void Node::dragged(Geom::Point &new_pos, MotionEvent const &event)
         // all calls above to scp_free.addVector() and scp_free.addOrigin() can be neglected
         std::vector<Inkscape::Snapper::SnapConstraint> constraints;
         if (confine_handles) { // constrain to handle lines
-            Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
             double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
             double min_angle = M_PI / snaps;
 
@@ -1637,8 +1566,8 @@ void Node::dragged(Geom::Point &new_pos, MotionEvent const &event)
             constraints.emplace_back(origin, Geom::Point(1, 0));
             constraints.emplace_back(origin, Geom::Point(0, 1));
         }
-        sp = sm.multipleConstrainedSnaps(Inkscape::SnapCandidatePoint(new_pos, _snapSourceType()), constraints,
-                                         no_snap);
+        sp =
+            sm.multipleConstrainedSnaps(Inkscape::SnapCandidatePoint(new_pos, _snapSourceType()), constraints, no_snap);
         new_pos = sp.getPoint();
     } else if (snap) {
         Inkscape::SnappedPoint sp = sm.freeSnap(scp_free);
@@ -1650,35 +1579,28 @@ void Node::dragged(Geom::Point &new_pos, MotionEvent const &event)
     SelectableControlPoint::dragged(new_pos, event);
 }
 
-bool Node::clicked(ButtonReleaseEvent const &event)
-{
+bool Node::clicked(const ButtonReleaseEvent& event) {
     if (_pm()._nodeClicked(this, event, false)) {
         return true;
     }
     return SelectableControlPoint::clicked(event);
 }
 
-Inkscape::SnapSourceType Node::_snapSourceType() const
-{
-    if (_type == NODE_SMOOTH || _type == NODE_AUTO)
-        return SNAPSOURCE_NODE_SMOOTH;
+Inkscape::SnapSourceType Node::_snapSourceType() const {
+    if (_type == NODE_SMOOTH || _type == NODE_AUTO) return SNAPSOURCE_NODE_SMOOTH;
     return SNAPSOURCE_NODE_CUSP;
 }
 
-Inkscape::SnapTargetType Node::_snapTargetType() const
-{
-    if (_type == NODE_SMOOTH || _type == NODE_AUTO)
-        return SNAPTARGET_NODE_SMOOTH;
+Inkscape::SnapTargetType Node::_snapTargetType() const {
+    if (_type == NODE_SMOOTH || _type == NODE_AUTO) return SNAPTARGET_NODE_SMOOTH;
     return SNAPTARGET_NODE_CUSP;
 }
 
-Inkscape::SnapCandidatePoint Node::snapCandidatePoint()
-{
+Inkscape::SnapCandidatePoint Node::snapCandidatePoint() {
     return SnapCandidatePoint(position(), _snapSourceType(), _snapTargetType());
 }
 
-Handle *Node::handleToward(Node *to)
-{
+Handle* Node::handleToward(Node* to) {
     if (_next() == to) {
         return front();
     }
@@ -1689,8 +1611,7 @@ Handle *Node::handleToward(Node *to)
     return nullptr;
 }
 
-Node *Node::nodeToward(Handle *dir)
-{
+Node* Node::nodeToward(Handle* dir) {
     if (front() == dir) {
         return _next();
     }
@@ -1701,8 +1622,7 @@ Node *Node::nodeToward(Handle *dir)
     return nullptr;
 }
 
-Handle *Node::handleAwayFrom(Node *to)
-{
+Handle* Node::handleAwayFrom(Node* to) {
     if (_next() == to) {
         return back();
     }
@@ -1713,8 +1633,7 @@ Handle *Node::handleAwayFrom(Node *to)
     return nullptr;
 }
 
-Node *Node::nodeAwayFrom(Handle *h)
-{
+Node* Node::nodeAwayFrom(Handle* h) {
     if (front() == h) {
         return _prev();
     }
@@ -1725,17 +1644,16 @@ Node *Node::nodeAwayFrom(Handle *h)
     return nullptr;
 }
 
-Glib::ustring Node::_getTip(unsigned state) const
-{
+Glib::ustring Node::_getTip(unsigned state) const {
     bool isBSpline = _pm()._isBSpline();
-    Handle *h = const_cast<Handle *>(&_front);
+    Handle* h = const_cast<Handle*>(&_front);
     Glib::ustring s = C_("Path node tip",
                          "node handle"); // not expected
 
-    auto const mod_add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO);
-    auto const mod_cycle_type = Modifiers::Modifier::get(Modifiers::Type::NODE_CYCLE_TYPE);
-    auto const mod_delete = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE);
-    auto const mod_drag_handle = Modifiers::Modifier::get(Modifiers::Type::NODE_DRAG_HANDLE);
+    const auto mod_add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO);
+    const auto mod_cycle_type = Modifiers::Modifier::get(Modifiers::Type::NODE_CYCLE_TYPE);
+    const auto mod_delete = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE);
+    const auto mod_drag_handle = Modifiers::Modifier::get(Modifiers::Type::NODE_DRAG_HANDLE);
 
     if (mod_drag_handle->active(state)) {
         bool can_drag_out = (_next() && _front.isDegenerate()) || (_prev() && _back.isDegenerate());
@@ -1746,25 +1664,21 @@ Glib::ustring Node::_getTip(unsigned state) const
                     "<b>Shift+Ctrl:</b> drag out a handle and snap its angle "
                     "to %f° increments"), snap_increment_degrees());
             }*/
-            s = Glib::ustring::compose(C_("Path node tip",
-                "<b>%1</b>: drag out a handle, click to toggle selection"),
-                mod_drag_handle->get_label());
+            s = Glib::ustring::compose(C_("Path node tip", "<b>%1</b>: drag out a handle, click to toggle selection"),
+                                       mod_drag_handle->get_label());
         } else {
             s = Glib::ustring::compose(C_("Path node tip", "<b>%1</b>: click to toggle selection"),
-                mod_add_to->get_label());
+                                       mod_add_to->get_label());
         }
-    }
-    else if (mod_delete->active(state)) {
-        s = Glib::ustring::compose(C_("Path node tip",
-            "<b>%1</b>: move along handle lines or line segment, click to delete node"),
+    } else if (mod_delete->active(state)) {
+        s = Glib::ustring::compose(
+            C_("Path node tip", "<b>%1</b>: move along handle lines or line segment, click to delete node"),
             mod_delete->get_label());
-    }
-    else if (mod_cycle_type->active(state)) {
-        s = Glib::ustring::compose(C_("Path node tip",
-            "<b>%1</b>: move along axes, click to change node type"), mod_cycle_type->get_label());
-    }
-    else { // No modifiers: assemble tip from node type
-        char const *nodetype = node_type_to_localized_string(_type);
+    } else if (mod_cycle_type->active(state)) {
+        s = Glib::ustring::compose(C_("Path node tip", "<b>%1</b>: move along axes, click to change node type"),
+                                   mod_cycle_type->get_label());
+    } else { // No modifiers: assemble tip from node type
+        const char* nodetype = node_type_to_localized_string(_type);
         double power = _pm()._bsplineHandlePosition(h);
 
         std::set<Glib::ustring> labels;
@@ -1772,7 +1686,7 @@ Glib::ustring Node::_getTip(unsigned state) const
         labels.insert(mod_cycle_type->get_label());
         labels.insert(mod_delete->get_label());
         labels.insert(mod_drag_handle->get_label());
-        auto const more_labels = Inkscape::Util::join_with_separator(labels);
+        const auto more_labels = Inkscape::Util::join_with_separator(labels);
 
         if (_selection.transformHandlesEnabled() && selected()) {
             if (_selection.size() == 1) {
@@ -1820,8 +1734,7 @@ Glib::ustring Node::_getTip(unsigned state) const
     return (s);
 }
 
-Glib::ustring Node::_getDragTip(MotionEvent const & /*event*/) const
-{
+Glib::ustring Node::_getDragTip(const MotionEvent& /*event*/) const {
     Geom::Point dist = position() - _last_drag_origin();
 
     Inkscape::Util::Quantity x_q = Inkscape::Util::Quantity(dist[Geom::X], "px");
@@ -1835,8 +1748,7 @@ Glib::ustring Node::_getDragTip(MotionEvent const & /*event*/) const
 /**
  * See also: Handle::handle_type_to_localized_string(NodeType type)
  */
-char const *Node::node_type_to_localized_string(NodeType type)
-{
+const char* Node::node_type_to_localized_string(NodeType type) {
     switch (type) {
         case NODE_CUSP:
             return _("Corner node");
@@ -1851,31 +1763,23 @@ char const *Node::node_type_to_localized_string(NodeType type)
     }
 }
 
-bool Node::_is_line_segment(Node *first, Node *second)
-{
-    if (!first || !second)
-        return false;
-    if (first->_next() == second)
-        return first->_front.isDegenerate() && second->_back.isDegenerate();
-    if (second->_next() == first)
-        return second->_front.isDegenerate() && first->_back.isDegenerate();
+bool Node::_is_line_segment(Node* first, Node* second) {
+    if (!first || !second) return false;
+    if (first->_next() == second) return first->_front.isDegenerate() && second->_back.isDegenerate();
+    if (second->_next() == first) return second->_front.isDegenerate() && first->_back.isDegenerate();
     return false;
 }
 
 /** Build one segment of the geometric representation.
  * @relates PathManipulator */
-void Node::build_segment(Geom::PathBuilder &builder, Node *next_node)
-{
+void Node::build_segment(Geom::PathBuilder& builder, Node* next_node) {
     if (next_node->back()->isDegenerate() && this->front()->isDegenerate()) {
         // NOTE: It seems like the renderer cannot correctly handle vline / hline segments,
         // and trying to display a path using them results in funny artifacts.
         builder.lineTo(next_node->position());
     } else {
         // this is a bezier segment
-        builder.curveTo(
-            this->front()->position(),
-            next_node->back()->position(),
-            next_node->position());
+        builder.curveTo(this->front()->position(), next_node->back()->position(), next_node->position());
     }
 }
 
@@ -1944,34 +1848,29 @@ void Node::ungrabbed(const ButtonReleaseEvent* event) {
     SelectableControlPoint::ungrabbed(event);
 }
 
-NodeList::NodeList(SubpathList &splist)
-    : _list(splist)
-{
+NodeList::NodeList(SubpathList& splist)
+    : _list(splist) {
     this->ln_list = this;
     this->ln_next = this;
     this->ln_prev = this;
 }
 
-NodeList::~NodeList()
-{
+NodeList::~NodeList() {
     clear();
 }
 
-bool NodeList::empty() const
-{
+bool NodeList::empty() const {
     return ln_next == this;
 }
 
-NodeList::size_type NodeList::size() const
-{
+NodeList::size_type NodeList::size() const {
     size_type sz = 0;
-    for (ListNode *ln = ln_next; ln != this; ln = ln->ln_next)
+    for (ListNode* ln = ln_next; ln != this; ln = ln->ln_next)
         ++sz;
     return sz;
 }
 
-bool NodeList::degenerate() const
-{
+bool NodeList::degenerate() const {
     return closed() ? empty() : ++begin() == end();
 }
 
@@ -1986,8 +1885,7 @@ void NodeList::setClosed(bool c) {
     }
 }
 
-NodeList::iterator NodeList::before(double t, double *fracpart)
-{
+NodeList::iterator NodeList::before(double t, double* fracpart) {
     double intpart;
     *fracpart = std::modf(t, &intpart);
     int index = intpart;
@@ -1997,16 +1895,14 @@ NodeList::iterator NodeList::before(double t, double *fracpart)
     return ret;
 }
 
-NodeList::iterator NodeList::before(Geom::PathTime const &pvp)
-{
+NodeList::iterator NodeList::before(const Geom::PathTime& pvp) {
     iterator ret = begin();
     std::advance(ret, pvp.curve_index);
     return ret;
 }
 
-NodeList::iterator NodeList::insert(iterator pos, Node *x)
-{
-    ListNode *ins = pos._node;
+NodeList::iterator NodeList::insert(iterator pos, Node* x) {
+    ListNode* ins = pos._node;
     x->ln_next = ins;
     x->ln_prev = ins->ln_prev;
     ins->ln_prev->ln_next = x;
@@ -2014,53 +1910,49 @@ NodeList::iterator NodeList::insert(iterator pos, Node *x)
     x->ln_list = this;
     // endpoint status may have changed for the inserted node and its neighbors
     x->_updateEndShape();
-    if (ins != this) static_cast<Node *>(ins)->_updateEndShape();
-    if (x->ln_prev != this) static_cast<Node *>(x->ln_prev)->_updateEndShape();
+    if (ins != this) static_cast<Node*>(ins)->_updateEndShape();
+    if (x->ln_prev != this) static_cast<Node*>(x->ln_prev)->_updateEndShape();
     return iterator(x);
 }
 
-void NodeList::splice(iterator pos, NodeList &list)
-{
+void NodeList::splice(iterator pos, NodeList& list) {
     splice(pos, list, list.begin(), list.end());
 }
 
-void NodeList::splice(iterator pos, NodeList &list, iterator i)
-{
+void NodeList::splice(iterator pos, NodeList& list, iterator i) {
     NodeList::iterator j = i;
     ++j;
     splice(pos, list, i, j);
 }
 
-void NodeList::splice(iterator pos, NodeList & /*list*/, iterator first, iterator last)
-{
+void NodeList::splice(iterator pos, NodeList& /*list*/, iterator first, iterator last) {
     ListNode *ins_beg = first._node, *ins_end = last._node, *at = pos._node;
-    for (ListNode *ln = ins_beg; ln != ins_end; ln = ln->ln_next) {
+    for (ListNode* ln = ins_beg; ln != ins_end; ln = ln->ln_next) {
         ln->ln_list = this;
     }
     ins_beg->ln_prev->ln_next = ins_end;
     ins_end->ln_prev->ln_next = at;
     at->ln_prev->ln_next = ins_beg;
 
-    ListNode *atprev = at->ln_prev;
+    ListNode* atprev = at->ln_prev;
     at->ln_prev = ins_end->ln_prev;
     ins_end->ln_prev = ins_beg->ln_prev;
     ins_beg->ln_prev = atprev;
     // endpoint status may have changed for the nodes at the splice boundary
-    if (at != this) static_cast<Node *>(at)->_updateEndShape();
-    if (atprev != this) static_cast<Node *>(atprev)->_updateEndShape();
+    if (at != this) static_cast<Node*>(at)->_updateEndShape();
+    if (atprev != this) static_cast<Node*>(atprev)->_updateEndShape();
     if (ins_beg != ins_end) {
-        static_cast<Node *>(ins_beg)->_updateEndShape();
-        static_cast<Node *>(at->ln_prev)->_updateEndShape();
+        static_cast<Node*>(ins_beg)->_updateEndShape();
+        static_cast<Node*>(at->ln_prev)->_updateEndShape();
     }
 }
 
-void NodeList::shift(int n)
-{
+void NodeList::shift(int n) {
     // 1. make the list perfectly cyclic
     ln_next->ln_prev = ln_prev;
     ln_prev->ln_next = ln_next;
     // 2. find new begin
-    ListNode *new_begin = ln_next;
+    ListNode* new_begin = ln_next;
     if (n > 0) {
         for (; n > 0; --n)
             new_begin = new_begin->ln_next;
@@ -2080,11 +1972,10 @@ void NodeList::shift(int n)
     }
 }
 
-void NodeList::reverse()
-{
-    for (ListNode *ln = ln_next; ln != this; ln = ln->ln_prev) {
+void NodeList::reverse() {
+    for (ListNode* ln = ln_next; ln != this; ln = ln->ln_prev) {
         std::swap(ln->ln_next, ln->ln_prev);
-        Node *node = static_cast<Node *>(ln);
+        Node* node = static_cast<Node*>(ln);
         Geom::Point save_pos = node->front()->position();
         node->front()->setPosition(node->back()->position());
         node->back()->setPosition(save_pos);
@@ -2096,29 +1987,27 @@ void NodeList::reverse()
     }
 }
 
-void NodeList::clear()
-{
+void NodeList::clear() {
     // ugly but more efficient clearing mechanism
-    std::vector<ControlPointSelection *> to_clear;
-    std::vector<std::pair<SelectableControlPoint *, long>> nodes;
+    std::vector<ControlPointSelection*> to_clear;
+    std::vector<std::pair<SelectableControlPoint*, long>> nodes;
     long in = -1;
     for (iterator i = begin(); i != end(); ++i) {
-        SelectableControlPoint *rm = static_cast<Node *>(i._node);
+        SelectableControlPoint* rm = static_cast<Node*>(i._node);
         if (std::find(to_clear.begin(), to_clear.end(), &rm->_selection) == to_clear.end()) {
             to_clear.push_back(&rm->_selection);
             ++in;
         }
         nodes.emplace_back(rm, in);
     }
-    for (auto const &node : nodes) {
+    for (const auto& node : nodes) {
         to_clear[node.second]->erase(node.first, false);
     }
-    std::vector<std::vector<SelectableControlPoint *>> emission;
+    std::vector<std::vector<SelectableControlPoint*>> emission;
     for (long i = 0, e = to_clear.size(); i != e; ++i) {
         emission.emplace_back();
-        for (auto const &node : nodes) {
-            if (node.second != i)
-                break;
+        for (const auto& node : nodes) {
+            if (node.second != i) break;
             emission[i].push_back(node.first);
         }
     }
@@ -2131,26 +2020,24 @@ void NodeList::clear()
         erase(i++);
 }
 
-NodeList::iterator NodeList::erase(iterator i)
-{
+NodeList::iterator NodeList::erase(iterator i) {
     // some gymnastics are required to ensure that the node is valid when deleted;
     // otherwise the code that updates handle visibility will break
-    Node *rm = static_cast<Node *>(i._node);
+    Node* rm = static_cast<Node*>(i._node);
     ListNode *rmnext = rm->ln_next, *rmprev = rm->ln_prev;
     ++i;
     delete rm;
     rmprev->ln_next = rmnext;
     rmnext->ln_prev = rmprev;
     // the neighbors of the erased node may have become open subpath endpoints
-    if (rmprev != this) static_cast<Node *>(rmprev)->_updateEndShape();
-    if (rmnext != this) static_cast<Node *>(rmnext)->_updateEndShape();
+    if (rmprev != this) static_cast<Node*>(rmprev)->_updateEndShape();
+    if (rmnext != this) static_cast<Node*>(rmnext)->_updateEndShape();
     return i;
 }
 
 // TODO this method is very ugly!
 // converting SubpathList to an intrusive list might allow us to get rid of it
-void NodeList::kill()
-{
+void NodeList::kill() {
     for (SubpathList::iterator i = _list.begin(); i != _list.end(); ++i) {
         if (i->get() == this) {
             _list.erase(i);
@@ -2159,12 +2046,10 @@ void NodeList::kill()
     }
 }
 
-NodeList &NodeList::get(Node *n)
-{
+NodeList& NodeList::get(Node* n) {
     return n->nodeList();
 }
-NodeList &NodeList::get(iterator const &i)
-{
+NodeList& NodeList::get(const iterator& i) {
     return *(i._node->ln_list);
 }
 

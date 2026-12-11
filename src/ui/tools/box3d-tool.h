@@ -18,28 +18,30 @@
 
 #include "object/weakptr.h"
 #include "proj_pt.h"
-#include "vanishing-point.h"
-
 #include "ui/modifiers.h"
 #include "ui/tools/tool-base.h"
+#include "vanishing-point.h"
 
 class SPItem;
 class SPBox3D;
-namespace Box3D { struct VPDrag; }
-namespace Inkscape { class Selection; }
+namespace Box3D {
+struct VPDrag;
+}
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class Box3dTool : public ToolBase
-{
+class Box3dTool : public ToolBase {
 public:
-    Box3dTool(SPDesktop *desktop);
+    Box3dTool(SPDesktop* desktop);
     ~Box3dTool() override;
 
     std::unique_ptr<Box3D::VPDrag> _vpdrag;
 
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem *item, CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
 private:
     SPWeakPtr<SPBox3D> box3d;
@@ -62,20 +64,20 @@ private:
     Proj::Pt3 drag_ptC_proj;
 
     bool two_dimension_dragged = false; ///< whether we are ctrl-dragging (extruding in two dimensions)
-    bool extruded = false; ///< whether shift-dragging already occurred (i.e. the box is already extruded)
+    bool extruded = false;              ///< whether shift-dragging already occurred (i.e. the box is already extruded)
 
     sigc::scoped_connection sel_changed_connection;
 
-    Modifiers::Modifier *mod_box3d_extrude_one;
-    Modifiers::Modifier *mod_box3d_extrude_two;
-    Modifiers::Modifier *mod_select_add_to;
-    Modifiers::Modifier *mod_select_force_drag;
-    Modifiers::Modifier *mod_select_in_groups;
+    Modifiers::Modifier* mod_box3d_extrude_one;
+    Modifiers::Modifier* mod_box3d_extrude_two;
+    Modifiers::Modifier* mod_select_add_to;
+    Modifiers::Modifier* mod_select_force_drag;
+    Modifiers::Modifier* mod_select_in_groups;
 
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
 
     void drag();
-	void finishItem();
+    void finishItem();
     void cancel();
 };
 

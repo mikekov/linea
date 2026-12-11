@@ -9,27 +9,28 @@
 GTK-specific end */
 
 /* QT-specific start */
-#include <sigc++/signal.h>
 #include <QMetaObject>
 #include <QObject>
+#include <sigc++/signal.h>
 /* QT-specific end */
 
 namespace Inkscape::UI::Widget {
 
-// Synchronisation primitive suiting the canvas's needs. All synchronisation between the main/render threads goes through here.
-class Synchronizer
-{
+// Synchronisation primitive suiting the canvas's needs. All synchronisation between the main/render threads goes
+// through here.
+class Synchronizer {
 public:
     Synchronizer();
 
     // Background side:
 
-    // Indicate that the background process has exited, causing EITHER signal_exit to be emitted OR waitforexit() to unblock.
+    // Indicate that the background process has exited, causing EITHER signal_exit to be emitted OR waitforexit() to
+    // unblock.
     void signalExit() const;
 
     // Block until the given function has executed in the main thread, possibly waking it up if it is itself blocked.
     // (Note: This is necessary for servicing occasional buffer mapping requests where one can't be pulled from a pool.)
-    void runInMain(std::function<void()> const &f) const;
+    void runInMain(const std::function<void()>& f) const;
 
     // Main-thread side:
 
@@ -37,12 +38,11 @@ public:
     void waitForExit() const;
 
     // Connect to signal_exit.
-    sigc::connection connectExit(sigc::slot<void()> const &slot);
+    sigc::connection connectExit(const sigc::slot<void()>& slot);
 
 private:
-    struct Slot
-    {
-        std::function<void()> const *func;
+    struct Slot {
+        const std::function<void()>* func;
     };
 
     /* GTK-specific start
@@ -58,14 +58,14 @@ private:
 
     mutable std::mutex mutables;
     mutable bool exitposted = false;
-    mutable bool main_blocked = false; // Whether main thread is blocked in waitForExit().
-    mutable std::condition_variable main_cond; // Used to wake up main thread if blocked.
-    mutable std::vector<Slot*> slots; // List of functions from runInMain() waiting to be run.
+    mutable bool main_blocked = false;          // Whether main thread is blocked in waitForExit().
+    mutable std::condition_variable main_cond;  // Used to wake up main thread if blocked.
+    mutable std::vector<Slot*> slots;           // List of functions from runInMain() waiting to be run.
     mutable std::condition_variable slots_cond; // Used to wake up render threads blocked in runInMain().
 
     void awaken() const;
     void on_dispatcher() const;
-    void process_slots(std::unique_lock<std::mutex> &lock) const;
+    void process_slots(std::unique_lock<std::mutex>& lock) const;
 
 public:
     /* QT-specific start */

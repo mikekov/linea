@@ -14,19 +14,19 @@
 
 #include "actions/actions-tools.h" // set_active_tool()
 #include "display/control/canvas-item-drawing.h"
-#include "display/translucency-group.h"
 #include "display/drawing.h"
+#include "display/translucency-group.h"
 #include "document-undo.h"
 #include "document.h"
 #include "event-log.h"
 #include "message-context.h"
+#include "object/sp-root.h"
 #include "selection.h"
 #include "style.h"
 #include "ui/icon-names.h"
 #include "ui/modifiers.h"
 #include "ui/tools/booleans-builder.h"
 #include "ui/widget/events/canvas-event.h"
-#include "object/sp-root.h"
 
 using Inkscape::DocumentUndo;
 using Inkscape::Modifiers::Modifier;
@@ -35,10 +35,9 @@ namespace Inkscape {
 namespace UI {
 namespace Tools {
 
-InteractiveBooleansTool::InteractiveBooleansTool(SPDesktop *desktop)
+InteractiveBooleansTool::InteractiveBooleansTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/booleans", "select.svg")
-    , _items_to_manage(desktop)
-{
+    , _items_to_manage(desktop) {
     to_commit = false;
     update_status();
     if (auto selection = desktop->getSelection()) {
@@ -49,20 +48,20 @@ InteractiveBooleansTool::InteractiveBooleansTool(SPDesktop *desktop)
         desktop->clearWaitingCursor();
 
         // Any changes to the selection cancel the shape building process
-        _sel_modified = selection->connectModified([this](Selection *sel, int) { shape_cancel(); });
-        _sel_changed = selection->connectChanged([this](Selection *sel) { shape_cancel(); });
+        _sel_modified = selection->connectModified([this](Selection* sel, int) { shape_cancel(); });
+        _sel_changed = selection->connectChanged([this](Selection* sel) { shape_cancel(); });
     }
     _desktop->doc()->get_event_log()->updateUndoVerbs();
 
     auto prefs = Inkscape::Preferences::get();
-    _translucency_key = _desktop->getTranslucencyGroups().createGroupKey(prefs->getDouble("/tools/booleans/opacity", 0.5));
+    _translucency_key =
+        _desktop->getTranslucencyGroups().createGroupKey(prefs->getDouble("/tools/booleans/opacity", 0.5));
     _desktop->getTranslucencyGroups().setTranslucentItem(_translucency_key, _desktop->doc()->getRoot());
 
     hide_selected_objects();
 }
 
-InteractiveBooleansTool::~InteractiveBooleansTool()
-{
+InteractiveBooleansTool::~InteractiveBooleansTool() {
     _desktop->getTranslucencyGroups().removeGroupKey(_translucency_key);
     hide_selected_objects(false);
     _desktop->doc()->get_event_log()->updateUndoVerbs();
@@ -71,8 +70,7 @@ InteractiveBooleansTool::~InteractiveBooleansTool()
 /**
  * Set the variable transparency of the rest of the canvas
  */
-void InteractiveBooleansTool::set_opacity(double opacity)
-{
+void InteractiveBooleansTool::set_opacity(double opacity) {
     _desktop->getTranslucencyGroups().setTranslucency(_translucency_key, opacity);
 }
 
@@ -80,16 +78,15 @@ void InteractiveBooleansTool::set_opacity(double opacity)
  * Hide all selected items, because they are going to be re-drawn as
  * a fractured pattern and we don't want them to appear twice.
  */
-void InteractiveBooleansTool::hide_selected_objects(bool hide)
-{
+void InteractiveBooleansTool::hide_selected_objects(bool hide) {
     // Use the stored _items_to_manage list instead of _desktop->getSelection().
-    // This is crucial because the selection may have already changed by the time a cleanup/cancel function (like shape_cancel) is called.
+    // This is crucial because the selection may have already changed by the time a cleanup/cancel function (like
+    // shape_cancel) is called.
     for (auto item : _items_to_manage.items()) {
         // We don't hide any image or group that contains an image
         // FUTURE: There is a corner case where regular shapes are inside a group
         // alongside an image, they should be hidden, but that's much more convoluted.
-        if (hide && boolean_builder && boolean_builder->contains_image(item))
-            continue;
+        if (hide && boolean_builder && boolean_builder->contains_image(item)) continue;
         if (auto ditem = item->get_arenaitem(_desktop->dkey)) {
             if (hide) {
                 ditem->setOpacityOverride(0.0);
@@ -100,8 +97,7 @@ void InteractiveBooleansTool::hide_selected_objects(bool hide)
     }
 }
 
-void InteractiveBooleansTool::switching_away(std::string const &new_tool)
-{
+void InteractiveBooleansTool::switching_away(const std::string& new_tool) {
     // We unhide the selected items before comitting to prevent undo from entering
     // into a state where the drawing item for a group is invisible.
     hide_selected_objects(false);
@@ -120,8 +116,7 @@ void InteractiveBooleansTool::switching_away(std::string const &new_tool)
     }
 }
 
-bool InteractiveBooleansTool::is_ready() const
-{
+bool InteractiveBooleansTool::is_ready() const {
     if (!boolean_builder || !boolean_builder->has_items()) {
         if (_desktop->getSelection()->isEmpty()) {
             _desktop->showNotice(_("You must select some objects to use the Shape Builder tool."), 5000);
@@ -133,8 +128,7 @@ bool InteractiveBooleansTool::is_ready() const
     return true;
 }
 
-void InteractiveBooleansTool::set(Preferences::Entry const &val)
-{
+void InteractiveBooleansTool::set(const Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
     if (path == "/tools/booleans/mode") {
         update_status();
@@ -142,8 +136,7 @@ void InteractiveBooleansTool::set(Preferences::Entry const &val)
     }
 }
 
-void InteractiveBooleansTool::shape_commit()
-{
+void InteractiveBooleansTool::shape_commit() {
     to_commit = true;
     // disconnect so we don't get canceled by accident.
     _sel_modified.disconnect();
@@ -151,35 +144,23 @@ void InteractiveBooleansTool::shape_commit()
     set_active_tool(_desktop, "Select");
 }
 
-void InteractiveBooleansTool::shape_cancel()
-{
+void InteractiveBooleansTool::shape_cancel() {
     boolean_builder.reset();
     set_active_tool(_desktop, "Select");
 }
 
-bool InteractiveBooleansTool::root_handler(CanvasEvent const &event)
-{
+bool InteractiveBooleansTool::root_handler(const CanvasEvent& event) {
     if (!boolean_builder) {
         return false;
     }
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
-            ret = event_button_press_handler(event);
-        },
-        [&] (ButtonReleaseEvent const &event) {
-            ret = event_button_release_handler(event);
-        },
-        [&] (KeyPressEvent const &event) {
-            ret = event_key_press_handler(event);
-        },
-        [&] (MotionEvent const &event) {
-            ret = event_motion_handler(event);
-        },
-        [&] (CanvasEvent const &event) {}
-    );
+    inspect_event(
+        event, [&](const ButtonPressEvent& event) { ret = event_button_press_handler(event); },
+        [&](const ButtonReleaseEvent& event) { ret = event_button_release_handler(event); },
+        [&](const KeyPressEvent& event) { ret = event_key_press_handler(event); },
+        [&](const MotionEvent& event) { ret = event_motion_handler(event); }, [&](const CanvasEvent& event) {});
 
     if (ret) {
         return true;
@@ -200,27 +181,26 @@ bool InteractiveBooleansTool::root_handler(CanvasEvent const &event)
  * Returns true if the shape builder should add items,
  * false if shape builder should delete items
  */
-bool InteractiveBooleansTool::should_add(unsigned state) const
-{
+bool InteractiveBooleansTool::should_add(unsigned state) const {
     auto prefs = Preferences::get();
     bool pref = prefs->getInt("/tools/booleans/mode", 0) != 0;
     auto modifier = Modifier::get(Modifiers::Type::BOOL_SHIFT);
     return pref == modifier->active(state);
 }
 
-void InteractiveBooleansTool::update_status()
-{
+void InteractiveBooleansTool::update_status() {
     auto prefs = Preferences::get();
     bool pref = prefs->getInt("/tools/booleans/mode", 0) == 0;
     auto modifier = Modifier::get(Modifiers::Type::BOOL_SHIFT);
-    message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-        (pref ? "<b>Drag</b> over fragments to unite them. <b>Click</b> to create a segment. Hold <b>%s</b> to Subtract."
-              : "<b>Drag</b> over fragments to delete them. <b>Click</b> to delete a segment. Hold <b>%s</b> to Unite."),
+    message_context->setF(
+        Inkscape::IMMEDIATE_MESSAGE,
+        (pref
+             ? "<b>Drag</b> over fragments to unite them. <b>Click</b> to create a segment. Hold <b>%s</b> to Subtract."
+             : "<b>Drag</b> over fragments to delete them. <b>Click</b> to delete a segment. Hold <b>%s</b> to Unite."),
         modifier->get_label().c_str());
 }
 
-bool InteractiveBooleansTool::event_button_press_handler(ButtonPressEvent const &event)
-{
+bool InteractiveBooleansTool::event_button_press_handler(const ButtonPressEvent& event) {
     if (event.num_press != 1) {
         return false;
     }
@@ -236,8 +216,7 @@ bool InteractiveBooleansTool::event_button_press_handler(ButtonPressEvent const 
     return false;
 }
 
-bool InteractiveBooleansTool::event_motion_handler(MotionEvent const &event)
-{
+bool InteractiveBooleansTool::event_motion_handler(const MotionEvent& event) {
     last_cursor_position = event.pos;
     bool add = should_add(event.modifiers);
 
@@ -252,16 +231,14 @@ bool InteractiveBooleansTool::event_motion_handler(MotionEvent const &event)
     return false;
 }
 
-bool InteractiveBooleansTool::event_button_release_handler(ButtonReleaseEvent const &event)
-{
+bool InteractiveBooleansTool::event_button_release_handler(const ButtonReleaseEvent& event) {
     if (event.button == 1) {
         boolean_builder->task_commit();
     }
     return true;
 }
 
-bool InteractiveBooleansTool::event_key_press_handler(KeyPressEvent const &event)
-{
+bool InteractiveBooleansTool::event_key_press_handler(const KeyPressEvent& event) {
     if (_acc_undo.isTriggeredBy(event)) {
         boolean_builder->undo();
         return true;

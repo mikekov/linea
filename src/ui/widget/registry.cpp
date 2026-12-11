@@ -18,30 +18,25 @@ namespace Widget {
 
 //---------------------------------------------------
 
-Registry::Registry() : _updating(false) {}
+Registry::Registry()
+    : _updating(false) {}
 
 Registry::~Registry() = default;
 
-bool
-Registry::isUpdating()
-{
+bool Registry::isUpdating() {
     return _updating;
 }
 
-void
-Registry::setUpdating (bool upd)
-{
+void Registry::setUpdating(bool upd) {
     _updating = upd;
 }
 
-void Registry::setDesktop(SPDesktop *desktop)
-{ //
+void Registry::setDesktop(SPDesktop* desktop) { //
     _desktop = desktop;
 }
 
 //====================================================
 
-
-} // namespace Dialog
+} // namespace Widget
 } // namespace UI
 } // namespace Inkscape

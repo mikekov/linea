@@ -123,8 +123,8 @@ bool GridTool::needsDragger(SPGrid* grid, int axis, const std::vector<SPObject*>
 }
 
 void GridTool::addDragger(SPGrid* grid, int axis) {
-    auto knot = new SPKnot(_desktop, _("Drag to move vanishing point"), CANVAS_ITEM_CTRL_TYPE_VP,
-                           "GridTool:VanishingPoint");
+    auto knot =
+        new SPKnot(_desktop, _("Drag to move vanishing point"), CANVAS_ITEM_CTRL_TYPE_VP, "GridTool:VanishingPoint");
     knot->setAnchor(SP_ANCHOR_CENTER);
     knot->updateCtrl();
     knot->request_signal.connect(sigc::mem_fun(*this, &GridTool::vpKnotRequest));

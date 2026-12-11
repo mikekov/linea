@@ -21,31 +21,25 @@
 
 namespace Inkscape::UI {
 
-ControlPoint *ControlPoint::mouseovered_point = nullptr;
+ControlPoint* ControlPoint::mouseovered_point = nullptr;
 
-sigc::signal<void (ControlPoint*)> ControlPoint::signal_mouseover_change;
+sigc::signal<void(ControlPoint*)> ControlPoint::signal_mouseover_change;
 
 Geom::Point ControlPoint::_drag_event_origin(Geom::infinity(), Geom::infinity());
 
 Geom::Point ControlPoint::_drag_origin(Geom::infinity(), Geom::infinity());
 
 /// Events which should be captured when a handle is being dragged.
-static constexpr auto grab_event_mask = EventType::BUTTON_PRESS   |
-                                        EventType::BUTTON_RELEASE |
-                                        EventType::MOTION         |
-                                        EventType::KEY_PRESS      |
-                                        EventType::KEY_RELEASE    |
-                                        EventType::SCROLL;
+static constexpr auto grab_event_mask = EventType::BUTTON_PRESS | EventType::BUTTON_RELEASE | EventType::MOTION |
+                                        EventType::KEY_PRESS | EventType::KEY_RELEASE | EventType::SCROLL;
 
 bool ControlPoint::_drag_initiated = false;
 bool ControlPoint::_event_grab = false;
 
-ControlPoint::ControlPoint(SPDesktop *d, Geom::Point const &initial_pos, SPAnchorType anchor,
-                           Inkscape::CanvasItemCtrlType type,
-                           Inkscape::CanvasItemGroup *group)
+ControlPoint::ControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
+                           Inkscape::CanvasItemCtrlType type, Inkscape::CanvasItemGroup* group)
     : _desktop(d)
-    , _position(initial_pos)
-{
+    , _position(initial_pos) {
     _canvas_item_ctrl = make_canvasitem<Inkscape::CanvasItemCtrl>(group ? group : _desktop->getCanvasControls(), type);
     _canvas_item_ctrl->set_name("CanvasItemCtrl:ControlPoint");
     _canvas_item_ctrl->set_anchor(anchor);
@@ -53,8 +47,7 @@ ControlPoint::ControlPoint(SPDesktop *d, Geom::Point const &initial_pos, SPAncho
     _commonInit();
 }
 
-ControlPoint::~ControlPoint()
-{
+ControlPoint::~ControlPoint() {
     // MUST release the static global lock.
     // If this point is being deleted (e.g. by LPE Update)
     // while it holds the mouse grab,
@@ -74,10 +67,9 @@ ControlPoint::~ControlPoint()
     _canvas_item_ctrl->set_visible(false);
 }
 
-void ControlPoint::_commonInit()
-{
+void ControlPoint::_commonInit() {
     _canvas_item_ctrl->set_position(_position);
-    _event_handler_connection = _canvas_item_ctrl->connect_event([this] (CanvasEvent const &event) {
+    _event_handler_connection = _canvas_item_ctrl->connect_event([this](const CanvasEvent& event) {
         // re-routes events into the virtual function   TODO: Refactor this nonsense.
         if (!_desktop) {
             return false;
@@ -86,28 +78,24 @@ void ControlPoint::_commonInit()
     });
 }
 
-void ControlPoint::setPosition(Geom::Point const &pos)
-{
+void ControlPoint::setPosition(const Geom::Point& pos) {
     _position = pos;
     _canvas_item_ctrl->set_position(_position);
 }
 
-void ControlPoint::move(Geom::Point const &pos)
-{
+void ControlPoint::move(const Geom::Point& pos) {
     setPosition(pos);
 }
 
-void ControlPoint::transform(Geom::Affine const &m) {
+void ControlPoint::transform(const Geom::Affine& m) {
     move(position() * m);
 }
 
-bool ControlPoint::visible() const
-{
+bool ControlPoint::visible() const {
     return _canvas_item_ctrl->is_visible();
 }
 
-void ControlPoint::setVisible(bool v)
-{
+void ControlPoint::setVisible(bool v) {
     if (v) {
         _canvas_item_ctrl->set_visible(true);
     } else {
@@ -115,39 +103,34 @@ void ControlPoint::setVisible(bool v)
     }
 }
 
-Glib::ustring ControlPoint::format_tip(char const *format, ...)
-{
+Glib::ustring ControlPoint::format_tip(const char* format, ...) {
     va_list args;
     va_start(args, format);
-    char *dyntip = g_strdup_vprintf(format, args);
+    char* dyntip = g_strdup_vprintf(format, args);
     va_end(args);
     Glib::ustring ret = dyntip;
     g_free(dyntip);
     return ret;
 }
 
-
 // ===== Setters =====
 
-void ControlPoint::_setSize(unsigned int size)
-{
+void ControlPoint::_setSize(unsigned int size) {
     _canvas_item_ctrl->_set_size(size);
 }
 
-void ControlPoint::_setControlType(Inkscape::CanvasItemCtrlType type)
-{
+void ControlPoint::_setControlType(Inkscape::CanvasItemCtrlType type) {
     _canvas_item_ctrl->set_type(type);
 }
 
 // main event callback, which emits all other callbacks.
-bool ControlPoint::_eventHandler(Tools::ToolBase *tool, CanvasEvent const &event)
-{
+bool ControlPoint::_eventHandler(Tools::ToolBase* tool, const CanvasEvent& event) {
     // NOTE the static variables below are shared for all points!
     // TODO handle clicks and drags from other buttons too
 
     if (!tool || !_desktop) {
         return false;
-    } else if (tool->getDesktop() !=_desktop) {
+    } else if (tool->getDesktop() != _desktop) {
         g_warning("ControlPoint: desktop pointers not equal!");
     }
 
@@ -157,12 +140,12 @@ bool ControlPoint::_eventHandler(Tools::ToolBase *tool, CanvasEvent const &event
     _double_clicked = false;
 
     auto prefs = Preferences::get();
-    int const drag_tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
+    const int drag_tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     bool ret = false;
 
-    auto key_event_handler = [this] (KeyEvent const &event) {
-        if (mouseovered_point != this){
+    auto key_event_handler = [this](const KeyEvent& event) {
+        if (mouseovered_point != this) {
             return false;
         }
         if (_drag_initiated) {
@@ -176,188 +159,185 @@ bool ControlPoint::_eventHandler(Tools::ToolBase *tool, CanvasEvent const &event
         return false;
     };
 
-    inspect_event(event,
-    [&] (ButtonPressEvent const &event) {
-        if (event.num_press == 1) {
-            next_release_doubleclick = 0;
-            if (event.button == 1 && !tool->is_space_panning()) {
-                if (_drag_initiated) {
-                    _finishDrag(tool, nullptr);
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
+            if (event.num_press == 1) {
+                next_release_doubleclick = 0;
+                if (event.button == 1 && !tool->is_space_panning()) {
+                    if (_drag_initiated) {
+                        _finishDrag(tool, nullptr);
+                    } else {
+                        // 1st mouse button click. internally, start dragging, but do not emit signals
+                        // or change position until drag tolerance is exceeded.
+                        _drag_event_origin = event.pos;
+                        _pointer_offset = _position - _desktop->w2d(_drag_event_origin);
+                        _drag_initiated = false;
+                        // route all events to this handler
+                        _canvas_item_ctrl->grab(grab_event_mask); // cursor is null
+                        _event_grab = true;
+                        _setState(STATE_CLICKED);
+                    }
+                    ret = true;
                 } else {
-                    // 1st mouse button click. internally, start dragging, but do not emit signals
-                    // or change position until drag tolerance is exceeded.
-                    _drag_event_origin = event.pos;
-                    _pointer_offset = _position - _desktop->w2d(_drag_event_origin);
-                    _drag_initiated = false;
-                    // route all events to this handler
-                    _canvas_item_ctrl->grab(grab_event_mask); // cursor is null
-                    _event_grab = true;
-                    _setState(STATE_CLICKED);
+                    ret = _event_grab;
+                }
+            } else if (event.num_press == 2) {
+                // store the button number for next release
+                next_release_doubleclick = event.button;
+                ret = true;
+            }
+        },
+
+        [&](const MotionEvent& event) {
+            if (_event_grab && !tool->is_space_panning()) {
+                _desktop->getSnapIndicator()->remove_snaptarget();
+                bool transferred = false;
+                if (!_drag_initiated) {
+                    if (Geom::LInfty(event.pos - _drag_event_origin) <= drag_tolerance) {
+                        ret = true;
+                        return;
+                    }
+
+                    // if we are here, it means the tolerance was just exceeded.
+                    _drag_origin = _position;
+                    transferred = grabbed(event);
+                    // _drag_initiated might change during the above virtual call
+                    _drag_initiated = true;
+                }
+
+                if (!transferred) {
+                    // dragging in progress
+                    auto new_pos = _desktop->w2d(event.pos) + _pointer_offset;
+                    // the new position is passed by reference and can be changed in the handlers.
+                    dragged(new_pos, event);
+                    move(new_pos);
+                    _updateDragTip(event); // update dragging tip after moving to new position
+
+                    _desktop->getCanvas()->enable_autoscroll();
+                    _desktop->set_coordinate_status(_position);
+                    tool->snap_delay_handler(nullptr, this, event, Tools::DelayedSnapEvent::CONTROL_POINT_HANDLER);
                 }
                 ret = true;
-            } else {
-                ret = _event_grab;
             }
-        } else if (event.num_press == 2) {
-            // store the button number for next release
-            next_release_doubleclick = event.button;
-            ret = true;
-        }
-    },
+        },
 
-    [&] (MotionEvent const &event) {
-        if (_event_grab && !tool->is_space_panning()) {
-            _desktop->getSnapIndicator()->remove_snaptarget();
-            bool transferred = false;
-            if (!_drag_initiated) {
-                if (Geom::LInfty(event.pos - _drag_event_origin) <= drag_tolerance) {
+        [&](const ButtonReleaseEvent& event) {
+            if (_event_grab && event.button == 1) {
+                // If we have any pending snap event, then invoke it now!
+                // (This is needed because we might not have snapped on the latest GDK_MOTION_NOTIFY event
+                // if the mouse speed was too high. This is inherent to the snap-delay mechanism.
+                // We must snap at some point in time though, and this is our last chance)
+                // PS: For other contexts this is handled already in start_item_handler or start_root_handler
+                // if (_desktop && _desktop->getTool() && _desktop->getTool()->_delayed_snap_event) {
+                if (_drag_initiated) {
+                    _finishDrag(tool, &event);
+                    ret = true;
+                } else {
+                    _canvas_item_ctrl->ungrab();
+                    _setMouseover(this, event.modifiers);
+                    _event_grab = false;
+                    // it is the end of a click
+                    if (next_release_doubleclick) {
+                        _double_clicked = true;
+                        ret = doubleclicked(event);
+                    } else {
+                        ret = clicked(event);
+                    }
+                }
+            }
+        },
+
+        [&](const EnterEvent& event) {
+            _setMouseover(this, event.modifiers);
+            return true;
+        },
+
+        [&](const LeaveEvent& event) {
+            _clearMouseover();
+            return true;
+        },
+
+        // update tips on modifier state change
+        // TODO add ESC keybinding as drag cancel
+        [&](const KeyPressEvent& event) {
+            switch (Tools::get_latin_keyval(event)) {
+                case INK_KEY_Return:
+                case INK_KEY_ISO_Enter:
+                    if (_drag_initiated) {
+                        _finishDrag(tool, nullptr);
+                        ret = true;
+                        return;
+                    }
+                    break;
+                case INK_KEY_Escape: {
+                    // ignore Escape if this is not a drag
+                    if (!_drag_initiated) break;
+
+                    // temporarily disable snapping - we might snap to a different place than we were initially
+                    tool->discard_delayed_snap_event();
+                    auto& snapprefs = _desktop->getNamedView()->snap_manager.snapprefs;
+                    bool snap_save = snapprefs.getSnapEnabledGlobally();
+                    snapprefs.setSnapEnabledGlobally(false);
+
+                    auto new_pos = _drag_origin;
+
+                    // make a fake event for dragging
+                    // ASSUMPTION: dragging a point without modifiers will never prevent us from moving it
+                    //             to its original position
+                    auto fake = MotionEvent();
+                    fake.pos = _drag_event_origin;
+                    fake.modifiers = 0; // unconstrained drag
+                    fake.time = event.time;
+                    fake.control_point_synthesized = true;
+                    dragged(new_pos, fake);
+
+                    _canvas_item_ctrl->ungrab();
+                    _clearMouseover(); // this will also reset state to normal
+                    _event_grab = false;
+                    _drag_initiated = false;
+
+                    ungrabbed(nullptr); // ungrabbed handlers can handle a NULL event
+                    snapprefs.setSnapEnabledGlobally(snap_save);
                     ret = true;
                     return;
                 }
-
-                // if we are here, it means the tolerance was just exceeded.
-                _drag_origin = _position;
-                transferred = grabbed(event);
-                // _drag_initiated might change during the above virtual call
-                _drag_initiated = true;
-            }
-
-            if (!transferred) {
-                // dragging in progress
-                auto new_pos = _desktop->w2d(event.pos) + _pointer_offset;
-                // the new position is passed by reference and can be changed in the handlers.
-                dragged(new_pos, event);
-                move(new_pos);
-                _updateDragTip(event); // update dragging tip after moving to new position
-
-                _desktop->getCanvas()->enable_autoscroll();
-                _desktop->set_coordinate_status(_position);
-                tool->snap_delay_handler(nullptr, this, event, Tools::DelayedSnapEvent::CONTROL_POINT_HANDLER);
-            }
-            ret = true;
-        }
-    },
-
-    [&] (ButtonReleaseEvent const &event) {
-        if (_event_grab && event.button == 1) {
-            // If we have any pending snap event, then invoke it now!
-            // (This is needed because we might not have snapped on the latest GDK_MOTION_NOTIFY event
-            // if the mouse speed was too high. This is inherent to the snap-delay mechanism.
-            // We must snap at some point in time though, and this is our last chance)
-            // PS: For other contexts this is handled already in start_item_handler or start_root_handler
-            // if (_desktop && _desktop->getTool() && _desktop->getTool()->_delayed_snap_event) {
-            if (_drag_initiated) {
-                _finishDrag(tool, &event);
-                ret = true;
-            } else {
-                _canvas_item_ctrl->ungrab();
-                _setMouseover(this, event.modifiers);
-                _event_grab = false;
-                // it is the end of a click
-                if (next_release_doubleclick) {
-                    _double_clicked = true;
-                    ret = doubleclicked(event);
-                } else {
-                    ret = clicked(event);
+                case INK_KEY_Tab: {
+                    // Downcast from ControlPoint to TransformHandle, if possible
+                    // This is an ugly hack; we should have the transform handle intercept the keystrokes itself
+                    if (auto th = dynamic_cast<TransformHandle*>(this)) {
+                        th->getNextClosestPoint(false);
+                        ret = true;
+                        return;
+                    }
+                    break;
                 }
+                case INK_KEY_ISO_Left_Tab: {
+                    // Downcast from ControlPoint to TransformHandle, if possible
+                    // This is an ugly hack; we should have the transform handle intercept the keystrokes itself
+                    if (auto th = dynamic_cast<TransformHandle*>(this)) {
+                        th->getNextClosestPoint(true);
+                        ret = true;
+                        return;
+                    }
+                    break;
+                }
+                default:
+                    break;
             }
-        }
-    },
 
-    [&] (EnterEvent const &event) {
-        _setMouseover(this, event.modifiers);
-        return true;
-    },
+            ret = key_event_handler(event);
+        },
 
-    [&] (LeaveEvent const &event) {
-        _clearMouseover();
-        return true;
-    },
+        [&](const KeyReleaseEvent& event) { ret = key_event_handler(event); },
 
-    // update tips on modifier state change
-    // TODO add ESC keybinding as drag cancel
-    [&] (KeyPressEvent const &event) {
-        switch (Tools::get_latin_keyval(event)) {
-        case INK_KEY_Return:
-        case INK_KEY_ISO_Enter:
-            if (_drag_initiated) {
-                _finishDrag(tool, nullptr);
-                ret = true;
-                return;
-            }
-            break;
-        case INK_KEY_Escape: {
-            // ignore Escape if this is not a drag
-            if (!_drag_initiated) break;
-
-            // temporarily disable snapping - we might snap to a different place than we were initially
-            tool->discard_delayed_snap_event();
-            auto &snapprefs = _desktop->getNamedView()->snap_manager.snapprefs;
-            bool snap_save = snapprefs.getSnapEnabledGlobally();
-            snapprefs.setSnapEnabledGlobally(false);
-
-            auto new_pos = _drag_origin;
-
-            // make a fake event for dragging
-            // ASSUMPTION: dragging a point without modifiers will never prevent us from moving it
-            //             to its original position
-            auto fake = MotionEvent();
-            fake.pos = _drag_event_origin;
-            fake.modifiers = 0; // unconstrained drag
-            fake.time = event.time;
-            fake.control_point_synthesized = true;
-            dragged(new_pos, fake);
-
-            _canvas_item_ctrl->ungrab();
-            _clearMouseover(); // this will also reset state to normal
-            _event_grab = false;
-            _drag_initiated = false;
-
-            ungrabbed(nullptr); // ungrabbed handlers can handle a NULL event
-            snapprefs.setSnapEnabledGlobally(snap_save);
-            ret = true;
-            return;
-        }
-        case INK_KEY_Tab: {
-            // Downcast from ControlPoint to TransformHandle, if possible
-            // This is an ugly hack; we should have the transform handle intercept the keystrokes itself
-            if (auto th = dynamic_cast<TransformHandle*>(this)) {
-                th->getNextClosestPoint(false);
-                ret = true;
-                return;
-            }
-            break;
-        }
-        case INK_KEY_ISO_Left_Tab: {
-            // Downcast from ControlPoint to TransformHandle, if possible
-            // This is an ugly hack; we should have the transform handle intercept the keystrokes itself
-            if (auto th = dynamic_cast<TransformHandle*>(this)) {
-                th->getNextClosestPoint(true);
-                ret = true;
-                return;
-            }
-            break;
-        }
-        default:
-            break;
-        }
-
-        ret = key_event_handler(event);
-    },
-
-    [&] (KeyReleaseEvent const &event) {
-        ret = key_event_handler(event);
-    },
-
-    [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     // do not propagate events during grab - it might cause problems
     return ret || _event_grab;
 }
 
-void ControlPoint::_setMouseover(ControlPoint *p, unsigned state)
-{
+void ControlPoint::_setMouseover(ControlPoint* p, unsigned state) {
     bool visible = p->visible();
     if (visible) { // invisible points shouldn't get mouseovered
         p->_setState(STATE_MOUSEOVER);
@@ -370,8 +350,7 @@ void ControlPoint::_setMouseover(ControlPoint *p, unsigned state)
     }
 }
 
-bool ControlPoint::_updateTip(unsigned state)
-{
+bool ControlPoint::_updateTip(unsigned state) {
     // TODO: refactor _getTip implementations to be more dynamic, if the user has changed the
     //  modifier settings. For example, dynamically creating the tooltip based off the strings
     //  from the Modifier class and which of several modifiers are pressed (rather than the current
@@ -379,8 +358,7 @@ bool ControlPoint::_updateTip(unsigned state)
     //  modifiers are pressed together -- see Handle::_getTip for an example of the trickiness).
     Glib::ustring tip = _getTip(state);
     if (!tip.empty()) {
-        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE,
-            tip.data());
+        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, tip.data());
         return true;
     } else {
         _desktop->getTool()->defaultMessageContext()->clear();
@@ -388,15 +366,13 @@ bool ControlPoint::_updateTip(unsigned state)
     }
 }
 
-bool ControlPoint::_updateDragTip(MotionEvent const &event)
-{
+bool ControlPoint::_updateDragTip(const MotionEvent& event) {
     if (!_hasDragTips()) {
         return false;
     }
     Glib::ustring tip = _getDragTip(event);
     if (!tip.empty()) {
-        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE,
-            tip.data());
+        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, tip.data());
         return true;
     } else {
         _desktop->getTool()->defaultMessageContext()->clear();
@@ -404,8 +380,7 @@ bool ControlPoint::_updateDragTip(MotionEvent const &event)
     }
 }
 
-void ControlPoint::_clearMouseover()
-{
+void ControlPoint::_clearMouseover() {
     if (!mouseovered_point) return;
 
     if (auto tool = mouseovered_point->_desktop->getTool()) {
@@ -451,8 +426,7 @@ void ControlPoint::_finishDrag(Tools::ToolBase* tool, const ButtonReleaseEvent* 
     ungrabbed(event);
 }
 
-void ControlPoint::transferGrab(ControlPoint *prev_point, MotionEvent const &event)
-{
+void ControlPoint::transferGrab(ControlPoint* prev_point, const MotionEvent& event) {
     if (!_event_grab) return;
 
     grabbed(event);
@@ -465,11 +439,10 @@ void ControlPoint::transferGrab(ControlPoint *prev_point, MotionEvent const &eve
     _setMouseover(this, event.modifiers);
 }
 
-void ControlPoint::_setState(State state)
-{
+void ControlPoint::_setState(State state) {
     _canvas_item_ctrl->set_normal(_selected_appearance);
 
-    switch(state) {
+    switch (state) {
         case STATE_NORMAL:
             break;
         case STATE_MOUSEOVER:
@@ -490,43 +463,33 @@ void ControlPoint::set_selected_appearance(bool selected) {
 }
 
 // TODO: RENAME
-void ControlPoint::_handleControlStyling()
-{
+void ControlPoint::_handleControlStyling() {
     _canvas_item_ctrl->set_size_default();
 }
 
-bool ControlPoint::_is_drag_cancelled(MotionEvent const &event)
-{
+bool ControlPoint::_is_drag_cancelled(const MotionEvent& event) {
     return event.control_point_synthesized;
 }
 
 // dummy implementations for handlers
 
-bool ControlPoint::grabbed(MotionEvent const &)
-{
+bool ControlPoint::grabbed(const MotionEvent&) {
     return dragStarted();
 }
 
-bool ControlPoint::dragStarted()
-{
+bool ControlPoint::dragStarted() {
     return false;
 }
 
-void ControlPoint::dragged(Geom::Point &/*new_pos*/, MotionEvent const &/*event*/)
-{
-}
+void ControlPoint::dragged(Geom::Point& /*new_pos*/, const MotionEvent& /*event*/) {}
 
-void ControlPoint::ungrabbed(ButtonReleaseEvent const */*event*/)
-{
-}
+void ControlPoint::ungrabbed(const ButtonReleaseEvent* /*event*/) {}
 
-bool ControlPoint::clicked(ButtonReleaseEvent const &/*event*/)
-{
+bool ControlPoint::clicked(const ButtonReleaseEvent& /*event*/) {
     return false;
 }
 
-bool ControlPoint::doubleclicked(ButtonReleaseEvent const &/*event*/)
-{
+bool ControlPoint::doubleclicked(const ButtonReleaseEvent& /*event*/) {
     return false;
 }
 

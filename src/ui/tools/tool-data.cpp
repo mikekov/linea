@@ -3,6 +3,7 @@
 
 #include <glibmm/i18n.h>
 #include <glibmm/ustring.h>
+
 #include "ui/modifiers.h"
 
 namespace Modifiers = Inkscape::Modifiers;
@@ -103,7 +104,6 @@ const std::unordered_map<std::string, ToolData, ToolNameHash, std::equal_to<>>& 
 }
 
 const std::map<std::string, std::string>& get_tool_msg() {
-
     static std::map<std::string, std::string> tool_msg = {
         // clang-format off
         {"Select",       _("<b>Click</b> to Select and Transform objects, <b>Drag</b> to select many objects.")                                                                                                                   },
@@ -144,19 +144,18 @@ const std::map<std::string, std::string>& get_tool_msg() {
     return tool_msg;
 }
 
-const std::string& pref_path_to_tool_name(std::string_view pref_path)
-{
-    auto &data = get_tool_data();
+const std::string& pref_path_to_tool_name(std::string_view pref_path) {
+    auto& data = get_tool_data();
 
     // Todo: Would prefer to identify tools by their enum, not by their name
     // or prefs path. Then none of this function would even be necessary.
-    for (auto &[name, data] : data) {
+    for (auto& [name, data] : data) {
         if (data.pref_path == pref_path) {
             return name;
         }
     }
 
-    static std::string const empty;
+    static const std::string empty;
     return empty;
 }
 

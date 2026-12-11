@@ -6,11 +6,11 @@
 #ifndef INKSCAPE_UI_WIDGET_PATTERN_STORE_H
 #define INKSCAPE_UI_WIDGET_PATTERN_STORE_H
 
-#include <2geom/transforms.h>
 #include <QImage>
 #include <memory>
 #include <optional>
 #include <string>
+#include <2geom/transforms.h>
 
 #include "colors/color.h"
 
@@ -38,27 +38,15 @@ public:
 
     bool operator == (const PatternItem& item) const {
         // compare all attributes apart from pixmap preview
-        return
-                id == item.id &&
-                label == item.label &&
-                stock == item.stock &&
-                uniform_scale == item.uniform_scale &&
-                transform == item.transform &&
-                rotation == item.rotation &&
-                pitch == item.pitch &&
-                stroke == item.stroke &&
-                offset == item.offset &&
-                color == item.color &&
-                gap == item.gap &&
-                editable == item.editable &&
-                collection == item.collection;
+        return id == item.id && label == item.label && stock == item.stock && uniform_scale == item.uniform_scale &&
+               transform == item.transform && rotation == item.rotation && pitch == item.pitch &&
+               stroke == item.stroke && offset == item.offset && color == item.color && gap == item.gap &&
+               editable == item.editable && collection == item.collection;
     }
 
-    static std::shared_ptr<PatternItem> create() {
-        return std::make_shared<PatternItem>();
-    }
+    static std::shared_ptr<PatternItem> create() { return std::make_shared<PatternItem>(); }
 };
 
-}
+} // namespace Inkscape::UI::Widget
 
 #endif

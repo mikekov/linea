@@ -12,26 +12,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "ui/tools/dropper-tool.h"
+
 #include <glibmm/i18n.h>
 #include <2geom/circle.h>
 
 #include "desktop-style.h"
-#include "document-undo.h"
-#include "document.h"
-#include "recent-colors.h"
-#include "message-context.h"
-#include "selection.h"
-#include "style.h"
-#include "page-manager.h"
-
-#include "display/drawing.h"
 #include "display/control/canvas-item-bpath.h"
 #include "display/control/canvas-item-drawing.h"
+#include "display/drawing.h"
 #include "display/translucency-group.h"
-
+#include "document-undo.h"
+#include "document.h"
+#include "message-context.h"
+#include "page-manager.h"
+#include "recent-colors.h"
+#include "selection.h"
+#include "style.h"
 #include "ui/cursor-utils.h"
 #include "ui/icon-names.h"
-#include "ui/tools/dropper-tool.h"
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 
@@ -39,11 +38,7 @@ using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-enum PickMode
-{
-    PICK_VISIBLE,
-    PICK_ACTUAL
-};
+enum PickMode { PICK_VISIBLE, PICK_ACTUAL };
 
 DropperTool::DropperTool(SPDesktop* desktop, bool pickOnly)
     : ToolBase(desktop, "/tools/dropper", "dropper-pick-fill.svg")
@@ -51,8 +46,7 @@ DropperTool::DropperTool(SPDesktop* desktop, bool pickOnly)
     , mod_dropper_dropping(Modifiers::Modifier::get(Modifiers::Type::DROPPER_DROPPING))
     , mod_dropper_invert(Modifiers::Modifier::get(Modifiers::Type::DROPPER_INVERT))
     , mod_dropper_stroke(Modifiers::Modifier::get(Modifiers::Type::DROPPER_STROKE))
-    , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
-{
+    , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG)) {
     area = make_canvasitem<CanvasItemBpath>(desktop->getCanvasControls());
     area->set_stroke(0x0000007f);
     area->set_fill(0x0, SP_WIND_RULE_EVENODD);
@@ -72,8 +66,7 @@ DropperTool::DropperTool(SPDesktop* desktop, bool pickOnly)
     _translucency_key = _desktop->getTranslucencyGroups().createGroupKey(1.0, false);
 }
 
-DropperTool::~DropperTool()
-{
+DropperTool::~DropperTool() {
     _desktop->getTranslucencyGroups().removeGroupKey(_translucency_key);
     enableGrDrag(false);
     ungrabCanvasEvents();
@@ -91,8 +84,7 @@ DropperTool::~DropperTool()
  * @param invert If true, invert the rgb value
  * @param non_dropping If true, use color from canvas, even in dropping mode.
  */
-std::optional<Colors::Color> DropperTool::get_color(bool invert, bool non_dropping) const
-{
+std::optional<Colors::Color> DropperTool::get_color(bool invert, bool non_dropping) const {
     auto prefs = Preferences::get();
 
     int pick = prefs->getInt("/tools/dropper/pick", PICK_VISIBLE);
@@ -102,11 +94,9 @@ std::optional<Colors::Color> DropperTool::get_color(bool invert, bool non_droppi
     // Used by the clipboard
     auto color = non_dropping ? non_dropping_color : stored_color;
 
-    if (color && invert)
-        color->invert();
+    if (color && invert) color->invert();
 
-    if (color && (pick != PICK_ACTUAL || !setalpha))
-        color->enableOpacity(false);
+    if (color && (pick != PICK_ACTUAL || !setalpha)) color->enableOpacity(false);
 
     return color;
 }
@@ -121,16 +111,15 @@ void DropperTool::endPick(const std::optional<Colors::Color>& color) {
     _desktop->discardOverlayTool(this);
 }
 
-bool DropperTool::root_handler(CanvasEvent const &event)
-{
+bool DropperTool::root_handler(const CanvasEvent& event) {
     auto prefs = Preferences::get();
     int pick = prefs->getInt("/tools/dropper/pick", PICK_VISIBLE);
 
     // Decide first what kind of 'mode' we're in.
     auto modifiers = event.modifiersAfter();
-    stroke   = mod_dropper_stroke->active(modifiers);
+    stroke = mod_dropper_stroke->active(modifiers);
     dropping = mod_dropper_dropping->active(modifiers);
-    invert   = mod_dropper_invert->active(modifiers);
+    invert = mod_dropper_invert->active(modifiers);
 
     // Get color from selected object
     // Only if dropping mode enabled and object's color is set.
@@ -140,7 +129,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
         g_assert(selection);
 
         std::optional<Inkscape::Colors::Color> apply_color;
-        for (auto const &obj: selection->objects()) {
+        for (const auto& obj : selection->objects()) {
             if (obj->style) {
                 if (!stroke && obj->style->fill.set) {
                     apply_color = obj->style->fill.getColor();
@@ -164,8 +153,9 @@ bool DropperTool::root_handler(CanvasEvent const &event)
     bool ret = false;
     bool self_destroyed = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press != 1) {
                 return;
             }
@@ -181,14 +171,11 @@ bool DropperTool::root_handler(CanvasEvent const &event)
                 return;
             }
 
-            grabCanvasEvents(EventType::KEY_PRESS      |
-                             EventType::KEY_RELEASE    |
-                             EventType::BUTTON_RELEASE |
-                             EventType::MOTION         |
-                             EventType::BUTTON_PRESS);
+            grabCanvasEvents(EventType::KEY_PRESS | EventType::KEY_RELEASE | EventType::BUTTON_RELEASE |
+                             EventType::MOTION | EventType::BUTTON_PRESS);
         },
 
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (event.modifiers & (INK_BUTTON2_MASK | INK_BUTTON3_MASK)) {
                 // pass on middle and right drag
                 return;
@@ -206,10 +193,10 @@ bool DropperTool::root_handler(CanvasEvent const &event)
                 }
                 radius = rw;
 
-                auto const cd = _desktop->w2d(centre);
-                auto const w2dt = _desktop->w2d();
-                auto const scale = rw * w2dt.descrim();
-                auto const sm = Geom::Scale(scale) * Geom::Translate(cd);
+                const auto cd = _desktop->w2d(centre);
+                const auto w2dt = _desktop->w2d();
+                const auto scale = rw * w2dt.descrim();
+                const auto sm = Geom::Scale(scale) * Geom::Translate(cd);
 
                 // Show circle on canvas.
                 auto path = Geom::Path(Geom::Circle(0, 0, 1)); // Unit circle centered at origin.
@@ -236,7 +223,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
 
             if (pick == PICK_VISIBLE || avg.getOpacity() == 0.0) {
                 // Compose with page color
-                auto const &bg = _desktop->getDocument()->getPageManager().getDefaultBackgroundColor();
+                const auto& bg = _desktop->getDocument()->getPageManager().getDefaultBackgroundColor();
                 avg = bg.composed(avg);
             }
 
@@ -251,7 +238,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
             ret = true;
         },
 
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button != 1) {
                 return;
             }
@@ -276,7 +263,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
             auto old_selection = selection->items_vector();
 
             if (dropping) {
-                auto const button_w = event.pos;
+                const auto button_w = event.pos;
                 // Remember clicked item, disregarding groups, honoring Alt.
                 auto force_drag = mod_select_force_drag->active(event.modifiers);
                 item_to_select = sp_event_context_find_item(_desktop, button_w, force_drag, true);
@@ -308,7 +295,8 @@ bool DropperTool::root_handler(CanvasEvent const &event)
 
             // REJON: set aux. toolbar input to hex color!
             if (!_desktop->getSelection()->isEmpty()) {
-                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Set picked color"), INKSCAPE_ICON("color-picker"));
+                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Set picked color"),
+                                   INKSCAPE_ICON("color-picker"));
             }
 
             _desktop->getDocument()->getRecentColors().noteColor(*picked_color, nullptr);
@@ -320,7 +308,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
             ret = true;
         },
 
-        [&] (KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Up:
                 case INK_KEY_Down:
@@ -345,8 +333,7 @@ bool DropperTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     if (self_destroyed) {
         return true;
@@ -360,17 +347,19 @@ bool DropperTool::root_handler(CanvasEvent const &event)
         // locale-sensitive printf is OK, since this goes to the UI, not into SVG
         auto alphastr = g_strdup_printf(_(" alpha %.3g"), color->getOpacity());
         // where the color is picked, to show in the statusbar
-        auto where = dragging ? g_strdup_printf(_(", averaged with radius %d"), (int)radius) : g_strdup_printf("%s", _(" under cursor"));
+        auto where = dragging ? g_strdup_printf(_(", averaged with radius %d"), (int)radius)
+                              : g_strdup_printf("%s", _(" under cursor"));
         // message, to show in the statusbar
-        auto message = dragging ? _("<b>Release mouse</b> to set color.") :
-                                  g_strdup_printf(_("<b>Click</b> to set fill, <b>%s+Click</b> to set stroke; <b>drag</b> to average color in area; with <b>%s</b> to pick inverse color; <b>Ctrl+C</b> to copy the color under mouse to clipboard"),
-                                                  mod_dropper_stroke->get_label().c_str(),
-                                                  mod_dropper_invert->get_label().c_str());
+        auto message =
+            dragging
+                ? _("<b>Release mouse</b> to set color.")
+                : g_strdup_printf(_("<b>Click</b> to set fill, <b>%s+Click</b> to set stroke; <b>drag</b> to average "
+                                    "color in area; with <b>%s</b> to pick inverse color; <b>Ctrl+C</b> to copy the "
+                                    "color under mouse to clipboard"),
+                                  mod_dropper_stroke->get_label().c_str(), mod_dropper_invert->get_label().c_str());
 
-        defaultMessageContext()->setF(
-            Inkscape::NORMAL_MESSAGE,
-            "<b>%s%s</b>%s. %s", color->toString(false).c_str(),
-            pick == PICK_VISIBLE ? "" : alphastr, where, message);
+        defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE, "<b>%s%s</b>%s. %s", color->toString(false).c_str(),
+                                      pick == PICK_VISIBLE ? "" : alphastr, where, message);
 
         g_free(where);
         g_free(alphastr);

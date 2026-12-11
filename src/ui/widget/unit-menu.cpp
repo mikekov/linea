@@ -16,21 +16,18 @@ namespace Inkscape::UI::Widget {
 
 UnitMenu::UnitMenu(QWidget* parent)
     : QComboBox(parent)
-    , _type(UNIT_TYPE_NONE)
-{
-    connect(this, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](){ on_changed(); });
+    , _type(UNIT_TYPE_NONE) {
+    connect(this, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { on_changed(); });
 }
 
 UnitMenu::~UnitMenu() = default;
 
-bool UnitMenu::setUnitType(UnitType unit_type, bool svg_length)
-{
+bool UnitMenu::setUnitType(UnitType unit_type, bool svg_length) {
     // Expand the unit widget with unit entries from the unit table
-    auto const &unit_table = Util::UnitTable::get();
-    auto const &m = unit_table.units(unit_type);
+    const auto& unit_table = Util::UnitTable::get();
+    const auto& m = unit_table.units(unit_type);
 
-    for (auto & i : m) {
+    for (auto& i : m) {
         // We block the use of non SVG units if requested
         if (!svg_length || i->svgUnit() > 0) {
             addItem(QString::fromStdString(i->abbr.raw()));
@@ -42,21 +39,18 @@ bool UnitMenu::setUnitType(UnitType unit_type, bool svg_length)
     return true;
 }
 
-bool UnitMenu::resetUnitType(UnitType unit_type, bool svg_length)
-{
+bool UnitMenu::resetUnitType(UnitType unit_type, bool svg_length) {
     clear();
 
     return setUnitType(unit_type, svg_length);
 }
 
-void UnitMenu::addUnit(Unit const& u)
-{
+void UnitMenu::addUnit(const Unit& u) {
     addItem(QString::fromStdString(u.abbr.raw()));
 }
 
-Unit const * UnitMenu::getUnit() const
-{
-    auto const &unit_table = Util::UnitTable::get();
+const Unit* UnitMenu::getUnit() const {
+    const auto& unit_table = Util::UnitTable::get();
     auto current = get_selected_string();
     if (current.empty()) {
         g_assert(_type != UNIT_TYPE_NONE);
@@ -65,13 +59,12 @@ Unit const * UnitMenu::getUnit() const
     return unit_table.getUnit(current);
 }
 
-bool UnitMenu::setUnit(Glib::ustring const & unit)
-{
+bool UnitMenu::setUnit(const Glib::ustring& unit) {
     // TODO:  Determine if 'unit' is available in the dropdown.
     //        If not, return false
 
-    auto const target = QString::fromStdString(unit.raw());
-    int const n = count();
+    const auto target = QString::fromStdString(unit.raw());
+    const int n = count();
     for (int i = 0; i < n; ++i) {
         if (itemText(i) == target) {
             setCurrentIndex(i);
@@ -81,52 +74,44 @@ bool UnitMenu::setUnit(Glib::ustring const & unit)
     return true;
 }
 
-Glib::ustring UnitMenu::getUnitAbbr() const
-{
+Glib::ustring UnitMenu::getUnitAbbr() const {
     if (get_selected_string().empty()) {
         return "";
     }
     return getUnit()->abbr;
 }
 
-UnitType UnitMenu::getUnitType() const
-{
+UnitType UnitMenu::getUnitType() const {
     return getUnit()->type;
 }
 
-double  UnitMenu::getUnitFactor() const
-{
+double UnitMenu::getUnitFactor() const {
     return getUnit()->factor;
 }
 
-int UnitMenu::getDefaultDigits() const
-{
+int UnitMenu::getDefaultDigits() const {
     return getUnit()->defaultDigits();
 }
 
-double UnitMenu::getDefaultStep() const
-{
+double UnitMenu::getDefaultStep() const {
     return getUnit()->step;
 }
 
-double UnitMenu::getDefaultPage() const
-{
+double UnitMenu::getDefaultPage() const {
     return 10 * getDefaultStep();
 }
 
-double UnitMenu::getConversion(Glib::ustring const &new_unit_abbr, Glib::ustring const &old_unit_abbr) const
-{
-    auto const &unit_table = Util::UnitTable::get();
+double UnitMenu::getConversion(const Glib::ustring& new_unit_abbr, const Glib::ustring& old_unit_abbr) const {
+    const auto& unit_table = Util::UnitTable::get();
 
     double old_factor = getUnit()->factor;
     if (old_unit_abbr != "no_unit") {
         old_factor = unit_table.getUnit(old_unit_abbr)->factor;
     }
-    Unit const * new_unit = unit_table.getUnit(new_unit_abbr);
+    const Unit* new_unit = unit_table.getUnit(new_unit_abbr);
 
     // Catch the case of zero or negative unit factors (error!)
-    if (old_factor < 0.0000001 ||
-        new_unit->factor < 0.0000001) {
+    if (old_factor < 0.0000001 || new_unit->factor < 0.0000001) {
         // TODO:  Should we assert here?
         return 0.00;
     }
@@ -134,13 +119,11 @@ double UnitMenu::getConversion(Glib::ustring const &new_unit_abbr, Glib::ustring
     return old_factor / new_unit->factor;
 }
 
-bool UnitMenu::isAbsolute() const
-{
+bool UnitMenu::isAbsolute() const {
     return getUnitType() != UNIT_TYPE_DIMENSIONLESS;
 }
 
-bool UnitMenu::isRadial() const
-{
+bool UnitMenu::isRadial() const {
     return getUnitType() == UNIT_TYPE_RADIAL;
 }
 

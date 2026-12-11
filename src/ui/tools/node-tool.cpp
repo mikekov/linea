@@ -18,13 +18,13 @@
 
 #include "display/control/canvas-item-bpath.h"
 #include "display/control/canvas-item-group.h"
-#include "path/path-curve.h"
 #include "live_effects/effect.h"
 #include "message-context.h"
 #include "object/sp-clippath.h"
 #include "object/sp-mask.h"
 #include "object/sp-namedview.h"
 #include "object/sp-shape.h"
+#include "path/path-curve.h"
 #include "qt/ui/highlight-colors.h"
 #include "rubberband.h"
 #include "selection-chemistry.h"
@@ -100,46 +100,43 @@ using Inkscape::Modifiers::Modifier;
 
 namespace Inkscape::UI::Tools {
 
-Inkscape::CanvasItemGroup *create_control_group(SPDesktop *desktop)
-{
+Inkscape::CanvasItemGroup* create_control_group(SPDesktop* desktop) {
     auto group = new Inkscape::CanvasItemGroup(desktop->getCanvasControls());
     group->set_name("CanvasItemGroup:NodeTool");
     return group;
 }
 
-NodeTool::NodeTool(SPDesktop *desktop)
+NodeTool::NodeTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/nodes", "node.svg")
     , mod_move_no_snapping(Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING))
     , mod_node_invert(Modifiers::Modifier::get(Modifiers::Type::NODE_INVERT))
     , mod_node_remove_from(Modifiers::Modifier::get(Modifiers::Type::NODE_REMOVE_FROM))
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
-    , mod_select_touch_path(Modifiers::Modifier::get(Modifiers::Type::SELECT_TOUCH_PATH))
-{
+    , mod_select_touch_path(Modifiers::Modifier::get(Modifiers::Type::SELECT_TOUCH_PATH)) {
     this->_path_data = new Inkscape::UI::PathSharedData();
 
-    Inkscape::UI::PathSharedData &data = *this->_path_data;
+    Inkscape::UI::PathSharedData& data = *this->_path_data;
     data.node_data.desktop = desktop;
 
     // Prepare canvas groups for controls. This guarantees correct z-order, so that
     // for example a dragpoint won't obscure a node
-    data.outline_group          = create_control_group(desktop);
+    data.outline_group = create_control_group(desktop);
     data.node_data.handle_line_group = new Inkscape::CanvasItemGroup(desktop->getCanvasControls());
-    data.dragpoint_group        = create_control_group(desktop);
-    _transform_handle_group     = create_control_group(desktop);
-    data.node_data.node_group   = create_control_group(desktop);
+    data.dragpoint_group = create_control_group(desktop);
+    _transform_handle_group = create_control_group(desktop);
+    data.node_data.node_group = create_control_group(desktop);
     data.node_data.handle_group = create_control_group(desktop);
 
     data.node_data.handle_line_group->set_name("CanvasItemGroup:NodeTool:handle_line_group");
 
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
 
     this->_selection_changed_connection.disconnect();
-    this->_selection_changed_connection =
-        selection->connectChanged(sigc::mem_fun(*this, &NodeTool::selection_changed));
+    this->_selection_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &NodeTool::selection_changed));
 
     this->_mouseover_changed_connection.disconnect();
-    this->_mouseover_changed_connection = 
+    this->_mouseover_changed_connection =
         Inkscape::UI::ControlPoint::signal_mouseover_change.connect(sigc::mem_fun(*this, &NodeTool::mouseover_changed));
 
     if (this->_transform_handle_group) {
@@ -149,11 +146,9 @@ NodeTool::NodeTool(SPDesktop *desktop)
 
     this->_multipath = new Inkscape::UI::MultiPathManipulator(data);
 
-    this->_multipath->signal_coords_changed.connect([this] {
-        _desktop->emit_control_point_selected(_selected_nodes);
-    });
+    this->_multipath->signal_coords_changed.connect([this] { _desktop->emit_control_point_selected(_selected_nodes); });
 
-    _selected_nodes->signal_selection_changed.connect([this] (auto, auto) { update_tip(); });
+    _selected_nodes->signal_selection_changed.connect([this](auto, auto) { update_tip(); });
 
     // read prefs before adding items to selection to prevent momentarily showing the outline
     sp_event_context_read(this, "show_handles");
@@ -183,8 +178,7 @@ NodeTool::NodeTool(SPDesktop *desktop)
     sp_update_helperpath(desktop);
 }
 
-NodeTool::~NodeTool()
-{
+NodeTool::~NodeTool() {
     this->_selected_nodes->clear();
     this->get_rubberband()->stop();
 
@@ -211,21 +205,19 @@ NodeTool::~NodeTool()
     _transform_handle_group->unlink();
 }
 
-Inkscape::Rubberband *NodeTool::get_rubberband() const
-{
+Inkscape::Rubberband* NodeTool::get_rubberband() const {
     return Inkscape::Rubberband::get(_desktop);
 }
 
-void NodeTool::deleteSelected()
-{
+void NodeTool::deleteSelected() {
     auto prefs = Preferences::get();
     // This takes care of undo internally
-    _multipath->deleteNodes((NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-default", (int)NodeDeleteMode::automatic));
+    _multipath->deleteNodes(
+        (NodeDeleteMode)prefs->getInt("/tools/node/delete-mode-default", (int)NodeDeleteMode::automatic));
 }
 
 // show helper paths of the applied LPE, if any
-void sp_update_helperpath(SPDesktop *desktop)
-{
+void sp_update_helperpath(SPDesktop* desktop) {
     if (!desktop) {
         return;
     }
@@ -238,7 +230,7 @@ void sp_update_helperpath(SPDesktop *desktop)
         return;
     }
 
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
     for (auto hp : nt->_helperpath_tmpitem) {
         desktop->remove_temporary_canvasitem(hp);
     }
@@ -247,13 +239,13 @@ void sp_update_helperpath(SPDesktop *desktop)
     for (auto item : selection->items_vector()) {
         auto lpeitem = cast<SPLPEItem>(item);
         if (lpeitem && lpeitem->hasPathEffectRecursive()) {
-            Inkscape::LivePathEffect::Effect *lpe = lpeitem->getCurrentLPE();
-            if (lpe && lpe->isVisible()/* && lpe->showOrigPath()*/) {
+            Inkscape::LivePathEffect::Effect* lpe = lpeitem->getCurrentLPE();
+            if (lpe && lpe->isVisible() /* && lpe->showOrigPath()*/) {
                 std::vector<Geom::Point> selectedNodesPositions;
                 if (nt->_selected_nodes) {
-                    Inkscape::UI::ControlPointSelection *selectionNodes = nt->_selected_nodes;
+                    Inkscape::UI::ControlPointSelection* selectionNodes = nt->_selected_nodes;
                     for (auto selectionNode : *selectionNodes) {
-                        Inkscape::UI::Node *n = dynamic_cast<Inkscape::UI::Node *>(selectionNode);
+                        Inkscape::UI::Node* n = dynamic_cast<Inkscape::UI::Node*>(selectionNode);
                         selectedNodesPositions.push_back(n->position());
                     }
                 }
@@ -261,7 +253,7 @@ void sp_update_helperpath(SPDesktop *desktop)
                 lpe->setCurrentZoom(desktop->current_zoom());
                 Geom::PathVector c;
                 std::vector<Geom::PathVector> cs = lpe->getCanvasIndicators(lpeitem);
-                for (auto &p : cs) {
+                for (auto& p : cs) {
                     p *= desktop->dt2doc();
                     pathvector_append(c, p);
                 }
@@ -296,12 +288,10 @@ void NodeTool::set(const Inkscape::Preferences::Entry& value) {
         this->_multipath->showPathDirection(this->show_path_direction);
     } else if (entry_name == "show_transform_handles") {
         this->show_transform_handles = value.getBool(true);
-        this->_selected_nodes->showTransformHandles(
-            this->show_transform_handles, this->single_node_transform_handles);
+        this->_selected_nodes->showTransformHandles(this->show_transform_handles, this->single_node_transform_handles);
     } else if (entry_name == "single_node_transform_handles") {
         this->single_node_transform_handles = value.getBool();
-        this->_selected_nodes->showTransformHandles(
-            this->show_transform_handles, this->single_node_transform_handles);
+        this->_selected_nodes->showTransformHandles(this->show_transform_handles, this->single_node_transform_handles);
     } else if (entry_name == "edit_clipping_paths") {
         this->edit_clipping_paths = value.getBool();
         this->selection_changed(_desktop->getSelection());
@@ -314,19 +304,17 @@ void NodeTool::set(const Inkscape::Preferences::Entry& value) {
 }
 
 /** Recursively collect ShapeRecords */
-static
-void gather_items(NodeTool *nt, SPItem *base, SPObject *obj, Inkscape::UI::ShapeRole role,
-    std::set<Inkscape::UI::ShapeRecord> &s)
-{
+static void gather_items(NodeTool* nt, SPItem* base, SPObject* obj, Inkscape::UI::ShapeRole role,
+                         std::set<Inkscape::UI::ShapeRecord>& s) {
     using namespace Inkscape::UI;
 
     if (!obj) {
         return;
     }
 
-    //XML Tree being used directly here while it shouldn't be.
+    // XML Tree being used directly here while it shouldn't be.
     if (role != SHAPE_ROLE_NORMAL && (is<SPGroup>(obj) || is<SPObjectGroup>(obj))) {
-        for (auto& c: obj->children) {
+        for (auto& c : obj->children) {
             gather_items(nt, base, &c, role, s);
         }
     } else if (auto item = cast<SPItem>(obj)) {
@@ -352,8 +340,7 @@ void gather_items(NodeTool *nt, SPItem *base, SPObject *obj, Inkscape::UI::Shape
     }
 }
 
-void NodeTool::selection_changed(Inkscape::Selection *sel)
-{
+void NodeTool::selection_changed(Inkscape::Selection* sel) {
     std::set<ShapeRecord> shapes;
 
     for (auto item : sel->items()) {
@@ -364,13 +351,13 @@ void NodeTool::selection_changed(Inkscape::Selection *sel)
 
     // use multiple ShapeEditors for now, to allow editing many shapes at once
     // needs to be rethought
-    std::erase_if(_shape_editors, [&] (auto const &i) {
+    std::erase_if(_shape_editors, [&](const auto& i) {
         ShapeRecord s;
         s.object = i.first;
         return !shapes.contains(s);
     });
 
-    for (auto const &r : shapes) {
+    for (const auto& r : shapes) {
         auto item = cast<SPItem>(r.object);
         auto [it, inserted] = _shape_editors.try_emplace(item);
         if (inserted) {
@@ -385,8 +372,7 @@ void NodeTool::selection_changed(Inkscape::Selection *sel)
     sp_update_helperpath(_desktop);
 }
 
-bool NodeTool::root_handler(CanvasEvent const &event)
-{
+bool NodeTool::root_handler(const CanvasEvent& event) {
     /* things to handle here:
      * 1. selection of items
      * 2. passing events to manipulators
@@ -405,193 +391,195 @@ bool NodeTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-    [&] (MotionEvent const &event) {
-        sp_update_helperpath(_desktop);
-        auto over_item = sp_event_context_find_item(_desktop, event.pos, false, true);
+    inspect_event(
+        event,
+        [&](const MotionEvent& event) {
+            sp_update_helperpath(_desktop);
+            auto over_item = sp_event_context_find_item(_desktop, event.pos, false, true);
 
-        auto const motion_w = event.pos;
-        auto const motion_dt = _desktop->w2d(motion_w);
+            const auto motion_w = event.pos;
+            const auto motion_dt = _desktop->w2d(motion_w);
 
-        if (event.modifiers & INK_BUTTON1_MASK) {
-            if (rubberband->isStarted()) {
-                rubberband->move(motion_dt);
-                _updateSelectionColor(event);
-            }
-  
-            auto touch_path = mod_select_touch_path->get_label();
-            if (rubberband->getMode() == Rubberband::Mode::TOUCHPATH) {
-                defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
-                    _("<b>Draw over</b> lines to select their nodes; release <b>%s</b> to switch to rubberband selection"), touch_path.c_str());
-            } else {
-                defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
-                    _("<b>Drag around</b> nodes to select them; press <b>%s</b> to switch to box selection"), touch_path.c_str());
-            }
-            ret = true;
-            return;
-        } else if (rubberband->isMoved()) {
-            // Mouse button is up, but rubberband is still kicking.
-            rubberband->stop();
-        }
+            if (event.modifiers & INK_BUTTON1_MASK) {
+                if (rubberband->isStarted()) {
+                    rubberband->move(motion_dt);
+                    _updateSelectionColor(event);
+                }
 
-        auto &m = _desktop->getNamedView()->snap_manager;
-
-        // We will show a pre-snap indication for when the user adds a node through double-clicking
-        // Adding a node will only work when a path has been selected; if that's not the case then snapping is useless
-        if (!_desktop->getSelection()->isEmpty()) {
-            if (!mod_move_no_snapping->active(event.modifiers)) {
-                m.setup(_desktop);
-                auto scp = Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-                m.preSnap(scp, true);
-                m.unSetup();
-            }
-        }
-
-        if (over_item && over_item != _last_over) {
-            _last_over = over_item;
-            update_tip(event);
-        }
-        // create pathflash outline
-
-        if (prefs->getBool("/tools/nodes/pathflash_enabled")) {
-            if (over_item == flashed_item) {
+                auto touch_path = mod_select_touch_path->get_label();
+                if (rubberband->getMode() == Rubberband::Mode::TOUCHPATH) {
+                    defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
+                                                  _("<b>Draw over</b> lines to select their nodes; release <b>%s</b> "
+                                                    "to switch to rubberband selection"),
+                                                  touch_path.c_str());
+                } else {
+                    defaultMessageContext()->setF(
+                        Inkscape::NORMAL_MESSAGE,
+                        _("<b>Drag around</b> nodes to select them; press <b>%s</b> to switch to box selection"),
+                        touch_path.c_str());
+                }
+                ret = true;
                 return;
+            } else if (rubberband->isMoved()) {
+                // Mouse button is up, but rubberband is still kicking.
+                rubberband->stop();
             }
 
-            if (!prefs->getBool("/tools/nodes/pathflash_selected") && over_item && selection->includes(over_item)) {
-                return;
+            auto& m = _desktop->getNamedView()->snap_manager;
+
+            // We will show a pre-snap indication for when the user adds a node through double-clicking
+            // Adding a node will only work when a path has been selected; if that's not the case then snapping is
+            // useless
+            if (!_desktop->getSelection()->isEmpty()) {
+                if (!mod_move_no_snapping->active(event.modifiers)) {
+                    m.setup(_desktop);
+                    auto scp = Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                    m.preSnap(scp, true);
+                    m.unSetup();
+                }
             }
 
-            if (flash_tempitem) {
-                _desktop->remove_temporary_canvasitem(flash_tempitem);
-                flash_tempitem = nullptr;
-                flashed_item = nullptr;
-            }
-
-            auto shape = cast<SPShape>(over_item);
-            if (!shape) {
-                return; // for now, handle only shapes
-            }
-
-            flashed_item = over_item;
-            if (!shape->curveForEdit()) {
-                return; // break out when curve doesn't exist
-            }
-
-            auto c = *shape->curveForEdit() * over_item->i2dt_affine();
-
-            auto flash = new Inkscape::CanvasItemBpath(_desktop->getCanvasTemp(), c, true);
-            auto fallback = prefs->getColor("/tools/nodes/highlight_color", "#aaaaaaff");
-            flash->set_stroke(Linea::UI::effectiveHighlightColor(over_item, fallback).toRGBA());
-            flash->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill.
-            flash_tempitem =
-                _desktop->add_temporary_canvasitem(flash, prefs->getInt("/tools/nodes/pathflash_timeout", 500));
-        }
-        // do not return true, because we need to pass this event to the parent context
-        // otherwise some features cease to work
-    },
-
-    [&] (KeyPressEvent const &event) {
-        _updateSelectionColor(event);
-        rubberband->move(_desktop->point());
-
-        // Unconfigurable shortcuts
-        switch (get_latin_keyval(event)) {
-        case INK_KEY_Escape: // deselect everything
-            if (_selected_nodes->empty()) {
-                Inkscape::SelectionHelper::selectNone(_desktop);
-            } else {
-                _selected_nodes->clear();
-            }
-            update_tip(event);
-            ret = true;
-            return;
-
-        case INK_KEY_a:
-        case INK_KEY_A:
-            if (mod_ctrl(event) && mod_alt(event)) {
-                _selected_nodes->selectAll();
-                // Ctrl+A is handled in selection-chemistry.cpp via verb
+            if (over_item && over_item != _last_over) {
+                _last_over = over_item;
                 update_tip(event);
+            }
+            // create pathflash outline
+
+            if (prefs->getBool("/tools/nodes/pathflash_enabled")) {
+                if (over_item == flashed_item) {
+                    return;
+                }
+
+                if (!prefs->getBool("/tools/nodes/pathflash_selected") && over_item && selection->includes(over_item)) {
+                    return;
+                }
+
+                if (flash_tempitem) {
+                    _desktop->remove_temporary_canvasitem(flash_tempitem);
+                    flash_tempitem = nullptr;
+                    flashed_item = nullptr;
+                }
+
+                auto shape = cast<SPShape>(over_item);
+                if (!shape) {
+                    return; // for now, handle only shapes
+                }
+
+                flashed_item = over_item;
+                if (!shape->curveForEdit()) {
+                    return; // break out when curve doesn't exist
+                }
+
+                auto c = *shape->curveForEdit() * over_item->i2dt_affine();
+
+                auto flash = new Inkscape::CanvasItemBpath(_desktop->getCanvasTemp(), c, true);
+                auto fallback = prefs->getColor("/tools/nodes/highlight_color", "#aaaaaaff");
+                flash->set_stroke(Linea::UI::effectiveHighlightColor(over_item, fallback).toRGBA());
+                flash->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill.
+                flash_tempitem =
+                    _desktop->add_temporary_canvasitem(flash, prefs->getInt("/tools/nodes/pathflash_timeout", 500));
+            }
+            // do not return true, because we need to pass this event to the parent context
+            // otherwise some features cease to work
+        },
+
+        [&](const KeyPressEvent& event) {
+            _updateSelectionColor(event);
+            rubberband->move(_desktop->point());
+
+            // Unconfigurable shortcuts
+            switch (get_latin_keyval(event)) {
+                case INK_KEY_Escape: // deselect everything
+                    if (_selected_nodes->empty()) {
+                        Inkscape::SelectionHelper::selectNone(_desktop);
+                    } else {
+                        _selected_nodes->clear();
+                    }
+                    update_tip(event);
+                    ret = true;
+                    return;
+
+                case INK_KEY_a:
+                case INK_KEY_A:
+                    if (mod_ctrl(event) && mod_alt(event)) {
+                        _selected_nodes->selectAll();
+                        // Ctrl+A is handled in selection-chemistry.cpp via verb
+                        update_tip(event);
+                        ret = true;
+                        return;
+                    }
+                    break;
+
+                case INK_KEY_h:
+                case INK_KEY_H:
+                    if (mod_ctrl_only(event)) {
+                        prefs->setBool("/tools/nodes/show_handles", !show_handles);
+                        ret = true;
+                        return;
+                    }
+                    break;
+
+                case INK_KEY_Tab:
+                    _multipath->shiftSelection(1);
+                    ret = true;
+                    return;
+                case INK_KEY_ISO_Left_Tab:
+                    _multipath->shiftSelection(-1);
+                    ret = true;
+                    return;
+
+                default:
+                    break;
+            }
+            update_tip(event);
+        },
+
+        [&](const KeyReleaseEvent& event) {
+            _updateSelectionColor(event);
+            rubberband->move(_desktop->point());
+            update_tip(event);
+        },
+
+        [&](const ButtonPressEvent& event) {
+            if (event.button != 1) {
+                return;
+            }
+
+            const auto event_pt = event.pos;
+            const auto desktop_pt = _desktop->w2d(event_pt);
+
+            if (event.num_press == 1) {
+                if (mod_select_touch_path->active(event.modifiers)) {
+                    rubberband->setMode(Rubberband::Mode::TOUCHPATH);
+                    rubberband->setHandle(RUBBERBAND_TOUCHPATH);
+                }
+                rubberband->start(_desktop, desktop_pt, true);
                 ret = true;
                 return;
             }
-            break;
+        },
 
-        case INK_KEY_h:
-        case INK_KEY_H:
-            if (mod_ctrl_only(event)) {
-                prefs->setBool("/tools/nodes/show_handles", !show_handles);
-                ret = true;
+        [&](const ButtonReleaseEvent& event) {
+            if (event.button != 1) {
                 return;
             }
-            break;
 
-        case INK_KEY_Tab:
-            _multipath->shiftSelection(1);
-            ret = true;
-            return;
-        case INK_KEY_ISO_Left_Tab:
-            _multipath->shiftSelection(-1);
-            ret = true;
-            return;
-
-        default:
-            break;
-        }
-        update_tip(event);
-    },
-
-    [&] (KeyReleaseEvent const &event) {
-        _updateSelectionColor(event);
-        rubberband->move(_desktop->point());
-        update_tip(event);
-    },
-
-    [&] (ButtonPressEvent const &event) {
-        if (event.button != 1) {
-            return;
-        }
-
-        auto const event_pt = event.pos;
-        auto const desktop_pt = _desktop->w2d(event_pt);
-
-        if (event.num_press == 1) {
-
-            if (mod_select_touch_path->active(event.modifiers)) {
-                rubberband->setMode(Rubberband::Mode::TOUCHPATH);
-                rubberband->setHandle(RUBBERBAND_TOUCHPATH);
+            if (rubberband->isStarted() && rubberband->isMoved()) {
+                select_area(rubberband->getPath(), event);
+            } else {
+                select_point(event);
             }
-            rubberband->start(_desktop, desktop_pt, true);
+            rubberband->stop();
             ret = true;
             return;
+        },
 
-        }
-    },
-
-    [&] (ButtonReleaseEvent const &event) {
-        if (event.button != 1) {
-            return;
-        }
-
-        if (rubberband->isStarted() && rubberband->isMoved()) {
-            select_area(rubberband->getPath(), event);
-        } else {
-            select_point(event);
-        }
-        rubberband->stop();
-        ret = true;
-        return;
-    },
-
-    [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-bool NodeTool::item_handler(SPItem *item, CanvasEvent const &event)
-{
+bool NodeTool::item_handler(SPItem* item, const CanvasEvent& event) {
     if (ToolBase::item_handler(item, event)) {
         return true;
     }
@@ -599,33 +587,32 @@ bool NodeTool::item_handler(SPItem *item, CanvasEvent const &event)
     bool ret = false;
 
     // Node shape editors are handled differently than shape tools
-    inspect_event(event,
-    [&] (ButtonPressEvent const &event) {
-        if (event.num_press != 1 || event.button != 1) {
-            return;
-        }
-        for (auto &se : _shape_editors) {
-            // This allows users to select an arbitary position in a pattern to edit on canvas.
-            if (auto &knotholder = se.second->knotholder) {
-                auto const point = event.pos;
-
-                // This allows us to dive into groups and find what the real item is
-                if (_desktop->getItemAtPoint(point, true) != knotholder->getItem()) {
-                    continue;
-                }
-
-                ret |= knotholder->set_item_clickpos(_desktop->w2d(point) * _desktop->dt2doc());
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
+            if (event.num_press != 1 || event.button != 1) {
+                return;
             }
-        }
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+            for (auto& se : _shape_editors) {
+                // This allows users to select an arbitary position in a pattern to edit on canvas.
+                if (auto& knotholder = se.second->knotholder) {
+                    const auto point = event.pos;
+
+                    // This allows us to dive into groups and find what the real item is
+                    if (_desktop->getItemAtPoint(point, true) != knotholder->getItem()) {
+                        continue;
+                    }
+
+                    ret |= knotholder->set_item_clickpos(_desktop->w2d(point) * _desktop->dt2doc());
+                }
+            }
+        },
+        [&](const CanvasEvent& event) {});
 
     return ret;
 }
 
-void NodeTool::update_tip(CanvasEvent const &event)
-{
+void NodeTool::update_tip(const CanvasEvent& event) {
     if (event.type() == EventType::KEY_PRESS || event.type() == EventType::KEY_RELEASE) {
         auto modifiers_change = event.modifiersChange();
 
@@ -638,12 +625,13 @@ void NodeTool::update_tip(CanvasEvent const &event)
         if (mod_select_add_to->active(modifiers_after)) {
             if (_last_over) {
                 message_context->setF(Inkscape::NORMAL_MESSAGE,
-                    C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection, "
-                    "click to toggle object selection"), mod_select_add_to->get_label().c_str());
+                                      C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection, "
+                                                          "click to toggle object selection"),
+                                      mod_select_add_to->get_label().c_str());
             } else {
                 message_context->setF(Inkscape::NORMAL_MESSAGE,
-                    C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection"),
-                    mod_select_add_to->get_label().c_str());
+                                      C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection"),
+                                      mod_select_add_to->get_label().c_str());
             }
 
             return;
@@ -653,25 +641,23 @@ void NodeTool::update_tip(CanvasEvent const &event)
     update_tip();
 }
 
-void NodeTool::update_tip()
-{
+void NodeTool::update_tip() {
     unsigned sz = _selected_nodes->size();
     unsigned total = _selected_nodes->allPoints().size();
 
     if (sz != 0) {
         // TRANSLATORS: %1 is the number of nodes selected. %2 is the total number of nodes.
         auto nodestring = Glib::ustring::compose(
-            ngettext("<b>%1 of %2</b> node selected.", "<b>%1 of %2</b> nodes selected.", total),
-            sz, total);
+            ngettext("<b>%1 of %2</b> node selected.", "<b>%1 of %2</b> nodes selected.", total), sz, total);
 
         if (sz == 2) {
             // if there are only two nodes selected, display the angle
             // of a line going through them relative to the X axis.
-            Inkscape::UI::ControlPointSelection::Set &selection_nodes = this->_selected_nodes->allPoints();
+            Inkscape::UI::ControlPointSelection::Set& selection_nodes = this->_selected_nodes->allPoints();
             std::vector<Geom::Point> positions;
             for (auto selection_node : selection_nodes) {
                 if (selection_node->selected()) {
-                    Inkscape::UI::Node *n = dynamic_cast<Inkscape::UI::Node *>(selection_node);
+                    Inkscape::UI::Node* n = dynamic_cast<Inkscape::UI::Node*>(selection_node);
                     positions.push_back(n->position());
                 }
             }
@@ -679,44 +665,42 @@ void NodeTool::update_tip()
             const double angle = Geom::deg_from_rad(Geom::Line(positions[0], positions[1]).angle());
             nodestring += " ";
             // TRANSLATORS: %1 is an angle in degrees, formatted with two decimal places.
-            nodestring += Glib::ustring::compose(_("Angle: %1°."),
-                                                 Inkscape::ustring::format_classic(std::fixed, std::setprecision(2), angle));
+            nodestring += Glib::ustring::compose(
+                _("Angle: %1°."), Inkscape::ustring::format_classic(std::fixed, std::setprecision(2), angle));
         }
 
         if (this->_last_over) {
             // TRANSLATORS: The %1 below is where the previous "%1 of %2 nodes selected" sentence gets put.
-            auto const dyntip = Glib::ustring::compose(C_("Node tool tip",
-                                                          "%1 Drag to select nodes, click to edit only this object (more: Shift)"),
-                                                       nodestring);
+            const auto dyntip = Glib::ustring::compose(
+                C_("Node tool tip", "%1 Drag to select nodes, click to edit only this object (more: Shift)"),
+                nodestring);
             this->message_context->set(Inkscape::NORMAL_MESSAGE, dyntip.c_str());
         } else {
             // TRANSLATORS: The %1 below is where the previous "%1 of %2 nodes selected" sentence gets put.
-            auto const dyntip = Glib::ustring::compose(C_("Node tool tip",
-                                                          "%1 Drag to select nodes, click to clear the selection"),
-                                                       nodestring);
+            const auto dyntip = Glib::ustring::compose(
+                C_("Node tool tip", "%1 Drag to select nodes, click to clear the selection"), nodestring);
             this->message_context->set(Inkscape::NORMAL_MESSAGE, dyntip.c_str());
         }
     } else if (!this->_multipath->empty()) {
         if (this->_last_over) {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip",
-                                                                    "Drag to select nodes, click to edit only this object"));
+            this->message_context->set(Inkscape::NORMAL_MESSAGE,
+                                       C_("Node tool tip", "Drag to select nodes, click to edit only this object"));
         } else {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip",
-                                                                    "Drag to select nodes, click to clear the selection"));
+            this->message_context->set(Inkscape::NORMAL_MESSAGE,
+                                       C_("Node tool tip", "Drag to select nodes, click to clear the selection"));
         }
     } else {
         if (this->_last_over) {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip",
-                                                                    "Drag to select objects to edit, click to edit this object (more: Shift)"));
+            this->message_context->set(
+                Inkscape::NORMAL_MESSAGE,
+                C_("Node tool tip", "Drag to select objects to edit, click to edit this object (more: Shift)"));
         } else {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip",
-                                                                    "Drag to select objects to edit"));
+            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip", "Drag to select objects to edit"));
         }
     }
 }
 
-void NodeTool::select_area(Geom::Path const &path, ButtonReleaseEvent const &event)
-{
+void NodeTool::select_area(const Geom::Path& path, const ButtonReleaseEvent& event) {
     if (_multipath->empty()) {
         // if multipath is empty, select rubberbanded items rather than nodes
         auto selection = _desktop->getSelection();
@@ -746,15 +730,14 @@ void NodeTool::select_area(Geom::Path const &path, ButtonReleaseEvent const &eve
     }
 }
 
-void NodeTool::select_point(ButtonReleaseEvent const &event)
-{
+void NodeTool::select_point(const ButtonReleaseEvent& event) {
     if (event.button != 1) {
         return;
     }
 
     auto selection = _desktop->getSelection();
 
-    auto const force_drag = mod_select_force_drag->active(event.modifiers);
+    const auto force_drag = mod_select_force_drag->active(event.modifiers);
     auto item_clicked = sp_event_context_find_item(_desktop, event.pos, force_drag, true);
 
     if (!item_clicked) { // nothing under cursor
@@ -777,10 +760,10 @@ void NodeTool::select_point(ButtonReleaseEvent const &event)
     }
 }
 
-void NodeTool::mouseover_changed(Inkscape::UI::ControlPoint *p) {
+void NodeTool::mouseover_changed(Inkscape::UI::ControlPoint* p) {
     using Inkscape::UI::CurveDragPoint;
 
-    CurveDragPoint *cdp = dynamic_cast<CurveDragPoint*>(p);
+    CurveDragPoint* cdp = dynamic_cast<CurveDragPoint*>(p);
 
     if (cdp && !this->cursor_drag) {
         this->set_cursor("node-mouseover.svg");
@@ -795,8 +778,7 @@ void NodeTool::handleControlUiStyleChange() {
     this->_multipath->updateHandles();
 }
 
-void NodeTool::_updateSelectionColor(CanvasEvent const &event)
-{
+void NodeTool::_updateSelectionColor(const CanvasEvent& event) {
     auto rubberband = get_rubberband();
     if (mod_node_remove_from->active(event.modifiersAfter())) {
         // if Ctrl+Shift is pressed, change rubberband operation to remove

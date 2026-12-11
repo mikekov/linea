@@ -15,52 +15,48 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-
 #include "spiral-tool.h"
+
+#include <glibmm/i18n.h>
 
 #include "context-fns.h"
 #include "desktop-style.h"
 #include "document-undo.h"
 #include "document.h"
 #include "message-context.h"
-#include "selection.h"
-
 #include "object/sp-namedview.h"
 #include "object/sp-spiral.h"
-
+#include "selection.h"
 #include "ui/icon-names.h"
 #include "ui/shape-editor.h"
 #include "ui/widget/events/canvas-event.h"
-
 #include "util/units.h"
 
 using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-SpiralTool::SpiralTool(SPDesktop *desktop)
+SpiralTool::SpiralTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/shapes/spiral", "spiral.svg")
     , mod_freehand_angle_snapping(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_ANGLE_SNAPPING))
-    , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
-{
+    , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO)) {
     sp_event_context_read(this, "expansion");
     sp_event_context_read(this, "revolution");
     sp_event_context_read(this, "t0");
 
     this->shape_editor = new ShapeEditor(desktop);
 
-    SPItem *item = desktop->getSelection()->singleItem();
+    SPItem* item = desktop->getSelection()->singleItem();
     if (item) {
         this->shape_editor->set_item(item);
     }
 
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
     this->sel_changed_connection.disconnect();
 
     this->sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &SpiralTool::selection_changed));
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
@@ -84,7 +80,7 @@ SpiralTool::~SpiralTool() {
 
     /* fixme: This is necessary because we do not grab */
     if (this->spiral) {
-    	this->finishItem();
+        this->finishItem();
     }
 }
 
@@ -92,11 +88,10 @@ SpiralTool::~SpiralTool() {
  * Callback that processes the "changed" signal on the selection;
  * destroys old and creates new knotholder.
  */
-void SpiralTool::selection_changed(Inkscape::Selection *selection) {
+void SpiralTool::selection_changed(Inkscape::Selection* selection) {
     this->shape_editor->unset_item();
     this->shape_editor->set_item(selection->singleItem());
 }
-
 
 void SpiralTool::set(const Inkscape::Preferences::Entry& val) {
     Glib::ustring name = val.getEntryName();
@@ -110,8 +105,7 @@ void SpiralTool::set(const Inkscape::Preferences::Entry& val) {
     }
 }
 
-bool SpiralTool::root_handler(CanvasEvent const &event)
-{
+bool SpiralTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
     auto prefs = Inkscape::Preferences::get();
 
@@ -119,8 +113,9 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 dragging = true;
 
@@ -128,7 +123,7 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
                 center = _desktop->w2d(event.pos);
 
                 // Snap center
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
                 m.freeSnapReturnByRef(center, SNAPSOURCE_NODE_HANDLE);
                 m.unSetup();
@@ -137,7 +132,7 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
                 ret = true;
             }
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (dragging && (event.modifiers & INK_BUTTON1_MASK)) {
                 if (!checkDragMoved(event.pos)) {
                     return;
@@ -145,7 +140,7 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
 
                 auto motion_dt = _desktop->w2d(event.pos);
 
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop, true, spiral.get());
                 m.freeSnapReturnByRef(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
                 m.unSetup();
@@ -156,15 +151,15 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
 
                 ret = true;
             } else if (!sp_event_context_knot_mouseover()) {
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             xyp = {};
             if (dragging && event.button == 1) {
                 dragging = false;
@@ -190,13 +185,12 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
             }
             ungrabCanvasEvents();
         },
-        [&] (KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             auto keyval = get_latin_keyval(event);
 
             if (Modifiers::keyval_is_a_modifier(keyval)) {
-                Modifiers::responsive_tooltip(
-                    defaultMessageContext(), event, 1, Modifiers::Type::FREEHAND_ANGLE_SNAPPING
-                );
+                Modifiers::responsive_tooltip(defaultMessageContext(), event, 1,
+                                              Modifiers::Type::FREEHAND_ANGLE_SNAPPING);
             }
 
             switch (keyval) {
@@ -234,23 +228,21 @@ bool SpiralTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             auto keyval = get_latin_keyval(event);
 
             if (Modifiers::keyval_is_a_modifier(keyval)) {
                 defaultMessageContext()->clear();
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-void SpiralTool::drag(Geom::Point const &p, guint state) {
-
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    double const snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+void SpiralTool::drag(const Geom::Point& p, guint state) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     if (!this->spiral) {
         if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
@@ -258,8 +250,8 @@ void SpiralTool::drag(Geom::Point const &p, guint state) {
         }
 
         // Create object
-        Inkscape::XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("sodipodi:type", "spiral");
 
         // Set style
@@ -271,19 +263,19 @@ void SpiralTool::drag(Geom::Point const &p, guint state) {
         this->spiral->updateRepr();
     }
 
-    SnapManager &m = _desktop->getNamedView()->snap_manager;
+    SnapManager& m = _desktop->getNamedView()->snap_manager;
     m.setup(_desktop, true, spiral.get());
     Geom::Point pt2g = p;
     m.freeSnapReturnByRef(pt2g, Inkscape::SNAPSOURCE_NODE_HANDLE);
     m.unSetup();
-    Geom::Point const p0 = _desktop->dt2doc(this->center);
-    Geom::Point const p1 = _desktop->dt2doc(pt2g);
+    const Geom::Point p0 = _desktop->dt2doc(this->center);
+    const Geom::Point p1 = _desktop->dt2doc(pt2g);
 
-    Geom::Point const delta = p1 - p0;
-    gdouble const rad = Geom::L2(delta);
+    const Geom::Point delta = p1 - p0;
+    const gdouble rad = Geom::L2(delta);
 
     // Start angle calculated from end angle and number of revolutions.
-    gdouble arg = Geom::atan2(delta) - 2.0*M_PI * spiral->revo;
+    gdouble arg = Geom::atan2(delta) - 2.0 * M_PI * spiral->revo;
 
     if (mod_freehand_angle_snapping->active(state)) {
         /* Snap start angle */
@@ -293,28 +285,27 @@ void SpiralTool::drag(Geom::Point const &p, guint state) {
 
     /* Fixme: these parameters should be got from dialog box */
     this->spiral->setPosition(p0[Geom::X], p0[Geom::Y],
-                           /*expansion*/ this->exp,
-                           /*revolution*/ this->revo,
-                           rad, arg,
-                           /*t0*/ this->t0);
+                              /*expansion*/ this->exp,
+                              /*revolution*/ this->revo, rad, arg,
+                              /*t0*/ this->t0);
 
     /* status text */
     Inkscape::Util::Quantity q = Inkscape::Util::Quantity(rad, "px");
     Glib::ustring rads = q.string(_desktop->getNamedView()->display_units);
-    this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-                                _("<b>Spiral</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle"),
-                                rads.c_str(), arg * 180/M_PI + 360*spiral->revo,
-                                mod_freehand_angle_snapping->get_label().c_str());
+    this->message_context->setF(
+        Inkscape::IMMEDIATE_MESSAGE, _("<b>Spiral</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle"),
+        rads.c_str(), arg * 180 / M_PI + 360 * spiral->revo, mod_freehand_angle_snapping->get_label().c_str());
 }
 
 void SpiralTool::finishItem() {
     this->message_context->clear();
 
     if (spiral) {
-    	if (this->spiral->rad == 0) {
-    		this->cancel(); // Don't allow the creating of zero sized spiral, for example when the start and and point snap to the snap grid point
-    		return;
-    	}
+        if (this->spiral->rad == 0) {
+            this->cancel(); // Don't allow the creating of zero sized spiral, for example when the start and and point
+                            // snap to the snap grid point
+            return;
+        }
 
         // Set the *transform* center, so select tool rotations work from the spiral's
         // center instead of the bbox center.
@@ -322,7 +313,7 @@ void SpiralTool::finishItem() {
         spiral->set_shape();
         spiral->updateRepr(SP_OBJECT_WRITE_EXT);
         // compensate stroke scaling couldn't be done in doWriteTransform
-        double const expansion = spiral->transform.descrim();
+        const double expansion = spiral->transform.descrim();
         spiral->doWriteTransform(spiral->transform, nullptr, true);
         spiral->adjust_stroke_width_recursive(expansion);
         // update while creating inside a LPE group

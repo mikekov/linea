@@ -7,37 +7,40 @@
 namespace Inkscape::FrameCheck {
 
 /// RAII object that logs a timing event for the duration of its lifetime.
-struct Event
-{
+struct Event {
     gint64 start;
-    char const *name;
+    const char* name;
     int subtype;
 
-    Event() : start(-1) {}
+    Event()
+        : start(-1) {}
 
-    Event(char const *name, int subtype = 0) : start(g_get_monotonic_time()), name(name), subtype(subtype) {}
+    Event(const char* name, int subtype = 0)
+        : start(g_get_monotonic_time())
+        , name(name)
+        , subtype(subtype) {}
 
-    Event(Event &&p) { movefrom(p); }
+    Event(Event&& p) { movefrom(p); }
 
     ~Event() { finish(); }
 
-    Event &operator=(Event &&p)
-    {
+    Event& operator = (Event&& p) {
         finish();
         movefrom(p);
         return *this;
     }
 
 private:
-    void movefrom(Event &p)
-    {
+    void movefrom(Event& p) {
         start = p.start;
         name = p.name;
         subtype = p.subtype;
         p.start = -1;
     }
 
-    void finish() { if (start != -1) write(); }
+    void finish() {
+        if (start != -1) write();
+    }
 
     void write();
 };

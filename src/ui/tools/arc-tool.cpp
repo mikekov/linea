@@ -39,24 +39,21 @@ using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-ArcTool::ArcTool(SPDesktop *desktop)
-    : ToolBase(desktop, "/tools/shapes/arc", "arc.svg")
-{
-    Inkscape::Selection *selection = desktop->getSelection();
+ArcTool::ArcTool(SPDesktop* desktop)
+    : ToolBase(desktop, "/tools/shapes/arc", "arc.svg") {
+    Inkscape::Selection* selection = desktop->getSelection();
 
     this->shape_editor = new ShapeEditor(desktop);
 
-    SPItem *item = desktop->getSelection()->singleItem();
+    SPItem* item = desktop->getSelection()->singleItem();
     if (item) {
         this->shape_editor->set_item(item);
     }
 
     this->sel_changed_connection.disconnect();
-    this->sel_changed_connection = selection->connectChanged(
-        sigc::mem_fun(*this, &ArcTool::selection_changed)
-    );
+    this->sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &ArcTool::selection_changed));
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
     }
@@ -66,8 +63,7 @@ ArcTool::ArcTool(SPDesktop *desktop)
     }
 }
 
-ArcTool::~ArcTool()
-{
+ArcTool::~ArcTool() {
     ungrabCanvasEvents();
     this->finishItem();
     this->sel_changed_connection.disconnect();
@@ -94,23 +90,21 @@ void ArcTool::selection_changed(Inkscape::Selection* selection) {
     this->shape_editor->set_item(selection->singleItem());
 }
 
-bool ArcTool::item_handler(SPItem *item, CanvasEvent const &event)
-{
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+bool ArcTool::item_handler(SPItem* item, const CanvasEvent& event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 setup_for_drag_start(event);
             }
             // motion and release are always on root (why?)
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ToolBase::item_handler(item, event);
 }
 
-bool ArcTool::root_handler(CanvasEvent const &event)
-{
+bool ArcTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
     auto prefs = Preferences::get();
 
@@ -118,8 +112,9 @@ bool ArcTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 dragging = true;
 
@@ -127,7 +122,7 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                 center = _desktop->w2d(event.pos);
 
                 // Snap center.
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
                 m.freeSnapReturnByRef(center, SNAPSOURCE_NODE_HANDLE);
 
@@ -137,28 +132,28 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                 m.unSetup();
             }
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (dragging && (event.modifiers & INK_BUTTON1_MASK)) {
                 if (!checkDragMoved(event.pos)) {
                     return;
                 }
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 drag(motion_dt, event.modifiers);
 
                 gobble_motion_events(INK_BUTTON1_MASK);
 
                 ret = true;
             } else if (!sp_event_context_knot_mouseover()) {
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             xyp = {};
             if (dragging && event.button == 1) {
                 dragging = false;
@@ -185,7 +180,7 @@ bool ArcTool::root_handler(CanvasEvent const &event)
             }
             ungrabCanvasEvents();
         },
-        [&] (KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Alt_L:
                 case INK_KEY_Alt_R:
@@ -193,13 +188,14 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                 case INK_KEY_Control_R:
                 case INK_KEY_Shift_L:
                 case INK_KEY_Shift_R:
-                case INK_KEY_Meta_L:  // Meta is when you press Shift+Alt (at least on my machine)
+                case INK_KEY_Meta_L: // Meta is when you press Shift+Alt (at least on my machine)
                 case INK_KEY_Meta_R:
                     if (!dragging) {
-                        sp_event_show_modifier_tip(defaultMessageContext(), event,
-                                                   _("<b>Ctrl</b>: make circle or integer-ratio ellipse, snap arc/segment angle"),
-                                                   _("<b>Shift</b>: draw around the starting point"),
-                                                   _("<b>Alt</b>: snap ellipse to mouse pointer"));
+                        sp_event_show_modifier_tip(
+                            defaultMessageContext(), event,
+                            _("<b>Ctrl</b>: make circle or integer-ratio ellipse, snap arc/segment angle"),
+                            _("<b>Shift</b>: draw around the starting point"),
+                            _("<b>Alt</b>: snap ellipse to mouse pointer"));
                     }
                     break;
 
@@ -237,7 +233,7 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             switch (event.keyval) {
                 case INK_KEY_Alt_L:
                 case INK_KEY_Alt_R:
@@ -245,7 +241,7 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                 case INK_KEY_Control_R:
                 case INK_KEY_Shift_L:
                 case INK_KEY_Shift_R:
-                case INK_KEY_Meta_L:  // Meta is when you press Shift+Alt
+                case INK_KEY_Meta_L: // Meta is when you press Shift+Alt
                 case INK_KEY_Meta_R:
                     defaultMessageContext()->clear();
                     break;
@@ -254,22 +250,20 @@ bool ArcTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-void ArcTool::drag(Geom::Point const &pt, unsigned state)
-{
+void ArcTool::drag(const Geom::Point& pt, unsigned state) {
     if (!this->arc) {
         if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return;
         }
 
         // Create object
-        Inkscape::XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("sodipodi:type", "arc");
 
         // Set style
@@ -291,37 +285,36 @@ void ArcTool::drag(Geom::Point const &pt, unsigned state)
 
     Geom::Point dir = r.dimensions() / 2;
 
-
     if (circle_edge) {
         /* With Alt let the ellipse pass through the mouse pointer */
         Geom::Point c = r.midpoint();
 
         if (!confine) {
             if (fabs(dir[Geom::X]) > 1E-6 && fabs(dir[Geom::Y]) > 1E-6) {
-                Geom::Affine const i2d ( (this->arc)->i2dt_affine() );
+                const Geom::Affine i2d((this->arc)->i2dt_affine());
                 Geom::Point new_dir = pt * i2d - c;
                 new_dir[Geom::X] *= dir[Geom::Y] / dir[Geom::X];
                 double lambda = new_dir.length() / dir[Geom::Y];
-                r = Geom::Rect (c - lambda*dir, c + lambda*dir);
+                r = Geom::Rect(c - lambda * dir, c + lambda * dir);
             }
         } else {
-            /* with Alt+Ctrl we generate a perfect circle, shift decides if initial click is centre or end of diameter */
+            /* with Alt+Ctrl we generate a perfect circle, shift decides if initial click is centre or end of diameter
+             */
             if (off_center) {
                 r = Geom::Rect((2 * center) - pt, pt);
             } else {
                 r = Geom::Rect(center, pt);
             }
-            dir = r.dimensions()/2;
+            dir = r.dimensions() / 2;
             c = r.midpoint();
             double l = dir.length();
-            Geom::Point d (l, l);
-            r = Geom::Rect (c - d, c + d);
+            Geom::Point d(l, l);
+            r = Geom::Rect(c - d, c + d);
         }
     }
 
-    this->arc->position_set(
-        r.midpoint()[Geom::X], r.midpoint()[Geom::Y],
-        r.dimensions()[Geom::X] / 2, r.dimensions()[Geom::Y] / 2);
+    this->arc->position_set(r.midpoint()[Geom::X], r.midpoint()[Geom::Y], r.dimensions()[Geom::X] / 2,
+                            r.dimensions()[Geom::Y] / 2);
 
     double rdimx = r.dimensions()[Geom::X];
     double rdimy = r.dimensions()[Geom::Y];
@@ -335,12 +328,12 @@ void ArcTool::drag(Geom::Point const &pt, unsigned state)
         int ratio_x, ratio_y;
         bool is_golden_ratio = false;
 
-        if (fabs (rdimx) > fabs (rdimy)) {
+        if (fabs(rdimx) > fabs(rdimy)) {
             if (fabs(rdimx / rdimy - goldenratio) < 1e-6) {
                 is_golden_ratio = true;
             }
 
-            ratio_x = (int) rint (rdimx / rdimy);
+            ratio_x = (int)rint(rdimx / rdimy);
             ratio_y = 1;
         } else {
             if (fabs(rdimy / rdimx - goldenratio) < 1e-6) {
@@ -348,36 +341,42 @@ void ArcTool::drag(Geom::Point const &pt, unsigned state)
             }
 
             ratio_x = 1;
-            ratio_y = (int) rint (rdimy / rdimx);
+            ratio_y = (int)rint(rdimy / rdimx);
         }
 
         if (!is_golden_ratio) {
             this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-                    _("<b>Ellipse</b>: %s &#215; %s (constrained to ratio %d:%d); with <b>Shift</b> to draw around the starting point"),
-                    xs.c_str(), ys.c_str(), ratio_x, ratio_y);
+                                        _("<b>Ellipse</b>: %s &#215; %s (constrained to ratio %d:%d); with "
+                                          "<b>Shift</b> to draw around the starting point"),
+                                        xs.c_str(), ys.c_str(), ratio_x, ratio_y);
         } else {
             if (ratio_y == 1) {
                 this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-                        _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1.618 : 1); with <b>Shift</b> to draw around the starting point"),
-                        xs.c_str(), ys.c_str());
+                                            _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1.618 : 1); "
+                                              "with <b>Shift</b> to draw around the starting point"),
+                                            xs.c_str(), ys.c_str());
             } else {
                 this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-                        _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1 : 1.618); with <b>Shift</b> to draw around the starting point"),
-                        xs.c_str(), ys.c_str());
+                                            _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1 : 1.618); "
+                                              "with <b>Shift</b> to draw around the starting point"),
+                                            xs.c_str(), ys.c_str());
             }
         }
     } else {
-        this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE, _("<b>Ellipse</b>: %s &#215; %s; with <b>Ctrl</b> to make circle, integer-ratio, or golden-ratio ellipse; with <b>Shift</b> to draw around the starting point"), xs.c_str(), ys.c_str());
+        this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+                                    _("<b>Ellipse</b>: %s &#215; %s; with <b>Ctrl</b> to make circle, integer-ratio, "
+                                      "or golden-ratio ellipse; with <b>Shift</b> to draw around the starting point"),
+                                    xs.c_str(), ys.c_str());
     }
 }
 
-void ArcTool::finishItem()
-{
+void ArcTool::finishItem() {
     message_context->clear();
 
     if (arc) {
         if (this->arc->rx.computed == 0 || this->arc->ry.computed == 0) {
-            this->cancel(); // Don't allow the creating of zero sized arc, for example when the start and and point snap to the snap grid point
+            this->cancel(); // Don't allow the creating of zero sized arc, for example when the start and and point snap
+                            // to the snap grid point
             return;
         }
 
@@ -393,8 +392,7 @@ void ArcTool::finishItem()
     }
 }
 
-void ArcTool::cancel()
-{
+void ArcTool::cancel() {
     _desktop->getSelection()->clear();
     ungrabCanvasEvents();
 

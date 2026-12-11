@@ -5,14 +5,15 @@
  */
 
 #include "overlay-layout.h"
-#include "toolbar.h"
+
 #include <algorithm>
+
+#include "toolbar.h"
 
 namespace Linea::UI {
 
 OverlayLayout::OverlayLayout(QWidget* parent)
-    : QLayout(parent)
-{ }
+    : QLayout(parent) {}
 
 OverlayLayout::~OverlayLayout() {
     qDeleteAll(_items);
@@ -107,8 +108,7 @@ QRect OverlayLayout::calculatePanelGeometry(const PanelInfo& panel, QRect& rect)
         } else {
             geom = QRect(QPoint(0, 0), panel.size);
         }
-    }
-    else {
+    } else {
         // fixed (given) height panel
         geom = QRect(QPoint(0, 0), QSize(panelWidth(), panelHeight()));
 
@@ -116,21 +116,18 @@ QRect OverlayLayout::calculatePanelGeometry(const PanelInfo& panel, QRect& rect)
             geom.moveRight(rect.right() - margins.right);
             geom.moveTop(rect.top() + margins.top);
             rect.adjust(0, 0, -(geom.width() + margins.right), 0);
-        }
-        else if (panel.position == Position::Left) {
+        } else if (panel.position == Position::Left) {
             geom.moveLeft(rect.left() + margins.left);
             geom.moveTop(rect.top() + margins.top);
             rect.adjust(margins.left + geom.width(), 0, 0, 0);
-        }
-        else if (panel.position == Position::Top) {
+        } else if (panel.position == Position::Top) {
             // A full-width strip anchored to the top of the remaining area: processed after side panels
             // have consumed space, it spans only the gap between them and pushes the area's top edge down.
             geom.setWidth(rect.width() - margins.left - margins.right);
             geom.moveLeft(rect.left() + margins.left);
             geom.moveTop(rect.top() + margins.top);
             rect.adjust(0, geom.height() + margins.top, 0, 0);
-        }
-        else if (panel.position == Position::Center) {
+        } else if (panel.position == Position::Center) {
             int y = rect.top() + margins.top;
             int w = panel.widget ? std::max(panel.widget->sizeHint().width(), panel.size.width()) : panel.size.width();
             w = std::clamp(w, 0, rect.width());
@@ -165,7 +162,7 @@ QRect OverlayLayout::calculatePanelGeometry(const PanelInfo& panel, QRect& rect)
 
 void OverlayLayout::setGeometry(const QRect& rect) {
     if (rect.isEmpty()) return;
-    
+
     QLayout::setGeometry(rect);
     auto docked = rect;
     auto area = rect;
@@ -215,7 +212,8 @@ void OverlayLayout::setGeometry(const QRect& rect) {
     }
 
     for (auto& panel : _panels) {
-        if (panel.widget && panel.mode == Mode::Docked && panel.position == Position::Center && panel.widget->isVisible()) {
+        if (panel.widget && panel.mode == Mode::Docked && panel.position == Position::Center &&
+            panel.widget->isVisible()) {
             QRect geom = calculatePanelGeometry(panel, center);
             panel.widget->setGeometry(geom);
         }
@@ -236,7 +234,8 @@ QSize OverlayLayout::minimumSize() const {
     return QSize(400, 300);
 }
 
-void OverlayLayout::setPanelPosition(QWidget* panel, Position pos, const QSize& size, bool scaleHeight, const PanelMargins& margins) {
+void OverlayLayout::setPanelPosition(QWidget* panel, Position pos, const QSize& size, bool scaleHeight,
+                                     const PanelMargins& margins) {
     panel->resize(size); // establish initial size as requested
     PanelInfo info{panel, pos, size, margins, scaleHeight};
     _panels.append(info);

@@ -20,10 +20,9 @@
 
 namespace Inkscape::UI::Tools {
 
-ZoomTool::ZoomTool(SPDesktop *desktop)
+ZoomTool::ZoomTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/zoom", "zoom-in.svg")
-    , mod_canvas_zoom_invert(Modifiers::Modifier::get(Modifiers::Type::CANVAS_ZOOM_INVERT))
-{
+    , mod_canvas_zoom_invert(Modifiers::Modifier::get(Modifiers::Type::CANVAS_ZOOM_INVERT)) {
     auto prefs = Preferences::get();
 
     if (prefs->getBool("/tools/zoom/selcue")) {
@@ -35,28 +34,27 @@ ZoomTool::ZoomTool(SPDesktop *desktop)
     }
 }
 
-ZoomTool::~ZoomTool()
-{
+ZoomTool::~ZoomTool() {
     enableGrDrag(false);
     ungrabCanvasEvents();
 }
 
-bool ZoomTool::root_handler(CanvasEvent const &event)
-{
+bool ZoomTool::root_handler(const CanvasEvent& event) {
     auto prefs = Preferences::get();
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
-    double const zoom_inc = prefs->getDoubleLimited("/options/zoomincrement/value", M_SQRT2, 1.01, 10);
+    const double zoom_inc = prefs->getDoubleLimited("/options/zoomincrement/value", M_SQRT2, 1.01, 10);
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press != 1) {
                 return;
             }
 
-            auto const button_w = event.pos;
-            auto const button_dt = _desktop->w2d(button_w);
+            const auto button_w = event.pos;
+            const auto button_dt = _desktop->w2d(button_w);
 
             if (event.button == 1) {
                 saveDragOrigin(event.pos);
@@ -65,20 +63,17 @@ bool ZoomTool::root_handler(CanvasEvent const &event)
                 escaped = false;
                 ret = true;
             } else if (event.button == 3) {
-                auto const invert = mod_canvas_zoom_invert->active(event.modifiers);
-                double const zoom_rel = invert ? zoom_inc : 1 / zoom_inc;
+                const auto invert = mod_canvas_zoom_invert->active(event.modifiers);
+                const double zoom_rel = invert ? zoom_inc : 1 / zoom_inc;
                 _desktop->zoom_relative(button_dt, zoom_rel);
                 ret = true;
             }
 
-            grabCanvasEvents(EventType::KEY_PRESS      |
-                             EventType::KEY_RELEASE    |
-                             EventType::BUTTON_PRESS   |
-                             EventType::BUTTON_RELEASE |
-                             EventType::MOTION);
+            grabCanvasEvents(EventType::KEY_PRESS | EventType::KEY_RELEASE | EventType::BUTTON_PRESS |
+                             EventType::BUTTON_RELEASE | EventType::MOTION);
         },
 
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (!(event.modifiers & INK_BUTTON1_MASK)) {
                 return;
             }
@@ -87,24 +82,24 @@ bool ZoomTool::root_handler(CanvasEvent const &event)
                 return;
             }
 
-            auto const motion_dt = _desktop->w2d(event.pos);
+            const auto motion_dt = _desktop->w2d(event.pos);
             Rubberband::get(_desktop)->move(motion_dt);
             gobble_motion_events(INK_BUTTON1_MASK);
 
             ret = true;
         },
 
-        [&] (ButtonReleaseEvent const &event) {
-            auto const button_dt = _desktop->w2d(event.pos);
+        [&](const ButtonReleaseEvent& event) {
+            const auto button_dt = _desktop->w2d(event.pos);
 
             if (event.button == 1) {
-                auto const b = Rubberband::get(_desktop)->getRectangle();
-                auto const invert = mod_canvas_zoom_invert->active(event.modifiers);
+                const auto b = Rubberband::get(_desktop)->getRectangle();
+                const auto invert = mod_canvas_zoom_invert->active(event.modifiers);
 
                 if (b && !within_tolerance && !invert) {
                     _desktop->set_display_area(*b, 10);
                 } else if (!escaped) {
-                    double const zoom_rel = invert ? 1 / zoom_inc : zoom_inc;
+                    const double zoom_rel = invert ? 1 / zoom_inc : zoom_inc;
                     _desktop->zoom_relative(button_dt, zoom_rel);
                 }
 
@@ -119,7 +114,7 @@ bool ZoomTool::root_handler(CanvasEvent const &event)
             escaped = false;
         },
 
-        [&] (KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Escape:
                     xyp = {};
@@ -127,8 +122,7 @@ bool ZoomTool::root_handler(CanvasEvent const &event)
                     if (!Rubberband::get(_desktop)->isStarted()) {
                         // DANGER: this operation may switch tool and delete *this instance from under us!
                         SelectionHelper::selectNone(_desktop);
-                    }
-                    else {
+                    } else {
                         Rubberband::get(_desktop)->stop();
                     }
                     ret = true;
@@ -160,19 +154,18 @@ bool ZoomTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             switch (get_latin_keyval(event)) {
-            	case INK_KEY_Shift_L:
-            	case INK_KEY_Shift_R:
+                case INK_KEY_Shift_L:
+                case INK_KEY_Shift_R:
                     set_cursor("zoom-in.svg");
                     break;
-            	default:
+                default:
                     break;
             }
         },
 
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }

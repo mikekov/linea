@@ -12,15 +12,16 @@
 #ifndef INKSCAPE_UI_TOOL_MODIFIER_TRACKER_H
 #define INKSCAPE_UI_TOOL_MODIFIER_TRACKER_H
 
-namespace Inkscape { struct CanvasEvent; }
+namespace Inkscape {
+struct CanvasEvent;
+}
 namespace Inkscape::UI {
 
-class ModifierTracker
-{
+class ModifierTracker {
 public:
     ModifierTracker() = default;
 
-    void event(CanvasEvent const &event);
+    void event(const CanvasEvent& event);
 
     bool leftShift() const { return _left_shift; }
     bool rightShift() const { return _right_shift; }

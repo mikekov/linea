@@ -11,11 +11,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cairomm/pattern.h>
-#include <2geom/point.h>
-#include <2geom/path.h>
-#include <2geom/rect.h>
 #include <vector>
+#include <cairomm/pattern.h>
+#include <2geom/path.h>
+#include <2geom/point.h>
+#include <2geom/rect.h>
+
 #include "display/control/canvas-item-enums.h"
 #include "display/control/canvas-item-ptr.h"
 
@@ -31,22 +32,13 @@ class CanvasItemRect;
 /**
  * Rubberbanding selector.
  */
-class Rubberband
-{
+class Rubberband {
 public:
-    enum class Mode {
-        RECT,
-        TOUCHPATH,
-        TOUCHRECT
-    };
-    enum class Operation {
-        ADD,
-        INVERT,
-        REMOVE
-    };
+    enum class Mode { RECT, TOUCHPATH, TOUCHRECT };
+    enum class Operation { ADD, INVERT, REMOVE };
 
-    void start(SPDesktop *desktop, Geom::Point const &p, bool tolerance = false);
-    void move(Geom::Point const &p);
+    void start(SPDesktop* desktop, const Geom::Point& p, bool tolerance = false);
+    void move(const Geom::Point& p);
     Geom::OptRect getRectangle() const;
     void stop();
     bool isStarted() const { return _started; }
@@ -64,15 +56,19 @@ public:
 
     void setMode(Rubberband::Mode mode) { _mode = mode; };
     void setOperation(Rubberband::Operation operation) { _operation = operation; };
-    void setHandle(CanvasItemCtrlType handle) { _handle = handle; _invert_handle = _get_invert_handle(handle); _deselect_handle = _get_deselect_handle(handle); };
+    void setHandle(CanvasItemCtrlType handle) {
+        _handle = handle;
+        _invert_handle = _get_invert_handle(handle);
+        _deselect_handle = _get_deselect_handle(handle);
+    };
 
-    static Rubberband* get(SPDesktop *desktop);
+    static Rubberband* get(SPDesktop* desktop);
 
 private:
-    Rubberband(SPDesktop *desktop);
+    Rubberband(SPDesktop* desktop);
     static Rubberband* _instance;
-    
-    SPDesktop *_desktop;
+
+    SPDesktop* _desktop;
     Geom::Point _start;
     Geom::Point _end;
     Geom::Path _path;
@@ -95,7 +91,9 @@ private:
 
     CanvasItemCtrlType _get_invert_handle(CanvasItemCtrlType handle) {
         // use default invert mechanism unless it's a freehand path
-        return handle == CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_SELECT ? CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_INVERT : CanvasItemCtrlType::RUBBERBAND_INVERT;
+        return handle == CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_SELECT
+                   ? CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_INVERT
+                   : CanvasItemCtrlType::RUBBERBAND_INVERT;
     }
 
     void delete_canvas_items();

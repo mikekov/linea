@@ -19,20 +19,21 @@
 
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class GradientTool : public ToolBase
-{
+class GradientTool : public ToolBase {
 public:
-    GradientTool(SPDesktop *desktop);
+    GradientTool(SPDesktop* desktop);
     ~GradientTool() override;
 
     void add_stops_between_selected_stops();
 
 protected:
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     Geom::Point mousepoint_doc; // stores mousepoint when over_line in doc coords
@@ -42,20 +43,20 @@ private:
     sigc::scoped_connection selcon;
     sigc::scoped_connection subselcon;
 
-    Modifiers::Modifier *mod_freehand_angle_snapping;
-    Modifiers::Modifier *mod_gradient_create;
-    Modifiers::Modifier *mod_node_insert;
-    Modifiers::Modifier *mod_select_add_to;
-    Modifiers::Modifier *mod_select_force_drag;
+    Modifiers::Modifier* mod_freehand_angle_snapping;
+    Modifiers::Modifier* mod_gradient_create;
+    Modifiers::Modifier* mod_node_insert;
+    Modifiers::Modifier* mod_select_add_to;
+    Modifiers::Modifier* mod_select_force_drag;
 
     void select_next();
     void select_prev();
 
     void selection_changed();
     void simplify(double tolerance);
-    void add_stop_near_point(SPItem *item, Geom::Point const &mouse_p);
-    void drag(Geom::Point const &pt, uint32_t etime);
-    SPItem *is_over_curve(Geom::Point const &event_p);
+    void add_stop_near_point(SPItem* item, const Geom::Point& mouse_p);
+    void drag(const Geom::Point& pt, uint32_t etime);
+    SPItem* is_over_curve(const Geom::Point& event_p);
 };
 
 } // namespace Inkscape::UI::Tools

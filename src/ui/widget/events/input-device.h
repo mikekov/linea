@@ -10,16 +10,7 @@ namespace Inkscape {
  * The type of input device that sourced an event, mirroring
  * Gdk::InputSource.  Used for tablet-tool switching logic.
  */
-enum class InputSource {
-    MOUSE,
-    PEN,
-    ERASER,
-    TOUCHPAD,
-    TRACKPOINT,
-    TABLET_PAD,
-    TOUCHSCREEN,
-    UNKNOWN
-};
+enum class InputSource { MOUSE, PEN, ERASER, TOUCHPAD, TRACKPOINT, TABLET_PAD, TOUCHSCREEN, UNKNOWN };
 
 /**
  * Toolkit-agnostic descriptor of the device that sourced an event.

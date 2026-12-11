@@ -3,28 +3,33 @@
 #ifndef INKSCAPE_UI_WIDGET_OPTGLAREA_H
 #define INKSCAPE_UI_WIDGET_OPTGLAREA_H
 
-#include <cairomm/refptr.h>
-#include <cairomm/surface.h>
+// clang-format off
 #include <epoxy/gl.h>
+// clang-format on
 
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QWidget>
+#include <cairomm/refptr.h>
+#include <cairomm/surface.h>
 
 class QHideEvent;
 class QResizeEvent;
 class QShowEvent;
 
-namespace Cairo { class Context; }
-// namespace Gdk { class GLContext; }
+namespace Cairo {
+class Context;
+}
 
 namespace Inkscape::UI::Widget {
 
 /**
- * A widget that can dynamically switch between a Gtk::DrawingArea and a Gtk::GLArea.
+ * A widget that can dynamically switch between a QWidget and a QOpenGLWindow.
  * Based on the source code for both widgets.
  */
-class OptGLArea : public QWidget, protected QOpenGLFunctions {
+class OptGLArea
+    : public QWidget
+    , protected QOpenGLFunctions {
 public:
     OptGLArea();
     ~OptGLArea() override;

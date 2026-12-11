@@ -15,8 +15,8 @@
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QResizeEvent>
-#include <QScrollBar>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSizePolicy>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -93,8 +93,7 @@ SPLPEItem* remove_lpeffect(SPObject* object, int index) {
             lpe_item->setCurrentPathEffect(lpe);
             auto result = lpe_item->removeCurrentPathEffect(false);
             if (doc) {
-                DocumentUndo::done(doc, RC_("Undo", "Removed live path effect"),
-                                   INKSCAPE_ICON("dialog-path-effects"));
+                DocumentUndo::done(doc, RC_("Undo", "Removed live path effect"), INKSCAPE_ICON("dialog-path-effects"));
             }
             return result;
         }
@@ -160,9 +159,8 @@ void LpeWidget::setObject(SPObject* object) {
     if (object != _object) {
         std::erase_if(_panelStates, [](const auto& state) { return !state.object; });
         auto findState = [this](SPObject* target) {
-            return std::find_if(_panelStates.begin(), _panelStates.end(), [target](const auto& state) {
-                return state.object.get() == target;
-            });
+            return std::find_if(_panelStates.begin(), _panelStates.end(),
+                                [target](const auto& state) { return state.object.get() == target; });
         };
         if (_object) {
             auto state = findState(_object);
@@ -228,9 +226,8 @@ void LpeWidget::bind(Linea::Props::Binder& binder) {
 
     // LPE list changes (e.g. applied/removed/undo/redo) are tracked via the
     // lpe_count field — fires when the path-effect list size changes.
-    binder.bindField(Linea::Props::Field::lpe_count, [this](const Linea::Props::SelectionState&) {
-        refreshAppliedLpes();
-    });
+    binder.bindField(Linea::Props::Field::lpe_count,
+                     [this](const Linea::Props::SelectionState&) { refreshAppliedLpes(); });
 
     // Visible only for a single selection of LPE-capable items (shapes, paths,
     // groups — i.e. SPLPEItem subclasses, not images or text).
@@ -340,9 +337,7 @@ void LpeWidget::refreshAppliedLpes() {
         flattenBtn->setIcon(QIcon(":/icons/flatten"));
         flattenBtn->setFixedSize(defaultButtonSize);
 
-        connect(flattenBtn, &QToolButton::clicked, this, [this, index]() {
-            flattenLpe(index);
-        });
+        connect(flattenBtn, &QToolButton::clicked, this, [this, index]() { flattenLpe(index); });
 
         rowLayout->addWidget(flattenBtn);
 
@@ -353,9 +348,7 @@ void LpeWidget::refreshAppliedLpes() {
         visBtn->setIcon(QIcon(visible ? ":/icons/object-visible" : ":/icons/object-hidden"));
         visBtn->setFixedSize(defaultButtonSize);
 
-        connect(visBtn, &QToolButton::clicked, this, [this, index]() {
-            toggleLpeVisibility(index);
-        });
+        connect(visBtn, &QToolButton::clicked, this, [this, index]() { toggleLpeVisibility(index); });
 
         rowLayout->addWidget(visBtn);
 
@@ -365,9 +358,7 @@ void LpeWidget::refreshAppliedLpes() {
         removeBtn->setIcon(QIcon(":/icons/minus"));
         removeBtn->setFixedSize(defaultButtonSize);
 
-        connect(removeBtn, &QToolButton::clicked, this, [this, index]() {
-            removeLpe(index);
-        });
+        connect(removeBtn, &QToolButton::clicked, this, [this, index]() { removeLpe(index); });
 
         rowLayout->addWidget(removeBtn);
 
@@ -511,8 +502,7 @@ void LpeWidget::flattenLpe(int index) {
     if (selection && selection->isEmpty()) {
         selection->add(lpe_item);
     }
-    DocumentUndo::done(_object->document, RC_("Undo", "Flatten path effect(s)"),
-                       INKSCAPE_ICON("dialog-path-effects"));
+    DocumentUndo::done(_object->document, RC_("Undo", "Flatten path effect(s)"), INKSCAPE_ICON("dialog-path-effects"));
     refreshAppliedLpes();
 }
 
@@ -528,8 +518,7 @@ void LpeWidget::toggleLpeVisibility(int index) {
     repr->setAttribute("is_visible", visible ? "true" : "false");
     effect->doOnVisibilityToggled(lpe_item);
     DocumentUndo::done(_object->document,
-                       visible ? RC_("Undo", "Activate path effect")
-                               : RC_("Undo", "Deactivate path effect"),
+                       visible ? RC_("Undo", "Activate path effect") : RC_("Undo", "Deactivate path effect"),
                        INKSCAPE_ICON("dialog-path-effects"));
     refreshAppliedLpes();
 }

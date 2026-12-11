@@ -12,17 +12,16 @@
 
 #include "pages-tool.h"
 
-#include "document-undo.h"
-#include "pure-transform.h"
-#include "selection.h"
-
 #include "display/control/canvas-item-bpath.h"
 #include "display/control/canvas-item-group.h"
 #include "display/control/canvas-item-rect.h"
 #include "display/control/snap-indicator.h"
+#include "document-undo.h"
 #include "object/sp-page.h"
 #include "object/sp-root.h"
 #include "path/path-outline.h"
+#include "pure-transform.h"
+#include "selection.h"
 #include "ui/icon-names.h"
 #include "ui/knot/knot.h"
 #include "ui/modifiers.h"
@@ -32,20 +31,21 @@
 using Inkscape::Modifiers::Modifier;
 
 template <typename Tv, typename Tk>
-static auto INDEX_OF(Tv const &v, Tk const &k) { return std::distance(v.begin(), std::find(v.begin(), v.end(), k)); }
+static auto INDEX_OF(const Tv& v, const Tk& k) {
+    return std::distance(v.begin(), std::find(v.begin(), v.end(), k));
+}
 
 namespace Inkscape::UI::Tools {
 
-PagesTool::PagesTool(SPDesktop *desktop)
+PagesTool::PagesTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/pages", "select.svg")
     , mod_move_no_snapping(Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING))
-    , mod_trans_confine(Modifiers::Modifier::get(Modifiers::Type::TRANS_CONFINE))
-{
+    , mod_trans_confine(Modifiers::Modifier::get(Modifiers::Type::TRANS_CONFINE)) {
     // Save selection state and clear selection before using the tool
     _selection_state = std::make_unique<Inkscape::SelectionState>(desktop->getSelection()->getState());
     desktop->getSelection()->clear();
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     drag_tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     auto& widget = *desktop->getCanvas();
@@ -60,7 +60,8 @@ PagesTool::PagesTool(SPDesktop *desktop)
             knot->ungrabbed_signal.connect(sigc::mem_fun(*this, &PagesTool::resizeKnotFinished));
             resize_knots.push_back(knot);
 
-            auto m_knot = new SPKnot(desktop, _("Set page margin"), Inkscape::CANVAS_ITEM_CTRL_TYPE_MARGIN, "PageTool:Margin");
+            auto m_knot =
+                new SPKnot(desktop, _("Set page margin"), Inkscape::CANVAS_ITEM_CTRL_TYPE_MARGIN, "PageTool:Margin");
             m_knot->setAnchor(SP_ANCHOR_CENTER);
             m_knot->updateCtrl();
             m_knot->hide();
@@ -68,21 +69,22 @@ PagesTool::PagesTool(SPDesktop *desktop)
             m_knot->ungrabbed_signal.connect(sigc::mem_fun(*this, &PagesTool::marginKnotFinished));
             margin_knots.push_back(m_knot);
 
-            knot->setCursor  (SP_KNOT_STATE_DRAGGING , get_cursor(widget, "page-resizing.svg"));
-            knot->setCursor  (SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "page-resize.svg"  ));
-            m_knot->setCursor(SP_KNOT_STATE_DRAGGING , get_cursor(widget, "page-resizing.svg"));
-            m_knot->setCursor(SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "page-resize.svg"  ));
+            knot->setCursor(SP_KNOT_STATE_DRAGGING, get_cursor(widget, "page-resizing.svg"));
+            knot->setCursor(SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "page-resize.svg"));
+            m_knot->setCursor(SP_KNOT_STATE_DRAGGING, get_cursor(widget, "page-resizing.svg"));
+            m_knot->setCursor(SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "page-resize.svg"));
         }
     }
 
-    offset_knot = new SPKnot(desktop, _("Root Canvas Offset"), Inkscape::CANVAS_ITEM_CTRL_TYPE_CENTER, "PageTool:RootOffset");
+    offset_knot =
+        new SPKnot(desktop, _("Root Canvas Offset"), Inkscape::CANVAS_ITEM_CTRL_TYPE_CENTER, "PageTool:RootOffset");
     offset_knot->setAnchor(SP_ANCHOR_CENTER);
     offset_knot->updateCtrl();
     offset_knot->hide();
     offset_knot->request_signal.connect(sigc::mem_fun(*this, &PagesTool::offsetKnotMoved));
     offset_knot->ungrabbed_signal.connect(sigc::mem_fun(*this, &PagesTool::offsetKnotFinished));
-    offset_knot->setCursor(SP_KNOT_STATE_DRAGGING , get_cursor(widget, "node-dragging.svg"));
-    offset_knot->setCursor(SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "node-mouseover.svg"  ));
+    offset_knot->setCursor(SP_KNOT_STATE_DRAGGING, get_cursor(widget, "node-dragging.svg"));
+    offset_knot->setCursor(SP_KNOT_STATE_MOUSEOVER, get_cursor(widget, "node-mouseover.svg"));
 
     if (!visual_box) {
         visual_box = make_canvasitem<CanvasItemRect>(desktop->getCanvasControls());
@@ -94,9 +96,8 @@ PagesTool::PagesTool(SPDesktop *desktop)
         drag_group->set_name("CanvasItemGroup:PagesDragShapes");
     }
 
-    _doc_replaced_connection = desktop->connectDocumentReplaced([this](SPDesktop *desktop, SPDocument *doc) {
-        connectDocument(desktop->getDocument());
-    });
+    _doc_replaced_connection = desktop->connectDocumentReplaced(
+        [this](SPDesktop* desktop, SPDocument* doc) { connectDocument(desktop->getDocument()); });
     connectDocument(desktop->getDocument());
 
     _zoom_connection = desktop->signal_zoom_changed.connect([desktop, this](double) {
@@ -108,9 +109,7 @@ PagesTool::PagesTool(SPDesktop *desktop)
     });
 }
 
-
-PagesTool::~PagesTool()
-{
+PagesTool::~PagesTool() {
     connectDocument(nullptr);
 
     ungrabCanvasEvents();
@@ -133,15 +132,12 @@ PagesTool::~PagesTool()
     _zoom_connection.disconnect();
 }
 
-void PagesTool::updateOfsetKnot()
-{
+void PagesTool::updateOfsetKnot() {
     if (auto doc = _desktop->getDocument()) {
         auto root = doc->getRoot();
-        auto &pm = doc->getPageManager();
+        auto& pm = doc->getPageManager();
         if (root->root_x && root->root_y && !pm.hasPages()) {
-            offset_knot->moveto(
-                Geom::Point(-root->root_x.computed, -root->root_y.computed)
-                * _desktop->doc2dt());
+            offset_knot->moveto(Geom::Point(-root->root_x.computed, -root->root_y.computed) * _desktop->doc2dt());
             offset_knot->show();
         } else {
             offset_knot->hide();
@@ -149,16 +145,14 @@ void PagesTool::updateOfsetKnot()
     }
 }
 
-void PagesTool::resizeKnotSet(Geom::Rect rect)
-{
+void PagesTool::resizeKnotSet(Geom::Rect rect) {
     for (int i = 0; i < resize_knots.size(); i++) {
         resize_knots[i]->moveto(rect.corner(i));
         resize_knots[i]->show();
     }
 }
 
-void PagesTool::marginKnotSet(Geom::Rect margin_rect)
-{
+void PagesTool::marginKnotSet(Geom::Rect margin_rect) {
     for (int i = 0; i < margin_knots.size(); i++) {
         margin_knots[i]->moveto(middleOfSide(i, margin_rect) * _desktop->doc2dt());
         margin_knots[i]->show();
@@ -168,13 +162,11 @@ void PagesTool::marginKnotSet(Geom::Rect margin_rect)
 /*
  * Get the middle of the side of the rectangle.
  */
-Geom::Point PagesTool::middleOfSide(int side, const Geom::Rect &rect)
-{
+Geom::Point PagesTool::middleOfSide(int side, const Geom::Rect& rect) {
     return Geom::middle_point(rect.corner(side), rect.corner((side + 1) % 4));
 }
 
-void PagesTool::resizeKnotMoved(SPKnot *knot, Geom::Point const &ppointer, guint state)
-{
+void PagesTool::resizeKnotMoved(SPKnot* knot, const Geom::Point& ppointer, guint state) {
     Geom::Rect rect; ///< Page rectangle in desktop coordinates.
 
     auto page = _desktop->getDocument()->getPageManager().getSelected();
@@ -205,18 +197,15 @@ void PagesTool::resizeKnotMoved(SPKnot *knot, Geom::Point const &ppointer, guint
     }
 }
 
-bool PagesTool::offsetKnotMoved(SPKnot *knot, Geom::Point *point, guint state)
-{
+bool PagesTool::offsetKnotMoved(SPKnot* knot, Geom::Point* point, guint state) {
     if (!mod_move_no_snapping->active(state)) {
-        knot->setPosition(
-            getSnappedResizePoint(*point, state, knot->position()), state);
+        knot->setPosition(getSnappedResizePoint(*point, state, knot->position()), state);
         return true;
     }
     return false;
 }
 
-void PagesTool::offsetKnotFinished(SPKnot *knot, guint state)
-{
+void PagesTool::offsetKnotFinished(SPKnot* knot, guint state) {
     auto document = _desktop->getDocument();
     auto root = document->getRoot();
     // The document's left/right are the inverse coordinates.
@@ -224,16 +213,16 @@ void PagesTool::offsetKnotFinished(SPKnot *knot, guint state)
     auto point = knot->position();
     root->getRepr()->setAttributeSvgDouble("x", -point[Geom::X]);
     root->getRepr()->setAttributeSvgDouble("y", -point[Geom::Y]);
-    Inkscape::DocumentUndo::maybeDone(document, "move-offset", RC_("Undo", "Move page offset"), INKSCAPE_ICON("tool-pages"));
+    Inkscape::DocumentUndo::maybeDone(document, "move-offset", RC_("Undo", "Move page offset"),
+                                      INKSCAPE_ICON("tool-pages"));
 }
 
 /**
  * Resize snapping allows knot and tool point snapping consistency.
  */
-Geom::Point PagesTool::getSnappedResizePoint(Geom::Point point, guint state, Geom::Point origin, SPObject *target)
-{
+Geom::Point PagesTool::getSnappedResizePoint(Geom::Point point, guint state, Geom::Point origin, SPObject* target) {
     if (!mod_move_no_snapping->active(state)) {
-        SnapManager &snap_manager = _desktop->getNamedView()->snap_manager;
+        SnapManager& snap_manager = _desktop->getNamedView()->snap_manager;
         snap_manager.setup(_desktop, true, target);
         Inkscape::SnapCandidatePoint scp(point, Inkscape::SNAPSOURCE_PAGE_CORNER);
         scp.addOrigin(origin);
@@ -244,8 +233,7 @@ Geom::Point PagesTool::getSnappedResizePoint(Geom::Point point, guint state, Geo
     return point;
 }
 
-void PagesTool::resizeKnotFinished(SPKnot *knot, guint state)
-{
+void PagesTool::resizeKnotFinished(SPKnot* knot, guint state) {
     auto document = _desktop->getDocument();
     auto page = document->getPageManager().getSelected();
     if (on_screen_rect) {
@@ -257,10 +245,9 @@ void PagesTool::resizeKnotFinished(SPKnot *knot, guint state)
     mouse_is_pressed = false;
 }
 
-bool PagesTool::marginKnotMoved(SPKnot *knot, Geom::Point *ppointer, guint state)
-{
+bool PagesTool::marginKnotMoved(SPKnot* knot, Geom::Point* ppointer, guint state) {
     auto document = _desktop->getDocument();
-    auto &pm = document->getPageManager();
+    auto& pm = document->getPageManager();
 
     // Editing margins creates a page for the margin to be stored in.
     pm.enablePages();
@@ -285,25 +272,25 @@ bool PagesTool::marginKnotMoved(SPKnot *knot, Geom::Point *ppointer, guint state
         page->setMarginSide(side, value / scale, confine);
         knot->setPosition(middleOfSide(side, page->getDocumentMargin()) * document->doc2dt(), state);
 
-        Inkscape::DocumentUndo::maybeDone(document, "page-margin", RC_("Undo", "Adjust page margin"), INKSCAPE_ICON("tool-pages"));
+        Inkscape::DocumentUndo::maybeDone(document, "page-margin", RC_("Undo", "Adjust page margin"),
+                                          INKSCAPE_ICON("tool-pages"));
     } else {
         g_warning("Can't add margin, pages not enabled correctly!");
     }
     return true;
 }
 
-void PagesTool::marginKnotFinished(SPKnot *knot, guint state)
-{
+void PagesTool::marginKnotFinished(SPKnot* knot, guint state) {
     // Margins are updated in real time.
 }
 
-bool PagesTool::root_handler(CanvasEvent const &event)
-{
+bool PagesTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
-    auto &page_manager = _desktop->getDocument()->getPageManager();
+    auto& page_manager = _desktop->getDocument()->getPageManager();
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 mouse_is_pressed = true;
                 drag_origin_w = event.pos;
@@ -324,7 +311,7 @@ bool PagesTool::root_handler(CanvasEvent const &event)
                 ret = true;
             }
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             auto point_w = event.pos;
             auto point_dt = _desktop->w2d(point_w);
             bool snap = !mod_move_no_snapping->active(event.modifiers);
@@ -373,7 +360,7 @@ bool PagesTool::root_handler(CanvasEvent const &event)
                 drag_origin_dt = point_dt;
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button != 1) {
                 return;
             }
@@ -402,11 +389,13 @@ bool PagesTool::root_handler(CanvasEvent const &event)
                     // Move the page object on the canvas.
                     dragging_item->movePage(moveTo(point_dt, snap), page_manager.move_objects());
                 }
-                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Move page position"), INKSCAPE_ICON("tool-pages"));
+                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Move page position"),
+                                             INKSCAPE_ICON("tool-pages"));
             } else if (on_screen_rect) {
                 // conclude box here (make new page)
                 page_manager.selectPage(page_manager.newDesktopPage(*on_screen_rect));
-                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Create new drawn page"), INKSCAPE_ICON("tool-pages"));
+                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Create new drawn page"),
+                                             INKSCAPE_ICON("tool-pages"));
             }
             mouse_is_pressed = false;
             drag_origin_dt = point_dt;
@@ -415,7 +404,7 @@ bool PagesTool::root_handler(CanvasEvent const &event)
             // Clear snap indication on mouse up.
             _desktop->getSnapIndicator()->remove_snaptarget();
         },
-        [&] (KeyPressEvent const &event) {
+        [&](const KeyPressEvent& event) {
             if (event.keyval == INK_KEY_Escape) {
                 mouse_is_pressed = false;
                 ret = true;
@@ -423,12 +412,12 @@ bool PagesTool::root_handler(CanvasEvent const &event)
             if (event.keyval == INK_KEY_Delete) {
                 page_manager.deletePage(page_manager.move_objects());
 
-                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Delete Page"), INKSCAPE_ICON("tool-pages"));
+                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Delete Page"),
+                                             INKSCAPE_ICON("tool-pages"));
                 ret = true;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     // Clean up any finished dragging, doesn't matter how it ends
     if (!mouse_is_pressed && (dragging_item || on_screen_rect || dragging_viewbox)) {
@@ -455,23 +444,21 @@ bool PagesTool::root_handler(CanvasEvent const &event)
     return ret || ToolBase::root_handler(event);
 }
 
-void PagesTool::menu_popup(CanvasEvent const &event, SPObject *obj)
-{
-    auto &page_manager = _desktop->getDocument()->getPageManager();
-    SPPage *page = page_manager.getSelected();
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+void PagesTool::menu_popup(const CanvasEvent& event, SPObject* obj) {
+    auto& page_manager = _desktop->getDocument()->getPageManager();
+    SPPage* page = page_manager.getSelected();
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             drag_origin_dt = _desktop->w2d(event.pos);
             page = pageUnder(drag_origin_dt);
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     ToolBase::menu_popup(event, page);
 }
 
-void PagesTool::switching_away(std::string const &)
-{
+void PagesTool::switching_away(const std::string&) {
     if (_selection_state) {
         _desktop->getSelection()->setState(*_selection_state);
         _selection_state.reset();
@@ -481,8 +468,7 @@ void PagesTool::switching_away(std::string const &)
 /**
  * Creates the right snapping setup for dragging items around.
  */
-void PagesTool::grabPage(SPPage *target)
-{
+void PagesTool::grabPage(SPPage* target) {
     _bbox_points.clear();
     getBBoxPoints(target->getDesktopRect(), &_bbox_points, false, SNAPSOURCE_PAGE_CORNER, SNAPTARGET_UNDEFINED,
                   SNAPSOURCE_UNDEFINED, SNAPTARGET_UNDEFINED, SNAPSOURCE_PAGE_CENTER, SNAPTARGET_UNDEFINED);
@@ -491,12 +477,11 @@ void PagesTool::grabPage(SPPage *target)
 /*
  * Generate the movement affine as the page is dragged around (including snapping)
  */
-Geom::Affine PagesTool::moveTo(Geom::Point xy, bool snap)
-{
+Geom::Affine PagesTool::moveTo(Geom::Point xy, bool snap) {
     Geom::Point dxy = xy - drag_origin_dt;
 
     if (snap) {
-        SnapManager &snap_manager = _desktop->getNamedView()->snap_manager;
+        SnapManager& snap_manager = _desktop->getNamedView()->snap_manager;
         snap_manager.setup(_desktop, true, dragging_item);
         snap_manager.snapprefs.clearTargetMask(0); // Disable all snapping targets
         snap_manager.snapprefs.setTargetMask(SNAPTARGET_ALIGNMENT_CATEGORY, -1);
@@ -508,7 +493,7 @@ Geom::Affine PagesTool::moveTo(Geom::Point xy, bool snap)
         snap_manager.snapprefs.setTargetMask(SNAPTARGET_GUIDE, -1);
         snap_manager.snapprefs.setTargetMask(SNAPTARGET_GUIDE_INTERSECTION, -1);
 
-        Inkscape::PureTranslate *bb = new Inkscape::PureTranslate(dxy);
+        Inkscape::PureTranslate* bb = new Inkscape::PureTranslate(dxy);
         snap_manager.snapTransformed(_bbox_points, drag_origin_dt, (*bb));
 
         if (bb->best_snapped_point.getSnapped()) {
@@ -526,8 +511,7 @@ Geom::Affine PagesTool::moveTo(Geom::Point xy, bool snap)
 /**
  * Add all the shapes needed to see it being dragged.
  */
-void PagesTool::addDragShapes(SPPage *page, Geom::Affine tr)
-{
+void PagesTool::addDragShapes(SPPage* page, Geom::Affine tr) {
     clearDragShapes();
     auto doc = _desktop->getDocument();
 
@@ -538,7 +522,7 @@ void PagesTool::addDragShapes(SPPage *page, Geom::Affine tr)
         addDragShape(Geom::PathVector(Geom::Path(*doc_rect)), tr);
     }
     if (Inkscape::Preferences::get()->getBool("/tools/pages/move_objects", true)) {
-        for (auto &item : doc->getPageManager().getOverlappingItems(_desktop, page)) {
+        for (auto& item : doc->getPageManager().getOverlappingItems(_desktop, page)) {
             if (item && !item->isLocked()) {
                 addDragShape(item, tr);
             }
@@ -549,8 +533,7 @@ void PagesTool::addDragShapes(SPPage *page, Geom::Affine tr)
 /**
  * Add an SPItem to the things being dragged.
  */
-void PagesTool::addDragShape(SPItem *item, Geom::Affine tr)
-{
+void PagesTool::addDragShape(SPItem* item, Geom::Affine tr) {
     if (auto shape = item_to_outline(item)) {
         addDragShape(*shape * item->i2dt_affine(), tr);
     }
@@ -559,8 +542,7 @@ void PagesTool::addDragShape(SPItem *item, Geom::Affine tr)
 /**
  * Add a shape to the set of dragging shapes, these are deleted when dragging stops.
  */
-void PagesTool::addDragShape(Geom::PathVector &&pth, Geom::Affine tr)
-{
+void PagesTool::addDragShape(Geom::PathVector&& pth, Geom::Affine tr) {
     auto shape = new CanvasItemBpath(drag_group.get(), pth * tr, false);
     shape->set_stroke(0x00ff007f);
     shape->set_fill(0x00000000, SP_WIND_RULE_EVENODD);
@@ -570,9 +552,8 @@ void PagesTool::addDragShape(Geom::PathVector &&pth, Geom::Affine tr)
 /**
  * Remove all drag shapes from the canvas.
  */
-void PagesTool::clearDragShapes()
-{
-    for (auto &shape : drag_shapes) {
+void PagesTool::clearDragShapes() {
+    for (auto& shape : drag_shapes) {
         shape->unlink();
     }
     drag_shapes.clear();
@@ -581,9 +562,8 @@ void PagesTool::clearDragShapes()
 /**
  * Find a page under the cursor point.
  */
-SPPage *PagesTool::pageUnder(Geom::Point pt, bool retain_selected)
-{
-    auto &pm = _desktop->getDocument()->getPageManager();
+SPPage* PagesTool::pageUnder(Geom::Point pt, bool retain_selected) {
+    auto& pm = _desktop->getDocument()->getPageManager();
 
     // If the point is still on the selected, favour that one.
     if (auto selected = pm.getSelected()) {
@@ -599,35 +579,29 @@ SPPage *PagesTool::pageUnder(Geom::Point pt, bool retain_selected)
  * Returns true if the document contains no pages AND the point
  * is within the document viewbox.
  */
-bool PagesTool::viewboxUnder(Geom::Point pt)
-{
+bool PagesTool::viewboxUnder(Geom::Point pt) {
     if (auto document = _desktop->getDocument()) {
         return document->getPageManager().isPointInViewport(pt);
     }
     return true;
 }
 
-void PagesTool::connectDocument(SPDocument *doc)
-{
+void PagesTool::connectDocument(SPDocument* doc) {
     _selector_changed_connection.disconnect();
     _doc_root_connection.disconnect();
     if (doc) {
-        auto &page_manager = doc->getPageManager();
+        auto& page_manager = doc->getPageManager();
         _selector_changed_connection =
-            page_manager.connectPageSelected([doc, this](SPPage *page) {
-                selectionChanged(doc, page);
-            });
-        _doc_root_connection = doc->getRoot()->connectModified([doc, this](SPObject* /*root*/, guint /*flags*/) {
-            updateOfsetKnot();
-        });
+            page_manager.connectPageSelected([doc, this](SPPage* page) { selectionChanged(doc, page); });
+        _doc_root_connection =
+            doc->getRoot()->connectModified([doc, this](SPObject* /*root*/, guint /*flags*/) { updateOfsetKnot(); });
         selectionChanged(doc, page_manager.getSelected());
     } else {
         selectionChanged(doc, nullptr);
     }
 }
 
-void PagesTool::selectionChanged(SPDocument *doc, SPPage *page)
-{
+void PagesTool::selectionChanged(SPDocument* doc, SPPage* page) {
     if (_page_modified_connection) {
         offset_knot->hide();
 
@@ -642,7 +616,7 @@ void PagesTool::selectionChanged(SPDocument *doc, SPPage *page)
 
     // Loop existing pages because highlight_item is unsafe.
     // Use desktop's document instead of doc, which may be nullptr.
-    for (auto &possible : _desktop->getDocument()->getPageManager().getPages()) {
+    for (auto& possible : _desktop->getDocument()->getPageManager().getPages()) {
         if (highlight_item == possible) {
             highlight_item->setSelected(false);
         }
@@ -655,7 +629,7 @@ void PagesTool::selectionChanged(SPDocument *doc, SPPage *page)
             pageModified(page, 0);
         } else {
             // This is for viewBox editng directly. A special extra feature
-            _page_modified_connection = doc->connectModified([doc, this](guint){
+            _page_modified_connection = doc->connectModified([doc, this](guint) {
                 resizeKnotSet(*(doc->preferredBounds()));
                 marginKnotSet(*(doc->preferredBounds()));
                 updateOfsetKnot();
@@ -667,8 +641,7 @@ void PagesTool::selectionChanged(SPDocument *doc, SPPage *page)
     }
 }
 
-void PagesTool::pageModified(SPObject *object, guint /*flags*/)
-{
+void PagesTool::pageModified(SPObject* object, guint /*flags*/) {
     if (auto page = cast<SPPage>(object)) {
         resizeKnotSet(page->getDesktopRect());
         marginKnotSet(page->getDocumentMargin());

@@ -30,20 +30,21 @@ class DrawingItem;
 
 namespace UI {
 
-namespace Widget { class Canvas; }
+namespace Widget {
+class Canvas;
+}
 
 namespace View {
 
 /**
  * A light-weight widget containing an Inkscape canvas for rendering an SVG.
  */
-class SVGViewWidget : public UI::Widget::Bin
-{
+class SVGViewWidget : public UI::Widget::Bin {
 public:
-    SVGViewWidget(SPDocument *document = nullptr);
+    SVGViewWidget(SPDocument* document = nullptr);
     ~SVGViewWidget() override;
 
-    void setDocument(SPDocument *document);
+    void setDocument(SPDocument* document);
     void setResize(int width, int height);
 
 protected:
@@ -53,10 +54,10 @@ private:
     std::unique_ptr<UI::Widget::Canvas> _canvas;
     bool _clicking = false;
 
-    SPDocument *_document = nullptr;
+    SPDocument* _document = nullptr;
     unsigned _dkey = 0;
-    CanvasItemGroup *_parent  = nullptr;
-    CanvasItemDrawing *_drawing = nullptr;
+    CanvasItemGroup* _parent = nullptr;
+    CanvasItemDrawing* _drawing = nullptr;
     double _hscale = 1.0; ///< Horizontal scale
     double _vscale = 1.0; ///< Vertical scale
     bool _rescale = true; ///< Whether to rescale automatically
@@ -64,7 +65,7 @@ private:
     double _width = 0.0;
     double _height = 0.0;
 
-    bool event(CanvasEvent const &event, DrawingItem *drawing_item);
+    bool event(const CanvasEvent& event, DrawingItem* drawing_item);
 
     /**
      * Helper function that sets rescale ratio.

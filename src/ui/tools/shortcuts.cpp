@@ -36,7 +36,6 @@ std::vector<std::vector<Glib::ustring>> raw_data_tools_shortcuts = {
  * Add a bunch of tool specific names to the action data which the tool
  * will handle manually and aren't tied to an actual action.
  */
-void init_tool_shortcuts(InkscapeApplication* app)
-{
+void init_tool_shortcuts(InkscapeApplication* app) {
     app->get_action_extra_data().add_data(raw_data_tools_shortcuts);
 }

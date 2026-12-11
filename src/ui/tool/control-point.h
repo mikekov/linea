@@ -19,11 +19,16 @@
 
 class SPDesktop;
 
-namespace Inkscape { struct MotionEvent; struct ButtonReleaseEvent; }
+namespace Inkscape {
+struct MotionEvent;
+struct ButtonReleaseEvent;
+} // namespace Inkscape
 
 namespace Inkscape::UI {
 
-namespace Tools { class ToolBase; }
+namespace Tools {
+class ToolBase;
+}
 
 /**
  * Draggable point, the workhorse of on-canvas editing.
@@ -64,8 +69,7 @@ namespace Tools { class ToolBase; }
  */
 class ControlPoint
     : boost::noncopyable
-    , public sigc::trackable
-{
+    , public sigc::trackable {
 public:
     /**
      * Enumeration representing the possible states of the control point, used to determine
@@ -73,8 +77,7 @@ public:
      *
      * @todo resolve this to be in sync with the five standard GTK states.
      */
-    enum State
-    {
+    enum State {
         /** Normal state. */
         STATE_NORMAL,
 
@@ -87,13 +90,13 @@ public:
 
     virtual ~ControlPoint();
 
-    ControlPoint  (ControlPoint const &other) = delete;
-    void operator=(ControlPoint const &other) = delete;
+    ControlPoint(const ControlPoint& other) = delete;
+    void operator = (const ControlPoint& other) = delete;
 
     /// @name Adjust the position of the control point
     /// @{
     /** Current position of the control point. */
-    Geom::Point const &position() const { return _position; }
+    const Geom::Point& position() const { return _position; }
 
     /**
      * Move the control point to new position with side effects.
@@ -101,7 +104,7 @@ public:
      * for a control point (like a point that must always be on a path and can't modify it),
      * or when moving a control point changes the positions of other points.
      */
-    virtual void move(Geom::Point const &pos);
+    virtual void move(const Geom::Point& pos);
 
     /**
      * Relocate the control point without side effects.
@@ -110,14 +113,14 @@ public:
      * you must also call the superclass implementation of the method.
      * @todo Investigate whether this method should be protected
      */
-    virtual void setPosition(Geom::Point const &pos);
+    virtual void setPosition(const Geom::Point& pos);
 
     /**
      * Apply an arbitrary affine transformation to a control point. This is used
      * by ControlPointSelection, and is important for things like nodes with handles.
      * The default implementation simply moves the point according to the transform.
      */
-    virtual void transform(Geom::Affine const &m);
+    virtual void transform(const Geom::Affine& m);
 
     /**
      * Apply any node repairs, by default no fixing is applied but Nodes will update
@@ -126,7 +129,7 @@ public:
     virtual void fixNeighbors() {};
 
     /// @}
-    
+
     /// @name Toggle the point's visibility
     /// @{
     bool visible() const;
@@ -137,7 +140,7 @@ public:
      */
     virtual void setVisible(bool v);
     /// @}
-    
+
     /// @name Transfer grab from another event handler
     /// @{
     /**
@@ -152,7 +155,7 @@ public:
      * Note that this will break horribly if you try to transfer grab between points in different
      * desktops, which doesn't make much sense anyway.
      */
-    void transferGrab(ControlPoint *from, MotionEvent const &event);
+    void transferGrab(ControlPoint* from, const MotionEvent& event);
     void beginDrag();
     /// @}
 
@@ -164,19 +167,19 @@ public:
     /// @}
 
     /** Holds the currently mouseovered control point. */
-    static ControlPoint *mouseovered_point;
+    static ControlPoint* mouseovered_point;
 
     /**
      * Emitted when the mouseovered point changes. The parameter is the new mouseovered point.
      * When a point ceases to be mouseovered, the parameter will be NULL.
      */
-    static sigc::signal<void (ControlPoint*)> signal_mouseover_change;
+    static sigc::signal<void(ControlPoint*)> signal_mouseover_change;
 
-    static Glib::ustring format_tip(char const *format, ...) G_GNUC_PRINTF(1,2);
+    static Glib::ustring format_tip(const char* format, ...) G_GNUC_PRINTF(1, 2);
 
     // temporarily public, until snap delay is refactored a little
-    virtual bool _eventHandler(Inkscape::UI::Tools::ToolBase *event_context, CanvasEvent const &event);
-    SPDesktop *const _desktop; ///< The desktop this control point resides on.
+    virtual bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event);
+    SPDesktop* const _desktop; ///< The desktop this control point resides on.
 
     bool doubleClicked() const { return _double_clicked; }
 
@@ -194,9 +197,8 @@ protected:
      * @param type Logical type of the control point.
      * @param group The canvas group the point's canvas item should be created in
      */
-    ControlPoint(SPDesktop *d, Geom::Point const &initial_pos, SPAnchorType anchor,
-                 Inkscape::CanvasItemCtrlType type,
-                 Inkscape::CanvasItemGroup *group = nullptr);
+    ControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor, Inkscape::CanvasItemCtrlType type,
+                 Inkscape::CanvasItemGroup* group = nullptr);
 
     /// @name Handle control point events in subclasses
     /// @{
@@ -207,7 +209,7 @@ protected:
      * @param event Motion event when drag tolerance was exceeded.
      * @return true if you called transferGrab() during this method.
      */
-    virtual bool grabbed(MotionEvent const &event);
+    virtual bool grabbed(const MotionEvent& event);
     virtual bool dragStarted();
 
     /**
@@ -218,14 +220,14 @@ protected:
      *   so you can change it from the handler - that's how constrained dragging is implemented.
      * @param event Motion event.
      */
-    virtual void dragged(Geom::Point &new_pos, MotionEvent const &event);
+    virtual void dragged(Geom::Point& new_pos, const MotionEvent& event);
 
     /**
      * Called when the control point finishes a drag.
      *
      * @param event Button release event
      */
-    virtual void ungrabbed(ButtonReleaseEvent const *event);
+    virtual void ungrabbed(const ButtonReleaseEvent* event);
 
     /**
      * Called when the control point is clicked, at mouse button release.
@@ -235,14 +237,14 @@ protected:
      * @param event Button release event
      * @return true if the click had some effect, false if it did nothing.
      */
-    virtual bool clicked(ButtonReleaseEvent const &event);
+    virtual bool clicked(const ButtonReleaseEvent& event);
 
     /**
      * Called when the control point is doubleclicked, at mouse button release.
      *
      * @param event Button release event
      */
-    virtual bool doubleclicked(ButtonReleaseEvent const &event);
+    virtual bool doubleclicked(const ButtonReleaseEvent& event);
     /// @}
 
     /// @name Manipulate the control point's appearance in subclasses
@@ -262,26 +264,26 @@ protected:
     void _setAnchor(SPAnchorType anchor);
 
     virtual Glib::ustring _getTip(unsigned /*state*/) const { return ""; }
-    virtual Glib::ustring _getDragTip(MotionEvent const &event) const { return ""; }
+    virtual Glib::ustring _getDragTip(const MotionEvent& event) const { return ""; }
     virtual bool _hasDragTips() const { return false; }
 
     CanvasItemPtr<Inkscape::CanvasItemCtrl> _canvas_item_ctrl; ///< Visual representation of the control point.
 
     State _state = STATE_NORMAL;
 
-    static Geom::Point const &_last_click_event_point() { return _drag_event_origin; }
-    static Geom::Point const &_last_drag_origin() { return _drag_origin; }
+    static const Geom::Point& _last_click_event_point() { return _drag_event_origin; }
+    static const Geom::Point& _last_drag_origin() { return _drag_origin; }
 
-    static bool _is_drag_cancelled(MotionEvent const &event);
+    static bool _is_drag_cancelled(const MotionEvent& event);
 
     static bool _drag_initiated;
 
 private:
-    static void _setMouseover(ControlPoint *, unsigned state);
+    static void _setMouseover(ControlPoint*, unsigned state);
     static void _clearMouseover();
 
     bool _updateTip(unsigned state);
-    bool _updateDragTip(MotionEvent const &event);
+    bool _updateDragTip(const MotionEvent& event);
 
     void _setDefaultColors();
     void _finishDrag(Inkscape::UI::Tools::ToolBase* tool, const ButtonReleaseEvent* event);

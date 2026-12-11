@@ -28,20 +28,19 @@ class CanvasItemCurve;
 
 namespace Inkscape::UI::Tools {
 
-class MeshTool : public ToolBase
-{
+class MeshTool : public ToolBase {
 public:
-    MeshTool(SPDesktop *desktop);
+    MeshTool(SPDesktop* desktop);
     ~MeshTool() override;
 
     Geom::Point origin;
 
     Geom::Point mousepoint_doc; // stores mousepoint when over_line in doc coords
 
-    sigc::connection *selcon;
+    sigc::connection* selcon;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
     void fit_mesh_in_bbox();
     void corner_operation(MeshCornerOperation operation);
 
@@ -51,17 +50,17 @@ private:
     bool edit_fill;
     bool edit_stroke;
 
-    Modifiers::Modifier *mod_gradient_create;
-    Modifiers::Modifier *mod_node_insert;
-    Modifiers::Modifier *mod_select_add_to;
-    Modifiers::Modifier *mod_select_force_drag;
-    Modifiers::Modifier *mod_select_remove_from;
+    Modifiers::Modifier* mod_gradient_create;
+    Modifiers::Modifier* mod_node_insert;
+    Modifiers::Modifier* mod_select_add_to;
+    Modifiers::Modifier* mod_select_force_drag;
+    Modifiers::Modifier* mod_select_remove_from;
 
-    void selection_changed(Inkscape::Selection *sel);
+    void selection_changed(Inkscape::Selection* sel);
     void select_next();
     void select_prev();
     void new_default();
-    void split_near_point(SPItem *item, Geom::Point mouse_p);
+    void split_near_point(SPItem* item, Geom::Point mouse_p);
     std::vector<GrDrag::ItemCurve*> over_curve(Geom::Point event_p, bool first = true);
 };
 

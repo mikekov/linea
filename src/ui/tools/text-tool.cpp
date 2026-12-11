@@ -26,11 +26,10 @@
 #include "context-fns.h"
 #include "desktop-style.h"
 #include "display/control/canvas-item-bpath.h"
-#include "display/control/canvas-item-curve.h"
 #include "display/control/canvas-item-ctrl.h"
+#include "display/control/canvas-item-curve.h"
 #include "display/control/canvas-item-quad.h"
 #include "display/control/canvas-item-rect.h"
-#include "path/path-curve.h"
 #include "document-undo.h"
 #include "document.h"
 #include "linea-window.h"
@@ -39,6 +38,7 @@
 #include "object/sp-flowtext.h"
 #include "object/sp-namedview.h"
 #include "object/sp-textpath.h"
+#include "path/path-curve.h"
 #include "rubberband.h"
 #include "selection-chemistry.h"
 #include "selection.h"
@@ -55,9 +55,8 @@ using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-TextTool::TextTool(SPDesktop *desktop)
-    : ToolBase(desktop, "/tools/text", "text.svg")
-{
+TextTool::TextTool(SPDesktop* desktop)
+    : ToolBase(desktop, "/tools/text", "text.svg") {
     blink_time = QGuiApplication::styleHints()->cursorFlashTime();
     if (blink_time <= 0) {
         blink_time = 200;
@@ -74,9 +73,11 @@ TextTool::TextTool(SPDesktop *desktop)
     indicator->set_visible(false);
 
     // The little numbin-bug that tells you where your text-on-path will go
-    text_path_indicator_side = make_canvasitem<CanvasItemCtrl>(_desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_POINTER);
+    text_path_indicator_side =
+        make_canvasitem<CanvasItemCtrl>(_desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_POINTER);
     text_path_indicator_side->set_visible(false);
-    text_path_indicator_pos = make_canvasitem<CanvasItemCtrl>(_desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_MOVE);
+    text_path_indicator_pos =
+        make_canvasitem<CanvasItemCtrl>(_desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_MOVE);
     text_path_indicator_pos->set_visible(false);
 
     // The shape that the text is flowing into
@@ -97,8 +98,7 @@ TextTool::TextTool(SPDesktop *desktop)
     // Qt handles IM focus automatically; just connect the commit signal.
     // Preedit is intentionally ignored (see bug 1086769 — multi-byte preedit
     // was broken in Inkscape; we only care about the final committed string).
-    im_commit_conn = _desktop->getCanvas()->connectIMCommit(
-        sigc::mem_fun(*this, &TextTool::_onIMCommit));
+    im_commit_conn = _desktop->getCanvas()->connectIMCommit(sigc::mem_fun(*this, &TextTool::_onIMCommit));
     /* QT-specific end */
 
     shape_editor = new ShapeEditor(_desktop);
@@ -108,18 +108,12 @@ TextTool::TextTool(SPDesktop *desktop)
         shape_editor->set_item(item);
     }
 
-    sel_changed_connection = _desktop->getSelection()->connectChangedFirst(
-        sigc::mem_fun(*this, &TextTool::_selectionChanged)
-    );
-    sel_modified_connection = _desktop->getSelection()->connectModifiedFirst(
-        sigc::mem_fun(*this, &TextTool::_selectionModified)
-    );
-    style_set_connection = _desktop->connectSetStyle(
-        sigc::hide(sigc::mem_fun(*this, &TextTool::_styleSet))
-    );
-    style_query_connection = _desktop->connectQueryStyle(
-        sigc::mem_fun(*this, &TextTool::_styleQueried)
-    );
+    sel_changed_connection =
+        _desktop->getSelection()->connectChangedFirst(sigc::mem_fun(*this, &TextTool::_selectionChanged));
+    sel_modified_connection =
+        _desktop->getSelection()->connectModifiedFirst(sigc::mem_fun(*this, &TextTool::_selectionModified));
+    style_set_connection = _desktop->connectSetStyle(sigc::hide(sigc::mem_fun(*this, &TextTool::_styleSet)));
+    style_query_connection = _desktop->connectQueryStyle(sigc::mem_fun(*this, &TextTool::_styleQueried));
 
     _selectionChanged(_desktop->getSelection());
 
@@ -132,8 +126,7 @@ TextTool::TextTool(SPDesktop *desktop)
     }
 }
 
-TextTool::~TextTool()
-{
+TextTool::~TextTool() {
     enableGrDrag(false);
 
     _forgetText();
@@ -145,8 +138,7 @@ TextTool::~TextTool()
     Rubberband::get(_desktop)->stop();
 }
 
-void TextTool::deleteSelected()
-{
+void TextTool::deleteSelected() {
     deleteSelection();
     DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Delete text"), INKSCAPE_ICON("draw-text"));
 }
@@ -155,29 +147,29 @@ void TextTool::insertText(const Glib::ustring& text) {
     _insertText(text);
 }
 
-bool TextTool::item_handler(SPItem *item, CanvasEvent const &event)
-{
+bool TextTool::item_handler(SPItem* item, const CanvasEvent& event) {
     _validateCursorIterators();
-    auto const old_start = text_sel_start;
+    const auto old_start = text_sel_start;
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.button != 1) {
                 return;
             }
-            auto const n_press = event.num_press % 3; // cycle through selection modes on repeated clicking
+            const auto n_press = event.num_press % 3; // cycle through selection modes on repeated clicking
             if (n_press == 1) {
                 // this var allow too much lees subbselection queries
                 // reducing it to cursor iteracion, mouseup and down
                 // find out clicked item, disregarding groups
-                auto const item_ungrouped = _desktop->getItemAtPoint(event.pos, true);
+                const auto item_ungrouped = _desktop->getItemAtPoint(event.pos, true);
                 if (is<SPText>(item_ungrouped) || is<SPFlowtext>(item_ungrouped)) {
                     _desktop->getSelection()->set(item_ungrouped);
                     if (text) {
                         // find out click point in document coordinates
-                        auto const p = _desktop->w2d(event.pos);
+                        const auto p = _desktop->w2d(event.pos);
                         // set the cursor closest to that point
                         // (We hardcode the modifier to match expectations for text fields, which
                         // on many platforms use shift to mean "select from cursor to HERE")
@@ -195,7 +187,7 @@ bool TextTool::item_handler(SPItem *item, CanvasEvent const &event)
                     ret = true;
                 }
             } else if (n_press == 2 && text && dragging_state) {
-                if (auto const layout = te_get_layout(text)) {
+                if (const auto layout = te_get_layout(text)) {
                     if (!layout->isStartOfWord(text_sel_start)) {
                         text_sel_start.prevStartOfWord();
                     }
@@ -216,7 +208,7 @@ bool TextTool::item_handler(SPItem *item, CanvasEvent const &event)
                 ret = true;
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button == 1 && dragging_state) {
                 dragging_state = 0;
                 discard_delayed_snap_event();
@@ -224,14 +216,12 @@ bool TextTool::item_handler(SPItem *item, CanvasEvent const &event)
                 ret = true;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::item_handler(item, event);
 }
 
-void TextTool::_setupText()
-{
+void TextTool::_setupText() {
     Geom::Affine tr;
 
     // This css object gets eaten by create_text_ functions, TODO replace with C++ shared_ptr
@@ -239,11 +229,10 @@ void TextTool::_setupText()
 
     // Remember the text direction for all types
     auto direction = Preferences::get()->getInt("/tools/text/direction_mode", SP_CSS_DIRECTION_LTR);
-    sp_repr_css_set_property (css, "direction", direction ? "rtl" : "ltr");
+    sp_repr_css_set_property(css, "direction", direction ? "rtl" : "ltr");
 
-    SPText *text_item = nullptr;
+    SPText* text_item = nullptr;
     if (_text_in_rect) {
-
         auto prefs = Preferences::get();
         if (prefs->getBool("/tools/text/use_svg2", true)) {
             text_item = create_text_in_rectangle(currentLayer(), css, *_text_in_rect);
@@ -256,12 +245,8 @@ void TextTool::_setupText()
         text_item = create_text_in_shape(cast<SPGroup>(_text_in_shape->parent), css, _text_in_shape.get());
     } else if (_text_on_path && _text_on_path->path && is<SPGroup>(_text_on_path->path->parent)) {
         auto path = _text_on_path->path;
-        text_item = create_text_on_path(cast<SPGroup>(path->parent),
-                                        css,
-                                        path.get(),
-                                        _text_on_path->offset,
-                                        _text_on_path->align,
-                                        _text_on_path->side);
+        text_item = create_text_on_path(cast<SPGroup>(path->parent), css, path.get(), _text_on_path->offset,
+                                        _text_on_path->align, _text_on_path->side);
     } else {
         text_item = create_text_at_position(currentLayer(), css, pdoc);
     }
@@ -303,14 +288,14 @@ void TextTool::_insertUnichar() {
     ss >> uv;
     uni.clear();
 
-    if (!g_unichar_isprint(static_cast<gunichar>(uv))
-         && !(g_unichar_validate(static_cast<gunichar>(uv)) && g_unichar_type(static_cast<gunichar>(uv)) == G_UNICODE_PRIVATE_USE))
-    {
+    if (!g_unichar_isprint(static_cast<gunichar>(uv)) &&
+        !(g_unichar_validate(static_cast<gunichar>(uv)) &&
+          g_unichar_type(static_cast<gunichar>(uv)) == G_UNICODE_PRIVATE_USE)) {
         // This may be due to bad input, so it goes to statusbar.
         _desktop->messageStack()->flash(ERROR_MESSAGE, _("Non-printable character"));
     } else {
         char u[10];
-        auto const len = g_unichar_to_utf8(uv, u);
+        const auto len = g_unichar_to_utf8(uv, u);
         u[len] = '\0';
         _insertText(u);
     }
@@ -328,8 +313,7 @@ void TextTool::_insertText(const Glib::ustring& str) {
     DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Insert Unicode character"), INKSCAPE_ICON("draw-text"));
 }
 
-static void hex_to_printable_utf8_buf(char const *const ehex, char *utf8)
-{
+static void hex_to_printable_utf8_buf(const char* const ehex, char* utf8) {
     unsigned uv;
     std::stringstream ss;
     ss << std::hex << ehex;
@@ -337,12 +321,11 @@ static void hex_to_printable_utf8_buf(char const *const ehex, char *utf8)
     if (!g_unichar_isprint(static_cast<gunichar>(uv))) {
         uv = 0xfffd;
     }
-    auto const len = g_unichar_to_utf8(uv, utf8);
+    const auto len = g_unichar_to_utf8(uv, utf8);
     utf8[len] = '\0';
 }
 
-void TextTool::_showCurrUnichar()
-{
+void TextTool::_showCurrUnichar() {
     if (!uni.empty()) {
         char utf8[10];
         hex_to_printable_utf8_buf(uni.c_str(), utf8);
@@ -350,21 +333,26 @@ void TextTool::_showCurrUnichar()
         // Status bar messages are in pango markup, so we need xml escaping.
         if (utf8[1] == '\0') {
             switch (utf8[0]) {
-                case '<': strcpy(utf8, "&lt;"); break;
-                case '>': strcpy(utf8, "&gt;"); break;
-                case '&': strcpy(utf8, "&amp;"); break;
-                default: break;
+                case '<':
+                    strcpy(utf8, "&lt;");
+                    break;
+                case '>':
+                    strcpy(utf8, "&gt;");
+                    break;
+                case '&':
+                    strcpy(utf8, "&amp;");
+                    break;
+                default:
+                    break;
             }
         }
-        defaultMessageContext()->setF(NORMAL_MESSAGE,
-                                      _("Unicode (<b>Enter</b> to finish): %s: %s"), uni.c_str(), utf8);
+        defaultMessageContext()->setF(NORMAL_MESSAGE, _("Unicode (<b>Enter</b> to finish): %s: %s"), uni.c_str(), utf8);
     } else {
         defaultMessageContext()->set(NORMAL_MESSAGE, _("Unicode (<b>Enter</b> to finish): "));
     }
 }
 
-bool TextTool::root_handler(CanvasEvent const &event)
-{
+bool TextTool::root_handler(const CanvasEvent& event) {
     if constexpr (DEBUG_EVENTS) {
         dump_event(event, "TextTool::root_handler");
     }
@@ -378,8 +366,9 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.button != 1 || event.num_press != 1) {
                 return;
             }
@@ -393,7 +382,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
             auto button_dt = _desktop->w2d(event.pos);
 
-            auto &m = _desktop->getNamedView()->snap_manager;
+            auto& m = _desktop->getNamedView()->snap_manager;
             m.setup(_desktop);
             m.freeSnapReturnByRef(button_dt, SNAPSOURCE_NODE_HANDLE);
             m.unSetup();
@@ -408,7 +397,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
             ret = true;
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (!creating || dragging_state) {
                 _text_in_shape_hover.reset();
                 _text_on_path_hover.reset();
@@ -430,7 +419,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                 auto p = _desktop->w2d(event.pos);
 
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
                 m.freeSnapReturnByRef(p, SNAPSOURCE_NODE_HANDLE);
                 m.unSetup();
@@ -439,29 +428,30 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 gobble_motion_events(INK_BUTTON1_MASK);
 
                 // status text
-                auto const diff = p - p0;
-                auto const x_q = Util::Quantity(std::abs(diff.x()), "px");
-                auto const y_q = Util::Quantity(std::abs(diff.y()), "px");
-                auto const xs = x_q.string(_desktop->getNamedView()->display_units);
-                auto const ys = y_q.string(_desktop->getNamedView()->display_units);
-                message_context->setF(IMMEDIATE_MESSAGE, _("<b>Flowed text frame</b>: %s &#215; %s"), xs.c_str(), ys.c_str());
+                const auto diff = p - p0;
+                const auto x_q = Util::Quantity(std::abs(diff.x()), "px");
+                const auto y_q = Util::Quantity(std::abs(diff.y()), "px");
+                const auto xs = x_q.string(_desktop->getNamedView()->display_units);
+                const auto ys = y_q.string(_desktop->getNamedView()->display_units);
+                message_context->setF(IMMEDIATE_MESSAGE, _("<b>Flowed text frame</b>: %s &#215; %s"), xs.c_str(),
+                                      ys.c_str());
                 return;
             } else if (!sp_event_context_knot_mouseover()) {
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_OTHER_HANDLE));
                 m.unSetup();
             }
 
             if (event.modifiers & INK_BUTTON1_MASK && dragging_state) {
-                auto const layout = te_get_layout(text);
+                const auto layout = te_get_layout(text);
                 if (!layout) {
                     return;
                 }
                 // find out click point in document coordinates
-                auto const p = _desktop->w2d(event.pos);
+                const auto p = _desktop->w2d(event.pos);
                 // set the cursor closest to that point
                 auto new_end = sp_te_get_position_by_coords(text, p);
                 if (dragging_state == 2) {
@@ -491,18 +481,21 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 return;
             }
 
-            bool textpath_item = [selection = _desktop->getSelection()] { return selection && SP_IS_TEXT_TEXTPATH(selection->singleItem()); }();
+            bool textpath_item = [selection = _desktop->getSelection()] {
+                return selection && SP_IS_TEXT_TEXTPATH(selection->singleItem());
+            }();
 
             // find out item under mouse, disregarding groups
-            auto const item_ungrouped = _desktop->getItemAtPoint(event.pos, true, nullptr);
+            const auto item_ungrouped = _desktop->getItemAtPoint(event.pos, true, nullptr);
 
             // Get nearby paths for text-on-path, a larger distance is used to help with UX
             auto w2d_scale = _desktop->d2w().inverse().descrim();
             auto nearby_items = _desktop->getItemsAtPoints({event.pos}, true, false, 0, true, 14.0);
-            auto nearest_path = TextOnPathMetrics::getNearestPath(_desktop, nearby_items, _desktop->w2d(event.pos), 14.0 * w2d_scale);
+            auto nearest_path =
+                TextOnPathMetrics::getNearestPath(_desktop, nearby_items, _desktop->w2d(event.pos), 14.0 * w2d_scale);
 
             // Get nearby shapes, but reduce the distance significantly for text-in-shape
-            auto const nearby_shapes = _desktop->getItemsAtPoints({event.pos}, true, false, 0, true, 0.1);
+            const auto nearby_shapes = _desktop->getItemsAtPoints({event.pos}, true, false, 0, true, 0.1);
 
             // Allow the feature to be turned off by shift key or by preference.
             auto prefs = Preferences::get();
@@ -511,13 +504,13 @@ bool TextTool::root_handler(CanvasEvent const &event)
             bool enable_text_in_shape = prefs->getBool("/tools/text/text_in_shape", true) != shift;
 
             if (is<SPText>(item_ungrouped) || is<SPFlowtext>(item_ungrouped)) {
-                auto const layout = te_get_layout(item_ungrouped);
+                const auto layout = te_get_layout(item_ungrouped);
                 if (layout->inputTruncated()) {
                     indicator->set_stroke(0xff0000ff);
                 } else {
                     indicator->set_stroke(0x0000ff7f);
                 }
-                auto const ibbox = item_ungrouped->desktopVisualBounds();
+                const auto ibbox = item_ungrouped->desktopVisualBounds();
                 if (ibbox) {
                     indicator->set_rect(*ibbox);
                 }
@@ -532,10 +525,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                 if (!textpath_item) {
                     _desktop->getTool()->defaultMessageContext()->setF(
-                        NORMAL_MESSAGE,
-                        _("<b>Click</b> to edit the %s text, <b>drag</b> to select part of the text."),
-                        is<SPText>(item_ungrouped) ? "" : "flowed"
-                    );
+                        NORMAL_MESSAGE, _("<b>Click</b> to edit the %s text, <b>drag</b> to select part of the text."),
+                        is<SPText>(item_ungrouped) ? "" : "flowed");
                 }
             } else if (enable_text_on_path && nearest_path && nearest_path->path) {
                 _text_on_path_hover = std::move(nearest_path);
@@ -543,9 +534,9 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 auto pos = _text_on_path_hover->indicate_point * _text_on_path_hover->path->i2dt_affine();
 
                 double cursor_height = sp_desktop_get_font_size_tool(_desktop);
-                auto const y_dir = _desktop->yaxisdir();
-                auto const cursor_size = Geom::Point(0, y_dir * cursor_height);
-                auto const affine = Geom::Rotate(_text_on_path_hover->angle + M_PI * 0.5);
+                const auto y_dir = _desktop->yaxisdir();
+                const auto cursor_size = Geom::Point(0, y_dir * cursor_height);
+                const auto affine = Geom::Rotate(_text_on_path_hover->angle + M_PI * 0.5);
                 text_path_indicator_side->set_position(pos - (cursor_size * affine));
                 text_path_indicator_side->set_angle(_text_on_path_hover->angle);
                 text_path_indicator_side->set_visible(true);
@@ -554,13 +545,15 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 text_path_indicator_pos->set_visible(true);
 
                 set_cursor("text-on-curve.svg");
-                _desktop->getTool()->defaultMessageContext()->setF(NORMAL_MESSAGE, _("<b>Click</b> to add text to the curve."));
+                _desktop->getTool()->defaultMessageContext()->setF(NORMAL_MESSAGE,
+                                                                   _("<b>Click</b> to add text to the curve."));
 
             } else if (enable_text_in_shape && !nearby_shapes.empty() && is<SPShape>(nearby_shapes[0])) {
                 _text_in_shape_hover = cast<SPShape>(nearby_shapes[0]);
 
                 set_cursor("text-in-shape.svg");
-                _desktop->getTool()->defaultMessageContext()->setF(NORMAL_MESSAGE, _("<b>Click</b> to add text into the shape."));
+                _desktop->getTool()->defaultMessageContext()->setF(NORMAL_MESSAGE,
+                                                                   _("<b>Click</b> to add text into the shape."));
 
             } else {
                 set_cursor("text.svg");
@@ -568,14 +561,14 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 _desktop->getTool()->defaultMessageContext()->clear();
             }
             if (_text_in_shape_hover || _text_on_path_hover) {
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
                 m.hideSnapIndicator();
                 m.unSetup();
             }
         },
 
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button != 1) {
                 return;
             }
@@ -584,7 +577,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
             auto p1 = _desktop->w2d(event.pos);
 
-            auto &m = _desktop->getNamedView()->snap_manager;
+            auto& m = _desktop->getNamedView()->snap_manager;
             m.setup(_desktop);
             m.freeSnapReturnByRef(p1, SNAPSOURCE_NODE_HANDLE);
             m.unSetup();
@@ -603,8 +596,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
             double cursor_height = sp_desktop_get_font_size_tool(_desktop);
             // Cursor height is defined by the new text object's font size; it needs to be set
             // artificially here, for the text object does not exist yet:
-            auto const y_dir = _desktop->yaxisdir();
-            auto const cursor_size = Geom::Point(0, y_dir * cursor_height);
+            const auto y_dir = _desktop->yaxisdir();
+            const auto cursor_size = Geom::Point(0, y_dir * cursor_height);
 
             if (_text_in_shape_hover) {
                 _text_in_shape = _text_in_shape_hover;
@@ -635,7 +628,10 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 p0 = p1 - cursor_size;
                 _showCursor();
 
-                message_context->set(NORMAL_MESSAGE, _("Type text; <b>Enter</b> to start new line.")); // FIXME:: this is a copy of a string from _update_cursor below, do not desync
+                message_context->set(NORMAL_MESSAGE,
+                                     _("Type text; <b>Enter</b> to start new line.")); // FIXME:: this is a copy of a
+                                                                                       // string from _update_cursor
+                                                                                       // below, do not desync
             } else {
                 if (std::abs(p1.y() - p0.y()) > cursor_height) {
                     // otherwise even one line won't fit; most probably a slip of hand (even if bigger than tolerance)
@@ -653,7 +649,9 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                     message_context->set(NORMAL_MESSAGE, _("Type text; <b>Enter</b> to create the frame."));
                 } else {
-                    _desktop->messageStack()->flash(ERROR_MESSAGE, _("The frame is <b>too small</b> for the current font size. Flowed text not created."));
+                    _desktop->messageStack()->flash(
+                        ERROR_MESSAGE,
+                        _("The frame is <b>too small</b> for the current font size. Flowed text not created."));
                 }
             }
             if (nascent_object) {
@@ -662,13 +660,13 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 _showCursor();
 
                 {
-                    Geom::Point const top_left = _desktop->get_display_area().corner(0);
-                    Geom::Point const im_d0 = _desktop->d2w(p1 - top_left);
-                    Geom::Point const im_d1 = _desktop->d2w(p0 - top_left);
-                    Geom::Rect const im_rect(im_d0, im_d1);
-                    _desktop->getCanvas()->setIMCursorRect(QRect(
-                        std::floor(im_rect.left()),  std::floor(im_rect.top()),
-                        std::floor(im_rect.width()), std::floor(im_rect.height())));
+                    const Geom::Point top_left = _desktop->get_display_area().corner(0);
+                    const Geom::Point im_d0 = _desktop->d2w(p1 - top_left);
+                    const Geom::Point im_d1 = _desktop->d2w(p0 - top_left);
+                    const Geom::Rect im_rect(im_d0, im_d1);
+                    _desktop->getCanvas()->setIMCursorRect(QRect(std::floor(im_rect.left()), std::floor(im_rect.top()),
+                                                                 std::floor(im_rect.width()),
+                                                                 std::floor(im_rect.height())));
                 }
             }
             within_tolerance = false;
@@ -677,13 +675,13 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
             ret = true;
         },
-        [&] (KeyPressEvent const &event) {
-            auto const kerning_not_supported_message = _("Text spacing modification is not supported in SVG Flowtext");
-            auto const group0_keyval = get_latin_keyval(event);
+        [&](const KeyPressEvent& event) {
+            const auto kerning_not_supported_message = _("Text spacing modification is not supported in SVG Flowtext");
+            const auto group0_keyval = get_latin_keyval(event);
 
             if (group0_keyval == INK_KEY_KP_Add || group0_keyval == INK_KEY_KP_Subtract) {
                 if (!(event.modifiers & INK_CONTROL_MASK)) { // mod2 is NumLock; if on, type +/- keys
-                    return; // otherwise pass on keypad +/- so they can zoom
+                    return;                                  // otherwise pass on keypad +/- so they can zoom
                 }
             }
 
@@ -751,7 +749,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 break;
 
                             default: {
-                                auto const xdigit = event.text[0]; // gdk_keyval_to_unicode(group0_keyval);
+                                const auto xdigit = event.text[0]; // gdk_keyval_to_unicode(group0_keyval);
                                 if (xdigit <= 255 && g_ascii_isxdigit(xdigit)) {
                                     uni.push_back(xdigit);
                                     if (uni.length() == 8) {
@@ -778,13 +776,13 @@ bool TextTool::root_handler(CanvasEvent const &event)
                         }
                     }
 
-                    auto const old_start = text_sel_start;
-                    auto const old_end = text_sel_end;
+                    const auto old_start = text_sel_start;
+                    const auto old_end = text_sel_end;
                     bool cursor_moved = false;
                     int screenlines = 1;
                     if (text) {
                         double spacing = sp_te_get_average_linespacing(this->text);
-                        Geom::Rect const d = _desktop->get_display_area().bounds();
+                        const Geom::Rect d = _desktop->get_display_area().bounds();
                         screenlines = static_cast<int>(std::floor(d.height() / spacing)) - 1;
                         screenlines = std::max(screenlines, 1);
                     }
@@ -798,11 +796,13 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                     _setupText();
                                     nascent_object = false; // we don't need it anymore, having created a real <text>
                                 }
-                                text_sel_start = text_sel_end = sp_te_replace(text, text_sel_start, text_sel_end, "\302\240");
+                                text_sel_start = text_sel_end =
+                                    sp_te_replace(text, text_sel_start, text_sel_end, "\302\240");
                                 _updateCursor();
                                 _updateTextSelection();
                                 _desktop->messageStack()->flash(NORMAL_MESSAGE, _("No-break space"));
-                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Insert no-break space"), INKSCAPE_ICON("draw-text"));
+                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Insert no-break space"),
+                                                   INKSCAPE_ICON("draw-text"));
                                 ret = true;
                                 return;
                             }
@@ -816,7 +816,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 } else {
                                     unimode = true;
                                     uni.clear();
-                                    defaultMessageContext()->set(NORMAL_MESSAGE, _("Unicode (<b>Enter</b> to finish): "));
+                                    defaultMessageContext()->set(NORMAL_MESSAGE,
+                                                                 _("Unicode (<b>Enter</b> to finish): "));
                                 }
                                 _desktop->getCanvas()->resetIM();
                                 ret = true;
@@ -829,11 +830,11 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 auto css = sp_repr_css_attr_new();
                                 if (text && text_sel_start != text_sel_end) {
                                     // Apply to selection
-                                    auto const style = sp_te_style_at_position(text, std::min(text_sel_start, text_sel_end));
-                                    auto const weight = static_cast<int>(style->font_weight.computed);
-                                    if (weight == SP_CSS_FONT_WEIGHT_NORMAL
-                                        || (weight >= SP_CSS_FONT_WEIGHT_100 && weight <= SP_CSS_FONT_WEIGHT_400))
-                                    {
+                                    const auto style =
+                                        sp_te_style_at_position(text, std::min(text_sel_start, text_sel_end));
+                                    const auto weight = static_cast<int>(style->font_weight.computed);
+                                    if (weight == SP_CSS_FONT_WEIGHT_NORMAL ||
+                                        (weight >= SP_CSS_FONT_WEIGHT_100 && weight <= SP_CSS_FONT_WEIGHT_400)) {
                                         sp_repr_css_set_property(css, "font-weight", "bold");
                                     } else {
                                         sp_repr_css_set_property(css, "font-weight", "normal");
@@ -844,12 +845,14 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                     if (!_pending_style) {
                                         _pending_style.reset(sp_repr_css_attr_new());
                                     }
-                                    char const *current = sp_repr_css_property(_pending_style.get(), "font-weight", "normal");
-                                    char const *newstyle = std::strcmp(current, "bold") == 0 ? "normal" : "bold";
+                                    const char* current =
+                                        sp_repr_css_property(_pending_style.get(), "font-weight", "normal");
+                                    const char* newstyle = std::strcmp(current, "bold") == 0 ? "normal" : "bold";
                                     sp_repr_css_set_property(_pending_style.get(), "font-weight", newstyle);
                                 }
                                 sp_repr_css_attr_unref(css);
-                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Make bold"), INKSCAPE_ICON("draw-text"));
+                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Make bold"),
+                                                   INKSCAPE_ICON("draw-text"));
                                 _updateCursor();
                                 _updateTextSelection();
                                 ret = true;
@@ -862,7 +865,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 auto css = sp_repr_css_attr_new();
                                 if (text && text_sel_start != text_sel_end) {
                                     // Apply to selection
-                                    auto const style = sp_te_style_at_position(text, std::min(text_sel_start, text_sel_end));
+                                    const auto style =
+                                        sp_te_style_at_position(text, std::min(text_sel_start, text_sel_end));
                                     if (style->font_style.computed != SP_CSS_FONT_STYLE_NORMAL) {
                                         sp_repr_css_set_property(css, "font-style", "normal");
                                     } else {
@@ -874,12 +878,14 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                     if (!_pending_style) {
                                         _pending_style.reset(sp_repr_css_attr_new());
                                     }
-                                    char const *current = sp_repr_css_property(_pending_style.get(), "font-style", "normal");
-                                    char const *new_style = std::strcmp(current, "italic") == 0 ? "normal" : "italic";
+                                    const char* current =
+                                        sp_repr_css_property(_pending_style.get(), "font-style", "normal");
+                                    const char* new_style = std::strcmp(current, "italic") == 0 ? "normal" : "italic";
                                     sp_repr_css_set_property(_pending_style.get(), "font-style", new_style);
                                 }
                                 sp_repr_css_attr_unref(css);
-                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Make italic"), INKSCAPE_ICON("draw-text"));
+                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Make italic"),
+                                                   INKSCAPE_ICON("draw-text"));
                                 _updateCursor();
                                 _updateTextSelection();
                                 ret = true;
@@ -890,7 +896,7 @@ bool TextTool::root_handler(CanvasEvent const &event)
                         case INK_KEY_A:
                         case INK_KEY_a:
                             if (mod_ctrl_only(event) && text) {
-                                if (auto const layout = te_get_layout(text)) {
+                                if (const auto layout = te_get_layout(text)) {
                                     text_sel_start = layout->begin();
                                     text_sel_end = layout->end();
                                     _updateCursor();
@@ -922,12 +928,14 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                             _updateCursor();
                             _updateTextSelection();
-                            DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "New line"), INKSCAPE_ICON("draw-text"));
+                            DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "New line"),
+                                               INKSCAPE_ICON("draw-text"));
                             ret = true;
                             return;
                         }
                         case INK_KEY_BackSpace:
-                            if (text) { // if nascent_object, do nothing, but return TRUE; same for all other delete and move keys
+                            if (text) { // if nascent_object, do nothing, but return TRUE; same for all other delete and
+                                        // move keys
 
                                 bool noSelection = false;
 
@@ -964,7 +972,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                                 _updateCursor();
                                 _updateTextSelection();
-                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Backspace"), INKSCAPE_ICON("draw-text"));
+                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Backspace"),
+                                                   INKSCAPE_ICON("draw-text"));
                             }
                             ret = true;
                             return;
@@ -1002,7 +1011,8 @@ bool TextTool::root_handler(CanvasEvent const &event)
 
                                 _updateCursor();
                                 _updateTextSelection();
-                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Delete"), INKSCAPE_ICON("draw-text"));
+                                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Delete"),
+                                                   INKSCAPE_ICON("draw-text"));
                             }
                             ret = true;
                             return;
@@ -1012,12 +1022,16 @@ bool TextTool::root_handler(CanvasEvent const &event)
                             if (this->text) {
                                 if (mod_alt(event)) {
                                     if (is_kerning_supported(text)) {
-                                        int const mul = 1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
-                                        auto const multiplier = mod_shift(event) ? -10 : -1;
-                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop, Geom::Point(mul * multiplier, 0));
+                                        const int mul =
+                                            1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
+                                        const auto multiplier = mod_shift(event) ? -10 : -1;
+                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                    Geom::Point(mul * multiplier, 0));
                                         _updateCursor();
                                         _updateTextSelection();
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:left",  RC_("Undo", "Kern to the left"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:left",
+                                                                RC_("Undo", "Kern to the left"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     } else {
                                         message_context->set(NORMAL_MESSAGE, kerning_not_supported_message);
                                     }
@@ -1039,12 +1053,16 @@ bool TextTool::root_handler(CanvasEvent const &event)
                             if (text) {
                                 if (mod_alt(event)) {
                                     if (is_kerning_supported(text)) {
-                                        int const mul = 1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
-                                        auto const multiplier = mod_shift(event) ? 10 : 1;
-                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop, Geom::Point(mul * multiplier, 0));
+                                        const int mul =
+                                            1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
+                                        const auto multiplier = mod_shift(event) ? 10 : 1;
+                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                    Geom::Point(mul * multiplier, 0));
                                         _updateCursor();
                                         _updateTextSelection();
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:right",  RC_("Undo", "Kern to the right"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:right",
+                                                                RC_("Undo", "Kern to the right"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     } else {
                                         message_context->set(NORMAL_MESSAGE, kerning_not_supported_message);
                                     }
@@ -1066,12 +1084,15 @@ bool TextTool::root_handler(CanvasEvent const &event)
                             if (text) {
                                 if (mod_alt(event)) {
                                     if (is_kerning_supported(text)) {
-                                        int const mul = 1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
-                                        auto const multiplier = mod_shift(event) ? -10 : -1;
-                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop, Geom::Point(0, mul * multiplier));
+                                        const int mul =
+                                            1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
+                                        const auto multiplier = mod_shift(event) ? -10 : -1;
+                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                    Geom::Point(0, mul * multiplier));
                                         _updateCursor();
                                         _updateTextSelection();
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:up",  RC_("Undo", "Kern up"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:up",
+                                                                RC_("Undo", "Kern up"), INKSCAPE_ICON("draw-text"));
                                     } else {
                                         message_context->set(NORMAL_MESSAGE, kerning_not_supported_message);
                                     }
@@ -1093,12 +1114,15 @@ bool TextTool::root_handler(CanvasEvent const &event)
                             if (text) {
                                 if (mod_alt(event)) {
                                     if (is_kerning_supported(text)) {
-                                        int const mul = 1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
-                                        auto const multiplier = mod_shift(event) ? 10 : 1;
-                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop, Geom::Point(0, mul * multiplier));
+                                        const int mul =
+                                            1 + gobble_key_events(get_latin_keyval(event), 0); // with any mask
+                                        const auto multiplier = mod_shift(event) ? 10 : 1;
+                                        sp_te_adjust_kerning_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                    Geom::Point(0, mul * multiplier));
                                         _updateCursor();
                                         _updateTextSelection();
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:down",  RC_("Undo", "Kern down"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "kern:down",
+                                                                RC_("Undo", "Kern down"), INKSCAPE_ICON("draw-text"));
                                     } else {
                                         message_context->set(NORMAL_MESSAGE, kerning_not_supported_message);
                                     }
@@ -1175,14 +1199,18 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                     if (mod_alt(event)) {
                                         if (mod_shift(event)) {
                                             // FIXME: alt+shift+[] does not work, don't know why
-                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop, -10);
+                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                         -10);
                                         } else {
-                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop, -1);
+                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                         -1);
                                         }
                                     } else {
                                         sp_te_adjust_rotation(text, text_sel_start, text_sel_end, _desktop, -90);
                                     }
-                                    DocumentUndo::maybeDone(_desktop->getDocument(), "textrot:ccw",  RC_("Undo", "Rotate counter-clockwise"), INKSCAPE_ICON("draw-text"));
+                                    DocumentUndo::maybeDone(_desktop->getDocument(), "textrot:ccw",
+                                                            RC_("Undo", "Rotate counter-clockwise"),
+                                                            INKSCAPE_ICON("draw-text"));
                                     _updateCursor();
                                     _updateTextSelection();
                                     ret = true;
@@ -1196,14 +1224,18 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                     if (mod_alt(event)) {
                                         if (mod_shift(event)) {
                                             // FIXME: alt+shift+[] does not work, don't know why
-                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop, 10);
+                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                         10);
                                         } else {
-                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop, 1);
+                                            sp_te_adjust_rotation_screen(text, text_sel_start, text_sel_end, _desktop,
+                                                                         1);
                                         }
                                     } else {
                                         sp_te_adjust_rotation(text, text_sel_start, text_sel_end, _desktop, 90);
                                     }
-                                    DocumentUndo::maybeDone(_desktop->getDocument(), "textrot:cw",  RC_("Undo", "Rotate clockwise"), INKSCAPE_ICON("draw-text"));
+                                    DocumentUndo::maybeDone(_desktop->getDocument(), "textrot:cw",
+                                                            RC_("Undo", "Rotate clockwise"),
+                                                            INKSCAPE_ICON("draw-text"));
                                     _updateCursor();
                                     _updateTextSelection();
                                     ret = true;
@@ -1217,18 +1249,26 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 if (mod_alt(event)) {
                                     if (mod_ctrl(event)) {
                                         if (mod_shift(event)) {
-                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end, _desktop, -10);
+                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end,
+                                                                            _desktop, -10);
                                         } else {
-                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end, _desktop, -1);
+                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end,
+                                                                            _desktop, -1);
                                         }
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "linespacing:dec",  RC_("Undo", "Contract line spacing"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "linespacing:dec",
+                                                                RC_("Undo", "Contract line spacing"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     } else {
                                         if (mod_shift(event)) {
-                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end, _desktop, -10);
+                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end,
+                                                                                    _desktop, -10);
                                         } else {
-                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end, _desktop, -1);
+                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end,
+                                                                                    _desktop, -1);
                                         }
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "letterspacing:dec",  RC_("Undo", "Contract letter spacing"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "letterspacing:dec",
+                                                                RC_("Undo", "Contract letter spacing"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     }
                                     _updateCursor();
                                     _updateTextSelection();
@@ -1243,18 +1283,26 @@ bool TextTool::root_handler(CanvasEvent const &event)
                                 if (mod_alt(event)) {
                                     if (mod_ctrl(event)) {
                                         if (mod_shift(event)) {
-                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end, _desktop, 10);
+                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end,
+                                                                            _desktop, 10);
                                         } else {
-                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end, _desktop, 1);
+                                            sp_te_adjust_linespacing_screen(text, text_sel_start, text_sel_end,
+                                                                            _desktop, 1);
                                         }
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "linespacing:inc",  RC_("Undo", "Expand line spacing"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "linespacing:inc",
+                                                                RC_("Undo", "Expand line spacing"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     } else {
                                         if (mod_shift(event)) {
-                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end, _desktop, 10);
+                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end,
+                                                                                    _desktop, 10);
                                         } else {
-                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end, _desktop, 1);
+                                            sp_te_adjust_tspan_letterspacing_screen(text, text_sel_start, text_sel_end,
+                                                                                    _desktop, 1);
                                         }
-                                        DocumentUndo::maybeDone(_desktop->getDocument(), "letterspacing:inc",  RC_("Undo", "Expand letter spacing"), INKSCAPE_ICON("draw-text"));
+                                        DocumentUndo::maybeDone(_desktop->getDocument(), "letterspacing:inc",
+                                                                RC_("Undo", "Expand letter spacing"),
+                                                                INKSCAPE_ICON("draw-text"));
                                     }
                                     _updateCursor();
                                     _updateTextSelection();
@@ -1289,18 +1337,14 @@ bool TextTool::root_handler(CanvasEvent const &event)
                     // - Windows: AltGr arrives as Ctrl+Alt + GroupSwitchModifier.
                     // Dead keys are skipped on all platforms: the accent is composed
                     // into the following keystroke, not inserted standalone.
-                    bool const dead_key = event.qtKey >= Qt::Key_Dead_Grave && event.qtKey <= Qt::Key_Dead_Lowline;
-                    bool const alt_gr = (event.qtModifiers & Qt::GroupSwitchModifier) != 0;
-                    bool const modifier_blocks_text = dead_key
-                        || (mod_ctrl(event) && !alt_gr)
+                    const bool dead_key = event.qtKey >= Qt::Key_Dead_Grave && event.qtKey <= Qt::Key_Dead_Lowline;
+                    const bool alt_gr = (event.qtModifiers & Qt::GroupSwitchModifier) != 0;
+                    const bool modifier_blocks_text = dead_key || (mod_ctrl(event) && !alt_gr)
 #ifndef Q_OS_MACOS
-                        || (mod_alt(event) && !alt_gr)
+                                                      || (mod_alt(event) && !alt_gr)
 #endif
                         ;
-                    if (!ret && !event.text.empty()
-                        && !modifier_blocks_text
-                        && !unimode)
-                    {
+                    if (!ret && !event.text.empty() && !modifier_blocks_text && !unimode) {
                         _onIMCommit(QString::fromStdString(event.text));
                         ret = true;
                     }
@@ -1308,12 +1352,9 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 }
             } else { // do nothing if there's no object to type in - the key will be sent to parent context,
                 // except up/down that are swallowed to prevent the zoom field from activation
-                if ((group0_keyval == INK_KEY_Up    ||
-                     group0_keyval == INK_KEY_Down  ||
-                     group0_keyval == INK_KEY_KP_Up ||
-                     group0_keyval == INK_KEY_KP_Down )
-                    && !mod_ctrl_only(event))
-                {
+                if ((group0_keyval == INK_KEY_Up || group0_keyval == INK_KEY_Down || group0_keyval == INK_KEY_KP_Up ||
+                     group0_keyval == INK_KEY_KP_Down) &&
+                    !mod_ctrl_only(event)) {
                     ret = true;
                 } else if (group0_keyval == INK_KEY_Escape) { // cancel rubberband
                     if (creating) {
@@ -1327,12 +1368,11 @@ bool TextTool::root_handler(CanvasEvent const &event)
                 }
             }
         },
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             // Qt: IM key filtering is automatic — nothing to do here.
             (void)event;
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
@@ -1340,21 +1380,20 @@ bool TextTool::root_handler(CanvasEvent const &event)
 /**
  * Attempts to paste system clipboard into the currently edited text, returns true on success
  */
-bool TextTool::pasteInline(Glib::ustring const clip_text)
-{
+bool TextTool::pasteInline(const Glib::ustring clip_text) {
     if (text || nascent_object) {
         // There is an active text object, or a new object was just created.
 
         if (!clip_text.empty()) {
-
             bool is_svg2 = false;
-            auto const textitem = cast<SPText>(text);
+            const auto textitem = cast<SPText>(text);
             if (textitem) {
-                is_svg2 = textitem->has_shape_inside() /*|| textitem->has_inline_size()*/; // Do now since hiding messes this up.
+                is_svg2 = textitem->has_shape_inside() /*|| textitem->has_inline_size()*/; // Do now since hiding messes
+                                                                                           // this up.
                 textitem->hide_shape_inside();
             }
 
-            auto const flowtext = cast<SPFlowtext>(text);
+            const auto flowtext = cast<SPFlowtext>(text);
             if (flowtext) {
                 flowtext->fix_overflow_flowregion(false);
             }
@@ -1367,17 +1406,14 @@ bool TextTool::pasteInline(Glib::ustring const clip_text)
             // the text here.
             auto txt = clip_text;
 
-            for (auto itr = txt.begin(); itr != txt.end(); ) {
-                auto const paste_string_uchar = *itr;
+            for (auto itr = txt.begin(); itr != txt.end();) {
+                const auto paste_string_uchar = *itr;
 
                 // Make sure we don't have a control character. We should really check
                 // for the whole range above... Add the rest of the invalid cases from
                 // above if we find additional issues
-                if (paste_string_uchar >= 0x00000020 ||
-                    paste_string_uchar == 0x00000009 ||
-                    paste_string_uchar == 0x0000000A ||
-                    paste_string_uchar == 0x0000000D)
-                {
+                if (paste_string_uchar >= 0x00000020 || paste_string_uchar == 0x00000009 ||
+                    paste_string_uchar == 0x0000000A || paste_string_uchar == 0x0000000D) {
                     ++itr;
                 } else {
                     itr = txt.erase(itr);
@@ -1392,18 +1428,20 @@ bool TextTool::pasteInline(Glib::ustring const clip_text)
             // using indices is slow in ustrings. Whatever.
             Glib::ustring::size_type begin = 0;
             while (true) {
-                auto const end = txt.find('\n', begin);
+                const auto end = txt.find('\n', begin);
 
                 if (end == Glib::ustring::npos || is_svg2) {
                     // Paste everything
                     if (begin != txt.length()) {
-                        text_sel_start = text_sel_end = sp_te_replace(text, text_sel_start, text_sel_end, txt.substr(begin).c_str());
+                        text_sel_start = text_sel_end =
+                            sp_te_replace(text, text_sel_start, text_sel_end, txt.substr(begin).c_str());
                     }
                     break;
                 }
 
                 // Paste up to new line, add line, repeat.
-                text_sel_start = text_sel_end = sp_te_replace(text, text_sel_start, text_sel_end, txt.substr(begin, end - begin).c_str());
+                text_sel_start = text_sel_end =
+                    sp_te_replace(text, text_sel_start, text_sel_end, txt.substr(begin, end - begin).c_str());
                 text_sel_start = text_sel_end = sp_te_insert_line(text, text_sel_start);
                 begin = end + 1;
             }
@@ -1426,9 +1464,8 @@ bool TextTool::pasteInline(Glib::ustring const clip_text)
 /**
  * Gets the raw characters that comprise the currently selected text, converting line
  * breaks into lf characters.
-*/
-Glib::ustring get_selected_text(TextTool const &tool)
-{
+ */
+Glib::ustring get_selected_text(const TextTool& tool) {
     if (!tool.textItem()) {
         return {};
     }
@@ -1436,8 +1473,7 @@ Glib::ustring get_selected_text(TextTool const &tool)
     return sp_te_get_string_multiline(tool.textItem(), tool.text_sel_start, tool.text_sel_end);
 }
 
-SPCSSAttr *get_style_at_cursor(TextTool const &tool)
-{
+SPCSSAttr* get_style_at_cursor(const TextTool& tool) {
     if (!tool.textItem()) {
         return nullptr;
     }
@@ -1453,8 +1489,7 @@ SPCSSAttr *get_style_at_cursor(TextTool const &tool)
  Deletes the currently selected characters. Returns false if there is no
  text selection currently.
 */
-bool TextTool::deleteSelection()
-{
+bool TextTool::deleteSelection() {
     if (!text) {
         return false;
     }
@@ -1482,8 +1517,7 @@ bool TextTool::deleteSelection()
 /**
  * \param selection Should not be NULL.
  */
-void TextTool::_selectionChanged(Selection *selection)
-{
+void TextTool::_selectionChanged(Selection* selection) {
     _pending_style.reset();
 
     g_assert(selection);
@@ -1512,26 +1546,23 @@ void TextTool::_selectionChanged(Selection *selection)
     _updateTextSelection();
 }
 
-void TextTool::_selectionModified(Selection *selection, unsigned /*flags*/)
-{
+void TextTool::_selectionModified(Selection* selection, unsigned /*flags*/) {
     auto item = selection->singleItem();
     if (SP_IS_TEXT_TEXTPATH(item) && shape_editor->has_knotholder() && shape_editor->knotholder->is_dragging()) {
         return;
     }
 
-    bool scroll = !shape_editor->has_knotholder() ||
-                  !shape_editor->knotholder->is_dragging();
+    bool scroll = !shape_editor->has_knotholder() || !shape_editor->knotholder->is_dragging();
     _updateCursor(scroll);
     _updateTextSelection();
 }
 
-bool TextTool::_styleSet(SPCSSAttr const *css)
-{
+bool TextTool::_styleSet(const SPCSSAttr* css) {
     if (!text) {
         return false;
     }
     if (text_sel_start == text_sel_end) {
-        return false;    // will get picked up by the parent and applied to the whole text object
+        return false; // will get picked up by the parent and applied to the whole text object
     }
 
     sp_te_apply_style(text, text_sel_start, text_sel_end, css);
@@ -1551,7 +1582,7 @@ bool TextTool::_styleSet(SPCSSAttr const *css)
     return true;
 }
 
-int TextTool::_styleQueried(SPStyle *style, int property) {
+int TextTool::_styleQueried(SPStyle* style, int property) {
     if (!text) {
         return QUERY_STYLE_NOTHING;
     }
@@ -1625,7 +1656,7 @@ std::vector<SPItem*> TextTool::get_subselection(bool include_empty_selection_ite
     }
 
     for (auto it = begin_it; it < end_it; it.nextStartOfSpan()) {
-        SPObject *pos_obj = nullptr;
+        SPObject* pos_obj = nullptr;
         layout->getSourceOfCharacter(it, &pos_obj);
         if (!pos_obj) {
             continue;
@@ -1635,7 +1666,7 @@ std::vector<SPItem*> TextTool::get_subselection(bool include_empty_selection_ite
         }
 
         if (is<SPString>(pos_obj)) {
-           pos_obj = pos_obj->parent;   // SPStrings don't have style
+            pos_obj = pos_obj->parent; // SPStrings don't have style
         }
         styles_list.emplace_back(cast_unsafe<SPItem>(pos_obj));
     }
@@ -1644,8 +1675,7 @@ std::vector<SPItem*> TextTool::get_subselection(bool include_empty_selection_ite
     return styles_list;
 }
 
-void TextTool::_validateCursorIterators()
-{
+void TextTool::_validateCursorIterators() {
     if (!text) {
         return;
     }
@@ -1655,13 +1685,16 @@ void TextTool::_validateCursorIterators()
     }
 }
 
-void TextTool::_resetBlinkTimer()
-{
-    blink_conn = Glib::signal_timeout().connect([this] { _blinkCursor(); return true; }, blink_time);
+void TextTool::_resetBlinkTimer() {
+    blink_conn = Glib::signal_timeout().connect(
+        [this] {
+            _blinkCursor();
+            return true;
+        },
+        blink_time);
 }
 
-void TextTool::_showCursor()
-{
+void TextTool::_showCursor() {
     show = true;
     phase = false;
     cursor->set_stroke(0x000000ff);
@@ -1669,17 +1702,15 @@ void TextTool::_showCursor()
     _resetBlinkTimer();
 }
 
-void TextTool::_updateCursor(bool scroll_to_see)
-{
+void TextTool::_updateCursor(bool scroll_to_see) {
     if (text) {
         Geom::Point p0, p1;
         sp_te_get_cursor_coords(text, text_sel_end, p0, p1);
-        Geom::Point const d0 = p0 * text->i2dt_affine();
-        Geom::Point const d1 = p1 * text->i2dt_affine();
+        const Geom::Point d0 = p0 * text->i2dt_affine();
+        const Geom::Point d1 = p1 * text->i2dt_affine();
 
         // scroll to show cursor
         if (scroll_to_see) {
-
             // We don't want to scroll outside the text box area (i.e. when there is hidden text)
             // or we could end up in Timbuktu.
             bool scroll = true;
@@ -1689,7 +1720,7 @@ void TextTool::_updateCursor(bool scroll_to_see)
                     scroll = false;
                 }
             } else if (auto spflowtext = cast<SPFlowtext>(text)) {
-                SPItem *frame = spflowtext->get_frame(nullptr); // first frame only
+                SPItem* frame = spflowtext->get_frame(nullptr); // first frame only
                 Geom::OptRect opt_frame = frame->geometricBounds();
                 if (opt_frame && !opt_frame->contains(p0)) {
                     scroll = false;
@@ -1697,9 +1728,10 @@ void TextTool::_updateCursor(bool scroll_to_see)
             }
 
             if (scroll) {
-                Geom::Point const center = _desktop->current_center();
+                const Geom::Point center = _desktop->current_center();
                 if (Geom::L2(d0 - center) > Geom::L2(d1 - center)) {
-                    // unlike mouse moves, here we must scroll all the way at first shot, so we override the autoscrollspeed
+                    // unlike mouse moves, here we must scroll all the way at first shot, so we override the
+                    // autoscrollspeed
                     _desktop->scroll_to_point(d0);
                 } else {
                     _desktop->scroll_to_point(d1);
@@ -1712,22 +1744,25 @@ void TextTool::_updateCursor(bool scroll_to_see)
 
         /* fixme: ... need another transformation to get canvas widget coordinate space? */
         {
-            Geom::Point const top_left = _desktop->get_display_area().corner(0);
-            Geom::Point const im_d0 = _desktop->d2w(d0 - top_left);
-            Geom::Point const im_d1 = _desktop->d2w(d1 - top_left);
-            Geom::Rect const im_rect(im_d0, im_d1);
-            _desktop->getCanvas()->setIMCursorRect(QRect(
-                std::floor(im_rect.left()),  std::floor(im_rect.top()),
-                std::max(1, (int)std::floor(im_rect.width())),
-                std::max(1, (int)std::floor(im_rect.height()))));
+            const Geom::Point top_left = _desktop->get_display_area().corner(0);
+            const Geom::Point im_d0 = _desktop->d2w(d0 - top_left);
+            const Geom::Point im_d1 = _desktop->d2w(d1 - top_left);
+            const Geom::Rect im_rect(im_d0, im_d1);
+            _desktop->getCanvas()->setIMCursorRect(QRect(std::floor(im_rect.left()), std::floor(im_rect.top()),
+                                                         std::max(1, (int)std::floor(im_rect.width())),
+                                                         std::max(1, (int)std::floor(im_rect.height()))));
         }
 
         auto layout = te_get_layout(text);
-        int const nChars = layout->iteratorToCharIndex(layout->end());
-        char const *edit_message = ngettext("Type or edit text (%d character%s); <b>Enter</b> to start new line.", "Type or edit text (%d characters%s); <b>Enter</b> to start new line.", nChars);
-        char const *edit_message_flowed = ngettext("Type or edit flowed text (%d character%s); <b>Enter</b> to start new paragraph.", "Type or edit flowed text (%d characters%s); <b>Enter</b> to start new paragraph.", nChars);
+        const int nChars = layout->iteratorToCharIndex(layout->end());
+        const char* edit_message =
+            ngettext("Type or edit text (%d character%s); <b>Enter</b> to start new line.",
+                     "Type or edit text (%d characters%s); <b>Enter</b> to start new line.", nChars);
+        const char* edit_message_flowed =
+            ngettext("Type or edit flowed text (%d character%s); <b>Enter</b> to start new paragraph.",
+                     "Type or edit flowed text (%d characters%s); <b>Enter</b> to start new paragraph.", nChars);
         bool truncated = layout->inputTruncated();
-        char const *trunc = truncated ? _(" [truncated]") : "";
+        const char* trunc = truncated ? _(" [truncated]") : "";
 
         if (truncated) {
             frame->set_stroke(0xff0000ff);
@@ -1735,7 +1770,7 @@ void TextTool::_updateCursor(bool scroll_to_see)
             frame->set_stroke(0x0000ff7f);
         }
 
-        std::vector<SPItem const *> shapes;
+        std::vector<const SPItem*> shapes;
         std::unique_ptr<Shape> exclusion_shape;
         double padding = 0.0;
 
@@ -1748,7 +1783,7 @@ void TextTool::_updateCursor(bool scroll_to_see)
 
         } else if (auto sptext = cast<SPText>(text)) {
             if (text->style->shape_inside.set) {
-                for (auto const *href : text->style->shape_inside.hrefs) {
+                for (const auto* href : text->style->shape_inside.hrefs) {
                     shapes.push_back(href->getObject());
                 }
                 if (text->style->shape_padding.set) {
@@ -1761,7 +1796,7 @@ void TextTool::_updateCursor(bool scroll_to_see)
                 }
                 message_context->setF(NORMAL_MESSAGE, edit_message_flowed, nChars, trunc);
             } else {
-                for (auto &child : text->children) {
+                for (auto& child : text->children) {
                     if (auto textpath = cast<SPTextPath>(&child)) {
                         shapes.emplace_back(sp_textpath_get_path_item(textpath));
                     }
@@ -1844,21 +1879,30 @@ void TextTool::_updateCursor(bool scroll_to_see)
         frame->set_visible(false);
         show = false;
         if (!nascent_object) {
-            message_context->set(NORMAL_MESSAGE, _("<b>Click</b> to select or create text, <b>drag</b> to create flowed text; then type.")); // FIXME: this is a copy of string from tools-switch, do not desync
+            message_context->set(
+                NORMAL_MESSAGE,
+                _("<b>Click</b> to select or create text, <b>drag</b> to create flowed text; then type.")); // FIXME:
+                                                                                                            // this is a
+                                                                                                            // copy of
+                                                                                                            // string
+                                                                                                            // from
+                                                                                                            // tools-switch,
+                                                                                                            // do not
+                                                                                                            // desync
         }
     }
 
     _desktop->emit_text_cursor_moved(this);
 }
 
-void TextTool::_updateTextSelection()
-{
+void TextTool::_updateTextSelection() {
     text_selection_quads.clear();
 
     if (text) {
-        auto const quads = sp_te_create_selection_quads(text, text_sel_start, text_sel_end, text->i2dt_affine());
+        const auto quads = sp_te_create_selection_quads(text, text_sel_start, text_sel_end, text->i2dt_affine());
         for (int i = 0; i + 3 < quads.size(); i += 4) {
-            auto quad = make_canvasitem<CanvasItemQuad>(_desktop->getCanvasControls(), quads[i], quads[i+1], quads[i+2], quads[i+3]);
+            auto quad = make_canvasitem<CanvasItemQuad>(_desktop->getCanvasControls(), quads[i], quads[i + 1],
+                                                        quads[i + 2], quads[i + 3]);
             quad->set_fill(0x00777777); // Semi-transparent blue as Cairo cannot do inversion.
             quad->set_visible(true);
             text_selection_quads.emplace_back(std::move(quad));
@@ -1870,8 +1914,7 @@ void TextTool::_updateTextSelection()
     }
 }
 
-void TextTool::_blinkCursor()
-{
+void TextTool::_blinkCursor() {
     if (!show) {
         return;
     }
@@ -1887,8 +1930,7 @@ void TextTool::_blinkCursor()
     cursor->set_visible(has_focus());
 }
 
-void TextTool::_forgetText()
-{
+void TextTool::_forgetText() {
     _pending_style.reset();
     if (!text) {
         return;
@@ -1899,22 +1941,23 @@ void TextTool::_forgetText()
      * or selection changed signal messes everything up */
     text = nullptr;
 
-/* FIXME: this automatic deletion when nothing is inputted crashes the XML editor and also crashes when duplicating an empty flowtext.
-    So don't create an empty flowtext in the first place? Create it when first character is typed.
-    */
-/*
-    if ((is<SPText>(ti) || is<SPFlowtext>(ti)) && sp_te_input_is_empty(ti)) {
-        auto text_repr = ti->getRepr();
-        // the repr may already have been unparented
-        // if we were called e.g. as the result of
-        // an undo or the element being removed from
-        // the XML editor
-        if (text_repr && text_repr->parent()) {
-            sp_repr_unparent(text_repr);
-            DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Remove empty text"), INKSCAPE_ICON("draw-text"));
+    /* FIXME: this automatic deletion when nothing is inputted crashes the XML editor and also crashes when duplicating
+       an empty flowtext. So don't create an empty flowtext in the first place? Create it when first character is typed.
+        */
+    /*
+        if ((is<SPText>(ti) || is<SPFlowtext>(ti)) && sp_te_input_is_empty(ti)) {
+            auto text_repr = ti->getRepr();
+            // the repr may already have been unparented
+            // if we were called e.g. as the result of
+            // an undo or the element being removed from
+            // the XML editor
+            if (text_repr && text_repr->parent()) {
+                sp_repr_unparent(text_repr);
+                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Remove empty text"),
+       INKSCAPE_ICON("draw-text"));
+            }
         }
-    }
-*/
+    */
 }
 
 void TextTool::_onIMCommit(const QString& str) {
@@ -1933,10 +1976,10 @@ void TextTool::_onIMCommit(const QString& str) {
     }
 
     // Store the current selection
-    auto const old_start = text_sel_start;
+    const auto old_start = text_sel_start;
 
     // Insert the new text
-    Glib::ustring const ustr = str.toStdString();
+    const Glib::ustring ustr = str.toStdString();
     text_sel_start = text_sel_end = sp_te_replace(text, text_sel_start, text_sel_end, ustr.c_str());
 
     // Apply pending style if it exists
@@ -1950,32 +1993,27 @@ void TextTool::_onIMCommit(const QString& str) {
     DocumentUndo::done(text->document, RC_("Undo", "Type text"), INKSCAPE_ICON("draw-text"));
 }
 
-void TextTool::placeCursor(SPObject *other_text, Text::Layout::iterator where)
-{
+void TextTool::placeCursor(SPObject* other_text, Text::Layout::iterator where) {
     _desktop->getSelection()->set(other_text);
     text_sel_start = text_sel_end = where;
     _updateCursor();
     _updateTextSelection();
 }
 
-void TextTool::placeCursorAt(SPObject *other_text, Geom::Point const &p)
-{
+void TextTool::placeCursorAt(SPObject* other_text, const Geom::Point& p) {
     _desktop->getSelection()->set(other_text);
     placeCursor(other_text, sp_te_get_position_by_coords(text, p));
 }
 
-Text::Layout::iterator const *get_cursor_position(TextTool const &tool, SPObject const *other_text)
-{
+const Text::Layout::iterator* get_cursor_position(const TextTool& tool, const SPObject* other_text) {
     if (other_text != tool.textItem()) {
         return nullptr;
     }
     return &tool.text_sel_end;
 }
 
-TextTool::TextOnPathMetrics::TextOnPathMetrics(SPShape *shape, Geom::Point cursor_point, Geom::Point snap_point)
-    : path(shape)
-{
-
+TextTool::TextOnPathMetrics::TextOnPathMetrics(SPShape* shape, Geom::Point cursor_point, Geom::Point snap_point)
+    : path(shape) {
     double line_distance;
     auto pathv = shape->curve();
     auto time_on_line = pathv->nearestTime(cursor_point, &line_distance);
@@ -2037,9 +2075,8 @@ TextTool::TextOnPathMetrics::TextOnPathMetrics(SPShape *shape, Geom::Point curso
                     (align_mode == 2 && direction == SP_CSS_DIRECTION_RTL)) {
                     align = -1;
                     auto_align = false;
-                } else if (
-                    (align_mode == 0 && direction == SP_CSS_DIRECTION_RTL) ||
-                    (align_mode == 2 && direction == SP_CSS_DIRECTION_LTR)) {
+                } else if ((align_mode == 0 && direction == SP_CSS_DIRECTION_RTL) ||
+                           (align_mode == 2 && direction == SP_CSS_DIRECTION_LTR)) {
                     align = 1;
                     auto_align = false;
                 }
@@ -2073,16 +2110,16 @@ TextTool::TextOnPathMetrics::TextOnPathMetrics(SPShape *shape, Geom::Point curso
     angle = perp_line.angle() + (M_PI * line_bias);
 }
 
-std::unique_ptr<TextTool::TextOnPathMetrics> TextTool::TextOnPathMetrics::getNearestPath(SPDesktop *desktop, std::vector<SPItem*> const &items, Geom::Point cursor, double distance)
-{
+std::unique_ptr<TextTool::TextOnPathMetrics>
+TextTool::TextOnPathMetrics::getNearestPath(SPDesktop* desktop, const std::vector<SPItem*>& items, Geom::Point cursor,
+                                            double distance) {
     double path_distance = 0;
-    SPShape *path_shape = nullptr;
+    SPShape* path_shape = nullptr;
 
     std::vector<SnapCandidatePoint> snaps;
 
-    for (auto &item : items) {
+    for (auto& item : items) {
         if (auto shape = cast<SPShape>(item)) {
-
             double line_distance;
             auto time_on_line = shape->curve()->nearestTime(cursor * shape->dt2i_affine(), &line_distance);
             line_distance /= shape->i2dt_affine().inverse().descrim();

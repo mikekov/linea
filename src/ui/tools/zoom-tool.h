@@ -18,18 +18,17 @@
 
 namespace Inkscape::UI::Tools {
 
-class ZoomTool : public ToolBase
-{
+class ZoomTool : public ToolBase {
 public:
-    ZoomTool(SPDesktop *desktop);
+    ZoomTool(SPDesktop* desktop);
     ~ZoomTool() override;
 
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     bool escaped = false;
 
-    Modifiers::Modifier *mod_canvas_zoom_invert;
+    Modifiers::Modifier* mod_canvas_zoom_invert;
 };
 
 } // namespace Inkscape::UI::Tools

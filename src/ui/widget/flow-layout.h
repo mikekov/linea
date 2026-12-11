@@ -46,7 +46,9 @@ public:
     void setAlignment(Qt::Alignment alignment) { _alignment = alignment; }
 
     bool centering() const { return (_alignment & Qt::AlignHCenter) != 0; }
-    void setCentering(bool centering) { _alignment = (centering ? Qt::AlignHCenter : Qt::AlignLeft) | (_alignment & Qt::AlignVertical_Mask); }
+    void setCentering(bool centering) {
+        _alignment = (centering ? Qt::AlignHCenter : Qt::AlignLeft) | (_alignment & Qt::AlignVertical_Mask);
+    }
 
 private:
     QSize doLayout(const QRect& rect, bool testOnly) const;

@@ -1,49 +1,45 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "optglarea.h"
-#include <2geom/int-point.h>
 
 #include <QHideEvent>
 #include <QOpenGLWidget>
 #include <QPlatformSurfaceEvent>
 #include <QResizeEvent>
 #include <QShowEvent>
-
-#include "ui/widget/canvas/texture.h"
-#include "qt/util/surface-format.h"
+#include <cstdio>
 #include <cairomm/cairomm.h>
 #include <cairomm/context.h>
 #include <cairomm/refptr.h>
 #include <cairomm/surface.h>
-#include <cstdio>
 #include <sys/stat.h>
+#include <2geom/int-point.h>
+
+#include "qt/util/surface-format.h"
+#include "ui/widget/canvas/texture.h"
 
 namespace Inkscape::UI::Widget {
 namespace {
 
-template <auto &f>
-GLuint create_buffer()
-{
+template <auto& f>
+GLuint create_buffer() {
     GLuint result;
     f(1, &result);
     return result;
 }
 
 template <typename T>
-std::weak_ptr<T> weakify(std::shared_ptr<T> const &p)
-{
+std::weak_ptr<T> weakify(const std::shared_ptr<T>& p) {
     return p;
 }
 
 // Workaround for sigc not supporting move-only lambdas.
 template <typename F>
-auto share_lambda(F &&f)
-{
+auto share_lambda(F&& f) {
     using Fd = std::decay_t<F>;
 
-    struct Result
-    {
-        auto operator()() { (*f)(); }
+    struct Result {
+        auto operator () () { (*f)(); }
         std::shared_ptr<Fd> f;
     };
 
@@ -179,10 +175,9 @@ void draw_p3_converted(GLuint texture, GLuint target_fbo, GLuint vao, const Geom
 
 } // namespace
 
-struct OptGLArea::GLState
-{
-    QOpenGLContext *context = nullptr;
-    OptGLArea *parent = nullptr;
+struct OptGLArea::GLState {
+    QOpenGLContext* context = nullptr;
+    OptGLArea* parent = nullptr;
 
     GLuint framebuffer = 0;
     GLuint stencilbuffer = 0;
@@ -193,16 +188,15 @@ struct OptGLArea::GLState
     std::vector<Texture> spare_textures;
 
     GLState(OptGLArea* parent_, QOpenGLContext* context_)
-        : parent(parent_), context(context_)
-    {
+        : parent(parent_)
+        , context(context_) {
         parent->glGenFramebuffers(1, &framebuffer);
         parent->glGenRenderbuffers(1, &stencilbuffer);
         // builder->set_context(context);
         // builder->set_format(Gdk::MemoryFormat::B8G8R8A8_PREMULTIPLIED);
     }
 
-    ~GLState()
-    {
+    ~GLState() {
         parent->glDeleteRenderbuffers(1, &stencilbuffer);
         parent->glDeleteFramebuffers(1, &framebuffer);
     }
@@ -212,8 +206,7 @@ class OptGLArea::GLSurface final : public QOpenGLWidget {
 public:
     explicit GLSurface(OptGLArea* owner)
         : QOpenGLWidget(owner)
-        , _owner(owner)
-    {
+        , _owner(owner) {
         setAttribute(Qt::WA_TransparentForMouseEvents, true);
         setFocusPolicy(Qt::NoFocus);
         // NoPartialUpdate (the modern Qt >= 5.5 default) is correct here: paintGL() always fully
@@ -327,28 +320,24 @@ void OptGLArea::queue_draw_area(int x, int y, int w, int h) {
     }
 }
 
-void OptGLArea::on_realize()
-{
+void OptGLArea::on_realize() {
     // Gtk::Widget::on_realize();
     if (opengl_enabled) init_opengl();
 }
 
-void OptGLArea::on_unrealize()
-{
+void OptGLArea::on_unrealize() {
     if (opengl_enabled) uninit_opengl();
     // Gtk::Widget::on_unrealize();
 }
 
-void OptGLArea::set_opengl_enabled(bool enabled)
-{
+void OptGLArea::set_opengl_enabled(bool enabled) {
     if (opengl_enabled == enabled) return;
     if (opengl_enabled && get_realized()) uninit_opengl();
     opengl_enabled = enabled;
     if (opengl_enabled && get_realized()) init_opengl();
 }
 
-void OptGLArea::init_opengl()
-{
+void OptGLArea::init_opengl() {
     if (!_glWidget) return;
 
     auto context = create_context();
@@ -362,8 +351,7 @@ void OptGLArea::init_opengl()
     // Gdk::GLContext::clear_current();
 }
 
-void OptGLArea::uninit_opengl()
-{
+void OptGLArea::uninit_opengl() {
     if (!_glWidget) {
         gl.reset();
         return;
@@ -373,8 +361,7 @@ void OptGLArea::uninit_opengl()
     // Gdk::GLContext::clear_current();
 }
 
-void OptGLArea::make_current()
-{
+void OptGLArea::make_current() {
     assert(gl);
     assert(_glWidget);
     _glWidget->makeCurrent();
@@ -382,8 +369,7 @@ void OptGLArea::make_current()
     // gl->context->make_current();
 }
 
-void OptGLArea::bind_framebuffer()
-{
+void OptGLArea::bind_framebuffer() {
     assert(gl);
     assert(gl->current_texture);
 
@@ -447,7 +433,9 @@ void OptGLArea::initializeGL() {
 
     // Each (re)initialisation comes with a new context; tear down on its destruction, before Qt creates the next one.
     disconnect(_context_destroyed);
-    _context_destroyed = connect(_glWidget->context(), &QOpenGLContext::aboutToBeDestroyed, this, [this] { unrealize_gl(); }, Qt::DirectConnection);
+    _context_destroyed = connect(
+        _glWidget->context(), &QOpenGLContext::aboutToBeDestroyed, this, [this] { unrealize_gl(); },
+        Qt::DirectConnection);
 
 #ifdef __APPLE__
     if (!_p3_vao) {
@@ -484,15 +472,14 @@ void OptGLArea::resizeGL(int w, int h) {
     queue_draw();
 }
 
-void OptGLArea::paintGL()
-{
+void OptGLArea::paintGL() {
     if (!_ready || !_glWidget) return;
 
-// std::cout << "DEBUG: paintGL() called" << std::endl;
-    auto const size = Geom::IntPoint(_glWidget->width(), _glWidget->height()) * get_scale_factor();
+    // std::cout << "DEBUG: paintGL() called" << std::endl;
+    const auto size = Geom::IntPoint(_glWidget->width(), _glWidget->height()) * get_scale_factor();
     if (size.x() == 0 || size.y() == 0) return;
 
-    GLuint const default_fbo = _glWidget->defaultFramebufferObject();
+    const GLuint default_fbo = _glWidget->defaultFramebufferObject();
 
     glDisable(GL_SCISSOR_TEST);
 
@@ -518,8 +505,8 @@ void OptGLArea::paintGL()
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
         glPixelStorei(GL_UNPACK_ROW_LENGTH, _surface->get_stride() / 4);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.x(), size.y(), 0,
-                     GL_BGRA, GL_UNSIGNED_BYTE, _surface->get_data());
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.x(), size.y(), 0, GL_BGRA, GL_UNSIGNED_BYTE,
+                     _surface->get_data());
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
 #ifdef __APPLE__
@@ -541,9 +528,7 @@ void OptGLArea::paintGL()
 
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, default_fbo);
-        glBlitFramebuffer(0, 0, size.x(), size.y(),
-                          0, size.y(), size.x(), 0,
-                          GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        glBlitFramebuffer(0, 0, size.x(), size.y(), 0, size.y(), size.x(), 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
         glBindFramebuffer(GL_FRAMEBUFFER, default_fbo);
         glDeleteFramebuffers(1, &fbo);
@@ -567,7 +552,7 @@ void OptGLArea::paintGL()
     }
 
     // Discard wrongly-sized spare textures.
-    std::erase_if(gl->spare_textures, [&] (auto &tex) { return tex.size() != size; });
+    std::erase_if(gl->spare_textures, [&](auto& tex) { return tex.size() != size; });
     // Todo: Consider clearing out excess spare textures every once in a while.
 
     // Set the current texture (the one paint_widget() will draw into via bind_framebuffer()).
@@ -584,10 +569,10 @@ void OptGLArea::paintGL()
     // This typically calls bind_framebuffer(), which attaches current_texture and
     // stencilbuffer to gl->framebuffer.
     Cairo::RefPtr<Cairo::Context> dummy;
-    bool const painted = paint_widget(*_glWidget->context(), dummy);
+    const bool painted = paint_widget(*_glWidget->context(), dummy);
 
     // --- DEBUG: save the framebuffer to PNG (set INKSCAPE_SAVE_FRAMES=1 to enable) ---
-    static bool const save_frames = std::getenv("INKSCAPE_SAVE_FRAMES") != nullptr;
+    static const bool save_frames = std::getenv("INKSCAPE_SAVE_FRAMES") != nullptr;
     if (painted && save_frames) {
         static int frame_num = 0;
         static bool dir_made = false;
@@ -597,20 +582,20 @@ void OptGLArea::paintGL()
         }
         ++frame_num;
         printf("  [PNG#%d] capturing...\n", frame_num);
-        int const W = size.x();
-        int const H = size.y();
+        const int W = size.x();
+        const int H = size.y();
         // Ensure gl->framebuffer is bound for read
         glBindFramebuffer(GL_READ_FRAMEBUFFER, gl->framebuffer);
         auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, W, H);
-        unsigned char *data = surface->get_data();
-        int const stride = surface->get_stride();
+        unsigned char* data = surface->get_data();
+        const int stride = surface->get_stride();
         // Read pixels (GL gives bottom-up RGBA; we'll flip and convert below)
         std::vector<unsigned char> tmp(W * H * 4);
         glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, tmp.data());
         // Convert RGBA bottom-up to BGRA (cairo ARGB32 on little-endian) top-down
         for (int y = 0; y < H; ++y) {
-            unsigned char const *src = tmp.data() + (H - 1 - y) * W * 4;
-            unsigned char *dst = data + y * stride;
+            const unsigned char* src = tmp.data() + (H - 1 - y) * W * 4;
+            unsigned char* dst = data + y * stride;
             for (int x = 0; x < W; ++x) {
                 dst[0] = src[2]; // B
                 dst[1] = src[1]; // G
@@ -639,9 +624,7 @@ void OptGLArea::paintGL()
         {
             glBindFramebuffer(GL_READ_FRAMEBUFFER, gl->framebuffer);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, default_fbo);
-            glBlitFramebuffer(0, 0, size.x(), size.y(),
-                              0, 0, size.x(), size.y(),
-                              GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            glBlitFramebuffer(0, 0, size.x(), size.y(), 0, 0, size.x(), size.y(), GL_COLOR_BUFFER_BIT, GL_NEAREST);
             glBindFramebuffer(GL_FRAMEBUFFER, default_fbo);
         }
     } else {
@@ -656,7 +639,8 @@ void OptGLArea::paintGL()
     // in Qt the blit above has already finished consuming it, so we can return it now.
     gl->spare_textures.emplace_back(std::move(gl->current_texture));
 
-// printf("paintGL: returned texture %u to pool, pool size now %zu\n", gl->spare_textures.back().id(), gl->spare_textures.size());
+    // printf("paintGL: returned texture %u to pool, pool size now %zu\n", gl->spare_textures.back().id(),
+    // gl->spare_textures.size());
 }
 
 /*

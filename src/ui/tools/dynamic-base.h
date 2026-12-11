@@ -22,26 +22,27 @@
 
 #include <2geom/path.h>
 
-#include "ui/tools/tool-base.h"
 #include "display/control/canvas-item-ptr.h"
+#include "ui/tools/tool-base.h"
 
 inline constexpr int SAMPLING_SIZE = 8;
 
 namespace Inkscape {
 
 class CanvasItemBpath;
-namespace XML { class Node; }
+namespace XML {
+class Node;
+}
 
 namespace UI {
 namespace Tools {
 
-class DynamicBase : public ToolBase
-{
+class DynamicBase : public ToolBase {
 public:
-    DynamicBase(SPDesktop *desktop, std::string &&prefs_path, std::string &&cursor_filename);
+    DynamicBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename);
     ~DynamicBase() override;
 
-    void set(Preferences::Entry const &val) override;
+    void set(const Preferences::Entry& val) override;
 
 protected:
     /** accumulated shape which ultimately goes in svg:path */
@@ -72,7 +73,7 @@ protected:
     int npoints = 0;
 
     /* repr */
-    XML::Node *repr = nullptr;
+    XML::Node* repr = nullptr;
 
     /* common */
     Geom::Point cur;
@@ -106,8 +107,8 @@ protected:
     /** uses absolute width independent of zoom */
     bool abs_width = false;
 
-    Geom::Point getViewPoint(Geom::Point const &n) const;
-    Geom::Point getNormalizedPoint(Geom::Point const &v) const;
+    Geom::Point getViewPoint(const Geom::Point& n) const;
+    Geom::Point getNormalizedPoint(const Geom::Point& v) const;
 };
 
 } // namespace Tools

@@ -14,10 +14,10 @@
 
 #include "canvas.h"
 
-#include <cairomm/surface.h>
 #include <thread>
-#include <boost/asio/thread_pool.hpp>
 #include <boost/asio/post.hpp>
+#include <boost/asio/thread_pool.hpp>
+#include <cairomm/surface.h>
 #ifdef _WIN32
 #undef DOUBLE_CLICK
 #endif
@@ -32,19 +32,20 @@
 #include <gtkmm/gestureclick.h>
 GTK-specific end */
 /* QT-specific start */
-#include "qt/qt-event-converter.h"
-#include <QOpenGLContext>
-#include <QMouseEvent>
-#include <QWheelEvent>
-#include <QKeyEvent>
-#include <QInputMethodEvent>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QInputMethod>
-#include <QRect>
-#include <QTimer>
-#include <QTabletEvent>
-#include <QElapsedTimer>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
 #include <QMetaObject>
+#include <QMouseEvent>
+#include <QOpenGLContext>
+#include <QRect>
+#include <QTabletEvent>
+#include <QTimer>
+#include <QWheelEvent>
+
+#include "qt/qt-event-converter.h"
 #include "ui/cursor-utils.h"
 /* QT-specific end */
 
@@ -53,10 +54,10 @@ GTK-specific end */
 #include "canvas/stores.h"
 #include "canvas/synchronizer.h"
 #include "canvas/util.h"
-#include "colors/cms/transform-surface.h"
 #include "colors/cms/system.h"
-#include "desktop.h"
+#include "colors/cms/transform-surface.h"
 #include "desktop-events.h"
+#include "desktop.h"
 #include "display/control/canvas-item-catchall.h"
 #include "display/control/canvas-item-drawing.h"
 #include "display/control/canvas-item-group.h"
@@ -66,10 +67,9 @@ GTK-specific end */
 #include "events/canvas-event.h"
 #include "helper/geom.h"
 // #include "ui/controller.h"
-#include "ui/tools/tool-base.h"      // Default cursor
-
-#include "canvas/updaters.h"         // Update strategies
-#include "canvas/framecheck.h"       // For frame profiling
+#include "canvas/framecheck.h"  // For frame profiling
+#include "canvas/updaters.h"    // Update strategies
+#include "ui/tools/tool-base.h" // Default cursor
 #define framecheck_whole_function(D) \
     auto framecheckobj = D->prefs.debug_framecheck ? FrameCheck::Event(__func__) : FrameCheck::Event();
 
@@ -120,17 +120,14 @@ namespace {
  */
 
 // Convert an integer received from preferences into an Updater enum.
-auto pref_to_updater(int index)
-{
-    constexpr auto arr = std::array{Updater::Strategy::Responsive,
-                                    Updater::Strategy::FullRedraw,
-                                    Updater::Strategy::Multiscale};
+auto pref_to_updater(int index) {
+    constexpr auto arr =
+        std::array{Updater::Strategy::Responsive, Updater::Strategy::FullRedraw, Updater::Strategy::Multiscale};
     assert(1 <= index && index <= arr.size());
     return arr[index - 1];
 }
 
-std::optional<Antialiasing> get_antialiasing_override(bool enabled)
-{
+std::optional<Antialiasing> get_antialiasing_override(bool enabled) {
     if (enabled) {
         // Default antialiasing, controlled by SVG elements.
         return {};
@@ -141,24 +138,21 @@ std::optional<Antialiasing> get_antialiasing_override(bool enabled)
 }
 
 // Represents the raster data and location of an in-flight tile (one that is drawn, but not yet pasted into the stores).
-struct Tile
-{
+struct Tile {
     Fragment fragment;
     Cairo::RefPtr<Cairo::ImageSurface> surface;
     Cairo::RefPtr<Cairo::ImageSurface> outline_surface;
 };
 
 // The urgency with which the async redraw process should exit.
-enum class AbortFlags : int
-{
+enum class AbortFlags : int {
     None = 0,
     Soft = 1, // exit if reached prerender phase
     Hard = 2  // exit in any phase
 };
 
 // A copy of all the data the async redraw process needs access to, along with its internal state.
-struct RedrawData
-{
+struct RedrawData {
     // Data on what/how to draw.
     Geom::IntPoint mouse_loc;
     Geom::IntRect visible;
@@ -202,9 +196,8 @@ struct RedrawData
     bool timeoutflag;
 
     // Return comparison object for sorting rectangles by distance from mouse point.
-    auto getcmp() const
-    {
-        return [mouse_loc = mouse_loc] (Geom::IntRect const &a, Geom::IntRect const &b) {
+    auto getcmp() const {
+        return [mouse_loc = mouse_loc](const Geom::IntRect& a, const Geom::IntRect& b) {
             return a.distanceSq(mouse_loc) > b.distanceSq(mouse_loc);
         };
     }
@@ -216,12 +209,11 @@ struct RedrawData
  * Implementation class
  */
 
-class CanvasPrivate
-{
+class CanvasPrivate {
 public:
     friend class Canvas;
-    Canvas *q;
-    CanvasPrivate(Canvas *q)
+    Canvas* q;
+    CanvasPrivate(Canvas* q)
         : q(q)
         , stores(prefs) {}
 
@@ -241,8 +233,9 @@ public:
     void handle_stores_action(Stores::Action action);
 
     // Invalidation
-    std::unique_ptr<Updater> updater; // Tracks the unclean region and decides how to redraw it.
-    Cairo::RefPtr<Cairo::Region> invalidated; // Buffers invalidations while the updater is in use by the background process.
+    std::unique_ptr<Updater> updater;         // Tracks the unclean region and decides how to redraw it.
+    Cairo::RefPtr<Cairo::Region> invalidated; // Buffers invalidations while the updater is in use by the background
+                                              // process.
 
     // Graphics state; holds all the graphics resources, including the drawn content.
     std::unique_ptr<Graphics> graphics;
@@ -260,35 +253,41 @@ public:
     void commit_tiles();
 
     // Event handling.
-    bool process_event(CanvasEvent &event);
-    CanvasItem *find_item_at(Geom::Point pt);
+    bool process_event(CanvasEvent& event);
+    CanvasItem* find_item_at(Geom::Point pt);
     bool repick();
-    bool emit_event(CanvasEvent &event);
+    bool emit_event(CanvasEvent& event);
     void ensure_geometry_uptodate();
-    CanvasItem *pre_scroll_grabbed_item;
+    CanvasItem* pre_scroll_grabbed_item;
     unsigned unreleased_presses = 0;
     bool delayed_leave_event = false;
 
     // Various state affecting what is drawn.
-    uint32_t desk   = 0xffffffff; // The background colour, with the alpha channel used to control checkerboard.
+    uint32_t desk = 0xffffffff; // The background colour, with the alpha channel used to control checkerboard.
     uint32_t shadow = 0x00000000;
-    uint32_t page   = 0xffffffff; // The page colour, also with alpha channel used to control checkerboard.
+    uint32_t page = 0xffffffff; // The page colour, also with alpha channel used to control checkerboard.
     float shadow_width = 0;
 
-    bool clip_to_page = false; // Whether to enable clip-to-page mode.
-    PageInfo pi; // The list of page rectangles.
-    std::optional<Geom::PathVector> calc_page_clip() const; // Union of the page rectangles if in clip-to-page mode, otherwise no clip.
+    bool clip_to_page = false;                              // Whether to enable clip-to-page mode.
+    PageInfo pi;                                            // The list of page rectangles.
+    std::optional<Geom::PathVector> calc_page_clip() const; // Union of the page rectangles if in clip-to-page mode,
+                                                            // otherwise no clip.
 
     double scale_factor = 1; // The device scale the stores are drawn at; may be fractional.
 
     RenderMode render_mode = RenderMode::NORMAL;
-    SplitMode  split_mode  = SplitMode::NORMAL;
+    SplitMode split_mode = SplitMode::NORMAL;
 
     bool outlines_enabled = false; // Whether to enable the outline layer.
-    bool outlines_required() const { return split_mode != SplitMode::NORMAL || render_mode == RenderMode::OUTLINE_OVERLAY; }
+    bool outlines_required() const {
+        return split_mode != SplitMode::NORMAL || render_mode == RenderMode::OUTLINE_OVERLAY;
+    }
 
-    bool background_in_stores_enabled = false; // Whether the page and desk should be drawn into the stores/tiles; if not then transparency is used instead.
-    bool background_in_stores_required() const { return !q->get_opengl_enabled() && SP_RGBA32_A_U(page) == 255 && SP_RGBA32_A_U(desk) == 255; } // Enable solid colour optimisation if both page and desk are solid (as opposed to checkerboard).
+    bool background_in_stores_enabled = false; // Whether the page and desk should be drawn into the stores/tiles; if
+                                               // not then transparency is used instead.
+    bool background_in_stores_required() const {
+        return !q->get_opengl_enabled() && SP_RGBA32_A_U(page) == 255 && SP_RGBA32_A_U(desk) == 255;
+    } // Enable solid colour optimisation if both page and desk are solid (as opposed to checkerboard).
 
     // Async redraw process.
     std::optional<boost::asio::thread_pool> pool;
@@ -302,16 +301,19 @@ public:
     void init_tiler();
     bool init_redraw();
     bool end_redraw(); // returns true to indicate further redraw cycles required
-    void process_redraw(Geom::IntRect const &bounds, Cairo::RefPtr<Cairo::Region> clean, bool interruptible = true, bool preemptible = true);
+    void process_redraw(const Geom::IntRect& bounds, Cairo::RefPtr<Cairo::Region> clean, bool interruptible = true,
+                        bool preemptible = true);
     void render_tile(int debug_id);
-    void paint_rect(Geom::IntRect const &rect);
-    void paint_single_buffer(const Cairo::RefPtr<Cairo::ImageSurface> &surface, const Geom::IntRect &rect, bool need_background, bool outline_pass);
-    void paint_error_buffer(const Cairo::RefPtr<Cairo::ImageSurface> &surface);
+    void paint_rect(const Geom::IntRect& rect);
+    void paint_single_buffer(const Cairo::RefPtr<Cairo::ImageSurface>& surface, const Geom::IntRect& rect,
+                             bool need_background, bool outline_pass);
+    void paint_error_buffer(const Cairo::RefPtr<Cairo::ImageSurface>& surface);
 
     // Trivial overload of GtkWidget function.
-    void queue_draw_area(Geom::IntRect const &rect);
+    void queue_draw_area(const Geom::IntRect& rect);
 
-    // For tracking the last known mouse position. (The function Gdk::Window::get_device_position cannot be used because of slow X11 round-trips. Remove this workaround when X11 dies.)
+    // For tracking the last known mouse position. (The function Gdk::Window::get_device_position cannot be used because
+    // of slow X11 round-trips. Remove this workaround when X11 dies.)
     std::optional<Geom::Point> last_mouse;
 
     // For tracking the old size during resize.
@@ -326,19 +328,19 @@ public:
     /* QT-specific end */
     Geom::Point strain;
     Geom::Point displacement, velocity;
-    void autoscroll_begin(Geom::Point const &to);
+    void autoscroll_begin(const Geom::Point& to);
     void autoscroll_end();
 
     // QT specific:
     // Intermediate FBO that GLGraphics composites into (it requires COLOR_ATTACHMENT0)
-    GLuint _widgetFbo       = 0;
-    GLuint _widgetColorRb   = 0;  // renderbuffer — avoids Metal glTexImage2D restrictions
-    GLuint _widgetStencil   = 0;
-    int    _widgetFboW      = 0;
-    int    _widgetFboH      = 0;
-    uint32_t _pageColor     = 0xffffffff;
-    uint32_t _deskColor     = 0xd4d4d4ff;
-    uint32_t _borderColor   = 0x00000040;
+    GLuint _widgetFbo = 0;
+    GLuint _widgetColorRb = 0; // renderbuffer — avoids Metal glTexImage2D restrictions
+    GLuint _widgetStencil = 0;
+    int _widgetFboW = 0;
+    int _widgetFboH = 0;
+    uint32_t _pageColor = 0xffffffff;
+    uint32_t _deskColor = 0xd4d4d4ff;
+    uint32_t _borderColor = 0x00000040;
 };
 
 /*
@@ -346,16 +348,15 @@ public:
  */
 
 Canvas::Canvas()
-    : d(std::make_unique<CanvasPrivate>(this))
-{
+    : d(std::make_unique<CanvasPrivate>(this)) {
     /* GTK-specific start
     set_name("InkscapeCanvas");
 
     // Events
     auto const scroll = Gtk::EventControllerScroll::create();
     scroll->set_flags(Gtk::EventControllerScroll::Flags::BOTH_AXES);
-    scroll->signal_scroll().connect([this, &scroll = *scroll](auto &&...args) { return on_scroll(scroll, args...); }, true);
-    add_controller(scroll);
+    scroll->signal_scroll().connect([this, &scroll = *scroll](auto &&...args) { return on_scroll(scroll, args...); },
+    true); add_controller(scroll);
 
     unsigned const MAX_BUTTON = 5;
     for (unsigned int i = 1; i <= MAX_BUTTON; i++) {
@@ -384,8 +385,8 @@ Canvas::Canvas()
     }
 
     auto const key = Gtk::EventControllerKey::create();
-    key->signal_key_pressed().connect([this, &key = *key](auto &&...args) { return on_key_pressed(key, args...); }, true);
-    key->signal_key_released().connect([this, &key = *key](auto &&...args) { on_key_released(key, args...); });
+    key->signal_key_pressed().connect([this, &key = *key](auto &&...args) { return on_key_pressed(key, args...); },
+    true); key->signal_key_released().connect([this, &key = *key](auto &&...args) { on_key_released(key, args...); });
     add_controller(key);
 
     auto const motion = Gtk::EventControllerMotion::create();
@@ -418,8 +419,14 @@ Canvas::Canvas()
     d->prefs.debug_sticky_decoupled.action = [this] { d->schedule_redraw(); };
     d->prefs.debug_animate.action = [this] { queue_draw(); };
     d->prefs.outline_overlay_opacity.action = [this] { queue_draw(); };
-    d->prefs.softproof.action = [this] { set_cms_transform(); redraw_all(); };
-    d->prefs.displayprofile.action = [this] { set_cms_transform(); redraw_all(); };
+    d->prefs.softproof.action = [this] {
+        set_cms_transform();
+        redraw_all();
+    };
+    d->prefs.displayprofile.action = [this] {
+        set_cms_transform();
+        redraw_all();
+    };
     d->prefs.request_opengl.action = [this] {
         if (get_realized()) {
             d->deactivate();
@@ -439,7 +446,7 @@ Canvas::Canvas()
         }
     };
     d->prefs.numthreads.action = [this] {
-        int const new_numthreads = d->get_numthreads();
+        const int new_numthreads = d->get_numthreads();
         if (!d->pool) {
             d->numthreads = new_numthreads;
             return;
@@ -494,15 +501,14 @@ Canvas::Canvas()
 
     d->sync.connectExit([this] { d->after_redraw(); });
 
-    //QT specific
+    // QT specific
     d->sync.set_post_to_main([this](std::function<void()> f) {
         QMetaObject::invokeMethod(this, [this, f]() { f(); }, Qt::QueuedConnection);
     });
     setupCanvasItems();
 }
 
-int CanvasPrivate::get_numthreads() const
-{
+int CanvasPrivate::get_numthreads() const {
     if (int n = prefs.numthreads; n > 0) {
         // First choice is the value set in preferences.
         return n;
@@ -516,8 +522,7 @@ int CanvasPrivate::get_numthreads() const
 }
 
 // Graphics becomes active when the widget is realized.
-void CanvasPrivate::activate_graphics()
-{
+void CanvasPrivate::activate_graphics() {
     if (q->get_opengl_enabled()) {
         q->make_current();
     }
@@ -531,16 +536,15 @@ void CanvasPrivate::activate_graphics()
 }
 
 // After graphics becomes active, the canvas becomes active when additionally a drawing is set.
-void CanvasPrivate::activate()
-{
+void CanvasPrivate::activate() {
     q->_left_grabbed_item = false;
-    q->_all_enter_events  = false;
-    q->_is_dragging       = false;
-    q->_state             = 0;
+    q->_all_enter_events = false;
+    q->_is_dragging = false;
+    q->_state = 0;
 
-    q->_current_canvas_item     = nullptr;
+    q->_current_canvas_item = nullptr;
     q->_current_canvas_item_new = nullptr;
-    q->_grabbed_canvas_item     = nullptr;
+    q->_grabbed_canvas_item = nullptr;
     q->_grabbed_event_mask = {};
     pre_scroll_grabbed_item = nullptr;
 
@@ -555,8 +559,7 @@ void CanvasPrivate::activate()
     schedule_redraw(true);
 }
 
-void CanvasPrivate::deactivate()
-{
+void CanvasPrivate::deactivate() {
     active = false;
 
     if (redraw_active) {
@@ -581,16 +584,14 @@ void CanvasPrivate::deactivate()
     }
 }
 
-void CanvasPrivate::deactivate_graphics()
-{
+void CanvasPrivate::deactivate_graphics() {
     if (q->get_opengl_enabled()) q->make_current();
     commit_tiles();
     stores.set_graphics(nullptr);
     graphics.reset();
 }
 
-Canvas::~Canvas()
-{
+Canvas::~Canvas() {
     // Handle missed unrealisation due to new GTK4 lifetimes allowing C object to persist.
     if (d->active) d->deactivate();
     if (d->graphics) d->deactivate_graphics();
@@ -599,8 +600,7 @@ Canvas::~Canvas()
     d->canvasitem_ctx.reset();
 }
 
-void Canvas::set_drawing(Drawing *drawing)
-{
+void Canvas::set_drawing(Drawing* drawing) {
     if (d->active && !drawing) d->deactivate();
     _drawing = drawing;
     if (_drawing) {
@@ -612,13 +612,11 @@ void Canvas::set_drawing(Drawing *drawing)
     if (!d->active && get_realized() && drawing) d->activate();
 }
 
-CanvasItemGroup *Canvas::get_canvas_item_root() const
-{
+CanvasItemGroup* Canvas::get_canvas_item_root() const {
     return d->canvasitem_ctx->root();
 }
 
-void Canvas::on_realize()
-{
+void Canvas::on_realize() {
     parent_type::on_realize();
     /* QT-specific start */
     if (!d->pool) {
@@ -629,8 +627,7 @@ void Canvas::on_realize()
     if (_drawing) d->activate();
 }
 
-void Canvas::on_unrealize()
-{
+void Canvas::on_unrealize() {
     if (_drawing) d->deactivate();
     d->deactivate_graphics();
     /* QT-specific start */
@@ -662,8 +659,7 @@ void Canvas::blink() {
  */
 
 // Schedule another redraw iteration to take place, waiting for the current one to finish if necessary.
-void CanvasPrivate::schedule_redraw(bool instant)
-{
+void CanvasPrivate::schedule_redraw(bool instant) {
     if (!active) {
         // We can safely discard calls until active, because we will call this again later in activate().
         return;
@@ -717,11 +713,11 @@ void CanvasPrivate::schedule_redraw(bool instant)
 }
 
 // Update state and launch redraw process in background. Requires a current OpenGL context.
-void CanvasPrivate::launch_redraw()
-{
+void CanvasPrivate::launch_redraw() {
     assert(redraw_active);
     if (q->_render_mode != render_mode) {
-        if ((render_mode == RenderMode::OUTLINE_OVERLAY) != (q->_render_mode == RenderMode::OUTLINE_OVERLAY) && !q->get_opengl_enabled()) {
+        if ((render_mode == RenderMode::OUTLINE_OVERLAY) != (q->_render_mode == RenderMode::OUTLINE_OVERLAY) &&
+            !q->get_opengl_enabled()) {
             q->queue_draw(); // Clear the whitewash effect, an artifact of cairo mode.
         }
         render_mode = q->_render_mode;
@@ -752,9 +748,7 @@ void CanvasPrivate::launch_redraw()
 
     // Page information.
     pi.pages.clear();
-    canvasitem_ctx->root()->visit_page_rects([this] (auto &rect) {
-        pi.pages.emplace_back(rect);
-    });
+    canvasitem_ctx->root()->visit_page_rects([this](auto& rect) { pi.pages.emplace_back(rect); });
 
     graphics->set_colours(page, desk, shadow);
     graphics->set_shadow_size(shadow_width);
@@ -764,11 +758,11 @@ void CanvasPrivate::launch_redraw()
 
     // Stores.
     auto world_area = q->get_area_world();
-    handle_stores_action(stores.update(Fragment{ q->_affine, world_area }));
+    handle_stores_action(stores.update(Fragment{q->_affine, world_area}));
     // Geometry.
-    bool const yaxisdown = q->_desktop ? q->_desktop->yaxisdown() : true;
-    bool const affine_changed = canvasitem_ctx->affine() != stores.store().affine;
-    bool const yaxisdown_changed = canvasitem_ctx->yaxisdown() != yaxisdown;
+    const bool yaxisdown = q->_desktop ? q->_desktop->yaxisdown() : true;
+    const bool affine_changed = canvasitem_ctx->affine() != stores.store().affine;
+    const bool yaxisdown_changed = canvasitem_ctx->yaxisdown() != yaxisdown;
     if (q->_need_update || affine_changed || yaxisdown_changed) {
         FrameCheck::Event fc;
         if (prefs.debug_framecheck) fc = FrameCheck::Event("update");
@@ -779,7 +773,7 @@ void CanvasPrivate::launch_redraw()
     }
 
     // Update strategy.
-    auto const strategy = pref_to_updater(prefs.update_strategy);
+    const auto strategy = pref_to_updater(prefs.update_strategy);
     if (updater->get_strategy() != strategy) {
         auto new_updater = Updater::create(strategy);
         new_updater->clean_region = std::move(updater->clean_region);
@@ -811,7 +805,7 @@ void CanvasPrivate::launch_redraw()
     rd.mouse_loc = last_mouse.value_or(Geom::Point(q->get_dimensions()) / 2).round();
 
     // Map the mouse to canvas space.
-    rd.mouse_loc += q->_pos;//.round();
+    rd.mouse_loc += q->_pos; //.round();
     if (stores.mode() == Stores::Mode::Decoupled) {
         rd.mouse_loc = (Geom::Point(rd.mouse_loc) * q->_affine.inverse() * stores.store().affine).round();
     }
@@ -819,11 +813,12 @@ void CanvasPrivate::launch_redraw()
     // Get the visible rect.
     rd.visible = q->get_area_world();
     if (stores.mode() == Stores::Mode::Decoupled) {
-        rd.visible = (Geom::Parallelogram(rd.visible) * q->_affine.inverse() * stores.store().affine).bounds().roundOutwards();
+        rd.visible =
+            (Geom::Parallelogram(rd.visible) * q->_affine.inverse() * stores.store().affine).bounds().roundOutwards();
     }
 
     // Get other misc data.
-    rd.store = Fragment{ stores.store().affine, stores.store().rect };
+    rd.store = Fragment{stores.store().affine, stores.store().rect};
     rd.decoupled_mode = stores.mode() == Stores::Mode::Decoupled;
     rd.coarsener_min_size = prefs.coarsener_min_size;
     rd.coarsener_glue_size = prefs.coarsener_glue_size;
@@ -871,7 +866,7 @@ void CanvasPrivate::after_redraw() {
     // Handle any pending stores action.
     bool stores_changed = false;
     if (!rd.timeoutflag) {
-        auto const ret = stores.finished_draw(Fragment{ q->_affine, q->get_area_world() });
+        const auto ret = stores.finished_draw(Fragment{q->_affine, q->get_area_world()});
         handle_stores_action(ret);
         if (ret != Stores::Action::None) {
             stores_changed = true;
@@ -889,8 +884,7 @@ void CanvasPrivate::after_redraw() {
     }
 }
 
-void CanvasPrivate::handle_stores_action(Stores::Action action)
-{
+void CanvasPrivate::handle_stores_action(Stores::Action action) {
     switch (action) {
         case Stores::Action::Recreated:
             // Set everything as needing redraw.
@@ -917,18 +911,17 @@ void CanvasPrivate::handle_stores_action(Stores::Action action)
 }
 
 // Commit all in-flight tiles to the stores. Requires a current OpenGL context (for graphics->draw_tile).
-void CanvasPrivate::commit_tiles()
-{
+void CanvasPrivate::commit_tiles() {
     framecheck_whole_function(this)
 
-    decltype(rd.tiles) tiles;
+        decltype(rd.tiles) tiles;
 
     {
         auto lock = std::lock_guard(rd.tiles_mutex);
         tiles = std::move(rd.tiles);
     }
 
-    for (auto &tile : tiles) {
+    for (auto& tile : tiles) {
         // Paste tile content onto stores.
         graphics->draw_tile(tile.fragment, std::move(tile.surface), std::move(tile.outline_surface));
 
@@ -962,33 +955,29 @@ void CanvasPrivate::commit_tiles()
  * Auto-scrolling
  */
 
-static Geom::Point cap_length(Geom::Point const &pt, double max)
-{
-    auto const r = pt.length();
+static Geom::Point cap_length(const Geom::Point& pt, double max) {
+    const auto r = pt.length();
     return r <= max ? pt : pt * (max / r);
 }
 
-static double profile(double r)
-{
+static double profile(double r) {
     constexpr double max_speed = 30.0;
     constexpr double max_distance = 25.0;
     return std::clamp(Geom::sqr(r / max_distance) * max_speed, 1.0, max_speed);
 }
 
-static Geom::Point apply_profile(Geom::Point const &pt)
-{
-    auto const r = pt.length();
+static Geom::Point apply_profile(const Geom::Point& pt) {
+    const auto r = pt.length();
     if (r <= Geom::EPSILON) return {};
     return pt * profile(r) / r;
 }
 
-void CanvasPrivate::autoscroll_begin(Geom::Point const &to)
-{
+void CanvasPrivate::autoscroll_begin(const Geom::Point& to) {
     if (!q->_desktop) {
         return;
     }
 
-    auto const rect = expandedBy(Geom::Rect({}, q->get_dimensions()), -(int)prefs.autoscrolldistance);
+    const auto rect = expandedBy(Geom::Rect({}, q->get_dimensions()), -(int)prefs.autoscrolldistance);
     strain = to - rect.clamp(to);
 
     if (strain == Geom::Point(0, 0) || tick_callback) {
@@ -1045,47 +1034,47 @@ void CanvasPrivate::autoscroll_begin(Geom::Point const &to)
         tick_timer->setTimerType(Qt::PreciseTimer);
         frame_timer = std::make_unique<QElapsedTimer>();
         QObject::connect(tick_timer.get(), &QTimer::timeout, q, [this]() {
-        // Calculate dt using QElapsedTimer (similar to Gdk::FrameClock)
-        qint64 t = frame_timer->elapsed();
-        double dt;
-        if (last_time) {
-            dt = t - *last_time;
-        } else {
-            dt = 16.67; // Default 60fps ~16.67ms
-        }
-        last_time = t;
-        dt *= 60.0 / 1e3 * prefs.autoscrollspeed; // Qt uses ms not us, so 1e3 not 1e6
+            // Calculate dt using QElapsedTimer (similar to Gdk::FrameClock)
+            qint64 t = frame_timer->elapsed();
+            double dt;
+            if (last_time) {
+                dt = t - *last_time;
+            } else {
+                dt = 16.67; // Default 60fps ~16.67ms
+            }
+            last_time = t;
+            dt *= 60.0 / 1e3 * prefs.autoscrollspeed; // Qt uses ms not us, so 1e3 not 1e6
 
-        bool const strain_zero = strain == Geom::Point(0, 0);
+            const bool strain_zero = strain == Geom::Point(0, 0);
 
-        if (strain.x() * velocity.x() < 0) velocity.x() = 0;
-        if (strain.y() * velocity.y() < 0) velocity.y() = 0;
-        auto const tgtvel = apply_profile(strain);
-        auto const max_accel = strain_zero ? 3 : 2;
-        velocity += cap_length(tgtvel - velocity, max_accel * dt);
-        displacement += velocity * dt;
-        auto const dpos = displacement.round();
-        q->_desktop->scroll_relative(-dpos);
-        displacement -= dpos;
+            if (strain.x() * velocity.x() < 0) velocity.x() = 0;
+            if (strain.y() * velocity.y() < 0) velocity.y() = 0;
+            const auto tgtvel = apply_profile(strain);
+            const auto max_accel = strain_zero ? 3 : 2;
+            velocity += cap_length(tgtvel - velocity, max_accel * dt);
+            displacement += velocity * dt;
+            const auto dpos = displacement.round();
+            q->_desktop->scroll_relative(-dpos);
+            displacement -= dpos;
 
-        if (last_mouse) {
-            ensure_geometry_uptodate();
-            auto event = MotionEvent();
-            event.modifiers = q->_state;
-            event.pos = *last_mouse;
-            emit_event(event);
-        }
+            if (last_mouse) {
+                ensure_geometry_uptodate();
+                auto event = MotionEvent();
+                event.modifiers = q->_state;
+                event.pos = *last_mouse;
+                emit_event(event);
+            }
 
-        if (strain_zero && velocity.length() <= 0.1) {
-            tick_timer->stop();
-            tick_callback = {};
-            last_time = {};
-            displacement = velocity = {};
-            return;
-        }
+            if (strain_zero && velocity.length() <= 0.1) {
+                tick_timer->stop();
+                tick_callback = {};
+                last_time = {};
+                displacement = velocity = {};
+                return;
+            }
 
-        // Continue ticking (timer is already repeating)
-    });
+            // Continue ticking (timer is already repeating)
+        });
     }
 
     frame_timer->restart();
@@ -1095,15 +1084,13 @@ void CanvasPrivate::autoscroll_begin(Geom::Point const &to)
     /* QT-specific end */
 }
 
-void CanvasPrivate::autoscroll_end()
-{
+void CanvasPrivate::autoscroll_end() {
     strain = {};
 }
 
 // Allow auto-scrolling to take place if the mouse reaches the edge.
 // The effect wears off when the mouse is next released.
-void Canvas::enable_autoscroll()
-{
+void Canvas::enable_autoscroll() {
     if (d->last_mouse) {
         d->autoscroll_begin(*d->last_mouse);
     } else {
@@ -1213,8 +1200,8 @@ Gtk::EventSequenceState Canvas::on_button_released(Gtk::GestureClick const &cont
 
             auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
             if (!saction) {
-                std::cerr << "Canvas::on_motion_notify_event: action 'canvas-split-mode' not SimpleAction!" << std::endl;
-                return Gtk::EventSequenceState::CLAIMED;
+                std::cerr << "Canvas::on_motion_notify_event: action 'canvas-split-mode' not SimpleAction!" <<
+std::endl; return Gtk::EventSequenceState::CLAIMED;
             }
 
             saction->change_state(static_cast<int>(SplitMode::NORMAL));
@@ -1281,29 +1268,26 @@ void Canvas::on_leave(Gtk::EventControllerMotion const &controller)
 }
 GTK-specific end */
 
-void Canvas::on_focus_in()
-{
+void Canvas::on_focus_in() {
     /* GTK-specific start
     grab_focus(); // Why? Is this even needed anymore?
     GTK-specific end */
     _signal_focus_in.emit();
 }
 
-void Canvas::on_focus_out()
-{
+void Canvas::on_focus_out() {
     _signal_focus_out.emit();
 }
 
 /* QT-specific start */
 // Qt: Event handlers called from Qt event() method
-bool Canvas::on_scroll(double dx, double dy)
-{
+bool Canvas::on_scroll(double dx, double dy) {
     _state = static_cast<int>(QGuiApplication::keyboardModifiers());
 
     auto event = ScrollEvent();
     event.modifiers = _state;
     event.device = nullptr;
-    event.delta = { dx, dy };
+    event.delta = {dx, dy};
     // Qt: unit has default value PIXEL in struct
     // Qt: extinput not available from QWheelEvent, use defaults
     event.extinput = {};
@@ -1311,8 +1295,7 @@ bool Canvas::on_scroll(double dx, double dy)
     return d->process_event(event);
 }
 
-void Canvas::wheelEvent(QWheelEvent *event)
-{
+void Canvas::wheelEvent(QWheelEvent* event) {
     // Convert QWheelEvent to scroll delta
     QPointF pixelDelta = event->pixelDelta();
     QPoint angleDelta = event->angleDelta();
@@ -1337,8 +1320,7 @@ void Canvas::wheelEvent(QWheelEvent *event)
     }
 }
 
-void Canvas::on_button_pressed(ButtonPressEvent& event, int n_press)
-{
+void Canvas::on_button_pressed(ButtonPressEvent& event, int n_press) {
     _state = event.modifiers;
     d->last_mouse = event.orig_pos;
     d->unreleased_presses |= 1 << event.button;
@@ -1370,8 +1352,7 @@ void Canvas::on_button_pressed(ButtonPressEvent& event, int n_press)
     }
 }
 
-void Canvas::on_button_released(ButtonReleaseEvent& event)
-{
+void Canvas::on_button_released(ButtonReleaseEvent& event) {
     _state = event.modifiers;
     d->last_mouse = event.orig_pos;
     d->unreleased_presses &= ~(1 << event.button);
@@ -1382,9 +1363,8 @@ void Canvas::on_button_released(ButtonReleaseEvent& event)
 
         // Check if we are near the edge. If so, revert to normal mode.
         // Qt: TODO - implement get_allocation equivalent or use canvas dimensions
-        if (event.orig_pos.x() < 5 || event.orig_pos.y() < 5 ||
-            event.orig_pos.x() > get_width() - 5 || event.orig_pos.y() > get_height() - 5)
-        {
+        if (event.orig_pos.x() < 5 || event.orig_pos.y() < 5 || event.orig_pos.x() > get_width() - 5 ||
+            event.orig_pos.y() > get_height() - 5) {
             // Reset everything.
             update_cursor();
             set_split_mode(SplitMode::NORMAL);
@@ -1409,8 +1389,7 @@ void Canvas::on_button_released(ButtonReleaseEvent& event)
     }
 }
 
-void Canvas::on_enter(double x, double y, int state)
-{
+void Canvas::on_enter(double x, double y, int state) {
     if (d->delayed_leave_event) {
         d->delayed_leave_event = false;
         return;
@@ -1426,8 +1405,7 @@ void Canvas::on_enter(double x, double y, int state)
     d->process_event(event);
 }
 
-void Canvas::on_leave(int state)
-{
+void Canvas::on_leave(int state) {
     if (d->unreleased_presses != 0) {
         d->delayed_leave_event = true;
         return;
@@ -1764,7 +1742,7 @@ GTK-specific end */
 void Canvas::on_motion(MotionEvent& event) {
     _state = event.modifiers;
 
-    auto const mouse = event.pos;
+    const auto mouse = event.pos;
     if (mouse == d->last_mouse) {
         return; // Discard spurious motion events
     }
@@ -1812,9 +1790,7 @@ void Canvas::on_motion(MotionEvent& event) {
                     hover_direction = SplitDirection::NORTH;
                 }
             }
-        } else if (_split_direction == SplitDirection::NORTH ||
-                   _split_direction == SplitDirection::SOUTH)
-        {
+        } else if (_split_direction == SplitDirection::NORTH || _split_direction == SplitDirection::SOUTH) {
             if (std::abs(diff.y()) < 3) {
                 // We're hovering over the horizontal line
                 hover_direction = SplitDirection::HORIZONTAL;
@@ -1852,11 +1828,10 @@ void Canvas::on_motion(MotionEvent& event) {
  * @param event Event to process
  * @return True if event was handled
  */
-bool CanvasPrivate::process_event(CanvasEvent &event)
-{
+bool CanvasPrivate::process_event(CanvasEvent& event) {
     framecheck_whole_function(this)
 
-    if (!active) {
+        if (!active) {
         std::cerr << "Canvas::process_event: Called while not active!" << std::endl;
         return false;
     }
@@ -1864,7 +1839,8 @@ bool CanvasPrivate::process_event(CanvasEvent &event)
     // Do event-specific processing.
     switch (event.type()) {
         case EventType::SCROLL: {
-            // Save the current event-receiving item just before scrolling starts. It will continue to receive scroll events until the mouse is moved.
+            // Save the current event-receiving item just before scrolling starts. It will continue to receive scroll
+            // events until the mouse is moved.
             if (!pre_scroll_grabbed_item) {
                 pre_scroll_grabbed_item = q->_current_canvas_item;
                 if (q->_grabbed_canvas_item && !q->_current_canvas_item->is_descendant_of(q->_grabbed_canvas_item)) {
@@ -1939,8 +1915,7 @@ bool CanvasPrivate::process_event(CanvasEvent &event)
  * @param pt The point in window coordinates
  * @return The canvas item under the point, or nullptr
  */
-CanvasItem *CanvasPrivate::find_item_at(Geom::Point pt)
-{
+CanvasItem* CanvasPrivate::find_item_at(Geom::Point pt) {
     // Look at where the cursor is to see if one should pick with outline mode.
     bool outline = q->canvas_point_in_outline_zone(pt);
 
@@ -1978,8 +1953,7 @@ CanvasItem *CanvasPrivate::find_item_at(Geom::Point pt)
  *
  * @return True if the enter or leave event was handled
  */
-bool CanvasPrivate::repick()
-{
+bool CanvasPrivate::repick() {
     // Ensure requested geometry updates are performed first.
     ensure_geometry_uptodate();
 
@@ -1999,11 +1973,8 @@ bool CanvasPrivate::repick()
         GTK-specific end */
         /* QT-specific start */
         // Qt: Check button state from the converted event state.
-        button_down = q->_state & (INK_BUTTON1_MASK |
-                                   INK_BUTTON2_MASK |
-                                   INK_BUTTON3_MASK |
-                                   INK_BUTTON4_MASK |
-                                   INK_BUTTON5_MASK);
+        button_down =
+            q->_state & (INK_BUTTON1_MASK | INK_BUTTON2_MASK | INK_BUTTON3_MASK | INK_BUTTON4_MASK | INK_BUTTON5_MASK);
         /* QT-specific end */
         if (!button_down) {
             q->_left_grabbed_item = false;
@@ -2025,10 +1996,7 @@ bool CanvasPrivate::repick()
 
     // Synthesize events for old and new current items.
     bool retval = false;
-    if (q->_current_canvas_item_new != q->_current_canvas_item &&
-        q->_current_canvas_item &&
-        !q->_left_grabbed_item)
-    {
+    if (q->_current_canvas_item_new != q->_current_canvas_item && q->_current_canvas_item && !q->_left_grabbed_item) {
         auto event = LeaveEvent();
         event.modifiers = q->_state;
         retval = emit_event(event);
@@ -2071,8 +2039,7 @@ bool CanvasPrivate::repick()
  * @param event Event to dispatch to the canvas
  * @return Returns true if handled.
  */
-bool CanvasPrivate::emit_event(CanvasEvent &event)
-{
+bool CanvasPrivate::emit_event(CanvasEvent& event) {
     ensure_geometry_uptodate();
 
     // While an overlay tool is set it owns all canvas input, regardless of grabs.
@@ -2084,41 +2051,36 @@ bool CanvasPrivate::emit_event(CanvasEvent &event)
     }
 
     // Convert to world coordinates.
-    auto conv = [&, this] (Geom::Point &p) {
+    auto conv = [&, this](Geom::Point& p) {
         p += q->_pos;
         if (stores.mode() == Stores::Mode::Decoupled) {
             p = p * q->_affine.inverse() * canvasitem_ctx->affine();
         }
     };
 
-    inspect_event(event,
-        [&] (EnterEvent &event) { conv(event.pos); },
-        [&] (MotionEvent &event) {
-            conv(event.pos);
-        },
-        [&] (ButtonEvent &event) {
+    inspect_event(
+        event, [&](EnterEvent& event) { conv(event.pos); }, [&](MotionEvent& event) { conv(event.pos); },
+        [&](ButtonEvent& event) {
             event.pos = event.orig_pos;
             conv(event.pos);
         },
-        [&] (KeyEvent &event) {
+        [&](KeyEvent& event) {
             event.pos = event.orig_pos;
             if (event.pos) {
                 conv(*event.pos);
             }
         },
-        [&] (CanvasEvent &event) {}
-    );
+        [&](CanvasEvent& event) {});
 
     // Block undo/redo while anything is dragged.
-    inspect_event(event,
-        [&] (ButtonPressEvent &event) {
+    inspect_event(
+        event,
+        [&](ButtonPressEvent& event) {
             if (event.button == 1) {
                 q->_is_dragging = true;
             }
         },
-        [&] (ButtonReleaseEvent &event) { q->_is_dragging = false; },
-        [&] (CanvasEvent &event) {}
-    );
+        [&](ButtonReleaseEvent& event) { q->_is_dragging = false; }, [&](CanvasEvent& event) {});
 
     if (overlay) {
         return q->_desktop->handleOverlayEvent(event);
@@ -2149,8 +2111,7 @@ bool CanvasPrivate::emit_event(CanvasEvent &event)
     return false;
 }
 
-void CanvasPrivate::ensure_geometry_uptodate()
-{
+void CanvasPrivate::ensure_geometry_uptodate() {
     if (q->_need_update && !q->_drawing->snapshotted() && !canvasitem_ctx->snapshotted()) {
         FrameCheck::Event fc;
         if (prefs.debug_framecheck) fc = FrameCheck::Event("update", 1);
@@ -2163,32 +2124,28 @@ void CanvasPrivate::ensure_geometry_uptodate()
  * Protected functions
  */
 
-Geom::IntPoint Canvas::get_dimensions() const
-{
+Geom::IntPoint Canvas::get_dimensions() const {
     return {get_width(), get_height()};
 }
 
 /**
  * Is world point inside canvas area?
  */
-bool Canvas::world_point_inside_canvas(Geom::Point const &world) const
-{
+bool Canvas::world_point_inside_canvas(const Geom::Point& world) const {
     return get_area_world().contains(world.floor());
 }
 
 /**
  * Translate point in canvas to world coordinates.
  */
-Geom::Point Canvas::canvas_to_world(Geom::Point const &point) const
-{
+Geom::Point Canvas::canvas_to_world(const Geom::Point& point) const {
     return point + _pos;
 }
 
 /**
  * Return the area shown in the canvas in world coordinates.
  */
-Geom::IntRect Canvas::get_area_world() const
-{
+Geom::IntRect Canvas::get_area_world() const {
     return Geom::IntRect(_pos, _pos + get_dimensions());
     // auto dim = get_dimensions();
     // return Geom::IntRect(_pos.x(), _pos.y(), _pos.x() + dim.x(), _pos.y() + dim.y());
@@ -2198,18 +2155,22 @@ Geom::IntRect Canvas::get_area_world() const
  * Return whether a point in screen space / canvas coordinates is inside the region
  * of the canvas where things respond to mouse clicks as if they are in outline mode.
  */
-bool Canvas::canvas_point_in_outline_zone(Geom::Point const &p) const
-{
+bool Canvas::canvas_point_in_outline_zone(const Geom::Point& p) const {
     if (_render_mode == RenderMode::OUTLINE || _render_mode == RenderMode::OUTLINE_OVERLAY) {
         return true;
     } else if (_split_mode == SplitMode::SPLIT) {
         auto split_position = _split_frac * get_dimensions();
         switch (_split_direction) {
-            case SplitDirection::NORTH: return p.y() > split_position.y();
-            case SplitDirection::SOUTH: return p.y() < split_position.y();
-            case SplitDirection::WEST:  return p.x() > split_position.x();
-            case SplitDirection::EAST:  return p.x() < split_position.x();
-            default: return false;
+            case SplitDirection::NORTH:
+                return p.y() > split_position.y();
+            case SplitDirection::SOUTH:
+                return p.y() < split_position.y();
+            case SplitDirection::WEST:
+                return p.x() > split_position.x();
+            case SplitDirection::EAST:
+                return p.x() < split_position.x();
+            default:
+                return false;
         }
     } else {
         return false;
@@ -2219,18 +2180,15 @@ bool Canvas::canvas_point_in_outline_zone(Geom::Point const &p) const
 /**
  * Return the last known mouse position of center if off-canvas.
  */
-std::optional<Geom::Point> Canvas::get_last_mouse() const
-{
+std::optional<Geom::Point> Canvas::get_last_mouse() const {
     return d->last_mouse;
 }
 
-const Geom::Affine &Canvas::get_geom_affine() const
-{
+const Geom::Affine& Canvas::get_geom_affine() const {
     return d->canvasitem_ctx->affine();
 }
 
-void CanvasPrivate::queue_draw_area(const Geom::IntRect &rect)
-{
+void CanvasPrivate::queue_draw_area(const Geom::IntRect& rect) {
     q->queue_draw();
     // Todo: Use the following if/when gtk supports partial invalidations again.
     // q->queue_draw_area(rect.left(), rect.top(), rect.width(), rect.height());
@@ -2239,8 +2197,7 @@ void CanvasPrivate::queue_draw_area(const Geom::IntRect &rect)
 /**
  * Invalidate drawing and redraw during idle.
  */
-void Canvas::redraw_all()
-{
+void Canvas::redraw_all() {
     if (!d->active) {
         // CanvasItems redraw their area when being deleted... which happens when the Canvas is destroyed.
         // We need to ignore their requests!
@@ -2254,8 +2211,7 @@ void Canvas::redraw_all()
 /**
  * Redraw the given area during idle.
  */
-void Canvas::redraw_area(int x0, int y0, int x1, int y1)
-{
+void Canvas::redraw_area(int x0, int y0, int x1, int y1) {
     if (!d->active) {
         // CanvasItems redraw their area when being deleted... which happens when the Canvas is destroyed.
         // We need to ignore their requests!
@@ -2277,41 +2233,35 @@ void Canvas::redraw_area(int x0, int y0, int x1, int y1)
     }
 
     if (d->redraw_active && d->invalidated->empty()) {
-        d->abort_flags.store((int)AbortFlags::Soft, std::memory_order_relaxed); // responding to partial invalidations takes priority over prerendering
+        d->abort_flags.store((int)AbortFlags::Soft, std::memory_order_relaxed); // responding to partial invalidations
+                                                                                // takes priority over prerendering
         if (d->prefs.debug_logging) std::cout << "Soft exit request" << std::endl;
     }
 
-    auto const rect = Geom::IntRect(x0, y0, x1, y1);
+    const auto rect = Geom::IntRect(x0, y0, x1, y1);
     d->invalidated->do_union(geom_to_cairo(rect));
     d->schedule_redraw();
     if (d->prefs.debug_show_unclean) queue_draw();
 }
 
-void Canvas::redraw_area(Geom::Coord x0, Geom::Coord y0, Geom::Coord x1, Geom::Coord y1)
-{
+void Canvas::redraw_area(Geom::Coord x0, Geom::Coord y0, Geom::Coord x1, Geom::Coord y1) {
     // Handle overflow during conversion gracefully.
     // Round outward to make sure integral coordinates cover the entire area.
     constexpr Geom::Coord min_int = std::numeric_limits<int>::min();
     constexpr Geom::Coord max_int = std::numeric_limits<int>::max();
 
-    redraw_area(
-        (int)std::floor(std::clamp(x0, min_int, max_int)),
-        (int)std::floor(std::clamp(y0, min_int, max_int)),
-        (int)std::ceil (std::clamp(x1, min_int, max_int)),
-        (int)std::ceil (std::clamp(y1, min_int, max_int))
-    );
+    redraw_area((int)std::floor(std::clamp(x0, min_int, max_int)), (int)std::floor(std::clamp(y0, min_int, max_int)),
+                (int)std::ceil(std::clamp(x1, min_int, max_int)), (int)std::ceil(std::clamp(y1, min_int, max_int)));
 }
 
-void Canvas::redraw_area(Geom::Rect const &area)
-{
+void Canvas::redraw_area(const Geom::Rect& area) {
     redraw_area(area.left(), area.top(), area.right(), area.bottom());
 }
 
 /**
  * Redraw after changing canvas item geometry.
  */
-void Canvas::request_update()
-{
+void Canvas::request_update() {
     // Flag geometry as needing update.
     _need_update = true;
 
@@ -2322,8 +2272,7 @@ void Canvas::request_update()
 /**
  * Scroll window so drawing point 'pos' is at upper left corner of canvas.
  */
-void Canvas::set_pos(Geom::IntPoint const &pos)
-{
+void Canvas::set_pos(const Geom::IntPoint& pos) {
     if (pos == _pos) {
         return;
     }
@@ -2337,8 +2286,7 @@ void Canvas::set_pos(Geom::IntPoint const &pos)
 /**
  * Set the affine for the canvas.
  */
-void Canvas::set_affine(Geom::Affine const &affine)
-{
+void Canvas::set_affine(const Geom::Affine& affine) {
     if (_affine == affine) {
         return;
     }
@@ -2353,8 +2301,7 @@ void Canvas::set_affine(Geom::Affine const &affine)
 /**
  * Set the desk colour. Transparency is interpreted as amount of checkerboard.
  */
-void Canvas::set_desk(uint32_t rgba)
-{
+void Canvas::set_desk(uint32_t rgba) {
     if (d->desk == rgba) return;
     bool invalidated = d->background_in_stores_enabled;
     d->desk = rgba;
@@ -2363,8 +2310,7 @@ void Canvas::set_desk(uint32_t rgba)
     queue_draw();
 }
 
-void Canvas::set_shadow(uint32_t rgba, float size)
-{
+void Canvas::set_shadow(uint32_t rgba, float size) {
     if (d->shadow == rgba) {
         return;
     }
@@ -2376,8 +2322,7 @@ void Canvas::set_shadow(uint32_t rgba, float size)
 /**
  * Set the page colour. Like the desk colour, transparency is interpreted as checkerboard.
  */
-void Canvas::set_page(uint32_t rgba)
-{
+void Canvas::set_page(uint32_t rgba) {
     if (d->page == rgba) return;
     bool invalidated = d->background_in_stores_enabled;
     d->page = rgba;
@@ -2386,23 +2331,20 @@ void Canvas::set_page(uint32_t rgba)
     queue_draw();
 }
 
-void Canvas::set_render_mode(RenderMode mode)
-{
+void Canvas::set_render_mode(RenderMode mode) {
     if (mode == _render_mode) return;
     _render_mode = mode;
     d->schedule_redraw();
 }
 
-void Canvas::set_color_mode(ColorMode mode)
-{
+void Canvas::set_color_mode(ColorMode mode) {
     _color_mode = mode;
     if (_drawing) {
         _drawing->setColorMode(_color_mode);
     }
 }
 
-void Canvas::set_split_mode(SplitMode mode)
-{
+void Canvas::set_split_mode(SplitMode mode) {
     if (mode == _split_mode) return;
     _split_mode = mode;
     d->schedule_redraw();
@@ -2412,16 +2354,14 @@ void Canvas::set_split_mode(SplitMode mode)
     }
 }
 
-void Canvas::set_antialiasing_enabled(bool enabled)
-{
+void Canvas::set_antialiasing_enabled(bool enabled) {
     if (enabled != _antialiasing_enabled) {
         _antialiasing_enabled = enabled;
         _drawing->setAntialiasingOverride(get_antialiasing_override(_antialiasing_enabled));
     }
 }
 
-void Canvas::set_clip_to_page_mode(bool clip)
-{
+void Canvas::set_clip_to_page_mode(bool clip) {
     if (clip != d->clip_to_page) {
         d->clip_to_page = clip;
         d->schedule_redraw();
@@ -2431,9 +2371,8 @@ void Canvas::set_clip_to_page_mode(bool clip)
 /**
  * Clear current and grabbed items.
  */
-void Canvas::canvas_item_destructed(CanvasItem *item)
-{
-    //temp:
+void Canvas::canvas_item_destructed(CanvasItem* item) {
+    // temp:
     if (!d) return;
 
     if (!d->active) {
@@ -2457,22 +2396,20 @@ void Canvas::canvas_item_destructed(CanvasItem *item)
     }
 }
 
-std::optional<Geom::PathVector> CanvasPrivate::calc_page_clip() const
-{
+std::optional<Geom::PathVector> CanvasPrivate::calc_page_clip() const {
     if (!clip_to_page) {
         return {};
     }
 
     Geom::PathVector pv;
-    for (auto &rect : pi.pages) {
+    for (auto& rect : pi.pages) {
         pv.push_back(Geom::Path(rect));
     }
     return pv;
 }
 
 // Set the cms transform
-void Canvas::set_cms_transform()
-{
+void Canvas::set_cms_transform() {
     // TO DO: Select per monitor. Note Gtk has a bug where the monitor is not correctly reported on start-up.
     // auto display = get_display();
     // auto monitor = display->get_monitor_at_window(get_window());
@@ -2486,8 +2423,7 @@ void Canvas::set_cms_transform()
 }
 
 // Change cursor
-void Canvas::update_cursor()
-{
+void Canvas::update_cursor() {
     if (!_desktop) {
         return;
     }
@@ -2502,20 +2438,17 @@ void Canvas::update_cursor()
         case SplitDirection::NORTH:
         case SplitDirection::EAST:
         case SplitDirection::SOUTH:
-        case SplitDirection::WEST:
-        {
+        case SplitDirection::WEST: {
             set_cursor(Qt::PointingHandCursor);
             break;
         }
 
-        case SplitDirection::HORIZONTAL:
-        {
+        case SplitDirection::HORIZONTAL: {
             set_cursor(Qt::SizeVerCursor);
             break;
         }
 
-        case SplitDirection::VERTICAL:
-        {
+        case SplitDirection::VERTICAL: {
             set_cursor(Qt::SizeHorCursor);
             break;
         }
@@ -2564,8 +2497,7 @@ void Canvas::size_allocate_vfunc(int const width, int const height, int const ba
 }
 GTK-specific end */
 /* QT-specific start */
-void Canvas::size_allocate(int const width, int const height)
-{
+void Canvas::size_allocate(const int width, const int height) {
     // Qt: No parent call needed
 
     if (width == 0 || height == 0) {
@@ -2573,18 +2505,18 @@ void Canvas::size_allocate(int const width, int const height)
         return;
     }
 
-    auto const new_dimensions = Geom::IntPoint{width, height};
+    const auto new_dimensions = Geom::IntPoint{width, height};
 
     // Keep canvas centered and optionally zoomed in.
     if (_desktop && new_dimensions != d->old_dimensions && d->old_dimensions != Geom::IntPoint{0, 0}) {
-        auto const midpoint = _desktop->w2d(_pos + Geom::Point(d->old_dimensions) * 0.5);
+        const auto midpoint = _desktop->w2d(_pos + Geom::Point(d->old_dimensions) * 0.5);
         double zoom = _desktop->current_zoom();
 
         auto prefs = Preferences::get();
         if (prefs->getBool("/options/stickyzoom/value", false)) {
             // Calculate adjusted zoom.
-            auto const old_minextent = min(d->old_dimensions);
-            auto const new_minextent = min(new_dimensions);
+            const auto old_minextent = min(d->old_dimensions);
+            const auto new_minextent = min(new_dimensions);
             if (old_minextent != 0) {
                 zoom *= (double)new_minextent / old_minextent;
             }
@@ -2654,7 +2586,7 @@ GTK-specific end */
 bool Canvas::paint_widget(const QOpenGLContext& context, Cairo::RefPtr<Cairo::Context>& ctx) {
     framecheck_whole_function(d)
 
-    if (!d->active) {
+        if (!d->active) {
         std::cerr << "Canvas::paint_widget: Called while not active!" << std::endl;
         return false;
     }
@@ -2700,9 +2632,9 @@ bool Canvas::paint_widget(const QOpenGLContext& context, Cairo::RefPtr<Cairo::Co
     args.splitdir = _split_direction;
     args.hoverdir = _hover_direction;
     args.yaxisdir = _desktop ? _desktop->yaxisdir() : 1.0;
-// Cairo::RefPtr<Cairo::ImageSurface> surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, get_width(), get_height());
-// auto ctx = Cairo::Context::create(surface);
-    d->graphics->paint_widget(Fragment{ _affine, get_area_world() }, args, ctx);
+    // Cairo::RefPtr<Cairo::ImageSurface> surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32,
+    // get_width(), get_height()); auto ctx = Cairo::Context::create(surface);
+    d->graphics->paint_widget(Fragment{_affine, get_area_world()}, args, ctx);
 
     // If asked, run an animation loop.
     if (d->prefs.debug_animate) {
@@ -2710,7 +2642,8 @@ bool Canvas::paint_widget(const QOpenGLContext& context, Cairo::RefPtr<Cairo::Co
         auto affine = Geom::Rotate(t * 5) * Geom::Scale(1.0 + 0.6 * cos(t * 2));
         set_affine(affine);
         auto dim = _desktop && _desktop->doc() ? _desktop->doc()->getDimensions() : Geom::Point();
-        set_pos(Geom::Point((0.5 + 0.3 * cos(t * 2)) * dim.x(), (0.5 + 0.3 * sin(t * 3)) * dim.y()) * affine - Geom::Point(get_dimensions()) * 0.5);
+        set_pos(Geom::Point((0.5 + 0.3 * cos(t * 2)) * dim.x(), (0.5 + 0.3 * sin(t * 3)) * dim.y()) * affine -
+                Geom::Point(get_dimensions()) * 0.5);
     }
 
     return true;
@@ -2722,12 +2655,10 @@ bool Canvas::paint_widget(const QOpenGLContext& context, Cairo::RefPtr<Cairo::Co
  */
 
 // Replace a region with a larger region consisting of fewer, larger rectangles. (Allowed to slightly overlap.)
-auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_size, double min_fullness)
-{
+auto coarsen(const Cairo::RefPtr<Cairo::Region>& region, int min_size, int glue_size, double min_fullness) {
     // Sort the rects by minExtent.
-    struct Compare
-    {
-        bool operator()(const Geom::IntRect &a, const Geom::IntRect &b) const {
+    struct Compare {
+        bool operator () (const Geom::IntRect& a, const Geom::IntRect& b) const {
             return a.minExtent() < b.minExtent();
         }
     };
@@ -2759,7 +2690,8 @@ auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_
             auto glue_zone = rect;
             glue_zone.expandBy(effective_glue_size);
 
-            // Absorb rectangles in the glue zone. We could do better algorithmically speaking, but in real life it's already plenty fast.
+            // Absorb rectangles in the glue zone. We could do better algorithmically speaking, but in real life it's
+            // already plenty fast.
             auto newrect = rect;
             int absorbed_area = 0;
 
@@ -2774,7 +2706,7 @@ auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_
 
             remove_processed.clear();
             for (int i = 0; i < processed.size(); i++) {
-                auto &r = processed[i];
+                auto& r = processed[i];
                 if (glue_zone.contains(r)) {
                     newrect.unionWith(r);
                     absorbed_area += r.area();
@@ -2792,7 +2724,7 @@ auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_
             // Commit the change.
             rect = newrect;
 
-            for (auto &it : remove_rects) {
+            for (auto& it : remove_rects) {
                 rects.erase(it);
             }
 
@@ -2817,7 +2749,7 @@ auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_
     }
 
     // Put any remaining rectangles in processed.
-    for (auto &rect : rects) {
+    for (auto& rect : rects) {
         processed.emplace_back(rect);
     }
 
@@ -2825,8 +2757,7 @@ auto coarsen(const Cairo::RefPtr<Cairo::Region> &region, int min_size, int glue_
 }
 /* GTK-specific end */
 
-static std::optional<Geom::Dim2> bisect(Geom::IntRect const &rect, int tile_size)
-{
+static std::optional<Geom::Dim2> bisect(const Geom::IntRect& rect, int tile_size) {
     int bw = rect.width();
     int bh = rect.height();
 
@@ -2844,8 +2775,7 @@ static std::optional<Geom::Dim2> bisect(Geom::IntRect const &rect, int tile_size
     return {};
 }
 
-void CanvasPrivate::init_tiler()
-{
+void CanvasPrivate::init_tiler() {
     // Begin processing redraws.
     rd.start_time = g_get_monotonic_time();
     rd.phase = 0;
@@ -2868,15 +2798,15 @@ void CanvasPrivate::init_tiler()
     render_tile(rd.numthreads - 1);
 }
 
-bool CanvasPrivate::init_redraw()
-{
+bool CanvasPrivate::init_redraw() {
     assert(rd.rects.empty());
 
     switch (rd.phase) {
         case 0:
             if (rd.vis_store && rd.decoupled_mode) {
-                // The highest priority to redraw is the region that is visible but not covered by either clean or snapshot content, if in decoupled mode.
-                // If this is not rendered immediately, it will be perceived as edge flicker, most noticeably on zooming out, but also on rotation too.
+                // The highest priority to redraw is the region that is visible but not covered by either clean or
+                // snapshot content, if in decoupled mode. If this is not rendered immediately, it will be perceived as
+                // edge flicker, most noticeably on zooming out, but also on rotation too.
                 process_redraw(*rd.vis_store, unioned(updater->clean_region->copy(), rd.snapshot_drawn));
                 return true;
             } else {
@@ -2886,8 +2816,9 @@ bool CanvasPrivate::init_redraw()
 
         case 1:
             if (rd.vis_store) {
-                // The main priority to redraw, and the bread and butter of Inkscape's painting, is the visible content that is not clean.
-                // This may be done over several cycles, at the direction of the Updater, each outwards from the mouse.
+                // The main priority to redraw, and the bread and butter of Inkscape's painting, is the visible content
+                // that is not clean. This may be done over several cycles, at the direction of the Updater, each
+                // outwards from the mouse.
                 process_redraw(*rd.vis_store, updater->get_next_clean_region());
                 return true;
             } else {
@@ -2897,7 +2828,8 @@ bool CanvasPrivate::init_redraw()
 
         case 2: {
             // The lowest priority to redraw is the prerender margin around the visible rectangle.
-            // (This is in addition to any opportunistic prerendering that may have already occurred in the above steps.)
+            // (This is in addition to any opportunistic prerendering that may have already occurred in the above
+            // steps.)
             auto prerender = expandedBy(rd.visible, rd.margin);
             auto prerender_store = (prerender & rd.store.rect).regularized();
             if (prerender_store) {
@@ -2914,10 +2846,11 @@ bool CanvasPrivate::init_redraw()
     }
 }
 
-// Paint a given subrectangle of the store given by 'bounds', but avoid painting the part of it within 'clean' if possible.
-// Some parts both outside the bounds and inside the clean region may also be painted if it helps reduce fragmentation.
-void CanvasPrivate::process_redraw(Geom::IntRect const &bounds, Cairo::RefPtr<Cairo::Region> clean, bool interruptible, bool preemptible)
-{
+// Paint a given subrectangle of the store given by 'bounds', but avoid painting the part of it within 'clean' if
+// possible. Some parts both outside the bounds and inside the clean region may also be painted if it helps reduce
+// fragmentation.
+void CanvasPrivate::process_redraw(const Geom::IntRect& bounds, Cairo::RefPtr<Cairo::Region> clean, bool interruptible,
+                                   bool preemptible) {
     rd.bounds = bounds;
     rd.clean = std::move(clean);
     rd.interruptible = interruptible;
@@ -2931,10 +2864,8 @@ void CanvasPrivate::process_redraw(Geom::IntRect const &bounds, Cairo::RefPtr<Ca
     region->subtract(rd.clean);
 
     // Get the list of rectangles to paint, coarsened to avoid fragmentation.
-    rd.rects = coarsen(region,
-                       std::min<int>(rd.coarsener_min_size, rd.tile_size / 2),
-                       std::min<int>(rd.coarsener_glue_size, rd.tile_size / 2),
-                       rd.coarsener_min_fullness);
+    rd.rects = coarsen(region, std::min<int>(rd.coarsener_min_size, rd.tile_size / 2),
+                       std::min<int>(rd.coarsener_glue_size, rd.tile_size / 2), rd.coarsener_min_fullness);
 
     // Put the rectangles into a heap sorted by distance from mouse.
     std::make_heap(rd.rects.begin(), rd.rects.end(), rd.getcmp());
@@ -2945,8 +2876,7 @@ void CanvasPrivate::process_redraw(Geom::IntRect const &bounds, Cairo::RefPtr<Ca
 }
 
 // Process rectangles until none left or timed out.
-void CanvasPrivate::render_tile(int debug_id)
-{
+void CanvasPrivate::render_tile(int debug_id) {
     rd.mutex.lock();
 
     std::string fc_str;
@@ -2969,9 +2899,9 @@ void CanvasPrivate::render_tile(int debug_id)
         }
 
         // Check for cancellation.
-        auto const flags = abort_flags.load(std::memory_order_relaxed);
-        bool const soft = flags & (int)AbortFlags::Soft;
-        bool const hard = flags & (int)AbortFlags::Hard;
+        const auto flags = abort_flags.load(std::memory_order_relaxed);
+        const bool soft = flags & (int)AbortFlags::Soft;
+        const bool hard = flags & (int)AbortFlags::Hard;
         if (hard || (rd.phase == 3 && soft)) {
             break;
         }
@@ -2987,13 +2917,14 @@ void CanvasPrivate::render_tile(int debug_id)
         }
 
         // Cull rectangles that lie entirely inside the clean region.
-        // (These can be generated by coarsening; they must be discarded to avoid getting stuck re-rendering the same rectangles.)
+        // (These can be generated by coarsening; they must be discarded to avoid getting stuck re-rendering the same
+        // rectangles.)
         if (rd.clean->contains_rectangle(geom_to_cairo(rect)) == Cairo::Region::Overlap::IN) {
             continue;
         }
 
         // Lambda to add a rectangle to the heap.
-        auto add_rect = [&] (Geom::IntRect const &rect) {
+        auto add_rect = [&](const Geom::IntRect& rect) {
             rd.rects.emplace_back(rect);
             std::push_heap(rd.rects.begin(), rd.rects.end(), rd.getcmp());
         };
@@ -3001,21 +2932,30 @@ void CanvasPrivate::render_tile(int debug_id)
         // If the rectangle needs bisecting, bisect it and put it back on the heap.
         if (auto axis = bisect(rect, rd.effective_tile_size)) {
             int mid = rect[*axis].middle();
-            auto lo = rect; lo[*axis].setMax(mid); add_rect(lo);
-            auto hi = rect; hi[*axis].setMin(mid); add_rect(hi);
+            auto lo = rect;
+            lo[*axis].setMax(mid);
+            add_rect(lo);
+            auto hi = rect;
+            hi[*axis].setMin(mid);
+            add_rect(hi);
             continue;
         }
 
-        // Extend thin rectangles at the edge of the bounds rect to at least some minimum size, being sure to keep them within the store.
-        // (This ensures we don't end up rendering one thin rectangle at the edge every frame while the view is moved continuously.)
+        // Extend thin rectangles at the edge of the bounds rect to at least some minimum size, being sure to keep them
+        // within the store. (This ensures we don't end up rendering one thin rectangle at the edge every frame while
+        // the view is moved continuously.)
         if (rd.preemptible) {
             if (rect.width() < rd.preempt) {
-                if (rect.left()  == rd.bounds.left() ) rect.setLeft (std::max(rect.right() - rd.preempt, rd.store.rect.left() ));
-                if (rect.right() == rd.bounds.right()) rect.setRight(std::min(rect.left()  + rd.preempt, rd.store.rect.right()));
+                if (rect.left() == rd.bounds.left())
+                    rect.setLeft(std::max(rect.right() - rd.preempt, rd.store.rect.left()));
+                if (rect.right() == rd.bounds.right())
+                    rect.setRight(std::min(rect.left() + rd.preempt, rd.store.rect.right()));
             }
             if (rect.height() < rd.preempt) {
-                if (rect.top()    == rd.bounds.top()   ) rect.setTop   (std::max(rect.bottom() - rd.preempt, rd.store.rect.top()   ));
-                if (rect.bottom() == rd.bounds.bottom()) rect.setBottom(std::min(rect.top()    + rd.preempt, rd.store.rect.bottom()));
+                if (rect.top() == rd.bounds.top())
+                    rect.setTop(std::max(rect.bottom() - rd.preempt, rd.store.rect.top()));
+                if (rect.bottom() == rd.bounds.bottom())
+                    rect.setBottom(std::min(rect.top() + rd.preempt, rd.store.rect.bottom()));
             }
         }
 
@@ -3046,7 +2986,7 @@ void CanvasPrivate::render_tile(int debug_id)
     }
 
     rd.numactive--;
-    bool const done = rd.numactive == 0;
+    const bool done = rd.numactive == 0;
 
     rd.mutex.unlock();
 
@@ -3056,8 +2996,7 @@ void CanvasPrivate::render_tile(int debug_id)
     }
 }
 
-bool CanvasPrivate::end_redraw()
-{
+bool CanvasPrivate::end_redraw() {
     switch (rd.phase) {
         case 0:
             rd.phase++;
@@ -3078,13 +3017,11 @@ bool CanvasPrivate::end_redraw()
     }
 }
 
-void CanvasPrivate::paint_rect(Geom::IntRect const &rect)
-{
+void CanvasPrivate::paint_rect(const Geom::IntRect& rect) {
     // Make sure the paint rectangle lies within the store.
     assert(rd.store.rect.contains(rect));
 
-    auto paint = [&, this] (bool need_background, bool outline_pass) {
-
+    auto paint = [&, this](bool need_background, bool outline_pass) {
         auto surface = graphics->request_tile_surface(rect, true);
         if (!surface) {
             sync.runInMain([&] {
@@ -3094,7 +3031,7 @@ void CanvasPrivate::paint_rect(Geom::IntRect const &rect)
             });
         }
 
-        auto on_error = [&, this] (char const *err) {
+        auto on_error = [&, this](const char* err) {
             std::cerr << "paint_rect: " << err << std::endl;
             sync.runInMain([&] {
                 if (q->get_opengl_enabled()) q->make_current();
@@ -3106,11 +3043,11 @@ void CanvasPrivate::paint_rect(Geom::IntRect const &rect)
 
         try {
             paint_single_buffer(surface, rect, need_background, outline_pass);
-        } catch (std::bad_alloc const &e) {
-            // Note: std::bad_alloc actually indicates a Cairo error that occurs regularly at high zoom, and we must handle it.
-            // See https://gitlab.com/inkscape/inkscape/-/issues/3975
+        } catch (const std::bad_alloc& e) {
+            // Note: std::bad_alloc actually indicates a Cairo error that occurs regularly at high zoom, and we must
+            // handle it. See https://gitlab.com/inkscape/inkscape/-/issues/3975
             on_error(e.what());
-        } catch (Cairo::logic_error const &e) {
+        } catch (const Cairo::logic_error& e) {
             on_error(e.what());
         }
 
@@ -3136,14 +3073,14 @@ void CanvasPrivate::paint_rect(Geom::IntRect const &rect)
     }
 }
 
-void CanvasPrivate::paint_single_buffer(Cairo::RefPtr<Cairo::ImageSurface> const &surface, Geom::IntRect const &rect, bool need_background, bool outline_pass)
-{
+void CanvasPrivate::paint_single_buffer(const Cairo::RefPtr<Cairo::ImageSurface>& surface, const Geom::IntRect& rect,
+                                        bool need_background, bool outline_pass) {
     // Create Cairo context.
     auto cr = Cairo::Context::create(surface);
     // Clear background.
     cr->save();
     if (need_background) {
-        Graphics::paint_background(Fragment{ rd.store.affine, rect }, pi, rd.page, rd.desk, cr);
+        Graphics::paint_background(Fragment{rd.store.affine, rect}, pi, rd.page, rd.desk, cr);
     } else {
         cr->set_operator(Cairo::Context::Operator::CLEAR);
         cr->paint();
@@ -3151,14 +3088,15 @@ void CanvasPrivate::paint_single_buffer(Cairo::RefPtr<Cairo::ImageSurface> const
     cr->restore();
 
     // Render drawing on top of background.
-    auto buf = CanvasItemBuffer{ rect, scale_factor, cr, outline_pass };
+    auto buf = CanvasItemBuffer{rect, scale_factor, cr, outline_pass};
     canvasitem_ctx->root()->render(buf);
 
     // Apply CMS transform for the screen. This rarely is used by modern desktops, but sometimes
     // the user will apply an RGB transform to color correct their screen. This happens now, so the
     // drawing plus all other canvas items (selection boxes, handles, etc) are also color corrected.
     if (rd.cms_transform && rd.cms_transform->isValid()) {
-        rd.cms_transform->do_transform(surface->get_width(), surface->get_height(), surface->get_data(), surface->get_data(), surface->get_stride(), surface->get_stride());
+        rd.cms_transform->do_transform(surface->get_width(), surface->get_height(), surface->get_data(),
+                                       surface->get_data(), surface->get_stride(), surface->get_stride());
     }
 
     // Paint over newly drawn content with a translucent random colour.
@@ -3169,8 +3107,7 @@ void CanvasPrivate::paint_single_buffer(Cairo::RefPtr<Cairo::ImageSurface> const
     }
 }
 
-void CanvasPrivate::paint_error_buffer(Cairo::RefPtr<Cairo::ImageSurface> const &surface)
-{
+void CanvasPrivate::paint_error_buffer(const Cairo::RefPtr<Cairo::ImageSurface>& surface) {
     // Paint something into surface to represent an "error" state for that tile.
     // Currently just paints solid black.
     auto cr = Cairo::Context::create(surface);
@@ -3179,14 +3116,18 @@ void CanvasPrivate::paint_error_buffer(Cairo::RefPtr<Cairo::ImageSurface> const 
 }
 
 // Qt-specific method stubs
-void Canvas::setDesktop(SPDesktop* desktop) { _desktop = desktop; }
+void Canvas::setDesktop(SPDesktop* desktop) {
+    _desktop = desktop;
+}
 
-class CanvasItemContext* Canvas::canvasItemContext() const { return &d->canvasitem_ctx.value(); }
+class CanvasItemContext* Canvas::canvasItemContext() const {
+    return &d->canvasitem_ctx.value();
+}
 
 void Canvas::setupCanvasItems() {
     // Skip if already set up (idempotent)
     // if (_ready) {
-        // return;
+    // return;
     // }
 
     // Create canvas item groups matching SPDesktop structure
@@ -3224,29 +3165,43 @@ void Canvas::setupCanvasItems() {
     // Root group for controls (handles, knots, nodes) - MUST BE LAST to be on top in z-order
     _canvas_group_controls = new CanvasItemGroup(root);
 
-    _canvas_group_pages_bg->set_name("CanvasItemGroup:PagesBg" ); // Page backgrounds
-    _canvas_group_drawing ->set_name("CanvasItemGroup:Drawing" ); // The actual SVG drawing.
-    _canvas_group_pages_fg->set_name("CanvasItemGroup:PagesFg" ); // Page borders, when on top.
-    _canvas_group_grids   ->set_name("CanvasItemGroup:Grids"   ); // Grids.
+    _canvas_group_pages_bg->set_name("CanvasItemGroup:PagesBg");       // Page backgrounds
+    _canvas_group_drawing->set_name("CanvasItemGroup:Drawing");        // The actual SVG drawing.
+    _canvas_group_pages_fg->set_name("CanvasItemGroup:PagesFg");       // Page borders, when on top.
+    _canvas_group_grids->set_name("CanvasItemGroup:Grids");            // Grids.
     _canvas_group_grids_below->set_name("CanvasItemGroup:GridsBelow"); // Grids rendered behind the drawing.
-    _canvas_group_guides  ->set_name("CanvasItemGroup:Guides"  ); // Guides.
-    _canvas_group_sketch  ->set_name("CanvasItemGroup:Sketch"  ); // Temporary items before becoming permanent.
-    _canvas_group_temp    ->set_name("CanvasItemGroup:Temp"    ); // Temporary items that disappear by themselves.
-    _canvas_group_controls->set_name("CanvasItemGroup:Controls"); // Controls (handles, knots, rectangles, etc.).
+    _canvas_group_guides->set_name("CanvasItemGroup:Guides");          // Guides.
+    _canvas_group_sketch->set_name("CanvasItemGroup:Sketch");          // Temporary items before becoming permanent.
+    _canvas_group_temp->set_name("CanvasItemGroup:Temp");              // Temporary items that disappear by themselves.
+    _canvas_group_controls->set_name("CanvasItemGroup:Controls");      // Controls (handles, knots, rectangles, etc.).
 
     _canvas_group_sketch->set_pickable(false); // Temporary items are not pickable!
-    _canvas_group_temp  ->set_pickable(false); // Temporary items are not pickable!
+    _canvas_group_temp->set_pickable(false);   // Temporary items are not pickable!
 
     // The CanvasItemDrawing will be created by QtDesktopAdapter when document is set
 }
 
-CanvasItemGroup* Canvas::canvasGroupControls() const { return _canvas_group_controls; }
-CanvasItemGroup* Canvas::canvasGroupDrawing() const { return _canvas_group_drawing; }
-CanvasItemGroup* Canvas::canvasGroupGrids() const { return _canvas_group_grids; }
-CanvasItemGroup* Canvas::canvasGroupGridsBelow() const { return _canvas_group_grids_below; }
-CanvasItemGroup* Canvas::canvasGroupGuides() const { return _canvas_group_guides; }
-CanvasItemGroup* Canvas::canvasGroupTemp() const { return _canvas_group_temp; }
-CanvasItemGroup* Canvas::canvasGroupSketch() const { return _canvas_group_sketch; }
+CanvasItemGroup* Canvas::canvasGroupControls() const {
+    return _canvas_group_controls;
+}
+CanvasItemGroup* Canvas::canvasGroupDrawing() const {
+    return _canvas_group_drawing;
+}
+CanvasItemGroup* Canvas::canvasGroupGrids() const {
+    return _canvas_group_grids;
+}
+CanvasItemGroup* Canvas::canvasGroupGridsBelow() const {
+    return _canvas_group_grids_below;
+}
+CanvasItemGroup* Canvas::canvasGroupGuides() const {
+    return _canvas_group_guides;
+}
+CanvasItemGroup* Canvas::canvasGroupTemp() const {
+    return _canvas_group_temp;
+}
+CanvasItemGroup* Canvas::canvasGroupSketch() const {
+    return _canvas_group_sketch;
+}
 
 void Canvas::setColours(uint32_t page, uint32_t desk, uint32_t border) {
     d->page = page;
@@ -3273,11 +3228,9 @@ Geom::Affine Canvas::canvasToWindowTransform() const {
 
 void Canvas::set_cursor(const std::string& cursor_name) {
     // SVG cursor files (e.g. "select.svg", "rotate.svg") — load and render.
-    if (cursor_name.size() >= 4 &&
-        cursor_name.compare(cursor_name.size() - 4, 4, ".svg") == 0) {
+    if (cursor_name.size() >= 4 && cursor_name.compare(cursor_name.size() - 4, 4, ".svg") == 0) {
         setCursor(Inkscape::load_svg_cursor_qt(cursor_name, devicePixelRatioF()));
-    }
-    else {
+    } else {
         g_warning("Canvas: Unknown cursor type requested: '%s'", cursor_name.c_str());
     }
 }
@@ -3305,10 +3258,20 @@ void Canvas::ensureWidgetFbo(int w, int h) {
 
     // Use renderbuffers for both color and stencil — avoids macOS Metal's
     // glTexImage2D restriction on textures with FBO attachment history.
-    if (d->_widgetFbo)     { glDeleteFramebuffers(1,  &d->_widgetFbo);     d->_widgetFbo = 0; }
-    if (d->_widgetColorRb) { glDeleteRenderbuffers(1, &d->_widgetColorRb); d->_widgetColorRb = 0; }
-    if (d->_widgetStencil) { glDeleteRenderbuffers(1, &d->_widgetStencil); d->_widgetStencil = 0; }
-    while (glGetError() != GL_NO_ERROR) {}
+    if (d->_widgetFbo) {
+        glDeleteFramebuffers(1, &d->_widgetFbo);
+        d->_widgetFbo = 0;
+    }
+    if (d->_widgetColorRb) {
+        glDeleteRenderbuffers(1, &d->_widgetColorRb);
+        d->_widgetColorRb = 0;
+    }
+    if (d->_widgetStencil) {
+        glDeleteRenderbuffers(1, &d->_widgetStencil);
+        d->_widgetStencil = 0;
+    }
+    while (glGetError() != GL_NO_ERROR) {
+    }
 
     glGenRenderbuffers(1, &d->_widgetColorRb);
     glBindRenderbuffer(GL_RENDERBUFFER, d->_widgetColorRb);
@@ -3317,18 +3280,22 @@ void Canvas::ensureWidgetFbo(int w, int h) {
     glGenRenderbuffers(1, &d->_widgetStencil);
     glBindRenderbuffer(GL_RENDERBUFFER, d->_widgetStencil);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, w, h);
-    while (glGetError() != GL_NO_ERROR) {}
+    while (glGetError() != GL_NO_ERROR) {
+    }
 
     glGenFramebuffers(1, &d->_widgetFbo);
     glBindFramebuffer(GL_FRAMEBUFFER, d->_widgetFbo);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,        GL_RENDERBUFFER, d->_widgetColorRb);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, d->_widgetColorRb);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, d->_widgetStencil);
 
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     if (status != GL_FRAMEBUFFER_COMPLETE) {
-        glDeleteFramebuffers(1,  &d->_widgetFbo);     d->_widgetFbo = 0;
-        glDeleteRenderbuffers(1, &d->_widgetColorRb); d->_widgetColorRb = 0;
-        glDeleteRenderbuffers(1, &d->_widgetStencil); d->_widgetStencil = 0;
+        glDeleteFramebuffers(1, &d->_widgetFbo);
+        d->_widgetFbo = 0;
+        glDeleteRenderbuffers(1, &d->_widgetColorRb);
+        d->_widgetColorRb = 0;
+        glDeleteRenderbuffers(1, &d->_widgetStencil);
+        d->_widgetStencil = 0;
         return;
     }
 

@@ -19,34 +19,30 @@ class ControlPointSelection;
 /**
  * Desktop-bound selectable control object.
  */
-class SelectableControlPoint : public ControlPoint
-{
+class SelectableControlPoint : public ControlPoint {
 public:
     ~SelectableControlPoint() override;
 
     bool selected() const;
     void updateState() { _setState(_state); }
-    virtual Geom::Rect bounds() const {
-        return Geom::Rect(position(), position());
-    }
+    virtual Geom::Rect bounds() const { return Geom::Rect(position(), position()); }
     virtual void select(bool toselect);
     friend class NodeList;
 
 protected:
-    SelectableControlPoint(SPDesktop *d, Geom::Point const &initial_pos, SPAnchorType anchor,
-                           Inkscape::CanvasItemCtrlType type,
-                           ControlPointSelection &sel,
-                           Inkscape::CanvasItemGroup *group = nullptr);
+    SelectableControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
+                           Inkscape::CanvasItemCtrlType type, ControlPointSelection& sel,
+                           Inkscape::CanvasItemGroup* group = nullptr);
 
     void _setState(State state) override;
 
-    void dragged(Geom::Point &new_pos, MotionEvent const &event) override;
-    bool grabbed(MotionEvent const &event) override;
+    void dragged(Geom::Point& new_pos, const MotionEvent& event) override;
+    bool grabbed(const MotionEvent& event) override;
     bool dragStarted() override;
-    void ungrabbed(ButtonReleaseEvent const *event) override;
-    bool clicked(ButtonReleaseEvent const &event) override;
+    void ungrabbed(const ButtonReleaseEvent* event) override;
+    bool clicked(const ButtonReleaseEvent& event) override;
 
-    ControlPointSelection &_selection;
+    ControlPointSelection& _selection;
 
 private:
     void _takeSelection();

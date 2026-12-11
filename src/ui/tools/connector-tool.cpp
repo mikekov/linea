@@ -76,7 +76,6 @@
 #include "context-fns.h"
 #include "desktop-style.h"
 #include "display/control/canvas-item-bpath.h"
-#include "path/path-curve.h"
 #include "document-undo.h"
 #include "document.h"
 #include "message-context.h"
@@ -86,6 +85,7 @@
 #include "object/sp-path.h"
 #include "object/sp-text.h"
 #include "object/sp-use.h"
+#include "path/path-curve.h"
 #include "selection.h"
 #include "svg/svg.h"
 #include "ui/icon-names.h"
@@ -95,20 +95,19 @@
 
 namespace Inkscape::UI::Tools {
 
-void CCToolShapeNodeObserver::notifyAttributeChanged(Inkscape::XML::Node &repr, GQuark name_, Util::ptr_shared, Util::ptr_shared)
-{
+void CCToolShapeNodeObserver::notifyAttributeChanged(Inkscape::XML::Node& repr, GQuark name_, Util::ptr_shared,
+                                                     Util::ptr_shared) {
     auto tool = static_cast<ConnectorTool*>(this);
 
-    auto const name = g_quark_to_string(name_);
+    const auto name = g_quark_to_string(name_);
     // Look for changes that result in onscreen movement.
-    if (!strcmp(name, "d") || !strcmp(name, "x") || !strcmp(name, "y") ||
-        !strcmp(name, "width") || !strcmp(name, "height") ||
-        !strcmp(name, "transform")) {
+    if (!strcmp(name, "d") || !strcmp(name, "x") || !strcmp(name, "y") || !strcmp(name, "width") ||
+        !strcmp(name, "height") || !strcmp(name, "transform")) {
         if (&repr == tool->active_shape_repr) {
             // Active shape has moved. Clear active shape.
             tool->cc_clear_active_shape();
         } else if (&repr == tool->active_conn_repr) {
-            if (auto const active_connection = tool->active_conn.get()) {
+            if (const auto active_connection = tool->active_conn.get()) {
                 // The active conn has been moved.
                 // Set it again, which just sets new handle positions.
                 tool->cc_set_active_conn(active_connection);
@@ -120,8 +119,8 @@ void CCToolShapeNodeObserver::notifyAttributeChanged(Inkscape::XML::Node &repr, 
     }
 }
 
-void CCToolLayerNodeObserver::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node &child, Inkscape::XML::Node*)
-{
+void CCToolLayerNodeObserver::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child,
+                                                 Inkscape::XML::Node*) {
     auto tool = static_cast<ConnectorTool*>(this);
 
     if (&child == tool->active_shape_repr) {
@@ -136,23 +135,21 @@ static void cc_clear_active_knots(SPKnotList k);
 
 static void cc_select_handle(SPKnot* knot);
 static void cc_deselect_handle(SPKnot* knot);
-static bool cc_item_is_shape(SPItem *item);
+static bool cc_item_is_shape(SPItem* item);
 
 /*static Geom::Point connector_drag_origin_w(0, 0);
 static bool connector_within_tolerance = false;*/
 
-ConnectorTool::ConnectorTool(SPDesktop *desktop)
+ConnectorTool::ConnectorTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/connector", "connector.svg")
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
-    , state {SP_CONNECTOR_CONTEXT_IDLE}
-{
+    , state{SP_CONNECTOR_CONTEXT_IDLE} {
     this->selection = desktop->getSelection();
 
     this->sel_changed_connection.disconnect();
-    this->sel_changed_connection = this->selection->connectChanged(
-        sigc::mem_fun(*this, &ConnectorTool::_selectionChanged)
-    );
+    this->sel_changed_connection =
+        this->selection->connectChanged(sigc::mem_fun(*this, &ConnectorTool::_selectionChanged));
 
     /* Create red bpath */
     red_bpath = new Inkscape::CanvasItemBpath(desktop->getCanvasSketch());
@@ -166,14 +163,14 @@ ConnectorTool::ConnectorTool(SPDesktop *desktop)
     green_curve.emplace();
 
     // Notice the initial selection.
-    //cc_selection_changed(this->selection, (gpointer) this);
+    // cc_selection_changed(this->selection, (gpointer) this);
     this->_selectionChanged(this->selection);
 
     this->within_tolerance = false;
 
     sp_event_context_read(this, "curvature");
     sp_event_context_read(this, "orthogonal");
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/connector/selcue", false)) {
         this->enableSelectionCue();
     }
@@ -183,8 +180,7 @@ ConnectorTool::ConnectorTool(SPDesktop *desktop)
     desktop->getCanvas()->set_all_enter_events(true);
 }
 
-ConnectorTool::~ConnectorTool()
-{
+ConnectorTool::~ConnectorTool() {
     this->_finish();
     this->state = SP_CONNECTOR_CONTEXT_IDLE;
 
@@ -200,7 +196,7 @@ ConnectorTool::~ConnectorTool()
 
     this->sel_changed_connection.disconnect();
 
-    for (auto &i : endpt_handle) {
+    for (auto& i : endpt_handle) {
         if (i) {
             SPKnot::unref(i);
             i = nullptr;
@@ -220,8 +216,7 @@ ConnectorTool::~ConnectorTool()
     g_assert(this->newConnRef == nullptr);
 }
 
-void ConnectorTool::set(const Inkscape::Preferences::Entry &val)
-{
+void ConnectorTool::set(const Inkscape::Preferences::Entry& val) {
     /* fixme: Proper error handling for non-numeric data.  Use a locale-independent function like
      * g_ascii_strtod (or a thin wrapper that does the right thing for invalid values inf/nan). */
     Glib::ustring name = val.getEntryName();
@@ -235,14 +230,12 @@ void ConnectorTool::set(const Inkscape::Preferences::Entry &val)
 
 //-----------------------------------------------------------------------------
 
-
-void ConnectorTool::cc_clear_active_shape()
-{
+void ConnectorTool::cc_clear_active_shape() {
     if (this->active_shape == nullptr) {
         return;
     }
-    g_assert( this->active_shape_repr );
-    g_assert( this->active_shape_layer_repr );
+    g_assert(this->active_shape_repr);
+    g_assert(this->active_shape_layer_repr);
 
     this->active_shape = nullptr;
 
@@ -259,22 +252,20 @@ void ConnectorTool::cc_clear_active_shape()
     cc_clear_active_knots(this->knots);
 }
 
-static void cc_clear_active_knots(SPKnotList k)
-{
+static void cc_clear_active_knots(SPKnotList k) {
     // Hide the connection points if they exist.
     if (k.size()) {
-        for (auto & it : k) {
+        for (auto& it : k) {
             it.first->hide();
         }
     }
 }
 
-void ConnectorTool::cc_clear_active_conn()
-{
+void ConnectorTool::cc_clear_active_conn() {
     if (!this->active_conn) {
         return;
     }
-    g_assert( this->active_conn_repr );
+    g_assert(this->active_conn_repr);
 
     this->active_conn.reset();
 
@@ -285,22 +276,20 @@ void ConnectorTool::cc_clear_active_conn()
     }
 
     // Hide the endpoint handles.
-    for (auto & i : this->endpt_handle) {
+    for (auto& i : this->endpt_handle) {
         if (i) {
             i->hide();
         }
     }
 }
 
-
-bool ConnectorTool::_ptHandleTest(Geom::Point& p, gchar **href, gchar **subhref)
-{
+bool ConnectorTool::_ptHandleTest(Geom::Point& p, gchar** href, gchar** subhref) {
     if (this->active_handle && (this->knots.find(this->active_handle) != this->knots.end())) {
         p = this->active_handle->pos;
         *href = g_strdup_printf("#%s", this->active_handle->owner->getId());
-        if(this->active_handle->sub_owner) {
+        if (this->active_handle->sub_owner) {
             auto id = this->active_handle->sub_owner->getAttribute("id");
-            if(id) {
+            if (id) {
                 *subhref = g_strdup_printf("#%s", id);
             }
         } else {
@@ -313,100 +302,88 @@ bool ConnectorTool::_ptHandleTest(Geom::Point& p, gchar **href, gchar **subhref)
     return false;
 }
 
-static void cc_select_handle(SPKnot* knot)
-{
+static void cc_select_handle(SPKnot* knot) {
     knot->ctrl->set_selected(true);
     knot->setSize(HandleSize::LARGE);
     knot->setAnchor(SP_ANCHOR_CENTER);
     knot->updateCtrl();
 }
 
-static void cc_deselect_handle(SPKnot* knot)
-{
+static void cc_deselect_handle(SPKnot* knot) {
     knot->ctrl->set_selected(false);
     knot->setSize(HandleSize::NORMAL);
     knot->setAnchor(SP_ANCHOR_CENTER);
     knot->updateCtrl();
 }
 
-bool ConnectorTool::item_handler(SPItem *item, CanvasEvent const &event)
-{
+bool ConnectorTool::item_handler(SPItem* item, const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-    [&] (ButtonReleaseEvent const &event) {
-        if (event.button == 1) {
-            if ((this->state == SP_CONNECTOR_CONTEXT_DRAGGING) && this->within_tolerance) {
-                this->_resetColors();
-                this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            }
-
-            if (this->state != SP_CONNECTOR_CONTEXT_IDLE) {
-                // Doing something else like rerouting.
-                return;
-            }
-
-            // find out clicked item, honoring Alt
-            auto const item = sp_event_context_find_item(_desktop, event.pos,
-                                                         mod_select_force_drag->active(event.modifiers),
-                                                         false);
-
-            if (mod_select_add_to->active(event.modifiers)) {
-                this->selection->toggle(item);
-            } else {
-                this->selection->set(item);
-                /* When selecting a new item, do not allow showing
-                   connection points on connectors. (yet?)
-                */
-
-                if (item != this->active_shape && !cc_item_is_connector(item)) {
-                    this->_setActiveShape(item);
+    inspect_event(
+        event,
+        [&](const ButtonReleaseEvent& event) {
+            if (event.button == 1) {
+                if ((this->state == SP_CONNECTOR_CONTEXT_DRAGGING) && this->within_tolerance) {
+                    this->_resetColors();
+                    this->state = SP_CONNECTOR_CONTEXT_IDLE;
                 }
-            }
 
-            ret = true;
-        }
-    },
-    [&] (MotionEvent const &event) {
-        auto const item = _desktop->getItemAtPoint(event.pos, false);
-        if (cc_item_is_shape(item)) {
-            _setActiveShape(item);
-        }
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+                if (this->state != SP_CONNECTOR_CONTEXT_IDLE) {
+                    // Doing something else like rerouting.
+                    return;
+                }
+
+                // find out clicked item, honoring Alt
+                const auto item = sp_event_context_find_item(_desktop, event.pos,
+                                                             mod_select_force_drag->active(event.modifiers), false);
+
+                if (mod_select_add_to->active(event.modifiers)) {
+                    this->selection->toggle(item);
+                } else {
+                    this->selection->set(item);
+                    /* When selecting a new item, do not allow showing
+                       connection points on connectors. (yet?)
+                    */
+
+                    if (item != this->active_shape && !cc_item_is_connector(item)) {
+                        this->_setActiveShape(item);
+                    }
+                }
+
+                ret = true;
+            }
+        },
+        [&](const MotionEvent& event) {
+            const auto item = _desktop->getItemAtPoint(event.pos, false);
+            if (cc_item_is_shape(item)) {
+                _setActiveShape(item);
+            }
+        },
+        [&](const CanvasEvent& event) {});
 
     return ret;
 }
 
-bool ConnectorTool::root_handler(CanvasEvent const &event)
-{
+bool ConnectorTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-    [&] (ButtonPressEvent const &event) {
-        if (event.num_press == 1) {
-            ret = _handleButtonPress(event);
-        }
-    },
-    [&] (MotionEvent const &event) {
-        ret = _handleMotionNotify(event);
-    },
-    [&] (ButtonReleaseEvent const &event) {
-        ret = _handleButtonRelease(event);
-    },
-    [&] (KeyPressEvent const &event) {
-        ret = _handleKeyPress(get_latin_keyval(event));
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
+            if (event.num_press == 1) {
+                ret = _handleButtonPress(event);
+            }
+        },
+        [&](const MotionEvent& event) { ret = _handleMotionNotify(event); },
+        [&](const ButtonReleaseEvent& event) { ret = _handleButtonRelease(event); },
+        [&](const KeyPressEvent& event) { ret = _handleKeyPress(get_latin_keyval(event)); },
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-bool ConnectorTool::_handleButtonPress(ButtonPressEvent const &bevent)
-{
-    Geom::Point const event_w = bevent.pos;
+bool ConnectorTool::_handleButtonPress(const ButtonPressEvent& bevent) {
+    const Geom::Point event_w = bevent.pos;
     /* Find desktop coordinates */
     Geom::Point p = _desktop->w2d(event_w);
 
@@ -417,72 +394,68 @@ bool ConnectorTool::_handleButtonPress(ButtonPressEvent const &bevent)
             return true;
         }
 
-        auto const event_w = bevent.pos;
+        const auto event_w = bevent.pos;
 
         saveDragOrigin(event_w);
 
-        Geom::Point const event_dt = _desktop->w2d(event_w);
+        const Geom::Point event_dt = _desktop->w2d(event_w);
 
-        SnapManager &m = _desktop->getNamedView()->snap_manager;
+        SnapManager& m = _desktop->getNamedView()->snap_manager;
 
         switch (this->state) {
-        case SP_CONNECTOR_CONTEXT_STOP:
+            case SP_CONNECTOR_CONTEXT_STOP:
 
-            /* This is allowed, if we just canceled curve */
-        case SP_CONNECTOR_CONTEXT_IDLE:
-        {
-            if ( this->npoints == 0 ) {
-                this->cc_clear_active_conn();
+                /* This is allowed, if we just canceled curve */
+            case SP_CONNECTOR_CONTEXT_IDLE: {
+                if (this->npoints == 0) {
+                    this->cc_clear_active_conn();
 
-                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new connector"));
+                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new connector"));
 
-                /* Set start anchor */
-                /* Create green anchor */
-                Geom::Point p = event_dt;
+                    /* Set start anchor */
+                    /* Create green anchor */
+                    Geom::Point p = event_dt;
 
-                // Test whether we clicked on a connection point
-                bool found = this->_ptHandleTest(p, &this->shref, &this->sub_shref);
+                    // Test whether we clicked on a connection point
+                    bool found = this->_ptHandleTest(p, &this->shref, &this->sub_shref);
 
-                if (!found) {
-                    // This is the first point, so just snap it to the grid
-                    // as there's no other points to go off.
-                    m.setup(_desktop);
-                    m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-                    m.unSetup();
+                    if (!found) {
+                        // This is the first point, so just snap it to the grid
+                        // as there's no other points to go off.
+                        m.setup(_desktop);
+                        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                        m.unSetup();
+                    }
+                    this->_setInitialPoint(p);
                 }
-                this->_setInitialPoint(p);
-
+                this->state = SP_CONNECTOR_CONTEXT_DRAGGING;
+                ret = true;
+                break;
             }
-            this->state = SP_CONNECTOR_CONTEXT_DRAGGING;
-            ret = true;
-            break;
-        }
-        case SP_CONNECTOR_CONTEXT_DRAGGING:
-        {
-            // This is the second click of a connector creation.
-            m.setup(_desktop);
-            m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-            m.unSetup();
+            case SP_CONNECTOR_CONTEXT_DRAGGING: {
+                // This is the second click of a connector creation.
+                m.setup(_desktop);
+                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.unSetup();
 
-            this->_setSubsequentPoint(p);
-            this->_finishSegment(p);
+                this->_setSubsequentPoint(p);
+                this->_finishSegment(p);
 
-            this->_ptHandleTest(p, &this->ehref, &this->sub_ehref);
-            if (this->npoints != 0) {
-                this->_finish();
+                this->_ptHandleTest(p, &this->ehref, &this->sub_ehref);
+                if (this->npoints != 0) {
+                    this->_finish();
+                }
+                this->cc_set_active_conn(this->newconn);
+                this->state = SP_CONNECTOR_CONTEXT_IDLE;
+                ret = true;
+                break;
             }
-            this->cc_set_active_conn(this->newconn);
-            this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            ret = true;
-            break;
-        }
-        case SP_CONNECTOR_CONTEXT_CLOSE:
-        {
-            g_warning("Button down in CLOSE state");
-            break;
-        }
-        default:
-            break;
+            case SP_CONNECTOR_CONTEXT_CLOSE: {
+                g_warning("Button down in CLOSE state");
+                break;
+            }
+            default:
+                break;
         }
     } else if (bevent.button == 3) {
         if (this->state == SP_CONNECTOR_CONTEXT_REROUTING) {
@@ -504,8 +477,7 @@ bool ConnectorTool::_handleButtonPress(ButtonPressEvent const &bevent)
     return ret;
 }
 
-bool ConnectorTool::_handleMotionNotify(MotionEvent const &mevent)
-{
+bool ConnectorTool::_handleMotionNotify(const MotionEvent& mevent) {
     bool ret = false;
 
     if (mevent.modifiers & (INK_BUTTON2_MASK | INK_BUTTON3_MASK)) {
@@ -513,7 +485,7 @@ bool ConnectorTool::_handleMotionNotify(MotionEvent const &mevent)
         return false;
     }
 
-    auto const event_w = mevent.pos;
+    const auto event_w = mevent.pos;
 
     if (!checkDragMoved(event_w)) {
         return false;
@@ -522,169 +494,161 @@ bool ConnectorTool::_handleMotionNotify(MotionEvent const &mevent)
     // Find desktop coordinates.
     Geom::Point p = _desktop->w2d(event_w);
 
-    SnapManager &m = _desktop->getNamedView()->snap_manager;
+    SnapManager& m = _desktop->getNamedView()->snap_manager;
 
     switch (this->state) {
-    case SP_CONNECTOR_CONTEXT_DRAGGING:
-    {
-        gobble_motion_events(mevent.modifiers);
-        // This is movement during a connector creation.
-        if ( this->npoints > 0 ) {
+        case SP_CONNECTOR_CONTEXT_DRAGGING: {
+            gobble_motion_events(mevent.modifiers);
+            // This is movement during a connector creation.
+            if (this->npoints > 0) {
+                m.setup(_desktop);
+                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.unSetup();
+                this->selection->clear();
+                this->_setSubsequentPoint(p);
+                ret = true;
+            }
+            break;
+        }
+        case SP_CONNECTOR_CONTEXT_REROUTING: {
+            gobble_motion_events(INK_BUTTON1_MASK);
+            g_assert(is<SPPath>(clickeditem));
+
             m.setup(_desktop);
             m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
             m.unSetup();
-            this->selection->clear();
-            this->_setSubsequentPoint(p);
+
+            // Update the hidden path
+            auto i2d = clickeditem->i2dt_affine();
+            auto d2i = i2d.inverse();
+            auto path = cast<SPPath>(clickeditem);
+            auto curve = *path->curve();
+            if (clickedhandle == endpt_handle[0]) {
+                auto o = endpt_handle[1]->pos;
+                stretch_endpoints(curve, p * d2i, o * d2i);
+            } else {
+                auto o = endpt_handle[0]->pos;
+                stretch_endpoints(curve, o * d2i, p * d2i);
+            }
+            path->setCurve(std::move(curve));
+            sp_conn_reroute_path_immediate(path);
+
+            // Copy this to the temporary visible path
+            red_curve = *path->curveForEdit() * i2d;
+            red_bpath->set_bpath(*red_curve);
+
             ret = true;
+            break;
         }
-        break;
-    }
-    case SP_CONNECTOR_CONTEXT_REROUTING:
-    {
-        gobble_motion_events(INK_BUTTON1_MASK);
-        g_assert(is<SPPath>(clickeditem));
-
-        m.setup(_desktop);
-        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-        m.unSetup();
-
-        // Update the hidden path
-        auto i2d = clickeditem->i2dt_affine();
-        auto d2i = i2d.inverse();
-        auto path = cast<SPPath>(clickeditem);
-        auto curve = *path->curve();
-        if (clickedhandle == endpt_handle[0]) {
-            auto o = endpt_handle[1]->pos;
-            stretch_endpoints(curve, p * d2i, o * d2i);
-        } else {
-            auto o = endpt_handle[0]->pos;
-            stretch_endpoints(curve, o * d2i, p * d2i);
-        }
-        path->setCurve(std::move(curve));
-        sp_conn_reroute_path_immediate(path);
-
-        // Copy this to the temporary visible path
-        red_curve = *path->curveForEdit() * i2d;
-        red_bpath->set_bpath(*red_curve);
-
-        ret = true;
-        break;
-    }
-    case SP_CONNECTOR_CONTEXT_STOP:
-        /* This is perfectly valid */
-        break;
-    default:
-        if (!this->sp_event_context_knot_mouseover()) {
-            m.setup(_desktop);
-            m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
-            m.unSetup();
-        }
-        break;
+        case SP_CONNECTOR_CONTEXT_STOP:
+            /* This is perfectly valid */
+            break;
+        default:
+            if (!this->sp_event_context_knot_mouseover()) {
+                m.setup(_desktop);
+                m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
+                m.unSetup();
+            }
+            break;
     }
     return ret;
 }
 
-bool ConnectorTool::_handleButtonRelease(ButtonReleaseEvent const &revent)
-{
+bool ConnectorTool::_handleButtonRelease(const ButtonReleaseEvent& revent) {
     bool ret = false;
 
     if (revent.button == 1) {
-        SPDocument *doc = _desktop->getDocument();
-        SnapManager &m = _desktop->getNamedView()->snap_manager;
+        SPDocument* doc = _desktop->getDocument();
+        SnapManager& m = _desktop->getNamedView()->snap_manager;
 
-        auto const event_w = revent.pos;
+        const auto event_w = revent.pos;
 
         // Find desktop coordinates.
         Geom::Point p = _desktop->w2d(event_w);
 
         switch (this->state) {
-        //case SP_CONNECTOR_CONTEXT_POINT:
-        case SP_CONNECTOR_CONTEXT_DRAGGING:
-        {
-            m.setup(_desktop);
-            m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-            m.unSetup();
+            // case SP_CONNECTOR_CONTEXT_POINT:
+            case SP_CONNECTOR_CONTEXT_DRAGGING: {
+                m.setup(_desktop);
+                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.unSetup();
 
-            if (this->within_tolerance) {
+                if (this->within_tolerance) {
+                    this->_finishSegment(p);
+                    return true;
+                }
+                // Connector has been created via a drag, end it now.
+                this->_setSubsequentPoint(p);
                 this->_finishSegment(p);
-                return true;
+                // Test whether we clicked on a connection point
+                this->_ptHandleTest(p, &this->ehref, &this->sub_ehref);
+                if (this->npoints != 0) {
+                    this->_finish();
+                }
+                this->cc_set_active_conn(this->newconn);
+                this->state = SP_CONNECTOR_CONTEXT_IDLE;
+                break;
             }
-            // Connector has been created via a drag, end it now.
-            this->_setSubsequentPoint(p);
-            this->_finishSegment(p);
-            // Test whether we clicked on a connection point
-            this->_ptHandleTest(p, &this->ehref, &this->sub_ehref);
-            if (this->npoints != 0) {
-                this->_finish();
-            }
-            this->cc_set_active_conn(this->newconn);
-            this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            break;
-        }
-        case SP_CONNECTOR_CONTEXT_REROUTING:
-        {
-            m.setup(_desktop);
-            m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-            m.unSetup();
-            this->_reroutingFinish(&p);
+            case SP_CONNECTOR_CONTEXT_REROUTING: {
+                m.setup(_desktop);
+                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.unSetup();
+                this->_reroutingFinish(&p);
 
-            doc->ensureUpToDate();
-            this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            return true;
-            break;
-        }
-        case SP_CONNECTOR_CONTEXT_STOP:
-            /* This is allowed, if we just cancelled curve */
-            break;
-        default:
-            break;
+                doc->ensureUpToDate();
+                this->state = SP_CONNECTOR_CONTEXT_IDLE;
+                return true;
+                break;
+            }
+            case SP_CONNECTOR_CONTEXT_STOP:
+                /* This is allowed, if we just cancelled curve */
+                break;
+            default:
+                break;
         }
         ret = true;
     }
     return ret;
 }
 
-bool ConnectorTool::_handleKeyPress(guint const keyval)
-{
+bool ConnectorTool::_handleKeyPress(const guint keyval) {
     bool ret = false;
 
     switch (keyval) {
-    case INK_KEY_Return:
-    case INK_KEY_KP_Enter:
-        if (this->npoints != 0) {
-            this->_finish();
-            this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            ret = true;
-        }
-        break;
-    case INK_KEY_Escape:
-        if (this->state == SP_CONNECTOR_CONTEXT_REROUTING) {
-            SPDocument *doc = _desktop->getDocument();
+        case INK_KEY_Return:
+        case INK_KEY_KP_Enter:
+            if (this->npoints != 0) {
+                this->_finish();
+                this->state = SP_CONNECTOR_CONTEXT_IDLE;
+                ret = true;
+            }
+            break;
+        case INK_KEY_Escape:
+            if (this->state == SP_CONNECTOR_CONTEXT_REROUTING) {
+                SPDocument* doc = _desktop->getDocument();
 
-            this->_reroutingFinish(nullptr);
+                this->_reroutingFinish(nullptr);
 
-            DocumentUndo::undo(doc);
+                DocumentUndo::undo(doc);
 
-            this->state = SP_CONNECTOR_CONTEXT_IDLE;
-            _desktop->messageStack()->flash( Inkscape::NORMAL_MESSAGE,
-                    _("Connector endpoint drag cancelled."));
-            ret = true;
-        } else if (this->npoints != 0) {
-            // if drawing, cancel, otherwise pass it up for deselecting
-            this->state = SP_CONNECTOR_CONTEXT_STOP;
-            this->_resetColors();
-            ret = true;
-        }
-        break;
-    default:
-        break;
+                this->state = SP_CONNECTOR_CONTEXT_IDLE;
+                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Connector endpoint drag cancelled."));
+                ret = true;
+            } else if (this->npoints != 0) {
+                // if drawing, cancel, otherwise pass it up for deselecting
+                this->state = SP_CONNECTOR_CONTEXT_STOP;
+                this->_resetColors();
+                ret = true;
+            }
+            break;
+        default:
+            break;
     }
     return ret;
 }
 
-void ConnectorTool::_reroutingFinish(Geom::Point *const p)
-{
-    SPDocument *doc = _desktop->getDocument();
+void ConnectorTool::_reroutingFinish(Geom::Point* const p) {
+    SPDocument* doc = _desktop->getDocument();
 
     // Clear the temporary path:
     red_curve->clear();
@@ -692,8 +656,8 @@ void ConnectorTool::_reroutingFinish(Geom::Point *const p)
 
     if (p) {
         // Test whether we clicked on a connection point
-        gchar *shape_label;
-        gchar *sub_label;
+        gchar* shape_label;
+        gchar* sub_label;
         bool found = this->_ptHandleTest(*p, &shape_label, &sub_label);
 
         if (found) {
@@ -705,7 +669,7 @@ void ConnectorTool::_reroutingFinish(Geom::Point *const p)
                 this->clickeditem->setAttribute("inkscape:connection-end-point", sub_label);
             }
             g_free(shape_label);
-            if(sub_label) {
+            if (sub_label) {
                 g_free(sub_label);
             }
         }
@@ -717,9 +681,7 @@ void ConnectorTool::_reroutingFinish(Geom::Point *const p)
     this->cc_set_active_conn(this->clickeditem);
 }
 
-
-void ConnectorTool::_resetColors()
-{
+void ConnectorTool::_resetColors() {
     red_curve->clear();
     red_bpath->set_bpath({});
 
@@ -727,9 +689,8 @@ void ConnectorTool::_resetColors()
     npoints = 0;
 }
 
-void ConnectorTool::_setInitialPoint(Geom::Point const p)
-{
-    g_assert( this->npoints == 0 );
+void ConnectorTool::_setInitialPoint(const Geom::Point p) {
+    g_assert(this->npoints == 0);
 
     this->p[0] = p;
     this->p[1] = p;
@@ -737,9 +698,8 @@ void ConnectorTool::_setInitialPoint(Geom::Point const p)
     red_bpath->set_bpath({});
 }
 
-void ConnectorTool::_setSubsequentPoint(Geom::Point const p)
-{
-    g_assert( this->npoints != 0 );
+void ConnectorTool::_setSubsequentPoint(const Geom::Point p) {
+    g_assert(this->npoints != 0);
 
     Geom::Point o = _desktop->dt2doc(this->p[0]);
     Geom::Point d = _desktop->dt2doc(p);
@@ -747,7 +707,7 @@ void ConnectorTool::_setSubsequentPoint(Geom::Point const p)
     Avoid::Point dst(d[Geom::X], d[Geom::Y]);
 
     if (!this->newConnRef) {
-        Avoid::Router *router = _desktop->getDocument()->getRouter();
+        Avoid::Router* router = _desktop->getDocument()->getRouter();
         this->newConnRef = new Avoid::ConnRef(router);
         this->newConnRef->setEndpoint(Avoid::VertID::src, src);
         if (this->isOrthogonal) {
@@ -772,8 +732,7 @@ void ConnectorTool::_setSubsequentPoint(Geom::Point const p)
  * If any anchors are defined, process these, optionally removing curves from white list
  * Invoke _flush_white to write result back to object.
  */
-void ConnectorTool::_concatColorsAndFlush()
-{
+void ConnectorTool::_concatColorsAndFlush() {
     auto c = std::make_optional<Geom::PathVector>();
     std::swap(c, green_curve);
 
@@ -795,18 +754,17 @@ void ConnectorTool::_concatColorsAndFlush()
  *
  */
 
-void ConnectorTool::_flushWhite(Geom::PathVector &c)
-{
+void ConnectorTool::_flushWhite(Geom::PathVector& c) {
     /* Now we have to go back to item coordinates at last */
     c *= _desktop->dt2doc();
 
-    SPDocument *doc = _desktop->getDocument();
-    Inkscape::XML::Document *xml_doc = doc->getReprDoc();
+    SPDocument* doc = _desktop->getDocument();
+    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
 
     if (!c.empty()) {
         /* We actually have something to write */
 
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
         /* Set style */
         _desktop->applyCurrentOrToolStyle(repr, "/tools/connector", false);
 
@@ -818,23 +776,21 @@ void ConnectorTool::_flushWhite(Geom::PathVector &c)
         this->newconn->transform = layer->i2doc_affine().inverse();
 
         bool connection = false;
-        this->newconn->setAttribute( "inkscape:connector-type",
-                                   this->isOrthogonal ? "orthogonal" : "polyline");
-        this->newconn->setAttribute( "inkscape:connector-curvature",
-                                   Glib::Ascii::dtostr(this->curvature).c_str());
+        this->newconn->setAttribute("inkscape:connector-type", this->isOrthogonal ? "orthogonal" : "polyline");
+        this->newconn->setAttribute("inkscape:connector-curvature", Glib::Ascii::dtostr(this->curvature).c_str());
         if (this->shref) {
             connection = true;
-            this->newconn->setAttribute( "inkscape:connection-start", this->shref);
-            if(this->sub_shref) {
-                this->newconn->setAttribute( "inkscape:connection-start-point", this->sub_shref);
+            this->newconn->setAttribute("inkscape:connection-start", this->shref);
+            if (this->sub_shref) {
+                this->newconn->setAttribute("inkscape:connection-start-point", this->sub_shref);
             }
         }
 
         if (this->ehref) {
             connection = true;
-            this->newconn->setAttribute( "inkscape:connection-end", this->ehref);
-            if(this->sub_ehref) {
-                this->newconn->setAttribute( "inkscape:connection-end-point", this->sub_ehref);
+            this->newconn->setAttribute("inkscape:connection-end", this->ehref);
+            if (this->sub_ehref) {
+                this->newconn->setAttribute("inkscape:connection-end-point", this->sub_ehref);
             }
         }
         // Process pending updates.
@@ -860,8 +816,7 @@ void ConnectorTool::_flushWhite(Geom::PathVector &c)
     DocumentUndo::done(doc, RC_("Undo", "Create connector"), INKSCAPE_ICON("draw-connector"));
 }
 
-void ConnectorTool::_finishSegment(Geom::Point const /*p*/)
-{
+void ConnectorTool::_finishSegment(const Geom::Point /*p*/) {
     if (!red_curve->empty()) {
         pathvector_append_continuous(*green_curve, *red_curve);
 
@@ -873,8 +828,7 @@ void ConnectorTool::_finishSegment(Geom::Point const /*p*/)
     }
 }
 
-void ConnectorTool::_finish()
-{
+void ConnectorTool::_finish() {
     _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Finishing connector"));
 
     this->red_curve->clear();
@@ -888,8 +842,7 @@ void ConnectorTool::_finish()
     }
 }
 
-static bool cc_generic_knot_handler(CanvasEvent const &event, SPKnot *knot)
-{
+static bool cc_generic_knot_handler(const CanvasEvent& event, SPKnot* knot) {
     g_assert(knot);
 
     SPKnot::ref(knot);
@@ -898,83 +851,82 @@ static bool cc_generic_knot_handler(CanvasEvent const &event, SPKnot *knot)
 
     bool consumed = false;
 
-    inspect_event(event,
-    [&] (EnterEvent const &event) {
-        knot->setFlag(SP_KNOT_MOUSEOVER, true);
+    inspect_event(
+        event,
+        [&](const EnterEvent& event) {
+            knot->setFlag(SP_KNOT_MOUSEOVER, true);
 
-        cc->active_handle = knot;
-        knot->desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, _("Click to join at this point"));
+            cc->active_handle = knot;
+            knot->desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE,
+                                                                   _("Click to join at this point"));
 
-        consumed = true;
-    },
-    [&] (LeaveEvent const &event) {
-        knot->setFlag(SP_KNOT_MOUSEOVER, false);
+            consumed = true;
+        },
+        [&](const LeaveEvent& event) {
+            knot->setFlag(SP_KNOT_MOUSEOVER, false);
 
-        /* FIXME: the following test is a workaround for LP Bug #1273510.
-         * It seems that a signal is not correctly disconnected, maybe
-         * something missing in cc_clear_active_conn()? */
-        if (cc) {
-            cc->active_handle = nullptr;
-        }
+            /* FIXME: the following test is a workaround for LP Bug #1273510.
+             * It seems that a signal is not correctly disconnected, maybe
+             * something missing in cc_clear_active_conn()? */
+            if (cc) {
+                cc->active_handle = nullptr;
+            }
 
-        knot->desktop->getTool()->defaultMessageContext()->clear();
+            knot->desktop->getTool()->defaultMessageContext()->clear();
 
-        consumed = true;
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+            consumed = true;
+        },
+        [&](const CanvasEvent& event) {});
 
     SPKnot::unref(knot);
 
     return consumed;
 }
 
-static bool endpt_handler(CanvasEvent const &event, ConnectorTool *cc)
-{
+static bool endpt_handler(const CanvasEvent& event, ConnectorTool* cc) {
     bool consumed = false;
 
-    inspect_event(event,
-    [&] (ButtonPressEvent const &event) {
-        g_assert( (cc->active_handle == cc->endpt_handle[0]) ||
-                  (cc->active_handle == cc->endpt_handle[1]) );
-        if (cc->state == SP_CONNECTOR_CONTEXT_IDLE) {
-            cc->clickeditem = cc->active_conn.get();
-            cc->clickedhandle = cc->active_handle;
-            cc->cc_clear_active_conn();
-            cc->state = SP_CONNECTOR_CONTEXT_REROUTING;
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
+            g_assert((cc->active_handle == cc->endpt_handle[0]) || (cc->active_handle == cc->endpt_handle[1]));
+            if (cc->state == SP_CONNECTOR_CONTEXT_IDLE) {
+                cc->clickeditem = cc->active_conn.get();
+                cc->clickedhandle = cc->active_handle;
+                cc->cc_clear_active_conn();
+                cc->state = SP_CONNECTOR_CONTEXT_REROUTING;
 
-            // Disconnect from attached shape
-            unsigned ind = (cc->active_handle == cc->endpt_handle[0]) ? 0 : 1;
-            sp_conn_end_detach(cc->clickeditem, ind);
+                // Disconnect from attached shape
+                unsigned ind = (cc->active_handle == cc->endpt_handle[0]) ? 0 : 1;
+                sp_conn_end_detach(cc->clickeditem, ind);
 
-            Geom::Point origin;
-            if (cc->clickedhandle == cc->endpt_handle[0]) {
-                origin = cc->endpt_handle[1]->pos;
-            } else {
-                origin = cc->endpt_handle[0]->pos;
+                Geom::Point origin;
+                if (cc->clickedhandle == cc->endpt_handle[0]) {
+                    origin = cc->endpt_handle[1]->pos;
+                } else {
+                    origin = cc->endpt_handle[0]->pos;
+                }
+
+                // Show the red path for dragging.
+                auto path = static_cast<const SPPath*>(cc->clickeditem);
+                cc->red_curve = *path->curveForEdit() * cc->clickeditem->i2dt_affine();
+                cc->red_bpath->set_bpath(*cc->red_curve, true);
+
+                cc->clickeditem->setHidden(true);
+
+                // The rest of the interaction rerouting the connector is
+                // handled by the context root handler.
+                consumed = true;
             }
-
-            // Show the red path for dragging.
-            auto path = static_cast<SPPath const *>(cc->clickeditem);
-            cc->red_curve = *path->curveForEdit() * cc->clickeditem->i2dt_affine();
-            cc->red_bpath->set_bpath(*cc->red_curve, true);
-
-            cc->clickeditem->setHidden(true);
-
-            // The rest of the interaction rerouting the connector is
-            // handled by the context root handler.
-            consumed = true;
-        }
-    },
-    [&] (CanvasEvent const &event) {}
-    );
+        },
+        [&](const CanvasEvent& event) {});
 
     return consumed;
 }
 
-void ConnectorTool::_activeShapeAddKnot(SPItem* item, SPItem* subitem)
-{
-    SPKnot *knot = new SPKnot(_desktop, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Shape");
+void ConnectorTool::_activeShapeAddKnot(SPItem* item, SPItem* subitem) {
+    SPKnot* knot =
+        new SPKnot(_desktop, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Shape");
     knot->owner = item;
 
     if (subitem) {
@@ -997,16 +949,14 @@ void ConnectorTool::_activeShapeAddKnot(SPItem* item, SPItem* subitem)
 
     // We don't want to use the standard knot handler.
     knot->_event_connection.disconnect();
-    knot->_event_connection =
-        knot->ctrl->connect_event(sigc::bind(sigc::ptr_fun(cc_generic_knot_handler), knot));
+    knot->_event_connection = knot->ctrl->connect_event(sigc::bind(sigc::ptr_fun(cc_generic_knot_handler), knot));
 
     knot->show();
     this->knots[knot] = 1;
 }
 
-void ConnectorTool::_setActiveShape(SPItem *item)
-{
-    g_assert(item != nullptr );
+void ConnectorTool::_setActiveShape(SPItem* item) {
+    g_assert(item != nullptr);
 
     if (this->active_shape != item) {
         // The active shape has changed
@@ -1036,18 +986,18 @@ void ConnectorTool::_setActiveShape(SPItem *item)
 
         // The idea here is to try and add a group's children to solidify
         // connection handling. We react to path objects with only one node.
-        for (auto& child: item->children) {
-            if(child.getAttribute("inkscape:connector")) {
-                this->_activeShapeAddKnot((SPItem *) &child, nullptr);
+        for (auto& child : item->children) {
+            if (child.getAttribute("inkscape:connector")) {
+                this->_activeShapeAddKnot((SPItem*)&child, nullptr);
             }
         }
         // Special connector points in a symbol
         if (auto use = cast<SPUse>(item)) {
-            SPItem *orig = use->root();
-            //SPItem *orig = use->get_original();
-            for (auto& child: orig->children) {
-                if(child.getAttribute("inkscape:connector")) {
-                    this->_activeShapeAddKnot(item, (SPItem *) &child);
+            SPItem* orig = use->root();
+            // SPItem *orig = use->get_original();
+            for (auto& child : orig->children) {
+                if (child.getAttribute("inkscape:connector")) {
+                    this->_activeShapeAddKnot(item, (SPItem*)&child);
                 }
             }
         }
@@ -1061,9 +1011,8 @@ void ConnectorTool::_setActiveShape(SPItem *item)
     }
 }
 
-void ConnectorTool::cc_set_active_conn(SPItem *item)
-{
-    g_assert( is<SPPath>(item) );
+void ConnectorTool::cc_set_active_conn(SPItem* item) {
+    g_assert(is<SPPath>(item));
 
     auto curve = cast<SPPath>(item)->curveForEdit();
 
@@ -1109,10 +1058,10 @@ void ConnectorTool::cc_set_active_conn(SPItem *item)
 
     for (int i = 0; i < 2; ++i) {
         // Create the handle if it doesn't exist
-        if ( this->endpt_handle[i] == nullptr ) {
-            SPKnot *knot = new SPKnot(_desktop,
-                                      _("<b>Connector endpoint</b>: drag to reroute or connect to new shapes"),
-                                      Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Endpoint");
+        if (this->endpt_handle[i] == nullptr) {
+            SPKnot* knot =
+                new SPKnot(_desktop, _("<b>Connector endpoint</b>: drag to reroute or connect to new shapes"),
+                           Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Endpoint");
 
             knot->setSize(HandleSize::SMALL);
             knot->setAnchor(SP_ANCHOR_CENTER);
@@ -1149,28 +1098,26 @@ void ConnectorTool::cc_set_active_conn(SPItem *item)
     this->endpt_handle[1]->show();
 }
 
-void cc_create_connection_point(ConnectorTool* cc)
-{
+void cc_create_connection_point(ConnectorTool* cc) {
     if (cc->active_shape && cc->state == SP_CONNECTOR_CONTEXT_IDLE) {
         if (cc->selected_handle) {
-            cc_deselect_handle( cc->selected_handle );
+            cc_deselect_handle(cc->selected_handle);
         }
 
-        SPKnot *knot = new SPKnot(cc->getDesktop(), "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER,
-            "CanvasItemCtrl::ConnectorTool:ConnectionPoint");
+        SPKnot* knot = new SPKnot(cc->getDesktop(), "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER,
+                                  "CanvasItemCtrl::ConnectorTool:ConnectionPoint");
 
         // We do not process events on this knot.
         knot->_event_connection.disconnect();
 
-        cc_select_handle( knot );
+        cc_select_handle(knot);
         cc->selected_handle = knot;
         cc->selected_handle->show();
         cc->state = SP_CONNECTOR_CONTEXT_NEWCONNPOINT;
     }
 }
 
-static bool cc_item_is_shape(SPItem *item)
-{
+static bool cc_item_is_shape(SPItem* item) {
     if (auto path = cast<SPPath>(item)) {
         auto curve = path->curve();
         if (curve && !is_closed(*curve)) {
@@ -1178,7 +1125,7 @@ static bool cc_item_is_shape(SPItem *item)
             return false;
         }
     } else if (is<SPText>(item) || is<SPFlowtext>(item)) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         if (prefs->getBool("/tools/connector/ignoretext", true)) {
             // Don't count text as a shape we can connect connector to.
             return false;
@@ -1187,11 +1134,9 @@ static bool cc_item_is_shape(SPItem *item)
     return true;
 }
 
-
-bool cc_item_is_connector(SPItem *item)
-{
-    if (auto const path = cast<SPPath>(item)) {
-        if (auto const curve = path->curveForEdit()) {
+bool cc_item_is_connector(SPItem* item) {
+    if (const auto path = cast<SPPath>(item)) {
+        if (const auto curve = path->curveForEdit()) {
             if (path->connEndPair.isAutoRoutingConn() && !is_closed(*curve)) {
                 // To be considered a connector, an object must be a non-closed
                 // path that is marked with a "inkscape:connector-type" attribute.
@@ -1202,22 +1147,19 @@ bool cc_item_is_connector(SPItem *item)
     return false;
 }
 
-
-void cc_selection_set_avoid(SPDesktop *desktop, bool const set_avoid)
-{
+void cc_selection_set_avoid(SPDesktop* desktop, const bool set_avoid) {
     if (desktop == nullptr) {
         return;
     }
 
-    SPDocument *document = desktop->getDocument();
+    SPDocument* document = desktop->getDocument();
 
-    Inkscape::Selection *selection = desktop->getSelection();
-
+    Inkscape::Selection* selection = desktop->getSelection();
 
     int changes = 0;
 
-    for (SPItem *item: selection->items()) {
-        char const *value = (set_avoid) ? "true" : nullptr;
+    for (SPItem* item : selection->items()) {
+        const char* value = (set_avoid) ? "true" : nullptr;
 
         if (cc_item_is_shape(item)) {
             item->setAttribute("inkscape:connector-avoid", value);
@@ -1228,19 +1170,17 @@ void cc_selection_set_avoid(SPDesktop *desktop, bool const set_avoid)
 
     if (changes == 0) {
         desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
-                _("Select <b>at least one non-connector object</b>."));
+                                       _("Select <b>at least one non-connector object</b>."));
         return;
     }
 
-    auto event_desc = (set_avoid) ?
-            RC_("Undo", "Make connectors avoid selected objects") :
-            RC_("Undo", "Make connectors ignore selected objects");
+    auto event_desc = (set_avoid) ? RC_("Undo", "Make connectors avoid selected objects")
+                                  : RC_("Undo", "Make connectors ignore selected objects");
     DocumentUndo::done(document, event_desc, INKSCAPE_ICON("draw-connector"));
 }
 
-void ConnectorTool::_selectionChanged(Inkscape::Selection *selection)
-{
-    SPItem *item = selection->singleItem();
+void ConnectorTool::_selectionChanged(Inkscape::Selection* selection) {
+    SPItem* item = selection->singleItem();
     if (this->active_conn.get() == item) {
         // Nothing to change.
         return;

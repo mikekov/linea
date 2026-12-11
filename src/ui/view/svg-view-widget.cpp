@@ -21,19 +21,18 @@
 
 #include "svg-view-widget.h"
 
-#include "document.h"
-#include "display/drawing.h"
 #include "display/control/canvas-item-drawing.h"
-#include "object/sp-root.h"
+#include "display/drawing.h"
+#include "document.h"
 #include "object/sp-anchor.h"
+#include "object/sp-root.h"
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
 namespace Inkscape::UI::View {
 
-SVGViewWidget::SVGViewWidget(SPDocument *document)
-{
+SVGViewWidget::SVGViewWidget(SPDocument* document) {
     _canvas = std::make_unique<Inkscape::UI::Widget::Canvas>();
 
     _canvas->set_expand(true);
@@ -48,24 +47,21 @@ SVGViewWidget::SVGViewWidget(SPDocument *document)
     setDocument(document);
 }
 
-SVGViewWidget::~SVGViewWidget()
-{
+SVGViewWidget::~SVGViewWidget() {
     setDocument(nullptr);
 }
 
-static void set_layer_modes(SPObject *obj, unsigned dkey)
-{
+static void set_layer_modes(SPObject* obj, unsigned dkey) {
     if (is<SPGroup>(obj) && !is<SPAnchor>(obj)) {
         cast_unsafe<SPGroup>(obj)->setLayerDisplayMode(dkey, SPGroup::LAYER);
     }
 
-    for (auto &c : obj->children) {
+    for (auto& c : obj->children) {
         set_layer_modes(&c, dkey);
     }
 }
 
-void SVGViewWidget::setDocument(SPDocument *document)
-{
+void SVGViewWidget::setDocument(SPDocument* document) {
     // Clear old document
     if (_document) {
         _document->getRoot()->invoke_hide(_dkey); // Removed from display tree
@@ -75,10 +71,7 @@ void SVGViewWidget::setDocument(SPDocument *document)
 
     // Add new document
     if (_document) {
-        auto drawing_item = _document->getRoot()->invoke_show(
-            *_drawing->get_drawing(),
-            _dkey,
-            SP_ITEM_SHOW_DISPLAY);
+        auto drawing_item = _document->getRoot()->invoke_show(*_drawing->get_drawing(), _dkey, SP_ITEM_SHOW_DISPLAY);
 
         if (drawing_item) {
             _drawing->get_drawing()->root()->prependChild(drawing_item);
@@ -90,15 +83,13 @@ void SVGViewWidget::setDocument(SPDocument *document)
     }
 }
 
-void SVGViewWidget::setResize(int width, int height)
-{
+void SVGViewWidget::setResize(int width, int height) {
     // Triggers size_allocation which calls SVGViewWidget::size_allocate.
     set_size_request(width, height);
     queue_resize();
 }
 
-void SVGViewWidget::on_size_allocate(int const width, int const height, int const baseline)
-{
+void SVGViewWidget::on_size_allocate(const int width, const int height, const int baseline) {
     if (!(_width == width && _height == height)) {
         if (width < 0 || height < 0) {
             std::cerr << "SVGViewWidget::size_allocate: negative dimensions!" << std::endl;
@@ -117,46 +108,42 @@ void SVGViewWidget::on_size_allocate(int const width, int const height, int cons
  * Callback connected with drawing_event.
  * Results in a cursor change over <a></a> links, and allows clicking them.
  */
-bool SVGViewWidget::event(CanvasEvent const &event, DrawingItem *drawing_item)
-{
-    auto const spanchor = drawing_item ? cast<SPAnchor>(drawing_item->getItem()) : nullptr;
-    auto const href = spanchor ? spanchor->href : nullptr;
+bool SVGViewWidget::event(const CanvasEvent& event, DrawingItem* drawing_item) {
+    const auto spanchor = drawing_item ? cast<SPAnchor>(drawing_item->getItem()) : nullptr;
+    const auto href = spanchor ? spanchor->href : nullptr;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 _clicking = true;
             }
         },
-        [&] (MotionEvent const &event) {
-            _clicking = false;
-        },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const MotionEvent& event) { _clicking = false; },
+        [&](const ButtonReleaseEvent& event) {
             if (event.button == 1 && _clicking && href) {
                 Gio::AppInfo::launch_default_for_uri(href);
             }
             _clicking = false;
         },
-        [&] (EnterEvent const &event) {
+        [&](const EnterEvent& event) {
             if (href) {
                 set_cursor("pointer");
                 set_tooltip_text(href);
             }
         },
-        [&] (LeaveEvent const &event) {
+        [&](const LeaveEvent& event) {
             if (href) {
                 set_cursor(Glib::RefPtr<Gdk::Cursor>{});
                 set_tooltip_text("");
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return true;
 }
 
-void SVGViewWidget::doRescale()
-{
+void SVGViewWidget::doRescale() {
     if (!_document) {
         std::cerr << "SVGViewWidget::doRescale: No document!" << std::endl;
         return;

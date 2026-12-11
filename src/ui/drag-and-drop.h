@@ -18,14 +18,17 @@
 #include <vector>
 #include <glibmm/ustring.h>
 
-namespace Gtk { class Widget; }
+namespace Gtk {
+class Widget;
+}
 class SPDesktop;
 class SPDesktopWidget;
 class SPDocument;
-namespace Geom { class Point; }
+namespace Geom {
+class Point;
+}
 
-struct DnDSymbol
-{
+struct DnDSymbol {
     // symbol's ID; may be reused in different symbol sets
     Glib::ustring id;
     // symbol's unique key (across symbol sets known to Inkscape at runtime)
@@ -35,9 +38,9 @@ struct DnDSymbol
 };
 
 #ifndef WITH_QT6
-void ink_drag_setup(SPDesktopWidget *dtw, Gtk::Widget *widget);
+void ink_drag_setup(SPDesktopWidget* dtw, Gtk::Widget* widget);
 #endif
 
-bool ink_drop_files(SPDesktop* desktop, std::vector<std::string> const& paths, Geom::Point const& dt_pos);
+bool ink_drop_files(SPDesktop* desktop, const std::vector<std::string>& paths, const Geom::Point& dt_pos);
 
 #endif // INKSCAPE_UI_DRAG_AND_DROP_H

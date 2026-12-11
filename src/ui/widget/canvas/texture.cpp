@@ -4,21 +4,18 @@
 
 namespace Inkscape::UI::Widget {
 
-static bool have_gltexstorage()
-{
-    static bool const result = epoxy_gl_version() >= 42 || epoxy_has_gl_extension("GL_ARB_texture_storage");
+static bool have_gltexstorage() {
+    static const bool result = epoxy_gl_version() >= 42 || epoxy_has_gl_extension("GL_ARB_texture_storage");
     return result;
 }
 
-static bool have_glinvalidateteximage()
-{
-    static bool const result = epoxy_gl_version() >= 43 || epoxy_has_gl_extension("ARB_invalidate_subdata");
+static bool have_glinvalidateteximage() {
+    static const bool result = epoxy_gl_version() >= 43 || epoxy_has_gl_extension("ARB_invalidate_subdata");
     return result;
 }
 
-Texture::Texture(Geom::IntPoint const &size)
-    : _size(size)
-{
+Texture::Texture(const Geom::IntPoint& size)
+    : _size(size) {
     epoxy_glGenTextures(1, &_id);
     epoxy_glBindTexture(GL_TEXTURE_2D, _id);
 
@@ -38,8 +35,7 @@ Texture::Texture(Geom::IntPoint const &size)
     }
 }
 
-void Texture::invalidate()
-{
+void Texture::invalidate() {
     if (have_glinvalidateteximage()) {
         epoxy_glInvalidateTexImage(_id, 0);
     }

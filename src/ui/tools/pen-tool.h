@@ -16,7 +16,8 @@
 #include "ui/tools/freehand-base.h"
 
 #define SP_PEN_CONTEXT(obj) (dynamic_cast<Inkscape::UI::Tools::PenTool*>((Inkscape::UI::Tools::ToolBase*)obj))
-#define SP_IS_PEN_CONTEXT(obj) (dynamic_cast<const Inkscape::UI::Tools::PenTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
+#define SP_IS_PEN_CONTEXT(obj) \
+    (dynamic_cast<const Inkscape::UI::Tools::PenTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
 
 namespace Inkscape {
 class CanvasItemCtrl;
@@ -34,26 +35,15 @@ namespace Inkscape::UI::Tools {
 /**
  * PenTool: a context for pen tool events.
  */
-class PenTool : public FreehandBase
-{
+class PenTool : public FreehandBase {
 public:
-    PenTool(SPDesktop *desktop,
-        std::string &&prefs_path = "/tools/freehand/pen",
-        std::string &&cursor_filename = "pen.svg");
+    PenTool(SPDesktop* desktop, std::string&& prefs_path = "/tools/freehand/pen",
+            std::string&& cursor_filename = "pen.svg");
     ~PenTool() override;
 
-    enum Mode {
-        MODE_CLICK,
-        MODE_DRAG
-    };
+    enum Mode { MODE_CLICK, MODE_DRAG };
 
-    enum State {
-        POINT,
-        CONTROL,
-        CLOSE,
-        STOP,
-        DEAD
-    };
+    enum State { POINT, CONTROL, CLOSE, STOP, DEAD };
 
     Geom::Point p_array[5];
     Geom::Point previous;
@@ -67,69 +57,72 @@ public:
     bool polylines_paraxial = false;
     Geom::Point paraxial_angle;
 
-    bool spiro = false;  // Spiro mode active?
+    bool spiro = false;   // Spiro mode active?
     bool bspline = false; // BSpline mode active?
 
     unsigned int expecting_clicks_for_LPE = 0; // if positive, finish the path after this many clicks
-    Inkscape::LivePathEffect::Effect *waiting_LPE = nullptr; // if NULL, waiting_LPE_type in SPDrawContext is taken into account
-    SPLPEItem *waiting_item = nullptr;
+    Inkscape::LivePathEffect::Effect* waiting_LPE =
+        nullptr; // if NULL, waiting_LPE_type in SPDrawContext is taken into account
+    SPLPEItem* waiting_item = nullptr;
 
     CanvasItemPtr<CanvasItemCtrl> ctrl[4]; // Origin, Start, Center, End point of path.
     static constexpr std::array<CanvasItemCtrlType, 4> ctrl_types = {
-        CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH, CANVAS_ITEM_CTRL_TYPE_ROTATE,
-        CANVAS_ITEM_CTRL_TYPE_ROTATE, CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH};
+        CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH, CANVAS_ITEM_CTRL_TYPE_ROTATE, CANVAS_ITEM_CTRL_TYPE_ROTATE,
+        CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH};
 
     CanvasItemPtr<CanvasItemCurve> cl0;
     CanvasItemPtr<CanvasItemCurve> cl1;
-    
+
     bool events_disabled = false;
 
-    void nextParaxialDirection(Geom::Point const &pt, Geom::Point const &origin, guint state);
+    void nextParaxialDirection(const Geom::Point& pt, const Geom::Point& origin, guint state);
     void setPolylineMode();
     bool hasWaitingLPE();
-    void waitForLPEMouseClicks(Inkscape::LivePathEffect::EffectType effect_type, unsigned int num_clicks, bool use_polylines = true);
+    void waitForLPEMouseClicks(Inkscape::LivePathEffect::EffectType effect_type, unsigned int num_clicks,
+                               bool use_polylines = true);
     void lastPointToLine();
     void lastPointToCurve();
     void selectionToGuides();
 
 protected:
-    void set(Inkscape::Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem* item, CanvasEvent const &event) override;
+    void set(const Inkscape::Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
 private:
-    bool _handleButtonPress(ButtonPressEvent const &event);
-    bool _handle2ButtonPress(ButtonPressEvent const &event);
-    bool _handleMotionNotify(MotionEvent const &event);
-    bool _handleButtonRelease(ButtonReleaseEvent const &event);
-    bool _handleKeyPress(KeyPressEvent const &event);
+    bool _handleButtonPress(const ButtonPressEvent& event);
+    bool _handle2ButtonPress(const ButtonPressEvent& event);
+    bool _handleMotionNotify(const MotionEvent& event);
+    bool _handleButtonRelease(const ButtonReleaseEvent& event);
+    bool _handleKeyPress(const KeyPressEvent& event);
 
-    //this function changes the colors red, green and blue making them transparent or not depending on if the function uses spiro
+    // this function changes the colors red, green and blue making them transparent or not depending on if the function
+    // uses spiro
     void _bsplineSpiroColor();
-    //creates a node in bspline or spiro modes
+    // creates a node in bspline or spiro modes
     void _bsplineSpiro(bool shift);
-    //creates a node in bspline or spiro modes
+    // creates a node in bspline or spiro modes
     void _bsplineSpiroOn();
-    //creates a CUSP node
+    // creates a CUSP node
     void _bsplineSpiroOff();
-    //continues the existing curve in bspline or spiro mode
+    // continues the existing curve in bspline or spiro mode
     void _bsplineSpiroStartAnchor(bool cusp_node);
-    //continues the existing curve with the union node in bspline or spiro modes
+    // continues the existing curve with the union node in bspline or spiro modes
     void _bsplineSpiroStartAnchorOn();
-    //continues an existing curve with the union node in CUSP mode
+    // continues an existing curve with the union node in CUSP mode
     void _bsplineSpiroStartAnchorOff();
-    //modifies the "red_curve" when it detects movement
+    // modifies the "red_curve" when it detects movement
     void _bsplineSpiroMotion(bool cusp_node, bool move_prev);
-    //closes the curve with the last node in bspline or spiro mode
+    // closes the curve with the last node in bspline or spiro mode
     void _bsplineSpiroEndAnchorOn();
-    //closes the curve with the last node in CUSP mode
+    // closes the curve with the last node in CUSP mode
     void _bsplineSpiroEndAnchorOff();
-    //apply the effect
+    // apply the effect
     void _bsplineSpiroBuild();
 
-    void _setInitialPoint(Geom::Point const p);
-    void _setSubsequentPoint(Geom::Point const p, bool statusbar, guint status = 0);
-    void _setCtrl(Geom::Point const p, guint state);
+    void _setInitialPoint(const Geom::Point p);
+    void _setSubsequentPoint(const Geom::Point p, bool statusbar, guint status = 0);
+    void _setCtrl(const Geom::Point p, guint state);
     void _finishSegment(Geom::Point p, guint state);
     bool _undoLastPoint(bool user_undo = false);
     bool _redoLastPoint();
@@ -141,9 +134,9 @@ private:
     void _disableEvents();
     void _enableEvents();
 
-    void _setToNearestHorizVert(Geom::Point &pt, guint const state) const;
+    void _setToNearestHorizVert(Geom::Point& pt, const guint state) const;
 
-    void _setAngleDistanceStatusMessage(Geom::Point const p, int pc_point_to_compare, Glib::ustring const &message);
+    void _setAngleDistanceStatusMessage(const Geom::Point p, int pc_point_to_compare, const Glib::ustring& message);
 
     void _lastpointToLine();
     void _lastpointToCurve();
@@ -151,8 +144,8 @@ private:
     void _lastpointMove(gdouble x, gdouble y);
     void _redrawAll();
 
-    void _endpointSnapHandle(Geom::Point &p, guint const state);
-    void _endpointSnap(Geom::Point &p, guint const state);
+    void _endpointSnapHandle(Geom::Point& p, const guint state);
+    void _endpointSnap(Geom::Point& p, const guint state);
 
     void _cancel();
 
@@ -166,15 +159,15 @@ private:
     Util::ActionAccel _acc_to_curve;
     Util::ActionAccel _acc_to_guides;
 
-    Modifiers::Modifier *mod_freehand_angle_snapping;
-    Modifiers::Modifier *mod_freehand_dot;
-    Modifiers::Modifier *mod_move_no_snapping;
-    Modifiers::Modifier *mod_pen_cusp_node;
-    Modifiers::Modifier *mod_pen_move_prev;
-    Modifiers::Modifier *mod_pen_switch_axis;
-    Modifiers::Modifier *mod_select_add_to;
+    Modifiers::Modifier* mod_freehand_angle_snapping;
+    Modifiers::Modifier* mod_freehand_dot;
+    Modifiers::Modifier* mod_move_no_snapping;
+    Modifiers::Modifier* mod_pen_cusp_node;
+    Modifiers::Modifier* mod_pen_move_prev;
+    Modifiers::Modifier* mod_pen_switch_axis;
+    Modifiers::Modifier* mod_select_add_to;
 };
 
-} // namespace Inkscape:UI::Tools
+} // namespace Inkscape::UI::Tools
 
 #endif // INKSCAPE_UI_TOOLS_PEN_TOOl_H

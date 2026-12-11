@@ -11,36 +11,34 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "ui/tool/path-manipulator.h"
+
 #include "display/control/canvas-item-bpath.h"
 #include "helper/geom.h"
-#include "live_effects/lpe-powerstroke.h"
 #include "live_effects/lpe-bspline.h"
+#include "live_effects/lpe-powerstroke.h"
 #include "live_effects/parameter/path.h"
 #include "object/sp-namedview.h"
 #include "object/sp-path.h"
+#include "path/splinefit/bezier-fit.h"
+#include "style.h"
 #include "ui/modifiers.h"
 #include "ui/tool/control-point-selection.h"
 #include "ui/tool/curve-drag-point.h"
 #include "ui/tool/multi-path-manipulator.h"
-#include "ui/tool/path-manipulator.h"
 #include "ui/widget/events/canvas-event.h"
-#include "path/splinefit/bezier-fit.h"
-#include "style.h"
 
 namespace Inkscape::UI {
 
 namespace {
 
 /// Types of path changes that we must react to.
-enum PathChange {
-    PATH_CHANGE_D,
-    PATH_CHANGE_TRANSFORM
-};
+enum PathChange { PATH_CHANGE_D, PATH_CHANGE_TRANSFORM };
 
 } // anonymous namespace
 static constexpr double BSPLINE_TOL = 0.001;
 static constexpr double NO_POWER = 0.0;
-static constexpr double DEFAULT_START_POWER = 1.0/3.0;
+static constexpr double DEFAULT_START_POWER = 1.0 / 3.0;
 
 // This gap defines an extra translation on points to avoid zeros in some calculations that really
 // affect spiro maths. See https://gitlab.com/inkscape/inkscape/-/work_items/5658 for details.
@@ -52,11 +50,10 @@ static Geom::Translate handle_cubic_gap(0.001, 0.001);
  */
 class PathManipulatorObserver : public Inkscape::XML::NodeObserver {
 public:
-    PathManipulatorObserver(PathManipulator *p, Inkscape::XML::Node *node)
+    PathManipulatorObserver(PathManipulator* p, Inkscape::XML::Node* node)
         : _pm(p)
         , _node(node)
-        , _blocked(false)
-    {
+        , _blocked(false) {
         Inkscape::GC::anchor(_node);
         _node->addObserver(*this);
     }
@@ -66,9 +63,8 @@ public:
         Inkscape::GC::release(_node);
     }
 
-    void notifyAttributeChanged(Inkscape::XML::Node &/*node*/, GQuark attr,
-        Util::ptr_shared, Util::ptr_shared) override
-    {
+    void notifyAttributeChanged(Inkscape::XML::Node& /*node*/, GQuark attr, Util::ptr_shared,
+                                Util::ptr_shared) override {
         // do nothing if blocked
         if (_blocked) return;
 
@@ -86,23 +82,24 @@ public:
 
     void block() { _blocked = true; }
     void unblock() { _blocked = false; }
+
 private:
-    PathManipulator *_pm;
-    Inkscape::XML::Node *_node;
+    PathManipulator* _pm;
+    Inkscape::XML::Node* _node;
     bool _blocked;
 };
 
-PathManipulator::PathManipulator(MultiPathManipulator &mpm, SPObject *path,
-        Geom::Affine const &et, guint32 outline_color, Glib::ustring lpe_key)
+PathManipulator::PathManipulator(MultiPathManipulator& mpm, SPObject* path, const Geom::Affine& et,
+                                 guint32 outline_color, Glib::ustring lpe_key)
     : PointManipulator(mpm._path_data.node_data.desktop, *mpm._path_data.node_data.selection)
     , _subpaths(*this)
     , _multi_path_manipulator(mpm)
     , _path(path)
     , _dragpoint(new CurveDragPoint(*this))
-    , /* XML Tree being used here directly while it shouldn't be*/_observer(new PathManipulatorObserver(this, path->getRepr()))
+    , /* XML Tree being used here directly while it shouldn't be*/ _observer(
+        new PathManipulatorObserver(this, path->getRepr()))
     , _edit_transform(et)
-    , _lpe_key(std::move(lpe_key))
-{
+    , _lpe_key(std::move(lpe_key)) {
     auto lpeobj = cast<LivePathEffectObject>(_path);
     auto pathshadow = cast<SPPath>(_path);
     if (!lpeobj) {
@@ -120,23 +117,20 @@ PathManipulator::PathManipulator(MultiPathManipulator &mpm, SPObject *path,
     _outline->set_stroke(outline_color);
     _outline->set_fill(0x0, SP_WIND_RULE_NONZERO);
 
-    _selection.signal_update.connect(
-        sigc::bind(sigc::mem_fun(*this, &PathManipulator::update), false));
-    _selection.signal_selection_changed.connect(
-        sigc::mem_fun(*this, &PathManipulator::_selectionChangedM));
+    _selection.signal_update.connect(sigc::bind(sigc::mem_fun(*this, &PathManipulator::update), false));
+    _selection.signal_selection_changed.connect(sigc::mem_fun(*this, &PathManipulator::_selectionChangedM));
     _desktop->signal_zoom_changed.connect(
-        sigc::hide( sigc::mem_fun(*this, &PathManipulator::_updateOutlineOnZoomChange)));
+        sigc::hide(sigc::mem_fun(*this, &PathManipulator::_updateOutlineOnZoomChange)));
     _desktop->connectDocumentReplaced(
         sigc::hide(sigc::hide(sigc::mem_fun(*this, &PathManipulator::_documentReplaced))));
 
-    //Define if the path is BSpline on construction
+    // Define if the path is BSpline on construction
     _recalculateIsBSpline();
     _createControlPointsFromGeometry();
     _documentReplaced();
 }
 
-PathManipulator::~PathManipulator()
-{
+PathManipulator::~PathManipulator() {
     delete _dragpoint;
     delete _observer;
     _outline.reset();
@@ -144,18 +138,13 @@ PathManipulator::~PathManipulator()
 }
 
 /** Handle motion events to update the position of the curve drag point. */
-bool PathManipulator::event(Tools::ToolBase *, CanvasEvent const &event)
-{
+bool PathManipulator::event(Tools::ToolBase*, const CanvasEvent& event) {
     if (empty()) {
         return false;
     }
 
-    inspect_event(event,
-        [&] (MotionEvent const &event) {
-            _updateDragPoint(event.pos);
-        },
-        [&] (CanvasEvent const &event) {}
-    );
+    inspect_event(
+        event, [&](const MotionEvent& event) { _updateDragPoint(event.pos); }, [&](const CanvasEvent& event) {});
 
     return false;
 }
@@ -166,27 +155,25 @@ bool PathManipulator::empty() {
 }
 
 /** Update the display and the outline of the path.
- * \param alert_LPE if true, alerts an applied LPE to what the path is going to be changed to, so it can adjust its parameters for nicer user interfacing
+ * \param alert_LPE if true, alerts an applied LPE to what the path is going to be changed to, so it can adjust its
+ * parameters for nicer user interfacing
  */
-void PathManipulator::update(bool alert_LPE)
-{
+void PathManipulator::update(bool alert_LPE) {
     _observer->block();
     _createGeometryFromControlPoints(alert_LPE);
     _observer->unblock();
 }
 
 /** Store the changes to the path in XML. */
-void PathManipulator::writeXML()
-{
-    if (!_live_outline)
-        _updateOutline();
+void PathManipulator::writeXML() {
+    if (!_live_outline) _updateOutline();
 
     _setGeometry();
     if (!_path) {
         return;
     }
 
-    XML::Node *node = _getXMLNode();
+    XML::Node* node = _getXMLNode();
     if (!node) {
         return;
     }
@@ -205,23 +192,20 @@ void PathManipulator::writeXML()
 
 void PathManipulator::_documentReplaced() {
     // Detect changes to document transform
-    _doc_modified_conn = _desktop->getDocument()->connectModified([this](unsigned) {
-        _externalChange(PATH_CHANGE_TRANSFORM);
-    });
+    _doc_modified_conn =
+        _desktop->getDocument()->connectModified([this](unsigned) { _externalChange(PATH_CHANGE_TRANSFORM); });
 }
 
 /** Remove all nodes from the path. */
-void PathManipulator::clear()
-{
+void PathManipulator::clear() {
     // no longer necessary since nodes remove themselves from selection on destruction
     //_removeNodesFromSelection();
     _subpaths.clear();
 }
 
 /** Select all nodes in subpaths that have something selected. */
-void PathManipulator::selectSubpaths()
-{
-    for (auto & _subpath : _subpaths) {
+void PathManipulator::selectSubpaths() {
+    for (auto& _subpath : _subpaths) {
         NodeList::iterator sp_start = _subpath->begin(), sp_end = _subpath->end();
         for (NodeList::iterator j = sp_start; j != sp_end; ++j) {
             if (j->selected()) {
@@ -236,15 +220,16 @@ void PathManipulator::selectSubpaths()
 }
 
 /** Invert selection in the selected subpaths. */
-void PathManipulator::invertSelectionInSubpaths()
-{
-    for (auto & _subpath : _subpaths) {
+void PathManipulator::invertSelectionInSubpaths() {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
             if (j->selected()) {
                 // found selected node - invert selection in this subpath
                 for (NodeList::iterator k = _subpath->begin(); k != _subpath->end(); ++k) {
-                    if (k->selected()) _selection.erase(k.ptr());
-                    else _selection.insert(k.ptr());
+                    if (k->selected())
+                        _selection.erase(k.ptr());
+                    else
+                        _selection.insert(k.ptr());
                 }
                 // next subpath
                 break;
@@ -254,11 +239,10 @@ void PathManipulator::invertSelectionInSubpaths()
 }
 
 /** Insert a new node in the middle of each selected segment. */
-void PathManipulator::insertNodes()
-{
+void PathManipulator::insertNodes() {
     if (_selection.size() < 2) return;
 
-    for (auto & _subpath : _subpaths) {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
             NodeList::iterator k = j.next();
             if (k && j->selected() && k->selected()) {
@@ -269,17 +253,17 @@ void PathManipulator::insertNodes()
     }
 }
 
-void PathManipulator::insertNode(Geom::Point pt)
-{
+void PathManipulator::insertNode(Geom::Point pt) {
     Geom::Coord dist = _updateDragPoint(pt);
-    if (dist < 1e-5) { // 1e-6 is too small, as observed occasionally when inserting a node at a snapped intersection of paths
+    if (dist < 1e-5) { // 1e-6 is too small, as observed occasionally when inserting a node at a snapped intersection of
+                       // paths
         insertNode(_dragpoint->getIterator(), _dragpoint->getTimeValue(), true);
     }
 }
 
 bool PathManipulator::canAppendNode() {
     int endpoints = 0;
-    for (auto &subpath : _subpaths) {
+    for (auto& subpath : _subpaths) {
         if (subpath->closed()) {
             continue;
         }
@@ -299,11 +283,11 @@ Node* PathManipulator::appendNode(const Geom::Point& point) {
         return nullptr;
     }
 
-    NodeList *target = nullptr;
+    NodeList* target = nullptr;
     NodeList::iterator endpoint;
     bool prepend = false;
 
-    for (auto &subpath : _subpaths) {
+    for (auto& subpath : _subpaths) {
         if (subpath->closed()) {
             continue;
         }
@@ -352,8 +336,7 @@ Node* PathManipulator::appendNode(const Geom::Point& point) {
     return node;
 }
 
-void PathManipulator::insertNode(NodeList::iterator first, double t, bool take_selection)
-{
+void PathManipulator::insertNode(NodeList::iterator first, double t, bool take_selection) {
     NodeList::iterator inserted = subdivideSegment(first, t);
     if (take_selection) {
         _selection.clear();
@@ -364,32 +347,29 @@ void PathManipulator::insertNode(NodeList::iterator first, double t, bool take_s
     _commit(RC_("Undo", "Add node"));
 }
 
-static void
-add_or_replace_if_extremum(std::vector< std::pair<NodeList::iterator, double> > &vec,
-                           double & extrvalue, double testvalue, NodeList::iterator const& node, double t)
-{
+static void add_or_replace_if_extremum(std::vector<std::pair<NodeList::iterator, double>>& vec, double& extrvalue,
+                                       double testvalue, const NodeList::iterator& node, double t) {
     if (testvalue > extrvalue) {
         // replace all extreme nodes with the new one
         vec.clear();
-        vec.emplace_back( node, t );
+        vec.emplace_back(node, t);
         extrvalue = testvalue;
-    } else if ( Geom::are_near(testvalue, extrvalue) ) {
+    } else if (Geom::are_near(testvalue, extrvalue)) {
         // very rare but: extremum node at the same extreme value!!! so add it to the list
-        vec.emplace_back( node, t );
+        vec.emplace_back(node, t);
     }
 }
 
 /** Insert a new node at the extremum of the selected segments. */
-void PathManipulator::insertNodeAtExtremum(ExtremumType extremum)
-{
+void PathManipulator::insertNodeAtExtremum(ExtremumType extremum) {
     if (_selection.size() < 2) return;
 
-    double sign    = (extremum == EXTR_MIN_X || extremum == EXTR_MIN_Y) ? -1. : 1.;
+    double sign = (extremum == EXTR_MIN_X || extremum == EXTR_MIN_Y) ? -1. : 1.;
     Geom::Dim2 dim = (extremum == EXTR_MIN_X || extremum == EXTR_MAX_X) ? Geom::X : Geom::Y;
 
-    for (auto & _subpath : _subpaths) {
-        Geom::Coord extrvalue = - Geom::infinity();
-        std::vector< std::pair<NodeList::iterator, double> > extremum_vector;
+    for (auto& _subpath : _subpaths) {
+        Geom::Coord extrvalue = -Geom::infinity();
+        std::vector<std::pair<NodeList::iterator, double>> extremum_vector;
 
         for (NodeList::iterator first = _subpath->begin(); first != _subpath->end(); ++first) {
             NodeList::iterator second = first.next();
@@ -406,19 +386,19 @@ void PathManipulator::insertNodeAtExtremum(ExtremumType extremum)
                     // and determine extremum
                     Geom::Bezier deriv1d = derivative(temp1d);
                     std::vector<double> rs = deriv1d.roots();
-                    for (double & r : rs) {
+                    for (double& r : rs) {
                         add_or_replace_if_extremum(extremum_vector, extrvalue, sign * temp1d.valueAt(r), first, r);
                     }
                 }
             }
         }
 
-        for (auto & i : extremum_vector) {
+        for (auto& i : extremum_vector) {
             // don't insert node at the start or end of a segment, i.e. round values for extr_t
             double t = i.second;
-            if ( !Geom::are_near(t - std::floor(t+0.5),0.) )  //  std::floor(t+0.5) is another way of writing round(t)
+            if (!Geom::are_near(t - std::floor(t + 0.5), 0.)) //  std::floor(t+0.5) is another way of writing round(t)
             {
-                _selection.insert( subdivideSegment(i.first, t).ptr() );
+                _selection.insert(subdivideSegment(i.first, t).ptr());
             }
         }
     }
@@ -426,15 +406,14 @@ void PathManipulator::insertNodeAtExtremum(ExtremumType extremum)
 
 /** Insert new nodes exactly at the positions of selected nodes while preserving shape.
  * This is equivalent to breaking, except that it doesn't split into subpaths. */
-void PathManipulator::duplicateNodes()
-{
+void PathManipulator::duplicateNodes() {
     if (_selection.empty()) return;
 
-    for (auto & _subpath : _subpaths) {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
             if (j->selected()) {
                 NodeList::iterator k = j.next();
-                Node *n = new Node(_multi_path_manipulator._path_data.node_data, j->position());
+                Node* n = new Node(_multi_path_manipulator._path_data.node_data, j->position());
 
                 if (k) {
                     // Move the new node to the bottom of the Z-order. This way you can drag all
@@ -467,21 +446,19 @@ void PathManipulator::duplicateNodes()
 }
 
 /**
-  * Copy the selected nodes using the PathBuilder
-  *
-  * @param builder[out] Selected nodes will be appended to this Path builder
-  *                     in pixel coordinates with all transforms applied.
-  */
-void PathManipulator::copySelectedPath(Geom::PathBuilder *builder)
-{
+ * Copy the selected nodes using the PathBuilder
+ *
+ * @param builder[out] Selected nodes will be appended to this Path builder
+ *                     in pixel coordinates with all transforms applied.
+ */
+void PathManipulator::copySelectedPath(Geom::PathBuilder* builder) {
     // Ignore LivePathEffect paths
-    if (!_path || cast<LivePathEffectObject>(_path))
-        return;
+    if (!_path || cast<LivePathEffectObject>(_path)) return;
     // Rebuild the selected parts of each subpath
-    for (auto &subpath : _subpaths) {
-        Node *prev = nullptr;
+    for (auto& subpath : _subpaths) {
+        Node* prev = nullptr;
         bool is_last_node = false;
-        for (auto &node : *subpath) {
+        for (auto& node : *subpath) {
             if (node.selected()) {
                 // The node positions are already transformed
                 if (!builder->inPath() || !prev) {
@@ -498,7 +475,7 @@ void PathManipulator::copySelectedPath(Geom::PathBuilder *builder)
 
         // Complete the path, especially for closed sub paths where the last node is selected
         if (subpath->closed() && is_last_node) {
-            if (!prev->front()->isDegenerate() || !subpath->begin()->back()->isDegenerate())   {
+            if (!prev->front()->isDegenerate() || !subpath->begin()->back()->isDegenerate()) {
                 prev->build_segment(*builder, subpath->begin().ptr());
             }
             // if that segment is linear, we just call closePath().
@@ -509,17 +486,18 @@ void PathManipulator::copySelectedPath(Geom::PathBuilder *builder)
 }
 
 /** Replace contiguous selections of nodes in each subpath with one node. */
-void PathManipulator::weldNodes(NodeList::iterator preserve_pos)
-{
+void PathManipulator::weldNodes(NodeList::iterator preserve_pos) {
     if (_selection.size() < 2) return;
     hideDragPoint();
 
     bool pos_valid = preserve_pos;
     for (auto sp : _subpaths) {
         unsigned num_selected = 0, num_unselected = 0;
-        for (auto & j : *sp) {
-            if (j.selected()) ++num_selected;
-            else ++num_unselected;
+        for (auto& j : *sp) {
+            if (j.selected())
+                ++num_selected;
+            else
+                ++num_unselected;
         }
         if (num_selected < 2) continue;
         if (num_unselected == 0) {
@@ -531,15 +509,18 @@ void PathManipulator::weldNodes(NodeList::iterator preserve_pos)
         // of a selection
         NodeList::iterator sel_beg = sp->begin(), sel_end;
         if (sp->closed()) {
-            while (sel_beg->selected()) ++sel_beg;
+            while (sel_beg->selected())
+                ++sel_beg;
         }
 
         // Work loop
         while (num_selected > 0) {
             // Find selected node
-            while (sel_beg && !sel_beg->selected()) sel_beg = sel_beg.next();
-            if (!sel_beg) throw std::logic_error("Join nodes: end of open path reached, "
-                "but there are still nodes to process!");
+            while (sel_beg && !sel_beg->selected())
+                sel_beg = sel_beg.next();
+            if (!sel_beg)
+                throw std::logic_error("Join nodes: end of open path reached, "
+                                       "but there are still nodes to process!");
 
             // note: this is initialized to zero, because the loop below counts sel_beg as well
             // the loop conditions are simpler that way
@@ -584,16 +565,17 @@ void PathManipulator::weldNodes(NodeList::iterator preserve_pos)
 }
 
 /** Remove nodes in the middle of selected segments. */
-void PathManipulator::weldSegments()
-{
+void PathManipulator::weldSegments() {
     if (_selection.size() < 2) return;
     hideDragPoint();
 
     for (auto sp : _subpaths) {
         unsigned num_selected = 0, num_unselected = 0;
-        for (auto & j : *sp) {
-            if (j.selected()) ++num_selected;
-            else ++num_unselected;
+        for (auto& j : *sp) {
+            if (j.selected())
+                ++num_selected;
+            else
+                ++num_unselected;
         }
 
         // if 2 or fewer nodes are selected, there can't be any middle points to remove.
@@ -608,15 +590,18 @@ void PathManipulator::weldSegments()
         // of a selection
         NodeList::iterator sel_beg = sp->begin(), sel_end;
         if (sp->closed()) {
-            while (sel_beg->selected()) ++sel_beg;
+            while (sel_beg->selected())
+                ++sel_beg;
         }
 
         // Work loop
         while (num_selected > 0) {
             // Find selected node
-            while (sel_beg && !sel_beg->selected()) sel_beg = sel_beg.next();
-            if (!sel_beg) throw std::logic_error("Join nodes: end of open path reached, "
-                "but there are still nodes to process!");
+            while (sel_beg && !sel_beg->selected())
+                sel_beg = sel_beg.next();
+            if (!sel_beg)
+                throw std::logic_error("Join nodes: end of open path reached, "
+                                       "but there are still nodes to process!");
 
             // note: this is initialized to zero, because the loop below counts sel_beg as well
             // the loop conditions are simpler that way
@@ -644,8 +629,7 @@ void PathManipulator::weldSegments()
 }
 
 /** Break the subpath at selected nodes. It also works for single node closed paths. */
-void PathManipulator::breakNodes(bool new_nodes)
-{
+void PathManipulator::breakNodes(bool new_nodes) {
     for (SubpathList::iterator i = _subpaths.begin(); i != _subpaths.end(); ++i) {
         SubpathPtr sp = *i;
         NodeList::iterator cur = sp->begin(), end = sp->end();
@@ -662,8 +646,7 @@ void PathManipulator::breakNodes(bool new_nodes)
 
             if (sp->closed()) {
                 // Move the node to break at to the beginning of path
-                if (cur != sp->begin())
-                    sp->splice(sp->begin(), *sp, cur, sp->end());
+                if (cur != sp->begin()) sp->splice(sp->begin(), *sp, cur, sp->end());
                 sp->setClosed(false);
                 ins = sp;
                 becomes_open = true;
@@ -676,7 +659,7 @@ void PathManipulator::breakNodes(bool new_nodes)
 
             // When cutting nodes, we don't want to make new nodes, they'd just be deleted anyway
             if (new_nodes) {
-                Node *n = new Node(_multi_path_manipulator._path_data.node_data, cur->position());
+                Node* n = new Node(_multi_path_manipulator._path_data.node_data, cur->position());
                 ins->insert(ins->end(), n);
                 cur->setType(NODE_CUSP, false);
                 n->back()->setRelativePos(cur->back()->relativePos());
@@ -697,8 +680,7 @@ void PathManipulator::breakNodes(bool new_nodes)
 
 /** Delete selected nodes in the path, optionally substituting deleted segments with bezier curves
  * in a way that attempts to preserve the original shape of the curve. */
-void PathManipulator::deleteNodes(NodeDeleteMode delete_mode)
-{
+void PathManipulator::deleteNodes(NodeDeleteMode delete_mode) {
     if (_selection.empty()) return;
     hideDragPoint();
 
@@ -717,9 +699,11 @@ void PathManipulator::deleteNodes(NodeDeleteMode delete_mode)
         // If there are less than 2 unselected nodes in an open subpath or no unselected nodes
         // in a closed one, delete entire subpath.
         unsigned num_unselected = 0, num_selected = 0;
-        for (auto & j : *sp) {
-            if (j.selected()) ++num_selected;
-            else ++num_unselected;
+        for (auto& j : *sp) {
+            if (j.selected())
+                ++num_selected;
+            else
+                ++num_unselected;
         }
         if (num_selected == 0) {
             ++i;
@@ -734,7 +718,8 @@ void PathManipulator::deleteNodes(NodeDeleteMode delete_mode)
         // of a selected stretch and the resulting bezier fit would be suboptimal
         NodeList::iterator sel_beg = sp->begin(), sel_end;
         if (sp->closed()) {
-            while (sel_beg->selected()) ++sel_beg;
+            while (sel_beg->selected())
+                ++sel_beg;
         }
         sel_end = sel_beg;
 
@@ -774,10 +759,9 @@ double get_angle(const Geom::Point& p0, const Geom::Point& p1, const Geom::Point
  *
  * @return Number of deleted nodes
  */
-unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::iterator end, NodeDeleteMode mode)
-{
-    unsigned const samples_per_segment = 10;
-    double const t_step = 1.0 / samples_per_segment;
+unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::iterator end, NodeDeleteMode mode) {
+    const unsigned samples_per_segment = 10;
+    const double t_step = 1.0 / samples_per_segment;
 
     unsigned del_len = 0;
     for (NodeList::iterator i = start; i != end; i = i.next()) {
@@ -790,10 +774,10 @@ unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::ite
     if ((mode == NodeDeleteMode::automatic || mode == NodeDeleteMode::inverse_auto) && start.prev() && end) {
         auto angle_flat = Inkscape::Preferences::get()->getDoubleLimited("/tools/node/flat-cusp-angle", 135, 1, 180);
         for (NodeList::iterator cur = start; cur != end; cur = cur.next()) {
-            auto back =  cur->back() ->isDegenerate() ? cur.prev()->position() : cur->back() ->position();
+            auto back = cur->back()->isDegenerate() ? cur.prev()->position() : cur->back()->position();
             auto front = cur->front()->isDegenerate() ? cur.next()->position() : cur->front()->position();
             auto angle = get_angle(back, cur->position(), front);
-            auto a = fmod(fabs(angle), 2*M_PI);
+            auto a = fmod(fabs(angle), 2 * M_PI);
             auto diff = fabs(a - M_PI);
             auto tolerance = (180 - angle_flat) * M_PI / 180;
             bool flat = diff < tolerance; // flat if *somewhat* close to 180 degrees (+-tolerance)
@@ -825,7 +809,8 @@ unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::ite
         unsigned seg = 0;
 
         for (NodeList::iterator cur = start.prev(); cur != end; cur = cur.next()) {
-            auto bc = Geom::CubicBezier(cur->position(), cur->front()->position(), cur.next()->back()->position(), cur.next()->position());
+            auto bc = Geom::CubicBezier(cur->position(), cur->front()->position(), cur.next()->back()->position(),
+                                        cur.next()->position());
             for (unsigned s = 0; s < samples_per_segment; ++s) {
                 auto t = t_step * s;
                 input.emplace_back(bc.pointAt(t), t);
@@ -848,21 +833,21 @@ unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::ite
 
     // We can't use nl->erase(start, end), because it would break when the stretch
     // crosses the beginning of a closed subpath
-    NodeList &nl = start->nodeList();
+    NodeList& nl = start->nodeList();
     while (start != end) {
         NodeList::iterator next = start.next();
         nl.erase(start);
         start = next;
     }
     // if we are removing, we readjust the handlers
-    if (!keep_shape && _isBSpline()){
-        if(start.prev()){
+    if (!keep_shape && _isBSpline()) {
+        if (start.prev()) {
             double bspline_weight = _bsplineHandlePosition(start.prev()->back(), false);
             start.prev()->front()->setPosition(_bsplineHandleReposition(start.prev()->front(), bspline_weight));
         }
-        if(end){
+        if (end) {
             double bspline_weight = _bsplineHandlePosition(end->front(), false);
-            end->back()->setPosition(_bsplineHandleReposition(end->back(),bspline_weight));
+            end->back()->setPosition(_bsplineHandleReposition(end->back(), bspline_weight));
         }
     } else if (mode == NodeDeleteMode::line_segment) {
         // Handle line straigtening
@@ -879,14 +864,12 @@ unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::ite
     return del_len;
 }
 
-void PathManipulator::deleteSegments()
-{
+void PathManipulator::deleteSegments() {
     _deleteSegments(false);
 }
 
 /** Removes selected segments */
-void PathManipulator::_deleteSegments(bool delete_singles)
-{
+void PathManipulator::_deleteSegments(bool delete_singles) {
     if (_selection.empty()) return;
     hideDragPoint();
 
@@ -894,7 +877,7 @@ void PathManipulator::_deleteSegments(bool delete_singles)
         SubpathPtr sp = *i;
         bool has_unselected = false;
         unsigned num_selected = 0;
-        for (auto & j : *sp) {
+        for (auto& j : *sp) {
             if (j.selected()) {
                 ++num_selected;
             } else {
@@ -908,7 +891,8 @@ void PathManipulator::_deleteSegments(bool delete_singles)
 
         NodeList::iterator sel_beg = sp->begin();
         if (sp->closed()) {
-            while (sel_beg && sel_beg->selected()) ++sel_beg;
+            while (sel_beg && sel_beg->selected())
+                ++sel_beg;
         }
         while (num_selected > 0) {
             if (!sel_beg->selected()) {
@@ -931,8 +915,7 @@ void PathManipulator::_deleteSegments(bool delete_singles)
                     // In closed paths, relocate the beginning of the path to the last selected
                     // node and then unclose it. Remove the nodes from the first selected node
                     // to the new end of path.
-                    if (sel_end.prev() != sp->begin())
-                        sp->splice(sp->begin(), *sp, sel_end.prev(), sp->end());
+                    if (sel_end.prev() != sp->begin()) sp->splice(sp->begin(), *sp, sel_end.prev(), sp->end());
                     sp->setClosed(false);
                     sp->erase(sel_beg.next(), sp->end());
                 } else {
@@ -947,8 +930,7 @@ void PathManipulator::_deleteSegments(bool delete_singles)
                         SubpathPtr new_sp(new NodeList(_subpaths));
                         new_sp->splice(new_sp->end(), *sp, sp->begin(), sel_beg.next());
                         _subpaths.insert(i, new_sp);
-                        if (sel_end.prev())
-                            sp->erase(sp->begin(), sel_end.prev());
+                        if (sel_end.prev()) sp->erase(sp->begin(), sel_end.prev());
                     }
                 }
             }
@@ -962,9 +944,8 @@ void PathManipulator::_deleteSegments(bool delete_singles)
 /** Reverse subpaths of the path.
  * @param selected_only If true, only paths that have at least one selected node
  *                      will be reversed. Otherwise all subpaths will be reversed. */
-void PathManipulator::reverseSubpaths(bool selected_only)
-{
-    for (auto & _subpath : _subpaths) {
+void PathManipulator::reverseSubpaths(bool selected_only) {
+    for (auto& _subpath : _subpaths) {
         if (selected_only) {
             for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
                 if (j->selected()) {
@@ -979,44 +960,40 @@ void PathManipulator::reverseSubpaths(bool selected_only)
 }
 
 /** Make selected segments curves / lines. */
-void PathManipulator::setSegmentType(SegmentType type)
-{
+void PathManipulator::setSegmentType(SegmentType type) {
     if (_selection.empty()) return;
-    for (auto & _subpath : _subpaths) {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
             NodeList::iterator k = j.next();
             if (!(k && j->selected() && k->selected())) continue;
             switch (type) {
-            case SEGMENT_STRAIGHT:
-                if (j->front()->isDegenerate() && k->back()->isDegenerate())
+                case SEGMENT_STRAIGHT:
+                    if (j->front()->isDegenerate() && k->back()->isDegenerate()) break;
+                    j->front()->move(j->position());
+                    k->back()->move(k->position());
                     break;
-                j->front()->move(j->position());
-                k->back()->move(k->position());
-                break;
-            case SEGMENT_CUBIC_BEZIER:
-                if (!j->front()->isDegenerate() || !k->back()->isDegenerate())
+                case SEGMENT_CUBIC_BEZIER:
+                    if (!j->front()->isDegenerate() || !k->back()->isDegenerate()) break;
+                    // move both handles to 1/3 of the line
+                    j->front()->move(j->position() + (k->position() - j->position()) / 3);
+                    k->back()->move(k->position() + (j->position() - k->position()) / 3);
                     break;
-                // move both handles to 1/3 of the line
-                j->front()->move(j->position() + (k->position() - j->position()) / 3);
-                k->back()->move(k->position() + (j->position() - k->position()) / 3);
-                break;
             }
         }
     }
 }
 
-void PathManipulator::scaleHandle(Node *n, int which, int dir, bool pixel)
-{
+void PathManipulator::scaleHandle(Node* n, int which, int dir, bool pixel) {
     if (n->type() == NODE_SYMMETRIC || n->type() == NODE_AUTO) {
         n->setType(NODE_SMOOTH);
     }
-    Handle *h = _chooseHandle(n, which);
+    Handle* h = _chooseHandle(n, which);
     double length_change;
 
     if (pixel) {
         length_change = 1.0 / _desktop->current_zoom() * dir;
     } else {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         length_change = prefs->getDoubleLimited("/options/defaultscale/value", 2, 1, 1000, "px");
         length_change *= dir;
     }
@@ -1024,7 +1001,7 @@ void PathManipulator::scaleHandle(Node *n, int which, int dir, bool pixel)
     Geom::Point relpos;
     if (h->isDegenerate()) {
         if (dir < 0) return;
-        Node *nh = n->nodeToward(h);
+        Node* nh = n->nodeToward(h);
         if (!nh) return;
         relpos = Geom::unit_vector(nh->position() - n->position()) * length_change;
     } else {
@@ -1034,16 +1011,15 @@ void PathManipulator::scaleHandle(Node *n, int which, int dir, bool pixel)
     }
     h->setRelativePos(relpos);
     update();
-    gchar const *key = which < 0 ? "handle:scale:left" : "handle:scale:right";
+    const gchar* key = which < 0 ? "handle:scale:left" : "handle:scale:right";
     _commit(RC_("Undo", "Scale handle"), key);
 }
 
-void PathManipulator::rotateHandle(Node *n, int which, int dir, bool pixel)
-{
+void PathManipulator::rotateHandle(Node* n, int which, int dir, bool pixel) {
     if (n->type() != NODE_CUSP) {
         n->setType(NODE_CUSP);
     }
-    Handle *h = _chooseHandle(n, which);
+    Handle* h = _chooseHandle(n, which);
     if (h->isDegenerate()) return;
 
     double angle;
@@ -1051,22 +1027,21 @@ void PathManipulator::rotateHandle(Node *n, int which, int dir, bool pixel)
         // Rotate by "one pixel"
         angle = atan2(1.0 / _desktop->current_zoom(), h->length()) * dir;
     } else {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
         angle = M_PI * dir / snaps;
     }
 
     h->setRelativePos(h->relativePos() * Geom::Rotate(angle));
     update();
-    gchar const *key = which < 0 ? "handle:rotate:left" : "handle:rotate:right";
+    const gchar* key = which < 0 ? "handle:rotate:left" : "handle:rotate:right";
     _commit(RC_("Undo", "Rotate handle"), key);
 }
 
-Handle *PathManipulator::_chooseHandle(Node *n, int which)
-{
+Handle* PathManipulator::_chooseHandle(Node* n, int which) {
     NodeList::iterator i = NodeList::get_iterator(n);
-    Node *prev = i.prev().ptr();
-    Node *next = i.next().ptr();
+    Node* prev = i.prev().ptr();
+    Node* next = i.next().ptr();
 
     // on an endnode, the remaining handle automatically wins
     if (!next) return n->back();
@@ -1089,11 +1064,10 @@ Handle *PathManipulator::_chooseHandle(Node *n, int which)
 }
 
 /** Set the visibility of handles. */
-void PathManipulator::showHandles(bool show)
-{
+void PathManipulator::showHandles(bool show) {
     if (show == _show_handles) return;
     if (show) {
-        for (auto & _subpath : _subpaths) {
+        for (auto& _subpath : _subpaths) {
             for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
                 if (!j->selected()) continue;
                 j->showHandles(true);
@@ -1102,8 +1076,8 @@ void PathManipulator::showHandles(bool show)
             }
         }
     } else {
-        for (auto & _subpath : _subpaths) {
-            for (auto & j : *_subpath) {
+        for (auto& _subpath : _subpaths) {
+            for (auto& j : *_subpath) {
                 j.showHandles(false);
             }
         }
@@ -1112,45 +1086,39 @@ void PathManipulator::showHandles(bool show)
 }
 
 /** Set the visibility of outline. */
-void PathManipulator::showOutline(bool show)
-{
+void PathManipulator::showOutline(bool show) {
     if (show == _show_outline) return;
     _show_outline = show;
     _updateOutline();
 }
 
-void PathManipulator::showPathDirection(bool show)
-{
+void PathManipulator::showPathDirection(bool show) {
     if (show == _show_path_direction) return;
     _show_path_direction = show;
     _updateOutline();
 }
 
-void PathManipulator::setLiveOutline(bool set)
-{
+void PathManipulator::setLiveOutline(bool set) {
     _live_outline = set;
 }
 
-void PathManipulator::setLiveObjects(bool set)
-{
+void PathManipulator::setLiveObjects(bool set) {
     _live_objects = set;
 }
 
-void PathManipulator::updateHandles()
-{
-    for (auto & _subpath : _subpaths) {
-        for (auto & j : *_subpath) {
+void PathManipulator::updateHandles() {
+    for (auto& _subpath : _subpaths) {
+        for (auto& j : *_subpath) {
             j.updateHandles();
         }
     }
 }
 
-void PathManipulator::setControlsTransform(Geom::Affine const &tnew)
-{
+void PathManipulator::setControlsTransform(const Geom::Affine& tnew) {
     Geom::Affine delta = _i2d_transform.inverse() * _edit_transform.inverse() * tnew * _i2d_transform;
     _edit_transform = tnew;
-    for (auto & _subpath : _subpaths) {
-        for (auto & j : *_subpath) {
+    for (auto& _subpath : _subpaths) {
+        for (auto& j : *_subpath) {
             j.transform(delta);
         }
     }
@@ -1160,24 +1128,20 @@ void PathManipulator::setControlsTransform(Geom::Affine const &tnew)
 /** Hide the curve drag point until the next motion event.
  * This should be called at the beginning of every method that can delete nodes.
  * Otherwise the invalidated iterator in the dragpoint can cause crashes. */
-void PathManipulator::hideDragPoint()
-{
+void PathManipulator::hideDragPoint() {
     _dragpoint->setVisible(false);
     _dragpoint->setIterator(NodeList::iterator());
 }
 
 /** Insert a node in the segment beginning with the supplied iterator,
  * at the given time value */
-NodeList::iterator PathManipulator::subdivideSegment(NodeList::iterator first, double t)
-{
+NodeList::iterator PathManipulator::subdivideSegment(NodeList::iterator first, double t) {
     if (!first) throw std::invalid_argument("Subdivide after invalid iterator");
-    NodeList &list = NodeList::get(first);
+    NodeList& list = NodeList::get(first);
     NodeList::iterator second = first.next();
     if (!second) throw std::invalid_argument("Subdivide after last node in open path");
-    if (first->type() == NODE_SYMMETRIC)
-        first->setType(NODE_SMOOTH, false);
-    if (second->type() == NODE_SYMMETRIC)
-        second->setType(NODE_SMOOTH, false);
+    if (first->type() == NODE_SYMMETRIC) first->setType(NODE_SMOOTH, false);
+    if (second->type() == NODE_SYMMETRIC) second->setType(NODE_SMOOTH, false);
 
     // We need to insert the segment after 'first'. We can't simply use 'second'
     // as the point of insertion, because when 'first' is the last node of closed path,
@@ -1188,34 +1152,34 @@ NodeList::iterator PathManipulator::subdivideSegment(NodeList::iterator first, d
     NodeList::iterator inserted;
     if (first->front()->isDegenerate() && second->back()->isDegenerate()) {
         // for a line segment, insert a cusp node
-        Node *n = new Node(_multi_path_manipulator._path_data.node_data,
-            Geom::lerp(t, first->position(), second->position()));
+        Node* n = new Node(_multi_path_manipulator._path_data.node_data,
+                           Geom::lerp(t, first->position(), second->position()));
         n->setType(NODE_CUSP, false);
         inserted = list.insert(insert_at, n);
     } else {
         // build bezier curve and subdivide
-        Geom::CubicBezier temp(first->position(), first->front()->position(),
-            second->back()->position(), second->position());
+        Geom::CubicBezier temp(first->position(), first->front()->position(), second->back()->position(),
+                               second->position());
         std::pair<Geom::CubicBezier, Geom::CubicBezier> div = temp.subdivide(t);
         std::vector<Geom::Point> seg1 = div.first.controlPoints(), seg2 = div.second.controlPoints();
 
         // set new handle positions
-        Node *n = new Node(_multi_path_manipulator._path_data.node_data, seg2[0]);
-        if(!_isBSpline()){
+        Node* n = new Node(_multi_path_manipulator._path_data.node_data, seg2[0]);
+        if (!_isBSpline()) {
             n->back()->setPosition(seg1[2]);
             n->front()->setPosition(seg2[1]);
             n->setType(NODE_SMOOTH, false);
         } else {
             if (second->back()->isDegenerate()) {
-                auto const line_inside_nodes = Geom::LineSegment{n->position(), second->position()};
-                auto const next = line_inside_nodes.pointAt(DEFAULT_START_POWER) * handle_cubic_gap;
+                const auto line_inside_nodes = Geom::LineSegment{n->position(), second->position()};
+                const auto next = line_inside_nodes.pointAt(DEFAULT_START_POWER) * handle_cubic_gap;
                 n->front()->setPosition(next);
             } else {
                 n->front()->setPosition(seg2[1]);
             }
             if (first->front()->isDegenerate()) {
-                auto const line_inside_nodes = Geom::LineSegment{n->position(), first->position()};
-                auto const previous = line_inside_nodes.pointAt(DEFAULT_START_POWER) * handle_cubic_gap;
+                const auto line_inside_nodes = Geom::LineSegment{n->position(), first->position()};
+                const auto previous = line_inside_nodes.pointAt(DEFAULT_START_POWER) * handle_cubic_gap;
                 n->back()->setPosition(previous);
             } else {
                 n->back()->setPosition(seg1[2]);
@@ -1237,16 +1201,15 @@ NodeList::iterator PathManipulator::subdivideSegment(NodeList::iterator first, d
  * @param closest If true, return closest node, if false, return farthest
  * @return The matching node, or an empty iterator if none found
  */
-NodeList::iterator PathManipulator::extremeNode(NodeList::iterator origin, bool search_selected,
-    bool search_unselected, bool closest)
-{
+NodeList::iterator PathManipulator::extremeNode(NodeList::iterator origin, bool search_selected, bool search_unselected,
+                                                bool closest) {
     NodeList::iterator match;
     double extr_dist = closest ? HUGE_VAL : -HUGE_VAL;
     if (_selection.empty() && !search_unselected) return match;
 
-    for (auto & _subpath : _subpaths) {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
-            if(j->selected()) {
+            if (j->selected()) {
                 if (!search_selected) continue;
             } else {
                 if (!search_unselected) continue;
@@ -1263,68 +1226,65 @@ NodeList::iterator PathManipulator::extremeNode(NodeList::iterator origin, bool 
 }
 
 /* Called when a process updates the path in-situe */
-void PathManipulator::updatePath()
-{
+void PathManipulator::updatePath() {
     _externalChange(PATH_CHANGE_D);
 }
 
 /** Called by the XML observer when something else than us modifies the path. */
-void PathManipulator::_externalChange(unsigned type)
-{
+void PathManipulator::_externalChange(unsigned type) {
     switch (type) {
-    case PATH_CHANGE_D: {
-        hideDragPoint();
-        _getGeometry();
+        case PATH_CHANGE_D: {
+            hideDragPoint();
+            _getGeometry();
 
-        // ugly: stored offsets of selected nodes in a vector
-        // vector<bool> should be specialized so that it takes only 1 bit per value
-        std::vector<bool> selpos;
-        for (auto & _subpath : _subpaths) {
-            for (auto & j : *_subpath) {
-                selpos.push_back(j.selected());
-            }
-        }
-        unsigned size = selpos.size(), curpos = 0;
-
-        _createControlPointsFromGeometry();
-
-        for (auto & _subpath : _subpaths) {
-            for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
-                if (curpos >= size) goto end_restore;
-                if (selpos[curpos]) _selection.insert(j.ptr());
-                ++curpos;
-            }
-        }
-        end_restore:
-
-        _updateOutline();
-        } break;
-    case PATH_CHANGE_TRANSFORM: {
-        auto path = cast<SPPath>(_path);
-        if (path) {
-            Geom::Affine i2d_change = _d2i_transform;
-            _i2d_transform = path->i2dt_affine();
-            _d2i_transform = _i2d_transform.inverse();
-            i2d_change *= _i2d_transform;
-            for (auto & _subpath : _subpaths) {
-                for (auto & j : *_subpath) {
-                    j.transform(i2d_change);
+            // ugly: stored offsets of selected nodes in a vector
+            // vector<bool> should be specialized so that it takes only 1 bit per value
+            std::vector<bool> selpos;
+            for (auto& _subpath : _subpaths) {
+                for (auto& j : *_subpath) {
+                    selpos.push_back(j.selected());
                 }
             }
+            unsigned size = selpos.size(), curpos = 0;
+
+            _createControlPointsFromGeometry();
+
+            for (auto& _subpath : _subpaths) {
+                for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
+                    if (curpos >= size) goto end_restore;
+                    if (selpos[curpos]) _selection.insert(j.ptr());
+                    ++curpos;
+                }
+            }
+        end_restore:
+
             _updateOutline();
-        }
         } break;
-    default: break;
+        case PATH_CHANGE_TRANSFORM: {
+            auto path = cast<SPPath>(_path);
+            if (path) {
+                Geom::Affine i2d_change = _d2i_transform;
+                _i2d_transform = path->i2dt_affine();
+                _d2i_transform = _i2d_transform.inverse();
+                i2d_change *= _i2d_transform;
+                for (auto& _subpath : _subpaths) {
+                    for (auto& j : *_subpath) {
+                        j.transform(i2d_change);
+                    }
+                }
+                _updateOutline();
+            }
+        } break;
+        default:
+            break;
     }
 }
 
-Geom::Affine PathManipulator::_getTransform() const
-{
+Geom::Affine PathManipulator::_getTransform() const {
     return _i2d_transform * _edit_transform;
 }
 
-void PathManipulator::_normalizeBsplineHandles(Node *n)
-{
+void PathManipulator::_normalizeBsplineHandles(Node* n) {
     // If either handle is degenerate, make them both degenerate. When loading a bspline curve,
     // only one side might start degenerate (which isn't a possible situation in the UI - they
     // should both be or neither be) and we need to do this to fix it.
@@ -1336,8 +1296,7 @@ void PathManipulator::_normalizeBsplineHandles(Node *n)
 }
 
 /** Create nodes and handles based on the XML of the edited path. */
-void PathManipulator::_createControlPointsFromGeometry()
-{
+void PathManipulator::_createControlPointsFromGeometry() {
     clear();
 
     // sanitize pathvector and store it in SPCurve,
@@ -1348,7 +1307,7 @@ void PathManipulator::_createControlPointsFromGeometry()
     } else {
         pathv = pathv_to_linear_and_cubic_beziers(_spcurve);
     }
-    for (Geom::PathVector::iterator i = pathv.begin(); i != pathv.end(); ) {
+    for (Geom::PathVector::iterator i = pathv.begin(); i != pathv.end();) {
         // NOTE: this utilizes the fact that Geom::PathVector is an std::vector.
         // When we erase an element, the next one slides into position,
         // so we do not increment the iterator.
@@ -1366,19 +1325,19 @@ void PathManipulator::_createControlPointsFromGeometry()
     pathv *= _getTransform();
 
     // in this loop, we know that there are no zero-segment subpaths
-    for (auto & pit : pathv) {
+    for (auto& pit : pathv) {
         // prepare new subpath
         SubpathPtr subpath(new NodeList(_subpaths));
         _subpaths.push_back(subpath);
 
-        Node *previous_node = new Node(_multi_path_manipulator._path_data.node_data, pit.initialPoint());
+        Node* previous_node = new Node(_multi_path_manipulator._path_data.node_data, pit.initialPoint());
         subpath->push_back(previous_node);
 
         bool closed = pit.closed();
 
         for (Geom::Path::iterator cit = pit.begin(); cit != pit.end(); ++cit) {
             Geom::Point pos = cit->finalPoint();
-            Node *current_node;
+            Node* current_node;
             // if the closing segment is degenerate and the path is closed, we need to move
             // the handle of the first node instead of creating a new one
             if (closed && cit == --(pit.end())) {
@@ -1394,11 +1353,10 @@ void PathManipulator::_createControlPointsFromGeometry()
             // TODO: I don't know why the dynamic cast below doesn't want to work
             //       when I replace BezierCurve with CubicBezier. Might be a bug
             //       somewhere in pathv_to_linear_and_cubic_beziers
-            Geom::BezierCurve const *bezier = dynamic_cast<Geom::BezierCurve const*>(&*cit);
-            if (bezier && bezier->order() == 3)
-            {
+            const Geom::BezierCurve* bezier = dynamic_cast<const Geom::BezierCurve*>(&*cit);
+            if (bezier && bezier->order() == 3) {
                 previous_node->front()->setPosition((*bezier)[1]);
-                current_node ->back() ->setPosition((*bezier)[2]);
+                current_node->back()->setPosition((*bezier)[2]);
 
                 if (_is_bspline) {
                     // Once we have set the position of both handles of a node, normalize that node.
@@ -1428,8 +1386,8 @@ void PathManipulator::_createControlPointsFromGeometry()
     // TODO maybe migrate to inkscape:node-types?
     // TODO move this into SPPath - do not manipulate directly
 
-    //XML Tree being used here directly while it shouldn't be.
-    gchar const *nts_raw = _path ? _path->getRepr()->attribute(_nodetypesKey().data()) : nullptr;
+    // XML Tree being used here directly while it shouldn't be.
+    const gchar* nts_raw = _path ? _path->getRepr()->attribute(_nodetypesKey().data()) : nullptr;
     /* Calculate the needed length of the nodetype string.
      * For closed paths, the entry is duplicated for the starting node,
      * so we can just use the count of segments including the closing one
@@ -1437,9 +1395,9 @@ void PathManipulator::_createControlPointsFromGeometry()
     /* pad the string to required length with a bogus value.
      * 'b' and any other letter not recognized by the parser causes the best fit to be set
      * as the node type */
-    auto const *tsi = nts_raw ? nts_raw : "";
-    for (auto & _subpath : _subpaths) {
-        for (auto & j : *_subpath) {
+    const auto* tsi = nts_raw ? nts_raw : "";
+    for (auto& _subpath : _subpaths) {
+        for (auto& j : *_subpath) {
             char nodetype = (*tsi) ? (*tsi++) : 'b';
             j.setType(Node::parse_nodetype(nodetype), false);
         }
@@ -1451,35 +1409,34 @@ void PathManipulator::_createControlPointsFromGeometry()
     }
 }
 
-//determines if the trace has a bspline effect and the number of steps that it takes
+// determines if the trace has a bspline effect and the number of steps that it takes
 int PathManipulator::_bsplineGetSteps() const {
-
-    LivePathEffect::LPEBSpline const *lpe_bsp = nullptr;
+    const LivePathEffect::LPEBSpline* lpe_bsp = nullptr;
 
     auto path = cast<SPLPEItem>(_path);
-    if (path){
-        if(path->hasPathEffect()){
-            Inkscape::LivePathEffect::Effect const *this_effect =
+    if (path) {
+        if (path->hasPathEffect()) {
+            const Inkscape::LivePathEffect::Effect* this_effect =
                 path->getFirstPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
-            if(this_effect){
-                lpe_bsp = dynamic_cast<LivePathEffect::LPEBSpline const*>(this_effect->getLPEObj()->get_lpe());
+            if (this_effect) {
+                lpe_bsp = dynamic_cast<const LivePathEffect::LPEBSpline*>(this_effect->getLPEObj()->get_lpe());
             }
         }
     }
     int steps = 0;
-    if(lpe_bsp){
-        steps = lpe_bsp->steps+1;
+    if (lpe_bsp) {
+        steps = lpe_bsp->steps + 1;
     }
     return steps;
 }
 
 // determines if the trace has bspline effect
-void PathManipulator::_recalculateIsBSpline(){
+void PathManipulator::_recalculateIsBSpline() {
     auto path = cast<SPPath>(_path);
     if (path && path->hasPathEffect()) {
-        Inkscape::LivePathEffect::Effect const *this_effect =
+        const Inkscape::LivePathEffect::Effect* this_effect =
             path->getFirstPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
-        if(this_effect){
+        if (this_effect) {
             _is_bspline = true;
             return;
         }
@@ -1488,17 +1445,16 @@ void PathManipulator::_recalculateIsBSpline(){
 }
 
 bool PathManipulator::_isBSpline() const {
-    return  _is_bspline;
+    return _is_bspline;
 }
 
 // returns the corresponding strength to the position of the handlers
-double PathManipulator::_bsplineHandlePosition(Handle *h, bool check_other)
-{
+double PathManipulator::_bsplineHandlePosition(Handle* h, bool check_other) {
     double pos = NO_POWER;
-    auto const n = h->parent();
-    auto const next_node = n->nodeToward(h);
+    const auto n = h->parent();
+    const auto next_node = n->nodeToward(h);
     if (next_node && !Geom::are_near(h->position(), n->position())) {
-        auto const line_inside_nodes = Geom::LineSegment{n->position(), next_node->position()};
+        const auto line_inside_nodes = Geom::LineSegment{n->position(), next_node->position()};
         pos = Geom::nearest_time(h->position() * handle_cubic_gap.inverse(), line_inside_nodes);
     }
     if (Geom::are_near(pos, NO_POWER, BSPLINE_TOL) && check_other) {
@@ -1508,20 +1464,18 @@ double PathManipulator::_bsplineHandlePosition(Handle *h, bool check_other)
 }
 
 // give the location for the handler in the corresponding position
-Geom::Point PathManipulator::_bsplineHandleReposition(Handle *h, bool check_other)
-{
+Geom::Point PathManipulator::_bsplineHandleReposition(Handle* h, bool check_other) {
     double pos = this->_bsplineHandlePosition(h, check_other);
-    return _bsplineHandleReposition(h,pos);
+    return _bsplineHandleReposition(h, pos);
 }
 
 // give the location for the handler to the specified position
-Geom::Point PathManipulator::_bsplineHandleReposition(Handle *h, double pos)
-{
+Geom::Point PathManipulator::_bsplineHandleReposition(Handle* h, double pos) {
     Geom::Point ret = h->position();
     auto n = h->parent();
     auto next_node = n->nodeToward(h);
     if (next_node && !Geom::are_near(pos, NO_POWER, BSPLINE_TOL)) {
-        auto const line_inside_nodes = Geom::LineSegment{n->position(), next_node->position()};
+        const auto line_inside_nodes = Geom::LineSegment{n->position(), next_node->position()};
         ret = line_inside_nodes.pointAt(pos) * handle_cubic_gap;
     } else {
         if (Geom::are_near(pos, NO_POWER, BSPLINE_TOL)) {
@@ -1535,12 +1489,11 @@ Geom::Point PathManipulator::_bsplineHandleReposition(Handle *h, double pos)
  * and display
  * \param alert_LPE if true, first the LPE is warned what the new path is going to be before updating it
  */
-void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE)
-{
+void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE) {
     Geom::PathBuilder builder;
-    //Refresh if is bspline some times -think on path change selection, this value get lost
+    // Refresh if is bspline some times -think on path change selection, this value get lost
     _recalculateIsBSpline();
-    for (std::list<SubpathPtr>::iterator spi = _subpaths.begin(); spi != _subpaths.end(); ) {
+    for (std::list<SubpathPtr>::iterator spi = _subpaths.begin(); spi != _subpaths.end();) {
         SubpathPtr subpath = *spi;
         if (subpath->empty()) {
             _subpaths.erase(spi++);
@@ -1565,7 +1518,7 @@ void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE)
     }
     builder.flush();
     Geom::PathVector pathv = builder.peek() * _getTransform().inverse();
-    for (Geom::PathVector::iterator i = pathv.begin(); i != pathv.end(); ) {
+    for (Geom::PathVector::iterator i = pathv.begin(); i != pathv.end();) {
         // NOTE: this utilizes the fact that Geom::PathVector is an std::vector.
         // When we erase an element, the next one slides into position,
         // so we do not increment the iterator even though it is theoretically invalidated.
@@ -1584,14 +1537,15 @@ void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE)
     }
     _spcurve = pathv;
     if (alert_LPE) {
-        /// \todo note that _path can be an Inkscape::LivePathEffect::Effect* too, kind of confusing, rework member naming?
+        /// \todo note that _path can be an Inkscape::LivePathEffect::Effect* too, kind of confusing, rework member
+        /// naming?
         auto path = cast<SPPath>(_path);
         if (path && path->hasPathEffect()) {
-            Inkscape::LivePathEffect::Effect *this_effect = 
+            Inkscape::LivePathEffect::Effect* this_effect =
                 path->getFirstPathEffectOfType(Inkscape::LivePathEffect::POWERSTROKE);
-            LivePathEffect::LPEPowerStroke *lpe_pwr = dynamic_cast<LivePathEffect::LPEPowerStroke*>(this_effect);
+            LivePathEffect::LPEPowerStroke* lpe_pwr = dynamic_cast<LivePathEffect::LPEPowerStroke*>(this_effect);
             if (lpe_pwr) {
-               lpe_pwr->adjustForNewPath();
+                lpe_pwr->adjustForNewPath();
             }
         }
     }
@@ -1604,12 +1558,11 @@ void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE)
 }
 
 /** Construct a node type string to store in the sodipodi:nodetypes attribute. */
-std::string PathManipulator::_createTypeString()
-{
+std::string PathManipulator::_createTypeString() {
     // precondition: no single-node subpaths
     std::stringstream tstr;
-    for (auto & _subpath : _subpaths) {
-        for (auto & j : *_subpath) {
+    for (auto& _subpath : _subpaths) {
+        for (auto& j : *_subpath) {
             tstr << j.type();
         }
         // nodestring format peculiarity: first node is counted twice for closed paths
@@ -1619,8 +1572,7 @@ std::string PathManipulator::_createTypeString()
 }
 
 /** Update the path outline. */
-void PathManipulator::_updateOutline()
-{
+void PathManipulator::_updateOutline() {
     if (!_show_outline) {
         _outline->set_visible(false);
         return;
@@ -1634,7 +1586,7 @@ void PathManipulator::_updateOutline()
         // of little 'harpoons' that show the direction of the subpaths.
         auto rot_scale_w2d = Geom::Rotate(210.0 / 180.0 * M_PI) * Geom::Scale(10.0) * _desktop->w2d();
         Geom::PathVector arrows;
-        for (auto & path : pv) {
+        for (auto& path : pv) {
             for (Geom::Path::iterator j = path.begin(); j != path.end_default(); ++j) {
                 Geom::Point at = j->pointAt(0.5);
                 Geom::Point ut = j->unitTangentAt(0.5);
@@ -1652,15 +1604,14 @@ void PathManipulator::_updateOutline()
 }
 
 /** Retrieve the geometry of the edited object from the object tree */
-void PathManipulator::_getGeometry()
-{
+void PathManipulator::_getGeometry() {
     using namespace Inkscape::LivePathEffect;
     auto lpeobj = cast<LivePathEffectObject>(_path);
     auto path = cast<SPPath>(_path);
     if (lpeobj) {
-        Effect *lpe = lpeobj->get_lpe();
+        Effect* lpe = lpeobj->get_lpe();
         if (lpe) {
-            PathParam *pathparam = dynamic_cast<PathParam *>(lpe->getParameter(_lpe_key.data()));
+            PathParam* pathparam = dynamic_cast<PathParam*>(lpe->getParameter(_lpe_key.data()));
             _spcurve = pathparam->get_pathvector();
         }
     } else if (path) {
@@ -1673,8 +1624,7 @@ void PathManipulator::_getGeometry()
 }
 
 /** Set the geometry of the edited object in the object tree, but do not commit to XML */
-void PathManipulator::_setGeometry()
-{
+void PathManipulator::_setGeometry() {
     using namespace Inkscape::LivePathEffect;
     auto lpeobj = cast<LivePathEffectObject>(_path);
     auto path = cast<SPPath>(_path);
@@ -1682,11 +1632,11 @@ void PathManipulator::_setGeometry()
         // copied from nodepath.cpp
         // NOTE: if we are editing an LPE param, _path is not actually an SPPath, it is
         // a LivePathEffectObject. (mad laughter)
-        Effect *lpe = lpeobj->get_lpe();
+        Effect* lpe = lpeobj->get_lpe();
         if (lpe) {
-            PathParam *pathparam = dynamic_cast<PathParam *>(lpe->getParameter(_lpe_key.data()));
+            PathParam* pathparam = dynamic_cast<PathParam*>(lpe->getParameter(_lpe_key.data()));
             if (pathparam->get_pathvector() == _spcurve) {
-                return; //False we dont update LPE
+                return; // False we dont update LPE
             }
             pathparam->set_new_value(_spcurve, false);
             lpeobj->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -1707,8 +1657,7 @@ void PathManipulator::_setGeometry()
 }
 
 /** Figure out in what attribute to store the nodetype string. */
-Glib::ustring PathManipulator::_nodetypesKey()
-{
+Glib::ustring PathManipulator::_nodetypesKey() {
     auto lpeobj = cast<LivePathEffectObject>(_path);
     if (!lpeobj) {
         return "sodipodi:nodetypes";
@@ -1719,13 +1668,11 @@ Glib::ustring PathManipulator::_nodetypesKey()
 
 /** Return the XML node we are editing.
  * This method is wrong but necessary at the moment. */
-Inkscape::XML::Node *PathManipulator::_getXMLNode()
-{
-    //XML Tree being used here directly while it shouldn't be.
+Inkscape::XML::Node* PathManipulator::_getXMLNode() {
+    // XML Tree being used here directly while it shouldn't be.
     auto lpeobj = cast<LivePathEffectObject>(_path);
-    if (!lpeobj)
-        return _path->getRepr();
-    //XML Tree being used here directly while it shouldn't be.
+    if (!lpeobj) return _path->getRepr();
+    // XML Tree being used here directly while it shouldn't be.
     return lpeobj->getRepr();
 }
 
@@ -1737,17 +1684,16 @@ Inkscape::XML::Node *PathManipulator::_getXMLNode()
  * @param skip_auto When cycling through node types, whether to skip the NODE_AUTO type (handle
  *                  clicks will set this to true)
  */
-bool PathManipulator::_nodeClicked(Node *n, ButtonReleaseEvent const &event, bool skip_auto)
-{
+bool PathManipulator::_nodeClicked(Node* n, const ButtonReleaseEvent& event, bool skip_auto) {
     if (event.button != 1) return false;
 
-    auto const cycle_type = Modifiers::Modifier::get(Modifiers::Type::NODE_CYCLE_TYPE)->active(event.modifiers);
-    auto const delete_node = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE)->active(event.modifiers);
+    const auto cycle_type = Modifiers::Modifier::get(Modifiers::Type::NODE_CYCLE_TYPE)->active(event.modifiers);
+    const auto delete_node = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE)->active(event.modifiers);
 
     if (delete_node) {
         hideDragPoint();
         NodeList::iterator iter = NodeList::get_iterator(n);
-        NodeList &nl = iter->nodeList();
+        NodeList& nl = iter->nodeList();
 
         if (nl.size() <= 1 || (nl.size() <= 2 && !nl.closed())) {
             // Removing last node of closed path - delete it
@@ -1757,7 +1703,7 @@ bool PathManipulator::_nodeClicked(Node *n, ButtonReleaseEvent const &event, boo
             _deleteStretch(iter, iter.next(), NodeDeleteMode::curve_fit);
         }
 
-        if (!empty()) { 
+        if (!empty()) {
             update(true);
         }
 
@@ -1780,20 +1726,17 @@ bool PathManipulator::_nodeClicked(Node *n, ButtonReleaseEvent const &event, boo
     return false;
 }
 
-void PathManipulator::_handleGrabbed()
-{
+void PathManipulator::_handleGrabbed() {
     _selection.hideTransformHandles();
 }
 
-void PathManipulator::_handleUngrabbed()
-{
+void PathManipulator::_handleUngrabbed() {
     _selection.restoreTransformHandles();
     _commit(RC_("Undo", "Drag handle"));
 }
 
-bool PathManipulator::_handleClicked(Handle *h, ButtonReleaseEvent const &event)
-{
-    auto const retract = Modifiers::Modifier::get(Modifiers::Type::NODE_RETRACT_HANDLE)->active(event.modifiers);
+bool PathManipulator::_handleClicked(Handle* h, const ButtonReleaseEvent& event) {
+    const auto retract = Modifiers::Modifier::get(Modifiers::Type::NODE_RETRACT_HANDLE)->active(event.modifiers);
 
     if (event.button == 1 && retract) {
         h->move(h->parent()->position());
@@ -1804,19 +1747,18 @@ bool PathManipulator::_handleClicked(Handle *h, ButtonReleaseEvent const &event)
     return false;
 }
 
-void PathManipulator::_selectionChangedM(std::vector<SelectableControlPoint *> pvec, bool selected) {
-    for (auto & n : pvec) {
+void PathManipulator::_selectionChangedM(std::vector<SelectableControlPoint*> pvec, bool selected) {
+    for (auto& n : pvec) {
         _selectionChanged(n, selected);
     }
 }
 
-void PathManipulator::_selectionChanged(SelectableControlPoint *p, bool selected)
-{
+void PathManipulator::_selectionChanged(SelectableControlPoint* p, bool selected) {
     // don't do anything if we do not show handles
     if (!_show_handles) return;
 
     // only do something if a node changed selection state
-    Node *node = dynamic_cast<Node*>(p);
+    Node* node = dynamic_cast<Node*>(p);
     if (!node) return;
 
     // update handle display
@@ -1841,7 +1783,7 @@ void PathManipulator::_selectionChanged(SelectableControlPoint *p, bool selected
             nodesel[i] = iters[i] && iters[i]->selected();
         }
         for (int i = 1; i < 4; ++i) {
-            if (iters[i] && !nodesel[i-1] && !nodesel[i] && !nodesel[i+1]) {
+            if (iters[i] && !nodesel[i - 1] && !nodesel[i] && !nodesel[i + 1]) {
                 iters[i]->showHandles(false);
             }
         }
@@ -1849,10 +1791,9 @@ void PathManipulator::_selectionChanged(SelectableControlPoint *p, bool selected
 }
 
 /** Removes all nodes belonging to this manipulator from the control point selection */
-void PathManipulator::_removeNodesFromSelection()
-{
+void PathManipulator::_removeNodesFromSelection() {
     // remove this manipulator's nodes from selection
-    for (auto & _subpath : _subpaths) {
+    for (auto& _subpath : _subpaths) {
         for (NodeList::iterator j = _subpath->begin(); j != _subpath->end(); ++j) {
             _selection.erase(j.get_pointer());
         }
@@ -1860,25 +1801,22 @@ void PathManipulator::_removeNodesFromSelection()
 }
 
 /** Update the XML representation and put the specified annotation on the undo stack */
-void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation)
-{
+void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation) {
     writeXML();
     if (_desktop) {
         DocumentUndo::done(_desktop->getDocument(), annotation, INKSCAPE_ICON("tool-node-editor"));
     }
 }
 
-void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation, gchar const *key)
-{
+void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation, const gchar* key) {
     writeXML();
     DocumentUndo::maybeDone(_desktop->getDocument(), key, annotation, INKSCAPE_ICON("tool-node-editor"));
 }
 
 /** Update the position of the curve drag point such that it is over the nearest
  * point of the path. */
-Geom::Coord PathManipulator::_updateDragPoint(Geom::Point const &evp)
-{
-    auto &m = _desktop->getNamedView()->snap_manager;
+Geom::Coord PathManipulator::_updateDragPoint(const Geom::Point& evp) {
+    auto& m = _desktop->getNamedView()->snap_manager;
     m.setup(_desktop);
     Inkscape::SnapCandidatePoint scp(_desktop->w2d(evp), Inkscape::SNAPSOURCE_OTHER_HANDLE);
     Inkscape::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
@@ -1897,16 +1835,13 @@ Geom::Coord PathManipulator::_updateDragPoint(Geom::Point const &evp)
 
     bool drag_point_updated = false;
     if (dist < stroke_tolerance) {
-
         double fracpart = pvp->t;
         std::list<SubpathPtr>::iterator spi = _subpaths.begin();
-        for (unsigned i = 0; i < pvp->path_index; ++i, ++spi) {}
+        for (unsigned i = 0; i < pvp->path_index; ++i, ++spi) {
+        }
         NodeList::iterator first = (*spi)->before(pvp->asPathTime());
 
-        if (first && first.next() &&
-            fracpart != 0.0 &&
-            fracpart != 1.0) {
-
+        if (first && first.next() && fracpart != 0.0 && fracpart != 1.0) {
             drag_point_updated = true;
             // stroke_tolerance is at least two.
             int tolerance = std::max(2, (int)stroke_tolerance);
@@ -1923,23 +1858,20 @@ Geom::Coord PathManipulator::_updateDragPoint(Geom::Point const &evp)
 }
 
 /// This is called on zoom change to update the direction arrows
-void PathManipulator::_updateOutlineOnZoomChange()
-{
+void PathManipulator::_updateOutlineOnZoomChange() {
     if (_show_path_direction) _updateOutline();
 }
 
 /** Compute the radius from the edge of the path where clicks should initiate a curve drag
  * or segment selection, in window coordinates. */
-double PathManipulator::_getStrokeTolerance()
-{
+double PathManipulator::_getStrokeTolerance() {
     /* Stroke event tolerance is equal to half the stroke's width plus the global
      * drag tolerance setting.  */
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double ret = prefs->getIntLimited("/options/dragtolerance/value", 2, 0, 100);
     if (_path && _path->style && !_path->style->stroke.isNone()) {
-        ret += _path->style->stroke_width.computed * 0.5
-            * _getTransform().descrim() // scale to desktop coords
-            * _desktop->current_zoom(); // == _d2w.descrim() - scale to window coords
+        ret += _path->style->stroke_width.computed * 0.5 * _getTransform().descrim() // scale to desktop coords
+               * _desktop->current_zoom(); // == _d2w.descrim() - scale to window coords
     }
     return ret;
 }

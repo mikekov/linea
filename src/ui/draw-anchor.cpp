@@ -13,7 +13,6 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
 #include "ui/draw-anchor.h"
 
 #include "desktop.h"
@@ -23,22 +22,21 @@
 /**
  * Creates an anchor object and initializes it.
  */
-SPDrawAnchor::SPDrawAnchor(Inkscape::UI::Tools::FreehandBase *dc, std::shared_ptr<Geom::PathVector> curve, bool start, Geom::Point delta)
-    : dc(dc), curve(std::move(curve)), start(start), active(FALSE), dp(delta),
-      ctrl(
-        make_canvasitem<Inkscape::CanvasItemCtrl>(
-          dc->getDesktop()->getCanvasControls(),
-          Inkscape::CANVAS_ITEM_CTRL_TYPE_ANCHOR
-        )
-      )
-{
+SPDrawAnchor::SPDrawAnchor(Inkscape::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
+                           Geom::Point delta)
+    : dc(dc)
+    , curve(std::move(curve))
+    , start(start)
+    , active(FALSE)
+    , dp(delta)
+    , ctrl(make_canvasitem<Inkscape::CanvasItemCtrl>(dc->getDesktop()->getCanvasControls(),
+                                                     Inkscape::CANVAS_ITEM_CTRL_TYPE_ANCHOR)) {
     ctrl->set_name("CanvasItemCtrl:DrawAnchor");
     ctrl->set_position(delta);
     ctrl->set_pickable(false); // We do our own checking. (TODO: Should be fixed!)
 }
 
-SPDrawAnchor::~SPDrawAnchor()
-{
+SPDrawAnchor::~SPDrawAnchor() {
     // Clear references in FreehandBase.
     if (dc->sa == this) {
         dc->sa = nullptr;
@@ -52,8 +50,7 @@ SPDrawAnchor::~SPDrawAnchor()
  * Test if point is near anchor, if so fill anchor on canvas and return
  * pointer to it or NULL.
  */
-SPDrawAnchor *SPDrawAnchor::anchorTest(Geom::Point w, bool activate)
-{
+SPDrawAnchor* SPDrawAnchor::anchorTest(Geom::Point w, bool activate) {
     if (activate && ctrl->contains(w)) {
         if (!active) {
             ctrl->set_hover();

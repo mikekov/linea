@@ -12,31 +12,31 @@
 
 #include "booleans-builder.h"
 
-#include "desktop.h"
-#include "document.h"
-#include "style.h"
-
 #include "actions/actions-undo-document.h"
-#include "display/control/canvas-item-group.h"
+#include "desktop.h"
 #include "display/control/canvas-item-bpath.h"
+#include "display/control/canvas-item-group.h"
+#include "document.h"
 #include "object/object-set.h"
-#include "object/sp-image.h"
-#include "object/sp-use.h"
 #include "object/sp-clippath.h"
-#include "object/sp-namedview.h"
 #include "object/sp-defs.h"
+#include "object/sp-image.h"
+#include "object/sp-namedview.h"
+#include "object/sp-use.h"
 #include "page-manager.h"
-#include "ui/widget/canvas.h"
+#include "style.h"
 #include "svg/svg.h"
+#include "ui/widget/canvas.h"
 
 namespace Inkscape {
 
-static constexpr std::array<uint32_t, 6> fill_lite = {0x00000055, 0x0291ffff, 0x8eceffff, 0x0291ffff, 0xf299d6ff, 0xff0db3ff};
-static constexpr std::array<uint32_t, 6> fill_dark = {0xffffff55, 0x0291ffff, 0x8eceffff, 0x0291ffff, 0xf299d6ff, 0xff0db3ff};
+static constexpr std::array<uint32_t, 6> fill_lite = {0x00000055, 0x0291ffff, 0x8eceffff,
+                                                      0x0291ffff, 0xf299d6ff, 0xff0db3ff};
+static constexpr std::array<uint32_t, 6> fill_dark = {0xffffff55, 0x0291ffff, 0x8eceffff,
+                                                      0x0291ffff, 0xf299d6ff, 0xff0db3ff};
 
-BooleanBuilder::BooleanBuilder(ObjectSet *set, bool flatten)
-    : _set(set)
-{
+BooleanBuilder::BooleanBuilder(ObjectSet* set, bool flatten)
+    : _set(set) {
     // Current state of all the items
     _work_items = (flatten ? SubItem::build_flatten : SubItem::build_mosaic)(set->items_vector());
 
@@ -45,16 +45,13 @@ BooleanBuilder::BooleanBuilder(ObjectSet *set, bool flatten)
         _group = make_canvasitem<CanvasItemGroup>(root);
 
         // Build some image screen items
-        for (auto &subitem : _work_items) {
-            if (!subitem->is_image())
-                continue;
+        for (auto& subitem : _work_items) {
+            if (!subitem->is_image()) continue;
             // Somehow show the image to the user.
         }
 
         auto nv = _set->desktop()->getNamedView();
-        desk_modified_connection = nv->connectModified([this](SPObject *obj, guint flags) {
-            redraw_items();
-        });
+        desk_modified_connection = nv->connectModified([this](SPObject* obj, guint flags) { redraw_items(); });
         redraw_items();
     }
 }
@@ -64,8 +61,7 @@ BooleanBuilder::~BooleanBuilder() = default;
 /**
  * Control the visual appearence of this particular bpath
  */
-void BooleanBuilder::redraw_item(CanvasItemBpath &bpath, bool selected, TaskType task, bool image)
-{
+void BooleanBuilder::redraw_item(CanvasItemBpath& bpath, bool selected, TaskType task, bool image) {
     int i = (int)task * 2 + (int)selected;
     auto fill = _dark ? fill_dark[i] : fill_lite[i];
     if (image) {
@@ -80,32 +76,30 @@ void BooleanBuilder::redraw_item(CanvasItemBpath &bpath, bool selected, TaskType
 /**
  * Update to visuals with the latest subitem list.
  */
-void BooleanBuilder::redraw_items()
-{
+void BooleanBuilder::redraw_items() {
     if (!_set->desktop()) {
         return;
     }
 
-    _dark = Colors::get_perceptual_lightness(_set->desktop()->getNamedView()->document->getPageManager().getDeskColor()) < 0.5;
+    _dark = Colors::get_perceptual_lightness(
+                _set->desktop()->getNamedView()->document->getPageManager().getDeskColor()) < 0.5;
 
     _screen_items.clear();
 
-    for (auto &subitem : _work_items) {
+    for (auto& subitem : _work_items) {
         // Construct BPath from each subitem!
         auto bpath = make_canvasitem<Inkscape::CanvasItemBpath>(_group.get(), subitem->get_pathv(), false);
         redraw_item(*bpath, subitem->getSelected(), TaskType::NONE, subitem->is_image());
-        _screen_items.push_back({ subitem, std::move(bpath), true });
+        _screen_items.push_back({subitem, std::move(bpath), true});
     }
 
     // Selectively handle the undo actions being enabled / disabled
     enable_undo_actions(_set->document(), _undo.size(), _redo.size());
 }
 
-ItemPair *BooleanBuilder::get_item(const Geom::Point &point)
-{
-    for (auto &pair : _screen_items) {
-        if (pair.vis->contains(point, 2.0))
-            return &pair;
+ItemPair* BooleanBuilder::get_item(const Geom::Point& point) {
+    for (auto& pair : _screen_items) {
+        if (pair.vis->contains(point, 2.0)) return &pair;
     }
     return nullptr;
 }
@@ -113,17 +107,15 @@ ItemPair *BooleanBuilder::get_item(const Geom::Point &point)
 /**
  * Highlight any shape under the mouse at this point.
  */
-bool BooleanBuilder::highlight(const Geom::Point &point, bool add)
-{
-    if (has_task())
-        return true;
+bool BooleanBuilder::highlight(const Geom::Point& point, bool add) {
+    if (has_task()) return true;
 
     bool done = false;
-    for (auto &si : _screen_items) {
+    for (auto& si : _screen_items) {
         bool hover = !done && si.vis->contains(point, 2.0);
-        redraw_item(*si.vis, si.work->getSelected(), hover ? (add ? TaskType::ADD : TaskType::DELETE) : TaskType::NONE, si.work->is_image());
-        if (hover)
-            si.vis->raise_to_top();
+        redraw_item(*si.vis, si.work->getSelected(), hover ? (add ? TaskType::ADD : TaskType::DELETE) : TaskType::NONE,
+                    si.work->is_image());
+        if (hover) si.vis->raise_to_top();
         done = done || hover;
     }
     return done;
@@ -132,9 +124,8 @@ bool BooleanBuilder::highlight(const Geom::Point &point, bool add)
 /**
  * Returns true if this root item contains an image work item.
  */
-bool BooleanBuilder::contains_image(SPItem *root) const
-{
-    for (auto &subitem : _work_items) {
+bool BooleanBuilder::contains_image(SPItem* root) const {
+    for (auto& subitem : _work_items) {
         if (subitem->get_root() == root && subitem->is_image()) {
             return true;
         }
@@ -145,10 +136,8 @@ bool BooleanBuilder::contains_image(SPItem *root) const
 /**
  * Select the shape under the cursor
  */
-bool BooleanBuilder::task_select(const Geom::Point &point, bool add_task)
-{
-    if (has_task())
-        task_cancel();
+bool BooleanBuilder::task_select(const Geom::Point& point, bool add_task) {
+    if (has_task()) task_cancel();
     if (auto si = get_item(point)) {
         _add_task = add_task;
         _work_task = std::make_shared<SubItem>(*si->work);
@@ -163,10 +152,8 @@ bool BooleanBuilder::task_select(const Geom::Point &point, bool add_task)
     return false;
 }
 
-bool BooleanBuilder::task_add(const Geom::Point &point)
-{
-    if (!has_task())
-        return false;
+bool BooleanBuilder::task_add(const Geom::Point& point) {
+    if (!has_task()) return false;
     if (auto si = get_item(point)) {
         // Invisible items are already processed.
         if (si->visible) {
@@ -180,20 +167,17 @@ bool BooleanBuilder::task_add(const Geom::Point &point)
     return false;
 }
 
-void BooleanBuilder::task_cancel()
-{
+void BooleanBuilder::task_cancel() {
     _work_task.reset();
     _screen_task.reset();
-    for (auto &si : _screen_items) {
+    for (auto& si : _screen_items) {
         si.vis->set_visible(true);
         si.visible = true;
     }
 }
 
-void BooleanBuilder::task_commit()
-{
-    if (!has_task())
-        return;
+void BooleanBuilder::task_commit() {
+    if (!has_task()) return;
 
     // Manage undo/redo
     _undo.emplace_back(std::move(_work_items));
@@ -201,7 +185,7 @@ void BooleanBuilder::task_commit()
 
     // A. Delete all items from _work_items that aren't visible
     _work_items.clear();
-    for (auto &si : _screen_items) {
+    for (auto& si : _screen_items) {
         if (si.visible) {
             _work_items.emplace_back(si.work);
         }
@@ -220,10 +204,9 @@ void BooleanBuilder::task_commit()
 /**
  * Commit the changes to the document (finish)
  */
-std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
-{
-    std::vector<SPObject *> ret;
-    std::map<SPItem *, SPItem *> used_images;
+std::vector<SPObject*> BooleanBuilder::shape_commit(bool all, bool replace) {
+    std::vector<SPObject*> ret;
+    std::map<SPItem*, SPItem*> used_images;
     auto doc = _set->document();
     auto items = _set->items_vector();
     auto defs = doc->getDefs();
@@ -237,14 +220,13 @@ std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
 
     // Count number of selected items.
     int selected = 0;
-    for (auto const &subitem : _work_items) {
+    for (const auto& subitem : _work_items) {
         selected += (int)subitem->getSelected();
     }
 
-    for (auto const &subitem : _work_items) {
+    for (const auto& subitem : _work_items) {
         // Either this object is selected, or no objects are selected at all.
-        if (!subitem->getSelected() && selected)
-            continue;
+        if (!subitem->getSelected() && selected) continue;
         auto root = subitem->get_root();
         auto item = subitem->get_item();
         auto style = subitem->getStyle();
@@ -263,7 +245,7 @@ std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
             continue;
         }
 
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("d", sp_svg_write_path(subitem->get_pathv() * parent->dt2i_affine()));
         repr->setAttribute("style", style->writeIfDiff(parent->style));
 
@@ -291,7 +273,7 @@ std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
 
             // Consume existing repr as the clipPath and replace with clone of image
             Geom::Affine clone_tr = Geom::identity();
-            std::vector<Inkscape::XML::Node *> paths = {repr};
+            std::vector<Inkscape::XML::Node*> paths = {repr};
             std::string clip_id = SPClipPath::create(paths, doc);
             std::string href_id = std::string("#") + item->getId();
 
@@ -315,7 +297,7 @@ std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
     }
     _work_items.clear();
 
-    for (auto &[orig, item] : used_images) {
+    for (auto& [orig, item] : used_images) {
         // Images that are used in a fragment are moved,
         if (item->parent != defs && replace) {
             auto img_repr = item->getRepr();
@@ -342,10 +324,8 @@ std::vector<SPObject *> BooleanBuilder::shape_commit(bool all, bool replace)
     return ret;
 }
 
-void BooleanBuilder::undo()
-{
-    if (_undo.empty())
-        return;
+void BooleanBuilder::undo() {
+    if (_undo.empty()) return;
 
     // Cancel any task;
     task_cancel();
@@ -359,10 +339,8 @@ void BooleanBuilder::undo()
     redraw_items();
 }
 
-void BooleanBuilder::redo()
-{
-    if (_redo.empty())
-        return;
+void BooleanBuilder::redo() {
+    if (_redo.empty()) return;
 
     // Cancel any task;
     task_cancel();

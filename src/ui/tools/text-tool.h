@@ -18,14 +18,14 @@
 #ifndef INKSCAPE_UI_TOOLS_TEXT_TOOL_H
 #define INKSCAPE_UI_TOOLS_TEXT_TOOL_H
 
+#include <optional>
+
 #include "display/control/canvas-item-ptr.h"
 #include "libnrtype/Layout-TNG.h"
 #include "object/weakptr.h"
 #include "props/edit-target.h"
 #include "ui/tools/tool-base.h"
 #include "util/delete-with.h"
-
-#include <optional>
 
 /* QT-specific start */
 #include <QString>
@@ -44,21 +44,20 @@ class Selection;
 
 namespace Inkscape::UI::Tools {
 
-class TextTool : public ToolBase
-{
+class TextTool : public ToolBase {
 public:
-    TextTool(SPDesktop *desktop);
+    TextTool(SPDesktop* desktop);
     ~TextTool() override;
 
-    bool pasteInline(Glib::ustring const clip_text);
-    void placeCursorAt(SPObject *text, Geom::Point const &p);
-    void placeCursor(SPObject *text, Text::Layout::iterator where);
+    bool pasteInline(const Glib::ustring clip_text);
+    void placeCursorAt(SPObject* text, const Geom::Point& p);
+    void placeCursor(SPObject* text, Text::Layout::iterator where);
     bool deleteSelection();
     void deleteSelected();
     // Insert the text to replace the current selection
     void insertText(const Glib::ustring& text);
 
-    SPItem *textItem() const { return text; }
+    SPItem* textItem() const { return text; }
 
     // Insertion point position
     // Fixme: Public due to hack used by text toolbar.
@@ -74,8 +73,8 @@ public:
     std::optional<Linea::Props::EditTarget> targetSelection();
 
 protected:
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem *item, CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
     /* QT-specific start */
     /// True whenever the text cursor is placed (active text object or nascent object),
@@ -88,11 +87,10 @@ protected:
 
 private:
     // The text we're editing, or null if none selected
-    SPItem *text = nullptr;
+    SPItem* text = nullptr;
 
     // Shape we're hovering over to add text to its curve
-    struct TextOnPathMetrics
-    {
+    struct TextOnPathMetrics {
         SPWeakPtr<SPShape> path;
         double offset;
         int align;
@@ -100,8 +98,9 @@ private:
         Geom::Angle angle;
         Geom::Point indicate_point;
 
-        TextOnPathMetrics(SPShape *shape, Geom::Point cursor_point, Geom::Point snap_point);
-        static std::unique_ptr<TextOnPathMetrics> getNearestPath(SPDesktop *desktop, std::vector<SPItem*> const &items, Geom::Point cursor, double distance);
+        TextOnPathMetrics(SPShape* shape, Geom::Point cursor_point, Geom::Point snap_point);
+        static std::unique_ptr<TextOnPathMetrics> getNearestPath(SPDesktop* desktop, const std::vector<SPItem*>& items,
+                                                                 Geom::Point cursor, double distance);
     };
     std::unique_ptr<TextOnPathMetrics> _text_on_path_hover;
     std::unique_ptr<TextOnPathMetrics> _text_on_path;
@@ -123,7 +122,7 @@ private:
     CanvasItemPtr<CanvasItemRect> indicator;
     CanvasItemPtr<CanvasItemCtrl> text_path_indicator_pos;
     CanvasItemPtr<CanvasItemCtrl> text_path_indicator_side;
-    CanvasItemPtr<CanvasItemBpath> frame; // Highlighting flowtext shapes or textpath path
+    CanvasItemPtr<CanvasItemBpath> frame;         // Highlighting flowtext shapes or textpath path
     CanvasItemPtr<CanvasItemBpath> padding_frame; // Highlighting flowtext padding
     std::vector<CanvasItemPtr<CanvasItemQuad>> text_selection_quads;
 
@@ -133,9 +132,9 @@ private:
     int blink_time = 0;
 
     bool nascent_object = false; // clicked on canvas to place cursor, but no text typed yet so ->text still null
-    unsigned dragging_state = 0;  // dragging selection over text
-    bool creating = false;  // dragging rubberband to create flowtext
-    Geom::Point p0;         // initial point if the flowtext rect
+    unsigned dragging_state = 0; // dragging selection over text
+    bool creating = false;       // dragging rubberband to create flowtext
+    Geom::Point p0;              // initial point if the flowtext rect
 
     sigc::scoped_connection sel_changed_connection;
     sigc::scoped_connection sel_modified_connection;
@@ -159,21 +158,25 @@ private:
     void _showCurrUnichar();
     void _insertText(const Glib::ustring& text);
 
-    void _selectionChanged(Selection *selection);
-    void _selectionModified(Selection *selection, unsigned flags);
-    bool _styleSet(SPCSSAttr const *css);
-    int _styleQueried(SPStyle *style, int property);
+    void _selectionChanged(Selection* selection);
+    void _selectionModified(Selection* selection, unsigned flags);
+    bool _styleSet(const SPCSSAttr* css);
+    int _styleQueried(SPStyle* style, int property);
 
     std::unique_ptr<SPCSSAttr, Util::Deleter<sp_repr_css_attr_unref>> _pending_style;
 };
 
-Glib::ustring get_selected_text(TextTool const &tool);
-SPCSSAttr *get_style_at_cursor(TextTool const &tool);
-Text::Layout::iterator const *get_cursor_position(TextTool const &tool, SPObject const *text);
+Glib::ustring get_selected_text(const TextTool& tool);
+SPCSSAttr* get_style_at_cursor(const TextTool& tool);
+const Text::Layout::iterator* get_cursor_position(const TextTool& tool, const SPObject* text);
 
 } // namespace Inkscape::UI::Tools
 
-inline auto SP_TEXT_CONTEXT(Inkscape::UI::Tools::ToolBase *tool) { return dynamic_cast<Inkscape::UI::Tools::TextTool*>(tool); }
-inline auto SP_TEXT_CONTEXT(Inkscape::UI::Tools::ToolBase const *tool) { return dynamic_cast<Inkscape::UI::Tools::TextTool const *>(tool); }
+inline auto SP_TEXT_CONTEXT(Inkscape::UI::Tools::ToolBase* tool) {
+    return dynamic_cast<Inkscape::UI::Tools::TextTool*>(tool);
+}
+inline auto SP_TEXT_CONTEXT(const Inkscape::UI::Tools::ToolBase* tool) {
+    return dynamic_cast<const Inkscape::UI::Tools::TextTool*>(tool);
+}
 
 #endif // INKSCAPE_UI_TOOLS_TEXT_TOOL_H

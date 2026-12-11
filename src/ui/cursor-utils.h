@@ -12,6 +12,7 @@
 #define INK_CURSOR_UTILITIES_H
 
 #include <glibmm/refptr.h>
+
 #include "QCursor"
 #include "colors/color.h"
 #include "ui/widget/canvas.h"
@@ -26,24 +27,17 @@ class Widget;
 
 namespace Inkscape {
 
-Glib::RefPtr<Gdk::Cursor> load_svg_cursor(Gtk::Widget &widget,
-                                          std::string const &file_name,
+Glib::RefPtr<Gdk::Cursor> load_svg_cursor(Gtk::Widget& widget, const std::string& file_name,
                                           std::optional<Colors::Color> fill = {},
                                           std::optional<Colors::Color> stroke = {});
 
-void set_svg_cursor(Gtk::Widget &widget,
-                    std::string const &file_name,
-                    std::optional<Colors::Color> fill = {},
+void set_svg_cursor(Gtk::Widget& widget, const std::string& file_name, std::optional<Colors::Color> fill = {},
                     std::optional<Colors::Color> stroke = {});
 
-
-void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget,
-                    std::string const &file_name,
-                    std::optional<Colors::Color> fill = {},
-                    std::optional<Colors::Color> stroke = {});
+void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget, const std::string& file_name,
+                    std::optional<Colors::Color> fill = {}, std::optional<Colors::Color> stroke = {});
 QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_ratio,
-                            std::optional<Colors::Color> fill = {},
-                            std::optional<Colors::Color> stroke = {});
+                           std::optional<Colors::Color> fill = {}, std::optional<Colors::Color> stroke = {});
 
 } // namespace Inkscape
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "object-picker-tool.h"
+
 #include "actions/actions-tools.h"
 #include "object/sp-page.h"
 #include "ui/widget/events/canvas-event.h"
@@ -10,8 +11,9 @@ namespace Inkscape::UI::Tools {
 // label text size
 static const auto fontsize = 12;
 
-ObjectPickerTool::ObjectPickerTool(SPDesktop* desktop): ToolBase(desktop, "/tools/picker", "object-pick.svg", false) {
-    _zoom = desktop->signal_zoom_changed.connect([this](double){
+ObjectPickerTool::ObjectPickerTool(SPDesktop* desktop)
+    : ToolBase(desktop, "/tools/picker", "object-pick.svg", false) {
+    _zoom = desktop->signal_zoom_changed.connect([this](double) {
         // erase text; it doesn't scale well
         show_text(Geom::Point(), nullptr);
     });
@@ -22,7 +24,7 @@ ObjectPickerTool::ObjectPickerTool(SPDesktop* desktop): ToolBase(desktop, "/tool
     _label = make_canvasitem<CanvasItemText>(group);
 
     _label->set_fontsize(fontsize);
-    _label->set_fill(0x000000'ff); // black text
+    _label->set_fill(0x000000'ff);       // black text
     _label->set_background(0xffffff'bf); // white with some transparency
     _label->set_border(4);
     _label->set_visible(false);
@@ -54,32 +56,33 @@ bool ObjectPickerTool::root_handler(const CanvasEvent& event) {
     auto switch_back = false;
     auto desktop = _desktop;
 
-    inspect_event(event,
+    inspect_event(
+        event,
 
-    [&] (MotionEvent const &event) {
-        auto cursor = event.pos;
-        auto item = get_item_at(desktop, cursor);
-        show_text(cursor, item ? item->getId() : nullptr);
-        auto msg = item ? Glib::ustring("Pick object <b>") + item->getId() + Glib::ustring("</b>") : "Pick objects.";
-        _desktop->messageStack()->flash(INFORMATION_MESSAGE, msg);
-    },
+        [&](const MotionEvent& event) {
+            auto cursor = event.pos;
+            auto item = get_item_at(desktop, cursor);
+            show_text(cursor, item ? item->getId() : nullptr);
+            auto msg =
+                item ? Glib::ustring("Pick object <b>") + item->getId() + Glib::ustring("</b>") : "Pick objects.";
+            _desktop->messageStack()->flash(INFORMATION_MESSAGE, msg);
+        },
 
-    [&] (ButtonPressEvent const &event) {
-        if (event.button != 1) return;
+        [&](const ButtonPressEvent& event) {
+            if (event.button != 1) return;
 
-        auto cursor = event.pos;
-        auto item = get_item_at(desktop, cursor);
-        show_text(cursor, item ? item->getId() : nullptr);
-        if (item) {
-            // object picked
-            if (!signal_object_picked.emit(item)) {
-                switch_back = true;
+            auto cursor = event.pos;
+            auto item = get_item_at(desktop, cursor);
+            show_text(cursor, item ? item->getId() : nullptr);
+            if (item) {
+                // object picked
+                if (!signal_object_picked.emit(item)) {
+                    switch_back = true;
+                }
             }
-        }
-    },
+        },
 
-    [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     if (switch_back) {
         auto last = get_last_active_tool();
@@ -110,13 +113,15 @@ void ObjectPickerTool::show_text(const Geom::Point& cursor, const char* text) {
     // TODO: improve text positioning and/or drop shadow drawing
     // Review comments from PBS:
     /*
-    The text rectangle returned by get_text_size() is not computed immediately, but only set on update(). That means the shadow is out of date and lags the text (only in certain situations).
-    I'm not sure of a nice way to fix this outside of moving the text bounds computation out of CanvasItemText into some common code and using that here. Or you could duplicate the shadow functionality from CanvasItemRect into CanvasItemText, since it already duplicates the rectangle fill.
-    It would also be nice to not have to add get_text_size() at all.
+    The text rectangle returned by get_text_size() is not computed immediately, but only set on update(). That means the
+    shadow is out of date and lags the text (only in certain situations). I'm not sure of a nice way to fix this outside
+    of moving the text bounds computation out of CanvasItemText into some common code and using that here. Or you could
+    duplicate the shadow functionality from CanvasItemRect into CanvasItemText, since it already duplicates the
+    rectangle fill. It would also be nice to not have to add get_text_size() at all.
     */
     auto box = Geom::Rect::from_xywh(position, _label->get_text_size().dimensions() / desktop->current_zoom());
     _frame->set_rect(box);
     _frame->set_visible(true);
 }
 
-} // namespace
+} // namespace Inkscape::UI::Tools

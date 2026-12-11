@@ -14,7 +14,7 @@ public:
     ObjectPickerTool(SPDesktop* desktop);
     ~ObjectPickerTool() override;
 
-    sigc::signal<bool (SPObject*)> signal_object_picked;
+    sigc::signal<bool(SPObject*)> signal_object_picked;
     sigc::signal<void()> signal_tool_switched;
 
 private:
@@ -25,6 +25,6 @@ private:
     sigc::scoped_connection _zoom;
 };
 
-} // namespaces
+} // namespace Inkscape::UI::Tools
 
 #endif

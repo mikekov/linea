@@ -35,28 +35,26 @@ class Node;
 class Handle;
 class NodeList;
 class SubpathList;
-template <typename> class NodeIterator;
+template <typename>
+class NodeIterator;
 
-std::ostream &operator<<(std::ostream &, NodeType);
+std::ostream& operator << (std::ostream&, NodeType);
 
-struct ListNode
-{
+struct ListNode {
     ListNode* ln_next = nullptr;
     ListNode* ln_prev = nullptr;
     NodeList* ln_list = nullptr; // null while the node is not in a NodeList
 };
 
-struct NodeSharedData
-{
-    SPDesktop *desktop;
-    ControlPointSelection *selection;
-    Inkscape::CanvasItemGroup *node_group;
-    Inkscape::CanvasItemGroup *handle_group;
-    Inkscape::CanvasItemGroup *handle_line_group;
+struct NodeSharedData {
+    SPDesktop* desktop;
+    ControlPointSelection* selection;
+    Inkscape::CanvasItemGroup* node_group;
+    Inkscape::CanvasItemGroup* handle_group;
+    Inkscape::CanvasItemGroup* handle_line_group;
 };
 
-class Handle : public ControlPoint
-{
+class Handle : public ControlPoint {
 public:
     ~Handle() override;
 
@@ -65,42 +63,43 @@ public:
     bool isDegenerate() const { return _degenerate; } // True if the handle is retracted, i.e. has zero length.
 
     void setVisible(bool) override;
-    void move(Geom::Point const &p) override;
+    void move(const Geom::Point& p) override;
 
-    void setPosition(Geom::Point const &p) override;
-    inline void setRelativePos(Geom::Point const &p);
+    void setPosition(const Geom::Point& p) override;
+    inline void setRelativePos(const Geom::Point& p);
     void setLength(double len);
     void retract();
-    void setDirection(Geom::Point const &from, Geom::Point const &to);
-    void setDirection(Geom::Point const &dir);
-    Node *parent() { return _parent; }
-    Handle *other();
-    Handle const *other() const;
+    void setDirection(const Geom::Point& from, const Geom::Point& to);
+    void setDirection(const Geom::Point& dir);
+    Node* parent() { return _parent; }
+    Handle* other();
+    const Handle* other() const;
 
-    static char const *handle_type_to_localized_string(NodeType type);
+    static const char* handle_type_to_localized_string(NodeType type);
 
 protected:
-    Handle(NodeSharedData const &data, Geom::Point const &initial_pos, Node *parent);
+    Handle(const NodeSharedData& data, const Geom::Point& initial_pos, Node* parent);
 
     virtual void handle_2button_press();
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase *event_context, CanvasEvent const &event) override;
-    void dragged(Geom::Point &new_pos, MotionEvent const &event) override;
-    bool grabbed(MotionEvent const &event) override;
-    void ungrabbed(ButtonReleaseEvent const *event) override;
-    bool clicked(ButtonReleaseEvent const &event) override;
+    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
+    void dragged(Geom::Point& new_pos, const MotionEvent& event) override;
+    bool grabbed(const MotionEvent& event) override;
+    void ungrabbed(const ButtonReleaseEvent* event) override;
+    bool clicked(const ButtonReleaseEvent& event) override;
 
     Glib::ustring _getTip(unsigned state) const override;
-    Glib::ustring _getDragTip(MotionEvent const &event) const override;
+    Glib::ustring _getDragTip(const MotionEvent& event) const override;
     bool _hasDragTips() const override { return true; }
 
 private:
-    inline PathManipulator &_pm();
-    inline PathManipulator &_pm() const;
+    inline PathManipulator& _pm();
+    inline PathManipulator& _pm() const;
     void _update_bspline_handles();
-    Node *_parent; // the handle's lifetime does not extend beyond that of the parent node,
+    Node* _parent; // the handle's lifetime does not extend beyond that of the parent node,
     // so a naked pointer is OK and allows setting it during Node's construction
     CanvasItemPtr<CanvasItemCurve> _handle_line;
-    bool _degenerate; // True if the handle is retracted, i.e. has zero length. This is used often internally so it makes sense to cache this
+    bool _degenerate; // True if the handle is retracted, i.e. has zero length. This is used often internally so it
+                      // makes sense to cache this
 
     /**
      * Control point of a cubic Bezier curve in a path.
@@ -117,19 +116,18 @@ private:
 
 class Node
     : ListNode
-    , public SelectableControlPoint
-{
+    , public SelectableControlPoint {
 public:
     /**
      * Curve endpoint in an editable path.
      *
      * The method move() keeps node type invariants during translations.
      */
-    Node(NodeSharedData const &data, Geom::Point const &pos);
+    Node(const NodeSharedData& data, const Geom::Point& pos);
 
-    Node(Node const &) = delete;
+    Node(const Node&) = delete;
 
-    void move(Geom::Point const &p) override;
+    void move(const Geom::Point& p) override;
     void setPosition(const Geom::Point& p) override;
     void transform(const Geom::Affine& m) override;
     void fixNeighbors() override;
@@ -159,35 +157,35 @@ public:
 
     bool isDegenerate() const { return _front.isDegenerate() && _back.isDegenerate(); }
     bool isEndNode() const;
-    Handle *front() { return &_front; }
-    Handle *back()  { return &_back;  }
+    Handle* front() { return &_front; }
+    Handle* back() { return &_back; }
 
     /**
      * Gets the handle that faces the given adjacent node.
      * Will abort with error if the given node is not adjacent.
      */
-    Handle *handleToward(Node *to);
+    Handle* handleToward(Node* to);
 
     /**
      * Gets the node in the direction of the given handle.
      * Will abort with error if the handle doesn't belong to this node.
      */
-    Node *nodeToward(Handle *h);
+    Node* nodeToward(Handle* h);
 
     /**
      * Gets the handle that goes in the direction opposite to the given adjacent node.
      * Will abort with error if the given node is not adjacent.
      */
-    Handle *handleAwayFrom(Node *to);
+    Handle* handleAwayFrom(Node* to);
 
     /**
      * Gets the node in the direction opposite to the given handle.
      * Will abort with error if the handle doesn't belong to this node.
      */
-    Node *nodeAwayFrom(Handle *h);
+    Node* nodeAwayFrom(Handle* h);
 
-    NodeList &nodeList() { return *(static_cast<ListNode*>(this)->ln_list); }
-    NodeList &nodeList() const { return *(static_cast<ListNode const*>(this)->ln_list); }
+    NodeList& nodeList() { return *(static_cast<ListNode*>(this)->ln_list); }
+    NodeList& nodeList() const { return *(static_cast<const ListNode*>(this)->ln_list); }
 
     /**
      * Move the node to the bottom of its canvas group.
@@ -196,28 +194,28 @@ public:
     void sink();
 
     static NodeType parse_nodetype(char x);
-    static char const *node_type_to_localized_string(NodeType type);
+    static const char* node_type_to_localized_string(NodeType type);
 
     /**
      * Build the next segment of a geom path from this node's data
      */
-    void build_segment(Geom::PathBuilder &builder, Node *next_node);
+    void build_segment(Geom::PathBuilder& builder, Node* next_node);
 
     // temporarily public
     /** Customized event handler to catch scroll events needed for selection grow/shrink. */
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase *event_context, CanvasEvent const &event) override;
+    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
 
     Inkscape::SnapCandidatePoint snapCandidatePoint();
 
 protected:
-    void dragged(Geom::Point &new_pos, MotionEvent const &event) override;
-    bool grabbed(MotionEvent const &event) override;
-    void ungrabbed(ButtonReleaseEvent const *event) override;
-    bool clicked(ButtonReleaseEvent const &event) override;
+    void dragged(Geom::Point& new_pos, const MotionEvent& event) override;
+    bool grabbed(const MotionEvent& event) override;
+    void ungrabbed(const ButtonReleaseEvent* event) override;
+    bool clicked(const ButtonReleaseEvent& event) override;
 
     void _setState(State state) override;
     Glib::ustring _getTip(unsigned state) const override;
-    Glib::ustring _getDragTip(MotionEvent const &event) const override;
+    Glib::ustring _getDragTip(const MotionEvent& event) const override;
     bool _hasDragTips() const override { return true; }
 
 private:
@@ -236,23 +234,23 @@ private:
      */
     void _linearGrow(int dir);
 
-    Node *_next();
-    Node const *_next() const;
-    Node *_prev();
-    Node const *_prev() const;
+    Node* _next();
+    const Node* _next() const;
+    Node* _prev();
+    const Node* _prev() const;
     Inkscape::SnapSourceType _snapSourceType() const;
     Inkscape::SnapTargetType _snapTargetType() const;
-    inline PathManipulator &_pm();
-    inline PathManipulator &_pm() const;
+    inline PathManipulator& _pm();
+    inline PathManipulator& _pm() const;
 
     /** Determine whether two nodes are joined by a linear segment. */
-    static bool _is_line_segment(Node *first, Node *second);
+    static bool _is_line_segment(Node* first, Node* second);
 
     // Handles are always present, but are not visible if they coincide with the node
     // (are degenerate). A segment that has both handles degenerate is always treated
     // as a line segment
-    Handle _front; ///< Node handle in the backward direction of the path
-    Handle _back; ///< Node handle in the forward direction of the path
+    Handle _front;  ///< Node handle in the backward direction of the path
+    Handle _back;   ///< Node handle in the forward direction of the path
     NodeType _type; ///< Type of node - cusp, smooth...
     bool _handles_shown;
 
@@ -264,7 +262,7 @@ private:
     // ended at an extreme; the two fuse in ungrabbed().
     Node* _fuse_target = nullptr;
 
-    void _reshapeToPath(Geom::Point const &new_pos, Geom::PathVectorTime const &pos);
+    void _reshapeToPath(const Geom::Point& new_pos, const Geom::PathVectorTime& pos);
     void _fuseIntoNeighbor();
 
     // This is used by fixNeighbors to repair smooth nodes after all move
@@ -274,7 +272,7 @@ private:
     friend class Handle;
     friend class NodeList;
     friend class NodeIterator<Node>;
-    friend class NodeIterator<Node const>;
+    friend class NodeIterator<const Node>;
 };
 
 /// Iterator for editable nodes
@@ -304,31 +302,28 @@ private:
  * Simply use <code>if (i) { ...</code>
  * */
 template <typename N>
-class NodeIterator
-    : public boost::bidirectional_iterator_helper<NodeIterator<N>, N, std::ptrdiff_t, N*, N&>
-{
+class NodeIterator : public boost::bidirectional_iterator_helper<NodeIterator<N>, N, std::ptrdiff_t, N*, N&> {
 public:
     using self = NodeIterator;
     NodeIterator()
-        : _node(nullptr)
-    {}
+        : _node(nullptr) {}
     // default copy, default assign
 
-    self &operator++() {
-        _node = (_node?_node->ln_next:nullptr);
+    self& operator ++ () {
+        _node = (_node ? _node->ln_next : nullptr);
         return *this;
     }
-    self &operator--() {
-        _node = (_node?_node->ln_prev:nullptr);
+    self& operator -- () {
+        _node = (_node ? _node->ln_prev : nullptr);
         return *this;
     }
-    bool operator==(self const &other) const { return _node == other._node; }
-    N &operator*() const { return *static_cast<N*>(_node); }
+    bool operator == (const self& other) const { return _node == other._node; }
+    N& operator * () const { return *static_cast<N*>(_node); }
     inline operator bool() const; // define after NodeList
     /// Get a pointer to the underlying node. Equivalent to <code>&*i</code>.
-    N *get_pointer() const { return static_cast<N*>(_node); }
+    N* get_pointer() const { return static_cast<N*>(_node); }
     /// @see get_pointer()
-    N *ptr() const { return static_cast<N*>(_node); }
+    N* ptr() const { return static_cast<N*>(_node); }
 
     self next() const {
         self r(*this);
@@ -340,30 +335,28 @@ public:
         r.retreat();
         return r;
     }
-    self &advance();
-    self &retreat();
+    self& advance();
+    self& retreat();
 
 private:
-    NodeIterator(ListNode const *n)
-        : _node(const_cast<ListNode*>(n))
-    {}
-    ListNode *_node;
+    NodeIterator(const ListNode* n)
+        : _node(const_cast<ListNode*>(n)) {}
+    ListNode* _node;
     friend class NodeList;
 };
 
 class NodeList
     : ListNode
-    , boost::noncopyable
-{
+    , boost::noncopyable {
 public:
     using size_type = std::size_t;
-    using reference = Node &;
-    using const_reference = Node const &;
-    using pointer = Node *;
-    using const_pointer = Node const *;
+    using reference = Node&;
+    using const_reference = const Node&;
+    using pointer = Node*;
+    using const_pointer = const Node*;
     using value_type = Node;
     using iterator = NodeIterator<value_type>;
-    using const_iterator = NodeIterator<value_type const>;
+    using const_iterator = NodeIterator<const value_type>;
 
     // TODO Lame. Make this private and make SubpathList a factory
     /**
@@ -373,7 +366,7 @@ public:
      * The list has iterators that act like plain node iterators, but can also be used
      * to obtain shared pointers to nodes.
      */
-    NodeList(SubpathList &_list);
+    NodeList(SubpathList& _list);
     ~NodeList();
 
     // iterators
@@ -396,83 +389,83 @@ public:
     bool degenerate() const;
 
     void setClosed(bool c);
-    iterator before(double t, double *fracpart = nullptr);
-    iterator before(Geom::PathTime const &pvp);
-    const_iterator before(double t, double *fracpart = nullptr) const {
-        return const_cast<NodeList *>(this)->before(t, fracpart)._node;
+    iterator before(double t, double* fracpart = nullptr);
+    iterator before(const Geom::PathTime& pvp);
+    const_iterator before(double t, double* fracpart = nullptr) const {
+        return const_cast<NodeList*>(this)->before(t, fracpart)._node;
     }
-    const_iterator before(Geom::PathTime const &pvp) const {
-        return const_cast<NodeList *>(this)->before(pvp)._node;
-    }
+    const_iterator before(const Geom::PathTime& pvp) const { return const_cast<NodeList*>(this)->before(pvp)._node; }
 
     // list operations
 
     /** insert a node before pos. */
-    iterator insert(iterator pos, Node *x);
+    iterator insert(iterator pos, Node* x);
 
     template <class InputIterator>
     void insert(iterator pos, InputIterator first, InputIterator last) {
-        for (; first != last; ++first) insert(pos, *first);
+        for (; first != last; ++first)
+            insert(pos, *first);
     }
-    void splice(iterator pos, NodeList &list);
-    void splice(iterator pos, NodeList &list, iterator i);
-    void splice(iterator pos, NodeList &list, iterator first, iterator last);
+    void splice(iterator pos, NodeList& list);
+    void splice(iterator pos, NodeList& list, iterator i);
+    void splice(iterator pos, NodeList& list, iterator first, iterator last);
     void reverse();
     void shift(int n);
-    void push_front(Node *x) { insert(begin(), x); }
+    void push_front(Node* x) { insert(begin(), x); }
     void pop_front() { erase(begin()); }
-    void push_back(Node *x) { insert(end(), x); }
+    void push_back(Node* x) { insert(end(), x); }
     void pop_back() { erase(--end()); }
     void clear();
     iterator erase(iterator pos);
     iterator erase(iterator first, iterator last) {
         NodeList::iterator ret = first;
-        while (first != last) ret = erase(first++);
+        while (first != last)
+            ret = erase(first++);
         return ret;
     }
 
     // member access - undefined results when the list is empty
-    Node &front() { return *static_cast<Node*>(ln_next); }
-    Node &back() { return *static_cast<Node*>(ln_prev); }
+    Node& front() { return *static_cast<Node*>(ln_next); }
+    Node& back() { return *static_cast<Node*>(ln_prev); }
 
     // HACK remove this subpath from its path. This will be removed later.
     void kill();
 
-    SubpathList const &subpathList() const { return _list; }
-    SubpathList       &subpathList()       { return _list; }
+    const SubpathList& subpathList() const { return _list; }
+    SubpathList& subpathList() { return _list; }
 
-    static iterator get_iterator(Node *n) { return iterator(n); }
-    static const_iterator get_iterator(Node const *n) { return const_iterator(n); }
-    static NodeList &get(Node *n);
-    static NodeList &get(iterator const &i);
+    static iterator get_iterator(Node* n) { return iterator(n); }
+    static const_iterator get_iterator(const Node* n) { return const_iterator(n); }
+    static NodeList& get(Node* n);
+    static NodeList& get(const iterator& i);
 
 private:
-    SubpathList &_list;
+    SubpathList& _list;
     bool _closed = false;
 
     friend class Node;
     friend class Handle; // required to access handle and handle line groups
     friend class NodeIterator<Node>;
-    friend class NodeIterator<Node const>;
+    friend class NodeIterator<const Node>;
 };
 
 /**
  * List of node lists. Represents an editable path.
  * Editable path composed of one or more subpaths.
  */
-class SubpathList : public std::list<std::shared_ptr<NodeList>>
-{
+class SubpathList : public std::list<std::shared_ptr<NodeList>> {
 public:
     using list_type = std::list<std::shared_ptr<NodeList>>;
 
-    SubpathList(PathManipulator &pm) : _path_manipulator(pm) {}
+    SubpathList(PathManipulator& pm)
+        : _path_manipulator(pm) {}
 
-    PathManipulator const &pm() const { return _path_manipulator; }
-    PathManipulator       &pm()       { return _path_manipulator; }
+    const PathManipulator& pm() const { return _path_manipulator; }
+    PathManipulator& pm() { return _path_manipulator; }
 
 private:
     list_type _nodelists;
-    PathManipulator &_path_manipulator;
+    PathManipulator& _path_manipulator;
     friend class NodeList;
     friend class Node;
     friend class Handle;
@@ -482,23 +475,23 @@ private:
 inline Geom::Point Handle::relativePos() const {
     return position() - _parent->position();
 }
-inline void Handle::setRelativePos(Geom::Point const &p) {
+inline void Handle::setRelativePos(const Geom::Point& p) {
     setPosition(_parent->position() + p);
 }
 inline double Handle::length() const {
     return relativePos().length();
 }
-inline PathManipulator &Handle::_pm() {
+inline PathManipulator& Handle::_pm() {
     return _parent->_pm();
 }
-inline PathManipulator &Handle::_pm() const {
+inline PathManipulator& Handle::_pm() const {
     return _parent->_pm();
 }
-inline PathManipulator &Node::_pm() {
+inline PathManipulator& Node::_pm() {
     return nodeList().subpathList().pm();
 }
 
-inline PathManipulator &Node::_pm() const {
+inline PathManipulator& Node::_pm() const {
     return nodeList().subpathList().pm();
 }
 
@@ -508,13 +501,13 @@ NodeIterator<N>::operator bool() const {
     return _node && static_cast<ListNode*>(_node->ln_list) != _node;
 }
 template <typename N>
-NodeIterator<N> &NodeIterator<N>::advance() {
+NodeIterator<N>& NodeIterator<N>::advance() {
     ++(*this);
     if (G_UNLIKELY(!*this) && _node && _node->ln_list->closed()) ++(*this);
     return *this;
 }
 template <typename N>
-NodeIterator<N> &NodeIterator<N>::retreat() {
+NodeIterator<N>& NodeIterator<N>::retreat() {
     --(*this);
     if (G_UNLIKELY(!*this) && _node && _node->ln_list->closed()) --(*this);
     return *this;

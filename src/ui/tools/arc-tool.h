@@ -16,23 +16,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "ui/tools/tool-base.h"
 #include "object/weakptr.h"
+#include "ui/tools/tool-base.h"
 
 class SPItem;
 class SPGenericEllipse;
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class ArcTool : public ToolBase
-{
+class ArcTool : public ToolBase {
 public:
-    ArcTool(SPDesktop *desktop);
+    ArcTool(SPDesktop* desktop);
     ~ArcTool() override;
 
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem *item, CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
 private:
     SPWeakPtr<SPGenericEllipse> arc;
@@ -41,11 +42,11 @@ private:
 
     sigc::connection sel_changed_connection;
 
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
 
-    void drag(Geom::Point const &pt, unsigned state);
-	void finishItem();
-	void cancel();
+    void drag(const Geom::Point& pt, unsigned state);
+    void finishItem();
+    void cancel();
 };
 
 } // namespace Inkscape::UI::Tools

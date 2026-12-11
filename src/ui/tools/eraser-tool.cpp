@@ -34,28 +34,28 @@
 #include "context-fns.h"
 #include "desktop-events.h"
 #include "desktop-style.h"
+#include "display/control/canvas-item-bpath.h"
 #include "document-undo.h"
 #include "document.h"
 #include "layer-manager.h"
 #include "message-context.h"
-#include "path-chemistry.h"
-#include "rubberband.h"
-#include "selection.h"
-#include "style.h"
-#include "display/control/canvas-item-bpath.h"
 #include "object/sp-clippath.h"
 #include "object/sp-image.h"
 #include "object/sp-path.h"
 #include "object/sp-rect.h"
+#include "path-chemistry.h"
+#include "rubberband.h"
+#include "selection.h"
+#include "style.h"
+#include "svg/svg.h"
 #include "ui/icon-names.h"
 #include "ui/widget/events/canvas-event.h"
-#include "svg/svg.h"
 
 using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-EraserTool::EraserTool(SPDesktop *desktop)
+EraserTool::EraserTool(SPDesktop* desktop)
     : DynamicBase(desktop, "/tools/eraser", "eraser.svg")
     , _break_apart{"/tools/eraser/break_apart", false}
     , _mode_int{"/tools/eraser/mode", 1} // Cut mode is default
@@ -81,7 +81,7 @@ EraserTool::EraserTool(SPDesktop *desktop)
     sp_event_context_read(this, "cap_rounding");
 
     is_drawing = false;
-    //TODO not sure why get 0.01 if slider width == 0, maybe a double/int problem
+    // TODO not sure why get 0.01 if slider width == 0, maybe a double/int problem
 
     _mode_int.min = 0;
     _mode_int.max = 2;
@@ -92,9 +92,8 @@ EraserTool::EraserTool(SPDesktop *desktop)
 }
 
 /**  Reads the current Eraser mode from Preferences and sets `mode` accordingly. */
-void EraserTool::_updateMode()
-{
-    int const mode_idx = _mode_int;
+void EraserTool::_updateMode() {
+    const int mode_idx = _mode_int;
     // Note: the integer indices must agree with those in EraserToolbar::_modeAsInt()
     if (mode_idx == 0) {
         mode = EraserToolMode::DELETE;
@@ -108,13 +107,11 @@ void EraserTool::_updateMode()
     }
 }
 
-inline double square(double const x)
-{
+inline double square(const double x) {
     return x * x;
 }
 
-void EraserTool::_reset(Geom::Point p)
-{
+void EraserTool::_reset(Geom::Point p) {
     last = cur = getNormalizedPoint(p);
     vel = Geom::Point(0, 0);
     vel_max = 0;
@@ -123,8 +120,7 @@ void EraserTool::_reset(Geom::Point p)
     del = Geom::Point(0, 0);
 }
 
-void EraserTool::_extinput(ExtendedInput const &ext)
-{
+void EraserTool::_extinput(const ExtendedInput& ext) {
     if (ext.pressure) {
         pressure = std::clamp(*ext.pressure, min_pressure, max_pressure);
     } else {
@@ -144,8 +140,7 @@ void EraserTool::_extinput(ExtendedInput const &ext)
     }
 }
 
-bool EraserTool::_apply(Geom::Point const &p)
-{
+bool EraserTool::_apply(const Geom::Point& p) {
     /* Calculate force and acceleration */
     Geom::Point n = getNormalizedPoint(p);
     Geom::Point force = n - cur;
@@ -162,10 +157,10 @@ bool EraserTool::_apply(Geom::Point const &p)
     }
 
     // Calculate mass
-    double const m = std::lerp(1.0, 160.0, mass);
+    const double m = std::lerp(1.0, 160.0, mass);
     acc = force / m;
     vel += acc; // Calculate new velocity
-    double const speed = Geom::L2(vel);
+    const double speed = Geom::L2(vel);
 
     if (speed > vel_max) {
         vel_max = speed;
@@ -224,7 +219,7 @@ bool EraserTool::_apply(Geom::Point const &p)
     ang = Geom::Point(cos(new_ang), sin(new_ang));
 
     /* Apply drag */
-    double const d = std::lerp(0.0, 0.5, square(drag));
+    const double d = std::lerp(0.0, 0.5, square(drag));
     vel *= 1.0 - d;
 
     /* Update position */
@@ -234,21 +229,20 @@ bool EraserTool::_apply(Geom::Point const &p)
     return true;
 }
 
-void EraserTool::_brush()
-{
+void EraserTool::_brush() {
     g_assert(npoints >= 0 && npoints < SAMPLING_SIZE);
 
     // How much velocity thins strokestyle
-    double const vel_thinning = std::lerp(0, 160, vel_thin);
+    const double vel_thinning = std::lerp(0, 160, vel_thin);
 
     // Influence of pressure on thickness
-    double const pressure_thick = (usepressure ? pressure : 1.0);
+    const double pressure_thick = (usepressure ? pressure : 1.0);
 
     // get the real brush point, not the same as pointer (affected by mass drag)
     Geom::Point brush = getViewPoint(cur);
 
-    double const trace_thick = 1;
-    double const speed = Geom::L2(vel);
+    const double trace_thick = 1;
+    const double speed = Geom::L2(vel);
     double effective_width = (pressure_thick * trace_thick - vel_thinning * speed) * width;
 
     double tremble_left = 0, tremble_right = 0;
@@ -262,15 +256,15 @@ void EraserTool::_brush()
         // (2) deflection depends on width, but is upped for small widths for better visual uniformity across widths;
         // (3) deflection somewhat depends on speed, to prevent fast strokes looking
         //     comparatively smooth and slow ones excessively jittery
-        double const width_coefficient = 0.15 + 0.8 * effective_width;
-        double const speed_coefficient = 0.35 + 14 * speed;
-        double const total_coefficient = tremor * width_coefficient * speed_coefficient;
+        const double width_coefficient = 0.15 + 0.8 * effective_width;
+        const double speed_coefficient = 0.35 + 14 * speed;
+        const double total_coefficient = tremor * width_coefficient * speed_coefficient;
 
-        tremble_left  = y1 * total_coefficient;
+        tremble_left = y1 * total_coefficient;
         tremble_right = y2 * total_coefficient;
     }
 
-    double const min_width = 0.02 * width;
+    const double min_width = 0.02 * width;
     if (effective_width < min_width) {
         effective_width = min_width;
     }
@@ -280,7 +274,7 @@ void EraserTool::_brush()
         dezoomify_factor /= _desktop->current_zoom();
     }
 
-    Geom::Point del_left  = dezoomify_factor * (effective_width + tremble_left)  * ang;
+    Geom::Point del_left = dezoomify_factor * (effective_width + tremble_left) * ang;
     Geom::Point del_right = dezoomify_factor * (effective_width + tremble_right) * ang;
 
     point1[npoints] = brush + del_left;
@@ -294,8 +288,7 @@ void EraserTool::_brush()
     npoints++;
 }
 
-void EraserTool::_generateNormalDist2(double &r1, double &r2)
-{
+void EraserTool::_generateNormalDist2(double& r1, double& r2) {
     // obtain two normally distributed random variables, using polar Box-Muller transform
     double x1, x2, w;
     do {
@@ -308,8 +301,7 @@ void EraserTool::_generateNormalDist2(double &r1, double &r2)
     r2 = x2 * w;
 }
 
-void EraserTool::_cancel()
-{
+void EraserTool::_cancel() {
     dragging = false;
     is_drawing = false;
     ungrabCanvasEvents();
@@ -322,20 +314,20 @@ void EraserTool::_cancel()
     repr = nullptr;
 }
 
-bool EraserTool::root_handler(CanvasEvent const &event)
-{
+bool EraserTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 if (!have_viable_layer(_desktop, defaultMessageContext())) {
                     return;
                     ret = true;
                 }
 
-                auto const button_w = event.pos;
-                auto const button_dt = _desktop->w2d(button_w);
+                const auto button_w = event.pos;
+                const auto button_dt = _desktop->w2d(button_w);
 
                 _reset(button_dt);
                 _extinput(event.extinput);
@@ -359,9 +351,9 @@ bool EraserTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (MotionEvent const &event) {
-            auto const motion_w = event.pos;
-            auto const motion_dt = _desktop->w2d(motion_w);
+        [&](const MotionEvent& event) {
+            const auto motion_w = event.pos;
+            const auto motion_dt = _desktop->w2d(motion_w);
 
             message_context->clear();
 
@@ -370,7 +362,7 @@ bool EraserTool::root_handler(CanvasEvent const &event)
 
                 message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Drawing</b> an eraser stroke"));
 
-                auto handle_motion = [&, this] (Geom::Point const &pt) {
+                auto handle_motion = [&, this](const Geom::Point& pt) {
                     if (!_apply(motion_dt)) {
                         return;
                     }
@@ -382,7 +374,7 @@ bool EraserTool::root_handler(CanvasEvent const &event)
                     }
                 };
 
-                for (auto const &hist : event.history) {
+                for (const auto& hist : event.history) {
                     _extinput(hist.extinput);
                     handle_motion(_desktop->w2d(hist.pos));
                 }
@@ -397,13 +389,13 @@ bool EraserTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button != 1) {
                 return;
             }
 
-            auto const motion_w = event.pos;
-            auto const motion_dt = _desktop->w2d(motion_w);
+            const auto motion_w = event.pos;
+            const auto motion_dt = _desktop->w2d(motion_w);
 
             ungrabCanvasEvents();
 
@@ -445,21 +437,17 @@ bool EraserTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (KeyPressEvent const &event) {
-            ret = _handleKeypress(event);
-        },
+        [&](const KeyPressEvent& event) { ret = _handleKeypress(event); },
 
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || DynamicBase::root_handler(event);
 }
 
 /** Analyses and handles a key press event, returns true if processed, false if not. */
-bool EraserTool::_handleKeypress(KeyPressEvent const &key)
-{
+bool EraserTool::_handleKeypress(const KeyPressEvent& key) {
     bool ret = false;
-    bool just_ctrl = (key.modifiers & INK_CONTROL_MASK)                      // Ctrl key is down
+    bool just_ctrl = (key.modifiers & INK_CONTROL_MASK)                     // Ctrl key is down
                      && !(key.modifiers & (INK_ALT_MASK | INK_SHIFT_MASK)); // but not Alt or Shift
 
     switch (get_latin_keyval(key)) {
@@ -530,10 +518,9 @@ bool EraserTool::_handleKeypress(KeyPressEvent const &key)
 /** Inserts the temporary red shape of the eraser stroke (the "acid") into the document.
  *  @return a pointer to the inserted item
  */
-SPItem *EraserTool::_insertAcidIntoDocument(SPDocument *document)
-{
-    auto *top_layer = _desktop->layerManager().currentRoot();
-    auto *eraser_item = cast<SPItem>(top_layer->appendChildRepr(repr));
+SPItem* EraserTool::_insertAcidIntoDocument(SPDocument* document) {
+    auto* top_layer = _desktop->layerManager().currentRoot();
+    auto* eraser_item = cast<SPItem>(top_layer->appendChildRepr(repr));
     Inkscape::GC::release(repr);
     eraser_item->updateRepr();
     auto pathv = accumulated * (_desktop->dt2doc() * eraser_item->i2doc_affine().inverse());
@@ -541,8 +528,7 @@ SPItem *EraserTool::_insertAcidIntoDocument(SPDocument *document)
     return cast<SPItem>(document->getObjectByRepr(repr));
 }
 
-void EraserTool::_clearCurrent()
-{
+void EraserTool::_clearCurrent() {
     // reset bpath
     currentshape->set_bpath({});
 
@@ -559,8 +545,7 @@ void EraserTool::_clearCurrent()
  * @brief Performs the actual erase operation against the current document
  * @return whether actual erasing took place (and undo history should be updated).
  */
-bool EraserTool::_doWork()
-{
+bool EraserTool::_doWork() {
     if (accumulated.empty()) {
         if (repr) {
             sp_repr_unparent(repr);
@@ -569,11 +554,11 @@ bool EraserTool::_doWork()
         return false;
     }
 
-    SPDocument *document = _desktop->getDocument();
+    SPDocument* document = _desktop->getDocument();
     if (!repr) {
         // Create eraser repr
-        Inkscape::XML::Document *xml_doc = document->getReprDoc();
-        Inkscape::XML::Node *eraser_repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = document->getReprDoc();
+        Inkscape::XML::Node* eraser_repr = xml_doc->createElement("svg:path");
 
         _desktop->applyCurrentOrToolStyle(eraser_repr, "/tools/eraser", false);
         repr = eraser_repr;
@@ -582,7 +567,7 @@ bool EraserTool::_doWork()
         return false;
     }
 
-    Selection *selection = _desktop->getSelection();
+    Selection* selection = _desktop->getSelection();
     if (!selection) {
         return false;
     }
@@ -601,8 +586,8 @@ bool EraserTool::_doWork()
 
         if (was_selection && !_survivors.empty()) {
             // Discard survivors which have since been deleted.
-            std::vector<SPItem *> items;
-            for (auto const &s : _survivors) {
+            std::vector<SPItem*> items;
+            for (const auto& s : _survivors) {
                 if (s) {
                     items.push_back(s.get());
                 }
@@ -624,8 +609,7 @@ bool EraserTool::_doWork()
  * @param store_survivors - whether the surviving selected items and their remains should be stored.
  * @return whether the target was successfully processed.
  */
-bool EraserTool::_cutErase(EraseTarget target, bool store_survivors)
-{
+bool EraserTool::_cutErase(EraseTarget target, bool store_survivors) {
     // If the item is a clone, we check if the original is cuttable before unlinking it
     if (auto use = cast<SPUse>(target.item)) {
         auto original = use->trueOriginal();
@@ -634,7 +618,7 @@ bool EraserTool::_cutErase(EraseTarget target, bool store_survivors)
                 _survivors.emplace_back(target.item);
             }
             return false;
-        } else if (auto *group = cast<SPGroup>(original)) {
+        } else if (auto* group = cast<SPGroup>(original)) {
             return _probeUnlinkCutClonedGroup(target, use, group, store_survivors);
         }
         // A simple clone of a cuttable item: unlink and erase it.
@@ -660,45 +644,44 @@ bool EraserTool::_cutErase(EraseTarget target, bool store_survivors)
  * @param store_survivors - whether the surviving selected items and their remains should be stored.
  * @return whether the clone was unlinked and something was erased from the resulting new group.
  */
-bool EraserTool::_probeUnlinkCutClonedGroup(EraseTarget &original_target, SPUse *clone, SPGroup *cloned_group,
-                                            bool store_survivors)
-{
+bool EraserTool::_probeUnlinkCutClonedGroup(EraseTarget& original_target, SPUse* clone, SPGroup* cloned_group,
+                                            bool store_survivors) {
     std::vector<EraseTarget> children;
     children.reserve(cloned_group->getItemCount());
 
-    for (auto *child : cloned_group->childList(false)) {
+    for (auto* child : cloned_group->childList(false)) {
         children.emplace_back(cast<SPItem>(child), false);
     }
-    auto const filtered_children = _filterCutEraseables(children, true);
+    const auto filtered_children = _filterCutEraseables(children, true);
 
     // We must now check if any of the eraseable items in the original group, after transforming
     // to the coordinates of the clone, actually intersect the eraser stroke.
     Geom::Affine parent_inverse_transform;
-    if (auto *parent_item = cast<SPItem>(cloned_group->parent)) {
+    if (auto* parent_item = cast<SPItem>(cloned_group->parent)) {
         parent_inverse_transform = parent_item->i2doc_affine().inverse();
     }
-    auto const relative_transform = parent_inverse_transform * clone->i2doc_affine();
-    auto const eraser_bounds = _acid->documentExactBounds();
+    const auto relative_transform = parent_inverse_transform * clone->i2doc_affine();
+    const auto eraser_bounds = _acid->documentExactBounds();
     if (!eraser_bounds) {
         return false;
     }
-    auto const eraser_in_group_coordinates = *eraser_bounds * relative_transform.inverse();
+    const auto eraser_in_group_coordinates = *eraser_bounds * relative_transform.inverse();
     bool found_collision = false;
-    for (auto const &orig_child : filtered_children) {
+    for (const auto& orig_child : filtered_children) {
         if (orig_child.item->collidesWith(eraser_in_group_coordinates)) {
             found_collision = true;
             break;
         }
     }
     if (found_collision) {
-        auto *unlinked = cast<SPGroup>(clone->unlink());
+        auto* unlinked = cast<SPGroup>(clone->unlink());
         if (!unlinked) {
             return false;
         }
         std::vector<EraseTarget> unlinked_children;
         unlinked_children.reserve(filtered_children.size());
 
-        for (auto *child : unlinked->childList(false)) {
+        for (auto* child : unlinked->childList(false)) {
             unlinked_children.emplace_back(cast<SPItem>(child), false);
         }
         auto overlapping = _filterCutEraseables(_filterByCollision(unlinked_children, _acid));
@@ -714,7 +697,7 @@ bool EraserTool::_probeUnlinkCutClonedGroup(EraseTarget &original_target, SPUse 
             _survivors.emplace_back(original_target.item); // If the clone was selected, it should stay so
         }
         if (filtered_children.size() < children.size()) {
-            auto non_eraseable_touched = [&](EraseTarget const &t) -> bool {
+            auto non_eraseable_touched = [&](const EraseTarget& t) -> bool {
                 if (!t.item || !_uncuttableItemType(t.item)) {
                     return false;
                 }
@@ -729,8 +712,7 @@ bool EraserTool::_probeUnlinkCutClonedGroup(EraseTarget &original_target, SPUse 
 }
 
 /** Returns error flags for items that cannot be meaningfully erased in CUT mode */
-EraserTool::Error EraserTool::_uncuttableItemType(SPItem *item)
-{
+EraserTool::Error EraserTool::_uncuttableItemType(SPItem* item) {
     if (!item) {
         return NON_EXISTENT;
     } else if (is<SPImage>(item)) {
@@ -748,13 +730,12 @@ EraserTool::Error EraserTool::_uncuttableItemType(SPItem *item)
  * @param store_survivors - whether the surviving selected items and their remains should be stored.
  * @return true on success, false on failure
  */
-bool EraserTool::_booleanErase(EraseTarget target, bool store_survivors)
-{
+bool EraserTool::_booleanErase(EraseTarget target, bool store_survivors) {
     if (!target.item) {
         return false;
     }
-    XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-    XML::Node *duplicate_stroke = repr->duplicate(xml_doc);
+    XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+    XML::Node* duplicate_stroke = repr->duplicate(xml_doc);
     repr->parent()->appendChild(duplicate_stroke);
     Glib::ustring duplicate_id = duplicate_stroke->attribute("id");
     GC::release(duplicate_stroke); // parent takes over
@@ -767,13 +748,12 @@ bool EraserTool::_booleanErase(EraseTarget target, bool store_survivors)
     _handleStrokeStyle(target.item);
     operands.removeLPESRecursive(true);
 
-
     if (nowidth) {
         operands.pathCut(true, true);
     } else {
         operands.pathDiff(true, true);
     }
-    if (auto *spill = _desktop->doc()->getObjectById(duplicate_id)) {
+    if (auto* spill = _desktop->doc()->getObjectById(duplicate_id)) {
         operands.remove(spill);
         spill->deleteObject(false);
         return false;
@@ -799,11 +779,10 @@ bool EraserTool::_booleanErase(EraseTarget target, bool store_survivors)
  * @param store_survivors - whether the surviving selected items and their remains should be stored.
  * @return whether something was actually erased.
  */
-bool EraserTool::_performEraseOperation(std::vector<EraseTarget> const &items_to_erase, bool store_survivors)
-{
+bool EraserTool::_performEraseOperation(const std::vector<EraseTarget>& items_to_erase, bool store_survivors) {
     if (mode == EraserToolMode::CUT) {
         bool erased_something = false;
-        for (auto const &target : items_to_erase) {
+        for (const auto& target : items_to_erase) {
             erased_something = _cutErase(target, store_survivors) || erased_something;
         }
         return erased_something;
@@ -811,12 +790,12 @@ bool EraserTool::_performEraseOperation(std::vector<EraseTarget> const &items_to
         if (nowidth) {
             return false;
         }
-        for (auto const &target : items_to_erase) {
+        for (const auto& target : items_to_erase) {
             _clipErase(target.item);
         }
         return true;
     } else { // mode == EraserToolMode::DELETE
-        for (auto const &target : items_to_erase) {
+        for (const auto& target : items_to_erase) {
             if (target.item) {
                 target.item->deleteObject(true);
             }
@@ -826,11 +805,10 @@ bool EraserTool::_performEraseOperation(std::vector<EraseTarget> const &items_to
 }
 
 /** Handles the "evenodd" stroke style */
-void EraserTool::_handleStrokeStyle(SPItem *item) const
-{
-    auto *style = item->style;
+void EraserTool::_handleStrokeStyle(SPItem* item) const {
+    auto* style = item->style;
     if (style && style->fill_rule.value == SP_WIND_RULE_EVENODD) {
-        SPCSSAttr *css = sp_repr_css_attr_new();
+        SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, "fill-rule", "evenodd");
         sp_desktop_set_style(_desktop, css);
         sp_repr_css_attr_unref(css);
@@ -839,15 +817,13 @@ void EraserTool::_handleStrokeStyle(SPItem *item) const
 }
 
 /** Sets an error message in the status bar */
-void EraserTool::_setStatusBarMessage(char *message)
-{
+void EraserTool::_setStatusBarMessage(char* message) {
     MessageId id = _desktop->messageStack()->flash(WARNING_MESSAGE, message);
     _our_messages.push_back(id);
 }
 
 /** Clears all of messages sent by us to the status bar */
-void EraserTool::_clearStatusBar()
-{
+void EraserTool::_clearStatusBar() {
     if (!_our_messages.empty()) {
         auto ms = _desktop->messageStack();
         for (MessageId id : _our_messages) {
@@ -858,30 +834,29 @@ void EraserTool::_clearStatusBar()
 }
 
 /** Clips through an item */
-void EraserTool::_clipErase(SPItem *item) const
-{
+void EraserTool::_clipErase(SPItem* item) const {
     Inkscape::ObjectSet w_selection(_desktop);
     Geom::OptRect bbox = item->documentVisualBounds();
-    Inkscape::XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-    Inkscape::XML::Node *dup = repr->duplicate(xml_doc);
+    Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+    Inkscape::XML::Node* dup = repr->duplicate(xml_doc);
     repr->parent()->appendChild(dup);
     Inkscape::GC::release(dup); // parent takes over
     w_selection.set(dup);
     w_selection.pathUnion(true);
     bool delete_old_clip_path = false;
-    SPClipPath *clip_path = item->getClipObject();
+    SPClipPath* clip_path = item->getClipObject();
     if (clip_path) {
-        std::vector<SPItem *> selected;
+        std::vector<SPItem*> selected;
         selected.push_back(cast<SPItem>(clip_path->firstChild()));
-        std::vector<Inkscape::XML::Node *> to_select;
-        std::vector<SPItem *> items(selected);
+        std::vector<Inkscape::XML::Node*> to_select;
+        std::vector<SPItem*> items(selected);
         sp_item_list_to_curves(items, selected, to_select);
-        Inkscape::XML::Node *clip_data = cast<SPItem>(clip_path->firstChild())->getRepr();
+        Inkscape::XML::Node* clip_data = cast<SPItem>(clip_path->firstChild())->getRepr();
         if (!clip_data && !to_select.empty()) {
             clip_data = *(to_select.begin());
         }
         if (clip_data) {
-            Inkscape::XML::Node *dup_clip = clip_data->duplicate(xml_doc);
+            Inkscape::XML::Node* dup_clip = clip_data->duplicate(xml_doc);
             if (dup_clip) {
                 auto dup_clip_obj = cast<SPItem>(item->parent->appendChildRepr(dup_clip));
                 Inkscape::GC::release(dup_clip);
@@ -896,7 +871,7 @@ void EraserTool::_clipErase(SPItem *item) const
             }
         }
     } else {
-        Inkscape::XML::Node *rect_repr = xml_doc->createElement("svg:rect");
+        Inkscape::XML::Node* rect_repr = xml_doc->createElement("svg:rect");
         _desktop->applyCurrentOrToolStyle(rect_repr, "/tools/eraser", false);
         auto rect = cast<SPRect>(item->parent->appendChildRepr(rect_repr));
         Inkscape::GC::release(rect_repr);
@@ -919,8 +894,7 @@ void EraserTool::_clipErase(SPItem *item) const
 
 /** Detects whether the given path is a straight line segment which encloses no area
  or consists of several such segments */
-bool EraserTool::_isStraightSegment(SPItem *path)
-{
+bool EraserTool::_isStraightSegment(SPItem* path) {
     auto as_path = cast<SPPath>(path);
     if (!as_path) {
         return false;
@@ -932,9 +906,9 @@ bool EraserTool::_isStraightSegment(SPItem *path)
     }
 
     // Check if all segments are straight and collinear
-    for (auto const &path : *pathv) {
+    for (const auto& path : *pathv) {
         Geom::Point initial_tangent = path.front().unitTangentAt(0.0);
-        for (auto const &segment : path) {
+        for (const auto& segment : path) {
             if (!segment.isLineSegment()) {
                 return false;
             } else {
@@ -949,9 +923,8 @@ bool EraserTool::_isStraightSegment(SPItem *path)
     return true;
 }
 
-void EraserTool::_addCap(Geom::Path &curve, Geom::Point const &pre, Geom::Point const &from, Geom::Point const &to,
-                         Geom::Point const &post, double rounding)
-{
+void EraserTool::_addCap(Geom::Path& curve, const Geom::Point& pre, const Geom::Point& from, const Geom::Point& to,
+                         const Geom::Point& post, double rounding) {
     Geom::Point vel = rounding * Geom::rot90(to - from) / M_SQRT2;
     double mag = Geom::L2(vel);
 
@@ -978,8 +951,7 @@ void EraserTool::_addCap(Geom::Path &curve, Geom::Point const &pre, Geom::Point 
     }
 }
 
-void EraserTool::_accumulate()
-{
+void EraserTool::_accumulate() {
     // construct a crude outline of the eraser's path.
     // this desperately needs to be rewritten to use the path outliner...
     if (cal1.size_default() == 0 || cal2.size_default() == 0) {
@@ -991,29 +963,23 @@ void EraserTool::_accumulate()
     g_assert(!cal1.closed());
     g_assert(!rev_cal2.closed());
 
-    auto const &dc_cal1_firstseg  = cal1.front();
-    auto const &rev_cal2_firstseg = rev_cal2.front();
-    auto const &dc_cal1_lastseg   = cal1.back();
-    auto const &rev_cal2_lastseg  = rev_cal2.back();
+    const auto& dc_cal1_firstseg = cal1.front();
+    const auto& rev_cal2_firstseg = rev_cal2.front();
+    const auto& dc_cal1_lastseg = cal1.back();
+    const auto& rev_cal2_lastseg = rev_cal2.back();
 
     accumulated = cal1;
     if (!nowidth) {
-        _addCap(accumulated,
-                dc_cal1_lastseg.finalPoint() - dc_cal1_lastseg.unitTangentAt(1),
-                dc_cal1_lastseg.finalPoint(),
-                rev_cal2_firstseg.initialPoint(),
-                rev_cal2_firstseg.initialPoint() + rev_cal2_firstseg.unitTangentAt(0),
-                cap_rounding);
+        _addCap(accumulated, dc_cal1_lastseg.finalPoint() - dc_cal1_lastseg.unitTangentAt(1),
+                dc_cal1_lastseg.finalPoint(), rev_cal2_firstseg.initialPoint(),
+                rev_cal2_firstseg.initialPoint() + rev_cal2_firstseg.unitTangentAt(0), cap_rounding);
 
         accumulated.setStitching(true);
         accumulated.append(rev_cal2);
 
-        _addCap(accumulated,
-                rev_cal2_lastseg.finalPoint() - rev_cal2_lastseg.unitTangentAt(1),
-                rev_cal2_lastseg.finalPoint(),
-                dc_cal1_firstseg.initialPoint(),
-                dc_cal1_firstseg.initialPoint() + dc_cal1_firstseg.unitTangentAt(0),
-                cap_rounding);
+        _addCap(accumulated, rev_cal2_lastseg.finalPoint() - rev_cal2_lastseg.unitTangentAt(1),
+                rev_cal2_lastseg.finalPoint(), dc_cal1_firstseg.initialPoint(),
+                dc_cal1_firstseg.initialPoint() + dc_cal1_firstseg.unitTangentAt(0), cap_rounding);
 
         accumulated.close();
     }
@@ -1028,13 +994,12 @@ void EraserTool::_accumulate()
  *  @param items - a vector containing EraseTarget structs
  *  @param silent - if set to true, the status bar messages will not be shown.
  *  @return a filtered vector whose elements can be erased in CUT mode
-*/
-std::vector<EraseTarget> EraserTool::_filterCutEraseables(std::vector<EraseTarget> const &items, bool silent)
-{
+ */
+std::vector<EraseTarget> EraserTool::_filterCutEraseables(const std::vector<EraseTarget>& items, bool silent) {
     std::vector<EraseTarget> result;
     result.reserve(items.size());
 
-    for (auto &target : items) {
+    for (auto& target : items) {
         if (Error e = _uncuttableItemType(target.item)) {
             if (!silent) {
                 if (e & RASTER_IMAGE) {
@@ -1058,16 +1023,15 @@ std::vector<EraseTarget> EraserTool::_filterCutEraseables(std::vector<EraseTarge
  * @param with - a pointer to an SPItem to check collisions with
  * @return a new vector containing those elements of `items` that have a collision with `with`.
  */
-std::vector<EraseTarget> EraserTool::_filterByCollision(std::vector<EraseTarget> const &items, SPItem *with) const
-{
+std::vector<EraseTarget> EraserTool::_filterByCollision(const std::vector<EraseTarget>& items, SPItem* with) const {
     std::vector<EraseTarget> result;
     if (!with) {
         return result;
     }
     result.reserve(items.size());
 
-    if (auto const collision_shape = with->documentExactBounds()) {
-        for (auto const &target : items) {
+    if (const auto collision_shape = with->documentExactBounds()) {
+        for (const auto& target : items) {
             if (target.item && target.item->collidesWith(*collision_shape)) {
                 result.push_back(target);
             }
@@ -1084,12 +1048,11 @@ std::vector<EraseTarget> EraserTool::_filterByCollision(std::vector<EraseTarget>
  *        If the user attempts to erase an illegal item, a warning message is shown in the status bar.
  * @return items that should undergo the erase operation
  */
-std::vector<EraseTarget> EraserTool::_findItemsToErase()
-{
+std::vector<EraseTarget> EraserTool::_findItemsToErase() {
     std::vector<EraseTarget> result;
 
-    auto *document = _desktop->getDocument();
-    auto *selection = _desktop->getSelection();
+    auto* document = _desktop->getDocument();
+    auto* selection = _desktop->getSelection();
     if (!document || !selection) {
         return result;
     }
@@ -1098,14 +1061,14 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
         // In DELETE mode, the classification is based on having been touched by the mouse cursor:
         // * result     should contain touched items;
         // * _survivors should contain selected but untouched items.
-        auto *r = Rubberband::get(_desktop);
-        std::vector<SPItem *> touched = _desktop->getItemsAtPoints(r->getPoints());
+        auto* r = Rubberband::get(_desktop);
+        std::vector<SPItem*> touched = _desktop->getItemsAtPoints(r->getPoints());
         if (selection->isEmpty()) {
-            for (auto *item : touched) {
+            for (auto* item : touched) {
                 result.emplace_back(item, false);
             }
         } else {
-            for (auto *item : selection->items()) {
+            for (auto* item : selection->items()) {
                 if (std::find(touched.begin(), touched.end(), item) == touched.end()) {
                     _survivors.emplace_back(item);
                 } else {
@@ -1123,14 +1086,14 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
         if (!eraser_bbox) {
             return result;
         }
-        std::vector<SPItem *> candidates = document->getItemsPartiallyInBox(_desktop->dkey, *eraser_bbox,
-                                                                            false, false, false, true);
+        std::vector<SPItem*> candidates =
+            document->getItemsPartiallyInBox(_desktop->dkey, *eraser_bbox, false, false, false, true);
         std::vector<EraseTarget> allowed; ///< Items we're allowed to erase based on selection
         allowed.reserve(candidates.size());
 
         // If selection is empty, we're allowed to erase all items except the eraser stroke itself.
         if (selection->isEmpty()) {
-            for (auto *candidate : candidates) {
+            for (auto* candidate : candidates) {
                 if (candidate != _acid) {
                     allowed.emplace_back(candidate, false);
                 }
@@ -1140,9 +1103,9 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
         if (mode == EraserToolMode::CUT) {
             // In CUT mode, we must unpack groups, since the boolean difference/cut operation
             // doesn't make sense for a group.
-            for (auto *selected : selection->items()) {
+            for (auto* selected : selection->items()) {
                 bool included_for_erase = false;
-                for (auto *candidate : candidates) {
+                for (auto* candidate : candidates) {
                     if (selected == candidate || selected->isAncestorOf(candidate)) {
                         allowed.emplace_back(candidate, selection->includes(candidate));
                         included_for_erase = (candidate == selected) || included_for_erase;
@@ -1158,10 +1121,9 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
             auto overlapping = _filterByCollision(allowed, _acid);
             auto valid = _filterCutEraseables(overlapping); // Sets status bar messages
 
-            for (auto const &element : allowed) {
+            for (const auto& element : allowed) {
                 if (element.item && element.was_selected &&
-                    std::find(valid.begin(), valid.end(), element) == valid.end())
-                {
+                    std::find(valid.begin(), valid.end(), element) == valid.end()) {
                     _survivors.emplace_back(element.item);
                 }
             }
@@ -1170,7 +1132,7 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
         } else if (mode == EraserToolMode::CLIP) {
             // In CLIP mode, we don't check descendants, because clip can be set to an entire group.
             auto all_selected = selection->items();
-            for (auto *item : all_selected) {
+            for (auto* item : all_selected) {
                 allowed.emplace_back(item, true);
             }
 
@@ -1187,9 +1149,8 @@ std::vector<EraseTarget> EraserTool::_findItemsToErase()
     return result;
 }
 
-void EraserTool::_fitAndSplit(bool releasing)
-{
-    double const tolerance_sq = square(_desktop->w2d().descrim() * tolerance);
+void EraserTool::_fitAndSplit(bool releasing) {
+    const double tolerance_sq = square(_desktop->w2d().descrim() * tolerance);
     nowidth = (width == 0); // setting width is managed by the base class
 
 #ifdef ERASER_VERBOSE
@@ -1218,8 +1179,7 @@ void EraserTool::_fitAndSplit(bool releasing)
     }
 }
 
-void EraserTool::_completeBezier(double tolerance_sq, bool releasing)
-{
+void EraserTool::_completeBezier(double tolerance_sq, bool releasing) {
     /* Current eraser */
     if (cal1.empty() || cal2.empty()) {
         /* dc->npoints > 0 */
@@ -1230,16 +1190,16 @@ void EraserTool::_completeBezier(double tolerance_sq, bool releasing)
     g_print("[F&S:#] npoints:%d, releasing:%s\n", npoints, releasing ? "TRUE" : "FALSE");
 #endif
 
-    unsigned const bezier_size = 4;
-    unsigned const max_beziers = 8;
-    size_t const bezier_max_length = bezier_size * max_beziers;
+    const unsigned bezier_size = 4;
+    const unsigned max_beziers = 8;
+    const size_t bezier_max_length = bezier_size * max_beziers;
 
     Geom::Point b1[bezier_max_length];
-    gint const nb1 = Geom::bezier_fit_cubic_r(b1, point1, npoints, tolerance_sq, max_beziers);
+    const gint nb1 = Geom::bezier_fit_cubic_r(b1, point1, npoints, tolerance_sq, max_beziers);
     g_assert(nb1 * bezier_size <= gint(G_N_ELEMENTS(b1)));
 
     Geom::Point b2[bezier_max_length];
-    gint const nb2 = Geom::bezier_fit_cubic_r(b2, point2, npoints, tolerance_sq, max_beziers);
+    const gint nb2 = Geom::bezier_fit_cubic_r(b2, point2, npoints, tolerance_sq, max_beziers);
     g_assert(nb2 * bezier_size <= gint(G_N_ELEMENTS(b2)));
 
     if (nb1 == -1 || nb2 == -1) {
@@ -1256,13 +1216,13 @@ void EraserTool::_completeBezier(double tolerance_sq, bool releasing)
     if (!releasing) {
         currentcurve.start(b1[0]);
 
-        for (Geom::Point *bp1 = b1; bp1 < b1 + bezier_size * nb1; bp1 += bezier_size) {
+        for (Geom::Point* bp1 = b1; bp1 < b1 + bezier_size * nb1; bp1 += bezier_size) {
             currentcurve.appendNew<Geom::CubicBezier>(bp1[1], bp1[2], bp1[3]);
         }
 
         currentcurve.appendNew<Geom::LineSegment>(b2[bezier_size * (nb2 - 1) + 3]);
 
-        for (Geom::Point *bp2 = b2 + bezier_size * (nb2 - 1); bp2 >= b2; bp2 -= bezier_size) {
+        for (Geom::Point* bp2 = b2 + bezier_size * (nb2 - 1); bp2 >= b2; bp2 -= bezier_size) {
             currentcurve.appendNew<Geom::CubicBezier>(bp2[2], bp2[1], bp2[0]);
         }
 
@@ -1276,17 +1236,16 @@ void EraserTool::_completeBezier(double tolerance_sq, bool releasing)
     }
 
     /* Current eraser */
-    for (Geom::Point *bp1 = b1; bp1 < b1 + bezier_size * nb1; bp1 += bezier_size) {
+    for (Geom::Point* bp1 = b1; bp1 < b1 + bezier_size * nb1; bp1 += bezier_size) {
         cal1.appendNew<Geom::CubicBezier>(bp1[1], bp1[2], bp1[3]);
     }
 
-    for (Geom::Point *bp2 = b2; bp2 < b2 + bezier_size * nb2; bp2 += bezier_size) {
+    for (Geom::Point* bp2 = b2; bp2 < b2 + bezier_size * nb2; bp2 += bezier_size) {
         cal2.appendNew<Geom::CubicBezier>(bp2[1], bp2[2], bp2[3]);
     }
 }
 
-void EraserTool::_failedBezierFallback()
-{
+void EraserTool::_failedBezierFallback() {
     /* fixme: ??? */
 #ifdef ERASER_VERBOSE
     g_print("[_failedBezierFallback] - failed to fit cubic.\n");
@@ -1302,8 +1261,7 @@ void EraserTool::_failedBezierFallback()
     }
 }
 
-void EraserTool::_fitDrawLastPoint()
-{
+void EraserTool::_fitDrawLastPoint() {
     g_assert(!currentcurve.empty());
 
     auto fillColor = sp_desktop_get_color_tool(_desktop, "/tools/eraser", true);
@@ -1325,8 +1283,7 @@ void EraserTool::_fitDrawLastPoint()
     }
 }
 
-void EraserTool::_drawTemporaryBox()
-{
+void EraserTool::_drawTemporaryBox() {
     currentcurve.start(point1[npoints - 1]);
 
     for (int i = npoints - 2; i >= 0; i--) {
@@ -1338,9 +1295,8 @@ void EraserTool::_drawTemporaryBox()
     }
 
     if (npoints >= 2) {
-        _addCap(currentcurve,
-                point2[npoints - 2], point2[npoints - 1],
-                point1[npoints - 1], point1[npoints - 2], cap_rounding);
+        _addCap(currentcurve, point2[npoints - 2], point2[npoints - 1], point1[npoints - 1], point1[npoints - 2],
+                cap_rounding);
     }
 
     currentcurve.close();

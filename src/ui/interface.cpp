@@ -22,24 +22,23 @@
 
 #include "interface.h"
 
-#include <glibmm/convert.h>      // for filename_to_utf8
-#include <glibmm/i18n.h>         // for _
-#include <glibmm/miscutils.h>    // for path_get_basename, path_get_dirname
 #include <QAbstractButton>
 #include <QMessageBox>
 #include <QWidget>
+#include <glibmm/convert.h>   // for filename_to_utf8
+#include <glibmm/i18n.h>      // for _
+#include <glibmm/miscutils.h> // for path_get_basename, path_get_dirname
 
-#include "desktop.h" // for SPDesktop
+#include "desktop.h"  // for SPDesktop
+#include "inkscape.h" // for Application, SP_ACTIVE_DOCUMENT
+#include "io/sys.h"   // for file_test, sanitizeString
 #include "linea-application.h"
 #include "linea-window.h"
 #include "ui/desktop/desktop-widget.h"
-#include "io/sys.h"                // for file_test, sanitizeString
-#include "inkscape.h" // for Application, SP_ACTIVE_DOCUMENT
 
 class SPDocument;
 
-Glib::ustring getLayoutPrefPath(SPDesktop *desktop)
-{
+Glib::ustring getLayoutPrefPath(SPDesktop* desktop) {
     if (desktop->is_focusMode()) {
         return "/focus/";
     } else if (desktop->is_fullscreen()) {
@@ -49,22 +48,20 @@ Glib::ustring getLayoutPrefPath(SPDesktop *desktop)
     }
 }
 
-void sp_ui_error_dialog(char const *message)
-{
-    auto const safeMsg = Inkscape::IO::sanitizeString(message);
-    auto const error = QString::fromUtf8(safeMsg.c_str()).toHtmlEscaped();
+void sp_ui_error_dialog(const char* message) {
+    const auto safeMsg = Inkscape::IO::sanitizeString(message);
+    const auto error = QString::fromUtf8(safeMsg.c_str()).toHtmlEscaped();
     auto& app = LineaApplication::instance();
     if (auto window = app.get_active_window()) {
         window->getDesktopWidget()->showError(QString::fromUtf8(_("Error")), error);
         return;
     }
 
-    QWidget *parent = nullptr;
+    QWidget* parent = nullptr;
     if (auto desktop = SP_ACTIVE_DESKTOP) {
         parent = desktop->getLineaWindow();
     }
-    QMessageBox::critical(parent, QString::fromUtf8(_("Error")),
-        QString::fromUtf8(safeMsg.c_str()));
+    QMessageBox::critical(parent, QString::fromUtf8(_("Error")), QString::fromUtf8(safeMsg.c_str()));
 }
 
 /**
@@ -75,21 +72,20 @@ void sp_ui_error_dialog(char const *message)
  * @returns true if it is okay to write to the file.
  * This means that the file does not exist yet or the user confirmed that overwriting is okay.
  */
-bool sp_ui_overwrite_file(std::string const &filename)
-{
+bool sp_ui_overwrite_file(const std::string& filename) {
     if (!g_file_test(filename.c_str(), G_FILE_TEST_EXISTS)) {
         return true;
     }
 
-    auto const basename = Glib::filename_to_utf8(Glib::path_get_basename(filename));
-    auto const dirname = Glib::filename_to_utf8(Glib::path_get_dirname(filename));
-    auto const msg = QString::fromUtf8(
-        _("A file named \"%1\" already exists. Do you want to replace it?\n\n"
-          "The file already exists in \"%2\". Replacing it will overwrite its contents."))
-        .arg(QString::fromUtf8(basename.c_str()))
-        .arg(QString::fromUtf8(dirname.c_str()));
+    const auto basename = Glib::filename_to_utf8(Glib::path_get_basename(filename));
+    const auto dirname = Glib::filename_to_utf8(Glib::path_get_dirname(filename));
+    const auto msg =
+        QString::fromUtf8(_("A file named \"%1\" already exists. Do you want to replace it?\n\n"
+                            "The file already exists in \"%2\". Replacing it will overwrite its contents."))
+            .arg(QString::fromUtf8(basename.c_str()))
+            .arg(QString::fromUtf8(dirname.c_str()));
 
-    QWidget *parent = nullptr;
+    QWidget* parent = nullptr;
     if (auto desktop = SP_ACTIVE_DESKTOP) {
         parent = desktop->getLineaWindow();
     }

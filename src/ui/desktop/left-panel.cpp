@@ -6,16 +6,20 @@
 #include "left-panel.h"
 
 #include <QHBoxLayout>
-#include <QVBoxLayout>
 #include <QLineEdit>
 #include <QSettings>
 #include <QStackedWidget>
 #include <QTreeWidget>
+#include <QVBoxLayout>
+#include <giomm.h>
 
 #include "desktop.h"
-#include "document.h"
+#include "document-templates-menu.h"
 #include "document-undo.h"
+#include "document.h"
+#include "io/recent-files.h"
 #include "layer-manager.h"
+#include "linea-application.h"
 #include "object-tree-model.h"
 #include "object-tree-toolbar.h"
 #include "object-tree-view.h"
@@ -23,20 +27,14 @@
 #include "object/sp-item.h"
 #include "object/sp-namedview.h"
 #include "object/sp-page.h"
+#include "preferences.h"
 #include "qt/ui/layer-selector.h"
 #include "qt/ui/separator.h"
 #include "qt/ui/xml-tree-widget.h"
 #include "selection.h"
+#include "ui/widget/custom-menu.h"
 #include "ui/widget/toolbar.h"
 #include "util-string/context-string.h"
-
-#include "document-templates-menu.h"
-#include "io/recent-files.h"
-#include "linea-application.h"
-#include "preferences.h"
-#include "ui/widget/custom-menu.h"
-
-#include <giomm.h>
 
 namespace Linea::UI {
 
@@ -66,7 +64,7 @@ std::vector<CustomMenuItem> recentFilesMenu() {
     if (max_files <= 0) return {};
 
     if (max_files > 20) {
-        max_files = 20; //TODO: find max for the popup to fit on the screen
+        max_files = 20; // TODO: find max for the popup to fit on the screen
     }
 
     auto recent = Linea::IO::getRecentFiles(max_files);
@@ -84,10 +82,11 @@ std::vector<CustomMenuItem> recentFilesMenu() {
         items.push_back(CustomMenuItem{
             .title = label,
             .description = QString::fromStdString(rf.path),
-            .onTrigger = [path = std::move(path)] {
-                auto file = Gio::File::create_for_path(path);
-                LINEA_APP.openDocument(file);
-            },
+            .onTrigger =
+                [path = std::move(path)] {
+                    auto file = Gio::File::create_for_path(path);
+                    LINEA_APP.openDocument(file);
+                },
         });
     }
     return items;
@@ -223,34 +222,33 @@ void LeftPanel::connectSignals() {
     // Object tree selection
     connect(_objectTreeView, &ObjectTreeView::objectsSelected, this,
             [this](std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers, bool reselected) {
-        if (!_desktop || _syncObjectTree.pending()) return;
+                if (!_desktop || _syncObjectTree.pending()) return;
 
-        auto guard = _syncObjectTree.block();
-        _desktop->setSelectedVirtualNode(VirtualNodeType::None);
-        if (objects.empty()) {
-            _desktop->getSelection()->clear();
-        } else if (objects.size() == 1) {
-            auto obj = objects.front();
-            auto& lm = _desktop->layerManager();
-            bool const plainClick = !(modifiers & (Qt::ShiftModifier | Qt::ControlModifier));
-            if (auto layer = cast<SPGroup>(obj);
-                layer && layer->isLayer() && plainClick && !reselected) {
-                // First click on a layer row makes it current and clears the
-                // selection; clicking the row again selects it.
-                lm.setCurrentLayer(layer);
-                _desktop->getSelection()->clear();
-            } else {
-                bool const wasSelected = _desktop->getSelection()->single() == obj;
-                _desktop->getSelection()->set(obj);
-                if (auto page = cast<SPPage>(obj); page && (!wasSelected || reselected)) {
-                    _desktop->getDocument()->getPageManager().zoomToPage(_desktop, page);
+                auto guard = _syncObjectTree.block();
+                _desktop->setSelectedVirtualNode(VirtualNodeType::None);
+                if (objects.empty()) {
+                    _desktop->getSelection()->clear();
+                } else if (objects.size() == 1) {
+                    auto obj = objects.front();
+                    auto& lm = _desktop->layerManager();
+                    const bool plainClick = !(modifiers & (Qt::ShiftModifier | Qt::ControlModifier));
+                    if (auto layer = cast<SPGroup>(obj); layer && layer->isLayer() && plainClick && !reselected) {
+                        // First click on a layer row makes it current and clears the
+                        // selection; clicking the row again selects it.
+                        lm.setCurrentLayer(layer);
+                        _desktop->getSelection()->clear();
+                    } else {
+                        const bool wasSelected = _desktop->getSelection()->single() == obj;
+                        _desktop->getSelection()->set(obj);
+                        if (auto page = cast<SPPage>(obj); page && (!wasSelected || reselected)) {
+                            _desktop->getDocument()->getPageManager().zoomToPage(_desktop, page);
+                        }
+                    }
+                } else {
+                    _desktop->getSelection()->setList(objects);
                 }
-            }
-        } else {
-            _desktop->getSelection()->setList(objects);
-        }
-        Q_EMIT objectsSelected(objects, modifiers, reselected);
-    });
+                Q_EMIT objectsSelected(objects, modifiers, reselected);
+            });
 
     // Virtual node selection
     connect(_objectTreeView, &ObjectTreeView::virtualNodeSelected, this, [this](VirtualNodeType type) {
@@ -343,20 +341,18 @@ void LeftPanel::setDesktop(SPDesktop* desktop) {
     auto currentLayer = desktop->layerManager().currentLayer();
     _objectTreeView->setCurrentLayer(currentLayer);
     updateLayerButton(currentLayer);
-    _layerChangedConn = desktop->layerManager().connectCurrentLayerChanged(
-        [this, updateLayerButton](SPGroup* layer) {
-            _objectTreeView->setCurrentLayer(layer);
-            updateLayerButton(layer);
-            _currentLayerModifiedConn.disconnect();
-            if (layer) {
-                _currentLayerModifiedConn = layer->connectModified(
-                    [this, updateLayerButton](SPObject*, unsigned) {
-                        if (_desktop) {
-                            updateLayerButton(_desktop->layerManager().currentLayer());
-                        }
-                    });
-            }
-        });
+    _layerChangedConn = desktop->layerManager().connectCurrentLayerChanged([this, updateLayerButton](SPGroup* layer) {
+        _objectTreeView->setCurrentLayer(layer);
+        updateLayerButton(layer);
+        _currentLayerModifiedConn.disconnect();
+        if (layer) {
+            _currentLayerModifiedConn = layer->connectModified([this, updateLayerButton](SPObject*, unsigned) {
+                if (_desktop) {
+                    updateLayerButton(_desktop->layerManager().currentLayer());
+                }
+            });
+        }
+    });
 
     // Restore the saved virtual node selection or the tree's selection from
     // the desktop's current object selection.

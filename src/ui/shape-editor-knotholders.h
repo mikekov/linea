@@ -16,10 +16,10 @@ class SPItem;
 class SPDesktop;
 
 namespace Inkscape::UI {
-std::unique_ptr<KnotHolder> create_knot_holder(SPItem *item, SPDesktop *desktop, double edit_rotation = 0.0,
+std::unique_ptr<KnotHolder> create_knot_holder(SPItem* item, SPDesktop* desktop, double edit_rotation = 0.0,
                                                int edit_marker_mode = -1);
 
-std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem *item, SPDesktop *desktop);
+std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem* item, SPDesktop* desktop);
 } // namespace Inkscape::UI
 
 #endif

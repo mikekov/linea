@@ -15,11 +15,8 @@
 // Declared in shape-editor.cpp.
 
 #include <iomanip>
-#include "ui/modifier-masks.h"
-#include "ui/modifiers.h"
 #include <glibmm/i18n.h>
 
-#include "path/path-curve.h"
 #include "knot/knot.h"
 #include "livarot/Path.h"
 #include "live_effects/effect.h"
@@ -34,95 +31,107 @@
 #include "object/sp-spiral.h"
 #include "object/sp-star.h"
 #include "object/sp-textpath.h"
+#include "path/path-curve.h"
 #include "preferences.h"
 #include "style.h"
 #include "svg/css-ostringstream.h"
 #include "ui/icon-names.h"
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
+#include "ui/modifier-masks.h"
+#include "ui/modifiers.h"
 // #include "ui/popup-menu.h"
 // #include "ui/widget/canvas-grid.h"
-#include "ui/widget/canvas.h"
 #include "ui/desktop/desktop-widget.h"
+#include "ui/widget/canvas.h"
 // #include "ui/widget/textpath-popover.h"
 
 class RectKnotHolder : public KnotHolder {
 public:
-    RectKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~RectKnotHolder() override = default;;
+    RectKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~RectKnotHolder() override = default;
+    ;
 };
 
 class LineKnotHolder : public KnotHolder {
 public:
-    LineKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~LineKnotHolder() override = default;;
+    LineKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~LineKnotHolder() override = default;
+    ;
 };
 
 class Box3DKnotHolder : public KnotHolder {
 public:
-    Box3DKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~Box3DKnotHolder() override = default;;
+    Box3DKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~Box3DKnotHolder() override = default;
+    ;
 };
 
 class MarkerKnotHolder : public KnotHolder {
 public:
-    MarkerKnotHolder(SPDesktop *desktop, SPItem *item, double edit_rotation, int edit_marker_mode);
-    ~MarkerKnotHolder() override = default;;
+    MarkerKnotHolder(SPDesktop* desktop, SPItem* item, double edit_rotation, int edit_marker_mode);
+    ~MarkerKnotHolder() override = default;
+    ;
 };
 
 class ArcKnotHolder : public KnotHolder {
 public:
-    ArcKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~ArcKnotHolder() override = default;;
+    ArcKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~ArcKnotHolder() override = default;
+    ;
 };
 
 class StarKnotHolder : public KnotHolder {
 public:
-    StarKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~StarKnotHolder() override = default;;
+    StarKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~StarKnotHolder() override = default;
+    ;
 };
 
 class SpiralKnotHolder : public KnotHolder {
 public:
-    SpiralKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~SpiralKnotHolder() override = default;;
+    SpiralKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~SpiralKnotHolder() override = default;
+    ;
 };
 
 class OffsetKnotHolder : public KnotHolder {
 public:
-    OffsetKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~OffsetKnotHolder() override = default;;
+    OffsetKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~OffsetKnotHolder() override = default;
+    ;
 };
 
 class TextKnotHolder : public KnotHolder {
 public:
-    TextKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~TextKnotHolder() override = default;;
+    TextKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~TextKnotHolder() override = default;
+    ;
 };
 
-class TextPathKnotHolder : public KnotHolder
-{
+class TextPathKnotHolder : public KnotHolder {
 public:
-    TextPathKnotHolder(SPDesktop *desktop, SPText *text);
+    TextPathKnotHolder(SPDesktop* desktop, SPText* text);
     ~TextPathKnotHolder() override = default;
 };
 
 class FlowtextKnotHolder : public KnotHolder {
 public:
-    FlowtextKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~FlowtextKnotHolder() override = default;;
+    FlowtextKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~FlowtextKnotHolder() override = default;
+    ;
 };
 
 class MiscKnotHolder : public KnotHolder {
 public:
-    MiscKnotHolder(SPDesktop *desktop, SPItem *item);
-    ~MiscKnotHolder() override = default;;
+    MiscKnotHolder(SPDesktop* desktop, SPItem* item);
+    ~MiscKnotHolder() override = default;
+    ;
 };
 
 namespace {
 
-std::unique_ptr<KnotHolder> make_lpe_knot_holder(SPLPEItem *item, SPDesktop *desktop)
-{
+std::unique_ptr<KnotHolder> make_lpe_knot_holder(SPLPEItem* item, SPDesktop* desktop) {
     auto knot_holder = std::make_unique<KnotHolder>(desktop, item);
 
     item->getCurrentLPE()->addHandles(knot_holder.get(), item);
@@ -136,9 +145,8 @@ std::unique_ptr<KnotHolder> make_lpe_knot_holder(SPLPEItem *item, SPDesktop *des
 namespace Inkscape {
 namespace UI {
 
-std::unique_ptr<KnotHolder> create_knot_holder(SPItem *item, SPDesktop *desktop, double edit_rotation,
-                                               int edit_marker_mode)
-{
+std::unique_ptr<KnotHolder> create_knot_holder(SPItem* item, SPDesktop* desktop, double edit_rotation,
+                                               int edit_marker_mode) {
     std::unique_ptr<KnotHolder> knotholder;
 
     if (is<SPRect>(item)) {
@@ -160,7 +168,7 @@ std::unique_ptr<KnotHolder> create_knot_holder(SPItem *item, SPDesktop *desktop,
     } else if (auto text = cast<SPText>(item)) {
         // Do not allow conversion to 'inline-size' wrapped text if on path!
         // <textPath> might not be first child if <title> or <desc> is present.
-        if (auto const text_children = text->childList(false);
+        if (const auto text_children = text->childList(false);
             std::any_of(text_children.begin(), text_children.end(), is<SPTextPath>)) {
             knotholder = std::make_unique<TextPathKnotHolder>(desktop, text);
         } else {
@@ -184,19 +192,16 @@ std::unique_ptr<KnotHolder> create_knot_holder(SPItem *item, SPDesktop *desktop,
     return knotholder;
 }
 
-std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem *item, SPDesktop *desktop)
-{
+std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem* item, SPDesktop* desktop) {
     auto lpe = cast<SPLPEItem>(item);
-    if (lpe &&
-        lpe->getCurrentLPE() &&
-        lpe->getCurrentLPE()->isVisible() &&
+    if (lpe && lpe->getCurrentLPE() && lpe->getCurrentLPE()->isVisible() &&
         lpe->getCurrentLPE()->providesKnotholder()) {
         return make_lpe_knot_holder(lpe, desktop);
     }
     return {};
 }
 
-}
+} // namespace UI
 } // namespace Inkscape
 
 /* SPRect */
@@ -205,8 +210,8 @@ std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem *item, SPDesktop *desk
 class RectKnotHolderEntityRX : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
@@ -214,8 +219,8 @@ public:
 class RectKnotHolderEntityRY : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
@@ -223,14 +228,14 @@ public:
 class RectKnotHolderEntityWH : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_grabbed(Geom::Point const & grab_position, unsigned state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_grabbed(const Geom::Point& grab_position, unsigned state) override;
     void knot_click(unsigned state) override;
 
 protected:
-    void set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state);
-    void set_internal(Geom::Point const &opposite_point);
+    void set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state);
+    void set_internal(const Geom::Point& opposite_point);
 
 private:
     void _mark_initial_point();
@@ -242,13 +247,13 @@ private:
 class RectKnotHolderEntityXY : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_grabbed(Geom::Point const & grab_position, unsigned state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_grabbed(const Geom::Point& grab_position, unsigned state) override;
     void knot_click(unsigned state) override;
 
 private:
-    void set_internal(Geom::Point const &opposite_of_the_opposite_point);
+    void set_internal(const Geom::Point& opposite_of_the_opposite_point);
     void _mark_initial_point();
 
     Geom::Point initial_opposite_XY;
@@ -258,45 +263,45 @@ private:
 class RectKnotHolderEntityCenter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 /* handle for line start point */
 class LineKnotHolderEntityP1 : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 /* handle for line end point */
 class LineKnotHolderEntityP2 : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-Geom::Point
-RectKnotHolderEntityRX::knot_get() const
-{
+Geom::Point RectKnotHolderEntityRX::knot_get() const {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed + rect->width.computed - rect->rx.computed, rect->y.computed);
 }
 
-void
-RectKnotHolderEntityRX::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void RectKnotHolderEntityRX::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
-    //In general we cannot just snap this radius to an arbitrary point, as we have only a single
-    //degree of freedom. For snapping to an arbitrary point we need two DOF. If we're going to snap
-    //the radius then we should have a constrained snap. snap_knot_position() is unconstrained
-    Geom::Point const s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed), Geom::Point(-1, 0)), state);
+    // In general we cannot just snap this radius to an arbitrary point, as we have only a single
+    // degree of freedom. For snapping to an arbitrary point we need two DOF. If we're going to snap
+    // the radius then we should have a constrained snap. snap_knot_position() is unconstrained
+    const Geom::Point s = snap_knot_position_constrained(
+        p,
+        Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
+                                          Geom::Point(-1, 0)),
+        state);
 
     if (state & INK_CONTROL_MASK) {
         gdouble temp = MIN(rect->height.computed, rect->width.computed) / 2.0;
@@ -310,9 +315,7 @@ RectKnotHolderEntityRX::knot_set(Geom::Point const &p, Geom::Point const &/*orig
     rect->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void
-RectKnotHolderEntityRX::knot_click(unsigned int state)
-{
+void RectKnotHolderEntityRX::knot_click(unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
@@ -324,28 +327,27 @@ RectKnotHolderEntityRX::knot_click(unsigned int state)
         /* Ctrl-click sets the vertical rounding to be the same as the horizontal */
         rect->getRepr()->setAttribute("ry", rect->getRepr()->attribute("rx"));
     }
-
 }
 
-Geom::Point
-RectKnotHolderEntityRY::knot_get() const
-{
+Geom::Point RectKnotHolderEntityRY::knot_get() const {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed + rect->ry.computed);
 }
 
-void
-RectKnotHolderEntityRY::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void RectKnotHolderEntityRY::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
-    //In general we cannot just snap this radius to an arbitrary point, as we have only a single
-    //degree of freedom. For snapping to an arbitrary point we need two DOF. If we're going to snap
-    //the radius then we should have a constrained snap. snap_knot_position() is unconstrained
-    Geom::Point const s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed), Geom::Point(0, 1)), state);
+    // In general we cannot just snap this radius to an arbitrary point, as we have only a single
+    // degree of freedom. For snapping to an arbitrary point we need two DOF. If we're going to snap
+    // the radius then we should have a constrained snap. snap_knot_position() is unconstrained
+    const Geom::Point s = snap_knot_position_constrained(
+        p,
+        Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
+                                          Geom::Point(0, 1)),
+        state);
 
     if (state & INK_CONTROL_MASK) { // When holding control then rx will be kept equal to ry,
                                     // resulting in a perfect circle (and not an ellipse)
@@ -353,13 +355,10 @@ RectKnotHolderEntityRY::knot_set(Geom::Point const &p, Geom::Point const &/*orig
         rect->rx = rect->ry = CLAMP(s[Geom::Y] - rect->y.computed, 0.0, temp);
     } else {
         if (!rect->rx._set || rect->rx.computed == 0) {
-            rect->ry = CLAMP(s[Geom::Y] - rect->y.computed,
-                             0.0,
-                             MIN(rect->height.computed / 2.0, rect->width.computed / 2.0));
+            rect->ry =
+                CLAMP(s[Geom::Y] - rect->y.computed, 0.0, MIN(rect->height.computed / 2.0, rect->width.computed / 2.0));
         } else {
-            rect->ry = CLAMP(s[Geom::Y] - rect->y.computed,
-                             0.0,
-                             rect->height.computed / 2.0);
+            rect->ry = CLAMP(s[Geom::Y] - rect->y.computed, 0.0, rect->height.computed / 2.0);
         }
     }
 
@@ -368,9 +367,7 @@ RectKnotHolderEntityRY::knot_set(Geom::Point const &p, Geom::Point const &/*orig
     rect->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void
-RectKnotHolderEntityRY::knot_click(unsigned int state)
-{
+void RectKnotHolderEntityRY::knot_click(unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
@@ -384,10 +381,9 @@ RectKnotHolderEntityRY::knot_click(unsigned int state)
     }
 }
 
-#define SGN(x) ((x)>0?1:((x)<0?-1:0))
+#define SGN(x) ((x) > 0 ? 1 : ((x) < 0 ? -1 : 0))
 
-static void sp_rect_clamp_radii(SPRect *rect)
-{
+static void sp_rect_clamp_radii(SPRect* rect) {
     // clamp rounding radii so that they do not exceed width/height
     if (2 * rect->rx.computed > rect->width.computed) {
         rect->rx = 0.5 * rect->width.computed;
@@ -397,77 +393,76 @@ static void sp_rect_clamp_radii(SPRect *rect)
     }
 }
 
-Geom::Point
-RectKnotHolderEntityWH::knot_get() const
-{
+Geom::Point RectKnotHolderEntityWH::knot_get() const {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed + rect->height.computed);
 }
 
-void
-RectKnotHolderEntityWH::set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void RectKnotHolderEntityWH::set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     Geom::Point s = p;
 
-    bool const preserve_ratio = item->preservesAspectRatio();
+    const bool preserve_ratio = item->preservesAspectRatio();
     if (preserve_ratio || (state & INK_CONTROL_MASK)) {
         // original width/height when drag started
-        gdouble const w_orig = (origin[Geom::X] - initialXY.x());
-        gdouble const h_orig = (origin[Geom::Y] - initialXY.y());
+        const gdouble w_orig = (origin[Geom::X] - initialXY.x());
+        const gdouble h_orig = (origin[Geom::Y] - initialXY.y());
 
-        //original ratio
+        // original ratio
         gdouble ratio = (w_orig / h_orig);
 
         // mouse displacement since drag started
         gdouble minx = p[Geom::X] - origin[Geom::X];
         gdouble miny = p[Geom::Y] - origin[Geom::Y];
 
-        Geom::Point p_handle(
-            initialXY.x() + rect->width.computed * (initialXY.x() < p[Geom::X] ? 1 : -1),
-            initialXY.y() + rect->height.computed * (initialXY.y() < p[Geom::Y] ? 1 : -1));
+        Geom::Point p_handle(initialXY.x() + rect->width.computed * (initialXY.x() < p[Geom::X] ? 1 : -1),
+                             initialXY.y() + rect->height.computed * (initialXY.y() < p[Geom::Y] ? 1 : -1));
 
         double oppositeX = initialXY.x();
         double oppositeY = initialXY.y();
         if (fabs(minx) > fabs(miny)) {
             // snap to horizontal or diagonal
-            if (preserve_ratio || (minx != 0 && fabs(miny/minx) > 0.5 * 1/ratio && (SGN(minx) == SGN(miny)))) {
+            if (preserve_ratio || (minx != 0 && fabs(miny / minx) > 0.5 * 1 / ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                s = snap_knot_position_constrained(
+                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
-                //miny = s[Geom::Y] - origin[Geom::Y];
+                // miny = s[Geom::Y] - origin[Geom::Y];
                 oppositeY += h_orig + minx / ratio;
             } else {
                 // closer to the horizontal, change only width, height is h_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)), state);
+                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
+                                                   state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
-                //miny = s[Geom::Y] - origin[Geom::Y];
+                // miny = s[Geom::Y] - origin[Geom::Y];
                 oppositeY += h_orig;
             }
-            oppositeX += + w_orig + minx;
+            oppositeX += +w_orig + minx;
 
         } else {
             // snap to vertical or diagonal
-            if (preserve_ratio || (miny != 0 && fabs(minx/miny) > 0.5 * ratio && (SGN(minx) == SGN(miny)))) {
+            if (preserve_ratio || (miny != 0 && fabs(minx / miny) > 0.5 * ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                s = snap_knot_position_constrained(
+                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 // Dead assignment: Value stored to 'minx' is never read
-                //minx = s[Geom::X] - origin[Geom::X];
+                // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
                 oppositeX += w_orig + miny * ratio;
             } else {
                 // closer to the vertical, change only height, width is w_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)), state);
+                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
+                                                   state);
                 // Dead assignment: Value stored to 'minx' is never read
-                //minx = s[Geom::X] - origin[Geom::X];
+                // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
-                oppositeX += + w_orig;
+                oppositeX += +w_orig;
             }
             oppositeY += h_orig + miny;
         }
@@ -483,8 +478,7 @@ RectKnotHolderEntityWH::set_internal(Geom::Point const &p, Geom::Point const &or
     rect->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void RectKnotHolderEntityWH::set_internal(Geom::Point const &opposite_point)
-{
+void RectKnotHolderEntityWH::set_internal(const Geom::Point& opposite_point) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
@@ -495,120 +489,110 @@ void RectKnotHolderEntityWH::set_internal(Geom::Point const &opposite_point)
     rect->height = geomRect.height();
 }
 
-void RectKnotHolderEntityWH::_mark_initial_point()
-{
+void RectKnotHolderEntityWH::_mark_initial_point() {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     initialXY = Geom::Point(rect->x.computed, rect->y.computed);
 }
 
-void RectKnotHolderEntityWH::knot_grabbed(Geom::Point const &grab_position, unsigned state)
-{
+void RectKnotHolderEntityWH::knot_grabbed(const Geom::Point& grab_position, unsigned state) {
     _mark_initial_point();
 }
 
-void RectKnotHolderEntityWH::knot_click(unsigned state)
-{
+void RectKnotHolderEntityWH::knot_click(unsigned state) {
     _mark_initial_point();
 }
 
-void
-RectKnotHolderEntityWH::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void RectKnotHolderEntityWH::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     set_internal(p, origin, state);
     update_knot();
 }
 
-Geom::Point
-RectKnotHolderEntityXY::knot_get() const
-{
+Geom::Point RectKnotHolderEntityXY::knot_get() const {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed, rect->y.computed);
 }
 
-void RectKnotHolderEntityXY::_mark_initial_point()
-{
+void RectKnotHolderEntityXY::_mark_initial_point() {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
-    initial_opposite_XY = Geom::Point(
-        rect->x.computed + rect->width.computed,
-        rect->y.computed + rect->height.computed);
+    initial_opposite_XY =
+        Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed + rect->height.computed);
 }
 
-void RectKnotHolderEntityXY::knot_grabbed(Geom::Point const &grab_position, unsigned state)
-{
+void RectKnotHolderEntityXY::knot_grabbed(const Geom::Point& grab_position, unsigned state) {
     _mark_initial_point();
 }
 
-void RectKnotHolderEntityXY::knot_click(unsigned state)
-{
+void RectKnotHolderEntityXY::knot_click(unsigned state) {
     _mark_initial_point();
 }
 
-void
-RectKnotHolderEntityXY::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void RectKnotHolderEntityXY::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     Geom::Point s = p;
     gdouble opposite_of_opposite_X, opposite_of_opposite_Y;
-    bool const preserve_ratio = item->preservesAspectRatio();
+    const bool preserve_ratio = item->preservesAspectRatio();
     if (preserve_ratio || (state & INK_CONTROL_MASK)) {
         // original width/height when drag started
         gdouble w_orig = initial_opposite_XY.x() - origin[Geom::X];
         gdouble h_orig = initial_opposite_XY.y() - origin[Geom::Y];
 
-        //original ratio
+        // original ratio
         gdouble ratio = (w_orig / h_orig);
 
         // mouse displacement since drag started
         gdouble minx = p[Geom::X] - origin[Geom::X];
         gdouble miny = p[Geom::Y] - origin[Geom::Y];
 
-        Geom::Point p_handle(
-           rect->x.computed + (rect->x.computed < initial_opposite_XY.x() ? 0 : rect->width.computed),
-           rect->y.computed + (rect->y.computed < initial_opposite_XY.y() ? 0 : rect->height.computed));
+        Geom::Point p_handle(rect->x.computed + (rect->x.computed < initial_opposite_XY.x() ? 0 : rect->width.computed),
+                             rect->y.computed +
+                                 (rect->y.computed < initial_opposite_XY.y() ? 0 : rect->height.computed));
 
         if (fabs(minx) > fabs(miny)) {
             // snap to horizontal or diagonal
-            if (preserve_ratio || (minx != 0 && fabs(miny/minx) > 0.5 * 1/ratio && (SGN(minx) == SGN(miny)))) {
+            if (preserve_ratio || (minx != 0 && fabs(miny / minx) > 0.5 * 1 / ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                s = snap_knot_position_constrained(
+                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
-                //miny = s[Geom::Y] - origin[Geom::Y];
+                // miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_Y = origin[Geom::Y] + minx / ratio;
             } else {
                 // closer to the horizontal, change only width, height is h_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)), state);
+                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
+                                                   state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
-                //miny = s[Geom::Y] - origin[Geom::Y];
+                // miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_Y = origin[Geom::Y];
             }
             opposite_of_opposite_X = s[Geom::X];
         } else {
             // snap to vertical or diagonal
-            if (preserve_ratio || (miny != 0 && fabs(minx/miny) > 0.5 *ratio && (SGN(minx) == SGN(miny)))) {
+            if (preserve_ratio || (miny != 0 && fabs(minx / miny) > 0.5 * ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                s = snap_knot_position_constrained(
+                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 // Dead assignment: Value stored to 'minx' is never read
-                //minx = s[Geom::X] - origin[Geom::X];
+                // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_X = origin[Geom::X] + miny * ratio;
             } else {
                 // closer to the vertical, change only height, width is w_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)), state);
+                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
+                                                   state);
                 // Dead assignment: Value stored to 'minx' is never read
-                //minx = s[Geom::X] - origin[Geom::X];
+                // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_X = origin[Geom::X];
-
             }
             opposite_of_opposite_Y = s[Geom::Y];
         }
@@ -626,9 +610,7 @@ RectKnotHolderEntityXY::knot_set(Geom::Point const &p, Geom::Point const &origin
     rect->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void
-RectKnotHolderEntityXY::set_internal(Geom::Point const &opposite_of_the_opposite_point)
-{
+void RectKnotHolderEntityXY::set_internal(const Geom::Point& opposite_of_the_opposite_point) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
@@ -639,22 +621,18 @@ RectKnotHolderEntityXY::set_internal(Geom::Point const &opposite_of_the_opposite
     rect->height = geomRect.height();
 }
 
-Geom::Point
-RectKnotHolderEntityCenter::knot_get() const
-{
+Geom::Point RectKnotHolderEntityCenter::knot_get() const {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed + (rect->width.computed / 2.), rect->y.computed + (rect->height.computed / 2.));
 }
 
-void
-RectKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void RectKnotHolderEntityCenter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
     rect->x = s[Geom::X] - (rect->width.computed / 2.);
     rect->y = s[Geom::Y] - (rect->height.computed / 2.);
@@ -665,14 +643,13 @@ RectKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*
     rect->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-RectKnotHolder::RectKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
-    RectKnotHolderEntityRX *entity_rx = new RectKnotHolderEntityRX();
-    RectKnotHolderEntityRY *entity_ry = new RectKnotHolderEntityRY();
-    RectKnotHolderEntityWH *entity_wh = new RectKnotHolderEntityWH();
-    RectKnotHolderEntityXY *entity_xy = new RectKnotHolderEntityXY();
-    RectKnotHolderEntityCenter *entity_center = new RectKnotHolderEntityCenter();
+RectKnotHolder::RectKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    RectKnotHolderEntityRX* entity_rx = new RectKnotHolderEntityRX();
+    RectKnotHolderEntityRY* entity_ry = new RectKnotHolderEntityRY();
+    RectKnotHolderEntityWH* entity_wh = new RectKnotHolderEntityWH();
+    RectKnotHolderEntityXY* entity_xy = new RectKnotHolderEntityXY();
+    RectKnotHolderEntityCenter* entity_center = new RectKnotHolderEntityCenter();
 
     entity_rx->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Rect:rx",
                       _("Adjust the <b>horizontal rounding</b> radius; with <b>Ctrl</b> "
@@ -760,30 +737,27 @@ LineKnotHolder::LineKnotHolder(SPDesktop* desktop, SPItem* item)
 class Box3DKnotHolderEntity : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override = 0;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override = 0;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override = 0;
 
-    Geom::Point knot_get_generic(SPItem *item, unsigned int knot_id) const;
-    void knot_set_generic(SPItem *item, unsigned int knot_id, Geom::Point const &p, unsigned int state);
+    Geom::Point knot_get_generic(SPItem* item, unsigned int knot_id) const;
+    void knot_set_generic(SPItem* item, unsigned int knot_id, const Geom::Point& p, unsigned int state);
 };
 
-Geom::Point
-Box3DKnotHolderEntity::knot_get_generic(SPItem *item, unsigned int knot_id) const
-{
+Geom::Point Box3DKnotHolderEntity::knot_get_generic(SPItem* item, unsigned int knot_id) const {
     if (auto box = cast<SPBox3D>(item)) {
         return box->get_corner_screen(knot_id);
     }
     return Geom::Point(); // TODO investigate proper fallback
 }
 
-void
-Box3DKnotHolderEntity::knot_set_generic(SPItem *item, unsigned int knot_id, Geom::Point const &new_pos, unsigned int state)
-{
-    Geom::Point const s = snap_knot_position(new_pos, state);
+void Box3DKnotHolderEntity::knot_set_generic(SPItem* item, unsigned int knot_id, const Geom::Point& new_pos,
+                                             unsigned int state) {
+    const Geom::Point s = snap_knot_position(new_pos, state);
 
     g_assert(item != nullptr);
     auto box = cast<SPBox3D>(item);
     g_assert(box != nullptr);
-    Geom::Affine const i2dt (item->i2dt_affine ());
+    const Geom::Affine i2dt(item->i2dt_affine());
 
     Box3D::Axis movement;
     if ((knot_id < 4) != (state & INK_SHIFT_MASK)) {
@@ -792,7 +766,7 @@ Box3DKnotHolderEntity::knot_set_generic(SPItem *item, unsigned int knot_id, Geom
         movement = Box3D::Z;
     }
 
-    box->set_corner (knot_id, s * i2dt, movement, (state & INK_CONTROL_MASK));
+    box->set_corner(knot_id, s * i2dt, movement, (state & INK_CONTROL_MASK));
     box->set_z_orders();
     box->position_set();
 }
@@ -800,179 +774,143 @@ Box3DKnotHolderEntity::knot_set_generic(SPItem *item, unsigned int knot_id, Geom
 class Box3DKnotHolderEntity0 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity1 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity2 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity3 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity4 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity5 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity6 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntity7 : public Box3DKnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class Box3DKnotHolderEntityCenter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-Geom::Point
-Box3DKnotHolderEntity0::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity0::knot_get() const {
     return knot_get_generic(item, 0);
 }
 
-Geom::Point
-Box3DKnotHolderEntity1::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity1::knot_get() const {
     return knot_get_generic(item, 1);
 }
 
-Geom::Point
-Box3DKnotHolderEntity2::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity2::knot_get() const {
     return knot_get_generic(item, 2);
 }
 
-Geom::Point
-Box3DKnotHolderEntity3::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity3::knot_get() const {
     return knot_get_generic(item, 3);
 }
 
-Geom::Point
-Box3DKnotHolderEntity4::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity4::knot_get() const {
     return knot_get_generic(item, 4);
 }
 
-Geom::Point
-Box3DKnotHolderEntity5::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity5::knot_get() const {
     return knot_get_generic(item, 5);
 }
 
-Geom::Point
-Box3DKnotHolderEntity6::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity6::knot_get() const {
     return knot_get_generic(item, 6);
 }
 
-Geom::Point
-Box3DKnotHolderEntity7::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntity7::knot_get() const {
     return knot_get_generic(item, 7);
 }
 
-Geom::Point
-Box3DKnotHolderEntityCenter::knot_get() const
-{
+Geom::Point Box3DKnotHolderEntityCenter::knot_get() const {
     if (auto box = cast<SPBox3D>(item)) {
         return box->get_center_screen();
     }
     return Geom::Point(); // TODO investigate proper fallback
 }
 
-void
-Box3DKnotHolderEntity0::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity0::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 0, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity1::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity1::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 1, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity2::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity2::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 2, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity3::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity3::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 3, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity4::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity4::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 4, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity5::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity5::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 5, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity6::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity6::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 6, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntity7::knot_set(Geom::Point const &new_pos, Geom::Point const &/*origin*/, unsigned int state)
-{
+void Box3DKnotHolderEntity7::knot_set(const Geom::Point& new_pos, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_generic(item, 7, new_pos, state);
 }
 
-void
-Box3DKnotHolderEntityCenter::knot_set(Geom::Point const &new_pos, Geom::Point const &origin, unsigned int state)
-{
-    Geom::Point const s = snap_knot_position(new_pos, state);
+void Box3DKnotHolderEntityCenter::knot_set(const Geom::Point& new_pos, const Geom::Point& origin, unsigned int state) {
+    const Geom::Point s = snap_knot_position(new_pos, state);
 
     auto box = cast<SPBox3D>(item);
     g_assert(box != nullptr);
-    Geom::Affine const i2dt (item->i2dt_affine ());
+    const Geom::Affine i2dt(item->i2dt_affine());
 
     box->set_center(s * i2dt, origin * i2dt, !(state & INK_SHIFT_MASK) ? Box3D::XY : Box3D::Z,
                     state & INK_CONTROL_MASK);
@@ -981,18 +919,17 @@ Box3DKnotHolderEntityCenter::knot_set(Geom::Point const &new_pos, Geom::Point co
     box->position_set();
 }
 
-Box3DKnotHolder::Box3DKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
-    Box3DKnotHolderEntity0 *entity_corner0 = new Box3DKnotHolderEntity0();
-    Box3DKnotHolderEntity1 *entity_corner1 = new Box3DKnotHolderEntity1();
-    Box3DKnotHolderEntity2 *entity_corner2 = new Box3DKnotHolderEntity2();
-    Box3DKnotHolderEntity3 *entity_corner3 = new Box3DKnotHolderEntity3();
-    Box3DKnotHolderEntity4 *entity_corner4 = new Box3DKnotHolderEntity4();
-    Box3DKnotHolderEntity5 *entity_corner5 = new Box3DKnotHolderEntity5();
-    Box3DKnotHolderEntity6 *entity_corner6 = new Box3DKnotHolderEntity6();
-    Box3DKnotHolderEntity7 *entity_corner7 = new Box3DKnotHolderEntity7();
-    Box3DKnotHolderEntityCenter *entity_center = new Box3DKnotHolderEntityCenter();
+Box3DKnotHolder::Box3DKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    Box3DKnotHolderEntity0* entity_corner0 = new Box3DKnotHolderEntity0();
+    Box3DKnotHolderEntity1* entity_corner1 = new Box3DKnotHolderEntity1();
+    Box3DKnotHolderEntity2* entity_corner2 = new Box3DKnotHolderEntity2();
+    Box3DKnotHolderEntity3* entity_corner3 = new Box3DKnotHolderEntity3();
+    Box3DKnotHolderEntity4* entity_corner4 = new Box3DKnotHolderEntity4();
+    Box3DKnotHolderEntity5* entity_corner5 = new Box3DKnotHolderEntity5();
+    Box3DKnotHolderEntity6* entity_corner6 = new Box3DKnotHolderEntity6();
+    Box3DKnotHolderEntity7* entity_corner7 = new Box3DKnotHolderEntity7();
+    Box3DKnotHolderEntityCenter* entity_center = new Box3DKnotHolderEntityCenter();
 
     entity_corner0->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner0",
                            _("Resize box in X/Y direction; with <b>Shift</b> along the Z axis; "
@@ -1011,20 +948,20 @@ Box3DKnotHolder::Box3DKnotHolder(SPDesktop *desktop, SPItem *item)
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
     entity_corner4->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner4",
-                     _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
-                       "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
+                           _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
+                             "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
     entity_corner5->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner5",
-                     _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
-                       "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
+                           _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
+                             "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
     entity_corner6->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner6",
-                     _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
-                       "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
+                           _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
+                             "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
     entity_corner7->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner7",
-                     _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
-                       "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
+                           _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
+                             "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
     entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Box3D:center",
                           _("Move the box in perspective"));
@@ -1046,31 +983,25 @@ Box3DKnotHolder::Box3DKnotHolder(SPDesktop *desktop, SPItem *item)
 /* SPMarker */
 
 // marker x scale = (marker width)/(view box width)
-double
-getMarkerXScale(SPItem* item){
-
+double getMarkerXScale(SPItem* item) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    return ((sp_marker->viewBox.width() != 0) ? sp_marker->markerWidth.computed/sp_marker->viewBox.width() : 1.0);
+    return ((sp_marker->viewBox.width() != 0) ? sp_marker->markerWidth.computed / sp_marker->viewBox.width() : 1.0);
 }
 
-double
-getMarkerYScale(SPItem* item){
-
+double getMarkerYScale(SPItem* item) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    return ((sp_marker->viewBox.height() != 0) ? sp_marker->markerHeight.computed/sp_marker->viewBox.height() : 1.0);
+    return ((sp_marker->viewBox.height() != 0) ? sp_marker->markerHeight.computed / sp_marker->viewBox.height() : 1.0);
 }
 
 /*
 - edit_rotation is the tangent angle that is used in orient auto mode.
 - edit_rotation is applied in the edit_transform, it needs to be undone and then the orient.computed can be applied.
 */
-Geom::Affine
-getMarkerRotation(SPItem* item, double edit_rotation, int edit_marker_mode, bool reverse = false){
-
+Geom::Affine getMarkerRotation(SPItem* item, double edit_rotation, int edit_marker_mode, bool reverse = false) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
@@ -1079,17 +1010,17 @@ getMarkerRotation(SPItem* item, double edit_rotation, int edit_marker_mode, bool
     if ((sp_marker->orient_mode == MARKER_ORIENT_AUTO_START_REVERSE) && (edit_marker_mode == SP_MARKER_LOC_START)) {
         rot = Geom::Rotate::from_degrees(180.0);
     } else if (sp_marker->orient_mode == MARKER_ORIENT_ANGLE) {
-        rot = reverse? Geom::Rotate::from_degrees(edit_rotation - sp_marker->orient.computed) : Geom::Rotate::from_degrees(sp_marker->orient.computed - edit_rotation);
+        rot = reverse ? Geom::Rotate::from_degrees(edit_rotation - sp_marker->orient.computed)
+                      : Geom::Rotate::from_degrees(sp_marker->orient.computed - edit_rotation);
     }
 
     return rot;
 }
 
 // used to translate the knots when the marker's minimum bounds are less than zero.
-Geom::Rect
-getMarkerBounds(SPItem* item, SPDesktop *desktop){
+Geom::Rect getMarkerBounds(SPItem* item, SPDesktop* desktop) {
     auto sp_marker = cast<SPMarker>(item);
-    SPDocument *doc = desktop->getDocument();
+    SPDocument* doc = desktop->getDocument();
 
     g_assert(sp_marker != nullptr);
     g_assert(doc != nullptr);
@@ -1097,7 +1028,7 @@ getMarkerBounds(SPItem* item, SPDesktop *desktop){
     std::vector<SPObject*> items = sp_marker->childList(false, SPObject::ActionBBox);
     Geom::OptRect r;
 
-    for (auto *i : items) {
+    for (auto* i : items) {
         auto item = cast<SPItem>(i);
         r.unionWith(item->desktopVisualBounds());
     }
@@ -1117,39 +1048,39 @@ public:
     int _edit_marker_mode = -1;
 
     MarkerKnotHolderEntityReference(double edit_rotation, int edit_marker_mode)
-    : _edit_rotation(edit_rotation),
-    _edit_marker_mode(edit_marker_mode)
-    {
-    }
+        : _edit_rotation(edit_rotation)
+        , _edit_marker_mode(edit_marker_mode) {}
 
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-
-Geom::Point
-MarkerKnotHolderEntityReference::knot_get() const
-{
+Geom::Point MarkerKnotHolderEntityReference::knot_get() const {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
     // knot is actually shown at center of marker, not at its reference point
-    return Geom::Point((-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2) * getMarkerXScale(item),
-    (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2) * getMarkerYScale(item))
-    * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+    return Geom::Point((-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X] +
+                        sp_marker->viewBox.width() / 2) *
+                           getMarkerXScale(item),
+                       (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y] +
+                        sp_marker->viewBox.height() / 2) *
+                           getMarkerYScale(item)) *
+           getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 }
 
-void
-MarkerKnotHolderEntityReference::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void MarkerKnotHolderEntityReference::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/,
+                                               unsigned int state) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
     Geom::Point s = -p;
     s = s * getMarkerRotation(item, _edit_rotation, _edit_marker_mode, true);
-    sp_marker->refX = (s[Geom::X]/ getMarkerXScale(item)) + getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2;
-    sp_marker->refY = (s[Geom::Y]/ getMarkerYScale(item)) + getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2;
+    sp_marker->refX = (s[Geom::X] / getMarkerXScale(item)) + getMarkerBounds(item, desktop).min()[Geom::X] +
+                      sp_marker->viewBox.width() / 2;
+    sp_marker->refY = (s[Geom::Y] / getMarkerYScale(item)) + getMarkerBounds(item, desktop).min()[Geom::Y] +
+                      sp_marker->viewBox.height() / 2;
 
     sp_marker->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
@@ -1169,40 +1100,35 @@ public:
     Geom::Point original_center = Geom::Point(0, 0);
 
     MarkerKnotHolderEntityOrient(double edit_rotation, int edit_marker_mode)
-    : _edit_rotation(edit_rotation),
-    _edit_marker_mode(edit_marker_mode)
-    {
-    }
+        : _edit_rotation(edit_rotation)
+        , _edit_marker_mode(edit_marker_mode) {}
 
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 
 protected:
-    void set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state);
-
+    void set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state);
 };
 
-void MarkerKnotHolderEntityOrient::knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) {
+void MarkerKnotHolderEntityOrient::knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) {
     originals_set = false;
 }
 
-Geom::Point
-MarkerKnotHolderEntityOrient::knot_get() const
-{
+Geom::Point MarkerKnotHolderEntityOrient::knot_get() const {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    return Geom::Point(
-    (-sp_marker->refX.computed + sp_marker->viewBox.width() + getMarkerBounds(item, desktop).min()[Geom::X]) * getMarkerXScale(item),
-    (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y]) * getMarkerYScale(item))
-    * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+    return Geom::Point((-sp_marker->refX.computed + sp_marker->viewBox.width() +
+                        getMarkerBounds(item, desktop).min()[Geom::X]) *
+                           getMarkerXScale(item),
+                       (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y]) *
+                           getMarkerYScale(item)) *
+           getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 }
 
-void
-MarkerKnotHolderEntityOrient::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
-    if(!originals_set) {
+void MarkerKnotHolderEntityOrient::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
+    if (!originals_set) {
         auto sp_marker = cast<SPMarker>(item);
         g_assert(sp_marker != nullptr);
 
@@ -1211,24 +1137,30 @@ MarkerKnotHolderEntityOrient::knot_set(Geom::Point const &p, Geom::Point const &
         - calculate and set the default angle for the orient mode
         */
         if (sp_marker->orient_mode != MARKER_ORIENT_ANGLE) {
-            sp_marker->orient = (((sp_marker->orient_mode == MARKER_ORIENT_AUTO_START_REVERSE) && (_edit_marker_mode == SP_MARKER_LOC_START)) ? _edit_rotation + 180.0 : _edit_rotation);
+            sp_marker->orient = (((sp_marker->orient_mode == MARKER_ORIENT_AUTO_START_REVERSE) &&
+                                  (_edit_marker_mode == SP_MARKER_LOC_START))
+                                     ? _edit_rotation + 180.0
+                                     : _edit_rotation);
             sp_marker->orient_mode = MARKER_ORIENT_ANGLE;
             sp_marker->orient_set = true;
         }
 
         /*
         - the original marker center is used to calculate the angle with mouse
-        - the refX/refY will be changing to adjust for the new rotation to give appearance that it is stationary onCanvas while editing.
+        - the refX/refY will be changing to adjust for the new rotation to give appearance that it is stationary
+        onCanvas while editing.
         */
-        original_center = Geom::Point(
-        (-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2) * getMarkerXScale(item),
-        (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2) * getMarkerYScale(item))
-        * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+        original_center = Geom::Point((-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X] +
+                                       sp_marker->viewBox.width() / 2) *
+                                          getMarkerXScale(item),
+                                      (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y] +
+                                       sp_marker->viewBox.height() / 2) *
+                                          getMarkerYScale(item)) *
+                          getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 
-        original_center_angle = atan2(
-        sp_marker->markerHeight.computed - sp_marker->markerHeight.computed/2,
-        sp_marker->markerWidth.computed - sp_marker->markerWidth.computed/2
-        ) * 180.0/M_PI;
+        original_center_angle = atan2(sp_marker->markerHeight.computed - sp_marker->markerHeight.computed / 2,
+                                      sp_marker->markerWidth.computed - sp_marker->markerWidth.computed / 2) *
+                                180.0 / M_PI;
 
         original_radius = L2(original_center);
         originals_set = true;
@@ -1238,25 +1170,27 @@ MarkerKnotHolderEntityOrient::knot_set(Geom::Point const &p, Geom::Point const &
     update_knot();
 }
 
-void
-MarkerKnotHolderEntityOrient::set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void MarkerKnotHolderEntityOrient::set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    // edit_rotation is the tangest angle to the shapes and needs to be taken into account while setting the orient angle
-    double new_angle = atan2(p[Geom::Y] - original_center[Geom::Y], p[Geom::X] - original_center[Geom::X]) * 180.0/M_PI;
+    // edit_rotation is the tangest angle to the shapes and needs to be taken into account while setting the orient
+    // angle
+    double new_angle =
+        atan2(p[Geom::Y] - original_center[Geom::Y], p[Geom::X] - original_center[Geom::X]) * 180.0 / M_PI;
     new_angle = new_angle + _edit_rotation + original_center_angle;
 
-    double axis_angle = -((atan2(original_center) * 180.0/M_PI) + _edit_rotation);
+    double axis_angle = -((atan2(original_center) * 180.0 / M_PI) + _edit_rotation);
 
     sp_marker->orient = new_angle;
     sp_marker->orient_mode = MARKER_ORIENT_ANGLE;
     sp_marker->orient_set = true;
 
     Geom::Point ref = Geom::Point(
-    (-(original_radius * cos(-(axis_angle + sp_marker->orient.computed) * M_PI/180.0))/getMarkerXScale(item)) + getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2,
-    (-(original_radius * sin(-(axis_angle + sp_marker->orient.computed) * M_PI/180.0))/getMarkerYScale(item)) + getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2);
+        (-(original_radius * cos(-(axis_angle + sp_marker->orient.computed) * M_PI / 180.0)) / getMarkerXScale(item)) +
+            getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width() / 2,
+        (-(original_radius * sin(-(axis_angle + sp_marker->orient.computed) * M_PI / 180.0)) / getMarkerYScale(item)) +
+            getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height() / 2);
 
     sp_marker->refX = ref[Geom::X];
     sp_marker->refY = ref[Geom::Y];
@@ -1290,45 +1224,39 @@ public:
     double original_height = 0;
 
     MarkerKnotHolderEntityScale(double edit_rotation, int edit_marker_mode, int x_Sign, int y_Sign)
-    : _edit_rotation(edit_rotation),
-    _edit_marker_mode(edit_marker_mode),
-    _x_Sign(x_Sign),
-    _y_Sign(y_Sign)
-    {
-    }
+        : _edit_rotation(edit_rotation)
+        , _edit_marker_mode(edit_marker_mode)
+        , _x_Sign(x_Sign)
+        , _y_Sign(y_Sign) {}
 
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
     Geom::Point knot_get() const override;
 
 protected:
-    void set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state);
-
+    void set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state);
 };
 
-void
-MarkerKnotHolderEntityScale::knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) {
+void MarkerKnotHolderEntityScale::knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) {
     originals_set = false;
 }
 
-Geom::Point
-MarkerKnotHolderEntityScale::knot_get() const
-{
+Geom::Point MarkerKnotHolderEntityScale::knot_get() const {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    return Geom::Point(
-    (-sp_marker->refX.computed + sp_marker->viewBox.width() + getMarkerBounds(item, desktop).min()[Geom::X]) * getMarkerXScale(item),
-    (-sp_marker->refY.computed + sp_marker->viewBox.height() + getMarkerBounds(item, desktop).min()[Geom::Y]) * getMarkerYScale(item))
-    * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+    return Geom::Point((-sp_marker->refX.computed + sp_marker->viewBox.width() +
+                        getMarkerBounds(item, desktop).min()[Geom::X]) *
+                           getMarkerXScale(item),
+                       (-sp_marker->refY.computed + sp_marker->viewBox.height() +
+                        getMarkerBounds(item, desktop).min()[Geom::Y]) *
+                           getMarkerYScale(item)) *
+           getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 }
 
-void
-MarkerKnotHolderEntityScale::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void MarkerKnotHolderEntityScale::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     // keep track of the original values before the knot/mouse position is being moved
-    if(!originals_set) {
-
+    if (!originals_set) {
         auto sp_marker = cast<SPMarker>(item);
         g_assert(sp_marker != nullptr);
 
@@ -1349,39 +1277,32 @@ MarkerKnotHolderEntityScale::knot_set(Geom::Point const &p, Geom::Point const &o
 }
 
 // scaling takes place around center of marker, not its reference point
-void
-MarkerKnotHolderEntityScale::set_internal(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void MarkerKnotHolderEntityScale::set_internal(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
     Geom::Point adjusted_origin = origin;
     Geom::Point adjusted_p = p;
 
-    if(sp_marker->orient_mode == MARKER_ORIENT_ANGLE) {
+    if (sp_marker->orient_mode == MARKER_ORIENT_ANGLE) {
+        adjusted_origin = adjusted_origin * Geom::Translate(getMarkerBounds(item, desktop).min()) *
+                          Geom::Rotate::from_degrees(_edit_rotation - sp_marker->orient.computed);
 
-        adjusted_origin = adjusted_origin
-        * Geom::Translate(getMarkerBounds(item, desktop).min())
-        * Geom::Rotate::from_degrees(_edit_rotation - sp_marker->orient.computed);
+        adjusted_p = adjusted_p * Geom::Translate(getMarkerBounds(item, desktop).min()) *
+                     Geom::Rotate::from_degrees(_edit_rotation - sp_marker->orient.computed);
 
-        adjusted_p = adjusted_p
-        * Geom::Translate(getMarkerBounds(item, desktop).min())
-        * Geom::Rotate::from_degrees(_edit_rotation - sp_marker->orient.computed);
+    } else if ((sp_marker->orient_mode == MARKER_ORIENT_AUTO_START_REVERSE) &&
+               (_edit_marker_mode == SP_MARKER_LOC_START)) {
+        adjusted_origin =
+            adjusted_origin * Geom::Translate(getMarkerBounds(item, desktop).min()) * Geom::Rotate::from_degrees(180.0);
 
-    } else if ((sp_marker->orient_mode == MARKER_ORIENT_AUTO_START_REVERSE) && (_edit_marker_mode == SP_MARKER_LOC_START)) {
-
-        adjusted_origin = adjusted_origin
-        * Geom::Translate(getMarkerBounds(item, desktop).min())
-        * Geom::Rotate::from_degrees(180.0);
-
-        adjusted_p = adjusted_p
-        * Geom::Translate(getMarkerBounds(item, desktop).min())
-        * Geom::Rotate::from_degrees(180.0);
+        adjusted_p =
+            adjusted_p * Geom::Translate(getMarkerBounds(item, desktop).min()) * Geom::Rotate::from_degrees(180.0);
     }
 
     // x_Sign and y_Sign are (+/- 1) to set the appropriate sign for derived classes
-    double orig_width = _x_Sign*((original_width * original_scaleX)/2);
-    double orig_height = _y_Sign*((original_height * original_scaleY)/2);
+    double orig_width = _x_Sign * ((original_width * original_scaleX) / 2);
+    double orig_height = _y_Sign * ((original_height * original_scaleY) / 2);
 
     // x & y displacement between origin and new mouse displacement
     double dx = adjusted_p[Geom::X] - adjusted_origin[Geom::X];
@@ -1389,17 +1310,19 @@ MarkerKnotHolderEntityScale::set_internal(Geom::Point const &p, Geom::Point cons
     double adjusted_scaleX = 0.0;
     double adjusted_scaleY = 0.0;
 
-    adjusted_scaleX = (dx/orig_width) + 1;
-    adjusted_scaleY = (dy/orig_height) + 1;
+    adjusted_scaleX = (dx / orig_width) + 1;
+    adjusted_scaleY = (dy / orig_height) + 1;
 
     // uniform scaling when ctrl+key is pressed
-    if(state & INK_CONTROL_MASK) {
+    if (state & INK_CONTROL_MASK) {
         adjusted_scaleX = fabs(adjusted_scaleX);
         adjusted_scaleY = fabs(adjusted_scaleY);
 
         // possible areas based on which x/y coord is used to calculate uniform scale
-        double dx_area = (sp_marker->viewBox.width()*adjusted_scaleX) * (sp_marker->viewBox.height()*adjusted_scaleX); // A = W*H
-        double dy_area = (sp_marker->viewBox.width()*adjusted_scaleY) * (sp_marker->viewBox.height()*adjusted_scaleY);
+        double dx_area =
+            (sp_marker->viewBox.width() * adjusted_scaleX) * (sp_marker->viewBox.height() * adjusted_scaleX); // A = W*H
+        double dy_area =
+            (sp_marker->viewBox.width() * adjusted_scaleY) * (sp_marker->viewBox.height() * adjusted_scaleY);
 
         if (dy_area > dx_area) {
             adjusted_scaleX = adjusted_scaleY;
@@ -1413,10 +1336,13 @@ MarkerKnotHolderEntityScale::set_internal(Geom::Point const &p, Geom::Point cons
         sp_marker->markerWidth = sp_marker->viewBox.width() * adjusted_scaleX;
         sp_marker->markerHeight = sp_marker->viewBox.height() * adjusted_scaleY;
 
-        sp_marker->refX = ((original_refX * original_scaleX)/adjusted_scaleX) - ((getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2) * (original_scaleX/adjusted_scaleX  - 1));
-        sp_marker->refY = ((original_refY * original_scaleY)/adjusted_scaleY) - ((getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2) * (original_scaleY/adjusted_scaleY  - 1));
+        sp_marker->refX = ((original_refX * original_scaleX) / adjusted_scaleX) -
+                          ((getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width() / 2) *
+                           (original_scaleX / adjusted_scaleX - 1));
+        sp_marker->refY = ((original_refY * original_scaleY) / adjusted_scaleY) -
+                          ((getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height() / 2) *
+                           (original_scaleY / adjusted_scaleY - 1));
     } else {
-
         adjusted_scaleX = adjusted_scaleX * original_scaleX;
         adjusted_scaleY = adjusted_scaleY * original_scaleY;
 
@@ -1425,12 +1351,16 @@ MarkerKnotHolderEntityScale::set_internal(Geom::Point const &p, Geom::Point cons
             sp_marker->setAttribute("preserveAspectRatio", "none");
         }
 
-        if(adjusted_scaleX > 0.0 && adjusted_scaleY > 0.0) {
+        if (adjusted_scaleX > 0.0 && adjusted_scaleY > 0.0) {
             sp_marker->markerWidth = sp_marker->viewBox.width() * adjusted_scaleX;
             sp_marker->markerHeight = sp_marker->viewBox.height() * adjusted_scaleY;
 
-            sp_marker->refX = ((original_refX * original_scaleX)/adjusted_scaleX) - ((getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width()/2) * (original_scaleX/adjusted_scaleX  - 1));
-            sp_marker->refY = ((original_refY * original_scaleY)/adjusted_scaleY) - ((getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height()/2) * (original_scaleY/adjusted_scaleY  - 1));
+            sp_marker->refX = ((original_refX * original_scaleX) / adjusted_scaleX) -
+                              ((getMarkerBounds(item, desktop).min()[Geom::X] + sp_marker->viewBox.width() / 2) *
+                               (original_scaleX / adjusted_scaleX - 1));
+            sp_marker->refY = ((original_refY * original_scaleY) / adjusted_scaleY) -
+                              ((getMarkerBounds(item, desktop).min()[Geom::Y] + sp_marker->viewBox.height() / 2) *
+                               (original_scaleY / adjusted_scaleY - 1));
         }
     }
 
@@ -1440,73 +1370,70 @@ MarkerKnotHolderEntityScale::set_internal(Geom::Point const &p, Geom::Point cons
 class MarkerKnotHolderEntityScale2 : public MarkerKnotHolderEntityScale {
 public:
     MarkerKnotHolderEntityScale2(double edit_rotation, int edit_marker_mode, int x_Sign, int y_Sign)
-    : MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, x_Sign, y_Sign)
-    {
-    }
+        : MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, x_Sign, y_Sign) {}
 
     Geom::Point knot_get() const override;
 };
 
-Geom::Point
-MarkerKnotHolderEntityScale2::knot_get() const
-{
+Geom::Point MarkerKnotHolderEntityScale2::knot_get() const {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
     // this corresponds to the reference point
-    return Geom::Point((-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X]) * getMarkerXScale(item),
-    (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y]) * getMarkerYScale(item))
-    * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+    return Geom::Point(
+               (-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X]) * getMarkerXScale(item),
+               (-sp_marker->refY.computed + getMarkerBounds(item, desktop).min()[Geom::Y]) * getMarkerYScale(item)) *
+           getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 }
-
 
 class MarkerKnotHolderEntityScale3 : public MarkerKnotHolderEntityScale {
 public:
     MarkerKnotHolderEntityScale3(double edit_rotation, int edit_marker_mode, int x_Sign, int y_Sign)
-    : MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, x_Sign, y_Sign)
-    {
-    }
+        : MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, x_Sign, y_Sign) {}
 
     Geom::Point knot_get() const override;
 };
 
-Geom::Point
-MarkerKnotHolderEntityScale3::knot_get() const
-{
+Geom::Point MarkerKnotHolderEntityScale3::knot_get() const {
     auto sp_marker = cast<SPMarker>(item);
     g_assert(sp_marker != nullptr);
 
-    return Geom::Point(
-    (-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X]) * getMarkerXScale(item),
-    (-sp_marker->refY.computed + sp_marker->viewBox.height() + getMarkerBounds(item, desktop).min()[Geom::Y]) * getMarkerYScale(item))
-    * getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
+    return Geom::Point((-sp_marker->refX.computed + getMarkerBounds(item, desktop).min()[Geom::X]) *
+                           getMarkerXScale(item),
+                       (-sp_marker->refY.computed + sp_marker->viewBox.height() +
+                        getMarkerBounds(item, desktop).min()[Geom::Y]) *
+                           getMarkerYScale(item)) *
+           getMarkerRotation(item, _edit_rotation, _edit_marker_mode);
 }
 
-MarkerKnotHolder::MarkerKnotHolder(SPDesktop *desktop, SPItem *item, double edit_rotation, int edit_marker_mode)
-    : KnotHolder(desktop, item)
-{
-    MarkerKnotHolderEntityReference *entity_reference = new MarkerKnotHolderEntityReference(edit_rotation, edit_marker_mode);
-    MarkerKnotHolderEntityOrient *entity_orient = new MarkerKnotHolderEntityOrient(edit_rotation, edit_marker_mode);
+MarkerKnotHolder::MarkerKnotHolder(SPDesktop* desktop, SPItem* item, double edit_rotation, int edit_marker_mode)
+    : KnotHolder(desktop, item) {
+    MarkerKnotHolderEntityReference* entity_reference =
+        new MarkerKnotHolderEntityReference(edit_rotation, edit_marker_mode);
+    MarkerKnotHolderEntityOrient* entity_orient = new MarkerKnotHolderEntityOrient(edit_rotation, edit_marker_mode);
 
-    MarkerKnotHolderEntityScale *entity_scale = new MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, 1, 1);
-    // these two additional knots have the same scaling functionality but also serve as a fill in for the empty corners of the marker bounding box
-    MarkerKnotHolderEntityScale2 *entity_scale2 = new MarkerKnotHolderEntityScale2(edit_rotation, edit_marker_mode, -1, -1);
-    MarkerKnotHolderEntityScale3 *entity_scale3 = new MarkerKnotHolderEntityScale3(edit_rotation, edit_marker_mode, -1, 1);
+    MarkerKnotHolderEntityScale* entity_scale = new MarkerKnotHolderEntityScale(edit_rotation, edit_marker_mode, 1, 1);
+    // these two additional knots have the same scaling functionality but also serve as a fill in for the empty corners
+    // of the marker bounding box
+    MarkerKnotHolderEntityScale2* entity_scale2 =
+        new MarkerKnotHolderEntityScale2(edit_rotation, edit_marker_mode, -1, -1);
+    MarkerKnotHolderEntityScale3* entity_scale3 =
+        new MarkerKnotHolderEntityScale3(edit_rotation, edit_marker_mode, -1, 1);
 
     entity_reference->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Marker:reference",
-                    _("Drag to adjust the refX/refY position of the marker"));
+                             _("Drag to adjust the refX/refY position of the marker"));
 
     entity_orient->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Marker:orient",
-                    _("Adjust marker orientation through rotation"));
+                          _("Adjust marker orientation through rotation"));
 
     entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
-                    _("Adjust the <b>size</b> of the marker"));
+                         _("Adjust the <b>size</b> of the marker"));
 
     entity_scale2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
-                    _("Adjust the <b>size</b> of the marker"));
+                          _("Adjust the <b>size</b> of the marker"));
 
     entity_scale3->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
-                    _("Adjust the <b>size</b> of the marker"));
+                          _("Adjust the <b>size</b> of the marker"));
 
     entity.push_back(entity_reference);
     entity.push_back(entity_orient);
@@ -1520,13 +1447,13 @@ MarkerKnotHolder::MarkerKnotHolder(SPDesktop *desktop, SPItem *item, double edit
 
 /* SPArc */
 
-class ArcKnotHolderEntityExtremity : public KnotHolderEntity
-{
+class ArcKnotHolderEntityExtremity : public KnotHolderEntity {
 public:
-    ArcKnotHolderEntityExtremity(int is_start_knot) : is_start_knot(is_start_knot) {}
+    ArcKnotHolderEntityExtremity(int is_start_knot)
+        : is_start_knot(is_start_knot) {}
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 
     std::string get_mod_moveinc_label() const { return mod_move_increment->get_label(); }
@@ -1537,31 +1464,33 @@ private:
     double& get_other_extremity() const;
 
     bool is_start_knot;
-    Inkscape::Modifiers::Modifier *mod_move_increment = Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::MOVE_INCREMENT);
-    Inkscape::Modifiers::Modifier *mod_maintain_gap   = Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::ARC_MAINTAIN_GAP);
+    Inkscape::Modifiers::Modifier* mod_move_increment =
+        Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::MOVE_INCREMENT);
+    Inkscape::Modifiers::Modifier* mod_maintain_gap =
+        Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::ARC_MAINTAIN_GAP);
 };
 
 class ArcKnotHolderEntityRX : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
 class ArcKnotHolderEntityRY : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
 class ArcKnotHolderEntityCenter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 /*
@@ -1570,9 +1499,7 @@ public:
  *   0  : on the curves
  *   -1 : outside
  */
-static gint
-sp_genericellipse_side(SPGenericEllipse *ellipse, Geom::Point const &p)
-{
+static gint sp_genericellipse_side(SPGenericEllipse* ellipse, const Geom::Point& p) {
     gdouble dx = (p[Geom::X] - ellipse->cx.computed) / ellipse->rx.computed;
     gdouble dy = (p[Geom::Y] - ellipse->cy.computed) / ellipse->ry.computed;
 
@@ -1585,18 +1512,17 @@ sp_genericellipse_side(SPGenericEllipse *ellipse, Geom::Point const &p)
     return 0;
 }
 
-void
-ArcKnotHolderEntityExtremity::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
-    double snaps = Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+void ArcKnotHolderEntityExtremity::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
+    double snaps =
+        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     auto arc = cast<SPGenericEllipse>(item);
     g_assert(arc != nullptr);
 
     gint side = sp_genericellipse_side(arc, p);
-    if(side != 0) { arc->setArcType( (side == -1) ?
-                                     SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE :
-                                     SP_GENERIC_ELLIPSE_ARC_TYPE_ARC); }
+    if (side != 0) {
+        arc->setArcType((side == -1) ? SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE : SP_GENERIC_ELLIPSE_ARC_TYPE_ARC);
+    }
 
     Geom::Point delta = p - Geom::Point(arc->cx.computed, arc->cy.computed);
     Geom::Scale sc(arc->rx.computed, arc->ry.computed);
@@ -1606,8 +1532,8 @@ ArcKnotHolderEntityExtremity::knot_set(Geom::Point const &p, Geom::Point const &
     get_holded_extremity() -= offset;
 
     if (mod_move_increment->active(state) && snaps) {
-        double snaps_radian = M_PI/snaps;
-        get_holded_extremity() = std::round(get_holded_extremity()/snaps_radian) * snaps_radian;
+        double snaps_radian = M_PI / snaps;
+        get_holded_extremity() = std::round(get_holded_extremity() / snaps_radian) * snaps_radian;
         offset = extremity_initial_position - get_holded_extremity();
     }
     if (mod_maintain_gap->active(state)) {
@@ -1618,36 +1544,28 @@ ArcKnotHolderEntityExtremity::knot_set(Geom::Point const &p, Geom::Point const &
     arc->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-double&
-ArcKnotHolderEntityExtremity::get_holded_extremity() const
-{
+double& ArcKnotHolderEntityExtremity::get_holded_extremity() const {
     auto arc = cast<SPGenericEllipse>(item);
     g_assert(arc != nullptr);
 
     return is_start_knot ? arc->start : arc->end;
 }
 
-double&
-ArcKnotHolderEntityExtremity::get_other_extremity() const
-{
+double& ArcKnotHolderEntityExtremity::get_other_extremity() const {
     auto arc = cast<SPGenericEllipse>(item);
     g_assert(arc != nullptr);
 
     return is_start_knot ? arc->end : arc->start;
 }
 
-Geom::Point
-ArcKnotHolderEntityExtremity::knot_get() const
-{
-    SPGenericEllipse const *ge = cast<SPGenericEllipse>(item);
+Geom::Point ArcKnotHolderEntityExtremity::knot_get() const {
+    const SPGenericEllipse* ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
     return ge->getPointAtAngle(get_holded_extremity());
 }
 
-void
-ArcKnotHolderEntityExtremity::knot_click(unsigned int state)
-{
+void ArcKnotHolderEntityExtremity::knot_click(unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
@@ -1657,36 +1575,29 @@ ArcKnotHolderEntityExtremity::knot_click(unsigned int state)
     }
 }
 
-
-void
-ArcKnotHolderEntityRX::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void ArcKnotHolderEntityRX::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
-    ge->rx = fabs( ge->cx.computed - s[Geom::X] );
+    ge->rx = fabs(ge->cx.computed - s[Geom::X]);
 
-    if ( state & INK_CONTROL_MASK ) {
+    if (state & INK_CONTROL_MASK) {
         ge->ry = ge->rx.computed;
     }
 
     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-Geom::Point
-ArcKnotHolderEntityRX::knot_get() const
-{
-    SPGenericEllipse const *ge = cast<SPGenericEllipse>(item);
+Geom::Point ArcKnotHolderEntityRX::knot_get() const {
+    const SPGenericEllipse* ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
-    return (Geom::Point(ge->cx.computed, ge->cy.computed) -  Geom::Point(ge->rx.computed, 0));
+    return (Geom::Point(ge->cx.computed, ge->cy.computed) - Geom::Point(ge->rx.computed, 0));
 }
 
-void
-ArcKnotHolderEntityRX::knot_click(unsigned int state)
-{
+void ArcKnotHolderEntityRX::knot_click(unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
@@ -1696,35 +1607,29 @@ ArcKnotHolderEntityRX::knot_click(unsigned int state)
     }
 }
 
-void
-ArcKnotHolderEntityRY::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void ArcKnotHolderEntityRY::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
-    ge->ry = fabs( ge->cy.computed - s[Geom::Y] );
+    ge->ry = fabs(ge->cy.computed - s[Geom::Y]);
 
-    if ( state & INK_CONTROL_MASK ) {
+    if (state & INK_CONTROL_MASK) {
         ge->rx = ge->ry.computed;
     }
 
     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-Geom::Point
-ArcKnotHolderEntityRY::knot_get() const
-{
-    SPGenericEllipse const *ge = cast<SPGenericEllipse>(item);
+Geom::Point ArcKnotHolderEntityRY::knot_get() const {
+    const SPGenericEllipse* ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
-    return (Geom::Point(ge->cx.computed, ge->cy.computed) -  Geom::Point(0, ge->ry.computed));
+    return (Geom::Point(ge->cx.computed, ge->cy.computed) - Geom::Point(0, ge->ry.computed));
 }
 
-void
-ArcKnotHolderEntityRY::knot_click(unsigned int state)
-{
+void ArcKnotHolderEntityRY::knot_click(unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
@@ -1734,13 +1639,11 @@ ArcKnotHolderEntityRY::knot_click(unsigned int state)
     }
 }
 
-void
-ArcKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void ArcKnotHolderEntityCenter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
     ge->cx = s[Geom::X];
     ge->cy = s[Geom::Y];
@@ -1748,23 +1651,20 @@ ArcKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*o
     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-Geom::Point
-ArcKnotHolderEntityCenter::knot_get() const
-{
-    SPGenericEllipse const *ge = cast<SPGenericEllipse>(item);
+Geom::Point ArcKnotHolderEntityCenter::knot_get() const {
+    const SPGenericEllipse* ge = cast<SPGenericEllipse>(item);
     g_assert(ge != nullptr);
 
     return Geom::Point(ge->cx.computed, ge->cy.computed);
 }
 
-ArcKnotHolder::ArcKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
-    ArcKnotHolderEntityRX *entity_rx = new ArcKnotHolderEntityRX();
-    ArcKnotHolderEntityRY *entity_ry = new ArcKnotHolderEntityRY();
-    ArcKnotHolderEntityExtremity *entity_start = new ArcKnotHolderEntityExtremity(true);
-    ArcKnotHolderEntityExtremity *entity_end = new ArcKnotHolderEntityExtremity(false);
-    ArcKnotHolderEntityCenter *entity_center = new ArcKnotHolderEntityCenter();
+ArcKnotHolder::ArcKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    ArcKnotHolderEntityRX* entity_rx = new ArcKnotHolderEntityRX();
+    ArcKnotHolderEntityRY* entity_ry = new ArcKnotHolderEntityRY();
+    ArcKnotHolderEntityExtremity* entity_start = new ArcKnotHolderEntityExtremity(true);
+    ArcKnotHolderEntityExtremity* entity_end = new ArcKnotHolderEntityExtremity(false);
+    ArcKnotHolderEntityCenter* entity_center = new ArcKnotHolderEntityCenter();
 
     entity_rx->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Arc:rx",
                       _("Adjust ellipse <b>width</b>, with <b>Ctrl</b> to make circle"));
@@ -1773,16 +1673,24 @@ ArcKnotHolder::ArcKnotHolder(SPDesktop *desktop, SPItem *item)
                       _("Adjust ellipse <b>height</b>, with <b>Ctrl</b> to make circle"));
 
     entity_start->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:start",
-                         _(("Position the <b>start point</b> of the arc or segment; with <b>" + entity_start->get_mod_maintaingap_label() + "</b> to move "
-                           "with <b>end point</b>; with <b>" + entity_start->get_mod_moveinc_label() + "</b> to snap angle; drag <b>inside</b> the "
-                           "ellipse for arc, <b>outside</b> for segment")
-                           .c_str()));
+                         _(("Position the <b>start point</b> of the arc or segment; with <b>" +
+                            entity_start->get_mod_maintaingap_label() +
+                            "</b> to move "
+                            "with <b>end point</b>; with <b>" +
+                            entity_start->get_mod_moveinc_label() +
+                            "</b> to snap angle; drag <b>inside</b> the "
+                            "ellipse for arc, <b>outside</b> for segment")
+                               .c_str()));
 
-    entity_end->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:end",
-                       _(("Position the <b>end point</b> of the arc or segment; with <b>" + entity_end->get_mod_maintaingap_label() + "</b> to move "
-                         "with <b>start point</b>; with <b>" + entity_end->get_mod_moveinc_label() + "</b> to snap angle; drag <b>inside</b> the "
-                         "ellipse for arc, <b>outside</b> for segment")
-                         .c_str()));
+    entity_end->create(
+        desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:end",
+        _(("Position the <b>end point</b> of the arc or segment; with <b>" + entity_end->get_mod_maintaingap_label() +
+           "</b> to move "
+           "with <b>start point</b>; with <b>" +
+           entity_end->get_mod_moveinc_label() +
+           "</b> to snap angle; drag <b>inside</b> the "
+           "ellipse for arc, <b>outside</b> for segment")
+              .c_str()));
 
     entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Arc:center",
                           _("Drag to move the ellipse"));
@@ -1799,55 +1707,53 @@ ArcKnotHolder::ArcKnotHolder(SPDesktop *desktop, SPItem *item)
 
 /* SPStar */
 
-class StarKnotHolderEntityVertex : public KnotHolderEntity
-{
+class StarKnotHolderEntityVertex : public KnotHolderEntity {
 public:
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 
 protected:
     SPStar* get_star();
     Geom::Point knot_get_internal(SPStarPoint starPoint) const;
-    void knot_set_internal(Geom::Point const &p, unsigned int state);
+    void knot_set_internal(const Geom::Point& p, unsigned int state);
     virtual double get_knot_arg() = 0;
-    virtual void update_with_radial_ray_modifier(Geom::Point const &d) = 0;
-    virtual void update_without_modifier(Geom::Point const &d, double arg1, double darg1) = 0;
+    virtual void update_with_radial_ray_modifier(const Geom::Point& d) = 0;
+    virtual void update_without_modifier(const Geom::Point& d, double arg1, double darg1) = 0;
 };
 
 class StarKnotHolderEntity1 : public StarKnotHolderEntityVertex {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 
 protected:
-    void update_with_radial_ray_modifier(Geom::Point const &d) override;
-    void update_without_modifier(Geom::Point const &d, double arg1, double darg1) override;
+    void update_with_radial_ray_modifier(const Geom::Point& d) override;
+    void update_without_modifier(const Geom::Point& d, double arg1, double darg1) override;
     double get_knot_arg() override { return get_star()->arg[0]; }
 };
 
 class StarKnotHolderEntity2 : public StarKnotHolderEntityVertex {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 
 protected:
-    void update_with_radial_ray_modifier(Geom::Point const &d) override;
-    void update_without_modifier(Geom::Point const &d, double arg1, double darg1) override;
+    void update_with_radial_ray_modifier(const Geom::Point& d) override;
+    void update_without_modifier(const Geom::Point& d, double arg1, double darg1) override;
     double get_knot_arg() override { return get_star()->arg[1]; }
 };
 
 class StarKnotHolderEntityCenter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-void StarKnotHolderEntityVertex::knot_set_internal(Geom::Point const &p, unsigned int state)
-{
+void StarKnotHolderEntityVertex::knot_set_internal(const Geom::Point& p, unsigned int state) {
     auto star = get_star();
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
     Geom::Point d = s - star->center;
 
@@ -1858,65 +1764,52 @@ void StarKnotHolderEntityVertex::knot_set_internal(Geom::Point const &p, unsigne
     double denominator = star->arg[0] - star->arg[1];
     denominator = fabs(denominator) < epsilon ? epsilon : denominator;
     if (state & INK_ALT_MASK) {
-        star->randomized = darg1/denominator;
+        star->randomized = darg1 / denominator;
     } else if (state & INK_SHIFT_MASK) {
-        star->rounded = darg1/denominator;
+        star->rounded = darg1 / denominator;
     } else if (state & INK_CONTROL_MASK) {
         update_with_radial_ray_modifier(d);
     } else {
         update_without_modifier(d, arg1, darg1);
     }
     star->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
-
 }
 
-void
-StarKnotHolderEntity1::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void StarKnotHolderEntity1::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     knot_set_internal(p, state);
 }
 
-void
-StarKnotHolderEntity1::update_with_radial_ray_modifier(Geom::Point const &d)
-{
+void StarKnotHolderEntity1::update_with_radial_ray_modifier(const Geom::Point& d) {
     get_star()->r[0] = L2(d);
 }
 
-void StarKnotHolderEntity1::update_without_modifier(Geom::Point const &d, double arg1, double darg1)
-{
+void StarKnotHolderEntity1::update_without_modifier(const Geom::Point& d, double arg1, double darg1) {
     auto star = get_star();
 
-    star->r[0]    = L2(d);
-    star->arg[0]  = arg1;
+    star->r[0] = L2(d);
+    star->arg[0] = arg1;
     star->arg[1] += darg1;
 }
 
-void
-StarKnotHolderEntity2::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void StarKnotHolderEntity2::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     if (!get_star()->flatsided) {
         knot_set_internal(p, state);
     }
 }
 
-void
-StarKnotHolderEntity2::update_with_radial_ray_modifier(Geom::Point const &d)
-{
+void StarKnotHolderEntity2::update_with_radial_ray_modifier(const Geom::Point& d) {
     auto star = get_star();
-    star->r[1]   = L2(d);
+    star->r[1] = L2(d);
     star->arg[1] = star->arg[0] + M_PI / star->sides;
 }
 
-void StarKnotHolderEntity2::update_without_modifier(Geom::Point const &d, double arg1, double darg1)
-{
+void StarKnotHolderEntity2::update_without_modifier(const Geom::Point& d, double arg1, double darg1) {
     auto star = get_star();
-    star->r[1]   = L2(d);
+    star->r[1] = L2(d);
     star->arg[1] = atan2(d);
 }
 
-void
-StarKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void StarKnotHolderEntityCenter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto star = cast<SPStar>(item);
     g_assert(star != nullptr);
 
@@ -1925,51 +1818,39 @@ StarKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*
     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-SPStar*
-StarKnotHolderEntityVertex::get_star()
-{
+SPStar* StarKnotHolderEntityVertex::get_star() {
     auto star = cast<SPStar>(item);
     g_assert(star != nullptr);
     return star;
 }
 
-Geom::Point
-StarKnotHolderEntityVertex::knot_get_internal(SPStarPoint starPoint) const
-{
+Geom::Point StarKnotHolderEntityVertex::knot_get_internal(SPStarPoint starPoint) const {
     g_assert(item != nullptr);
 
-    SPStar const *star = cast<SPStar>(item);
+    const SPStar* star = cast<SPStar>(item);
     g_assert(star != nullptr);
 
     return sp_star_get_xy(star, starPoint, 0);
 }
 
-Geom::Point
-StarKnotHolderEntity1::knot_get() const
-{
+Geom::Point StarKnotHolderEntity1::knot_get() const {
     return knot_get_internal(SP_STAR_POINT_KNOT1);
 }
 
-Geom::Point
-StarKnotHolderEntity2::knot_get() const
-{
+Geom::Point StarKnotHolderEntity2::knot_get() const {
     return knot_get_internal(SP_STAR_POINT_KNOT2);
 }
 
-Geom::Point
-StarKnotHolderEntityCenter::knot_get() const
-{
+Geom::Point StarKnotHolderEntityCenter::knot_get() const {
     g_assert(item != nullptr);
 
-    SPStar const *star = cast<SPStar>(item);
+    const SPStar* star = cast<SPStar>(item);
     g_assert(star != nullptr);
 
     return star->center;
 }
 
-void
-StarKnotHolderEntityVertex::knot_click(unsigned int state)
-{
+void StarKnotHolderEntityVertex::knot_click(unsigned int state) {
     auto star = cast<SPStar>(item);
     g_assert(star != nullptr);
 
@@ -1985,13 +1866,12 @@ StarKnotHolderEntityVertex::knot_click(unsigned int state)
     }
 }
 
-StarKnotHolder::StarKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
+StarKnotHolder::StarKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
     auto star = cast<SPStar>(item);
     g_assert(item != nullptr);
 
-    StarKnotHolderEntity1 *entity1 = new StarKnotHolderEntity1();
+    StarKnotHolderEntity1* entity1 = new StarKnotHolderEntity1();
     entity1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity1",
                     _("Adjust the <b>tip radius</b> of the star or polygon; "
                       "with <b>Shift</b> to round; with <b>Alt</b> to randomize"));
@@ -1999,14 +1879,14 @@ StarKnotHolder::StarKnotHolder(SPDesktop *desktop, SPItem *item)
     entity.push_back(entity1);
 
     if (star->flatsided == false) {
-        StarKnotHolderEntity2 *entity2 = new StarKnotHolderEntity2();
+        StarKnotHolderEntity2* entity2 = new StarKnotHolderEntity2();
         entity2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity2",
                         _("Adjust the <b>base radius</b> of the star; with <b>Ctrl</b> to keep star rays "
                           "radial (no skew); with <b>Shift</b> to round; with <b>Alt</b> to randomize"));
         entity.push_back(entity2);
     }
 
-    StarKnotHolderEntityCenter *entity_center = new StarKnotHolderEntityCenter();
+    StarKnotHolderEntityCenter* entity_center = new StarKnotHolderEntityCenter();
     entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Star:center",
                           _("Drag to move the star"));
     entity.push_back(entity_center);
@@ -2020,25 +1900,24 @@ StarKnotHolder::StarKnotHolder(SPDesktop *desktop, SPItem *item)
 class SpiralKnotHolderEntityInner : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
 class SpiralKnotHolderEntityOuter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
 class SpiralKnotHolderEntityCenter : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
-
 
 /*
  * set attributes via inner (t=t0) knot point:
@@ -2046,43 +1925,39 @@ public:
  *   [shift]   increase/decrease inner and outer arg synchronizely
  *   [control] constrain inner arg to round per PI/4
  */
-void
-SpiralKnotHolderEntityInner::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
-    double snaps = Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+void SpiralKnotHolderEntityInner::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
+    double snaps =
+        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
-    gdouble   dx = p[Geom::X] - spiral->cx;
-    gdouble   dy = p[Geom::Y] - spiral->cy;
+    gdouble dx = p[Geom::X] - spiral->cx;
+    gdouble dy = p[Geom::Y] - spiral->cy;
 
-    gdouble   moved_y = p[Geom::Y] - origin[Geom::Y];
+    gdouble moved_y = p[Geom::Y] - origin[Geom::Y];
 
     if (state & INK_ALT_MASK) {
         // adjust divergence by vertical drag, relative to rad
         if (spiral->rad > 0) {
-            double exp_delta = 0.1*moved_y/(spiral->rad); // arbitrary multiplier to slow it down
+            double exp_delta = 0.1 * moved_y / (spiral->rad); // arbitrary multiplier to slow it down
             spiral->exp += exp_delta;
-            if (spiral->exp < 1e-3)
-                spiral->exp = 1e-3;
+            if (spiral->exp < 1e-3) spiral->exp = 1e-3;
         }
     } else {
         // roll/unroll from inside
-        gdouble   arg_t0;
+        gdouble arg_t0;
         spiral->getPolar(spiral->t0, nullptr, &arg_t0);
 
-        gdouble   arg_tmp = atan2(dy, dx) - arg_t0;
-        gdouble   arg_t0_new = arg_tmp - floor((arg_tmp+M_PI)/(2.0*M_PI))*2.0*M_PI + arg_t0;
-        spiral->t0 = (arg_t0_new - spiral->arg) / (2.0*M_PI*spiral->revo);
+        gdouble arg_tmp = atan2(dy, dx) - arg_t0;
+        gdouble arg_t0_new = arg_tmp - floor((arg_tmp + M_PI) / (2.0 * M_PI)) * 2.0 * M_PI + arg_t0;
+        spiral->t0 = (arg_t0_new - spiral->arg) / (2.0 * M_PI * spiral->revo);
 
         /* round inner arg per PI/snaps, if CTRL is pressed */
-        if ( ( state & INK_CONTROL_MASK )
-             && ( fabs(spiral->revo) > SP_EPSILON_2 )
-             && ( snaps != 0 ) ) {
-            gdouble arg = 2.0*M_PI*spiral->revo*spiral->t0 + spiral->arg;
-            double snaps_radian = M_PI/snaps;
-            spiral->t0 = (std::round(arg/snaps_radian)*snaps_radian - spiral->arg)/(2.0*M_PI*spiral->revo);
+        if ((state & INK_CONTROL_MASK) && (fabs(spiral->revo) > SP_EPSILON_2) && (snaps != 0)) {
+            gdouble arg = 2.0 * M_PI * spiral->revo * spiral->t0 + spiral->arg;
+            double snaps_radian = M_PI / snaps;
+            spiral->t0 = (std::round(arg / snaps_radian) * snaps_radian - spiral->arg) / (2.0 * M_PI * spiral->revo);
         }
 
         spiral->t0 = CLAMP(spiral->t0, 0.0, 0.999);
@@ -2096,24 +1971,24 @@ SpiralKnotHolderEntityInner::knot_set(Geom::Point const &p, Geom::Point const &o
  *   [default] increase/decrease revolution factor
  *   [control] constrain inner arg to round per PI/4
  */
-void SpiralKnotHolderEntityOuter::knot_set(Geom::Point const &p, Geom::Point const & /*origin*/, unsigned int state)
-{
-    auto const snaps = Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
-    auto const spiral = cast<SPSpiral>(item);
+void SpiralKnotHolderEntityOuter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
+    const auto snaps =
+        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+    const auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
-    gdouble  dx = p[Geom::X] - spiral->cx;
-    gdouble  dy = p[Geom::Y] - spiral->cy;
+    gdouble dx = p[Geom::X] - spiral->cx;
+    gdouble dy = p[Geom::Y] - spiral->cy;
 
     if (state & INK_SHIFT_MASK) { // rotate without roll/unroll
-        spiral->arg = atan2(dy, dx) - 2.0*M_PI*spiral->revo;
+        spiral->arg = atan2(dy, dx) - 2.0 * M_PI * spiral->revo;
         if (!(state & INK_ALT_MASK)) {
             // if alt not pressed, change also rad; otherwise it is locked
             spiral->rad = MAX(hypot(dx, dy), 0.001);
         }
-        if ( ( state & INK_CONTROL_MASK ) && snaps ) {
-            double snaps_radian = M_PI/snaps;
-            spiral->arg = std::round(spiral->arg/snaps_radian) * snaps_radian;
+        if ((state & INK_CONTROL_MASK) && snaps) {
+            double snaps_radian = M_PI / snaps;
+            spiral->arg = std::round(spiral->arg / snaps_radian) * snaps_radian;
         }
     } else { // roll/unroll
         // arg of the spiral outer end
@@ -2122,17 +1997,16 @@ void SpiralKnotHolderEntityOuter::knot_set(Geom::Point const &p, Geom::Point con
 
         // its fractional part after the whole turns are subtracted
         static double _2PI = 2.0 * M_PI;
-        double arg_r = arg_1 - std::round(arg_1/_2PI) * _2PI;
+        double arg_r = arg_1 - std::round(arg_1 / _2PI) * _2PI;
 
         // arg of the mouse point relative to spiral center
         double mouse_angle = atan2(dy, dx);
-        if (mouse_angle < 0)
-            mouse_angle += _2PI;
+        if (mouse_angle < 0) mouse_angle += _2PI;
 
         // snap if ctrl
-        if ( ( state & INK_CONTROL_MASK ) && snaps ) {
-            double snaps_radian = M_PI/snaps;
-            mouse_angle = std::round(mouse_angle/snaps_radian) * snaps_radian;
+        if ((state & INK_CONTROL_MASK) && snaps) {
+            double snaps_radian = M_PI / snaps;
+            mouse_angle = std::round(mouse_angle / snaps_radian) * snaps_radian;
         }
 
         // by how much we want to rotate the outer point
@@ -2144,24 +2018,22 @@ void SpiralKnotHolderEntityOuter::knot_set(Geom::Point const &p, Geom::Point con
 
         // calculate the new rad;
         // the value of t corresponding to the angle arg_1 + diff:
-        double t_temp = ((arg_1 + diff) - spiral->arg)/(_2PI*spiral->revo);
+        double t_temp = ((arg_1 + diff) - spiral->arg) / (_2PI * spiral->revo);
         // the rad at that t:
         double rad_new = 0;
-        if (t_temp > spiral->t0)
-            spiral->getPolar(t_temp, &rad_new, nullptr);
+        if (t_temp > spiral->t0) spiral->getPolar(t_temp, &rad_new, nullptr);
 
         // change the revo (converting diff from radians to the number of turns)
-        spiral->revo += diff/(2*M_PI);
-        if (spiral->revo < 1e-3)
-            spiral->revo = 1e-3;
+        spiral->revo += diff / (2 * M_PI);
+        if (spiral->revo < 1e-3) spiral->revo = 1e-3;
 
         // if alt not pressed and the values are sane, change the rad
-        if (!(state & INK_ALT_MASK) && rad_new > 1e-3 && rad_new/spiral->rad < 2) {
+        if (!(state & INK_ALT_MASK) && rad_new > 1e-3 && rad_new / spiral->rad < 2) {
             // adjust t0 too so that the inner point stays unmoved
             double r0;
             spiral->getPolar(spiral->t0, &r0, nullptr);
             spiral->rad = rad_new;
-            spiral->t0 = pow(r0 / spiral->rad, 1.0/spiral->exp);
+            spiral->t0 = pow(r0 / spiral->rad, 1.0 / spiral->exp);
         }
         if (!std::isfinite(spiral->t0)) spiral->t0 = 0.0;
         spiral->t0 = CLAMP(spiral->t0, 0.0, 0.999);
@@ -2170,13 +2042,11 @@ void SpiralKnotHolderEntityOuter::knot_set(Geom::Point const &p, Geom::Point con
     spiral->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void
-SpiralKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void SpiralKnotHolderEntityCenter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
     spiral->cx = s[Geom::X];
     spiral->cy = s[Geom::Y];
@@ -2184,36 +2054,28 @@ SpiralKnotHolderEntityCenter::knot_set(Geom::Point const &p, Geom::Point const &
     spiral->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-Geom::Point
-SpiralKnotHolderEntityInner::knot_get() const
-{
-    SPSpiral const *spiral = cast<SPSpiral>(item);
+Geom::Point SpiralKnotHolderEntityInner::knot_get() const {
+    const SPSpiral* spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
     return spiral->getXY(spiral->t0);
 }
 
-Geom::Point
-SpiralKnotHolderEntityOuter::knot_get() const
-{
-    SPSpiral const *spiral = cast<SPSpiral>(item);
+Geom::Point SpiralKnotHolderEntityOuter::knot_get() const {
+    const SPSpiral* spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
     return spiral->getXY(1.0);
 }
 
-Geom::Point
-SpiralKnotHolderEntityCenter::knot_get() const
-{
-    SPSpiral const *spiral = cast<SPSpiral>(item);
+Geom::Point SpiralKnotHolderEntityCenter::knot_get() const {
+    const SPSpiral* spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
     return Geom::Point(spiral->cx, spiral->cy);
 }
 
-void
-SpiralKnotHolderEntityInner::knot_click(unsigned int state)
-{
+void SpiralKnotHolderEntityInner::knot_click(unsigned int state) {
     auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
@@ -2226,12 +2088,11 @@ SpiralKnotHolderEntityInner::knot_click(unsigned int state)
     }
 }
 
-SpiralKnotHolder::SpiralKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
-    SpiralKnotHolderEntityCenter *entity_center = new SpiralKnotHolderEntityCenter();
-    SpiralKnotHolderEntityInner *entity_inner = new SpiralKnotHolderEntityInner();
-    SpiralKnotHolderEntityOuter *entity_outer = new SpiralKnotHolderEntityOuter();
+SpiralKnotHolder::SpiralKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    SpiralKnotHolderEntityCenter* entity_center = new SpiralKnotHolderEntityCenter();
+    SpiralKnotHolderEntityInner* entity_inner = new SpiralKnotHolderEntityInner();
+    SpiralKnotHolderEntityOuter* entity_outer = new SpiralKnotHolderEntityOuter();
 
     // NOTE: entity_central and entity_inner can overlap.
     //
@@ -2269,17 +2130,15 @@ SpiralKnotHolder::SpiralKnotHolder(SPDesktop *desktop, SPItem *item)
 class OffsetKnotHolderEntity : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-void
-OffsetKnotHolderEntity::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void OffsetKnotHolderEntity::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto offset = cast<SPOffset>(item);
     g_assert(offset != nullptr);
 
-    Geom::Point const p_snapped = snap_knot_position(p, state);
+    const Geom::Point p_snapped = snap_knot_position(p, state);
 
     offset->rad = sp_offset_distance_to_original(offset, p_snapped);
     offset->knot = p_snapped;
@@ -2288,22 +2147,18 @@ OffsetKnotHolderEntity::knot_set(Geom::Point const &p, Geom::Point const &/*orig
     offset->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-
-Geom::Point
-OffsetKnotHolderEntity::knot_get() const
-{
-    SPOffset const *offset = cast<SPOffset>(item);
+Geom::Point OffsetKnotHolderEntity::knot_get() const {
+    const SPOffset* offset = cast<SPOffset>(item);
     g_assert(offset != nullptr);
 
     Geom::Point np;
-    sp_offset_top_point(offset,&np);
+    sp_offset_top_point(offset, &np);
     return np;
 }
 
-OffsetKnotHolder::OffsetKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
-    OffsetKnotHolderEntity *entity_offset = new OffsetKnotHolderEntity();
+OffsetKnotHolder::OffsetKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
+    OffsetKnotHolderEntity* entity_offset = new OffsetKnotHolderEntity();
     entity_offset->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Offset:entity",
                           _("Adjust the <b>offset distance</b>"));
     entity.push_back(entity_offset);
@@ -2316,21 +2171,19 @@ OffsetKnotHolder::OffsetKnotHolder(SPDesktop *desktop, SPItem *item)
 class TextKnotHolderEntityInlineSize : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
     void knot_click(unsigned int state) override;
 };
 
-Geom::Point
-TextKnotHolderEntityInlineSize::knot_get() const
-{
+Geom::Point TextKnotHolderEntityInlineSize::knot_get() const {
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
     SPStyle* style = text->style;
     double inline_size = style->inline_size.computed;
-    unsigned mode      = style->writing_mode.computed;
-    unsigned anchor    = style->text_anchor.computed;
+    unsigned mode = style->writing_mode.computed;
+    unsigned anchor = style->text_anchor.computed;
     unsigned direction = style->direction.computed;
 
     Geom::Point p(text->attributes.firstXY());
@@ -2339,55 +2192,53 @@ TextKnotHolderEntityInlineSize::knot_get() const
         // SVG 2 'inline-size'
 
         // Keep handle at end of text line.
-        if (mode == SP_CSS_WRITING_MODE_LR_TB ||
-            mode == SP_CSS_WRITING_MODE_RL_TB) {
+        if (mode == SP_CSS_WRITING_MODE_LR_TB || mode == SP_CSS_WRITING_MODE_RL_TB) {
             // horizontal
-            if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START  ) ||
-                 (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END) ) {
-                p *= Geom::Translate (inline_size, 0);
-            } else if ( direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                p *= Geom::Translate (inline_size/2.0, 0 );
-            } else if ( direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                p *= Geom::Translate (-inline_size/2.0, 0 );
-            } else if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END  ) ||
-                        (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START) ) {
-                p *= Geom::Translate (-inline_size, 0);
+            if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START) ||
+                (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END)) {
+                p *= Geom::Translate(inline_size, 0);
+            } else if (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
+                p *= Geom::Translate(inline_size / 2.0, 0);
+            } else if (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
+                p *= Geom::Translate(-inline_size / 2.0, 0);
+            } else if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END) ||
+                       (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START)) {
+                p *= Geom::Translate(-inline_size, 0);
             }
         } else {
             // vertical
             if (anchor == SP_CSS_TEXT_ANCHOR_START) {
-                p *= Geom::Translate (0, inline_size);
+                p *= Geom::Translate(0, inline_size);
             } else if (anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                p *= Geom::Translate (0, inline_size/2.0);
+                p *= Geom::Translate(0, inline_size / 2.0);
             } else if (anchor == SP_CSS_TEXT_ANCHOR_END) {
-                p *= Geom::Translate (0, -inline_size);
+                p *= Geom::Translate(0, -inline_size);
             }
         }
     } else {
         // Normal single line text.
         if (Geom::OptRect bbox = text->geometricBounds()) { // Check if this is best.
-            if (mode == SP_CSS_WRITING_MODE_LR_TB ||
-                mode == SP_CSS_WRITING_MODE_RL_TB) {
+            if (mode == SP_CSS_WRITING_MODE_LR_TB || mode == SP_CSS_WRITING_MODE_RL_TB) {
                 // horizontal
-                if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START  ) ||
-                     (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END) ) {
-                    p *= Geom::Translate ((*bbox).width(), 0);
-                } else if ( direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                    p *= Geom::Translate ((*bbox).width()/2, 0);
-                } else if ( direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                    p *= Geom::Translate (-(*bbox).width()/2, 0);
-                } else if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END  ) ||
-                            (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START) ) {
-                    p *= Geom::Translate (-(*bbox).width(), 0);
+                if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START) ||
+                    (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END)) {
+                    p *= Geom::Translate((*bbox).width(), 0);
+                } else if (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
+                    p *= Geom::Translate((*bbox).width() / 2, 0);
+                } else if (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
+                    p *= Geom::Translate(-(*bbox).width() / 2, 0);
+                } else if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END) ||
+                           (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START)) {
+                    p *= Geom::Translate(-(*bbox).width(), 0);
                 }
             } else {
                 // vertical
                 if (anchor == SP_CSS_TEXT_ANCHOR_START) {
-                    p *= Geom::Translate (0, (*bbox).height());
+                    p *= Geom::Translate(0, (*bbox).height());
                 } else if (anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
-                    p *= Geom::Translate (0, (*bbox).height()/2);
+                    p *= Geom::Translate(0, (*bbox).height() / 2);
                 } else if (anchor == SP_CSS_TEXT_ANCHOR_END) {
-                    p *= Geom::Translate (0, -(*bbox).height());
+                    p *= Geom::Translate(0, -(*bbox).height());
                 }
                 if (mode == SP_CSS_WRITING_MODE_TB_LR) {
                     p += Geom::Point((*bbox).width(), 0); // Keep on right side
@@ -2400,32 +2251,29 @@ TextKnotHolderEntityInlineSize::knot_get() const
 }
 
 // Conversion from Inkscape SVG 1.1 to SVG 2 'inline-size'.
-void
-TextKnotHolderEntityInlineSize::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void TextKnotHolderEntityInlineSize::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
     SPStyle* style = text->style;
-    unsigned mode      = style->writing_mode.computed;
-    unsigned anchor    = style->text_anchor.computed;
+    unsigned mode = style->writing_mode.computed;
+    unsigned anchor = style->text_anchor.computed;
     unsigned direction = style->direction.computed;
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
     Geom::Point delta = s - text->attributes.firstXY();
     double size = 0.0;
-    if (mode == SP_CSS_WRITING_MODE_LR_TB ||
-        mode == SP_CSS_WRITING_MODE_RL_TB) {
+    if (mode == SP_CSS_WRITING_MODE_LR_TB || mode == SP_CSS_WRITING_MODE_RL_TB) {
         // horizontal
 
         size = delta[Geom::X];
-        if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START  ) ||
-             (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END) ) {
+        if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_START) ||
+            (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_END)) {
             // Do nothing
-        } else if ( (direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END  ) ||
-                    (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START) ) {
+        } else if ((direction == SP_CSS_DIRECTION_LTR && anchor == SP_CSS_TEXT_ANCHOR_END) ||
+                   (direction == SP_CSS_DIRECTION_RTL && anchor == SP_CSS_TEXT_ANCHOR_START)) {
             size = -size;
-        } else if ( anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
+        } else if (anchor == SP_CSS_TEXT_ANCHOR_MIDDLE) {
             size = 2.0 * abs(size);
         } else {
             std::cerr << "TextKnotHolderEntityInlinSize: Should not be reached!" << std::endl;
@@ -2465,17 +2313,14 @@ TextKnotHolderEntityInlineSize::knot_set(Geom::Point const &p, Geom::Point const
 }
 
 // Conversion from SVG 2 'inline-size' to Inkscape's SVG 1.1.
-void
-TextKnotHolderEntityInlineSize::knot_click(unsigned int state)
-{
+void TextKnotHolderEntityInlineSize::knot_click(unsigned int state) {
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
     if (state & INK_CONTROL_MASK) {
-
         text->style->inline_size.clear();
-        text->remove_svg11_fallback();   // Else 'x' and 'y' will be interpreted as absolute positions.
-        text->newline_to_sodipodi();     // Convert '\n' to tspans with sodipodi:role="line".
+        text->remove_svg11_fallback(); // Else 'x' and 'y' will be interpreted as absolute positions.
+        text->newline_to_sodipodi();   // Convert '\n' to tspans with sodipodi:role="line".
 
         text->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         text->updateRepr();
@@ -2483,28 +2328,24 @@ TextKnotHolderEntityInlineSize::knot_click(unsigned int state)
 }
 
 /* SPTextPath */
-class TextPathKnotHolderEntityOffset final : public KnotHolderEntity
-{
+class TextPathKnotHolderEntityOffset final : public KnotHolderEntity {
 public:
-    enum class Placement {
-        START,
-        MIDDLE = 2
-    };
+    enum class Placement { START, MIDDLE = 2 };
 
-    TextPathKnotHolderEntityOffset(SPDesktop *desktop, SPTextPath *textpath, Placement placement);
+    TextPathKnotHolderEntityOffset(SPDesktop* desktop, SPTextPath* textpath, Placement placement);
 
     Geom::Point knot_get() const override { return _position; }
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void knot_grabbed(Geom::Point const & /*grab_position*/, unsigned /*state*/) override;
-    void knot_ungrabbed(Geom::Point const & /*p*/, Geom::Point const & /*origin*/, guint /*state*/) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void knot_grabbed(const Geom::Point& /*grab_position*/, unsigned /*state*/) override;
+    void knot_ungrabbed(const Geom::Point& /*p*/, const Geom::Point& /*origin*/, guint /*state*/) override;
     void knot_click(unsigned int state) override;
     void set_initial_position();
 
 private:
-    SPDesktop *_desktop = nullptr;
-    SPTextPath *_textpath = nullptr;
-    SPText *_text = nullptr;
-    const Geom::PathVector  *_path_vector = nullptr;
+    SPDesktop* _desktop = nullptr;
+    SPTextPath* _textpath = nullptr;
+    SPText* _text = nullptr;
+    const Geom::PathVector* _path_vector = nullptr;
 
     double _total_path_len = 1.0;
     double _offset_val = 0.0;
@@ -2524,21 +2365,20 @@ private:
     TextPathSide get_desired_textpath_side(Geom::Point p, Geom::Point origin, double t0) const;
     void change_textpath_side(TextPathSide desired_side);
     double compute_knot_placement_offset() const;
-    void adjust_offset_for_curve_bounds(double &offset) const;
+    void adjust_offset_for_curve_bounds(double& offset) const;
     void get_initial_offset_value();
     void set_middle_knot_positional_offset(Geom::Point tangent);
 };
 
-TextPathKnotHolderEntityOffset::TextPathKnotHolderEntityOffset(SPDesktop *desktop, SPTextPath *textpath,
-                                                               Placement const placement)
+TextPathKnotHolderEntityOffset::TextPathKnotHolderEntityOffset(SPDesktop* desktop, SPTextPath* textpath,
+                                                               const Placement placement)
     : _desktop(desktop)
     , _textpath(textpath)
-    , _placement(placement)
-{
-    if (auto const path_item = dynamic_cast<SPShape *>(sp_textpath_get_path_item(textpath))) {
-        _path_modified_connection = path_item->connectModified([this](SPObject *, unsigned int) {
-            for (auto const ent: parent_holder->entity) {
-                if (auto const textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset *>(ent)) {
+    , _placement(placement) {
+    if (const auto path_item = dynamic_cast<SPShape*>(sp_textpath_get_path_item(textpath))) {
+        _path_modified_connection = path_item->connectModified([this](SPObject*, unsigned int) {
+            for (const auto ent : parent_holder->entity) {
+                if (const auto textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset*>(ent)) {
                     // Re-calculate the positions for each of the hidden knot
                     // before marking them visible.
                     textpath_ent->set_initial_position();
@@ -2550,17 +2390,16 @@ TextPathKnotHolderEntityOffset::TextPathKnotHolderEntityOffset(SPDesktop *deskto
 }
 
 // Conversion from Inkscape SVG 1.1 to SVG 2 'start-offset'.
-void TextPathKnotHolderEntityOffset::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void TextPathKnotHolderEntityOffset::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     g_assert(_text != nullptr);
     g_assert(_textpath != nullptr);
     g_assert(_path_vector != nullptr);
 
     // Find the projection of this point on the path.
-    auto const t0 = Geom::nearest_time(p, _pwd2);
+    const auto t0 = Geom::nearest_time(p, _pwd2);
 
     if (_placement == Placement::MIDDLE) {
-        if (auto const desired_side = get_desired_textpath_side(p, origin, t0); _textpath->side != desired_side) {
+        if (const auto desired_side = get_desired_textpath_side(p, origin, t0); _textpath->side != desired_side) {
             change_textpath_side(desired_side);
         }
 
@@ -2571,8 +2410,8 @@ void TextPathKnotHolderEntityOffset::knot_set(Geom::Point const &p, Geom::Point 
 
     // Now, find out the length of the portion from the starting
     // point to this point.
-    auto const tmp_pwd2 = Geom::portion(_pwd2, 0, t0);
-    auto const portion_len = Geom::length(tmp_pwd2);
+    const auto tmp_pwd2 = Geom::portion(_pwd2, 0, t0);
+    const auto portion_len = Geom::length(tmp_pwd2);
 
     // Offset = % length of the path covered until this point /
     // total length of the path.
@@ -2588,14 +2427,14 @@ void TextPathKnotHolderEntityOffset::knot_set(Geom::Point const &p, Geom::Point 
 
     // Set 'startOffset'.
     _textpath->setStartOffset(_offset_val);
-    Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), "textpath:startOffset", RC_("Undo", "Modify textpath startOffset"), "");
+    Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), "textpath:startOffset",
+                                      RC_("Undo", "Modify textpath startOffset"), "");
     _text->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     _text->updateRepr();
 }
 
-void TextPathKnotHolderEntityOffset::knot_grabbed(Geom::Point const & /*grab_position*/, unsigned /*state*/)
-{
-    for (auto const ent : parent_holder->entity) {
+void TextPathKnotHolderEntityOffset::knot_grabbed(const Geom::Point& /*grab_position*/, unsigned /*state*/) {
+    for (const auto ent : parent_holder->entity) {
         // Hide all the knots except the knot being dragged.
         if (ent != this) {
             ent->knot->hide();
@@ -2603,18 +2442,17 @@ void TextPathKnotHolderEntityOffset::knot_grabbed(Geom::Point const & /*grab_pos
     }
 }
 
-void TextPathKnotHolderEntityOffset::knot_ungrabbed(Geom::Point const & /*p*/, Geom::Point const & /*origin*/,
-                                                         guint /*state*/)
-{
+void TextPathKnotHolderEntityOffset::knot_ungrabbed(const Geom::Point& /*p*/, const Geom::Point& /*origin*/,
+                                                    guint /*state*/) {
     if (_placement == Placement::MIDDLE && (_initial_side != _textpath->side)) {
         _initial_side = _textpath->side;
-        auto const icon = _textpath->side ? "text-path-right" : "text-path-left";
+        const auto icon = _textpath->side ? "text-path-right" : "text-path-left";
         Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Change textpath side"), INKSCAPE_ICON(icon));
     }
 
-    for (auto const ent : parent_holder->entity) {
+    for (const auto ent : parent_holder->entity) {
         if (ent != this) {
-            if (auto const textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset *>(ent)) {
+            if (const auto textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset*>(ent)) {
                 // Re-calculate the positions for each of the hidden knots
                 // before marking them visible.
                 textpath_ent->set_initial_position();
@@ -2626,14 +2464,11 @@ void TextPathKnotHolderEntityOffset::knot_ungrabbed(Geom::Point const & /*p*/, G
 }
 
 // Conversion from SVG 2 'inline-offset' to Inkscape's SVG 1.1.
-void TextPathKnotHolderEntityOffset::knot_click(unsigned int state)
-{
+void TextPathKnotHolderEntityOffset::knot_click(unsigned int state) {
     /* QT TODO
-    auto const popover = Gtk::make_managed<Inkscape::UI::Widget::TextpathPopover>(_text, _textpath, _desktop, _offset_val);
-    popover->signal_closed().connect([this] {
-        for (auto const ent : parent_holder->entity) {
-            if (auto const textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset *>(ent)) {
-                textpath_ent->set_initial_position();
+    auto const popover = Gtk::make_managed<Inkscape::UI::Widget::TextpathPopover>(_text, _textpath, _desktop,
+    _offset_val); popover->signal_closed().connect([this] { for (auto const ent : parent_holder->entity) { if (auto
+    const textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset *>(ent)) { textpath_ent->set_initial_position();
                 textpath_ent->update_knot();
             }
         }
@@ -2647,15 +2482,15 @@ void TextPathKnotHolderEntityOffset::knot_click(unsigned int state)
     */
 }
 
-TextPathSide TextPathKnotHolderEntityOffset::get_desired_textpath_side(Geom::Point p, Geom::Point const origin, double const t0) const
-{
-    Geom::Path const &current_path = _path_vector->pathAt(t0);
+TextPathSide TextPathKnotHolderEntityOffset::get_desired_textpath_side(Geom::Point p, const Geom::Point origin,
+                                                                       const double t0) const {
+    const Geom::Path& current_path = _path_vector->pathAt(t0);
 
     if (current_path.closed()) {
         // Winding number based approach to check if the textPath side needs
         // changing. Typically, points with non-zero winding or odd winding
         // are considered inside the path.
-        auto const winding_number = current_path.winding(p);
+        const auto winding_number = current_path.winding(p);
         return (winding_number % 2) ? SP_TEXT_PATH_SIDE_RIGHT : SP_TEXT_PATH_SIDE_LEFT;
     }
 
@@ -2667,28 +2502,26 @@ TextPathSide TextPathKnotHolderEntityOffset::get_desired_textpath_side(Geom::Poi
 
     // Switch the side if the drag line intersects the path odd number of times.
     // For no intersections, switch back to the initial side.
-    auto const intersection_results = temp_path.intersect(current_path);
-    bool const switch_sides = (intersection_results.size() % 2);
-    return (_initial_side) ?
-        (switch_sides ? SP_TEXT_PATH_SIDE_LEFT : SP_TEXT_PATH_SIDE_RIGHT) :
-        (switch_sides ? SP_TEXT_PATH_SIDE_RIGHT : SP_TEXT_PATH_SIDE_LEFT);
+    const auto intersection_results = temp_path.intersect(current_path);
+    const bool switch_sides = (intersection_results.size() % 2);
+    return (_initial_side) ? (switch_sides ? SP_TEXT_PATH_SIDE_LEFT : SP_TEXT_PATH_SIDE_RIGHT)
+                           : (switch_sides ? SP_TEXT_PATH_SIDE_RIGHT : SP_TEXT_PATH_SIDE_LEFT);
 }
 
-void TextPathKnotHolderEntityOffset::change_textpath_side(TextPathSide const desired_side)
-{
+void TextPathKnotHolderEntityOffset::change_textpath_side(const TextPathSide desired_side) {
     _textpath->setSide(desired_side);
 
     // Changing sides will cause the text to move to a different position on the path
     // if the start offset is not adjusted accordingly.
-    double const text_len_offset = _text_len * 100.0 / _total_path_len;
+    const double text_len_offset = _text_len * 100.0 / _total_path_len;
     _offset_val += (_text->resolve_flip_offset_multiplier() * text_len_offset);
     _offset_val = 100 - _offset_val;
 
     _textpath->setStartOffset(_offset_val);
 
     // Move the middle handle at a certain distance normal to the direction of the path.
-    auto const style = _text->style;
-    auto const font_size = style->font_size.computed;
+    const auto style = _text->style;
+    const auto font_size = style->font_size.computed;
     _direction *= -1.0;
     _position = _initial_position + font_size * _direction;
     knot->angle = Geom::atan2(_direction);
@@ -2697,20 +2530,18 @@ void TextPathKnotHolderEntityOffset::change_textpath_side(TextPathSide const des
     _text->updateRepr();
 }
 
-double TextPathKnotHolderEntityOffset::compute_knot_placement_offset() const
-{
+double TextPathKnotHolderEntityOffset::compute_knot_placement_offset() const {
     double offset = 0;
 
     if (_placement == Placement::MIDDLE) {
-        auto const multiplier = 0.5 + _text->resolve_alignment_offset_multiplier();
+        const auto multiplier = 0.5 + _text->resolve_alignment_offset_multiplier();
         offset += (multiplier * _text_len);
     }
 
     return offset;
 }
 
-void TextPathKnotHolderEntityOffset::adjust_offset_for_curve_bounds(double &offset) const
-{
+void TextPathKnotHolderEntityOffset::adjust_offset_for_curve_bounds(double& offset) const {
     if (offset >= _total_path_len) {
         if (is_closed(*_path_vector)) {
             offset = std::fmod(offset, _total_path_len);
@@ -2723,8 +2554,7 @@ void TextPathKnotHolderEntityOffset::adjust_offset_for_curve_bounds(double &offs
     }
 }
 
-void TextPathKnotHolderEntityOffset::get_initial_offset_value()
-{
+void TextPathKnotHolderEntityOffset::get_initial_offset_value() {
     if (_textpath->startOffset._set) {
         _offset_val = _textpath->startOffset.value;
 
@@ -2742,32 +2572,30 @@ void TextPathKnotHolderEntityOffset::get_initial_offset_value()
     }
 }
 
-void TextPathKnotHolderEntityOffset::set_middle_knot_positional_offset(Geom::Point const tangent)
-{
+void TextPathKnotHolderEntityOffset::set_middle_knot_positional_offset(const Geom::Point tangent) {
     _initial_position = _position;
     _direction = -Geom::unit_vector(Geom::rot90(tangent));
-    auto const angle = Geom::atan2(-tangent) + M_PI / 2;
-    auto const style = _text->style;
-    auto const font_size = style->font_size.computed / _text->i2dt_affine().descrim();
+    const auto angle = Geom::atan2(-tangent) + M_PI / 2;
+    const auto style = _text->style;
+    const auto font_size = style->font_size.computed / _text->i2dt_affine().descrim();
     _position += font_size * _direction;
     knot->angle = angle;
     knot->updateCtrl();
 }
 
-void TextPathKnotHolderEntityOffset::set_initial_position()
-{
+void TextPathKnotHolderEntityOffset::set_initial_position() {
     // Calculate the position of the knot by querying the
     // startOffset until the knot is moved.
     _text = cast<SPText>(item);
     g_assert(_text != nullptr);
 
     if (!_textpath->originalPath) {
-        if (auto const doc = _desktop->getDocument()) {
+        if (const auto doc = _desktop->getDocument()) {
             doc->ensureUpToDate();
         }
     }
 
-    if (auto const path_item = dynamic_cast<SPShape *>(sp_textpath_get_path_item(_textpath))) {
+    if (const auto path_item = dynamic_cast<SPShape*>(sp_textpath_get_path_item(_textpath))) {
         if ((_path_vector = path_item->curve())) {
             _pwd2 = Geom::paths_to_pw(*_path_vector);
             _total_path_len = Geom::length(_pwd2);
@@ -2781,7 +2609,7 @@ void TextPathKnotHolderEntityOffset::set_initial_position()
             _initial_side = _textpath->side;
 
             // Set the position to the starting point of the path
-            auto const last_path = _path_vector->back();
+            const auto last_path = _path_vector->back();
             _position = last_path.finalPoint();
 
             get_initial_offset_value();
@@ -2794,7 +2622,7 @@ void TextPathKnotHolderEntityOffset::set_initial_position()
             adjust_offset_for_curve_bounds(offset);
 
             int unused = 0;
-            Path::cut_position *point = _textpath->originalPath->CurvilignToPosition(1, &offset, unused);
+            Path::cut_position* point = _textpath->originalPath->CurvilignToPosition(1, &offset, unused);
 
             if (point && point[0].piece >= 0) {
                 Geom::Point tangent;
@@ -2818,16 +2646,14 @@ void TextPathKnotHolderEntityOffset::set_initial_position()
 class TextKnotHolderEntityShapePadding : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-Geom::Point
-TextKnotHolderEntityShapePadding::knot_get() const
-{
+Geom::Point TextKnotHolderEntityShapePadding::knot_get() const {
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
-    Geom::Point corner {Geom::infinity(), Geom::infinity()};
+    Geom::Point corner{Geom::infinity(), Geom::infinity()};
 
     if (!text->has_shape_inside()) {
         return corner;
@@ -2850,9 +2676,8 @@ TextKnotHolderEntityShapePadding::knot_get() const
     return corner;
 }
 
-void
-TextKnotHolderEntityShapePadding::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void TextKnotHolderEntityShapePadding::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/,
+                                                unsigned int state) {
     // Text in a shape: rectangle
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
@@ -2863,7 +2688,7 @@ TextKnotHolderEntityShapePadding::knot_set(Geom::Point const &p, Geom::Point con
     if (auto shape = text->get_first_shape_dependency()) {
         if (Geom::OptRect optbounds = shape->geometricBounds()) {
             auto bounds = *optbounds;
-            Geom::Point const point_a = snap_knot_position(p, state);
+            const Geom::Point point_a = snap_knot_position(p, state);
             Geom::Point point_b = point_a * shape->transform.inverse();
 
             double padding = 0.0;
@@ -2884,22 +2709,19 @@ TextKnotHolderEntityShapePadding::knot_set(Geom::Point const &p, Geom::Point con
     }
 }
 
-
 /**
  * Shape margin editor knot positioned top right corner of each object
  */
 class TextKnotHolderEntityShapeMargin : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
-    void set_shape(SPShape *shape) { linked_shape = shape; }
-    SPShape *linked_shape;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
+    void set_shape(SPShape* shape) { linked_shape = shape; }
+    SPShape* linked_shape;
 };
 
-Geom::Point
-TextKnotHolderEntityShapeMargin::knot_get() const
-{
+Geom::Point TextKnotHolderEntityShapeMargin::knot_get() const {
     Geom::Point corner;
     if (linked_shape == nullptr) return corner;
 
@@ -2915,14 +2737,13 @@ TextKnotHolderEntityShapeMargin::knot_get() const
     return corner;
 }
 
-void
-TextKnotHolderEntityShapeMargin::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void TextKnotHolderEntityShapeMargin::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/,
+                                               unsigned int state) {
     g_assert(linked_shape != nullptr);
 
     Geom::OptRect bounds = linked_shape->geometricBounds();
     if (bounds) {
-        Geom::Point const point_a = snap_knot_position(p, state);
+        const Geom::Point point_a = snap_knot_position(p, state);
         Geom::Point point_b = point_a * linked_shape->transform.inverse();
         auto margin = -((*bounds).corner(1)[Geom::X] - point_b[Geom::X]);
 
@@ -2938,24 +2759,19 @@ TextKnotHolderEntityShapeMargin::knot_set(Geom::Point const &p, Geom::Point cons
     }
 }
 
-
-
-
 class TextKnotHolderEntityShapeInside : public KnotHolderEntity {
 public:
     Geom::Point knot_get() const override;
-    void knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state) override {};
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin, guint state) override {};
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-Geom::Point
-TextKnotHolderEntityShapeInside::knot_get() const
-{
+Geom::Point TextKnotHolderEntityShapeInside::knot_get() const {
     // SVG 2 'shape-inside'. We only get here if there is a rectangle shape.
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
-    Geom::Point p {Geom::infinity(), Geom::infinity()};
+    Geom::Point p{Geom::infinity(), Geom::infinity()};
     if (text->has_shape_inside()) {
         Geom::OptRect frame = text->get_frame();
         if (frame) {
@@ -2967,22 +2783,22 @@ TextKnotHolderEntityShapeInside::knot_get() const
     return p;
 }
 
-void
-TextKnotHolderEntityShapeInside::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, unsigned int state)
-{
+void TextKnotHolderEntityShapeInside::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/,
+                                               unsigned int state) {
     // Text in a shape: rectangle
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
-    Geom::Point const s = snap_knot_position(p, state);
+    const Geom::Point s = snap_knot_position(p, state);
 
     Inkscape::XML::Node* rectangle = text->get_first_rectangle();
     if (!rectangle) {
         return;
     }
-    double x = rectangle->getAttributeDouble("x", 0.0);;
+    double x = rectangle->getAttributeDouble("x", 0.0);
+    ;
     double y = rectangle->getAttributeDouble("y", 0.0);
-    double width  = s[Geom::X] - x;
+    double width = s[Geom::X] - x;
     double height = s[Geom::Y] - y;
     rectangle->setAttributeSvgDouble("width", width);
     rectangle->setAttributeSvgDouble("height", height);
@@ -2990,9 +2806,8 @@ TextKnotHolderEntityShapeInside::knot_set(Geom::Point const &p, Geom::Point cons
     text->updateRepr();
 }
 
-TextKnotHolder::TextKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
+TextKnotHolder::TextKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
     auto text = cast<SPText>(item);
     g_assert(text != nullptr);
 
@@ -3013,14 +2828,13 @@ TextKnotHolder::TextKnotHolder(SPDesktop *desktop, SPItem *item)
             entity.push_back(entity_shapepadding);
         }
 
-
         // Add knots for shape subtraction margins
         if (text->style->shape_subtract.set) {
-            for (auto *href : text->style->shape_subtract.hrefs) {
+            for (auto* href : text->style->shape_subtract.hrefs) {
                 if (auto shape = href->getObject()) {
                     auto entity_shapemargin = new TextKnotHolderEntityShapeMargin();
-                    entity_shapemargin->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Text:shapemargin",
-                                                _("Adjust the shape's <b>text margin</b>."));
+                    entity_shapemargin->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER,
+                                               "Text:shapemargin", _("Adjust the shape's <b>text margin</b>."));
                     entity_shapemargin->set_shape(shape);
                     entity_shapemargin->update_knot();
                     entity.push_back(entity_shapemargin);
@@ -3030,7 +2844,7 @@ TextKnotHolder::TextKnotHolder(SPDesktop *desktop, SPItem *item)
 
     } else {
         // 'inline-size' or normal text
-        TextKnotHolderEntityInlineSize *entity_inlinesize = new TextKnotHolderEntityInlineSize();
+        TextKnotHolderEntityInlineSize* entity_inlinesize = new TextKnotHolderEntityInlineSize();
 
         entity_inlinesize->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Text:inlinesize",
                                   _("Adjust the <b>inline size</b> (line length) of the text."));
@@ -3041,13 +2855,12 @@ TextKnotHolder::TextKnotHolder(SPDesktop *desktop, SPItem *item)
     add_hatch_knotholder();
 }
 
-TextPathKnotHolder::TextPathKnotHolder(SPDesktop *desktop, SPText *text)
-    : KnotHolder(desktop, text)
-{
+TextPathKnotHolder::TextPathKnotHolder(SPDesktop* desktop, SPText* text)
+    : KnotHolder(desktop, text) {
     g_assert(text != nullptr);
 
     // Find the first child that can be successfully cast to SPTextPath
-    SPTextPath *textpath = nullptr;
+    SPTextPath* textpath = nullptr;
     for (auto& child : text->childList(false)) {
         if (auto* const tp = dynamic_cast<SPTextPath*>(child)) {
             textpath = tp;
@@ -3056,14 +2869,14 @@ TextPathKnotHolder::TextPathKnotHolder(SPDesktop *desktop, SPText *text)
     }
 
     auto tip = _("<b>Drag</b> to adjust the <b>start offset</b>. <b>Click</b> to open on-canvas textPath controls.");
-    auto const entity_start_offset =
+    const auto entity_start_offset =
         new TextPathKnotHolderEntityOffset(desktop, textpath, TextPathKnotHolderEntityOffset::Placement::START);
     entity_start_offset->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MOVE, "TextPath:startOffset", tip);
     entity_start_offset->set_initial_position();
     entity.push_back(entity_start_offset);
 
     tip = _("<b>Drag</b> to adjust the <b>textpath side</b>. <b>Click</b> to open on-canvas textPath controls.");
-    auto const entity_side_knot =
+    const auto entity_side_knot =
         new TextPathKnotHolderEntityOffset(desktop, textpath, TextPathKnotHolderEntityOffset::Placement::MIDDLE);
     entity_side_knot->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_POINTER, "TextPath:startOffset", tip);
     entity_side_knot->set_initial_position();
@@ -3076,30 +2889,25 @@ TextPathKnotHolder::TextPathKnotHolder(SPDesktop *desktop, SPText *text)
 class FlowtextKnotHolderEntity : public RectKnotHolderEntityWH {
 public:
     Geom::Point knot_get() const override;
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state) override;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) override;
 };
 
-Geom::Point
-FlowtextKnotHolderEntity::knot_get() const
-{
-    SPRect const *rect = cast<SPRect>(item);
+Geom::Point FlowtextKnotHolderEntity::knot_get() const {
+    const SPRect* rect = cast<SPRect>(item);
     g_assert(rect != nullptr);
 
     return Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed + rect->height.computed);
 }
 
-void
-FlowtextKnotHolderEntity::knot_set(Geom::Point const &p, Geom::Point const &origin, unsigned int state)
-{
+void FlowtextKnotHolderEntity::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     set_internal(p, origin, state);
 }
 
-FlowtextKnotHolder::FlowtextKnotHolder(SPDesktop *desktop, SPItem *item)
-    : KnotHolder(desktop, item)
-{
+FlowtextKnotHolder::FlowtextKnotHolder(SPDesktop* desktop, SPItem* item)
+    : KnotHolder(desktop, item) {
     g_assert(item != nullptr);
 
-    FlowtextKnotHolderEntity *entity_flowtext = new FlowtextKnotHolderEntity();
+    FlowtextKnotHolderEntity* entity_flowtext = new FlowtextKnotHolderEntity();
     entity_flowtext->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "FlowText:entity",
                             _("Drag to resize the <b>flowed text frame</b>"));
     entity.push_back(entity_flowtext);

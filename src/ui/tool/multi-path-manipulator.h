@@ -15,9 +15,9 @@
 #include <2geom/affine.h>
 
 #include "commit-events.h"
-#include "node-types.h"
 #include "manipulator.h"
 #include "modifier-tracker.h"
+#include "node-types.h"
 #include "shape-record.h"
 #include "util-string/context-string.h"
 
@@ -37,17 +37,16 @@ struct PathSharedData;
 /**
  * Manipulator that manages multiple path manipulators active at the same time.
  */
-class MultiPathManipulator : public PointManipulator
-{
+class MultiPathManipulator : public PointManipulator {
 public:
-    MultiPathManipulator(PathSharedData &data);
+    MultiPathManipulator(PathSharedData& data);
     ~MultiPathManipulator() override;
 
-    bool event(Inkscape::UI::Tools::ToolBase *tool, CanvasEvent const &event) override;
+    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
 
     bool empty() const { return _mmap.empty(); }
     size_t size() const { return _mmap.size(); }
-    void setItems(std::set<ShapeRecord> const &);
+    void setItems(const std::set<ShapeRecord>&);
     void clear() { _mmap.clear(); }
     void cleanup();
 
@@ -65,7 +64,7 @@ public:
     void insertNode(Geom::Point pt);
     void alertLPE();
     void duplicateNodes();
-    void copySelectedPath(Geom::PathBuilder *builder);
+    void copySelectedPath(Geom::PathBuilder* builder);
     void joinNodes();
     void breakNodes();
     void deleteNodes();
@@ -75,8 +74,8 @@ public:
     void alignNodes(Geom::Dim2 d, AlignTargetNode target = AlignTargetNode::MID_NODE);
     void distributeNodes(Geom::Dim2 d);
     void reverseSubpaths();
-    void move(Geom::Point const &delta);
-    void scale(Geom::Point const &center, Geom::Point const &scale);
+    void move(const Geom::Point& delta);
+    void scale(const Geom::Point& center, const Geom::Point& scale);
     void roundNodes();
 
     void showOutline(bool show);
@@ -89,7 +88,7 @@ public:
     void updatePaths();
 
     /// Emitted whenever the coordinates shown in the status bar need updating.
-    sigc::signal<void ()> signal_coords_changed;
+    sigc::signal<void()> signal_coords_changed;
 
 private:
     using MapPair = std::pair<ShapeRecord, std::shared_ptr<PathManipulator>>;
@@ -100,25 +99,25 @@ private:
         // With WriteXML(), a path may be removed during the loop. Thus, we operate
         // on a copy of the map (relying on i->second being a std::shared_ptr).
         auto temp(_mmap);
-        for (auto & i : temp) {
+        for (auto& i : temp) {
             ((i.second.get())->*method)();
         }
     }
     template <typename R, typename A>
     void invokeForAll(R (PathManipulator::*method)(A), A a) {
-        for (auto & i : _mmap) {
+        for (auto& i : _mmap) {
             ((i.second.get())->*method)(a);
         }
     }
     template <typename R, typename A>
-    void invokeForAll(R (PathManipulator::*method)(A const &), A const &a) {
-        for (auto & i : _mmap) {
+    void invokeForAll(R (PathManipulator::*method)(const A&), const A& a) {
+        for (auto& i : _mmap) {
             ((i.second.get())->*method)(a);
         }
     }
     template <typename R, typename A, typename B>
-    void invokeForAll(R (PathManipulator::*method)(A,B), A a, B b) {
-        for (auto & i : _mmap) {
+    void invokeForAll(R (PathManipulator::*method)(A, B), A a, B b) {
+        for (auto& i : _mmap) {
             ((i.second.get())->*method)(a, b);
         }
     }
@@ -126,12 +125,12 @@ private:
     void _commit(CommitEvent cps);
     void _done(Inkscape::Util::Internal::ContextString reason, bool alert_LPE = true);
     void _doneWithCleanup(Inkscape::Util::Internal::ContextString reason, bool alert_LPE = false);
-    Colors::Color _getOutlineColor(ShapeRole role, SPObject *object);
+    Colors::Color _getOutlineColor(ShapeRole role, SPObject* object);
 
     MapType _mmap;
 
 public:
-    PathSharedData const &_path_data;
+    const PathSharedData& _path_data;
 
 private:
     ModifierTracker _tracker;

@@ -15,39 +15,39 @@
 #include "ui/modifiers.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class FloodTool : public ToolBase
-{
+class FloodTool : public ToolBase {
 public:
-    FloodTool(SPDesktop *desktop);
+    FloodTool(SPDesktop* desktop);
     ~FloodTool() override;
 
-    SPItem *item = nullptr;
+    SPItem* item = nullptr;
 
-	sigc::connection sel_changed_connection;
+    sigc::connection sel_changed_connection;
 
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem *item, CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
     static void set_channels(int channels);
 
-    static std::vector<char const *> const channel_list;
-    static std::vector<char const *> const gap_list;
+    static const std::vector<const char*> channel_list;
+    static const std::vector<const char*> gap_list;
 
 private:
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
     void finishItem();
 
-    Modifiers::Modifier *mod_flood_item;
-    Modifiers::Modifier *mod_flood_touch_fill;
-    Modifiers::Modifier *mod_select_add_to;
+    Modifiers::Modifier* mod_flood_item;
+    Modifiers::Modifier* mod_flood_touch_fill;
+    Modifiers::Modifier* mod_select_add_to;
 };
 
-enum PaintBucketChannels
-{
+enum PaintBucketChannels {
     FLOOD_CHANNELS_RGB,
     FLOOD_CHANNELS_R,
     FLOOD_CHANNELS_G,

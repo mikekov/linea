@@ -78,9 +78,9 @@ private:
     QWidget* handleWidget(Qt::Edge edge);
     static QCursor cursorForEdges(Qt::Edges edges);
 
-    QWidget* _handles[4] = {};       ///< one handle strip per edge, lazily created
-    Qt::Edges _resizableEdges;       ///< enabled edges (empty = resizing off)
-    Qt::Edges _dragEdges;            ///< edges being dragged (may be a corner pair)
+    QWidget* _handles[4] = {}; ///< one handle strip per edge, lazily created
+    Qt::Edges _resizableEdges; ///< enabled edges (empty = resizing off)
+    Qt::Edges _dragEdges;      ///< edges being dragged (may be a corner pair)
     bool _resizing = false;
     bool _edgeHighlight = false;
     QPoint _dragStartPos;

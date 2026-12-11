@@ -25,6 +25,6 @@ enum class EditOperation {
     Rename
 };
 
-} // namespace
+} // namespace Inkscape::UI
 
-#endif //EDIT_OPERATION_H
+#endif // EDIT_OPERATION_H

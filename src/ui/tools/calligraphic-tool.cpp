@@ -25,47 +25,40 @@
 #include "ui/tools/calligraphic-tool.h"
 
 #include <random>
-
 #include <glibmm/i18n.h>
-
 #include <2geom/bezier-utils.h>
 #include <2geom/circle.h>
 
 #include "context-fns.h"
 #include "desktop-events.h"
 #include "desktop-style.h"
-#include "document-undo.h"
-#include "document.h"
-#include "message-context.h"
-#include "selection.h"
 #include "display/control/canvas-item-bpath.h"
 #include "display/control/canvas-item-drawing.h" // ctx
 #include "display/drawing.h"
-
+#include "document-undo.h"
+#include "document.h"
+#include "message-context.h"
 #include "object/sp-shape.h"
 #include "object/sp-text.h"
-
 #include "path/path-util.h"
-
+#include "selection.h"
 #include "svg/svg.h"
-
 #include "ui/icon-names.h"
 #include "ui/tools/freehand-base.h"
 #include "ui/widget/events/canvas-event.h"
-
 #include "util/units.h"
 
 using Inkscape::DocumentUndo;
 using Inkscape::Util::Quantity;
 using Inkscape::Util::Unit;
 
-static constexpr double DDC_MIN_PRESSURE     = 0.0;
-static constexpr double DDC_MAX_PRESSURE     = 1.0;
+static constexpr double DDC_MIN_PRESSURE = 0.0;
+static constexpr double DDC_MAX_PRESSURE = 1.0;
 static constexpr double DDC_DEFAULT_PRESSURE = 1.0;
 
-static constexpr double DDC_MIN_TILT     = -1.0;
-static constexpr double DDC_MAX_TILT     =  1.0;
-static constexpr double DDC_DEFAULT_TILT =  0.0;
+static constexpr double DDC_MIN_TILT = -1.0;
+static constexpr double DDC_MAX_TILT = 1.0;
+static constexpr double DDC_DEFAULT_TILT = 0.0;
 
 static constexpr uint32_t DDC_RED_RGBA = 0xff0000ff;
 
@@ -79,12 +72,11 @@ static constexpr bool DYNA_DRAW_VERBOSE = false;
 
 namespace Inkscape::UI::Tools {
 
-CalligraphicTool::CalligraphicTool(SPDesktop *desktop)
+CalligraphicTool::CalligraphicTool(SPDesktop* desktop)
     : DynamicBase(desktop, "/tools/calligraphic", "calligraphy.svg")
     , mod_calli_hatching(Modifiers::Modifier::get(Modifiers::Type::CALLI_HATCHING))
     , mod_calli_subtract(Modifiers::Modifier::get(Modifiers::Type::CALLI_SUBTRACT))
-    , mod_calli_unionize(Modifiers::Modifier::get(Modifiers::Type::CALLI_UNIONIZE))
-{
+    , mod_calli_unionize(Modifiers::Modifier::get(Modifiers::Type::CALLI_UNIONIZE)) {
     currentshape = make_canvasitem<CanvasItemBpath>(desktop->getCanvasSketch());
     currentshape->set_stroke(0x0);
     currentshape->set_fill(DDC_RED_RGBA, SP_WIND_RULE_EVENODD);
@@ -120,9 +112,8 @@ CalligraphicTool::CalligraphicTool(SPDesktop *desktop)
 
 CalligraphicTool::~CalligraphicTool() = default;
 
-void CalligraphicTool::set(Preferences::Entry const &val)
-{
-    auto const path = val.getEntryName();
+void CalligraphicTool::set(const Preferences::Entry& val) {
+    const auto path = val.getEntryName();
 
     if (path == "tracebackground") {
         trace_bg = val.getBool();
@@ -130,12 +121,11 @@ void CalligraphicTool::set(Preferences::Entry const &val)
         keep_selected = val.getBool();
     } else {
         // Pass on up to parent class to handle common attributes.
-    	DynamicBase::set(val);
+        DynamicBase::set(val);
     }
 }
 
-void CalligraphicTool::reset(Geom::Point const &p)
-{
+void CalligraphicTool::reset(const Geom::Point& p) {
     last = cur = getNormalizedPoint(p);
 
     vel = {};
@@ -145,8 +135,7 @@ void CalligraphicTool::reset(Geom::Point const &p)
     del = {};
 }
 
-void CalligraphicTool::extinput(ExtendedInput const &ext)
-{
+void CalligraphicTool::extinput(const ExtendedInput& ext) {
     if (ext.pressure) {
         pressure = std::clamp(*ext.pressure, DDC_MIN_PRESSURE, DDC_MAX_PRESSURE);
     } else {
@@ -166,30 +155,28 @@ void CalligraphicTool::extinput(ExtendedInput const &ext)
     }
 }
 
-static Geom::Point unsnapped_polar(double angle)
-{
+static Geom::Point unsnapped_polar(double angle) {
     Geom::Point v;
     Geom::sincos(angle, v.y(), v.x());
     return v;
 }
 
-bool CalligraphicTool::apply(Geom::Point const &p)
-{
+bool CalligraphicTool::apply(const Geom::Point& p) {
     if (!p.isFinite()) {
         return false;
     }
 
-    auto const n = getNormalizedPoint(p);
+    const auto n = getNormalizedPoint(p);
     if (!n.isFinite()) {
         return false;
     }
 
     // Calculate mass and drag.
-    double const mass_scaled = Geom::lerp(mass, 1.0, 160.0);
-    double const drag_scaled = Geom::lerp(drag * drag, 0.0, 0.5);
+    const double mass_scaled = Geom::lerp(mass, 1.0, 160.0);
+    const double drag_scaled = Geom::lerp(drag * drag, 0.0, 0.5);
 
     // Calculate force and acceleration.
-    auto const force = n - cur;
+    const auto force = n - cur;
 
     // If force is below the absolute threshold DYNA_EPSILON,
     // or we haven't yet reached DYNA_VEL_START (i.e. at the beginning of stroke)
@@ -240,11 +227,11 @@ bool CalligraphicTool::apply(Geom::Point const &p)
     }
 
     // 2. perpendicular to dc->vel (absolutely non-flat nib):
-    double const mag_vel = Geom::L2(vel);
+    const double mag_vel = Geom::L2(vel);
     if (mag_vel < DYNA_EPSILON) {
         return false;
     }
-    auto const ang2 = Geom::rot90(vel) / mag_vel;
+    const auto ang2 = Geom::rot90(vel) / mag_vel;
 
     // 3. Average them using flatness parameter:
     // calculate angles
@@ -266,7 +253,7 @@ bool CalligraphicTool::apply(Geom::Point const &p)
     double new_ang = a1 + (1 - std::abs(flatness)) * (a2 - a1) - (flipped ? M_PI : 0);
     // Try to detect a sudden flip when the new angle differs too much from the previous for the
     // current velocity; in that case discard this move
-    auto const new_ang_vec = unsnapped_polar(new_ang);
+    const auto new_ang_vec = unsnapped_polar(new_ang);
     double angle_delta = Geom::L2(new_ang_vec - ang);
     if (angle_delta / Geom::L2(vel) > 4000) {
         return false;
@@ -275,7 +262,9 @@ bool CalligraphicTool::apply(Geom::Point const &p)
     // convert to point
     ang = new_ang_vec;
 
-    if constexpr (false) g_print("force %g  acc %g  vel_max %g  vel %g  a1 %g  a2 %g  new_ang %g\n", Geom::L2(force), Geom::L2(acc), vel_max, Geom::L2(vel), a1, a2, new_ang);
+    if constexpr (false)
+        g_print("force %g  acc %g  vel_max %g  vel %g  a1 %g  a2 %g  new_ang %g\n", Geom::L2(force), Geom::L2(acc),
+                vel_max, Geom::L2(vel), a1, a2, new_ang);
 
     // Apply drag
     vel *= 1.0 - drag_scaled;
@@ -287,27 +276,26 @@ bool CalligraphicTool::apply(Geom::Point const &p)
     return true;
 }
 
-void CalligraphicTool::brush()
-{
+void CalligraphicTool::brush() {
     g_assert(npoints >= 0 && npoints < SAMPLING_SIZE);
 
     // How much velocity thins strokestyle
-    double const vel_thin_scaled = Geom::lerp(vel_thin, 0, 160);
+    const double vel_thin_scaled = Geom::lerp(vel_thin, 0, 160);
 
     // Influence of pressure on thickness
-    double const pressure_thick = usepressure ? pressure : 1.0;
+    const double pressure_thick = usepressure ? pressure : 1.0;
 
     // get the real brush point, not the same as pointer (affected by hatch tracking and/or mass drag)
-    auto const brush = getViewPoint(cur);
-    auto const brush_w = _desktop->d2w(brush);
+    const auto brush = getViewPoint(cur);
+    const auto brush_w = _desktop->d2w(brush);
 
     double trace_thick = 1;
     if (trace_bg) {
         // Trace background, use single pixel under brush.
-        auto const area = Geom::IntRect::from_xywh(brush_w.floor(), Geom::IntPoint(1, 1));
+        const auto area = Geom::IntRect::from_xywh(brush_w.floor(), Geom::IntPoint(1, 1));
 
-        auto const canvas_item_drawing = _desktop->getCanvasDrawing();
-        auto const drawing = canvas_item_drawing->get_drawing();
+        const auto canvas_item_drawing = _desktop->getCanvasDrawing();
+        const auto drawing = canvas_item_drawing->get_drawing();
 
         // Get average color.
         auto avg = drawing->averageColor(area);
@@ -317,9 +305,9 @@ void CalligraphicTool::brush()
         std::vector<double> vals = avg.getValues();
         double max = std::max({vals[0], vals[1], vals[2]});
         double min = std::min({vals[0], vals[1], vals[2]});
-        double const L = A * (max + min) / 2 + (1 - A); // blend with white bg
+        const double L = A * (max + min) / 2 + (1 - A); // blend with white bg
         trace_thick = 1 - L;
-        if constexpr(false) g_print("L %g thick %g\n", L, trace_thick);
+        if constexpr (false) g_print("L %g thick %g\n", L, trace_thick);
     }
 
     double width_adjusted = (pressure_thick * trace_thick - vel_thin_scaled * vel.length()) * width;
@@ -334,8 +322,8 @@ void CalligraphicTool::brush()
         // (2) deflection depends on width, but is upped for small widths for better visual uniformity across widths;
         // (3) deflection somewhat depends on speed, to prevent fast strokes looking
         // comparatively smooth and slow ones excessively jittery
-        auto const sigma = tremor * (0.15 + 0.8 * width_adjusted) * (0.35 + 14 * vel.length());
-        tremble_left  = nrm(gen) * sigma;
+        const auto sigma = tremor * (0.15 + 0.8 * width_adjusted) * (0.35 + 14 * vel.length());
+        tremble_left = nrm(gen) * sigma;
         tremble_right = nrm(gen) * sigma;
     }
 
@@ -346,8 +334,8 @@ void CalligraphicTool::brush()
         dezoomify_factor /= _desktop->current_zoom();
     }
 
-    auto const del_left = dezoomify_factor * (width_adjusted + tremble_left) * ang;
-    auto const del_right = dezoomify_factor * (width_adjusted + tremble_right) * ang;
+    const auto del_left = dezoomify_factor * (width_adjusted + tremble_left) * ang;
+    const auto del_right = dezoomify_factor * (width_adjusted + tremble_right) * ang;
 
     point1[npoints] = brush + del_left;
     point2[npoints] = brush - del_right;
@@ -357,8 +345,7 @@ void CalligraphicTool::brush()
     npoints++;
 }
 
-void CalligraphicTool::cancel()
-{
+void CalligraphicTool::cancel() {
     dragging = false;
     is_drawing = false;
 
@@ -374,15 +361,15 @@ void CalligraphicTool::cancel()
     repr = nullptr;
 }
 
-bool CalligraphicTool::root_handler(CanvasEvent const &event)
-{
+bool CalligraphicTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
     auto prefs = Preferences::get();
     auto unit = Util::UnitTable::get().getUnit(prefs->getString("/tools/calligraphic/unit"));
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 if (!have_viable_layer(_desktop, defaultMessageContext())) {
                     ret = true;
@@ -406,7 +393,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
             }
         },
 
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             auto motion_dt = _desktop->w2d(event.pos);
 
             message_context->clear();
@@ -420,7 +407,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
 
             if (mod_calli_hatching->active(event.modifiers)) { // hatching - sense the item
 
-                auto const selected = _desktop->getSelection()->singleItem();
+                const auto selected = _desktop->getSelection()->singleItem();
                 if (selected && (is<SPShape>(selected) || is<SPText>(selected))) {
                     // One item selected, and it's a path;
                     // let's try to track it as a guide
@@ -446,9 +433,10 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                         // unit-length vector
                         hatch_unit_vector = (pointer - nearest) / hatch_dist;
 
-                        message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                              _("<b>Guide path selected</b>; start drawing along the guide with <b>%s</b>"),
-                                              mod_calli_hatching->get_label().c_str());
+                        message_context->setF(
+                            Inkscape::NORMAL_MESSAGE,
+                            _("<b>Guide path selected</b>; start drawing along the guide with <b>%s</b>"),
+                            mod_calli_hatching->get_label().c_str());
                     }
                 } else {
                     message_context->setF(Inkscape::NORMAL_MESSAGE,
@@ -501,19 +489,21 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                         // If the stacks are full,
                         if (hatch_nearest_past.size() == SPEED_ELEMENTS) {
                             // calculate the sums of all stored movements
-                            double nearest_sum = std::accumulate(hatch_nearest_past.begin(), hatch_nearest_past.end(), 0.0);
-                            double pointer_sum = std::accumulate(hatch_pointer_past.begin(), hatch_pointer_past.end(), 0.0);
+                            double nearest_sum =
+                                std::accumulate(hatch_nearest_past.begin(), hatch_nearest_past.end(), 0.0);
+                            double pointer_sum =
+                                std::accumulate(hatch_pointer_past.begin(), hatch_pointer_past.end(), 0.0);
                             // and divide to get the speed
-                            speed = nearest_sum/pointer_sum;
-                            if constexpr (false) g_print("nearest sum %g  pointer_sum %g  speed %g\n", nearest_sum, pointer_sum, speed);
+                            speed = nearest_sum / pointer_sum;
+                            if constexpr (false)
+                                g_print("nearest sum %g  pointer_sum %g  speed %g\n", nearest_sum, pointer_sum, speed);
                         }
                     }
 
-                    if (   hatch_escaped  // already escaped, do not reattach
+                    if (hatch_escaped        // already escaped, do not reattach
                         || speed < SPEED_MIN // stuck; most likely reached end of traced stroke
                         || (hatch_spacing > 0 && hatch_dist > 50 * hatch_spacing) // went too far from the guide
-                        )
-                    {
+                    ) {
                         // We are NOT attracted to the guide!
 
                         // Remember hatch_escaped so we don't get
@@ -521,23 +511,24 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                         hatch_escaped = true;
 
                         if (inertia_vectors.size() >= INERTIA_ELEMENTS / 2) { // move by inertia
-                            auto const moved_past_escape = motion_dt - inertia_vectors.front();
-                            auto const inertia =  inertia_vectors.front() - inertia_vectors.back();
+                            const auto moved_past_escape = motion_dt - inertia_vectors.front();
+                            const auto inertia = inertia_vectors.front() - inertia_vectors.back();
 
                             double dot = Geom::dot(moved_past_escape, inertia);
                             dot /= moved_past_escape.length() * inertia.length();
 
                             if (dot > 0) { // mouse is still moving in approx the same direction
-                                auto const should_have_moved = inertia.normalized() * moved_past_escape.length();
-                                motion_dt = inertia_vectors.front() + Geom::lerp(INERTIA_FORCE, moved_past_escape, should_have_moved);
+                                const auto should_have_moved = inertia.normalized() * moved_past_escape.length();
+                                motion_dt = inertia_vectors.front() +
+                                            Geom::lerp(INERTIA_FORCE, moved_past_escape, should_have_moved);
                             }
                         }
 
                     } else {
-
                         // Calculate angle cosine of this vector-to-guide and all past vectors
                         // summed, to detect if we accidentally flipped to the other side of the guide
-                        auto const hatch_vector_accumulated = std::accumulate(hatch_vectors.begin(), hatch_vectors.end(), Geom::Point());
+                        const auto hatch_vector_accumulated =
+                            std::accumulate(hatch_vectors.begin(), hatch_vectors.end(), Geom::Point());
                         double dot = Geom::dot(pointer - nearest, hatch_vector_accumulated);
                         dot /= Geom::L2(pointer - nearest) * Geom::L2(hatch_vector_accumulated);
 
@@ -556,7 +547,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                             }
 
                             // This is the track pointer that we will use instead of the real one
-                            auto const new_pointer = nearest + target * hatch_unit_vector;
+                            const auto new_pointer = nearest + target * hatch_unit_vector;
 
                             // some limited feedback: allow persistent pulling to slightly change
                             // the spacing
@@ -587,13 +578,15 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                         }
                     }
 
-                    message_context->set(Inkscape::NORMAL_MESSAGE, hatch_escaped? _("Tracking: <b>connection to guide path lost!</b>") : _("<b>Tracking</b> a guide path"));
+                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                                         hatch_escaped ? _("Tracking: <b>connection to guide path lost!</b>")
+                                                       : _("<b>Tracking</b> a guide path"));
 
                 } else {
                     message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Drawing</b> a calligraphic stroke"));
                 }
 
-                auto handle_motion = [&, this] (Geom::Point const &pt) {
+                auto handle_motion = [&, this](const Geom::Point& pt) {
                     if (just_started_drawing) {
                         just_started_drawing = false;
                         reset(pt);
@@ -610,7 +603,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                     }
                 };
 
-                for (auto const &hist : event.history) {
+                for (const auto& hist : event.history) {
                     extinput(hist.extinput);
                     handle_motion(_desktop->w2d(hist.pos));
                 }
@@ -620,14 +613,14 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                 ret = true;
             }
 
-            Geom::PathVector path = Geom::Path(Geom::Circle(0,0,1)); // Unit circle centered at origin.
+            Geom::PathVector path = Geom::Path(Geom::Circle(0, 0, 1)); // Unit circle centered at origin.
 
             // Draw the hatching circle if necessary
             if (mod_calli_hatching->active(event.modifiers)) {
                 if (hatch_spacing == 0 && hatch_dist != 0) {
                     // Haven't set spacing yet: gray, center free, update radius live
 
-                    auto const c = _desktop->w2d(event.pos);
+                    const auto c = _desktop->w2d(event.pos);
                     path *= Geom::Scale(hatch_dist) * Geom::Translate(c);
 
                     hatch_area->set_bpath(std::move(path), true);
@@ -637,7 +630,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                 } else if (dragging && !hatch_escaped && hatch_dist != 0) {
                     // Tracking: green, center snapped, fixed radius
 
-                    auto const c = motion_dt;
+                    const auto c = motion_dt;
                     path *= Geom::Scale(hatch_spacing) * Geom::Translate(c);
 
                     hatch_area->set_bpath(std::move(path), true);
@@ -647,7 +640,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                 } else if (dragging && hatch_escaped && hatch_dist != 0) {
                     // Tracking escaped: red, center free, fixed radius
 
-                    auto const c = motion_dt;
+                    const auto c = motion_dt;
                     path *= Geom::Scale(hatch_spacing) * Geom::Translate(c);
 
                     hatch_area->set_bpath(std::move(path), true);
@@ -657,7 +650,7 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
                 } else {
                     // Not drawing but spacing set: gray, center snapped, fixed radius
 
-                    auto const c = (nearest + hatch_spacing * hatch_unit_vector) * motion_to_curve.inverse();
+                    const auto c = (nearest + hatch_spacing * hatch_unit_vector) * motion_to_curve.inverse();
                     if (!std::isnan(c.x()) && !std::isnan(c.y()) && hatch_spacing != 0) {
                         path *= Geom::Scale(hatch_spacing) * Geom::Translate(c);
 
@@ -671,159 +664,155 @@ bool CalligraphicTool::root_handler(CanvasEvent const &event)
             }
         },
 
-    [&] (ButtonReleaseEvent const &event) {
-        auto const motion_dt = _desktop->w2d(event.pos);
+        [&](const ButtonReleaseEvent& event) {
+            const auto motion_dt = _desktop->w2d(event.pos);
 
-        ungrabCanvasEvents();
+            ungrabCanvasEvents();
 
-        set_high_motion_precision(false);
-        is_drawing = false;
+            set_high_motion_precision(false);
+            is_drawing = false;
 
-        if (dragging && event.button == 1) {
-            dragging = false;
+            if (dragging && event.button == 1) {
+                dragging = false;
 
-            apply(motion_dt);
+                apply(motion_dt);
 
-            // Remove all temporary line segments.
-            segments.clear();
+                // Remove all temporary line segments.
+                segments.clear();
 
-            // Create object
-            fit_and_split(true);
-            if (accumulate()) {
-                // This will perform document_done
-                set_to_accumulated(mod_calli_unionize->active(event.modifiers),
-                                   mod_calli_subtract->active(event.modifiers));
-            } else {
-                g_warning("Failed to create path: invalid data in dc->cal1 or dc->cal2");
-            }
-
-            // Reset accumulated curve.
-            accumulated.clear();
-
-            clear_current();
-            repr = nullptr;
-
-            hatch_pointer_past.clear();
-            hatch_nearest_past.clear();
-            inertia_vectors.clear();
-            hatch_vectors.clear();
-            hatch_last_nearest = {};
-            hatch_last_pointer = {};
-            hatch_escaped = false;
-            hatch_item = nullptr;
-            hatch_path = {};
-            just_started_drawing = false;
-
-            if (hatch_spacing != 0 && !keep_selected) {
-                // we do not select the newly drawn path, so increase spacing by step
-                if (hatch_spacing_step == 0) {
-                    hatch_spacing_step = hatch_spacing;
+                // Create object
+                fit_and_split(true);
+                if (accumulate()) {
+                    // This will perform document_done
+                    set_to_accumulated(mod_calli_unionize->active(event.modifiers),
+                                       mod_calli_subtract->active(event.modifiers));
+                } else {
+                    g_warning("Failed to create path: invalid data in dc->cal1 or dc->cal2");
                 }
-                hatch_spacing += hatch_spacing_step;
-            }
 
-            message_context->clear();
-            ret = true;
-        } else if (!dragging
-                   && event.button == 1
-                   && have_viable_layer(_desktop, defaultMessageContext()))
-        {
-            spdc_create_single_dot(this, _desktop->w2d(event.pos), "/tools/calligraphic", event.modifiers);
-            ret = true;
-        }
-    },
+                // Reset accumulated curve.
+                accumulated.clear();
 
-    [&] (KeyPressEvent const &event) {
-        switch (get_latin_keyval(event)) {
-        case INK_KEY_Up:
-        case INK_KEY_KP_Up:
-            if (!mod_ctrl_only(event)) {
-                angle = std::min(angle + 5.0, 90.0);
-                _desktop->setToolboxAdjustmentValue("calligraphy-angle", angle);
-                ret = true;
-            }
-            break;
-        case INK_KEY_Down:
-        case INK_KEY_KP_Down:
-            if (!mod_ctrl_only(event)) {
-                angle = std::max(angle - 5.0, -90.0);
-                _desktop->setToolboxAdjustmentValue("calligraphy-angle", angle);
-                ret = true;
-            }
-            break;
-        case INK_KEY_Right:
-        case INK_KEY_KP_Right:
-            if (!mod_ctrl_only(event)) {
-                width = Quantity::convert(width, "px", unit);
-                width = std::min(width + 0.01, 1.0);
-                _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100); // the same spinbutton is for alt+x
-                ret = true;
-            }
-            break;
-        case INK_KEY_Left:
-        case INK_KEY_KP_Left:
-            if (!mod_ctrl_only(event)) {
-                width = Quantity::convert(width, "px", unit);
-                width = std::max(width - 0.01, 0.00001);
-                _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
-                ret = true;
-            }
-            break;
-        case INK_KEY_Home:
-        case INK_KEY_KP_Home:
-            width = 0.00001;
-            _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
-            ret = true;
-            break;
-        case INK_KEY_End:
-        case INK_KEY_KP_End:
-            width = 1.0;
-            _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
-            ret = true;
-            break;
-        case INK_KEY_x:
-        case INK_KEY_X:
-            if (mod_alt_only(event)) {
-                _desktop->setToolboxFocusTo("calligraphy-width");
-                ret = true;
-            }
-            break;
-        case INK_KEY_Escape:
-            if (is_drawing) {
-                // if drawing, cancel, otherwise pass it up for deselecting
-                cancel();
-                ret = true;
-            }
-            break;
-        case INK_KEY_z:
-        case INK_KEY_Z:
-            if (mod_ctrl_only(event) && is_drawing) {
-                // if drawing, cancel, otherwise pass it up for undo
-                cancel();
-                ret = true;
-            }
-            break;
-        default:
-            break;
-        }
-    },
+                clear_current();
+                repr = nullptr;
 
-    [&] (KeyReleaseEvent const &event) {
-        if (mod_calli_hatching->active(event.modifiers)) {
-            message_context->clear();
-            hatch_spacing = 0;
-            hatch_spacing_step = 0;
-        }
-    },
+                hatch_pointer_past.clear();
+                hatch_nearest_past.clear();
+                inertia_vectors.clear();
+                hatch_vectors.clear();
+                hatch_last_nearest = {};
+                hatch_last_pointer = {};
+                hatch_escaped = false;
+                hatch_item = nullptr;
+                hatch_path = {};
+                just_started_drawing = false;
 
-    [&] (CanvasEvent const &event) {}
-    );
+                if (hatch_spacing != 0 && !keep_selected) {
+                    // we do not select the newly drawn path, so increase spacing by step
+                    if (hatch_spacing_step == 0) {
+                        hatch_spacing_step = hatch_spacing;
+                    }
+                    hatch_spacing += hatch_spacing_step;
+                }
+
+                message_context->clear();
+                ret = true;
+            } else if (!dragging && event.button == 1 && have_viable_layer(_desktop, defaultMessageContext())) {
+                spdc_create_single_dot(this, _desktop->w2d(event.pos), "/tools/calligraphic", event.modifiers);
+                ret = true;
+            }
+        },
+
+        [&](const KeyPressEvent& event) {
+            switch (get_latin_keyval(event)) {
+                case INK_KEY_Up:
+                case INK_KEY_KP_Up:
+                    if (!mod_ctrl_only(event)) {
+                        angle = std::min(angle + 5.0, 90.0);
+                        _desktop->setToolboxAdjustmentValue("calligraphy-angle", angle);
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_Down:
+                case INK_KEY_KP_Down:
+                    if (!mod_ctrl_only(event)) {
+                        angle = std::max(angle - 5.0, -90.0);
+                        _desktop->setToolboxAdjustmentValue("calligraphy-angle", angle);
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_Right:
+                case INK_KEY_KP_Right:
+                    if (!mod_ctrl_only(event)) {
+                        width = Quantity::convert(width, "px", unit);
+                        width = std::min(width + 0.01, 1.0);
+                        _desktop->setToolboxAdjustmentValue("calligraphy-width",
+                                                            width * 100); // the same spinbutton is for alt+x
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_Left:
+                case INK_KEY_KP_Left:
+                    if (!mod_ctrl_only(event)) {
+                        width = Quantity::convert(width, "px", unit);
+                        width = std::max(width - 0.01, 0.00001);
+                        _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_Home:
+                case INK_KEY_KP_Home:
+                    width = 0.00001;
+                    _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
+                    ret = true;
+                    break;
+                case INK_KEY_End:
+                case INK_KEY_KP_End:
+                    width = 1.0;
+                    _desktop->setToolboxAdjustmentValue("calligraphy-width", width * 100);
+                    ret = true;
+                    break;
+                case INK_KEY_x:
+                case INK_KEY_X:
+                    if (mod_alt_only(event)) {
+                        _desktop->setToolboxFocusTo("calligraphy-width");
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_Escape:
+                    if (is_drawing) {
+                        // if drawing, cancel, otherwise pass it up for deselecting
+                        cancel();
+                        ret = true;
+                    }
+                    break;
+                case INK_KEY_z:
+                case INK_KEY_Z:
+                    if (mod_ctrl_only(event) && is_drawing) {
+                        // if drawing, cancel, otherwise pass it up for undo
+                        cancel();
+                        ret = true;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        },
+
+        [&](const KeyReleaseEvent& event) {
+            if (mod_calli_hatching->active(event.modifiers)) {
+                message_context->clear();
+                hatch_spacing = 0;
+                hatch_spacing_step = 0;
+            }
+        },
+
+        [&](const CanvasEvent& event) {});
 
     return ret || DynamicBase::root_handler(event);
 }
 
-void CalligraphicTool::clear_current()
-{
+void CalligraphicTool::clear_current() {
     // reset bpath
     currentshape->set_bpath({});
 
@@ -840,8 +829,8 @@ void CalligraphicTool::set_to_accumulated(bool unionize, bool subtract) {
     if (!accumulated.empty()) {
         if (!repr) {
             /* Create object */
-            Inkscape::XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-            Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+            Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+            Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
 
             /* Set style */
             _desktop->applyCurrentOrToolStyle(repr, "/tools/calligraphic", false);
@@ -891,52 +880,41 @@ void CalligraphicTool::set_to_accumulated(bool unionize, bool subtract) {
         this->repr = nullptr;
     }
 
-    DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Draw calligraphic stroke"), INKSCAPE_ICON("draw-calligraphic"));
+    DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Draw calligraphic stroke"),
+                       INKSCAPE_ICON("draw-calligraphic"));
 }
 
-static void
-add_cap(Geom::Path &curve,
-        Geom::Point const &from,
-        Geom::Point const &to,
-        double rounding)
-{
-    if (Geom::L2( to - from ) > DYNA_EPSILON) {
-        Geom::Point vel = rounding * Geom::rot90( to - from ) / sqrt(2.0);
+static void add_cap(Geom::Path& curve, const Geom::Point& from, const Geom::Point& to, double rounding) {
+    if (Geom::L2(to - from) > DYNA_EPSILON) {
+        Geom::Point vel = rounding * Geom::rot90(to - from) / sqrt(2.0);
         double mag = Geom::L2(vel);
 
-        Geom::Point v = mag * Geom::rot90( to - from ) / Geom::L2( to - from );
+        Geom::Point v = mag * Geom::rot90(to - from) / Geom::L2(to - from);
         curve.appendNew<Geom::CubicBezier>(from + v, to + v, to);
     }
 }
 
-bool CalligraphicTool::accumulate()
-{
-	if (
-        cal1.empty() ||
-        cal2.empty() ||
-        cal1.size_default() == 0 ||
-        cal1.closed()
-        )
-    {
+bool CalligraphicTool::accumulate() {
+    if (cal1.empty() || cal2.empty() || cal1.size_default() == 0 || cal1.closed()) {
         cal1.clear();
         cal2.clear();
 
-		return false; // failure
-	}
+        return false; // failure
+    }
 
-        auto rev_cal2 = cal2.reversed();
+    auto rev_cal2 = cal2.reversed();
 
     if (rev_cal2.size_default() <= 0 || rev_cal2.closed()) {
         cal1.clear();
         cal2.clear();
 
-		return false; // failure
-	}
+        return false; // failure
+    }
 
-    auto const &dc_cal1_firstseg  = cal1.front();
-    auto const &rev_cal2_firstseg = rev_cal2.front();
-    auto const &dc_cal1_lastseg   = cal1.back_default();
-    auto const &rev_cal2_lastseg  = rev_cal2.back_default();
+    const auto& dc_cal1_firstseg = cal1.front();
+    const auto& rev_cal2_firstseg = rev_cal2.front();
+    const auto& dc_cal1_lastseg = cal1.back_default();
+    const auto& rev_cal2_lastseg = rev_cal2.back_default();
 
     accumulated = cal1;
 
@@ -952,15 +930,14 @@ bool CalligraphicTool::accumulate()
     cal1.clear();
     cal2.clear();
 
-	return true; // success
+    return true; // success
 }
 
-void CalligraphicTool::fit_and_split(bool release)
-{
-    double const tolerance_sq = Geom::sqr(_desktop->w2d().descrim() * TOLERANCE_CALLIGRAPHIC);
+void CalligraphicTool::fit_and_split(bool release) {
+    const double tolerance_sq = Geom::sqr(_desktop->w2d().descrim() * TOLERANCE_CALLIGRAPHIC);
 
     if constexpr (DYNA_DRAW_VERBOSE) {
-        g_print("[F&S:R=%c]", release?'T':'F');
+        g_print("[F&S:R=%c]", release ? 'T' : 'F');
     }
 
     if (!(this->npoints > 0 && this->npoints < SAMPLING_SIZE)) {
@@ -975,13 +952,12 @@ void CalligraphicTool::fit_and_split(bool release)
     }
 
     if (this->npoints == SAMPLING_SIZE - 1 || release) {
-#define BEZIER_SIZE       4
-#define BEZIER_MAX_BEZIERS  8
-#define BEZIER_MAX_LENGTH ( BEZIER_SIZE * BEZIER_MAX_BEZIERS )
+#define BEZIER_SIZE 4
+#define BEZIER_MAX_BEZIERS 8
+#define BEZIER_MAX_LENGTH (BEZIER_SIZE * BEZIER_MAX_BEZIERS)
 
         if constexpr (DYNA_DRAW_VERBOSE) {
-            g_print("[F&S:#] dc->npoints:%d, release:%s\n",
-                    this->npoints, release ? "TRUE" : "FALSE");
+            g_print("[F&S:#] dc->npoints:%d, release:%s\n", this->npoints, release ? "TRUE" : "FALSE");
         }
 
         /* Current calligraphic */
@@ -993,28 +969,26 @@ void CalligraphicTool::fit_and_split(bool release)
         }
 
         Geom::Point b1[BEZIER_MAX_LENGTH];
-        gint const nb1 = Geom::bezier_fit_cubic_r(b1, this->point1, this->npoints,
-                                               tolerance_sq, BEZIER_MAX_BEZIERS);
-        g_assert( nb1 * BEZIER_SIZE <= gint(G_N_ELEMENTS(b1)) );
+        const gint nb1 = Geom::bezier_fit_cubic_r(b1, this->point1, this->npoints, tolerance_sq, BEZIER_MAX_BEZIERS);
+        g_assert(nb1 * BEZIER_SIZE <= gint(G_N_ELEMENTS(b1)));
 
         Geom::Point b2[BEZIER_MAX_LENGTH];
-        gint const nb2 = Geom::bezier_fit_cubic_r(b2, this->point2, this->npoints,
-                                               tolerance_sq, BEZIER_MAX_BEZIERS);
-        g_assert( nb2 * BEZIER_SIZE <= gint(G_N_ELEMENTS(b2)) );
+        const gint nb2 = Geom::bezier_fit_cubic_r(b2, this->point2, this->npoints, tolerance_sq, BEZIER_MAX_BEZIERS);
+        g_assert(nb2 * BEZIER_SIZE <= gint(G_N_ELEMENTS(b2)));
 
-        if ( nb1 != -1 && nb2 != -1 ) {
+        if (nb1 != -1 && nb2 != -1) {
             /* Fit and draw and reset state */
             if constexpr (DYNA_DRAW_VERBOSE) {
                 g_print("nb1:%d nb2:%d\n", nb1, nb2);
             }
             /* CanvasShape */
-            if (! release) {
+            if (!release) {
                 currentcurve.start(b1[0]);
-                for (Geom::Point *bp1 = b1; bp1 < b1 + BEZIER_SIZE * nb1; bp1 += BEZIER_SIZE) {
+                for (Geom::Point* bp1 = b1; bp1 < b1 + BEZIER_SIZE * nb1; bp1 += BEZIER_SIZE) {
                     currentcurve.appendNew<Geom::CubicBezier>(bp1[1], bp1[2], bp1[3]);
                 }
-                currentcurve.appendNew<Geom::LineSegment>(b2[BEZIER_SIZE*(nb2-1) + 3]);
-                for (Geom::Point *bp2 = b2 + BEZIER_SIZE * ( nb2 - 1 ); bp2 >= b2; bp2 -= BEZIER_SIZE) {
+                currentcurve.appendNew<Geom::LineSegment>(b2[BEZIER_SIZE * (nb2 - 1) + 3]);
+                for (Geom::Point* bp2 = b2 + BEZIER_SIZE * (nb2 - 1); bp2 >= b2; bp2 -= BEZIER_SIZE) {
                     currentcurve.appendNew<Geom::CubicBezier>(bp2[2], bp2[1], bp2[0]);
                 }
                 // FIXME: dc->segments is always NULL at this point??
@@ -1026,10 +1000,10 @@ void CalligraphicTool::fit_and_split(bool release)
             }
 
             /* Current calligraphic */
-            for (Geom::Point *bp1 = b1; bp1 < b1 + BEZIER_SIZE * nb1; bp1 += BEZIER_SIZE) {
+            for (Geom::Point* bp1 = b1; bp1 < b1 + BEZIER_SIZE * nb1; bp1 += BEZIER_SIZE) {
                 cal1.appendNew<Geom::CubicBezier>(bp1[1], bp1[2], bp1[3]);
             }
-            for (Geom::Point *bp2 = b2; bp2 < b2 + BEZIER_SIZE * nb2; bp2 += BEZIER_SIZE) {
+            for (Geom::Point* bp2 = b2; bp2 < b2 + BEZIER_SIZE * nb2; bp2 += BEZIER_SIZE) {
                 cal2.appendNew<Geom::CubicBezier>(bp2[1], bp2[2], bp2[3]);
             }
         } else {
@@ -1075,8 +1049,7 @@ void CalligraphicTool::fit_and_split(bool release)
     }
 }
 
-void CalligraphicTool::draw_temporary_box()
-{
+void CalligraphicTool::draw_temporary_box() {
     currentcurve.start(point2[npoints - 1]);
 
     for (int i = npoints - 2; i >= 0; i--) {

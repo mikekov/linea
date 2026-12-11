@@ -20,7 +20,7 @@ class QScreen;
 namespace Linea::UI {
 
 QRect get_monitor_geometry_primary();
-QRect get_monitor_geometry_at_surface(QScreen *screen);
+QRect get_monitor_geometry_at_surface(QScreen* screen);
 QRect get_monitor_geometry_at_point(int x, int y);
 
 /**

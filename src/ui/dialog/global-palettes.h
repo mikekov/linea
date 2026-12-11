@@ -10,10 +10,10 @@
 #ifndef INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H
 #define INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H
 
-#include <glibmm/refptr.h>
-#include <glibmm/ustring.h>
 #include <unordered_map>
 #include <variant>
+#include <glibmm/refptr.h>
+#include <glibmm/ustring.h>
 
 #include "colors/color.h"
 
@@ -30,8 +30,7 @@ namespace Inkscape::UI::Dialog {
 /**
  * The data loaded from a palette file.
  */
-struct PaletteFileData
-{
+struct PaletteFileData {
     /// Name of the palette, either specified in the file or taken from the filename.
     Glib::ustring name;
 
@@ -70,11 +69,11 @@ struct PaletteFileData
 /**
  * Singleton class that manages the static list of global palettes.
  */
-class GlobalPalettes
-{
+class GlobalPalettes {
     GlobalPalettes();
+
 public:
-    static GlobalPalettes const &get();
+    static const GlobalPalettes& get();
 
     const std::vector<PaletteFileData>& palettes() const { return _palettes; }
     const PaletteFileData* find_palette(const Glib::ustring& id) const;
@@ -90,13 +89,12 @@ struct PaletteResult { // todo: replace with std::expected when it becomes avail
     Glib::ustring error_message;
 };
 
-PaletteResult load_palette(std::string const &path);
+PaletteResult load_palette(const std::string& path);
 
 // Show file chooser and select color palette file
 Glib::RefPtr<Gio::File> choose_palette_file(Gtk::Window* window);
 
 } // namespace Inkscape::UI::Dialog
-
 
 namespace Inkscape {
 
@@ -104,8 +102,9 @@ namespace Inkscape {
 // - fname: path with file name
 // - colors: list of (RGB, name)
 // - palette_name: name recorded inside palette file
-void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::string>>& colors, const char* palette_name);
+void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::string>>& colors,
+                       const char* palette_name);
 
-}
+} // namespace Inkscape
 
 #endif // INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H

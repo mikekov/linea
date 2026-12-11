@@ -3,11 +3,11 @@
 #define INKSCAPE_UI_TOOLS_TOOL_DATA_H
 
 #include <functional>
-#include <glibmm/ustring.h>
 #include <map>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <glibmm/ustring.h>
 
 enum class ToolEnum {
     Invalid,

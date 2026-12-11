@@ -16,39 +16,37 @@ namespace {
 
 cairo_user_data_key_t constexpr key{};
 
-class PersistentPixelStreamer : public PixelStreamer
-{
+class PersistentPixelStreamer : public PixelStreamer {
     static int constexpr bufsize = 0x1000000; // 16 MiB
 
-    struct Buffer
-    {
+    struct Buffer {
         GLuint pbo;          // Pixel buffer object.
-        unsigned char *data; // The pointer to the mapped region.
+        unsigned char* data; // The pointer to the mapped region.
         int off;             // Offset of the unused region, in bytes. Always a multiple of 64.
         int refs;            // How many mappings are currently using this buffer.
         GLsync sync;         // Sync object for telling us when the GPU has finished reading from this buffer.
         bool ready;          // Whether this buffer is ready for re-use.
 
-        void create()
-        {
+        void create() {
             glGenBuffers(1, &pbo);
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
-            glBufferStorage(GL_PIXEL_UNPACK_BUFFER, bufsize, nullptr, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT);
-            data = (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, bufsize, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
+            glBufferStorage(GL_PIXEL_UNPACK_BUFFER, bufsize, nullptr,
+                            GL_MAP_READ_BIT | GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT);
+            data = (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, bufsize,
+                                                    GL_MAP_READ_BIT | GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT |
+                                                        GL_MAP_FLUSH_EXPLICIT_BIT);
             off = 0;
             refs = 0;
         }
 
-        void destroy()
-        {
+        void destroy() {
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
             glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
             glDeleteBuffers(1, &pbo);
         }
 
         // Advance a buffer in state 3 or 4 as far as possible towards state 5.
-        void advance()
-        {
+        void advance() {
             if (!sync) {
                 sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
             } else {
@@ -64,8 +62,7 @@ class PersistentPixelStreamer : public PixelStreamer
 
     int current_buffer;
 
-    struct Mapping
-    {
+    struct Mapping {
         bool used;                 // Whether the mapping is in use, or on the freelist.
         int buf;                   // The buffer the mapping is using.
         int off;                   // Offset of the mapped region.
@@ -78,17 +75,19 @@ class PersistentPixelStreamer : public PixelStreamer
      * A Buffer cycles through the following five states:
      *
      *     1. Current                                -->  We are currently filling this buffer up with allocations.
-     *     2. Not current, refs > 0                  -->  Finished the above, but may still be writing into it and issuing GL commands from it.
-     *     3. Not current, refs == 0, !ready, !sync  -->  Finished the above, but GL may be reading from it. We have yet to create its sync object.
-     *     4. Not current, refs == 0, !ready, sync   -->  We have now created its sync object, but it has not been signalled yet.
+     *     2. Not current, refs > 0                  -->  Finished the above, but may still be writing into it and
+     * issuing GL commands from it.
+     *     3. Not current, refs == 0, !ready, !sync  -->  Finished the above, but GL may be reading from it. We have yet
+     * to create its sync object.
+     *     4. Not current, refs == 0, !ready, sync   -->  We have now created its sync object, but it has not been
+     * signalled yet.
      *     5. Not current, refs == 0, ready          -->  The sync object has been signalled and deleted.
      *
      * Only one Buffer is Current at any given time, and is marked by the current_buffer variable.
      */
 
 public:
-    PersistentPixelStreamer()
-    {
+    PersistentPixelStreamer() {
         // Create a single initial buffer and make it the current buffer.
         buffers.emplace_back();
         buffers.back().create();
@@ -97,8 +96,7 @@ public:
 
     Method get_method() const override { return Method::Persistent; }
 
-    Cairo::RefPtr<Cairo::ImageSurface> request(Geom::IntPoint const &dimensions, bool nogl) override
-    {
+    Cairo::RefPtr<Cairo::ImageSurface> request(const Geom::IntPoint& dimensions, bool nogl) override {
         // Calculate image properties required by cairo.
         int stride = cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, dimensions.x());
         int size = stride * dimensions.y();
@@ -135,7 +133,8 @@ public:
                 goto chosen_buffer;
             }
         }
-        // Otherwise, there are no available buffers. Create and use a new one. That requires GL, so fail if not allowed.
+        // Otherwise, there are no available buffers. Create and use a new one. That requires GL, so fail if not
+        // allowed.
         if (nogl) {
             return {};
         }
@@ -144,7 +143,7 @@ public:
         current_buffer = buffers.size() - 1;
     chosen_buffer:
         // Finished changing the current buffer.
-        auto &b = buffers[current_buffer];
+        auto& b = buffers[current_buffer];
 
         // Choose/create the mapping to use.
         auto choose_mapping = [&, this] {
@@ -160,7 +159,7 @@ public:
         };
 
         auto mapping = choose_mapping();
-        auto &m = mappings[mapping];
+        auto& m = mappings[mapping];
 
         // Set up the mapping bookkeeping.
         m = {true, current_buffer, b.off, size, dimensions.x(), dimensions.y(), stride};
@@ -168,7 +167,8 @@ public:
         b.refs++;
 
         // Create the image surface.
-        auto surface = Cairo::ImageSurface::create(b.data + m.off, Cairo::Surface::Format::ARGB32, dimensions.x(), dimensions.y(), stride);
+        auto surface = Cairo::ImageSurface::create(b.data + m.off, Cairo::Surface::Format::ARGB32, dimensions.x(),
+                                                   dimensions.y(), stride);
 
         // Attach the mapping handle as user data.
         cairo_surface_set_user_data(surface->cobj(), &key, (void*)(uintptr_t)mapping, nullptr);
@@ -176,16 +176,15 @@ public:
         return surface;
     }
 
-    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override
-    {
+    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override {
         // Extract the mapping handle from the surface's user data.
         auto mapping = (int)(uintptr_t)cairo_surface_get_user_data(surface->cobj(), &key);
 
         // Flush all changes from the image surface to the buffer, and delete it.
         surface.reset();
 
-        auto &m = mappings[mapping];
-        auto &b = buffers[m.buf];
+        auto& m = mappings[mapping];
+        auto& b = buffers[m.buf];
 
         // Flush the mapped subregion.
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, b.pbo);
@@ -198,10 +197,12 @@ public:
         // Upload to the texture from the mapped subregion.
         if (!junk) {
             glPixelStorei(GL_UNPACK_ROW_LENGTH, m.stride / 4);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m.width, m.height, GL_BGRA, GL_UNSIGNED_BYTE, (void*)(uintptr_t)m.off);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m.width, m.height, GL_BGRA, GL_UNSIGNED_BYTE,
+                            (void*)(uintptr_t)m.off);
         }
 
-        // If the buffer is due for recycling, issue a sync command so that we can recycle it when it's ready. (Handle transition 2 --> 4.)
+        // If the buffer is due for recycling, issue a sync command so that we can recycle it when it's ready. (Handle
+        // transition 2 --> 4.)
         if (m.buf != current_buffer && b.refs == 0) {
             b.ready = false;
             b.sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -215,8 +216,7 @@ public:
         }
     }
 
-    ~PersistentPixelStreamer() override
-    {
+    ~PersistentPixelStreamer() override {
         // Delete any sync objects. (For buffers in state 4.)
         for (int i = 0; i < buffers.size(); i++) {
             if (i != current_buffer && buffers[i].refs == 0 && !buffers[i].ready && buffers[i].sync) {
@@ -228,54 +228,48 @@ public:
         glFinish();
 
         // Deallocate the buffers on the GL side.
-        for (auto &b : buffers) {
+        for (auto& b : buffers) {
             b.destroy();
         }
     }
 };
 
-class AsynchronousPixelStreamer : public PixelStreamer
-{
+class AsynchronousPixelStreamer : public PixelStreamer {
     static int constexpr minbufsize = 0x4000; // 16 KiB
     static int constexpr expire_timeout = 10000;
 
-    static int constexpr size_to_bucket(unsigned size)
-    {
+    static int constexpr size_to_bucket(unsigned size) {
         return Util::index_to_binary_bucket<unsigned, minbufsize>(size);
     }
     static int constexpr bucket_maxsize(int b) { return minbufsize * (1 << b); }
 
-    struct Buffer
-    {
+    struct Buffer {
         GLuint pbo;
-        unsigned char *data;
+        unsigned char* data;
 
-        void create(int size)
-        {
+        void create(int size) {
             glGenBuffers(1, &pbo);
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
             glBufferData(GL_PIXEL_UNPACK_BUFFER, size, nullptr, GL_STREAM_DRAW);
-            data = (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT);
+            data =
+                (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT);
         }
 
-        void destroy()
-        {
+        void destroy() {
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
             glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
             glDeleteBuffers(1, &pbo);
         }
     };
 
-    struct Bucket
-    {
+    struct Bucket {
         std::vector<Buffer> spares;
         int used = 0;
         int high_use_count = 0;
     };
     std::vector<Bucket> buckets;
 
-    struct Mapping
-    {
+    struct Mapping {
         bool used;
         Buffer buf;
         int bucket;
@@ -288,8 +282,7 @@ class AsynchronousPixelStreamer : public PixelStreamer
 public:
     Method get_method() const override { return Method::Asynchronous; }
 
-    Cairo::RefPtr<Cairo::ImageSurface> request(Geom::IntPoint const &dimensions, bool nogl) override
-    {
+    Cairo::RefPtr<Cairo::ImageSurface> request(const Geom::IntPoint& dimensions, bool nogl) override {
         // Calculate image properties required by cairo.
         int stride = cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, dimensions.x());
         int size = stride * dimensions.y();
@@ -299,7 +292,7 @@ public:
         if (bucket >= buckets.size()) {
             buckets.resize(bucket + 1);
         }
-        auto &b = buckets[bucket];
+        auto& b = buckets[bucket];
 
         // Find/create a buffer of the appropriate size.
         Buffer buf;
@@ -318,7 +311,8 @@ public:
         // Record the new use count of the bucket.
         b.used++;
         if (b.used > b.high_use_count) {
-            // If the use count has gone above the high-water mark, record it and reset the timer for when to clean up excess spares.
+            // If the use count has gone above the high-water mark, record it and reset the timer for when to clean up
+            // excess spares.
             b.high_use_count = b.used;
             expire_timer = 0;
         }
@@ -334,7 +328,7 @@ public:
         };
 
         auto mapping = choose_mapping();
-        auto &m = mappings[mapping];
+        auto& m = mappings[mapping];
 
         m.used = true;
         m.buf = std::move(buf);
@@ -343,18 +337,18 @@ public:
         m.height = dimensions.y();
         m.stride = stride;
 
-        auto surface = Cairo::ImageSurface::create(m.buf.data, Cairo::Surface::Format::ARGB32, m.width, m.height, m.stride);
+        auto surface =
+            Cairo::ImageSurface::create(m.buf.data, Cairo::Surface::Format::ARGB32, m.width, m.height, m.stride);
         cairo_surface_set_user_data(surface->cobj(), &key, (void*)(uintptr_t)mapping, nullptr);
         return surface;
     }
 
-    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override
-    {
+    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override {
         auto mapping = (int)(uintptr_t)cairo_surface_get_user_data(surface->cobj(), &key);
         surface.reset();
 
-        auto &m = mappings[mapping];
-        auto &b = buckets[m.bucket];
+        auto& m = mappings[mapping];
+        auto& b = buckets[m.bucket];
 
         // Unmap the buffer.
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m.buf.pbo);
@@ -372,18 +366,20 @@ public:
         // Orphan and re-map the buffer.
         auto size = bucket_maxsize(m.bucket);
         glBufferData(GL_PIXEL_UNPACK_BUFFER, size, nullptr, GL_STREAM_DRAW);
-        m.buf.data = (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT);
+        m.buf.data =
+            (unsigned char*)glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size, GL_MAP_READ_BIT | GL_MAP_WRITE_BIT);
 
         // Put the buffer back in its corresponding bucket's pile of spares.
         b.spares.emplace_back(std::move(m.buf));
         b.used--;
 
-        // If the expiration timeout has been reached, get rid of excess spares from all buckets, and reset the high use counts.
+        // If the expiration timeout has been reached, get rid of excess spares from all buckets, and reset the high use
+        // counts.
         expire_timer++;
         if (expire_timer >= expire_timeout) {
             expire_timer = 0;
 
-            for (auto &b : buckets) {
+            for (auto& b : buckets) {
                 int max_spares = b.high_use_count - b.used;
                 assert(max_spares >= 0);
                 if (b.spares.size() > max_spares) {
@@ -397,21 +393,18 @@ public:
         }
     }
 
-    ~AsynchronousPixelStreamer() override
-    {
+    ~AsynchronousPixelStreamer() override {
         // Unmap and delete all spare buffers. (They are not being used.)
-        for (auto &b : buckets) {
-            for (auto &buf : b.spares) {
+        for (auto& b : buckets) {
+            for (auto& buf : b.spares) {
                 buf.destroy();
             }
         }
     }
 };
 
-class SynchronousPixelStreamer : public PixelStreamer
-{
-    struct Mapping
-    {
+class SynchronousPixelStreamer : public PixelStreamer {
+    struct Mapping {
         bool used;
         std::vector<unsigned char> data;
         int size, width, height, stride;
@@ -421,8 +414,7 @@ class SynchronousPixelStreamer : public PixelStreamer
 public:
     Method get_method() const override { return Method::Synchronous; }
 
-    Cairo::RefPtr<Cairo::ImageSurface> request(Geom::IntPoint const &dimensions, bool) override
-    {
+    Cairo::RefPtr<Cairo::ImageSurface> request(const Geom::IntPoint& dimensions, bool) override {
         auto choose_mapping = [&, this] {
             for (int i = 0; i < mappings.size(); i++) {
                 if (!mappings[i].used) {
@@ -434,7 +426,7 @@ public:
         };
 
         auto mapping = choose_mapping();
-        auto &m = mappings[mapping];
+        auto& m = mappings[mapping];
 
         m.used = true;
         m.width = dimensions.x();
@@ -443,17 +435,17 @@ public:
         m.size = m.stride * m.height;
         m.data.resize(m.size);
 
-        auto surface = Cairo::ImageSurface::create(&m.data[0], Cairo::Surface::Format::ARGB32, m.width, m.height, m.stride);
+        auto surface =
+            Cairo::ImageSurface::create(&m.data[0], Cairo::Surface::Format::ARGB32, m.width, m.height, m.stride);
         cairo_surface_set_user_data(surface->cobj(), &key, (void*)(uintptr_t)mapping, nullptr);
         return surface;
     }
 
-    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override
-    {
+    void finish(Cairo::RefPtr<Cairo::ImageSurface> surface, bool junk) override {
         auto mapping = (int)(uintptr_t)cairo_surface_get_user_data(surface->cobj(), &key);
         surface.reset();
 
-        auto &m = mappings[mapping];
+        auto& m = mappings[mapping];
 
         if (!junk) {
             glPixelStorei(GL_UNPACK_ROW_LENGTH, m.stride / 4);
@@ -468,17 +460,15 @@ public:
 
 } // namespace
 
-std::unique_ptr<PixelStreamer> PixelStreamer::create_supported(Method method)
-{
+std::unique_ptr<PixelStreamer> PixelStreamer::create_supported(Method method) {
     int ver = epoxy_gl_version();
 
     if (method <= Method::Asynchronous) {
         if (ver >= 30 || epoxy_has_gl_extension("GL_ARB_map_buffer_range")) {
             if (method <= Method::Persistent) {
-                if (ver >= 44 || (epoxy_has_gl_extension("GL_ARB_buffer_storage") &&
-                                  epoxy_has_gl_extension("GL_ARB_texture_storage") &&
-                                  epoxy_has_gl_extension("GL_ARB_SYNC")))
-                {
+                if (ver >= 44 ||
+                    (epoxy_has_gl_extension("GL_ARB_buffer_storage") &&
+                     epoxy_has_gl_extension("GL_ARB_texture_storage") && epoxy_has_gl_extension("GL_ARB_SYNC"))) {
                     return std::make_unique<PersistentPixelStreamer>();
                 } else if (method != Method::Auto) {
                     std::cerr << "Persistent PixelStreamer not available" << std::endl;

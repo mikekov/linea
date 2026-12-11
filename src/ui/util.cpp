@@ -12,16 +12,16 @@
 
 #include "util.h"
 
-#include <cstdint>
-#include <stdexcept>
-#include <glibmm/i18n.h>
-#include <glibmm/regex.h>
-#include <glibmm/spawn.h>
-#include <cairomm/cairomm.h>
+#include <QGraphicsDropShadowEffect>
 #include <QMessageBox>
 #include <QStyle>
 #include <QWidget>
-#include <QGraphicsDropShadowEffect>
+#include <cstdint>
+#include <stdexcept>
+#include <cairomm/cairomm.h>
+#include <glibmm/i18n.h>
+#include <glibmm/regex.h>
+#include <glibmm/spawn.h>
 #include <2geom/bezier.h>
 
 #include "desktop.h"
@@ -32,10 +32,10 @@
 #include "util/numeric/converters.h"
 
 // NOTE: Include windows stuff last, as it #defines ERROR leading to compilation errors
-#if (defined (_WIN32) || defined (_WIN64))
+#if (defined(_WIN32) || defined(_WIN64))
 #undef NOGDI
-#include <gdk/win32/gdkwin32.h>
 #include <dwmapi.h>
+#include <gdk/win32/gdkwin32.h>
 /* For Windows 10 version 1809, 1903, 1909. */
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE_OLD
 #define DWMWA_USE_IMMERSIVE_DARK_MODE_OLD 19
@@ -50,12 +50,11 @@
  * Ellipse text if longer than maxlen, "50% start text + ... + ~50% end text"
  * Text should be > length 8 or just return the original text
  */
-Glib::ustring ink_ellipsize_text(Glib::ustring const &src, std::size_t maxlen)
-{
+Glib::ustring ink_ellipsize_text(const Glib::ustring& src, std::size_t maxlen) {
     if (src.length() > maxlen && maxlen > 8) {
         using std::size_t;
-        size_t p1 = (size_t) maxlen / 2;
-        size_t p2 = (size_t) src.length() - (maxlen - p1 - 1);
+        size_t p1 = (size_t)maxlen / 2;
+        size_t p2 = (size_t)src.length() - (maxlen - p1 - 1);
         return src.substr(0, p1) + "…" + src.substr(p2);
     }
     return src;
@@ -121,26 +120,24 @@ void set_icon_sizes(GtkWidget* parent, int pixel_size)
 }
 #endif
 
-void gui_warning(const std::string &msg, QWidget *parent_window) {
+void gui_warning(const std::string& msg, QWidget* parent_window) {
     g_warning("%s", msg.c_str());
     if (!parent_window) {
         if (auto desktop = INKSCAPE.active_desktop()) {
             parent_window = desktop->getLineaWindow();
         }
     }
-    QMessageBox::warning(parent_window, QString::fromUtf8(_("Warning")),
-        QString::fromUtf8(msg.c_str()));
+    QMessageBox::warning(parent_window, QString::fromUtf8(_("Warning")), QString::fromUtf8(msg.c_str()));
 }
 
-void system_open(const Glib::ustring &path)
-{
+void system_open(const Glib::ustring& path) {
 #ifdef _WIN32
     ShellExecute(nullptr, "open", path.c_str(), nullptr, nullptr, SW_SHOWDEFAULT);
 #elif defined(__APPLE__)
-    Glib::spawn_async("", { "open", path.raw() }, Glib::SpawnFlags::SEARCH_PATH);
+    Glib::spawn_async("", {"open", path.raw()}, Glib::SpawnFlags::SEARCH_PATH);
 #else
-    char * const uripath = g_filename_to_uri(path.c_str(), nullptr, nullptr);
-    Glib::spawn_async("", { "xdg-open", uripath }, Glib::SpawnFlags::SEARCH_PATH);
+    char* const uripath = g_filename_to_uri(path.c_str(), nullptr, nullptr);
+    Glib::spawn_async("", {"xdg-open", uripath}, Glib::SpawnFlags::SEARCH_PATH);
     g_free(uripath);
 #endif
 }
@@ -208,8 +205,7 @@ bool is_descendant_of(Gtk::Widget const &descendant, Gtk::Widget const &ancestor
 /// Returns if widget or one of its descendants has focus.
 /// @param widget The widget of interest.
 /// @return If the widget of interest or a descendant has focus.
-bool contains_focus(QWidget& widget)
-{
+bool contains_focus(QWidget& widget) {
     // if (widget.has_focus()) {
     //     return true;
     // }
@@ -289,8 +285,7 @@ void close_parent_popover(Gtk::Widget &widget)
  *
  * @param color - The string color from glade.
  */
-unsigned int get_color_value(const Glib::ustring color)
-{
+unsigned int get_color_value(const Glib::ustring color) {
     throw "todo";
     // Gdk::RGBA gdk_color = Gdk::RGBA(color);
     // return SP_RGBA32_F_COMPOSE(gdk_color.get_red(), gdk_color.get_green(),
@@ -376,23 +371,19 @@ Gdk::RGBA css_color_to_gdk(const char *value) {
 
 // 2Geom <-> Cairo
 
-Cairo::RectangleInt geom_to_cairo(const Geom::IntRect &rect)
-{
+Cairo::RectangleInt geom_to_cairo(const Geom::IntRect& rect) {
     return Cairo::RectangleInt{rect.left(), rect.top(), rect.width(), rect.height()};
 }
 
-Geom::IntRect cairo_to_geom(const Cairo::RectangleInt &rect)
-{
+Geom::IntRect cairo_to_geom(const Cairo::RectangleInt& rect) {
     return Geom::IntRect::from_xywh(rect.x, rect.y, rect.width, rect.height);
 }
 
-Cairo::Matrix geom_to_cairo(const Geom::Affine &affine)
-{
+Cairo::Matrix geom_to_cairo(const Geom::Affine& affine) {
     return Cairo::Matrix(affine[0], affine[1], affine[2], affine[3], affine[4], affine[5]);
 }
 
-Geom::IntPoint dimensions(const Cairo::RefPtr<Cairo::ImageSurface> &surface)
-{
+Geom::IntPoint dimensions(const Cairo::RefPtr<Cairo::ImageSurface>& surface) {
     return Geom::IntPoint(surface->get_width(), surface->get_height());
 }
 
@@ -468,7 +459,7 @@ uint32_t conv_gdk_color_to_rgba(const Gdk::RGBA& color, double replace_alpha) {
 
 void set_dark_titlebar(Glib::RefPtr<Gdk::Surface> const &surface, bool is_dark)
 {
-#if (defined (_WIN32) || defined (_WIN64))
+#if (defined(_WIN32) || defined(_WIN64))
     if (surface->gobj()) {
         BOOL w32_darkmode = is_dark;
         HWND hwnd = (HWND)gdk_win32_surface_get_handle((GdkSurface*)surface->gobj());
@@ -509,7 +500,8 @@ static int fmt_number(const _GMatchInfo* match, _GString* ret, void* prec) {
 
 Glib::ustring round_numbers(const Glib::ustring& text, int precision) {
     // match floating point number followed by something else (not a number); repeat
-    static const auto numbers = Glib::Regex::create("([-+]?(?:(?:\\d+\\.?\\d*)|(?:\\.\\d+))(?:[eE][-+]?\\d*)?)([^+\\-0-9]*)", Glib::Regex::CompileFlags::MULTILINE);
+    static const auto numbers = Glib::Regex::create(
+        "([-+]?(?:(?:\\d+\\.?\\d*)|(?:\\.\\d+))(?:[eE][-+]?\\d*)?)([^+\\-0-9]*)", Glib::Regex::CompileFlags::MULTILINE);
 
     return numbers->replace_eval(text, text.size(), 0, Glib::Regex::MatchFlags::NOTEMPTY, &fmt_number, &precision);
 }
@@ -692,9 +684,9 @@ void set_toggle_button_state(Gtk::ToggleButton& button, Linea::mixed_property<bo
 #endif
 
 /*
-void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop, std::optional<double> not_set_value) {
-    static const Glib::ustring mixed_text = "…"; // ellipsis
-    static const Glib::ustring no_value = "–"; // en dash
+void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
+std::optional<double> not_set_value) { static const Glib::ustring mixed_text = "…"; // ellipsis static const
+Glib::ustring no_value = "–"; // en dash
 
     // save some cycles by only updating widget if value has changed
     auto update_value = [&button](double value) {
@@ -717,7 +709,8 @@ void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::m
     }
 }
 
-void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop, std::optional<double> not_set_value) {
+void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
+std::optional<double> not_set_value) {
     // set_spin_button_value(scale.get_spin_button(), prop, not_set_value);
     // scale.set_mixed_mode(prop.is_mixed());
 }
@@ -769,9 +762,9 @@ QImage cairo_surface_to_qimage(cairo_surface_t* surface) {
     }
 
     // create an image that will take ownership of the data and free it when done
-    QImage image(data, width, height, stride, qformat,
-        [](void* info) { cairo_surface_destroy(static_cast<cairo_surface_t*>(info)); },
-        surface);
+    QImage image(
+        data, width, height, stride, qformat,
+        [](void* info) { cairo_surface_destroy(static_cast<cairo_surface_t*>(info)); }, surface);
 
     image.setDevicePixelRatio(scale_x);
 

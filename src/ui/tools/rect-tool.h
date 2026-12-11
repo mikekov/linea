@@ -16,43 +16,44 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "ui/tools/tool-base.h"
 #include "object/weakptr.h"
+#include "ui/tools/tool-base.h"
 
 class SPRect;
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class RectTool : public ToolBase
-{
+class RectTool : public ToolBase {
 public:
-    RectTool(SPDesktop *desktop);
+    RectTool(SPDesktop* desktop);
     ~RectTool() override;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
-    bool item_handler(SPItem *item, CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
+    bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
 private:
     SPWeakPtr<SPRect> rect;
     Geom::Point center;
 
-    double rx;	/* roundness radius (x direction) */
-    double ry;	/* roundness radius (y direction) */
+    double rx; /* roundness radius (x direction) */
+    double ry; /* roundness radius (y direction) */
 
     sigc::connection sel_changed_connection;
 
-    Modifiers::Modifier *mod_select_add_to;
-    Modifiers::Modifier *mod_select_force_drag;
-    Modifiers::Modifier *mod_trans_confine;
-    Modifiers::Modifier *mod_trans_off_center;
+    Modifiers::Modifier* mod_select_add_to;
+    Modifiers::Modifier* mod_select_force_drag;
+    Modifiers::Modifier* mod_trans_confine;
+    Modifiers::Modifier* mod_trans_off_center;
 
-    void drag(Geom::Point const pt, unsigned state);
+    void drag(const Geom::Point pt, unsigned state);
     void finishItem();
     void cancel();
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
 };
 
 } // namespace Inkscape::UI::Tools

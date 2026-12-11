@@ -15,7 +15,8 @@
 
 class SPShape;
 
-#define SP_IS_PENCIL_CONTEXT(obj) (dynamic_cast<const Inkscape::UI::Tools::PencilTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
+#define SP_IS_PENCIL_CONTEXT(obj) \
+    (dynamic_cast<const Inkscape::UI::Tools::PencilTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
 
 namespace Inkscape {
 struct ButtonPressEvent;
@@ -38,39 +39,38 @@ enum PencilState {
 /**
  * PencilTool: a context for pencil tool events
  */
-class PencilTool : public FreehandBase
-{
+class PencilTool : public FreehandBase {
 public:
-    PencilTool(SPDesktop *desktop);
+    PencilTool(SPDesktop* desktop);
     ~PencilTool() override;
 
     Geom::Point p_array[16];
     std::vector<Geom::Point> ps;
     std::vector<Geom::Point> points;
     void addPowerStrokePencil();
-    void powerStrokeInterpolate(Geom::Path const path);
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > sketch_interpolation; // the current proposal from the sketched paths
-    unsigned sketch_n = 0; // number of sketches done
+    void powerStrokeInterpolate(const Geom::Path path);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> sketch_interpolation; // the current proposal from the sketched paths
+    unsigned sketch_n = 0;                                        // number of sketches done
 
 protected:
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
-    bool _handleButtonPress(ButtonPressEvent const &event);
-    bool _handleMotionNotify(MotionEvent const &event);
-    bool _handleButtonRelease(ButtonReleaseEvent const &event);
-    bool _handleKeyPress(KeyPressEvent const &event);
-    bool _handleKeyRelease(KeyReleaseEvent const &event);
-    void _setStartpoint(Geom::Point const &p);
-    void _setEndpoint(Geom::Point const &p);
+    bool _handleButtonPress(const ButtonPressEvent& event);
+    bool _handleMotionNotify(const MotionEvent& event);
+    bool _handleButtonRelease(const ButtonReleaseEvent& event);
+    bool _handleKeyPress(const KeyPressEvent& event);
+    bool _handleKeyRelease(const KeyReleaseEvent& event);
+    void _setStartpoint(const Geom::Point& p);
+    void _setEndpoint(const Geom::Point& p);
     void _finishEndpoint();
-    void _addFreehandPoint(Geom::Point const &p, guint state, bool last);
+    void _addFreehandPoint(const Geom::Point& p, guint state, bool last);
     void _fitAndSplit();
     void _interpolate();
     void _sketchInterpolate();
-    void _extinput(ExtendedInput const &ext);
+    void _extinput(const ExtendedInput& ext);
     void _cancel();
-    void _endpointSnap(Geom::Point &p, guint const state);
+    void _endpointSnap(Geom::Point& p, const guint state);
     std::vector<Geom::Point> _wps;
     Geom::PathVector _pressure_curve;
     Geom::Point _req_tangent;
@@ -78,11 +78,11 @@ private:
     PencilState _state = SP_PENCIL_CONTEXT_IDLE;
     int _npoints = 0;
 
-    Modifiers::Modifier *mod_freehand_angle_snapping;
-    Modifiers::Modifier *mod_freehand_dot;
-    Modifiers::Modifier *mod_move_no_snapping;
-    Modifiers::Modifier *mod_pencil_sketch;
-    Modifiers::Modifier *mod_select_add_to;
+    Modifiers::Modifier* mod_freehand_angle_snapping;
+    Modifiers::Modifier* mod_freehand_dot;
+    Modifiers::Modifier* mod_move_no_snapping;
+    Modifiers::Modifier* mod_pencil_sketch;
+    Modifiers::Modifier* mod_select_add_to;
 };
 
 } // namespace Inkscape::UI::Tools

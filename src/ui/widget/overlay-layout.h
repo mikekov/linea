@@ -26,7 +26,11 @@ public:
 
     struct PanelMargins {
         PanelMargins() {}
-        PanelMargins(int l, int r, int t, int b) : left(l), right(r), top(t), bottom(b) {}
+        PanelMargins(int l, int r, int t, int b)
+            : left(l)
+            , right(r)
+            , top(t)
+            , bottom(b) {}
 
         int left = 0;
         int right = 0;
@@ -46,7 +50,8 @@ public:
     QSize sizeHint() const override;
     QSize minimumSize() const override;
 
-    void setPanelPosition(QWidget* panel, Position pos, const QSize& initialSize, bool scaleHeight, const PanelMargins& margins = PanelMargins{});
+    void setPanelPosition(QWidget* panel, Position pos, const QSize& initialSize, bool scaleHeight,
+                          const PanelMargins& margins = PanelMargins{});
     void setPanelMargins(QWidget* panel, const PanelMargins& margins, bool scaleHeight = true);
     // the panel's requested size; layout may display it smaller when space is tight
     void setPanelSize(QWidget* panel, const QSize& size);
@@ -56,7 +61,7 @@ public:
 
     Mode panelMode(QWidget* panel) const;
     void setPanelMode(QWidget* panel, Mode mode);
-    
+
     // true to allow panel to overlap its sibling panels
     void setPanelOverlap(QWidget* panel, bool overlap);
 

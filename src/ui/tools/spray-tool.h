@@ -27,16 +27,17 @@
 #include "object/object-set.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape { class CanvasItemBpath; }
+namespace Inkscape {
+class CanvasItemBpath;
+}
 
-#define TC_MIN_PRESSURE      0.0
-#define TC_MAX_PRESSURE      1.0
-#define TC_DEFAULT_PRESSURE  0.35
+#define TC_MIN_PRESSURE 0.0
+#define TC_MAX_PRESSURE 1.0
+#define TC_DEFAULT_PRESSURE 0.35
 
 namespace Inkscape::UI::Tools {
 
-enum
-{
+enum {
     SPRAY_MODE_COPY,
     SPRAY_MODE_CLONE,
     SPRAY_MODE_SINGLE_PATH,
@@ -44,10 +45,9 @@ enum
     SPRAY_OPTION,
 };
 
-class SprayTool : public ToolBase
-{
+class SprayTool : public ToolBase {
 public:
-    SprayTool(SPDesktop *desktop);
+    SprayTool(SPDesktop* desktop);
     ~SprayTool() override;
 
     /* extended input data */
@@ -55,7 +55,8 @@ public:
 
     /* attributes */
     bool usepressurewidth = false;
-    bool usepressurepopulation = false;;
+    bool usepressurepopulation = false;
+    ;
     bool usepressurescale = false;
     bool usetilt = false;
     bool usetext = false;
@@ -109,13 +110,13 @@ public:
 
     sigc::scoped_connection release_connection;
 
-    void set(Preferences::Entry const &val) override;
+    void set(const Preferences::Entry& val) override;
     virtual void setCloneTilerPrefs();
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
     void update_cursor();
 
-    ObjectSet *objectSet() { return &object_set; }
-    SPItem *single_path_output = nullptr;
+    ObjectSet* objectSet() { return &object_set; }
+    SPItem* single_path_output = nullptr;
 
 private:
     ObjectSet object_set;

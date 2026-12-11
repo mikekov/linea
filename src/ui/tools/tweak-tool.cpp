@@ -15,21 +15,15 @@
 #include "tweak-tool.h"
 
 #include <glibmm/i18n.h>
-
 #include <2geom/circle.h>
 
 #include "context-fns.h"
 #include "desktop-style.h"
+#include "display/control/canvas-item-bpath.h"
 #include "document-undo.h"
 #include "filter-chemistry.h"
 #include "gradient-chemistry.h"
 #include "message-context.h"
-#include "path-chemistry.h"
-#include "selection.h"
-#include "style.h"
-
-#include "display/control/canvas-item-bpath.h"
-
 #include "object/box3d.h"
 #include "object/filters/gaussian-blur.h"
 #include "object/sp-flowtext.h"
@@ -39,13 +33,13 @@
 #include "object/sp-radial-gradient.h"
 #include "object/sp-stop.h"
 #include "object/sp-text.h"
-
+#include "path-chemistry.h"
 #include "path/path-util.h"
-
+#include "selection.h"
+#include "style.h"
 #include "ui/icon-names.h"
 // #include "ui/toolbar/tweak-toolbar.h"
 #include "ui/widget/events/canvas-event.h"
-
 
 using Inkscape::DocumentUndo;
 
@@ -55,7 +49,7 @@ using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-TweakTool::TweakTool(SPDesktop *desktop)
+TweakTool::TweakTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/tweak", "tweak-push.svg")
     , pressure(TC_DEFAULT_PRESSURE)
     , usepressure(false)
@@ -71,8 +65,7 @@ TweakTool::TweakTool(SPDesktop *desktop)
     , do_s(true)
     , do_l(true)
     , do_o(false)
-    , mod_tweak_invert(Modifiers::Modifier::get(Modifiers::Type::TWEAK_INVERT))
-{
+    , mod_tweak_invert(Modifiers::Modifier::get(Modifiers::Type::TWEAK_INVERT)) {
     dilate_area = make_canvasitem<CanvasItemBpath>(desktop->getCanvasSketch());
     dilate_area->set_stroke(0xff9900ff);
     dilate_area->set_fill(0x0, SP_WIND_RULE_EVENODD);
@@ -89,10 +82,9 @@ TweakTool::TweakTool(SPDesktop *desktop)
     sp_event_context_read(this, "doo");
 
     style_set_connection = desktop->connectSetStyle( // catch style-setting signal in this tool
-        sigc::hide(sigc::mem_fun(*this, &TweakTool::set_style))
-    );
+        sigc::hide(sigc::mem_fun(*this, &TweakTool::set_style)));
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/tweak/selcue")) {
         enableSelectionCue();
     }
@@ -101,138 +93,136 @@ TweakTool::TweakTool(SPDesktop *desktop)
     }
 }
 
-TweakTool::~TweakTool()
-{
+TweakTool::~TweakTool() {
     enableGrDrag(false);
 }
 
-static bool is_transform_mode (gint mode)
-{
-    return (mode == TWEAK_MODE_MOVE ||
-            mode == TWEAK_MODE_MOVE_IN_OUT ||
-            mode == TWEAK_MODE_MOVE_JITTER ||
-            mode == TWEAK_MODE_SCALE ||
-            mode == TWEAK_MODE_ROTATE ||
-            mode == TWEAK_MODE_MORELESS);
+static bool is_transform_mode(gint mode) {
+    return (mode == TWEAK_MODE_MOVE || mode == TWEAK_MODE_MOVE_IN_OUT || mode == TWEAK_MODE_MOVE_JITTER ||
+            mode == TWEAK_MODE_SCALE || mode == TWEAK_MODE_ROTATE || mode == TWEAK_MODE_MORELESS);
 }
 
-static bool is_color_mode(gint mode)
-{
+static bool is_color_mode(gint mode) {
     return mode == TWEAK_MODE_COLORPAINT || mode == TWEAK_MODE_COLORJITTER || mode == TWEAK_MODE_BLUR;
 }
 
 void TweakTool::update_cursor(bool reverse) {
     guint num = 0;
-    gchar *sel_message = nullptr;
+    gchar* sel_message = nullptr;
 
     if (!_desktop->getSelection()->isEmpty()) {
         num = std::ranges::distance(_desktop->getSelection()->items());
-        sel_message = g_strdup_printf(ngettext("<b>%i</b> object selected","<b>%i</b> objects selected",num), num);
+        sel_message = g_strdup_printf(ngettext("<b>%i</b> object selected", "<b>%i</b> objects selected", num), num);
     } else {
         sel_message = g_strdup_printf("%s", _("<b>Nothing</b> selected"));
     }
 
-   switch (this->mode) {
-       case TWEAK_MODE_MOVE:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>move</b>."), sel_message);
-           this->set_cursor("tweak-move.svg");
-           break;
-       case TWEAK_MODE_MOVE_IN_OUT:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>move in</b>; with %s to <b>move out</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-move-out.svg");
-           } else {
-               this->set_cursor("tweak-move-in.svg");
-           }
-           break;
-       case TWEAK_MODE_MOVE_JITTER:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>move randomly</b>."), sel_message);
+    switch (this->mode) {
+        case TWEAK_MODE_MOVE:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>move</b>."), sel_message);
+            this->set_cursor("tweak-move.svg");
+            break;
+        case TWEAK_MODE_MOVE_IN_OUT:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>move in</b>; with %s to <b>move out</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-move-out.svg");
+            } else {
+                this->set_cursor("tweak-move-in.svg");
+            }
+            break;
+        case TWEAK_MODE_MOVE_JITTER:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>move randomly</b>."),
+                                        sel_message);
             this->set_cursor("tweak-move-jitter.svg");
-           break;
-       case TWEAK_MODE_SCALE:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>scale down</b>; with %s to <b>scale up</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-scale-up.svg");
-           } else {
-               this->set_cursor("tweak-scale-down.svg");
-           }
-           break;
-       case TWEAK_MODE_ROTATE:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>rotate clockwise</b>; with %s, <b>counterclockwise</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-rotate-counterclockwise.svg");
-           } else {
-               this->set_cursor("tweak-rotate-clockwise.svg");
-           }
-           break;
-       case TWEAK_MODE_MORELESS:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>duplicate</b>; with %s, <b>delete</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-less.svg");
-           } else {
-               this->set_cursor("tweak-more.svg");
-           }
-           break;
-       case TWEAK_MODE_PUSH:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>push paths</b>."), sel_message);
-           this->set_cursor("tweak-push.svg");
-           break;
-       case TWEAK_MODE_SHRINK_GROW:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>inset paths</b>; with %s to <b>outset</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-outset.svg");
-           } else {
-               this->set_cursor("tweak-inset.svg");
-           }
-           break;
-       case TWEAK_MODE_ATTRACT_REPEL:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>attract paths</b>; with %s to <b>repel</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           if (reverse) {
-               this->set_cursor("tweak-repel.svg");
-           } else {
-               this->set_cursor("tweak-attract.svg");
-           }
-           break;
-       case TWEAK_MODE_ROUGHEN:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>roughen paths</b>."), sel_message);
-           this->set_cursor("tweak-roughen.svg");
-           break;
-       case TWEAK_MODE_COLORPAINT:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>paint objects</b> with color."), sel_message);
-           this->set_cursor("tweak-color.svg");
-           break;
-       case TWEAK_MODE_COLORJITTER:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>randomize colors</b>."), sel_message);
-           this->set_cursor("tweak-color.svg");
-           break;
-       case TWEAK_MODE_BLUR:
-           this->message_context->setF(Inkscape::NORMAL_MESSAGE,
-                                       _("%s. Drag or click to <b>increase blur</b>; with %s to <b>decrease</b>."),
-                                       sel_message, mod_tweak_invert->get_label().c_str());
-           this->set_cursor("tweak-color.svg");
-           break;
-   }
-   g_free(sel_message);
+            break;
+        case TWEAK_MODE_SCALE:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>scale down</b>; with %s to <b>scale up</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-scale-up.svg");
+            } else {
+                this->set_cursor("tweak-scale-down.svg");
+            }
+            break;
+        case TWEAK_MODE_ROTATE:
+            this->message_context->setF(
+                Inkscape::NORMAL_MESSAGE,
+                _("%s. Drag or click to <b>rotate clockwise</b>; with %s, <b>counterclockwise</b>."), sel_message,
+                mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-rotate-counterclockwise.svg");
+            } else {
+                this->set_cursor("tweak-rotate-clockwise.svg");
+            }
+            break;
+        case TWEAK_MODE_MORELESS:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>duplicate</b>; with %s, <b>delete</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-less.svg");
+            } else {
+                this->set_cursor("tweak-more.svg");
+            }
+            break;
+        case TWEAK_MODE_PUSH:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>push paths</b>."), sel_message);
+            this->set_cursor("tweak-push.svg");
+            break;
+        case TWEAK_MODE_SHRINK_GROW:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>inset paths</b>; with %s to <b>outset</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-outset.svg");
+            } else {
+                this->set_cursor("tweak-inset.svg");
+            }
+            break;
+        case TWEAK_MODE_ATTRACT_REPEL:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>attract paths</b>; with %s to <b>repel</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            if (reverse) {
+                this->set_cursor("tweak-repel.svg");
+            } else {
+                this->set_cursor("tweak-attract.svg");
+            }
+            break;
+        case TWEAK_MODE_ROUGHEN:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>roughen paths</b>."),
+                                        sel_message);
+            this->set_cursor("tweak-roughen.svg");
+            break;
+        case TWEAK_MODE_COLORPAINT:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>paint objects</b> with color."), sel_message);
+            this->set_cursor("tweak-color.svg");
+            break;
+        case TWEAK_MODE_COLORJITTER:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>randomize colors</b>."),
+                                        sel_message);
+            this->set_cursor("tweak-color.svg");
+            break;
+        case TWEAK_MODE_BLUR:
+            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                        _("%s. Drag or click to <b>increase blur</b>; with %s to <b>decrease</b>."),
+                                        sel_message, mod_tweak_invert->get_label().c_str());
+            this->set_cursor("tweak-color.svg");
+            break;
+    }
+    g_free(sel_message);
 }
 
 bool TweakTool::set_style(const SPCSSAttr* css) {
     if (this->mode == TWEAK_MODE_COLORPAINT) { // intercept color setting only in this mode
         // we cannot store properties with uris
-        css = sp_css_attr_unset_uris(const_cast<SPCSSAttr *>(css));
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-        prefs->setStyle("/tools/tweak/style", const_cast<SPCSSAttr *>(css));
+        css = sp_css_attr_unset_uris(const_cast<SPCSSAttr*>(css));
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        prefs->setStyle("/tools/tweak/style", const_cast<SPCSSAttr*>(css));
         return true;
     }
 
@@ -264,8 +254,7 @@ void TweakTool::set(const Inkscape::Preferences::Entry& val) {
     }
 }
 
-static void sp_tweak_extinput(TweakTool *tc, ExtendedInput const &ext)
-{
+static void sp_tweak_extinput(TweakTool* tc, const ExtendedInput& ext) {
     if (ext.pressure) {
         tc->pressure = std::clamp(*ext.pressure, TC_MIN_PRESSURE, TC_MAX_PRESSURE);
     } else {
@@ -273,34 +262,26 @@ static void sp_tweak_extinput(TweakTool *tc, ExtendedInput const &ext)
     }
 }
 
-static double
-get_dilate_radius (TweakTool *tc)
-{
+static double get_dilate_radius(TweakTool* tc) {
     // 10 times the pen width:
-    return 500 * tc->width/tc->getDesktop()->current_zoom();
+    return 500 * tc->width / tc->getDesktop()->current_zoom();
 }
 
-static double
-get_path_force (TweakTool *tc)
-{
-    double force = 8 * (tc->usepressure? tc->pressure : TC_DEFAULT_PRESSURE)
-        /sqrt(tc->getDesktop()->current_zoom());
+static double get_path_force(TweakTool* tc) {
+    double force = 8 * (tc->usepressure ? tc->pressure : TC_DEFAULT_PRESSURE) / sqrt(tc->getDesktop()->current_zoom());
     if (force > 3) {
         force += 4 * (force - 3);
     }
     return force * tc->force;
 }
 
-static double
-get_move_force (TweakTool *tc)
-{
-    double force = (tc->usepressure? tc->pressure : TC_DEFAULT_PRESSURE);
+static double get_move_force(TweakTool* tc) {
+    double force = (tc->usepressure ? tc->pressure : TC_DEFAULT_PRESSURE);
     return force * tc->force;
 }
 
-static bool
-sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::Point p, Geom::Point vector, gint mode, double radius, double force, double fidelity, bool reverse)
-{
+static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* item, Geom::Point p, Geom::Point vector,
+                                      gint mode, double radius, double force, double fidelity, bool reverse) {
     bool did = false;
 
     {
@@ -317,10 +298,10 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
         items.push_back(item);
         std::vector<SPItem*> selected;
         std::vector<Inkscape::XML::Node*> to_select;
-        SPDocument *doc = item->document;
-        sp_item_list_to_curves (items, selected, to_select);
+        SPDocument* doc = item->document;
+        sp_item_list_to_curves(items, selected, to_select);
         if (!to_select.empty()) {
-            SPObject *newObj = doc->getObjectByRepr(to_select[0]);
+            SPObject* newObj = doc->getObjectByRepr(to_select[0]);
             item = cast<SPItem>(newObj);
             g_assert(item != nullptr);
             selection->add(item);
@@ -328,26 +309,25 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
     }
 
     if (is<SPGroup>(item) && !is<SPBox3D>(item)) {
-        std::vector<SPItem *> children;
-        for (auto& child: item->children) {
+        std::vector<SPItem*> children;
+        for (auto& child : item->children) {
             if (is<SPItem>(&child)) {
                 children.push_back(cast<SPItem>(&child));
             }
         }
 
-        for (auto i = children.rbegin(); i!= children.rend(); ++i) {
-            SPItem *child = *i;
+        for (auto i = children.rbegin(); i != children.rend(); ++i) {
+            SPItem* child = *i;
             g_assert(child != nullptr);
-            if (sp_tweak_dilate_recursive (selection, child, p, vector, mode, radius, force, fidelity, reverse)) {
+            if (sp_tweak_dilate_recursive(selection, child, p, vector, mode, radius, force, fidelity, reverse)) {
                 did = true;
             }
         }
     } else {
         if (mode == TWEAK_MODE_MOVE) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
                     Geom::Point move = force * 0.5 * (cos(M_PI * x) + 1) * vector;
@@ -357,55 +337,51 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
             }
 
         } else if (mode == TWEAK_MODE_MOVE_IN_OUT) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
-                    Geom::Point move = force * 0.5 * (cos(M_PI * x) + 1) *
-                        (reverse? (a->midpoint() - p) : (p - a->midpoint()));
+                    Geom::Point move =
+                        force * 0.5 * (cos(M_PI * x) + 1) * (reverse ? (a->midpoint() - p) : (p - a->midpoint()));
                     item->move_rel(Geom::Translate(move * selection->desktop()->doc2dt().withoutTranslation()));
                     did = true;
                 }
             }
 
         } else if (mode == TWEAK_MODE_MOVE_JITTER) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double dp = g_random_double_range(0, M_PI*2);
+                double dp = g_random_double_range(0, M_PI * 2);
                 double dr = g_random_double_range(0, radius);
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
-                    Geom::Point move = force * 0.5 * (cos(M_PI * x) + 1) * Geom::Point(cos(dp)*dr, sin(dp)*dr);
+                    Geom::Point move = force * 0.5 * (cos(M_PI * x) + 1) * Geom::Point(cos(dp) * dr, sin(dp) * dr);
                     item->move_rel(Geom::Translate(move * selection->desktop()->doc2dt().withoutTranslation()));
                     did = true;
                 }
             }
 
         } else if (mode == TWEAK_MODE_SCALE) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
-                    double scale = 1 + (reverse? force : -force) * 0.05 * (cos(M_PI * x) + 1);
+                    double scale = 1 + (reverse ? force : -force) * 0.05 * (cos(M_PI * x) + 1);
                     item->scale_rel(Geom::Scale(scale, scale));
                     did = true;
                 }
             }
 
         } else if (mode == TWEAK_MODE_ROTATE) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
-                    double angle = (reverse? force : -force) * 0.05 * (cos(M_PI * x) + 1) * M_PI;
+                    double angle = (reverse ? force : -force) * 0.05 * (cos(M_PI * x) + 1) * M_PI;
                     angle *= -selection->desktop()->yaxisdir();
                     item->rotate_rel(Geom::Rotate(angle));
                     did = true;
@@ -413,10 +389,9 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
             }
 
         } else if (mode == TWEAK_MODE_MORELESS) {
-
             Geom::OptRect a = item->documentVisualBounds();
             if (a) {
-                double x = Geom::L2(a->midpoint() - p)/radius;
+                double x = Geom::L2(a->midpoint() - p) / radius;
                 if (a->contains(p)) x = 0;
                 if (x < 1) {
                     double prob = force * 0.5 * (cos(M_PI * x) + 1);
@@ -425,14 +400,14 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
                         if (reverse) { // delete
                             item->deleteObject(true, true);
                         } else { // duplicate
-                            SPDocument *doc = item->document;
+                            SPDocument* doc = item->document;
                             Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-                            Inkscape::XML::Node *old_repr = item->getRepr();
-                            SPObject *old_obj = doc->getObjectByRepr(old_repr);
-                            Inkscape::XML::Node *parent = old_repr->parent();
-                            Inkscape::XML::Node *copy = old_repr->duplicate(xml_doc);
+                            Inkscape::XML::Node* old_repr = item->getRepr();
+                            SPObject* old_obj = doc->getObjectByRepr(old_repr);
+                            Inkscape::XML::Node* parent = old_repr->parent();
+                            Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
                             parent->appendChild(copy);
-                            SPObject *new_obj = doc->getObjectByRepr(copy);
+                            SPObject* new_obj = doc->getObjectByRepr(copy);
                             if (selection->includes(old_obj)) {
                                 selection->add(new_obj);
                             }
@@ -444,11 +419,10 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
             }
 
         } else if (is<SPPath>(item) || is<SPShape>(item)) {
-
-            Inkscape::XML::Node *newrepr = nullptr;
+            Inkscape::XML::Node* newrepr = nullptr;
             gint pos = 0;
-            Inkscape::XML::Node *parent = nullptr;
-            char const *id = nullptr;
+            Inkscape::XML::Node* parent = nullptr;
+            const char* id = nullptr;
             if (!is<SPPath>(item)) {
                 newrepr = sp_selected_item_to_curved_repr(item, 0);
                 if (!newrepr) {
@@ -477,18 +451,18 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
                 return false;
             }
 
-            Path *res = new Path;
+            Path* res = new Path;
             res->SetBackData(false);
 
-            Shape *theShape = new Shape;
-            Shape *theRes = new Shape;
+            Shape* theShape = new Shape;
+            Shape* theRes = new Shape;
             Geom::Affine i2doc(item->i2doc_affine());
 
             orig->ConvertWithBackData((0.08 - (0.07 * fidelity)) / i2doc.descrim()); // default 0.059
             orig->Fill(theShape, 0);
 
-            SPCSSAttr *css = sp_repr_css_attr(item->getRepr(), "style");
-            gchar const *val = sp_repr_css_property(css, "fill-rule", nullptr);
+            SPCSSAttr* css = sp_repr_css_attr(item->getRepr(), "style");
+            const gchar* val = sp_repr_css_property(css, "fill-rule", nullptr);
             if (val && strcmp(val, "nonzero") == 0) {
                 theRes->ConvertToShape(theShape, fill_nonZero);
             } else if (val && strcmp(val, "evenodd") == 0) {
@@ -498,33 +472,26 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
             }
 
             if (Geom::L2(vector) != 0) {
-                vector = 1/Geom::L2(vector) * vector;
+                vector = 1 / Geom::L2(vector) * vector;
             }
 
             bool did_this = false;
             if (mode == TWEAK_MODE_SHRINK_GROW) {
-                if (theShape->MakeTweak(tweak_mode_grow, theRes,
-                        reverse? force : -force,
-                        join_straight, 4.0,
-                        true, p, Geom::Point(0,0), radius, &i2doc) == 0) // 0 means the shape was actually changed
+                if (theShape->MakeTweak(tweak_mode_grow, theRes, reverse ? force : -force, join_straight, 4.0, true, p,
+                                        Geom::Point(0, 0), radius, &i2doc) == 0) // 0 means the shape was actually
+                                                                                 // changed
                     did_this = true;
             } else if (mode == TWEAK_MODE_ATTRACT_REPEL) {
-                if (theShape->MakeTweak(tweak_mode_repel, theRes,
-                        reverse? force : -force,
-                        join_straight, 4.0,
-                        true, p, Geom::Point(0,0), radius, &i2doc) == 0)
+                if (theShape->MakeTweak(tweak_mode_repel, theRes, reverse ? force : -force, join_straight, 4.0, true, p,
+                                        Geom::Point(0, 0), radius, &i2doc) == 0)
                     did_this = true;
             } else if (mode == TWEAK_MODE_PUSH) {
-                if (theShape->MakeTweak(tweak_mode_push, theRes,
-                        1.0,
-                        join_straight, 4.0,
-                        true, p, force*2*vector, radius, &i2doc) == 0)
+                if (theShape->MakeTweak(tweak_mode_push, theRes, 1.0, join_straight, 4.0, true, p, force * 2 * vector,
+                                        radius, &i2doc) == 0)
                     did_this = true;
             } else if (mode == TWEAK_MODE_ROUGHEN) {
-                if (theShape->MakeTweak(tweak_mode_roughen, theRes,
-                        force,
-                        join_straight, 4.0,
-                        true, p, Geom::Point(0,0), radius, &i2doc) == 0)
+                if (theShape->MakeTweak(tweak_mode_roughen, theRes, force, join_straight, 4.0, true, p,
+                                        Geom::Point(0, 0), radius, &i2doc) == 0)
                     did_this = true;
             }
 
@@ -535,8 +502,8 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
                 res->Reset();
                 theRes->ConvertToForme(res);
 
-                double th_max = (0.6 - 0.59*sqrt(fidelity)) / i2doc.descrim();
-                double threshold = MAX(th_max, th_max*force);
+                double th_max = (0.6 - 0.59 * sqrt(fidelity)) / i2doc.descrim();
+                double threshold = MAX(th_max, th_max * force);
                 res->ConvertEvenLines(threshold);
                 res->Simplify(threshold / (selection->desktop()->current_zoom()));
 
@@ -555,8 +522,7 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
                     // move to the saved position
                     parent->addChildAtPos(newrepr, pos);
 
-                    if (is_selected)
-                        selection->add(newrepr);
+                    if (is_selected) selection->add(newrepr);
                 }
 
                 if (res->descr_cmd.size() > 1) {
@@ -589,14 +555,13 @@ sp_tweak_dilate_recursive (Inkscape::Selection *selection, SPItem *item, Geom::P
                 did = true;
             }
         }
-
     }
 
     return did;
 }
 
-static Color tweak_color(guint mode, Color const &color, Color const &goal, double force, bool do_h, bool do_s, bool do_l)
-{
+static Color tweak_color(guint mode, const Color& color, const Color& goal, double force, bool do_h, bool do_s,
+                         bool do_l) {
     // Tweak colors are entirely based on HSL values;
     if (auto hsl = color.converted(Colors::Space::Type::HSL)) {
         // Always pin alpha, this tool works on item opacity instead
@@ -611,16 +576,14 @@ static Color tweak_color(guint mode, Color const &color, Color const &goal, doub
     return color; // Bad conversion
 }
 
-static void tweak_stop_color(guint mode, SPStop *stop, Color const &goal, double force, bool do_h, bool do_s, bool do_l)
-{
+static void tweak_stop_color(guint mode, SPStop* stop, const Color& goal, double force, bool do_h, bool do_s,
+                             bool do_l) {
     auto original = stop->getColor();
     auto tweaked = tweak_color(mode, original, goal, force, do_h, do_s, do_l);
     stop->setColor(tweaked);
 }
 
-    static void
-tweak_opacity (guint mode, SPIScale24 *style_opacity, double opacity_goal, double force)
-{
+static void tweak_opacity(guint mode, SPIScale24* style_opacity, double opacity_goal, double force) {
     double opacity = style_opacity->as_double();
 
     if (mode == TWEAK_MODE_COLORPAINT) {
@@ -633,10 +596,7 @@ tweak_opacity (guint mode, SPIScale24 *style_opacity, double opacity_goal, doubl
     style_opacity->set_double(opacity);
 }
 
-
-    static double
-tweak_profile (double dist, double radius)
-{
+static double tweak_profile(double dist, double radius) {
     if (radius == 0) {
         return 0;
     }
@@ -647,21 +607,20 @@ tweak_profile (double dist, double radius)
     } else if (x <= 0) {
         return 1;
     } else {
-        return (0.5 * cos (M_PI * (pow(x, alpha))) + 0.5);
+        return (0.5 * cos(M_PI * (pow(x, alpha))) + 0.5);
     }
 }
 
-static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or_stroke,
-    Color const &goal, Geom::Point p_w, double radius, double force, guint mode,
-    bool do_h, bool do_s, bool do_l, bool /*do_o*/)
-{
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+static void tweak_colors_in_gradient(SPItem* item, Inkscape::PaintTarget fill_or_stroke, const Color& goal,
+                                     Geom::Point p_w, double radius, double force, guint mode, bool do_h, bool do_s,
+                                     bool do_l, bool /*do_o*/) {
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
     if (!gradient) {
         return;
     }
 
-    Geom::Affine i2d (item->i2doc_affine ());
+    Geom::Affine i2d(item->i2doc_affine());
     Geom::Point p = p_w * i2d.inverse();
     p *= (gradient->gradientTransform).inverse();
     // now p is in gradient's original coordinates
@@ -669,7 +628,6 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
     auto lg = cast<SPLinearGradient>(gradient);
     auto rg = cast<SPRadialGradient>(gradient);
     if (lg || rg) {
-
         double pos = 0;
         double r = 0;
 
@@ -681,8 +639,8 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
 
             // This is the matrix which moves and rotates the gradient line
             // so it's oriented along the X axis:
-            Geom::Affine norm = Geom::Affine(Geom::Translate(-p1)) *
-                Geom::Affine(Geom::Rotate(-atan2(pdiff[Geom::Y], pdiff[Geom::X])));
+            Geom::Affine norm =
+                Geom::Affine(Geom::Translate(-p1)) * Geom::Affine(Geom::Rotate(-atan2(pdiff[Geom::Y], pdiff[Geom::X])));
 
             // Transform the mouse point by it to find out its projection onto the gradient line:
             Geom::Point pnorm = p * norm;
@@ -691,10 +649,9 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
             pos = pnorm[Geom::X] / vl;
             // Calculate radius in length-of-gradient-line units
             r = radius / vl;
-
         }
         if (rg) {
-            Geom::Point c (rg->cx.computed, rg->cy.computed);
+            Geom::Point c(rg->cx.computed, rg->cy.computed);
             pos = Geom::L2(p - c) / rg->r.computed;
             r = radius / rg->r.computed;
         }
@@ -722,12 +679,12 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
             }
         }
 
-        SPGradient *vector = sp_gradient_get_forked_vector_if_necessary(gradient, false);
+        SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(gradient, false);
 
         double offset_l = 0;
         double offset_h = 0;
-        SPObject *child_prev = nullptr;
-        for (auto& child: vector->children) {
+        SPObject* child_prev = nullptr;
+        for (auto& child : vector->children) {
             auto stop = cast<SPStop>(&child);
             if (!stop) {
                 continue;
@@ -744,12 +701,10 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
                     // so it only affects the ends of this interstop;
                     // distribute the force between the two endstops so that they
                     // get all the painting even if they are not touched by the brush
-                    tweak_stop_color(mode, stop, goal,
-                        force * (pos_e - offset_l) / (offset_h - offset_l),
-                        do_h, do_s, do_l);
-                    tweak_stop_color(mode, prevStop, goal,
-                        force * (offset_h - pos_e) / (offset_h - offset_l),
-                        do_h, do_s, do_l);
+                    tweak_stop_color(mode, stop, goal, force * (pos_e - offset_l) / (offset_h - offset_l), do_h, do_s,
+                                     do_l);
+                    tweak_stop_color(mode, prevStop, goal, force * (offset_h - pos_e) / (offset_h - offset_l), do_h,
+                                     do_s, do_l);
                     stop->updateRepr();
                     child_prev->updateRepr();
                     break;
@@ -757,16 +712,14 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
                     // wide brush, may affect more than 2 stops,
                     // paint each stop by the force from the profile curve
                     if (offset_l <= pos_e && offset_l > pos_e - r) {
-                        tweak_stop_color(mode, prevStop, goal,
-                            force * tweak_profile (fabs (pos_e - offset_l), r),
-                            do_h, do_s, do_l);
+                        tweak_stop_color(mode, prevStop, goal, force * tweak_profile(fabs(pos_e - offset_l), r), do_h,
+                                         do_s, do_l);
                         child_prev->updateRepr();
                     }
 
                     if (offset_h >= pos_e && offset_h < pos_e + r) {
-                        tweak_stop_color(mode, stop, goal,
-                            force * tweak_profile (fabs (pos_e - offset_h), r),
-                            do_h, do_s, do_l);
+                        tweak_stop_color(mode, stop, goal, force * tweak_profile(fabs(pos_e - offset_h), r), do_h, do_s,
+                                         do_l);
                         stop->updateRepr();
                     }
                 }
@@ -780,14 +733,13 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
         auto mg = cast<SPMeshGradient>(gradient);
         if (mg) {
             auto mg_array = cast<SPMeshGradient>(mg->getArray());
-            SPMeshNodeArray *array = &(mg_array->array);
+            SPMeshNodeArray* array = &(mg_array->array);
             // Every third node is a corner node
-            for( unsigned i=0; i < array->nodes.size(); i+=3 ) {
-                for( unsigned j=0; j < array->nodes[i].size(); j+=3 ) {
-                    SPStop *stop = array->nodes[i][j]->stop;
+            for (unsigned i = 0; i < array->nodes.size(); i += 3) {
+                for (unsigned j = 0; j < array->nodes[i].size(); j += 3) {
+                    SPStop* stop = array->nodes[i][j]->stop;
                     double distance = Geom::L2(Geom::Point(p - array->nodes[i][j]->p));
-                    tweak_stop_color(mode, stop, goal,
-                        force * tweak_profile (distance, radius), do_h, do_s, do_l);
+                    tweak_stop_color(mode, stop, goal, force * tweak_profile(distance, radius), do_h, do_s, do_l);
                     stop->updateRepr();
                 }
             }
@@ -795,32 +747,25 @@ static void tweak_colors_in_gradient(SPItem *item, Inkscape::PaintTarget fill_or
     }
 }
 
-static bool
-sp_tweak_color_recursive (guint mode, SPItem *item, SPItem *item_at_point,
-    std::optional<Color> &fill_goal, std::optional<Color> &stroke_goal,
-    float opacity_goal, bool do_opacity,
-    bool do_blur, bool reverse,
-    Geom::Point p, double radius, double force,
-    bool do_h, bool do_s, bool do_l, bool do_o)
-{
+static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_point, std::optional<Color>& fill_goal,
+                                     std::optional<Color>& stroke_goal, float opacity_goal, bool do_opacity,
+                                     bool do_blur, bool reverse, Geom::Point p, double radius, double force, bool do_h,
+                                     bool do_s, bool do_l, bool do_o) {
     bool did = false;
 
     if (is<SPGroup>(item)) {
-        for (auto& child: item->children) {
+        for (auto& child : item->children) {
             auto childItem = cast<SPItem>(&child);
             if (childItem) {
-                if (sp_tweak_color_recursive (mode, childItem, item_at_point,
-                        fill_goal, stroke_goal,
-                        opacity_goal, do_opacity,
-                        do_blur, reverse,
-                        p, radius, force, do_h, do_s, do_l, do_o)) {
+                if (sp_tweak_color_recursive(mode, childItem, item_at_point, fill_goal, stroke_goal, opacity_goal,
+                                             do_opacity, do_blur, reverse, p, radius, force, do_h, do_s, do_l, do_o)) {
                     did = true;
                 }
             }
         }
 
     } else {
-        SPStyle *style = item->style;
+        SPStyle* style = item->style;
         if (!style) {
             return false;
         }
@@ -840,97 +785,97 @@ sp_tweak_color_recursive (guint mode, SPItem *item, SPItem *item_at_point,
             // else if no overlap of bbox and brush box, skip:
         } else if (!bbox->intersects(brush)) {
             return false;
-            //TODO:
-            // else if object > 1.5 brush: test 4/8/16 points in the brush on hitting the object, choose max
-            //} else if (bbox->maxExtent() > 3 * radius) {
-            //}
-            // else if object > 0.5 brush: test 4 corners of bbox and center on being in the brush, choose max
-            // else if still smaller, then check only the object center:
-    } else {
-        this_force = force * tweak_profile (Geom::L2 (p - center), radius);
-    }
+            // TODO:
+            //  else if object > 1.5 brush: test 4/8/16 points in the brush on hitting the object, choose max
+            // } else if (bbox->maxExtent() > 3 * radius) {
+            // }
+            //  else if object > 0.5 brush: test 4 corners of bbox and center on being in the brush, choose max
+            //  else if still smaller, then check only the object center:
+        } else {
+            this_force = force * tweak_profile(Geom::L2(p - center), radius);
+        }
 
-    if (this_force > 0.002) {
+        if (this_force > 0.002) {
+            if (do_blur) {
+                Geom::OptRect bbox = item->documentGeometricBounds();
+                if (!bbox) {
+                    return did;
+                }
 
-        if (do_blur) {
-            Geom::OptRect bbox = item->documentGeometricBounds();
-            if (!bbox) {
-                return did;
-            }
-
-            double blur_now = 0;
-            Geom::Affine i2dt = item->i2dt_affine ();
-            if (style->filter.set && style->getFilter()) {
-                //cycle through filter primitives
-                for (auto& primitive_obj: style->getFilter()->children) {
-                    auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
-                    if (primitive) {
-                        //if primitive is gaussianblur
-                        auto spblur = cast<SPGaussianBlur>(primitive);
-                        if (spblur) {
-                            float num = spblur->get_std_deviation().getNumber();
-                            blur_now += num * i2dt.descrim(); // sum all blurs in the filter
+                double blur_now = 0;
+                Geom::Affine i2dt = item->i2dt_affine();
+                if (style->filter.set && style->getFilter()) {
+                    // cycle through filter primitives
+                    for (auto& primitive_obj : style->getFilter()->children) {
+                        auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
+                        if (primitive) {
+                            // if primitive is gaussianblur
+                            auto spblur = cast<SPGaussianBlur>(primitive);
+                            if (spblur) {
+                                float num = spblur->get_std_deviation().getNumber();
+                                blur_now += num * i2dt.descrim(); // sum all blurs in the filter
+                            }
                         }
                     }
                 }
-            }
-            double perimeter = bbox->dimensions()[Geom::X] + bbox->dimensions()[Geom::Y];
-            blur_now = blur_now / perimeter;
+                double perimeter = bbox->dimensions()[Geom::X] + bbox->dimensions()[Geom::Y];
+                blur_now = blur_now / perimeter;
 
-            double blur_new;
-            if (reverse) {
-                blur_new = blur_now - 0.06 * force;
-            } else {
-                blur_new = blur_now + 0.06 * force;
+                double blur_new;
+                if (reverse) {
+                    blur_new = blur_now - 0.06 * force;
+                } else {
+                    blur_new = blur_now + 0.06 * force;
+                }
+                if (blur_new < 0.0005 && blur_new < blur_now) {
+                    blur_new = 0;
+                }
+                if (blur_new == 0) {
+                    remove_filter(item, false);
+                } else {
+                    double radius = blur_new * perimeter;
+                    SPFilter* filter = modify_filter_gaussian_blur_from_item(item->document, item, radius);
+                    sp_style_set_property_url(item, "filter", filter, false);
+                }
+                return true; // do not do colors, blur is a separate mode
             }
-            if (blur_new < 0.0005 && blur_new < blur_now) {
-                blur_new = 0;
-            }
-            if (blur_new == 0) {
-                remove_filter(item, false);
-            } else {
-                double radius = blur_new * perimeter;
-                SPFilter *filter = modify_filter_gaussian_blur_from_item(item->document, item, radius);
-                sp_style_set_property_url(item, "filter", filter, false);
-            }
-            return true; // do not do colors, blur is a separate mode
-        }
 
-        if (fill_goal) {
-            if (style->fill.isPaintserver()) {
-                tweak_colors_in_gradient(item, Inkscape::FOR_FILL, *fill_goal, p, radius, this_force, mode, do_h, do_s, do_l, do_o);
-                did = true;
-            } else if (style->fill.isColor()) {
-                style->fill.setColor(tweak_color(mode, style->fill.getColor(), *fill_goal, this_force, do_h, do_s, do_l));
-                item->updateRepr();
-                did = true;
+            if (fill_goal) {
+                if (style->fill.isPaintserver()) {
+                    tweak_colors_in_gradient(item, Inkscape::FOR_FILL, *fill_goal, p, radius, this_force, mode, do_h,
+                                             do_s, do_l, do_o);
+                    did = true;
+                } else if (style->fill.isColor()) {
+                    style->fill.setColor(
+                        tweak_color(mode, style->fill.getColor(), *fill_goal, this_force, do_h, do_s, do_l));
+                    item->updateRepr();
+                    did = true;
+                }
             }
-        }
-        if (stroke_goal) {
-            if (style->stroke.isPaintserver()) {
-                tweak_colors_in_gradient(item, Inkscape::FOR_STROKE, *stroke_goal, p, radius, this_force, mode, do_h, do_s, do_l, do_o);
-                did = true;
-            } else if (style->stroke.isColor()) {
-                style->stroke.setColor(tweak_color(mode, style->stroke.getColor(), *stroke_goal, this_force, do_h, do_s, do_l));
-                item->updateRepr();
-                did = true;
+            if (stroke_goal) {
+                if (style->stroke.isPaintserver()) {
+                    tweak_colors_in_gradient(item, Inkscape::FOR_STROKE, *stroke_goal, p, radius, this_force, mode,
+                                             do_h, do_s, do_l, do_o);
+                    did = true;
+                } else if (style->stroke.isColor()) {
+                    style->stroke.setColor(
+                        tweak_color(mode, style->stroke.getColor(), *stroke_goal, this_force, do_h, do_s, do_l));
+                    item->updateRepr();
+                    did = true;
+                }
             }
-        }
-        if (do_opacity && do_o) {
-            tweak_opacity (mode, &style->opacity, opacity_goal, this_force);
+            if (do_opacity && do_o) {
+                tweak_opacity(mode, &style->opacity, opacity_goal, this_force);
+            }
         }
     }
+
+    return did;
 }
 
-return did;
-}
-
-
-static bool
-sp_tweak_dilate (TweakTool *tc, Geom::Point event_p, Geom::Point p, Geom::Point vector, bool reverse)
-{
-    SPDesktop *desktop = tc->getDesktop();
-    Inkscape::Selection *selection = desktop->getSelection();
+static bool sp_tweak_dilate(TweakTool* tc, Geom::Point event_p, Geom::Point p, Geom::Point vector, bool reverse) {
+    SPDesktop* desktop = tc->getDesktop();
+    Inkscape::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
         return false;
@@ -939,17 +884,15 @@ sp_tweak_dilate (TweakTool *tc, Geom::Point event_p, Geom::Point p, Geom::Point 
     bool did = false;
     double radius = get_dilate_radius(tc);
 
-    SPItem *item_at_point = tc->getDesktop()->getItemAtPoint(event_p, true);
+    SPItem* item_at_point = tc->getDesktop()->getItemAtPoint(event_p, true);
 
     bool do_opacity = false;
     auto fill_goal = sp_desktop_get_color_tool(desktop, "/tools/tweak", true);
     auto stroke_goal = sp_desktop_get_color_tool(desktop, "/tools/tweak", false);
     double opacity_goal = sp_desktop_get_master_opacity_tool(desktop, "/tools/tweak", &do_opacity);
     if (reverse) {
-        if (fill_goal)
-            fill_goal->invert();
-        if (stroke_goal)
-            stroke_goal->invert();
+        if (fill_goal) fill_goal->invert();
+        if (stroke_goal) stroke_goal->invert();
         opacity_goal = 1 - opacity_goal;
     }
 
@@ -958,25 +901,25 @@ sp_tweak_dilate (TweakTool *tc, Geom::Point event_p, Geom::Point p, Geom::Point 
         return false;
     }
     double move_force = get_move_force(tc);
-    double color_force = MIN(sqrt(path_force)/20.0, 1);
+    double color_force = MIN(sqrt(path_force) / 20.0, 1);
 
     for (auto item : selection->items_vector()) {
-        if (is_color_mode (tc->mode)) {
+        if (is_color_mode(tc->mode)) {
             if (fill_goal || stroke_goal || do_opacity) {
-                if (sp_tweak_color_recursive (tc->mode, item, item_at_point,
-                        fill_goal, stroke_goal,
-                        opacity_goal, do_opacity,
-                        tc->mode == TWEAK_MODE_BLUR, reverse,
-                        p, radius, color_force, tc->do_h, tc->do_s, tc->do_l, tc->do_o)) {
+                if (sp_tweak_color_recursive(tc->mode, item, item_at_point, fill_goal, stroke_goal, opacity_goal,
+                                             do_opacity, tc->mode == TWEAK_MODE_BLUR, reverse, p, radius, color_force,
+                                             tc->do_h, tc->do_s, tc->do_l, tc->do_o)) {
                     did = true;
                 }
             }
         } else if (is_transform_mode(tc->mode)) {
-            if (sp_tweak_dilate_recursive (selection, item, p, vector, tc->mode, radius, move_force, tc->fidelity, reverse)) {
+            if (sp_tweak_dilate_recursive(selection, item, p, vector, tc->mode, radius, move_force, tc->fidelity,
+                                          reverse)) {
                 did = true;
             }
         } else {
-            if (sp_tweak_dilate_recursive (selection, item, p, vector, tc->mode, radius, path_force, tc->fidelity, reverse)) {
+            if (sp_tweak_dilate_recursive(selection, item, p, vector, tc->mode, radius, path_force, tc->fidelity,
+                                          reverse)) {
                 did = true;
             }
         }
@@ -985,21 +928,17 @@ sp_tweak_dilate (TweakTool *tc, Geom::Point event_p, Geom::Point p, Geom::Point 
     return did;
 }
 
-    static void
-sp_tweak_update_area (TweakTool *tc)
-{
+static void sp_tweak_update_area(TweakTool* tc) {
     double radius = get_dilate_radius(tc);
-    Geom::Affine const sm (Geom::Scale(radius, radius) * Geom::Translate(tc->getDesktop()->point()));
+    const Geom::Affine sm(Geom::Scale(radius, radius) * Geom::Translate(tc->getDesktop()->point()));
 
-    Geom::PathVector path = Geom::Path(Geom::Circle(0,0,1)); // Unit circle centered at origin.
+    Geom::PathVector path = Geom::Path(Geom::Circle(0, 0, 1)); // Unit circle centered at origin.
     path *= sm;
     tc->dilate_area->set_bpath(path);
     tc->dilate_area->set_visible(true);
 }
 
-    static void
-sp_tweak_switch_mode(TweakTool *tc, gint mode, bool reverse)
-{
+static void sp_tweak_switch_mode(TweakTool* tc, gint mode, bool reverse) {
     /*QT TODO
     auto tb = dynamic_cast<UI::Toolbar::TweakToolbar*>(tc->getDesktop()->get_toolbar_by_name("TweakToolbar"));
 
@@ -1015,9 +954,7 @@ sp_tweak_switch_mode(TweakTool *tc, gint mode, bool reverse)
     */
 }
 
-    static void
-sp_tweak_switch_mode_temporarily(TweakTool *tc, gint mode, bool reverse)
-{
+static void sp_tweak_switch_mode_temporarily(TweakTool* tc, gint mode, bool reverse) {
     /*QT TODO
     Inkscape::Preferences *prefs = Inkscape::Preferences::get();
     // Juggling about so that prefs have the old value but tc->mode and the button show new mode:
@@ -1039,24 +976,18 @@ sp_tweak_switch_mode_temporarily(TweakTool *tc, gint mode, bool reverse)
     */
 }
 
-bool TweakTool::root_handler(CanvasEvent const &event)
-{
+bool TweakTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-        [&] (EnterEvent const &event) {
-            dilate_area->set_visible(true);
-        },
-        [&] (LeaveEvent const &event) {
-            dilate_area->set_visible(false);
-        },
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event, [&](const EnterEvent& event) { dilate_area->set_visible(true); },
+        [&](const LeaveEvent& event) { dilate_area->set_visible(false); },
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
                     ret = true;
                 } else {
-
-                    Geom::Point const button_dt(_desktop->w2d(event.pos));
+                    const Geom::Point button_dt(_desktop->w2d(event.pos));
                     last_push = _desktop->dt2doc(button_dt);
 
                     sp_tweak_extinput(this, event.extinput);
@@ -1069,16 +1000,15 @@ bool TweakTool::root_handler(CanvasEvent const &event)
                 }
             }
         },
-        [&] (MotionEvent const &event) {
-
+        [&](const MotionEvent& event) {
             Geom::Point motion_dt(_desktop->w2d(event.pos));
             Geom::Point motion_doc(_desktop->dt2doc(motion_dt));
             sp_tweak_extinput(this, event.extinput);
 
             // Draw the dilating cursor.
             double radius = get_dilate_radius(this);
-            Geom::Affine const sm(Geom::Scale(radius, radius) * Geom::Translate(motion_dt));
-            Geom::PathVector path = Geom::Path(Geom::Circle(0,0,1)); // Unit circle centered at origin.
+            const Geom::Affine sm(Geom::Scale(radius, radius) * Geom::Translate(motion_dt));
+            Geom::PathVector path = Geom::Path(Geom::Circle(0, 0, 1)); // Unit circle centered at origin.
             path *= sm;
             dilate_area->set_bpath(path);
             dilate_area->set_visible(true);
@@ -1092,19 +1022,18 @@ bool TweakTool::root_handler(CanvasEvent const &event)
             }
 
             // dilating:
-            if (is_drawing && ( event.modifiers & INK_BUTTON1_MASK )) {
-                sp_tweak_dilate (this, event.pos, motion_doc, motion_doc - last_push,
-                                 mod_tweak_invert->active(event.modifiers));
-                //this->last_push = motion_doc;
+            if (is_drawing && (event.modifiers & INK_BUTTON1_MASK)) {
+                sp_tweak_dilate(this, event.pos, motion_doc, motion_doc - last_push,
+                                mod_tweak_invert->active(event.modifiers));
+                // this->last_push = motion_doc;
                 has_dilated = true;
                 // It's slow, so prevent clogging up with events.
                 gobble_motion_events(INK_BUTTON1_MASK);
                 ret = true;
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
-
-            Geom::Point const motion_dt(_desktop->w2d(event.pos));
+        [&](const ButtonReleaseEvent& event) {
+            const Geom::Point motion_dt(_desktop->w2d(event.pos));
 
             is_drawing = false;
 
@@ -1162,10 +1091,10 @@ bool TweakTool::root_handler(CanvasEvent const &event)
                 DocumentUndo::done(_desktop->getDocument(), *description, INKSCAPE_ICON("tool-tweak"));
             }
         },
-        [&] (KeyPressEvent const &event) {
-            auto const reverse = mod_tweak_invert->active(event.modifiers);
+        [&](const KeyPressEvent& event) {
+            const auto reverse = mod_tweak_invert->active(event.modifiers);
 
-            switch (get_latin_keyval (event)) {
+            switch (get_latin_keyval(event)) {
                 case INK_KEY_m:
                 case INK_KEY_M:
                 case INK_KEY_0:
@@ -1299,7 +1228,8 @@ bool TweakTool::root_handler(CanvasEvent const &event)
                         if (width > 1.0) {
                             width = 1.0;
                         }
-                        _desktop->setToolboxAdjustmentValue ("tweak-width", width * 100); // the same spinbutton is for alt+x
+                        _desktop->setToolboxAdjustmentValue("tweak-width",
+                                                            width * 100); // the same spinbutton is for alt+x
                         sp_tweak_update_area(this);
                         ret = true;
                     }
@@ -1350,9 +1280,9 @@ bool TweakTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (KeyReleaseEvent const &event) {
-            Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-            auto const reverse = mod_tweak_invert->active(event.modifiers);
+        [&](const KeyReleaseEvent& event) {
+            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            const auto reverse = mod_tweak_invert->active(event.modifiers);
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Shift_L:
                 case INK_KEY_Shift_R:
@@ -1360,18 +1290,17 @@ bool TweakTool::root_handler(CanvasEvent const &event)
                     break;
                 case INK_KEY_Control_L:
                 case INK_KEY_Control_R:
-                    sp_tweak_switch_mode (this, prefs->getInt("/tools/tweak/mode"), reverse);
+                    sp_tweak_switch_mode(this, prefs->getInt("/tools/tweak/mode"), reverse);
                     message_context->clear();
                     break;
                 default:
-                    sp_tweak_switch_mode (this, prefs->getInt("/tools/tweak/mode"), reverse);
+                    sp_tweak_switch_mode(this, prefs->getInt("/tools/tweak/mode"), reverse);
                     break;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-} // namespace Inkscape::UI::Tool
+} // namespace Inkscape::UI::Tools

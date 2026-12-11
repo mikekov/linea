@@ -14,8 +14,16 @@
 
 namespace Inkscape::UI::Widget {
 
-struct rgb_t { double r; double g; double b; };
-struct palette_t { Glib::ustring name; Glib::ustring id; std::vector<rgb_t> colors; };
+struct rgb_t {
+    double r;
+    double g;
+    double b;
+};
+struct palette_t {
+    Glib::ustring name;
+    Glib::ustring id;
+    std::vector<rgb_t> colors;
+};
 
 } // namespace Inkscape::UI::Widget
 

@@ -12,47 +12,50 @@
 
 namespace Inkscape::UI::Widget {
 
-struct CairoFragment
-{
+struct CairoFragment {
     Cairo::RefPtr<Cairo::ImageSurface> surface;
     Cairo::RefPtr<Cairo::ImageSurface> outline_surface;
 };
 
-class CairoGraphics : public Graphics
-{
+class CairoGraphics : public Graphics {
 public:
-    CairoGraphics(Prefs const &prefs, Stores const &stores, PageInfo const &pi);
+    CairoGraphics(const Prefs& prefs, const Stores& stores, const PageInfo& pi);
 
     void set_scale_factor(int scale) override { scale_factor = scale; }
     void set_outlines_enabled(bool) override;
     void set_background_in_stores(bool enabled) override { background_in_stores = enabled; }
-    void set_colours(uint32_t p, uint32_t d, uint32_t b) override { page = p; desk = d; shadow = b; }
+    void set_colours(uint32_t p, uint32_t d, uint32_t b) override {
+        page = p;
+        desk = d;
+        shadow = b;
+    }
     void set_shadow_size(float size) override {};
-    
-    void recreate_store(Geom::IntPoint const &dimensions) override;
-    void shift_store(Fragment const &dest) override;
+
+    void recreate_store(const Geom::IntPoint& dimensions) override;
+    void shift_store(const Fragment& dest) override;
     void swap_stores() override;
     void fast_snapshot_combine() override;
-    void snapshot_combine(Fragment const &dest) override;
+    void snapshot_combine(const Fragment& dest) override;
     void invalidate_snapshot() override {}
 
     bool is_opengl() const override { return false; }
     void invalidated_glstate() override {}
 
-    Cairo::RefPtr<Cairo::ImageSurface> request_tile_surface(Geom::IntRect const &rect, bool nogl) override;
-    void draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageSurface> surface, Cairo::RefPtr<Cairo::ImageSurface> outline_surface) override;
+    Cairo::RefPtr<Cairo::ImageSurface> request_tile_surface(const Geom::IntRect& rect, bool nogl) override;
+    void draw_tile(const Fragment& fragment, Cairo::RefPtr<Cairo::ImageSurface> surface,
+                   Cairo::RefPtr<Cairo::ImageSurface> outline_surface) override;
     void junk_tile_surface(Cairo::RefPtr<Cairo::ImageSurface> surface) override {}
 
-    void paint_widget(Fragment const &view, PaintArgs const &args, Cairo::RefPtr<Cairo::Context> const &cr) override;
+    void paint_widget(const Fragment& view, const PaintArgs& args, const Cairo::RefPtr<Cairo::Context>& cr) override;
 
 private:
     // Drawn content.
     CairoFragment store, snapshot;
 
     // Dependency objects in canvas.
-    Prefs const &prefs;
-    Stores const &stores;
-    PageInfo const &pi;
+    const Prefs& prefs;
+    const Stores& stores;
+    const PageInfo& pi;
 
     // Backend-agnostic state.
     int scale_factor = 1;

@@ -13,12 +13,12 @@
 
 #include "rubberband.h"
 
-#include <cairomm/pattern.h>
 #include <cstdint>
 #include <unordered_map>
 #include <utility>
-
+#include <cairomm/pattern.h>
 #include <2geom/path.h>
+
 #include "desktop.h"
 #include "display/cairo-utils.h"
 #include "display/control/canvas-item-bpath.h"
@@ -29,20 +29,17 @@
 #include "preferences.h"
 #include "ui/widget/canvas.h" // autoscroll
 
-Inkscape::Rubberband *Inkscape::Rubberband::_instance = nullptr;
+Inkscape::Rubberband* Inkscape::Rubberband::_instance = nullptr;
 
-Inkscape::Rubberband::Rubberband(SPDesktop *dt)
-    : _desktop(dt)
-{}
+Inkscape::Rubberband::Rubberband(SPDesktop* dt)
+    : _desktop(dt) {}
 
-void Inkscape::Rubberband::delete_canvas_items()
-{
+void Inkscape::Rubberband::delete_canvas_items() {
     _rect.reset();
     _touchpath.reset();
 }
 
-Geom::Path Inkscape::Rubberband::getPath() const
-{
+Geom::Path Inkscape::Rubberband::getPath() const {
     g_assert(_started);
     if (_mode == Rubberband::Mode::TOUCHPATH) {
         return _path * _desktop->w2d();
@@ -50,13 +47,11 @@ Geom::Path Inkscape::Rubberband::getPath() const
     return Geom::Path(*getRectangle());
 }
 
-std::vector<Geom::Point> Inkscape::Rubberband::getPoints() const
-{
+std::vector<Geom::Point> Inkscape::Rubberband::getPoints() const {
     return _path.nodes();
 }
 
-void Inkscape::Rubberband::start(SPDesktop *d, Geom::Point const &p, bool tolerance)
-{
+void Inkscape::Rubberband::start(SPDesktop* d, const Geom::Point& p, bool tolerance) {
     _desktop = d;
 
     _start = p;
@@ -73,8 +68,7 @@ void Inkscape::Rubberband::start(SPDesktop *d, Geom::Point const &p, bool tolera
     delete_canvas_items();
 }
 
-void Inkscape::Rubberband::stop()
-{
+void Inkscape::Rubberband::stop() {
     _started = false;
     _moved = false;
 
@@ -90,23 +84,19 @@ void Inkscape::Rubberband::stop()
 
 static std::unordered_map<uint32_t, Cairo::RefPtr<Cairo::Pattern>> _pattern_cache;
 
-static Cairo::RefPtr<Cairo::Pattern> get_cached_pattern(uint32_t color)
-{
-    auto &pat = _pattern_cache[color];
+static Cairo::RefPtr<Cairo::Pattern> get_cached_pattern(uint32_t color) {
+    auto& pat = _pattern_cache[color];
     if (!pat) {
         pat = ink_cairo_pattern_create_slanting_stripes(color);
     }
     return pat;
 }
 
-void Inkscape::Rubberband::move(Geom::Point const &p)
-{
-    if (!_started) 
-        return;
+void Inkscape::Rubberband::move(const Geom::Point& p) {
+    if (!_started) return;
 
     if (!_moved) {
-        if (Geom::are_near(_start, p, _tolerance/_desktop->current_zoom()))
-            return;
+        if (Geom::are_near(_start, p, _tolerance / _desktop->current_zoom())) return;
     }
 
     _end = p;
@@ -119,10 +109,10 @@ void Inkscape::Rubberband::move(Geom::Point const &p)
     // so that we don't lose anything small;
     // if they are farther apart, we interpolate more points
     auto prev = _path.finalPoint();
-    if (Geom::L2(next-prev) > 0.5) {
-        int subdiv = 2 * (int) round(Geom::L2(next-prev) + 0.5);
-        for (int i = 1; i <= subdiv; i ++) {
-            _path.appendNew<Geom::LineSegment>(prev + ((double)i/subdiv) * (next - prev));
+    if (Geom::L2(next - prev) > 0.5) {
+        int subdiv = 2 * (int)round(Geom::L2(next - prev) + 0.5);
+        for (int i = 1; i <= subdiv; i++) {
+            _path.appendNew<Geom::LineSegment>(prev + ((double)i / subdiv) * (next - prev));
         }
     } else {
         _path.appendNew<Geom::LineSegment>(next);
@@ -131,11 +121,11 @@ void Inkscape::Rubberband::move(Geom::Point const &p)
     if (_touchpath) _touchpath->set_visible(false);
     if (_rect) _rect->set_visible(false);
 
-    auto const &css = Handles::Manager::get().getCss()->style_map;
+    const auto& css = Handles::Manager::get().getCss()->style_map;
     const bool dark = _desktop->getCanvas()->canvasItemContext()->handlesDark();
-    auto const &style = css.at(Handles::TypeState{.type = _handle, .dark = dark});
-    auto const &invert_style = css.at(Handles::TypeState{.type = _invert_handle, .dark = dark});
-    auto const &deselect_style = css.at(Handles::TypeState{.type = _deselect_handle, .dark = dark});
+    const auto& style = css.at(Handles::TypeState{.type = _handle, .dark = dark});
+    const auto& invert_style = css.at(Handles::TypeState{.type = _invert_handle, .dark = dark});
+    const auto& deselect_style = css.at(Handles::TypeState{.type = _deselect_handle, .dark = dark});
 
     // the initial values are for Operation::ADD
     auto fill_color = style.getFill();
@@ -202,8 +192,7 @@ void Inkscape::Rubberband::move(Geom::Point const &p)
 /**
  * @return Rectangle in desktop coordinates
  */
-Geom::OptRect Inkscape::Rubberband::getRectangle() const
-{
+Geom::OptRect Inkscape::Rubberband::getRectangle() const {
     if (!_started) {
         return Geom::OptRect();
     }
@@ -211,8 +200,7 @@ Geom::OptRect Inkscape::Rubberband::getRectangle() const
     return Geom::Rect(_start, _end);
 }
 
-Inkscape::Rubberband *Inkscape::Rubberband::get(SPDesktop *desktop)
-{
+Inkscape::Rubberband* Inkscape::Rubberband::get(SPDesktop* desktop) {
     if (!_instance) {
         _instance = new Inkscape::Rubberband(desktop);
     }

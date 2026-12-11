@@ -15,13 +15,12 @@
 // Using Glib::regex because
 //  - std::regex is too slow in debug mode.
 //  - boost::regex requires a library not present in the CI image.
+#include <glibmm/fileutils.h>
 #include <glibmm/i18n.h>
 #include <glibmm/miscutils.h>
 #include <glibmm/regex.h>
-#include <glibmm/fileutils.h>
 
 #include "colors/manager.h"
-
 #include "colors/spaces/lab.h"
 #include "io/resource.h"
 #include "io/sys.h"
@@ -33,7 +32,7 @@ using namespace Inkscape::Colors;
 
 namespace {
 
-Glib::ustring get_extension(Glib::ustring const &name) {
+Glib::ustring get_extension(const Glib::ustring& name) {
     auto extpos = name.rfind('.');
     if (extpos != Glib::ustring::npos) {
         auto ext = name.substr(extpos).casefold();
@@ -54,7 +53,7 @@ std::string read_string(const Glib::RefPtr<Gio::InputStream>& s, size_t len) {
     return std::string(buf.data(), len);
 }
 
-template<typename T>
+template <typename T>
 T read_value(const Glib::RefPtr<Gio::InputStream>& s) {
     uint8_t buf[sizeof(T)];
     s->read(buf, sizeof(T));
@@ -102,18 +101,12 @@ using namespace Inkscape::UI::Dialog;
 namespace ColorBook {
 
 // Color space codes in ACB color book palettes
-enum Colorspace : uint16_t
-{
-    RgbColorspace = 0,
-    CmykColorspace = 2,
-    LabColorspace = 7,
-    GrayscaleColorspace = 8
-};
+enum Colorspace : uint16_t { RgbColorspace = 0, CmykColorspace = 2, LabColorspace = 7, GrayscaleColorspace = 8 };
 
 } // namespace ColorBook
 
 // Load Adobe ACB color book
-void load_acb_palette(PaletteFileData& palette, std::string const &fname) {
+void load_acb_palette(PaletteFileData& palette, const std::string& fname) {
     auto file = Gio::File::create_for_path(fname);
     auto stream = file->read();
     auto magic = read_string(stream, 4);
@@ -154,8 +147,7 @@ void load_acb_palette(PaletteFileData& palette, std::string const &fname) {
         if (ext == ".acb") {
             palette.name = palette.name.substr(0, palette.name.size() - ext.size());
         }
-    }
-    else {
+    } else {
         auto r = ttl.find("^R");
         if (r != Glib::ustring::npos) ttl.replace(r, 2, "®");
         palette.name = ttl;
@@ -163,7 +155,7 @@ void load_acb_palette(PaletteFileData& palette, std::string const &fname) {
 
     palette.colors.reserve(color_count);
 
-    auto &cm = Manager::get();
+    auto& cm = Manager::get();
     std::shared_ptr<Space::AnySpace> space;
 
     switch (cs) {
@@ -184,7 +176,6 @@ void load_acb_palette(PaletteFileData& palette, std::string const &fname) {
     }
 
     for (int index = 0; index < color_count; ++index) {
-
         auto name = read_pstring(stream);
         if (name.substr(0, 3) == "$$$") name = extract(name);
         auto code = read_string(stream, 6);
@@ -199,15 +190,14 @@ void load_acb_palette(PaletteFileData& palette, std::string const &fname) {
 
         if (name.empty()) {
             palette.colors.emplace_back(PaletteFileData::SpacerItem());
-        }
-        else {
+        } else {
             color.setName(prefix + name + suffix);
             palette.colors.emplace_back(std::move(color));
         }
     }
 }
 
-void load_ase_swatches(PaletteFileData& palette, std::string const &fname) {
+void load_ase_swatches(PaletteFileData& palette, const std::string& fname) {
     auto file = Gio::File::create_for_path(fname);
     auto stream = file->read();
     auto magic = read_string(stream, 4);
@@ -221,14 +211,12 @@ void load_ase_swatches(PaletteFileData& palette, std::string const &fname) {
     }
 
     auto block_count = read_value<uint32_t>(stream);
-    auto &cm = Manager::get();
+    auto& cm = Manager::get();
 
-    static std::map<std::string, Space::Type> name_map = {
-        {"RGB ", Space::Type::RGB},
-        {"LAB ", Space::Type::LAB},
-        {"CMYK", Space::Type::CMYK},
-        {"GRAY", Space::Type::Gray}
-    };
+    static std::map<std::string, Space::Type> name_map = {{"RGB ", Space::Type::RGB},
+                                                          {"LAB ", Space::Type::LAB},
+                                                          {"CMYK", Space::Type::CMYK},
+                                                          {"GRAY", Space::Type::Gray}};
 
     for (uint32_t block = 0; block < block_count; ++block) {
         auto block_type = read_value<uint16_t>(stream);
@@ -238,8 +226,7 @@ void load_ase_swatches(PaletteFileData& palette, std::string const &fname) {
         if (block_type == 0xc001) { // group start
             auto name = read_pstring(stream, true);
             palette.colors.emplace_back(PaletteFileData::GroupStart{.name = name});
-        }
-        else if (block_type == 0x0001) { // color entry
+        } else if (block_type == 0x0001) { // color entry
             auto color_name = read_pstring(stream, true);
             auto space_name = read_string(stream, 4);
 
@@ -261,10 +248,8 @@ void load_ase_swatches(PaletteFileData& palette, std::string const &fname) {
 
             color.setName(color_name);
             palette.colors.emplace_back(color);
-        }
-        else if (block_type == 0xc002) { // group end
-        }
-        else {
+        } else if (block_type == 0xc002) { // group end
+        } else {
             skip(stream, block_length);
         }
     }
@@ -276,8 +261,7 @@ void load_ase_swatches(PaletteFileData& palette, std::string const &fname) {
 }
 
 // Load GIMP color palette
-void load_gimp_palette(PaletteFileData& palette, std::string const &path)
-{
+void load_gimp_palette(PaletteFileData& palette, const std::string& path) {
     palette.name = Glib::path_get_basename(path);
     palette.columns = 1;
 
@@ -288,12 +272,17 @@ void load_gimp_palette(PaletteFileData& palette, std::string const &path)
     if (!std::fgets(buf, sizeof(buf), f.get())) throw std::runtime_error(_("File is empty"));
     if (std::strncmp("GIMP Palette", buf, 12) != 0) throw std::runtime_error(_("First line is wrong"));
 
-    static auto const regex_rgb   = Glib::Regex::create("\\s*(\\d+)\\s+(\\d+)\\s+(\\d+)\\s*(?:\\s(.*\\S)\\s*)?$", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
-    static auto const regex_name  = Glib::Regex::create("\\s*Name:\\s*(.*)\\s*", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
-    static auto const regex_cols  = Glib::Regex::create("\\s*Columns:\\s*(.*\\S)", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
-    static auto const regex_blank = Glib::Regex::create("\\s*(?:$|#)", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex_rgb =
+        Glib::Regex::create("\\s*(\\d+)\\s+(\\d+)\\s+(\\d+)\\s*(?:\\s(.*\\S)\\s*)?$",
+                            Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex_name = Glib::Regex::create(
+        "\\s*Name:\\s*(.*)\\s*", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex_cols = Glib::Regex::create(
+        "\\s*Columns:\\s*(.*\\S)", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex_blank =
+        Glib::Regex::create("\\s*(?:$|#)", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
 
-    auto &cm = Manager::get();
+    auto& cm = Manager::get();
     auto space = cm.find(Space::Type::RGB);
 
     while (std::fgets(buf, sizeof(buf), f.get())) {
@@ -303,7 +292,7 @@ void load_gimp_palette(PaletteFileData& palette, std::string const &path)
 
             std::vector<double> data;
             for (unsigned i = 0; i < space->getComponentCount(); i++) {
-                data.emplace_back(std::stoi(match.fetch(i+1)) / 255.0);
+                data.emplace_back(std::stoi(match.fetch(i + 1)) / 255.0);
             }
             auto color = Color(space, data);
             color.setName(match.fetch(4));
@@ -343,9 +332,9 @@ void load_css_palette(PaletteFileData& palette, const std::string& path) {
     auto f = delete_with<std::fclose>(Inkscape::IO::fopen_utf8name(path.c_str(), "r"));
     if (!f) throw std::runtime_error(_("Failed to open file"));
 
-    static auto const regex_var = Glib::Regex::create(
-        "^\\s*(--[A-Za-z0-9_-]+)\\s*:\\s*(.+?)(?:\\s*;)?\\s*$",
-        Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex_var =
+        Glib::Regex::create("^\\s*(--[A-Za-z0-9_-]+)\\s*:\\s*(.+?)(?:\\s*;)?\\s*$",
+                            Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
 
     bool in_theme = false;
     char buf[4096];
@@ -386,7 +375,6 @@ void load_css_palette(PaletteFileData& palette, const std::string& path) {
 
 } // namespace
 
-
 namespace Inkscape {
 
 void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::string>>& colors, const char* name) {
@@ -412,25 +400,21 @@ void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::
             ost << '\n';
         }
         Glib::file_set_contents(fname, ost.str());
-    }
-    catch (Glib::Error const &ex) {
+    } catch (const Glib::Error& ex) {
         g_warning("Error saving color palette: %s", ex.what());
-    }
-    catch (...) {
+    } catch (...) {
         g_warning("Error saving color palette.");
     }
 }
 
-} // Inkscape
-
+} // namespace Inkscape
 
 namespace Inkscape::UI::Dialog {
 
-PaletteResult load_palette(std::string const &path)
-{
-    auto const utf8path = Glib::filename_to_utf8(path);
+PaletteResult load_palette(const std::string& path) {
+    const auto utf8path = Glib::filename_to_utf8(path);
 
-    auto compose_error = [&] (char const *what) {
+    auto compose_error = [&](const char* what) {
         return Glib::ustring::compose(_("Error loading palette %1: %2"), utf8path, what);
     };
 
@@ -438,7 +422,7 @@ PaletteResult load_palette(std::string const &path)
         PaletteFileData p;
         p.id = utf8path;
 
-        auto const ext = get_extension(utf8path);
+        const auto ext = get_extension(utf8path);
         if (ext == ".acb") {
             load_acb_palette(p, path);
         } else if (ext == ".ase") {
@@ -451,21 +435,21 @@ PaletteResult load_palette(std::string const &path)
 
         return {std::move(p), {}};
 
-    } catch (std::runtime_error const &e) {
+    } catch (const std::runtime_error& e) {
         return {{}, compose_error(e.what())};
-    } catch (std::logic_error const &e) {
+    } catch (const std::logic_error& e) {
         return {{}, compose_error(e.what())};
-    } catch (Glib::Error const &e) {
+    } catch (const Glib::Error& e) {
         return {{}, compose_error(e.what())};
     } catch (...) {
         return {{}, Glib::ustring::compose(_("Unknown error loading palette %1"), utf8path)};
     }
 }
 
-GlobalPalettes::GlobalPalettes()
-{
+GlobalPalettes::GlobalPalettes() {
     // Load the palettes.
-    for (auto const &path : Inkscape::IO::Resource::get_filenames(Inkscape::IO::Resource::PALETTES, {".gpl", ".acb", ".ase", ".css"})) {
+    for (const auto& path :
+         Inkscape::IO::Resource::get_filenames(Inkscape::IO::Resource::PALETTES, {".gpl", ".acb", ".ase", ".css"})) {
         auto res = load_palette(path);
         if (res.palette) {
             _palettes.emplace_back(std::move(*res.palette));
@@ -475,9 +459,7 @@ GlobalPalettes::GlobalPalettes()
     }
 
     // Sort by name.
-    std::sort(_palettes.begin(), _palettes.end(), [] (auto& a, auto& b) {
-        return a.name.compare(b.name) < 0;
-    });
+    std::sort(_palettes.begin(), _palettes.end(), [](auto& a, auto& b) { return a.name.compare(b.name) < 0; });
 
     // First priority for lookup: by id.
     for (auto& pal : _palettes) {
@@ -499,17 +481,14 @@ const PaletteFileData* GlobalPalettes::find_palette(const Glib::ustring& id) con
 
 Glib::RefPtr<Gio::File> choose_palette_file(Gtk::Window* window) {
     static std::string current_folder;
-    static std::vector<std::pair<Glib::ustring, Glib::ustring>> const filters{
-        {_("Gimp Color Palette"), "*.gpl"},
-        {_("Adobe Color Book"), "*.acb"},
-        {_("Adobe Swatch Exchange"), "*.ase"}
-    };
+    static const std::vector<std::pair<Glib::ustring, Glib::ustring>> filters{{_("Gimp Color Palette"), "*.gpl"},
+                                                                              {_("Adobe Color Book"), "*.acb"},
+                                                                              {_("Adobe Swatch Exchange"), "*.ase"}};
     // return choose_file_open(_("Load color palette"), window, filters, current_folder);
     return Glib::RefPtr<Gio::File>();
 }
 
-GlobalPalettes const &GlobalPalettes::get()
-{
+const GlobalPalettes& GlobalPalettes::get() {
     static GlobalPalettes instance;
     return instance;
 }

@@ -33,10 +33,9 @@ class SelectableControlPoint;
 
 class ControlPointSelection
     : public Manipulator
-    , public sigc::trackable
-{
+    , public sigc::trackable {
 public:
-    ControlPointSelection(SPDesktop *d, Inkscape::CanvasItemGroup *th_group);
+    ControlPointSelection(SPDesktop* d, Inkscape::CanvasItemGroup* th_group);
     ~ControlPointSelection() override;
     using set_type = std::unordered_set<SelectableControlPoint*>;
     using Set = set_type; // convenience alias
@@ -75,23 +74,21 @@ public:
     void erase(iterator first, iterator last);
 
     // find
-    iterator find(const key_type &k) {
-        return _points.find(k);
-    }
+    iterator find(const key_type& k) { return _points.find(k); }
 
     // Sometimes it is very useful to keep a list of all selectable points.
-    set_type const &allPoints() const { return _all_points; }
-    set_type &allPoints() { return _all_points; }
+    const set_type& allPoints() const { return _all_points; }
+    set_type& allPoints() { return _all_points; }
     // ...for example in these methods. Another useful case is snapping.
     void selectAll();
-    void selectArea(Geom::Path const &, bool invert = false);
+    void selectArea(const Geom::Path&, bool invert = false);
     void invertSelection();
-    void spatialGrow(SelectableControlPoint *origin, int dir);
+    void spatialGrow(SelectableControlPoint* origin, int dir);
 
-    bool event(Inkscape::UI::Tools::ToolBase *tool, CanvasEvent const &event) override;
+    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
     void beginDrag(SelectableControlPoint* point);
 
-    void transform(Geom::Affine const &m);
+    void transform(const Geom::Affine& m);
     void align(Geom::Dim2 d, AlignTargetNode target = AlignTargetNode::MID_NODE);
     void distribute(Geom::Dim2 d);
     void round();
@@ -108,52 +105,52 @@ public:
     void restoreTransformHandles();
     void toggleTransformHandlesMode();
 
-    sigc::signal<void ()> signal_update;
+    sigc::signal<void()> signal_update;
     // It turns out that emitting a signal after every point is selected or deselected is not too efficient,
     // so this can be done in a massive group once the selection is finally changed.
-    sigc::signal<void (std::vector<SelectableControlPoint *>, bool)> signal_selection_changed;
-    sigc::signal<void (CommitEvent)> signal_commit;
+    sigc::signal<void(std::vector<SelectableControlPoint*>, bool)> signal_selection_changed;
+    sigc::signal<void(CommitEvent)> signal_commit;
 
-    void getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint> &pts);
-    void getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint> &pts);
+    void getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint>& pts);
+    void getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint>& pts);
     void setOriginalPoints();
-    //the purpose of this list is to keep track of first and last selected
-    std::list<SelectableControlPoint *> _points_list;
+    // the purpose of this list is to keep track of first and last selected
+    std::list<SelectableControlPoint*> _points_list;
 
 private:
     // The functions below are invoked from SelectableControlPoint.
     // Previously they were connected to handlers when selecting, but this
     // creates problems when dragging a point that was not selected.
-    void _pointGrabbed(SelectableControlPoint *);
-    void _pointDragged(Geom::Point &, MotionEvent const &);
+    void _pointGrabbed(SelectableControlPoint*);
+    void _pointDragged(Geom::Point&, const MotionEvent&);
     void _pointUngrabbed();
-    bool _pointClicked(SelectableControlPoint *, ButtonReleaseEvent const &);
+    bool _pointClicked(SelectableControlPoint*, const ButtonReleaseEvent&);
     void _mouseoverChanged();
 
     void _update();
     void _updateTransformHandles(bool preserve_center);
     void _updateBounds();
-    bool _keyboardMove(KeyPressEvent const &, Geom::Point const &);
-    bool _keyboardRotate(KeyPressEvent const &, int);
-    bool _keyboardScale(KeyPressEvent const &, int);
+    bool _keyboardMove(const KeyPressEvent&, const Geom::Point&);
+    bool _keyboardRotate(const KeyPressEvent&, int);
+    bool _keyboardScale(const KeyPressEvent&, int);
     bool _keyboardFlip(Geom::Dim2);
-    void _keyboardTransform(Geom::Affine const &);
+    void _keyboardTransform(const Geom::Affine&);
     void _commitHandlesTransform(CommitEvent ce);
-    double _rotationRadius(Geom::Point const &);
+    double _rotationRadius(const Geom::Point&);
 
     set_type _points;
 
     set_type _all_points;
-    std::unordered_map<SelectableControlPoint *, Geom::Point> _original_positions;
-    std::unordered_map<SelectableControlPoint *, Geom::Affine> _last_trans;
+    std::unordered_map<SelectableControlPoint*, Geom::Point> _original_positions;
+    std::unordered_map<SelectableControlPoint*, Geom::Affine> _last_trans;
     std::optional<double> _rot_radius;
     std::optional<double> _mouseover_rot_radius;
     std::optional<Geom::Point> _first_point;
     Geom::OptRect _bounds;
-    TransformHandleSet *_handles;
+    TransformHandleSet* _handles;
     SelectableControlPoint *_grabbed_point, *_farthest_point;
-    unsigned _dragging         : 1;
-    unsigned _handles_visible  : 1;
+    unsigned _dragging : 1;
+    unsigned _handles_visible : 1;
     unsigned _one_node_handles : 1;
 
     friend class SelectableControlPoint;

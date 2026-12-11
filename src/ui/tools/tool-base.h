@@ -13,9 +13,9 @@
 #ifndef INKSCAPE_UI_TOOLS_TOOL_BASE_H
 #define INKSCAPE_UI_TOOLS_TOOL_BASE_H
 
-#include <boost/noncopyable.hpp>
 #include <QCursor>
 #include <optional>
+#include <boost/noncopyable.hpp>
 
 #include "desktop.h"
 #include "preferences.h"
@@ -49,11 +49,9 @@ class ShapeEditor;
 namespace Tools {
 class ToolBase;
 
-class DelayedSnapEvent
-{
+class DelayedSnapEvent {
 public:
-    enum Origin
-    {
+    enum Origin {
         UNDEFINED_HANDLER,
         EVENTCONTEXT_ROOT_HANDLER,
         EVENTCONTEXT_ITEM_HANDLER,
@@ -64,16 +62,17 @@ public:
         GUIDE_VRULER
     };
 
-    DelayedSnapEvent(ToolBase *tool, gpointer item, gpointer item2, MotionEvent const &event, DelayedSnapEvent::Origin origin);
+    DelayedSnapEvent(ToolBase* tool, gpointer item, gpointer item2, const MotionEvent& event,
+                     DelayedSnapEvent::Origin origin);
 
-    ToolBase *getTool() const { return _tool; }
+    ToolBase* getTool() const { return _tool; }
     gpointer getItem() const { return _item; }
     gpointer getItem2() const { return _item2; }
-    MotionEvent const &getEvent() const { return *_event; }
+    const MotionEvent& getEvent() const { return *_event; }
     Origin getOrigin() const { return _origin; }
 
 private:
-    ToolBase *_tool;
+    ToolBase* _tool;
     gpointer _item;
     gpointer _item2;
     std::unique_ptr<MotionEvent> _event;
@@ -95,20 +94,19 @@ private:
  */
 class ToolBase
     : public sigc::trackable
-    , boost::noncopyable
-{
+    , boost::noncopyable {
 public:
-    ToolBase(SPDesktop *desktop, std::string &&prefs_path, std::string &&cursor_filename, bool uses_snap = true);
+    ToolBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename, bool uses_snap = true);
     virtual ~ToolBase();
 
-    virtual void set(Preferences::Entry const &val);
-    virtual bool root_handler(CanvasEvent const &event);
-    virtual bool item_handler(SPItem *item, CanvasEvent const &event);
-    virtual void menu_popup(CanvasEvent const &event, SPObject *obj = nullptr);
+    virtual void set(const Preferences::Entry& val);
+    virtual bool root_handler(const CanvasEvent& event);
+    virtual bool item_handler(SPItem* item, const CanvasEvent& event);
+    virtual void menu_popup(const CanvasEvent& event, SPObject* obj = nullptr);
     virtual bool can_undo(bool redo = false) { return false; }
     virtual void focus_first_widget();
     virtual bool is_ready() const { return true; }
-    virtual void switching_away(std::string const &new_tool) {}
+    virtual void switching_away(const std::string& new_tool) {}
     /// True whenever the tool uses an input method (IME) for text input.
     virtual bool usesInputMethod() const { return false; }
 
@@ -119,13 +117,13 @@ public:
     virtual bool wantsAllKeys() const { return false; }
     /* QT-specific end */
 
-    std::string const &getPrefsPath() const { return _prefs_path; };
+    const std::string& getPrefsPath() const { return _prefs_path; };
     void enableSelectionCue(bool enable = true);
 
-    MessageContext *defaultMessageContext() const { return message_context.get(); }
+    MessageContext* defaultMessageContext() const { return message_context.get(); }
 
-    SPDesktop *getDesktop() const { return _desktop; }
-    SPGroup *currentLayer() const;
+    SPDesktop* getDesktop() const { return _desktop; }
+    SPGroup* currentLayer() const;
 
     // name of the last active tool (if known) before *this* one, or empty string
     void set_last_active_tool(Glib::ustring last_tool);
@@ -137,43 +135,39 @@ private:
     std::unique_ptr<Preferences::PreferencesObserver> pref_observer;
     std::string _prefs_path;
 
-    void set_on_buttons(CanvasEvent const &event);
+    void set_on_buttons(const CanvasEvent& event);
     bool are_buttons_1_and_3_on() const;
-    bool are_buttons_1_and_3_on(CanvasEvent const &event);
+    bool are_buttons_1_and_3_on(const CanvasEvent& event);
 
 protected:
     QCursor _cursor;
     std::string _cursor_filename = "select.svg";
     std::string _cursor_default = "select.svg";
 
-    Geom::IntPoint xyp;             ///< where drag started
-    bool dragging = false;          ///< are we dragging?
+    Geom::IntPoint xyp;    ///< where drag started
+    bool dragging = false; ///< are we dragging?
     int tolerance = 0;
-    bool within_tolerance = false;  ///< are we still within tolerance of origin
+    bool within_tolerance = false; ///< are we still within tolerance of origin
     bool _button1on = false;
     bool _button2on = false;
     bool _button3on = false;
-    SPItem *item_to_select = nullptr; ///< the item where mouse_press occurred, to
+    SPItem* item_to_select = nullptr; ///< the item where mouse_press occurred, to
                                       ///< be selected if this is a click not drag
 
-    void setup_for_drag_start(ButtonPressEvent const &ev);
-    void saveDragOrigin(Geom::Point const &pos);
-    bool checkDragMoved(Geom::Point const &pos);
+    void setup_for_drag_start(const ButtonPressEvent& ev);
+    void saveDragOrigin(const Geom::Point& pos);
+    bool checkDragMoved(const Geom::Point& pos);
 
     // Commonly used CanvasItemCatchall grab/ungrab.
-    void grabCanvasEvents(EventMask mask =
-                          EventType::KEY_PRESS |
-                          EventType::BUTTON_RELEASE |
-                          EventType::MOTION |
-                          EventType::BUTTON_PRESS);
+    void grabCanvasEvents(EventMask mask = EventType::KEY_PRESS | EventType::BUTTON_RELEASE | EventType::MOTION |
+                                           EventType::BUTTON_PRESS);
     void ungrabCanvasEvents();
 
     sigc::scoped_connection _hide_selection_connection;
     virtual void onHideSelectionChanged(bool hide) {}
 
 private:
-    enum Panning
-    {
+    enum Panning {
         PANNING_NONE = 0,          //
         PANNING_SPACE_BUTTON1 = 1, // TODO is this mode relevant?
         PANNING_BUTTON2 = 2,       //
@@ -187,10 +181,10 @@ private:
     bool check_lost_button_up = false;
 
 public:
-    bool start_root_handler(CanvasEvent const &event);
-    bool tool_root_handler(CanvasEvent const &event);
-    bool start_item_handler(SPItem *item, CanvasEvent const &event);
-    bool virtual_item_handler(SPItem *item, CanvasEvent const &event);
+    bool start_root_handler(const CanvasEvent& event);
+    bool tool_root_handler(const CanvasEvent& event);
+    bool start_item_handler(SPItem* item, const CanvasEvent& event);
+    bool virtual_item_handler(SPItem* item, const CanvasEvent& event);
 
     /// True if we're panning with any method (space bar, middle-mouse, right-mouse+Ctrl)
     bool is_panning() const { return panning != 0; }
@@ -199,26 +193,26 @@ public:
     bool is_space_panning() const { return panning == PANNING_SPACE || panning == PANNING_SPACE_BUTTON1; }
 
     std::unique_ptr<MessageContext> message_context;
-    SelCue *_selcue = nullptr;
+    SelCue* _selcue = nullptr;
 
-    GrDrag *_grdrag = nullptr;
+    GrDrag* _grdrag = nullptr;
 
-    ShapeEditor *shape_editor = nullptr;
+    ShapeEditor* shape_editor = nullptr;
 
-    void snap_delay_handler(gpointer item, gpointer item2, MotionEvent const &event, DelayedSnapEvent::Origin origin);
+    void snap_delay_handler(gpointer item, gpointer item2, const MotionEvent& event, DelayedSnapEvent::Origin origin);
     void process_delayed_snap_event();
     void discard_delayed_snap_event();
     bool _uses_snap = false;
 
     void set_cursor(std::string filename);
     void use_cursor(std::optional<QCursor> cursor);
-    QCursor get_cursor(QWidget& widget, std::string const &filename) const;
+    QCursor get_cursor(QWidget& widget, const std::string& filename) const;
     void use_tool_cursor();
 
     void enableGrDrag(bool enable = true);
     bool deleteSelectedDrag(bool just_one);
     bool hasGradientDrag() const;
-    GrDrag *get_drag() { return _grdrag; }
+    GrDrag* get_drag() { return _grdrag; }
 
     bool has_focus() const;
 
@@ -226,7 +220,7 @@ protected:
     bool sp_event_context_knot_mouseover() const;
     void set_high_motion_precision(bool high_precision = true);
 
-    SPDesktop *_desktop = nullptr;
+    SPDesktop* _desktop = nullptr;
 
     // Tool based shortcuts
     Util::ActionAccel _acc_undo;
@@ -235,9 +229,10 @@ protected:
     Util::ActionAccel _acc_quick_zoom;
     Util::ActionAccel _acc_quick_pan;
     Util::ActionAccel _acc_focus_first_widget;
+
 private:
-    void _filterEventForSnapping(SPItem *item, CanvasEvent const &event, DelayedSnapEvent::Origin origin);
-    bool _keyboardMove(KeyEvent const &event, Geom::Point const &dir);
+    void _filterEventForSnapping(SPItem* item, const CanvasEvent& event, DelayedSnapEvent::Origin origin);
+    bool _keyboardMove(const KeyEvent& event, const Geom::Point& dir);
 
     std::optional<DelayedSnapEvent> _dse;
     void _schedule_delayed_snap_event();
@@ -246,42 +241,43 @@ private:
     Glib::ustring _last_active_tool;
     std::string _tool_name;
 
-    Modifiers::Modifier *mod_canvas_pan_drag;
-    Modifiers::Modifier *mod_canvas_rotate_drag;
-    Modifiers::Modifier *mod_canvas_rotate_reset;
-    Modifiers::Modifier *mod_canvas_rotate_snapping;
-    Modifiers::Modifier *mod_canvas_zoom_invert;
-    Modifiers::Modifier *mod_canvas_zoom_rubberband;
-    Modifiers::Modifier *mod_select_force_drag;
+    Modifiers::Modifier* mod_canvas_pan_drag;
+    Modifiers::Modifier* mod_canvas_rotate_drag;
+    Modifiers::Modifier* mod_canvas_rotate_reset;
+    Modifiers::Modifier* mod_canvas_rotate_snapping;
+    Modifiers::Modifier* mod_canvas_zoom_invert;
+    Modifiers::Modifier* mod_canvas_zoom_rubberband;
+    Modifiers::Modifier* mod_select_force_drag;
 };
 
-void sp_event_context_read(ToolBase *tool, char const *key);
+void sp_event_context_read(ToolBase* tool, const char* key);
 
 // Gobbling is no longer possible in GTK4. The following stubs
 // are left in place in case an alternative solution is required.
-inline int gobble_key_events(unsigned keyval, unsigned mask) { return 0; }
+inline int gobble_key_events(unsigned keyval, unsigned mask) {
+    return 0;
+}
 inline void gobble_motion_events(unsigned mask) {}
 
-void sp_event_show_modifier_tip(MessageContext *message_context, KeyEvent const &event,
-                                char const *ctrl_tip, char const *shift_tip, char const *alt_tip);
+void sp_event_show_modifier_tip(MessageContext* message_context, const KeyEvent& event, const char* ctrl_tip,
+                                const char* shift_tip, const char* alt_tip);
 
 void init_latin_keys_group();
 // Prefer one of the non-_impl versions below. This is public for shortcuts.cpp.
-unsigned get_latin_keyval_impl(unsigned event_keyval, unsigned event_keycode,
-                               unsigned event_state, unsigned event_group,
-                               unsigned *consumed_modifiers);
+unsigned get_latin_keyval_impl(unsigned event_keyval, unsigned event_keycode, unsigned event_state,
+                               unsigned event_group, unsigned* consumed_modifiers);
 // unsigned get_latin_keyval(GtkEventControllerKey const *controller,
 //                           unsigned keyval, unsigned keycode, GdkModifierType state,
 //                           unsigned *consumed_modifiers = nullptr);
 // unsigned get_latin_keyval(Gtk::EventControllerKey const &controller,
 //                           unsigned keyval, unsigned keycode, Gdk::ModifierType state,
 //                           unsigned *consumed_modifiers = nullptr);
-unsigned get_latin_keyval(KeyEvent const &event, unsigned *consumed_modifiers = nullptr);
+unsigned get_latin_keyval(const KeyEvent& event, unsigned* consumed_modifiers = nullptr);
 
-SPItem *sp_event_context_find_item(SPDesktop *desktop, Geom::Point const &p, bool select_under, bool into_groups);
-SPItem *sp_event_context_over_item(SPDesktop *desktop, SPItem *item, Geom::Point const &p);
+SPItem* sp_event_context_find_item(SPDesktop* desktop, const Geom::Point& p, bool select_under, bool into_groups);
+SPItem* sp_event_context_over_item(SPDesktop* desktop, SPItem* item, const Geom::Point& p);
 
-void sp_toggle_dropper(SPDesktop *dt);
+void sp_toggle_dropper(SPDesktop* dt);
 
 } // namespace Tools
 } // namespace UI

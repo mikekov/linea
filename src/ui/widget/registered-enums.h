@@ -20,38 +20,24 @@ namespace Widget {
 /**
  * Simplified management of enumerations in the UI as combobox.
  */
-template<typename E> class RegisteredEnum : public RegisteredWidget< LabelledComboBoxEnum<E> >
-{
+template <typename E>
+class RegisteredEnum : public RegisteredWidget<LabelledComboBoxEnum<E>> {
 public:
-    ~RegisteredEnum() override {
-        _changed_connection.disconnect();
+    ~RegisteredEnum() override { _changed_connection.disconnect(); }
+
+    RegisteredEnum(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                   const Util::EnumDataConverter<E>& c, Registry& wr, Inkscape::XML::Node* repr_in = nullptr,
+                   SPDocument* doc_in = nullptr, bool sorted = true)
+        : RegisteredWidget<LabelledComboBoxEnum<E>>(label, tip, c, Glib::ustring{}, true, sorted) {
+        RegisteredWidget<LabelledComboBoxEnum<E>>::init_parent(key, wr, repr_in, doc_in);
+        _changed_connection = combobox()->signal_changed().connect(sigc::mem_fun(*this, &RegisteredEnum::on_changed));
     }
 
-    RegisteredEnum ( const Glib::ustring& label,
-                const Glib::ustring& tip,
-                const Glib::ustring& key,
-                const Util::EnumDataConverter<E>& c,
-                Registry& wr,
-                Inkscape::XML::Node* repr_in = nullptr,
-                SPDocument *doc_in = nullptr,
-                bool sorted = true )
-        : RegisteredWidget< LabelledComboBoxEnum<E> >(label, tip, c, Glib::ustring{}, true, sorted)
-    {
-        RegisteredWidget< LabelledComboBoxEnum<E> >::init_parent(key, wr, repr_in, doc_in);
-        _changed_connection = combobox()->signal_changed().connect (sigc::mem_fun (*this, &RegisteredEnum::on_changed));
-    }
+    void set_active_by_id(E id) { combobox()->set_active_by_id(id); };
 
-    void set_active_by_id (E id) {
-        combobox()->set_active_by_id(id);
-    };
+    void set_active_by_key(const Glib::ustring& key) { combobox()->set_active_by_key(key); }
 
-    void set_active_by_key (const Glib::ustring& key) {
-        combobox()->set_active_by_key(key);
-    }
-
-    ComboBoxEnum<E> * combobox() {
-        return LabelledComboBoxEnum<E>::getCombobox();
-    }
+    ComboBoxEnum<E>* combobox() { return LabelledComboBoxEnum<E>::getCombobox(); }
 
     sigc::connection _changed_connection;
 
@@ -62,22 +48,21 @@ protected:
             return;
         }
 
-        if (RegisteredWidget< LabelledComboBoxEnum<E> >::_wr->isUpdating())
-            return;
+        if (RegisteredWidget<LabelledComboBoxEnum<E>>::_wr->isUpdating()) return;
 
-        RegisteredWidget< LabelledComboBoxEnum<E> >::_wr->setUpdating (true);
+        RegisteredWidget<LabelledComboBoxEnum<E>>::_wr->setUpdating(true);
 
         auto key = combobox()->get_as_attribute();
         if (!key.empty()) {
-            RegisteredWidget< LabelledComboBoxEnum<E> >::write_to_xml(key.c_str());
+            RegisteredWidget<LabelledComboBoxEnum<E>>::write_to_xml(key.c_str());
         }
 
-        RegisteredWidget< LabelledComboBoxEnum<E> >::_wr->setUpdating (false);
+        RegisteredWidget<LabelledComboBoxEnum<E>>::_wr->setUpdating(false);
     }
 };
 
-}
-}
-}
+} // namespace Widget
+} // namespace UI
+} // namespace Inkscape
 
 #endif

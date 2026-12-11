@@ -22,9 +22,9 @@
 
 class SPDesktop;
 
-void sp_ui_error_dialog(char const *message);
-bool sp_ui_overwrite_file(std::string const &filename);
+void sp_ui_error_dialog(const char* message);
+bool sp_ui_overwrite_file(const std::string& filename);
 
-Glib::ustring getLayoutPrefPath(SPDesktop *desktop);
+Glib::ustring getLayoutPrefPath(SPDesktop* desktop);
 
 #endif // SEEN_SP_INTERFACE_H

@@ -15,24 +15,21 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-
 #include "star-tool.h"
+
+#include <glibmm/i18n.h>
 
 #include "context-fns.h"
 #include "desktop-style.h"
 #include "document-undo.h"
 #include "document.h"
 #include "message-context.h"
-#include "selection.h"
-
 #include "object/sp-namedview.h"
 #include "object/sp-star.h"
-
+#include "selection.h"
 #include "ui/icon-names.h"
 #include "ui/shape-editor.h"
 #include "ui/widget/events/canvas-event.h"
-
 #include "util/units.h"
 
 using Inkscape::DocumentUndo;
@@ -41,12 +38,11 @@ namespace Inkscape {
 namespace UI {
 namespace Tools {
 
-StarTool::StarTool(SPDesktop*desktop, bool star)
+StarTool::StarTool(SPDesktop* desktop, bool star)
     : ToolBase(desktop, star ? "/tools/shapes/star" : "/tools/shapes/polygon", star ? "star.svg" : "polygon.svg")
     , _star_tool(star)
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
-    , mod_freehand_angle_snapping(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_ANGLE_SNAPPING))
-{
+    , mod_freehand_angle_snapping(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_ANGLE_SNAPPING)) {
     // sp_event_context_read(this, "isflatsided");
     isflatsided = !star;
     sp_event_context_read(this, "magnitude");
@@ -56,18 +52,18 @@ StarTool::StarTool(SPDesktop*desktop, bool star)
 
     this->shape_editor = new ShapeEditor(desktop);
 
-    SPItem *item = desktop->getSelection()->singleItem();
+    SPItem* item = desktop->getSelection()->singleItem();
     if (item) {
         this->shape_editor->set_item(item);
     }
 
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
 
     this->sel_changed_connection.disconnect();
 
     this->sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &StarTool::selection_changed));
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
     }
@@ -90,7 +86,7 @@ StarTool::~StarTool() {
 
     /* fixme: This is necessary because we do not grab */
     if (this->star) {
-    	this->finishItem();
+        this->finishItem();
     }
 }
 
@@ -101,12 +97,11 @@ StarTool::~StarTool() {
  * @param  selection Should not be NULL.
  */
 void StarTool::selection_changed(Inkscape::Selection* selection) {
-    g_assert (selection != nullptr);
+    g_assert(selection != nullptr);
 
     this->shape_editor->unset_item();
     this->shape_editor->set_item(selection->singleItem());
 }
-
 
 void StarTool::set(const Inkscape::Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
@@ -124,8 +119,7 @@ void StarTool::set(const Inkscape::Preferences::Entry& val) {
     }
 }
 
-bool StarTool::root_handler(CanvasEvent const &event)
-{
+bool StarTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
     auto prefs = Inkscape::Preferences::get();
 
@@ -133,8 +127,9 @@ bool StarTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
                 dragging = true;
 
@@ -142,7 +137,7 @@ bool StarTool::root_handler(CanvasEvent const &event)
                 center = _desktop->w2d(event.pos);
 
                 // Snap center.
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
                 m.freeSnapReturnByRef(center, SNAPSOURCE_NODE_HANDLE);
 
@@ -152,28 +147,28 @@ bool StarTool::root_handler(CanvasEvent const &event)
                 m.unSetup();
             }
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             if (dragging && (event.modifiers & INK_BUTTON1_MASK)) {
                 if (!checkDragMoved(event.pos)) {
                     return;
                 }
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 drag(motion_dt, event.modifiers);
 
                 gobble_motion_events(INK_BUTTON1_MASK);
 
                 ret = true;
             } else if (!sp_event_context_knot_mouseover()) {
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop);
 
-                auto const motion_dt = _desktop->w2d(event.pos);
+                const auto motion_dt = _desktop->w2d(event.pos);
                 m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             xyp = {};
             if (dragging && event.button == 1) {
                 dragging = false;
@@ -199,13 +194,12 @@ bool StarTool::root_handler(CanvasEvent const &event)
             }
             ungrabCanvasEvents();
         },
-        [&] (KeyPressEvent const &event) {
-            auto const keyval = get_latin_keyval(event);
+        [&](const KeyPressEvent& event) {
+            const auto keyval = get_latin_keyval(event);
 
             if (Modifiers::keyval_is_a_modifier(keyval)) {
-                Modifiers::responsive_tooltip(
-                    defaultMessageContext(), event, 1, Modifiers::Type::FREEHAND_ANGLE_SNAPPING
-                );
+                Modifiers::responsive_tooltip(defaultMessageContext(), event, 1,
+                                              Modifiers::Type::FREEHAND_ANGLE_SNAPPING);
             }
 
             switch (keyval) {
@@ -245,23 +239,21 @@ bool StarTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (KeyReleaseEvent const &event) {
-            auto const keyval = get_latin_keyval(event);
+        [&](const KeyReleaseEvent& event) {
+            const auto keyval = get_latin_keyval(event);
 
             if (Modifiers::keyval_is_a_modifier(keyval)) {
                 defaultMessageContext()->clear();
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-void StarTool::drag(Geom::Point p, unsigned state)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    double const snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+void StarTool::drag(Geom::Point p, unsigned state) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     if (!this->star) {
         if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
@@ -271,8 +263,8 @@ void StarTool::drag(Geom::Point p, unsigned state)
         _tr = currentLayer()->i2doc_affine().inverse();
 
         // Create object
-        Inkscape::XML::Document *xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("sodipodi:type", "star");
 
         // Set style
@@ -287,19 +279,19 @@ void StarTool::drag(Geom::Point p, unsigned state)
     }
 
     /* Snap corner point with no constraints */
-    SnapManager &m = _desktop->getNamedView()->snap_manager;
+    SnapManager& m = _desktop->getNamedView()->snap_manager;
 
     m.setup(_desktop, true, star.get());
     Geom::Point pt2g = p;
     m.freeSnapReturnByRef(pt2g, Inkscape::SNAPSOURCE_NODE_HANDLE);
     m.unSetup();
 
-    Geom::Point const p0 = _desktop->dt2doc(this->center) * _tr;
-    Geom::Point const p1 = _desktop->dt2doc(pt2g) * _tr;
+    const Geom::Point p0 = _desktop->dt2doc(this->center) * _tr;
+    const Geom::Point p1 = _desktop->dt2doc(pt2g) * _tr;
 
-    double const sides = (gdouble) this->magnitude;
-    Geom::Point const d = p1 - p0;
-    Geom::Coord const r1 = Geom::L2(d);
+    const double sides = (gdouble)this->magnitude;
+    const Geom::Point d = p1 - p0;
+    const Geom::Coord r1 = Geom::L2(d);
     double arg1 = atan2(d);
 
     if (mod_freehand_angle_snapping->active(state)) {
@@ -308,17 +300,17 @@ void StarTool::drag(Geom::Point p, unsigned state)
         arg1 = std::round(arg1 / snaps_radian) * snaps_radian;
     }
 
-    sp_star_position_set(star.get(), this->magnitude, p0, r1, r1 * this->proportion,
-                         arg1, arg1 + M_PI / sides, this->isflatsided, this->rounded, this->randomized);
+    sp_star_position_set(star.get(), this->magnitude, p0, r1, r1 * this->proportion, arg1, arg1 + M_PI / sides,
+                         this->isflatsided, this->rounded, this->randomized);
 
     /* status text */
     Inkscape::Util::Quantity q = Inkscape::Util::Quantity(r1, "px");
     Glib::ustring rads = q.string(_desktop->getNamedView()->display_units);
     this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
-                               ( this->isflatsided?
-                                 _("<b>Polygon</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle") :
-                                 _("<b>Star</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle") ),
-                               rads.c_str(), arg1 * 180 / M_PI, mod_freehand_angle_snapping->get_label().c_str());
+                                (this->isflatsided
+                                     ? _("<b>Polygon</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle")
+                                     : _("<b>Star</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle")),
+                                rads.c_str(), arg1 * 180 / M_PI, mod_freehand_angle_snapping->get_label().c_str());
 }
 
 void StarTool::finishItem() {
@@ -326,8 +318,8 @@ void StarTool::finishItem() {
 
     if (star) {
         if (this->star->r[1] == 0) {
-        	// Don't allow the creating of zero sized arc, for example
-        	// when the start and and point snap to the snap grid point
+            // Don't allow the creating of zero sized arc, for example
+            // when the start and and point snap to the snap grid point
             this->cancel();
             return;
         }
@@ -362,6 +354,6 @@ void StarTool::cancel() {
     DocumentUndo::cancel(_desktop->getDocument());
 }
 
-}
-}
-}
+} // namespace Tools
+} // namespace UI
+} // namespace Inkscape

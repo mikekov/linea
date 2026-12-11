@@ -20,14 +20,14 @@ namespace Inkscape::UI::Controller {
 
 /// Helper to query if ModifierType state contains one or more of given flag(s).
 // This will be needed in GTK4 as enums are scoped there, so bitwise is tougher.
-[[nodiscard]] inline bool has_flag(Gdk::ModifierType const state,
-                                   Gdk::ModifierType const flags)
-    { return (state & flags) != Gdk::ModifierType{}; }
+[[nodiscard]] inline bool has_flag(const Gdk::ModifierType state, const Gdk::ModifierType flags) {
+    return (state & flags) != Gdk::ModifierType{};
+}
 
 // migration aid for above, to later replace GdkModifierType w Gdk::ModifierType
-[[nodiscard]] inline bool has_flag(GdkModifierType const state,
-                                   GdkModifierType const flags)
-    { return (state & flags) != GdkModifierType{}; }
+[[nodiscard]] inline bool has_flag(const GdkModifierType state, const GdkModifierType flags) {
+    return (state & flags) != GdkModifierType{};
+}
 
 // We add the requirement that slots return an EventSequenceState, which if itʼs
 // not NONE we set on the controller. This makes it easier & less error-prone to
@@ -38,14 +38,12 @@ namespace Inkscape::UI::Controller {
 // be enforced by the compiler. So… this wraps a callerʼs slot that returns that
 // state & uses it, with a void-returning wrapper as thatʼs what GTK/mm expects.
 template <typename Slot>
-[[nodiscard]] auto use_state(Slot &&slot)
-{
-    return [slot = std::forward<Slot>(slot)](auto &controller, auto &&...args) {
+[[nodiscard]] auto use_state(Slot&& slot) {
+    return [slot = std::forward<Slot>(slot)](auto& controller, auto&&... args) {
         if constexpr (std::is_convertible_v<Slot, bool>) {
-            if (!slot)
-                return;
+            if (!slot) return;
         }
-        Gtk::EventSequenceState const state = slot(controller, std::forward<decltype(args)>(args)...);
+        const Gtk::EventSequenceState state = slot(controller, std::forward<decltype(args)>(args)...);
         if (state != Gtk::EventSequenceState::NONE) {
             controller.set_state(state);
         }
@@ -53,9 +51,8 @@ template <typename Slot>
 }
 
 template <typename Slot, typename Controller>
-[[nodiscard]] auto use_state(Slot &&slot, Controller &controller)
-{
-    return [&controller, new_slot = use_state(std::forward<Slot>(slot))](auto &&...args) {
+[[nodiscard]] auto use_state(Slot&& slot, Controller& controller) {
+    return [&controller, new_slot = use_state(std::forward<Slot>(slot))](auto&&... args) {
         return new_slot(controller, std::forward<decltype(args)>(args)...);
     };
 }

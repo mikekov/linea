@@ -21,6 +21,7 @@
 
 #include <deque>
 #include <2geom/pathvector.h>
+
 #include "ui/modifiers.h"
 #include "ui/tools/dynamic-base.h"
 
@@ -35,14 +36,13 @@ struct ExtendedInput;
 namespace UI {
 namespace Tools {
 
-class CalligraphicTool : public DynamicBase
-{
+class CalligraphicTool : public DynamicBase {
 public:
-    CalligraphicTool(SPDesktop *desktop);
+    CalligraphicTool(SPDesktop* desktop);
     ~CalligraphicTool() override;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     /** newly created objects remain selected */
@@ -50,7 +50,7 @@ private:
 
     double hatch_spacing = 0.0;
     double hatch_spacing_step = 0.0;
-    SPItem *hatch_item = nullptr;
+    SPItem* hatch_item = nullptr;
     Geom::PathVector hatch_path;
     std::deque<double> hatch_nearest_past;
     std::deque<double> hatch_pointer_past;
@@ -62,20 +62,20 @@ private:
     bool just_started_drawing = false;
     bool trace_bg = false;
 
-    Modifiers::Modifier *mod_calli_hatching;
-    Modifiers::Modifier *mod_calli_subtract;
-    Modifiers::Modifier *mod_calli_unionize;
+    Modifiers::Modifier* mod_calli_hatching;
+    Modifiers::Modifier* mod_calli_subtract;
+    Modifiers::Modifier* mod_calli_unionize;
 
-	void clear_current();
-	void set_to_accumulated(bool unionize, bool subtract);
-	bool accumulate();
-	void fit_and_split(bool release);
-	void draw_temporary_box();
-	void cancel();
-	void brush();
-    bool apply(Geom::Point const &p);
-    void extinput(ExtendedInput const &ext);
-    void reset(Geom::Point const &p);
+    void clear_current();
+    void set_to_accumulated(bool unionize, bool subtract);
+    bool accumulate();
+    void fit_and_split(bool release);
+    void draw_temporary_box();
+    void cancel();
+    void brush();
+    bool apply(const Geom::Point& p);
+    void extinput(const ExtendedInput& ext);
+    void reset(const Geom::Point& p);
 };
 
 } // namespace Tools

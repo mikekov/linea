@@ -16,11 +16,11 @@
 
 #include "clipboard.h"
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
-#include <QClipboard>
 #include <QImage>
 #include <QMimeData>
 #include <QStandardPaths>
@@ -31,7 +31,6 @@
 
 #include "context-fns.h"
 #include "desktop-style.h"
-#include "path/path-curve.h"
 #include "extension/db.h" // extension database
 #include "extension/input.h"
 #include "extension/output.h"
@@ -62,6 +61,7 @@
 #include "object/sp-symbol.h"
 #include "object/sp-textpath.h"
 #include "object/sp-use.h"
+#include "path/path-curve.h"
 #include "selection-chemistry.h"
 #include "selection.h"
 #include "svg/svg.h" // for sp_svg_transform_write, used in _copySelection
@@ -97,16 +97,10 @@ constexpr auto CLIPBOARD_TEXT_TARGET = "text/plain";
  * GTK automatically presents an "image/bmp" target as CF_DIB/CF_BITMAP
  * Presenting "image/x-emf" as CF_ENHMETAFILE must be done by Inkscape
  */
-constexpr auto preferred_targets = std::to_array({
-    "image/x-inkscape-svg",
-    "image/svg+xml",
-    "image/svg+xml-compressed",
-    "image/x-emf",
-    "CF_ENHMETAFILE",
-    "WCF_ENHMETAFILE", // seen on Wine
-    "application/pdf",
-    "image/x-adobe-illustrator"
-});
+constexpr auto preferred_targets =
+    std::to_array({"image/x-inkscape-svg", "image/svg+xml", "image/svg+xml-compressed", "image/x-emf", "CF_ENHMETAFILE",
+                   "WCF_ENHMETAFILE", // seen on Wine
+                   "application/pdf", "image/x-adobe-illustrator"});
 
 class InkscapeClipboardData;
 
@@ -117,8 +111,7 @@ class InkscapeClipboardData;
  *
  * @returns Filename with absolute path.
  */
-std::string get_tmp_filename(char const *suffix)
-{
+std::string get_tmp_filename(const char* suffix) {
     auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     if (!dir.isEmpty()) {
         QDir().mkpath(dir);
@@ -129,70 +122,72 @@ std::string get_tmp_filename(char const *suffix)
 /**
  * Default implementation of the clipboard manager.
  */
-class ClipboardManagerImpl : public ClipboardManager
-{
+class ClipboardManagerImpl : public ClipboardManager {
 public:
-    void copy(ObjectSet *set) override;
-    void copyPathParameter(Inkscape::LivePathEffect::PathParam *) override;
+    void copy(ObjectSet* set) override;
+    void copyPathParameter(Inkscape::LivePathEffect::PathParam*) override;
     bool copyString(Glib::ustring str) override;
-    void copySymbol(Inkscape::XML::Node* symbol, gchar const* style, SPDocument *source, const char* symbol_set, Geom::Rect const &bbox, bool set_clipboard) override;
-    void insertSymbol(SPDesktop *desktop, Geom::Point const &shift_dt, bool read_clipboard) override;
-    bool paste(SPDesktop *desktop, bool in_place, bool on_page) override;
-    bool pasteStyle(ObjectSet *set) override;
-    bool pasteSize(ObjectSet *set, bool separately, bool apply_x, bool apply_y) override;
-    bool pastePathEffect(ObjectSet *set) override;
+    void copySymbol(Inkscape::XML::Node* symbol, const gchar* style, SPDocument* source, const char* symbol_set,
+                    const Geom::Rect& bbox, bool set_clipboard) override;
+    void insertSymbol(SPDesktop* desktop, const Geom::Point& shift_dt, bool read_clipboard) override;
+    bool paste(SPDesktop* desktop, bool in_place, bool on_page) override;
+    bool pasteStyle(ObjectSet* set) override;
+    bool pasteSize(ObjectSet* set, bool separately, bool apply_x, bool apply_y) override;
+    bool pastePathEffect(ObjectSet* set) override;
     Glib::ustring getPathParameter(SPDesktop* desktop) override;
-    Glib::ustring getShapeOrTextObjectId(SPDesktop *desktop) override;
-    std::vector<Glib::ustring> getElementsOfType(SPDesktop *desktop, gchar const* type = "*", gint maxdepth = -1) override;
+    Glib::ustring getShapeOrTextObjectId(SPDesktop* desktop) override;
+    std::vector<Glib::ustring> getElementsOfType(SPDesktop* desktop, const gchar* type = "*",
+                                                 gint maxdepth = -1) override;
     Glib::ustring getFirstObjectID() override;
 
     ClipboardManagerImpl();
 
 private:
-    void _cleanStyle(SPCSSAttr *);
-    void _copySelection(ObjectSet *);
-    void _copyCompleteStyle(SPItem *item, Inkscape::XML::Node *target, bool child = false);
-    void _copyUsedDefs(SPItem *);
-    void _copyGradient(SPGradient *);
-    void _copyPattern(SPPattern *);
-    void _copyHatch(SPHatch *);
-    void _copyTextPath(SPTextPath *);
-    bool _copyNodes(SPDesktop *desktop, ObjectSet *set);
-    Inkscape::XML::Node *_copyNode(Inkscape::XML::Node *, Inkscape::XML::Document *, Inkscape::XML::Node *);
-    Inkscape::XML::Node *_copyIgnoreDup(Inkscape::XML::Node *, Inkscape::XML::Document *, Inkscape::XML::Node *);
+    void _cleanStyle(SPCSSAttr*);
+    void _copySelection(ObjectSet*);
+    void _copyCompleteStyle(SPItem* item, Inkscape::XML::Node* target, bool child = false);
+    void _copyUsedDefs(SPItem*);
+    void _copyGradient(SPGradient*);
+    void _copyPattern(SPPattern*);
+    void _copyHatch(SPHatch*);
+    void _copyTextPath(SPTextPath*);
+    bool _copyNodes(SPDesktop* desktop, ObjectSet* set);
+    Inkscape::XML::Node* _copyNode(Inkscape::XML::Node*, Inkscape::XML::Document*, Inkscape::XML::Node*);
+    Inkscape::XML::Node* _copyIgnoreDup(Inkscape::XML::Node*, Inkscape::XML::Document*, Inkscape::XML::Node*);
 
-    bool _pasteImage(SPDocument *doc);
-    bool _pasteText(SPDesktop *desktop);
-    bool _pasteNodes(SPDesktop *desktop, SPDocument *clipdoc, bool in_place, bool on_page);
-    void _applyPathEffect(SPItem *, char const *);
+    bool _pasteImage(SPDocument* doc);
+    bool _pasteText(SPDesktop* desktop);
+    bool _pasteNodes(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, bool on_page);
+    void _applyPathEffect(SPItem*, const char*);
     void _retrieveClipboard(Glib::ustring = "");
 
     // clipboard callbacks
-    QByteArray _onGet(char const *mime_type);
+    QByteArray _onGet(const char* mime_type);
 
     // various helpers
     void _createInternalClipboard();
     void _discardInternalClipboard();
-    Inkscape::XML::Node *_createClipNode();
-    Geom::Scale _getScale(SPDesktop *desktop, Geom::Point const &min, Geom::Point const &max, Geom::Rect const &obj_rect, bool apply_x, bool apply_y);
-    Glib::ustring _getBestTarget(SPDesktop *desktop = nullptr);
+    Inkscape::XML::Node* _createClipNode();
+    Geom::Scale _getScale(SPDesktop* desktop, const Geom::Point& min, const Geom::Point& max,
+                          const Geom::Rect& obj_rect, bool apply_x, bool apply_y);
+    Glib::ustring _getBestTarget(SPDesktop* desktop = nullptr);
     void _setClipboardTargets();
-    void _setClipboardColor(Colors::Color const &color);
-    void _userWarn(SPDesktop *, char const *);
+    void _setClipboardColor(const Colors::Color& color);
+    void _userWarn(SPDesktop*, const char*);
 
     // private properties
     std::unique_ptr<SPDocument> _clipboardSPDoc; ///< Document that stores the clipboard until someone requests it
-    Inkscape::XML::Node *_defs; ///< Reference to the clipboard document's defs node
-    Inkscape::XML::Node *_root; ///< Reference to the clipboard's root node
-    Inkscape::XML::Node *_clipnode; ///< The node that holds extra information
-    Inkscape::XML::Document *_doc; ///< Reference to the clipboard's Inkscape::XML::Document
+    Inkscape::XML::Node* _defs;                  ///< Reference to the clipboard document's defs node
+    Inkscape::XML::Node* _root;                  ///< Reference to the clipboard's root node
+    Inkscape::XML::Node* _clipnode;              ///< The node that holds extra information
+    Inkscape::XML::Document* _doc;               ///< Reference to the clipboard's Inkscape::XML::Document
     std::set<SPItem*> cloned_elements;
     std::vector<SPCSSAttr*> te_selected_style;
     std::vector<unsigned> te_selected_style_positions;
 
     // we need a way to copy plain text AND remember its style;
     // the standard _clipnode is only available in an SVG tree, hence this special storage
-    SPCSSAttr *_text_style; ///< Style copied along with plain text fragment
+    SPCSSAttr* _text_style; ///< Style copied along with plain text fragment
 
     QClipboard* _clipboard = QGuiApplication::clipboard(); ///< Handle to the system wide clipboard - for convenience
 
@@ -210,19 +205,16 @@ private:
  * QMimeData subclass that lazily serializes the internal clipboard document on demand.
  * Qt calls retrieveData() when an external application requests a specific MIME type.
  */
-class InkscapeClipboardData : public QMimeData
-{
+class InkscapeClipboardData : public QMimeData {
 public:
-    explicit InkscapeClipboardData(ClipboardManagerImpl *owner, QStringList formats)
+    explicit InkscapeClipboardData(ClipboardManagerImpl* owner, QStringList formats)
         : _owner(owner)
-        , _formats(std::move(formats))
-    {}
+        , _formats(std::move(formats)) {}
 
     QStringList formats() const override { return _formats; }
 
 protected:
-    QVariant retrieveData(const QString &mimeType, QMetaType /*type*/) const override
-    {
+    QVariant retrieveData(const QString& mimeType, QMetaType /*type*/) const override {
         QByteArray data = _owner->_onGet(mimeType.toUtf8().constData());
         if (data.isEmpty()) {
             return {};
@@ -231,17 +223,16 @@ protected:
     }
 
 private:
-    ClipboardManagerImpl *_owner;
+    ClipboardManagerImpl* _owner;
     QStringList _formats;
 };
 
 ClipboardManagerImpl::ClipboardManagerImpl()
-    : _defs(nullptr),
-      _root(nullptr),
-      _clipnode(nullptr),
-      _doc(nullptr),
-      _text_style(nullptr)
-{
+    : _defs(nullptr)
+    , _root(nullptr)
+    , _clipnode(nullptr)
+    , _doc(nullptr)
+    , _text_style(nullptr) {
     // Clipboard requests on app termination can cause undesired extension
     // popup windows. Clearing the clipboard can prevent this.
     QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit,
@@ -261,13 +252,10 @@ ClipboardManagerImpl::ClipboardManagerImpl()
 /**
  * Copy selection contents to the clipboard.
  */
-void ClipboardManagerImpl::copy(ObjectSet *set)
-{
-    if (auto const desktop = set->desktop()) {
+void ClipboardManagerImpl::copy(ObjectSet* set) {
+    if (const auto desktop = set->desktop()) {
         // Special case for when the gradient dragger is active - copies gradient color
-        if (auto const drag = desktop->getTool()->get_drag();
-            drag && drag->hasSelection())
-        {
+        if (const auto drag = desktop->getTool()->get_drag(); drag && drag->hasSelection()) {
             Color col = drag->getColor();
 
             // set the color as clipboard content (text in RRGGBBAA format)
@@ -289,7 +277,7 @@ void ClipboardManagerImpl::copy(ObjectSet *set)
         }
 
         // Special case for when the color picker ("dropper") is active - copies color under cursor
-        if (auto const dt = dynamic_cast<Tools::DropperTool const *>(desktop->getTool())) {
+        if (const auto dt = dynamic_cast<const Tools::DropperTool*>(desktop->getTool())) {
             _setClipboardColor(*dt->get_color(false, true));
             _discardInternalClipboard();
             return;
@@ -297,7 +285,7 @@ void ClipboardManagerImpl::copy(ObjectSet *set)
 
         // Special case for when the text tool is active - if some text is selected, copy plain text,
         // not the object that holds it; also copy the style at cursor into
-        if (auto const text_tool = dynamic_cast<Tools::TextTool*>(desktop->getTool())) {
+        if (const auto text_tool = dynamic_cast<Tools::TextTool*>(desktop->getTool())) {
             _discardInternalClipboard();
             _clipboard->setText(QString::fromStdString(get_selected_text(*text_tool).raw()));
             if (_text_style) {
@@ -313,14 +301,14 @@ void ClipboardManagerImpl::copy(ObjectSet *set)
             return;
         }
 
-        if (set->isEmpty()) {  // check whether something is selected
+        if (set->isEmpty()) { // check whether something is selected
             _userWarn(desktop, "Nothing was copied.");
             return;
         }
     }
 
-    _createInternalClipboard();   // construct a new clipboard document
-    _copySelection(set);   // copy all items in the selection to the internal clipboard
+    _createInternalClipboard(); // construct a new clipboard document
+    _copySelection(set);        // copy all items in the selection to the internal clipboard
 
     _setClipboardTargets();
 }
@@ -329,12 +317,11 @@ void ClipboardManagerImpl::copy(ObjectSet *set)
  * Copy a Live Path Effect path parameter to the clipboard.
  * @param pp The path parameter to store in the clipboard.
  */
-void ClipboardManagerImpl::copyPathParameter(Inkscape::LivePathEffect::PathParam *pp)
-{
+void ClipboardManagerImpl::copyPathParameter(Inkscape::LivePathEffect::PathParam* pp) {
     if (!pp) {
         return;
     }
-    SPItem * item = SP_ACTIVE_DESKTOP->getSelection()->singleItem();
+    SPItem* item = SP_ACTIVE_DESKTOP->getSelection()->singleItem();
     Geom::PathVector pv = pp->get_pathvector();
     if (item != nullptr) {
         pv *= item->i2doc_affine();
@@ -347,7 +334,7 @@ void ClipboardManagerImpl::copyPathParameter(Inkscape::LivePathEffect::PathParam
 
     _createInternalClipboard();
 
-    Inkscape::XML::Node *pathnode = _doc->createElement("svg:path");
+    Inkscape::XML::Node* pathnode = _doc->createElement("svg:path");
     pathnode->setAttribute("d", svgd);
     _root->appendChild(pathnode);
     Inkscape::GC::release(pathnode);
@@ -378,11 +365,9 @@ bool ClipboardManagerImpl::copyString(Glib::ustring str) {
  * @param source The source document of the symbol.
  * @param bbox The bounding box of the symbol, in desktop coordinates.
  */
-void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, gchar const* style, SPDocument *source, const char* symbol_set,
-                                      Geom::Rect const &bbox, bool set_clipboard)
-{
-    if (!symbol)
-        return;
+void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, const gchar* style, SPDocument* source,
+                                      const char* symbol_set, const Geom::Rect& bbox, bool set_clipboard) {
+    if (!symbol) return;
 
     _createInternalClipboard();
 
@@ -391,7 +376,7 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, gchar const* 
     // when we paste.
     auto original = cast<SPItem>(source->getObjectByRepr(symbol));
     _copyUsedDefs(original);
-    Inkscape::XML::Node *repr = symbol->duplicate(_doc);
+    Inkscape::XML::Node* repr = symbol->duplicate(_doc);
     Glib::ustring symbol_name;
     // disambiguate symbols from various symbol sets
     if (symbol_set && *symbol_set) {
@@ -413,17 +398,17 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, gchar const* 
             nsymbol->setTitle(nsymbol->label() ? nsymbol->label() : nsymbol->getId());
         }
         auto href = Glib::ustring("#") + symbol_name;
-        size_t pos = href.find( "_inkscape_duplicate" );
+        size_t pos = href.find("_inkscape_duplicate");
         // while ffix rename id we do this hack
-        href.erase( pos );
-        Inkscape::XML::Node *use_repr = _doc->createElement("svg:use");
+        href.erase(pos);
+        Inkscape::XML::Node* use_repr = _doc->createElement("svg:use");
         use_repr->setAttribute("xlink:href", href);
 
         /**
-        * If the symbol has a viewBox but no width or height, then take width and
-        * height from the viewBox and set them on the use element. Otherwise, the
-        * use element will have 100% document width and height!
-        */
+         * If the symbol has a viewBox but no width or height, then take width and
+         * height from the viewBox and set them on the use element. Otherwise, the
+         * use element will have 100% document width and height!
+         */
         {
             auto widthAttr = symbol->attribute("width");
             auto heightAttr = symbol->attribute("height");
@@ -462,23 +447,22 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, gchar const* 
  * @param desktop The desktop onto which the symbol has been dropped.
  * @param shift_dt The vector by which the symbol position should be shifted, in desktop coordinates.
  */
-void ClipboardManagerImpl::insertSymbol(SPDesktop *desktop, Geom::Point const &shift_dt, bool read_clipboard)
-{
+void ClipboardManagerImpl::insertSymbol(SPDesktop* desktop, const Geom::Point& shift_dt, bool read_clipboard) {
     if (!desktop || !Inkscape::have_viable_layer(desktop, desktop->messageStack())) {
         return;
     }
     if (read_clipboard) {
         _retrieveClipboard("text/plain;charset=utf-8");
     }
-    auto &symbol = _clipboardSPDoc;
+    auto& symbol = _clipboardSPDoc;
     if (!symbol) {
         return;
     }
 
-    auto *root = symbol->getRoot();
+    auto* root = symbol->getRoot();
 
     // Synthesize a clipboard position in order to paste the symbol where it got dropped.
-    if (auto *clipnode = sp_repr_lookup_name(root->getRepr(), "inkscape:clipboard", 1)) {
+    if (auto* clipnode = sp_repr_lookup_name(root->getRepr(), "inkscape:clipboard", 1)) {
         clipnode->setAttributePoint("min", clipnode->getAttributePoint("min") + shift_dt);
         clipnode->setAttributePoint("max", clipnode->getAttributePoint("max") + shift_dt);
     }
@@ -490,8 +474,7 @@ void ClipboardManagerImpl::insertSymbol(SPDesktop *desktop, Geom::Point const &s
  * Paste from the system clipboard into the active desktop.
  * @param in_place Whether to put the contents where they were when copied.
  */
-bool ClipboardManagerImpl::paste(SPDesktop *desktop, bool in_place, bool on_page)
-{
+bool ClipboardManagerImpl::paste(SPDesktop* desktop, bool in_place, bool on_page) {
     // do any checking whether we really are able to paste before requesting the contents
     if (!desktop) {
         return false;
@@ -520,7 +503,7 @@ bool ClipboardManagerImpl::paste(SPDesktop *desktop, bool in_place, bool on_page
     }
 
     _retrieveClipboard(target);
-    auto &tempdoc = _clipboardSPDoc;
+    auto& tempdoc = _clipboardSPDoc;
     if (!tempdoc) {
         if (target == CLIPBOARD_TEXT_TARGET) {
             _userWarn(desktop, _("Can't paste text outside of the text tool."));
@@ -541,7 +524,7 @@ bool ClipboardManagerImpl::paste(SPDesktop *desktop, bool in_place, bool on_page
     // _copySelection() has put all items in groups, now ungroup them (preserves transform
     // relationships of clones, text-on-path, etc.)
     if (target == "image/x-inkscape-svg") {
-        SPDocument *doc = nullptr;
+        SPDocument* doc = nullptr;
         desktop->getSelection()->ungroup(true);
         auto vec2 = desktop->getSelection()->items_vector();
         for (auto item : vec2) {
@@ -565,13 +548,11 @@ bool ClipboardManagerImpl::paste(SPDesktop *desktop, bool in_place, bool on_page
 /**
  * Copy any selected nodes and return true if there were nodes.
  */
-bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
-{
-    auto const node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool *>(desktop->getTool());
-    if (!node_tool || !node_tool->_selected_nodes)
-        return false;
+bool ClipboardManagerImpl::_copyNodes(SPDesktop* desktop, ObjectSet* set) {
+    const auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool());
+    if (!node_tool || !node_tool->_selected_nodes) return false;
 
-    SPPath *first_path = nullptr;
+    SPPath* first_path = nullptr;
     for (auto obj : set->items()) {
         if ((first_path = cast<SPPath>(obj))) {
             break;
@@ -583,8 +564,7 @@ bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
     Geom::PathVector pathv = builder->peek();
 
     // Were any nodes actually copied? Don't touch clipboard if not.
-    if (pathv.empty() || !first_path)
-        return false;
+    if (pathv.empty() || !first_path) return false;
 
     // _createInternalClipboard done after copy, as deleting clipboard
     // document may trigger tool switch (as in PathParam::~PathParam)
@@ -594,7 +574,7 @@ bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
     // source document and the clipboard.
     _clipboardSPDoc->setWidthAndHeight(desktop->doc()->getWidth(), desktop->doc()->getHeight());
 
-    Inkscape::XML::Node *pathRepr = _doc->createElement("svg:path");
+    Inkscape::XML::Node* pathRepr = _doc->createElement("svg:path");
 
     // pathv is in desktop coordinates
     auto source_scale = first_path->i2dt_affine();
@@ -607,14 +587,14 @@ bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
     Inkscape::GC::release(group);
 
     // Store the style for paste-as-object operations. Ignored if pasting into an other path.
-    pathRepr->setAttribute("style", first_path->style->write(SP_STYLE_FLAG_IFSET) );
+    pathRepr->setAttribute("style", first_path->style->write(SP_STYLE_FLAG_IFSET));
     group->appendChild(pathRepr);
     Inkscape::GC::release(pathRepr);
 
     // Store the parent transformation, and scaling factor of the copied object
     if (auto parent = cast<SPItem>(first_path->parent)) {
-          auto transform_str = sp_svg_transform_write(parent->i2doc_affine());
-          group->setAttributeOrRemoveIfEmpty("transform", transform_str);
+        auto transform_str = sp_svg_transform_write(parent->i2doc_affine());
+        group->setAttributeOrRemoveIfEmpty("transform", transform_str);
     }
 
     // Set the translation for paste-in-place operation, must be done after repr appends
@@ -637,18 +617,15 @@ bool ClipboardManagerImpl::_copyNodes(SPDesktop *desktop, ObjectSet *set)
  *   and one path selected in target
  *   and one path in source
  */
-bool ClipboardManagerImpl::_pasteNodes(SPDesktop *desktop, SPDocument *clipdoc, bool in_place, bool on_page)
-{
-    auto const node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool *>(desktop->getTool());
-    if (!node_tool || desktop->getSelection()->objects().size() != 1)
-        return false;
+bool ClipboardManagerImpl::_pasteNodes(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, bool on_page) {
+    const auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool());
+    if (!node_tool || desktop->getSelection()->objects().size() != 1) return false;
 
-    SPObject *obj = desktop->getSelection()->objects().back();
+    SPObject* obj = desktop->getSelection()->objects().back();
     auto target_path = cast<SPPath>(obj);
-    if (!target_path)
-        return false;
+    if (!target_path) return false;
 
-    auto const dt_to_target = target_path->dt2i_affine();
+    const auto dt_to_target = target_path->dt2i_affine();
     // Select all nodes prior to pasting in, for later inversion.
     node_tool->_selected_nodes->selectAll();
 
@@ -703,40 +680,36 @@ bool ClipboardManagerImpl::_pasteNodes(SPDesktop *desktop, SPDocument *clipdoc, 
 /**
  * Returns the id of the first visible copied object.
  */
-Glib::ustring ClipboardManagerImpl::getFirstObjectID()
-{
+Glib::ustring ClipboardManagerImpl::getFirstObjectID() {
     _retrieveClipboard("image/x-inkscape-svg");
     auto tempdoc = _clipboardSPDoc.get();
     if (!tempdoc) {
         return {};
     }
 
-    Inkscape::XML::Node *root = tempdoc->getReprRoot();
+    Inkscape::XML::Node* root = tempdoc->getReprRoot();
 
     if (!root) {
         return {};
     }
 
-    Inkscape::XML::Node *ch = root->firstChild();
-    Inkscape::XML::Node *child = nullptr;
+    Inkscape::XML::Node* ch = root->firstChild();
+    Inkscape::XML::Node* child = nullptr;
     // now clipboard is wrapped on copy since 202d57ea fix
-    while (ch != nullptr &&
-           g_strcmp0(ch->name(), "svg:g") &&
-           g_strcmp0(child?child->name():nullptr, "svg:g") &&
-           g_strcmp0(child?child->name():nullptr, "svg:path") &&
-           g_strcmp0(child?child->name():nullptr, "svg:use") &&
-           g_strcmp0(child?child->name():nullptr, "svg:text") &&
-           g_strcmp0(child?child->name():nullptr, "svg:image") &&
-           g_strcmp0(child?child->name():nullptr, "svg:rect") &&
-           g_strcmp0(child?child->name():nullptr, "svg:ellipse") &&
-           g_strcmp0(child?child->name():nullptr, "svg:circle")
-        ) {
+    while (ch != nullptr && g_strcmp0(ch->name(), "svg:g") && g_strcmp0(child ? child->name() : nullptr, "svg:g") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:path") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:use") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:text") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:image") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:rect") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:ellipse") &&
+           g_strcmp0(child ? child->name() : nullptr, "svg:circle")) {
         ch = ch->next();
-        child = ch ? ch->firstChild(): nullptr;
+        child = ch ? ch->firstChild() : nullptr;
     }
 
     if (child) {
-        char const *id = child->attribute("id");
+        const char* id = child->attribute("id");
         if (id) {
             return id;
         }
@@ -748,8 +721,7 @@ Glib::ustring ClipboardManagerImpl::getFirstObjectID()
 /**
  * Remove certain css elements which are not useful for pasteStyle
  */
-void ClipboardManagerImpl::_cleanStyle(SPCSSAttr *style)
-{
+void ClipboardManagerImpl::_cleanStyle(SPCSSAttr* style) {
     if (style) {
         /* Clean text 'position' properties */
         sp_repr_css_unset_property(style, "text-anchor");
@@ -764,8 +736,7 @@ void ClipboardManagerImpl::_cleanStyle(SPCSSAttr *style)
 /**
  * Implements the Paste Style action.
  */
-bool ClipboardManagerImpl::pasteStyle(ObjectSet *set)
-{
+bool ClipboardManagerImpl::pasteStyle(ObjectSet* set) {
     auto dt = set->desktop();
     if (!dt) {
         return false;
@@ -778,7 +749,7 @@ bool ClipboardManagerImpl::pasteStyle(ObjectSet *set)
     }
 
     _retrieveClipboard("image/x-inkscape-svg");
-    auto &tempdoc = _clipboardSPDoc;
+    auto& tempdoc = _clipboardSPDoc;
     if (!tempdoc) {
         // no document, but we can try _text_style
         if (_text_style) {
@@ -792,10 +763,10 @@ bool ClipboardManagerImpl::pasteStyle(ObjectSet *set)
     }
 
     auto prefs = Inkscape::Preferences::get();
-    auto const copy_computed = prefs->getBool("/options/copycomputedstyle/value", true);
+    const auto copy_computed = prefs->getBool("/options/copycomputedstyle/value", true);
 
-    Inkscape::XML::Node *root = tempdoc->getReprRoot();
-    Inkscape::XML::Node *clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+    Inkscape::XML::Node* root = tempdoc->getReprRoot();
+    Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
 
     if (!clipnode) {
         _userWarn(set->desktop(), _("No style on the clipboard."));
@@ -805,7 +776,7 @@ bool ClipboardManagerImpl::pasteStyle(ObjectSet *set)
     bool pasted = false;
 
     if (copy_computed) {
-        SPCSSAttr *style = sp_repr_css_attr(clipnode, "style");
+        SPCSSAttr* style = sp_repr_css_attr(clipnode, "style");
         sp_desktop_set_style(set, set->desktop(), style);
         pasted = true;
     } else {
@@ -829,15 +800,13 @@ bool ClipboardManagerImpl::pasteStyle(ObjectSet *set)
  * @param apply_x Whether to scale the width of objects / selection
  * @param apply_y Whether to scale the height of objects / selection
  */
-bool ClipboardManagerImpl::pasteSize(ObjectSet *set, bool separately, bool apply_x, bool apply_y)
-{
+bool ClipboardManagerImpl::pasteSize(ObjectSet* set, bool separately, bool apply_x, bool apply_y) {
     if (!apply_x && !apply_y) {
         return false; // pointless parameters
     }
 
     if (set->isEmpty()) {
-        if(set->desktop())
-            _userWarn(set->desktop(), _("Select <b>object(s)</b> to paste size to."));
+        if (set->desktop()) _userWarn(set->desktop(), _("Select <b>object(s)</b> to paste size to."));
         return false;
     }
 
@@ -852,8 +821,8 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet *set, bool separately, bool apply
     }
 
     // retrieve size information from the clipboard
-    Inkscape::XML::Node *root = tempdoc->getReprRoot();
-    Inkscape::XML::Node *clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+    Inkscape::XML::Node* root = tempdoc->getReprRoot();
+    Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
     if (!clipnode) return false;
 
     Geom::Point min, max;
@@ -867,7 +836,7 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet *set, bool separately, bool apply
         for (auto item : itemlist) {
             if (item) {
                 Geom::OptRect obj_size = item->desktopPreferredBounds();
-                if ( obj_size ) {
+                if (obj_size) {
                     item->scale_rel(_getScale(set->desktop(), min, max, *obj_size, apply_x, apply_y));
                 }
             } else {
@@ -878,8 +847,7 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet *set, bool separately, bool apply
         // resize the selection as a whole
         Geom::OptRect sel_size = set->preferredBounds();
         if (sel_size) {
-            set->scaleRelative(sel_size->midpoint(),
-                                         _getScale(set->desktop(), min, max, *sel_size, apply_x, apply_y));
+            set->scaleRelative(sel_size->midpoint(), _getScale(set->desktop(), min, max, *sel_size, apply_x, apply_y));
         }
     }
 
@@ -889,8 +857,7 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet *set, bool separately, bool apply
 /**
  * Applies a path effect from the clipboard to the selected path.
  */
-bool ClipboardManagerImpl::pastePathEffect(ObjectSet *set)
-{
+bool ClipboardManagerImpl::pastePathEffect(ObjectSet* set) {
     /** @todo FIXME: pastePathEffect crashes when moving the path with the applied effect,
         segfaulting in fork_private_if_necessary(). */
 
@@ -904,13 +871,13 @@ bool ClipboardManagerImpl::pastePathEffect(ObjectSet *set)
     }
 
     _retrieveClipboard("image/x-inkscape-svg");
-    auto &tempdoc = _clipboardSPDoc;
+    auto& tempdoc = _clipboardSPDoc;
     if (tempdoc) {
-        Inkscape::XML::Node *root = tempdoc->getReprRoot();
-        Inkscape::XML::Node *clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
-        if ( clipnode ) {
-            char const *effectstack = clipnode->attribute("inkscape:path-effect");
-            if ( effectstack ) {
+        Inkscape::XML::Node* root = tempdoc->getReprRoot();
+        Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+        if (clipnode) {
+            const char* effectstack = clipnode->attribute("inkscape:path-effect");
+            if (effectstack) {
                 set->document()->importDefs(tempdoc.get());
 
                 // importing defs can adjust node names, so grab the current names again
@@ -918,8 +885,8 @@ bool ClipboardManagerImpl::pastePathEffect(ObjectSet *set)
 
                 // make sure all selected items are converted to paths first (i.e. rectangles)
                 set->toLPEItems();
-                auto itemlist= set->items();
-                for(auto item : itemlist){
+                auto itemlist = set->items();
+                for (auto item : itemlist) {
                     _applyPathEffect(item, effectstack);
                     item->doWriteTransform(item->transform);
                 }
@@ -938,8 +905,7 @@ bool ClipboardManagerImpl::pastePathEffect(ObjectSet *set)
  * Get LPE path data from the clipboard.
  * @return The retrieved path data (contents of the d attribute), or "" if no path was found
  */
-Glib::ustring ClipboardManagerImpl::getPathParameter(SPDesktop* desktop)
-{
+Glib::ustring ClipboardManagerImpl::getPathParameter(SPDesktop* desktop) {
     _retrieveClipboard(); // any target will do here
     auto doc = _clipboardSPDoc.get();
     if (!doc) {
@@ -967,8 +933,7 @@ Glib::ustring ClipboardManagerImpl::getPathParameter(SPDesktop* desktop)
  * Get object id of a shape or text item from the clipboard.
  * @return The retrieved id string (contents of the id attribute), or "" if no shape or text item was found.
  */
-Glib::ustring ClipboardManagerImpl::getShapeOrTextObjectId(SPDesktop *desktop)
-{
+Glib::ustring ClipboardManagerImpl::getShapeOrTextObjectId(SPDesktop* desktop) {
     // https://bugs.launchpad.net/inkscape/+bug/1293979
     // basically, when we do a depth-first search, we're stopping
     // at the first object to be <svg:path> or <svg:text>.
@@ -981,12 +946,12 @@ Glib::ustring ClipboardManagerImpl::getShapeOrTextObjectId(SPDesktop *desktop)
         _userWarn(desktop, _("Nothing on the clipboard."));
         return "";
     }
-    Inkscape::XML::Node *root = tempdoc->getReprRoot();
+    Inkscape::XML::Node* root = tempdoc->getReprRoot();
 
     // 1293979: strip out the defs of the document
     root->removeChild(tempdoc->getDefs()->getRepr());
 
-    Inkscape::XML::Node *repr = sp_repr_lookup_name(root, "svg:path", -1); // unlimited search depth
+    Inkscape::XML::Node* repr = sp_repr_lookup_name(root, "svg:path", -1); // unlimited search depth
     if (!repr) {
         repr = sp_repr_lookup_name(root, "svg:text", -1);
     }
@@ -1014,34 +979,35 @@ Glib::ustring ClipboardManagerImpl::getShapeOrTextObjectId(SPDesktop *desktop)
  * @return A vector containing all IDs or empty if no shape or text item was found.
  * type. Set to "*" to retrieve all elements of the types vector inside, feel free to populate more
  */
-std::vector<Glib::ustring> ClipboardManagerImpl::getElementsOfType(SPDesktop *desktop, gchar const* type, gint maxdepth)
-{
+std::vector<Glib::ustring> ClipboardManagerImpl::getElementsOfType(SPDesktop* desktop, const gchar* type,
+                                                                   gint maxdepth) {
     _retrieveClipboard(); // any target will do here
     auto tempdoc = _clipboardSPDoc.get();
     if (!tempdoc) {
         _userWarn(desktop, _("Nothing on the clipboard."));
         return {};
     }
-    Inkscape::XML::Node *root = tempdoc->getReprRoot();
+    Inkscape::XML::Node* root = tempdoc->getReprRoot();
 
     // 1293979: strip out the defs of the document
     if (auto repr = tempdoc->getDefs()->getRepr()) {
         root->removeChild(repr);
     }
-    std::vector<Inkscape::XML::Node const *> reprs;
-    if (strcmp(type, "*") == 0){
-        //TODO:Fill vector with all possible elements
+    std::vector<const Inkscape::XML::Node*> reprs;
+    if (strcmp(type, "*") == 0) {
+        // TODO:Fill vector with all possible elements
         std::vector<Glib::ustring> types;
-        types.push_back((Glib::ustring)"svg:path");
-        types.push_back((Glib::ustring)"svg:circle");
-        types.push_back((Glib::ustring)"svg:rect");
-        types.push_back((Glib::ustring)"svg:ellipse");
-        types.push_back((Glib::ustring)"svg:text");
-        types.push_back((Glib::ustring)"svg:use");
-        types.push_back((Glib::ustring)"svg:g");
-        types.push_back((Glib::ustring)"svg:image");
+        types.push_back((Glib::ustring) "svg:path");
+        types.push_back((Glib::ustring) "svg:circle");
+        types.push_back((Glib::ustring) "svg:rect");
+        types.push_back((Glib::ustring) "svg:ellipse");
+        types.push_back((Glib::ustring) "svg:text");
+        types.push_back((Glib::ustring) "svg:use");
+        types.push_back((Glib::ustring) "svg:g");
+        types.push_back((Glib::ustring) "svg:image");
         for (auto type_elem : types) {
-            std::vector<Inkscape::XML::Node const *> reprs_found = sp_repr_lookup_name_many(root, type_elem.c_str(), maxdepth); // unlimited search depth
+            std::vector<const Inkscape::XML::Node*> reprs_found =
+                sp_repr_lookup_name_many(root, type_elem.c_str(), maxdepth); // unlimited search depth
             reprs.insert(reprs.end(), reprs_found.begin(), reprs_found.end());
         }
     } else {
@@ -1054,7 +1020,8 @@ std::vector<Glib::ustring> ClipboardManagerImpl::getElementsOfType(SPDesktop *de
     }
 
     if (result.empty()) {
-        _userWarn(desktop, (Glib::ustring::compose(_("Clipboard does not contain any objects of type \"%1\"."), type)).c_str());
+        _userWarn(desktop,
+                  (Glib::ustring::compose(_("Clipboard does not contain any objects of type \"%1\"."), type)).c_str());
         return {};
     }
 
@@ -1064,16 +1031,15 @@ std::vector<Glib::ustring> ClipboardManagerImpl::getElementsOfType(SPDesktop *de
 /**
  * Iterate over a list of items and copy them to the clipboard.
  */
-void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
-{
+void ClipboardManagerImpl::_copySelection(ObjectSet* selection) {
     auto prefs = Preferences::get();
-    auto const copy_computed = prefs->getBool("/options/copycomputedstyle/value", true);
-    SPPage *page = nullptr;
+    const auto copy_computed = prefs->getBool("/options/copycomputedstyle/value", true);
+    SPPage* page = nullptr;
 
     // copy the defs used by all items
     auto itemlist = selection->items();
     cloned_elements.clear();
-    std::vector<SPItem *> items(itemlist.begin(), itemlist.end());
+    std::vector<SPItem*> items(itemlist.begin(), itemlist.end());
     for (auto item : itemlist) {
         if (!page) {
             page = item->document->getPageManager().getPageFor(item, false);
@@ -1100,38 +1066,37 @@ void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
     }
 
     // copy the representation of the items
-    std::vector<SPObject *> sorted_items(items.begin(), items.end());
+    std::vector<SPObject*> sorted_items(items.begin(), items.end());
     {
         // Get external text references and add them to sorted_items
-        auto ext_refs = text_categorize_refs(selection->document(),
-                sorted_items.begin(), sorted_items.end(),
-                TEXT_REF_EXTERNAL);
-        for (auto const &ext_ref : ext_refs) {
+        auto ext_refs =
+            text_categorize_refs(selection->document(), sorted_items.begin(), sorted_items.end(), TEXT_REF_EXTERNAL);
+        for (const auto& ext_ref : ext_refs) {
             sorted_items.push_back(selection->document()->getObjectById(ext_ref.first));
         }
     }
     sort(sorted_items.begin(), sorted_items.end(), sp_object_compare_position_bool);
 
-    //remove already copied elements from cloned_elements
-    std::vector<SPItem*>tr;
-    for(auto cloned_element : cloned_elements){
-        if(std::find(sorted_items.begin(),sorted_items.end(),cloned_element)!=sorted_items.end())
+    // remove already copied elements from cloned_elements
+    std::vector<SPItem*> tr;
+    for (auto cloned_element : cloned_elements) {
+        if (std::find(sorted_items.begin(), sorted_items.end(), cloned_element) != sorted_items.end())
             tr.push_back(cloned_element);
     }
-    for(auto & it : tr){
+    for (auto& it : tr) {
         cloned_elements.erase(it);
     }
 
     // One group per shared parent
-    std::map<SPObject const *, Inkscape::XML::Node *> groups;
+    std::map<const SPObject*, Inkscape::XML::Node*> groups;
 
-    sorted_items.insert(sorted_items.end(),cloned_elements.begin(),cloned_elements.end());
-    for(auto sorted_item : sorted_items){
+    sorted_items.insert(sorted_items.end(), cloned_elements.begin(), cloned_elements.end());
+    for (auto sorted_item : sorted_items) {
         auto item = cast<SPItem>(sorted_item);
         if (item) {
             // Create a group with the parent transform. This group will be ungrouped when pasting
             // und takes care of transform relationships of clones, text-on-path, etc.
-            auto &group = groups[item->parent];
+            auto& group = groups[item->parent];
             if (!group) {
                 group = _doc->createElement("svg:g");
                 group->setAttribute("id", item->parent->getId()); // avoid getting a clashing id
@@ -1144,9 +1109,9 @@ void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
                 }
             }
 
-            Inkscape::XML::Node *obj = item->getRepr();
-            Inkscape::XML::Node *obj_copy;
-            if(cloned_elements.find(item)==cloned_elements.end())
+            Inkscape::XML::Node* obj = item->getRepr();
+            Inkscape::XML::Node* obj_copy;
+            if (cloned_elements.find(item) == cloned_elements.end())
                 obj_copy = _copyNode(obj, _doc, group);
             else
                 obj_copy = _copyNode(obj, _doc, _clipnode);
@@ -1160,7 +1125,7 @@ void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
     // copy style for Paste Style action
     if (auto item = selection->singleItem()) {
         if (copy_computed) {
-            SPCSSAttr *style = take_style_from_item(item);
+            SPCSSAttr* style = take_style_from_item(item);
             _cleanStyle(style);
             sp_repr_css_set(_clipnode, style, "style");
             sp_repr_css_attr_unref(style);
@@ -1170,7 +1135,7 @@ void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
         }
 
         // copy path effect from the first path
-        if (gchar const *effect = item->getRepr()->attribute("inkscape:path-effect")) {
+        if (const gchar* effect = item->getRepr()->attribute("inkscape:path-effect")) {
             _clipnode->setAttribute("inkscape:path-effect", effect);
         }
     }
@@ -1205,10 +1170,9 @@ void ClipboardManagerImpl::_copySelection(ObjectSet *selection)
  * @param target - The target xml node to store the style in.
  * @param child - Flag to indicate a recursive call, do not use.
  */
-void ClipboardManagerImpl::_copyCompleteStyle(SPItem *item, Inkscape::XML::Node *target, bool child)
-{
+void ClipboardManagerImpl::_copyCompleteStyle(SPItem* item, Inkscape::XML::Node* target, bool child) {
     auto source = item->getRepr();
-    SPCSSAttr *css;
+    SPCSSAttr* css;
     if (child) {
         // Child styles shouldn't copy their parent's existing cascaded style.
         css = sp_repr_css_attr(source, "style");
@@ -1240,8 +1204,7 @@ void ClipboardManagerImpl::_copyCompleteStyle(SPItem *item, Inkscape::XML::Node 
 /**
  * Recursively copy all the definitions used by a given item to the clipboard defs.
  */
-void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
-{
+void ClipboardManagerImpl::_copyUsedDefs(SPItem* item) {
     bool recurse = true;
 
     if (auto use = cast<SPUse>(item)) {
@@ -1255,11 +1218,11 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     }
 
     // copy fill and stroke styles (patterns and gradients)
-    SPStyle *style = item->style;
+    SPStyle* style = item->style;
 
     if (style && (style->fill.isPaintserver())) {
-        SPPaintServer *server = item->style->getFillPaintServer();
-        if (is<SPLinearGradient>(server) || is<SPRadialGradient>(server) || is<SPMeshGradient>(server) ) {
+        SPPaintServer* server = item->style->getFillPaintServer();
+        if (is<SPLinearGradient>(server) || is<SPRadialGradient>(server) || is<SPMeshGradient>(server)) {
             _copyGradient(cast<SPGradient>(server));
         }
         auto pattern = cast<SPPattern>(server);
@@ -1272,8 +1235,8 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
         }
     }
     if (style && (style->stroke.isPaintserver())) {
-        SPPaintServer *server = item->style->getStrokePaintServer();
-        if (is<SPLinearGradient>(server) || is<SPRadialGradient>(server) || is<SPMeshGradient>(server) ) {
+        SPPaintServer* server = item->style->getStrokePaintServer();
+        if (is<SPLinearGradient>(server) || is<SPRadialGradient>(server) || is<SPMeshGradient>(server)) {
             _copyGradient(cast<SPGradient>(server));
         }
         auto pattern = cast<SPPattern>(server);
@@ -1289,7 +1252,7 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     // For shapes, copy all of the shape's markers
     auto shape = cast<SPShape>(item);
     if (shape) {
-        for (auto & i : shape->_marker) {
+        for (auto& i : shape->_marker) {
             if (i) {
                 _copyNode(i->getRepr(), _doc, _defs);
             }
@@ -1306,18 +1269,16 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     // Copy text paths
     {
         auto text = cast<SPText>(item);
-        SPTextPath *textpath = text ? cast<SPTextPath>(text->firstChild()) : nullptr;
+        SPTextPath* textpath = text ? cast<SPTextPath>(text->firstChild()) : nullptr;
         if (textpath) {
             _copyTextPath(textpath);
         }
         if (text) {
-            for (auto &&shape_prop_ptr : {
-                    reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_inside),
-                    reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_subtract) }) {
-                for (auto *href : (text->style->*shape_prop_ptr).hrefs) {
+            for (auto&& shape_prop_ptr : {reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_inside),
+                                          reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_subtract)}) {
+                for (auto* href : (text->style->*shape_prop_ptr).hrefs) {
                     auto shape_obj = href->getObject();
-                    if (!shape_obj)
-                        continue;
+                    if (!shape_obj) continue;
                     auto shape_repr = shape_obj->getRepr();
                     if (sp_repr_is_def(shape_repr)) {
                         _copyIgnoreDup(shape_repr, _doc, _defs);
@@ -1328,30 +1289,30 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     }
 
     // Copy clipping objects
-    if (SPObject *clip = item->getClipObject()) {
+    if (SPObject* clip = item->getClipObject()) {
         _copyNode(clip->getRepr(), _doc, _defs);
         // recurse
-        for (auto &o : clip->children) {
+        for (auto& o : clip->children) {
             if (auto childItem = cast<SPItem>(&o)) {
                 _copyUsedDefs(childItem);
             }
         }
     }
     // Copy mask objects
-    if (SPObject *mask = item->getMaskObject()) {
-            _copyNode(mask->getRepr(), _doc, _defs);
-            // recurse into the mask for its gradients etc.
-            for(auto& o: mask->children) {
-                auto childItem = cast<SPItem>(&o);
-                if (childItem) {
-                    _copyUsedDefs(childItem);
-                }
+    if (SPObject* mask = item->getMaskObject()) {
+        _copyNode(mask->getRepr(), _doc, _defs);
+        // recurse into the mask for its gradients etc.
+        for (auto& o : mask->children) {
+            auto childItem = cast<SPItem>(&o);
+            if (childItem) {
+                _copyUsedDefs(childItem);
             }
+        }
     }
 
     // Copy filters
     if (style->getFilter()) {
-        SPObject *filter = style->getFilter();
+        SPObject* filter = style->getFilter();
         if (is<SPFilter>(filter)) {
             _copyNode(filter->getRepr(), _doc, _defs);
         }
@@ -1361,11 +1322,11 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     auto lpeitem = cast<SPLPEItem>(item);
     if (lpeitem) {
         if (lpeitem->hasPathEffect()) {
-            PathEffectList path_effect_list( *lpeitem->path_effect_list);
-            for (auto &lperef : path_effect_list) {
-                LivePathEffectObject *lpeobj = lperef->lpeobject;
+            PathEffectList path_effect_list(*lpeitem->path_effect_list);
+            for (auto& lperef : path_effect_list) {
+                LivePathEffectObject* lpeobj = lperef->lpeobject;
                 if (lpeobj) {
-                  _copyNode(lpeobj->getRepr(), _doc, _defs);
+                    _copyNode(lpeobj->getRepr(), _doc, _defs);
                 }
             }
         }
@@ -1376,7 +1337,7 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
     }
 
     // recurse
-    for(auto& o: item->children) {
+    for (auto& o : item->children) {
         auto childItem = cast<SPItem>(&o);
         if (childItem) {
             _copyUsedDefs(childItem);
@@ -1387,15 +1348,13 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem *item)
 /**
  * Copy a single gradient to the clipboard's defs element.
  */
-void ClipboardManagerImpl::_copyGradient(SPGradient *gradient)
-{
+void ClipboardManagerImpl::_copyGradient(SPGradient* gradient) {
     while (gradient) {
         // climb up the refs, copying each one in the chain
         _copyNode(gradient->getRepr(), _doc, _defs);
-        if (gradient->ref){
+        if (gradient->ref) {
             gradient = gradient->ref->getObject();
-        }
-        else {
+        } else {
             gradient = nullptr;
         }
     }
@@ -1404,14 +1363,13 @@ void ClipboardManagerImpl::_copyGradient(SPGradient *gradient)
 /**
  * Copy a single pattern to the clipboard document's defs element.
  */
-void ClipboardManagerImpl::_copyPattern(SPPattern *pattern)
-{
+void ClipboardManagerImpl::_copyPattern(SPPattern* pattern) {
     // climb up the references, copying each one in the chain
     while (pattern) {
         _copyNode(pattern->getRepr(), _doc, _defs);
 
         // items in the pattern may also use gradients and other patterns, so recurse
-        for (auto& child: pattern->children) {
+        for (auto& child : pattern->children) {
             auto childItem = cast<SPItem>(&child);
             if (childItem) {
                 _copyUsedDefs(childItem);
@@ -1424,13 +1382,12 @@ void ClipboardManagerImpl::_copyPattern(SPPattern *pattern)
 /**
  * Copy a single hatch to the clipboard document's defs element.
  */
-void ClipboardManagerImpl::_copyHatch(SPHatch *hatch)
-{
+void ClipboardManagerImpl::_copyHatch(SPHatch* hatch) {
     // climb up the references, copying each one in the chain
     while (hatch) {
         _copyNode(hatch->getRepr(), _doc, _defs);
 
-        for (auto &child : hatch->children) {
+        for (auto& child : hatch->children) {
             auto childItem = cast<SPItem>(&child);
             if (childItem) {
                 _copyUsedDefs(childItem);
@@ -1443,15 +1400,14 @@ void ClipboardManagerImpl::_copyHatch(SPHatch *hatch)
 /**
  * Copy a text path to the clipboard's defs element.
  */
-void ClipboardManagerImpl::_copyTextPath(SPTextPath *tp)
-{
-    SPItem *path = sp_textpath_get_path_item(tp);
+void ClipboardManagerImpl::_copyTextPath(SPTextPath* tp) {
+    SPItem* path = sp_textpath_get_path_item(tp);
     if (!path) {
         return;
     }
     // textpaths that aren't in defs (on the canvas) shouldn't be copied because if
     // both objects are being copied already, this ends up stealing the refs id.
-    if(path->parent && is<SPDefs>(path->parent)) {
+    if (path->parent && is<SPDefs>(path->parent)) {
         _copyIgnoreDup(path->getRepr(), _doc, _defs);
     }
 }
@@ -1463,21 +1419,22 @@ void ClipboardManagerImpl::_copyTextPath(SPTextPath *tp)
  * @param parent The node in the target document which will become the parent of the copied node
  * @return Pointer to the copied node
  */
-Inkscape::XML::Node *ClipboardManagerImpl::_copyNode(Inkscape::XML::Node *node, Inkscape::XML::Document *target_doc, Inkscape::XML::Node *parent)
-{
-    Inkscape::XML::Node *dup = node->duplicate(target_doc);
+Inkscape::XML::Node* ClipboardManagerImpl::_copyNode(Inkscape::XML::Node* node, Inkscape::XML::Document* target_doc,
+                                                     Inkscape::XML::Node* parent) {
+    Inkscape::XML::Node* dup = node->duplicate(target_doc);
     parent->appendChild(dup);
     Inkscape::GC::release(dup);
     return dup;
 }
 
-Inkscape::XML::Node *ClipboardManagerImpl::_copyIgnoreDup(Inkscape::XML::Node *node, Inkscape::XML::Document *target_doc, Inkscape::XML::Node *parent)
-{
+Inkscape::XML::Node* ClipboardManagerImpl::_copyIgnoreDup(Inkscape::XML::Node* node,
+                                                          Inkscape::XML::Document* target_doc,
+                                                          Inkscape::XML::Node* parent) {
     if (sp_repr_lookup_child(_root, "id", node->attribute("id"))) {
         // node already copied
         return nullptr;
     }
-    Inkscape::XML::Node *dup = node->duplicate(target_doc);
+    Inkscape::XML::Node* dup = node->duplicate(target_doc);
     parent->appendChild(dup);
     Inkscape::GC::release(dup);
     return dup;
@@ -1486,8 +1443,7 @@ Inkscape::XML::Node *ClipboardManagerImpl::_copyIgnoreDup(Inkscape::XML::Node *n
 /**
  * Retrieve a bitmap image from the clipboard and paste it into the active document.
  */
-bool ClipboardManagerImpl::_pasteImage(SPDocument *doc)
-{
+bool ClipboardManagerImpl::_pasteImage(SPDocument* doc) {
     if (!doc) {
         return false;
     }
@@ -1498,7 +1454,7 @@ bool ClipboardManagerImpl::_pasteImage(SPDocument *doc)
         return false;
     }
 
-    auto const filename = get_tmp_filename("inkscape-clipboard-import");
+    const auto filename = get_tmp_filename("inkscape-clipboard-import");
     img.save(QString::fromStdString(filename), "PNG");
 
     auto prefs = Preferences::get();
@@ -1529,8 +1485,7 @@ bool ClipboardManagerImpl::_pasteImage(SPDocument *doc)
 /**
  * Paste text into the selected text object or create a new one to hold it.
  */
-bool ClipboardManagerImpl::_pasteText(SPDesktop *desktop)
-{
+bool ClipboardManagerImpl::_pasteText(SPDesktop* desktop) {
     if (!desktop) {
         return false;
     }
@@ -1543,7 +1498,7 @@ bool ClipboardManagerImpl::_pasteText(SPDesktop *desktop)
 
     // retrieve text data
     // if the text editing tool is active, paste the text into the active text object
-    if (auto text_tool = dynamic_cast<Tools::TextTool *>(desktop->getTool())) {
+    if (auto text_tool = dynamic_cast<Tools::TextTool*>(desktop->getTool())) {
         return text_tool->pasteInline(clip_text);
     }
 
@@ -1565,8 +1520,7 @@ bool ClipboardManagerImpl::_pasteText(SPDesktop *desktop)
 /**
  * Applies a pasted path effect to a given item.
  */
-void ClipboardManagerImpl::_applyPathEffect(SPItem *item, char const *effectstack)
-{
+void ClipboardManagerImpl::_applyPathEffect(SPItem* item, const char* effectstack) {
     if (!item) {
         return;
     }
@@ -1575,17 +1529,18 @@ void ClipboardManagerImpl::_applyPathEffect(SPItem *item, char const *effectstac
     if (lpeitem && effectstack) {
         std::istringstream iss(effectstack);
         std::string href;
-        while (std::getline(iss, href, ';'))
-        {
-            SPObject *obj = sp_uri_reference_resolve(item->document, href.c_str());
+        while (std::getline(iss, href, ';')) {
+            SPObject* obj = sp_uri_reference_resolve(item->document, href.c_str());
             if (!obj) {
                 return;
             }
             auto lpeobj = cast<LivePathEffectObject>(obj);
             if (lpeobj) {
-                Inkscape::LivePathEffect::LPESpiro *spiroto = dynamic_cast<Inkscape::LivePathEffect::LPESpiro *>(lpeobj->get_lpe());
+                Inkscape::LivePathEffect::LPESpiro* spiroto =
+                    dynamic_cast<Inkscape::LivePathEffect::LPESpiro*>(lpeobj->get_lpe());
                 bool has_spiro = lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::SPIRO);
-                Inkscape::LivePathEffect::LPEBSpline *bsplineto = dynamic_cast<Inkscape::LivePathEffect::LPEBSpline *>(lpeobj->get_lpe());
+                Inkscape::LivePathEffect::LPEBSpline* bsplineto =
+                    dynamic_cast<Inkscape::LivePathEffect::LPEBSpline*>(lpeobj->get_lpe());
                 bool has_bspline = lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
                 if ((!spiroto || !has_spiro) && (!bsplineto || !has_bspline)) {
                     lpeitem->addPathEffect(lpeobj);
@@ -1600,8 +1555,7 @@ void ClipboardManagerImpl::_applyPathEffect(SPItem *item, char const *effectstac
 /**
  * Retrieve the clipboard contents as a document.
  */
-void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target)
-{
+void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target) {
     // Fast path: we own the clipboard, so the SPDoc is already populated.
     if (_we_own_clipboard && _clipboardSPDoc) {
         return;
@@ -1619,7 +1573,7 @@ void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target)
 
     // FIXME: Temporary hack until we add memory input.
     // Save the clipboard contents to some file, then read it
-    auto const filename = get_tmp_filename("inkscape-clipboard-import");
+    const auto filename = get_tmp_filename("inkscape-clipboard-import");
 
     bool file_saved = false;
     Glib::ustring target = best_target;
@@ -1630,7 +1584,7 @@ void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target)
         if (OpenClipboard(NULL)) {
             HGLOBAL hglb = GetClipboardData(CF_ENHMETAFILE);
             if (hglb) {
-                HENHMETAFILE hemf = CopyEnhMetaFile((HENHMETAFILE) hglb, filename.c_str());
+                HENHMETAFILE hemf = CopyEnhMetaFile((HENHMETAFILE)hglb, filename.c_str());
                 if (hemf) {
                     file_saved = true;
                     target = "image/x-emf";
@@ -1643,7 +1597,7 @@ void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target)
 #endif
 
     if (!file_saved) {
-        const QMimeData *mime = _clipboard->mimeData();
+        const QMimeData* mime = _clipboard->mimeData();
         if (!mime) {
             return;
         }
@@ -1692,8 +1646,7 @@ void ClipboardManagerImpl::_retrieveClipboard(Glib::ustring best_target)
  * Finds a suitable output extension to save the internal clipboard document,
  * then saves it to memory and sets the clipboard contents.
  */
-QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
-{
+QByteArray ClipboardManagerImpl::_onGet(const char* mime_type) {
     if (!_clipboardSPDoc) {
         return {};
     }
@@ -1709,7 +1662,8 @@ QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
         target = "image/x-inkscape-svg";
     }
 
-    // Refuse to return anything other than svg/text/png if being inundated with requests from a rogue clipboard manager.
+    // Refuse to return anything other than svg/text/png if being inundated with requests from a rogue clipboard
+    // manager.
     if (last_req) {
         constexpr auto magic_timeout = std::chrono::milliseconds{100};
         if (std::chrono::steady_clock::now() - *last_req < magic_timeout) {
@@ -1727,7 +1681,7 @@ QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
 
     // FIXME: Temporary hack until we add support for memory output.
     // Save to a temporary file, read it back and then return the contents.
-    auto const filename = get_tmp_filename("inkscape-clipboard-export");
+    const auto filename = get_tmp_filename("inkscape-clipboard-export");
 
     // XXX This is a crude fix for clipboards accessing extensions
     // Remove when gui is extracted from extension execute and uses exceptions.
@@ -1739,7 +1693,7 @@ QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
         Extension::DB::OutputList outlist;
         Extension::db.get_output_list(outlist);
         auto out = outlist.begin();
-        for ( ; out != outlist.end() && target != (*out)->get_mimetype(); ++out) {
+        for (; out != outlist.end() && target != (*out)->get_mimetype(); ++out) {
         }
         if (out == outlist.end()) {
             // No output extension handles this mimetype.
@@ -1758,12 +1712,13 @@ QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
             auto origin = Geom::Point(_clipboardSPDoc->getRoot()->x.computed, _clipboardSPDoc->getRoot()->y.computed);
             auto area = Geom::Rect(origin, origin + _clipboardSPDoc->getDimensions());
 
-            auto width  = static_cast<unsigned long>(area.width() + 0.5);
+            auto width = static_cast<unsigned long>(area.width() + 0.5);
             auto height = static_cast<unsigned long>(area.height() + 0.5);
 
             // read from namedview
-            auto const raster_file = get_tmp_filename("inkscape-clipboard-export-raster");
-            sp_export_png_file(_clipboardSPDoc.get(), raster_file.c_str(), area, width, height, dpi, dpi, bgcolor, nullptr, nullptr, true, {});
+            const auto raster_file = get_tmp_filename("inkscape-clipboard-export-raster");
+            sp_export_png_file(_clipboardSPDoc.get(), raster_file.c_str(), area, width, height, dpi, dpi, bgcolor,
+                               nullptr, nullptr, true, {});
             (*out)->export_raster(_clipboardSPDoc.get(), raster_file.c_str(), filename.c_str(), true);
             unlink(raster_file.c_str());
         } else {
@@ -1791,8 +1746,7 @@ QByteArray ClipboardManagerImpl::_onGet(char const *mime_type)
 /**
  * Creates an internal clipboard document from scratch.
  */
-void ClipboardManagerImpl::_createInternalClipboard()
-{
+void ClipboardManagerImpl::_createInternalClipboard() {
     _clipboardSPDoc = SPDocument::createNewDoc(nullptr, true);
     assert(_clipboardSPDoc);
     _defs = _clipboardSPDoc->getDefs()->getRepr();
@@ -1820,8 +1774,7 @@ void ClipboardManagerImpl::_createInternalClipboard()
 /**
  * Deletes the internal clipboard document.
  */
-void ClipboardManagerImpl::_discardInternalClipboard()
-{
+void ClipboardManagerImpl::_discardInternalClipboard() {
     if (_clipboardSPDoc) {
         _clipboardSPDoc.reset();
         _defs = nullptr;
@@ -1835,8 +1788,8 @@ void ClipboardManagerImpl::_discardInternalClipboard()
 /**
  * Get the scale to resize an item, based on the command and desktop state.
  */
-Geom::Scale ClipboardManagerImpl::_getScale(SPDesktop *desktop, Geom::Point const &min, Geom::Point const &max, Geom::Rect const &obj_rect, bool apply_x, bool apply_y)
-{
+Geom::Scale ClipboardManagerImpl::_getScale(SPDesktop* desktop, const Geom::Point& min, const Geom::Point& max,
+                                            const Geom::Rect& obj_rect, bool apply_x, bool apply_y) {
     double scale_x = 1.0;
     double scale_y = 1.0;
 
@@ -1863,16 +1816,15 @@ Geom::Scale ClipboardManagerImpl::_getScale(SPDesktop *desktop, Geom::Point cons
 /**
  * Find the most suitable clipboard target.
  */
-Glib::ustring ClipboardManagerImpl::_getBestTarget(SPDesktop *desktop)
-{
-    const QMimeData *mime = _clipboard->mimeData();
+Glib::ustring ClipboardManagerImpl::_getBestTarget(SPDesktop* desktop) {
+    const QMimeData* mime = _clipboard->mimeData();
 
     if (!mime) {
         return "";
     }
 
     // Prioritise text when the text tool is active
-    if (desktop && dynamic_cast<Inkscape::UI::Tools::TextTool *>(desktop->getTool())) {
+    if (desktop && dynamic_cast<Inkscape::UI::Tools::TextTool*>(desktop->getTool())) {
         if (mime->hasText()) {
             return CLIPBOARD_TEXT_TARGET;
         }
@@ -1884,8 +1836,7 @@ Glib::ustring ClipboardManagerImpl::_getBestTarget(SPDesktop *desktop)
         }
     }
 #ifdef _WIN32
-    if (OpenClipboard(NULL))
-    {   // If both bitmap and metafile are present, pick the one that was exported first.
+    if (OpenClipboard(NULL)) { // If both bitmap and metafile are present, pick the one that was exported first.
         UINT format = EnumClipboardFormats(0);
         while (format) {
             if (format == CF_ENHMETAFILE || format == CF_DIB || format == CF_BITMAP) {
@@ -1923,8 +1874,7 @@ Glib::ustring ClipboardManagerImpl::_getBestTarget(SPDesktop *desktop)
  * Creates an InkscapeClipboardData instance that will lazily serialize the
  * internal clipboard document via _onGet() when an external app requests data.
  */
-void ClipboardManagerImpl::_setClipboardTargets()
-{
+void ClipboardManagerImpl::_setClipboardTargets() {
     // TODO: register support for the CF_ENHMETAFILE file format. We accept it, but don't write it
     //  out right now, due to a regression it was causing with GTK4. See this link for details:
     //  https://gitlab.com/inkscape/inkscape/-/work_items/6097
@@ -1964,16 +1914,14 @@ void ClipboardManagerImpl::_setClipboardTargets()
 /**
  * Set the string representation of a 32-bit RGBA color as the clipboard contents.
  */
-void ClipboardManagerImpl::_setClipboardColor(Colors::Color const &color)
-{
+void ClipboardManagerImpl::_setClipboardColor(const Colors::Color& color) {
     _clipboard->setText(QString::fromStdString(color.toString()));
 }
 
 /**
  * Put a notification on the message stack.
  */
-void ClipboardManagerImpl::_userWarn(SPDesktop *desktop, char const *msg)
-{
+void ClipboardManagerImpl::_userWarn(SPDesktop* desktop, const char* msg) {
     if (desktop) {
         desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, msg);
     }
@@ -1981,8 +1929,7 @@ void ClipboardManagerImpl::_userWarn(SPDesktop *desktop, char const *msg)
 
 } // namespace
 
-ClipboardManager *ClipboardManager::get()
-{
+ClipboardManager* ClipboardManager::get() {
     static ClipboardManagerImpl instance;
     return &instance;
 }

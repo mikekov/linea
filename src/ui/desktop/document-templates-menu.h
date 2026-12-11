@@ -6,9 +6,8 @@
 #ifndef LINEA_UI_DESKTOP_DOCUMENT_TEMPLATES_MENU_H
 #define LINEA_UI_DESKTOP_DOCUMENT_TEMPLATES_MENU_H
 
-#include <vector>
-
 #include <QString>
+#include <vector>
 
 #include "ui/widget/custom-menu.h"
 

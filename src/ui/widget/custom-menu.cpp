@@ -141,9 +141,8 @@ public:
             if (button) {
                 QPoint br = button->mapToGlobal(QPoint(button->width(), button->height()));
 
-                int x = align == MenuXAlign::Center
-                    ? br.x() - (button->width() + menu->width()) / 2
-                    : br.x() - menu->width() + offset;
+                int x = align == MenuXAlign::Center ? br.x() - (button->width() + menu->width()) / 2
+                                                    : br.x() - menu->width() + offset;
                 int y = br.y() + 1;
 
                 if (auto screen = button->screen()) {
@@ -222,10 +221,10 @@ struct MenuItemFrame {
 // cursor/hover/class styling, click event filter, hbox layout, and leading
 // check mark, icon, and text. Adds the action to `menu` and returns the
 // frame components for further customization (e.g. submenu arrow, shortcut).
-MenuItemFrame createStyledMenuItemFrame(QMenu* menu, QMenu* rootMenu, bool supportCheckMarks,
-                                        QAction* action, const QIcon& icon, QSize iconSize,
-                                        const QString& title, const QString& description,
-                                        std::function<void()> onTrigger = {}, bool enabled = true) {
+MenuItemFrame createStyledMenuItemFrame(QMenu* menu, QMenu* rootMenu, bool supportCheckMarks, QAction* action,
+                                        const QIcon& icon, QSize iconSize, const QString& title,
+                                        const QString& description, std::function<void()> onTrigger = {},
+                                        bool enabled = true) {
     auto widgetAction = new QWidgetAction(menu);
     widgetAction->setEnabled(enabled);
     auto frame = new QFrame(menu);
@@ -323,9 +322,8 @@ size_t buildMenuItems(QMenu* menu, std::span<const CustomMenuItem> items, size_t
         auto action = action_id.empty() ? nullptr : registry.action(action_id);
         const bool enabled = item.enabled && (!action || action->isEnabled());
         auto [widgetAction, frame, hbox, checkIcon] =
-            createStyledMenuItemFrame(menu, ctx.rootMenu, ctx.supportCheckMarks,
-                                      action, item.icon, item.iconSize, item.title, item.description,
-                                      item.onTrigger, enabled);
+            createStyledMenuItemFrame(menu, ctx.rootMenu, ctx.supportCheckMarks, action, item.icon, item.iconSize,
+                                      item.title, item.description, item.onTrigger, enabled);
 
         if (checkIcon) {
             ctx.checkIcons.emplace_back(action, checkIcon);

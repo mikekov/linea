@@ -23,22 +23,18 @@
 namespace Inkscape {
 namespace UI {
 
-
 bool CurveDragPoint::_drags_stroke = false;
 bool CurveDragPoint::_segment_was_degenerate = false;
 
-CurveDragPoint::CurveDragPoint(PathManipulator &pm) :
-    ControlPoint(pm._multi_path_manipulator._path_data.node_data.desktop, Geom::Point(), SP_ANCHOR_CENTER,
-                 Inkscape::CANVAS_ITEM_CTRL_TYPE_INVISIPOINT,
-                 pm._multi_path_manipulator._path_data.dragpoint_group),
-      _pm(pm)
-{
+CurveDragPoint::CurveDragPoint(PathManipulator& pm)
+    : ControlPoint(pm._multi_path_manipulator._path_data.node_data.desktop, Geom::Point(), SP_ANCHOR_CENTER,
+                   Inkscape::CANVAS_ITEM_CTRL_TYPE_INVISIPOINT, pm._multi_path_manipulator._path_data.dragpoint_group)
+    , _pm(pm) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:CurveDragPoint");
     setVisible(false);
 }
 
-bool CurveDragPoint::_eventHandler(Inkscape::UI::Tools::ToolBase *event_context, CanvasEvent const &event)
-{
+bool CurveDragPoint::_eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) {
     // do not process any events when the manipulator is empty
     if (_pm.empty()) {
         setVisible(false);
@@ -47,8 +43,7 @@ bool CurveDragPoint::_eventHandler(Inkscape::UI::Tools::ToolBase *event_context,
     return ControlPoint::_eventHandler(event_context, event);
 }
 
-bool CurveDragPoint::grabbed(MotionEvent const &/*event*/)
-{
+bool CurveDragPoint::grabbed(const MotionEvent& /*event*/) {
     if (!first) return false;
     _pm._selection.hideTransformHandles();
     NodeList::iterator second = first.next();
@@ -72,13 +67,13 @@ bool CurveDragPoint::grabbed(MotionEvent const &/*event*/)
     return false;
 }
 
-void CurveDragPoint::dragged(Geom::Point &new_pos, MotionEvent const &event)
-{
+void CurveDragPoint::dragged(Geom::Point& new_pos, const MotionEvent& event) {
     if (!first || !first.next()) return;
     NodeList::iterator second = first.next();
 
-    auto const bspline_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES)->active(event.modifiers);
-    auto const no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
+    const auto bspline_handles =
+        Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES)->active(event.modifiers);
+    const auto no_snap = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(event.modifiers);
 
     // special cancel handling - retract handles when if the segment was degenerate
     if (_is_drag_cancelled(event) && _segment_was_degenerate) {
@@ -89,8 +84,8 @@ void CurveDragPoint::dragged(Geom::Point &new_pos, MotionEvent const &event)
     }
 
     if (_drag_initiated && !no_snap) {
-        auto &m = _desktop->getNamedView()->snap_manager;
-        SPItem *path = static_cast<SPItem *>(_pm._path);
+        auto& m = _desktop->getNamedView()->snap_manager;
+        SPItem* path = static_cast<SPItem*>(_pm._path);
         m.setup(_desktop, true, path); // We will not try to snap to "path" itself
         Inkscape::SnapCandidatePoint scp(new_pos, Inkscape::SNAPSOURCE_OTHER_HANDLE);
         Inkscape::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
@@ -102,16 +97,20 @@ void CurveDragPoint::dragged(Geom::Point &new_pos, MotionEvent const &event)
     // "weight" describes how the influence of the drag should be distributed
     // among the handles; 0 = front handle only, 1 = back handle only.
     double weight, t = _t;
-    if (t <= 1.0 / 6.0) weight = 0;
-    else if (t <= 0.5) weight = (pow((6 * t - 1) / 2.0, 3)) / 2;
-    else if (t <= 5.0 / 6.0) weight = (1 - pow((6 * (1-t) - 1) / 2.0, 3)) / 2 + 0.5;
-    else weight = 1;
+    if (t <= 1.0 / 6.0)
+        weight = 0;
+    else if (t <= 0.5)
+        weight = (pow((6 * t - 1) / 2.0, 3)) / 2;
+    else if (t <= 5.0 / 6.0)
+        weight = (1 - pow((6 * (1 - t) - 1) / 2.0, 3)) / 2 + 0.5;
+    else
+        weight = 1;
 
     Geom::Point delta = new_pos - position();
-    Geom::Point offset0 = ((1-weight)/(3*t*(1-t)*(1-t))) * delta;
-    Geom::Point offset1 = (weight/(3*t*t*(1-t))) * delta;
+    Geom::Point offset0 = ((1 - weight) / (3 * t * (1 - t) * (1 - t))) * delta;
+    Geom::Point offset1 = (weight / (3 * t * t * (1 - t))) * delta;
 
-    //modified so that, if the trace is bspline, it only acts if the SHIFT key is pressed
+    // modified so that, if the trace is bspline, it only acts if the SHIFT key is pressed
     if (!_pm._isBSpline()) {
         first->front()->move(first->front()->position() + offset0);
         second->back()->move(second->back()->position() + offset1);
@@ -134,17 +133,15 @@ void CurveDragPoint::dragged(Geom::Point &new_pos, MotionEvent const &event)
     _pm.update();
 }
 
-void CurveDragPoint::ungrabbed(ButtonReleaseEvent const *)
-{
+void CurveDragPoint::ungrabbed(const ButtonReleaseEvent*) {
     _pm._updateDragPoint(_desktop->d2w(position()));
     _pm._commit(RC_("Undo", "Drag curve"));
     _pm._selection.restoreTransformHandles();
 }
 
-bool CurveDragPoint::clicked(ButtonReleaseEvent const &event)
-{
-    auto const insert = Modifiers::Modifier::get(Modifiers::Type::NODE_INSERT)->active(event.modifiers);
-    auto const add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO)->active(event.modifiers);
+bool CurveDragPoint::clicked(const ButtonReleaseEvent& event) {
+    const auto insert = Modifiers::Modifier::get(Modifiers::Type::NODE_INSERT)->active(event.modifiers);
+    const auto add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO)->active(event.modifiers);
 
     // This check is probably redundant
     if (!first || event.button != 1) return false;
@@ -160,7 +157,7 @@ bool CurveDragPoint::clicked(ButtonReleaseEvent const &event)
     if (add_to) {
         // if both nodes of the segment are selected, deselect;
         // otherwise add to selection
-        if (first->selected() && second->selected())  {
+        if (first->selected() && second->selected()) {
             _pm._selection.erase(first.ptr());
             _pm._selection.erase(second.ptr());
         } else {
@@ -176,12 +173,11 @@ bool CurveDragPoint::clicked(ButtonReleaseEvent const &event)
     return true;
 }
 
-bool CurveDragPoint::doubleclicked(ButtonReleaseEvent const &event)
-{
+bool CurveDragPoint::doubleclicked(const ButtonReleaseEvent& event) {
     if (event.button != 1 || !first || !first.next()) return false;
 
-    auto const delete_segment = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE_SEGMENT)->active(event.modifiers);
-    auto const straighten = Modifiers::Modifier::get(Modifiers::Type::NODE_STRAIGHTEN_SEGMENT)->active(event.modifiers);
+    const auto delete_segment = Modifiers::Modifier::get(Modifiers::Type::NODE_DELETE_SEGMENT)->active(event.modifiers);
+    const auto straighten = Modifiers::Modifier::get(Modifiers::Type::NODE_STRAIGHTEN_SEGMENT)->active(event.modifiers);
 
     if (delete_segment) {
         auto ref = _pm.shared_from_this(); // hold ref during possible deletion of _pm.
@@ -199,8 +195,7 @@ bool CurveDragPoint::doubleclicked(ButtonReleaseEvent const &event)
     return true;
 }
 
-void CurveDragPoint::_insertNode(bool take_selection)
-{
+void CurveDragPoint::_insertNode(bool take_selection) {
     // The purpose of this call is to make way for the just created node.
     // Otherwise clicks on the new node would only work after the user moves the mouse a bit.
     // PathManipulator will restore visibility when necessary.
@@ -209,16 +204,15 @@ void CurveDragPoint::_insertNode(bool take_selection)
     _pm.insertNode(first, _t, take_selection);
 }
 
-Glib::ustring CurveDragPoint::_getTip(unsigned state) const
-{
+Glib::ustring CurveDragPoint::_getTip(unsigned state) const {
     if (_pm.empty()) return "";
     if (!first || !first.next()) return "";
     bool linear = first->front()->isDegenerate() && first.next()->back()->isDegenerate();
 
-    auto const mod_add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO);
-    auto const mod_bspline_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES);
-    auto const mod_insert = Modifiers::Modifier::get(Modifiers::Type::NODE_INSERT);
-    auto const mod_straighten = Modifiers::Modifier::get(Modifiers::Type::NODE_STRAIGHTEN_SEGMENT);
+    const auto mod_add_to = Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO);
+    const auto mod_bspline_handles = Modifiers::Modifier::get(Modifiers::Type::NODE_BSPLINE_HANDLES);
+    const auto mod_insert = Modifiers::Modifier::get(Modifiers::Type::NODE_INSERT);
+    const auto mod_straighten = Modifiers::Modifier::get(Modifiers::Type::NODE_STRAIGHTEN_SEGMENT);
 
     if (mod_bspline_handles->active(state) && _pm._isBSpline()) {
         return Glib::ustring::compose(C_("Path segment tip", "<b>%1</b>: drag to open or move BSpline handles"),
@@ -244,18 +238,24 @@ Glib::ustring CurveDragPoint::_getTip(unsigned state) const
     labels.insert(mod_add_to->get_label());
     labels.insert(mod_insert->get_label());
     labels.insert(mod_straighten->get_label());
-    auto const more_labels = Inkscape::Util::join_with_separator(labels);
+    const auto more_labels = Inkscape::Util::join_with_separator(labels);
 
     if (_pm._isBSpline()) {
-        return Glib::ustring::compose(C_("Path segment tip", "<b>BSpline segment</b>: drag to shape the segment, doubleclick to insert node, "
-                                         "click to select (more: %1)"), more_labels);
+        return Glib::ustring::compose(
+            C_("Path segment tip", "<b>BSpline segment</b>: drag to shape the segment, doubleclick to insert node, "
+                                   "click to select (more: %1)"),
+            more_labels);
     }
     if (linear) {
-        return Glib::ustring::compose(C_("Path segment tip", "<b>Linear segment</b>: drag to convert to a Bezier segment, "
-                                         "doubleclick to insert node, click to select (more: %1)"), more_labels);
+        return Glib::ustring::compose(C_("Path segment tip",
+                                         "<b>Linear segment</b>: drag to convert to a Bezier segment, "
+                                         "doubleclick to insert node, click to select (more: %1)"),
+                                      more_labels);
     } else {
-        return Glib::ustring::compose(C_("Path segment tip", "<b>Bezier segment</b>: drag to shape the segment, doubleclick to insert node, "
-                                         "click to select (more: %1)"), more_labels);
+        return Glib::ustring::compose(
+            C_("Path segment tip", "<b>Bezier segment</b>: drag to shape the segment, doubleclick to insert node, "
+                                   "click to select (more: %1)"),
+            more_labels);
     }
 }
 

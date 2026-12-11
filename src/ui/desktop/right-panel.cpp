@@ -5,14 +5,14 @@
 
 #include "right-panel.h"
 
-#include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QToolButton>
 #include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QStackedWidget>
+#include <QToolButton>
+#include <QVBoxLayout>
 #include <QWidgetAction>
 #include <array>
 
@@ -26,17 +26,16 @@
 #include "qt/ui/separator.h"
 #include "qt/ui/stock-symbol-source.h"
 #include "qt/ui/symbols-widget.h"
+#include "theme.h"
 #include "ui/widget/toolbar.h"
 #include "util/numeric/converters.h"
-
-#include "theme.h"
 
 namespace Linea::UI {
 
 namespace {
 constexpr int SIDE_PADDING = 15;
 constexpr int SCROLLBAR_PADDING = 10;
-}
+} // namespace
 
 RightPanel::RightPanel(QWidget* parent)
     : CollapsiblePanel(parent) {
@@ -111,7 +110,7 @@ void RightPanel::buildHeader() {
     // connect(extensionGallery, &ExtensionGallery::actionRequested, extensionPopup,
     //         [extensionPopup](const QString&) { extensionPopup->hide(); });
 
-// temp --------------------------------
+    // temp --------------------------------
     // auto test = tb->addPushButton("x");
     // test->setToolButtonStyle(Qt::ToolButtonTextOnly);
     // test->setFixedWidth(30);
@@ -121,7 +120,7 @@ void RightPanel::buildHeader() {
     //     Linea::UI::setApplicationTheme(dark);
     // });
     // test->setFixedWidth(16);
-// --------------------------------------
+    // --------------------------------------
 
     static auto ids = std::to_array({
         "-",
@@ -135,10 +134,11 @@ void RightPanel::buildHeader() {
         "canvas-zoom-page-width",
         "-",
         "canvas-display-mode-toggle",
-        ">" "Pixel preview",
-            "canvas-pixel-preview-toggle",
-            "canvas-pixel-preview-100",
-            "canvas-pixel-preview-200",
+        ">"
+        "Pixel preview",
+        "canvas-pixel-preview-toggle",
+        "canvas-pixel-preview-100",
+        "canvas-pixel-preview-200",
         "<",
         "-",
         "view-color-palette",
@@ -168,9 +168,7 @@ void RightPanel::buildHeader() {
     _zoomButton->menu()->insertAction(_zoomButton->menu()->actions().first(), zoomWidgetAction);
     _zoomButton->menu()->insertAction(zoomWidgetAction, zoomLabelAction);
 
-    connect(_zoomEdit, &NumberEdit::valueChanged, this, [this](auto zoom) {
-        Q_EMIT zoomChanged(zoom);
-    });
+    connect(_zoomEdit, &NumberEdit::valueChanged, this, [this](auto zoom) { Q_EMIT zoomChanged(zoom); });
 
     static auto rotation_ids = std::to_array({
         "-",
@@ -205,9 +203,8 @@ void RightPanel::buildHeader() {
     _rotationButton->menu()->insertAction(_rotationButton->menu()->actions().first(), rotationWidgetAction);
     _rotationButton->menu()->insertAction(rotationWidgetAction, rotationLabelAction);
 
-    connect(_rotationEdit, &NumberEdit::valueChanged, this, [this](auto rotation) {
-        Q_EMIT rotationChanged(rotation);
-    });
+    connect(_rotationEdit, &NumberEdit::valueChanged, this,
+            [this](auto rotation) { Q_EMIT rotationChanged(rotation); });
 
     tb->addStretch();
 

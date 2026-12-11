@@ -22,15 +22,14 @@ namespace Inkscape::UI::Widget {
 /**
  * A drop down menu for choosing unit types.
  */
-class UnitMenu : public QComboBox
-{
+class UnitMenu : public QComboBox {
     Q_OBJECT
 
 public:
     /**
      *    Construct a UnitMenu
      */
-    UnitMenu(QWidget *parent = nullptr);
+    UnitMenu(QWidget* parent = nullptr);
 
     ~UnitMenu() override;
 
@@ -44,7 +43,7 @@ public:
      *                     available in SVGLength. i.e. the ones we ship and are valid
      *                     in the SVG specification.
      */
-    bool          setUnitType(UnitType unit_type, bool svg_length = false);
+    bool setUnitType(UnitType unit_type, bool svg_length = false);
 
     /**
      * Removes all unit entries, then adds the unit type to the widget.
@@ -53,25 +52,25 @@ public:
      * to the dropdown widget.  It causes the primary unit for the given
      * unit_type to be selected.
      */
-    bool          resetUnitType(UnitType unit_type, bool svg_length = false);
+    bool resetUnitType(UnitType unit_type, bool svg_length = false);
 
     /**
      * Adds a unit, possibly user-defined, to the menu.
      */
-    void          addUnit(Unit const& u);
+    void addUnit(const Unit& u);
 
     /**
      * Sets the dropdown widget to the given unit abbreviation.
      * Returns true if the unit was selectable, false if not
      * (i.e., if the unit was not present in the widget).
      */
-    bool          setUnit(Glib::ustring const &unit);
+    bool setUnit(const Glib::ustring& unit);
 
     /**
      * Returns the Unit object corresponding to the current selection
      * in the dropdown widget.
      */
-    Unit const *  getUnit() const;
+    const Unit* getUnit() const;
 
     /**
      * Returns the abbreviated unit name of the selected unit.
@@ -81,48 +80,48 @@ public:
     /**
      * Returns the UnitType of the selected unit.
      */
-    UnitType      getUnitType() const;
+    UnitType getUnitType() const;
 
     /**
      * Returns the unit factor for the selected unit.
      */
-    double        getUnitFactor() const;
+    double getUnitFactor() const;
 
     /**
      * Returns the recommended number of digits for displaying
      *  numbers of this unit type.
      */
-    int           getDefaultDigits() const;
+    int getDefaultDigits() const;
 
     /**
      * Returns the recommended step size in spin buttons
      *  displaying units of this type.
      */
-    double        getDefaultStep() const;
+    double getDefaultStep() const;
 
     /**
      * Returns the recommended page size (when hitting pgup/pgdn)
      *  in spin buttons displaying units of this type.
      */
-    double        getDefaultPage() const;
+    double getDefaultPage() const;
 
     /**
      *  Returns the conversion factor required to convert values
      *  of the currently selected unit into units of type
      *  new_unit_abbr.
      */
-    double        getConversion(Glib::ustring const &new_unit_abbr, Glib::ustring const &old_unit_abbr = "no_unit") const;
+    double getConversion(const Glib::ustring& new_unit_abbr, const Glib::ustring& old_unit_abbr = "no_unit") const;
 
     /**
      * Returns true if the selected unit is not dimensionless
      *  (false for %, true for px, pt, cm, etc).
      */
-    bool          isAbsolute() const;
+    bool isAbsolute() const;
 
     /**
      * Returns true if the selected unit is radial (deg or rad).
      */
-    bool          isRadial() const;
+    bool isRadial() const;
 
     // unit selection change
     void on_changed();
@@ -132,7 +131,7 @@ Q_SIGNALS:
 
 private:
     Glib::ustring get_selected_string() const;
-    UnitType          _type;
+    UnitType _type;
 };
 
 } // namespace Inkscape::UI::Widget

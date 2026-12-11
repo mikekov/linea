@@ -5,24 +5,24 @@
  */
 
 #include "collapsible-panel.h"
-#include "ui/widget/overlay-layout.h"
-#include "ui_collapsible-panel.h"
-#include "ui/util.h"
-#include "qt/util/motion.h"
 
-#include <QToolButton>
-#include <QVBoxLayout>
 #include <QIcon>
 #include <QStyle>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+#include "qt/util/motion.h"
+#include "ui/util.h"
+#include "ui/widget/overlay-layout.h"
+#include "ui_collapsible-panel.h"
 
 namespace Linea::UI {
 
 CollapsiblePanel::CollapsiblePanel(QWidget* parent)
     : ResizableEdgeWidget(parent)
-    , _ui(std::make_unique<Ui::CollapsiblePanel>())
-{
+    , _ui(std::make_unique<Ui::CollapsiblePanel>()) {
     _ui->setupUi(this);
-//_animationDuration=2000;
+    //_animationDuration=2000;
     _ui->containerWidget->setProperty("class", "overlay-panel");
     _ui->containerWidget->setProperty("rounded", true);
     _ui->headerWidget->setProperty("class", "panel-header");
@@ -121,8 +121,7 @@ void CollapsiblePanel::setCollapsed(bool collapsed) {
         _animation->setStartValue(height());
         _animation->setEndValue(_collapsedHeight);
         _animation->start();
-    }
-    else {
+    } else {
         _ui->contentWidget->show();
 
         auto overlay = qobject_cast<OverlayLayout*>(parentWidget()->layout());

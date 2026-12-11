@@ -13,32 +13,32 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
-#include "ui/tools/tool-base.h"
 #include "ui/tool/shape-record.h"
+#include "ui/tools/tool-base.h"
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class MarkerTool : public ToolBase
-{
+class MarkerTool : public ToolBase {
 public:
-    MarkerTool(SPDesktop *desktop);
+    MarkerTool(SPDesktop* desktop);
     ~MarkerTool() override;
 
-    void selection_changed(Inkscape::Selection *selection);
+    void selection_changed(Inkscape::Selection* selection);
 
-    bool root_handler(CanvasEvent const &event) override;
-    std::map<SPItem *, std::unique_ptr<ShapeEditor>> _shape_editors;
+    bool root_handler(const CanvasEvent& event) override;
+    std::map<SPItem*, std::unique_ptr<ShapeEditor>> _shape_editors;
 
     int editMarkerMode = -1;
 
 private:
-    Modifiers::Modifier *mod_select_force_drag;
+    Modifiers::Modifier* mod_select_force_drag;
 
     sigc::connection sel_changed_connection;
-    ShapeRecord get_marker_transform(SPShape *shape, SPItem *parent_item, SPMarker *sp_marker, SPMarkerLoc marker_type);
+    ShapeRecord get_marker_transform(SPShape* shape, SPItem* parent_item, SPMarker* sp_marker, SPMarkerLoc marker_type);
 };
 
 } // namespace Inkscape::UI::Tools

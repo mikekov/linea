@@ -13,14 +13,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "ui/tools/tool-base.h"
 #include "display/control/canvas-item-ptr.h"
+#include "ui/tools/tool-base.h"
 
-#define TC_MIN_PRESSURE      0.0
-#define TC_MAX_PRESSURE      1.0
-#define TC_DEFAULT_PRESSURE  0.35
+#define TC_MIN_PRESSURE 0.0
+#define TC_MAX_PRESSURE 1.0
+#define TC_DEFAULT_PRESSURE 0.35
 
-namespace Inkscape { class CanvasItemBpath; }
+namespace Inkscape {
+class CanvasItemBpath;
+}
 
 namespace Inkscape::UI::Tools {
 
@@ -40,10 +42,9 @@ enum {
     TWEAK_MODE_BLUR
 };
 
-class TweakTool : public ToolBase
-{
+class TweakTool : public ToolBase {
 public:
-    TweakTool(SPDesktop *desktop);
+    TweakTool(SPDesktop* desktop);
     ~TweakTool() override;
 
     /* extended input data */
@@ -73,16 +74,16 @@ public:
 
     sigc::scoped_connection style_set_connection;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
     void update_cursor(bool with_shift);
 
 private:
-    Modifiers::Modifier *mod_tweak_invert;
+    Modifiers::Modifier* mod_tweak_invert;
 
-    bool set_style(SPCSSAttr const *css);
+    bool set_style(const SPCSSAttr* css);
 };
 
-} // namespace Inkscape::UI::Tool
+} // namespace Inkscape::UI::Tools
 
 #endif // INKSCAPE_UI_TOOLS_TWEAK_TOOl_H

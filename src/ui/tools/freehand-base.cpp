@@ -19,7 +19,6 @@
 
 #include "desktop-style.h"
 #include "display/control/canvas-item-bpath.h"
-#include "path/path-curve.h"
 #include "id-clash.h"
 #include "live_effects/lpe-bendpath.h"
 #include "live_effects/lpe-patternalongpath.h"
@@ -28,6 +27,7 @@
 #include "object/sp-path.h"
 #include "object/sp-rect.h"
 #include "object/sp-use.h"
+#include "path/path-curve.h"
 #include "selection.h"
 #include "style.h"
 #include "svg/svg.h"
@@ -47,18 +47,17 @@ namespace Inkscape::UI::Tools {
  * No cleaning of colored curves - this has to be done by caller
  * No rereading of white data, so if you cannot rely on ::modified, do it in caller
  */
-static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector> gc);
+static void spdc_flush_white(FreehandBase* dc, std::shared_ptr<Geom::PathVector> gc);
 
-static void spdc_free_colors(FreehandBase *dc);
+static void spdc_free_colors(FreehandBase* dc);
 
-FreehandBase::FreehandBase(SPDesktop *desktop, std::string &&prefs_path, std::string &&cursor_filename)
-    : ToolBase(desktop, std::move(prefs_path), std::move(cursor_filename))
-{
+FreehandBase::FreehandBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename)
+    : ToolBase(desktop, std::move(prefs_path), std::move(cursor_filename)) {
     selection = desktop->getSelection();
 
     // Connect signals to track selection changes
-    sel_changed_connection = selection->connectChanged([=, this](Selection *) { _attachSelection(); });
-    sel_modified_connection = selection->connectModified([=, this](Selection *, unsigned) { onSelectionModified(); });
+    sel_changed_connection = selection->connectChanged([=, this](Selection*) { _attachSelection(); });
+    sel_modified_connection = selection->connectModified([=, this](Selection*, unsigned) { onSelectionModified(); });
 
     // Create red bpath
     red_bpath = make_canvasitem<CanvasItemBpath>(desktop->getCanvasSketch());
@@ -79,8 +78,7 @@ FreehandBase::FreehandBase(SPDesktop *desktop, std::string &&prefs_path, std::st
     _attachSelection();
 }
 
-FreehandBase::~FreehandBase()
-{
+FreehandBase::~FreehandBase() {
     sel_changed_connection.disconnect();
     sel_modified_connection.disconnect();
 
@@ -93,12 +91,12 @@ FreehandBase::~FreehandBase()
     spdc_free_colors(this);
 }
 
-bool FreehandBase::root_handler(CanvasEvent const &event)
-{
+bool FreehandBase::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-        [&] (KeyPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const KeyPressEvent& event) {
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Up:
                 case INK_KEY_Down:
@@ -113,30 +111,27 @@ bool FreehandBase::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-std::optional<Geom::Point> FreehandBase::red_curve_get_last_point() const
-{
+std::optional<Geom::Point> FreehandBase::red_curve_get_last_point() const {
     if (!red_curve.empty()) {
         return red_curve.finalPoint();
     }
     return {};
 }
 
-static void spdc_paste_curve_as_freehand_shape(Geom::PathVector const &newpath, FreehandBase *dc, SPItem *item)
-{
+static void spdc_paste_curve_as_freehand_shape(const Geom::PathVector& newpath, FreehandBase* dc, SPItem* item) {
     using namespace Inkscape::LivePathEffect;
 
     // TODO: Don't paste path if nothing is on the clipboard
-    SPDocument *document = dc->getDesktop()->doc();
+    SPDocument* document = dc->getDesktop()->doc();
     Effect::createAndApply(PATTERN_ALONG_PATH, document, item);
     Effect* lpe = cast<SPLPEItem>(item)->getCurrentLPE();
-    static_cast<LPEPatternAlongPath*>(lpe)->pattern.set_new_value(newpath,true);
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    static_cast<LPEPatternAlongPath*>(lpe)->pattern.set_new_value(newpath, true);
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double scale = prefs->getDouble("/live_effects/skeletal/width", 1);
     if (!scale) {
         scale = 1;
@@ -146,12 +141,11 @@ static void spdc_paste_curve_as_freehand_shape(Geom::PathVector const &newpath, 
     lpe->getRepr()->setAttribute("prop_scale", os.str());
 }
 
-void spdc_apply_style(SPObject *obj)
-{
-    SPCSSAttr *css = sp_repr_css_attr_new();
+void spdc_apply_style(SPObject* obj) {
+    SPCSSAttr* css = sp_repr_css_attr_new();
     if (obj->style) {
         if (obj->style->stroke.isPaintserver()) {
-            SPPaintServer *server = obj->style->getStrokePaintServer();
+            SPPaintServer* server = obj->style->getStrokePaintServer();
             if (server) {
                 Glib::ustring str;
                 str += "url(#";
@@ -177,22 +171,21 @@ void spdc_apply_style(SPObject *obj)
     sp_repr_css_attr_unref(css);
 }
 
-static void spdc_apply_powerstroke_shape(std::vector<Geom::Point> const &points, FreehandBase *dc, SPItem *item)
-{
+static void spdc_apply_powerstroke_shape(const std::vector<Geom::Point>& points, FreehandBase* dc, SPItem* item) {
     using namespace Inkscape::LivePathEffect;
-    SPDesktop *desktop = dc->getDesktop();
-    SPDocument *document = desktop->getDocument();
+    SPDesktop* desktop = dc->getDesktop();
+    SPDocument* document = desktop->getDocument();
     if (!document || !desktop) {
         return;
     }
     if (SP_IS_PENCIL_CONTEXT(dc)) {
         if (dc->tablet_enabled) {
-            SPObject *elemref = nullptr;
+            SPObject* elemref = nullptr;
             if ((elemref = document->getObjectById("power_stroke_preview"))) {
                 elemref->getRepr()->removeAttribute("style");
                 auto successor = cast<SPItem>(elemref);
-                desktop->applyCurrentOrToolStyle(successor->getRepr(),
-                                            Glib::ustring("/tools/freehand/pencil").data(), false);
+                desktop->applyCurrentOrToolStyle(successor->getRepr(), Glib::ustring("/tools/freehand/pencil").data(),
+                                                 false);
                 spdc_apply_style(successor);
                 sp_object_ref(item);
                 item->deleteObject(false);
@@ -224,14 +217,13 @@ static void spdc_apply_powerstroke_shape(std::vector<Geom::Point> const &points,
     lpe->getRepr()->setAttribute("linejoin_type", "extrp_arc");
 }
 
-static void spdc_apply_bend_shape(gchar const *svgd, FreehandBase *dc, SPItem *item)
-{
+static void spdc_apply_bend_shape(const gchar* svgd, FreehandBase* dc, SPItem* item) {
     using namespace Inkscape::LivePathEffect;
     if (is<SPUse>(item)) {
         return;
     }
-    SPDesktop *desktop = dc->getDesktop();
-    SPDocument *document = desktop->getDocument();
+    SPDesktop* desktop = dc->getDesktop();
+    SPDocument* document = desktop->getDocument();
     if (!document || !desktop) {
         return;
     }
@@ -239,7 +231,7 @@ static void spdc_apply_bend_shape(gchar const *svgd, FreehandBase *dc, SPItem *i
     if (!lpeitem) {
         return;
     }
-    if (!lpeitem->hasPathEffectOfType(BEND_PATH)){
+    if (!lpeitem->hasPathEffectOfType(BEND_PATH)) {
         Effect::createAndApply(BEND_PATH, document, item);
     }
     auto lpe = lpeitem->getCurrentLPE();
@@ -258,10 +250,9 @@ static void spdc_apply_bend_shape(gchar const *svgd, FreehandBase *dc, SPItem *i
     static_cast<LPEBendPath*>(lpe)->bend_path.paste_param_path(svgd);
 }
 
-static void spdc_apply_simplify(double threshold, FreehandBase *dc, SPItem *item)
-{
-    const SPDesktop *desktop = dc->getDesktop();
-    SPDocument *document = desktop->getDocument();
+static void spdc_apply_simplify(double threshold, FreehandBase* dc, SPItem* item) {
+    const SPDesktop* desktop = dc->getDesktop();
+    SPDocument* document = desktop->getDocument();
     if (!document || !desktop) {
         return;
     }
@@ -280,8 +271,8 @@ static void spdc_apply_simplify(double threshold, FreehandBase *dc, SPItem *item
 
 static ShapeType previous_shape_type = NONE;
 
-static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item, Geom::PathVector const *curve, bool is_bend)
-{
+static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item, const Geom::PathVector* curve,
+                                                 bool is_bend) {
     using namespace Inkscape::LivePathEffect;
     auto prefs = Preferences::get();
 
@@ -295,33 +286,31 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
     }
 
     if (is<SPLPEItem>(item)) {
-        double const defsize = 10 / (0.265 * dc->getDesktop()->getDocument()->getDocumentScale()[0]);
-        auto const SHAPE_LENGTH = defsize;
-        auto const SHAPE_HEIGHT = defsize;
-        //Store the clipboard path to apply in the future without the use of clipboard
+        const double defsize = 10 / (0.265 * dc->getDesktop()->getDocument()->getDocumentScale()[0]);
+        const auto SHAPE_LENGTH = defsize;
+        const auto SHAPE_HEIGHT = defsize;
+        // Store the clipboard path to apply in the future without the use of clipboard
         static Geom::PathVector previous_shape_pathv;
-        static SPItem *bend_item = nullptr;
+        static SPItem* bend_item = nullptr;
         auto shape = static_cast<ShapeType>(prefs->getInt(dc->getPrefsPath() + "/shape", 0));
         if (previous_shape_type == NONE) {
             previous_shape_type = shape;
         }
-        if(shape == LAST_APPLIED){
+        if (shape == LAST_APPLIED) {
             shape = previous_shape_type;
-            if(shape == CLIPBOARD || shape == BEND_CLIPBOARD){
+            if (shape == CLIPBOARD || shape == BEND_CLIPBOARD) {
                 shape = LAST_APPLIED;
             }
         }
-        Inkscape::UI::ClipboardManager *cm = Inkscape::UI::ClipboardManager::get();
-        if (is_bend &&
-           (shape == BEND_CLIPBOARD || (shape == LAST_APPLIED && previous_shape_type != CLIPBOARD)) &&
-            cm->paste(desktop, true))
-        {
+        Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+        if (is_bend && (shape == BEND_CLIPBOARD || (shape == LAST_APPLIED && previous_shape_type != CLIPBOARD)) &&
+            cm->paste(desktop, true)) {
             bend_item = dc->selection->singleItem();
-            if(!bend_item || (!is<SPShape>(bend_item) && !is<SPGroup>(bend_item))){
+            if (!bend_item || (!is<SPShape>(bend_item) && !is<SPGroup>(bend_item))) {
                 previous_shape_type = NONE;
                 return;
             }
-        } else if(is_bend) {
+        } else if (is_bend) {
             return;
         }
         if (!is_bend && previous_shape_type == BEND_CLIPBOARD && shape == BEND_CLIPBOARD) {
@@ -331,16 +320,16 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
         // Save original item and swap in the bend_item as the target for our various effects if we
         // are in bend mode, since the bend_item will end up being the user visible object and we
         // want to make sure it gains the new effects.
-        SPItem *orig_item = item;
+        SPItem* orig_item = item;
         item = is_bend ? bend_item : item;
 
         bool shape_applied = false;
         bool simplify = prefs->getInt(dc->getPrefsPath() + "/simplify", 0);
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         guint mode = prefs->getInt("/tools/freehand/pencil/freehand-mode", 0);
-        if(simplify && mode != 2){
+        if (simplify && mode != 2) {
             double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 1.0, 100.0);
-            tol = tol/(100.0*(102.0-tol));
+            tol = tol / (100.0 * (102.0 - tol));
             tol *= 10000;
             spdc_apply_simplify(tol, dc, item);
             sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), true, false);
@@ -355,15 +344,15 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
         if (auto sp_shape = cast<SPShape>(item)) {
             curve = sp_shape->curve();
         }
-        SPCSSAttr *css_item = sp_css_attr_from_object(item, SP_STYLE_FLAG_ALWAYS);
-        const char *cstroke = sp_repr_css_property(css_item, "stroke", "none");
-        const char *cfill = sp_repr_css_property(css_item, "fill", "none");
-        const char *stroke_width = sp_repr_css_property(css_item, "stroke-width", "0");
+        SPCSSAttr* css_item = sp_css_attr_from_object(item, SP_STYLE_FLAG_ALWAYS);
+        const char* cstroke = sp_repr_css_property(css_item, "stroke", "none");
+        const char* cfill = sp_repr_css_property(css_item, "fill", "none");
+        const char* stroke_width = sp_repr_css_property(css_item, "stroke-width", "0");
         double swidth;
         sp_svg_number_read_d(stroke_width, &swidth);
         swidth = prefs->getDouble("/live_effects/powerstroke/width", SHAPE_HEIGHT / 2);
         if (!swidth) {
-            swidth = swidth/2;
+            swidth = swidth / 2;
         }
         swidth = std::abs(swidth);
         auto curve_length = curve->curveCount();
@@ -394,29 +383,37 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
                 // "ellipse"
                 auto c = Geom::Path{{0, SHAPE_HEIGHT / 2}};
                 constexpr double C1 = 0.552;
-                c.appendNew<Geom::CubicBezier>(Geom::Point{0, (1 - C1) * SHAPE_HEIGHT/2}, Geom::Point{(1 - C1) * SHAPE_LENGTH/2, 0}, Geom::Point{SHAPE_LENGTH/2, 0});
-                c.appendNew<Geom::CubicBezier>(Geom::Point{(1 + C1) * SHAPE_LENGTH/2, 0}, Geom::Point{SHAPE_LENGTH, (1 - C1) * SHAPE_HEIGHT/2}, Geom::Point{SHAPE_LENGTH, SHAPE_HEIGHT/2});
-                c.appendNew<Geom::CubicBezier>(Geom::Point{SHAPE_LENGTH, (1 + C1) * SHAPE_HEIGHT/2}, Geom::Point{(1 + C1) * SHAPE_LENGTH/2, SHAPE_HEIGHT}, Geom::Point{SHAPE_LENGTH/2, SHAPE_HEIGHT});
-                c.appendNew<Geom::CubicBezier>(Geom::Point{(1 - C1) * SHAPE_LENGTH/2, SHAPE_HEIGHT}, Geom::Point{0, (1 + C1) * SHAPE_HEIGHT/2}, Geom::Point{0, SHAPE_HEIGHT/2});
+                c.appendNew<Geom::CubicBezier>(Geom::Point{0, (1 - C1) * SHAPE_HEIGHT / 2},
+                                               Geom::Point{(1 - C1) * SHAPE_LENGTH / 2, 0},
+                                               Geom::Point{SHAPE_LENGTH / 2, 0});
+                c.appendNew<Geom::CubicBezier>(Geom::Point{(1 + C1) * SHAPE_LENGTH / 2, 0},
+                                               Geom::Point{SHAPE_LENGTH, (1 - C1) * SHAPE_HEIGHT / 2},
+                                               Geom::Point{SHAPE_LENGTH, SHAPE_HEIGHT / 2});
+                c.appendNew<Geom::CubicBezier>(Geom::Point{SHAPE_LENGTH, (1 + C1) * SHAPE_HEIGHT / 2},
+                                               Geom::Point{(1 + C1) * SHAPE_LENGTH / 2, SHAPE_HEIGHT},
+                                               Geom::Point{SHAPE_LENGTH / 2, SHAPE_HEIGHT});
+                c.appendNew<Geom::CubicBezier>(Geom::Point{(1 - C1) * SHAPE_LENGTH / 2, SHAPE_HEIGHT},
+                                               Geom::Point{0, (1 + C1) * SHAPE_HEIGHT / 2},
+                                               Geom::Point{0, SHAPE_HEIGHT / 2});
                 c.close();
                 spdc_paste_curve_as_freehand_shape(std::move(c), dc, item);
 
                 shape_applied = true;
                 break;
             }
-            case CLIPBOARD:
-            {
+            case CLIPBOARD: {
                 // take shape from clipboard;
-                Inkscape::UI::ClipboardManager *cm = Inkscape::UI::ClipboardManager::get();
-                if(cm->paste(desktop,true)){
+                Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+                if (cm->paste(desktop, true)) {
                     dc->selection->toCurves(true);
-                    if (auto pasted_clipboard = dc->selection->singleItem()){
-                        Inkscape::XML::Node *pasted_clipboard_root = pasted_clipboard->getRepr();
-                        Inkscape::XML::Node *path = sp_repr_lookup_name(pasted_clipboard_root, "svg:path", -1); // unlimited search depth
-                        if ( path != nullptr ) {
-                            gchar const *svgd = path->attribute("d");
+                    if (auto pasted_clipboard = dc->selection->singleItem()) {
+                        Inkscape::XML::Node* pasted_clipboard_root = pasted_clipboard->getRepr();
+                        Inkscape::XML::Node* path =
+                            sp_repr_lookup_name(pasted_clipboard_root, "svg:path", -1); // unlimited search depth
+                        if (path != nullptr) {
+                            const gchar* svgd = path->attribute("d");
                             dc->selection->remove(pasted_clipboard);
-                            previous_shape_pathv =  sp_svg_read_pathv(svgd);
+                            previous_shape_pathv = sp_svg_read_pathv(svgd);
                             previous_shape_pathv *= pasted_clipboard->transform;
                             spdc_paste_curve_as_freehand_shape(previous_shape_pathv, dc, item);
 
@@ -434,15 +431,14 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
                 }
                 break;
             }
-            case BEND_CLIPBOARD:
-            {
-                gchar const *svgd = orig_item->getRepr()->attribute("d");
-                if(bend_item && (is<SPShape>(bend_item) || is<SPGroup>(bend_item))){
+            case BEND_CLIPBOARD: {
+                const gchar* svgd = orig_item->getRepr()->attribute("d");
+                if (bend_item && (is<SPShape>(bend_item) || is<SPGroup>(bend_item))) {
                     // If item is a SPRect, convert it to path first:
-                    if (is<SPRect>(bend_item) ) {
+                    if (is<SPRect>(bend_item)) {
                         if (desktop) {
-                            Inkscape::Selection *sel = desktop->getSelection();
-                            if ( sel && !sel->isEmpty() ) {
+                            Inkscape::Selection* sel = desktop->getSelection();
+                            if (sel && !sel->isEmpty()) {
                                 sel->clear();
                                 sel->add(bend_item);
                                 sel->toCurves();
@@ -462,28 +458,27 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
                 }
                 break;
             }
-            case LAST_APPLIED:
-            {
-                if(previous_shape_type == CLIPBOARD){
-                    if(previous_shape_pathv.size() != 0){
+            case LAST_APPLIED: {
+                if (previous_shape_type == CLIPBOARD) {
+                    if (previous_shape_pathv.size() != 0) {
                         spdc_paste_curve_as_freehand_shape(previous_shape_pathv, dc, item);
                         shape_applied = true;
                         shape = CLIPBOARD;
-                    } else{
+                    } else {
                         shape = NONE;
                     }
                 } else {
-                    if(bend_item != nullptr && bend_item->getRepr() != nullptr){
-                        gchar const *svgd = orig_item->getRepr()->attribute("d");
+                    if (bend_item != nullptr && bend_item->getRepr() != nullptr) {
+                        const gchar* svgd = orig_item->getRepr()->attribute("d");
                         dc->selection->add(bend_item);
                         dc->selection->duplicate();
                         dc->selection->remove(bend_item);
                         bend_item = dc->selection->singleItem();
-                        if(bend_item){
+                        if (bend_item) {
                             bend_item->moveTo(orig_item, false);
                             Geom::Coord expansion_X = bend_item->transform.expansionX();
                             Geom::Coord expansion_Y = bend_item->transform.expansionY();
-                            bend_item->transform = Geom::Affine(1,0,0,1,0,0);
+                            bend_item->transform = Geom::Affine(1, 0, 0, 1, 0, 0);
                             bend_item->transform.setExpansionX(expansion_X);
                             bend_item->transform.setExpansionY(expansion_Y);
                             spdc_apply_bend_shape(svgd, dc, bend_item);
@@ -506,13 +501,13 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
 
         if (shape_applied) {
             // apply original stroke color as fill and unset stroke; then return
-            SPCSSAttr *css = sp_repr_css_attr_new();
+            SPCSSAttr* css = sp_repr_css_attr_new();
             if (!strcmp(cfill, "none")) {
-                sp_repr_css_set_property (css, "fill", cstroke);
+                sp_repr_css_set_property(css, "fill", cstroke);
             } else {
-                sp_repr_css_set_property (css, "fill", cfill);
+                sp_repr_css_set_property(css, "fill", cfill);
             }
-            sp_repr_css_set_property (css, "stroke", "none");
+            sp_repr_css_set_property(css, "stroke", "none");
             sp_desktop_apply_css_recursive(dc->white_item, css, true);
             sp_repr_css_attr_unref(css);
             return;
@@ -537,13 +532,11 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase *dc, SPItem *item,
  */
 
 /* fixme: We have to ensure this is not delayed (Lauris) */
-void FreehandBase::onSelectionModified()
-{
+void FreehandBase::onSelectionModified() {
     _attachSelection();
 }
 
-void FreehandBase::_attachSelection()
-{
+void FreehandBase::_attachSelection() {
     // We reset white and forget white/start/end anchors
     white_curves.clear();
     white_anchors.clear();
@@ -551,7 +544,7 @@ void FreehandBase::_attachSelection()
     sa = nullptr;
     ea = nullptr;
 
-    SPItem *item = selection ? selection->singleItem() : nullptr;
+    SPItem* item = selection ? selection->singleItem() : nullptr;
 
     if (auto path = cast<SPPath>(item)) {
         // Create new white data
@@ -567,15 +560,15 @@ void FreehandBase::_attachSelection()
         auto tmp = *path->curveForEdit() * white_item->i2dt_affine();
         white_curves.clear();
         white_curves.reserve(tmp.size());
-        for (auto &t : tmp) {
+        for (auto& t : tmp) {
             white_curves.emplace_back(std::make_shared<Geom::PathVector>(std::move(t)));
         }
 
         // Anchor list
-        for (auto const &c : white_curves) {
+        for (const auto& c : white_curves) {
             if (!is_closed(*c)) {
                 g_return_if_fail(c->curveCount() > 0);
-                white_anchors.emplace_back(std::make_unique<SPDrawAnchor>(this, c, true , c->initialPoint()));
+                white_anchors.emplace_back(std::make_unique<SPDrawAnchor>(this, c, true, c->initialPoint()));
                 white_anchors.emplace_back(std::make_unique<SPDrawAnchor>(this, c, false, c->finalPoint()));
             }
         }
@@ -583,12 +576,11 @@ void FreehandBase::_attachSelection()
     }
 }
 
-void spdc_endpoint_snap_rotation(ToolBase *tool, Geom::Point &p, Geom::Point const &o, unsigned state)
-{
+void spdc_endpoint_snap_rotation(ToolBase* tool, Geom::Point& p, const Geom::Point& o, unsigned state) {
     auto prefs = Preferences::get();
-    unsigned const snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+    const unsigned snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
-    SnapManager &m = tool->getDesktop()->getNamedView()->snap_manager;
+    SnapManager& m = tool->getDesktop()->getNamedView()->snap_manager;
     m.setup(tool->getDesktop());
 
     auto snap_user_disabled = Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(state);
@@ -601,7 +593,8 @@ void spdc_endpoint_snap_rotation(ToolBase *tool, Geom::Point &p, Geom::Point con
         m.snapprefs.setSnapEnabledGlobally(false);
     }
 
-    Inkscape::SnappedPoint dummy = m.constrainedAngularSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE), std::optional<Geom::Point>(), o, snaps);
+    Inkscape::SnappedPoint dummy = m.constrainedAngularSnap(
+        Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE), std::optional<Geom::Point>(), o, snaps);
     p = dummy.getPoint();
 
     if (snap_user_disabled) {
@@ -611,13 +604,13 @@ void spdc_endpoint_snap_rotation(ToolBase *tool, Geom::Point &p, Geom::Point con
     m.unSetup();
 }
 
-void spdc_endpoint_snap_free(ToolBase *tool, Geom::Point &p, std::optional<Geom::Point> &start_of_line)
-{
-    const SPDesktop *dt = tool->getDesktop();
-    SnapManager &m = dt->getNamedView()->snap_manager;
-    Inkscape::Selection *selection = dt->getSelection();
+void spdc_endpoint_snap_free(ToolBase* tool, Geom::Point& p, std::optional<Geom::Point>& start_of_line) {
+    const SPDesktop* dt = tool->getDesktop();
+    SnapManager& m = dt->getNamedView()->snap_manager;
+    Inkscape::Selection* selection = dt->getSelection();
 
-    // selection->singleItem() is the item that is currently being drawn. This item will not be snapped to (to avoid self-snapping)
+    // selection->singleItem() is the item that is currently being drawn. This item will not be snapped to (to avoid
+    // self-snapping)
     // TODO: Allow snapping to the stationary parts of the item, and only ignore the last segment
 
     m.setup(dt, true, selection->singleItem());
@@ -632,8 +625,7 @@ void spdc_endpoint_snap_free(ToolBase *tool, Geom::Point &p, std::optional<Geom:
     m.unSetup();
 }
 
-void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed)
-{
+void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed) {
     // Concat RBG
     auto prefs = Inkscape::Preferences::get();
 
@@ -659,10 +651,8 @@ void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed)
     }
 
     // Step A - test, whether we ended on green anchor
-    if ( (forceclosed &&
-         (!dc->sa || (dc->sa && dc->sa->curve->empty()))) ||
-         ( dc->green_anchor && dc->green_anchor->active))
-    {
+    if ((forceclosed && (!dc->sa || (dc->sa && dc->sa->curve->empty()))) ||
+        (dc->green_anchor && dc->green_anchor->active)) {
         // We hit green anchor, closing Green-Blue-Red
         dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Path is closed."));
         closepath_current(c->back());
@@ -672,16 +662,13 @@ void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed)
     }
 
     // Step B - both start and end anchored to same curve
-    if (dc->sa && dc->ea &&
-        dc->sa->curve == dc->ea->curve &&
-        (dc->sa != dc->ea || is_closed(*dc->sa->curve)))
-    {
+    if (dc->sa && dc->ea && dc->sa->curve == dc->ea->curve && (dc->sa != dc->ea || is_closed(*dc->sa->curve))) {
         // We hit bot start and end of single curve, closing paths
         dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Closing path."));
         pathvector_append_continuous(*dc->sa_overwrited, *c);
         closepath_current(dc->sa_overwrited->back());
         if (!dc->white_curves.empty()) {
-            dc->white_curves.erase(std::find(dc->white_curves.begin(),dc->white_curves.end(), dc->sa->curve));
+            dc->white_curves.erase(std::find(dc->white_curves.begin(), dc->white_curves.end(), dc->sa->curve));
         }
         dc->white_curves.push_back(std::move(dc->sa_overwrited));
         spdc_flush_white(dc, nullptr);
@@ -690,37 +677,37 @@ void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed)
     // Step C - test start
     if (dc->sa) {
         if (!dc->white_curves.empty()) {
-            dc->white_curves.erase(std::find(dc->white_curves.begin(),dc->white_curves.end(), dc->sa->curve));
+            dc->white_curves.erase(std::find(dc->white_curves.begin(), dc->white_curves.end(), dc->sa->curve));
         }
         pathvector_append_continuous(*dc->sa_overwrited, *c);
         c = std::move(dc->sa_overwrited);
-    } else /* Step D - test end */ if (dc->ea) {
-        auto e = std::move(dc->ea->curve);
-        if (!dc->white_curves.empty()) {
-            dc->white_curves.erase(std::find(dc->white_curves.begin(),dc->white_curves.end(), e));
-        }
-        if (!dc->ea->start) {
-            e = std::make_shared<Geom::PathVector>(e->reversed());
-        }
-        if(prefs->getInt(dc->getPrefsPath() + "/freehand-mode", 0) == 1 ||
-            prefs->getInt(dc->getPrefsPath() + "/freehand-mode", 0) == 2)
-        {
-            e = std::make_shared<Geom::PathVector>(e->reversed());
-            if (auto const cubic = dynamic_cast<Geom::CubicBezier const *>(get_last_segment(*e))) {
-                auto const lastSeg = Geom::CubicBezier{(*cubic)[0], (*cubic)[1], (*cubic)[3], (*cubic)[3]};
-                if (e->curveCount() == 1) {
-                    e = std::make_shared<Geom::PathVector>(path_from_curve(lastSeg));
-                } else {
-                    //we eliminate the last segment
-                    backspace(*e);
-                    //and we add it again with the recreation
-                    pathvector_append_continuous(*e, path_from_curve(lastSeg));
-                }
+    } else /* Step D - test end */
+        if (dc->ea) {
+            auto e = std::move(dc->ea->curve);
+            if (!dc->white_curves.empty()) {
+                dc->white_curves.erase(std::find(dc->white_curves.begin(), dc->white_curves.end(), e));
             }
-            e = std::make_shared<Geom::PathVector>(e->reversed());
+            if (!dc->ea->start) {
+                e = std::make_shared<Geom::PathVector>(e->reversed());
+            }
+            if (prefs->getInt(dc->getPrefsPath() + "/freehand-mode", 0) == 1 ||
+                prefs->getInt(dc->getPrefsPath() + "/freehand-mode", 0) == 2) {
+                e = std::make_shared<Geom::PathVector>(e->reversed());
+                if (const auto cubic = dynamic_cast<const Geom::CubicBezier*>(get_last_segment(*e))) {
+                    const auto lastSeg = Geom::CubicBezier{(*cubic)[0], (*cubic)[1], (*cubic)[3], (*cubic)[3]};
+                    if (e->curveCount() == 1) {
+                        e = std::make_shared<Geom::PathVector>(path_from_curve(lastSeg));
+                    } else {
+                        // we eliminate the last segment
+                        backspace(*e);
+                        // and we add it again with the recreation
+                        pathvector_append_continuous(*e, path_from_curve(lastSeg));
+                    }
+                }
+                e = std::make_shared<Geom::PathVector>(e->reversed());
+            }
+            pathvector_append_continuous(*c, *e);
         }
-        pathvector_append_continuous(*c, *e);
-    }
     if (forceclosed) {
         dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Path is closed."));
         closepath_current(c->back());
@@ -728,15 +715,14 @@ void spdc_concat_colors_and_flush(FreehandBase *dc, bool forceclosed)
     spdc_flush_white(dc, std::move(c));
 }
 
-static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector> gc)
-{
+static void spdc_flush_white(FreehandBase* dc, std::shared_ptr<Geom::PathVector> gc) {
     std::shared_ptr<Geom::PathVector> c;
 
     if (!dc->white_curves.empty()) {
         g_assert(dc->white_item);
 
         c = std::make_shared<Geom::PathVector>();
-        for (auto const &wc : dc->white_curves) {
+        for (const auto& wc : dc->white_curves) {
             pathvector_append(*c, *wc);
         }
 
@@ -750,20 +736,18 @@ static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector>
         return;
     }
 
-    SPDesktop *desktop = dc->getDesktop();
-    SPDocument *doc = desktop->getDocument();
-    Inkscape::XML::Document *xml_doc = doc->getReprDoc();
+    SPDesktop* desktop = dc->getDesktop();
+    SPDocument* doc = desktop->getDocument();
+    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
 
     // Now we have to go back to item coordinates at last
-    *c *= dc->white_item
-               ? dc->white_item->dt2i_affine()
-               : desktop->dt2doc();
+    *c *= dc->white_item ? dc->white_item->dt2i_affine() : desktop->dt2doc();
 
     if (!c->empty()) {
         // We actually have something to write
 
         bool has_lpe = false;
-        Inkscape::XML::Node *repr;
+        Inkscape::XML::Node* repr;
 
         if (dc->white_item) {
             repr = dc->white_item->getRepr();
@@ -796,7 +780,7 @@ static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector>
             // Apply bend and non-bend affects separately, since they need different transforms
             spdc_check_for_and_apply_waiting_LPE(dc, item, c.get(), true);
             spdc_check_for_and_apply_waiting_LPE(dc, item, c.get(), false);
-            if(previous_shape_type == BEND_CLIPBOARD){
+            if (previous_shape_type == BEND_CLIPBOARD) {
                 repr->parent()->removeChild(repr);
                 dc->white_item = nullptr;
             } else {
@@ -807,7 +791,8 @@ static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector>
         if (lpeitem && lpeitem->hasPathEffectRecursive()) {
             sp_lpe_item_update_patheffect(lpeitem, true, false);
         }
-        DocumentUndo::done(doc, RC_("Undo", "Draw path"), SP_IS_PEN_CONTEXT(dc)? INKSCAPE_ICON("draw-path") : INKSCAPE_ICON("draw-freehand"));
+        DocumentUndo::done(doc, RC_("Undo", "Draw path"),
+                           SP_IS_PEN_CONTEXT(dc) ? INKSCAPE_ICON("draw-path") : INKSCAPE_ICON("draw-freehand"));
 
         // When quickly drawing several subpaths with Shift, the next subpath may be finished and
         // flushed before the selection_modified signal is fired by the previous change, which
@@ -821,16 +806,15 @@ static void spdc_flush_white(FreehandBase *dc, std::shared_ptr<Geom::PathVector>
     doc->ensureUpToDate();
 }
 
-SPDrawAnchor *spdc_test_inside(FreehandBase *dc, Geom::Point const &p)
-{
-    SPDrawAnchor *active = nullptr;
+SPDrawAnchor* spdc_test_inside(FreehandBase* dc, const Geom::Point& p) {
+    SPDrawAnchor* active = nullptr;
 
     // Test green anchor
     if (dc->green_anchor) {
         active = dc->green_anchor->anchorTest(p, true);
     }
 
-    for (auto &i : dc->white_anchors) {
+    for (auto& i : dc->white_anchors) {
         auto na = i->anchorTest(p, !active);
         if (!active && na) {
             active = na;
@@ -840,8 +824,7 @@ SPDrawAnchor *spdc_test_inside(FreehandBase *dc, Geom::Point const &p)
     return active;
 }
 
-static void spdc_free_colors(FreehandBase *dc)
-{
+static void spdc_free_colors(FreehandBase* dc) {
     // Red
     dc->red_bpath.reset();
 
@@ -865,15 +848,14 @@ static void spdc_free_colors(FreehandBase *dc)
     dc->white_anchors.clear();
 }
 
-void spdc_create_single_dot(ToolBase *tool, Geom::Point const &pt, char const *path, unsigned event_state)
-{
-    g_return_if_fail(!strcmp(path, "/tools/freehand/pen") || !strcmp(path, "/tools/freehand/pencil")
-            || !strcmp(path, "/tools/calligraphic") );
+void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* path, unsigned event_state) {
+    g_return_if_fail(!strcmp(path, "/tools/freehand/pen") || !strcmp(path, "/tools/freehand/pencil") ||
+                     !strcmp(path, "/tools/calligraphic"));
     Glib::ustring tool_path = path;
 
-    SPDesktop *desktop = tool->getDesktop();
-    Inkscape::XML::Document *xml_doc = desktop->doc()->getReprDoc();
-    Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+    SPDesktop* desktop = tool->getDesktop();
+    Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+    Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
     repr->setAttribute("sodipodi:type", "arc");
     auto layer = tool->currentLayer();
     auto item = cast<SPItem>(layer->appendChildRepr(repr));
@@ -885,15 +867,14 @@ void spdc_create_single_dot(ToolBase *tool, Geom::Point const &pt, char const *p
 
     // find out stroke width (TODO: is there an easier way??)
     double stroke_width = 3.0;
-    gchar const *style_str = repr->attribute("style");
+    const gchar* style_str = repr->attribute("style");
     if (style_str) {
         SPStyle style(desktop->doc());
         style.mergeString(style_str);
         stroke_width = style.stroke_width.computed;
     }
 
-
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     auto stroke = sp_desktop_get_color_tool(desktop, path, false);
     if (!strcmp(path, "/tools/calligraphic")) {
         // Calligraphic: Preserve fill and stroke
@@ -912,7 +893,7 @@ void spdc_create_single_dot(ToolBase *tool, Geom::Point const &pt, char const *p
     // current stroke width, multiplied by the amount specified in the preferences
     auto prefs = Preferences::get();
 
-    Geom::Affine const i2d (item->i2dt_affine ());
+    const Geom::Affine i2d(item->i2dt_affine());
     Geom::Point pp = pt * i2d.inverse();
 
     auto double_size = Modifiers::Modifier::get(Modifiers::Type::FREEHAND_DOT_DOUBLE)->active(event_state);
@@ -920,7 +901,8 @@ void spdc_create_single_dot(ToolBase *tool, Geom::Point const &pt, char const *p
 
     double rad = 0.5 * prefs->getDouble(tool_path + "/dot-size", 3.0);
     if (!strcmp(path, "/tools/calligraphic"))
-        rad = 0.0333 * prefs->getDouble(tool_path + "/width", 3.0) / desktop->current_zoom() / desktop->getDocument()->getDocumentScale()[Geom::X];
+        rad = 0.0333 * prefs->getDouble(tool_path + "/width", 3.0) / desktop->current_zoom() /
+              desktop->getDocument()->getDocumentScale()[Geom::X];
     if (random_size) {
         // TODO: We vary the dot size between 0.5*rad and 1.5*rad, where rad is the dot size
         // as specified in prefs. Very simple, but it might be sufficient in practice. If not,

@@ -15,7 +15,6 @@
  */
 
 #include "knot-holder.h"
-#include "ui/modifier-masks.h"
 
 #include <glib/gi18n.h>
 
@@ -36,11 +35,11 @@
 #include "object/sp-star.h"
 #include "style.h"
 #include "ui/icon-names.h"
+#include "ui/modifier-masks.h"
 #include "ui/shape-editor.h"
 #include "ui/tools/node-tool.h"
 
-Glib::ustring get_icon_name(SPObject *object) {
-
+Glib::ustring get_icon_name(SPObject* object) {
     Glib::ustring icon_name{};
 
     if (is<SPRect>(object)) {
@@ -64,14 +63,13 @@ Glib::ustring get_icon_name(SPObject *object) {
 
 using Inkscape::DocumentUndo;
 
-KnotHolder::KnotHolder(SPDesktop *desktop, SPItem *item)
+KnotHolder::KnotHolder(SPDesktop* desktop, SPItem* item)
     : desktop(desktop)
     , item(item)
     // XML Tree being used directly for item->getRepr() while it shouldn't be...
-    , repr(item ? item->getRepr() : nullptr)
-{
+    , repr(item ? item->getRepr() : nullptr) {
     if (!desktop || !item) {
-        g_warning ("Error! Throw an exception, please!");
+        g_warning("Error! Throw an exception, please!");
     }
 
     sp_object_ref(item);
@@ -83,24 +81,19 @@ KnotHolder::~KnotHolder() {
 }
 
 // this allow clear knothoolder before a destruction
-void
-KnotHolder::clear()
-{
-    for (auto & i : entity) {
+void KnotHolder::clear() {
+    for (auto& i : entity) {
         delete i;
     }
     entity.clear(); // is this necessary?
 }
 
-void
-KnotHolder::setEditTransform(Geom::Affine edit_transform)
-{
+void KnotHolder::setEditTransform(Geom::Affine edit_transform) {
     _edit_transform = edit_transform;
 }
 
-void KnotHolder::update_knots()
-{
-    for (auto e = entity.begin(); e != entity.end(); ) {
+void KnotHolder::update_knots() {
+    for (auto e = entity.begin(); e != entity.end();) {
         // check if pattern was removed without deleting the knot
         if ((*e)->knot_missing()) {
             delete (*e);
@@ -117,7 +110,7 @@ void KnotHolder::update_knots()
  */
 bool KnotHolder::knot_mouseover() const {
     for (auto i : entity) {
-        const SPKnot *knot = i->knot;
+        const SPKnot* knot = i->knot;
 
         if (knot && knot->is_mouseover()) {
             return true;
@@ -132,7 +125,7 @@ bool KnotHolder::knot_mouseover() const {
  */
 bool KnotHolder::knot_selected() const {
     for (auto i : entity) {
-        const SPKnot *knot = i->knot;
+        const SPKnot* knot = i->knot;
 
         if (knot && knot->is_selected()) {
             return true;
@@ -141,26 +134,24 @@ bool KnotHolder::knot_selected() const {
     return false;
 }
 
-void
-KnotHolder::knot_mousedown_handler(SPKnot *knot, guint state)
-{
+void KnotHolder::knot_mousedown_handler(SPKnot* knot, guint state) {
     if (!(state & INK_SHIFT_MASK)) {
         // TODO: handle this event in the Node Tool
-        if (auto *nt = dynamic_cast<Inkscape::UI::Tools::NodeTool *>(desktop->getTool())) {
-            for (auto &_shape_editor : nt->_shape_editors) {
-                Inkscape::UI::ShapeEditor *shape_editor = _shape_editor.second.get();
+        if (auto* nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+            for (auto& _shape_editor : nt->_shape_editors) {
+                Inkscape::UI::ShapeEditor* shape_editor = _shape_editor.second.get();
                 if (shape_editor && shape_editor->knotholder) {
                     shape_editor->knotholder->unselect_knots();
                 }
             }
         }
     }
-    for(auto e : this->entity) {
+    for (auto e : this->entity) {
         if (!(state & INK_SHIFT_MASK)) {
             e->knot->selectKnot(false);
         }
         if (e->knot == knot) {
-            if (!(e->knot->is_selected()) || !(state & INK_SHIFT_MASK)){
+            if (!(e->knot->is_selected()) || !(state & INK_SHIFT_MASK)) {
                 e->knot->selectKnot(true);
             } else {
                 e->knot->selectKnot(false);
@@ -169,12 +160,10 @@ KnotHolder::knot_mousedown_handler(SPKnot *knot, guint state)
     }
 }
 
-void
-KnotHolder::knot_clicked_handler(SPKnot *knot, guint state)
-{
-    SPItem *saved_item = this->item;
+void KnotHolder::knot_clicked_handler(SPKnot* knot, guint state) {
+    SPItem* saved_item = this->item;
 
-    for(auto e : this->entity) {
+    for (auto e : this->entity) {
         if (e->knot == knot)
             // no need to test whether knot_click exists since it's virtual now
             e->knot_click(state);
@@ -195,15 +184,15 @@ KnotHolder::knot_clicked_handler(SPKnot *knot, guint state)
     // for drag, this is done by ungrabbed_handler, but for click we must do it here
 
     if (saved_item && saved_item->document) { // increasingly aggressive sanity checks
-       DocumentUndo::done(saved_item->document, RC_("Undo", "Change handle"), icon_name);
+        DocumentUndo::done(saved_item->document, RC_("Undo", "Change handle"), icon_name);
     } else {
         std::terminate();
     }
 }
 
 void KnotHolder::transform_selected(Geom::Affine transform, unsigned state) {
-    for (auto & i : entity) {
-        SPKnot *knot = i->knot;
+    for (auto& i : entity) {
+        SPKnot* knot = i->knot;
         if (knot->is_selected()) {
             knot_moved_handler(knot, knot->pos * transform, state);
             knot->selectKnot(true);
@@ -211,8 +200,7 @@ void KnotHolder::transform_selected(Geom::Affine transform, unsigned state) {
     }
 }
 
-void KnotHolder::unselect_knots()
-{
+void KnotHolder::unselect_knots() {
     for (auto e : entity) {
         if (e->knot->is_selected()) {
             e->knot->selectKnot(false);
@@ -221,21 +209,17 @@ void KnotHolder::unselect_knots()
 }
 
 /** Notifies an entity that its knot has just been grabbed. */
-void KnotHolder::knot_grabbed_handler(SPKnot *knot, unsigned state)
-{
-    auto grab_entity = std::find_if(entity.begin(), entity.end(),
-                                    [=](KnotHolderEntity *khe) -> bool { return khe->knot == knot; });
+void KnotHolder::knot_grabbed_handler(SPKnot* knot, unsigned state) {
+    auto grab_entity =
+        std::find_if(entity.begin(), entity.end(), [=](KnotHolderEntity* khe) -> bool { return khe->knot == knot; });
     if (grab_entity == entity.end()) {
         return;
     }
-    auto const item_origin = (*grab_entity)->knot->drag_origin * item->dt2i_affine()
-                             * _edit_transform.inverse();
+    const auto item_origin = (*grab_entity)->knot->drag_origin * item->dt2i_affine() * _edit_transform.inverse();
     (*grab_entity)->knot_grabbed(item_origin, state);
 }
 
-void
-KnotHolder::knot_moved_handler(SPKnot *knot, Geom::Point const &p, guint state)
-{
+void KnotHolder::knot_moved_handler(SPKnot* knot, const Geom::Point& p, guint state) {
     if (!dragging) {
         // The knot has just been grabbed
         knot_grabbed_handler(knot, state);
@@ -245,9 +229,9 @@ KnotHolder::knot_moved_handler(SPKnot *knot, Geom::Point const &p, guint state)
     // this was a local change and the knotholder does not need to be recreated:
     this->local_change = TRUE;
 
-    for(auto e : this->entity) {
+    for (auto e : this->entity) {
         if (e->knot == knot) {
-            Geom::Point const q = p * item->i2dt_affine().inverse() * _edit_transform.inverse();
+            const Geom::Point q = p * item->i2dt_affine().inverse() * _edit_transform.inverse();
             e->knot_set(q, e->knot->drag_origin * item->i2dt_affine().inverse() * _edit_transform.inverse(), state);
             break;
         }
@@ -267,9 +251,7 @@ KnotHolder::knot_moved_handler(SPKnot *knot, Geom::Point const &p, guint state)
     DocumentUndo::maybeDone(item->document, "move-handle", RC_("Undo", "Move handle"), icon_name);
 }
 
-void
-KnotHolder::knot_ungrabbed_handler(SPKnot *knot, guint state)
-{
+void KnotHolder::knot_ungrabbed_handler(SPKnot* knot, guint state) {
     dragging = false;
     desktop->getSnapIndicator()->remove_snaptarget();
 
@@ -291,7 +273,7 @@ KnotHolder::knot_ungrabbed_handler(SPKnot *knot, guint state)
         }
     }
 
-    SPObject *object = item;
+    SPObject* object = item;
 
     // Caution: this call involves a screen update, which may process events, and as a
     // result the knotholder may be destructed. So, after the updateRepr, we cannot use any
@@ -299,7 +281,7 @@ KnotHolder::knot_ungrabbed_handler(SPKnot *knot, guint state)
     // (such as object).
     object->updateRepr();
 
-    SPFilter *filter = (object->style) ? object->style->getFilter() : nullptr;
+    SPFilter* filter = (object->style) ? object->style->getFilter() : nullptr;
     if (filter) {
         filter->updateRepr();
     }
@@ -308,19 +290,17 @@ KnotHolder::knot_ungrabbed_handler(SPKnot *knot, guint state)
     DocumentUndo::done(object->document, RC_("Undo", "Move handle"), icon_name);
 }
 
-void KnotHolder::add(KnotHolderEntity *e)
-{
+void KnotHolder::add(KnotHolderEntity* e) {
     // g_message("Adding a knot at %p", e);
     entity.push_back(e);
 }
 
-void KnotHolder::remove(KnotHolderEntity *e)
-{
+void KnotHolder::remove(KnotHolderEntity* e) {
     std::size_t counter = -1;
-    for (auto & i : entity) {
-        ++ counter;
+    for (auto& i : entity) {
+        ++counter;
         if (e == i) {
-            entity.remove_if([i=&i](auto& x){return &x==i;});
+            entity.remove_if([i = &i](auto& x) { return &x == i; });
             delete i;
             break;
         }
@@ -328,8 +308,7 @@ void KnotHolder::remove(KnotHolderEntity *e)
     entity.clear(); // is this necessary?
 }
 
-void KnotHolder::add_pattern_knotholder()
-{
+void KnotHolder::add_pattern_knotholder() {
     if (is<SPPattern>(item->style->getFillPaintServer())) {
         auto entity_xy = new PatternKnotHolderEntityXY(true);
         auto entity_angle = new PatternKnotHolderEntityAngle(true);
@@ -372,12 +351,11 @@ void KnotHolder::add_pattern_knotholder()
     install_modification_watch();
 }
 
-void KnotHolder::add_hatch_knotholder()
-{
+void KnotHolder::add_hatch_knotholder() {
     if ((item->style->fill.isPaintserver()) && cast<SPHatch>(item->style->getFillPaintServer())) {
-        HatchKnotHolderEntityXY *entity_xy = new HatchKnotHolderEntityXY(true);
-        HatchKnotHolderEntityAngle *entity_angle = new HatchKnotHolderEntityAngle(true);
-        HatchKnotHolderEntityScale *entity_scale = new HatchKnotHolderEntityScale(true);
+        HatchKnotHolderEntityXY* entity_xy = new HatchKnotHolderEntityXY(true);
+        HatchKnotHolderEntityAngle* entity_angle = new HatchKnotHolderEntityAngle(true);
+        HatchKnotHolderEntityScale* entity_scale = new HatchKnotHolderEntityScale(true);
         entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Fill:xy",
                           // TRANSLATORS: This refers to the hatch that's inside the object
                           _("<b>Move</b> the hatch fill inside the object"));
@@ -394,9 +372,9 @@ void KnotHolder::add_hatch_knotholder()
     }
 
     if ((item->style->stroke.isPaintserver()) && cast<SPHatch>(item->style->getStrokePaintServer())) {
-        HatchKnotHolderEntityXY *entity_xy = new HatchKnotHolderEntityXY(false);
-        HatchKnotHolderEntityAngle *entity_angle = new HatchKnotHolderEntityAngle(false);
-        HatchKnotHolderEntityScale *entity_scale = new HatchKnotHolderEntityScale(false);
+        HatchKnotHolderEntityXY* entity_xy = new HatchKnotHolderEntityXY(false);
+        HatchKnotHolderEntityAngle* entity_angle = new HatchKnotHolderEntityAngle(false);
+        HatchKnotHolderEntityScale* entity_scale = new HatchKnotHolderEntityScale(false);
         entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Stroke:xy",
                           // TRANSLATORS: This refers to the pattern that's inside the object
                           _("<b>Move</b> the hatch stroke inside the object"));
@@ -431,9 +409,11 @@ void KnotHolder::add_filter_knotholder() {
     auto entity_x = new BlurKnotHolderEntity(Geom::X);
     auto entity_y = new BlurKnotHolderEntity(Geom::Y);
     entity_x->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurX",
-                      _("<b>Drag</b> to <b>adjust</b> blur in x direction; <b>Ctrl</b>+<b>Drag</b> makes x equal to y; <b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
+                     _("<b>Drag</b> to <b>adjust</b> blur in x direction; <b>Ctrl</b>+<b>Drag</b> makes x equal to y; "
+                       "<b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
     entity_y->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurY",
-                      _("<b>Drag</b> to <b>adjust</b> blur in y direction; <b>Ctrl</b>+<b>Drag</b> makes y equal to x; <b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
+                     _("<b>Drag</b> to <b>adjust</b> blur in y direction; <b>Ctrl</b>+<b>Drag</b> makes y equal to x; "
+                       "<b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
     entity.push_back(entity_x);
     entity.push_back(entity_y);
 }
@@ -442,8 +422,7 @@ void KnotHolder::add_filter_knotholder() {
  * When editing an object, this extra information tells out knots
  * where the user has clicked on the item.
  */
-bool KnotHolder::set_item_clickpos(Geom::Point loc)
-{
+bool KnotHolder::set_item_clickpos(Geom::Point loc) {
     bool ret = false;
     for (auto i : entity) {
         ret = i->set_item_clickpos(loc) || ret;
@@ -456,23 +435,17 @@ bool KnotHolder::set_item_clickpos(Geom::Point loc)
  * update what objects we watch
  */
 void KnotHolder::install_modification_watch() {
-    g_assert(item); 
+    g_assert(item);
 
     if (auto pattern = cast<SPPattern>(item->style->getFillPaintServer())) {
-        _watch_fill = pattern->connectModified([this] (SPObject *, unsigned) {
-            update_knots();
-        });
-    }
-    else {
+        _watch_fill = pattern->connectModified([this](SPObject*, unsigned) { update_knots(); });
+    } else {
         _watch_fill.disconnect();
     }
 
     if (auto pattern = cast<SPPattern>(item->style->getStrokePaintServer())) {
-        _watch_stroke = pattern->connectModified([this] (SPObject *, unsigned) {
-            update_knots();
-        });
-    }
-    else {
+        _watch_stroke = pattern->connectModified([this](SPObject*, unsigned) { update_knots(); });
+    } else {
         _watch_stroke.disconnect();
     }
 }

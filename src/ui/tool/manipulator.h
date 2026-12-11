@@ -24,17 +24,15 @@ class ControlPointSelection;
  * @brief Tool component that processes events and does something in response to them.
  * Note: this class is probably redundant.
  */
-class Manipulator
-{
+class Manipulator {
 public:
-    Manipulator(SPDesktop *d)
-        : _desktop(d)
-    {}
+    Manipulator(SPDesktop* d)
+        : _desktop(d) {}
     virtual ~Manipulator() = default;
-    
+
     /// Handle input event. Returns true if handled.
-    virtual bool event(Inkscape::UI::Tools::ToolBase *tool, CanvasEvent const &event) = 0;
-    SPDesktop *const _desktop;
+    virtual bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) = 0;
+    SPDesktop* const _desktop;
 };
 
 /**
@@ -43,25 +41,17 @@ public:
  */
 class PointManipulator
     : public Manipulator
-    , public sigc::trackable
-{
+    , public sigc::trackable {
 public:
-    PointManipulator(SPDesktop *d, ControlPointSelection &sel)
+    PointManipulator(SPDesktop* d, ControlPointSelection& sel)
         : Manipulator(d)
-        , _selection(sel)
-    {}
+        , _selection(sel) {}
 
     /// Type of extremum points to add in PathManipulator::insertNodeAtExtremum
-    enum ExtremumType
-    {
-        EXTR_MIN_X,
-        EXTR_MAX_X,
-        EXTR_MIN_Y,
-        EXTR_MAX_Y
-    };
+    enum ExtremumType { EXTR_MIN_X, EXTR_MAX_X, EXTR_MIN_Y, EXTR_MAX_Y };
 
 protected:
-    ControlPointSelection &_selection;
+    ControlPointSelection& _selection;
 };
 
 } // namespace UI

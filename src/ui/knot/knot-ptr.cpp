@@ -11,10 +11,10 @@
 #include "knot-ptr.h"
 
 #include <algorithm>
-#include <glib.h>
 #include <list>
+#include <glib.h>
 
-static std::list<void *> deleted_knots;
+static std::list<void*> deleted_knots;
 
 void knot_deleted_callback(void* knot) {
     if (std::find(deleted_knots.begin(), deleted_knots.end(), knot) == deleted_knots.end()) {

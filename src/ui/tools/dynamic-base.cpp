@@ -9,37 +9,35 @@
  */
 
 #include "ui/tools/dynamic-base.h"
+
 #include "display/control/canvas-item-bpath.h"
 #include "util/units.h"
 
-using Inkscape::Util::Unit;
 using Inkscape::Util::Quantity;
+using Inkscape::Util::Unit;
 
 static constexpr double DRAG_MIN = 0.0;
 static constexpr double DRAG_MAX = 1.0;
 
 namespace Inkscape::UI::Tools {
 
-DynamicBase::DynamicBase(SPDesktop *desktop, std::string &&prefs_path, std::string &&cursor_filename)
-    : ToolBase(desktop, std::move(prefs_path), std::move(cursor_filename))
-{
-}
+DynamicBase::DynamicBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename)
+    : ToolBase(desktop, std::move(prefs_path), std::move(cursor_filename)) {}
 
 DynamicBase::~DynamicBase() = default;
 
-void DynamicBase::set(Preferences::Entry const &value)
-{
-    auto const path = value.getEntryName();
-    
+void DynamicBase::set(const Preferences::Entry& value) {
+    const auto path = value.getEntryName();
+
     // ignore preset modifications
-    auto const presets_path = getPrefsPath() + "/preset";
-    auto const &full_path = value.getPath();
+    const auto presets_path = getPrefsPath() + "/preset";
+    const auto& full_path = value.getPath();
 
     auto prefs = Preferences::get();
-    auto const unit = Util::UnitTable::get().getUnit(prefs->getString("/tools/calligraphic/unit"));
+    const auto unit = Util::UnitTable::get().getUnit(prefs->getString("/tools/calligraphic/unit"));
 
     if (full_path.compare(0, presets_path.size(), presets_path.c_str()) == 0) {
-    	return;
+        return;
     }
 
     if (path == "mass") {
@@ -49,7 +47,8 @@ void DynamicBase::set(Preferences::Entry const &value)
     } else if (path == "angle") {
         angle = std::clamp(value.getDouble(), -90.0, 90.0);
     } else if (path == "width") {
-        width = 0.01 * std::clamp(value.getDouble(), Quantity::convert(0.001, unit, "px"), Quantity::convert(100, unit, "px"));
+        width = 0.01 *
+                std::clamp(value.getDouble(), Quantity::convert(0.001, unit, "px"), Quantity::convert(100, unit, "px"));
     } else if (path == "thinning") {
         vel_thin = 0.01 * std::clamp(value.getInt(10), -100, 100);
     } else if (path == "tremor") {
@@ -67,17 +66,15 @@ void DynamicBase::set(Preferences::Entry const &value)
     }
 }
 
-Geom::Point DynamicBase::getNormalizedPoint(Geom::Point const &v) const
-{
-    auto const drect = _desktop->get_display_area();
-    double const max = drect.maxExtent();
+Geom::Point DynamicBase::getNormalizedPoint(const Geom::Point& v) const {
+    const auto drect = _desktop->get_display_area();
+    const double max = drect.maxExtent();
     return (v - drect.bounds().min()) / max;
 }
 
-Geom::Point DynamicBase::getViewPoint(Geom::Point const &n) const
-{
-    auto const drect = _desktop->get_display_area();
-    double const max = drect.maxExtent();
+Geom::Point DynamicBase::getViewPoint(const Geom::Point& n) const {
+    const auto drect = _desktop->get_display_area();
+    const double max = drect.maxExtent();
     return n * max + drect.bounds().min();
 }
 

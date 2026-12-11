@@ -16,8 +16,8 @@
 // #include <gtkmm/icontheme.h>
 // #include <gtkmm/settings.h>
 // #include <gtkmm/version.h>
-#include <string>
 #include <QImage>
+#include <string>
 
 #include "display/cairo-utils.h"
 #include "document-update.h"
@@ -31,8 +31,8 @@
 #include "ui/util.h"
 #include "util/units.h"
 
-using Inkscape::IO::Resource::SYSTEM;
 using Inkscape::IO::Resource::ICONS;
+using Inkscape::IO::Resource::SYSTEM;
 
 namespace Inkscape {
 namespace {
@@ -44,8 +44,7 @@ struct CursorDocCache : public Util::EnableSingleton<CursorDocCache, Util::Depen
     std::unordered_map<std::string, std::unique_ptr<SPDocument>> map;
 };
 
-struct CursorInputParams
-{
+struct CursorInputParams {
     // Glib::RefPtr<Gtk::IconTheme> icon_theme;
     std::string theme_name;
     std::string file_name;
@@ -53,8 +52,7 @@ struct CursorInputParams
     Colors::Color stroke;
 };
 
-struct CursorRenderResult
-{
+struct CursorRenderResult {
     // Glib::RefPtr<Gdk::Texture> texture;
     // cairo_surface_t* surface = 0;
     Cairo::RefPtr<Cairo::Surface> surface;
@@ -67,8 +65,7 @@ struct CursorRenderResult
  *
  * Returns pointer to cursor (or null cursor if we could not load a cursor).
  */
-CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
-{
+CursorRenderResult render_svg_cursor(double scale, const CursorInputParams& in) {
     // GTK puts cursors in a "cursors" subdirectory of icon themes. We'll do the same... but
     // note that we cannot use the normal GTK method for loading cursors as GTK knows nothing
     // about scalable SVG cursors. We must locate and load the files ourselves. (Even if
@@ -81,7 +78,7 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
     // std::vector<std::string> theme_names;
 
     // Set in preferences
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     // Glib::ustring theme_name = prefs->getString("/theme/iconTheme", prefs->getString("/theme/defaultIconTheme", ""));
     // if (!theme_name.empty()) {
     //     theme_names.push_back(std::move(theme_name));
@@ -102,7 +99,8 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
 
     // Find the rendered size of the icon.
     // cursor scaling? note: true by default - this has to be in sync with inkscape-preferences where it is true
-    bool cursor_scaling = prefs->getBool("/options/cursorscaling", true); // Fractional scaling is broken but we can't detect it.
+    bool cursor_scaling =
+        prefs->getBool("/options/cursorscaling", true); // Fractional scaling is broken but we can't detect it.
     if (!cursor_scaling) {
         scale = 1;
     }
@@ -111,10 +109,8 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
     static boost::compute::detail::lru_cache<Key, CursorRenderResult> cursor_cache(max_cached_cursors);
 
     // construct a key
-    Key cursor_key = {"", in.theme_name, in.file_name,
-                            fill.toRGBA(), stroke.toRGBA(),
-                            enable_drop_shadow, scale};
-    if (auto const it = cursor_cache.get(cursor_key)) {
+    Key cursor_key = {"", in.theme_name, in.file_name, fill.toRGBA(), stroke.toRGBA(), enable_drop_shadow, scale};
+    if (const auto it = cursor_cache.get(cursor_key)) {
         return *it;
     }
 
@@ -122,7 +118,7 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
     // auto theme_paths = in.icon_theme->get_search_path();
 
     // cache cursor SVG documents too, so we can regenerate cursors (with different colors) quickly
-    auto &cursor_docs = CursorDocCache::get().map;
+    auto& cursor_docs = CursorDocCache::get().map;
     SPRoot* root = nullptr;
 
     if (auto it = cursor_docs.find(in.file_name); it != end(cursor_docs)) {
@@ -136,16 +132,16 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
         bool file_exists = false;
         auto icons_path = Inkscape::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
         // for (auto const &theme_name : theme_names) {
-            // for (auto const &theme_path : theme_paths) {
-                full_file_path = Glib::build_filename(icons_path, in.theme_name, "cursors", in.file_name);
-                // std::cout << "Checking: " << full_file_path << std::endl;
-                file = Gio::File::create_for_path(full_file_path);
-                file_exists = file->query_exists();
-                // if (file_exists) break;
-            // }
-            // if (file_exists) break;
+        // for (auto const &theme_path : theme_paths) {
+        full_file_path = Glib::build_filename(icons_path, in.theme_name, "cursors", in.file_name);
+        // std::cout << "Checking: " << full_file_path << std::endl;
+        file = Gio::File::create_for_path(full_file_path);
+        file_exists = file->query_exists();
+        // if (file_exists) break;
         // }
-// printf("cursor: '%s'\n", full_file_path.c_str());
+        // if (file_exists) break;
+        // }
+        // printf("cursor: '%s'\n", full_file_path.c_str());
         if (!file->query_exists()) {
             std::cerr << "load_svg_cursor: Cannot locate cursor file: " << in.file_name << std::endl;
             return {};
@@ -172,10 +168,10 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
     }
 
     // Set the CSS 'fill' and 'stroke' properties on the SVG element (for cascading).
-    SPCSSAttr *css = sp_repr_css_attr(root->getRepr(), "style");
+    SPCSSAttr* css = sp_repr_css_attr(root->getRepr(), "style");
     sp_repr_css_set_property_string(css, "fill", fill.toString(false));
     sp_repr_css_set_property_string(css, "stroke", stroke.toString(false));
-    sp_repr_css_set_property_double(css, "fill-opacity",   fill.getOpacity());
+    sp_repr_css_set_property_double(css, "fill-opacity", fill.getOpacity());
     sp_repr_css_set_property_double(css, "stroke-opacity", stroke.getOpacity());
     root->changeCSS(css, "style");
     sp_repr_css_attr_unref(css);
@@ -213,15 +209,13 @@ CursorRenderResult render_svg_cursor(double scale, CursorInputParams const &in)
     }
 
     // Calculate the hotspot
-    auto const root_pos = Geom::Point(-root->root_x.computed, -root->root_y.computed);
-    auto const hotspot = (area.clamp(root_pos) * scale).round();
+    const auto root_pos = Geom::Point(-root->root_x.computed, -root->root_y.computed);
+    const auto hotspot = (area.clamp(root_pos) * scale).round();
 
-    auto cursor = CursorRenderResult{
-        .surface = ink_pixbuf->getSurface(),
-        // .texture = to_texture(ink_pixbuf->getSurface()),
-        .size = {w, h},
-        .hotspot = hotspot
-    };
+    auto cursor = CursorRenderResult{.surface = ink_pixbuf->getSurface(),
+                                     // .texture = to_texture(ink_pixbuf->getSurface()),
+                                     .size = {w, h},
+                                     .hotspot = hotspot};
 
     cursor_cache.insert(std::move(cursor_key), cursor);
 
@@ -280,25 +274,20 @@ set_svg_cursor(Gtk::Widget &widget,
 }
 #endif
 
-void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget,
-                    std::string const &file_name,
-                    std::optional<Colors::Color> fill,
-                    std::optional<Colors::Color> stroke) {
+void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget, const std::string& file_name,
+                    std::optional<Colors::Color> fill, std::optional<Colors::Color> stroke) {
     auto cursor = load_svg_cursor_qt(file_name, widget.devicePixelRatio());
     widget.setCursor(cursor);
 }
 
-QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_ratio,
-                           std::optional<Colors::Color> fill,
+QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_ratio, std::optional<Colors::Color> fill,
                            std::optional<Colors::Color> stroke) {
     // Render SVG at high resolution
-    auto params = CursorInputParams{
-        .theme_name = "Dash",
-        // .icon_theme = Gtk::IconTheme::get_for_display(widget.get_display()),
-        .file_name = file_name,
-        .fill = fill.value_or(Colors::Color::white()),
-        .stroke = stroke.value_or(Colors::Color::black())
-    };
+    auto params = CursorInputParams{.theme_name = "Dash",
+                                    // .icon_theme = Gtk::IconTheme::get_for_display(widget.get_display()),
+                                    .file_name = file_name,
+                                    .fill = fill.value_or(Colors::Color::white()),
+                                    .stroke = stroke.value_or(Colors::Color::black())};
     auto res = render_svg_cursor(device_pixel_ratio, params);
 
     if (!res.surface) {
@@ -318,7 +307,7 @@ QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_rat
     // Adjust hotspot for device pixel ratio
     int hotspot_x = res.hotspot.x() / device_pixel_ratio;
     int hotspot_y = res.hotspot.y() / device_pixel_ratio;
-// printf("cursor: %d, %d\n", hotspot_x, hotspot_y);
+    // printf("cursor: %d, %d\n", hotspot_x, hotspot_y);
     // Create cursor with high-DPI support
     return QCursor(pixmap, hotspot_x, hotspot_y);
 }

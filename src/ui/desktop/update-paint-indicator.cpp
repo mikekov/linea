@@ -5,6 +5,8 @@
 
 #include "update-paint-indicator.h"
 
+#include <QColor>
+
 #include "desktop-style.h"
 #include "desktop.h"
 #include "object/sp-mesh-gradient.h"
@@ -15,8 +17,6 @@
 #include "selection.h"
 #include "ui/tools/tool-data.h"
 #include "util/object-renderer.h"
-
-#include <QColor>
 
 namespace Linea::UI {
 
@@ -54,8 +54,8 @@ void updatePaintIndicatorPart(PaintIndicator* p, const std::optional<Linea::Pain
     } else if (paint->mode == PaintMode::Pattern || paint->mode == PaintMode::Hatch) {
         auto rect = p->indicatorSize();
         constexpr unsigned int BG_WHITE = 0xffffffff;
-        auto image =
-            Inkscape::PatternManager::get().get_preview(paint->server, rect.width(), rect.height(), BG_WHITE, p->devicePixelRatioF());
+        auto image = Inkscape::PatternManager::get().get_preview(paint->server, rect.width(), rect.height(), BG_WHITE,
+                                                                 p->devicePixelRatioF());
         p->setPattern(image, part);
     } else if (paint->mode == PaintMode::Mesh) {
         object_renderer renderer;

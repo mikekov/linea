@@ -13,38 +13,35 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "ui/tools/gradient-tool.h"
+
 #include <unordered_set>
 #include <glibmm/i18n.h>
 
+#include "display/control/canvas-item-curve.h"
 #include "document-undo.h"
 #include "gradient-chemistry.h"
 #include "gradient-drag.h"
 #include "message-context.h"
+#include "object/sp-namedview.h"
+#include "object/sp-stop.h"
 #include "rubberband.h"
 #include "selection-chemistry.h"
 #include "selection.h"
-
-#include "object/sp-namedview.h"
-#include "object/sp-stop.h"
-
-#include "display/control/canvas-item-curve.h"
-
 #include "ui/icon-names.h"
-#include "ui/tools/gradient-tool.h"
 #include "ui/widget/events/canvas-event.h"
 
 using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 
-GradientTool::GradientTool(SPDesktop *desktop)
+GradientTool::GradientTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/gradient", "gradient.svg")
     , mod_freehand_angle_snapping(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_ANGLE_SNAPPING))
     , mod_gradient_create(Modifiers::Modifier::get(Modifiers::Type::GRADIENT_CREATE))
     , mod_node_insert(Modifiers::Modifier::get(Modifiers::Type::NODE_INSERT))
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
-    , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
-{
+    , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG)) {
     // TODO: This value is overwritten in the root handler
     tolerance = 6;
 
@@ -57,9 +54,9 @@ GradientTool::GradientTool(SPDesktop *desktop)
     enableGrDrag();
 
     auto selection = desktop->getSelection();
-    selcon = selection->connectChanged([this] (auto) { selection_changed(); });
+    selcon = selection->connectChanged([this](auto) { selection_changed(); });
 
-    subselcon = desktop->connect_gradient_stop_selected([this] (SPStop *stop) {
+    subselcon = desktop->connect_gradient_stop_selected([this](SPStop* stop) {
         selection_changed();
         if (stop) {
             // Sync stop selection.
@@ -70,98 +67,96 @@ GradientTool::GradientTool(SPDesktop *desktop)
     selection_changed();
 }
 
-GradientTool::~GradientTool()
-{
+GradientTool::~GradientTool() {
     enableGrDrag(false);
 }
 
 // This must match GrPointType enum sp-gradient.h
 // We should move this to a shared header (can't simply move to gradient.h since that would require
 // including <glibmm/i18n.h> which messes up "N_" in extensions... argh!).
-static char const *gr_handle_descr[] = {
+static const char* gr_handle_descr[] = {
     N_("Linear gradient <b>start</b>"), // POINT_LG_BEGIN
-    N_("Linear gradient <b>end</b>"),
-    N_("Linear gradient <b>mid stop</b>"),
-    N_("Radial gradient <b>center</b>"),
-    N_("Radial gradient <b>radius</b>"),
-    N_("Radial gradient <b>radius</b>"),
+    N_("Linear gradient <b>end</b>"),      N_("Linear gradient <b>mid stop</b>"), N_("Radial gradient <b>center</b>"),
+    N_("Radial gradient <b>radius</b>"),   N_("Radial gradient <b>radius</b>"),
     N_("Radial gradient <b>focus</b>"), // POINT_RG_FOCUS
-    N_("Radial gradient <b>mid stop</b>"),
-    N_("Radial gradient <b>mid stop</b>"),
-    N_("Mesh gradient <b>corner</b>"),
-    N_("Mesh gradient <b>handle</b>"),
-    N_("Mesh gradient <b>tensor</b>")
-};
+    N_("Radial gradient <b>mid stop</b>"), N_("Radial gradient <b>mid stop</b>"), N_("Mesh gradient <b>corner</b>"),
+    N_("Mesh gradient <b>handle</b>"),     N_("Mesh gradient <b>tensor</b>")};
 
-void GradientTool::selection_changed()
-{
-    auto const selection = _desktop->getSelection();
+void GradientTool::selection_changed() {
+    const auto selection = _desktop->getSelection();
     if (!selection) {
         return;
     }
-    unsigned const n_obj = std::ranges::distance(selection->items());
+    const unsigned n_obj = std::ranges::distance(selection->items());
 
     if (!_grdrag->isNonEmpty() || selection->isEmpty()) {
         return;
     }
-    unsigned const n_tot = _grdrag->numDraggers();
-    unsigned const n_sel = _grdrag->numSelected();
+    const unsigned n_tot = _grdrag->numDraggers();
+    const unsigned n_sel = _grdrag->numSelected();
 
-    // Note: The use of ngettext in the following code is intentional even if the English singular form would never be used.
+    // Note: The use of ngettext in the following code is intentional even if the English singular form would never be
+    // used.
     if (n_sel == 1) {
         if (_grdrag->singleSelectedDraggerNumDraggables() == 1) {
-            auto const message = Glib::ustring::format(
-                // TRANSLATORS: %s will be substituted with the point name (see previous messages); This is part of a compound message
+            const auto message = Glib::ustring::format(
+                // TRANSLATORS: %s will be substituted with the point name (see previous messages); This is part of a
+                // compound message
                 _("%s selected"),
                 // TRANSLATORS: Mind the space in front. This is part of a compound message
-                ngettext(" out of %d gradient handle"," out of %d gradient handles", n_tot),
-                ngettext(" on %d selected object"," on %d selected objects", n_obj));
-            message_context->setF(NORMAL_MESSAGE,
-                                  message.c_str(), _(gr_handle_descr[_grdrag->singleSelectedDraggerSingleDraggableType()]), n_tot, n_obj);
+                ngettext(" out of %d gradient handle", " out of %d gradient handles", n_tot),
+                ngettext(" on %d selected object", " on %d selected objects", n_obj));
+            message_context->setF(NORMAL_MESSAGE, message.c_str(),
+                                  _(gr_handle_descr[_grdrag->singleSelectedDraggerSingleDraggableType()]), n_tot,
+                                  n_obj);
         } else {
-            auto const message = Glib::ustring::format(
-                // TRANSLATORS: This is a part of a compound message (out of two more indicating: grandint handle count & object count)
+            const auto message = Glib::ustring::format(
+                // TRANSLATORS: This is a part of a compound message (out of two more indicating: grandint handle count
+                // & object count)
                 ngettext("One handle merging %d stop (drag with <b>Shift</b> to separate) selected",
-                         "One handle merging %d stops (drag with <b>Shift</b> to separate) selected", _grdrag->singleSelectedDraggerNumDraggables()),
-                ngettext(" out of %d gradient handle"," out of %d gradient handles", n_tot),
-                ngettext(" on %d selected object"," on %d selected objects", n_obj));
-            message_context->setF(NORMAL_MESSAGE, message.c_str(), _grdrag->singleSelectedDraggerNumDraggables(), n_tot, n_obj);
+                         "One handle merging %d stops (drag with <b>Shift</b> to separate) selected",
+                         _grdrag->singleSelectedDraggerNumDraggables()),
+                ngettext(" out of %d gradient handle", " out of %d gradient handles", n_tot),
+                ngettext(" on %d selected object", " on %d selected objects", n_obj));
+            message_context->setF(NORMAL_MESSAGE, message.c_str(), _grdrag->singleSelectedDraggerNumDraggables(), n_tot,
+                                  n_obj);
         }
     } else if (n_sel > 1) {
-        // TRANSLATORS: The plural refers to number of selected gradient handles. This is part of a compound message (part two indicates selected object count)
-        auto const message = Glib::ustring::format(
-            ngettext("<b>%d</b> gradient handle selected out of %d","<b>%d</b> gradient handles selected out of %d",n_sel),
-            // TRANSLATORS: Mind the space in front. (Refers to gradient handles selected). This is part of a compound message
-            ngettext(" on %d selected object"," on %d selected objects", n_obj));
+        // TRANSLATORS: The plural refers to number of selected gradient handles. This is part of a compound message
+        // (part two indicates selected object count)
+        const auto message =
+            Glib::ustring::format(ngettext("<b>%d</b> gradient handle selected out of %d",
+                                           "<b>%d</b> gradient handles selected out of %d", n_sel),
+                                  // TRANSLATORS: Mind the space in front. (Refers to gradient handles selected). This
+                                  // is part of a compound message
+                                  ngettext(" on %d selected object", " on %d selected objects", n_obj));
         message_context->setF(NORMAL_MESSAGE, message.c_str(), n_sel, n_tot, n_obj);
     } else if (n_sel == 0) {
         message_context->setF(NORMAL_MESSAGE,
                               // TRANSLATORS: The plural refers to number of selected objects
                               ngettext("<b>No</b> gradient handles selected out of %d on %d selected object",
-                                       "<b>No</b> gradient handles selected out of %d on %d selected objects", n_obj), n_tot, n_obj);
+                                       "<b>No</b> gradient handles selected out of %d on %d selected objects", n_obj),
+                              n_tot, n_obj);
     }
 }
 
-void GradientTool::select_next()
-{
+void GradientTool::select_next() {
     g_assert(_grdrag);
     auto d = _grdrag->select_next();
     _desktop->scroll_to_point(d->point);
 }
 
-void GradientTool::select_prev()
-{
+void GradientTool::select_prev() {
     g_assert(_grdrag);
     auto d = _grdrag->select_prev();
     _desktop->scroll_to_point(d->point);
 }
 
-SPItem *GradientTool::is_over_curve(Geom::Point const &event_p)
-{
+SPItem* GradientTool::is_over_curve(const Geom::Point& event_p) {
     // Translate mouse point into proper coord system: needed later.
     mousepoint_doc = _desktop->w2d(event_p);
 
-    for (auto &it : _grdrag->item_curves) {
+    for (auto& it : _grdrag->item_curves) {
         if (it.curve->contains(event_p, tolerance)) {
             return it.item;
         }
@@ -170,79 +165,74 @@ SPItem *GradientTool::is_over_curve(Geom::Point const &event_p)
     return nullptr;
 }
 
-struct StopIntervals
-{
+struct StopIntervals {
     std::vector<Geom::Point> coords;
     std::vector<SPStop*> these_stops;
     std::vector<SPStop*> next_stops;
 };
 
-static auto get_stop_intervals(GrDrag *drag)
-{
+static auto get_stop_intervals(GrDrag* drag) {
     StopIntervals result;
 
     // for all selected draggers
-    for (auto const dragger : drag->selected) {
+    for (const auto dragger : drag->selected) {
         // remember the coord of the dragger to reselect it later
         result.coords.emplace_back(dragger->point);
         // for all draggables of dragger
-        for (auto const d : dragger->draggables) {
+        for (const auto d : dragger->draggables) {
             // find the gradient
-            auto const gradient = getGradient(d->item, d->fill_or_stroke);
-            auto const vector = sp_gradient_get_forked_vector_if_necessary(gradient, false);
+            const auto gradient = getGradient(d->item, d->fill_or_stroke);
+            const auto vector = sp_gradient_get_forked_vector_if_necessary(gradient, false);
 
             // these draggable types cannot have a next draggable to insert a stop between them
-            if (d->point_type == POINT_LG_END ||
-                d->point_type == POINT_RG_FOCUS ||
-                d->point_type == POINT_RG_R1 ||
-                d->point_type == POINT_RG_R2)
-            {
+            if (d->point_type == POINT_LG_END || d->point_type == POINT_RG_FOCUS || d->point_type == POINT_RG_R1 ||
+                d->point_type == POINT_RG_R2) {
                 continue;
             }
 
             // from draggables to stops
-            auto const this_stop = sp_get_stop_i(vector, d->point_i);
-            auto const next_stop = this_stop->getNextStop();
-            auto const last_stop = sp_last_stop(vector);
+            const auto this_stop = sp_get_stop_i(vector, d->point_i);
+            const auto next_stop = this_stop->getNextStop();
+            const auto last_stop = sp_last_stop(vector);
 
-            auto const fs = d->fill_or_stroke;
-            auto const item = d->item;
-            auto const type = d->point_type;
-            auto const p_i = d->point_i;
+            const auto fs = d->fill_or_stroke;
+            const auto item = d->item;
+            const auto type = d->point_type;
+            const auto p_i = d->point_i;
 
             // if there's a next stop,
             if (next_stop) {
-                GrDragger *dnext = nullptr;
+                GrDragger* dnext = nullptr;
                 // find its dragger
                 // (complex because it may have different types, and because in radial,
                 // more than one dragger may correspond to a stop, so we must distinguish)
                 if (type == POINT_LG_BEGIN || type == POINT_LG_MID) {
                     if (next_stop == last_stop) {
-                        dnext = drag->getDraggerFor(item, POINT_LG_END, p_i+1, fs);
+                        dnext = drag->getDraggerFor(item, POINT_LG_END, p_i + 1, fs);
                     } else {
-                        dnext = drag->getDraggerFor(item, POINT_LG_MID, p_i+1, fs);
+                        dnext = drag->getDraggerFor(item, POINT_LG_MID, p_i + 1, fs);
                     }
                 } else { // radial
                     if (type == POINT_RG_CENTER || type == POINT_RG_MID1) {
                         if (next_stop == last_stop) {
-                            dnext = drag->getDraggerFor(item, POINT_RG_R1, p_i+1, fs);
+                            dnext = drag->getDraggerFor(item, POINT_RG_R1, p_i + 1, fs);
                         } else {
-                            dnext = drag->getDraggerFor(item, POINT_RG_MID1, p_i+1, fs);
+                            dnext = drag->getDraggerFor(item, POINT_RG_MID1, p_i + 1, fs);
                         }
                     }
-                    if ((type == POINT_RG_MID2) ||
-                        (type == POINT_RG_CENTER && dnext && !dnext->isSelected()))
-                    {
+                    if ((type == POINT_RG_MID2) || (type == POINT_RG_CENTER && dnext && !dnext->isSelected())) {
                         if (next_stop == last_stop) {
-                            dnext = drag->getDraggerFor(item, POINT_RG_R2, p_i+1, fs);
+                            dnext = drag->getDraggerFor(item, POINT_RG_R2, p_i + 1, fs);
                         } else {
-                            dnext = drag->getDraggerFor(item, POINT_RG_MID2, p_i+1, fs);
+                            dnext = drag->getDraggerFor(item, POINT_RG_MID2, p_i + 1, fs);
                         }
                     }
                 }
 
                 // if both adjacent draggers selected,
-                if ((std::find(result.these_stops.begin(), result.these_stops.end(), this_stop) == result.these_stops.end()) && dnext && dnext->isSelected()) {
+                if ((std::find(result.these_stops.begin(), result.these_stops.end(), this_stop) ==
+                     result.these_stops.end()) &&
+                    dnext && dnext->isSelected()) {
                     // remember the coords of the future dragger to select it
                     result.coords.emplace_back((dragger->point + dnext->point) / 2);
 
@@ -258,8 +248,7 @@ static auto get_stop_intervals(GrDrag *drag)
     return result;
 }
 
-void GradientTool::add_stops_between_selected_stops()
-{
+void GradientTool::add_stops_between_selected_stops() {
     if (_grdrag->hasSelection()) {
         auto dragger = *_grdrag->selected.begin();
         auto draggable = dragger->draggables[0];
@@ -292,7 +281,7 @@ void GradientTool::add_stops_between_selected_stops()
 
             // Mark the second-to-last stop as the current stop if the last gradient point is
             // selected to insert a stop.
-            auto const point_i =
+            const auto point_i =
                 d->point_type == POINT_LG_END || d->point_type == POINT_RG_R1 || d->point_type == POINT_RG_R2
                     ? d->point_i - 1
                     : d->point_i;
@@ -310,12 +299,12 @@ void GradientTool::add_stops_between_selected_stops()
     // now actually create the new stops
     auto i = ret.these_stops.rbegin();
     auto j = ret.next_stops.rbegin();
-    std::vector<SPStop *> new_stops;
-    SPDocument *doc = nullptr;
+    std::vector<SPStop*> new_stops;
+    SPDocument* doc = nullptr;
 
     for (; i != ret.these_stops.rend() && j != ret.next_stops.rend(); ++i, ++j) {
-        SPStop *this_stop = *i;
-        SPStop *next_stop = *j;
+        SPStop* this_stop = *i;
+        SPStop* next_stop = *j;
         float offset = (this_stop->offset + next_stop->offset) / 2;
         if (auto grad = cast<SPGradient>(this_stop->parent)) {
             doc = grad->document;
@@ -346,26 +335,25 @@ void GradientTool::add_stops_between_selected_stops()
  *
  * @param tolerance maximum difference between stop and expected color at that position
  */
-void GradientTool::simplify(double tolerance)
-{
-    SPDocument *doc = nullptr;
-    GrDrag *drag = _grdrag;
+void GradientTool::simplify(double tolerance) {
+    SPDocument* doc = nullptr;
+    GrDrag* drag = _grdrag;
 
-    auto const ret = get_stop_intervals(drag);
+    const auto ret = get_stop_intervals(drag);
 
-    std::unordered_set<SPStop *> todel;
+    std::unordered_set<SPStop*> todel;
 
     auto i = ret.these_stops.begin();
     auto j = ret.next_stops.begin();
     for (; i != ret.these_stops.end() && j != ret.next_stops.end(); ++i, ++j) {
-        SPStop *stop0 = *i;
-        SPStop *stop1 = *j;
+        SPStop* stop0 = *i;
+        SPStop* stop1 = *j;
 
         // find the next adjacent stop if it exists and is in selection
         auto i1 = std::find(ret.these_stops.begin(), ret.these_stops.end(), stop1);
         if (i1 != ret.these_stops.end()) {
             if (ret.next_stops.size() > i1 - ret.these_stops.begin()) {
-                SPStop *stop2 = *(ret.next_stops.begin() + (i1 - ret.these_stops.begin()));
+                SPStop* stop2 = *(ret.next_stops.begin() + (i1 - ret.these_stops.begin()));
 
                 if (todel.find(stop0) != todel.end() || todel.find(stop2) != todel.end()) {
                     continue;
@@ -395,8 +383,7 @@ void GradientTool::simplify(double tolerance)
     }
 }
 
-void GradientTool::add_stop_near_point(SPItem *item, Geom::Point const &mouse_p)
-{
+void GradientTool::add_stop_near_point(SPItem* item, const Geom::Point& mouse_p) {
     // item is the selected item. mouse_p the location in doc coordinates of where to add the stop
     auto newstop = get_drag()->addStopNearPoint(item, mouse_p, tolerance / _desktop->current_zoom());
 
@@ -407,8 +394,7 @@ void GradientTool::add_stop_near_point(SPItem *item, Geom::Point const &mouse_p)
     get_drag()->selectByStop(newstop);
 }
 
-bool GradientTool::root_handler(CanvasEvent const &event)
-{
+bool GradientTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
 
     auto prefs = Preferences::get();
@@ -416,104 +402,107 @@ bool GradientTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-    [&] (ButtonPressEvent const &event) {
-        if (event.button != 1) {
-            return;
-        }
-
-        if (event.num_press == 2) {
-
-            if (is_over_curve(event.pos)) {
-                // we take the first item in selection, because with doubleclick, the first click
-                // always resets selection to the single object under cursor
-                add_stop_near_point(selection->items().front(), mousepoint_doc);
-            } else {
-                for (auto item : selection->items()) {
-                    auto const new_type = static_cast<SPGradientType>(prefs->getInt("/tools/gradient/newgradient", SP_GRADIENT_TYPE_LINEAR));
-                    auto const fsmode = prefs->getInt("/tools/gradient/newfillorstroke", 1) != 0 ? FOR_FILL : FOR_STROKE;
-
-                    SPGradient *vector = sp_gradient_vector_for_object(_desktop->getDocument(), _desktop, item, fsmode);
-
-                    SPGradient *priv = sp_item_set_gradient(item, vector, new_type, fsmode);
-                    sp_gradient_reset_to_userspace(priv, item);
-                }
-                DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Create default gradient"), INKSCAPE_ICON("color-gradient"));
-            }
-            ret = true;
-
-        } else if (event.num_press == 1) {
-
-            saveDragOrigin(event.pos);
-            dragging = true;
-
-            auto button_dt = _desktop->w2d(event.pos);
-            if (mod_select_add_to->active(event.modifiers) && !mod_gradient_create->active(event.modifiers)) {
-                auto rubberband = Rubberband::get(_desktop);
-                rubberband->start(_desktop, button_dt);
-            } else {
-                // remember clicked item, disregarding groups, honoring Alt; do nothing with Crtl to
-                // enable Ctrl+doubleclick of exactly the selected item(s)
-                if (!mod_gradient_create->active(event.modifiers)) {
-                    auto force_drag = mod_select_force_drag->active(event.modifiers);
-                    item_to_select = sp_event_context_find_item(_desktop, event.pos, force_drag, true);
-                }
-
-                if (!selection->isEmpty()) {
-                    auto &m = _desktop->getNamedView()->snap_manager;
-                    m.setup(_desktop);
-                    m.freeSnapReturnByRef(button_dt, SNAPSOURCE_NODE_HANDLE);
-                    m.unSetup();
-                }
-
-                origin = button_dt;
-            }
-            ret = true;
-        }
-    },
-
-    [&] (MotionEvent const &event) {
-        if (dragging && (event.modifiers & INK_BUTTON1_MASK)) {
-            if (!checkDragMoved(event.pos)) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
+            if (event.button != 1) {
                 return;
             }
 
-            auto const motion_dt = _desktop->w2d(event.pos);
+            if (event.num_press == 2) {
+                if (is_over_curve(event.pos)) {
+                    // we take the first item in selection, because with doubleclick, the first click
+                    // always resets selection to the single object under cursor
+                    add_stop_near_point(selection->items().front(), mousepoint_doc);
+                } else {
+                    for (auto item : selection->items()) {
+                        const auto new_type = static_cast<SPGradientType>(
+                            prefs->getInt("/tools/gradient/newgradient", SP_GRADIENT_TYPE_LINEAR));
+                        const auto fsmode =
+                            prefs->getInt("/tools/gradient/newfillorstroke", 1) != 0 ? FOR_FILL : FOR_STROKE;
 
-            if (Rubberband::get(_desktop)->isStarted()) {
-                Rubberband::get(_desktop)->move(motion_dt);
-                defaultMessageContext()->set(NORMAL_MESSAGE, _("<b>Draw around</b> handles to select them"));
+                        SPGradient* vector =
+                            sp_gradient_vector_for_object(_desktop->getDocument(), _desktop, item, fsmode);
+
+                        SPGradient* priv = sp_item_set_gradient(item, vector, new_type, fsmode);
+                        sp_gradient_reset_to_userspace(priv, item);
+                    }
+                    DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Create default gradient"),
+                                       INKSCAPE_ICON("color-gradient"));
+                }
+                ret = true;
+
+            } else if (event.num_press == 1) {
+                saveDragOrigin(event.pos);
+                dragging = true;
+
+                auto button_dt = _desktop->w2d(event.pos);
+                if (mod_select_add_to->active(event.modifiers) && !mod_gradient_create->active(event.modifiers)) {
+                    auto rubberband = Rubberband::get(_desktop);
+                    rubberband->start(_desktop, button_dt);
+                } else {
+                    // remember clicked item, disregarding groups, honoring Alt; do nothing with Crtl to
+                    // enable Ctrl+doubleclick of exactly the selected item(s)
+                    if (!mod_gradient_create->active(event.modifiers)) {
+                        auto force_drag = mod_select_force_drag->active(event.modifiers);
+                        item_to_select = sp_event_context_find_item(_desktop, event.pos, force_drag, true);
+                    }
+
+                    if (!selection->isEmpty()) {
+                        auto& m = _desktop->getNamedView()->snap_manager;
+                        m.setup(_desktop);
+                        m.freeSnapReturnByRef(button_dt, SNAPSOURCE_NODE_HANDLE);
+                        m.unSetup();
+                    }
+
+                    origin = button_dt;
+                }
+                ret = true;
+            }
+        },
+
+        [&](const MotionEvent& event) {
+            if (dragging && (event.modifiers & INK_BUTTON1_MASK)) {
+                if (!checkDragMoved(event.pos)) {
+                    return;
+                }
+
+                const auto motion_dt = _desktop->w2d(event.pos);
+
+                if (Rubberband::get(_desktop)->isStarted()) {
+                    Rubberband::get(_desktop)->move(motion_dt);
+                    defaultMessageContext()->set(NORMAL_MESSAGE, _("<b>Draw around</b> handles to select them"));
+                } else {
+                    drag(motion_dt, event.time);
+                }
+
+                gobble_motion_events(INK_BUTTON1_MASK);
+
+                ret = true;
             } else {
-                drag(motion_dt, event.time);
+                if (!_grdrag->mouseOver() && !selection->isEmpty()) {
+                    auto& m = _desktop->getNamedView()->snap_manager;
+                    m.setup(_desktop);
+
+                    const auto motion_dt = _desktop->w2d(event.pos);
+
+                    m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_OTHER_HANDLE));
+                    m.unSetup();
+                }
+
+                auto item = is_over_curve(event.pos);
+
+                if (cursor_addnode && !item) {
+                    set_cursor("gradient.svg");
+                    cursor_addnode = false;
+                } else if (!cursor_addnode && item) {
+                    set_cursor("gradient-add.svg");
+                    cursor_addnode = true;
+                }
             }
+        },
 
-            gobble_motion_events(INK_BUTTON1_MASK);
-
-            ret = true;
-        } else {
-            if (!_grdrag->mouseOver() && !selection->isEmpty()) {
-                auto &m = _desktop->getNamedView()->snap_manager;
-                m.setup(_desktop);
-
-                auto const motion_dt = _desktop->w2d(event.pos);
-
-                m.preSnap(SnapCandidatePoint(motion_dt, SNAPSOURCE_OTHER_HANDLE));
-                m.unSetup();
-            }
-
-            auto item = is_over_curve(event.pos);
-
-            if (cursor_addnode && !item) {
-                set_cursor("gradient.svg");
-                cursor_addnode = false;
-            } else if (!cursor_addnode && item) {
-                set_cursor("gradient-add.svg");
-                cursor_addnode = true;
-            }
-        }
-    },
-
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (event.button != 1) {
                 return;
             }
@@ -577,112 +566,109 @@ bool GradientTool::root_handler(CanvasEvent const &event)
             Rubberband::get(_desktop)->stop();
         },
 
-    [&] (KeyPressEvent const &event) {
-        auto keyval = get_latin_keyval(event);
+        [&](const KeyPressEvent& event) {
+            auto keyval = get_latin_keyval(event);
 
-        if (Modifiers::keyval_is_a_modifier(keyval)) {
-            Modifiers::responsive_tooltip_with_labels(
-                defaultMessageContext(), event, 2,
-                Modifiers::Type::FREEHAND_ANGLE_SNAPPING, _("Snap gradient angle"),
-                Modifiers::Type::TRANS_OFF_CENTER, _("Draw gradient around the starting point")
-            );
-        }
-
-        switch (keyval) {
-        case INK_KEY_A:
-        case INK_KEY_a:
-            if (mod_ctrl_only(event) && _grdrag->isNonEmpty()) {
-                _grdrag->selectAll();
-                ret = true;
+            if (Modifiers::keyval_is_a_modifier(keyval)) {
+                Modifiers::responsive_tooltip_with_labels(defaultMessageContext(), event, 2,
+                                                          Modifiers::Type::FREEHAND_ANGLE_SNAPPING,
+                                                          _("Snap gradient angle"), Modifiers::Type::TRANS_OFF_CENTER,
+                                                          _("Draw gradient around the starting point"));
             }
-            break;
 
-        case INK_KEY_L:
-        case INK_KEY_l:
-            if (mod_ctrl_only(event) && _grdrag->isNonEmpty() && _grdrag->hasSelection()) {
-                simplify(1e-4);
-                ret = true;
+            switch (keyval) {
+                case INK_KEY_A:
+                case INK_KEY_a:
+                    if (mod_ctrl_only(event) && _grdrag->isNonEmpty()) {
+                        _grdrag->selectAll();
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_L:
+                case INK_KEY_l:
+                    if (mod_ctrl_only(event) && _grdrag->isNonEmpty() && _grdrag->hasSelection()) {
+                        simplify(1e-4);
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_Escape:
+                    if (!_grdrag->selected.empty()) {
+                        _grdrag->deselectAll();
+                    } else {
+                        SelectionHelper::selectNone(_desktop);
+                    }
+                    ret = true;
+                    // TODO: make dragging escapable by Esc
+                    break;
+
+                case INK_KEY_r:
+                case INK_KEY_R:
+                    if (mod_shift_only(event)) {
+                        sp_gradient_reverse_selected_gradients(_desktop);
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_Insert:
+                case INK_KEY_KP_Insert:
+                    // with any modifiers:
+                    add_stops_between_selected_stops();
+                    ret = true;
+                    break;
+
+                case INK_KEY_i:
+                case INK_KEY_I:
+                    if (mod_shift_only(event)) {
+                        // Shift+I - insert stops (alternate keybinding for keyboards
+                        //           that don't have the Insert key)
+                        add_stops_between_selected_stops();
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_Delete:
+                case INK_KEY_KP_Delete:
+                case INK_KEY_BackSpace:
+                    ret = deleteSelectedDrag(mod_ctrl_only(event));
+                    break;
+
+                case INK_KEY_Tab:
+                    if (hasGradientDrag()) {
+                        select_next();
+                        ret = true;
+                    }
+                    break;
+
+                case INK_KEY_ISO_Left_Tab:
+                    if (hasGradientDrag()) {
+                        select_prev();
+                        ret = true;
+                    }
+                    break;
+
+                default:
+                    ret = _grdrag->key_press_handler(event);
+                    break;
             }
-            break;
+        },
 
-        case INK_KEY_Escape:
-            if (!_grdrag->selected.empty()) {
-                _grdrag->deselectAll();
-            } else {
-                SelectionHelper::selectNone(_desktop);
+        [&](const KeyReleaseEvent& event) {
+            auto keyval = get_latin_keyval(event);
+
+            if (Modifiers::keyval_is_a_modifier(keyval)) {
+                defaultMessageContext()->clear();
             }
-            ret = true;
-            //TODO: make dragging escapable by Esc
-            break;
+        },
 
-        case INK_KEY_r:
-        case INK_KEY_R:
-            if (mod_shift_only(event)) {
-                sp_gradient_reverse_selected_gradients(_desktop);
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_Insert:
-        case INK_KEY_KP_Insert:
-            // with any modifiers:
-            add_stops_between_selected_stops();
-            ret = true;
-            break;
-
-        case INK_KEY_i:
-        case INK_KEY_I:
-            if (mod_shift_only(event)) {
-                // Shift+I - insert stops (alternate keybinding for keyboards
-                //           that don't have the Insert key)
-                add_stops_between_selected_stops();
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_Delete:
-        case INK_KEY_KP_Delete:
-        case INK_KEY_BackSpace:
-            ret = deleteSelectedDrag(mod_ctrl_only(event));
-            break;
-
-        case INK_KEY_Tab:
-            if (hasGradientDrag()) {
-                select_next();
-                ret = true;
-            }
-            break;
-
-        case INK_KEY_ISO_Left_Tab:
-            if (hasGradientDrag()) {
-                select_prev();
-                ret = true;
-            }
-            break;
-
-        default:
-            ret = _grdrag->key_press_handler(event);
-            break;
-        }
-    },
-
-    [&] (KeyReleaseEvent const &event) {
-        auto keyval = get_latin_keyval (event);
-
-        if (Modifiers::keyval_is_a_modifier(keyval)) {
-            defaultMessageContext()->clear();
-        }
-    },
-
-    [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
 // Creates a new linear or radial gradient.
-void GradientTool::drag(Geom::Point const &pt, uint32_t etime)
-{
+void GradientTool::drag(const Geom::Point& pt, uint32_t etime) {
     auto selection = _desktop->getSelection();
     auto document = _desktop->getDocument();
 
@@ -691,7 +677,7 @@ void GradientTool::drag(Geom::Point const &pt, uint32_t etime)
         int type = prefs->getInt("/tools/gradient/newgradient", 1);
         auto fill_or_stroke = prefs->getInt("/tools/gradient/newfillorstroke", 1) != 0 ? FOR_FILL : FOR_STROKE;
 
-        SPGradient *vector;
+        SPGradient* vector;
         if (item_to_select) {
             // pick color from the object where drag started
             vector = sp_gradient_vector_for_object(document, _desktop, item_to_select, fill_or_stroke);
@@ -709,18 +695,17 @@ void GradientTool::drag(Geom::Point const &pt, uint32_t etime)
         sp_repr_css_set_property(css, "fill-opacity", "1.0");
 
         for (auto item : selection->items()) {
-
-            //FIXME: see above
+            // FIXME: see above
             sp_repr_css_change_recursive(item->getRepr(), css, "style");
 
             sp_item_set_gradient(item, vector, static_cast<SPGradientType>(type), fill_or_stroke);
 
             if (type == SP_GRADIENT_TYPE_LINEAR) {
                 sp_item_gradient_set_coords(item, POINT_LG_BEGIN, 0, origin, fill_or_stroke, true, false);
-                sp_item_gradient_set_coords (item, POINT_LG_END, 0, pt, fill_or_stroke, true, false);
+                sp_item_gradient_set_coords(item, POINT_LG_END, 0, pt, fill_or_stroke, true, false);
             } else if (type == SP_GRADIENT_TYPE_RADIAL) {
                 sp_item_gradient_set_coords(item, POINT_RG_CENTER, 0, origin, fill_or_stroke, true, false);
-                sp_item_gradient_set_coords (item, POINT_RG_R1, 0, pt, fill_or_stroke, true, false);
+                sp_item_gradient_set_coords(item, POINT_RG_R1, 0, pt, fill_or_stroke, true, false);
             }
             item->requestModified(SP_OBJECT_MODIFIED_FLAG);
         }
@@ -734,22 +719,22 @@ void GradientTool::drag(Geom::Point const &pt, uint32_t etime)
             _grdrag->local_change = true;
             // give the grab out-of-bounds values of xp/yp because we're already dragging
             // and therefore are already out of tolerance
-            _grdrag->grabKnot (selection->items().front(),
-                                   type == SP_GRADIENT_TYPE_LINEAR? POINT_LG_END : POINT_RG_R1,
-                                   -1, // ignore number (though it is always 1)
-                                   fill_or_stroke, 99999, 99999, etime);
+            _grdrag->grabKnot(selection->items().front(), type == SP_GRADIENT_TYPE_LINEAR ? POINT_LG_END : POINT_RG_R1,
+                              -1, // ignore number (though it is always 1)
+                              fill_or_stroke, 99999, 99999, etime);
         }
         // We did an undoable action, but SPDocumentUndo::done will be called by the knot when released
 
         // status text; we do not track coords because this branch is run once, not all the time
         // during drag
-        int const n_objects = std::ranges::distance(selection->items());
+        const int n_objects = std::ranges::distance(selection->items());
         message_context->setF(NORMAL_MESSAGE,
                               ngettext("<b>Gradient</b> for %d object; with <b>%s</b> to snap angle",
                                        "<b>Gradient</b> for %d objects; with <b>%s</b> to snap angle", n_objects),
                               n_objects, mod_freehand_angle_snapping->get_label().c_str());
     } else {
-        _desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>objects</b> on which to create gradient."));
+        _desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                        _("Select <b>objects</b> on which to create gradient."));
     }
 }
 

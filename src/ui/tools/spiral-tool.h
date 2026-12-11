@@ -16,23 +16,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "ui/tools/tool-base.h"
 #include "object/weakptr.h"
+#include "ui/tools/tool-base.h"
 
 class SPSpiral;
 
-namespace Inkscape { class Selection; }
+namespace Inkscape {
+class Selection;
+}
 
 namespace Inkscape::UI::Tools {
 
-class SpiralTool : public ToolBase
-{
+class SpiralTool : public ToolBase {
 public:
-    SpiralTool(SPDesktop *desktop);
+    SpiralTool(SPDesktop* desktop);
     ~SpiralTool() override;
 
-    void set(Preferences::Entry const &val) override;
-    bool root_handler(CanvasEvent const &event) override;
+    void set(const Preferences::Entry& val) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     SPWeakPtr<SPSpiral> spiral;
@@ -43,13 +44,13 @@ private:
 
     sigc::connection sel_changed_connection;
 
-    Modifiers::Modifier *mod_freehand_angle_snapping;
-    Modifiers::Modifier *mod_select_add_to;
+    Modifiers::Modifier* mod_freehand_angle_snapping;
+    Modifiers::Modifier* mod_select_add_to;
 
-    void drag(Geom::Point const &p, unsigned state);
+    void drag(const Geom::Point& p, unsigned state);
     void finishItem();
     void cancel();
-    void selection_changed(Selection *selection);
+    void selection_changed(Selection* selection);
 };
 
 } // namespace Inkscape::UI::Tools

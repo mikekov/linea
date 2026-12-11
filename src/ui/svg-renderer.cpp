@@ -14,8 +14,8 @@
 
 #include <giomm/file.h>
 
-#include "document.h"
 #include "display/cairo-utils.h"
+#include "document.h"
 #include "helper/pixbuf-ops.h"
 #include "io/file.h"
 #include "ui/util.h"
@@ -24,24 +24,22 @@
 namespace Inkscape {
 
 template <typename T>
-static auto ensure_nonnull(T &&t, char const *message)
-{
+static auto ensure_nonnull(T&& t, const char* message) {
     if (!t) {
         throw std::runtime_error{message};
     }
     return std::forward<T>(t);
 }
 
-svg_renderer::svg_renderer(SPDocument &document)
+svg_renderer::svg_renderer(SPDocument& document)
     : _document{document}
-    , _root{*ensure_nonnull(_document.getRoot(), "Cannot find root element in svg document")}
-{}
+    , _root{*ensure_nonnull(_document.getRoot(), "Cannot find root element in svg document")} {}
 
-svg_renderer::svg_renderer(char const *path)
-    : _optional_storage{ensure_nonnull(ink_file_open(Gio::File::create_for_path(path)).first, "Cannot load svg document")}
+svg_renderer::svg_renderer(const char* path)
+    : _optional_storage{
+          ensure_nonnull(ink_file_open(Gio::File::create_for_path(path)).first, "Cannot load svg document")}
     , _document{*_optional_storage}
-    , _root{*ensure_nonnull(_document.getRoot(), "Cannot find root element in svg document")}
-{}
+    , _root{*ensure_nonnull(_document.getRoot(), "Cannot find root element in svg document")} {}
 
 svg_renderer::~svg_renderer() = default;
 

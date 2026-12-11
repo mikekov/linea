@@ -16,14 +16,15 @@
  *
  */
 
+#include "ui/cache/svg_preview_cache.h"
+
 #include "display/cairo-utils.h"
 #include "display/drawing-context.h"
 #include "display/drawing.h"
-#include "ui/cache/svg_preview_cache.h"
 
-cairo_surface_t* render_surface(Inkscape::Drawing &drawing, double scale_factor, Geom::Rect const &dbox,
-    Geom::IntPoint pixsize, double device_scale, const guint32* checkerboard_color, bool no_clip)
-{
+cairo_surface_t* render_surface(Inkscape::Drawing& drawing, double scale_factor, const Geom::Rect& dbox,
+                                Geom::IntPoint pixsize, double device_scale, const guint32* checkerboard_color,
+                                bool no_clip) {
     scale_factor *= device_scale;
     pixsize.x() *= device_scale;
     pixsize.y() *= device_scale;
@@ -50,13 +51,13 @@ cairo_surface_t* render_surface(Inkscape::Drawing &drawing, double scale_factor,
     int height = ibox.height();
     int dx = pixsize.x();
     int dy = pixsize.y();
-    dx = (dx - width)/2; // watch out for size, since 'unsigned'-'signed' can cause problems if the result is negative
-    dy = (dy - height)/2;
+    dx = (dx - width) / 2; // watch out for size, since 'unsigned'-'signed' can cause problems if the result is negative
+    dy = (dy - height) / 2;
 
     Geom::IntRect area = Geom::IntRect::from_xywh(ibox.min() - Geom::IntPoint(dx, dy), pixsize);
 
     /* Render */
-    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pixsize.x(), pixsize.y());
+    cairo_surface_t* s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pixsize.x(), pixsize.y());
     Inkscape::DrawingContext dc(s, area.min());
 
     if (checkerboard_color) {
@@ -76,7 +77,7 @@ cairo_surface_t* render_surface(Inkscape::Drawing &drawing, double scale_factor,
     return s;
 }
 
-QImage render_image(Inkscape::Drawing &drawing, double scale_factor, Geom::Rect const &dbox, unsigned psize) {
+QImage render_image(Inkscape::Drawing& drawing, double scale_factor, const Geom::Rect& dbox, unsigned psize) {
     auto s = render_surface(drawing, scale_factor, dbox, Geom::IntPoint(psize, psize), 1, nullptr, true);
     auto image = image_from_cairo_surface(s);
     cairo_surface_destroy(s);
@@ -87,16 +88,15 @@ namespace Inkscape {
 namespace UI {
 namespace Cache {
 
-SvgPreview::SvgPreview()
-= default;
+SvgPreview::SvgPreview() = default;
 
 SvgPreview::~SvgPreview() = default;
 
-Glib::ustring SvgPreview::cache_key(gchar const *uri, gchar const *name, unsigned psize) const {
+Glib::ustring SvgPreview::cache_key(const gchar* uri, const gchar* name, unsigned psize) const {
     Glib::ustring key;
-    key += (uri!=nullptr)  ? uri  : "";
+    key += (uri != nullptr) ? uri : "";
     key += ":";
-    key += (name!=nullptr) ? name : "unknown";
+    key += (name != nullptr) ? name : "unknown";
     key += ":";
     key += psize;
     return key;
@@ -111,7 +111,7 @@ void SvgPreview::set_preview_in_cache(const Glib::ustring& key, QImage px) {
     _pixmap_cache[key] = std::move(px);
 }
 
-QImage SvgPreview::get_preview(const gchar* uri, const gchar* id, Inkscape::DrawingItem */*root*/,
+QImage SvgPreview::get_preview(const gchar* uri, const gchar* id, Inkscape::DrawingItem* /*root*/,
                                double /*scale_factor*/, unsigned int psize) {
     return get_preview_from_cache(cache_key(uri, id, psize));
 }
@@ -120,7 +120,6 @@ void SvgPreview::remove_preview_from_cache(const Glib::ustring& key) {
     _pixmap_cache.erase(key);
 }
 
-
-}
-}
-}
+} // namespace Cache
+} // namespace UI
+} // namespace Inkscape

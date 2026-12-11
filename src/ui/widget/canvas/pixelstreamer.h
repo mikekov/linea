@@ -8,22 +8,20 @@
 #ifndef INKSCAPE_UI_WIDGET_CANVAS_PIXELSTREAMER_H
 #define INKSCAPE_UI_WIDGET_CANVAS_PIXELSTREAMER_H
 
-#include <2geom/int-point.h>
 #include <cairomm/surface.h>
+#include <2geom/int-point.h>
 
 namespace Inkscape {
 namespace UI {
 namespace Widget {
 
 // A class for turning Cairo image surfaces into OpenGL textures.
-class PixelStreamer
-{
+class PixelStreamer {
 public:
     virtual ~PixelStreamer() = default;
 
     // Method for streaming pixels to the GPU.
-    enum class Method
-    {
+    enum class Method {
         Auto,         // Use the best option available at runtime.
         Persistent,   // Persistent buffer mapping. (Best, requires OpenGL 4.4.)
         Asynchronous, // Ordinary buffer mapping. (Almost as good, requires OpenGL 3.0.)
@@ -43,7 +41,7 @@ public:
      * The surface must be returned to the PixelStreamer by calling finish(), in order to deallocate
      * GL resourecs.
      */
-    virtual Cairo::RefPtr<Cairo::ImageSurface> request(Geom::IntPoint const &dimensions, bool nogl = false) = 0;
+    virtual Cairo::RefPtr<Cairo::ImageSurface> request(const Geom::IntPoint& dimensions, bool nogl = false) = 0;
 
     /**
      * Give back a drawing surface produced by request(), uploading the contents to the currently bound texture.

@@ -17,8 +17,8 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
-#include <giomm.h>
 #include <vector>
+#include <giomm.h>
 
 #include "actions/action-registry.h"
 #include "actions/actions-tools.h"
@@ -27,30 +27,30 @@
 #include "color-palette-widget.h"
 #include "colors/color.h"
 #include "desktop-style.h"
-#include "ui/clipboard.h"
 #include "desktop.h"
 #include "dialog/xml-settings-dialog.h"
 #include "document-undo.h"
 #include "document.h"
 #include "feature-support.h"
-#include "layer-manager.h"
-#include "props/selection-state-model.h"
 #include "interpreter.h"
+#include "layer-manager.h"
 #include "linea-application.h"
 #include "object-tree-view.h"
 #include "object/sp-namedview.h"
 #include "preferences.h"
+#include "props/selection-state-model.h"
 #include "qt/ui/console/console-completer.h"
 #include "qt/ui/console/console-panel.h"
 #include "qt/ui/console/console-widget.h"
 #include "qt/ui/document-properties-panel.h"
-#include "qt/ui/welcome-page.h"
 #include "qt/ui/tab-strip.h"
+#include "qt/ui/welcome-page.h"
 #include "selection.h"
 #include "style-helpers.h"
 #include "style-internal.h"
-#include "ui/dialog/global-palettes.h"
+#include "ui/clipboard.h"
 #include "ui/desktop/update-paint-indicator.h"
+#include "ui/dialog/global-palettes.h"
 #include "ui/drag-and-drop.h"
 #include "ui/util.h"
 #include "ui/widget/canvas.h"
@@ -213,7 +213,8 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     // Create left and right panels
     _leftPanel = new LeftPanel(_canvasContainer);
     _leftPanel->setMaximumWidth(LEFT_PANEL_WIDTH);
-    _overlayLayout->setPanelPosition(_leftPanel, OverlayLayout::Position::Left, QSize(250, 400), true, {PANEL_MARGIN, 0, PANEL_MARGIN, PANEL_MARGIN});
+    _overlayLayout->setPanelPosition(_leftPanel, OverlayLayout::Position::Left, QSize(250, 400), true,
+                                     {PANEL_MARGIN, 0, PANEL_MARGIN, PANEL_MARGIN});
 
     _rightPanel = new RightPanel(_canvasContainer);
     _rightPanel->setMaximumWidth(RIGHT_PANEL_WIDTH);
@@ -221,10 +222,8 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
                                      {0, PANEL_MARGIN, PANEL_MARGIN, PANEL_MARGIN});
 
     // Connect resize signals to update layout
-    connect(_leftPanel, &CollapsiblePanel::resized, this,
-            [this](QSize) { _overlayLayout->updatePanelGeometry(); });
-    connect(_rightPanel, &CollapsiblePanel::resized, this,
-            [this](QSize) { _overlayLayout->updatePanelGeometry(); });
+    connect(_leftPanel, &CollapsiblePanel::resized, this, [this](QSize) { _overlayLayout->updatePanelGeometry(); });
+    connect(_rightPanel, &CollapsiblePanel::resized, this, [this](QSize) { _overlayLayout->updatePanelGeometry(); });
     connect(_colorPalettePanel, &ColorPalettePanel::resized, this,
             [this](QSize) { _overlayLayout->updatePanelGeometry(); });
 
@@ -242,18 +241,16 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     _consolePanel->setMinColumns(24);
     _consolePanel->console()->showPrompt("> ");
     auto prefs = Inkscape::Preferences::get();
-    QSize const consoleSize(prefs->getInt("/options/console/width", 600),
-                            prefs->getInt("/options/console/height", 60));
+    const QSize consoleSize(prefs->getInt("/options/console/width", 600), prefs->getInt("/options/console/height", 60));
     _consolePanel->setPreferredSize(consoleSize);
     _overlayLayout->setPanelPosition(_consolePanel, OverlayLayout::Position::Bottom, consoleSize, true,
                                      {PANEL_MARGIN, PANEL_MARGIN, 0, PANEL_MARGIN});
     _overlayLayout->setPanelMode(_consolePanel, OverlayLayout::Mode::Floating);
-    connect(_consolePanel, &ConsolePanel::resized, this,
-            [this, prefs](QSize size) {
-                _overlayLayout->setPanelSize(_consolePanel, size);
-                prefs->setInt("/options/console/width", size.width());
-                prefs->setInt("/options/console/height", size.height());
-            });
+    connect(_consolePanel, &ConsolePanel::resized, this, [this, prefs](QSize size) {
+        _overlayLayout->setPanelSize(_consolePanel, size);
+        prefs->setInt("/options/console/width", size.width());
+        prefs->setInt("/options/console/height", size.height());
+    });
     connect(_consolePanel, &ConsolePanel::closeRequested, _consolePanel, &QWidget::hide);
 
     // command interpreter backing the console; resolves the active
@@ -273,11 +270,13 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
 
     // Create toolbar and place in center overlay
     _toolbar = new MainToolbar(_canvasContainer);
-    _overlayLayout->setPanelPosition(_toolbar, OverlayLayout::Position::Center, QSize(0, 0), false, {0, 0, PANEL_MARGIN, 0});
+    _overlayLayout->setPanelPosition(_toolbar, OverlayLayout::Position::Center, QSize(0, 0), false,
+                                     {0, 0, PANEL_MARGIN, 0});
 
     _notificationBar = new NotificationBar(_canvasContainer);
     _notificationBar->setFixedSize(400, 40);
-    _overlayLayout->setPanelPosition(_notificationBar, OverlayLayout::Position::Center, QSize(400, 40), false, {0, 0, PANEL_MARGIN + 70, 0});
+    _overlayLayout->setPanelPosition(_notificationBar, OverlayLayout::Position::Center, QSize(400, 40), false,
+                                     {0, 0, PANEL_MARGIN + 70, 0});
     _overlayLayout->setPanelMode(_notificationBar, OverlayLayout::Mode::Floating);
     // do not constrain notification panel - let it overlap other panels
     _overlayLayout->setPanelOverlap(_notificationBar, true);
@@ -290,9 +289,9 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
 
     auto& registry = ActionRegistry::get();
 
-    //TODO: remove actions from here
-    window()->addAction(
-        registry.createAction(ActionMeta{"open-settings", "Open Settings", "Open the settings dialog", "settings"}, [this] {
+    // TODO: remove actions from here
+    window()->addAction(registry.createAction(
+        ActionMeta{"open-settings", "Open Settings", "Open the settings dialog", "settings"}, [this] {
             auto dialog = std::make_unique<Linea::UI::XmlSettingsDialog>(this);
             dialog->load(QDir::homePath() + "/.config/linea/preferences.xml");
             dialog->exec();
@@ -314,9 +313,10 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     });
 
     // Object tree → pages tool / restore tool
-    connect(_leftPanel, &LeftPanel::objectsSelected, this, [this](std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers) {
-        if (!objects.empty()) _restorePreviousTool();
-    });
+    connect(_leftPanel, &LeftPanel::objectsSelected, this,
+            [this](std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers) {
+                if (!objects.empty()) _restorePreviousTool();
+            });
     connect(_leftPanel, &LeftPanel::virtualNodeSelected, this, [this](int typeInt) {
         auto type = static_cast<VirtualNodeType>(typeInt);
         if (type == VirtualNodeType::Pages) {
@@ -331,8 +331,7 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
 
     // Sync dialog-toggle-xml (and any other stateful action) when the panel
     // switch is clicked directly.
-    connect(_leftPanel, &LeftPanel::panelSwitchChanged, this,
-            [] { ActionRegistry::get().syncAllActions(); });
+    connect(_leftPanel, &LeftPanel::panelSwitchChanged, this, [] { ActionRegistry::get().syncAllActions(); });
 
     setAcceptDrops(true);
 
@@ -385,10 +384,9 @@ void SPDesktopWidget::refreshDocumentTitle(SPDesktop* desktop) {
 void SPDesktopWidget::connectDocumentTitleSignals(SPDesktop* desktop, SPDocument* doc) {
     if (!desktop || !doc) return;
 
-    _docModifiedConns[desktop] =
-        doc->connectSavedOrModified([this, desktop] { refreshDocumentTitle(desktop); });
+    _docModifiedConns[desktop] = doc->connectSavedOrModified([this, desktop] { refreshDocumentTitle(desktop); });
     _docFilenameConns[desktop] =
-        doc->connectFilenameSet([this, desktop](char const*) { refreshDocumentTitle(desktop); });
+        doc->connectFilenameSet([this, desktop](const char*) { refreshDocumentTitle(desktop); });
 }
 
 void SPDesktopWidget::refreshTabTitle(SPDesktop* desktop) {
@@ -549,8 +547,7 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     // Swap the visible canvas page to the one belonging to this desktop
     if (auto it = _canvasForDesktop.find(desktop); it != _canvasForDesktop.end()) {
         _canvasFrame->setCurrentCanvas(desktop, it->second);
-    }
-    else {
+    } else {
         // warning
         g_warning("SPDesktopWidget: Desktop not found in canvas map!");
         _clearPanels();
@@ -569,8 +566,7 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     _leftPanel->setDesktop(desktop);
     _rightPanel->setDesktop(desktop);
 
-    _swatchesChanged = desktop->getDocument()->connectStyleSheetChanged(
-        [this] { _refreshDocumentSwatches(); });
+    _swatchesChanged = desktop->getDocument()->connectStyleSheetChanged([this] { _refreshDocumentSwatches(); });
     _refreshDocumentSwatches();
 
     _selectionChanged = desktop->getSelection()->connectChanged([this](Inkscape::Selection* sel) {
@@ -586,9 +582,8 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
         refreshPaintIndicator(_toolbar->paintIndicator(), _colorPalette, _desktop, args.presentation);
     });
 
-    _desktopStyleChanged = desktop->connectDesktopStyleChanged([this](auto css) {
-        updatePaintIndicator(_toolbar->paintIndicator(), _desktop);
-    });
+    _desktopStyleChanged = desktop->connectDesktopStyleChanged(
+        [this](auto css) { updatePaintIndicator(_toolbar->paintIndicator(), _desktop); });
 
     _desktopToolChanged = desktop->connectEventContextChanged([this](auto desk, auto tool) {
         // When the tool changes from outside the action system (e.g. double-click
@@ -677,7 +672,8 @@ void SPDesktopWidget::switchDesktop(SPDesktop* desktop) {
     // with the new desktop's canvas state.
     if (_window) {
         if (auto action = std::dynamic_pointer_cast<Gio::SimpleAction>(_window->lookup_action("canvas-color-mode"))) {
-            action->set_state(Glib::Variant<bool>::create(_desktop->getCanvas()->get_color_mode() == Inkscape::ColorMode::GRAYSCALE));
+            action->set_state(
+                Glib::Variant<bool>::create(_desktop->getCanvas()->get_color_mode() == Inkscape::ColorMode::GRAYSCALE));
         }
         if (auto action = std::dynamic_pointer_cast<Gio::SimpleAction>(_window->lookup_action("canvas-split-mode"))) {
             action->set_state(Glib::Variant<int>::create((int)_desktop->getCanvas()->get_split_mode()));
@@ -709,8 +705,7 @@ void SPDesktopWidget::switchDesktop(SPDesktop* desktop) {
         if (desktop == _desktop) _clearPanels();
     });
 
-    //TODO: refresh all panels, they are stale
-
+    // TODO: refresh all panels, they are stale
 }
 
 void SPDesktopWidget::advanceTab(int by) {
@@ -774,11 +769,8 @@ void SPDesktopWidget::showInfo(const QString& operation, const QString& msg) {
 
 void SPDesktopWidget::showError(const QString& operation, const QString& filename, const QString& msg) {
     _notificationBar->setSeverity("error");
-    auto title = filename.isEmpty()
-        ? tr("<b>%1</b>").arg(operation.toHtmlEscaped())
-        : tr("<b>%1 “%2”</b>")
-              .arg(operation.toHtmlEscaped())
-              .arg(filename.toHtmlEscaped());
+    auto title = filename.isEmpty() ? tr("<b>%1</b>").arg(operation.toHtmlEscaped())
+                                    : tr("<b>%1 “%2”</b>").arg(operation.toHtmlEscaped()).arg(filename.toHtmlEscaped());
     _notificationBar->setText(title, msg);
     _notificationBar->setIcon(QIcon(":/icons/warning-white"));
     _notificationBar->showBar();
@@ -920,7 +912,7 @@ void SPDesktopWidget::_refreshDocumentSwatches() {
     std::vector<Linea::Swatch> swatches;
     if (doc) {
         swatches.reserve(doc->swatches().size());
-        for (auto const& swatch : doc->swatches()) {
+        for (const auto& swatch : doc->swatches()) {
             swatches.push_back(swatch);
         }
     }
@@ -987,7 +979,8 @@ void SPDesktopWidget::restoreSettings() {
     bool dockedDialogs = _settings->value("dockedDialogs", false).toBool();
     bool rulersVisible = _settings->value("rulersVisible", true).toBool();
     QString paletteId = _settings->value("colorPaletteId").toString();
-    int tileSizeIndex = _settings->value("colorPaletteTileSize", static_cast<int>(ColorPaletteOptions::TileSize::Medium)).toInt();
+    int tileSizeIndex =
+        _settings->value("colorPaletteTileSize", static_cast<int>(ColorPaletteOptions::TileSize::Medium)).toInt();
     _settings->endGroup();
 
     _colorPalettePanel->resize(colorPaletteWidth, _colorPalettePanel->height());
@@ -1046,8 +1039,7 @@ void SPDesktopWidget::toggleConsolePanel() {
 
     if (_consolePanel->isVisible()) {
         _consolePanel->hide();
-    }
-    else {
+    } else {
         _consolePanel->show();
         _consolePanel->raise();
         _consolePanel->console()->setFocus();
@@ -1059,8 +1051,7 @@ bool SPDesktopWidget::isConsolePanelVisible() const {
 }
 
 void SPDesktopWidget::dragEnterEvent(QDragEnterEvent* event) {
-    if (event->mimeData()->hasUrls() ||
-        event->mimeData()->hasFormat("application/x-inkscape-symbol")) {
+    if (event->mimeData()->hasUrls() || event->mimeData()->hasFormat("application/x-inkscape-symbol")) {
         event->acceptProposedAction();
     } else {
         QWidget::dragEnterEvent(event);
@@ -1068,8 +1059,8 @@ void SPDesktopWidget::dragEnterEvent(QDragEnterEvent* event) {
 }
 
 void SPDesktopWidget::dropEvent(QDropEvent* event) {
-    auto const mime = event->mimeData();
-    auto const is_symbol = mime->hasFormat("application/x-inkscape-symbol");
+    const auto mime = event->mimeData();
+    const auto is_symbol = mime->hasFormat("application/x-inkscape-symbol");
     if (!mime->hasUrls() && !is_symbol) {
         QWidget::dropEvent(event);
         return;
@@ -1103,7 +1094,7 @@ void SPDesktopWidget::dropEvent(QDropEvent* event) {
     const Geom::Point dt_pos = _desktop->w2d(world_pos);
 
     if (is_symbol) {
-        auto const payload = mime->data("application/x-inkscape-symbol");
+        const auto payload = mime->data("application/x-inkscape-symbol");
         QDataStream stream(payload);
         QString symbol_id;
         QString symbol_key;

@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <2geom/parallelogram.h>
 #include "cairographics.h"
-#include "stores.h"
-#include "prefs.h"
-#include "util.h"
+
+#include <2geom/parallelogram.h>
+
 #include "framecheck.h"
+#include "prefs.h"
+#include "stores.h"
+#include "util.h"
 
 namespace Inkscape::UI::Widget {
 
-CairoGraphics::CairoGraphics(Prefs const &prefs, Stores const &stores, PageInfo const &pi)
+CairoGraphics::CairoGraphics(const Prefs& prefs, const Stores& stores, const PageInfo& pi)
     : prefs(prefs)
     , stores(stores)
     , pi(pi) {}
 
-std::unique_ptr<Graphics> Graphics::create_cairo(Prefs const &prefs, Stores const &stores, PageInfo const &pi)
-{
+std::unique_ptr<Graphics> Graphics::create_cairo(const Prefs& prefs, const Stores& stores, const PageInfo& pi) {
     return std::make_unique<CairoGraphics>(prefs, stores, pi);
 }
 
-void CairoGraphics::set_outlines_enabled(bool enabled)
-{
+void CairoGraphics::set_outlines_enabled(bool enabled) {
     outlines_enabled = enabled;
     if (!enabled) {
         store.outline_surface.reset();
@@ -28,8 +28,7 @@ void CairoGraphics::set_outlines_enabled(bool enabled)
     }
 }
 
-void CairoGraphics::recreate_store(Geom::IntPoint const &dims)
-{
+void CairoGraphics::recreate_store(const Geom::IntPoint& dims) {
     auto surface_size = dims * scale_factor;
 
     auto make_surface = [&, this] {
@@ -67,8 +66,7 @@ void CairoGraphics::recreate_store(Geom::IntPoint const &dims)
     }
 }
 
-void CairoGraphics::shift_store(Fragment const &dest)
-{
+void CairoGraphics::shift_store(const Fragment& dest) {
     auto surface_size = dest.rect.dimensions() * scale_factor;
 
     // Determine the geometry of the shift.
@@ -105,7 +103,8 @@ void CairoGraphics::shift_store(Fragment const &dest)
     }
 
     // Copy re-usuable contents of old store into new store, shifted.
-    cr->rectangle(reuse_rect->left() - dest.rect.left(), reuse_rect->top() - dest.rect.top(), reuse_rect->width(), reuse_rect->height());
+    cr->rectangle(reuse_rect->left() - dest.rect.left(), reuse_rect->top() - dest.rect.top(), reuse_rect->width(),
+                  reuse_rect->height());
     cr->clip();
     cr->set_source(store.surface, -shift.x(), -shift.y());
     cr->set_operator(Cairo::Context::Operator::SOURCE);
@@ -127,7 +126,8 @@ void CairoGraphics::shift_store(Fragment const &dest)
             cr->paint();
         }
         // Copy.
-        cr->rectangle(reuse_rect->left() - dest.rect.left(), reuse_rect->top() - dest.rect.top(), reuse_rect->width(), reuse_rect->height());
+        cr->rectangle(reuse_rect->left() - dest.rect.left(), reuse_rect->top() - dest.rect.top(), reuse_rect->width(),
+                      reuse_rect->height());
         cr->clip();
         cr->set_source(store.outline_surface, -shift.x(), -shift.y());
         cr->set_operator(Cairo::Context::Operator::SOURCE);
@@ -138,15 +138,13 @@ void CairoGraphics::shift_store(Fragment const &dest)
     }
 }
 
-void CairoGraphics::swap_stores()
-{
+void CairoGraphics::swap_stores() {
     std::swap(store, snapshot);
 }
 
-void CairoGraphics::fast_snapshot_combine()
-{
-    auto copy = [&, this] (Cairo::RefPtr<Cairo::ImageSurface> const &from,
-                           Cairo::RefPtr<Cairo::ImageSurface> const &to) {
+void CairoGraphics::fast_snapshot_combine() {
+    auto copy = [&, this](const Cairo::RefPtr<Cairo::ImageSurface>& from,
+                          const Cairo::RefPtr<Cairo::ImageSurface>& to) {
         auto cr = Cairo::Context::create(to);
         cr->set_antialias(Cairo::ANTIALIAS_NONE);
         cr->set_operator(Cairo::Context::Operator::SOURCE);
@@ -161,12 +159,11 @@ void CairoGraphics::fast_snapshot_combine()
         cr->paint();
     };
 
-                          copy(store.surface,         snapshot.surface);
+    copy(store.surface, snapshot.surface);
     if (outlines_enabled) copy(store.outline_surface, snapshot.outline_surface);
 }
 
-void CairoGraphics::snapshot_combine(Fragment const &dest)
-{
+void CairoGraphics::snapshot_combine(const Fragment& dest) {
     // Create the new fragment.
     auto content_size = dest.rect.dimensions() * scale_factor;
 
@@ -177,19 +174,20 @@ void CairoGraphics::snapshot_combine(Fragment const &dest)
     };
 
     CairoFragment fragment;
-                          fragment.surface         = make_surface();
+    fragment.surface = make_surface();
     if (outlines_enabled) fragment.outline_surface = make_surface();
 
-    auto copy = [&, this] (Cairo::RefPtr<Cairo::ImageSurface> const &store_from,
-                           Cairo::RefPtr<Cairo::ImageSurface> const &snapshot_from,
-                           Cairo::RefPtr<Cairo::ImageSurface> const &to, bool background) {
+    auto copy = [&, this](const Cairo::RefPtr<Cairo::ImageSurface>& store_from,
+                          const Cairo::RefPtr<Cairo::ImageSurface>& snapshot_from,
+                          const Cairo::RefPtr<Cairo::ImageSurface>& to, bool background) {
         auto cr = Cairo::Context::create(to);
         cr->set_antialias(Cairo::ANTIALIAS_NONE);
         cr->set_operator(Cairo::Context::Operator::SOURCE);
         if (background) paint_background(dest, pi, page, desk, cr);
         cr->translate(-dest.rect.left(), -dest.rect.top());
         cr->transform(geom_to_cairo(stores.snapshot().affine.inverse() * dest.affine));
-        cr->rectangle(stores.snapshot().rect.left(), stores.snapshot().rect.top(), stores.snapshot().rect.width(), stores.snapshot().rect.height());
+        cr->rectangle(stores.snapshot().rect.left(), stores.snapshot().rect.top(), stores.snapshot().rect.width(),
+                      stores.snapshot().rect.height());
         cr->set_source(snapshot_from, stores.snapshot().rect.left(), stores.snapshot().rect.top());
         Cairo::SurfacePattern(cr->get_source()->cobj()).set_filter(Cairo::SurfacePattern::Filter::BILINEAR);
         cr->fill();
@@ -203,22 +201,22 @@ void CairoGraphics::snapshot_combine(Fragment const &dest)
         cr->paint();
     };
 
-                          copy(store.surface,         snapshot.surface,         fragment.surface,         background_in_stores);
+    copy(store.surface, snapshot.surface, fragment.surface, background_in_stores);
     if (outlines_enabled) copy(store.outline_surface, snapshot.outline_surface, fragment.outline_surface, false);
 
     snapshot = std::move(fragment);
 }
 
-Cairo::RefPtr<Cairo::ImageSurface> CairoGraphics::request_tile_surface(Geom::IntRect const &rect, bool /*nogl*/)
-{
+Cairo::RefPtr<Cairo::ImageSurface> CairoGraphics::request_tile_surface(const Geom::IntRect& rect, bool /*nogl*/) {
     // Create temporary surface, isolated from store.
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, rect.width() *  scale_factor, rect.height() *  scale_factor);
+    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, rect.width() * scale_factor,
+                                               rect.height() * scale_factor);
     cairo_surface_set_device_scale(surface->cobj(), scale_factor, scale_factor);
     return surface;
 }
 
-void CairoGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageSurface> surface, Cairo::RefPtr<Cairo::ImageSurface> outline_surface)
-{
+void CairoGraphics::draw_tile(const Fragment& fragment, Cairo::RefPtr<Cairo::ImageSurface> surface,
+                              Cairo::RefPtr<Cairo::ImageSurface> outline_surface) {
     // Blit from the temporary surface to the store.
     auto diff = fragment.rect.min() - stores.store().rect.min();
 
@@ -237,8 +235,7 @@ void CairoGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::Ima
     }
 }
 
-void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::RefPtr<Cairo::Context> const &cr)
-{
+void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Cairo::RefPtr<Cairo::Context>& cr) {
     auto f = FrameCheck::Event();
 
     // Turn off anti-aliasing while compositing the widget for large performance gains. (We can usually
@@ -253,7 +250,7 @@ void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo
 
     // Even if in solid colour mode, draw the part of background that is not going to be rendered.
     if (background_in_stores) {
-        auto const &s = stores.mode() == Stores::Mode::Decoupled ? stores.snapshot() : stores.store();
+        const auto& s = stores.mode() == Stores::Mode::Decoupled ? stores.snapshot() : stores.store();
         if (!(Geom::Parallelogram(s.rect) * s.affine.inverse() * view.affine).contains(view.rect)) {
             if (prefs.debug_framecheck) f = FrameCheck::Event("background", 2);
             cr->save();
@@ -270,12 +267,13 @@ void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo
         }
     }
 
-    auto draw_store = [&, this] (Cairo::RefPtr<Cairo::ImageSurface> const &store, Cairo::RefPtr<Cairo::ImageSurface> const &snapshot_store) {
+    auto draw_store = [&, this](const Cairo::RefPtr<Cairo::ImageSurface>& store,
+                                const Cairo::RefPtr<Cairo::ImageSurface>& snapshot_store) {
         if (stores.mode() == Stores::Mode::Normal) {
             // Blit store to view.
             if (prefs.debug_framecheck) f = FrameCheck::Event("draw");
             cr->save();
-            auto const &r = stores.store().rect;
+            const auto& r = stores.store().rect;
             cr->translate(-view.rect.left(), -view.rect.top());
             cr->transform(geom_to_cairo(stores.store().affine.inverse() * view.affine)); // Almost always the identity.
             cr->rectangle(r.left(), r.top(), r.width(), r.height());
@@ -295,7 +293,7 @@ void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo
             region_to_path(cr, stores.store().drawn);
             cr->transform(geom_to_cairo(stores.snapshot().affine.inverse() * stores.store().affine));
             cr->clip();
-            auto const &r = stores.snapshot().rect;
+            const auto& r = stores.snapshot().rect;
             cr->rectangle(r.left(), r.top(), r.width(), r.height());
             cr->clip();
             cr->set_source(snapshot_store, r.left(), r.top());
@@ -336,7 +334,6 @@ void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo
     };
 
     if (a.splitmode == Inkscape::SplitMode::SPLIT) {
-
         // Calculate the clipping rectangles for split view.
         auto [store_clip, outline_clip] = calc_splitview_cliprects(view.rect.dimensions(), a.splitfrac, a.splitdir);
 
@@ -364,7 +361,6 @@ void CairoGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo
         cr->restore();
 
     } else {
-
         // Draw the normal content over the whole view.
         cr->set_operator(background_in_stores ? Cairo::Context::Operator::SOURCE : Cairo::Context::Operator::OVER);
         draw_store(store.surface, snapshot.surface);

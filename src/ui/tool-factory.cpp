@@ -12,6 +12,7 @@
 #include "tool-factory.h"
 
 #include "ui/tools/arc-tool.h"
+#include "ui/tools/booleans-tool.h"
 #include "ui/tools/box3d-tool.h"
 #include "ui/tools/calligraphic-tool.h"
 #include "ui/tools/connector-tool.h"
@@ -21,6 +22,7 @@
 #include "ui/tools/gradient-tool.h"
 #include "ui/tools/grid-tool.h"
 #include "ui/tools/lpe-tool.h"
+#include "ui/tools/marker-tool.h"
 #include "ui/tools/measure-tool.h"
 #include "ui/tools/mesh-tool.h"
 #include "ui/tools/node-tool.h"
@@ -28,9 +30,7 @@
 #include "ui/tools/pages-tool.h"
 #include "ui/tools/pencil-tool.h"
 #include "ui/tools/rect-tool.h"
-#include "ui/tools/marker-tool.h"
 #include "ui/tools/select-tool.h"
-#include "ui/tools/booleans-tool.h"
 #include "ui/tools/spiral-tool.h"
 #include "ui/tools/spray-tool.h"
 #include "ui/tools/star-tool.h"
@@ -45,8 +45,7 @@ namespace ToolFactory {
 ToolBase* createObject(SPDesktop* desktop, const std::string& tool_name) {
     ToolBase* tool = nullptr;
 
-    if (tool_name == "Ellipse")
-        tool = new ArcTool(desktop);
+    if (tool_name == "Ellipse") tool = new ArcTool(desktop);
     // else if (tool_name == "3DBox")
     //     tool = new Box3dTool(desktop);
     else if (tool_name == "Calligraphic")
@@ -103,7 +102,7 @@ ToolBase* createObject(SPDesktop* desktop, const std::string& tool_name) {
         tool = new ObjectPickerTool(desktop);
     else {
         fprintf(stderr, "WARNING: unknown tool: '%s'\n", tool_name.c_str());
-    // throw "stop";
+        // throw "stop";
         // Backup tool prevents crashes in signals that expect a tool to exist.
         tool = new SelectTool(desktop);
     }

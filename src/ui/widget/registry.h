@@ -15,26 +15,26 @@ class SPDesktop;
 namespace Inkscape {
 namespace UI {
 namespace Widget {
-   
+
 class Registry {
 public:
     Registry();
     ~Registry();
-    
-    bool               isUpdating();
-    void               setUpdating (bool);
 
-    SPDesktop *desktop() const { return _desktop; }
-    void setDesktop(SPDesktop *desktop);
+    bool isUpdating();
+    void setUpdating(bool);
+
+    SPDesktop* desktop() const { return _desktop; }
+    void setDesktop(SPDesktop* desktop);
 
 protected:
     bool _updating;
 
-    SPDesktop *_desktop = nullptr;
+    SPDesktop* _desktop = nullptr;
 };
 
-} // namespace Dialog
-} // namespace UI
 } // namespace Widget
+} // namespace UI
+} // namespace Inkscape
 
 #endif // SEEN_INKSCAPE_UI_WIDGET_REGISTRY_H

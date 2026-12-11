@@ -13,6 +13,10 @@
 #ifndef INKSCAPE_UI_TOOL_SHAPE_RECORD_H
 #define INKSCAPE_UI_TOOL_SHAPE_RECORD_H
 
+#include <boost/operators.hpp>
+#include <glibmm/ustring.h>
+#include <2geom/affine.h>
+
 class SPItem;
 class SPObject;
 namespace Inkscape {
@@ -26,19 +30,16 @@ enum ShapeRole {
     SHAPE_ROLE_LPE_PARAM // implies edit_original set to true in ShapeRecord
 };
 
-struct ShapeRecord : public boost::totally_ordered<ShapeRecord>
-{
-    SPObject *object; // SP node for the edited shape could be a lpeoject invisible so we use a spobject
+struct ShapeRecord : public boost::totally_ordered<ShapeRecord> {
+    SPObject* object; // SP node for the edited shape could be a lpeoject invisible so we use a spobject
     ShapeRole role;
     Glib::ustring lpe_key; // name of LPE shape param being edited
 
     Geom::Affine edit_transform; // how to transform controls - used for clipping paths, masks, and markers
-    double edit_rotation; // how to transform controls - used for markers
+    double edit_rotation;        // how to transform controls - used for markers
 
-    inline bool operator==(ShapeRecord const &o) const {
-        return object == o.object && lpe_key == o.lpe_key;
-    }
-    inline bool operator<(ShapeRecord const &o) const {
+    inline bool operator == (const ShapeRecord& o) const { return object == o.object && lpe_key == o.lpe_key; }
+    inline bool operator < (const ShapeRecord& o) const {
         return object == o.object ? (lpe_key < o.lpe_key) : (object < o.object);
     }
 };

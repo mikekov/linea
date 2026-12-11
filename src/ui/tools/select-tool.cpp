@@ -16,30 +16,26 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
+#include "actions/actions-tools.h" // set_active_tool()
+#include "display/control/canvas-item-catchall.h"
+#include "display/control/canvas-item-drawing.h"
+#include "display/control/snap-indicator.h"
+#include "display/drawing-item.h"
 #include "document-undo.h"
 #include "document.h"
 #include "layer-manager.h"
+#include "object/box3d.h"
+#include "object/sp-page.h"
+#include "object/sp-root.h"
 #include "page-manager.h"
 #include "selection-chemistry.h"
 #include "selection-describer.h"
 #include "selection.h"
 #include "seltrans.h"
-
-#include "actions/actions-tools.h" // set_active_tool()
-
-#include "display/drawing-item.h"
-#include "display/control/canvas-item-catchall.h"
-#include "display/control/canvas-item-drawing.h"
-#include "display/control/snap-indicator.h"
-
-#include "object/box3d.h"
-#include "object/sp-page.h"
-#include "object/sp-root.h"
 #include "style.h"
-
 #include "ui/tools/select-tool.h"
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
@@ -49,11 +45,12 @@ using Inkscape::Modifiers::Modifier;
 
 namespace Inkscape::UI::Tools {
 
-static gint rb_escaped = 0; // if non-zero, rubberband was canceled by esc, so the next button release should not deselect
+static gint rb_escaped =
+    0; // if non-zero, rubberband was canceled by esc, so the next button release should not deselect
 static gint drag_escaped = 0; // if non-zero, drag was canceled by esc
 static bool is_cycling = false;
 
-SelectTool::SelectTool(SPDesktop *desktop)
+SelectTool::SelectTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/select", "select.svg")
     , _acc_st_grab{"tool-sel-stkey-grab"}
     , _acc_st_scale{"tool-sel-stkey-scale"}
@@ -66,8 +63,7 @@ SelectTool::SelectTool(SPDesktop *desktop)
     , mod_select_in_groups(Modifier::get(Modifiers::Type::SELECT_IN_GROUPS))
     , mod_select_remove_from(Modifier::get(Modifiers::Type::SELECT_REMOVE_FROM))
     , mod_select_remove_snap(Modifier::get(Modifiers::Type::SELECT_REMOVE_SNAP))
-    , mod_select_touch_path(Modifier::get(Modifiers::Type::SELECT_TOUCH_PATH))
-{
+    , mod_select_touch_path(Modifier::get(Modifiers::Type::SELECT_TOUCH_PATH)) {
     // cursors in select context
     _default_cursor = "select.svg";
 
@@ -75,26 +71,23 @@ SelectTool::SelectTool(SPDesktop *desktop)
         _("No objects selected. Click, %s+Click, %s+Scroll mouse on top of objects, or drag around objects to select."),
         mod_select_add_to->get_label().c_str(), mod_select_cycle->get_label().c_str());
 
-    _describer = new Inkscape::SelectionDescriber(
-                desktop->getSelection(),
-                *desktop->messageStack(),
-                _("Click selection again to toggle scale/rotation handles"),
-                no_selection_msg);
+    _describer =
+        new Inkscape::SelectionDescriber(desktop->getSelection(), *desktop->messageStack(),
+                                         _("Click selection again to toggle scale/rotation handles"), no_selection_msg);
 
     _seltrans = new Inkscape::SelTrans(desktop);
 
     sp_event_context_read(this, "show");
     sp_event_context_read(this, "transform");
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     if (prefs->getBool("/tools/select/gradientdrag")) {
         enableGrDrag();
     }
 }
 
-SelectTool::~SelectTool()
-{
+SelectTool::~SelectTool() {
     enableGrDrag(false);
 
     if (grabbed) {
@@ -128,7 +121,6 @@ void SelectTool::set(const Inkscape::Preferences::Entry& val) {
 }
 
 bool SelectTool::sp_select_context_abort() {
-
     if (dragging) {
         if (moved) { // cancel dragging an object
             _seltrans->ungrab();
@@ -143,41 +135,34 @@ bool SelectTool::sp_select_context_abort() {
                     DocumentUndo::undo(_desktop->getDocument());
                 }
 
-                sp_object_unref( item, nullptr);
+                sp_object_unref(item, nullptr);
             }
             item = nullptr;
 
-                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Move canceled."));
-                    return true;
-                }
-            } else {
-                if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
+            _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Move canceled."));
+            return true;
+        }
+    } else {
+        if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
             Inkscape::Rubberband::get(_desktop)->stop();
             rb_escaped = 1;
             defaultMessageContext()->clear();
             _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Selection canceled."));
             return true;
-            }
         }
-        _duplicate_drag_reset();
-        return false;
+    }
+    _duplicate_drag_reset();
+    return false;
 }
 
-static bool
-key_is_a_modifier (guint key) {
-    return (key == INK_KEY_Alt_L     ||
-            key == INK_KEY_Alt_R     ||
-            key == INK_KEY_Control_L ||
-            key == INK_KEY_Control_R ||
-            key == INK_KEY_Shift_L   ||
-            key == INK_KEY_Shift_R   ||
-            key == INK_KEY_Meta_L    ||  // Meta is when you press Shift+Alt (at least on my machine)
+static bool key_is_a_modifier(guint key) {
+    return (key == INK_KEY_Alt_L || key == INK_KEY_Alt_R || key == INK_KEY_Control_L || key == INK_KEY_Control_R ||
+            key == INK_KEY_Shift_L || key == INK_KEY_Shift_R ||
+            key == INK_KEY_Meta_L || // Meta is when you press Shift+Alt (at least on my machine)
             key == INK_KEY_Meta_R);
 }
 
-static void
-sp_select_context_up_one_layer(SPDesktop *desktop)
-{
+static void sp_select_context_up_one_layer(SPDesktop* desktop) {
     /* Click in empty place, go up one level -- but don't leave a layer to root.
      *
      * (Rationale: we don't usually allow users to go to the root, since that
@@ -189,14 +174,10 @@ sp_select_context_up_one_layer(SPDesktop *desktop)
      * document), we might consider further restricting the below to disallow
      * leaving a layer to go to a non-layer.
      */
-    if (SPObject *const current_layer = desktop->layerManager().currentLayer()) {
-        SPObject *const parent = current_layer->parent;
+    if (SPObject* const current_layer = desktop->layerManager().currentLayer()) {
+        SPObject* const parent = current_layer->parent;
         auto current_group = cast<SPGroup>(current_layer);
-        if ( parent
-             && ( parent->parent
-                  || !( current_group
-                        && ( SPGroup::LAYER == current_group->layerMode() ) ) ) )
-        {
+        if (parent && (parent->parent || !(current_group && (SPGroup::LAYER == current_group->layerMode())))) {
             desktop->layerManager().setCurrentLayer(parent);
             if (current_group && (SPGroup::LAYER != current_group->layerMode())) {
                 desktop->getSelection()->set(current_layer);
@@ -205,20 +186,20 @@ sp_select_context_up_one_layer(SPDesktop *desktop)
     }
 }
 
-bool SelectTool::item_handler(SPItem *local_item, CanvasEvent const &event)
-{
+bool SelectTool::item_handler(SPItem* local_item, const CanvasEvent& event) {
     // Make sure we still have valid objects to move around.
     if (item && item->document == nullptr) {
         sp_select_context_abort();
     }
 
-    auto *prefs = Inkscape::Preferences::get();
+    auto* prefs = Inkscape::Preferences::get();
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (_seltrans->is_stkey()) {
                 ret = true;
             } else if (event.num_press == 1 && event.button == 1) {
@@ -251,7 +232,7 @@ bool SelectTool::item_handler(SPItem *local_item, CanvasEvent const &event)
                     }
 
                     bool force_drag = mod_select_force_drag->active(button_press_state);
-                    item = sp_event_context_find_item (_desktop, event.pos, force_drag, false);
+                    item = sp_event_context_find_item(_desktop, event.pos, force_drag, false);
                     sp_object_ref(item, nullptr);
 
                     rb_escaped = drag_escaped = 0;
@@ -262,11 +243,8 @@ bool SelectTool::item_handler(SPItem *local_item, CanvasEvent const &event)
                     }
 
                     grabbed = _desktop->getCanvasDrawing();
-                    grabbed->grab(EventType::KEY_PRESS      |
-                                  EventType::KEY_RELEASE    |
-                                  EventType::BUTTON_PRESS   |
-                                  EventType::BUTTON_RELEASE |
-                                  EventType::MOTION);
+                    grabbed->grab(EventType::KEY_PRESS | EventType::KEY_RELEASE | EventType::BUTTON_PRESS |
+                                  EventType::BUTTON_RELEASE | EventType::MOTION);
 
                     ret = true;
                 }
@@ -275,18 +253,18 @@ bool SelectTool::item_handler(SPItem *local_item, CanvasEvent const &event)
                 sp_select_context_abort();
             }
         },
-        [&] (EnterEvent const &event) {
+        [&](const EnterEvent& event) {
             if (!dragging && !_alt_on && !_desktop->isWaitingCursor()) {
                 set_cursor("select-mouseover.svg");
             }
         },
-        [&] (LeaveEvent const &event) {
+        [&](const LeaveEvent& event) {
             if (!dragging && !_force_dragging && !_desktop->isWaitingCursor()) {
                 set_cursor("select.svg");
             }
         },
-        [&] (KeyPressEvent const &event) {
-            switch (get_latin_keyval (event)) {
+        [&](const KeyPressEvent& event) {
+            switch (get_latin_keyval(event)) {
                 case INK_KEY_space:
                     if (dragging && grabbed) {
                         /* stamping mode: show content mode moving */
@@ -316,40 +294,37 @@ bool SelectTool::item_handler(SPItem *local_item, CanvasEvent const &event)
                     break;
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             if (_alt_on) {
                 _default_cursor = "select-mouseover.svg";
             }
         },
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             if (_alt_on) {
                 _default_cursor = "select-mouseover.svg";
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::item_handler(item, event);
 }
 
-void SelectTool::sp_select_context_cycle_through_items(Selection *selection, ScrollEvent const &scroll_event)
-{
-    if ( cycling_items.empty() )
-        return;
+void SelectTool::sp_select_context_cycle_through_items(Selection* selection, const ScrollEvent& scroll_event) {
+    if (cycling_items.empty()) return;
 
     // Find next item and activate it
 
-    std::vector<SPItem *>::iterator next = cycling_items.end();
+    std::vector<SPItem*>::iterator next = cycling_items.end();
 
     if (scroll_event.delta.y() < 0) {
-        if (! cycling_cur_item) {
+        if (!cycling_cur_item) {
             next = cycling_items.begin();
         } else {
-            next = std::find( cycling_items.begin(), cycling_items.end(), cycling_cur_item );
-            g_assert (next != cycling_items.end());
+            next = std::find(cycling_items.begin(), cycling_items.end(), cycling_cur_item);
+            g_assert(next != cycling_items.end());
             ++next;
             if (next == cycling_items.end()) {
-                if ( cycling_wrap ) {
+                if (cycling_wrap) {
                     next = cycling_items.begin();
                 } else {
                     --next;
@@ -357,14 +332,14 @@ void SelectTool::sp_select_context_cycle_through_items(Selection *selection, Scr
             }
         }
     } else if (scroll_event.delta.y() > 0) {
-        if (! cycling_cur_item) {
+        if (!cycling_cur_item) {
             next = cycling_items.end();
             --next;
         } else {
-            next = std::find( cycling_items.begin(), cycling_items.end(), cycling_cur_item );
-            g_assert (next != cycling_items.end());
-            if (next == cycling_items.begin()){
-                if ( cycling_wrap ) {
+            next = std::find(cycling_items.begin(), cycling_items.end(), cycling_cur_item);
+            g_assert(next != cycling_items.end());
+            if (next == cycling_items.begin()) {
+                if (cycling_wrap) {
                     next = cycling_items.end();
                     --next;
                 }
@@ -372,13 +347,12 @@ void SelectTool::sp_select_context_cycle_through_items(Selection *selection, Scr
                 --next;
             }
         }
-    }
-    else {
+    } else {
         // ignore no-scroll that mouse driver can deliver
         return;
     }
 
-    Inkscape::DrawingItem *arenaitem;
+    Inkscape::DrawingItem* arenaitem;
 
     if (cycling_cur_item) {
         arenaitem = cycling_cur_item->get_arenaitem(_desktop->dkey);
@@ -402,7 +376,7 @@ void SelectTool::sp_select_context_cycle_through_items(Selection *selection, Scr
 void SelectTool::sp_select_context_reset_opacities() {
     for (auto item : cycling_items_cmp) {
         if (item) {
-            Inkscape::DrawingItem *arenaitem = item->get_arenaitem(_desktop->dkey);
+            Inkscape::DrawingItem* arenaitem = item->get_arenaitem(_desktop->dkey);
             arenaitem->setOpacityOverride({});
         } else {
             g_assert_not_reached();
@@ -413,8 +387,7 @@ void SelectTool::sp_select_context_reset_opacities() {
     cycling_cur_item = nullptr;
 }
 
-bool SelectTool::root_handler(CanvasEvent const &event)
-{
+bool SelectTool::root_handler(const CanvasEvent& event) {
     SPItem *item_at_point = nullptr, *group_at_point = nullptr, *item_in_group = nullptr;
 
     auto selection = _desktop->getSelection();
@@ -427,14 +400,15 @@ bool SelectTool::root_handler(CanvasEvent const &event)
 
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             if (_seltrans->is_stkey()) {
                 _seltrans->pause_stkey();
                 ret = true;
             } else if (event.num_press == 2 && event.button == 1) {
                 if (!selection->isEmpty()) {
-                    SPItem *clicked_item = selection->items().front();
+                    SPItem* clicked_item = selection->items().front();
 
                     if (is<SPGroup>(clicked_item) && !is<SPBox3D>(clicked_item)) { // enter group if it's not a 3D box
                         _desktop->layerManager().setCurrentLayer(clicked_item);
@@ -443,7 +417,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                         discard_delayed_snap_event();
 
                     } else { // switch tool
-                        Geom::Point const p(_desktop->w2d(event.pos));
+                        const Geom::Point p(_desktop->w2d(event.pos));
                         set_active_tool(_desktop, clicked_item, p);
                     }
                 } else {
@@ -453,7 +427,6 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 ret = true;
             }
             if (event.num_press == 1 && event.button == 1) {
-
                 saveDragOrigin(event.pos);
 
                 bool has_selection = !selection->isEmpty();
@@ -466,12 +439,12 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     rubberband->setMode(Rubberband::Mode::TOUCHPATH);
                     rubberband->setHandle(CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_SELECT);
                 } else {
-                    auto const [mode, handle] = get_default_rubberband_state();
+                    const auto [mode, handle] = get_default_rubberband_state();
                     rubberband->setMode(mode);
                     rubberband->setHandle(handle);
                 }
 
-                Geom::Point const p(_desktop->w2d(event.pos));
+                const Geom::Point p(_desktop->w2d(event.pos));
                 rubberband->start(_desktop, p);
 
                 if (grabbed) {
@@ -480,11 +453,8 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 }
 
                 grabbed = _desktop->getCanvasCatchall();
-                grabbed->grab(EventType::KEY_PRESS      |
-                              EventType::KEY_RELEASE    |
-                              EventType::BUTTON_PRESS   |
-                              EventType::BUTTON_RELEASE |
-                              EventType::MOTION);
+                grabbed->grab(EventType::KEY_PRESS | EventType::KEY_RELEASE | EventType::BUTTON_PRESS |
+                              EventType::BUTTON_RELEASE | EventType::MOTION);
 
                 // remember what modifiers were on before button press
                 button_press_state = event.modifiers;
@@ -499,7 +469,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 sp_select_context_abort();
             }
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             _live_point = event.pos;
 
             if (grabbed && mod_select_remove_snap->active(event.modifiers)) {
@@ -523,7 +493,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     return;
                 }
 
-                Geom::Point const p(_desktop->w2d(event.pos));
+                const Geom::Point p(_desktop->w2d(event.pos));
 
                 if (force_drag && !always_box && !selection->isEmpty()) {
                     // if it's not click and alt was pressed (with some selection
@@ -532,7 +502,8 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     set_cursor("select-dragging.svg");
                 }
 
-                if (!dragging && duplicate_drag && (force_drag || _duplicate_down_on_selected) && !selection->isEmpty()) {
+                if (!dragging && duplicate_drag && (force_drag || _duplicate_down_on_selected) &&
+                    !selection->isEmpty()) {
                     // allow duplicate-drag to initiate a drag even when force-drag is off
                     dragging = true;
                 }
@@ -565,12 +536,12 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                             // group-at-point is meant to be topmost item if it's a group,
                             // not topmost group of all items at point
                             if (group_at_point != item_in_group &&
-                                !(group_at_point && item_at_point &&
-                                  group_at_point->isAncestorOf(item_at_point))) {
+                                !(group_at_point && item_at_point && group_at_point->isAncestorOf(item_at_point))) {
                                 group_at_point = nullptr;
                             }
 
-                            // if neither a group nor an item (possibly in a group) at point are selected, set selection to the item at point
+                            // if neither a group nor an item (possibly in a group) at point are selected, set selection
+                            // to the item at point
                             if ((!item_in_group || !selection->includes(item_in_group)) &&
                                 (!group_at_point || !selection->includes(group_at_point)) && !force_drag) {
                                 // select what is under cursor
@@ -582,7 +553,8 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                                 if (item_at_point && !selection->includes(item_at_point)) {
                                     selection->set(item_at_point);
                                 }
-                            } // otherwise, do not change selection so that dragging selected-within-group items, as well as alt-dragging, is possible
+                            } // otherwise, do not change selection so that dragging selected-within-group items, as
+                              // well as alt-dragging, is possible
 
                             bool down_on_selected = item_at_point && selection->includes(item_at_point, true);
                             bool allow_duplicate = duplicate_drag && (_duplicate_down_on_selected || down_on_selected);
@@ -624,14 +596,23 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                         auto remove_from = mod_select_remove_from->get_label();
                         auto mode = Inkscape::Rubberband::get(_desktop)->getMode();
                         if (mode == Rubberband::Mode::TOUCHPATH) {
-                            defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
-                                _("<b>Draw over</b> objects to select them; press <b>%s</b> to deselect them; release <b>%s</b> to switch to rubberband selection"), remove_from.c_str(), touch_path.c_str());
+                            defaultMessageContext()->setF(
+                                Inkscape::NORMAL_MESSAGE,
+                                _("<b>Draw over</b> objects to select them; press <b>%s</b> to deselect them; release "
+                                  "<b>%s</b> to switch to rubberband selection"),
+                                remove_from.c_str(), touch_path.c_str());
                         } else if (mode == Rubberband::Mode::TOUCHRECT) {
-                            defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
-                                _("<b>Drag near</b> objects to select them; press <b>%s</b> to deselect them; press <b>%s</b> to switch to touch selection"), remove_from.c_str(), touch_path.c_str());
+                            defaultMessageContext()->setF(
+                                Inkscape::NORMAL_MESSAGE,
+                                _("<b>Drag near</b> objects to select them; press <b>%s</b> to deselect them; press "
+                                  "<b>%s</b> to switch to touch selection"),
+                                remove_from.c_str(), touch_path.c_str());
                         } else {
-                            defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
-                                _("<b>Drag around</b> objects to select them; press <b>%s</b> to deselect them; press <b>%s</b> to switch to touch selection"), remove_from.c_str(), touch_path.c_str());
+                            defaultMessageContext()->setF(
+                                Inkscape::NORMAL_MESSAGE,
+                                _("<b>Drag around</b> objects to select them; press <b>%s</b> to deselect them; press "
+                                  "<b>%s</b> to switch to touch selection"),
+                                remove_from.c_str(), touch_path.c_str());
                         }
 
                         gobble_motion_events(INK_BUTTON1_MASK);
@@ -639,7 +620,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 }
             }
         },
-        [&] (ButtonReleaseEvent const &event) {
+        [&](const ButtonReleaseEvent& event) {
             xyp = {};
 
             if (_seltrans->is_stkey()) {
@@ -654,7 +635,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     } else if (item && !drag_escaped) {
                         // item has not been moved -> simply a click, do selecting
                         if (!selection->isEmpty()) {
-                            if(mod_select_add_to->active(event.modifiers)) {
+                            if (mod_select_add_to->active(event.modifiers)) {
                                 // with shift, toggle selection
                                 _seltrans->resetState();
                                 selection->toggle(item);
@@ -664,7 +645,8 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                                 // without shift, increase state (i.e. toggle scale/rotation handles)
                                 if (selection->includes(item)) {
                                     _seltrans->increaseState();
-                                } else if (singleGroup && (singleGroup->layerMode() == SPGroup::LAYER) && single->isAncestorOf(item)) {
+                                } else if (singleGroup && (singleGroup->layerMode() == SPGroup::LAYER) &&
+                                           single->isAncestorOf(item)) {
                                     _seltrans->increaseState();
                                 } else {
                                     _seltrans->resetState();
@@ -691,13 +673,13 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     discard_delayed_snap_event();
 
                     if (item) {
-                        sp_object_unref( item, nullptr);
+                        sp_object_unref(item, nullptr);
                     }
 
                     item = nullptr;
                     _duplicate_drag_reset();
                 } else {
-                    Inkscape::Rubberband *r = Inkscape::Rubberband::get(_desktop);
+                    Inkscape::Rubberband* r = Inkscape::Rubberband::get(_desktop);
 
                     if (r->isStarted() && !within_tolerance) {
                         // this was a rubberband drag
@@ -705,11 +687,12 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                         std::vector<SPItem*> items;
 
                         if (r->getMode() == Rubberband::Mode::RECT) {
-                            Geom::OptRect const b = r->getRectangle();
+                            const Geom::OptRect b = r->getRectangle();
                             items = _desktop->getDocument()->getItemsInBox(_desktop->dkey, (*b) * _desktop->dt2doc());
                         } else if (r->getMode() == Rubberband::Mode::TOUCHRECT) {
-                            Geom::OptRect const b = r->getRectangle();
-                            items = _desktop->getDocument()->getItemsPartiallyInBox(_desktop->dkey, (*b) * _desktop->dt2doc());
+                            const Geom::OptRect b = r->getRectangle();
+                            items = _desktop->getDocument()->getItemsPartiallyInBox(_desktop->dkey,
+                                                                                    (*b) * _desktop->dt2doc());
                         } else if (r->getMode() == Rubberband::Mode::TOUCHPATH) {
                             bool topmost_items_only = prefs->getBool("/options/selection/touchsel_topmost_only");
                             items = _desktop->getItemsAtPoints(r->getPoints(), true, topmost_items_only);
@@ -740,14 +723,14 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                         if (add_to && !rb_escaped && !drag_escaped) {
                             // this was a shift+click or alt+shift+click, select what was clicked upon
 
-                            SPItem *local_item = nullptr;
+                            SPItem* local_item = nullptr;
 
                             if (in_groups) {
                                 // go into groups, honoring force_drag (Alt)
-                                local_item = sp_event_context_find_item (_desktop, event.pos, force_drag, true);
+                                local_item = sp_event_context_find_item(_desktop, event.pos, force_drag, true);
                             } else {
                                 // don't go into groups, honoring Alt
-                                local_item = sp_event_context_find_item (_desktop, event.pos, force_drag, false);
+                                local_item = sp_event_context_find_item(_desktop, event.pos, force_drag, false);
                             }
 
                             if (local_item) {
@@ -755,7 +738,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                             }
 
                         } else if ((in_groups || force_drag) && !rb_escaped && !drag_escaped) { // ctrl+click, alt+click
-                            SPItem *local_item = sp_event_context_find_item (_desktop, event.pos, force_drag, in_groups);
+                            SPItem* local_item = sp_event_context_find_item(_desktop, event.pos, force_drag, in_groups);
 
                             if (local_item) {
                                 if (selection->includes(local_item)) {
@@ -783,11 +766,9 @@ bool SelectTool::root_handler(CanvasEvent const &event)
 
                                     if (page) {
                                         selection->set(page);
-                                    }
-                                    else if (page_manager.isPointInViewport(point)) {
+                                    } else if (page_manager.isPointInViewport(point)) {
                                         selection->set(document->getRoot());
-                                    }
-                                    else {
+                                    } else {
                                         if (!selection->isEmpty()) {
                                             selection->clear();
                                         }
@@ -814,7 +795,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
 
             button_press_state = 0;
         },
-        [&] (ScrollEvent const &event) {
+        [&](const ScrollEvent& event) {
             // do nothing specific if alt was not pressed
             if (!mod_select_cycle->active(event.modifiers)) {
                 return;
@@ -824,11 +805,11 @@ bool SelectTool::root_handler(CanvasEvent const &event)
 
             /* Rebuild list of items underneath the mouse pointer */
             Geom::Point p = _desktop->d2w(_desktop->point());
-            SPItem *local_item = _desktop->getItemAtPoint(p, true, nullptr);
+            SPItem* local_item = _desktop->getItemAtPoint(p, true, nullptr);
             cycling_items.clear();
 
-            SPItem *tmp = nullptr;
-            while(local_item != nullptr) {
+            SPItem* tmp = nullptr;
+            while (local_item != nullptr) {
                 cycling_items.push_back(local_item);
                 local_item = _desktop->getItemAtPoint(p, true, local_item);
                 if (local_item && selection->includes(local_item)) tmp = local_item;
@@ -837,21 +818,21 @@ bool SelectTool::root_handler(CanvasEvent const &event)
             /* Compare current item list with item list during previous scroll ... */
             bool item_lists_differ = cycling_items != cycling_items_cmp;
 
-            if(item_lists_differ) {
+            if (item_lists_differ) {
                 sp_select_context_reset_opacities();
                 for (auto l : cycling_items_cmp)
                     selection->remove(l); // deselects the previous content of the cycling loop
                 cycling_items_cmp = (cycling_items);
 
                 // set opacities in new stack
-                for(auto cycling_item : cycling_items) {
+                for (auto cycling_item : cycling_items) {
                     if (cycling_item) {
-                        Inkscape::DrawingItem *arenaitem = cycling_item->get_arenaitem(_desktop->dkey);
+                        Inkscape::DrawingItem* arenaitem = cycling_item->get_arenaitem(_desktop->dkey);
                         arenaitem->setOpacityOverride(0.3);
                     }
                 }
             }
-            if(!cycling_cur_item) cycling_cur_item = tmp;
+            if (!cycling_cur_item) cycling_cur_item = tmp;
 
             cycling_wrap = prefs->getBool("/options/selection/cycleWrap", true);
 
@@ -869,14 +850,12 @@ bool SelectTool::root_handler(CanvasEvent const &event)
             }
             */
         },
-        [&] (KeyPressEvent const &event) {
-            auto keyval = get_latin_keyval (event);
+        [&](const KeyPressEvent& event) {
+            auto keyval = get_latin_keyval(event);
 
             // Workaround for non-working modifiers code
             // TODO check what the Option key emits
-            bool alt = keyval == INK_KEY_Alt_L  ||
-                       keyval == INK_KEY_Alt_R  ||
-                       keyval == INK_KEY_Meta_L ||
+            bool alt = keyval == INK_KEY_Alt_L || keyval == INK_KEY_Alt_R || keyval == INK_KEY_Meta_L ||
                        keyval == INK_KEY_Meta_R;
             if (alt) {
                 _alt_on = true; // Turn off in KeyReleaseEvent
@@ -903,7 +882,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 return;
             }
 
-            if (!key_is_a_modifier (keyval)) {
+            if (!key_is_a_modifier(keyval)) {
                 defaultMessageContext()->clear();
             } else if (grabbed || _seltrans->isGrabbed()) {
                 if (auto rubberband = Inkscape::Rubberband::get(_desktop); rubberband->isStarted()) {
@@ -924,10 +903,10 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     return;
                 }
             } else {
-                Modifiers::responsive_tooltip(defaultMessageContext(), event, 6,
-                                              Modifiers::Type::SELECT_IN_GROUPS, Modifiers::Type::MOVE_CONFINE,
-                                              Modifiers::Type::SELECT_ADD_TO, Modifiers::Type::SELECT_TOUCH_PATH,
-                                              Modifiers::Type::SELECT_CYCLE, Modifiers::Type::SELECT_FORCE_DRAG);
+                Modifiers::responsive_tooltip(defaultMessageContext(), event, 6, Modifiers::Type::SELECT_IN_GROUPS,
+                                              Modifiers::Type::MOVE_CONFINE, Modifiers::Type::SELECT_ADD_TO,
+                                              Modifiers::Type::SELECT_TOUCH_PATH, Modifiers::Type::SELECT_CYCLE,
+                                              Modifiers::Type::SELECT_FORCE_DRAG);
 
                 // if Alt and nonempty selection, show moving cursor ("move selected"):
                 if (alt && !selection->isEmpty() && !_desktop->isWaitingCursor()) {
@@ -938,10 +917,10 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 return;
             }
 
-            gdouble const nudge = prefs->getDoubleLimited("/options/nudgedistance/value", 2, 0, 1000, "px"); // in px
-            auto const y_dir = _desktop->yaxisdir();
+            const gdouble nudge = prefs->getDoubleLimited("/options/nudgedistance/value", 2, 0, 1000, "px"); // in px
+            const auto y_dir = _desktop->yaxisdir();
 
-            bool const rotated = prefs->getBool("/options/moverotated/value", true);
+            const bool rotated = prefs->getBool("/options/moverotated/value", true);
 
             double delta = 1.0;
             if (mod_shift(event)) { // shift
@@ -954,7 +933,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 screen = false;
             }
 
-            int const mul = 1 + gobble_key_events(keyval, 0);
+            const int mul = 1 + gobble_key_events(keyval, 0);
 
             switch (keyval) {
                 case INK_KEY_Left: // move selection left
@@ -1010,13 +989,15 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 case INK_KEY_Return:
                     if (mod_ctrl_only(event)) {
                         if (selection->singleItem()) {
-                            SPItem *clicked_item = selection->singleItem();
+                            SPItem* clicked_item = selection->singleItem();
                             auto clickedGroup = cast<SPGroup>(clicked_item);
-                            if ( (clickedGroup && (clickedGroup->layerMode() != SPGroup::LAYER)) || is<SPBox3D>(clicked_item)) { // enter group or a 3D box
+                            if ((clickedGroup && (clickedGroup->layerMode() != SPGroup::LAYER)) ||
+                                is<SPBox3D>(clicked_item)) { // enter group or a 3D box
                                 _desktop->layerManager().setCurrentLayer(clicked_item);
                                 _desktop->getSelection()->clear();
                             } else {
-                                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Selected object is not a group. Cannot enter."));
+                                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE,
+                                                                _("Selected object is not a group. Cannot enter."));
                             }
                         }
 
@@ -1054,17 +1035,15 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                     break;
             }
         },
-        [&] (KeyReleaseEvent const &event) {
+        [&](const KeyReleaseEvent& event) {
             auto keyval = get_latin_keyval(event);
 
-            if (key_is_a_modifier (keyval)) {
+            if (key_is_a_modifier(keyval)) {
                 defaultMessageContext()->clear();
             }
 
             // Workaround for non-working modifier detection
-            bool alt = keyval == INK_KEY_Alt_L  ||
-                       keyval == INK_KEY_Alt_R  ||
-                       keyval == INK_KEY_Meta_L ||
+            bool alt = keyval == INK_KEY_Alt_L || keyval == INK_KEY_Alt_R || keyval == INK_KEY_Meta_L ||
                        keyval == INK_KEY_Meta_R;
             if (alt) {
                 _alt_on = false; // Turned on in KeyPressEvent
@@ -1073,7 +1052,7 @@ bool SelectTool::root_handler(CanvasEvent const &event)
             if (auto rubberband = Inkscape::Rubberband::get(_desktop); rubberband->isStarted()) {
                 // if Alt release then change mode back to default
                 if (alt) {
-                    auto const [mode, handle] = get_default_rubberband_state();
+                    const auto [mode, handle] = get_default_rubberband_state();
                     rubberband->setMode(mode);
                     rubberband->setHandle(handle);
                 }
@@ -1099,14 +1078,12 @@ bool SelectTool::root_handler(CanvasEvent const &event)
                 _force_dragging = false;
             }
         },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const CanvasEvent& event) {});
 
     return ret || ToolBase::root_handler(event);
 }
 
-void SelectTool::_duplicate_drag(Geom::Point const &p)
-{
+void SelectTool::_duplicate_drag(const Geom::Point& p) {
     auto selection = _desktop->getSelection();
     if (selection->isEmpty()) {
         return;
@@ -1119,8 +1096,7 @@ void SelectTool::_duplicate_drag(Geom::Point const &p)
     _seltrans->grab(p, -1, -1, false, true);
 }
 
-bool SelectTool::_duplicate_drag_state(unsigned int state) const
-{
+bool SelectTool::_duplicate_drag_state(unsigned int state) const {
     // Ignore the modifier when it's effectively unset (no required keys).
     auto mask = mod_select_duplicate->get_and_mask();
     if (mask == Modifiers::ALWAYS || mask == Modifiers::NEVER) {
@@ -1130,8 +1106,7 @@ bool SelectTool::_duplicate_drag_state(unsigned int state) const
     return mod_select_duplicate->active(state);
 }
 
-void SelectTool::_duplicate_drag_reset()
-{
+void SelectTool::_duplicate_drag_reset() {
     _duplicate_drag_on_press = false;
     _duplicate_down_on_selected = false;
 }
@@ -1139,16 +1114,14 @@ void SelectTool::_duplicate_drag_reset()
 /**
  * Update the toolbar description to this selection.
  */
-void SelectTool::updateDescriber(Inkscape::Selection *selection)
-{
+void SelectTool::updateDescriber(Inkscape::Selection* selection) {
     _describer->updateMessage(selection);
 }
 
 /**
  * Get the default rubberband state for select tool.
  */
-std::pair<Rubberband::Mode, CanvasItemCtrlType> SelectTool::get_default_rubberband_state()
-{
+std::pair<Rubberband::Mode, CanvasItemCtrlType> SelectTool::get_default_rubberband_state() {
     auto mode = Rubberband::default_mode;
     auto handle = Rubberband::default_handle;
     if (Inkscape::Preferences::get()->getBool("/tools/select/touch_box", false)) {
@@ -1158,8 +1131,7 @@ std::pair<Rubberband::Mode, CanvasItemCtrlType> SelectTool::get_default_rubberba
     return {mode, handle};
 }
 
-void SelectTool::onHideSelectionChanged(bool hide)
-{
+void SelectTool::onHideSelectionChanged(bool hide) {
     _seltrans->getSelCue().setBboxesVisible(!hide);
 }
 

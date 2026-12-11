@@ -5,9 +5,9 @@
 #include <2geom/transforms.h>
 
 #include "helper/geom.h"
-#include "stores.h"
-#include "prefs.h"
 #include "pixelstreamer.h"
+#include "prefs.h"
+#include "stores.h"
 #include "util.h"
 
 namespace Inkscape::UI::Widget {
@@ -16,31 +16,27 @@ namespace {
 
 // 2Geom <-> OpenGL
 
-void geom_to_uniform_mat(Geom::Affine const &affine, GLuint location)
-{
-    glUniformMatrix2fv(location, 1, GL_FALSE, std::begin({(GLfloat)affine[0], (GLfloat)affine[1], (GLfloat)affine[2], (GLfloat)affine[3]}));
+void geom_to_uniform_mat(const Geom::Affine& affine, GLuint location) {
+    glUniformMatrix2fv(location, 1, GL_FALSE,
+                       std::begin({(GLfloat)affine[0], (GLfloat)affine[1], (GLfloat)affine[2], (GLfloat)affine[3]}));
 }
 
-void geom_to_uniform_trans(Geom::Affine const &affine, GLuint location)
-{
+void geom_to_uniform_trans(const Geom::Affine& affine, GLuint location) {
     glUniform2fv(location, 1, std::begin({(GLfloat)affine[4], (GLfloat)affine[5]}));
 }
 
-void geom_to_uniform(Geom::Affine const &affine, GLuint mat_location, GLuint trans_location)
-{
+void geom_to_uniform(const Geom::Affine& affine, GLuint mat_location, GLuint trans_location) {
     geom_to_uniform_mat(affine, mat_location);
     geom_to_uniform_trans(affine, trans_location);
 }
 
-void geom_to_uniform(Geom::Point const &vec, GLuint location)
-{
+void geom_to_uniform(const Geom::Point& vec, GLuint location) {
     glUniform2fv(location, 1, std::begin({(GLfloat)vec.x(), (GLfloat)vec.y()}));
 }
 
 // Get the affine transformation required to paste fragment A onto fragment B, assuming
 // coordinates such that A is a texture (0 to 1) and B is a framebuffer (-1 to 1).
-static auto calc_paste_transform(Fragment const &a, Fragment const &b)
-{
+static auto calc_paste_transform(const Fragment& a, const Fragment& b) {
     Geom::Affine result = Geom::Scale(a.rect.dimensions());
 
     if (a.affine == b.affine) {
@@ -53,8 +49,7 @@ static auto calc_paste_transform(Fragment const &a, Fragment const &b)
 }
 
 // Given a region, shrink it by 0.5px, and convert the result to a VAO of triangles.
-static auto region_shrink_vao(Cairo::RefPtr<Cairo::Region> const &reg, Geom::IntRect const &rel)
-{
+static auto region_shrink_vao(const Cairo::RefPtr<Cairo::Region>& reg, const Geom::IntRect& rel) {
     // Shrink the region by 0.5 (translating it by (0.5, 0.5) in the process).
     auto reg2 = shrink_region(reg, 1);
 
@@ -63,11 +58,12 @@ static auto region_shrink_vao(Cairo::RefPtr<Cairo::Region> const &reg, Geom::Int
     std::vector<GLfloat> verts;
     verts.reserve(nrects * 12);
 
-    // Add a vertex to the buffer, transformed to a coordinate system in which the enclosing rectangle 'rel' goes from 0 to 1.
-    // Also shift them up/left by 0.5px; combined with the width/height increase from earlier, this shrinks the region by 0.5px.
-    auto emit_vertex = [&] (Geom::IntPoint const &pt) {
+    // Add a vertex to the buffer, transformed to a coordinate system in which the enclosing rectangle 'rel' goes from 0
+    // to 1. Also shift them up/left by 0.5px; combined with the width/height increase from earlier, this shrinks the
+    // region by 0.5px.
+    auto emit_vertex = [&](const Geom::IntPoint& pt) {
         verts.emplace_back((pt.x() - 0.5f - rel.left()) / rel.width());
-        verts.emplace_back((pt.y() - 0.5f - rel.top() ) / rel.height());
+        verts.emplace_back((pt.y() - 0.5f - rel.top()) / rel.height());
     };
 
     // Todo: Use a better triangulation algorithm here that results in 1) less triangles, and 2) no seaming.
@@ -93,23 +89,19 @@ static auto region_shrink_vao(Cairo::RefPtr<Cairo::Region> const &reg, Geom::Int
     return std::make_pair(std::move(result), nrects);
 }
 
-auto pref_to_pixelstreamer(int index)
-{
-    auto constexpr arr = std::array{PixelStreamer::Method::Auto,
-                                    PixelStreamer::Method::Persistent,
-                                    PixelStreamer::Method::Asynchronous,
-                                    PixelStreamer::Method::Synchronous};
+auto pref_to_pixelstreamer(int index) {
+    auto constexpr arr = std::array{PixelStreamer::Method::Auto, PixelStreamer::Method::Persistent,
+                                    PixelStreamer::Method::Asynchronous, PixelStreamer::Method::Synchronous};
     assert(1 <= index && index <= arr.size());
     return arr[index - 1];
 }
 
 } // namespace
 
-GLGraphics::GLGraphics(Prefs const &prefs, Stores const &stores, PageInfo const &pi)
+GLGraphics::GLGraphics(const Prefs& prefs, const Stores& stores, const PageInfo& pi)
     : prefs(prefs)
     , stores(stores)
-    , pi(pi)
-{
+    , pi(pi) {
     // Create rectangle geometry.
     GLfloat constexpr verts[] = {0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f};
     glGenBuffers(1, &rect.vbuf);
@@ -351,18 +343,15 @@ GLGraphics::GLGraphics(Prefs const &prefs, Stores const &stores, PageInfo const 
     state = State::None;
 }
 
-GLGraphics::~GLGraphics()
-{
+GLGraphics::~GLGraphics() {
     glDeleteFramebuffers(1, &fbo);
 }
 
-std::unique_ptr<Graphics> Graphics::create_gl(Prefs const &prefs, Stores const &stores, PageInfo const &pi)
-{
+std::unique_ptr<Graphics> Graphics::create_gl(const Prefs& prefs, const Stores& stores, const PageInfo& pi) {
     return std::make_unique<GLGraphics>(prefs, stores, pi);
 }
 
-void GLGraphics::set_outlines_enabled(bool enabled)
-{
+void GLGraphics::set_outlines_enabled(bool enabled) {
     outlines_enabled = enabled;
     if (!enabled) {
         store.outline_texture.clear();
@@ -370,8 +359,7 @@ void GLGraphics::set_outlines_enabled(bool enabled)
     }
 }
 
-void GLGraphics::setup_stores_pipeline()
-{
+void GLGraphics::setup_stores_pipeline() {
     // glDisable(GL_SCISSOR_TEST);
     if (state == State::Stores) return;
     state = State::Stores;
@@ -383,7 +371,7 @@ void GLGraphics::setup_stores_pipeline()
     GLuint constexpr attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(outlines_enabled ? 2 : 1, attachments);
 
-    auto const &shader = outlines_enabled ? texcopydouble : texcopy;
+    const auto& shader = outlines_enabled ? texcopydouble : texcopy;
     glUseProgram(shader.id);
     mat_loc = shader.loc("mat");
     trans_loc = shader.loc("trans");
@@ -392,15 +380,14 @@ void GLGraphics::setup_stores_pipeline()
     if (outlines_enabled) texoutline_loc = shader.loc("tex_outline");
 }
 
-void GLGraphics::recreate_store(Geom::IntPoint const &dims)
-{
+void GLGraphics::recreate_store(const Geom::IntPoint& dims) {
     auto tex_size = dims * scale_factor;
 
     // Setup the base pipeline.
     setup_stores_pipeline();
 
     // Recreate the store textures.
-    auto recreate = [&] (Texture &tex) {
+    auto recreate = [&](Texture& tex) {
         if (tex && tex.size() == tex_size) {
             tex.invalidate();
         } else {
@@ -414,8 +401,9 @@ void GLGraphics::recreate_store(Geom::IntPoint const &dims)
     }
 
     // Bind the store to the framebuffer for writing to.
-                          glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, store.texture.id(),         0);
-    if (outlines_enabled) glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, store.outline_texture.id(), 0);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, store.texture.id(), 0);
+    if (outlines_enabled)
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, store.outline_texture.id(), 0);
     glViewport(0, 0, store.texture.size().x(), store.texture.size().y());
 
     // Clear the store to transparent.
@@ -423,15 +411,14 @@ void GLGraphics::recreate_store(Geom::IntPoint const &dims)
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void GLGraphics::shift_store(Fragment const &dest)
-{
+void GLGraphics::shift_store(const Fragment& dest) {
     auto tex_size = dest.rect.dimensions() * scale_factor;
 
     // Setup the base pipeline.
     setup_stores_pipeline();
 
     // Create the new fragment.
-    auto create_or_reuse = [&] (Texture &tex, Texture &from) {
+    auto create_or_reuse = [&](Texture& tex, Texture& from) {
         if (from && from.size() == tex_size) {
             from.invalidate();
             tex = std::move(from);
@@ -447,8 +434,10 @@ void GLGraphics::shift_store(Fragment const &dest)
     }
 
     // Bind new store to the framebuffer to writing to.
-                          glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fragment.texture        .id(), 0);
-    if (outlines_enabled) glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, fragment.outline_texture.id(), 0);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fragment.texture.id(), 0);
+    if (outlines_enabled)
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, fragment.outline_texture.id(),
+                               0);
     glViewport(0, 0, fragment.texture.size().x(), fragment.texture.size().y());
 
     // Clear new store to transparent.
@@ -475,13 +464,11 @@ void GLGraphics::shift_store(Fragment const &dest)
     store = std::move(fragment);
 }
 
-void GLGraphics::swap_stores()
-{
+void GLGraphics::swap_stores() {
     std::swap(store, snapshot);
 }
 
-void GLGraphics::fast_snapshot_combine()
-{
+void GLGraphics::fast_snapshot_combine() {
     // Ensure the base pipeline is correctly set up.
     setup_stores_pipeline();
 
@@ -489,8 +476,10 @@ void GLGraphics::fast_snapshot_combine()
     auto [clean_vao, clean_numrects] = region_shrink_vao(stores.store().drawn, stores.store().rect);
 
     // Bind the snapshot to the framebuffer for writing to.
-                          glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, snapshot.texture.id(),         0);
-    if (outlines_enabled) glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, snapshot.outline_texture.id(), 0);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, snapshot.texture.id(), 0);
+    if (outlines_enabled)
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, snapshot.outline_texture.id(),
+                               0);
     glViewport(0, 0, snapshot.texture.size().x(), snapshot.texture.size().y());
 
     // Bind the store to texture unit 0 (and its outline to 1, if necessary).
@@ -509,8 +498,7 @@ void GLGraphics::fast_snapshot_combine()
     glDrawArrays(GL_TRIANGLES, 0, 6 * clean_numrects);
 }
 
-void GLGraphics::snapshot_combine(Fragment const &dest)
-{
+void GLGraphics::snapshot_combine(const Fragment& dest) {
     // Create the new fragment.
     auto content_size = dest.rect.dimensions() * scale_factor;
 
@@ -521,12 +509,14 @@ void GLGraphics::snapshot_combine(Fragment const &dest)
     auto [clean_vao, clean_numrects] = region_shrink_vao(stores.store().drawn, stores.store().rect);
 
     GLFragment fragment;
-                          fragment.texture         = Texture(content_size);
+    fragment.texture = Texture(content_size);
     if (outlines_enabled) fragment.outline_texture = Texture(content_size);
 
     // Bind the new fragment to the framebuffer for writing to.
-                          glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fragment.texture.id(),         0);
-    if (outlines_enabled) glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, fragment.outline_texture.id(), 0);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fragment.texture.id(), 0);
+    if (outlines_enabled)
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, fragment.outline_texture.id(),
+                               0);
 
     // Clear the new fragment to transparent.
     glViewport(0, 0, fragment.texture.size().x(), fragment.texture.size().y());
@@ -563,14 +553,12 @@ void GLGraphics::snapshot_combine(Fragment const &dest)
     snapshot = std::move(fragment);
 }
 
-void GLGraphics::invalidate_snapshot()
-{
+void GLGraphics::invalidate_snapshot() {
     if (snapshot.texture) snapshot.texture.invalidate();
     if (snapshot.outline_texture) snapshot.outline_texture.invalidate();
 }
 
-void GLGraphics::setup_tiles_pipeline()
-{
+void GLGraphics::setup_tiles_pipeline() {
     glDisable(GL_SCISSOR_TEST);
     if (state == State::Tiles) return;
     state = State::Tiles;
@@ -580,10 +568,11 @@ void GLGraphics::setup_tiles_pipeline()
     GLuint constexpr attachments[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDrawBuffers(outlines_enabled ? 2 : 1, attachments);
     glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, store.texture.id(), 0);
-    if (outlines_enabled) glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, store.outline_texture.id(), 0);
+    if (outlines_enabled)
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, store.outline_texture.id(), 0);
     glViewport(0, 0, store.texture.size().x(), store.texture.size().y());
 
-    auto const &shader = outlines_enabled ? texcopydouble : texcopy;
+    const auto& shader = outlines_enabled ? texcopydouble : texcopy;
     glUseProgram(shader.id);
     mat_loc = shader.loc("mat");
     trans_loc = shader.loc("trans");
@@ -595,8 +584,7 @@ void GLGraphics::setup_tiles_pipeline()
     glDisable(GL_BLEND);
 };
 
-Cairo::RefPtr<Cairo::ImageSurface> GLGraphics::request_tile_surface(Geom::IntRect const &rect, bool nogl)
-{
+Cairo::RefPtr<Cairo::ImageSurface> GLGraphics::request_tile_surface(const Geom::IntRect& rect, bool nogl) {
     Cairo::RefPtr<Cairo::ImageSurface> surface;
 
     {
@@ -611,8 +599,8 @@ Cairo::RefPtr<Cairo::ImageSurface> GLGraphics::request_tile_surface(Geom::IntRec
     return surface;
 }
 
-void GLGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageSurface> surface, Cairo::RefPtr<Cairo::ImageSurface> outline_surface)
-{
+void GLGraphics::draw_tile(const Fragment& fragment, Cairo::RefPtr<Cairo::ImageSurface> surface,
+                           Cairo::RefPtr<Cairo::ImageSurface> outline_surface) {
     auto g = std::lock_guard(ps_mutex);
     auto surface_size = dimensions(surface);
 
@@ -620,7 +608,7 @@ void GLGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageS
 
     glActiveTexture(GL_TEXTURE0);
     texture = texturecache->request(surface_size); // binds
-    pixelstreamer->finish(std::move(surface)); // uploads content
+    pixelstreamer->finish(std::move(surface));     // uploads content
 
     if (outlines_enabled) {
         glActiveTexture(GL_TEXTURE1);
@@ -629,7 +617,7 @@ void GLGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageS
     }
 
     // Ensure shader program is active (setup_tiles_pipeline might skip it if state is already Tiles)
-    auto const &shader = outlines_enabled ? texcopydouble : texcopy;
+    const auto& shader = outlines_enabled ? texcopydouble : texcopy;
     glUseProgram(shader.id);
 
     setup_tiles_pipeline();
@@ -644,14 +632,12 @@ void GLGraphics::draw_tile(Fragment const &fragment, Cairo::RefPtr<Cairo::ImageS
     }
 }
 
-void GLGraphics::junk_tile_surface(Cairo::RefPtr<Cairo::ImageSurface> surface)
-{
+void GLGraphics::junk_tile_surface(Cairo::RefPtr<Cairo::ImageSurface> surface) {
     auto g = std::lock_guard(ps_mutex);
     pixelstreamer->finish(std::move(surface), true);
 }
 
-void GLGraphics::setup_widget_pipeline(Fragment const &view)
-{
+void GLGraphics::setup_widget_pipeline(const Fragment& view) {
     state = State::Widget;
 
     glDrawBuffer(GL_COLOR_ATTACHMENT0);
@@ -672,8 +658,7 @@ void GLGraphics::setup_widget_pipeline(Fragment const &view)
     glBindVertexArray(rect.vao);
 };
 
-void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::RefPtr<Cairo::Context> const&)
-{
+void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Cairo::RefPtr<Cairo::Context>&) {
     // If in decoupled mode, create the vertex data describing the drawn region of the store.
     VAO clean_vao;
     int clean_numrects;
@@ -683,7 +668,8 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
 
     setup_widget_pipeline(view);
 
-    // Clear the buffers. Since we have to pick a clear colour, we choose the page colour, enabling the single-page optimisation later.
+    // Clear the buffers. Since we have to pick a clear colour, we choose the page colour, enabling the single-page
+    // optimisation later.
     glClearColor(SP_RGBA32_R_U(page) / 255.0f, SP_RGBA32_G_U(page) / 255.0f, SP_RGBA32_B_U(page) / 255.0f, 1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
@@ -698,7 +684,8 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
             glUniform1f(checker.loc("size"), 12.0 * scale_factor);
             glUniform3fv(checker.loc("col1"), 1, std::begin(rgb_to_array(page)));
             glUniform3fv(checker.loc("col2"), 1, std::begin(checkerboard_darken(page)));
-            geom_to_uniform(Geom::Scale(2.0, -2.0) * Geom::Translate(-1.0, 1.0), checker.loc("mat"), checker.loc("trans"));
+            geom_to_uniform(Geom::Scale(2.0, -2.0) * Geom::Translate(-1.0, 1.0), checker.loc("mat"),
+                            checker.loc("trans"));
             geom_to_uniform({1.0, 1.0}, checker.loc("subrect"));
             glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
         }
@@ -708,8 +695,11 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
     } else {
         glDisable(GL_BLEND);
 
-        auto set_page_transform = [&] (Geom::Rect const &rect, Program const &prog) {
-            geom_to_uniform(Geom::Scale(rect.dimensions()) * Geom::Translate(rect.min()) * calc_paste_transform({{}, Geom::IntRect::from_xywh(0, 0, 1, 1)}, view) * Geom::Scale(1.0, -1.0), prog.loc("mat"), prog.loc("trans"));
+        auto set_page_transform = [&](const Geom::Rect& rect, const Program& prog) {
+            geom_to_uniform(Geom::Scale(rect.dimensions()) * Geom::Translate(rect.min()) *
+                                calc_paste_transform({{}, Geom::IntRect::from_xywh(0, 0, 1, 1)}, view) *
+                                Geom::Scale(1.0, -1.0),
+                            prog.loc("mat"), prog.loc("trans"));
         };
 
         // Pages
@@ -718,7 +708,7 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
         glUniform3fv(checker.loc("col1"), 1, std::begin(rgb_to_array(page)));
         glUniform3fv(checker.loc("col2"), 1, std::begin(checkerboard_darken(page)));
         geom_to_uniform({1.0, 1.0}, checker.loc("subrect"));
-        for (auto &rect : pi.pages) {
+        for (auto& rect : pi.pages) {
             set_page_transform(rect, checker);
             glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
         }
@@ -737,19 +727,22 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
 
         // Shadows
         if (SP_RGBA32_A_U(shadow_color) != 0 && shadow_size > 0) {
-            auto dir = (Geom::Point(1.0, a.yaxisdir) * view.affine * Geom::Scale(1.0, -1.0)).normalized(); // Shadow direction rotates with view.
+            auto dir =
+                (Geom::Point(1.0, a.yaxisdir) * view.affine * Geom::Scale(1.0, -1.0)).normalized(); // Shadow direction
+                                                                                                    // rotates with
+                                                                                                    // view.
             glUseProgram(shadow.id);
             geom_to_uniform({1.0, 1.0}, shadow.loc("subrect"));
             glUniform2fv(shadow.loc("wh"), 1, std::begin({(GLfloat)view.rect.width(), (GLfloat)view.rect.height()}));
 
-            float const shadow_scale = 6; // see CanvasItemRect::get_shadow_size
+            const float shadow_scale = 6; // see CanvasItemRect::get_shadow_size
             float zoom = std::pow(std::abs(view.affine.det()), 0.25);
             float shadow_size = this->shadow_size * shadow_scale * zoom;
 
             glUniform1f(shadow.loc("size"), shadow_size);
             glUniform2fv(shadow.loc("dir"), 1, std::begin({(GLfloat)dir.x(), (GLfloat)dir.y()}));
             glUniform4fv(shadow.loc("shadow_col"), 1, std::begin(premultiplied(rgba_to_array(shadow_color))));
-            for (auto &rect : pi.pages) {
+            for (auto& rect : pi.pages) {
                 set_page_transform(rect, shadow);
                 glDrawArrays(GL_TRIANGLES, 0, 3);
             }
@@ -760,14 +753,9 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
 
     glStencilFunc(GL_NOTEQUAL, 2, 2);
 
-    enum class DrawMode
-    {
-        Store,
-        Outline,
-        Combine
-    };
+    enum class DrawMode { Store, Outline, Combine };
 
-    auto draw_store = [&, this] (Program const &prog, DrawMode drawmode) {
+    auto draw_store = [&, this](const Program& prog, DrawMode drawmode) {
         glUseProgram(prog.id);
         geom_to_uniform({1.0, 1.0}, prog.loc("subrect"));
         glUniform1i(prog.loc("tex"), drawmode == DrawMode::Outline ? 2 : 0);
@@ -778,45 +766,46 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
 
         if (stores.mode() == Stores::Mode::Normal) {
             // Backing store fragment.
-            geom_to_uniform(calc_paste_transform(stores.store(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"), prog.loc("trans"));
+            geom_to_uniform(calc_paste_transform(stores.store(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"),
+                            prog.loc("trans"));
             glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
         } else {
             // Backing store fragment, clipped to its clean region.
-            geom_to_uniform(calc_paste_transform(stores.store(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"), prog.loc("trans"));
+            geom_to_uniform(calc_paste_transform(stores.store(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"),
+                            prog.loc("trans"));
             glBindVertexArray(clean_vao.vao);
             glDrawArrays(GL_TRIANGLES, 0, 6 * clean_numrects);
 
             // Snapshot fragment.
             glUniform1i(prog.loc("tex"), drawmode == DrawMode::Outline ? 3 : 1);
             if (drawmode == DrawMode::Combine) glUniform1i(prog.loc("tex_outline"), 3);
-            geom_to_uniform(calc_paste_transform(stores.snapshot(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"), prog.loc("trans"));
+            geom_to_uniform(calc_paste_transform(stores.snapshot(), view) * Geom::Scale(1.0, -1.0), prog.loc("mat"),
+                            prog.loc("trans"));
             glBindVertexArray(rect.vao);
             glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
         }
     };
 
     if (a.splitmode == Inkscape::SplitMode::NORMAL || (a.splitmode == Inkscape::SplitMode::XRAY && !a.mouse)) {
-
         // Drawing the backing store over the whole view.
-        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY
-                        ? draw_store(outlineoverlay, DrawMode::Combine)
-                        : draw_store(texcopy, DrawMode::Store);
+        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? draw_store(outlineoverlay, DrawMode::Combine)
+                                                               : draw_store(texcopy, DrawMode::Store);
 
     } else if (a.splitmode == Inkscape::SplitMode::SPLIT) {
-
         // Calculate the clipping rectangles for split view.
         auto [store_clip, outline_clip] = calc_splitview_cliprects(view.rect.dimensions(), a.splitfrac, a.splitdir);
 
         glEnable(GL_SCISSOR_TEST);
 
         // Draw the backing store.
-        glScissor(store_clip.left() * scale_factor, (view.rect.height() - store_clip.bottom()) * scale_factor, store_clip.width() * scale_factor, store_clip.height() * scale_factor);
-        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY
-                        ? draw_store(outlineoverlay, DrawMode::Combine)
-                        : draw_store(texcopy, DrawMode::Store);
+        glScissor(store_clip.left() * scale_factor, (view.rect.height() - store_clip.bottom()) * scale_factor,
+                  store_clip.width() * scale_factor, store_clip.height() * scale_factor);
+        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? draw_store(outlineoverlay, DrawMode::Combine)
+                                                               : draw_store(texcopy, DrawMode::Store);
 
         // Draw the outline store.
-        glScissor(outline_clip.left() * scale_factor, (view.rect.height() - outline_clip.bottom()) * scale_factor, outline_clip.width() * scale_factor, outline_clip.height() * scale_factor);
+        glScissor(outline_clip.left() * scale_factor, (view.rect.height() - outline_clip.bottom()) * scale_factor,
+                  outline_clip.width() * scale_factor, outline_clip.height() * scale_factor);
         draw_store(texcopy, DrawMode::Outline);
 
         glDisable(GL_SCISSOR_TEST);
@@ -824,7 +813,9 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
 
         // Calculate the bounding rectangle of the split view controller.
         auto rect = Geom::IntRect({0, 0}, view.rect.dimensions());
-        auto dim = a.splitdir == Inkscape::SplitDirection::EAST || a.splitdir == Inkscape::SplitDirection::WEST ? Geom::X : Geom::Y;
+        auto dim = a.splitdir == Inkscape::SplitDirection::EAST || a.splitdir == Inkscape::SplitDirection::WEST
+                       ? Geom::X
+                       : Geom::Y;
         rect[dim] = Geom::IntInterval(-21, 21) + std::round(a.splitfrac[dim] * view.rect.dimensions()[dim]);
 
         // Lease out a PixelStreamer mapping to draw on.
@@ -848,18 +839,23 @@ void GLGraphics::paint_widget(Fragment const &view, PaintArgs const &a, Cairo::R
         // Paint the texture onto the view.
         glUseProgram(texcopy.id);
         glUniform1i(texcopy.loc("tex"), 0);
-        geom_to_uniform(Geom::Scale(rect.dimensions()) * Geom::Translate(rect.min()) * Geom::Scale(2.0 / view.rect.width(), -2.0 / view.rect.height()) * Geom::Translate(-1.0, 1.0), texcopy.loc("mat"), texcopy.loc("trans"));
+        geom_to_uniform(Geom::Scale(rect.dimensions()) * Geom::Translate(rect.min()) *
+                            Geom::Scale(2.0 / view.rect.width(), -2.0 / view.rect.height()) *
+                            Geom::Translate(-1.0, 1.0),
+                        texcopy.loc("mat"), texcopy.loc("trans"));
         geom_to_uniform(Geom::Point(surface_size) / texture.size(), texcopy.loc("subrect"));
         glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 
         // Return the texture back to the texture cache.
         texturecache->finish(std::move(texture));
     } else { // if (_split_mode == Inkscape::SplitMode::XRAY && a.mouse)
-        // Draw the backing store over the whole view.
-        auto const &shader = a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? outlineoverlayxray : xray;
+             // Draw the backing store over the whole view.
+        const auto& shader = a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? outlineoverlayxray : xray;
         glUseProgram(shader.id);
         glUniform1f(shader.loc("radius"), prefs.xray_radius * scale_factor);
-        glUniform2fv(shader.loc("pos"), 1, std::begin({(GLfloat)(a.mouse->x() * scale_factor), (GLfloat)((view.rect.height() - a.mouse->y()) * scale_factor)}));
+        glUniform2fv(shader.loc("pos"), 1,
+                     std::begin({(GLfloat)(a.mouse->x() * scale_factor),
+                                 (GLfloat)((view.rect.height() - a.mouse->y()) * scale_factor)}));
         draw_store(shader, DrawMode::Combine);
     }
 }

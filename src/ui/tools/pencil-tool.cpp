@@ -20,14 +20,13 @@
 #include "pencil-tool.h"
 
 #include <numeric> // std::accumulate
-#include <2geom/circle.h>
 #include <2geom/bezier-utils.h>
+#include <2geom/circle.h>
 #include <2geom/sbasis-to-bezier.h>
 
 #include "context-fns.h"
 #include "display/control/canvas-item-bpath.h"
 #include "display/control/snap-indicator.h"
-#include "path/path-curve.h"
 #include "layer-manager.h"
 #include "livarot/Path.h" // Simplify paths
 #include "live_effects/lpe-powerstroke.h"
@@ -36,6 +35,7 @@
 #include "object/sp-namedview.h"
 #include "object/sp-path.h"
 #include "path/path-boolop.h"
+#include "path/path-curve.h"
 #include "qt/ui/highlight-colors.h"
 #include "selection.h"
 #include "style.h"
@@ -43,8 +43,8 @@
 #include "ui/draw-anchor.h"
 #include "ui/widget/events/canvas-event.h"
 
-constexpr double DDC_MIN_PRESSURE     = 0.0;
-constexpr double DDC_MAX_PRESSURE     = 1.0;
+constexpr double DDC_MIN_PRESSURE = 0.0;
+constexpr double DDC_MAX_PRESSURE = 1.0;
 constexpr double DDC_DEFAULT_PRESSURE = 1.0;
 
 namespace Inkscape::UI::Tools {
@@ -56,16 +56,17 @@ static bool pencil_within_tolerance = false;
 // affect spiro maths. See https://gitlab.com/inkscape/inkscape/-/work_items/5658 for details.
 static Geom::Translate handle_cubic_gap(0.01, 0.01);
 
-static bool in_svg_plane(Geom::Point const &p) { return Geom::LInfty(p) < 1e18; }
+static bool in_svg_plane(const Geom::Point& p) {
+    return Geom::LInfty(p) < 1e18;
+}
 
-PencilTool::PencilTool(SPDesktop *desktop)
+PencilTool::PencilTool(SPDesktop* desktop)
     : FreehandBase(desktop, "/tools/freehand/pencil", "pencil.svg")
     , mod_freehand_angle_snapping(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_ANGLE_SNAPPING))
     , mod_freehand_dot(Modifiers::Modifier::get(Modifiers::Type::FREEHAND_DOT))
     , mod_move_no_snapping(Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING))
     , mod_pencil_sketch(Modifiers::Modifier::get(Modifiers::Type::PENCIL_SKETCH))
-    , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
-{
+    , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO)) {
     auto prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/freehand/pencil/selcue")) {
         enableSelectionCue();
@@ -74,8 +75,7 @@ PencilTool::PencilTool(SPDesktop *desktop)
 
 PencilTool::~PencilTool() = default;
 
-void PencilTool::_extinput(ExtendedInput const &ext)
-{
+void PencilTool::_extinput(const ExtendedInput& ext) {
     if (ext.pressure) {
         pressure = std::clamp(*ext.pressure, DDC_MIN_PRESSURE, DDC_MAX_PRESSURE);
         is_tablet = true;
@@ -86,7 +86,7 @@ void PencilTool::_extinput(ExtendedInput const &ext)
 }
 
 /** Snaps new node relative to the previous node. */
-void PencilTool::_endpointSnap(Geom::Point &p, guint const state) {
+void PencilTool::_endpointSnap(Geom::Point& p, const guint state) {
     if (mod_freehand_angle_snapping->active(state)) { // constrained snapping (default: Ctrl)
         if (this->_npoints > 0) {
             spdc_endpoint_snap_rotation(this, p, p_array[0], state);
@@ -106,39 +106,30 @@ void PencilTool::_endpointSnap(Geom::Point &p, guint const state) {
 /**
  * Callback for handling all pencil context events.
  */
-bool PencilTool::root_handler(CanvasEvent const &event)
-{
+bool PencilTool::root_handler(const CanvasEvent& event) {
     bool ret = false;
 
-    inspect_event(event,
-        [&] (ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const ButtonPressEvent& event) {
             _extinput(event.extinput);
             ret = _handleButtonPress(event);
         },
-        [&] (MotionEvent const &event) {
+        [&](const MotionEvent& event) {
             _extinput(event.extinput);
             ret = _handleMotionNotify(event);
         },
-        [&] (ButtonReleaseEvent const &event) {
-            ret = _handleButtonRelease(event);
-        },
-        [&] (KeyPressEvent const &event) {
-            ret = _handleKeyPress(event);
-        },
-        [&] (KeyReleaseEvent const &event) {
-            ret = _handleKeyRelease(event);
-        },
-        [&] (CanvasEvent const &event) {}
-    );
+        [&](const ButtonReleaseEvent& event) { ret = _handleButtonRelease(event); },
+        [&](const KeyPressEvent& event) { ret = _handleKeyPress(event); },
+        [&](const KeyReleaseEvent& event) { ret = _handleKeyRelease(event); }, [&](const CanvasEvent& event) {});
 
     return ret || FreehandBase::root_handler(event);
 }
 
-bool PencilTool::_handleButtonPress(ButtonPressEvent const &event)
-{
+bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
     bool ret = false;
     if (event.num_press == 1 && event.button == 1) {
-        Inkscape::Selection *selection = _desktop->getSelection();
+        Inkscape::Selection* selection = _desktop->getSelection();
 
         if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return true;
@@ -151,13 +142,13 @@ bool PencilTool::_handleButtonPress(ButtonPressEvent const &event)
         Geom::Point p = _desktop->w2d(event.pos);
 
         /* Test whether we hit any anchor. */
-        SPDrawAnchor *anchor = spdc_test_inside(this, event.pos);
+        SPDrawAnchor* anchor = spdc_test_inside(this, event.pos);
         if (tablet_enabled) {
             anchor = nullptr;
         }
         pencil_drag_origin_w = event.pos;
         pencil_within_tolerance = true;
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         tablet_enabled = prefs->getBool("/tools/freehand/pencil/pressure", false);
 
         switch (this->_state) {
@@ -167,12 +158,12 @@ bool PencilTool::_handleButtonPress(ButtonPressEvent const &event)
                 break;
             default:
                 /* Set first point of sequence */
-                auto &m = _desktop->getNamedView()->snap_manager;
+                auto& m = _desktop->getNamedView()->snap_manager;
                 if (mod_freehand_dot->active(event.modifiers)) {
                     m.setup(_desktop, true);
                     if (!mod_move_no_snapping->active(event.modifiers)) {
                         m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
-                      }
+                    }
                     spdc_create_single_dot(this, p, "/tools/freehand/pencil", event.modifiers);
                     m.unSetup();
                     ret = true;
@@ -180,7 +171,7 @@ bool PencilTool::_handleButtonPress(ButtonPressEvent const &event)
                 }
                 if (anchor) {
                     p = anchor->dp;
-                    //Put the start overwrite curve always on the same direction
+                    // Put the start overwrite curve always on the same direction
                     if (anchor->start) {
                         sa_overwrited = std::make_shared<Geom::PathVector>(anchor->curve->reversed());
                     } else {
@@ -222,7 +213,7 @@ bool PencilTool::_handleButtonPress(ButtonPressEvent const &event)
     return ret;
 }
 
-bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
+bool PencilTool::_handleMotionNotify(const MotionEvent& event) {
     if (mod_freehand_dot->active(event.modifiers) && (event.modifiers & INK_BUTTON1_MASK)) {
         // mouse was accidentally moved during Ctrl+click;
         // ignore the motion and create a single point
@@ -236,12 +227,12 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
     }
 
     /* Test whether we hit any anchor. */
-    SPDrawAnchor *anchor = spdc_test_inside(this, pencil_drag_origin_w);
+    SPDrawAnchor* anchor = spdc_test_inside(this, pencil_drag_origin_w);
     if (this->pressure == 0.0 && tablet_enabled && !anchor) {
         // tablet event was accidentally fired without press;
         return false;
     }
-    
+
     if ((event.modifiers & INK_BUTTON1_MASK) && _is_drawing) {
         /* Grab mouse, so release will not pass unnoticed */
         grabCanvasEvents();
@@ -252,9 +243,9 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
 
     auto prefs = Inkscape::Preferences::get();
     if (pencil_within_tolerance) {
-        gint const tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
-        if ( Geom::LInfty(event.pos - pencil_drag_origin_w ) < tolerance ) {
-            return false;   // Do not drag if we're within tolerance from origin.
+        const gint tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
+        if (Geom::LInfty(event.pos - pencil_drag_origin_w) < tolerance) {
+            return false; // Do not drag if we're within tolerance from origin.
         }
     }
 
@@ -262,7 +253,7 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
     // (indicating they intend to move the object, not click), then always process the
     // motion notify coordinates as given (no snapping back to origin)
     pencil_within_tolerance = false;
-    
+
     anchor = spdc_test_inside(this, event.pos);
 
     bool ret = false;
@@ -308,7 +299,7 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
                             _wps.emplace_back(0, 0);
                         }
                     }
-                    for (auto const &hist : event.history) {
+                    for (const auto& hist : event.history) {
                         _extinput(hist.extinput);
                         _addFreehandPoint(_desktop->w2d(hist.pos), event.modifiers, false);
                     }
@@ -317,7 +308,8 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
                     ret = true;
                 }
                 if (anchor && !anchor_statusbar) {
-                    message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Release</b> here to close and finish the path."));
+                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                                         _("<b>Release</b> here to close and finish the path."));
                     anchor_statusbar = true;
                     ea = anchor;
                 } else if (!anchor && anchor_statusbar) {
@@ -331,7 +323,8 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
 
             } else {
                 if (anchor && !anchor_statusbar) {
-                    message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Drag</b> to continue the path from this point."));
+                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                                         _("<b>Drag</b> to continue the path from this point."));
                     anchor_statusbar = true;
                 } else if (!anchor && anchor_statusbar) {
                     message_context->clear();
@@ -343,7 +336,7 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
             // a) press the mousebutton to start a freehand drawing, or
             // b) release the mousebutton to finish a freehand drawing
             if (!tablet_enabled && !sp_event_context_knot_mouseover()) {
-                SnapManager &m = _desktop->getNamedView()->snap_manager;
+                SnapManager& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop, true);
                 m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
@@ -353,8 +346,7 @@ bool PencilTool::_handleMotionNotify(MotionEvent const &event) {
     return ret;
 }
 
-bool PencilTool::_handleButtonRelease(ButtonReleaseEvent const &event) {
-
+bool PencilTool::_handleButtonRelease(const ButtonReleaseEvent& event) {
     bool ret = false;
 
     set_high_motion_precision(false);
@@ -366,7 +358,7 @@ bool PencilTool::_handleButtonRelease(ButtonReleaseEvent const &event) {
         Geom::Point p = _desktop->w2d(event.pos);
 
         /* Test whether we hit any anchor. */
-        SPDrawAnchor *anchor = spdc_test_inside(this, event.pos);
+        SPDrawAnchor* anchor = spdc_test_inside(this, event.pos);
 
         switch (_state) {
             case SP_PENCIL_CONTEXT_IDLE:
@@ -382,7 +374,7 @@ bool PencilTool::_handleButtonRelease(ButtonReleaseEvent const &event) {
                     if (item && (!white_item || item != white_item)) {
                         if (auto lpeitem = cast<SPLPEItem>(item)) {
                             if (auto lpe = lpeitem->getCurrentLPE()) {
-                                if (dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke *>(lpe)) {
+                                if (dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke*>(lpe)) {
                                     _desktop->getSelection()->clear();
                                     _desktop->getSelection()->add(item);
                                 }
@@ -406,7 +398,8 @@ bool PencilTool::_handleButtonRelease(ButtonReleaseEvent const &event) {
                 break;
             case SP_PENCIL_CONTEXT_FREEHAND:
                 if (mod_pencil_sketch->active(event.modifiers) && !tablet_enabled) {
-                    /* sketch mode: interpolate the sketched path and improve the current output path with the new interpolation. don't finish sketch */
+                    /* sketch mode: interpolate the sketched path and improve the current output path with the new
+                     * interpolation. don't finish sketch */
                     _sketchInterpolate();
 
                     green_anchor.reset();
@@ -473,8 +466,7 @@ bool PencilTool::_handleButtonRelease(ButtonReleaseEvent const &event) {
     return ret;
 }
 
-void PencilTool::_cancel()
-{
+void PencilTool::_cancel() {
     ungrabCanvasEvents();
 
     _is_drawing = false;
@@ -492,17 +484,15 @@ void PencilTool::_cancel()
     message_context->flash(Inkscape::NORMAL_MESSAGE, _("Drawing cancelled"));
 }
 
-bool PencilTool::_handleKeyPress(KeyPressEvent const &event) {
+bool PencilTool::_handleKeyPress(const KeyPressEvent& event) {
     auto keyval = get_latin_keyval(event);
     bool ret = false;
 
     if (Modifiers::keyval_is_a_modifier(keyval)) {
         if (_state == SP_PENCIL_CONTEXT_IDLE) {
             Modifiers::responsive_tooltip_with_labels(
-                defaultMessageContext(), event, 1,
-                Modifiers::Type::PENCIL_SKETCH,
-                _("Hold to interpolate between sketched paths, release to finalize")
-            );
+                defaultMessageContext(), event, 1, Modifiers::Type::PENCIL_SKETCH,
+                _("Hold to interpolate between sketched paths, release to finalize"));
         }
     }
 
@@ -548,7 +538,7 @@ bool PencilTool::_handleKeyPress(KeyPressEvent const &event) {
     return ret;
 }
 
-bool PencilTool::_handleKeyRelease(KeyReleaseEvent const &event) {
+bool PencilTool::_handleKeyRelease(const KeyReleaseEvent& event) {
     auto keyval = get_latin_keyval(event);
     bool ret = false;
 
@@ -574,7 +564,7 @@ bool PencilTool::_handleKeyRelease(KeyReleaseEvent const &event) {
 /**
  * Reset points and set new starting point.
  */
-void PencilTool::_setStartpoint(Geom::Point const &p) {
+void PencilTool::_setStartpoint(const Geom::Point& p) {
     _npoints = 0;
     red_curve_is_valid = false;
     if (in_svg_plane(p)) {
@@ -592,8 +582,7 @@ void PencilTool::_setStartpoint(Geom::Point const &p) {
  * Number of points is (re)set to 2 always, 2nd point is modified.
  * We change RED curve.
  */
-void PencilTool::_setEndpoint(Geom::Point const &p)
-{
+void PencilTool::_setEndpoint(const Geom::Point& p) {
     if (_npoints == 0) {
         return;
         /* May occur if first point wasn't in SVG plane (e.g. weird w2d transform, perhaps from bad
@@ -624,11 +613,8 @@ void PencilTool::_setEndpoint(Geom::Point const &p)
  * fixme: I'd like remove red reset from concat colors (lauris).
  * Still not sure, how it will make most sense.
  */
-void PencilTool::_finishEndpoint()
-{
-    if (red_curve.empty() ||
-        red_curve.front().initialCurve().isDegenerate())
-    {
+void PencilTool::_finishEndpoint() {
+    if (red_curve.empty() || red_curve.front().initialCurve().isDegenerate()) {
         red_curve.clear();
         if (!tablet_enabled) {
             red_bpath->set_bpath({});
@@ -641,8 +627,7 @@ void PencilTool::_finishEndpoint()
     }
 }
 
-void PencilTool::addPowerStrokePencil()
-{
+void PencilTool::addPowerStrokePencil() {
     auto document = _desktop->doc();
     if (!document) {
         return;
@@ -656,7 +641,7 @@ void PencilTool::addPowerStrokePencil()
     // worst case gives us a segment per point
     int max_segs = 4 * n_points;
     std::vector<Geom::Point> b(max_segs);
-    int const n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
+    const int n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
 
     if (n_segs > 0) {
         /* Fit and draw and reset state */
@@ -666,8 +651,8 @@ void PencilTool::addPowerStrokePencil()
         }
         path *= currentLayer()->i2dt_affine().inverse();
 
-        Inkscape::XML::Document *xml_doc = document->getReprDoc();
-        Inkscape::XML::Node *pp = nullptr;
+        Inkscape::XML::Document* xml_doc = document->getReprDoc();
+        Inkscape::XML::Node* pp = nullptr;
         pp = xml_doc->createElement("svg:path");
         pp->setAttribute("d", sp_svg_write_path(path));
         pp->setAttribute("id", "power_stroke_preview");
@@ -685,9 +670,8 @@ void PencilTool::addPowerStrokePencil()
             Inkscape::SVGOStringStream threshold;
             threshold << tol;
             Effect::createAndApply(SIMPLIFY, document, lpeitem);
-            Effect *lpe = lpeitem->getCurrentLPE();
-            Inkscape::LivePathEffect::LPESimplify *simplify =
-                static_cast<Inkscape::LivePathEffect::LPESimplify *>(lpe);
+            Effect* lpe = lpeitem->getCurrentLPE();
+            Inkscape::LivePathEffect::LPESimplify* simplify = static_cast<Inkscape::LivePathEffect::LPESimplify*>(lpe);
             if (simplify) {
                 sp_lpe_item_enable_path_effects(lpeitem, false);
                 Glib::ustring pref_path = "/live_effects/simplify/smooth_angles";
@@ -711,19 +695,19 @@ void PencilTool::addPowerStrokePencil()
                 sp_lpe_item_enable_path_effects(lpeitem, true);
             }
             sp_lpe_item_update_patheffect(lpeitem, false, true);
-            auto const *curvepressure = powerpreview->curve();
+            const auto* curvepressure = powerpreview->curve();
             if (curvepressure->empty()) {
                 return;
             }
             path = curvepressure->front();
         }
         powerStrokeInterpolate(path);
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         Glib::ustring pref_path_pp = "/live_effects/powerstroke/powerpencil";
         prefs->setBool(pref_path_pp, true);
         Effect::createAndApply(POWERSTROKE, document, lpeitem);
-        Effect *lpe = lpeitem->getCurrentLPE();
-        Inkscape::LivePathEffect::LPEPowerStroke *pspreview = static_cast<LPEPowerStroke *>(lpe);
+        Effect* lpe = lpeitem->getCurrentLPE();
+        Inkscape::LivePathEffect::LPEPowerStroke* pspreview = static_cast<LPEPowerStroke*>(lpe);
         if (pspreview) {
             sp_lpe_item_enable_path_effects(lpeitem, false);
             Glib::ustring pref_path = "/live_effects/powerstroke/interpolator_type";
@@ -762,15 +746,12 @@ void PencilTool::addPowerStrokePencil()
  * @param state event state
  * @param last the point is the last of the user stroke.
  */
-void PencilTool::_addFreehandPoint(Geom::Point const &p, guint /*state*/, bool last)
-{
-    g_assert(_npoints > 0 );
+void PencilTool::_addFreehandPoint(const Geom::Point& p, guint /*state*/, bool last) {
+    g_assert(_npoints > 0);
     g_return_if_fail(unsigned(_npoints) < G_N_ELEMENTS(p_array));
 
     double distance = 0;
-    if ( ( p != p_array[_npoints - 1 ] )
-         && in_svg_plane(p) )
-    {
+    if ((p != p_array[_npoints - 1]) && in_svg_plane(p)) {
         p_array[_npoints++] = p;
         this->_fitAndSplit();
         if (tablet_enabled) {
@@ -779,16 +760,17 @@ void PencilTool::_addFreehandPoint(Geom::Point const &p, guint /*state*/, bool l
         this->ps.push_back(p);
     }
     if (tablet_enabled && in_svg_plane(p)) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-        double min = prefs->getIntLimited("/tools/freehand/pencil/minpressure",  0, 0, 100) / 100.0;
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        double min = prefs->getIntLimited("/tools/freehand/pencil/minpressure", 0, 0, 100) / 100.0;
         double max = prefs->getIntLimited("/tools/freehand/pencil/maxpressure", 30, 0, 100) / 100.0;
         if (min > max) {
             min = max;
         }
         double dezoomify_factor = 0.05 * 1000 / _desktop->current_zoom();
-        double const pressure_shrunk = std::lerp(min, max, pressure);
+        const double pressure_shrunk = std::lerp(min, max, pressure);
         double pressure_computed = std::abs(pressure_shrunk * dezoomify_factor);
-        double pressure_computed_scaled = std::abs(pressure_computed * _desktop->getDocument()->getDocumentScale().inverse()[Geom::X]);
+        double pressure_computed_scaled =
+            std::abs(pressure_computed * _desktop->getDocument()->getDocumentScale().inverse()[Geom::X]);
         if (p != p_array[_npoints - 1]) {
             _wps.emplace_back(distance, pressure_computed_scaled);
         }
@@ -800,7 +782,8 @@ void PencilTool::_addFreehandPoint(Geom::Point const &p, guint /*state*/, bool l
             Geom::PathVector pressure_path = Geom::path_from_piecewise(pressure_piecewise, 0.1);
             Geom::PathVector previous_presure = _pressure_curve;
             if (!pressure_path.empty() && !previous_presure.empty()) {
-                pressure_path = sp_pathvector_boolop(pressure_path, previous_presure, bool_op_union, fill_nonZero, fill_nonZero);
+                pressure_path =
+                    sp_pathvector_boolop(pressure_path, previous_presure, bool_op_union, fill_nonZero, fill_nonZero);
             }
             _pressure_curve = std::move(pressure_path);
             red_bpath->set_bpath(_pressure_curve);
@@ -811,10 +794,9 @@ void PencilTool::_addFreehandPoint(Geom::Point const &p, guint /*state*/, bool l
     }
 }
 
-void PencilTool::powerStrokeInterpolate(Geom::Path const path)
-{
+void PencilTool::powerStrokeInterpolate(const Geom::Path path) {
     size_t ps_size = this->ps.size();
-    if ( ps_size <= 1 ) {
+    if (ps_size <= 1) {
         return;
     }
 
@@ -836,7 +818,7 @@ void PencilTool::powerStrokeInterpolate(Geom::Path const path)
     for (auto wps : this->_wps) {
         i++;
         Geom::Coord pressure = wps[Geom::Y];
-        max10 = max10  > pressure ? max10 : pressure;
+        max10 = max10 > pressure ? max10 : pressure;
         min10 = min10 <= pressure ? min10 : pressure;
         if (!original_lenght || wps[Geom::X] > max) {
             break;
@@ -876,28 +858,28 @@ void PencilTool::powerStrokeInterpolate(Geom::Path const path)
     if (points.empty() && !_wps.empty()) {
         // Synthesize a pressure data point based on the average pressure
         double average_pressure = std::accumulate(_wps.begin(), _wps.end(), 0.0,
-            [](double const &sum_so_far, Geom::Point const &point) -> double {
-                return sum_so_far + point[Geom::Y];
-        }) / (double)_wps.size();
+                                                  [](const double& sum_so_far, const Geom::Point& point) -> double {
+                                                      return sum_so_far + point[Geom::Y];
+                                                  }) /
+                                  (double)_wps.size();
         points.emplace_back(0.5 * path.size(), /* place halfway along the path */
                             2.0 * average_pressure /* 2.0 - for correct average thickness of a kite */);
     }
 }
 
-void PencilTool::_interpolate()
-{
+void PencilTool::_interpolate() {
     size_t ps_size = this->ps.size();
-    if ( ps_size <= 1 ) {
+    if (ps_size <= 1) {
         return;
     }
     using Geom::X;
     using Geom::Y;
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 0.0, 100.0) * 0.4;
     bool simplify = prefs->getInt("/tools/freehand/pencil/simplify", 0);
-    if(simplify){
+    if (simplify) {
         double tol2 = prefs->getDoubleLimited("/tools/freehand/pencil/base-simplify", 25.0, 0.0, 100.0) * 0.4;
-        tol = std::min(tol,tol2);
+        tol = std::min(tol, tol2);
     }
     green_curve->clear();
     red_curve.clear();
@@ -913,27 +895,28 @@ void PencilTool::_interpolate()
     int max_segs = 4 * n_points;
 
     std::vector<Geom::Point> b(max_segs);
-    int const n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
+    const int n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
     if (n_segs > 0) {
         /* Fit and draw and reset state */
         *green_curve = Geom::Path{b[0]};
         auto prefs = Inkscape::Preferences::get();
         int mode = prefs->getInt("/tools/freehand/pencil/freehand-mode", 0);
         for (int c = 0; c < n_segs; c++) {
-            // if we are in BSpline we modify the trace to create adhoc nodes 
+            // if we are in BSpline we modify the trace to create adhoc nodes
             if (mode == 2) {
-                Geom::Point point_at1 = b[4 * c + 0] + (1./3) * (b[4 * c + 3] - b[4 * c + 0]);
-                Geom::Point point_at2 = b[4 * c + 3] + (1./3) * (b[4 * c + 0] - b[4 * c + 3]);
+                Geom::Point point_at1 = b[4 * c + 0] + (1. / 3) * (b[4 * c + 3] - b[4 * c + 0]);
+                Geom::Point point_at2 = b[4 * c + 3] + (1. / 3) * (b[4 * c + 0] - b[4 * c + 3]);
                 point_at1 *= handle_cubic_gap;
                 point_at2 *= handle_cubic_gap;
-                green_curve->back().appendNew<Geom::CubicBezier>(point_at1, point_at2, b[4*c+3]);
+                green_curve->back().appendNew<Geom::CubicBezier>(point_at1, point_at2, b[4 * c + 3]);
             } else {
                 if (!tablet_enabled || c != n_segs - 1) {
                     green_curve->back().appendNew<Geom::CubicBezier>(b[4 * c + 1], b[4 * c + 2], b[4 * c + 3]);
                 } else {
                     if (node_count(*green_curve) > 4 && Geom::are_near(green_curve->finalPoint(), b[4 * c + 3], 10.0)) {
                         backspace(*green_curve);
-                        green_curve->back().appendNew<Geom::CubicBezier>(green_curve->finalPoint(), b[4 * c + 3], b[4 * c + 3]);
+                        green_curve->back().appendNew<Geom::CubicBezier>(green_curve->finalPoint(), b[4 * c + 3],
+                                                                         b[4 * c + 3]);
                     } else {
                         green_curve->back().appendNew<Geom::CubicBezier>(b[4 * c + 1], b[4 * c + 3], b[4 * c + 3]);
                     }
@@ -949,19 +932,17 @@ void PencilTool::_interpolate()
 
         /* Set up direction of next curve. */
         auto last_seg = get_last_segment(*green_curve);
-        g_assert(last_seg);      // Relevance: validity of (*last_seg)
+        g_assert(last_seg); // Relevance: validity of (*last_seg)
         p_array[0] = last_seg->finalPoint();
         _npoints = 1;
-        auto const req_vec = last_seg->unitTangentAt(1);
-        _req_tangent = Geom::is_zero(req_vec) || !in_svg_plane(req_vec)
-                         ? Geom::Point(0, 0)
-                         : Geom::unit_vector(req_vec);
+        const auto req_vec = last_seg->unitTangentAt(1);
+        _req_tangent =
+            Geom::is_zero(req_vec) || !in_svg_plane(req_vec) ? Geom::Point(0, 0) : Geom::unit_vector(req_vec);
     }
 }
 
 /* interpolates the sketched curve and tweaks the current sketch interpolation*/
-void PencilTool::_sketchInterpolate()
-{
+void PencilTool::_sketchInterpolate() {
     if (ps.size() <= 1) {
         return;
     }
@@ -969,9 +950,9 @@ void PencilTool::_sketchInterpolate()
     auto prefs = Inkscape::Preferences::get();
     double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 1.0, 100.0) * 0.4;
     bool simplify = prefs->getInt("/tools/freehand/pencil/simplify", 0);
-    if(simplify){
+    if (simplify) {
         double tol2 = prefs->getDoubleLimited("/tools/freehand/pencil/base-simplify", 25.0, 1.0, 100.0) * 0.4;
-        tol = std::min(tol,tol2);
+        tol = std::min(tol, tol2);
     }
     double tolerance_sq = 0.02 * Geom::sqr(_desktop->w2d().descrim() * tol) * std::exp(0.2 * tol - 2);
 
@@ -989,7 +970,7 @@ void PencilTool::_sketchInterpolate()
 
     std::vector<Geom::Point> b(max_segs);
 
-    int const n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
+    const int n_segs = Geom::bezier_fit_cubic_r(b.data(), this->ps.data(), n_points, tolerance_sq, max_segs);
 
     if (n_segs > 0) {
         Geom::Path fit(b[0]);
@@ -998,7 +979,7 @@ void PencilTool::_sketchInterpolate()
             fit.appendNew<Geom::CubicBezier>(b[4 * c + 1], b[4 * c + 2], b[4 * c + 3]);
         }
 
-        Geom::Piecewise<Geom::D2<Geom::SBasis> > fit_pwd2 = fit.toPwSb();
+        Geom::Piecewise<Geom::D2<Geom::SBasis>> fit_pwd2 = fit.toPwSb();
 
         if (this->sketch_n > 0) {
             double t;
@@ -1037,13 +1018,12 @@ void PencilTool::_sketchInterpolate()
 
         /* Set up direction of next curve. */
         auto last_seg = get_last_segment(*green_curve);
-        g_assert(last_seg);      // Relevance: validity of (*last_seg)
+        g_assert(last_seg); // Relevance: validity of (*last_seg)
         p_array[0] = last_seg->finalPoint();
         _npoints = 1;
-        auto const req_vec = last_seg->unitTangentAt(1);
-        _req_tangent = Geom::is_zero(req_vec) || !in_svg_plane(req_vec)
-                         ? Geom::Point(0, 0)
-                         : Geom::unit_vector(req_vec);
+        const auto req_vec = last_seg->unitTangentAt(1);
+        _req_tangent =
+            Geom::is_zero(req_vec) || !in_svg_plane(req_vec) ? Geom::Point(0, 0) : Geom::unit_vector(req_vec);
     }
 
     ps.clear();
@@ -1051,29 +1031,25 @@ void PencilTool::_sketchInterpolate()
     _wps.clear();
 }
 
-void PencilTool::_fitAndSplit()
-{
+void PencilTool::_fitAndSplit() {
     g_assert(_npoints > 1);
 
-    double const tolerance_sq = 0;
+    const double tolerance_sq = 0;
 
     Geom::Point b[4];
     g_assert(is_zero(_req_tangent) || is_unit_vector(_req_tangent));
     auto prefs = Inkscape::Preferences::get();
-    int const n_segs = Geom::bezier_fit_cubic_full(b, nullptr, p_array, _npoints,
-                                                _req_tangent, Geom::Point{},
-                                                tolerance_sq, 1);
-    if ( n_segs > 0
-         && unsigned(_npoints) < G_N_ELEMENTS(p_array) )
-    {
+    const int n_segs =
+        Geom::bezier_fit_cubic_full(b, nullptr, p_array, _npoints, _req_tangent, Geom::Point{}, tolerance_sq, 1);
+    if (n_segs > 0 && unsigned(_npoints) < G_N_ELEMENTS(p_array)) {
         /* Fit and draw and reset state */
 
         red_curve = Geom::Path{b[0]};
-            // if we are in BSpline we modify the trace to create adhoc nodes
+        // if we are in BSpline we modify the trace to create adhoc nodes
         int mode = prefs->getInt("/tools/freehand/pencil/freehand-mode", 0);
-        if (mode == 2){
-            Geom::Point point_at1 = b[0] + (1./3)*(b[3] - b[0]);
-            Geom::Point point_at2 = b[3] + (1./3)*(b[0] - b[3]);
+        if (mode == 2) {
+            Geom::Point point_at1 = b[0] + (1. / 3) * (b[3] - b[0]);
+            Geom::Point point_at2 = b[3] + (1. / 3) * (b[0] - b[3]);
             point_at1 *= handle_cubic_gap;
             point_at2 *= handle_cubic_gap;
             red_curve.back().appendNew<Geom::CubicBezier>(point_at1, point_at2, b[3]);
@@ -1091,13 +1067,12 @@ void PencilTool::_fitAndSplit()
 
         /* Set up direction of next curve. */
         auto last_seg = get_last_segment(red_curve);
-        g_assert(last_seg);      // Relevance: validity of (*last_seg)
+        g_assert(last_seg); // Relevance: validity of (*last_seg)
         p_array[0] = last_seg->finalPoint();
         _npoints = 1;
-        auto const req_vec = last_seg->unitTangentAt(1);
-        _req_tangent = Geom::is_zero(req_vec) || !in_svg_plane(req_vec)
-                         ? Geom::Point(0, 0)
-                         : Geom::unit_vector(req_vec);
+        const auto req_vec = last_seg->unitTangentAt(1);
+        _req_tangent =
+            Geom::is_zero(req_vec) || !in_svg_plane(req_vec) ? Geom::Point(0, 0) : Geom::unit_vector(req_vec);
 
         pathvector_append_continuous(*green_curve, red_curve);
 

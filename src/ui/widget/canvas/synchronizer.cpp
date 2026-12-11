@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "synchronizer.h"
+
 #include <cassert>
 
 namespace Inkscape::UI::Widget {
 
-Synchronizer::Synchronizer()
-{
+Synchronizer::Synchronizer() {
     /* GTK-specific start
     dispatcher.connect([this] { on_dispatcher(); });
     GTK-specific end */
@@ -15,26 +15,23 @@ Synchronizer::Synchronizer()
     /* QT-specific end */
 }
 
-void Synchronizer::signalExit() const
-{
+void Synchronizer::signalExit() const {
     auto lock = std::unique_lock(mutables);
     awaken();
     assert(slots.empty());
     exitposted = true;
 }
 
-void Synchronizer::runInMain(std::function<void()> const &f) const
-{
+void Synchronizer::runInMain(const std::function<void()>& f) const {
     auto lock = std::unique_lock(mutables);
     awaken();
-    auto s = Slot{ &f };
+    auto s = Slot{&f};
     slots.emplace_back(&s);
     assert(!exitposted);
     slots_cond.wait(lock, [&] { return !s.func; });
 }
 
-void Synchronizer::waitForExit() const
-{
+void Synchronizer::waitForExit() const {
     auto lock = std::unique_lock(mutables);
     main_blocked = true;
     while (true) {
@@ -49,13 +46,11 @@ void Synchronizer::waitForExit() const
     main_blocked = false;
 }
 
-sigc::connection Synchronizer::connectExit(sigc::slot<void()> const &slot)
-{
+sigc::connection Synchronizer::connectExit(const sigc::slot<void()>& slot) {
     return signal_exit.connect(slot);
 }
 
-void Synchronizer::awaken() const
-{
+void Synchronizer::awaken() const {
     if (exitposted || !slots.empty()) {
         return;
     }
@@ -76,8 +71,7 @@ void Synchronizer::awaken() const
     }
 }
 
-void Synchronizer::on_dispatcher() const
-{
+void Synchronizer::on_dispatcher() const {
     auto lock = std::unique_lock(mutables);
     if (!slots.empty()) {
         process_slots(lock);
@@ -88,16 +82,15 @@ void Synchronizer::on_dispatcher() const
     }
 }
 
-void Synchronizer::process_slots(std::unique_lock<std::mutex> &lock) const
-{
+void Synchronizer::process_slots(std::unique_lock<std::mutex>& lock) const {
     while (!slots.empty()) {
         auto slots_grabbed = std::move(slots);
         lock.unlock();
-        for (auto &s : slots_grabbed) {
+        for (auto& s : slots_grabbed) {
             (*s->func)();
         }
         lock.lock();
-        for (auto &s : slots_grabbed) {
+        for (auto& s : slots_grabbed) {
             s->func = nullptr;
         }
         slots_cond.notify_all();

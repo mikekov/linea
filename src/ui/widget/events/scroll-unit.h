@@ -7,10 +7,7 @@ namespace Inkscape {
 /**
  * The units of a scroll delta, mirroring Gdk::ScrollUnit.
  */
-enum class ScrollUnit {
-    WHEEL,
-    SURFACE
-};
+enum class ScrollUnit { WHEEL, SURFACE };
 
 } // namespace Inkscape
 

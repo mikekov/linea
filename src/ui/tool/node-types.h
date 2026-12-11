@@ -18,27 +18,21 @@ namespace UI {
 
 /** Types of nodes supported in the node tool. */
 enum NodeType {
-    NODE_CUSP, ///< Cusp node - no handle constraints
-    NODE_SMOOTH, ///< Smooth node - handles must be colinear
-    NODE_AUTO, ///< Auto node - handles adjusted automatically based on neighboring nodes
-    NODE_SYMMETRIC, ///< Symmetric node - handles must be colinear and of equal length
+    NODE_CUSP,           ///< Cusp node - no handle constraints
+    NODE_SMOOTH,         ///< Smooth node - handles must be colinear
+    NODE_AUTO,           ///< Auto node - handles adjusted automatically based on neighboring nodes
+    NODE_SYMMETRIC,      ///< Symmetric node - handles must be colinear and of equal length
     NODE_LAST_REAL_TYPE, ///< Last real type of node - used for ctrl+click on a node
     NODE_PICK_BEST = 100 ///< Select type based on handle positions
 };
 
 /** Types of segments supported in the node tool. */
 enum SegmentType {
-    SEGMENT_STRAIGHT, ///< Straight linear segment
+    SEGMENT_STRAIGHT,    ///< Straight linear segment
     SEGMENT_CUBIC_BEZIER ///< Bezier curve with two control points
 };
 
-enum class AlignTargetNode {
-    LAST_NODE,
-    FIRST_NODE,
-    MID_NODE,
-    MIN_NODE,
-    MAX_NODE
-};
+enum class AlignTargetNode { LAST_NODE, FIRST_NODE, MID_NODE, MIN_NODE, MAX_NODE };
 
 } // namespace UI
 } // namespace Inkscape

@@ -17,11 +17,12 @@
 #include "ui/modifiers.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape { class CanvasItemBpath; }
+namespace Inkscape {
+class CanvasItemBpath;
+}
 namespace Inkscape::UI::Tools {
 
-class DropperTool : public ToolBase
-{
+class DropperTool : public ToolBase {
 public:
     /**
      * @param pickOnly Detached mode: deliver the picked color to the caller via
@@ -33,18 +34,18 @@ public:
     ~DropperTool() override;
 
     std::optional<Colors::Color> get_color(bool invert = false, bool non_dropping = false) const;
-    sigc::signal<void (Colors::Color const &)> onetimepick_signal;
-    sigc::signal<void ()> onetimepick_cancel_signal; ///< pickOnly mode: Escape or non-left click
+    sigc::signal<void(const Colors::Color&)> onetimepick_signal;
+    sigc::signal<void()> onetimepick_cancel_signal; ///< pickOnly mode: Escape or non-left click
 
     /// pickOnly: claim keys so Escape and modifiers reach the dropper instead of window shortcuts
     bool wantsAllKeys() const override { return pickOnly; }
 
 protected:
-    bool root_handler(CanvasEvent const &event) override;
+    bool root_handler(const CanvasEvent& event) override;
 
 private:
     /// pickOnly: report the picked color (or cancellation when empty) and remove this tool from the desktop
-    void endPick(std::optional<Colors::Color> const& color);
+    void endPick(const std::optional<Colors::Color>& color);
 
     unsigned _translucency_key;
 
@@ -61,14 +62,14 @@ private:
     const bool pickOnly;   ///< Deliver picked color via onetimepick_signal only; no document or selection side effects
     // bool dragging = false; ///< When true, get average color for region on canvas, instead of a single point
 
-    double radius = 0.0;                       ///< Size of region under dragging mode
-    CanvasItemPtr<CanvasItemBpath> area;       ///< Circle depicting region's borders in dragging mode
-    Geom::Point centre;                        ///< Center of region in dragging mode
+    double radius = 0.0;                 ///< Size of region under dragging mode
+    CanvasItemPtr<CanvasItemBpath> area; ///< Circle depicting region's borders in dragging mode
+    Geom::Point centre;                  ///< Center of region in dragging mode
 
-    Modifiers::Modifier *mod_dropper_dropping;
-    Modifiers::Modifier *mod_dropper_invert;
-    Modifiers::Modifier *mod_dropper_stroke;
-    Modifiers::Modifier *mod_select_force_drag;
+    Modifiers::Modifier* mod_dropper_dropping;
+    Modifiers::Modifier* mod_dropper_invert;
+    Modifiers::Modifier* mod_dropper_stroke;
+    Modifiers::Modifier* mod_select_force_drag;
 };
 
 } // namespace Inkscape::UI::Tools

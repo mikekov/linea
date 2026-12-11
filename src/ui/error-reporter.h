@@ -14,17 +14,14 @@
 
 // #include "ui/dialog-run.h"
 
-namespace Inkscape
-{
+namespace Inkscape {
 
 class ErrorReporter {
 public:
     explicit ErrorReporter(bool with_gui)
-        : _with_gui(with_gui)
-    {}
+        : _with_gui(with_gui) {}
 
-    void handleError(Glib::ustring const& primary, Glib::ustring const& secondary) const
-    {
+    void handleError(const Glib::ustring& primary, const Glib::ustring& secondary) const {
         if (_with_gui) {
 #if 0 // Qt TODO
             Gtk::MessageDialog err(primary, false, Gtk::MessageType::WARNING, Gtk::ButtonsType::OK, true);
@@ -41,6 +38,6 @@ private:
     bool _with_gui;
 };
 
-}
+} // namespace Inkscape
 
 #endif // INKSCAPE_UI_ERROR_HANDLER_H

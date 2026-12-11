@@ -13,30 +13,21 @@
 #define INKSCAPE_UI_WIDGET_ATTR_WIDGET_H
 
 #include "attributes.h"
-#include "object/sp-object.h"
-#include "xml/node.h"
 #include "gtkmm/adjustment.h"
+#include "object/sp-object.h"
 #include "svg/css-ostringstream.h"
+#include "xml/node.h"
 
 namespace Inkscape {
 namespace UI {
 namespace Widget {
 
-enum DefaultValueType
-{
-    T_NONE,
-    T_DOUBLE,
-    T_VECT_DOUBLE,
-    T_BOOL,
-    T_UINT,
-    T_CHARPTR
-};
+enum DefaultValueType { T_NONE, T_DOUBLE, T_VECT_DOUBLE, T_BOOL, T_UINT, T_CHARPTR };
 
 /**
  * Very basic interface for classes that control attributes.
  */
-class DefaultValueHolder
-{
+class DefaultValueHolder {
     DefaultValueType type;
     union {
         double d_val;
@@ -46,135 +37,117 @@ class DefaultValueHolder
         char* cptr_val;
     } value;
 
-    //FIXME remove copy ctor and assignment operator as private to avoid double free of the vector
+    // FIXME remove copy ctor and assignment operator as private to avoid double free of the vector
 public:
-    DefaultValueHolder () {
-        type = T_NONE;
-    }
+    DefaultValueHolder() { type = T_NONE; }
 
-    DefaultValueHolder (double d) {
+    DefaultValueHolder(double d) {
         type = T_DOUBLE;
         value.d_val = d;
     }
 
-    DefaultValueHolder (std::vector<double>* d) {
+    DefaultValueHolder(std::vector<double>* d) {
         type = T_VECT_DOUBLE;
         value.vt_val = d;
     }
 
-    DefaultValueHolder (char* c) {
+    DefaultValueHolder(char* c) {
         type = T_CHARPTR;
         value.cptr_val = c;
     }
 
-    DefaultValueHolder (bool d) {
+    DefaultValueHolder(bool d) {
         type = T_BOOL;
         value.b_val = d;
     }
 
-    DefaultValueHolder (unsigned int ui) {
+    DefaultValueHolder(unsigned int ui) {
         type = T_UINT;
         value.uint_val = ui;
     }
 
     ~DefaultValueHolder() {
-        if (type == T_VECT_DOUBLE)
-            delete value.vt_val;
+        if (type == T_VECT_DOUBLE) delete value.vt_val;
     }
 
     unsigned int as_uint() {
-        g_assert (type == T_UINT);
+        g_assert(type == T_UINT);
         return value.uint_val;
     }
 
     bool as_bool() {
-        g_assert (type == T_BOOL);
+        g_assert(type == T_BOOL);
         return value.b_val;
     }
 
     double as_double() {
-        g_assert (type == T_DOUBLE);
+        g_assert(type == T_DOUBLE);
         return value.d_val;
     }
 
     std::vector<double>* as_vector() {
-        g_assert (type == T_VECT_DOUBLE);
+        g_assert(type == T_VECT_DOUBLE);
         return value.vt_val;
     }
 
     char* as_charptr() {
-        g_assert (type == T_CHARPTR);
+        g_assert(type == T_CHARPTR);
         return value.cptr_val;
     }
 };
 
-class AttrWidget
-{
+class AttrWidget {
 public:
     AttrWidget(const SPAttr a, unsigned int value)
-        : _attr(a),
-          _default(value)
-    {}
+        : _attr(a)
+        , _default(value) {}
 
     AttrWidget(const SPAttr a, double value)
-        : _attr(a),
-          _default(value)
-    {}
+        : _attr(a)
+        , _default(value) {}
 
     AttrWidget(const SPAttr a, bool value)
-        : _attr(a),
-          _default(value)
-    {}
-    
-    AttrWidget(const SPAttr a, char* value)
-        : _attr(a),
-          _default(value)
-    {}
-    
-    AttrWidget(const SPAttr a)
-        : _attr(a),
-          _default()
-    {}
+        : _attr(a)
+        , _default(value) {}
 
-    virtual ~AttrWidget()
-    = default;
+    AttrWidget(const SPAttr a, char* value)
+        : _attr(a)
+        , _default(value) {}
+
+    AttrWidget(const SPAttr a)
+        : _attr(a)
+        , _default() {}
+
+    virtual ~AttrWidget() = default;
 
     virtual Glib::ustring get_as_attribute() const = 0;
     virtual void set_from_attribute(SPObject*) = 0;
 
-    SPAttr get_attribute() const
-    {
-        return _attr;
-    }
+    SPAttr get_attribute() const { return _attr; }
 
-    sigc::signal<void ()>& signal_attr_changed()
-    {
-        return _signal;
-    }
+    sigc::signal<void()>& signal_attr_changed() { return _signal; }
+
 protected:
     DefaultValueHolder* get_default() { return &_default; }
-    const gchar* attribute_value(SPObject* o) const
-    {
+    const gchar* attribute_value(SPObject* o) const {
         auto name = get_attribute_name();
-        if(name && o) {
+        if (name && o) {
             const gchar* val = o->getRepr()->attribute(name);
             return val;
         }
         return nullptr;
     }
 
-    const gchar* get_attribute_name() const
-    {
-        return (const gchar*)sp_attribute_name(_attr);
-    }
+    const gchar* get_attribute_name() const { return (const gchar*)sp_attribute_name(_attr); }
+
 private:
     const SPAttr _attr;
     DefaultValueHolder _default;
-    sigc::signal<void ()> _signal;
+    sigc::signal<void()> _signal;
 };
 
-}
-}
-}
+} // namespace Widget
+} // namespace UI
+} // namespace Inkscape
 
 #endif

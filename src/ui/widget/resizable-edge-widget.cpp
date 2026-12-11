@@ -102,10 +102,14 @@ private:
     // the parent's boundary line is this strip's outermost row/column
     QRect edgeLine() const {
         switch (_edge) {
-            case Qt::LeftEdge:   return {0, 0, 1, height()};
-            case Qt::RightEdge:  return {width() - 1, 0, 1, height()};
-            case Qt::TopEdge:    return {0, 0, width(), 1};
-            case Qt::BottomEdge: return {0, height() - 1, width(), 1};
+            case Qt::LeftEdge:
+                return {0, 0, 1, height()};
+            case Qt::RightEdge:
+                return {width() - 1, 0, 1, height()};
+            case Qt::TopEdge:
+                return {0, 0, width(), 1};
+            case Qt::BottomEdge:
+                return {0, height() - 1, width(), 1};
         }
         return {};
     }
@@ -120,10 +124,14 @@ private:
 
 int edgeIndex(Qt::Edge edge) {
     switch (edge) {
-        case Qt::LeftEdge:   return 0;
-        case Qt::TopEdge:    return 1;
-        case Qt::RightEdge:  return 2;
-        case Qt::BottomEdge: return 3;
+        case Qt::LeftEdge:
+            return 0;
+        case Qt::TopEdge:
+            return 1;
+        case Qt::RightEdge:
+            return 2;
+        case Qt::BottomEdge:
+            return 3;
     }
     return -1;
 }
@@ -201,10 +209,10 @@ void ResizableEdgeWidget::updateResizeHandle() {
     // corner squares are only carved out of a handle's span when the
     // perpendicular edge is also enabled; there the parent does the
     // diagonal hit test
-    const int topInset    = (_resizableEdges & Qt::TopEdge)    ? s : 0;
+    const int topInset = (_resizableEdges & Qt::TopEdge) ? s : 0;
     const int bottomInset = (_resizableEdges & Qt::BottomEdge) ? s : 0;
-    const int leftInset   = (_resizableEdges & Qt::LeftEdge)   ? s : 0;
-    const int rightInset  = (_resizableEdges & Qt::RightEdge)  ? s : 0;
+    const int leftInset = (_resizableEdges & Qt::LeftEdge) ? s : 0;
+    const int rightInset = (_resizableEdges & Qt::RightEdge) ? s : 0;
 
     for (Qt::Edge edge : ALL_EDGES) {
         const int i = edgeIndex(edge);
@@ -241,13 +249,13 @@ Qt::Edges ResizableEdgeWidget::edgesAt(QPoint pos) const {
         return edges;
     }
     const int s = RESIZE_HANDLE_WIDTH;
-    if ((_resizableEdges & Qt::LeftEdge)   && pos.x() < s) {
+    if ((_resizableEdges & Qt::LeftEdge) && pos.x() < s) {
         edges |= Qt::LeftEdge;
     }
-    if ((_resizableEdges & Qt::RightEdge)  && pos.x() >= width() - s) {
+    if ((_resizableEdges & Qt::RightEdge) && pos.x() >= width() - s) {
         edges |= Qt::RightEdge;
     }
-    if ((_resizableEdges & Qt::TopEdge)    && pos.y() < s) {
+    if ((_resizableEdges & Qt::TopEdge) && pos.y() < s) {
         edges |= Qt::TopEdge;
     }
     if ((_resizableEdges & Qt::BottomEdge) && pos.y() >= height() - s) {
@@ -258,7 +266,7 @@ Qt::Edges ResizableEdgeWidget::edgesAt(QPoint pos) const {
 
 QCursor ResizableEdgeWidget::cursorForEdges(Qt::Edges edges) {
     const bool horiz = edges & (Qt::LeftEdge | Qt::RightEdge);
-    const bool vert  = edges & (Qt::TopEdge | Qt::BottomEdge);
+    const bool vert = edges & (Qt::TopEdge | Qt::BottomEdge);
     if (horiz && vert) {
         const bool fdiag = (edges & (Qt::TopEdge | Qt::LeftEdge)) == (Qt::TopEdge | Qt::LeftEdge) ||
                            (edges & (Qt::BottomEdge | Qt::RightEdge)) == (Qt::BottomEdge | Qt::RightEdge);

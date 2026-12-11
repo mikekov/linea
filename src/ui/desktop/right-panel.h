@@ -38,7 +38,7 @@ public:
 
     /// Zoom controls (accessed by desktop-widget for zoom display updates).
     void updateZoom(double zoom);
-    
+
     // update canvas rotation display
     void updateRotation(double angle);
 

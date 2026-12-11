@@ -22,15 +22,15 @@ namespace Inkscape::UI {
  * It must not be used with any intrinsically child-containing Gtk widget, e.g.
  * Gtk::Box, Gtk::SpinButton.
  */
-inline void containerize(Gtk::Widget &widget)
-{
-    g_signal_connect(widget.gobj(), "destroy", G_CALLBACK(+[] (GtkWidget *gobj, void *) {
-        for (auto c = gtk_widget_get_first_child(gobj); c; ) {
-            auto cnext = gtk_widget_get_next_sibling(c);
-            gtk_widget_unparent(c);
-            c = cnext;
-        }
-    }), nullptr);
+inline void containerize(Gtk::Widget& widget) {
+    g_signal_connect(widget.gobj(), "destroy", G_CALLBACK(+[](GtkWidget* gobj, void*) {
+                         for (auto c = gtk_widget_get_first_child(gobj); c;) {
+                             auto cnext = gtk_widget_get_next_sibling(c);
+                             gtk_widget_unparent(c);
+                             c = cnext;
+                         }
+                     }),
+                     nullptr);
 }
 
 } // namespace Inkscape::UI

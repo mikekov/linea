@@ -44,9 +44,8 @@ void PathOperationsSinglePopup::updateButtons(Inkscape::Selection* sel) {
     const bool hasEffect = lpeItem && lpeItem->hasPathEffect();
     const auto shape = item ? cast<SPShape>(item) : nullptr;
     const bool hasMarkers = shape && shape->hasMarkers();
-    const bool hasStroke = item && item->style &&
-                           !item->style->stroke.isNone() &&
-                           item->style->stroke_width.computed > Geom::EPSILON;
+    const bool hasStroke =
+        item && item->style && !item->style->stroke.isNone() && item->style->stroke_width.computed > Geom::EPSILON;
     const bool isConnector = item && item->getAttribute("inkscape:connector-type");
 
     // Lazy — only computed when the path-split tile is reachable. Reuses the
@@ -56,8 +55,9 @@ void PathOperationsSinglePopup::updateButtons(Inkscape::Selection* sel) {
     auto splitComponentCount = [&]() {
         if (splitComponents < 0) {
             auto pathv = *curve;
-            splitComponents = Inkscape::split_non_intersecting_paths(
-                std::move(pathv), to_livarot(item->style->fill_rule.computed)).size();
+            splitComponents =
+                Inkscape::split_non_intersecting_paths(std::move(pathv), to_livarot(item->style->fill_rule.computed))
+                    .size();
         }
         return splitComponents;
     };

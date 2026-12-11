@@ -8,31 +8,28 @@
  */
 
 #include "ui/tool/selectable-control-point.h"
+
 #include "ui/tool/control-point-selection.h"
 #include "ui/widget/events/canvas-event.h"
 
 namespace Inkscape {
 namespace UI {
 
-SelectableControlPoint::SelectableControlPoint(SPDesktop *d, Geom::Point const &initial_pos, SPAnchorType anchor,
-                                               Inkscape::CanvasItemCtrlType type,
-                                               ControlPointSelection &sel,
-                                               Inkscape::CanvasItemGroup *group)
+SelectableControlPoint::SelectableControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
+                                               Inkscape::CanvasItemCtrlType type, ControlPointSelection& sel,
+                                               Inkscape::CanvasItemGroup* group)
     : ControlPoint(d, initial_pos, anchor, type, group)
-    , _selection(sel)
-{
+    , _selection(sel) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:SelectableControlPoint");
     _selection.allPoints().insert(this);
 }
 
-SelectableControlPoint::~SelectableControlPoint()
-{
+SelectableControlPoint::~SelectableControlPoint() {
     _selection.erase(this);
     _selection.allPoints().erase(this);
 }
 
-bool SelectableControlPoint::grabbed(MotionEvent const &)
-{
+bool SelectableControlPoint::grabbed(const MotionEvent&) {
     return dragStarted();
 }
 
@@ -45,18 +42,15 @@ bool SelectableControlPoint::dragStarted() {
     return false;
 }
 
-void SelectableControlPoint::dragged(Geom::Point &new_pos, MotionEvent const &event)
-{
+void SelectableControlPoint::dragged(Geom::Point& new_pos, const MotionEvent& event) {
     _selection._pointDragged(new_pos, event);
 }
 
-void SelectableControlPoint::ungrabbed(ButtonReleaseEvent const *)
-{
+void SelectableControlPoint::ungrabbed(const ButtonReleaseEvent*) {
     _selection._pointUngrabbed();
 }
 
-bool SelectableControlPoint::clicked(ButtonReleaseEvent const &event)
-{
+bool SelectableControlPoint::clicked(const ButtonReleaseEvent& event) {
     if (_selection._pointClicked(this, event)) {
         return true;
     }
@@ -74,8 +68,7 @@ bool SelectableControlPoint::clicked(ButtonReleaseEvent const &event)
     return true;
 }
 
-void SelectableControlPoint::select(bool toselect)
-{
+void SelectableControlPoint::select(bool toselect) {
     if (toselect) {
         _selection.insert(this);
     } else {
@@ -83,20 +76,17 @@ void SelectableControlPoint::select(bool toselect)
     }
 }
 
-void SelectableControlPoint::_takeSelection()
-{
+void SelectableControlPoint::_takeSelection() {
     _selection.clear();
     _selection.insert(this);
 }
 
-bool SelectableControlPoint::selected() const
-{
-    SelectableControlPoint *p = const_cast<SelectableControlPoint*>(this);
+bool SelectableControlPoint::selected() const {
+    SelectableControlPoint* p = const_cast<SelectableControlPoint*>(this);
     return _selection.find(p) != _selection.end();
 }
 
-void SelectableControlPoint::_setState(State state)
-{
+void SelectableControlPoint::_setState(State state) {
     if (!selected()) {
         ControlPoint::_setState(state);
     } else {

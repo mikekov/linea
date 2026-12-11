@@ -10,8 +10,8 @@
 #ifndef SEEN_DRAW_ANCHOR_H
 #define SEEN_DRAW_ANCHOR_H
 
-/** \file 
- * Drawing anchors. 
+/** \file
+ * Drawing anchors.
  */
 
 #include <2geom/point.h>
@@ -28,30 +28,29 @@ namespace Tools {
 class FreehandBase;
 
 }
-}
-}
+} // namespace UI
+} // namespace Inkscape
 
 /// The drawing anchor.
 /// \todo Make this a regular knot, this will allow setting statusbar tips.
 
 // TODO Get rid of this class.
 
-class SPDrawAnchor
-{
+class SPDrawAnchor {
 public:
-    Inkscape::UI::Tools::FreehandBase *dc;
+    Inkscape::UI::Tools::FreehandBase* dc;
     std::shared_ptr<Geom::PathVector> curve;
     bool start : 1;
     bool active : 1;
     Geom::Point dp;
     CanvasItemPtr<Inkscape::CanvasItemCtrl> ctrl;
 
-    SPDrawAnchor(Inkscape::UI::Tools::FreehandBase *dc,
-                 std::shared_ptr<Geom::PathVector> curve, bool start, Geom::Point delta);
+    SPDrawAnchor(Inkscape::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
+                 Geom::Point delta);
 
     ~SPDrawAnchor();
 
-    SPDrawAnchor *anchorTest(Geom::Point w, bool activate);
+    SPDrawAnchor* anchorTest(Geom::Point w, bool activate);
 };
 
 #endif /* !SEEN_DRAW_ANCHOR_H */

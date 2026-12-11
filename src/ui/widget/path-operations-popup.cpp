@@ -7,7 +7,6 @@
 #include "path-operations-popup.h"
 
 #include <QToolButton>
-
 #include <2geom/path-intersection.h>
 
 #include "helper/geom-pathstroke.h"
@@ -39,21 +38,21 @@ PathOperationsPopup::~PathOperationsPopup() = default;
 void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
     struct Curved {
         SPItem* item;
-        Geom::PathVector curve;   // item-local space
+        Geom::PathVector curve; // item-local space
         FillRule fillRule;
     };
 
     const auto items = sel ? sel->items_vector() : std::vector<SPItem*>{};
 
-    int curvedItems = 0;           // items yielding a usable curve
-    bool allBoolable = !items.empty();  // _pathBoolOp bails on ANY non-shape/text item
-    bool singleIsPath = false;     // when curvedItems == 1: it is a plain SPPath
-    int singleSubpaths = 0;        // when curvedItems == 1: its subpath count
-    bool anyNonPath = false;       // a curved item that isn't a plain SPPath
-    bool anyPath = false;          // an SPPath item (any subpath count)
+    int curvedItems = 0;               // items yielding a usable curve
+    bool allBoolable = !items.empty(); // _pathBoolOp bails on ANY non-shape/text item
+    bool singleIsPath = false;         // when curvedItems == 1: it is a plain SPPath
+    int singleSubpaths = 0;            // when curvedItems == 1: its subpath count
+    bool anyNonPath = false;           // a curved item that isn't a plain SPPath
+    bool anyPath = false;              // an SPPath item (any subpath count)
     bool anyStroke = false, anyMarkers = false, anyLpe = false;
     bool anyText = false, anyConnector = false;
-    std::vector<SPPath*> multiPaths;    // SPPaths with >= 2 subpaths
+    std::vector<SPPath*> multiPaths; // SPPaths with >= 2 subpaths
     std::vector<Curved> curved;
 
     for (auto item : items) {
@@ -84,8 +83,7 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
         if (auto shape = cast<SPShape>(item); shape && shape->hasMarkers()) {
             anyMarkers = true;
         }
-        if (item->style && !item->style->stroke.isNone() &&
-            item->style->stroke_width.computed > Geom::EPSILON) {
+        if (item->style && !item->style->stroke.isNone() && item->style->stroke_width.computed > Geom::EPSILON) {
             anyStroke = true;
         }
         curved.push_back({item, std::move(*curve), to_livarot(item->style->fill_rule.computed)});
@@ -98,10 +96,11 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
     // actually runs, so a large selection that never reaches those tiles
     // never pays for the copies.
     std::vector<Geom::PathVector> docPv;
-    auto docCurveOf = [&](size_t i) -> Geom::PathVector const& {
+    auto docCurveOf = [&](size_t i) -> const Geom::PathVector& {
         if (docPv.empty() && !curved.empty()) {
             docPv.reserve(curved.size());
-            for (auto const& c : curved) docPv.push_back(c.curve * c.item->i2doc_affine());
+            for (const auto& c : curved)
+                docPv.push_back(c.curve * c.item->i2doc_affine());
         }
         return docPv[i];
     };
@@ -116,29 +115,30 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
         interactChecked = true;
         const size_t n = curved.size();
         std::vector<Geom::OptRect> itemBox(n);
-        for (size_t i = 0; i < n; ++i) itemBox[i] = docCurveOf(i).boundsFast();
+        for (size_t i = 0; i < n; ++i)
+            itemBox[i] = docCurveOf(i).boundsFast();
 
-        auto inside = [](Geom::Path const& fill, FillRule rule, Geom::Point const& pt) {
+        auto inside = [](const Geom::Path& fill, FillRule rule, const Geom::Point& pt) {
             const int w = fill.winding(pt);
             return rule == fill_oddEven ? (w % 2) != 0 : w != 0;
         };
-        auto interacts = [&](Geom::Path const& a, FillRule ra,
-                             Geom::Path const& b, FillRule rb, bool nestedCounts) {
-            auto const ba = a.boundsFast(), bb = b.boundsFast();
+        auto interacts = [&](const Geom::Path& a, FillRule ra, const Geom::Path& b, FillRule rb, bool nestedCounts) {
+            const auto ba = a.boundsFast(), bb = b.boundsFast();
             if (!ba || !bb || !ba->intersects(*bb)) return false;
             if (!Geom::crossings(a, b).empty()) return true;
-            return nestedCounts &&
-                   (inside(a, ra, b.initialPoint()) || inside(b, rb, a.initialPoint()));
+            return nestedCounts && (inside(a, ra, b.initialPoint()) || inside(b, rb, a.initialPoint()));
         };
 
         for (size_t i = 0; i < n && !interact; ++i) {
-            auto const& pvA = docCurveOf(i);
+            const auto& pvA = docCurveOf(i);
             for (size_t j = 0; j < i; ++j) {
                 if (!itemBox[i] || !itemBox[j] || !itemBox[i]->intersects(*itemBox[j])) continue;
-                for (auto const& pa : pvA)
-                    for (auto const& pb : docCurveOf(j))
-                        if (interacts(pa, curved[i].fillRule, pb, curved[j].fillRule, true))
-                            { interact = true; break; }
+                for (const auto& pa : pvA)
+                    for (const auto& pb : docCurveOf(j))
+                        if (interacts(pa, curved[i].fillRule, pb, curved[j].fillRule, true)) {
+                            interact = true;
+                            break;
+                        }
                 if (interact) break;
             }
             // self-overlapping subpaths of one compound item — pure nesting
@@ -146,8 +146,10 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
             if (!interact && pvA.size() >= 2) {
                 for (size_t a = 0; a < pvA.size() && !interact; ++a)
                     for (size_t b = 0; b < a; ++b)
-                        if (interacts(pvA[a], curved[i].fillRule, pvA[b], curved[i].fillRule, false))
-                            { interact = true; break; }
+                        if (interacts(pvA[a], curved[i].fillRule, pvA[b], curved[i].fillRule, false)) {
+                            interact = true;
+                            break;
+                        }
             }
         }
         return interact;
@@ -163,7 +165,7 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
         intersChecked = true;
         Geom::OptRect common;
         for (size_t i = 0; i < curved.size(); ++i) {
-            auto const b = docCurveOf(i).boundsFast();
+            const auto b = docCurveOf(i).boundsFast();
             if (!b || !(common = common ? Geom::intersect(*common, *b) : b) || common->area() <= 0) {
                 return intersNonEmpty;
             }
@@ -171,9 +173,8 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
         auto result = docCurveOf(0);
         auto resultRule = curved[0].fillRule;
         for (size_t i = 1; i < curved.size() && !result.empty(); ++i) {
-            result = sp_pathvector_boolop(result, docCurveOf(i), bool_op_inters,
-                                          resultRule, curved[i].fillRule);
-            resultRule = fill_nonZero;   // boolop output is a plain region
+            result = sp_pathvector_boolop(result, docCurveOf(i), bool_op_inters, resultRule, curved[i].fillRule);
+            resultRule = fill_nonZero; // boolop output is a plain region
         }
         intersNonEmpty = !result.empty();
         return intersNonEmpty;
@@ -192,20 +193,20 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
                 if (!curve) continue;
                 std::vector<Geom::OptRect> bbs;
                 bbs.reserve(curve->size());
-                for (auto const& p : *curve) bbs.push_back(p.boundsFast());
+                for (const auto& p : *curve)
+                    bbs.push_back(p.boundsFast());
                 bool separate = false;
                 for (size_t i = 1; i < bbs.size() && !separate; ++i) {
                     for (size_t j = 0; j < i; ++j) {
-                        if (bbs[i] && bbs[j] && !bbs[i]->contains(*bbs[j]) &&
-                            !bbs[j]->contains(*bbs[i])) {
+                        if (bbs[i] && bbs[j] && !bbs[i]->contains(*bbs[j]) && !bbs[j]->contains(*bbs[i])) {
                             separate = true;
                             break;
                         }
                     }
                 }
-                splitApplies = separate ||
-                    Inkscape::split_non_intersecting_paths(
-                        std::move(*curve), to_livarot(path->style->fill_rule.computed)).size() >= 2;
+                splitApplies = separate || Inkscape::split_non_intersecting_paths(
+                                               std::move(*curve), to_livarot(path->style->fill_rule.computed))
+                                                   .size() >= 2;
                 if (splitApplies) break;
             }
         }
@@ -219,8 +220,8 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
             // merges items (or, on a lone item, its own subpaths); a single
             // single-subpath path unions into itself
             enabled = boolable && (items.size() >= 2 || !singleIsPath || singleSubpaths >= 2);
-        } else if (name == "path-difference" || name == "path-exclusion" ||
-                   name == "path-division" || name == "path-cut") {
+        } else if (name == "path-difference" || name == "path-exclusion" || name == "path-division" ||
+                   name == "path-cut") {
             // binary boolean ops — any non-shape/text item makes the op
             // bail; disjoint operands still change the document (top
             // operand is deleted and the bottom rewritten)
@@ -249,8 +250,7 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
         } else if (name == "path-flatten") {
             // same, plus outlining strokes/markers changes items regardless
             // of whether they overlap
-            enabled = curvedItems >= 1 &&
-                      (anyNonPath || anyLpe || anyStroke || anyMarkers || anyInteraction());
+            enabled = curvedItems >= 1 && (anyNonPath || anyLpe || anyStroke || anyMarkers || anyInteraction());
         } else if (name == "object-to-path") {
             // plain paths pass through untouched; only shape conversion,
             // LPE removal and connector stripping still modify items
