@@ -89,6 +89,7 @@ LINEA_PROP(int, image_preserve_aspect,
 
 LINEA_PROP_RO(bool, image_embedded, (read_image_embedded))
 LINEA_PROP_RO(bool, image_linked, (read_image_linked))
+LINEA_PROP_RO(bool, image_svg, (read_image_svg))
 LINEA_PROP_RO(ImageDimensions, image_dimensions, (read_image_dimensions))
 LINEA_PROP_RO(std::string, image_color_space, (read_image_color_space))
 LINEA_PROP_RO(bool, image_missing, (read_image_missing))

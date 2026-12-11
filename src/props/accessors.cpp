@@ -29,6 +29,7 @@
 #include "util/numeric/converters.h"
 #include "util/text-utils.h"
 #include "util/units.h"
+#include "util/uri.h"
 #include "util-string/ustring-format.h"
 #include "svg/css-ostringstream.h"
 #include "xml/href-attribute-helper.h"
@@ -58,6 +59,18 @@ const char* enum_key(const SPStyleEnum (&table)[N], int value) {
 
 bool is_data_uri(const char* href) {
     return href && std::strncmp(href, "data:", 5) == 0;
+}
+
+// Cheap structural test mirroring how Pixbuf::create_from_buffer picks the SVG
+// rasterization path: image/svg+xml data URIs and linked files with a ".svg"
+// extension. No file I/O, no decoding — header-only scan for data URIs.
+bool is_svg_href(const char* href) {
+    if (!href) return false;
+    if (is_data_uri(href)) {
+        return std::get<1>(extract_uri_data(href)) == Base64Data::SVG;
+    }
+    auto dot = std::strrchr(href, '.');
+    return dot && g_ascii_strcasecmp(dot + 1, "svg") == 0;
 }
 
 void css_set_keyword(const EditTarget& target, const char* property, const char* keyword) {
@@ -234,6 +247,12 @@ std::optional<bool> read_image_linked(SPItem* item) {
     if (!image || !image->getRepr()) return std::nullopt;
     auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
     return href && *href && !is_data_uri(href);
+}
+
+std::optional<bool> read_image_svg(SPItem* item) {
+    auto image = cast<SPImage>(item);
+    if (!image || !image->getRepr()) return std::nullopt;
+    return is_svg_href(Inkscape::getHrefAttribute(*image->getRepr()).second);
 }
 
 std::optional<ImageDimensions> read_image_dimensions(SPItem* item) {

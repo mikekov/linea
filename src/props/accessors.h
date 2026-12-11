@@ -197,6 +197,7 @@ void apply_image_preserve_aspect(const EditTarget& target, const int& preserve);
 
 std::optional<bool> read_image_embedded(SPItem* item);
 std::optional<bool> read_image_linked(SPItem* item);
+std::optional<bool> read_image_svg(SPItem* item);
 std::optional<ImageDimensions> read_image_dimensions(SPItem* item);
 std::optional<std::string> read_image_color_space(SPItem* item);
 std::optional<bool> read_image_missing(SPItem* item);

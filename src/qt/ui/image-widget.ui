@@ -132,7 +132,7 @@
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/shape-image</normaloff>
+              <normaloff>:/icons/shape-image-o</normaloff>
             </iconset>
           </property>
         </widget>

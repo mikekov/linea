@@ -193,6 +193,12 @@ void ImageWidget::bind(Linea::Props::Binder& binder) {
     };
     binder.bindField(Linea::Props::Field::image_embedded, updateUrlEnable);
 
+    // svg-dpi only applies when the referenced image is an SVG
+    binder.bindField(Linea::Props::Field::image_svg, [this](const Linea::Props::SelectionState& s) {
+        const auto& e = s.element;
+        _ui->dpiEdit->setVisible(e.image_svg.is_single() && e.image_svg.value());
+    });
+
     binder.bindField(Linea::Props::Field::image_pixbuf, [this](const Linea::Props::SelectionState&) {
         if (!_desktop) return;
         auto sel = _desktop->getSelection();
@@ -257,7 +263,7 @@ void ImageWidget::onChangeImage() {
 
     // SPImage modifies size when href changes; trigger it now before undo concludes
     _image->document->_updateDocument(0);
-    DocumentUndo::done(_image->document, RC_("Undo", "Change image"), INKSCAPE_ICON("shape-image"));
+    DocumentUndo::done(_image->document, RC_("Undo", "Change image"), INKSCAPE_ICON("shape-image-o"));
 
     resetPreview();
     // todo
@@ -287,7 +293,7 @@ void ImageWidget::onTrace() {
     if (!_image || !_image->pixbuf) return;
 
     // Build a BitmapView from the pixbuf's cairo surface (ARGB32 premultiplied).
-    const auto* pb = _image->pixbuf.get();
+    auto pb = _image->pixbuf.get();
     Inkscape::Trace::BitmapView bmp{pb->width(), pb->height(), pb->rowstride(), pb->pixels()};
 
     // Lazily create the trace panel (reused across popups).
