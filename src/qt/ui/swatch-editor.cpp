@@ -63,7 +63,7 @@ SwatchEditor::SwatchEditor(QWidget* parent)
     // color even before any swatch is selected.
     _colors->set(gray);
     auto space = pickerSpace();
-    _picker = ColorPickerPanel::create(space, ColorPlate::plateTypeFor(space), _colors, this);
+    _picker = ColorPickerPanel::create(space, true, _colors, this);
     _picker->colorSpaceChanged().connect([space](Inkscape::Colors::Space::Type type) {
         if (auto space = Inkscape::Colors::Manager::get().find(type)) {
             Inkscape::Preferences::get()->setString(pickerTypePref, space->getName());

@@ -27,6 +27,10 @@ namespace Inkscape::Colors {
 class Color;
 }
 
+namespace Linea {
+class Swatch;
+}
+
 /** Gradient stop. */
 class SPStop final : public SPObject {
 public:
@@ -44,6 +48,8 @@ public:
 
     Inkscape::Colors::Color getColor() const;
     void setColor(const Inkscape::Colors::Color& color);
+    // Store a document swatch as a var() reference (stop-color: var(--name)).
+    void setSwatch(const Linea::Swatch& swatch);
 
     static void setColorRepr(Inkscape::XML::Node* node, const Inkscape::Colors::Color& color);
 

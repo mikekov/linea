@@ -82,6 +82,9 @@ target_sources(linea_base PRIVATE
     ui/path-widget.cpp
     ui/path-widget.h
     ui/path-widget.ui
+    ui/recolor-panel.cpp
+    ui/recolor-panel.h
+    ui/recolor-panel.ui
     ui/group-widget.cpp
     ui/group-widget.h
     ui/group-widget.ui

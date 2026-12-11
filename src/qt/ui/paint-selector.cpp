@@ -104,27 +104,23 @@ namespace {
 class FlatColorEditor : public QWidget {
 public:
     FlatColorEditor(const std::string& prefs, Type space, std::shared_ptr<ColorHolder> colors,
-                    ColorPlateType default_plate, QWidget* parent = nullptr)
+                    bool default_plate, QWidget* parent = nullptr)
         : QWidget(parent)
         , _prefs(prefs)
-        , _picker(ColorPickerPanel::create(
-              space,
-              get_show_plate_preference(_prefs, default_plate != ColorPlateType::None)
-                  ? ColorPlate::plateTypeFor(space)
-                  : ColorPlateType::None,
-              colors)) {
+        , _picker(ColorPickerPanel::create(space, get_show_plate_preference(_prefs, default_plate), colors)) {
         _picker->showRecentColors(true);
+        _picker->showSwatches(true);
         auto layout = new QVBoxLayout(this);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->addWidget(_picker.get());
     }
 
-    void setColorPickerPlate(ColorPlateType type) {
-        _picker->setPlateType(type);
-        set_show_plate_preference(_prefs, type != ColorPlateType::None);
+    void setColorPickerPlateVisible(bool show) {
+        _picker->setPlateVisible(show);
+        set_show_plate_preference(_prefs, show);
     }
 
-    ColorPlateType getColorPickerPlate() const { return _picker->getPlateType(); }
+    bool isColorPickerPlateVisible() const { return _picker->isPlateVisible(); }
 
     ColorPickerPanel& getPicker() { return *_picker; }
 
@@ -175,7 +171,7 @@ class PaintSelectorImpl : public PaintSelector {
     Q_OBJECT
 public:
     PaintSelectorImpl(bool support_no_paint, bool support_fill_rule, bool compact_mode, bool compact_inherited,
-                      const std::string& prefs_path, ColorPlateType default_plate, QWidget* parent);
+                      const std::string& prefs_path, bool default_plate, QWidget* parent);
 
     void setDesktop(SPDesktop* desktop) override {
         _desktop = desktop;
@@ -275,9 +271,8 @@ public:
     }
 
     // set current page color plate type
-    void set_plate_type(ColorPlateType type);
-    std::optional<ColorPlateType> get_plate_type(QWidget* page) const;
-    std::optional<Inkscape::Colors::Space::Type> space_type(QWidget* page);
+    void set_plate_visible(bool show);
+    std::optional<bool> is_plate_visible(QWidget* page) const;
     // reflect the current page's plate state on the toggle button
     void sync_plate_button();
 
@@ -311,7 +306,7 @@ public:
 
 PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_rule, bool compact_mode,
                                      bool compact_inherited, const std::string& prefs_path,
-                                     ColorPlateType default_plate, QWidget* parent)
+                                     bool default_plate, QWidget* parent)
     : PaintSelector()
     , _flat_color(prefs_path + "/color-editor", get_color_type(), _color, default_plate)
     , _gradient(prefs_path + "/gradient-editor", get_color_type(), true, false)
@@ -370,16 +365,13 @@ PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_ru
     _ui.plateButton->setSizePolicy(plateButtonPolicy);
     connect(_ui.plateButton, &QToolButton::clicked, this, [this] {
         if (_update.pending()) return;
-        auto shape = ColorPlateType::None;
+        bool show = false;
         if (auto it = _pages.find(_mode); it != end(_pages)) {
-            const auto type = get_plate_type(it->second);
-            if (type && *type == ColorPlateType::None) {
-                if (auto space = space_type(it->second)) {
-                    shape = Linea::UI::ColorPlate::plateTypeFor(*space);
-                }
+            if (auto visible = is_plate_visible(it->second)) {
+                show = !*visible;
             }
         }
-        set_plate_type(shape);
+        set_plate_visible(show);
         sync_plate_button();
     });
 
@@ -388,7 +380,7 @@ PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_ru
         sync_plate_button();
     });
 
-    _flat_color.getPicker().recentColorClicked().connect([this](const Linea::FlatColor& flat) {
+    _flat_color.getPicker().flatColorClicked().connect([this](const Linea::FlatColor& flat) {
         if (_update.pending()) return;
         if (auto swatch = std::get_if<Linea::Swatch>(&flat)) {
             auto scoped = _update.block();
@@ -523,8 +515,8 @@ void PaintSelectorImpl::_set_mode(PaintMode mode) {
     if (auto it = _pages.find(mode); it != end(_pages)) {
         _ui.stack->setCurrentWidget(it->second);
         // sync the plate toggle with the current page
-        auto type = get_plate_type(it->second);
-        if (type.has_value()) {
+        auto visible = is_plate_visible(it->second);
+        if (visible.has_value()) {
             has_color_picker = true;
             auto scoped = _update.block();
             sync_plate_button();
@@ -543,33 +535,23 @@ void PaintSelectorImpl::_set_mode(PaintMode mode) {
     _ui.stack->updateGeometry();
 }
 
-void PaintSelectorImpl::set_plate_type(ColorPlateType type) {
+void PaintSelectorImpl::set_plate_visible(bool show) {
     if (auto it = _pages.find(_mode); it != end(_pages)) {
         auto page = it->second;
 
         if (page == &_flat_color) {
-            _flat_color.setColorPickerPlate(type);
+            _flat_color.setColorPickerPlateVisible(show);
         } else if (page == &_gradient) {
-            _gradient.setColorPickerPlate(type);
+            _gradient.setColorPickerPlateVisible(show);
         }
     }
 }
 
-std::optional<ColorPlateType> PaintSelectorImpl::get_plate_type(QWidget* page) const {
+std::optional<bool> PaintSelectorImpl::is_plate_visible(QWidget* page) const {
     if (page == &_flat_color) {
-        return _flat_color.getColorPickerPlate();
+        return _flat_color.isColorPickerPlateVisible();
     } else if (page == &_gradient) {
-        return _gradient.getColorPickerPlate();
-    }
-
-    return {};
-}
-
-std::optional<Space::Type> PaintSelectorImpl::space_type(QWidget* page) {
-    if (page == &_flat_color) {
-        return _flat_color.getPicker().spaceType();
-    } else if (page == &_gradient) {
-        return _gradient.getPicker().spaceType();
+        return _gradient.isColorPickerPlateVisible();
     }
 
     return {};
@@ -579,10 +561,10 @@ void PaintSelectorImpl::sync_plate_button() {
     auto it = _pages.find(_mode);
     if (it == end(_pages)) return;
 
-    const auto type = get_plate_type(it->second);
-    if (!type) return;
+    const auto visible = is_plate_visible(it->second);
+    if (!visible) return;
 
-    const bool plate_shown = *type != ColorPlateType::None;
+    const bool plate_shown = *visible;
     _ui.plateButton->setIcon(QIcon(plate_shown ? ":/icons/section-collapse" : ":/icons/section-expand"));
     _ui.plateButton->setToolTip(plate_shown ? tr("Hide color plate") : tr("Show color plate"));
 }
@@ -683,7 +665,7 @@ void PaintSelectorImpl::updateFromPaintProps(const Linea::PaintProp& paint) {
 
 std::unique_ptr<PaintSelector> PaintSelector::create(bool support_no_paint, bool support_fill_rule, bool compact_mode,
                                                      bool compact_inherited, const std::string& prefs_path,
-                                                     ColorPlateType default_plate, QWidget* parent) {
+                                                     bool default_plate, QWidget* parent) {
     return std::make_unique<PaintSelectorImpl>(support_no_paint, support_fill_rule, compact_mode, compact_inherited,
                                                prefs_path, default_plate, parent);
 }

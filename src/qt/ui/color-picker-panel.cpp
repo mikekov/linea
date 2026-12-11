@@ -42,39 +42,42 @@ namespace Linea::UI {
 using namespace Inkscape::Colors;
 
 std::unique_ptr<ColorPickerPanel> ColorPickerPanel::create(
-    Space::Type space, ColorPlateType type,
+    Space::Type space, bool show_plate,
     std::shared_ptr<ColorHolder> color, QWidget* parent)
 {
     return std::unique_ptr<ColorPickerPanel>(
-        new ColorPickerPanel(space, type, std::move(color), parent));
+        new ColorPickerPanel(space, show_plate, std::move(color), parent));
 }
 
 ColorPickerPanel::ColorPickerPanel(
-    Space::Type space, ColorPlateType type,
+    Space::Type space, bool show_plate,
     std::shared_ptr<ColorHolder> color, QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::ColorPickerPanel>())
     , _spaceType(space)
-    , _plateType(type)
     , _colorSet(std::move(color))
 {
     _ui->setupUi(this);
 
     buildBottomBar();
-    createColorPage(space, type);
+    createColorPage(space, show_plate ? ColorPlate::plateTypeFor(space) : ColorPlateType::None);
+    // the space may not have a plate shape — track the effective state
+    _showPlate = _plate != nullptr;
 
     _colorChanged = _colorSet->signal_changed.connect([this]() { updateColor(); });
 
-    // flat colors push into the picker directly; a swatch goes out on
-    // recentColorClicked for the host to apply as a var() reference —
-    // the holder cannot carry one
-    connect(_ui->recentColors, &RecentColorsWidget::cellClicked, this,
-            [this](const FlatColor& entry, Qt::KeyboardModifiers, Qt::MouseButtons) {
-                if (auto color = std::get_if<Color>(&entry)) {
-                    _colorSet->set(*color);
-                }
-                _recentColorClicked.emit(entry);
-            });
+    // title-row toggle flips the plate between its space's shape and hidden
+    connect(_ui->plateToggleBtn, &QToolButton::clicked, this, [this] { setPlateVisible(!_showPlate); });
+
+    // both strips share the click path: flat colors push into the picker
+    // directly; a swatch goes out on flatColorClicked for the host to apply
+    // as a var() reference — the holder cannot carry one
+    for (auto strip : {_ui->recentColors, _ui->swatchColors}) {
+        connect(strip, &RecentColorsWidget::cellClicked, this,
+                [this](const FlatColor& entry, Qt::KeyboardModifiers, Qt::MouseButtons) {
+                    onFlatColorClicked(entry);
+                });
+    }
 }
 
 ColorPickerPanel::~ColorPickerPanel() { cancelPick(); }
@@ -145,7 +148,8 @@ void ColorPickerPanel::createColorPage(Space::Type type, ColorPlateType plateTyp
     _ui->hexEdit->setDisplaySpace(type);
 
     int topMargin = 0;
-    int index = 0;
+    // insert below the title bar, which stays on top when shown
+    int index = _ui->mainLayout->indexOf(_ui->titleBar) + 1;
     // color plate widget — owned by the layout once inserted
     if (plateType != ColorPlateType::None) {
         const auto gamut = get_plate_gamut_preference();
@@ -165,6 +169,7 @@ void ColorPickerPanel::createColorPage(Space::Type type, ColorPlateType plateTyp
 
     _ui->mainLayout->insertWidget(index, _page);
 
+    syncPlateToggle();
     updateColor();
 }
 
@@ -195,23 +200,21 @@ void ColorPickerPanel::updateColor() {
     if (_plate) _plate->setColor(color);
 }
 
-void ColorPickerPanel::switchPage(Space::Type space, ColorPlateType plateType) {
-    // each space configures a single plate shape — normalize the request so a
+void ColorPickerPanel::switchPage(Space::Type space, bool show_plate) {
+    // each space configures a single plate shape — resolve it here so a
     // stale preference can't ask for a shape the space doesn't have
-    if (plateType != ColorPlateType::None) {
-        plateType = ColorPlate::plateTypeFor(space);
-    }
+    const auto plateType = show_plate ? ColorPlate::plateTypeFor(space) : ColorPlateType::None;
     removeWidgets();
-    createColorPage(space, plateType);
     _spaceType = space;
-    _plateType = plateType;
-    _ui->spacer->changeSize(0, 0, QSizePolicy::Minimum, plateType != ColorPlateType::None ? QSizePolicy::Minimum : QSizePolicy::Expanding);
+    _showPlate = plateType != ColorPlateType::None;
+    createColorPage(space, plateType);
+    _ui->spacer->changeSize(0, 0, QSizePolicy::Minimum, _showPlate ? QSizePolicy::Minimum : QSizePolicy::Expanding);
 }
 
 void ColorPickerPanel::setDesktop(SPDesktop* desktop) {
     _desktop = desktop;
-    if (_showRecent) {
-        bindRecentColors();
+    if (_showRecent || _showSwatches) {
+        bindStrips();
     }
 }
 
@@ -219,24 +222,72 @@ void ColorPickerPanel::setColor(const Inkscape::Colors::Color& color) {
     _colorSet->set(color);
 }
 
+// the title and the plate toggle are one header row — they hide/show together
+void ColorPickerPanel::setTitle(const QString& title) {
+    _ui->titleLabel->setText(title);
+    _ui->titleBar->setVisible(!title.isEmpty());
+}
+
+void ColorPickerPanel::setDropperVisible(bool show) {
+    if (_dropper == show) return;
+
+    _dropper = show;
+    _ui->swatch->setShowPipette(show);
+    _ui->swatch->setCursor(show ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    if (!show) {
+        cancelPick();
+    }
+}
+
 void ColorPickerPanel::showRecentColors(bool show) {
     if (show == _showRecent) return;
 
     _showRecent = show;
     if (show) {
-        bindRecentColors();
+        bindStrips();
     } else {
-        _docReplaced.disconnect();
         _recentChanged.disconnect();
         _recentColors = nullptr;
         setRecentVisible(false);
+        if (!_showSwatches) {
+            _docReplaced.disconnect();
+        }
     }
 }
 
-// (Re)bind the strip to the current document's recent colors; keeps following
-// document replacement on the desktop while the strip is enabled.
-void ColorPickerPanel::bindRecentColors() {
+void ColorPickerPanel::showSwatches(bool show) {
+    if (show == _showSwatches) return;
+
+    _showSwatches = show;
+    if (show) {
+        bindStrips();
+    } else {
+        _swatchesChanged.disconnect();
+        _ui->swatchColors->setEntries({});
+        setSwatchVisible(false);
+        if (!_showRecent) {
+            _docReplaced.disconnect();
+        }
+    }
+}
+
+// (Re)bind document-driven strips to the current document; keeps following
+// document replacement on the desktop while any strip is enabled.
+void ColorPickerPanel::bindStrips() {
     _docReplaced.disconnect();
+    if (_desktop) {
+        _docReplaced = _desktop->connectDocumentReplaced(
+            [this](SPDesktop*, SPDocument*) { bindStrips(); });
+    }
+    if (_showRecent) {
+        bindRecentColors();
+    }
+    if (_showSwatches) {
+        bindSwatches();
+    }
+}
+
+void ColorPickerPanel::bindRecentColors() {
     _recentChanged.disconnect();
     _recentColors = nullptr;
 
@@ -247,12 +298,24 @@ void ColorPickerPanel::bindRecentColors() {
         return;
     }
 
-    _docReplaced = _desktop->connectDocumentReplaced(
-        [this](SPDesktop*, SPDocument*) { bindRecentColors(); });
-
     _recentColors = &document->getRecentColors();
     _recentChanged = _recentColors->signal_changed().connect([this] { updateRecentColors(); });
     updateRecentColors();
+}
+
+// Swatches live in the document's stylesheet — follow stylesheet changes.
+void ColorPickerPanel::bindSwatches() {
+    _swatchesChanged.disconnect();
+
+    auto document = _desktop ? _desktop->getDocument() : nullptr;
+    if (!document) {
+        _ui->swatchColors->setEntries({});
+        setSwatchVisible(false);
+        return;
+    }
+
+    _swatchesChanged = document->connectStyleSheetChanged([this] { updateSwatches(); });
+    updateSwatches();
 }
 
 void ColorPickerPanel::updateRecentColors() {
@@ -263,13 +326,39 @@ void ColorPickerPanel::updateRecentColors() {
     setRecentVisible(_showRecent && !_ui->recentColors->entries().empty());
 }
 
+void ColorPickerPanel::updateSwatches() {
+    auto document = _desktop ? _desktop->getDocument() : nullptr;
+    if (!document) return;
+
+    std::vector<FlatColor> entries;
+    entries.reserve(document->swatches().size());
+    for (auto const& swatch : document->swatches()) {
+        entries.emplace_back(swatch);
+    }
+    _ui->swatchColors->setEntries(std::move(entries));
+    // an empty strip is dead vertical space; the enabled flag only arms it
+    setSwatchVisible(_showSwatches && !_ui->swatchColors->entries().empty());
+}
+
 void ColorPickerPanel::setRecentVisible(bool show) {
     _ui->recentLabel->setVisible(show);
     _ui->recentColors->setVisible(show);
 }
 
+void ColorPickerPanel::setSwatchVisible(bool show) {
+    _ui->swatchLabel->setVisible(show);
+    _ui->swatchColors->setVisible(show);
+}
+
+void ColorPickerPanel::onFlatColorClicked(const FlatColor& entry) {
+    if (auto color = std::get_if<Color>(&entry)) {
+        _colorSet->set(*color);
+    }
+    _flatColorClicked.emit(entry);
+}
+
 void ColorPickerPanel::setPickerType(Space::Type type) {
-    switchPage(type, _plateType);
+    switchPage(type, _showPlate);
     // keep the menu's checkmark on the current space
     if (_spacesMenu) {
         for (auto action : _spacesMenu->actions()) {
@@ -279,25 +368,40 @@ void ColorPickerPanel::setPickerType(Space::Type type) {
     }
 }
 
-void ColorPickerPanel::setPlateType(ColorPlateType plate) {
-    if (plate == _plateType) return;
+void ColorPickerPanel::setPlateVisible(bool show) {
+    if (show == _showPlate) return;
 
-    switchPage(_spaceType, plate);
+    switchPage(_spaceType, show);
+    _plateVisibilityChanged.emit(_showPlate);
 }
 
-ColorPlateType ColorPickerPanel::getPlateType() const {
-    return _plateType;
+// reflect the plate state on the title-row toggle; the button is only
+// offered when the active space has a plate to show
+void ColorPickerPanel::syncPlateToggle() {
+    const bool supported = ColorPlate::supports(_spaceType);
+    _ui->plateToggleBtn->setVisible(supported);
+    if (!supported) return;
+
+    const bool shown = _plate != nullptr;
+    _ui->plateToggleBtn->setIcon(QIcon(shown ? ":/icons/section-collapse" : ":/icons/section-expand"));
+    _ui->plateToggleBtn->setToolTip(shown ? tr("Hide color plate") : tr("Show color plate"));
 }
 
-sigc::signal<void(const FlatColor&)>& ColorPickerPanel::recentColorClicked() {
-    return _recentColorClicked;
+sigc::signal<void(const FlatColor&)>& ColorPickerPanel::flatColorClicked() {
+    return _flatColorClicked;
 }
 
 sigc::signal<void(Space::Type)>& ColorPickerPanel::colorSpaceChanged() {
     return _colorSpaceChanged;
 }
 
+sigc::signal<void(bool)>& ColorPickerPanel::plateVisibilityChanged() {
+    return _plateVisibilityChanged;
+}
+
 void ColorPickerPanel::pickColor() {
+    if (!_dropper) return;
+
     // clicking the dropper button again while picking cancels the pick
     if (_colorPicking.connected()) {
         cancelPick();

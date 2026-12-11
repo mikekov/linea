@@ -30,6 +30,7 @@
 #include "gradient-chemistry.h"
 #include "object/sp-linear-gradient.h"
 #include "object/sp-stop.h"
+#include "swatch-type.h"
 #include "ui/icon-names.h"
 #include "ui/util.h"
 #include "util-string/context-string.h"
@@ -98,12 +99,11 @@ void GradientEditor::setupCustomWidgets(Inkscape::Colors::Space::Type space, boo
     // Create color picker and add to placeholder
     _colorPicker = ColorPickerPanel::create(
         space,
-        get_show_plate_preference(_prefs, false)
-            ? ColorPlate::plateTypeFor(space)
-            : ColorPlateType::None,
+        get_show_plate_preference(_prefs, false),
         _colors,
         this
     ).release();
+    _colorPicker->showSwatches(true);
 
     if (_ui->colorPickerPlaceholder) {
         auto layout = new QVBoxLayout(_ui->colorPickerPlaceholder);
@@ -139,6 +139,13 @@ void GradientEditor::connectSignals() {
     // Color picker
     _colorChanged = _colors->signal_changed.connect([this]() {
         setStopColor(_colors->getOrDefault());
+    });
+    // A swatch from the document strip applies to the selected stop as a
+    // var() reference; plain colors already flow through the color holder.
+    _colorPicker->flatColorClicked().connect([this](const FlatColor& flat) {
+        if (auto swatch = std::get_if<Linea::Swatch>(&flat)) {
+            setStopSwatch(*swatch);
+        }
     });
 
     // Gradient selector in the library menu: adopt the gradient picked in the
@@ -346,13 +353,13 @@ void GradientEditor::setStopOffset(size_t index, double offset) {
     }
 }
 
-void GradientEditor::setColorPickerPlate(ColorPlateType type) {
-    _colorPicker->setPlateType(type);
-    set_show_plate_preference(_prefs, type != ColorPlateType::None);
+void GradientEditor::setColorPickerPlateVisible(bool show) {
+    _colorPicker->setPlateVisible(show);
+    set_show_plate_preference(_prefs, show);
 }
 
-ColorPlateType GradientEditor::getColorPickerPlate() const {
-    return _colorPicker->getPlateType();
+bool GradientEditor::isColorPickerPlateVisible() const {
+    return _colorPicker->isPlateVisible();
 }
 
 SPGradientType GradientEditor::getType() const {
@@ -373,6 +380,20 @@ void GradientEditor::setStopColor(const Inkscape::Colors::Color& color) {
         if (_document) {
             auto scoped = _update.block();
             sp_set_gradient_stop_color(_document, stop, color);
+        }
+    }
+}
+
+void GradientEditor::setStopSwatch(const Linea::Swatch& swatch) {
+    if (_update.pending()) return;
+
+    SPGradient* vector = getGradientVector();
+    if (!vector) return;
+
+    if (auto stop = currentStop()) {
+        if (_document) {
+            auto scoped = _update.block();
+            sp_set_gradient_stop_swatch(_document, stop, swatch);
         }
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Color picker button with ColorNotebook popup
+ * Color picker button with ColorPickerPanel popup
  */
 
 #include "color-picker.h"
@@ -12,12 +12,17 @@
 #include <QVBoxLayout>
 
 #include "color-holder.h"
-#include "color-notebook.h"
+#include "color-picker-panel.h"
 #include "color-preview.h"
+#include "colors/manager.h"
+#include "colors/spaces/base.h"
 #include "desktop.h"
 #include "document-undo.h"
+#include "flat-color.h"
 #include "inkscape.h"
 #include "popup-menu.h"
+#include "preferences.h"
+#include "swatch-type.h"
 
 namespace Linea::UI {
 
@@ -36,7 +41,6 @@ ColorPicker::ColorPicker(SPDesktop* desktop, QString title, QString tip, const I
     , _undo(undo)
     , _use_transparency(use_transparency)
     , _colors(std::make_shared<ColorHolder>(nullptr, use_transparency)) {
-
     setToolTip(tip);
     _colors->set(initial);
     init();
@@ -100,7 +104,7 @@ void ColorPicker::close() {
 void ColorPicker::setTitle(QString title) {
     _title = title;
     if (_color_selector) {
-        _color_selector->setLabel(title);
+        _color_selector->setTitle(title);
     }
 }
 
@@ -119,6 +123,13 @@ void ColorPicker::setDesktop(SPDesktop* desktop) {
 
 void ColorPicker::setUndo(bool undo) {
     _undo = undo;
+}
+
+void ColorPicker::showSwatches(bool show) {
+    _show_swatches = show;
+    if (_color_selector) {
+        _color_selector->showSwatches(show);
+    }
 }
 
 void ColorPicker::setUseTransparency(bool use_transparency) {
@@ -148,6 +159,10 @@ sigc::connection ColorPicker::connectChanged(sigc::slot<void(const Inkscape::Col
     return _changed_signal.connect(std::move(slot));
 }
 
+sigc::signal<void(void)> ColorPicker::signalClosePopup() {
+    return _signal_close;
+}
+
 sigc::signal<void(void)> ColorPicker::signalOpenPopup() {
     return _signal_open;
 }
@@ -172,15 +187,46 @@ void ColorPicker::onColorChanged(const Inkscape::Colors::Color& color) {
 void ColorPicker::constructPopup() {
     _popup = new PopupMenu();
 
-    // Create ColorNotebook on first popup open (delayed creation)
-    _color_selector = new ColorNotebook(_desktop, _colors);
-    _color_selector->setLabel(_title);
-    _color_selector->setSwitcherVisible(true);
-    _color_selector->setInkWarningVisible(false);
-    _color_selector->setColorManagedVisible(false);
-    _color_selector->setDropperVisible(false);
-    _color_selector->setFixedWidth(220);
-    _popup->setContent(_color_selector);
+    // Create ColorPickerPanel on first popup open (delayed creation);
+    // restore the last used color space, defaulting to the first picker
+    auto prefs = Inkscape::Preferences::get();
+    auto pickers = Inkscape::Colors::Manager::get().spaces(Inkscape::Colors::Space::Traits::Picker);
+    auto type = pickers.empty() ? Inkscape::Colors::Space::Type::NONE : pickers.front()->getType();
+    std::string page_name = prefs->getString("/colorselector/page", "HSL");
+    for (auto& space : pickers) {
+        if (space->getName() == page_name) {
+            type = space->getType();
+            break;
+        }
+    }
+
+    auto panel = ColorPickerPanel::create(type, get_show_plate_preference("/colorselector", false), _colors);
+    panel->setDesktop(_desktop);
+    panel->setTitle(_title);
+    panel->setDropperVisible(false);
+    // fixed width to make color plate a bit more square-like
+    panel->setFixedWidth(220);
+    // remember the last used color space
+    panel->colorSpaceChanged().connect([](Inkscape::Colors::Space::Type type) {
+        if (auto space = Inkscape::Colors::Manager::get().find(type)) {
+            Inkscape::Preferences::get()->setString("/colorselector/page", space->getName());
+        }
+    });
+    // remember the color plate visibility
+    panel->plateVisibilityChanged().connect([](bool show) { set_show_plate_preference("/colorselector", show); });
+    if (_show_swatches) {
+        panel->showSwatches(true);
+        // flat colors from the strip flow through the color holder; a swatch
+        // applies by reference, so it takes its own path out
+        panel->flatColorClicked().connect([this](const Linea::FlatColor& flat) {
+            if (auto swatch = std::get_if<Linea::Swatch>(&flat)) {
+                _signal_swatch.emit(*swatch);
+            }
+        });
+    }
+    _color_selector = panel.get();
+    _popup->setContent(panel.release());
+    connect(_popup, &PopupMenu::popupHidden, this, [this]() { _signal_close.emit(); });
 }
 
 void ColorPicker::changeEvent(QEvent* event) {
@@ -200,8 +246,7 @@ void ColorPicker::changeEvent(QEvent* event) {
 std::uint32_t ColorPicker::displayRgba() const {
     if (isEnabled()) return _previewRgba;
     // mute the color — keep the hue readable, drop most of the saturation
-    QColor c((_previewRgba >> 24) & 0xff, (_previewRgba >> 16) & 0xff,
-             (_previewRgba >> 8) & 0xff, _previewRgba & 0xff);
+    QColor c((_previewRgba >> 24) & 0xff, (_previewRgba >> 16) & 0xff, (_previewRgba >> 8) & 0xff, _previewRgba & 0xff);
     c.setHsl(c.hslHue(), c.hslSaturation() / 2, c.lightness(), c.alpha());
     return (c.red() << 24) | (c.green() << 16) | (c.blue() << 8) | c.alpha();
 }

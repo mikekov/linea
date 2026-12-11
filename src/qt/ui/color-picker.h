@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Color picker button with ColorNotebook popup
+ * Color picker button with ColorPickerPanel popup
  */
 
 #ifndef LINEA_UI_COLOR_PICKER_H
@@ -18,6 +18,10 @@
 
 class SPDesktop;
 
+namespace Linea {
+class Swatch;
+}
+
 namespace Linea::UI {
 class ColorHolder;
 }
@@ -25,7 +29,7 @@ class ColorHolder;
 namespace Linea::UI {
 
 class ColorPreview;
-class ColorNotebook;
+class ColorPickerPanel;
 
 class ColorPicker : public QPushButton {
     Q_OBJECT
@@ -45,11 +49,16 @@ public:
     void setDesktop(SPDesktop* desktop);
     void setUndo(bool undo);
     void setUseTransparency(bool use_transparency);
+    // Show a document-swatch strip in the popup; swatch clicks come out on
+    // signalSwatchClicked instead of changing the color.
+    void showSwatches(bool show);
 
     Inkscape::Colors::Color getCurrentColor() const;
 
     sigc::connection connectChanged(sigc::slot<void(const Inkscape::Colors::Color&)> slot);
     sigc::signal<void(void)> signalOpenPopup();
+    sigc::signal<void(void)> signalClosePopup();
+    sigc::signal<void(const Linea::Swatch&)>& signalSwatchClicked() { return _signal_swatch; }
 
 protected:
     void changeEvent(QEvent* event) override;
@@ -75,8 +84,11 @@ private:
     bool _use_transparency = true;
     std::shared_ptr<ColorHolder> _colors;
     PopupMenu* _popup = nullptr;
-    ColorNotebook* _color_selector = nullptr;
+    ColorPickerPanel* _color_selector = nullptr;
     sigc::signal<void(void)> _signal_open;
+    sigc::signal<void(void)> _signal_close;
+    sigc::signal<void(const Linea::Swatch&)> _signal_swatch;
+    bool _show_swatches = false;
 };
 
 } // namespace Linea::UI

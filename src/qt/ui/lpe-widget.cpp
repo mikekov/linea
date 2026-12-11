@@ -52,10 +52,10 @@ namespace Linea::UI {
 
 namespace {
 
-class ParamsScrollArea : public QScrollArea {
+class ParamsScrollArea : public FitHeightScrollArea {
 public:
     explicit ParamsScrollArea(QWidget* parent = nullptr)
-        : QScrollArea(parent) {
+        : FitHeightScrollArea(parent) {
         setWidgetResizable(false);
         setFrameShape(QFrame::NoFrame);
         setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -63,57 +63,6 @@ public:
         // only when needed and reserves no layout space.
         new ScrollBarAutoHide(this, ScrollBarAutoHide::Overlay, Qt::Horizontal);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    }
-
-    void setWidget(QWidget* content) {
-        QScrollArea::setWidget(content);
-        syncContentSize();
-    }
-
-protected:
-    void resizeEvent(QResizeEvent* event) override {
-        QScrollArea::resizeEvent(event);
-        syncContentSize();
-    }
-
-    bool event(QEvent* event) override {
-        const bool result = QScrollArea::event(event);
-        if (event->type() == QEvent::Show || event->type() == QEvent::LayoutRequest ||
-            event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange) {
-            syncContentSize();
-        }
-        return result;
-    }
-
-private:
-    void syncContentSize() {
-        auto content = widget();
-        if (!content) return;
-
-        content->ensurePolished();
-
-        const QSize minimumHint = content->minimumSizeHint();
-        const int minimumWidth = qMax(content->minimumWidth(), minimumHint.width());
-        const int contentWidth = qMax(viewport()->width(), minimumWidth);
-
-        int contentHeight = content->hasHeightForWidth() ? content->heightForWidth(contentWidth) : -1;
-        if (contentHeight < 0) {
-            contentHeight = content->sizeHint().height();
-        }
-        contentHeight = qMax(contentHeight, qMax(content->minimumHeight(), minimumHint.height()));
-        if (contentHeight < 0) return;
-
-        const QSize contentSize(contentWidth, contentHeight);
-        if (content->size() != contentSize) {
-            content->resize(contentSize);
-        }
-
-        // The overlay scrollbar reserves no space in the layout.
-        const int outerHeight = contentHeight + 2 * frameWidth();
-        if (minimumHeight() != outerHeight || maximumHeight() != outerHeight) {
-            setMinimumHeight(outerHeight);
-            setMaximumHeight(outerHeight);
-        }
     }
 };
 

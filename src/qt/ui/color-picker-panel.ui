@@ -2,14 +2,6 @@
 <ui version="4.0">
   <class>ColorPickerPanel</class>
   <widget class="QWidget" name="ColorPickerPanel">
-    <property name="geometry">
-      <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>240</width>
-        <height>320</height>
-      </rect>
-    </property>
     <layout class="QVBoxLayout" name="mainLayout">
       <property name="spacing">
         <number>6</number>
@@ -27,6 +19,55 @@
         <number>0</number>
       </property>
       <!-- Color plate/wheel and ColorPage are created in code and inserted above the bottom bar -->
+      <item>
+        <widget class="QWidget" name="titleBar" native="true">
+          <property name="visible">
+            <bool>false</bool>
+          </property>
+          <layout class="QHBoxLayout" name="titleLayout">
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <item>
+              <widget class="QLabel" name="titleLabel">
+                <property name="sizePolicy">
+                  <sizepolicy hsizetype="Expanding" vsizetype="Preferred"/>
+                </property>
+                <property name="text">
+                  <string/>
+                </property>
+                <property name="class" stdset="0">
+                  <string>panel-heading</string>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QToolButton" name="plateToggleBtn">
+                <property name="toolTip">
+                  <string>Show color plate</string>
+                </property>
+                <property name="autoRaise">
+                  <bool>true</bool>
+                </property>
+                <property name="icon">
+                  <iconset>
+                    <normaloff>:/icons/section-expand</normaloff>
+                  </iconset>
+                </property>
+              </widget>
+            </item>
+          </layout>
+        </widget>
+      </item>
       <item>
         <spacer name="bottomBarGap">
           <property name="orientation">
@@ -69,20 +110,20 @@
             </property>
             <!-- Color preview -->
             <item>
-            <widget class="Linea::UI::ColorPreview" name="swatch">
+              <widget class="Linea::UI::ColorPreview" name="swatch">
                 <property name="minimumSize">
-                <size>
+                  <size>
                     <width>22</width>
                     <height>22</height>
-                </size>
+                  </size>
                 </property>
                 <property name="maximumSize">
-                <size>
+                  <size>
                     <width>22</width>
                     <height>22</height>
-                </size>
+                  </size>
                 </property>
-            </widget>
+              </widget>
             </item>
             <item>
               <widget class="QWidget" name="colorEntryFrame" native="true">
@@ -150,6 +191,26 @@
               </widget>
             </item>
           </layout>
+        </widget>
+      </item>
+      <item>
+        <widget class="QLabel" name="swatchLabel">
+          <property name="visible">
+            <bool>false</bool>
+          </property>
+          <property name="text">
+            <string>Swatches</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="Linea::UI::RecentColorsWidget" name="swatchColors">
+          <property name="visible">
+            <bool>false</bool>
+          </property>
         </widget>
       </item>
       <item>

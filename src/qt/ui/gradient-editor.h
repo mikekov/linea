@@ -35,6 +35,10 @@ namespace Inkscape::Colors {
 class Color;
 }
 
+namespace Linea {
+class Swatch;
+}
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class GradientEditor;
@@ -76,8 +80,8 @@ public:
     void selectStop(SPStop* selected) override;
 
     // Additional public methods
-    void setColorPickerPlate(ColorPlateType type);
-    ColorPlateType getColorPickerPlate() const;
+    void setColorPickerPlateVisible(bool show);
+    bool isColorPickerPlateVisible() const;
     SPGradientType getType() const;
     ColorPickerPanel& getPicker() { return *_colorPicker; }
     QWidget& getColorBox();
@@ -119,6 +123,7 @@ private:
     void turnGradient(double angle, bool relative);
     void updateAngleSpin();
     void setStopColor(const Inkscape::Colors::Color& color);
+    void setStopSwatch(const Linea::Swatch& swatch);
     SPStop* currentStop();
     std::optional<int> currentStopIndex();
     std::optional<int> getStopIndex(SPStop* stop);

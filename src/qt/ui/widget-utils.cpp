@@ -21,6 +21,7 @@
 #include <QObject>
 #include <QPainter>
 #include <QPointer>
+#include <QResizeEvent>
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -389,6 +390,69 @@ void ScrollBarAutoHide::apply() {
         bar->setSizePolicy(sp);
     }
     bar->setVisible(shouldShow);
+}
+
+FitHeightScrollArea::FitHeightScrollArea(QWidget* parent)
+    : QScrollArea(parent) {}
+
+void FitHeightScrollArea::setWidget(QWidget* content) {
+    QScrollArea::setWidget(content);
+    syncContentSize();
+}
+
+void FitHeightScrollArea::resync() {
+    syncContentSize();
+}
+
+void FitHeightScrollArea::setMaxContentHeight(int px) {
+    _maxContentHeight = px;
+    syncContentSize();
+}
+
+void FitHeightScrollArea::resizeEvent(QResizeEvent* event) {
+    QScrollArea::resizeEvent(event);
+    syncContentSize();
+}
+
+bool FitHeightScrollArea::event(QEvent* event) {
+    const bool result = QScrollArea::event(event);
+    if (event->type() == QEvent::Show || event->type() == QEvent::LayoutRequest ||
+        event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange) {
+        syncContentSize();
+    }
+    return result;
+}
+
+void FitHeightScrollArea::syncContentSize() {
+    auto content = widget();
+    if (!content) return;
+
+    content->ensurePolished();
+
+    const QSize minimumHint = content->minimumSizeHint();
+    const int minimumWidth = qMax(content->minimumWidth(), minimumHint.width());
+    const int contentWidth = qMax(viewport()->width(), minimumWidth);
+
+    int contentHeight = content->hasHeightForWidth() ? content->heightForWidth(contentWidth) : -1;
+    if (contentHeight < 0) {
+        contentHeight = content->sizeHint().height();
+    }
+    contentHeight = qMax(contentHeight, qMax(content->minimumHeight(), minimumHint.height()));
+    if (contentHeight < 0) return;
+
+    const QSize contentSize(contentWidth, contentHeight);
+    if (content->size() != contentSize) {
+        content->resize(contentSize);
+    }
+
+    int outerHeight = contentHeight + 2 * frameWidth();
+    if (_maxContentHeight > 0) {
+        outerHeight = qMin(outerHeight, _maxContentHeight);
+    }
+    if (minimumHeight() != outerHeight || maximumHeight() != outerHeight) {
+        setMinimumHeight(outerHeight);
+        setMaximumHeight(outerHeight);
+    }
 }
 
 void applyHorizontalPadding(QWidget* widget, int left, int right) {

@@ -21,6 +21,7 @@
 #include "style.h"
 #include "svg/css-ostringstream.h"
 #include "svg/svg.h"
+#include "swatch-type.h"
 
 SPStop::SPStop()
     : SPObject() {
@@ -141,6 +142,15 @@ Inkscape::Colors::Color SPStop::getColor() const {
  */
 void SPStop::setColor(const Inkscape::Colors::Color& color) {
     setColorRepr(getRepr(), color);
+}
+
+/**
+ * Sets the stop color to a swatch's var() reference, keeping the stop opacity.
+ */
+void SPStop::setSwatch(const Linea::Swatch& swatch) {
+    Inkscape::CSSOStringStream os;
+    os << "stop-color:" << swatch.cssVar() << ";stop-opacity:" << style->stop_opacity.as_double() << ";";
+    getRepr()->setAttribute("style", os.str());
 }
 
 /**

@@ -46,7 +46,9 @@ public:
     void bind(const PropertyDef<T>& def, W* widget) {
         // model -> widget (runs only when this property's delta bit is set)
         _bindings.emplace_back(def.field, true,
-                               [widget, &def](const SelectionState& s) { WidgetTraits<W>::push(widget, def.get(s)); });
+                               [widget, &def](const SelectionState& s, unsigned) {
+                                   WidgetTraits<W>::push(widget, def.get(s));
+                               });
         // widget -> document
         _widgetConns.emplace_back(WidgetTraits<W>::on_changed(widget, [this, &def](T value) {
             if (!_updating.pending() && !_editor->busy()) {
@@ -56,7 +58,7 @@ public:
         }));
         // initial sync
         auto scoped = _updating.block();
-        _bindings.back().push(_model->state());
+        _bindings.back().push(_model->state(), 0);
     }
 
     // Unit-aware binding: UnitEdit is a value type (not a widget pointer),
@@ -74,6 +76,10 @@ public:
     // read-only displays: refresh callback runs when `field`'s bit is dirty.
     // Writes for such widgets call editor->set()/apply() directly.
     void bindField(Field field, std::function<void(const SelectionState&)> refresh);
+    // Origin-aware variant: the callback also receives the change's
+    // SP_OBJECT_USER_MODIFIED_TAG_n bits (0 = external edit), so widgets
+    // that write with the editor's tag can suppress their own echoes.
+    void bindField(Field field, std::function<void(const SelectionState&, unsigned origin_tags)> refresh);
 
     // Visibility / enablement driven by the full selection snapshot;
     // re-evaluated on every state change (any dirty bit), so a predicate can
@@ -115,7 +121,7 @@ private:
     struct Binding {
         Field field;
         bool suppress_echo = false; // true for bind() (WidgetTraits), false for bindField()
-        std::function<void(const SelectionState&)> push;
+        std::function<void(const SelectionState&, unsigned origin_tags)> push;
     };
     struct VisibilityRule {
         QPointer<QWidget> target;

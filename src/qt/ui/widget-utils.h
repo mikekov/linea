@@ -9,6 +9,7 @@
 
 #include <QObject>
 #include <QPoint>
+#include <QScrollArea>
 #include <QSize>
 #include <functional>
 #include <vector>
@@ -18,7 +19,7 @@ class QLineEdit;
 class QColor;
 class QPainter;
 class QRect;
-class QScrollArea;
+class QResizeEvent;
 class QScrollBar;
 class QString;
 class QWidget;
@@ -113,6 +114,46 @@ private:
     Qt::Orientation _orientation;
     bool _forceHidden = false;
     bool _applyScheduled = false;
+};
+
+/**
+ * A QScrollArea that automatically fits its height to its content.
+ *
+ * Re-measures the content whenever it changes (LayoutRequest, Show,
+ * StyleChange, FontChange) or the area resizes: the content is polished,
+ * resized to the viewport width (or its own minimum width), and the area's
+ * height is pinned to the content's height-for-width or sizeHint height.
+ *
+ * `maxContentHeight` caps the fitted height; content taller than the cap
+ * scrolls. 0 (default) means uncapped — the area always matches content.
+ *
+ * Use with widgetResizable off and a size policy of (Expanding, Fixed).
+ */
+class FitHeightScrollArea : public QScrollArea {
+    Q_OBJECT
+    Q_PROPERTY(int maxContentHeight READ maxContentHeight WRITE setMaxContentHeight)
+
+public:
+    explicit FitHeightScrollArea(QWidget* parent = nullptr);
+
+    void setWidget(QWidget* content);
+
+    /// Re-measure the content and update the fitted height immediately.
+    /// Automatic on content/layout changes; call explicitly when the height
+    /// must be correct synchronously (e.g. before a size-driven animation).
+    void resync();
+
+    int maxContentHeight() const { return _maxContentHeight; }
+    void setMaxContentHeight(int px);
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+    bool event(QEvent* event) override;
+
+private:
+    void syncContentSize();
+
+    int _maxContentHeight = 0;
 };
 
 /**

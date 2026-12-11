@@ -55,6 +55,7 @@ class Separator;
 class PageWidget;
 class PathWidget;
 class GroupWidget;
+class RecolorPanel;
 
 /**
  * Widget-based component for appearance properties.
@@ -102,6 +103,7 @@ private:
     LpeWidget* _lpeWidget = nullptr;
     PathWidget* _pathWidget = nullptr;
     GroupWidget* _groupWidget = nullptr;
+    RecolorPanel* _recolorPanel = nullptr;
     FilterWidget* _filterWidget = nullptr;
     Separator* _sizeSeparator = nullptr;
     Separator* _styleSeparator = nullptr;

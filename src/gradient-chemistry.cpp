@@ -19,47 +19,41 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-
-#include <2geom/transforms.h>
-#include <2geom/bezier-curve.h>
-#include <2geom/crossing.h>
-#include <2geom/line.h>
-
-#include "desktop-style.h"
-#include "desktop.h"
-#include "document.h"
-#include "document-undo.h"
 #include "gradient-chemistry.h"
 
 #include <numeric>
+#include <glibmm/i18n.h>
+#include <2geom/bezier-curve.h>
+#include <2geom/crossing.h>
+#include <2geom/line.h>
+#include <2geom/transforms.h>
 
+#include "desktop-style.h"
+#include "desktop.h"
+#include "document-undo.h"
+#include "document.h"
 #include "fill-or-stroke.h"
 #include "gradient-drag.h"
-#include "selection.h"
-
 #include "object/sp-defs.h"
 #include "object/sp-gradient-reference.h"
 #include "object/sp-linear-gradient.h"
 #include "object/sp-mesh-gradient.h"
+#include "object/sp-object-iterator.h"
 #include "object/sp-radial-gradient.h"
+#include "object/sp-root.h"
 #include "object/sp-stop.h"
 #include "object/sp-text.h"
 #include "object/sp-tspan.h"
-#include "object/sp-root.h"
-#include "object/sp-object-iterator.h"
 #include "recent-colors.h"
+#include "selection.h"
 #include "style.h"
-
-#include "svg/svg.h"
 #include "svg/css-ostringstream.h"
-
+#include "svg/svg.h"
 #include "ui/icon-names.h"
 #include "ui/tools/tool-base.h"
 // #include "ui/widget/gradient-vector-selector.h"
-#include "xml/href-attribute-helper.h"
-
 #include "colors/color.h"
+#include "xml/href-attribute-helper.h"
 
 #define noSP_GR_VERBOSE
 
@@ -70,14 +64,14 @@ namespace {
 
 Inkscape::PaintTarget paintTargetItems[] = {Inkscape::FOR_FILL, Inkscape::FOR_STROKE};
 
-std::vector<Inkscape::PaintTarget> vectorOfPaintTargets(paintTargetItems, paintTargetItems + (sizeof(paintTargetItems) / sizeof(paintTargetItems[0])));
+std::vector<Inkscape::PaintTarget>
+    vectorOfPaintTargets(paintTargetItems, paintTargetItems + (sizeof(paintTargetItems) / sizeof(paintTargetItems[0])));
 
 } // namespace
 
 namespace Inkscape {
 
-std::vector<PaintTarget> const &allPaintTargets()
-{
+const std::vector<PaintTarget>& allPaintTargets() {
     return vectorOfPaintTargets;
 }
 
@@ -97,10 +91,9 @@ std::vector<PaintTarget> const &allPaintTargets()
 // has position coords (e.g. center, radius etc for a radial); it references a "vector" for the
 // actual colors. A mesh may or may not reference an array. Each private is only used by one object.
 
-static void sp_gradient_repr_set_link(Inkscape::XML::Node *repr, SPGradient *gr);
+static void sp_gradient_repr_set_link(Inkscape::XML::Node* repr, SPGradient* gr);
 
-SPGradient *sp_gradient_ensure_vector_normalized(SPGradient *gr)
-{
+SPGradient* sp_gradient_ensure_vector_normalized(SPGradient* gr) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_ensure_vector_normalized(%p)", gr);
 #endif
@@ -111,21 +104,22 @@ SPGradient *sp_gradient_ensure_vector_normalized(SPGradient *gr)
     if (gr->state == SP_GRADIENT_STATE_VECTOR) return gr;
     /* Fail, if we have wrong state set */
     if (gr->state != SP_GRADIENT_STATE_UNKNOWN) {
-        g_warning("file %s: line %d: Cannot normalize private gradient to vector (%s)", __FILE__, __LINE__, gr->getId());
+        g_warning("file %s: line %d: Cannot normalize private gradient to vector (%s)", __FILE__, __LINE__,
+                  gr->getId());
         return nullptr;
     }
 
     /* First make sure we have vector directly defined (i.e. gr has its own stops) */
-    if ( !gr->hasStops() ) {
+    if (!gr->hasStops()) {
         /* We do not have stops ourselves, so flatten stops as well */
         gr->ensureVector();
         g_assert(gr->vector.built);
         // this adds stops from gr->vector as children to gr
-        gr->repr_write_vector ();
+        gr->repr_write_vector();
     }
 
     /* If gr hrefs some other gradient, remove the href */
-    if (gr->ref){
+    if (gr->ref) {
         if (gr->ref->getObject()) {
             // We are hrefing someone, so require flattening
             gr->updateRepr(SP_OBJECT_WRITE_EXT | SP_OBJECT_WRITE_ALL);
@@ -142,8 +136,7 @@ SPGradient *sp_gradient_ensure_vector_normalized(SPGradient *gr)
  * Creates new private gradient for the given shared gradient.
  */
 
-static SPGradient *sp_gradient_get_private_normalized(SPDocument *document, SPGradient *shared, SPGradientType type)
-{
+static SPGradient* sp_gradient_get_private_normalized(SPDocument* document, SPGradient* shared, SPGradientType type) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_get_private_normalized(%p, %p, %d)", document, shared, type);
 #endif
@@ -152,21 +145,21 @@ static SPGradient *sp_gradient_get_private_normalized(SPDocument *document, SPGr
     g_return_val_if_fail(shared != nullptr, NULL);
     g_return_val_if_fail(shared->hasStops() || shared->hasPatches(), NULL);
 
-    SPDefs *defs = document->getDefs();
+    SPDefs* defs = document->getDefs();
 
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
     // create a new private gradient of the requested type
-    Inkscape::XML::Node *repr;
+    Inkscape::XML::Node* repr;
     if (type == SP_GRADIENT_TYPE_LINEAR) {
         repr = xml_doc->createElement("svg:linearGradient");
-    } else if(type == SP_GRADIENT_TYPE_RADIAL) {
+    } else if (type == SP_GRADIENT_TYPE_RADIAL) {
         repr = xml_doc->createElement("svg:radialGradient");
     } else {
         repr = xml_doc->createElement("svg:meshgradient");
     }
 
     // make auto collection optional
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/option/gradient/auto_collect", true)) {
         repr->setAttribute("inkscape:collect", "always");
     } else {
@@ -181,7 +174,7 @@ static SPGradient *sp_gradient_get_private_normalized(SPDocument *document, SPGr
     Inkscape::GC::release(repr);
 
     // get corresponding object
-    SPGradient *gr = static_cast<SPGradient *>(document->getObjectByRepr(repr));
+    SPGradient* gr = static_cast<SPGradient*>(document->getObjectByRepr(repr));
     g_assert(gr != nullptr);
 
     return gr;
@@ -190,43 +183,33 @@ static SPGradient *sp_gradient_get_private_normalized(SPDocument *document, SPGr
 /**
 Count how many times gr is used by the styles of o and its descendants
 */
-static guint count_gradient_hrefs(SPObject *o, SPGradient *gr)
-{
-    if (!o)
-        return 1;
+static guint count_gradient_hrefs(SPObject* o, SPGradient* gr) {
+    if (!o) return 1;
 
     guint i = 0;
 
-    SPStyle *style = o->style;
-    if (style
-        && style->fill.isPaintserver()
-        && is<SPGradient>(SP_STYLE_FILL_SERVER(style))
-        && cast<SPGradient>(SP_STYLE_FILL_SERVER(style)) == gr)
-    {
-        i ++;
+    SPStyle* style = o->style;
+    if (style && style->fill.isPaintserver() && is<SPGradient>(SP_STYLE_FILL_SERVER(style)) &&
+        cast<SPGradient>(SP_STYLE_FILL_SERVER(style)) == gr) {
+        i++;
     }
-    if (style
-        && style->stroke.isPaintserver()
-        && is<SPGradient>(SP_STYLE_STROKE_SERVER(style))
-        && cast<SPGradient>(SP_STYLE_STROKE_SERVER(style)) == gr)
-    {
-        i ++;
+    if (style && style->stroke.isPaintserver() && is<SPGradient>(SP_STYLE_STROKE_SERVER(style)) &&
+        cast<SPGradient>(SP_STYLE_STROKE_SERVER(style)) == gr) {
+        i++;
     }
 
-    for (auto& child: o->children) {
+    for (auto& child : o->children) {
         i += count_gradient_hrefs(&child, gr);
     }
 
     return i;
 }
 
-
 /**
  * If gr has other users, create a new shared; also check if gr links to shared, relink if not
  */
-static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradient *shared,
-                                                         SPGradientType type, SPObject *o)
-{
+static SPGradient* sp_gradient_fork_private_if_necessary(SPGradient* gr, SPGradient* shared, SPGradientType type,
+                                                         SPObject* o) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_fork_private_if_necessary(%p, %p, %d, %p)", gr, shared, type, o);
 #endif
@@ -234,7 +217,7 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
 
     // Orphaned gradient, no shared with stops or patches at the end of the line; this used to be
     // an assert
-    if ( !shared || !(shared->hasStops() || shared->hasPatches()) ) {
+    if (!shared || !(shared->hasStops() || shared->hasPatches())) {
         std::cerr << "sp_gradient_fork_private_if_necessary: Orphaned gradient" << std::endl;
         return (gr);
     }
@@ -242,7 +225,7 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
     // user is the object that uses this gradient; normally it's item but for tspans, we
     // check its ancestor text so that tspans don't get different gradients from their
     // texts.
-    SPObject *user = o;
+    SPObject* user = o;
     while (is<SPTSpan>(user)) {
         user = user->parent;
     }
@@ -251,30 +234,26 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
     // if we are private and there are no other users,
     if (!shared->isSwatch() && (gr->hrefcount <= count_gradient_hrefs(user, gr))) {
         // check shared
-        if ( gr != shared && gr->ref->getObject() != shared ) {
+        if (gr != shared && gr->ref->getObject() != shared) {
             /* our href is not the shared, and shared is different from gr; relink */
             sp_gradient_repr_set_link(gr->getRepr(), shared);
         }
         return gr;
     }
 
-    SPDocument *doc = gr->document;
-    SPObject *defs = doc->getDefs();
+    SPDocument* doc = gr->document;
+    SPObject* defs = doc->getDefs();
 
-    if ((gr->hasStops()) ||
-        (gr->hasPatches()) ||
-        (gr->state != SP_GRADIENT_STATE_UNKNOWN) ||
-        (gr->parent != defs) ||
+    if ((gr->hasStops()) || (gr->hasPatches()) || (gr->state != SP_GRADIENT_STATE_UNKNOWN) || (gr->parent != defs) ||
         (gr->hrefcount > 1)) {
-
         // we have to clone a fresh new private gradient for the given shared
 
         // create an empty one
-        SPGradient *gr_new = sp_gradient_get_private_normalized(doc, shared, type);
+        SPGradient* gr_new = sp_gradient_get_private_normalized(doc, shared, type);
 
         // copy all the attributes to it
-        Inkscape::XML::Node *repr_new = gr_new->getRepr();
-        Inkscape::XML::Node *repr = gr->getRepr();
+        Inkscape::XML::Node* repr_new = gr_new->getRepr();
+        Inkscape::XML::Node* repr = gr->getRepr();
         repr_new->setAttribute("gradientUnits", repr->attribute("gradientUnits"));
         repr_new->setAttribute("gradientTransform", repr->attribute("gradientTransform"));
         if (is<SPRadialGradient>(gr)) {
@@ -282,7 +261,7 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
             repr_new->setAttribute("cy", repr->attribute("cy"));
             repr_new->setAttribute("fx", repr->attribute("fx"));
             repr_new->setAttribute("fy", repr->attribute("fy"));
-            repr_new->setAttribute("r",  repr->attribute("r" ));
+            repr_new->setAttribute("r", repr->attribute("r"));
             repr_new->setAttribute("fr", repr->attribute("fr"));
             repr_new->setAttribute("spreadMethod", repr->attribute("spreadMethod"));
         } else if (is<SPLinearGradient>(gr)) {
@@ -298,10 +277,10 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
 
             // We probably want a completely separate mesh gradient so
             // copy the children and unset the link to the shared.
-            for ( Inkscape::XML::Node *child = repr->firstChild() ; child ; child = child->next() ) {
-                Inkscape::XML::Node *copy = child->duplicate(doc->getReprDoc());
-                repr_new->appendChild( copy );
-                Inkscape::GC::release( copy );
+            for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+                Inkscape::XML::Node* copy = child->duplicate(doc->getReprDoc());
+                repr_new->appendChild(copy);
+                Inkscape::GC::release(copy);
             }
             sp_gradient_repr_set_link(repr_new, nullptr);
         }
@@ -315,24 +294,22 @@ static SPGradient *sp_gradient_fork_private_if_necessary(SPGradient *gr, SPGradi
     }
 }
 
-SPGradient *sp_gradient_fork_vector_if_necessary(SPGradient *gr)
-{
+SPGradient* sp_gradient_fork_vector_if_necessary(SPGradient* gr) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_fork_vector_if_necessary(%p)", gr);
 #endif
     // Some people actually prefer their gradient vectors to be shared...
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    if (!prefs->getBool("/options/forkgradientvectors/value", true))
-        return gr;
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    if (!prefs->getBool("/options/forkgradientvectors/value", true)) return gr;
 
     if (gr->hrefcount > 1) {
-        SPDocument *doc = gr->document;
-        Inkscape::XML::Document *xml_doc = doc->getReprDoc();
+        SPDocument* doc = gr->document;
+        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
 
-        Inkscape::XML::Node *repr = gr->getRepr()->duplicate(xml_doc);
+        Inkscape::XML::Node* repr = gr->getRepr()->duplicate(xml_doc);
         doc->getDefs()->getRepr()->appendChild(repr);
-        SPGradient *gr_new = static_cast<SPGradient *>(doc->getObjectByRepr(repr));
-        gr_new = sp_gradient_ensure_vector_normalized (gr_new);
+        SPGradient* gr_new = static_cast<SPGradient*>(doc->getObjectByRepr(repr));
+        gr_new = sp_gradient_ensure_vector_normalized(gr_new);
         Inkscape::GC::release(repr);
         return gr_new;
     }
@@ -340,72 +317,65 @@ SPGradient *sp_gradient_fork_vector_if_necessary(SPGradient *gr)
 }
 
 /**
- *  Obtain the vector from the gradient. A forked vector will be created and linked to this gradient if another gradient uses it.
+ *  Obtain the vector from the gradient. A forked vector will be created and linked to this gradient if another gradient
+ * uses it.
  */
-SPGradient *sp_gradient_get_forked_vector_if_necessary(SPGradient *gradient, bool force_vector)
-{
+SPGradient* sp_gradient_get_forked_vector_if_necessary(SPGradient* gradient, bool force_vector) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_get_forked_vector_if_necessary(%p, %d)", gradient, force_vector);
 #endif
-    SPGradient *vector = gradient->getVector(force_vector);
-    vector = sp_gradient_fork_vector_if_necessary (vector);
-    if ( gradient != vector && gradient->ref->getObject() != vector ) {
+    SPGradient* vector = gradient->getVector(force_vector);
+    vector = sp_gradient_fork_vector_if_necessary(vector);
+    if (gradient != vector && gradient->ref->getObject() != vector) {
         sp_gradient_repr_set_link(gradient->getRepr(), vector);
     }
     return vector;
 }
-
 
 /**
  * Convert an item's gradient to userspace _without_ preserving coords, setting them to defaults
  * instead. No forking or reapplying is done because this is only called for newly created privates.
  * @return The new gradient.
  */
-SPGradient *sp_gradient_reset_to_userspace(SPGradient *gr, SPItem *item)
-{
+SPGradient* sp_gradient_reset_to_userspace(SPGradient* gr, SPItem* item) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_reset_to_userspace(%p, %p)", gr, item);
 #endif
-    Inkscape::XML::Node *repr = gr->getRepr();
+    Inkscape::XML::Node* repr = gr->getRepr();
 
     // calculate the bbox of the item
     item->document->ensureUpToDate();
     Geom::OptRect bbox = item->visualBounds(); // we need "true" bbox without item_i2d_affine
 
-    if (!bbox)
-        return gr;
+    if (!bbox) return gr;
 
-    Geom::Coord const width = bbox->dimensions()[Geom::X];
-    Geom::Coord const height = bbox->dimensions()[Geom::Y];
+    const Geom::Coord width = bbox->dimensions()[Geom::X];
+    const Geom::Coord height = bbox->dimensions()[Geom::Y];
 
-    Geom::Point const center = bbox->midpoint();
+    const Geom::Point center = bbox->midpoint();
 
     if (is<SPRadialGradient>(gr)) {
         repr->setAttributeSvgDouble("cx", center[Geom::X]);
         repr->setAttributeSvgDouble("cy", center[Geom::Y]);
         repr->setAttributeSvgDouble("fx", center[Geom::X]);
         repr->setAttributeSvgDouble("fy", center[Geom::Y]);
-        repr->setAttributeSvgDouble("r", width/2);
+        repr->setAttributeSvgDouble("r", width / 2);
 
         // we want it to be elliptic, not circular
-        Geom::Affine squeeze = Geom::Translate (-center) *
-            Geom::Scale(1, height/width) *
-            Geom::Translate (center);
+        Geom::Affine squeeze = Geom::Translate(-center) * Geom::Scale(1, height / width) * Geom::Translate(center);
 
         gr->gradientTransform = squeeze;
         gr->setAttributeOrRemoveIfEmpty("gradientTransform", sp_svg_transform_write(gr->gradientTransform));
     } else if (is<SPLinearGradient>(gr)) {
-
         // Assume horizontal gradient by default (as per SVG 1.1)
-        Geom::Point pStart = center - Geom::Point(width/2, 0);
-        Geom::Point pEnd = center + Geom::Point(width/2, 0);
+        Geom::Point pStart = center - Geom::Point(width / 2, 0);
+        Geom::Point pEnd = center + Geom::Point(width / 2, 0);
 
         // Get the preferred gradient angle from prefs
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         double angle = prefs->getDouble("/dialogs/gradienteditor/angle", 0.0);
 
         if (angle != 0.0) {
-
             Geom::Line grl(center, Geom::rad_from_deg(angle));
             Geom::LineSegment bbl1(bbox->corner(0), bbox->corner(1));
             Geom::LineSegment bbl2(bbox->corner(1), bbox->corner(2));
@@ -426,7 +396,6 @@ SPGradient *sp_gradient_reset_to_userspace(SPGradient *gr, SPItem *item)
                     std::swap(pStart, pEnd);
                 }
             }
-
         }
 
         repr->setAttributeSvgDouble("x1", pStart[Geom::X]);
@@ -438,12 +407,12 @@ SPGradient *sp_gradient_reset_to_userspace(SPGradient *gr, SPItem *item)
         // Mesh
         // THIS IS BEING CALLED TWICE WHENEVER A NEW GRADIENT IS CREATED, WRITING HERE CAUSES PROBLEMS
         // IN SPMeshNodeArray::create()
-        //repr->setAttributeSvgDouble("x", bbox->min()[Geom::X]);
-        //repr->setAttributeSvgDouble("y", bbox->min()[Geom::Y]);
+        // repr->setAttributeSvgDouble("x", bbox->min()[Geom::X]);
+        // repr->setAttributeSvgDouble("y", bbox->min()[Geom::Y]);
 
         // We don't create a shared array gradient.
-        auto mg = cast<SPMeshGradient>( gr );
-        mg->array.create( mg, item, bbox );
+        auto mg = cast<SPMeshGradient>(gr);
+        mg->array.create(mg, item, bbox);
     }
 
     // set the gradientUnits
@@ -456,14 +425,13 @@ SPGradient *sp_gradient_reset_to_userspace(SPGradient *gr, SPItem *item)
  * Convert an item's gradient to userspace if necessary, also fork it if necessary.
  * @return The new gradient.
  */
-SPGradient *sp_gradient_convert_to_userspace(SPGradient *gr, SPItem *item, gchar const *property)
-{
+SPGradient* sp_gradient_convert_to_userspace(SPGradient* gr, SPItem* item, const gchar* property) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_convert_to_userspace(%p, %p, \"%s\")", gr, item, property);
 #endif
     g_return_val_if_fail(gr, NULL);
 
-    if ( gr && gr->isSolid() ) {
+    if (gr && gr->isSolid()) {
         return gr;
     }
 
@@ -473,21 +441,20 @@ SPGradient *sp_gradient_convert_to_userspace(SPGradient *gr, SPItem *item, gchar
     } else if (is<SPRadialGradient>(gr)) {
         gr = sp_gradient_fork_private_if_necessary(gr, gr->getVector(), SP_GRADIENT_TYPE_RADIAL, item);
     } else {
-        gr = sp_gradient_fork_private_if_necessary(gr, const_cast<SPGradient *>(gr->getArray()),  SP_GRADIENT_TYPE_MESH,   item);
+        gr = sp_gradient_fork_private_if_necessary(gr, const_cast<SPGradient*>(gr->getArray()), SP_GRADIENT_TYPE_MESH,
+                                                   item);
     }
 
     if (gr->getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX) {
-
-        Inkscape::XML::Node *repr = gr->getRepr();
+        Inkscape::XML::Node* repr = gr->getRepr();
 
         // calculate the bbox of the item
         item->document->ensureUpToDate();
         Geom::Affine bbox2user;
         Geom::OptRect bbox = item->visualBounds(); // we need "true" bbox without item_i2d_affine
-        if ( bbox ) {
-            bbox2user = Geom::Affine(bbox->dimensions()[Geom::X], 0,
-                                   0, bbox->dimensions()[Geom::Y],
-                                   bbox->min()[Geom::X], bbox->min()[Geom::Y]);
+        if (bbox) {
+            bbox2user = Geom::Affine(bbox->dimensions()[Geom::X], 0, 0, bbox->dimensions()[Geom::Y],
+                                     bbox->min()[Geom::X], bbox->min()[Geom::Y]);
         } else {
             // would be degenerate otherwise
             bbox2user = Geom::identity();
@@ -567,7 +534,8 @@ SPGradient *sp_gradient_convert_to_userspace(SPGradient *gr, SPItem *item, gchar
             repr->setAttribute("gradientUnits", "userSpaceOnUse");
 
         } else {
-            std::cerr << "sp_gradient_convert_to_userspace: Conversion of mesh to userspace not implemented" << std::endl;
+            std::cerr << "sp_gradient_convert_to_userspace: Conversion of mesh to userspace not implemented"
+                      << std::endl;
         }
     }
 
@@ -585,8 +553,7 @@ SPGradient *sp_gradient_convert_to_userspace(SPGradient *gr, SPItem *item, gchar
     return gr;
 }
 
-void sp_gradient_transform_multiply(SPGradient *gradient, Geom::Affine postmul, bool set)
-{
+void sp_gradient_transform_multiply(SPGradient* gradient, Geom::Affine postmul, bool set) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_transform_multiply(%p, , %d)", gradient, set);
 #endif
@@ -601,70 +568,66 @@ void sp_gradient_transform_multiply(SPGradient *gradient, Geom::Affine postmul, 
     gradient->setAttributeOrRemoveIfEmpty("gradientTransform", c);
 }
 
-SPGradient *getGradient(SPItem *item, Inkscape::PaintTarget fill_or_stroke)
-{
-    SPStyle *style = item->style;
-    SPGradient *gradient = nullptr;
+SPGradient* getGradient(SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+    SPStyle* style = item->style;
+    SPGradient* gradient = nullptr;
 
-    switch (fill_or_stroke)
-    {
+    switch (fill_or_stroke) {
         case Inkscape::FOR_FILL:
             if (style && (style->fill.isPaintserver())) {
-                SPPaintServer *server = item->style->getFillPaintServer();
-                if ( is<SPGradient>(server) ) {
+                SPPaintServer* server = item->style->getFillPaintServer();
+                if (is<SPGradient>(server)) {
                     gradient = cast<SPGradient>(server);
                 }
             }
             break;
         case Inkscape::FOR_STROKE:
             if (style && (style->stroke.isPaintserver())) {
-                SPPaintServer *server = item->style->getStrokePaintServer();
-                if ( is<SPGradient>(server) ) {
+                SPPaintServer* server = item->style->getStrokePaintServer();
+                if (is<SPGradient>(server)) {
                     gradient = cast<SPGradient>(server);
                 }
             }
             break;
     }
 
-   return gradient;
+    return gradient;
 }
 
-SPStop *sp_last_stop(SPGradient *gradient)
-{
-    for (SPStop *stop = gradient->getFirstStop(); stop != nullptr; stop = stop->getNextStop()) {
-        if (stop->getNextStop() == nullptr)
-            return stop;
+SPStop* sp_last_stop(SPGradient* gradient) {
+    for (SPStop* stop = gradient->getFirstStop(); stop != nullptr; stop = stop->getNextStop()) {
+        if (stop->getNextStop() == nullptr) return stop;
     }
     return nullptr;
 }
 
 std::pair<SPStop*, SPStop*> sp_get_before_after_stops(SPStop* stop) {
-   SPStop* before = nullptr;
-   SPStop* after = nullptr;
+    SPStop* before = nullptr;
+    SPStop* after = nullptr;
 
-   if (stop) {
-      before = stop->getPrevStop();
-      after = stop->getNextStop();
-   }
+    if (stop) {
+        before = stop->getPrevStop();
+        after = stop->getNextStop();
+    }
 
-   return std::make_pair(before, after);
+    return std::make_pair(before, after);
 }
 
 static std::pair<SPStop*, SPStop*> get_before_after_stops(SPGradient* gradient, double offset) {
-   SPStop* before = nullptr;
-   SPStop* after = nullptr;
+    SPStop* before = nullptr;
+    SPStop* after = nullptr;
 
-   SPStop* stop = gradient->getFirstStop();
-   while (stop && stop->offset < offset) {
-      before = stop;
-      stop = stop->getNextStop();
-   }
+    SPStop* stop = gradient->getFirstStop();
+    while (stop && stop->offset < offset) {
+        before = stop;
+        stop = stop->getNextStop();
+    }
 
-   if (stop && stop->offset > offset) {
-      after = stop;
-   }
+    if (stop && stop->offset > offset) {
+        after = stop;
+    }
 
-   return std::make_pair(before, after);
+    return std::make_pair(before, after);
 }
 
 guint sp_number_of_stops_before_stop(SPGradient* gradient, SPStop* target) {
@@ -680,7 +643,6 @@ guint sp_number_of_stops_before_stop(SPGradient* gradient, SPStop* target) {
     return n;
 }
 
-
 SPStop* sp_get_nth_stop(SPGradient* gradient, guint index) {
     SPStop* stop = gradient->getFirstStop();
     if (!stop) return nullptr;
@@ -694,10 +656,8 @@ SPStop* sp_get_nth_stop(SPGradient* gradient, guint index) {
     return stop;
 }
 
-
-SPStop *sp_get_stop_i(SPGradient *gradient, guint stop_i)
-{
-    SPStop *stop = gradient->getFirstStop();
+SPStop* sp_get_stop_i(SPGradient* gradient, guint stop_i) {
+    SPStop* stop = gradient->getFirstStop();
     if (!stop) {
         return nullptr;
     }
@@ -705,8 +665,7 @@ SPStop *sp_get_stop_i(SPGradient *gradient, guint stop_i)
     // if this is valid but weird gradient without an offset-zero stop element,
     // inkscape has created a handle for the start of gradient anyway,
     // so when it asks for stop N that corresponds to stop element N-1
-    if (stop->offset != 0)
-    {
+    if (stop->offset != 0) {
         stop_i--;
     }
 
@@ -726,8 +685,7 @@ void sp_repr_set_css_double(Inkscape::XML::Node* node, const char* key, double v
     }
 }
 
-SPStop *sp_vector_add_stop(SPGradient *vector, SPStop* prev_stop, SPStop* next_stop, gfloat offset)
-{
+SPStop* sp_vector_add_stop(SPGradient* vector, SPStop* prev_stop, SPStop* next_stop, gfloat offset) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_vector_add_stop(%p, %p, %p, %f)", vector, prev_stop, next_stop, offset);
 #endif
@@ -737,25 +695,25 @@ SPStop *sp_vector_add_stop(SPGradient *vector, SPStop* prev_stop, SPStop* next_s
 
     // This function completely breaks CMYK gradients.
     Color cnew = Color::black(); // new color
-    Inkscape::XML::Node *new_stop_repr = nullptr;
+    Inkscape::XML::Node* new_stop_repr = nullptr;
 
     if (!prev_stop || !next_stop) {
-       // inserting stop past next or before previous is supported
-       SPStop* stop = prev_stop ? prev_stop : next_stop;
-       auto repr = stop->getRepr();
-       new_stop_repr = repr->duplicate(vector->getRepr()->document());
-       vector->getRepr()->addChild(new_stop_repr, prev_stop ? repr : nullptr);
+        // inserting stop past next or before previous is supported
+        SPStop* stop = prev_stop ? prev_stop : next_stop;
+        auto repr = stop->getRepr();
+        new_stop_repr = repr->duplicate(vector->getRepr()->document());
+        vector->getRepr()->addChild(new_stop_repr, prev_stop ? repr : nullptr);
 
-       cnew = stop->getColor();
-    }
-    else {
+        cnew = stop->getColor();
+    } else {
         auto repr = prev_stop->getRepr();
         new_stop_repr = repr->duplicate(vector->getRepr()->document());
         vector->getRepr()->addChild(new_stop_repr, repr);
-        cnew = prev_stop->getColor().averaged(next_stop->getColor(), (offset - prev_stop->offset) / (next_stop->offset - prev_stop->offset));
+        cnew = prev_stop->getColor().averaged(next_stop->getColor(),
+                                              (offset - prev_stop->offset) / (next_stop->offset - prev_stop->offset));
     }
 
-    newstop = reinterpret_cast<SPStop *>(vector->document->getObjectByRepr(new_stop_repr));
+    newstop = reinterpret_cast<SPStop*>(vector->document->getObjectByRepr(new_stop_repr));
     newstop->offset = offset;
     newstop->getRepr()->setAttributeCssDouble("offset", (double)offset);
     newstop->setColor(cnew);
@@ -766,7 +724,6 @@ SPStop *sp_vector_add_stop(SPGradient *vector, SPStop* prev_stop, SPStop* next_s
 
 // delete gradient's stop
 void sp_gradient_delete_stop(SPGradient* gradient, SPStop* stop) {
-
     if (!stop || !gradient) {
         return;
     }
@@ -781,20 +738,20 @@ void sp_gradient_delete_stop(SPGradient* gradient, SPStop* stop) {
 static bool verify_grad(SPGradient* gradient) {
     bool modified = false;
     int i = 0;
-    SPStop *stop = nullptr;
+    SPStop* stop = nullptr;
     /* count stops */
-    for (auto& ochild: gradient->children) {
+    for (auto& ochild : gradient->children) {
         if (is<SPStop>(&ochild)) {
             i++;
             stop = cast<SPStop>(&ochild);
         }
     }
 
-    Inkscape::XML::Document *xml_doc;
+    Inkscape::XML::Document* xml_doc;
     xml_doc = gradient->getRepr()->document();
 
     if (i < 1) {
-        Inkscape::XML::Node *child;
+        Inkscape::XML::Node* child;
 
         child = xml_doc->createElement("svg:stop");
         sp_repr_set_css_double(child, "offset", 0.0);
@@ -808,10 +765,9 @@ static bool verify_grad(SPGradient* gradient) {
         gradient->getRepr()->addChild(child, nullptr);
         Inkscape::GC::release(child);
         modified = true;
-    }
-    else if (i < 2) {
+    } else if (i < 2) {
         sp_repr_set_css_double(stop->getRepr(), "offset", 0.0);
-        Inkscape::XML::Node *child = stop->getRepr()->duplicate(gradient->getRepr()->document());
+        Inkscape::XML::Node* child = stop->getRepr()->duplicate(gradient->getRepr()->document());
         sp_repr_set_css_double(child, "offset", 1.0);
         gradient->getRepr()->addChild(child, stop->getRepr());
         Inkscape::GC::release(child);
@@ -830,12 +786,12 @@ SPStop* sp_gradient_add_stop(SPGradient* gradient, SPStop* current) {
         return nullptr;
     }
 
-    SPStop *stop = current;
-    Inkscape::XML::Node *new_stop_repr = nullptr;
-    SPStop *next = stop->getNextStop();
+    SPStop* stop = current;
+    Inkscape::XML::Node* new_stop_repr = nullptr;
+    SPStop* next = stop->getNextStop();
 
     if (next == nullptr) {
-        SPStop *prev = stop->getPrevStop();
+        SPStop* prev = stop->getPrevStop();
         if (prev != nullptr) {
             next = stop;
             stop = prev;
@@ -851,9 +807,9 @@ SPStop* sp_gradient_add_stop(SPGradient* gradient, SPStop* current) {
         gradient->getRepr()->addChild(new_stop_repr, stop->getPrevStop()->getRepr());
     }
 
-    SPStop *newstop = reinterpret_cast<SPStop *>(gradient->document->getObjectByRepr(new_stop_repr));
+    SPStop* newstop = reinterpret_cast<SPStop*>(gradient->document->getObjectByRepr(new_stop_repr));
 
-    newstop->offset = (stop->offset + next->offset) * 0.5 ;
+    newstop->offset = (stop->offset + next->offset) * 0.5;
 
     newstop->setColor(stop->getColor().averaged(next->getColor()));
     sp_repr_set_css_double(newstop->getRepr(), "offset", (double)newstop->offset);
@@ -875,35 +831,43 @@ SPStop* sp_gradient_add_stop_at(SPGradient* gradient, double offset) {
     if (stops.first || stops.second) {
         auto stop = sp_vector_add_stop(gradient, stops.first, stops.second, offset);
         if (stop) {
-           DocumentUndo::done(gradient->document, RC_("Undo", "Add gradient stop"), INKSCAPE_ICON("color-gradient"));
+            DocumentUndo::done(gradient->document, RC_("Undo", "Add gradient stop"), INKSCAPE_ICON("color-gradient"));
         }
         return stop;
-    }
-    else {
+    } else {
         return nullptr;
     }
 }
 
-void sp_set_gradient_stop_color(SPDocument* document, SPStop* stop, Colors::Color const &color) {
-   sp_repr_set_css_double(stop->getRepr(), "offset", stop->offset);
-   stop->setColor(color);
-   const auto gradient = cast<SPGradient>(stop->parent);
-   // Per-stop key so coalescing only merges consecutive edits of one stop.
-   const auto key = "gradient:stop:color:" + std::to_string(sp_number_of_stops_before_stop(gradient, stop));
-   DocumentUndo::maybeDone(document, key.c_str(), RC_("Undo", "Change gradient stop color"), INKSCAPE_ICON("color-gradient"));
-   document->getRecentColors().noteColor(color, key.c_str());
+void sp_set_gradient_stop_color(SPDocument* document, SPStop* stop, const Colors::Color& color) {
+    sp_repr_set_css_double(stop->getRepr(), "offset", stop->offset);
+    stop->setColor(color);
+    const auto gradient = cast<SPGradient>(stop->parent);
+    // Per-stop key so coalescing only merges consecutive edits of one stop.
+    const auto key = "gradient:stop:color:" + std::to_string(sp_number_of_stops_before_stop(gradient, stop));
+    DocumentUndo::maybeDone(document, key.c_str(), RC_("Undo", "Change gradient stop color"),
+                            INKSCAPE_ICON("color-gradient"));
+    document->getRecentColors().noteColor(color, key.c_str());
 }
 
-SPStop* sp_item_gradient_get_stop(SPItem *item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke) {
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+void sp_set_gradient_stop_swatch(SPDocument* document, SPStop* stop, const Linea::Swatch& swatch) {
+    sp_repr_set_css_double(stop->getRepr(), "offset", stop->offset);
+    // a document swatch is stored as a var() reference so the stop follows the stylesheet
+    stop->setSwatch(swatch);
+    DocumentUndo::done(document, RC_("Undo", "Set gradient stop color from swatch"), INKSCAPE_ICON("color-gradient"));
+    document->getRecentColors().noteSwatch(swatch, nullptr);
+}
+
+SPStop* sp_item_gradient_get_stop(SPItem* item, GrPointType point_type, guint point_i,
+                                  Inkscape::PaintTarget fill_or_stroke) {
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
     if (!gradient) {
         return nullptr;
     }
 
-    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient) ) {
-
-        SPGradient *vector = gradient->getVector();
+    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient)) {
+        SPGradient* vector = gradient->getVector();
 
         if (!vector) // orphan!
             return nullptr;
@@ -917,31 +881,29 @@ SPStop* sp_item_gradient_get_stop(SPItem *item, GrPointType point_type, guint po
             case POINT_LG_END:
             case POINT_RG_R1:
             case POINT_RG_R2:
-                return sp_last_stop (vector);
+                return sp_last_stop(vector);
 
             case POINT_LG_MID:
             case POINT_RG_MID1:
             case POINT_RG_MID2:
-                return sp_get_stop_i (vector, point_i);
+                return sp_get_stop_i(vector, point_i);
 
             default:
-                g_warning( "Bad linear/radial gradient handle type" );
+                g_warning("Bad linear/radial gradient handle type");
                 break;
         }
     }
     return nullptr;
 }
 
-Colors::Color sp_item_gradient_stop_query_style(SPItem *item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke)
-{
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+Colors::Color sp_item_gradient_stop_query_style(SPItem* item, GrPointType point_type, guint point_i,
+                                                Inkscape::PaintTarget fill_or_stroke) {
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
-    if (!gradient)
-        return Colors::Color::black();
+    if (!gradient) return Colors::Color::black();
 
-    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient) ) {
-
-        SPGradient *vector = gradient->getVector();
+    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient)) {
+        SPGradient* vector = gradient->getVector();
 
         if (!vector) // orphan!
             return Colors::Color::black();
@@ -949,43 +911,36 @@ Colors::Color sp_item_gradient_stop_query_style(SPItem *item, GrPointType point_
         switch (point_type) {
             case POINT_LG_BEGIN:
             case POINT_RG_CENTER:
-            case POINT_RG_FOCUS:
-            {
-                SPStop *first = vector->getFirstStop();
+            case POINT_RG_FOCUS: {
+                SPStop* first = vector->getFirstStop();
                 if (first) {
                     return first->getColor();
                 }
-            }
-            break;
+            } break;
 
             case POINT_LG_END:
             case POINT_RG_R1:
-            case POINT_RG_R2:
-            {
-                SPStop *last = sp_last_stop (vector);
+            case POINT_RG_R2: {
+                SPStop* last = sp_last_stop(vector);
                 if (last) {
                     return last->getColor();
                 }
-            }
-            break;
+            } break;
 
             case POINT_LG_MID:
             case POINT_RG_MID1:
-            case POINT_RG_MID2:
-            {
-                SPStop *stopi = sp_get_stop_i (vector, point_i);
+            case POINT_RG_MID2: {
+                SPStop* stopi = sp_get_stop_i(vector, point_i);
                 if (stopi) {
                     return stopi->getColor();
                 }
-            }
-            break;
+            } break;
 
             default:
-                g_warning( "Bad linear/radial gradient handle type" );
+                g_warning("Bad linear/radial gradient handle type");
                 break;
         }
     } else if (is<SPMeshGradient>(gradient)) {
-
         // Mesh gradient
         auto mg = cast<SPMeshGradient>(gradient);
 
@@ -994,7 +949,7 @@ Colors::Color sp_item_gradient_stop_query_style(SPItem *item, GrPointType point_
                 if (point_i >= mg->array.corners.size()) {
                     return Colors::Color::black();
                 }
-                SPMeshNode const* cornerpoint = mg->array.corners[ point_i ];
+                const SPMeshNode* cornerpoint = mg->array.corners[point_i];
 
                 if (cornerpoint) {
                     return *cornerpoint->color;
@@ -1003,95 +958,84 @@ Colors::Color sp_item_gradient_stop_query_style(SPItem *item, GrPointType point_
             }
 
             case POINT_MG_HANDLE:
-            case POINT_MG_TENSOR:
-            {
+            case POINT_MG_TENSOR: {
                 // Do nothing. Handles and tensors don't have color
                 break;
             }
 
             default:
-                g_warning( "Bad mesh handle type" );
+                g_warning("Bad mesh handle type");
         }
     }
     return Colors::Color::black();
 }
 
-void sp_item_gradient_stop_set_style(SPItem *item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke, SPCSSAttr *stop)
-{
+void sp_item_gradient_stop_set_style(SPItem* item, GrPointType point_type, guint point_i,
+                                     Inkscape::PaintTarget fill_or_stroke, SPCSSAttr* stop) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_item_gradient_stop_set_style(%p, %d, %d, %d, %p)", item, point_type, point_i, fill_or_stroke, stop);
 #endif
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
-    if (!gradient)
-        return;
+    if (!gradient) return;
 
-    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient) ) {
-
-        SPGradient *vector = gradient->getVector();
+    if (is<SPLinearGradient>(gradient) || is<SPRadialGradient>(gradient)) {
+        SPGradient* vector = gradient->getVector();
 
         if (!vector) // orphan!
             return;
 
-        vector = sp_gradient_fork_vector_if_necessary (vector);
-        if ( gradient != vector && gradient->ref->getObject() != vector ) {
+        vector = sp_gradient_fork_vector_if_necessary(vector);
+        if (gradient != vector && gradient->ref->getObject() != vector) {
             sp_gradient_repr_set_link(gradient->getRepr(), vector);
         }
 
         switch (point_type) {
             case POINT_LG_BEGIN:
             case POINT_RG_CENTER:
-            case POINT_RG_FOCUS:
-            {
-                SPStop *first = vector->getFirstStop();
+            case POINT_RG_FOCUS: {
+                SPStop* first = vector->getFirstStop();
                 if (first) {
                     sp_repr_css_change(first->getRepr(), stop, "style");
                 }
-            }
-            break;
+            } break;
 
             case POINT_LG_END:
             case POINT_RG_R1:
-            case POINT_RG_R2:
-            {
-                SPStop *last = sp_last_stop (vector);
+            case POINT_RG_R2: {
+                SPStop* last = sp_last_stop(vector);
                 if (last) {
                     sp_repr_css_change(last->getRepr(), stop, "style");
                 }
-            }
-            break;
+            } break;
 
             case POINT_LG_MID:
             case POINT_RG_MID1:
-            case POINT_RG_MID2:
-            {
-                SPStop *stopi = sp_get_stop_i (vector, point_i);
+            case POINT_RG_MID2: {
+                SPStop* stopi = sp_get_stop_i(vector, point_i);
                 if (stopi) {
                     sp_repr_css_change(stopi->getRepr(), stop, "style");
                 }
-            }
-            break;
+            } break;
 
             default:
-                g_warning( "Bad linear/radial gradient handle type" );
+                g_warning("Bad linear/radial gradient handle type");
                 break;
         }
     } else {
-
         // Mesh gradient
         auto mg = cast<SPMeshGradient>(gradient);
 
         switch (point_type) {
             case POINT_MG_CORNER: {
-
                 // Update mesh array (which is not updated automatically when stop is changed?)
-                gchar const* color_str = sp_repr_css_property(stop, "stop-color", nullptr);
+                const gchar* color_str = sp_repr_css_property(stop, "stop-color", nullptr);
                 if (auto color = Colors::Color::parse(color_str)) {
                     color->addOpacity(sp_repr_css_double_property(stop, "stop-opacity", 1.0));
                     if (*color != mg->array.corners[point_i]->color) {
-                        mg->array.corners[ point_i ]->color = *color;
+                        mg->array.corners[point_i]->color = *color;
                         // Update stop
-                        SPStop *stopi = mg->array.corners[ point_i ]->stop;
+                        SPStop* stopi = mg->array.corners[point_i]->stop;
                         if (stopi) {
                             sp_repr_css_change(stopi->getRepr(), stop, "style");
                         } else {
@@ -1103,59 +1047,55 @@ void sp_item_gradient_stop_set_style(SPItem *item, GrPointType point_type, guint
             }
 
             case POINT_MG_HANDLE:
-            case POINT_MG_TENSOR:
-            {
+            case POINT_MG_TENSOR: {
                 // Do nothing. Handles and tensors don't have colors.
                 break;
             }
 
             default:
-                g_warning( "Bad mesh handle type" );
+                g_warning("Bad mesh handle type");
         }
     }
 }
 
-void sp_item_gradient_reverse_vector(SPItem *item, Inkscape::PaintTarget fill_or_stroke)
-{
+void sp_item_gradient_reverse_vector(SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_item_gradient_reverse_vector(%p, %d)", item, fill_or_stroke);
 #endif
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
     sp_gradient_reverse_vector(gradient);
 }
 
 void sp_gradient_reverse_vector(SPGradient* gradient) {
-    if (!gradient)
-        return;
+    if (!gradient) return;
 
-    SPGradient *vector = gradient->getVector();
+    SPGradient* vector = gradient->getVector();
     if (!vector) // orphan!
         return;
 
-    vector = sp_gradient_fork_vector_if_necessary (vector);
-    if ( gradient != vector && gradient->ref->getObject() != vector ) {
+    vector = sp_gradient_fork_vector_if_necessary(vector);
+    if (gradient != vector && gradient->ref->getObject() != vector) {
         sp_gradient_repr_set_link(gradient->getRepr(), vector);
     }
 
-    std::vector<SPObject *> child_objects;
-    std::vector<Inkscape::XML::Node *>child_reprs;
+    std::vector<SPObject*> child_objects;
+    std::vector<Inkscape::XML::Node*> child_reprs;
     std::vector<double> offsets;
     double offset;
-    for (auto& child: vector->children) {
+    for (auto& child : vector->children) {
         child_reprs.push_back(child.getRepr());
         child_objects.push_back(&child);
         offset = child.getRepr()->getAttributeDouble("offset", 0);
         offsets.push_back(offset);
     }
 
-    std::vector<Inkscape::XML::Node *> child_copies;
-    for (auto repr:child_reprs) {
-        Inkscape::XML::Document *xml_doc = vector->getRepr()->document();
+    std::vector<Inkscape::XML::Node*> child_copies;
+    for (auto repr : child_reprs) {
+        Inkscape::XML::Document* xml_doc = vector->getRepr()->document();
         child_copies.push_back(repr->duplicate(xml_doc));
     }
 
-
-    for (auto i:child_objects) {
+    for (auto i : child_objects) {
         i->deleteObject();
     }
 
@@ -1167,25 +1107,23 @@ void sp_gradient_reverse_vector(SPGradient* gradient) {
     }
 }
 
-void sp_item_gradient_invert_vector_color(SPItem *item, Inkscape::PaintTarget fill_or_stroke)
-{
+void sp_item_gradient_invert_vector_color(SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_item_gradient_invert_vector_color(%p, %d)", item, fill_or_stroke);
 #endif
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
-    if (!gradient)
-        return;
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
+    if (!gradient) return;
 
-    SPGradient *vector = gradient->getVector();
+    SPGradient* vector = gradient->getVector();
     if (!vector) // orphan!
         return;
 
-    vector = sp_gradient_fork_vector_if_necessary (vector);
-    if ( gradient != vector && gradient->ref->getObject() != vector ) {
+    vector = sp_gradient_fork_vector_if_necessary(vector);
+    if (gradient != vector && gradient->ref->getObject() != vector) {
         sp_gradient_repr_set_link(gradient->getRepr(), vector);
     }
 
-    for (auto &child: vector->children) {
+    for (auto& child : vector->children) {
         if (auto stop = cast<SPStop>(&child)) {
             auto color = stop->getColor();
             color.invert();
@@ -1203,8 +1141,7 @@ double midpoint_offset_hack(double offset) {
 
     if (offset <= 0) {
         offset = EPS;
-    }
-    else if (offset >= 1) {
+    } else if (offset >= 1) {
         offset = 1 - EPS;
     }
 
@@ -1215,25 +1152,26 @@ double midpoint_offset_hack(double offset) {
 Set the position of point point_type of the gradient applied to item (either fill_or_stroke) to
 p_w (in desktop coordinates). Write_repr if you want the change to become permanent.
 */
-void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint point_i, Geom::Point p_w, Inkscape::PaintTarget fill_or_stroke, bool write_repr, bool scale)
-{
+void sp_item_gradient_set_coords(SPItem* item, GrPointType point_type, guint point_i, Geom::Point p_w,
+                                 Inkscape::PaintTarget fill_or_stroke, bool write_repr, bool scale) {
 #ifdef SP_GR_VERBOSE
-    g_message("sp_item_gradient_set_coords(%p, %d, %d, (%f, %f), ...)", item, point_type, point_i, p_w[Geom::X], p_w[Geom::Y] );
+    g_message("sp_item_gradient_set_coords(%p, %d, %d, (%f, %f), ...)", item, point_type, point_i, p_w[Geom::X],
+              p_w[Geom::Y]);
 #endif
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
-    if (!gradient)
-        return;
+    if (!gradient) return;
 
     // Needed only if units are set to SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX
-    gradient = sp_gradient_convert_to_userspace(gradient, item, (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke");
+    gradient =
+        sp_gradient_convert_to_userspace(gradient, item, (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke");
 
-    Geom::Affine i2d (item->i2dt_affine ());
+    Geom::Affine i2d(item->i2dt_affine());
     Geom::Point p = p_w * i2d.inverse();
     p *= (gradient->gradientTransform).inverse();
     // now p is in gradient's original coordinates
 
-    Inkscape::XML::Node *repr = gradient->getRepr();
+    Inkscape::XML::Node* repr = gradient->getRepr();
 
     if (is<SPLinearGradient>(gradient)) {
         auto lg = cast<SPLinearGradient>(gradient);
@@ -1274,14 +1212,14 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
                     gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
                 }
                 break;
-            case POINT_LG_MID:
-            {
-                // using X-coordinates only to determine the offset, assuming p has been snapped to the vector from begin to end.
+            case POINT_LG_MID: {
+                // using X-coordinates only to determine the offset, assuming p has been snapped to the vector from
+                // begin to end.
                 Geom::Point begin(lg->x1.computed, lg->y1.computed);
                 Geom::Point end(lg->x2.computed, lg->y2.computed);
                 double offset = Geom::LineSegment(begin, end).nearestTime(p);
                 offset = midpoint_offset_hack(offset);
-                SPGradient *vector = sp_gradient_get_forked_vector_if_necessary (lg, false);
+                SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(lg, false);
                 lg->ensureVector();
                 lg->vector.stops.at(point_i).offset = offset;
                 if (SPStop* stopi = sp_get_stop_i(vector, point_i)) {
@@ -1292,17 +1230,16 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
                         stopi->requestModified(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
                     }
                 }
-            }
-            break;
+            } break;
             default:
-                g_warning( "Bad linear gradient handle type" );
+                g_warning("Bad linear gradient handle type");
                 break;
         }
     } else if (is<SPRadialGradient>(gradient)) {
         auto rg = cast<SPRadialGradient>(gradient);
-        Geom::Point c (rg->cx.computed, rg->cy.computed);
+        Geom::Point c(rg->cx.computed, rg->cy.computed);
         Geom::Point c_w = c * gradient->gradientTransform * i2d; // now in desktop coords
-        if ((point_type == POINT_RG_R1 || point_type == POINT_RG_R2) && Geom::L2 (p_w - c_w) < 1e-3) {
+        if ((point_type == POINT_RG_R1 || point_type == POINT_RG_R2) && Geom::L2(p_w - c_w) < 1e-3) {
             // prevent setting a radius too close to the center
             return;
         }
@@ -1334,51 +1271,44 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
                     gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
                 }
                 break;
-            case POINT_RG_R1:
-            {
+            case POINT_RG_R1: {
                 Geom::Point r1_w = (c + Geom::Point(rg->r.computed, 0)) * gradient->gradientTransform * i2d;
                 double r1_angle = Geom::atan2(r1_w - c_w);
                 double move_angle = Geom::atan2(p_w - c_w) - r1_angle;
                 double move_stretch = Geom::L2(p_w - c_w) / Geom::L2(r1_w - c_w);
 
-                Geom::Affine move = Geom::Affine (Geom::Translate (-c_w)) *
-                    Geom::Affine (Geom::Rotate(-r1_angle)) *
-                    Geom::Affine (Geom::Scale(move_stretch, scale? move_stretch : 1)) *
-                    Geom::Affine (Geom::Rotate(r1_angle)) *
-                    Geom::Affine (Geom::Rotate(move_angle)) *
-                    Geom::Affine (Geom::Translate (c_w));
+                Geom::Affine move = Geom::Affine(Geom::Translate(-c_w)) * Geom::Affine(Geom::Rotate(-r1_angle)) *
+                                    Geom::Affine(Geom::Scale(move_stretch, scale ? move_stretch : 1)) *
+                                    Geom::Affine(Geom::Rotate(r1_angle)) * Geom::Affine(Geom::Rotate(move_angle)) *
+                                    Geom::Affine(Geom::Translate(c_w));
 
                 new_transform = gradient->gradientTransform * i2d * move * i2d.inverse();
                 transform_set = true;
 
                 break;
             }
-            case POINT_RG_R2:
-            {
+            case POINT_RG_R2: {
                 Geom::Point r2_w = (c + Geom::Point(0, -rg->r.computed)) * gradient->gradientTransform * i2d;
                 double r2_angle = Geom::atan2(r2_w - c_w);
                 double move_angle = Geom::atan2(p_w - c_w) - r2_angle;
                 double move_stretch = Geom::L2(p_w - c_w) / Geom::L2(r2_w - c_w);
 
-                Geom::Affine move = Geom::Affine (Geom::Translate (-c_w)) *
-                    Geom::Affine (Geom::Rotate(-r2_angle)) *
-                    Geom::Affine (Geom::Scale(move_stretch, scale? move_stretch : 1)) *
-                    Geom::Affine (Geom::Rotate(r2_angle)) *
-                    Geom::Affine (Geom::Rotate(move_angle)) *
-                    Geom::Affine (Geom::Translate (c_w));
+                Geom::Affine move = Geom::Affine(Geom::Translate(-c_w)) * Geom::Affine(Geom::Rotate(-r2_angle)) *
+                                    Geom::Affine(Geom::Scale(move_stretch, scale ? move_stretch : 1)) *
+                                    Geom::Affine(Geom::Rotate(r2_angle)) * Geom::Affine(Geom::Rotate(move_angle)) *
+                                    Geom::Affine(Geom::Translate(c_w));
 
                 new_transform = gradient->gradientTransform * i2d * move * i2d.inverse();
                 transform_set = true;
 
                 break;
             }
-            case POINT_RG_MID1:
-            {
-                Geom::Point start = Geom::Point (rg->cx.computed, rg->cy.computed);
-                Geom::Point end   = Geom::Point (rg->cx.computed + rg->r.computed, rg->cy.computed);
+            case POINT_RG_MID1: {
+                Geom::Point start = Geom::Point(rg->cx.computed, rg->cy.computed);
+                Geom::Point end = Geom::Point(rg->cx.computed + rg->r.computed, rg->cy.computed);
                 double offset = Geom::LineSegment(start, end).nearestTime(p);
                 offset = midpoint_offset_hack(offset);
-                SPGradient *vector = sp_gradient_get_forked_vector_if_necessary (rg, false);
+                SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(rg, false);
                 rg->ensureVector();
                 rg->vector.stops.at(point_i).offset = offset;
                 if (SPStop* stopi = sp_get_stop_i(vector, point_i)) {
@@ -1391,13 +1321,12 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
                 }
                 break;
             }
-            case POINT_RG_MID2:
-            {
-                Geom::Point start = Geom::Point (rg->cx.computed, rg->cy.computed);
-                Geom::Point end   = Geom::Point (rg->cx.computed, rg->cy.computed - rg->r.computed);
+            case POINT_RG_MID2: {
+                Geom::Point start = Geom::Point(rg->cx.computed, rg->cy.computed);
+                Geom::Point end = Geom::Point(rg->cx.computed, rg->cy.computed - rg->r.computed);
                 double offset = Geom::LineSegment(start, end).nearestTime(p);
                 offset = midpoint_offset_hack(offset);
-                SPGradient *vector = sp_gradient_get_forked_vector_if_necessary(rg, false);
+                SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(rg, false);
                 rg->ensureVector();
                 rg->vector.stops.at(point_i).offset = offset;
                 if (SPStop* stopi = sp_get_stop_i(vector, point_i)) {
@@ -1411,7 +1340,7 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
                 break;
             }
             default:
-                g_warning( "Bad radial gradient handle type" );
+                g_warning("Bad radial gradient handle type");
                 break;
         }
 
@@ -1427,14 +1356,13 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
         }
     } else if (is<SPMeshGradient>(gradient)) {
         auto mg = cast<SPMeshGradient>(gradient);
-        //Geom::Affine new_transform;
-        //bool transform_set = false;
+        // Geom::Affine new_transform;
+        // bool transform_set = false;
 
         switch (point_type) {
-            case POINT_MG_CORNER:
-            {
+            case POINT_MG_CORNER: {
                 if (point_i < mg->array.corners.size()) {
-                    mg->array.corners[ point_i ]->p = p;
+                    mg->array.corners[point_i]->p = p;
                     // Handles are moved in gradient-drag.cpp
                     gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
                 } else {
@@ -1445,7 +1373,7 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
 
             case POINT_MG_HANDLE: {
                 if (point_i < mg->array.handles.size()) {
-                    mg->array.handles[ point_i ]->p = p;
+                    mg->array.handles[point_i]->p = p;
                     gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
                 } else {
                     std::cerr << "sp_item_gradient_set_coords: bad point number" << std::endl;
@@ -1455,7 +1383,7 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
 
             case POINT_MG_TENSOR: {
                 if (point_i < mg->array.tensors.size()) {
-                    mg->array.tensors[ point_i ]->p = p;
+                    mg->array.tensors[point_i]->p = p;
                     gradient->requestModified(SP_OBJECT_MODIFIED_FLAG);
                 } else {
                     std::cerr << "sp_item_gradient_set_coords: bad point number" << std::endl;
@@ -1464,18 +1392,16 @@ void sp_item_gradient_set_coords(SPItem *item, GrPointType point_type, guint poi
             }
 
             default:
-                g_warning( "Bad mesh handle type" );
+                g_warning("Bad mesh handle type");
         }
-        if( write_repr ) {
-            mg->array.write( mg );
+        if (write_repr) {
+            mg->array.write(mg);
         }
     }
-
 }
 
-SPGradient *sp_item_gradient_get_vector(SPItem *item, Inkscape::PaintTarget fill_or_stroke)
-{
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+SPGradient* sp_item_gradient_get_vector(SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
     if (gradient) {
         return gradient->getVector();
@@ -1483,10 +1409,9 @@ SPGradient *sp_item_gradient_get_vector(SPItem *item, Inkscape::PaintTarget fill
     return nullptr;
 }
 
-SPGradientSpread sp_item_gradient_get_spread(SPItem *item, Inkscape::PaintTarget fill_or_stroke)
-{
+SPGradientSpread sp_item_gradient_get_spread(SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
     SPGradientSpread spread = SP_GRADIENT_SPREAD_PAD;
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 
     if (gradient) {
         spread = gradient->fetchSpread();
@@ -1494,116 +1419,108 @@ SPGradientSpread sp_item_gradient_get_spread(SPItem *item, Inkscape::PaintTarget
     return spread;
 }
 
-
 /**
 Returns the position of point point_type of the gradient applied to item (either fill_or_stroke),
 in desktop coordinates.
 */
-Geom::Point getGradientCoords(SPItem *item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke)
-{
-    SPGradient *gradient = getGradient(item, fill_or_stroke);
+Geom::Point getGradientCoords(SPItem* item, GrPointType point_type, guint point_i,
+                              Inkscape::PaintTarget fill_or_stroke) {
+    SPGradient* gradient = getGradient(item, fill_or_stroke);
 #ifdef SP_GR_VERBOSE
     g_message("getGradientCoords(%p, %d, %d, %d, %p)", item, point_type, point_i, fill_or_stroke, gradient);
 #endif
 
-    Geom::Point p (0, 0);
+    Geom::Point p(0, 0);
 
-    if (!gradient)
-        return p;
+    if (!gradient) return p;
 
     if (is<SPLinearGradient>(gradient)) {
         auto lg = cast<SPLinearGradient>(gradient);
         switch (point_type) {
             case POINT_LG_BEGIN:
-                p = Geom::Point (lg->x1.computed, lg->y1.computed);
+                p = Geom::Point(lg->x1.computed, lg->y1.computed);
                 break;
             case POINT_LG_END:
-                p = Geom::Point (lg->x2.computed, lg->y2.computed);
+                p = Geom::Point(lg->x2.computed, lg->y2.computed);
                 break;
-            case POINT_LG_MID:
-                {
-                    if (lg->vector.stops.size() < point_i) {
-                        g_message("POINT_LG_MID bug trigger, see LP bug #453067");
-                        break;
-                    }
-                    gdouble offset = lg->vector.stops.at(point_i).offset;
-                    p = (1-offset) * Geom::Point(lg->x1.computed, lg->y1.computed) + offset * Geom::Point(lg->x2.computed, lg->y2.computed);
+            case POINT_LG_MID: {
+                if (lg->vector.stops.size() < point_i) {
+                    g_message("POINT_LG_MID bug trigger, see LP bug #453067");
+                    break;
                 }
-                break;
+                gdouble offset = lg->vector.stops.at(point_i).offset;
+                p = (1 - offset) * Geom::Point(lg->x1.computed, lg->y1.computed) +
+                    offset * Geom::Point(lg->x2.computed, lg->y2.computed);
+            } break;
             default:
-                g_warning( "Bad linear gradient handle type" );
+                g_warning("Bad linear gradient handle type");
                 break;
         }
-    } else     if (is<SPRadialGradient>(gradient)) {
+    } else if (is<SPRadialGradient>(gradient)) {
         auto rg = cast<SPRadialGradient>(gradient);
         switch (point_type) {
             case POINT_RG_CENTER:
-                p = Geom::Point (rg->cx.computed, rg->cy.computed);
+                p = Geom::Point(rg->cx.computed, rg->cy.computed);
                 break;
             case POINT_RG_FOCUS:
-                p = Geom::Point (rg->fx.computed, rg->fy.computed);
+                p = Geom::Point(rg->fx.computed, rg->fy.computed);
                 break;
             case POINT_RG_R1:
-                p = Geom::Point (rg->cx.computed + rg->r.computed, rg->cy.computed);
+                p = Geom::Point(rg->cx.computed + rg->r.computed, rg->cy.computed);
                 break;
             case POINT_RG_R2:
-                p = Geom::Point (rg->cx.computed, rg->cy.computed - rg->r.computed);
+                p = Geom::Point(rg->cx.computed, rg->cy.computed - rg->r.computed);
                 break;
-            case POINT_RG_MID1:
-                {
-                    if (rg->vector.stops.size() < point_i) {
-                        g_message("POINT_RG_MID1 bug trigger, see LP bug #453067");
-                        break;
-                    }
-                    gdouble offset = rg->vector.stops.at(point_i).offset;
-                    p = (1-offset) * Geom::Point (rg->cx.computed, rg->cy.computed) + offset * Geom::Point(rg->cx.computed + rg->r.computed, rg->cy.computed);
+            case POINT_RG_MID1: {
+                if (rg->vector.stops.size() < point_i) {
+                    g_message("POINT_RG_MID1 bug trigger, see LP bug #453067");
+                    break;
                 }
-                break;
-            case POINT_RG_MID2:
-                {
-                    if (rg->vector.stops.size() < point_i) {
-                        g_message("POINT_RG_MID2 bug trigger, see LP bug #453067");
-                        break;
-                    }
-                    gdouble offset = rg->vector.stops.at(point_i).offset;
-                    p = (1-offset) * Geom::Point (rg->cx.computed, rg->cy.computed) + offset * Geom::Point(rg->cx.computed, rg->cy.computed - rg->r.computed);
+                gdouble offset = rg->vector.stops.at(point_i).offset;
+                p = (1 - offset) * Geom::Point(rg->cx.computed, rg->cy.computed) +
+                    offset * Geom::Point(rg->cx.computed + rg->r.computed, rg->cy.computed);
+            } break;
+            case POINT_RG_MID2: {
+                if (rg->vector.stops.size() < point_i) {
+                    g_message("POINT_RG_MID2 bug trigger, see LP bug #453067");
+                    break;
                 }
-                break;
+                gdouble offset = rg->vector.stops.at(point_i).offset;
+                p = (1 - offset) * Geom::Point(rg->cx.computed, rg->cy.computed) +
+                    offset * Geom::Point(rg->cx.computed, rg->cy.computed - rg->r.computed);
+            } break;
             default:
-                g_warning( "Bad radial gradient handle type" );
+                g_warning("Bad radial gradient handle type");
                 break;
         }
-    } else     if (is<SPMeshGradient>(gradient)) {
+    } else if (is<SPMeshGradient>(gradient)) {
         auto mg = cast<SPMeshGradient>(gradient);
         switch (point_type) {
-
             case POINT_MG_CORNER:
-                p = mg->array.corners[ point_i ]->p;
+                p = mg->array.corners[point_i]->p;
                 break;
 
             case POINT_MG_HANDLE: {
-                p = mg->array.handles[ point_i ]->p;
+                p = mg->array.handles[point_i]->p;
                 break;
             }
 
             case POINT_MG_TENSOR: {
-                p = mg->array.tensors[ point_i ]->p;
+                p = mg->array.tensors[point_i]->p;
                 break;
             }
 
             default:
-                g_warning( "Bad mesh handle type" );
+                g_warning("Bad mesh handle type");
         }
     }
-
 
     if (gradient->getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX) {
         item->document->ensureUpToDate();
         Geom::OptRect bbox = item->visualBounds(); // we need "true" bbox without item_i2d_affine
         if (bbox) {
-            p *= Geom::Affine(bbox->dimensions()[Geom::X], 0,
-                            0, bbox->dimensions()[Geom::Y],
-                            bbox->min()[Geom::X], bbox->min()[Geom::Y]);
+            p *= Geom::Affine(bbox->dimensions()[Geom::X], 0, 0, bbox->dimensions()[Geom::Y], bbox->min()[Geom::X],
+                              bbox->min()[Geom::Y]);
         }
     }
     p *= Geom::Affine(gradient->gradientTransform) * (Geom::Affine)item->i2dt_affine();
@@ -1616,8 +1533,8 @@ Geom::Point getGradientCoords(SPItem *item, GrPointType point_type, guint point_
  * gr has to be a normalized vector.
  */
 
-SPGradient *sp_item_set_gradient(SPItem *item, SPGradient *gr, SPGradientType type, Inkscape::PaintTarget fill_or_stroke)
-{
+SPGradient* sp_item_set_gradient(SPItem* item, SPGradient* gr, SPGradientType type,
+                                 Inkscape::PaintTarget fill_or_stroke) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_item_set_gradient(%p, %p, %d, %d)", item, gr, type, fill_or_stroke);
 #endif
@@ -1625,31 +1542,26 @@ SPGradient *sp_item_set_gradient(SPItem *item, SPGradient *gr, SPGradientType ty
     g_return_val_if_fail(gr != nullptr, NULL);
     g_return_val_if_fail(gr->state == SP_GRADIENT_STATE_VECTOR, NULL);
 
-    SPStyle *style = item->style;
+    SPStyle* style = item->style;
     g_assert(style != nullptr);
 
-    SPPaintServer *ps = nullptr;
+    SPPaintServer* ps = nullptr;
     if ((fill_or_stroke == Inkscape::FOR_FILL) ? style->fill.isPaintserver() : style->stroke.isPaintserver()) {
         ps = (fill_or_stroke == Inkscape::FOR_FILL) ? SP_STYLE_FILL_SERVER(style) : SP_STYLE_STROKE_SERVER(style);
     }
 
-    if (ps
-        && ( (type == SP_GRADIENT_TYPE_LINEAR && is<SPLinearGradient>(ps)) ||
-             (type == SP_GRADIENT_TYPE_RADIAL && is<SPRadialGradient>(ps))   ) )
-    {
-
+    if (ps && ((type == SP_GRADIENT_TYPE_LINEAR && is<SPLinearGradient>(ps)) ||
+               (type == SP_GRADIENT_TYPE_RADIAL && is<SPRadialGradient>(ps)))) {
         /* Current fill style is the gradient of the required type */
         auto current = cast<SPGradient>(ps);
-        //g_message("hrefcount %d   count %d\n", current->hrefcount, count_gradient_hrefs(item, current));
+        // g_message("hrefcount %d   count %d\n", current->hrefcount, count_gradient_hrefs(item, current));
 
-        if (!current->isSwatch()
-            && (current->hrefcount == 1 ||
-            current->hrefcount == count_gradient_hrefs(item, current))) {
-
+        if (!current->isSwatch() &&
+            (current->hrefcount == 1 || current->hrefcount == count_gradient_hrefs(item, current))) {
             // current is private and it's either used once, or all its uses are by children of item;
             // so just change its href to vector
 
-            if ( current != gr && current->getVector() != gr ) {
+            if (current != gr && current->getVector() != gr) {
                 // href is not the vector
                 sp_gradient_repr_set_link(current->getRepr(), gr);
             }
@@ -1657,18 +1569,17 @@ SPGradient *sp_item_set_gradient(SPItem *item, SPGradient *gr, SPGradientType ty
             return current;
 
         } else {
-
             // the gradient is not private, or it is shared with someone else;
             // normalize it (this includes creating new private if necessary)
-            SPGradient *normalized = sp_gradient_fork_private_if_necessary(current, gr, type, item);
+            SPGradient* normalized = sp_gradient_fork_private_if_necessary(current, gr, type, item);
 
             g_return_val_if_fail(normalized != nullptr, NULL);
 
             if (normalized != current) {
-
                 /* We have to change object style here; recursive because this is used from
                  * fill&stroke and must work for groups etc. */
-                sp_style_set_property_url(item, (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke", normalized, true);
+                sp_style_set_property_url(item, (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke", normalized,
+                                          true);
             }
             item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
             return normalized;
@@ -1678,17 +1589,16 @@ SPGradient *sp_item_set_gradient(SPItem *item, SPGradient *gr, SPGradientType ty
         /* Current fill style is not a gradient or wrong type, so construct everything */
         /* This is where mesh gradients are constructed. */
         g_assert(gr); // TEMP
-        SPGradient *constructed = sp_gradient_get_private_normalized(item->document, gr, type);
+        SPGradient* constructed = sp_gradient_get_private_normalized(item->document, gr, type);
         constructed = sp_gradient_reset_to_userspace(constructed, item);
-        sp_style_set_property_url(item, ( (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke" ), constructed, true);
-        item->requestDisplayUpdate(( SP_OBJECT_MODIFIED_FLAG |
-                                     SP_OBJECT_STYLE_MODIFIED_FLAG ));
+        sp_style_set_property_url(item, ((fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke"), constructed,
+                                  true);
+        item->requestDisplayUpdate((SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG));
         return constructed;
     }
 }
 
-static void sp_gradient_repr_set_link(Inkscape::XML::Node *repr, SPGradient *link)
-{
+static void sp_gradient_repr_set_link(Inkscape::XML::Node* repr, SPGradient* link) {
 #ifdef SP_GR_VERBOSE
     g_message("sp_gradient_repr_set_link(%p, %p)", repr, link);
 #endif
@@ -1704,19 +1614,17 @@ static void sp_gradient_repr_set_link(Inkscape::XML::Node *repr, SPGradient *lin
     }
 }
 
-
-static void addStop(Inkscape::XML::Node *parent, Colors::Color const &color, double opacity, gchar const *offset)
-{
+static void addStop(Inkscape::XML::Node* parent, const Colors::Color& color, double opacity, const gchar* offset) {
 #ifdef SP_GR_VERBOSE
     g_message("addStop(%p, %s, %f, %s)", parent, color.toString().c_str(), opacity, offset);
 #endif
     auto doc = parent->document();
-    Inkscape::XML::Node *repr = doc->createElement("svg:stop");
+    Inkscape::XML::Node* repr = doc->createElement("svg:stop");
 
     Colors::Color copy = color;
     copy.addOpacity(opacity);
     SPStop::setColorRepr(repr, copy);
-    repr->setAttribute( "offset", offset );
+    repr->setAttribute("offset", offset);
     parent->appendChild(repr);
     Inkscape::GC::release(repr);
 }
@@ -1724,16 +1632,16 @@ static void addStop(Inkscape::XML::Node *parent, Colors::Color const &color, dou
 /*
  * Get default normalized gradient vector of document, create if there is none
  */
-SPGradient *sp_document_default_gradient_vector(SPDocument *document, Colors::Color const &color, double opacity, bool singleStop)
-{
-    SPDefs *defs = document->getDefs();
+SPGradient* sp_document_default_gradient_vector(SPDocument* document, const Colors::Color& color, double opacity,
+                                                bool singleStop) {
+    SPDefs* defs = document->getDefs();
 
-    Inkscape::XML::Node *repr = document->getReprDoc()->createElement("svg:linearGradient");
+    Inkscape::XML::Node* repr = document->getReprDoc()->createElement("svg:linearGradient");
     defs->getRepr()->appendChild(repr);
 
-    if ( !singleStop ) {
+    if (!singleStop) {
         // make auto collection optional
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         if (prefs->getBool("/option/gradient/auto_collect", true)) {
             repr->setAttribute("inkscape:collect", "always");
         } else {
@@ -1761,7 +1669,7 @@ SPGradient *sp_document_default_gradient_vector(SPDocument *document, Colors::Co
     Inkscape::GC::release(repr);
 
     /* fixme: This does not look like nice */
-    SPGradient *gr = static_cast<SPGradient *>(document->getObjectByRepr(repr));
+    SPGradient* gr = static_cast<SPGradient*>(document->getObjectByRepr(repr));
     g_assert(gr != nullptr);
     /* fixme: Maybe add extra sanity check here */
     gr->state = SP_GRADIENT_STATE_VECTOR;
@@ -1769,24 +1677,22 @@ SPGradient *sp_document_default_gradient_vector(SPDocument *document, Colors::Co
     return gr;
 }
 
-SPGradient *sp_gradient_vector_for_object( SPDocument *const doc, SPDesktop *const desktop,
-                                           SPObject *const o, Inkscape::PaintTarget const fill_or_stroke, bool singleStop )
-{
+SPGradient* sp_gradient_vector_for_object(SPDocument* const doc, SPDesktop* const desktop, SPObject* const o,
+                                          const Inkscape::PaintTarget fill_or_stroke, bool singleStop) {
     Colors::Color color = Colors::Color::black();
     double opacity = 1.0;
     bool for_fill = fill_or_stroke == Inkscape::FOR_FILL;
 
     // if not o or o doesn't use flat color, then take current color of the desktop.
-    if (auto tmp = sp_desktop_get_color(desktop, for_fill))
-        color = *tmp;
+    if (auto tmp = sp_desktop_get_color(desktop, for_fill)) color = *tmp;
 
     if (o && o->style) {
         // take the color of the object
-        SPStyle const &style = *(o->style);
-        SPIPaint const &paint = *style.getFillOrStroke(for_fill);
+        const SPStyle& style = *(o->style);
+        const SPIPaint& paint = *style.getFillOrStroke(for_fill);
         if (paint.isPaintserver()) {
-            SPObject *server = for_fill ? o->style->getFillPaintServer() : o->style->getStrokePaintServer();
-            if ( is<SPLinearGradient>(server) || is<SPRadialGradient>(server) ) {
+            SPObject* server = for_fill ? o->style->getFillPaintServer() : o->style->getStrokePaintServer();
+            if (is<SPLinearGradient>(server) || is<SPRadialGradient>(server)) {
                 return cast<SPGradient>(server)->getVector(true);
             }
         } else if (paint.isColor()) {
@@ -1798,11 +1704,10 @@ SPGradient *sp_gradient_vector_for_object( SPDocument *const doc, SPDesktop *con
     return sp_document_default_gradient_vector(doc, color, opacity, singleStop);
 }
 
-void sp_gradient_invert_selected_gradients(SPDesktop *desktop, Inkscape::PaintTarget fill_or_stroke)
-{
-    Inkscape::Selection *selection = desktop->getSelection();
+void sp_gradient_invert_selected_gradients(SPDesktop* desktop, Inkscape::PaintTarget fill_or_stroke) {
+    Inkscape::Selection* selection = desktop->getSelection();
 
-    auto list= selection->items();
+    auto list = selection->items();
     for (auto i : list) {
         sp_item_gradient_invert_vector_color(i, fill_or_stroke);
     }
@@ -1811,22 +1716,21 @@ void sp_gradient_invert_selected_gradients(SPDesktop *desktop, Inkscape::PaintTa
     DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Invert gradient colors"), INKSCAPE_ICON("color-gradient"));
 }
 
-void sp_gradient_reverse_selected_gradients(SPDesktop *desktop)
-{
-    Inkscape::Selection *selection = desktop->getSelection();
-    Inkscape::UI::Tools::ToolBase *ev = desktop->getTool();
+void sp_gradient_reverse_selected_gradients(SPDesktop* desktop) {
+    Inkscape::Selection* selection = desktop->getSelection();
+    Inkscape::UI::Tools::ToolBase* ev = desktop->getTool();
 
     if (!ev) {
         return;
     }
 
-    GrDrag *drag = ev->get_drag();
+    GrDrag* drag = ev->get_drag();
 
     // First try selected dragger
     if (drag && !drag->selected.empty()) {
         drag->selected_reverse_vector();
     } else { // If no drag or no dragger selected, act on selection (both fill and stroke gradients)
-        auto list= selection->items();
+        auto list = selection->items();
         for (auto i : list) {
             sp_item_gradient_reverse_vector(i, Inkscape::FOR_FILL);
             sp_item_gradient_reverse_vector(i, Inkscape::FOR_STROKE);
@@ -1837,15 +1741,14 @@ void sp_gradient_reverse_selected_gradients(SPDesktop *desktop)
     DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Reverse gradient"), INKSCAPE_ICON("color-gradient"));
 }
 
-void sp_gradient_unset_swatch(SPDesktop *desktop, std::string const &id)
-{
-    SPDocument *doc = desktop ? desktop->doc() : nullptr;
+void sp_gradient_unset_swatch(SPDesktop* desktop, const std::string& id) {
+    SPDocument* doc = desktop ? desktop->doc() : nullptr;
 
     if (doc) {
-        const std::vector<SPObject *> gradients = doc->getResourceList("gradient");
+        const std::vector<SPObject*> gradients = doc->getResourceList("gradient");
         for (auto gradient : gradients) {
             auto grad = cast<SPGradient>(gradient);
-            if ( id == grad->getId() ) {
+            if (id == grad->getId()) {
                 grad->setSwatch(false);
                 DocumentUndo::done(doc, RC_("Undo", "Delete swatch"), INKSCAPE_ICON("color-gradient"));
                 break;
@@ -1857,16 +1760,14 @@ void sp_gradient_unset_swatch(SPDesktop *desktop, std::string const &id)
 /*
  * Return a SPItem's gradient
  */
-SPGradient* sp_item_get_gradient(SPItem *item, bool fillorstroke)
-{
-    SPIPaint *item_paint = item->style->getFillOrStroke(fillorstroke);
+SPGradient* sp_item_get_gradient(SPItem* item, bool fillorstroke) {
+    SPIPaint* item_paint = item->style->getFillOrStroke(fillorstroke);
     if (item_paint->isPaintserver()) {
-
-        SPPaintServer *item_server = fillorstroke ? item->style->getFillPaintServer() : item->style->getStrokePaintServer();
+        SPPaintServer* item_server =
+            fillorstroke ? item->style->getFillPaintServer() : item->style->getStrokePaintServer();
 
         if (is<SPLinearGradient>(item_server) || is<SPRadialGradient>(item_server) ||
-                (is<SPGradient>(item_server) && cast<SPGradient>(item_server)->getVector()->isSwatch()))  {
-
+            (is<SPGradient>(item_server) && cast<SPGradient>(item_server)->getVector()->isSwatch())) {
             return cast<SPGradient>(item_server)->getVector();
         }
     }
@@ -1877,26 +1778,28 @@ SPGradient* sp_item_get_gradient(SPItem *item, bool fillorstroke)
 int sp_get_gradient_refcount(SPDocument* document, SPGradient* gradient) {
     if (!document || !gradient) return 0;
 
-    int count = std::accumulate(object_subtree_iterator(document->getRoot()), object_subtree_iterator(nullptr), 0, [=](auto acc, auto obj) {
-        auto item = cast<SPItem>(obj);
-        if (!item || !item->getId()) {
-            return acc;
-        }
-        SPGradient* fill = sp_item_get_gradient(item, true); // fill
-        if (fill == gradient) {
-            ++acc;
-        }
-        SPGradient* stroke = sp_item_get_gradient(item, false); // stroke
-        if (stroke == gradient) {
-            ++acc;
-        }
-        return acc;
-    });
+    int count = std::accumulate(object_subtree_iterator(document->getRoot()), object_subtree_iterator(nullptr), 0,
+                                [=](auto acc, auto obj) {
+                                    auto item = cast<SPItem>(obj);
+                                    if (!item || !item->getId()) {
+                                        return acc;
+                                    }
+                                    SPGradient* fill = sp_item_get_gradient(item, true); // fill
+                                    if (fill == gradient) {
+                                        ++acc;
+                                    }
+                                    SPGradient* stroke = sp_item_get_gradient(item, false); // stroke
+                                    if (stroke == gradient) {
+                                        ++acc;
+                                    }
+                                    return acc;
+                                });
 
     return count;
 }
 
-SPGradient* sp_item_apply_gradient(SPItem* item, SPGradient* vector, SPDesktop* desktop, SPGradientType gradient_type, bool create_swatch, FillOrStroke kind) {
+SPGradient* sp_item_apply_gradient(SPItem* item, SPGradient* vector, SPDesktop* desktop, SPGradientType gradient_type,
+                                   bool create_swatch, FillOrStroke kind) {
     if (!item || !item->document || !item->style || gradient_type == SP_GRADIENT_TYPE_MESH) return nullptr;
 
     Inkscape::PaintTarget paint_target = kind == FILL ? Inkscape::FOR_FILL : Inkscape::FOR_STROKE;
@@ -1907,13 +1810,12 @@ SPGradient* sp_item_apply_gradient(SPItem* item, SPGradient* vector, SPDesktop* 
             Colors::Color common = Colors::Color::white(); // fallback: opaque white
             if (paint->isColor()) {
                 common = paint->getColor();
-            }
-            else if (auto server = cast<SPGradient>(kind == FILL ? item->style->getFillPaintServer() : item->style->getStrokePaintServer())) {
+            } else if (auto server = cast<SPGradient>(kind == FILL ? item->style->getFillPaintServer()
+                                                                   : item->style->getStrokePaintServer())) {
                 if (auto vect = server->getVector(); vect && vect->hasStops()) {
                     common = vect->getFirstStop()->getColor();
                 }
-            }
-            else if (desktop) {
+            } else if (desktop) {
                 if (auto color = sp_desktop_get_color(desktop, kind == FILL)) {
                     common = *color;
                 }
@@ -1930,12 +1832,10 @@ SPGradient* sp_item_apply_gradient(SPItem* item, SPGradient* vector, SPDesktop* 
                 gr->setSwatch(create_swatch);
             }
             return sp_item_set_gradient(item, gr, gradient_type, paint_target);
-        }
-        else {
+        } else {
             return sp_item_set_gradient(item, vector, gradient_type, paint_target);
         }
-    }
-    else {
+    } else {
         // We have changed from another gradient type, or modified spread/units within
         // this gradient type.
         vector = sp_gradient_ensure_vector_normalized(vector);
@@ -1973,8 +1873,7 @@ SPGradient* sp_item_apply_mesh(SPItem* item, SPGradient* mesh, SPDocument* docum
         // Get corresponding object
         mesh_gradient = static_cast<SPMeshGradient*>(document->getObjectByRepr(repr));
         mesh_gradient->array.create(mesh_gradient, item, kind == FILL ? item->geometricBounds() : item->visualBounds());
-    }
-    else {
+    } else {
         // Using found mesh
 
         // Duplicate
@@ -2003,7 +1902,8 @@ SPGradient* sp_item_apply_mesh(SPItem* item, SPGradient* mesh, SPDocument* docum
 void sp_delete_item_swatch(SPItem* item, FillOrStroke kind, SPGradient* to_delete, SPGradient* replacement) {
     if (!item || !item->style || !replacement) return;
 
-    auto swatch = cast<SPGradient>(kind == FILL ? item->style->getFillPaintServer() : item->style->getStrokePaintServer());
+    auto swatch =
+        cast<SPGradient>(kind == FILL ? item->style->getFillPaintServer() : item->style->getStrokePaintServer());
     if (!swatch) return;
 
     swatch = swatch->getVector();

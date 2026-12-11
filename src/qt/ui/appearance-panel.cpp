@@ -25,6 +25,7 @@
 #include "paint-order-widget.h"
 #include "path-widget.h"
 #include "popup-menu.h"
+#include "recolor-panel.h"
 #include "props/binder.h"
 #include "props/property-def.h"
 #include "selection.h"
@@ -140,6 +141,9 @@ void AppearancePanel::setupUi() {
 
     _groupWidget = new GroupWidget();
     layout->addWidget(_groupWidget);
+
+    _recolorPanel = new RecolorPanel();
+    layout->addWidget(_recolorPanel);
 
     // Create style panel
     _stylePanel = new StylePanel(TAG);
@@ -276,6 +280,7 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     _lpeWidget->bind(*_binder);
     _pathWidget->bind(*_binder);
     _groupWidget->bind(*_binder);
+    _recolorPanel->bind(*_binder);
 
     // path operations need two shapes/paths to work
     // _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {

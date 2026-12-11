@@ -13,7 +13,7 @@
 - Align buttons do not work
 - add 'quit instantly' action, make 'quit' check for unsaved changes
 - add spell checker (including in context menu)
-- expose recolor functionality when selection is > 1
+x expose recolor functionality when selection is > 1
 - have modes of operation? so the main toolbar can adjust automatically
 - node tool buttons operate on paths but ignore other 'nodes' in shapes; add enableWhen rule to them
 - separate tools ui from object ui somehow, label maybe, like Appearance
@@ -43,7 +43,8 @@ x remember shadow filter settings in prefs
 
 ## Missing features
 
-- recolor panel
+- recolor panel is missing undo changes when multiple object are selected
+- recolor panel color counts for text element are overcounting
 x math expressions for number edit widget
 - P3 color space support
 - rec2020 color space support

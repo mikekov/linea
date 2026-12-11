@@ -22,9 +22,13 @@ Binder::~Binder() {
 }
 
 void Binder::bindField(Field field, std::function<void(const SelectionState&)> refresh) {
+    bindField(field, [r = std::move(refresh)](const SelectionState& s, unsigned) { r(s); });
+}
+
+void Binder::bindField(Field field, std::function<void(const SelectionState&, unsigned)> refresh) {
     _bindings.emplace_back(field, false, std::move(refresh));
     auto scoped = _updating.block();
-    _bindings.back().push(_model->state());
+    _bindings.back().push(_model->state(), 0);
 }
 
 void Binder::switchTo(QStackedWidget* stack, std::vector<SwitchCase> cases) {
@@ -60,7 +64,9 @@ void Binder::switchTo(QStackedWidget* stack, std::vector<SwitchCase> cases) {
 void Binder::bind(const PropertyDef<UnitValue>& def, UnitEdit edit) {
     // model -> widget
     _bindings.emplace_back(def.field, true,
-                           [edit, &def](const SelectionState& s) { WidgetTraits<UnitEdit>::push(edit, def.get(s)); });
+                           [edit, &def](const SelectionState& s, unsigned) {
+                               WidgetTraits<UnitEdit>::push(edit, def.get(s));
+                           });
     // widget -> document
     _widgetConns.emplace_back(WidgetTraits<UnitEdit>::on_changed(edit, [this, &def](UnitValue value) {
         if (!_updating.pending() && !_editor->busy()) {
@@ -70,7 +76,7 @@ void Binder::bind(const PropertyDef<UnitValue>& def, UnitEdit edit) {
     }));
     // initial sync
     auto scoped = _updating.block();
-    _bindings.back().push(_model->state());
+    _bindings.back().push(_model->state(), 0);
 }
 
 void Binder::onStateChanged(const SelectionState& state, const SelectionDelta& delta, unsigned origin_tags) {
@@ -88,7 +94,7 @@ void Binder::onStateChanged(const SelectionState& state, const SelectionDelta& d
             // bindField bindings (icons, previews) for the same field.
             if (own_echo && b.suppress_echo && _echoField == b.field) continue;
 
-            b.push(state);
+            b.push(state, origin_tags);
         }
     }
     // Rules may depend on any field, so re-evaluate on every change.

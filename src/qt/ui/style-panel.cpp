@@ -328,7 +328,7 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
     // Create PaintSelector popup
     strip.selector = PaintSelector::create(false, isFill, true, false,
         isFill ? "/style-panel/fill-paint-popup" : "/style-panel/stroke-paint-popup",
-        ColorPlateType::Rect, this).release();
+        true, this).release();
     strip.popup = new PopupMenu(this);
     strip.popup->setContent(strip.selector);
 
@@ -337,7 +337,7 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
     // Create inline PaintSelector for the collapsible section
     strip.inlineSelector = PaintSelector::create(false, isFill, true, true,
         isFill ? "/style-panel/fill-paint-inline" : "/style-panel/stroke-paint-inline",
-        ColorPlateType::None, strip.selectorContainer).release();
+        false, strip.selectorContainer).release();
     strip.inlineSelector->setMinimumWidth(0);
     strip.inlineSelector->setMaximumWidth(QWIDGETSIZE_MAX);
     strip.inlineSelector->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);

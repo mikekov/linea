@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>RecolorPanel</class>
+  <widget class="QWidget" name="RecolorPanel">
+    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>8</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <property name="horizontalSpacing">
+        <number>0</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>4</number>
+      </property>
+
+      <!-- Row 0: heading + reset -->
+      <item row="0" column="0" colspan="4">
+        <widget class="Linea::UI::Expander" name="recolorExpander" native="true">
+          <property name="class" stdset="0">
+            <string>panel-expander</string>
+          </property>
+          <property name="label">
+            <string>Recolor</string>
+          </property>
+        </widget>
+      </item>
+      <item row="0" column="5">
+        <widget class="QToolButton" name="resetButton">
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/reset-colors</normaloff>
+            </iconset>
+          </property>
+          <property name="toolTip">
+            <string>Restore the original colors</string>
+          </property>
+          <property name="autoRaise">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+
+      <!-- Row 1: scrollable list of distinct-color rows, added
+           programmatically. Each row: swatch | usage badges | stretch |
+           arrow | new-color button -->
+      <item row="1" column="0" colspan="6">
+        <widget class="QWidget" name="colorsSection" native="true">
+          <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+            </sizepolicy>
+          </property>
+          <layout class="QVBoxLayout" name="colorsSectionLayout">
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <item>
+              <widget class="Linea::UI::FitHeightScrollArea" name="colorsScroll" native="true">
+                <property name="maxContentHeight">
+                  <number>200</number>
+                </property>
+                <property name="frameShape">
+                  <enum>QFrame::NoFrame</enum>
+                </property>
+                <property name="horizontalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
+                </property>
+                <property name="verticalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOn</enum>
+                </property>
+                <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                  </sizepolicy>
+                </property>
+                <widget class="QWidget" name="colorsContainer">
+                  <layout class="QGridLayout" name="colorsList" columnstretch="0,1,0,0,1,0" columnminimumwidth="15,0,0,0,0,24">
+                    <property name="leftMargin">
+                      <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                      <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                      <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                      <number>0</number>
+                    </property>
+                    <property name="horizontalSpacing">
+                      <number>8</number>
+                    </property>
+                    <property name="verticalSpacing">
+                      <number>4</number>
+                    </property>
+                  </layout>
+                </widget>
+              </widget>
+            </item>
+          </layout>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>Linea::UI::Expander</class>
+      <extends>QWidget</extends>
+      <header>expander.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Linea::UI::FitHeightScrollArea</class>
+      <extends>QScrollArea</extends>
+      <header>qt/ui/widget-utils.h</header>
+    </customwidget>
+  </customwidgets>
+</ui>

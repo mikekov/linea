@@ -440,9 +440,10 @@ void ColorPreview::paintEvent(QPaintEvent*) {
         drawSolidColor(p, content, radiusL, radiusR);
     }
 
-    p.setClipping(false);
-
+    // indicators stay inside the rounded shape: a corner triangle's square
+    // apex is clipped along the same arc as the fill
     drawIndicators(p, content);
+    p.setClipping(false);
 
     if (_style == Outlined) {
         drawOutline(p, content, radiusL, radiusR);
