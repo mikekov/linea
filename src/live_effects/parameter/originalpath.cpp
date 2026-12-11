@@ -25,18 +25,14 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-OriginalPathParam::OriginalPathParam( const Glib::ustring& label, const Glib::ustring& tip,
-                      const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
-                      Effect* effect)
-    : PathParam(label, tip, key, wr, effect, "")
-{
+OriginalPathParam::OriginalPathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                                     Inkscape::UI::Widget::Registry* wr, Effect* effect)
+    : PathParam(label, tip, key, wr, effect, "") {
     oncanvas_editable = false;
     _from_original_d = false;
 }
 
-QWidget*
-OriginalPathParam::param_newWidget()
-{
+QWidget* OriginalPathParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
 
     auto widget = new QWidget();
@@ -44,11 +40,13 @@ OriginalPathParam::param_newWidget()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
 
-    auto pickBtn = Linea::UI::create_object_picker_button([this](SPObject* obj) {
-        if (obj && obj->getId()) {
-            linkitem(obj->getId());
-        }
-    }, "Pick path on canvas");
+    auto pickBtn = Linea::UI::create_object_picker_button(
+        [this](SPObject* obj) {
+            if (obj && obj->getId()) {
+                linkitem(obj->getId());
+            }
+        },
+        "Pick path on canvas");
     layout->addWidget(pickBtn);
 
     auto linkBtn = new QPushButton();
@@ -66,15 +64,13 @@ OriginalPathParam::param_newWidget()
     return widget;
 }
 
-void
-OriginalPathParam::on_select_original_button_click()
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
-    SPItem *original = ref.getObject();
+void OriginalPathParam::on_select_original_button_click() {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
+    SPItem* original = ref.getObject();
     if (desktop == nullptr || original == nullptr) {
         return;
     }
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
     selection->clear();
     selection->set(original);
     param_effect->getLPEObj()->requestModified(SP_OBJECT_MODIFIED_FLAG);

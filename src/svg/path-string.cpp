@@ -12,14 +12,15 @@
  */
 
 #include "svg/path-string.h"
+
+#include "preferences.h"
 #include "svg/svg.h"
 #include "util/numeric/precision.h"
-#include "preferences.h"
 
-// 1<=numericprecision<=16, doubles are only accurate upto (slightly less than) 16 digits (and less than one digit doesn't make sense)
-// Please note that these constants are used to allocate sufficient space to hold serialized numbers
-static int const minprec = 1;
-static int const maxprec = 16;
+// 1<=numericprecision<=16, doubles are only accurate upto (slightly less than) 16 digits (and less than one digit
+// doesn't make sense) Please note that these constants are used to allocate sufficient space to hold serialized numbers
+static const int minprec = 1;
+static const int maxprec = 16;
 
 namespace Inkscape {
 namespace SVG {
@@ -27,13 +28,14 @@ namespace SVG {
 /**
  * Construct a path string using Inkscape's default preferences
  */
-PathString::PathString()
-{
+PathString::PathString() {
     // Load the pathstring configuration from a standard set of preferences
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    _format = (PATHSTRING_FORMAT)prefs->getIntLimited("/options/svgoutput/pathstring_format", 1, 0, PATHSTRING_FORMAT_SIZE - 1 );
-    _force_repeat_commands = !prefs->getBool("/options/svgoutput/disable_optimizations" ) && prefs->getBool("/options/svgoutput/forcerepeatcommands");
-    int precision = std::max<int>(minprec,std::min<int>(maxprec, Util::get_default_numeric_precision()));
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    _format = (PATHSTRING_FORMAT)prefs->getIntLimited("/options/svgoutput/pathstring_format", 1, 0,
+                                                      PATHSTRING_FORMAT_SIZE - 1);
+    _force_repeat_commands = !prefs->getBool("/options/svgoutput/disable_optimizations") &&
+                             prefs->getBool("/options/svgoutput/forcerepeatcommands");
+    int precision = std::max<int>(minprec, std::min<int>(maxprec, Util::get_default_numeric_precision()));
     int minexp = prefs->getInt("/options/svgoutput/minimumexponent", -8);
     _abs_state = State(precision, minexp);
     _rel_state = State(precision, minexp);
@@ -46,9 +48,7 @@ PathString::PathString(PATHSTRING_FORMAT format, int precision, int minexp, bool
     : _abs_state(precision, minexp)
     , _rel_state(precision, minexp)
     , _format(format)
-    , _force_repeat_commands(force_repeat)
-{
-}
+    , _force_repeat_commands(force_repeat) {}
 
 // For absolute and relative paths... the entire path is kept in the "tail".
 // For optimized path, at a switch between absolute and relative, add tail to commonbase.
@@ -59,17 +59,15 @@ void PathString::_appendOp(char abs_op, char rel_op) {
     // For absolute and relative paths... do nothing.
     switch (_format) {
         case PATHSTRING_ABSOLUTE:
-            if ( !abs_op_repeated ) _abs_state.appendOp(abs_op);
+            if (!abs_op_repeated) _abs_state.appendOp(abs_op);
             break;
         case PATHSTRING_RELATIVE:
-            if ( !rel_op_repeated ) _rel_state.appendOp(rel_op);
+            if (!rel_op_repeated) _rel_state.appendOp(rel_op);
             break;
-        case PATHSTRING_OPTIMIZE:
-            {
-            unsigned int const abs_added_size = abs_op_repeated ? 0 : 2;
-            unsigned int const rel_added_size = rel_op_repeated ? 0 : 2;
-            if ( _rel_state.str.size()+2 < _abs_state.str.size()+abs_added_size ) {
-
+        case PATHSTRING_OPTIMIZE: {
+            const unsigned int abs_added_size = abs_op_repeated ? 0 : 2;
+            const unsigned int rel_added_size = rel_op_repeated ? 0 : 2;
+            if (_rel_state.str.size() + 2 < _abs_state.str.size() + abs_added_size) {
                 // Store common prefix
                 commonbase += _rel_state.str;
                 _rel_state.str.clear();
@@ -81,8 +79,7 @@ void PathString::_appendOp(char abs_op, char rel_op) {
                 //   _rel_state.str.size()+2 < _abs_state.str.size()+abs_added_size
                 //   _rel_state.str.size()+rel_added_size < _abs_state.str.size()+2
                 //   _abs_state.str.size()+2 > _rel_state.str.size()+rel_added_size
-            } else if ( _abs_state.str.size()+2 < _rel_state.str.size()+rel_added_size ) {
-
+            } else if (_abs_state.str.size() + 2 < _rel_state.str.size() + rel_added_size) {
                 // Store common prefix
                 commonbase += _abs_state.str;
                 _abs_state.str.clear();
@@ -91,10 +88,9 @@ void PathString::_appendOp(char abs_op, char rel_op) {
                 _abs_state.switches++;
                 rel_op_repeated = false;
             }
-            if ( !abs_op_repeated ) _abs_state.appendOp(abs_op);
-            if ( !rel_op_repeated ) _rel_state.appendOp(rel_op);
-            }
-            break;
+            if (!abs_op_repeated) _abs_state.appendOp(abs_op);
+            if (!rel_op_repeated) _rel_state.appendOp(rel_op);
+        } break;
         default:
             std::cerr << "Better not be here!" << std::endl;
     }
@@ -112,7 +108,7 @@ void PathString::State::append(Geom::Point p) {
     appendNumber(p[Geom::Y], _precision, _minexp);
 }
 
-void PathString::State::append(Geom::Coord v, Geom::Coord &rv, Geom::Dim2 dim, bool set_current) {
+void PathString::State::append(Geom::Coord v, Geom::Coord& rv, Geom::Dim2 dim, bool set_current) {
     str += ' ';
     appendNumber(v, rv);
     if (set_current) {
@@ -120,7 +116,7 @@ void PathString::State::append(Geom::Coord v, Geom::Coord &rv, Geom::Dim2 dim, b
     }
 }
 
-void PathString::State::append(Geom::Point p, Geom::Point &rp, bool set_current) {
+void PathString::State::append(Geom::Point p, Geom::Point& rp, bool set_current) {
     str += ' ';
     appendNumber(p[Geom::X], rp[Geom::X]);
     str += ',';
@@ -139,10 +135,12 @@ void PathString::State::append(Geom::Point p, Geom::Point &rp, bool set_current)
 void PathString::State::appendRelativeCoord(Geom::Coord v, Geom::Dim2 dim, bool set_current) {
     Geom::Coord r = current_pos[dim];
 
-    int const minexp = _minexp - _precision + 1;
-    int const digitsEnd = (int)floor(log10(std::min(fabs(v),fabs(r)))) - _precision; // Position just beyond the last significant digit of the smallest (in absolute sense) number
-    double const roundeddiff = floor((v-r)*pow(10.,-digitsEnd-1)+.5);
-    int const numDigits = (int)floor(log10(fabs(roundeddiff)))+1; // Number of digits in roundeddiff
+    const int minexp = _minexp - _precision + 1;
+    const int digitsEnd =
+        (int)floor(log10(std::min(fabs(v), fabs(r)))) -
+        _precision; // Position just beyond the last significant digit of the smallest (in absolute sense) number
+    const double roundeddiff = floor((v - r) * pow(10., -digitsEnd - 1) + .5);
+    const int numDigits = (int)floor(log10(fabs(roundeddiff))) + 1; // Number of digits in roundeddiff
 
     double diff = 0;
     if (r == 0 || v == 0) {
@@ -182,16 +180,17 @@ void PathString::State::appendNumber(double v, int precision, int minexp) {
     str.append(sp_svg_number_write_de(v, precision, minexp));
 }
 
-void PathString::State::appendNumber(double v, double &rv) {
+void PathString::State::appendNumber(double v, double& rv) {
     appendNumber(v, _precision, _minexp, rv);
 }
 
-void PathString::State::appendNumber(double v, int precision, int minexp, double &result_out) {
-    size_t const oldsize = str.size();
+void PathString::State::appendNumber(double v, int precision, int minexp, double& result_out) {
+    const size_t oldsize = str.size();
     appendNumber(v, precision, minexp);
     auto begin_of_num = str.c_str() + oldsize; // Slightly evil, I know (but std::string should be storing its
                                                // data in one big block of memory, so...)
     sp_svg_number_read_d(begin_of_num, &result_out);
 }
 
-}}
+} // namespace SVG
+} // namespace Inkscape

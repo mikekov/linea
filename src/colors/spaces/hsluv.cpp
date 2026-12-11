@@ -24,8 +24,7 @@ namespace Inkscape::Colors::Space {
  * @param l Lightness. Between 0.0 and 100.0.
  * @return Bounds of Luv colors in RGB gamut.
  */
-std::array<Geom::Line, 6> HSLuv::get_bounds(double l)
-{
+std::array<Geom::Line, 6> HSLuv::get_bounds(double l) {
     std::array<Geom::Line, 6> bounds;
 
     double tl = l + 16.0;
@@ -34,9 +33,10 @@ std::array<Geom::Line, 6> HSLuv::get_bounds(double l)
     int channel;
     int t;
 
-    static const std::vector<double> d65[3] = {{3.24096994190452134377, -1.53738317757009345794, -0.49861076029300328366},
-                                               {-0.96924363628087982613, 1.87596750150772066772, 0.04155505740717561247},
-                                               {0.05563007969699360846, -0.20397695888897656435, 1.05697151424287856072}};
+    static const std::vector<double> d65[3] = {
+        {3.24096994190452134377, -1.53738317757009345794, -0.49861076029300328366},
+        {-0.96924363628087982613, 1.87596750150772066772, 0.04155505740717561247},
+        {0.05563007969699360846, -0.20397695888897656435, 1.05697151424287856072}};
 
     for (channel = 0; channel < 3; channel++) {
         double m1 = d65[channel][0];
@@ -62,12 +62,11 @@ std::array<Geom::Line, 6> HSLuv::get_bounds(double l)
  * @param h Hue.
  * @return The maximum chromaticity.
  */
-double max_chroma_for_lh(double l, double h)
-{
+double max_chroma_for_lh(double l, double h) {
     double min_len = std::numeric_limits<double>::max();
-    auto const ray = Geom::Ray(Geom::Point(0, 0), Geom::rad_from_deg(h));
+    const auto ray = Geom::Ray(Geom::Point(0, 0), Geom::rad_from_deg(h));
 
-    for (auto const &line : HSLuv::get_bounds(l)) {
+    for (const auto& line : HSLuv::get_bounds(l)) {
         auto intersections = line.intersect(ray);
         if (intersections.empty()) {
             continue;

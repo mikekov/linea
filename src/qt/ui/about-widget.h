@@ -9,7 +9,6 @@
 
 #include <QImage>
 #include <QWidget>
-
 #include <memory>
 
 namespace Ui {

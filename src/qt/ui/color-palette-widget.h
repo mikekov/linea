@@ -13,13 +13,14 @@
 #ifndef LINEA_UI_COLOR_PALETTE_WIDGET_H
 #define LINEA_UI_COLOR_PALETTE_WIDGET_H
 
+#include <QWidget>
 #include <cstddef>
 #include <optional>
 #include <variant>
-#include <QWidget>
+
 #include "flat-color.h"
-#include "swatch-type.h"
 #include "qt/ui/simple-grid.h"
+#include "swatch-type.h"
 #include "ui/dialog/global-palettes.h"
 #include "util/style-utils.h"
 
@@ -77,17 +78,15 @@ public:
 
     /// Get the width of the vertical scroll bar
     int verticalScrollBarWidth() const;
-    
+
 Q_SIGNALS:
     /// Emitted when a palette cell is clicked.
     void cellClicked(FlatColor color, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons);
 
 private:
     /// Resolved item at a grid cell: a document swatch, a palette color, or an empty gap cell.
-    using CellEntry = std::variant<
-        std::monostate,
-        const Linea::Swatch*,
-        const Inkscape::UI::Dialog::PaletteFileData::ColorItem*>;
+    using CellEntry =
+        std::variant<std::monostate, const Linea::Swatch*, const Inkscape::UI::Dialog::PaletteFileData::ColorItem*>;
 
     /// Width of one column of cells (tile + gap).
     int columnPitch() const;
@@ -105,9 +104,11 @@ private:
     /// Refresh _grid's total cell count and schedule a repaint after data or flow changes.
     void updateGrid();
 
-    void paintColor(QPainter* painter, const Geom::IntRect& rect, const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, bool swatch = false) const;
+    void paintColor(QPainter* painter, const Geom::IntRect& rect,
+                    const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, bool swatch = false) const;
     QString colorTooltip(const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item) const;
-    void emitColorClicked(const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons);
+    void emitColorClicked(const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers,
+                          Qt::MouseButtons buttons);
 
     SimpleGrid* _grid = nullptr;
     SimpleGrid* _basicGrid = nullptr;

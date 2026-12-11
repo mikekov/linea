@@ -13,12 +13,12 @@
 
 #include <map>
 #include <memory>
-#include <sigc++/signal.h>
 #include <string>
 #include <vector>
+#include <sigc++/scoped_connection.h>
+#include <sigc++/signal.h>
 
 #include "color.h"
-#include <sigc++/scoped_connection.h>
 
 class SPDocument;
 
@@ -38,51 +38,51 @@ class CMS;
 class ColorProfileLink;
 enum class RenderingIntent;
 
-class DocumentCMS
-{
+class DocumentCMS {
 public:
     DocumentCMS() = delete;
     ~DocumentCMS();
 
-    DocumentCMS(DocumentCMS const &) = delete;
-    void operator=(DocumentCMS const &) = delete;
+    DocumentCMS(const DocumentCMS&) = delete;
+    void operator = (const DocumentCMS&) = delete;
 
-    DocumentCMS(SPDocument *document);
+    DocumentCMS(SPDocument* document);
 
-    std::optional<Color> parse(char const *value) const;
-    std::optional<Color> parse(std::string const &value) const;
+    std::optional<Color> parse(const char* value) const;
+    std::optional<Color> parse(const std::string& value) const;
 
     std::shared_ptr<Space::CMS> addProfileURI(std::string uri, std::string name, RenderingIntent intent);
     std::shared_ptr<Space::CMS> addProfile(std::shared_ptr<CMS::Profile> profile, std::string name,
                                            RenderingIntent intent);
     void removeProfile(std::shared_ptr<Space::CMS> space);
 
-    sigc::connection connectChanged(const sigc::slot<void()> &slot) { return _changed_signal.connect(slot); }
-    sigc::connection connectModified(const sigc::slot<void(std::shared_ptr<Space::AnySpace>)> &slot)
-    {
+    sigc::connection connectChanged(const sigc::slot<void()>& slot) { return _changed_signal.connect(slot); }
+    sigc::connection connectModified(const sigc::slot<void(std::shared_ptr<Space::AnySpace>)>& slot) {
         return _modified_signal.connect(slot);
     }
 
-    std::pair<std::string, bool> checkProfileName(Colors::CMS::Profile const &profile, RenderingIntent intent, std::optional<std::string> name = {}) const;
-    std::optional<std::string> attachProfileToDoc(std::string const &lookup, ColorProfileStorage storage,
+    std::pair<std::string, bool> checkProfileName(const Colors::CMS::Profile& profile, RenderingIntent intent,
+                                                  std::optional<std::string> name = {}) const;
+    std::optional<std::string> attachProfileToDoc(const std::string& lookup, ColorProfileStorage storage,
                                                   RenderingIntent intent);
-    std::string attachProfileToDoc(Colors::CMS::Profile const &profile, ColorProfileStorage storage,
+    std::string attachProfileToDoc(const Colors::CMS::Profile& profile, ColorProfileStorage storage,
                                    RenderingIntent intent);
-    void setRenderingIntent(std::string const &name, RenderingIntent intent);
+    void setRenderingIntent(const std::string& name, RenderingIntent intent);
 
-    std::shared_ptr<Space::CMS> getSpace(std::string const &name) const;
+    std::shared_ptr<Space::CMS> getSpace(const std::string& name) const;
 
-    ColorProfile *getColorProfileForSpace(std::string const &name) const;
-    ColorProfile *getColorProfileForSpace(std::shared_ptr<Space::CMS> space) const;
+    ColorProfile* getColorProfileForSpace(const std::string& name) const;
+    ColorProfile* getColorProfileForSpace(std::shared_ptr<Space::CMS> space) const;
 
     std::vector<std::shared_ptr<Space::CMS>> getSpaces() const;
-    std::vector<ColorProfile *> getObjects() const;
+    std::vector<ColorProfile*> getObjects() const;
 
-    std::shared_ptr<Space::AnySpace> findSvgColorSpace(std::string const &input) const;
+    std::shared_ptr<Space::AnySpace> findSvgColorSpace(const std::string& input) const;
+
 private:
     void refreshResources();
 
-    SPDocument *_document = nullptr;
+    SPDocument* _document = nullptr;
     std::vector<std::shared_ptr<ColorProfileLink>> _links;
 
     sigc::scoped_connection _resource_connection;

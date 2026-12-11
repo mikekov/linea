@@ -5,7 +5,6 @@
  */
 
 #include "filter-editor.h"
-#include "component-transfer-settings-widget.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -13,25 +12,26 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
-#include <QInputDialog>
 #include <QIcon>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QMenu>
+#include <QPoint>
+#include <QPushButton>
 #include <QRadioButton>
+#include <QResizeEvent>
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QTableWidget>
-#include <QPushButton>
-#include <QPoint>
-#include <QResizeEvent>
 #include <QVBoxLayout>
 #include <QWidgetAction>
 #include <set>
 #include <sstream>
 
+#include "component-transfer-settings-widget.h"
 #include "desktop.h"
 #include "document-undo.h"
 #include "filter-chemistry.h"
@@ -42,16 +42,16 @@
 #include "number-edit.h"
 #include "object/filters/componenttransfer.h"
 #include "object/filters/diffuselighting.h"
-#include "object/filters/specularlighting.h"
 #include "object/filters/sp-filter-primitive.h"
-#include "preferences.h"
+#include "object/filters/specularlighting.h"
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
 #include "popup-menu.h"
+#include "preferences.h"
 #include "primitive-settings-widget.h"
 #include "selection-chemistry.h"
-#include "svg-attribute-format.h"
 #include "selection.h"
+#include "svg-attribute-format.h"
 #include "ui/icon-names.h"
 #include "ui_filter-editor.h"
 #include "xml/repr.h"
@@ -78,30 +78,38 @@ QString primitive_name(SPFilterPrimitive* primitive) {
 
 QString primitive_category(const QString& element) {
     if (element == QStringLiteral("feBlend") || element == QStringLiteral("feComposite") ||
-        element == QStringLiteral("feMerge")) return QObject::tr("Compositing");
+        element == QStringLiteral("feMerge"))
+        return QObject::tr("Compositing");
     if (element == QStringLiteral("feColorMatrix") || element == QStringLiteral("feComponentTransfer") ||
-        element == QStringLiteral("feFlood")) return QObject::tr("Color");
+        element == QStringLiteral("feFlood"))
+        return QObject::tr("Color");
     if (element == QStringLiteral("feDiffuseLighting") || element == QStringLiteral("feSpecularLighting"))
         return QObject::tr("Lighting");
     if (element == QStringLiteral("feGaussianBlur") || element == QStringLiteral("feMorphology") ||
         element == QStringLiteral("feOffset") || element == QStringLiteral("feDisplacementMap"))
         return QObject::tr("Geometry and blur");
     if (element == QStringLiteral("feImage") || element == QStringLiteral("feTile") ||
-        element == QStringLiteral("feTurbulence")) return QObject::tr("Sources and texture");
+        element == QStringLiteral("feTurbulence"))
+        return QObject::tr("Sources and texture");
     return QObject::tr("Other");
 }
 
 QString primitive_description(const QString& element) {
-    if (element == QStringLiteral("feGaussianBlur")) return QObject::tr("Blurs the input using a Gaussian distribution.");
-    if (element == QStringLiteral("feColorMatrix")) return QObject::tr("Applies a matrix transformation to the color and alpha channels.");
-    if (element == QStringLiteral("feComponentTransfer")) return QObject::tr("Adjusts each color channel independently.");
-    if (element == QStringLiteral("feComposite")) return QObject::tr("Combines two input images using a compositing operator.");
+    if (element == QStringLiteral("feGaussianBlur"))
+        return QObject::tr("Blurs the input using a Gaussian distribution.");
+    if (element == QStringLiteral("feColorMatrix"))
+        return QObject::tr("Applies a matrix transformation to the color and alpha channels.");
+    if (element == QStringLiteral("feComponentTransfer"))
+        return QObject::tr("Adjusts each color channel independently.");
+    if (element == QStringLiteral("feComposite"))
+        return QObject::tr("Combines two input images using a compositing operator.");
     if (element == QStringLiteral("feBlend")) return QObject::tr("Combines two input images using a blending mode.");
     if (element == QStringLiteral("feMerge")) return QObject::tr("Merges multiple input images into one result.");
     if (element == QStringLiteral("feFlood")) return QObject::tr("Fills the filter region with a color and opacity.");
     if (element == QStringLiteral("feImage")) return QObject::tr("Imports an external image or SVG element.");
     if (element == QStringLiteral("feTurbulence")) return QObject::tr("Generates a noise texture.");
-    if (element == QStringLiteral("feDisplacementMap")) return QObject::tr("Displaces pixels using a second input image.");
+    if (element == QStringLiteral("feDisplacementMap"))
+        return QObject::tr("Displaces pixels using a second input image.");
     return QObject::tr("Applies the selected SVG filter operation.");
 }
 
@@ -162,12 +170,9 @@ void FilterEditor::setDesktop(SPDesktop* desktop) {
     }
     auto selection = desktop->getSelection();
     setSelection(selection);
-    _selectionChanged = selection->connectChanged([this](Inkscape::Selection* current) {
-        setSelection(current);
-    });
-    _selectionModified = selection->connectModified([this](Inkscape::Selection* current, unsigned) {
-        setSelection(current);
-    });
+    _selectionChanged = selection->connectChanged([this](Inkscape::Selection* current) { setSelection(current); });
+    _selectionModified =
+        selection->connectModified([this](Inkscape::Selection* current, unsigned) { setSelection(current); });
 }
 
 void FilterEditor::setDocument(SPDocument* document) {
@@ -227,8 +232,8 @@ void FilterEditor::setupPrimitiveTypes() {
                 continue;
             }
             const auto category = primitive_category(key);
-            if (!lastCategory.isEmpty() && category != lastCategory) _ui->addPrimitiveCombo->insertSeparator(
-                _ui->addPrimitiveCombo->count());
+            if (!lastCategory.isEmpty() && category != lastCategory)
+                _ui->addPrimitiveCombo->insertSeparator(_ui->addPrimitiveCombo->count());
             if (category != lastCategory) {
                 _ui->addPrimitiveCombo->addItem(category);
                 const auto categoryIndex = _ui->addPrimitiveCombo->count() - 1;
@@ -295,8 +300,8 @@ void FilterEditor::setupFilterPopup() {
             deleteFilter();
         } else if (action == rename) {
             bool accepted = false;
-            const auto name = QInputDialog::getText(this, tr("Rename Filter"), tr("Filter:"),
-                                                     QLineEdit::Normal, item->text(), &accepted);
+            const auto name = QInputDialog::getText(this, tr("Rename Filter"), tr("Filter:"), QLineEdit::Normal,
+                                                    item->text(), &accepted);
             if (accepted && !name.isEmpty() && _selectedFilter) {
                 _selectedFilter->setLabel(name.toUtf8().constData());
                 item->setText(name);
@@ -414,8 +419,8 @@ void FilterEditor::setupFilterOptionsPopup() {
         const auto data = value.toUtf8();
         _selectedFilter->setAttributeOrRemoveIfEmpty(name, data.constData());
         _selectedFilter->requestModified(SP_OBJECT_MODIFIED_FLAG);
-        DocumentUndo::maybeDone(_selectedFilter->document, "filtereffects:region",
-                                RC_("Undo", "Set filter attribute"), INKSCAPE_ICON("dialog-filters"));
+        DocumentUndo::maybeDone(_selectedFilter->document, "filtereffects:region", RC_("Undo", "Set filter attribute"),
+                                INKSCAPE_ICON("dialog-filters"));
     };
     connect(_filterAutoRegion, &QCheckBox::toggled, this, [this, write](bool checked) {
         write("inkscape:auto-region", checked ? QStringLiteral("true") : QStringLiteral("false"));
@@ -462,8 +467,8 @@ void FilterEditor::refreshFilterOptionsPopup() {
         auto number = QString::fromUtf8(value).toDouble(&valid);
         return valid ? number : fallback;
     };
-    const bool automatic = repr->attribute("inkscape:auto-region") &&
-                           std::strcmp(repr->attribute("inkscape:auto-region"), "false") != 0;
+    const bool automatic =
+        repr->attribute("inkscape:auto-region") && std::strcmp(repr->attribute("inkscape:auto-region"), "false") != 0;
     QSignalBlocker blockAuto(_filterAutoRegion);
     QSignalBlocker blockX(_filterX);
     QSignalBlocker blockY(_filterY);
@@ -521,17 +526,18 @@ void FilterEditor::setupConnections() {
                 auto duplicate = menu.addAction(tr("Duplicate"));
                 auto remove = menu.addAction(tr("Remove"));
                 auto action = menu.exec(position);
-                if (action == duplicate) duplicatePrimitive();
-                else if (action == remove) deletePrimitive();
+                if (action == duplicate)
+                    duplicatePrimitive();
+                else if (action == remove)
+                    deletePrimitive();
             });
     connect(_ui->newFilterButton, &QPushButton::clicked, this, &FilterEditor::createFilter);
     connect(_ui->duplicateFilterButton, &QPushButton::clicked, this, &FilterEditor::duplicateFilter);
     connect(_ui->deleteFilterButton, &QPushButton::clicked, this, &FilterEditor::deleteFilter);
     connect(_ui->selectFilterButton, &QPushButton::clicked, this, &FilterEditor::selectFilterUsers);
-    connect(_ui->filterEnabledCheckBox, &QCheckBox::checkStateChanged, this, [this](Qt::CheckState state) {
-        toggleSelectedFilter(state != Qt::Unchecked);
-    });
-    connect(_ui->effectPopupButton, &QPushButton::clicked, this, [this] { 
+    connect(_ui->filterEnabledCheckBox, &QCheckBox::checkStateChanged, this,
+            [this](Qt::CheckState state) { toggleSelectedFilter(state != Qt::Unchecked); });
+    connect(_ui->effectPopupButton, &QPushButton::clicked, this, [this] {
         QMenu menu(this);
         const auto query = _ui->effectSearchEdit->text().trimmed();
         for (int index = 0; index < _ui->addPrimitiveCombo->count(); ++index) {
@@ -548,12 +554,10 @@ void FilterEditor::setupConnections() {
     });
     connect(_ui->effectSearchEdit, &QLineEdit::returnPressed, _ui->effectPopupButton, &QPushButton::click);
     connect(_ui->showSourcesButton, &QPushButton::toggled, _ui->primitiveList, &FilterPrimitiveList::setShowAllSources);
-    connect(_ui->showSourcesButton, &QPushButton::toggled, this, [](bool show) {
-        Inkscape::Preferences::get()->setBool("/dialogs/filters/showAllSources", show);
-    });
-    connect(_ui->editorSplitter, &QSplitter::splitterMoved, this, [](int pos, int) {
-        Inkscape::Preferences::get()->setInt("/dialogs/filters/handlePos", pos);
-    });
+    connect(_ui->showSourcesButton, &QPushButton::toggled, this,
+            [](bool show) { Inkscape::Preferences::get()->setBool("/dialogs/filters/showAllSources", show); });
+    connect(_ui->editorSplitter, &QSplitter::splitterMoved, this,
+            [](int pos, int) { Inkscape::Preferences::get()->setInt("/dialogs/filters/handlePos", pos); });
     connect(_ui->duplicatePrimitiveButton, &QPushButton::clicked, this, &FilterEditor::duplicatePrimitive);
     connect(_ui->deletePrimitiveButton, &QPushButton::clicked, this, &FilterEditor::deletePrimitive);
     connect(_ui->filterList, &QListWidget::itemChanged, this, [this](QListWidgetItem* item) {
@@ -661,8 +665,8 @@ void FilterEditor::refreshSelectionState() {
     {
         QSignalBlocker blocker(_ui->filterEnabledCheckBox);
         const auto state = !selected || users == 0 ? Qt::Unchecked
-                          : users == total ? Qt::Checked
-                                            : Qt::PartiallyChecked;
+                           : users == total        ? Qt::Checked
+                                                   : Qt::PartiallyChecked;
         _ui->filterEnabledCheckBox->setCheckState(state);
     }
     updateFilterControls();
@@ -680,7 +684,8 @@ void FilterEditor::refreshPrimitives() {
 void FilterEditor::refreshPrimitiveSettings() {
     const bool hasPrimitive = _selectedPrimitive != nullptr;
     const bool componentTransfer = is<SPFeComponentTransfer>(_selectedPrimitive);
-    const bool lightSource = is<SPFeDiffuseLighting>(_selectedPrimitive) || is<SPFeSpecularLighting>(_selectedPrimitive);
+    const bool lightSource =
+        is<SPFeDiffuseLighting>(_selectedPrimitive) || is<SPFeSpecularLighting>(_selectedPrimitive);
     _ui->effectNameLabel->setText(hasPrimitive ? primitive_name(_selectedPrimitive) : QString());
     _settingsWidget->setVisible(hasPrimitive && !componentTransfer && !lightSource);
     _componentTransferWidget->setVisible(componentTransfer);
@@ -695,8 +700,9 @@ void FilterEditor::refreshPrimitiveSettings() {
         _settingsWidget->setPrimitive(_selectedPrimitive);
     } else {
         const auto message = !_document ? tr("No document")
-                           : _ui->filterList->count() == 0 ? tr("No filters in document")
-                                                           : (_selectedFilter ? tr("Select an effect") : tr("Select a filter"));
+                             : _ui->filterList->count() == 0
+                                 ? tr("No filters in document")
+                                 : (_selectedFilter ? tr("Select an effect") : tr("Select a filter"));
         _ui->primitiveSettingsLabel->setText(message);
     }
 }
@@ -834,9 +840,10 @@ void FilterEditor::deletePrimitive() {
 
 void FilterEditor::updateFilterControls() {
     const bool hasFilter = _selectedFilter != nullptr;
-    const auto filterText = hasFilter ? filter_name(_selectedFilter)
-                          : !_document ? tr("No document")
-                                       : _ui->filterList->count() == 0 ? tr("No filters") : QStringLiteral("-");
+    const auto filterText = hasFilter                       ? filter_name(_selectedFilter)
+                            : !_document                    ? tr("No document")
+                            : _ui->filterList->count() == 0 ? tr("No filters")
+                                                            : QStringLiteral("-");
     _ui->filterSelectorButton->setText(filterText);
     _ui->filterSelectorButton->setEnabled(_ui->filterList->count() > 0);
     _ui->duplicateFilterButton->setEnabled(hasFilter);

@@ -15,13 +15,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h>
+#include <QString>
 #include <cstdlib>
-#include <iostream>
 #include <cstring>
+#include <iostream>
 #include <sstream>
 #include <vector>
-#include <QString>
+#include <glib.h>
 
 namespace Inkscape {
 namespace Util {
@@ -42,13 +42,12 @@ constexpr bool NO_WARNING = false;
  * sp-fecolormatrix.cpp
  * Consider making warning = True by default since that's how it seems to be used everywhere?
  */
-inline double read_number(const char* value, bool warning = true)
-{
+inline double read_number(const char* value, bool warning = true) {
     if (!value) {
         g_warning("Called Inkscape::Util::read_number with value==null_ptr, this can lead to unexpected behaviour.");
         return 0;
     }
-    char *end;
+    char* end;
     double ret = g_ascii_strtod(value, &end);
     if (*end) {
         if (warning) {
@@ -61,17 +60,11 @@ inline double read_number(const char* value, bool warning = true)
     return ret;
 }
 
-inline bool read_bool(const char* value, bool default_value)
-{
-    if (!value)
-        return default_value;
-    if (!g_ascii_strcasecmp(value, "true") ||
-        !g_ascii_strcasecmp(value, "yes") ||
-        !g_ascii_strcasecmp(value, "y"))
+inline bool read_bool(const char* value, bool default_value) {
+    if (!value) return default_value;
+    if (!g_ascii_strcasecmp(value, "true") || !g_ascii_strcasecmp(value, "yes") || !g_ascii_strcasecmp(value, "y"))
         return true;
-    if (!g_ascii_strcasecmp(value, "false") ||
-        !g_ascii_strcasecmp(value, "no") ||
-        !g_ascii_strcasecmp(value, "n"))
+    if (!g_ascii_strcasecmp(value, "false") || !g_ascii_strcasecmp(value, "no") || !g_ascii_strcasecmp(value, "n"))
         return false;
     return atoi(value) != 0;
 }
@@ -82,15 +75,14 @@ inline bool read_bool(const char* value, bool default_value)
  * @param value ascii representation of the number
  * @return the vector of the converted numbers
  */
-inline std::vector<double> read_vector(const char *value)
-{
+inline std::vector<double> read_vector(const char* value) {
     std::vector<double> v;
 
-    const char *beg = value;
+    const char* beg = value;
     while (isspace(*beg) || (*beg == ','))
         beg++;
     while (*beg) {
-        char *end;
+        char* end;
         double ret = g_ascii_strtod(beg, &end);
         if (end == beg) {
             g_warning("Inkscape::Util::read_vector() Unable to convert \"%s\" to number", beg);
@@ -108,22 +100,19 @@ inline std::vector<double> read_vector(const char *value)
 /*
  * Format a number with any trailing zeros removed.
  */
-inline std::string format_number(double val, unsigned int precision = 3)
-{
+inline std::string format_number(double val, unsigned int precision = 3) {
     std::ostringstream out;
     out.imbue(std::locale("C"));
     out.precision(precision);
     out << std::fixed << val;
     std::string ret = out.str();
 
-    while(ret.find(".") != std::string::npos
-        && (ret.substr(ret.length() - 1, 1) == "0"
-         || ret.substr(ret.length() - 1, 1) == "."))
+    while (ret.find(".") != std::string::npos &&
+           (ret.substr(ret.length() - 1, 1) == "0" || ret.substr(ret.length() - 1, 1) == "."))
         ret.pop_back();
 
     return ret;
 }
-
 
 inline QString formatTrimmed(double value, int prec) {
     QString text = QString::number(value, 'f', prec);

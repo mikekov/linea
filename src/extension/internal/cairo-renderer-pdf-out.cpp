@@ -18,36 +18,32 @@
 #include <cairo.h>
 #ifdef CAIRO_HAS_PDF_SURFACE
 
-#include "cairo-renderer-pdf-out.h"
-#include "cairo-render-context.h"
-#include "cairo-renderer.h"
-#include "latex-text-renderer.h"
-#include "path-chemistry.h"
 #include <print.h>
-#include "extension/system.h"
-#include "extension/print.h"
+#include <2geom/affine.h>
+
+#include "cairo-render-context.h"
+#include "cairo-renderer-pdf-out.h"
+#include "cairo-renderer.h"
+#include "display/drawing.h"
+#include "document.h"
 #include "extension/db.h"
 #include "extension/output.h"
-
-#include "display/drawing.h"
-#include "path/path-curve.h"
-
+#include "extension/print.h"
+#include "extension/system.h"
+#include "latex-text-renderer.h"
 #include "object/sp-item.h"
-#include "object/sp-root.h"
 #include "object/sp-page.h"
-
-#include <2geom/affine.h>
+#include "object/sp-root.h"
 #include "page-manager.h"
-#include "document.h"
-
+#include "path-chemistry.h"
+#include "path/path-curve.h"
 #include "util/units.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-bool CairoRendererPdfOutput::check(Inkscape::Extension::Extension * /*module*/)
-{
+bool CairoRendererPdfOutput::check(Inkscape::Extension::Extension* /*module*/) {
     bool result = true;
 
     if (nullptr == Inkscape::Extension::db.get("org.inkscape.output.pdf.cairorenderer")) {
@@ -58,10 +54,8 @@ bool CairoRendererPdfOutput::check(Inkscape::Extension::Extension * /*module*/)
 }
 
 // TODO: Make this function more generic so that it can do both PostScript and PDF; expose in the headers
-static bool
-pdf_render_document_to_file(SPDocument *doc, gchar const *filename, unsigned int level, PDFOptions flags,
-                            int resolution)
-{
+static bool pdf_render_document_to_file(SPDocument* doc, const gchar* filename, unsigned int level, PDFOptions flags,
+                                        int resolution) {
     if (flags.text_to_path) {
         assert(!flags.text_to_latex);
         // Cairo's text-to-path method has numerical precision and font matching
@@ -72,11 +66,11 @@ pdf_render_document_to_file(SPDocument *doc, gchar const *filename, unsigned int
 
     doc->ensureUpToDate();
 
-    SPRoot *root = doc->getRoot();
+    SPRoot* root = doc->getRoot();
     if (!root) {
         return false;
     }
-    
+
     /* Create new drawing */
     Inkscape::Drawing drawing;
     unsigned dkey = SPItem::display_key_new(1);
@@ -92,9 +86,8 @@ pdf_render_document_to_file(SPDocument *doc, gchar const *filename, unsigned int
     ctx.setFilterToBitmap(flags.rasterize_filters);
     ctx.setBitmapResolution(resolution);
 
-    bool ret = ctx.setPdfTarget(filename)
-               && renderer.setupDocument(&ctx, doc, root)
-               && renderer.renderPages(&ctx, doc, flags.stretch_to_fit);
+    bool ret = ctx.setPdfTarget(filename) && renderer.setupDocument(&ctx, doc, root) &&
+               renderer.renderPages(&ctx, doc, flags.stretch_to_fit);
     if (ret) {
         ctx.finish();
     }
@@ -113,24 +106,20 @@ pdf_render_document_to_file(SPDocument *doc, gchar const *filename, unsigned int
     an '>' on the front of the filename.  This is the syntax used to
     tell the printing system to save to file.
 */
-void
-CairoRendererPdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
-{
-    Inkscape::Extension::Extension * ext;
+void CairoRendererPdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Inkscape::Extension::Extension* ext;
     unsigned int ret;
 
     ext = Inkscape::Extension::db.get("org.inkscape.output.pdf.cairorenderer");
-    if (ext == nullptr)
-        return;
+    if (ext == nullptr) return;
 
     int level = 0;
     try {
-        const gchar *new_level = mod->get_param_optiongroup("PDFversion");
-        if((new_level != nullptr) && (g_ascii_strcasecmp("PDF-1.5", new_level) == 0)) {
+        const gchar* new_level = mod->get_param_optiongroup("PDFversion");
+        if ((new_level != nullptr) && (g_ascii_strcasecmp("PDF-1.5", new_level) == 0)) {
             level = 1;
         }
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <PDFversion> might not exist");
     }
 
@@ -138,59 +127,53 @@ CairoRendererPdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, 
     flags.text_to_path = false;
     try {
         flags.text_to_path = (strcmp(mod->get_param_optiongroup("textToPath"), "paths") == 0);
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <textToPath> might not exist");
     }
 
     flags.text_to_latex = false;
     try {
         flags.text_to_latex = (strcmp(mod->get_param_optiongroup("textToPath"), "LaTeX") == 0);
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <textToLaTeX> might not exist");
     }
 
     flags.rasterize_filters = false;
     try {
         flags.rasterize_filters = mod->get_param_bool("blurToBitmap");
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <blurToBitmap> might not exist");
     }
 
-    int new_bitmapResolution  = 72;
+    int new_bitmapResolution = 72;
     try {
         new_bitmapResolution = mod->get_param_int("resolution");
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <resolution> might not exist");
     }
 
     flags.stretch_to_fit = false;
     try {
         flags.stretch_to_fit = (strcmp(ext->get_param_optiongroup("stretch"), "relative") == 0);
-    } catch(...) {
+    } catch (...) {
         g_warning("Parameter <stretch> might not exist");
     }
 
     // Create PDF file
     {
-        gchar * final_name;
+        gchar* final_name;
         final_name = g_strdup_printf("> %s", filename);
         ret = pdf_render_document_to_file(doc, final_name, level, flags, new_bitmapResolution);
         g_free(final_name);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (flags.text_to_latex) {
         ret = latex_render_document_text_to_file(doc, filename, true);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 }
 
@@ -203,9 +186,7 @@ CairoRendererPdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, 
     calls the extension system with the memory allocated XML that
     describes the data.
 */
-void
-CairoRendererPdfOutput::init ()
-{
+void CairoRendererPdfOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -246,6 +227,8 @@ CairoRendererPdfOutput::init ()
     return;
 }
 
-} } }  /* namespace Inkscape, Extension, Internal */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* HAVE_CAIRO_PDF */

@@ -13,6 +13,7 @@
  */
 
 #include "live_effects/lpe-circle_with_radius.h"
+
 #include "path/path-curve.h"
 
 // You might need to include other 2geom files. You can add them here:
@@ -26,20 +27,18 @@ using namespace Geom;
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPECircleWithRadius::LPECircleWithRadius(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject)//,
-    // initialise your parameters here:
-    //radius(_("Float parameter"), _("just a real number like 1.4!"), "svgname", &wr, this, 50)
+LPECircleWithRadius::LPECircleWithRadius(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject) //,
+// initialise your parameters here:
+// radius(_("Float parameter"), _("just a real number like 1.4!"), "svgname", &wr, this, 50)
 {
     // register all your parameters here, so Inkscape knows which parameters this effect has:
-    //registerParameter( &radius );
+    // registerParameter( &radius );
 }
 
 LPECircleWithRadius::~LPECircleWithRadius() = default;
 
-Geom::PathVector
-LPECircleWithRadius::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPECircleWithRadius::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out = Geom::PathVector();
 
     Geom::Point center = path_in[0].initialPoint();
@@ -67,5 +66,5 @@ LPECircleWithRadius::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > & p
 
 /* ######################## */
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

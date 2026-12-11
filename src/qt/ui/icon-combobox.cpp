@@ -6,6 +6,7 @@
 
 #include "icon-combobox.h"
 
+#include <QEvent>
 #include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -14,7 +15,6 @@
 #include <QStyle>
 #include <QStyleOptionButton>
 #include <QWidgetAction>
-#include <QEvent>
 
 namespace Linea::UI {
 
@@ -32,8 +32,7 @@ int nextNavigationIndex(int currentIndex, int direction, int itemCount) {
 } // namespace
 
 IconComboBox::IconComboBox(QWidget* parent)
-    : QPushButton(parent)
-{
+    : QPushButton(parent) {
     setObjectName("IconComboBox");
     _menu = new QMenu(this);
     setMenu(_menu);
@@ -79,7 +78,7 @@ void IconComboBox::addRow(const QString& iconName, const QString& fullLabel, con
 
     // Create a custom widget for the menu item
     auto widget = new QWidget();
-    widget->setAttribute(Qt::WA_Hover); // Enable hover events
+    widget->setAttribute(Qt::WA_Hover);      // Enable hover events
     widget->setFocusPolicy(Qt::StrongFocus); // Enable keyboard focus
     auto layout = new QHBoxLayout(widget);
 
@@ -89,8 +88,7 @@ void IconComboBox::addRow(const QString& iconName, const QString& fullLabel, con
         QIcon icon(QString(":/icons/%1").arg(iconName));
         iconLabel->setPixmap(icon.pixmap(16, 16));
         layout->addWidget(iconLabel);
-    }
-    else {
+    } else {
         layout->setContentsMargins(16, 4, 16, 4);
     }
 
@@ -241,14 +239,15 @@ std::pair<QString, QIcon> IconComboBox::displayContent() const {
         return {_placeholder_text.isEmpty() ? tr("Select...") : _placeholder_text, QIcon()};
     }
 
-    const QIcon icon = _current_icon_name.isEmpty()
-        ? QIcon()
-        : QIcon(QString(":/icons/%1").arg(_current_icon_name));
+    const QIcon icon = _current_icon_name.isEmpty() ? QIcon() : QIcon(QString(":/icons/%1").arg(_current_icon_name));
 
     switch (_header_type) {
-        case ImageOnly: return {QString(), icon};
-        case LabelOnly: return {_current_label, QIcon()};
-        default: return {_current_label, icon};
+        case ImageOnly:
+            return {QString(), icon};
+        case LabelOnly:
+            return {_current_label, QIcon()};
+        default:
+            return {_current_label, icon};
     }
 }
 

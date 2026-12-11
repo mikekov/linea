@@ -25,17 +25,17 @@ namespace LivePathEffect {
 
 class LPECircle3Pts : public Effect {
 public:
-    LPECircle3Pts(LivePathEffectObject *lpeobject);
+    LPECircle3Pts(LivePathEffectObject* lpeobject);
     ~LPECircle3Pts() override;
 
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
 private:
     LPECircle3Pts(const LPECircle3Pts&) = delete;
-    LPECircle3Pts& operator=(const LPECircle3Pts&) = delete;
+    LPECircle3Pts& operator = (const LPECircle3Pts&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

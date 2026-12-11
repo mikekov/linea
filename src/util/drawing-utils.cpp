@@ -34,8 +34,7 @@ Geom::Rect rounded_rectangle(const Cairo::RefPtr<Cairo::Context>& ctx, const Geo
         ctx->arc(x + radius, y + height - radius, radius, M_PI_2, M_PI);
         ctx->arc(x + radius, y + radius, radius, M_PI, 3 * M_PI_2);
         ctx->close_path();
-    }
-    else {
+    } else {
         ctx->move_to(x, y);
         ctx->line_to(x + width, y);
         ctx->line_to(x + width, y + height);
@@ -150,4 +149,4 @@ std::optional<Gdk::RGBA> lookup_border_color(Glib::RefPtr<Gtk::StyleContext>& st
 }
 #endif
 
-}
+} // namespace Inkscape::Util

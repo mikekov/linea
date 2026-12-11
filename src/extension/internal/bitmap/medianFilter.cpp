@@ -7,32 +7,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "medianFilter.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "medianFilter.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-MedianFilter::applyEffect(Magick::Image* image) {
-	image->medianFilter(_radius);
+
+void MedianFilter::applyEffect(Magick::Image* image) {
+    image->medianFilter(_radius);
 }
 
-void
-MedianFilter::refreshParameters(Inkscape::Extension::Effect* module) {
-	_radius = module->get_param_float("radius");
+void MedianFilter::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
 }
 
 #include "../clear-n_.h"
 
-void
-MedianFilter::init()
-{
+void MedianFilter::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

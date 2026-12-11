@@ -10,59 +10,61 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "debug/logger.h"
+
 #include <cstring>
 #include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
 #include <glib.h>
-#include "inkscape-version.h"
-#include "debug/logger.h"
+
 #include "debug/simple-event.h"
+#include "inkscape-version.h"
 
 namespace Inkscape {
 
 namespace Debug {
 
-bool Logger::_enabled=false;
+bool Logger::_enabled = false;
 bool Logger::_category_mask[Event::N_CATEGORIES];
 
 namespace {
 
-static void write_escaped_value(std::ostream &os, char const *value) {
-    for ( char const *current=value ; *current ; ++current ) {
+static void write_escaped_value(std::ostream& os, const char* value) {
+    for (const char* current = value; *current; ++current) {
         switch (*current) {
-        case '&':
-            os << "&amp;";
-            break;
-        case '"':
-            os << "&quot;";
-            break;
-        case '\'':
-            os << "&apos;";
-            break;
-        case '<':
-            os << "&lt;";
-            break;
-        case '>':
-            os << "&gt;";
-            break;
-        default:
-            os.put(*current);
+            case '&':
+                os << "&amp;";
+                break;
+            case '"':
+                os << "&quot;";
+                break;
+            case '\'':
+                os << "&apos;";
+                break;
+            case '<':
+                os << "&lt;";
+                break;
+            case '>':
+                os << "&gt;";
+                break;
+            default:
+                os.put(*current);
         }
     }
 }
 
-static void write_indent(std::ostream &os, unsigned depth) {
-    for ( unsigned i = 0 ; i < depth ; i++ ) {
+static void write_indent(std::ostream& os, unsigned depth) {
+    for (unsigned i = 0; i < depth; i++) {
         os.write("  ", 2);
     }
 }
 
 static std::ofstream log_stream;
-static bool empty_tag=false;
+static bool empty_tag = false;
 typedef std::vector<std::shared_ptr<std::string>> TagStack;
-static TagStack &tag_stack() {
+static TagStack& tag_stack() {
     static TagStack stack;
     return stack;
 }
@@ -71,51 +73,48 @@ static void do_shutdown() {
     Debug::Logger::shutdown();
 }
 
-static bool equal_range(char const *c_string,
-                        char const *start, char const *end)
-{
-    return !std::strncmp(start, c_string, end - start) &&
-           !c_string[end - start];
+static bool equal_range(const char* c_string, const char* start, const char* end) {
+    return !std::strncmp(start, c_string, end - start) && !c_string[end - start];
 }
 
-static void set_category_mask(bool * const mask, char const *filter) {
+static void set_category_mask(bool* const mask, const char* filter) {
     if (!filter) {
-        for ( unsigned i = 0 ; i < Event::N_CATEGORIES ; i++ ) {
+        for (unsigned i = 0; i < Event::N_CATEGORIES; i++) {
             mask[i] = true;
         }
         return;
     } else {
-        for ( unsigned i = 0 ; i < Event::N_CATEGORIES ; i++ ) {
+        for (unsigned i = 0; i < Event::N_CATEGORIES; i++) {
             mask[i] = false;
         }
         mask[Event::CORE] = true;
     }
 
-    char const *start;
-    char const *end;
+    const char* start;
+    const char* end;
     start = end = filter;
     while (*end) {
-        while ( *end && *end != ',' ) { end++; }
-        if ( start != end ) {
+        while (*end && *end != ',') {
+            end++;
+        }
+        if (start != end) {
             struct CategoryName {
-                char const *name;
+                const char* name;
                 Event::Category category;
             };
-            static const CategoryName category_names[] = {
-                { "CORE", Event::CORE },
-                { "XML", Event::XML },
-                { "SPOBJECT", Event::SPOBJECT },
-                { "DOCUMENT", Event::DOCUMENT },
-                { "REFCOUNT", Event::REFCOUNT },
-                { "EXTENSION", Event::EXTENSION },
-                { "FINALIZERS", Event::FINALIZERS },
-                { "INTERACTION", Event::INTERACTION },
-                { "CONFIGURATION", Event::CONFIGURATION },
-                { "OTHER", Event::OTHER },
-                { nullptr, Event::OTHER }
-            };
-            CategoryName const *iter;
-            for ( iter = category_names ; iter->name ; iter++ ) {
+            static const CategoryName category_names[] = {{"CORE", Event::CORE},
+                                                          {"XML", Event::XML},
+                                                          {"SPOBJECT", Event::SPOBJECT},
+                                                          {"DOCUMENT", Event::DOCUMENT},
+                                                          {"REFCOUNT", Event::REFCOUNT},
+                                                          {"EXTENSION", Event::EXTENSION},
+                                                          {"FINALIZERS", Event::FINALIZERS},
+                                                          {"INTERACTION", Event::INTERACTION},
+                                                          {"CONFIGURATION", Event::CONFIGURATION},
+                                                          {"OTHER", Event::OTHER},
+                                                          {nullptr, Event::OTHER}};
+            const CategoryName* iter;
+            for (iter = category_names; iter->name; iter++) {
                 if (equal_range(iter->name, start, end)) {
                     mask[iter->category] = true;
                     break;
@@ -135,20 +134,21 @@ typedef SimpleEvent<Event::CORE> CoreEvent;
 
 class SessionEvent : public CoreEvent {
 public:
-    SessionEvent() : CoreEvent("session") {
+    SessionEvent()
+        : CoreEvent("session") {
         _addProperty("inkscape-version", Inkscape::version_string);
     }
 };
 
-}
+} // namespace
 
 void Logger::init() {
     if (!_enabled) {
-        char const *log_filename=std::getenv("INKSCAPE_DEBUG_LOG");
+        const char* log_filename = std::getenv("INKSCAPE_DEBUG_LOG");
         if (log_filename) {
             log_stream.open(log_filename);
             if (log_stream.is_open()) {
-                char const *log_filter=std::getenv("INKSCAPE_DEBUG_FILTER");
+                const char* log_filter = std::getenv("INKSCAPE_DEBUG_FILTER");
                 set_category_mask(_category_mask, log_filter);
                 log_stream << "<?xml version=\"1.0\"?>\n";
                 log_stream.flush();
@@ -160,8 +160,8 @@ void Logger::init() {
     }
 }
 
-void Logger::_start(Event const &event) {
-    char const *name=event.name();
+void Logger::_start(const Event& event) {
+    const char* name = event.name();
 
     if (empty_tag) {
         log_stream << ">\n";
@@ -171,9 +171,9 @@ void Logger::_start(Event const &event) {
 
     log_stream << "<" << name;
 
-    unsigned property_count=event.propertyCount();
-    for ( unsigned i = 0 ; i < property_count ; i++ ) {
-        Event::PropertyPair property=event.property(i);
+    unsigned property_count = event.propertyCount();
+    for (unsigned i = 0; i < property_count; i++) {
+        Event::PropertyPair property = event.property(i);
         log_stream << " " << property.name << "=\"";
         write_escaped_value(log_stream, property.value->c_str());
         log_stream << "\"";
@@ -215,6 +215,6 @@ void Logger::shutdown() {
     }
 }
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape

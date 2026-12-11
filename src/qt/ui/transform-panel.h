@@ -15,8 +15,8 @@
 #ifndef LINEA_UI_TRANSFORM_PANEL_H
 #define LINEA_UI_TRANSFORM_PANEL_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 class SPDesktop;
 
@@ -61,7 +61,7 @@ public:
 
 private:
     static constexpr int PageTransforms = 0;
-    static constexpr int PageMatrix     = 1;
+    static constexpr int PageMatrix = 1;
 
     void setupTabStrip();
     void setupConnections();
@@ -74,9 +74,9 @@ private:
 
     std::unique_ptr<Ui::TransformPanel> _ui;
     QWidget* _tabTransform = nullptr;
-    QWidget* _tabMatrix    = nullptr;
-    SPDesktop* _desktop    = nullptr;
-    int _curPage           = PageTransforms;
+    QWidget* _tabMatrix = nullptr;
+    SPDesktop* _desktop = nullptr;
+    int _curPage = PageTransforms;
 };
 
 } // namespace Linea::UI

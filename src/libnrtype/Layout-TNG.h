@@ -12,7 +12,7 @@
 #ifndef SEEN_LAYOUT_TNG_H
 #define SEEN_LAYOUT_TNG_H
 
-//#define DEBUG_TEXTLAYOUT_DUMPASTEXT
+// #define DEBUG_TEXTLAYOUT_DUMPASTEXT
 
 #include <algorithm>
 #include <memory>
@@ -78,7 +78,7 @@ Terminology, in descending order of size:
 - Span: A convenient subset of a chunk with the same font, style,
   directionality, block progression and input stream. Fill and outline
   need not be constant because that's a later rendering stage.
-- This is where it gets weird because a span will contain one or more 
+- This is where it gets weird because a span will contain one or more
   elements of both of the following, which can overlap with each other in
   any way:
   - Character: a single Unicode codepoint from an input stream. Many arabic
@@ -156,23 +156,22 @@ public:
 
     /** Used to specify any particular text direction required. Used for
     both the 'direction' and 'block-progression' CSS attributes. */
-    enum Direction {LEFT_TO_RIGHT, RIGHT_TO_LEFT, TOP_TO_BOTTOM, BOTTOM_TO_TOP};
+    enum Direction { LEFT_TO_RIGHT, RIGHT_TO_LEFT, TOP_TO_BOTTOM, BOTTOM_TO_TOP };
 
     /** Used to specify orientation of glyphs in vertical text. */
-    enum Orientation {ORIENTATION_UPRIGHT, ORIENTATION_SIDEWAYS};
-
+    enum Orientation { ORIENTATION_UPRIGHT, ORIENTATION_SIDEWAYS };
 
     /** Display alignment for shapes. See appendWrapShape(). */
-    enum DisplayAlign {DISPLAY_ALIGN_BEFORE, DISPLAY_ALIGN_CENTER, DISPLAY_ALIGN_AFTER};
+    enum DisplayAlign { DISPLAY_ALIGN_BEFORE, DISPLAY_ALIGN_CENTER, DISPLAY_ALIGN_AFTER };
 
     /** lengthAdjust values */
-    enum LengthAdjust {LENGTHADJUST_SPACING, LENGTHADJUST_SPACINGANDGLYPHS};
+    enum LengthAdjust { LENGTHADJUST_SPACING, LENGTHADJUST_SPACINGANDGLYPHS };
 
     enum WrapMode {
-        WRAP_NONE,         // No wrapping or wrapping via role="line".
-        WRAP_WHITE_SPACE,  // Wrapping via 'white-space' property.
-        WRAP_INLINE_SIZE,  // Wrapping via 'inline-size' property.
-        WRAP_SHAPE_INSIDE  // Wrapping via 'shape-inside' propertry.
+        WRAP_NONE,        // No wrapping or wrapping via role="line".
+        WRAP_WHITE_SPACE, // Wrapping via 'white-space' property.
+        WRAP_INLINE_SIZE, // Wrapping via 'inline-size' property.
+        WRAP_SHAPE_INSIDE // Wrapping via 'shape-inside' propertry.
     } wrap_mode = WRAP_NONE;
 
     /** The optional attributes which can be applied to a SVG text or
@@ -194,15 +193,16 @@ public:
     /** Control codes which can be embedded in the text to be flowed. See
     appendControlCode(). */
     enum TextControlCode {
-        PARAGRAPH_BREAK,    /// forces the flow to move on to the next line
-        SHAPE_BREAK,        /// forces the flow to ignore the remainder of the current shape (from #flow_inside_shapes) and continue at the top of the one after.
-        ARBITRARY_GAP       /// inserts an arbitrarily-sized hole in the flow in line with the current text.
+        PARAGRAPH_BREAK, /// forces the flow to move on to the next line
+        SHAPE_BREAK,     /// forces the flow to ignore the remainder of the current shape (from #flow_inside_shapes) and
+                         /// continue at the top of the one after.
+        ARBITRARY_GAP    /// inserts an arbitrarily-sized hole in the flow in line with the current text.
     };
 
     /** For expressing paragraph alignment. These values are rotated in the
     case of vertical text, but are not dependent on whether the paragraph is
     rtl or ltr, thus LEFT is always either left or top. */
-    enum Alignment {LEFT, CENTER, RIGHT, FULL, NONE};
+    enum Alignment { LEFT, CENTER, RIGHT, FULL, NONE };
 
     /** The CSS spec allows line-height:normal to be whatever the user agent
     thinks will look good. This is our value, as a multiple of font-size. */
@@ -224,12 +224,10 @@ public:
 
     /** Queries whether any calls have been made to appendText() or
     appendControlCode() since the object was last cleared. */
-    bool inputExists() const
-        {return !_input_stream.empty();}
+    bool inputExists() const { return !_input_stream.empty(); }
 
     bool _input_truncated = false;
-    bool inputTruncated() const
-        {return _input_truncated;}
+    bool inputTruncated() const { return _input_truncated; }
 
     /** adds a new piece of text to the end of the current list of text to
     be processed. This method can only add text of a consistent style.
@@ -255,9 +253,14 @@ public:
      \param text_end    Used for selecting only a substring of \a text
                   to process.
     */
-    void appendText(Glib::ustring const &text, SPStyle *style, SPObject *source, OptionalTextTagAttrs const *optional_attributes, unsigned optional_attributes_offset, Glib::ustring::const_iterator text_begin, Glib::ustring::const_iterator text_end);
-    inline void appendText(Glib::ustring const &text, SPStyle *style, SPObject *source, OptionalTextTagAttrs const *optional_attributes = nullptr, unsigned optional_attributes_offset = 0)
-        {appendText(text, style, source, optional_attributes, optional_attributes_offset, text.begin(), text.end());}
+    void appendText(const Glib::ustring& text, SPStyle* style, SPObject* source,
+                    const OptionalTextTagAttrs* optional_attributes, unsigned optional_attributes_offset,
+                    Glib::ustring::const_iterator text_begin, Glib::ustring::const_iterator text_end);
+    inline void appendText(const Glib::ustring& text, SPStyle* style, SPObject* source,
+                           const OptionalTextTagAttrs* optional_attributes = nullptr,
+                           unsigned optional_attributes_offset = 0) {
+        appendText(text, style, source, optional_attributes, optional_attributes_offset, text.begin(), text.end());
+    }
 
     /** Control codes are metadata in the text stream to signify items
     that occupy real space (unlike style changes) but don't belong in the
@@ -277,7 +280,8 @@ public:
     in the case of tabs, the values set in tab_stops) so the values you pass
     here are ignored.
     */
-    void appendControlCode(TextControlCode code, SPObject *source, double width = 0.0, double ascent = 0.0, double descent = 0.0);
+    void appendControlCode(TextControlCode code, SPObject* source, double width = 0.0, double ascent = 0.0,
+                           double descent = 0.0);
 
     /** Stores another shape inside which to flow the text. If this method
     is never called then no automatic wrapping is done and lines will
@@ -359,14 +363,13 @@ public:
     /** Returns true if there are some glyphs in this object, ie whether
     computeFlow() has been called on a non-empty input since the object was
     created or the last call to clear(). */
-    inline bool outputExists() const
-        {return !_characters.empty();}
+    inline bool outputExists() const { return !_characters.empty(); }
 
     /** Adds all the output glyphs to \a in_arena using the given \a paintbox.
      \param in_arena  The arena to add the glyphs group to
      \param paintbox  The current rendering tile
     */
-    void show(DrawingGroup *in_arena, StyleAttachments &style_attachments, Geom::OptRect const &paintbox) const;
+    void show(DrawingGroup* in_arena, StyleAttachments& style_attachments, const Geom::OptRect& paintbox) const;
 
     /** Calculates the smallest rectangle completely enclosing all the
     glyphs.
@@ -374,7 +377,8 @@ public:
       \param transform     The transform to be applied to the entire object
                            prior to calculating its bounds.
     */
-    Geom::OptRect bounds(Geom::Affine const &transform, bool with_stroke = false, int start = -1, int length = -1) const;
+    Geom::OptRect bounds(const Geom::Affine& transform, bool with_stroke = false, int start = -1,
+                         int length = -1) const;
 
     /** Sends all the glyphs to the given print context.
      \param ctx   I have
@@ -383,12 +387,13 @@ public:
      \param bbox  parameters
      \param ctm   do yet
     */
-    void print(SPPrintContext *ctx, Geom::OptRect const &pbox, Geom::OptRect const &dbox, Geom::OptRect const &bbox, Geom::Affine const &ctm) const;
+    void print(SPPrintContext* ctx, const Geom::OptRect& pbox, const Geom::OptRect& dbox, const Geom::OptRect& bbox,
+               const Geom::Affine& ctm) const;
 
     /** Renders all the glyphs to the given Cairo rendering context.
      \param ctx   The Cairo rendering context to be used
      */
-    void showGlyphs(CairoRenderContext *ctx) const;
+    void showGlyphs(CairoRenderContext* ctx) const;
 
     /** Returns the font family of the indexed span */
     Glib::ustring getFontFamily(unsigned span_index) const;
@@ -409,20 +414,20 @@ public:
     removed at some point.
     A pointer to \a path is retained by the class for use by the cursor
     positioning functions. */
-    void fitToPathAlign(SVGLength const &startOffset, Path const &path);
+    void fitToPathAlign(const SVGLength& startOffset, const Path& path);
 
-    /** Convert the specified range of characters into their bezier 
+    /** Convert the specified range of characters into their bezier
     outlines.
     */
-    Geom::PathVector convertToCurves(iterator const &from_glyph, iterator const &to_glyph) const;
-    Geom::PathVector convertToSVG(iterator const &from_glyph, iterator const &to_glyph,
-                                  std::vector<std::pair<std::string, Geom::Affine>> &svgOut) const;
+    Geom::PathVector convertToCurves(const iterator& from_glyph, const iterator& to_glyph) const;
+    Geom::PathVector convertToSVG(const iterator& from_glyph, const iterator& to_glyph,
+                                  std::vector<std::pair<std::string, Geom::Affine>>& svgOut) const;
     Geom::PathVector convertToCurves() const;
 
     /** Apply the given transform to all the output presently stored in
     this object. This only transforms the glyph positions, The glyphs
     themselves will not be transformed. */
-    void transform(Geom::Affine const &transform);
+    void transform(const Geom::Affine& transform);
 
     //@}
 
@@ -453,25 +458,25 @@ public:
     editing text it will stay valid across calls to computeFlow() and will
     change in predictable ways when characters are added and removed. It's
     also useful when transitioning old code. */
-    inline int iteratorToCharIndex(iterator const &it) const;
+    inline int iteratorToCharIndex(const iterator& it) const;
 
     /** Checks the validity of the given iterator over the current layout.
     If it points to a position out of the bounds for this layout it will
     be corrected to the nearest valid position. If you pass an iterator
     belonging to a different layout it will be converted to one for this
     layout. */
-    inline void validateIterator(iterator *it) const;
+    inline void validateIterator(iterator* it) const;
 
     /** Returns an iterator pointing to the cursor position for a mouse
     click at the given coordinates. */
     iterator getNearestCursorPositionTo(double x, double y) const;
-    inline iterator getNearestCursorPositionTo(Geom::Point const &point) const;
+    inline iterator getNearestCursorPositionTo(const Geom::Point& point) const;
 
     /** Returns an iterator pointing to the letter whose bounding box contains
     the given coordinates. end() if the point is not over any letter. The
     iterator will \em not point at the specific glyph within the character. */
     iterator getLetterAt(double x, double y) const;
-    inline iterator getLetterAt(Geom::Point &point) const;
+    inline iterator getLetterAt(Geom::Point& point) const;
 
     /* Returns an iterator pointing to the character in the output which
     was created from the given input. If the character at the given byte
@@ -483,12 +488,12 @@ public:
     to the given input will be returned accordingly.
     iterator sourceToIterator(SPObject *source, Glib::ustring::const_iterator text_iterator) const;
  */
- 
+
     /** Returns an iterator pointing to the first character in the output
     which was created from the given source. If \a source object is invalid,
     end() is returned. If more than one input has the same object, the
     first one will be used. */
-    iterator sourceToIterator(SPObject *source) const;
+    iterator sourceToIterator(SPObject* source) const;
 
     // many functions acting on iterators, most of which are obvious
     // also most of them don't check that \a it != end(). Be careful.
@@ -496,26 +501,26 @@ public:
     /** Returns the bounding box of the given glyph, and its rotation.
     The centre of rotation is the horizontal centre of the box at the
     text baseline. */
-    Geom::OptRect glyphBoundingBox(iterator const &it, double *rotation) const;
+    Geom::OptRect glyphBoundingBox(const iterator& it, double* rotation) const;
 
     /** Returns the zero-based line number of the character pointed to by
     \a it. */
-    inline unsigned lineIndex(iterator const &it) const;
+    inline unsigned lineIndex(const iterator& it) const;
 
     /** Returns the zero-based number of the shape which contains the
     character pointed to by \a it. */
-    inline unsigned shapeIndex(iterator const &it) const;
+    inline unsigned shapeIndex(const iterator& it) const;
 
     /** Returns true if the character at \a it is a whitespace, as defined
     by Pango. This is not meant to be used for picking out words from the
     output, use iterator::nextStartOfWord() and friends instead. */
-    inline bool isWhitespace(iterator const &it) const;
+    inline bool isWhitespace(const iterator& it) const;
 
     /** Returns character pointed to by \a it. If \a it == end() the result is undefined. */
-    inline gunichar characterAt(iterator const &it) const;
+    inline gunichar characterAt(const iterator& it) const;
 
     /** Returns true if the text at \a it is hidden (i.e. overflowed). */
-    bool isHidden(iterator const &it) const;
+    bool isHidden(const iterator& it) const;
 
     /** Discovers where the character pointed to by \a it came from, by
     retrieving the object that was passed to the call to appendText() or
@@ -524,10 +529,11 @@ public:
     from a call to appendText() then the optional \a text_iterator
     parameter is set to point to the actual character, otherwise
     \a text_iterator is unaltered. */
-    void getSourceOfCharacter(iterator const &it, SPObject **source, Glib::ustring::iterator *text_iterator = nullptr) const;
+    void getSourceOfCharacter(const iterator& it, SPObject** source,
+                              Glib::ustring::iterator* text_iterator = nullptr) const;
 
     /** For latin text, the left side of the character, on the baseline */
-    Geom::Point characterAnchorPoint(iterator const &it) const;
+    Geom::Point characterAnchorPoint(const iterator& it) const;
 
     /** For left aligned text, the leftmost end of the baseline
     For rightmost text, the rightmost... you probably got it by now ;-)*/
@@ -542,22 +548,23 @@ public:
 
     /** This is that value to apply to the x,y attributes of tspan role=line
     elements, and hence it takes alignment into account. */
-    Geom::Point chunkAnchorPoint(iterator const &it) const;
+    Geom::Point chunkAnchorPoint(const iterator& it) const;
 
     /** Returns the box extents (not ink extents) of the given character.
     The centre of rotation is at the horizontal centre of the box on the
     text baseline. */
-    Geom::Rect characterBoundingBox(iterator const &it, double *rotation = nullptr) const;
+    Geom::Rect characterBoundingBox(const iterator& it, double* rotation = nullptr) const;
 
     /** Basically uses characterBoundingBox() on all the characters from
     \a start to \a end and returns the union of these boxes. The return value
     is a list of zero or more quadrilaterals specified by a group of four
     points for each, thus size() is always a multiple of four. */
-    std::vector<Geom::Point> createSelectionShape(iterator const &it_start, iterator const &it_end, Geom::Affine const &transform) const;
+    std::vector<Geom::Point> createSelectionShape(const iterator& it_start, const iterator& it_end,
+                                                  const Geom::Affine& transform) const;
 
     /** Returns true if \a it points to a character which is a valid cursor
     position, as defined by Pango. */
-    inline bool isCursorPosition(iterator const &it) const;
+    inline bool isCursorPosition(const iterator& it) const;
 
     /** Gets the ideal cursor shape for a given iterator. The result is
     undefined if \a it is not at a valid cursor position.
@@ -568,34 +575,34 @@ public:
       \param rotation  The angle to draw from \a position. Radians, zero up,
                        increasing clockwise.
     */
-    void queryCursorShape(iterator const &it, Geom::Point &position, double &height, double &rotation) const;
+    void queryCursorShape(const iterator& it, Geom::Point& position, double& height, double& rotation) const;
 
     /** Returns true if \a it points to a character which is a the start of
     a word, as defined by Pango. */
-    inline bool isStartOfWord(iterator const &it) const;
+    inline bool isStartOfWord(const iterator& it) const;
 
     /** Returns true if \a it points to a character which is a the end of
     a word, as defined by Pango. */
-    inline bool isEndOfWord(iterator const &it) const;
+    inline bool isEndOfWord(const iterator& it) const;
 
     /** Returns true if \a it points to a character which is a the start of
     a sentence, as defined by Pango. */
-    inline bool isStartOfSentence(iterator const &it) const;
+    inline bool isStartOfSentence(const iterator& it) const;
 
     /** Returns true if \a it points to a character which is a the end of
     a sentence, as defined by Pango. */
-    inline bool isEndOfSentence(iterator const &it) const;
+    inline bool isEndOfSentence(const iterator& it) const;
 
     /** Returns the zero-based number of the paragraph containing the
     character pointed to by \a it. */
-    inline unsigned paragraphIndex(iterator const &it) const;
+    inline unsigned paragraphIndex(const iterator& it) const;
 
     /** Returns the actual alignment used for the paragraph containing
     the character pointed to by \a it. This means that the CSS 'start'
     and 'end' are correctly translated into LEFT or RIGHT according to
     the paragraph's directionality. For vertical text, LEFT is top
     alignment and RIGHT is bottom. */
-    inline Alignment paragraphAlignment(iterator const &it) const;
+    inline Alignment paragraphAlignment(const iterator& it) const;
 
     /** Returns kerning information which could cause the current output
     to be exactly reproduced if the letter and word spacings were zero and
@@ -604,10 +611,9 @@ public:
     will always be zero. If the region between \a from and \a to crosses
     a line break then the results may be surprising, and are undefined.
     Trailing zeros on the returned arrays will be trimmed. */
-    void simulateLayoutUsingKerning(iterator const &from, iterator const &to, OptionalTextTagAttrs *result) const;
+    void simulateLayoutUsingKerning(const iterator& from, const iterator& to, OptionalTextTagAttrs* result) const;
 
     //@}
-
 
     /**
      * Keep track of font metrics. Two use cases:
@@ -624,44 +630,47 @@ public:
      * It's useful for this to be public so that ScanlineMaker can use it.
      */
     class FontMetrics {
-
     public:
         FontMetrics() { reset(); }
-        
-        void reset() {
-            ascent      =  0.8;
-            descent     =  0.2;
-            xheight     =  0.5;
-            ascent_max  =  0.8;
-            descent_max =  0.2;
-        }            
 
-        void set(FontInstance const *font);
-        
+        void reset() {
+            ascent = 0.8;
+            descent = 0.2;
+            xheight = 0.5;
+            ascent_max = 0.8;
+            descent_max = 0.2;
+        }
+
+        void set(const FontInstance* font);
+
         // CSS 2.1 dictates that font-size is based on em-size which is defined as ascent + descent
-        inline double emSize() const {return ascent + descent;}
+        inline double emSize() const { return ascent + descent; }
         // Alternatively name function for use 2.
         inline double lineSize() const { return ascent + descent; }
-        inline void setZero() {ascent = descent = xheight = ascent_max = descent_max = 0.0;}
+        inline void setZero() { ascent = descent = xheight = ascent_max = descent_max = 0.0; }
 
         // For scaling for 'font-size'.
-        inline FontMetrics& operator*=(double x) {
-            ascent *= x; descent *= x; xheight *= x; ascent_max *= x; descent_max *= x;
+        inline FontMetrics& operator *= (double x) {
+            ascent *= x;
+            descent *= x;
+            xheight *= x;
+            ascent_max *= x;
+            descent_max *= x;
             return *this;
         }
 
         /// Save the larger values of ascent and descent between this and other. Needed for laying
         /// out a line with mixed font-sizes, fonts, or line spacings.
-        void max(FontMetrics const &other);
+        void max(const FontMetrics& other);
 
         /// Calculate the effective ascent and descent including half "leading".
-        void computeEffective( const double &line_height );
+        void computeEffective(const double& line_height);
 
-        inline double getTypoAscent()  const {return ascent; }
-        inline double getTypoDescent() const {return descent; }
-        inline double getXHeight()     const {return xheight; }
-        inline double getMaxAscent()   const {return ascent_max; }
-        inline double getMaxDescent()  const {return descent_max; }
+        inline double getTypoAscent() const { return ascent; }
+        inline double getTypoDescent() const { return descent; }
+        inline double getXHeight() const { return xheight; }
+        inline double getMaxAscent() const { return ascent_max; }
+        inline double getMaxDescent() const { return descent_max; }
 
         // private:
         double ascent;      // Typographic ascent.
@@ -688,25 +697,25 @@ private:
     // ******************* input flow
 
 public:
-    enum InputStreamItemType {TEXT_SOURCE, CONTROL_CODE};
+    enum InputStreamItemType { TEXT_SOURCE, CONTROL_CODE };
 
     class InputStreamItem {
     public:
         virtual ~InputStreamItem() = default;
         virtual InputStreamItemType Type() const = 0;
-        SPObject *source;
+        SPObject* source;
     };
 
     /** Represents a text item in the input stream. See #_input_stream.
     Most of the members are copies of the values passed to appendText(). */
     class InputStreamTextSource : public InputStreamItem {
     public:
-        InputStreamItemType Type() const override {return TEXT_SOURCE;}
+        InputStreamItemType Type() const override { return TEXT_SOURCE; }
         ~InputStreamTextSource() override;
-        Glib::ustring const *text;    /// owned by the caller
+        const Glib::ustring* text; /// owned by the caller
         Glib::ustring::const_iterator text_begin, text_end;
-        int text_length;    /// in characters, from text_start to text_end only
-        SPStyle *style;
+        int text_length; /// in characters, from text_start to text_end only
+        SPStyle* style;
         sigc::scoped_connection style_conn;
         /** These vectors can (often will) be shorter than the text
         in this source, but never longer. */
@@ -721,7 +730,7 @@ public:
 
         // a few functions for some of the more complicated style accesses
         /// The return value must be freed with pango_font_description_free()
-        PangoFontDescription *styleGetFontDescription() const;
+        PangoFontDescription* styleGetFontDescription() const;
         std::shared_ptr<FontInstance> styleGetFontInstance() const;
         Direction styleGetBlockProgression() const;
         SPCSSTextOrientation styleGetTextOrientation() const;
@@ -735,7 +744,7 @@ private:
     appendControlCode(). */
     class InputStreamControlCode : public InputStreamItem {
     public:
-        InputStreamItemType Type() const override {return CONTROL_CODE;}
+        InputStreamItemType Type() const override { return CONTROL_CODE; }
         TextControlCode code;
         double ascent;
         double descent;
@@ -750,31 +759,29 @@ private:
     complex. This copies them to be the right length and starting at zero.
     We also don't want to write five bits of identical code just with
     different variable names. */
-    static void _copyInputVector(std::vector<SVGLength> const &input_vector, unsigned input_offset, std::vector<SVGLength> *output_vector, size_t max_length);
+    static void _copyInputVector(const std::vector<SVGLength>& input_vector, unsigned input_offset,
+                                 std::vector<SVGLength>* output_vector, size_t max_length);
 
     /** The overall block-progression of the whole flow. */
-    inline Direction _blockProgression() const
-        {
-            if(!_input_stream.empty())
-                return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetBlockProgression();
-            return TOP_TO_BOTTOM;
-        }
+    inline Direction _blockProgression() const {
+        if (!_input_stream.empty())
+            return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetBlockProgression();
+        return TOP_TO_BOTTOM;
+    }
 
     /** The overall text-orientation of the whole flow. */
-    inline  SPCSSTextOrientation _blockTextOrientation() const
-        {
-            if(!_input_stream.empty())
-                return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetTextOrientation();
-            return SP_CSS_TEXT_ORIENTATION_MIXED;
-        }
+    inline SPCSSTextOrientation _blockTextOrientation() const {
+        if (!_input_stream.empty())
+            return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetTextOrientation();
+        return SP_CSS_TEXT_ORIENTATION_MIXED;
+    }
 
     /** The overall text-orientation of the whole flow. */
-    inline  SPCSSBaseline _blockBaseline() const
-        {
-            if(!_input_stream.empty())
-                return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetDominantBaseline();
-            return SP_CSS_BASELINE_AUTO;
-        }
+    inline SPCSSBaseline _blockBaseline() const {
+        if (!_input_stream.empty())
+            return static_cast<InputStreamTextSource*>(_input_stream.front())->styleGetDominantBaseline();
+        return SP_CSS_BASELINE_AUTO;
+    }
 
     /** so that LEFT_TO_RIGHT == RIGHT_TO_LEFT but != TOP_TO_BOTTOM */
     static bool _directions_are_orthogonal(Direction d1, Direction d2);
@@ -802,7 +809,7 @@ private:
     // ******************* output
 
     /** as passed to fitToPathAlign() */
-    Path const *_path_fitted = nullptr;
+    const Path* _path_fitted = nullptr;
 
 public:
     struct Character;
@@ -816,13 +823,14 @@ public:
         unsigned int glyph;
         unsigned in_character;
         bool hidden;
-        float x;         /// relative to the start of the chunk
-        float y;         /// relative to the current line's baseline
-        float rotation;  /// absolute, modulo any object transforms, which we don't know about
+        float x;                 /// relative to the start of the chunk
+        float y;                 /// relative to the current line's baseline
+        float rotation;          /// absolute, modulo any object transforms, which we don't know about
         Orientation orientation; /// Orientation of glyph in vertical text
-        float advance;   /// for positioning next glyph
-        float vertical_scale; /// to implement lengthAdjust="spacingAndGlyphs" that must scale glyphs only horizontally; instead we change font size and then undo that change vertically only
-        inline std::vector<gunichar> const characters(Layout const *l) const {
+        float advance;           /// for positioning next glyph
+        float vertical_scale; /// to implement lengthAdjust="spacingAndGlyphs" that must scale glyphs only horizontally;
+                              /// instead we change font size and then undo that change vertically only
+        inline const std::vector<gunichar> characters(const Layout* l) const {
             auto glyph_index = l->_characters[in_character].in_glyph;
             std::vector<gunichar> ret;
             for (auto i = in_character; i < l->_characters.size() && l->_characters[i].in_glyph == glyph_index; i++) {
@@ -830,26 +838,35 @@ public:
             }
             return ret;
         }
-        inline Span  const & span (Layout const *l) const {return                      l->_spans[l->_characters[in_character].in_span];}
-        inline Chunk const & chunk(Layout const *l) const {return           l->_chunks[l->_spans[l->_characters[in_character].in_span].in_chunk];}
-        inline Line  const & line (Layout const *l) const {return l->_lines[l->_chunks[l->_spans[l->_characters[in_character].in_span].in_chunk].in_line];}
+        inline const Span& span(const Layout* l) const { return l->_spans[l->_characters[in_character].in_span]; }
+        inline const Chunk& chunk(const Layout* l) const {
+            return l->_chunks[l->_spans[l->_characters[in_character].in_span].in_chunk];
+        }
+        inline const Line& line(const Layout* l) const {
+            return l->_lines[l->_chunks[l->_spans[l->_characters[in_character].in_span].in_chunk].in_line];
+        }
 
         // Get the total transformation for this glyph
-        Geom::Affine transform(Layout const &layout) const;
+        Geom::Affine transform(const Layout& layout) const;
     };
 
     // A unicode character
     struct Character {
         unsigned in_span;
-        float x;      /// relative to the start of the *span* (so we can do block-progression)
+        float x; /// relative to the start of the *span* (so we can do block-progression)
         PangoLogAttr char_attributes;
         gunichar the_char = '#';
-        int in_glyph;   /// will be -1 if this character has no visual representation
-        inline Span      const & span     (Layout const *l) const {return                                     l->_spans[in_span];}
-        inline Chunk     const & chunk    (Layout const *l) const {return                          l->_chunks[l->_spans[in_span].in_chunk];}
-        inline Line      const & line     (Layout const *l) const {return                l->_lines[l->_chunks[l->_spans[in_span].in_chunk].in_line];}
-        inline Paragraph const & paragraph(Layout const *l) const {return l->_paragraphs[l->_lines[l->_chunks[l->_spans[in_span].in_chunk].in_line].in_paragraph];}
-        // to get the advance width of a character, subtract the x values if it's in the middle of a span, or use span.x_end if it's at the end
+        int in_glyph; /// will be -1 if this character has no visual representation
+        inline const Span& span(const Layout* l) const { return l->_spans[in_span]; }
+        inline const Chunk& chunk(const Layout* l) const { return l->_chunks[l->_spans[in_span].in_chunk]; }
+        inline const Line& line(const Layout* l) const {
+            return l->_lines[l->_chunks[l->_spans[in_span].in_chunk].in_line];
+        }
+        inline const Paragraph& paragraph(const Layout* l) const {
+            return l->_paragraphs[l->_lines[l->_chunks[l->_spans[in_span].in_chunk].in_line].in_paragraph];
+        }
+        // to get the advance width of a character, subtract the x values if it's in the middle of a span, or use
+        // span.x_end if it's at the end
     };
 
     // A collection of characters that share the same style and position start (<text> or <tspan> x, y attributes).
@@ -857,20 +874,22 @@ public:
         unsigned in_chunk;
         std::shared_ptr<FontInstance> font;
         float font_size;
-        float x_start;   /// relative to the start of the chunk
-        float x_end;     /// relative to the start of the chunk
-        float y_offset;  /// relative to line baseline (without baseline shift)
-        inline float width() const {return std::abs(x_start - x_end);}
+        float x_start;  /// relative to the start of the chunk
+        float x_end;    /// relative to the start of the chunk
+        float y_offset; /// relative to line baseline (without baseline shift)
+        inline float width() const { return std::abs(x_start - x_end); }
         FontMetrics line_height;
-        double baseline_shift;  /// relative to the line's baseline (CSS)
+        double baseline_shift; /// relative to the line's baseline (CSS)
         SPCSSTextOrientation text_orientation;
-        Direction direction;     /// See CSS3 section 3.2. Either rtl or ltr
-        Direction block_progression;  /// See CSS3 section 3.2. The direction in which lines go.
+        Direction direction;         /// See CSS3 section 3.2. Either rtl or ltr
+        Direction block_progression; /// See CSS3 section 3.2. The direction in which lines go.
         unsigned in_input_stream_item;
         Glib::ustring::const_iterator input_stream_first_character;
-        inline Chunk     const & chunk    (Layout const *l) const {return                          l->_chunks[in_chunk];                       }
-        inline Line      const & line     (Layout const *l) const {return                l->_lines[l->_chunks[in_chunk].in_line];              }
-        inline Paragraph const & paragraph(Layout const *l) const {return l->_paragraphs[l->_lines[l->_chunks[in_chunk].in_line].in_paragraph];}
+        inline const Chunk& chunk(const Layout* l) const { return l->_chunks[in_chunk]; }
+        inline const Line& line(const Layout* l) const { return l->_lines[l->_chunks[in_chunk].in_line]; }
+        inline const Paragraph& paragraph(const Layout* l) const {
+            return l->_paragraphs[l->_lines[l->_chunks[in_chunk].in_line].in_paragraph];
+        }
     };
 
     // A part of a line that is not broken.
@@ -889,16 +908,16 @@ public:
 
     // A paragraph. SVG 2 does not contain native paragraphs.
     struct Paragraph {
-        Direction base_direction;    /// can be overridden by child Span objects
+        Direction base_direction; /// can be overridden by child Span objects
         Alignment alignment;
     };
 
     /**
      * Publically allow access to the Layout::show logic outside of the Layout engine.
      */
-    std::vector<Layout::Glyph> const &glyphs() const { return _glyphs; }
-    std::vector<Layout::Span> const &spans() const { return _spans; }
-    std::vector<InputStreamItem *> const &input_stream() const { return _input_stream; }
+    const std::vector<Layout::Glyph>& glyphs() const { return _glyphs; }
+    const std::vector<Layout::Span>& spans() const { return _spans; }
+    const std::vector<InputStreamItem*>& input_stream() const { return _input_stream; }
 
 private:
     std::vector<Paragraph> _paragraphs;
@@ -910,40 +929,34 @@ private:
     std::vector<Geom::LineSegment> _baselines;
     PangoLogAttr _end_pos_attributes;
 
-    inline unsigned _lineToSpan(unsigned line_index) const
-    {
-        return std::distance(_spans.begin(),
-            std::lower_bound(_spans.begin(), _spans.end(), line_index, [this] (auto &span, unsigned index) {
-                return _chunks[span.in_chunk].in_line < index;
-            })
-        );
+    inline unsigned _lineToSpan(unsigned line_index) const {
+        return std::distance(_spans.begin(), std::lower_bound(_spans.begin(), _spans.end(), line_index,
+                                                              [this](auto& span, unsigned index) {
+                                                                  return _chunks[span.in_chunk].in_line < index;
+                                                              }));
     }
 
-    inline unsigned _lineToCharacter(unsigned line_index) const
-    {
+    inline unsigned _lineToCharacter(unsigned line_index) const {
         return std::distance(_characters.begin(),
-            std::lower_bound(_characters.begin(), _characters.end(), line_index, [this] (auto &character, unsigned index) {
-                return _chunks[_spans[character.in_span].in_chunk].in_line < index;
-            })
-        );
+                             std::lower_bound(_characters.begin(), _characters.end(), line_index,
+                                              [this](auto& character, unsigned index) {
+                                                  return _chunks[_spans[character.in_span].in_chunk].in_line < index;
+                                              }));
     }
 
-    inline unsigned _spanToCharacter(unsigned span_index) const
-    {
-        return std::distance(_characters.begin(),
-            std::lower_bound(_characters.begin(), _characters.end(), span_index, [] (auto &character, unsigned index) {
-                return character.in_span < index;
-            })
-        );
+    inline unsigned _spanToCharacter(unsigned span_index) const {
+        return std::distance(_characters.begin(), std::lower_bound(_characters.begin(), _characters.end(), span_index,
+                                                                   [](auto& character, unsigned index) {
+                                                                       return character.in_span < index;
+                                                                   }));
     }
 
-    inline unsigned _sourceToCharacter(unsigned source_index) const
-    {
+    inline unsigned _sourceToCharacter(unsigned source_index) const {
         return std::distance(_characters.begin(),
-            std::lower_bound(_characters.begin(), _characters.end(), source_index, [this] (auto &character, unsigned index) {
-                return _spans[character.in_span].in_input_stream_item < index;
-            })
-        );
+                             std::lower_bound(_characters.begin(), _characters.end(), source_index,
+                                              [this](auto& character, unsigned index) {
+                                                  return _spans[character.in_span].in_input_stream_item < index;
+                                              }));
     }
 
     /** given an x and y coordinate and a line number, returns an iterator
@@ -957,7 +970,7 @@ private:
     double _getChunkWidth(unsigned chunk_index) const;
 
     void _calculateBaselines();
-    PangoLogAttr const &_get_attributes(iterator const &it) const;
+    const PangoLogAttr& _get_attributes(const iterator& it) const;
 };
 
 /** \brief Holds a position within the glyph output of Layout.
@@ -985,64 +998,62 @@ class Layout::iterator {
 public:
     friend class Layout;
     // this is just so you can create uninitialised iterators - don't actually try to use one
-    iterator() :
-        _parent_layout(nullptr),
-        _glyph_index(-1),
-        _char_index(0),
-        _cursor_moving_vertically(false),
-        _x_coordinate(0.0){}
+    iterator()
+        : _parent_layout(nullptr)
+        , _glyph_index(-1)
+        , _char_index(0)
+        , _cursor_moving_vertically(false)
+        , _x_coordinate(0.0) {}
     // no copy constructor required, the default does what we want
-    bool operator== (iterator const &other) const
-        {return _glyph_index == other._glyph_index && _char_index == other._char_index;}
-    bool operator!= (iterator const &other) const
-        {return _glyph_index != other._glyph_index || _char_index != other._char_index;}
+    bool operator == (const iterator& other) const {
+        return _glyph_index == other._glyph_index && _char_index == other._char_index;
+    }
+    bool operator != (const iterator& other) const {
+        return _glyph_index != other._glyph_index || _char_index != other._char_index;
+    }
 
     /* mustn't compare _glyph_index in these operators because for characters
     that don't have glyphs (line breaks, elided soft hyphens, etc), the glyph
     index is -1 which makes them not well-ordered. To be honest, iterating by
     glyphs is not very useful and should be avoided. */
-    bool operator< (iterator const &other) const
-        {return _char_index < other._char_index;}
-    bool operator<= (iterator const &other) const
-        {return _char_index <= other._char_index;}
-    bool operator> (iterator const &other) const
-        {return _char_index > other._char_index;}
-    bool operator>= (iterator const &other) const
-        {return _char_index >= other._char_index;}
+    bool operator < (const iterator& other) const { return _char_index < other._char_index; }
+    bool operator <= (const iterator& other) const { return _char_index <= other._char_index; }
+    bool operator > (const iterator& other) const { return _char_index > other._char_index; }
+    bool operator >= (const iterator& other) const { return _char_index >= other._char_index; }
 
     int glyphIndex() const { return _glyph_index; }
     bool hasGlyph() const { return _glyph_index >= 0; }
 
     /* **** visual-oriented methods **** */
 
-    //glyphs
+    // glyphs
     inline bool prevGlyph();
     inline bool nextGlyph();
 
-    //span
+    // span
     bool prevStartOfSpan();
     bool thisStartOfSpan();
     bool nextStartOfSpan();
 
-    //chunk
+    // chunk
     bool prevStartOfChunk();
     bool thisStartOfChunk();
     bool nextStartOfChunk();
 
-    //line
+    // line
     bool prevStartOfLine();
     bool thisStartOfLine();
     bool nextStartOfLine();
     bool thisEndOfLine();
 
-    //shape
+    // shape
     bool prevStartOfShape();
     bool thisStartOfShape();
     bool nextStartOfShape();
 
     /* **** text-oriented methods **** */
 
-    //characters
+    // characters
     inline bool nextCharacter();
     inline bool prevCharacter();
 
@@ -1060,57 +1071,65 @@ public:
      */
     bool charEraseStart();
 
-    //words
+    // words
     bool nextStartOfWord();
     bool prevStartOfWord();
     bool nextEndOfWord();
     bool prevEndOfWord();
 
-    //sentences
+    // sentences
     bool nextStartOfSentence();
     bool prevStartOfSentence();
     bool nextEndOfSentence();
     bool prevEndOfSentence();
 
-    //paragraphs
+    // paragraphs
     bool prevStartOfParagraph();
     bool thisStartOfParagraph();
     bool nextStartOfParagraph();
-    //no endOfPara methods because that's just the previous char
+    // no endOfPara methods because that's just the previous char
 
-    //sources
+    // sources
     bool prevStartOfSource();
     bool thisStartOfSource();
     bool nextStartOfSource();
 
-    //logical cursor movement
+    // logical cursor movement
     bool cursorUp(int n = 1);
     bool cursorDown(int n = 1);
     bool cursorLeft();
     bool cursorRight();
 
-    //logical cursor movement (by word or paragraph)
+    // logical cursor movement (by word or paragraph)
     bool cursorUpWithControl();
     bool cursorDownWithControl();
     bool cursorLeftWithControl();
     bool cursorRightWithControl();
 
 private:
-    Layout const *_parent_layout;
-    int _glyph_index;      /// index into Layout::glyphs, or -1
-    unsigned _char_index;       /// index into Layout::character
+    const Layout* _parent_layout;
+    int _glyph_index;     /// index into Layout::glyphs, or -1
+    unsigned _char_index; /// index into Layout::character
     bool _cursor_moving_vertically;
     /** for cursor up/down movement we must maintain the x position where
     we started so the cursor doesn't 'drift' left or right with the repeated
     quantization to character boundaries. */
     double _x_coordinate;
 
-    inline iterator(Layout const *p, unsigned c, int g)
-        : _parent_layout(p), _glyph_index(g), _char_index(c), _cursor_moving_vertically(false), _x_coordinate(0.0) {}
-    inline iterator(Layout const *p, unsigned c)
-        : _parent_layout(p), _glyph_index(p->_characters[c].in_glyph), _char_index(c), _cursor_moving_vertically(false), _x_coordinate(0.0) {}
+    inline iterator(const Layout* p, unsigned c, int g)
+        : _parent_layout(p)
+        , _glyph_index(g)
+        , _char_index(c)
+        , _cursor_moving_vertically(false)
+        , _x_coordinate(0.0) {}
+    inline iterator(const Layout* p, unsigned c)
+        : _parent_layout(p)
+        , _glyph_index(p->_characters[c].in_glyph)
+        , _char_index(c)
+        , _cursor_moving_vertically(false)
+        , _x_coordinate(0.0) {}
     // no dtor required
-    void beginCursorUpDown();  /// stores the current x coordinate so that the cursor won't drift. See #_x_coordinate
+    void beginCursorUpDown(); /// stores the current x coordinate so that the cursor won't drift. See #_x_coordinate
 
     /** moves forward or backwards one cursor position according to the
     directionality of the current paragraph, but ignoring block progression.
@@ -1126,24 +1145,25 @@ private:
 
 // ************************** inline methods
 
-inline Layout::iterator Layout::begin() const
-    {return iterator(this, 0, 0);}
+inline Layout::iterator Layout::begin() const {
+    return iterator(this, 0, 0);
+}
 
-inline Layout::iterator Layout::end() const
-    {return iterator(this, _characters.size(), _glyphs.size());}
+inline Layout::iterator Layout::end() const {
+    return iterator(this, _characters.size(), _glyphs.size());
+}
 
-inline Layout::iterator Layout::charIndexToIterator(int char_index) const
-{
+inline Layout::iterator Layout::charIndexToIterator(int char_index) const {
     if (char_index < 0) return begin();
     if (char_index >= (int)_characters.size()) return end();
     return iterator(this, char_index);
 }
 
-inline int Layout::iteratorToCharIndex(Layout::iterator const &it) const
-    {return it._char_index;}
+inline int Layout::iteratorToCharIndex(const Layout::iterator& it) const {
+    return it._char_index;
+}
 
-inline void Layout::validateIterator(Layout::iterator *it) const
-{
+inline void Layout::validateIterator(Layout::iterator* it) const {
     it->_parent_layout = this;
     if (it->_char_index >= _characters.size()) {
         it->_char_index = _characters.size();
@@ -1152,92 +1172,100 @@ inline void Layout::validateIterator(Layout::iterator *it) const
         it->_glyph_index = _characters[it->_char_index].in_glyph;
 }
 
-inline Layout::iterator Layout::getNearestCursorPositionTo(Geom::Point const &point) const
-    {return getNearestCursorPositionTo(point[0], point[1]);}
+inline Layout::iterator Layout::getNearestCursorPositionTo(const Geom::Point& point) const {
+    return getNearestCursorPositionTo(point[0], point[1]);
+}
 
-inline Layout::iterator Layout::getLetterAt(Geom::Point &point) const
-    {return getLetterAt(point[0], point[1]);}
+inline Layout::iterator Layout::getLetterAt(Geom::Point& point) const {
+    return getLetterAt(point[0], point[1]);
+}
 
-inline unsigned Layout::lineIndex(iterator const &it) const
-    {return it._char_index == _characters.size() ? _lines.size() - 1 : _characters[it._char_index].chunk(this).in_line;}
+inline unsigned Layout::lineIndex(const iterator& it) const {
+    return it._char_index == _characters.size() ? _lines.size() - 1 : _characters[it._char_index].chunk(this).in_line;
+}
 
-inline unsigned Layout::shapeIndex(iterator const &it) const
-    {return it._char_index == _characters.size() ? _input_wrap_shapes.size() - 1 : _characters[it._char_index].line(this).in_shape;}
+inline unsigned Layout::shapeIndex(const iterator& it) const {
+    return it._char_index == _characters.size() ? _input_wrap_shapes.size() - 1
+                                                : _characters[it._char_index].line(this).in_shape;
+}
 
-inline bool Layout::isWhitespace(iterator const &it) const
-    {return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_white;}
+inline bool Layout::isWhitespace(const iterator& it) const {
+    return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_white;
+}
 
-inline gunichar Layout::characterAt(iterator const &it) const
-{
+inline gunichar Layout::characterAt(const iterator& it) const {
     return _characters[it._char_index].the_char;
 }
 
-inline bool Layout::isCursorPosition(iterator const &it) const
-    {return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_cursor_position;}
+inline bool Layout::isCursorPosition(const iterator& it) const {
+    return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_cursor_position;
+}
 
-inline bool Layout::isStartOfWord(iterator const &it) const
-    {return it._char_index != _characters.size() && _characters[it._char_index].char_attributes.is_word_start;}
+inline bool Layout::isStartOfWord(const iterator& it) const {
+    return it._char_index != _characters.size() && _characters[it._char_index].char_attributes.is_word_start;
+}
 
-inline bool Layout::isEndOfWord(iterator const &it) const
-    {return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_word_end;}
+inline bool Layout::isEndOfWord(const iterator& it) const {
+    return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_word_end;
+}
 
-inline bool Layout::isStartOfSentence(iterator const &it) const
-    {return it._char_index != _characters.size() && _characters[it._char_index].char_attributes.is_sentence_start;}
+inline bool Layout::isStartOfSentence(const iterator& it) const {
+    return it._char_index != _characters.size() && _characters[it._char_index].char_attributes.is_sentence_start;
+}
 
-inline bool Layout::isEndOfSentence(iterator const &it) const
-    {return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_sentence_end;}
+inline bool Layout::isEndOfSentence(const iterator& it) const {
+    return it._char_index == _characters.size() || _characters[it._char_index].char_attributes.is_sentence_end;
+}
 
-inline unsigned Layout::paragraphIndex(iterator const &it) const
-    {return it._char_index == _characters.size() ? _paragraphs.size() - 1 : _characters[it._char_index].line(this).in_paragraph;}
+inline unsigned Layout::paragraphIndex(const iterator& it) const {
+    return it._char_index == _characters.size() ? _paragraphs.size() - 1
+                                                : _characters[it._char_index].line(this).in_paragraph;
+}
 
-inline Layout::Alignment Layout::paragraphAlignment(iterator const &it) const
-    {return (_paragraphs.size() == 0) ? NONE : _paragraphs[paragraphIndex(it)].alignment;}
+inline Layout::Alignment Layout::paragraphAlignment(const iterator& it) const {
+    return (_paragraphs.size() == 0) ? NONE : _paragraphs[paragraphIndex(it)].alignment;
+}
 
-inline bool Layout::iterator::nextGlyph()
-{
+inline bool Layout::iterator::nextGlyph() {
     _cursor_moving_vertically = false;
     if (_glyph_index >= (int)_parent_layout->_glyphs.size() - 1) {
         if (_glyph_index == (int)_parent_layout->_glyphs.size()) return false;
         _char_index = _parent_layout->_characters.size();
         _glyph_index = _parent_layout->_glyphs.size();
-    }
-    else _char_index = _parent_layout->_glyphs[++_glyph_index].in_character;
+    } else
+        _char_index = _parent_layout->_glyphs[++_glyph_index].in_character;
     return true;
 }
 
-inline bool Layout::iterator::prevGlyph()
-{
+inline bool Layout::iterator::prevGlyph() {
     _cursor_moving_vertically = false;
     if (_glyph_index == 0) return false;
     _char_index = _parent_layout->_glyphs[--_glyph_index].in_character;
     return true;
 }
 
-inline bool Layout::iterator::nextCharacter()
-{
+inline bool Layout::iterator::nextCharacter() {
     _cursor_moving_vertically = false;
     if (_char_index + 1 >= _parent_layout->_characters.size()) {
         if (_char_index == _parent_layout->_characters.size()) return false;
         _char_index = _parent_layout->_characters.size();
         _glyph_index = _parent_layout->_glyphs.size();
-    }
-    else _glyph_index = _parent_layout->_characters[++_char_index].in_glyph;
+    } else
+        _glyph_index = _parent_layout->_characters[++_char_index].in_glyph;
     return true;
 }
 
-inline bool Layout::iterator::prevCharacter()
-{
+inline bool Layout::iterator::prevCharacter() {
     _cursor_moving_vertically = false;
     if (_char_index == 0) return false;
     _glyph_index = _parent_layout->_characters[--_char_index].in_glyph;
     return true;
 }
 
-}//namespace Text
-}//namespace Inkscape
+} // namespace Text
+} // namespace Inkscape
 
-std::ostream &operator<<(std::ostream &out, const Inkscape::Text::Layout::FontMetrics &f);
-std::ostream &operator<<(std::ostream &out, const Inkscape::Text::Layout::FontMetrics *f);
-
+std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics& f);
+std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics* f);
 
 #endif

@@ -15,16 +15,15 @@
  */
 
 #include <cstddef>
-#include <vector>
 #include <memory>
-
+#include <vector>
 #include <sigc++/sigc++.h>
 #include <2geom/rect.h>
 
 #include "display/control/canvas-item-ptr.h"
 #include "preferences.h"
 
-class  SPDesktop;
+class SPDesktop;
 
 namespace Inkscape {
 
@@ -34,36 +33,30 @@ class CanvasItemRect;
 
 class Selection;
 
-class SelCue
-{
+class SelCue {
 public:
-    SelCue(SPDesktop *desktop);
+    SelCue(SPDesktop* desktop);
     ~SelCue();
 
-    enum Type {
-        NONE,
-        MARK,
-        BBOX
-    };
+    enum Type { NONE, MARK, BBOX };
 
     void setBboxesVisible(bool visible);
 
 private:
-    class BoundingBoxPrefsObserver: public Preferences::Observer
-    {
+    class BoundingBoxPrefsObserver : public Preferences::Observer {
     public:
-        BoundingBoxPrefsObserver(SelCue &sel_cue);
+        BoundingBoxPrefsObserver(SelCue& sel_cue);
 
-        void notify(Preferences::Entry const &val) override;
+        void notify(const Preferences::Entry& val) override;
 
     private:
-        SelCue &_sel_cue;
+        SelCue& _sel_cue;
     };
 
     friend class Inkscape::SelCue::BoundingBoxPrefsObserver;
 
     void _updateItemBboxes();
-    void _updateItemBboxes(Inkscape::Preferences *prefs);
+    void _updateItemBboxes(Inkscape::Preferences* prefs);
     void _updateItemBboxes(int mode, int prefs_bbox);
     void _newItemBboxes();
     void _newItemLines();
@@ -71,8 +64,8 @@ private:
     void _boundingBoxPrefsChanged(int prefs_bbox);
 
     bool _bboxes_visible = true;
-    SPDesktop *_desktop;
-    Selection *_selection;
+    SPDesktop* _desktop;
+    Selection* _selection;
     sigc::connection _sel_changed_connection;
     sigc::connection _sel_modified_connection;
 
@@ -92,6 +85,6 @@ private:
     BoundingBoxPrefsObserver _bounding_box_prefs_observer;
 };
 
-}
+} // namespace Inkscape
 
 #endif

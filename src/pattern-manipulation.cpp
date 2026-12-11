@@ -1,33 +1,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <glibmm/fileutils.h>
-#include <glibmm/i18n.h>
 #include "pattern-manipulation.h"
 
-#include "desktop-style.h"
+#include <glibmm/fileutils.h>
+#include <glibmm/i18n.h>
+
 #include "colors/color.h"
+#include "desktop-style.h"
 #include "document.h"
 #include "fill-or-stroke.h"
 #include "helper/stock-items.h"
 #include "object/sp-hatch.h"
 #include "object/sp-pattern.h"
-#include "xml/repr.h"
 #include "style.h"
+#include "xml/repr.h"
 
-std::vector<SPDocument *> sp_get_stock_patterns() {
-    auto patterns = StockPaintDocuments::get().get_paint_documents([](SPDocument* doc){
-        return !sp_get_pattern_list(doc).empty();
-    });
+std::vector<SPDocument*> sp_get_stock_patterns() {
+    auto patterns = StockPaintDocuments::get().get_paint_documents(
+        [](SPDocument* doc) { return !sp_get_pattern_list(doc).empty(); });
     if (patterns.empty()) {
         g_warning("No stock patterns!");
     }
     return patterns;
 }
 
-std::vector<SPDocument *> sp_get_stock_hatches() {
-    auto hatches = StockPaintDocuments::get().get_paint_documents([](SPDocument* doc){
-        return !sp_get_hatch_list(doc).empty();
-    });
+std::vector<SPDocument*> sp_get_stock_hatches() {
+    auto hatches =
+        StockPaintDocuments::get().get_paint_documents([](SPDocument* doc) { return !sp_get_hatch_list(doc).empty(); });
     if (hatches.empty()) {
         g_warning("No stock hatches!");
     }
@@ -64,8 +63,7 @@ std::vector<SPPaintServer*> sp_get_hatch_list(SPDocument* source) {
     return list;
 }
 
-void sp_pattern_set_color(SPPattern* pattern, Inkscape::Colors::Color const &c)
-{
+void sp_pattern_set_color(SPPattern* pattern, const Inkscape::Colors::Color& c) {
     if (!pattern) return;
 
     SPCSSAttr* css = sp_repr_css_attr_new();
@@ -92,7 +90,7 @@ void sp_pattern_set_offset(SPPattern* pattern, const Geom::Point& offset) {
 void sp_pattern_set_uniform_scale(SPPattern* pattern, bool uniform) {
     if (!pattern) return;
 
-    //TODO: make smarter to keep existing value when possible
+    // TODO: make smarter to keep existing value when possible
     pattern->setAttribute("preserveAspectRatio", uniform ? "xMidYMid" : "none");
 }
 
@@ -108,12 +106,10 @@ void sp_pattern_set_gap(SPPattern* link_pattern, Geom::Scale gap_percent) {
         if (percent == 0.0 || size <= 0.0) {
             // no gap
             link_pattern->removeAttribute(attr);
-        }
-        else if (percent > 0.0) {
+        } else if (percent > 0.0) {
             // positive gap
             link_pattern->setAttributeDouble(attr, size + size * percent / 100.0);
-        }
-        else if (percent < 0.0 && percent > -100.0) {
+        } else if (percent < 0.0 && percent > -100.0) {
             // negative gap - overlap
             percent = -percent;
             link_pattern->setAttributeDouble(attr, size - size * percent / 100.0);
@@ -138,18 +134,15 @@ Geom::Scale sp_pattern_get_gap(SPPattern* link_pattern) {
         if (root_size > 0.0 && link_size > 0.0) {
             if (link_size > root_size) {
                 return (link_size - root_size) / root_size;
-            }
-            else if (link_size < root_size) {
+            } else if (link_size < root_size) {
                 return -link_size / root_size;
             }
         }
         return 0.0;
     };
 
-    return Geom::Scale(
-        get_gap(root->width(),  link_pattern->width())  * 100.0,
-        get_gap(root->height(), link_pattern->height()) * 100.0
-    );
+    return Geom::Scale(get_gap(root->width(), link_pattern->width()) * 100.0,
+                       get_gap(root->height(), link_pattern->height()) * 100.0);
 }
 
 std::string sp_get_pattern_label(SPPaintServer* pattern) {
@@ -182,8 +175,7 @@ SPPattern* sp_item_set_pattern_style(SPItem* item, SPPattern* root_pattern, SPCS
 
     if (kind == FILL) {
         sp_desktop_apply_css_recursive(item, css, true);
-    }
-    else {
+    } else {
         sp_repr_css_change_recursive(item->getRepr(), css, "style");
     }
 
@@ -193,9 +185,9 @@ SPPattern* sp_item_set_pattern_style(SPItem* item, SPPattern* root_pattern, SPCS
 }
 
 // set a pattern as item's fill or stroke; modify the pattern's attributes
-SPPattern* sp_item_apply_pattern(SPItem* item, SPPattern* pattern, FillOrStroke kind, std::optional<Color> color, const Glib::ustring& label,
-    const Geom::Affine& transform, const Geom::Point& offset, bool uniform_scale, const Geom::Scale& gap) {
-
+SPPattern* sp_item_apply_pattern(SPItem* item, SPPattern* pattern, FillOrStroke kind, std::optional<Color> color,
+                                 const Glib::ustring& label, const Geom::Affine& transform, const Geom::Point& offset,
+                                 bool uniform_scale, const Geom::Scale& gap) {
     if (!pattern || !item) return nullptr;
 
     auto link_pattern = pattern;
@@ -248,7 +240,7 @@ void sp_hatch_set_offset(SPHatch* hatch, const Geom::Point& offset) {
     hatch->setAttributeDouble("y", offset.y());
 }
 
-void sp_hatch_set_color(SPHatch* hatch, Color const &c) {
+void sp_hatch_set_color(SPHatch* hatch, const Color& c) {
     if (!hatch) return;
 
     SPCSSAttr* css = sp_repr_css_attr_new();
@@ -282,8 +274,7 @@ SPHatch* sp_item_set_hatch_style(SPItem* item, SPHatch* root_hatch, SPCSSAttr* c
 
     if (kind == FILL) {
         sp_desktop_apply_css_recursive(item, css, true);
-    }
-    else {
+    } else {
         sp_repr_css_change_recursive(item->getRepr(), css, "style");
     }
 
@@ -292,9 +283,9 @@ SPHatch* sp_item_set_hatch_style(SPItem* item, SPHatch* root_hatch, SPCSSAttr* c
     return item->adjust_hatch(Geom::identity(), false, kind == FILL ? TRANSFORM_FILL : TRANSFORM_STROKE);
 }
 
-SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind, std::optional<Color> color, const Glib::ustring& label,
-    const Geom::Affine& transform, const Geom::Point& offset, double pitch, double rotation, double thickness) {
-
+SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind, std::optional<Color> color,
+                             const Glib::ustring& label, const Geom::Affine& transform, const Geom::Point& offset,
+                             double pitch, double rotation, double thickness) {
     if (!hatch || !item) return nullptr;
 
     auto link_hatch = hatch;
@@ -311,9 +302,9 @@ SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind, st
         sp_hatch_set_rotation(link_hatch, rotation);
         sp_hatch_set_transform(link_hatch, transform);
         sp_hatch_set_offset(link_hatch, offset);
-        //todo: other attributes
-        // hatch->setAttributeDouble("x", 0);
-        // link_hatch->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+        // todo: other attributes
+        //  hatch->setAttributeDouble("x", 0);
+        //  link_hatch->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 
     auto url = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id"));

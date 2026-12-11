@@ -31,7 +31,6 @@ namespace Linea::UI {
 namespace {
 
 Glib::ustring get_axis_tooltip(const std::string& tag) {
-
     static std::map<std::string, Glib::ustring> map = {
 
         // ----- Axes defined in font by font designer (upper case ASCII) -----
@@ -126,12 +125,13 @@ Glib::ustring get_axis_tooltip(const std::string& tag) {
         // Sharpness
         {"SHRP", _("Controls sharpness characteristics")},
 
-
         // ----- Axes defined in OpenType specification (lower case ASCII) -----
 
         // TRANSLATORS: “Optical Size”
-        // Optical sizes in a variable font are different versions of a typeface optimized for use at singular specific sizes,
-        // such as 14 pt or 144 pt. Small (or body) optical sizes tend to have less stroke contrast, more open and wider spacing,
+        // Optical sizes in a variable font are different versions of a typeface optimized for use at singular specific
+        // sizes,
+        // such as 14 pt or 144 pt. Small (or body) optical sizes tend to have less stroke contrast, more open and wider
+        // spacing,
         // and a taller x-height than those of their large (or display) counterparts.
         {"opsz", _("Optimize the typeface for use at specific size")},
         // TRANSLATORS: Slant controls the font file’s slant parameter for oblique styles.
@@ -142,7 +142,6 @@ Glib::ustring get_axis_tooltip(const std::string& tag) {
         {"wght", _("Controls the font file’s weight parameter")},
         // TRANSLATORS: Width controls the font file’s width parameter.
         {"wdth", _("Controls the font file’s width parameter")},
-
 
         // ----- Experimental values, see https://variationsguide.typenetwork.com -----
         // Note: These are NOT part of the OpenType specification despite being lower case ASCII.
@@ -165,8 +164,7 @@ Glib::ustring get_axis_tooltip(const std::string& tag) {
     auto it = map.find(tag);
     if (it != end(map)) {
         return it->second;
-    }
-    else {
+    } else {
         return Glib::ustring(tag);
     }
 }
@@ -187,8 +185,7 @@ void apply_description_axes(std::vector<OTVarAxis>& axes, PangoFontDescription* 
     if (!descr) return;
 
     auto set_axis = [&axes](const char* tag, double value) {
-        auto it = std::find_if(axes.begin(), axes.end(),
-                               [tag](const auto& axis) { return axis.tag == tag; });
+        auto it = std::find_if(axes.begin(), axes.end(), [tag](const auto& axis) { return axis.tag == tag; });
         if (it != axes.end()) {
             it->set_val = std::clamp(value, it->minimum, it->maximum);
         }
@@ -254,9 +251,8 @@ void FontVariations::update_axes(const std::vector<OTVarAxis>& axes) {
         bool identical = std::equal(begin(axes), end(axes), begin(_ot_axes));
         if (identical) return;
 
-        bool same_def = std::equal(begin(axes), end(axes), begin(_ot_axes), [](const auto& a, const auto& b) {
-            return a.same_definition(b);
-        });
+        bool same_def = std::equal(begin(axes), end(axes), begin(_ot_axes),
+                                   [](const auto& a, const auto& b) { return a.same_definition(b); });
         if (!same_def) rebuild = true;
     }
 

@@ -13,44 +13,42 @@
  */
 
 #include "transform-panel.h"
-#include "ui_transform-panel.h"
 
 #include <QCheckBox>
+#include <QPushButton>
 #include <QStackedWidget>
 #include <QToolButton>
-#include <QPushButton>
 #include <algorithm>
-
 #include <2geom/affine.h>
 
 #include "desktop.h"
 #include "document-undo.h"
-#include "preferences.h"
-#include "selection.h"
 #include "linked-number-pair.h"
 #include "number-edit.h"
+#include "preferences.h"
+#include "selection.h"
 #include "tab-strip.h"
-#include "util/transform-objects.h"
+#include "ui_transform-panel.h"
 #include "util-string/context-string.h"
+#include "util/transform-objects.h"
 
 using Inkscape::DocumentUndo;
 using Inkscape::Preferences;
 
 namespace Linea::UI {
 
-static constexpr const char* kPrefPage        = "/panels/transform/current-page";
+static constexpr const char* kPrefPage = "/panels/transform/current-page";
 static constexpr const char* kPrefReplaceMatrix = "/panels/transform/replace-matrix";
-static constexpr const char* kPrefLinkedScale   = "/panels/transform/linked-scale";
+static constexpr const char* kPrefLinkedScale = "/panels/transform/linked-scale";
 
 TransformPanel::TransformPanel(QWidget* parent)
     : QWidget(parent)
-    , _ui(std::make_unique<Ui::TransformPanel>())
-{
+    , _ui(std::make_unique<Ui::TransformPanel>()) {
     _ui->setupUi(this);
 
     // restore persisted state before setting up UI that reads it
     _ui->scalePair->setLinked(Preferences::get()->getBool(kPrefLinkedScale, false));
-    _curPage     = Preferences::get()->getInt(kPrefPage, PageTransforms);
+    _curPage = Preferences::get()->getInt(kPrefPage, PageTransforms);
     _ui->currentMatrix->setChecked(Preferences::get()->getBool(kPrefReplaceMatrix, false));
 
     setupTabStrip();
@@ -69,7 +67,7 @@ void TransformPanel::setupTabStrip() {
     tabs->setShowCloseButton(false);
 
     _tabTransform = tabs->addTab(tr("Transform"), "dialog-transform");
-    _tabMatrix    = tabs->addTab(tr("Matrix"),    "matrix");
+    _tabMatrix = tabs->addTab(tr("Matrix"), "matrix");
 
     connect(tabs, &TabStrip::tabSelectRequested, this, [this](QWidget* tab) {
         _ui->tabStrip->selectTab(*tab);
@@ -81,16 +79,15 @@ void TransformPanel::setupTabStrip() {
 
 void TransformPanel::setupConnections() {
     // Apply / Duplicate buttons
-    connect(_ui->applyBtn,     &QPushButton::clicked, this, [this]{ onApply(false); });
-    connect(_ui->duplicateBtn, &QPushButton::clicked, this, [this]{ onApply(true);  });
+    connect(_ui->applyBtn, &QPushButton::clicked, this, [this] { onApply(false); });
+    connect(_ui->duplicateBtn, &QPushButton::clicked, this, [this] { onApply(true); });
 
     // Reset button
-    connect(_ui->resetBtn, &QToolButton::clicked, this, [this]{ resetToDefaults(); });
+    connect(_ui->resetBtn, &QToolButton::clicked, this, [this] { resetToDefaults(); });
 
     // Scale link; the widget handles mirroring via copyLinked
-    connect(_ui->scalePair, &LinkedNumberPair::linkToggled, this, [this](bool linked) {
-        Preferences::get()->setBool(kPrefLinkedScale, linked);
-    });
+    connect(_ui->scalePair, &LinkedNumberPair::linkToggled, this,
+            [this](bool linked) { Preferences::get()->setBool(kPrefLinkedScale, linked); });
 
     // current-matrix checkbox
     connect(_ui->currentMatrix, &QCheckBox::toggled, this, [this](bool checked) {
@@ -194,9 +191,9 @@ void TransformPanel::onApply(bool duplicate) {
         transform_apply_matrix(selection, matrix, replace);
 
         DocumentUndo::done(_desktop->getDocument(),
-            duplicate ? RC_("Undo", "Duplicate selection and edit transformation matrix")
-                      : RC_("Undo", "Edit transformation matrix"),
-            "dialog-transform");
+                           duplicate ? RC_("Undo", "Duplicate selection and edit transformation matrix")
+                                     : RC_("Undo", "Edit transformation matrix"),
+                           "dialog-transform");
         return;
     }
 
@@ -224,7 +221,7 @@ void TransformPanel::onApply(bool duplicate) {
     const double sy = _ui->scalePair->second()->value();
     if (sx != 100 || sy != 100) {
         const bool transformStroke = Preferences::get()->getBool("/options/transform/stroke", true);
-        const bool preserve        = Preferences::get()->getBool("/options/preservetransform/value", false);
+        const bool preserve = Preferences::get()->getBool("/options/preservetransform/value", false);
         transform_scale(selection, sx, sy, true, applySeparately, transformStroke, preserve);
         changed = true;
     }
@@ -238,9 +235,9 @@ void TransformPanel::onApply(bool duplicate) {
 
     if (changed) {
         DocumentUndo::done(_desktop->getDocument(),
-            duplicate ? RC_("Undo", "Duplicate and transform selection")
-                      : RC_("Undo", "Transform selection"),
-            "dialog-transform");
+                           duplicate ? RC_("Undo", "Duplicate and transform selection")
+                                     : RC_("Undo", "Transform selection"),
+                           "dialog-transform");
     }
 }
 

@@ -14,10 +14,10 @@
 #ifndef LINEA_UI_GRADIENT_WITH_STOPS_H
 #define LINEA_UI_GRADIENT_WITH_STOPS_H
 
-#include <QWidget>
 #include <QCursor>
-#include <vector>
+#include <QWidget>
 #include <memory>
+#include <vector>
 #include <sigc++/scoped_connection.h>
 
 #include "colors/color.h"

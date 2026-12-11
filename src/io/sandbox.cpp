@@ -7,15 +7,14 @@
 
 #include "sandbox.h"
 
+#include <optional>
 #include <giomm/file.h>
 #include <glibmm/convert.h>
 #include <glibmm/miscutils.h>
-#include <optional>
 
 namespace Inkscape::IO::Sandbox {
 
-bool filesystem_is_sandboxed()
-{
+bool filesystem_is_sandboxed() {
     // Simplification: Whenever xdg portal is active, we assume that the full filesystem is hidden behind the portal.
     // In reality, it may be more complex, e.g., we could have access to the home directory but not to external media.
 
@@ -24,9 +23,8 @@ bool filesystem_is_sandboxed()
     // FUTURE: Add MacOS App Sandbox?
 }
 
-Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<Gio::File const>> path,
-                                          Glib::ustring placeholder_if_empty)
-{
+Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<const Gio::File>> path,
+                                          Glib::ustring placeholder_if_empty) {
     // Note: If File points to a URL, get_path() may be empty even if get_parse_name() is not.
     // Therefore, to test for emptiness we use get_parse_name().
     if (!path.has_value() || path.value()->get_parse_name().empty()) {

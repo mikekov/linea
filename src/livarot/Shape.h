@@ -27,15 +27,10 @@ class SweepTree;
 class SweepTreeList;
 class SweepEventQueue;
 
-enum {
-  tweak_mode_grow,
-  tweak_mode_push,
-  tweak_mode_repel,
-  tweak_mode_roughen
-};
+enum { tweak_mode_grow, tweak_mode_push, tweak_mode_repel, tweak_mode_roughen };
 
 /*
- * the Shape class (was the Digraph class, as the header says) stores digraphs (no kidding!) of which 
+ * the Shape class (was the Digraph class, as the header says) stores digraphs (no kidding!) of which
  * a very interesting kind are polygons.
  * the main use of this class is the ConvertToShape() (or Booleen(), quite the same) function, which
  * removes all problems a polygon can present: duplicate points or edges, self-intersection. you end up with a
@@ -43,12 +38,10 @@ enum {
  */
 
 // possible values for the "type" field in the Shape class:
-enum
-{
-  shape_graph = 0,                // it's just a graph; a bunch of edges, maybe intersections
-  shape_polygon = 1               // a polygon: intersection-free, edges oriented so that the inside is on their left
+enum {
+    shape_graph = 0,  // it's just a graph; a bunch of edges, maybe intersections
+    shape_polygon = 1 // a polygon: intersection-free, edges oriented so that the inside is on their left
 };
-
 
 /**
  * A class to store/manipulate directed graphs.
@@ -61,15 +54,14 @@ enum
  *
  * Once that's done, you can do all interesting operations such as Tweaking, Offsetting and Boolean Operations.
  */
-class Shape
-{
+class Shape {
 public:
     /**
      * A structure to store back data for an edge.
      */
-    struct back_data
-    {
-        int pathID;  /*!< This is a unique number unique to a Path object given by the user to the Path::Fill function. */
+    struct back_data {
+        int pathID;  /*!< This is a unique number unique to a Path object given by the user to the Path::Fill function.
+                      */
         int pieceID; /*!< The path command to which this edge belongs to in the original Path object. */
         double tSt;  /*!< Time value in that path command for this edge's start point. */
         double tEn;  /*!< Time value in that path command for this edge's end point. */
@@ -78,38 +70,35 @@ public:
     /**
      * Enum describing all the events that can happen to a sweepline.
      */
-    enum sTreeChangeType
-    {
-        EDGE_INSERTED = 0,  /*!< A new edge got added. */
-        EDGE_REMOVED = 1,   /*!< An edge got removed. */
-        INTERSECTION = 2    /*!< An intersection got detected. */
+    enum sTreeChangeType {
+        EDGE_INSERTED = 0, /*!< A new edge got added. */
+        EDGE_REMOVED = 1,  /*!< An edge got removed. */
+        INTERSECTION = 2   /*!< An intersection got detected. */
     };
-  
+
     /**
      * A structure that represents a change that took place in the sweepline.
      */
-    struct sTreeChange
-    {
-        sTreeChangeType type;       // type of modification to the sweepline:
-        int ptNo;                   // point at which the modification takes place
+    struct sTreeChange {
+        sTreeChangeType type; // type of modification to the sweepline:
+        int ptNo;             // point at which the modification takes place
 
-        Shape *src;                 // left edge (or unique edge if not an intersection) involved in the event
+        Shape* src; // left edge (or unique edge if not an intersection) involved in the event
         int bord;
-        Shape *osrc;                // right edge (if intersection)
+        Shape* osrc; // right edge (if intersection)
         int obord;
-        Shape *lSrc;                // edge directly on the left in the sweepline at the moment of the event
+        Shape* lSrc; // edge directly on the left in the sweepline at the moment of the event
         int lBrd;
-        Shape *rSrc;                // edge directly on the right
+        Shape* rSrc; // edge directly on the right
         int rBrd;
     };
-    
-    struct incidenceData
-    {
-        int nextInc;                // next incidence in the linked list
-        int pt;                        // point incident to the edge (there is one list per edge)
-        double theta;                // coordinate of the incidence on the edge
+
+    struct incidenceData {
+        int nextInc;  // next incidence in the linked list
+        int pt;       // point incident to the edge (there is one list per edge)
+        double theta; // coordinate of the incidence on the edge
     };
-    
+
     Shape();
     ~Shape();
 
@@ -118,7 +107,7 @@ public:
     void Affiche();
 
     // insertion/deletion/movement of elements in the graph
-    void Copy(Shape *a);
+    void Copy(Shape* a);
     // -reset the graph, and ensure there's room for n points and m edges
 
     /**
@@ -132,35 +121,34 @@ public:
      */
     void Reset(int n = 0, int m = 0);
     //  -points:
-    int AddPoint(const Geom::Point x);        // as the function name says
+    int AddPoint(const Geom::Point x); // as the function name says
     // returns the index at which the point has been added in the array
-    void SubPoint(int p);        // removes the point at index p
+    void SubPoint(int p); // removes the point at index p
     // nota: this function relocates the last point to the index p
     // so don't trust point indices if you use SubPoint
     void SwapPoints(int a, int b);        // swaps 2 points at indices a and b
-    void SwapPoints(int a, int b, int c);        // swaps 3 points: c <- a <- b <- c
-
+    void SwapPoints(int a, int b, int c); // swaps 3 points: c <- a <- b <- c
 
     /**
      * Sort the points (all points) only if needed. (checked by flag)
      *
      * See the index version of SortPoints since this is exactly the same.
      */
-    void SortPoints();        // sorts the points if needed (checks the need_points_sorting flag)
+    void SortPoints(); // sorts the points if needed (checks the need_points_sorting flag)
 
     //  -edges:
-    // add an edge between points of indices st and en    
+    // add an edge between points of indices st and en
     int AddEdge(int st, int en);
     // return the edge index in the array
-    
-    // add an edge between points of indices st and en    
+
+    // add an edge between points of indices st and en
     int AddEdge(int st, int en, int leF, int riF);
     // return the edge index in the array
-    
+
     // version for the voronoi (with faces IDs)
-    void SubEdge(int e);                // removes the edge at index e (same remarks as for SubPoint)
+    void SubEdge(int e);                 // removes the edge at index e (same remarks as for SubPoint)
     void SwapEdges(int a, int b);        // swaps 2 edges
-    void SwapEdges(int a, int b, int c);        // swaps 3 edges
+    void SwapEdges(int a, int b, int c); // swaps 3 edges
 
     /**
      * Sort all edges (clockwise) around each point.
@@ -173,26 +161,23 @@ public:
      * This sorting is done using edge vectors however note that if an edge ends at a point instead of starting
      * from there, we invert the edge to make the edge vector look like it started from there.
      */
-    void SortEdges();        // sort the edges if needed (checks the need_edges_sorting falg)
+    void SortEdges(); // sort the edges if needed (checks the need_edges_sorting falg)
 
     // primitives for topological manipulations
-  
-    // endpoint of edge at index b that is different from the point p      
-    inline int Other(int p, int b) const
-    {
+
+    // endpoint of edge at index b that is different from the point p
+    inline int Other(int p, int b) const {
         if (getEdge(b).st == p) {
             return getEdge(b).en;
         }
         return getEdge(b).st;
     }
 
-    // next edge (after edge b) in the double-linked list at point p  
-    inline int NextAt(int p, int b) const
-    {
+    // next edge (after edge b) in the double-linked list at point p
+    inline int NextAt(int p, int b) const {
         if (p == getEdge(b).st) {
             return getEdge(b).nextS;
-        }
-        else if (p == getEdge(b).en) {
+        } else if (p == getEdge(b).en) {
             return getEdge(b).nextE;
         }
 
@@ -200,21 +185,18 @@ public:
     }
 
     // previous edge
-    inline int PrevAt(int p, int b) const
-    {
+    inline int PrevAt(int p, int b) const {
         if (p == getEdge(b).st) {
             return getEdge(b).prevS;
-        }
-        else if (p == getEdge(b).en) {
+        } else if (p == getEdge(b).en) {
             return getEdge(b).prevE;
         }
 
         return -1;
     }
 
-    // same as NextAt, but the list is considered circular  
-    inline int CycleNextAt(int p, int b) const
-    {
+    // same as NextAt, but the list is considered circular
+    inline int CycleNextAt(int p, int b) const {
         if (p == getEdge(b).st) {
             if (getEdge(b).nextS < 0) {
                 return getPoint(p).incidentEdge[FIRST];
@@ -231,9 +213,8 @@ public:
         return -1;
     }
 
-    // same as PrevAt, but the list is considered circular  
-    inline int CyclePrevAt(int p, int b) const
-    {
+    // same as PrevAt, but the list is considered circular
+    inline int CyclePrevAt(int p, int b) const {
         if (p == getEdge(b).st) {
             if (getEdge(b).prevS < 0) {
                 return getPoint(p).incidentEdge[LAST];
@@ -248,20 +229,20 @@ public:
 
         return -1;
     }
-    
-    void ConnectStart(int p, int b);        // set the point p as the start of edge b
-    void ConnectEnd(int p, int b);        // set the point p as the end of edge b
-    void DisconnectStart(int b);        // disconnect edge b from its start point
-    void DisconnectEnd(int b);        // disconnect edge b from its end point
 
-    // reverses edge b (start <-> end)    
+    void ConnectStart(int p, int b); // set the point p as the start of edge b
+    void ConnectEnd(int p, int b);   // set the point p as the end of edge b
+    void DisconnectStart(int b);     // disconnect edge b from its start point
+    void DisconnectEnd(int b);       // disconnect edge b from its end point
+
+    // reverses edge b (start <-> end)
     void Inverse(int b);
     // calc bounding box and sets leftX,rightX,topY and bottomY to their values
     void CalcBBox(bool strict_degree = false);
-    
+
     // debug function: plots the graph (mac only)
-    void Plot(double ix, double iy, double ir, double mx, double my, bool doPoint,
-              bool edgesNo, bool pointNo, bool doDir, char *fileName);
+    void Plot(double ix, double iy, double ir, double mx, double my, bool doPoint, bool edgesNo, bool pointNo,
+              bool doDir, char* fileName);
 
     // transforms a polygon in a "forme" structure, ie a set of contours, which can be holes (see ShapeUtils.h)
     // return NULL in case it's not possible
@@ -276,9 +257,9 @@ public:
      *
      * @param[out] dest Pointer to the path where the extracted contours will be stored.
      */
-    void ConvertToForme(Path *dest);
-    
-    // version to use when conversion was done with ConvertWithBackData(): will attempt to merge segment belonging to 
+    void ConvertToForme(Path* dest);
+
+    // version to use when conversion was done with ConvertWithBackData(): will attempt to merge segment belonging to
     // the same curve
     // nota: apparently the function doesn't like very small segments of arc
 
@@ -291,14 +272,15 @@ public:
      * @param nbP Number of paths that were originally fed to the directed graph with Path::Fill.
      * @param orig An array of pointers to Path, one Path object for each path id in the graph.
      */
-    void ConvertToForme(Path *dest, int nbP, Path *const *orig, bool never_split = false);
+    void ConvertToForme(Path* dest, int nbP, Path* const* orig, bool never_split = false);
     // version trying to recover the nesting of subpaths (ie: holes)
-    void ConvertToFormeNested(Path *dest, int nbP, Path *const *orig, int &nbNest, int *&nesting, int *&contStart, bool never_split = false);
-  
+    void ConvertToFormeNested(Path* dest, int nbP, Path* const* orig, int& nbNest, int*& nesting, int*& contStart,
+                              bool never_split = false);
+
     // sweeping a digraph to produce a intersection-free polygon
     // return 0 if everything is ok and a return code otherwise (see LivarotDefs.h)
     // the input is the Shape "a"
-    // directed=true <=> non-zero fill rule    
+    // directed=true <=> non-zero fill rule
 
     /**
      * Using a given fill rule, find all intersections in the shape given, create a new
@@ -316,16 +298,17 @@ public:
      * 5. Compute winding numbers and accordingly manipulate edges. (Deciding whether to keep, invert or destroy them)
      *
      * Finding self-intersections and reconstruction happens simultaneously. The function has a huge loop that moves
-     * a sweepline top to bottom, finding intersections and reconstructing the new directed graph. Edges are added/removed
-     * in the sweepline tree sTree and intersections detected go in sEvts. All events (Edge Addition/Removal/Intersection)
-     * that take place at a constant `y` value are recorded in an array named `chgts` and the function call to CheckEdges
-     * does the reconstruction.
+     * a sweepline top to bottom, finding intersections and reconstructing the new directed graph. Edges are
+     * added/removed in the sweepline tree sTree and intersections detected go in sEvts. All events (Edge
+     * Addition/Removal/Intersection) that take place at a constant `y` value are recorded in an array named `chgts` and
+     * the function call to CheckEdges does the reconstruction.
      *
-     * One important thing to note is that usually in a Bentley-Ottman sweepline algorithm, the heap also contains endpoints
-     * (where edges start or end) but in this implementation that's not the case. The main loop takes care of the endpoints
-     * and the heap takes care of intersections only.
+     * One important thing to note is that usually in a Bentley-Ottman sweepline algorithm, the heap also contains
+     * endpoints (where edges start or end) but in this implementation that's not the case. The main loop takes care of
+     * the endpoints and the heap takes care of intersections only.
      *
-     * If you want a good theoretical overview of how all these things are done, please see the docs in livarot-doxygen.cpp.
+     * If you want a good theoretical overview of how all these things are done, please see the docs in
+     * livarot-doxygen.cpp.
      *
      * @param a The pointer to the shape that we want to process.
      * @param directed The fill rule.
@@ -333,48 +316,40 @@ public:
      *
      * @return 0 if everything went good, error code otherwise. (see LivarotDefs.h)
      */
-    int ConvertToShape(Shape *a, FillRule directed = fill_nonZero, bool invert = false);
-
+    int ConvertToShape(Shape* a, FillRule directed = fill_nonZero, bool invert = false);
 
     // directed=false <=> even-odd fill rule
     // invert=true: make as if you inverted all edges in the source
-    int Reoriente(Shape *a);        // subcase of ConvertToShape: the input a is already intersection-free
+    int Reoriente(Shape* a); // subcase of ConvertToShape: the input a is already intersection-free
     // all that's missing are the correct directions of the edges
     // Reoriented is equivalent to ConvertToShape(a,false,false) , but faster sicne
     // it doesn't computes interections nor adjacencies
-    void ForceToPolygon();        // force the Shape to believe it's a polygon (eulerian+intersection-free+no
+    void ForceToPolygon(); // force the Shape to believe it's a polygon (eulerian+intersection-free+no
     // duplicate edges+no duplicate points)
     // be careful when using this function
 
     // the coordinate rounding function
-    inline static double Round(double x)
-    {
-        return ldexp(rint(ldexp(x, 9)), -9);
-    }
-    
+    inline static double Round(double x) { return ldexp(rint(ldexp(x, 9)), -9); }
+
     // 2 miscannellous variations on it, to scale to and back the rounding grid
-    inline static double HalfRound(double x)
-    {
-        return ldexp(x, -9);
-    }
-    
-    inline static double IHalfRound(double x)
-    {
-        return ldexp(x, 9);
-    }
+    inline static double HalfRound(double x) { return ldexp(x, -9); }
+
+    inline static double IHalfRound(double x) { return ldexp(x, 9); }
 
     // boolean operations on polygons (requests intersection-free poylygons)
     // boolean operation types are defined in LivarotDefs.h
     // same return code as ConvertToShape
-    int Booleen(Shape *a, Shape *b, BooleanOp mod, int cutPathID = -1);
+    int Booleen(Shape* a, Shape* b, BooleanOp mod, int cutPathID = -1);
 
     // create a graph that is an offseted version of the graph "of"
     // the offset is dec, with joins between edges of type "join" (see LivarotDefs.h)
     // the result is NOT a polygon; you need a subsequent call to ConvertToShape to get a real polygon
-    int MakeOffset(Shape *of, double dec, JoinType join, double miter, bool do_profile=false, double cx = 0, double cy = 0, double radius = 0, Geom::Affine *i2doc = nullptr);
+    int MakeOffset(Shape* of, double dec, JoinType join, double miter, bool do_profile = false, double cx = 0,
+                   double cy = 0, double radius = 0, Geom::Affine* i2doc = nullptr);
 
-    int MakeTweak (int mode, Shape *a, double dec, JoinType join, double miter, bool do_profile, Geom::Point c, Geom::Point vector, double radius, Geom::Affine *i2doc);
-  
+    int MakeTweak(int mode, Shape* a, double dec, JoinType join, double miter, bool do_profile, Geom::Point c,
+                  Geom::Point vector, double radius, Geom::Affine* i2doc);
+
     int PtWinding(const Geom::Point px) const; // plus rapide
     /**
      * Compute the winding number of the point given. (brutually)
@@ -407,29 +382,34 @@ public:
      * @return The winding number of the point px.
      */
     int Winding(const Geom::Point px) const;
-  
+
     // rasterization
-    void BeginRaster(float &pos, int &curPt);
+    void BeginRaster(float& pos, int& curPt);
     void EndRaster();
-  
-    void Scan(float &pos, int &curP, float to, float step);
 
-    void Scan(float &pos, int &curP, float to, FloatLigne *line, bool exact, float step);
+    void Scan(float& pos, int& curP, float to, float step);
 
-    void Transform(Geom::Affine const &tr)
-        {for(auto & _pt : _pts) _pt.x*=tr;}
+    void Scan(float& pos, int& curP, float to, FloatLigne* line, bool exact, float step);
 
-    std::vector<back_data> ebData;        /*!< Stores the back data for each edge. */
+    void Transform(const Geom::Affine& tr) {
+        for (auto& _pt : _pts)
+            _pt.x *= tr;
+    }
 
-    std::vector<sTreeChange> chgts;    /*!< An array to store all the changes that happen to a sweepline within a y value */
+    std::vector<back_data> ebData; /*!< Stores the back data for each edge. */
+
+    std::vector<sTreeChange> chgts; /*!< An array to store all the changes that happen to a sweepline within a y value
+                                     */
     int nbInc;
     int maxInc;
 
-    incidenceData *iData;
+    incidenceData* iData;
     // these ones are allocated at the beginning of each sweep and freed at the end of the sweep
-    SweepTreeList *sTree;     /*!< Pointer to store the sweepline tree. To our use at least, it's a linear list of the edges that intersect with sweepline. */
-    SweepEventQueue *sEvts;   /*!< Intersection events that we have detected that are to come. Sorted so closest one gets popped. */
-    
+    SweepTreeList* sTree; /*!< Pointer to store the sweepline tree. To our use at least, it's a linear list of the edges
+                             that intersect with sweepline. */
+    SweepEventQueue* sEvts; /*!< Intersection events that we have detected that are to come. Sorted so closest one gets
+                               popped. */
+
     // bounding box stuff
     double leftX, topY, rightX, bottomY;
 
@@ -444,38 +424,37 @@ public:
      * keeps the first and last edge of this double-linked list. The rest of the edge pointers
      * are stored in dg_arete.
      */
-    struct dg_point
-    {
-        Geom::Point x;          /*!< The coordinates of the point. */
-        int dI;                 /*!< Number of edges ending on this point. */
-        int dO;                 /*!< Number of edges starting from this point. */
-        int incidentEdge[2];    /*!< First (index 0) and last edge (index 1) that are attached to this point. */
-        int oldDegree;          /*!< TODO: Not exactly sure why this is needed. Probably somewhere the degree changes and we retain the old degree for some reason. */
+    struct dg_point {
+        Geom::Point x;       /*!< The coordinates of the point. */
+        int dI;              /*!< Number of edges ending on this point. */
+        int dO;              /*!< Number of edges starting from this point. */
+        int incidentEdge[2]; /*!< First (index 0) and last edge (index 1) that are attached to this point. */
+        int oldDegree; /*!< TODO: Not exactly sure why this is needed. Probably somewhere the degree changes and we
+                          retain the old degree for some reason. */
 
         int totalDegree() const { return dI + dO; }
     };
-    
+
     /**
      * An edge in the directed graph.
      */
-    struct dg_arete
-    {
-        Geom::Point dx;          /*!< edge vector (vector from start point to end point). */
-        int st;                  /*!< start point of the edge. */
-        int en;                  /*!< end   point of the edge. */
-        int nextS;               /*!< next     edge in the double-linked list at the start point */
-        int prevS;               /*!< previous edge in the double-linked list at the start point. */
-        int nextE;               /*!< next     edge in the double-linked list at the end point. */
-        int prevE;               /*!< previous edge in the double-linked list at the end point. */
+    struct dg_arete {
+        Geom::Point dx; /*!< edge vector (vector from start point to end point). */
+        int st;         /*!< start point of the edge. */
+        int en;         /*!< end   point of the edge. */
+        int nextS;      /*!< next     edge in the double-linked list at the start point */
+        int prevS;      /*!< previous edge in the double-linked list at the start point. */
+        int nextE;      /*!< next     edge in the double-linked list at the end point. */
+        int prevE;      /*!< previous edge in the double-linked list at the end point. */
     };
 
     // lists of the nodes and edges
     int maxPt; // [FIXME: remove this]
     int maxAr; // [FIXME: remove this]
-    
+
     // flags
     int type;
-    
+
     /**
      * Returns number of points.
      *
@@ -516,15 +495,15 @@ public:
      *
      * @return True if we do, false otherwise.
      */
-    inline void needEdgesSorting()  { _need_edges_sorting = true; }
-    
+    inline void needEdgesSorting() { _need_edges_sorting = true; }
+
     /**
      * Do we have back data?
      *
      * @return True if we do, false otherwise.
      */
     inline bool hasBackData() const { return _has_back_data; }
-    
+
     /**
      * Get a point.
      *
@@ -534,7 +513,7 @@ public:
      *
      * @return Reference to the point.
      */
-    inline dg_point const &getPoint(int n) const { return _pts[n]; }
+    inline const dg_point& getPoint(int n) const { return _pts[n]; }
 
     /**
      * Get an edge.
@@ -545,86 +524,86 @@ public:
      *
      * @return Reference to the edge.
      */
-    inline dg_arete const &getEdge(int n) const { return _aretes[n]; }
+    inline const dg_arete& getEdge(int n) const { return _aretes[n]; }
 
 private:
-
     friend class SweepTree;
     friend class SweepEvent;
     friend class SweepEventQueue;
-  
+
     /**
      * Extra data that some algorithms use.
      */
-    struct edge_data
-    {
-        int weight;            /*!< Weight of the edge. If weight is 2, it means there are two identical edges on top of each other. */
-        Geom::Point rdx;       /*!< Rounded edge vector */
-        double length;         /*!< length of edge vector squared. */  // <-- epic naming here folks
-        double sqlength;       /*!< length of edge vector */           // <-- epic naming here too
-        double ilength;        /*!< Inverse of length squared */
-        double isqlength;      /*!< Inverse of length */
-        double siEd, coEd;     /*!< siEd=abs(rdy/length) and coEd=rdx/length */
-        edge_data() : weight(0), length(0.0), sqlength(0.0), ilength(0.0), isqlength(0.0), siEd(0.0), coEd(0.0) {}
+    struct edge_data {
+        int weight;      /*!< Weight of the edge. If weight is 2, it means there are two identical edges on top of each
+                            other. */
+        Geom::Point rdx; /*!< Rounded edge vector */
+        double length; /*!< length of edge vector squared. */ // <-- epic naming here folks
+        double sqlength; /*!< length of edge vector */        // <-- epic naming here too
+        double ilength;                                       /*!< Inverse of length squared */
+        double isqlength;                                     /*!< Inverse of length */
+        double siEd, coEd;                                    /*!< siEd=abs(rdy/length) and coEd=rdx/length */
+        edge_data()
+            : weight(0)
+            , length(0.0)
+            , sqlength(0.0)
+            , ilength(0.0)
+            , isqlength(0.0)
+            , siEd(0.0)
+            , coEd(0.0) {}
         // used to determine the "most horizontal" edge between 2 edges
     };
-    
-    struct sweep_src_data
-    {
-        SweepTree *misc;             // pointer to the SweepTree* in the sweepline
-        int firstLinkedPoint;        // not used
-        int stPt, enPt;                // start- end end- points for this edge in the resulting polygon
-        int ind;                        // for the GetAdjacencies function: index in the sliceSegs array (for quick deletions)
-        int leftRnd, rightRnd;        // leftmost and rightmost points (in the result polygon) that are incident to
+
+    struct sweep_src_data {
+        SweepTree* misc;       // pointer to the SweepTree* in the sweepline
+        int firstLinkedPoint;  // not used
+        int stPt, enPt;        // start- end end- points for this edge in the resulting polygon
+        int ind;               // for the GetAdjacencies function: index in the sliceSegs array (for quick deletions)
+        int leftRnd, rightRnd; // leftmost and rightmost points (in the result polygon) that are incident to
         // the edge, for the current sweep position
         // not set if the edge doesn't start/end or intersect at the current sweep position
-        Shape *nextSh;                // nextSh and nextBo identify the next edge in the list
-        int nextBo;                        // they are used to maintain a linked list of edge that start/end or intersect at
+        Shape* nextSh; // nextSh and nextBo identify the next edge in the list
+        int nextBo;    // they are used to maintain a linked list of edge that start/end or intersect at
         // the current sweep position
         int curPoint, doneTo;
         double curT;
     };
-    
-    struct sweep_dest_data
-    {
-        int misc;                        // used to check if an edge has already been seen during the depth-first search
-        int suivParc, precParc;        // previous and current next edge in the depth-first search
-        int leW, riW;                // left and right winding numbers for this edge
-        int ind;                        // order of the edges during the depth-first search
+
+    struct sweep_dest_data {
+        int misc;               // used to check if an edge has already been seen during the depth-first search
+        int suivParc, precParc; // previous and current next edge in the depth-first search
+        int leW, riW;           // left and right winding numbers for this edge
+        int ind;                // order of the edges during the depth-first search
     };
-    
-    struct raster_data
-    {
-        SweepTree *misc;                // pointer to the associated SweepTree* in the sweepline
-        double lastX, lastY, curX, curY;        // curX;curY is the current intersection of the edge with the sweepline
+
+    struct raster_data {
+        SweepTree* misc;                 // pointer to the associated SweepTree* in the sweepline
+        double lastX, lastY, curX, curY; // curX;curY is the current intersection of the edge with the sweepline
         // lastX;lastY is the intersection with the previous sweepline
-        bool sens;                        // true if the edge goes down, false otherwise
-        double calcX;                // horizontal position of the intersection of the edge with the
+        bool sens;    // true if the edge goes down, false otherwise
+        double calcX; // horizontal position of the intersection of the edge with the
         // previous sweepline
-        double dxdy, dydx;                // horizontal change per unit vertical move of the intersection with the sweepline
+        double dxdy, dydx; // horizontal change per unit vertical move of the intersection with the sweepline
         int guess;
     };
-    
+
     /**
      * Extra data for points used at various occasions.
      */
-    struct point_data
-    {
-        int oldInd, newInd;                // back and forth indices used when sorting the points, to know where they have
+    struct point_data {
+        int oldInd, newInd; // back and forth indices used when sorting the points, to know where they have
         // been relocated in the array
-        int pending;                // number of intersection attached to this edge, and also used when sorting arrays
-        int nextLinkedPoint;        // not used
-        Shape *askForWindingS;
+        int pending;         // number of intersection attached to this edge, and also used when sorting arrays
+        int nextLinkedPoint; // not used
+        Shape* askForWindingS;
         int askForWindingB;
-        Geom::Point  rx;          /*!< rounded coordinates of the point */
+        Geom::Point rx; /*!< rounded coordinates of the point */
     };
-    
-    
+
     /**
      * A structure to help with sorting edges around a point.
      */
-    struct edge_list
-    {
+    struct edge_list {
         int no;
         bool starting;
         Geom::Point x;
@@ -634,10 +613,10 @@ private:
     void initialiseEdgeData();
     void clearIncidenceData();
 
-    void _countUpDown(int P, int *numberUp, int *numberDown, int *upEdge, int *downEdge) const;
-    void _countUpDownTotalDegree2(int P, int *numberUp, int *numberDown, int *upEdge, int *downEdge) const;
+    void _countUpDown(int P, int* numberUp, int* numberDown, int* upEdge, int* downEdge) const;
+    void _countUpDownTotalDegree2(int P, int* numberUp, int* numberDown, int* upEdge, int* downEdge) const;
     void _updateIntersection(int e, int p);
-  
+
     // activation/deactivation of the temporary data arrays
 
     /**
@@ -650,21 +629,24 @@ private:
     /**
      * Initialize the edge data cache.
      *
-     * @param nVal If set to true, it sets some flags and then resizes eData to maxAr. If set to false, it clears all edge data.
+     * @param nVal If set to true, it sets some flags and then resizes eData to maxAr. If set to false, it clears all
+     * edge data.
      */
     void MakeEdgeData(bool nVal);
 
     /**
      * Initialize the sweep source data cache.
      *
-     * @param nVal If set to true, it sets some flags and then resizes swsData to maxAr. If set to false, it clears all swsData.
+     * @param nVal If set to true, it sets some flags and then resizes swsData to maxAr. If set to false, it clears all
+     * swsData.
      */
     void MakeSweepSrcData(bool nVal);
 
     /**
      * Initialize the sweep destination data cache.
      *
-     * @param nVal If set to true, it sets some flags and then resizes swdData to maxAr. If set to false, it clears all swdData.
+     * @param nVal If set to true, it sets some flags and then resizes swdData to maxAr. If set to false, it clears all
+     * swdData.
      */
     void MakeSweepDestData(bool nVal);
 
@@ -713,14 +695,14 @@ private:
     /**
      * Prepare point data cache, edge data cache and sweep source cache.
      */
-    void ResetSweep();        // allocates sweep structures
+    void ResetSweep(); // allocates sweep structures
 
     /**
      * Clear point data cache, edge data cache and sweep source cache.
      */
-    void CleanupSweep();        // deallocates them
+    void CleanupSweep(); // deallocates them
 
-    // edge sorting function    
+    // edge sorting function
 
     /**
      * Sort edges given in a list.
@@ -733,8 +715,8 @@ private:
      * @param s The index of the beginning of the list to sort.
      * @param s The index of the end of the list to sort.
      */
-    void SortEdgesList(edge_list *edges, int s, int e);
-  
+    void SortEdgesList(edge_list* edges, int s, int e);
+
     /**
      * Test if there is an intersection of an edge on a particular side.
      *
@@ -742,12 +724,12 @@ private:
      * calls it, creating an intersection event if an intersection is detected.
      *
      * @param t The pointer to the node of the edge whose intersection we wanna test.
-     * @param s The side that we want to test for intersection. If RIGHT, the edge on the right is tested with this one. If LEFT, the edge on the
-     * left is tested with this one.
+     * @param s The side that we want to test for intersection. If RIGHT, the edge on the right is tested with this one.
+     * If LEFT, the edge on the left is tested with this one.
      * @param onlyDiff My best guess about onlyDiff is it stands for "only different". Only detect intersections if
      * both edges come from different shapes, otherwise don't bother.
      */
-    void TesteIntersection(SweepTree *t, Side s, bool onlyDiff);        // test if there is an intersection
+    void TesteIntersection(SweepTree* t, Side s, bool onlyDiff); // test if there is an intersection
 
     /**
      * Test intersection between the two edges.
@@ -787,18 +769,25 @@ private:
      * \f[ \vec{atx} = \frac{-|\vec{slDot}|*\vec{rEn} -|\vec{elDot}|*\vec{rSt}}{-|\vec{slDot}|-|\vec{elDot}|}\f]
      * You can cancel out all the minus signs:
      * \f[ \vec{atx} = \frac{|\vec{slDot}|*\vec{rEn} + |\vec{elDot}|*\vec{rSt}}{|\vec{slDot}|+|\vec{elDot}|}\f]
-     * \f[ \vec{atx} = \frac{|\vec{left}||\vec{sl}||\sin\theta_{sl}|*\vec{rEn} + |\vec{left}||\vec{el}||\sin\theta_{el}|*\vec{rSt}}{|\vec{left}||\vec{sl}||\sin\theta_{sl}| + |\vec{left}||\vec{el}||\sin\theta_{el}|} \f]
-     * We can cancel the left and we are left with (no word twisting intended):
-     * \f[ \vec{atx} = \frac{|\vec{sl}||\sin\theta_{sl}|*\vec{rEn} + |\vec{el}||\sin\theta_{el}|*\vec{rSt}}{||\vec{sl}||\sin\theta_{sl}| + |\vec{el}||\sin\theta_{el}|} \f]
+     * \f[ \vec{atx} = \frac{|\vec{left}||\vec{sl}||\sin\theta_{sl}|*\vec{rEn} +
+     * |\vec{left}||\vec{el}||\sin\theta_{el}|*\vec{rSt}}{|\vec{left}||\vec{sl}||\sin\theta_{sl}| +
+     * |\vec{left}||\vec{el}||\sin\theta_{el}|} \f] We can cancel the left and we are left with (no word twisting
+     * intended):
+     * \f[ \vec{atx} = \frac{|\vec{sl}||\sin\theta_{sl}|*\vec{rEn} +
+     * |\vec{el}||\sin\theta_{el}|*\vec{rSt}}{||\vec{sl}||\sin\theta_{sl}| + |\vec{el}||\sin\theta_{el}|} \f]
      *
-     * \f[ \vec{atx} =  \frac{|\vec{sl}||\sin\theta_{sl}|}{|\vec{sl}||\sin\theta_{sl}|+|\vec{el}||\sin\theta_{el}|}*\vec{rEn} + \frac{|\vec{el}||\sin\theta_{el}|}{|\vec{sl}||\sin\theta_{sl}|+|\vec{el}||\sin\theta_{el}|}*\vec{rSt} \f]
+     * \f[ \vec{atx} =
+     * \frac{|\vec{sl}||\sin\theta_{sl}|}{|\vec{sl}||\sin\theta_{sl}|+|\vec{el}||\sin\theta_{el}|}*\vec{rEn} +
+     * \frac{|\vec{el}||\sin\theta_{el}|}{|\vec{sl}||\sin\theta_{sl}|+|\vec{el}||\sin\theta_{el}|}*\vec{rSt} \f]
      *
-     * What you see here is a simple variant of the midpoint formula that can give us the intersection point. The sin terms when combined with sl or el
-     * are simply the perpendiculars you see in figure 2 and 3. See how the perpendiculars' relative length change as the intersection point changes on
-     * the right edge? This is exactly the mechanism used to find out the intersection point and its time on each edge. Look at figure 3, the point I'm
-     * trying to make is that the red perpendicular's length divided by sum of length of both red and blue perpendiculars is the same factor as the
-     * (length of the part of the right edge that's to the "right" of intersection) divided by total length of right edge. These ratios are exactly
-     * what we use to find the intersection point as well as the time of these intersection points.
+     * What you see here is a simple variant of the midpoint formula that can give us the intersection point. The sin
+     * terms when combined with sl or el are simply the perpendiculars you see in figure 2 and 3. See how the
+     * perpendiculars' relative length change as the intersection point changes on the right edge? This is exactly the
+     * mechanism used to find out the intersection point and its time on each edge. Look at figure 3, the point I'm
+     * trying to make is that the red perpendicular's length divided by sum of length of both red and blue
+     * perpendiculars is the same factor as the (length of the part of the right edge that's to the "right" of
+     * intersection) divided by total length of right edge. These ratios are exactly what we use to find the
+     * intersection point as well as the time of these intersection points.
      *
      * @param iL Pointer to the left edge's node.
      * @param iR Pointer to the right edge's node.
@@ -810,15 +799,13 @@ private:
      *
      * @return true if intersection detected, otherwise false.
      */
-    bool TesteIntersection(SweepTree *iL, SweepTree *iR, Geom::Point &atx, double &atL, double &atR, bool onlyDiff);
-    bool TesteIntersection(Shape *iL, Shape *iR, int ilb, int irb,
-                           Geom::Point &atx, double &atL, double &atR,
+    bool TesteIntersection(SweepTree* iL, SweepTree* iR, Geom::Point& atx, double& atL, double& atR, bool onlyDiff);
+    bool TesteIntersection(Shape* iL, Shape* iR, int ilb, int irb, Geom::Point& atx, double& atL, double& atR,
                            bool onlyDiff);
-    bool TesteAdjacency(Shape *iL, int ilb, const Geom::Point atx, int nPt,
-                        bool push);
-    int PushIncidence(Shape *a, int cb, int pt, double theta);
-    int CreateIncidence(Shape *a, int cb, int pt);
-    void AssemblePoints(Shape *a);
+    bool TesteAdjacency(Shape* iL, int ilb, const Geom::Point atx, int nPt, bool push);
+    int PushIncidence(Shape* a, int cb, int pt, double theta);
+    int CreateIncidence(Shape* a, int cb, int pt);
+    void AssemblePoints(Shape* a);
 
     /**
      * Sort the points and merge duplicate ones.
@@ -832,9 +819,9 @@ private:
      * @param st The start of the range of points to sort.
      * @param en One more than the end of the range of points to sort.
      *
-     * @return If st and en are the same, nothing is done and en is returned. Otherwise, an index one more than the last point
-     * in the sorted and merged list is returned. So say we gave the sequence of points indexed 2,4,5,6,7 and 4 and 5 were duplicates
-     * so final sequence would have indices 2,4,5,6 and the function will return 7.
+     * @return If st and en are the same, nothing is done and en is returned. Otherwise, an index one more than the last
+     * point in the sorted and merged list is returned. So say we gave the sequence of points indexed 2,4,5,6,7 and 4
+     * and 5 were duplicates so final sequence would have indices 2,4,5,6 and the function will return 7.
      */
     int AssemblePoints(int st, int en);
     void AssembleAretes(FillRule directed = fill_nonZero);
@@ -848,19 +835,19 @@ private:
      * @image html livarot-images/situation-from-add-chgt.svg
      *
      * @param lastPointNo The point that was just added in "this" shape.
-     * @param lastChgtPt Either lastPointNo if it's the left most point at that y level or whichever point is the left most at the
-     * same y level as lastPointNo.
+     * @param lastChgtPt Either lastPointNo if it's the left most point at that y level or whichever point is the left
+     * most at the same y level as lastPointNo.
      * @param shapeHead The linked list from ConvertToShape and Booleen.
      * @param edgeHead The linked list from ConvertToShape and Booleen.
      * @param type The type of event this is.
-     * @param lS Pointer to the unique edge's shape if this is edge addition/removal or the left edge's shape if an intersection event.
+     * @param lS Pointer to the unique edge's shape if this is edge addition/removal or the left edge's shape if an
+     * intersection event.
      * @param lB The unique edge (or the left edge if an intersection event).
      * @param rS Pointer to the right edge's shape if this is an intersection event.
      * @param rB The right edge if this is an intersection event.
      */
-    void AddChgt(int lastPointNo, int lastChgtPt, Shape *&shapeHead,
-                 int &edgeHead, sTreeChangeType type, Shape *lS, int lB, Shape *rS,
-                 int rB);
+    void AddChgt(int lastPointNo, int lastChgtPt, Shape*& shapeHead, int& edgeHead, sTreeChangeType type, Shape* lS,
+                 int lB, Shape* rS, int rB);
 
     /**
      * If there are points that lie on edges, mark this by modifying leftRnd and rightRnd variables.
@@ -889,18 +876,17 @@ private:
      * 3. Then there is the possibility of having an edge on the left in the sweepline at the time the event happened.
      * If that's the case, we do something very special. We check if the left edge's leftRnd is smaller than lastChgtPt,
      * if not, it means the leftRnd got updated in the previous iteration of the main loop, thus, we don't need to take
-     * care of it or do anything about it. If it is smaller than lastChgtPt, we run a loop testing all points in the range
-     * chLeN..chRiN of having an adjacency with that edge. We update leftRnd and rightRnd of the left edge after doing some
-     * checks. This process gets repeated for all the edges to the left.
+     * care of it or do anything about it. If it is smaller than lastChgtPt, we run a loop testing all points in the
+     * range chLeN..chRiN of having an adjacency with that edge. We update leftRnd and rightRnd of the left edge after
+     * doing some checks. This process gets repeated for all the edges to the left.
      * 4. Same as 3 but for edges to the right.
      *
-     * 3 and 4 are very useful. They deal with cases when you have some other edge's endpoint exactly on some edge and these
-     * modify leftRnd and rightRnd of the edge so that CheckEdges will later split that edge at that endpoint. For example,
-     * a shape like:
-     * SVG path: M 500,200 L 500,800 L 200,800 L 500,500 L 200,200 Z
+     * 3 and 4 are very useful. They deal with cases when you have some other edge's endpoint exactly on some edge and
+     * these modify leftRnd and rightRnd of the edge so that CheckEdges will later split that edge at that endpoint. For
+     * example, a shape like: SVG path: M 500,200 L 500,800 L 200,800 L 500,500 L 200,200 Z
      *
      */
-    void CheckAdjacencies(int lastPointNo, int lastChgtPt, Shape *shapeHead, int edgeHead);
+    void CheckAdjacencies(int lastPointNo, int lastChgtPt, Shape* shapeHead, int edgeHead);
 
     /**
      * Check if there are edges to draw and draw them.
@@ -913,7 +899,7 @@ private:
      * @param b The other shape if called from Shape::Booleen.
      * @param mod The boolean operation mode if called from Shape::Booleen.
      */
-    void CheckEdges(int lastPointNo, int lastChgtPt, Shape *a, Shape *b, BooleanOp mod);
+    void CheckEdges(int lastPointNo, int lastChgtPt, Shape* a, Shape* b, BooleanOp mod);
 
     /**
      * Do the edge.
@@ -940,15 +926,16 @@ private:
      *
      * @param lastPointNo The new point that the sweepline just jumped on. No edge processing (adding/removal) has
      * been done on the point yet. The point has only been added in "this" shape and this is its index.
-     * @param lastChgtPt This is hard to visualize but imagine the set of points having a y just smaller than lastPointNo's y
-     * and now within those points (if there are multiple ones), get the left most one. That's what lastChgtPt will be.
+     * @param lastChgtPt This is hard to visualize but imagine the set of points having a y just smaller than
+     * lastPointNo's y and now within those points (if there are multiple ones), get the left most one. That's what
+     * lastChgtPt will be.
      * @param iS The shape to which edge iB belongs.
      * @param iB The index of the edge to draw/do.
      * @param a Shape a. Not really used.
      * @param b Shape b if called ultimately from Shape::Booleen.
      * @param mod The mode of boolean operation.
      */
-    void Avance(int lastPointNo, int lastChgtPt, Shape *iS, int iB, Shape *a, Shape *b, BooleanOp mod);
+    void Avance(int lastPointNo, int lastChgtPt, Shape* iS, int iB, Shape* a, Shape* b, BooleanOp mod);
 
     /**
      * Draw edge to a passed point.
@@ -978,7 +965,7 @@ private:
      * @param direct Used to control direction of the edge.
      * @param sens Used to control direction of the edge.
      */
-    void DoEdgeTo(Shape *iS, int iB, int iTo, bool direct, bool sens);
+    void DoEdgeTo(Shape* iS, int iB, int iTo, bool direct, bool sens);
 
     /**
      * Calculates the winding numbers to the left and right of all edges of this shape.
@@ -998,19 +985,19 @@ private:
      * @image html livarot-images/winding-computation-seed.svg
      *
      * For the outer contour, we know it's definitely 0 but for the inside one it needs to be calculated and it's -1.
-     * There are two ways to figure out this "seed" winding number. You can either iterate through all edges and calculate
-     * it manually. This is known as the brutual method. The other method is to use the winding number info left from the
-     * sweepline algorithm.
+     * There are two ways to figure out this "seed" winding number. You can either iterate through all edges and
+     * calculate it manually. This is known as the brutual method. The other method is to use the winding number info
+     * left from the sweepline algorithm.
      *
-     * I have explained the winding number computation algorithm in detail in the code comments. Once we have a seed, we start
-     * walking on the edges. Once you have the left and right winding number for the first edge, you can move to its endpoint
-     * and depending on the relative directions of the edge vectors, you can definitely calculate the winding number for the
-     * next edge. See the code comments for details on this procedure.
+     * I have explained the winding number computation algorithm in detail in the code comments. Once we have a seed, we
+     * start walking on the edges. Once you have the left and right winding number for the first edge, you can move to
+     * its endpoint and depending on the relative directions of the edge vectors, you can definitely calculate the
+     * winding number for the next edge. See the code comments for details on this procedure.
      *
      * @image html livarot-images/winding-computation.svg
      *
-     * Basically, given the winding numbers to the left and right of the current edge, and the orientation of the next edge
-     * with this one, we can calculate the winding number of the next edge and then repeat this process.
+     * Basically, given the winding numbers to the left and right of the current edge, and the orientation of the next
+     * edge with this one, we can calculate the winding number of the next edge and then repeat this process.
      *
      * @param brutal Should the algorithm use winding number seeds left by the sweepline or brutually compute the seeds?
      */
@@ -1040,51 +1027,52 @@ private:
      * @param e The end index.
      */
     void SortPointsRounded(int s, int e);
-    
+
     void CreateEdge(int no, float to, float step);
     void AvanceEdge(int no, float to, bool exact, float step);
-    void DestroyEdge(int no, float to, FloatLigne *line);
-    void AvanceEdge(int no, float to, FloatLigne *line, bool exact, float step);
-  
+    void DestroyEdge(int no, float to, FloatLigne* line);
+    void AvanceEdge(int no, float to, FloatLigne* line, bool exact, float step);
+
     /**
      * Add a contour.
      *
      * @param dest The pointer to the Path object where we want to add contours.
      * @param num_orig The total number of path object points in the array orig.
-     * @param orig A pointer of Path object pointers. These are the original Path objects which were used to fill the directed graph.
+     * @param orig A pointer of Path object pointers. These are the original Path objects which were used to fill the
+     * directed graph.
      * @param start_edge The first edge in the contour.
      * @param never_split Always coalesce pieces that come from the same original path, and don't insert forced points.
      */
-    void AddContour(Path *dest, int num_orig, Path *const *orig, int start_edge, bool never_split = false);
+    void AddContour(Path* dest, int num_orig, Path* const* orig, int start_edge, bool never_split = false);
 
-    int ReFormeLineTo(int bord, Path *dest, bool never_split);
-    int ReFormeArcTo(int bord, Path *dest, Path *orig, bool never_split);
-    int ReFormeCubicTo(int bord, Path *dest, Path *orig, bool never_split);
+    int ReFormeLineTo(int bord, Path* dest, bool never_split);
+    int ReFormeArcTo(int bord, Path* dest, Path* orig, bool never_split);
+    int ReFormeCubicTo(int bord, Path* dest, Path* orig, bool never_split);
 
-    bool _need_points_sorting;  ///< points have been added or removed: we need to sort the points again
-    bool _need_edges_sorting;   ///< edges have been added: maybe they are not ordered clockwise
+    bool _need_points_sorting; ///< points have been added or removed: we need to sort the points again
+    bool _need_edges_sorting;  ///< edges have been added: maybe they are not ordered clockwise
     ///< nota: if you remove an edge, the clockwise order still holds
-    bool _has_points_data;      ///< the pData array is allocated
-    bool _point_data_initialised;///< the pData array is up to date
-    bool _has_edges_data;       ///< the eData array is allocated
-    bool _has_sweep_src_data;   ///< the swsData array is allocated
-    bool _has_sweep_dest_data;  ///< the swdData array is allocated
-    bool _has_raster_data;      ///< the swrData array is allocated
-    bool _has_back_data;        //< the ebData array is allocated
-    bool _bbox_up_to_date;      ///< the leftX/rightX/topY/bottomY are up to date
+    bool _has_points_data;        ///< the pData array is allocated
+    bool _point_data_initialised; ///< the pData array is up to date
+    bool _has_edges_data;         ///< the eData array is allocated
+    bool _has_sweep_src_data;     ///< the swsData array is allocated
+    bool _has_sweep_dest_data;    ///< the swdData array is allocated
+    bool _has_raster_data;        ///< the swrData array is allocated
+    bool _has_back_data;          //< the ebData array is allocated
+    bool _bbox_up_to_date;        ///< the leftX/rightX/topY/bottomY are up to date
 
     std::vector<dg_point> _pts;    /*!< The array of points */
     std::vector<dg_arete> _aretes; /*!< The array of edges */
-  
+
     // the arrays of temporary data
     // these ones are dynamically kept at a length of maxPt or maxAr
-    std::vector<edge_data> eData;           /*!< Extra edge data */
+    std::vector<edge_data> eData; /*!< Extra edge data */
     std::vector<sweep_src_data> swsData;
     std::vector<sweep_dest_data> swdData;
     std::vector<raster_data> swrData;
-    std::vector<point_data> pData;          /*!< Extra point data */
+    std::vector<point_data> pData; /*!< Extra point data */
 
-    // edge direction comparison function    
+    // edge direction comparison function
 
     /**
      * Edge comparison function.
@@ -1116,8 +1104,8 @@ private:
  * @param s Pointer to the shape object.
  * @return True if shape is Eulerian.
  */
-bool directedEulerian(Shape const *s);
-double distance(Shape const *s, Geom::Point const &p);
-bool distanceLessThanOrEqual(Shape const *s, Geom::Point const &p, double const max_l2);
+bool directedEulerian(const Shape* s);
+double distance(const Shape* s, const Geom::Point& p);
+bool distanceLessThanOrEqual(const Shape* s, const Geom::Point& p, const double max_l2);
 
 #endif

@@ -20,10 +20,11 @@ namespace Inkscape {
 namespace Extension {
 
 void shallow_init();
-void init ();
+void init();
 void load_user_extensions();
 void load_shared_extensions();
 void refresh_user_extensions();
-} } /* namespace Inkscape::Extension */
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* INKSCAPE_EXTENSION_INIT_H__ */

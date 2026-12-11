@@ -47,22 +47,21 @@
 
 #include "document-undo.h"
 
-#include <glibmm/ustring.h>                 // for ustring, operator==
-#include <vector>                           // for vector
+#include <vector>           // for vector
+#include <glibmm/ustring.h> // for ustring, operator==
 
-#include "document.h"                       // for SPDocument
-#include "event.h"                          // for Event
-#include "inkscape.h"                       // for Application, INKSCAPE
-#include "composite-undo-stack-observer.h"  // for CompositeUndoStackObserver
-
-#include "debug/event-tracker.h"            // for EventTracker
-#include "debug/event.h"                    // for Event
-#include "debug/simple-event.h"             // for SimpleEvent
-#include "debug/timestamp.h"                // for timestamp
-#include "object/sp-lpe-item.h"             // for sp_lpe_item_update_pathef...
-#include "object/sp-root.h"                 // for SPRoot
+#include "composite-undo-stack-observer.h" // for CompositeUndoStackObserver
+#include "debug/event-tracker.h"           // for EventTracker
+#include "debug/event.h"                   // for Event
+#include "debug/simple-event.h"            // for SimpleEvent
+#include "debug/timestamp.h"               // for timestamp
+#include "document.h"                      // for SPDocument
+#include "event.h"                         // for Event
+#include "inkscape.h"                      // for Application, INKSCAPE
+#include "object/sp-lpe-item.h"            // for sp_lpe_item_update_pathef...
+#include "object/sp-root.h"                // for SPRoot
 #include "preferences.h"
-#include "xml/event-fns.h"                  // for sp_repr_begin_transaction
+#include "xml/event-fns.h" // for sp_repr_begin_transaction
 
 namespace Inkscape::XML {
 class Event;
@@ -72,55 +71,44 @@ class Event;
  * Undo & redo
  */
 
-void Inkscape::DocumentUndo::setUndoSensitive(SPDocument *doc, bool sensitive)
-{
-	g_assert (doc != nullptr);
+void Inkscape::DocumentUndo::setUndoSensitive(SPDocument* doc, bool sensitive) {
+    g_assert(doc != nullptr);
 
-	if ( sensitive == doc->sensitive )
-		return;
+    if (sensitive == doc->sensitive) return;
 
-	if (sensitive) {
-		sp_repr_begin_transaction (doc->rdoc);
-	} else {
-		doc->partial = sp_repr_coalesce_log (
-			doc->partial,
-			sp_repr_commit_undoable (doc->rdoc)
-		);
-	}
+    if (sensitive) {
+        sp_repr_begin_transaction(doc->rdoc);
+    } else {
+        doc->partial = sp_repr_coalesce_log(doc->partial, sp_repr_commit_undoable(doc->rdoc));
+    }
 
-	doc->sensitive = sensitive;
+    doc->sensitive = sensitive;
 }
 
-bool Inkscape::DocumentUndo::getUndoSensitive(SPDocument const *document) {
-	g_assert(document != nullptr);
+bool Inkscape::DocumentUndo::getUndoSensitive(const SPDocument* document) {
+    g_assert(document != nullptr);
 
-	return document->sensitive;
+    return document->sensitive;
 }
 
-void Inkscape::DocumentUndo::done(SPDocument *doc,
-                                  Inkscape::Util::Internal::ContextString event_description,
-                                  Glib::ustring const &icon_name,
-                                  unsigned int object_modified_tag)
-{
+void Inkscape::DocumentUndo::done(SPDocument* doc, Inkscape::Util::Internal::ContextString event_description,
+                                  const Glib::ustring& icon_name, unsigned int object_modified_tag) {
     if (doc->sensitive) {
         maybeDone(doc, nullptr, event_description, icon_name, object_modified_tag);
     }
 }
 
-void Inkscape::DocumentUndo::maybeDone(SPDocument *doc, gchar const *keyconst,
+void Inkscape::DocumentUndo::maybeDone(SPDocument* doc, const gchar* keyconst,
                                        Inkscape::Util::Internal::ContextString event_description,
-                                       Glib::ustring const &icon_name, unsigned int object_modified_tag)
-{
+                                       const Glib::ustring& icon_name, unsigned int object_modified_tag) {
     maybeDoneInternal(doc, keyconst, event_description, icon_name, object_modified_tag);
 }
 
-void Inkscape::DocumentUndo::resetKey( SPDocument *doc )
-{
+void Inkscape::DocumentUndo::resetKey(SPDocument* doc) {
     doc->actionkey.clear();
 }
 
-void Inkscape::DocumentUndo::setKeyExpires(SPDocument *doc, double seconds)
-{
+void Inkscape::DocumentUndo::setKeyExpires(SPDocument* doc, double seconds) {
     doc->action_expires = seconds;
 }
 
@@ -135,10 +123,8 @@ typedef SimpleEvent<Event::INTERACTION> InteractionEvent;
 
 class CommitEvent : public InteractionEvent {
 public:
-
-    CommitEvent(SPDocument *doc, const gchar *key, const gchar* event_description, const gchar *icon_name)
-    : InteractionEvent("commit")
-    {
+    CommitEvent(SPDocument* doc, const gchar* key, const gchar* event_description, const gchar* icon_name)
+        : InteractionEvent("commit") {
         _addProperty("timestamp", timestamp());
         _addProperty("document", doc->serial());
 
@@ -156,17 +142,16 @@ public:
     }
 };
 
-}
+} // namespace
 
 // 'key' is used to coalesce changes of the same type.
 // 'event_description' and 'icon_name' are used in the Undo History dialog.
-void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument *doc, gchar const *key, ContextString event_description,
-                                               Glib::ustring const &icon_name, unsigned int object_modified_tag,
-                                               bool temporary)
-{
-	g_assert (doc != nullptr);
-    g_assert (doc->sensitive);
-    if ( key && !*key ) {
+void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument* doc, const gchar* key, ContextString event_description,
+                                               const Glib::ustring& icon_name, unsigned int object_modified_tag,
+                                               bool temporary) {
+    g_assert(doc != nullptr);
+    g_assert(doc->sensitive);
+    if (key && !*key) {
         g_warning("Blank undo key specified.");
     }
 
@@ -187,19 +172,20 @@ void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument *doc, gchar const *key
         DocumentUndo::clearRedo(doc);
     }
 
-    Inkscape::XML::Event *log = sp_repr_coalesce_log (doc->partial, sp_repr_commit_undoable (doc->rdoc));
+    Inkscape::XML::Event* log = sp_repr_coalesce_log(doc->partial, sp_repr_commit_undoable(doc->rdoc));
     doc->partial = nullptr;
 
     if (!log) {
-        sp_repr_begin_transaction (doc->rdoc);
+        sp_repr_begin_transaction(doc->rdoc);
         return;
     }
 
-    bool expired = doc->undo_timer && std::chrono::steady_clock::now() - *doc->undo_timer > std::chrono::duration<double>(doc->action_expires);
+    bool expired = doc->undo_timer && std::chrono::steady_clock::now() - *doc->undo_timer >
+                                          std::chrono::duration<double>(doc->action_expires);
     if (key && !expired && !doc->actionkey.empty() && (doc->actionkey == key) && !doc->undo.empty()) {
         doc->undo.back()->event = sp_repr_coalesce_log(doc->undo.back()->event, log);
     } else {
-        Inkscape::Event *event = new Inkscape::Event(log, event_description.c_str(), icon_name);
+        Inkscape::Event* event = new Inkscape::Event(log, event_description.c_str(), icon_name);
         doc->undo.push_back(event);
         ++doc->_undo_commit_serial;
         if (!temporary) {
@@ -219,7 +205,7 @@ void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument *doc, gchar const *key
 
     doc->virgin = FALSE;
     doc->setModifiedSinceSave();
-    sp_repr_begin_transaction (doc->rdoc);
+    sp_repr_begin_transaction(doc->rdoc);
     doc->commit_signal.emit();
 
     // Keeping the undo stack to a reasonable size is done when we're not maybeDone.
@@ -228,7 +214,7 @@ void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument *doc, gchar const *key
     if (!key) {
         // We remove undo items from the front of the stack
         while (limit_undo && (int)doc->undo.size() > undo_size) {
-            Inkscape::Event *e = doc->undo.front();
+            Inkscape::Event* e = doc->undo.front();
             doc->undoStackObservers.notifyUndoExpired(e);
             doc->undo.pop_front();
             delete e;
@@ -236,10 +222,9 @@ void Inkscape::DocumentUndo::maybeDoneInternal(SPDocument *doc, gchar const *key
     }
 }
 
-void Inkscape::DocumentUndo::cancel(SPDocument *doc)
-{
-    g_assert (doc != nullptr);
-    g_assert (doc->sensitive);
+void Inkscape::DocumentUndo::cancel(SPDocument* doc) {
+    g_assert(doc != nullptr);
+    g_assert(doc->sensitive);
     maybeDoneInternal(doc, nullptr, ContextString("undozone"), "", 0, true);
     // ensure there is something to undo (extension crash can do nothing)
     if (!doc->undo.empty() && doc->undo.back()->description == "undozone") {
@@ -248,10 +233,10 @@ void Inkscape::DocumentUndo::cancel(SPDocument *doc)
 }
 
 // Member function for friend access to SPDocument privates.
-void Inkscape::DocumentUndo::finish_incomplete_transaction(SPDocument &doc) {
-    Inkscape::XML::Event *log=sp_repr_commit_undoable(doc.rdoc);
+void Inkscape::DocumentUndo::finish_incomplete_transaction(SPDocument& doc) {
+    Inkscape::XML::Event* log = sp_repr_commit_undoable(doc.rdoc);
     if (log || doc.partial) {
-        g_warning ("Incomplete undo transaction (added to next undo):");
+        g_warning("Incomplete undo transaction (added to next undo):");
         doc.partial = sp_repr_coalesce_log(doc.partial, log);
         if (!doc.undo.empty()) {
             Inkscape::Event* undo_stack_top = doc.undo.back();
@@ -260,22 +245,22 @@ void Inkscape::DocumentUndo::finish_incomplete_transaction(SPDocument &doc) {
             sp_repr_free_log(doc.partial);
         }
         doc.partial = nullptr;
-	}
+    }
 }
 
 // Member function for friend access to SPDocument privates.
-void Inkscape::DocumentUndo::perform_document_update(SPDocument &doc) {
+void Inkscape::DocumentUndo::perform_document_update(SPDocument& doc) {
     sp_repr_begin_transaction(doc.rdoc);
     doc.ensureUpToDate();
 
-    Inkscape::XML::Event *update_log=sp_repr_commit_undoable(doc.rdoc);
+    Inkscape::XML::Event* update_log = sp_repr_commit_undoable(doc.rdoc);
     doc.emitReconstructionFinish();
 
     if (update_log != nullptr) {
         g_warning("Document was modified while being updated after undo operation");
         sp_repr_debug_print_log(update_log);
 
-        //Coalesce the update changes with the last action performed by user
+        // Coalesce the update changes with the last action performed by user
         if (!doc.undo.empty()) {
             Inkscape::Event* undo_stack_top = doc.undo.back();
             undo_stack_top->event = sp_repr_coalesce_log(undo_stack_top->event, update_log);
@@ -285,16 +270,15 @@ void Inkscape::DocumentUndo::perform_document_update(SPDocument &doc) {
     }
 }
 
-gboolean Inkscape::DocumentUndo::undoInternal(SPDocument *doc, bool temporary)
-{
+gboolean Inkscape::DocumentUndo::undoInternal(SPDocument* doc, bool temporary) {
     using Inkscape::Debug::EventTracker;
     using Inkscape::Debug::SimpleEvent;
 
     gboolean ret;
 
-    EventTracker<SimpleEvent<Inkscape::Debug::Event::DOCUMENT> > tracker("undo");
-    g_assert (doc != nullptr);
-    g_assert (doc->sensitive);
+    EventTracker<SimpleEvent<Inkscape::Debug::Event::DOCUMENT>> tracker("undo");
+    g_assert(doc != nullptr);
+    g_assert(doc->sensitive);
 
     doc->sensitive = FALSE;
     doc->seeking = true;
@@ -302,10 +286,10 @@ gboolean Inkscape::DocumentUndo::undoInternal(SPDocument *doc, bool temporary)
     doc->actionkey.clear();
 
     finish_incomplete_transaction(*doc);
-    if (! doc->undo.empty()) {
-        Inkscape::Event *log = doc->undo.back();
+    if (!doc->undo.empty()) {
+        Inkscape::Event* log = doc->undo.back();
         doc->undo.pop_back();
-        sp_repr_undo_log (log->event);
+        sp_repr_undo_log(log->event);
         perform_document_update(*doc);
         if (!temporary) {
             doc->redo.push_back(log);
@@ -314,79 +298,73 @@ gboolean Inkscape::DocumentUndo::undoInternal(SPDocument *doc, bool temporary)
         }
         ret = TRUE;
     } else {
-	    ret = FALSE;
+        ret = FALSE;
     }
 
-    sp_repr_begin_transaction (doc->rdoc);
+    sp_repr_begin_transaction(doc->rdoc);
     doc->update_lpobjs();
     doc->sensitive = TRUE;
     doc->seeking = false;
     return ret;
 }
 
-gboolean Inkscape::DocumentUndo::undo(SPDocument *doc)
-{
+gboolean Inkscape::DocumentUndo::undo(SPDocument* doc) {
     return DocumentUndo::undoInternal(doc);
 }
 
-gboolean Inkscape::DocumentUndo::redo(SPDocument *doc)
-{
-	using Inkscape::Debug::EventTracker;
-	using Inkscape::Debug::SimpleEvent;
+gboolean Inkscape::DocumentUndo::redo(SPDocument* doc) {
+    using Inkscape::Debug::EventTracker;
+    using Inkscape::Debug::SimpleEvent;
 
-	gboolean ret;
+    gboolean ret;
 
-	EventTracker<SimpleEvent<Inkscape::Debug::Event::DOCUMENT> > tracker("redo");
+    EventTracker<SimpleEvent<Inkscape::Debug::Event::DOCUMENT>> tracker("redo");
 
-    g_assert (doc != nullptr);
-    g_assert (doc->sensitive);
+    g_assert(doc != nullptr);
+    g_assert(doc->sensitive);
     doc->sensitive = FALSE;
     doc->seeking = true;
-	doc->actionkey.clear();
+    doc->actionkey.clear();
 
     finish_incomplete_transaction(*doc);
-    if (! doc->redo.empty()) {
-        Inkscape::Event *log = doc->redo.back();
-		doc->redo.pop_back();
-		sp_repr_replay_log (log->event);
+    if (!doc->redo.empty()) {
+        Inkscape::Event* log = doc->redo.back();
+        doc->redo.pop_back();
+        sp_repr_replay_log(log->event);
         doc->undo.push_back(log);
         perform_document_update(*doc);
 
         doc->setModifiedSinceSave();
         doc->undoStackObservers.notifyRedoEvent(log);
-		ret = TRUE;
-	} else {
-		ret = FALSE;
-	}
+        ret = TRUE;
+    } else {
+        ret = FALSE;
+    }
 
-	sp_repr_begin_transaction (doc->rdoc);
+    sp_repr_begin_transaction(doc->rdoc);
     doc->update_lpobjs();
-	doc->sensitive = TRUE;
+    doc->sensitive = TRUE;
     doc->seeking = false;
-	if (ret) {
+    if (ret) {
         doc->emitReconstructionFinish();
     }
-	return ret;
+    return ret;
 }
 
-void Inkscape::DocumentUndo::clearUndo(SPDocument *doc)
-{
-    if (! doc->undo.empty())
-        doc->undoStackObservers.notifyClearUndoEvent();
-    while (! doc->undo.empty()) {
-        Inkscape::Event *e = doc->undo.back();
+void Inkscape::DocumentUndo::clearUndo(SPDocument* doc) {
+    if (!doc->undo.empty()) doc->undoStackObservers.notifyClearUndoEvent();
+    while (!doc->undo.empty()) {
+        Inkscape::Event* e = doc->undo.back();
         doc->undo.pop_back();
         delete e;
     }
 }
 
-void Inkscape::DocumentUndo::clearRedo(SPDocument *doc)
-{
-        if (!doc->redo.empty())
-                doc->undoStackObservers.notifyClearRedoEvent();
+void Inkscape::DocumentUndo::clearRedo(SPDocument* doc) {
+    if (!doc->redo.empty()) doc->undoStackObservers.notifyClearRedoEvent();
 
-    while (! doc->redo.empty()) {
-        Inkscape::Event *e = doc->redo.back();
+    while (!doc->redo.empty()) {
+        Inkscape::Event* e = doc->redo.back();
         doc->redo.pop_back();
         delete e;
     }

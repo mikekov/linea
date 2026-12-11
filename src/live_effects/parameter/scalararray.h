@@ -10,8 +10,8 @@
 #ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
 #define INKSCAPE_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
 
-#include "live_effects/lpeobject.h"
 #include "live_effects/effect.h"
+#include "live_effects/lpeobject.h"
 #include "live_effects/parameter/array.h"
 #include "live_effects/parameter/parameter.h"
 
@@ -19,17 +19,12 @@ namespace Inkscape::LivePathEffect {
 
 class ScalarArrayParam : public ArrayParam<double> {
 public:
-    ScalarArrayParam(Glib::ustring const &label,
-                     Glib::ustring const &tip,
-                     Glib::ustring const &key,
-                     Inkscape::UI::Widget::Registry *wr,
-                     Effect *effect,
-                     double default_value = 0.0,
-                     bool visible = true,
-                     size_t n = 0);
+    ScalarArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                     Inkscape::UI::Widget::Registry* wr, Effect* effect, double default_value = 0.0,
+                     bool visible = true, size_t n = 0);
 
-    ScalarArrayParam(const ScalarArrayParam &) = delete;
-    ScalarArrayParam &operator=(const ScalarArrayParam &) = delete;
+    ScalarArrayParam(const ScalarArrayParam&) = delete;
+    ScalarArrayParam& operator = (const ScalarArrayParam&) = delete;
 
     QWidget* param_newWidget() override;
 
@@ -41,7 +36,7 @@ public:
     Glib::ustring param_getDefaultSVGValue() const override;
     void param_set_default() override;
     void param_update_default(double default_value);
-    void param_update_default(char const *default_value) override;
+    void param_update_default(const char* default_value) override;
     void param_make_integer(bool yes = true);
     void param_set_range(double min, double max);
     void param_set_digits(unsigned digits);

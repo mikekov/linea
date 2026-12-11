@@ -20,30 +20,26 @@
 namespace Inkscape {
 namespace Extension {
 
-ParamBool::ParamBool(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamBool::ParamBool(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
-        const char *value = xml->firstChild()->content();
-        if (value)
-            string_to_value(value);
+        const char* value = xml->firstChild()->content();
+        if (value) string_to_value(value);
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _value = prefs->getBool(pref_name(), _value);
 }
 
-bool ParamBool::get() const
-{
+bool ParamBool::get() const {
     return _value;
 }
 
-bool ParamBool::set(bool in)
-{
+bool ParamBool::set(bool in) {
     _value = in;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setBool(pref_name(), _value);
 
     return _value;
@@ -63,7 +59,7 @@ public:
      *
      * @param  param  Which parameter to adjust on changing the check button
      */
-    ParamBoolCheckButton(ParamBool* param, char* label, sigc::signal<void ()>* changeSignal)
+    ParamBoolCheckButton(ParamBool* param, char* label, sigc::signal<void()>* changeSignal)
         : QCheckBox(QString::fromUtf8(label))
         , _pref(param)
         , _changeSignal(changeSignal) {
@@ -80,24 +76,21 @@ public:
 private:
     /** Param to change. */
     ParamBool* _pref;
-    sigc::signal<void ()>* _changeSignal;
+    sigc::signal<void()>* _changeSignal;
 };
 
-void ParamBoolCheckButton::on_toggle(bool checked)
-{
+void ParamBoolCheckButton::on_toggle(bool checked) {
     _pref->set(checked);
     if (_changeSignal != nullptr) {
         _changeSignal->emit();
     }
 }
 
-std::string ParamBool::value_to_string() const
-{
+std::string ParamBool::value_to_string() const {
     return _value ? "true" : "false";
 }
 
-void ParamBool::string_to_value(const std::string &in)
-{
+void ParamBool::string_to_value(const std::string& in) {
     if (in == "true") {
         _value = true;
     } else if (in == "false") {
@@ -108,21 +101,21 @@ void ParamBool::string_to_value(const std::string &in)
     }
 }
 
-QWidget* ParamBool::get_widget(sigc::signal<void ()>* changeSignal) {
+QWidget* ParamBool::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const hbox = new QWidget();
-    auto const layout = new QHBoxLayout(hbox);
+    const auto hbox = new QWidget();
+    const auto layout = new QHBoxLayout(hbox);
     layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto const checkbox = new ParamBoolCheckButton(this, _text, changeSignal);
+    const auto checkbox = new ParamBoolCheckButton(this, _text, changeSignal);
     layout->addWidget(checkbox);
 
     return hbox;
 }
 
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */

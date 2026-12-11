@@ -81,8 +81,8 @@ private:
 // Hue wheel: hue around the disc, saturation along the radius, value fixed.
 class WheelColorPlate : public ColorPlate {
 public:
-    WheelColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space,
-                    const PlateGamut& gamut, QWidget* parent);
+    WheelColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, const PlateGamut& gamut,
+                    QWidget* parent);
 
 protected:
     void colorChanged() override;
@@ -94,7 +94,7 @@ private:
     void rebuildPlate();
 
     QImage _plate;
-    double _built_val = -1.0; // value channel the cached image was built with
+    double _built_val = -1.0;       // value channel the cached image was built with
     std::optional<QPointF> _marker; // in polar coords
 };
 
@@ -102,8 +102,8 @@ private:
 // inscribed triangle tracking the hue angle.
 class RingColorPlate : public ColorPlate {
 public:
-    RingColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space,
-                   const PlateGamut& gamut, QWidget* parent);
+    RingColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, const PlateGamut& gamut,
+                   QWidget* parent);
 
 protected:
     void colorChanged() override;
@@ -132,7 +132,7 @@ private:
 
     QImage _ring;
     QImage _triangle;
-    double _built_hue = -1.0; // hue the cached triangle was built with
+    double _built_hue = -1.0;   // hue the cached triangle was built with
     double _built_inner = -1.0; // local inner radius it was built with
     bool _dragRing = false;
     bool _ringTarget = false; // hover intent — swell the band

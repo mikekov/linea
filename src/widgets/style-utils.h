@@ -16,9 +16,9 @@
 #include "desktop-style.h"
 
 namespace Inkscape {
-    inline bool is_query_style_updateable(const int style) {
-        return (style == QUERY_STYLE_MULTIPLE_DIFFERENT || style == QUERY_STYLE_NOTHING);
-    }
+inline bool is_query_style_updateable(const int style) {
+    return (style == QUERY_STYLE_MULTIPLE_DIFFERENT || style == QUERY_STYLE_NOTHING);
+}
 } // namespace Inkscape
 
 #endif // SEEN_DIALOGS_STYLE_UTILS_H

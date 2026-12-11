@@ -23,21 +23,17 @@
 
 #include "bufferstream.h"
 
-namespace Inkscape
-{
-namespace IO
-{
+namespace Inkscape {
+namespace IO {
 
-//#########################################################################
-//# B U F F E R    I N P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # B U F F E R    I N P U T    S T R E A M
+// #########################################################################
 /**
  *
  */
-BufferInputStream::BufferInputStream(
-           const std::vector<unsigned char> &sourceBuffer)
-           : buffer(sourceBuffer)
-{
+BufferInputStream::BufferInputStream(const std::vector<unsigned char>& sourceBuffer)
+    : buffer(sourceBuffer) {
     position = 0;
     closed = false;
 }
@@ -45,71 +41,57 @@ BufferInputStream::BufferInputStream(
 /**
  *
  */
-BufferInputStream::~BufferInputStream()
-= default;
+BufferInputStream::~BufferInputStream() = default;
 
 /**
  * Returns the number of bytes that can be read (or skipped over) from
  * this input stream without blocking by the next caller of a method for
  * this input stream.
  */
-int BufferInputStream::available()
-{
-    if (closed)
-        return -1;
+int BufferInputStream::available() {
+    if (closed) return -1;
     return buffer.size() - position;
 }
-
 
 /**
  *  Closes this input stream and releases any system resources
  *  associated with the stream.
  */
-void BufferInputStream::close()
-{
+void BufferInputStream::close() {
     closed = true;
 }
 
 /**
  * Reads the next byte of data from the input stream.  -1 if EOF
  */
-int BufferInputStream::get()
-{
-    if (closed)
-        return -1;
-    if (position >= (int)buffer.size())
-        return -1;
-    int ch = (int) buffer[position++];
+int BufferInputStream::get() {
+    if (closed) return -1;
+    if (position >= (int)buffer.size()) return -1;
+    int ch = (int)buffer[position++];
     return ch;
 }
 
-
-
-
-//#########################################################################
-//# B U F F E R    O U T P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # B U F F E R    O U T P U T    S T R E A M
+// #########################################################################
 
 /**
  *
  */
-BufferOutputStream::BufferOutputStream()
-{
+BufferOutputStream::BufferOutputStream() {
     closed = false;
 }
 
 /**
  *
  */
-BufferOutputStream::~BufferOutputStream()
-= default;
+BufferOutputStream::~BufferOutputStream() = default;
 
 /**
  * Closes this output stream and releases any system resources
  * associated with this stream.
  */
-void BufferOutputStream::close()
-{
+void BufferOutputStream::close() {
     closed = true;
 }
 
@@ -117,28 +99,22 @@ void BufferOutputStream::close()
  *  Flushes this output stream and forces any buffered output
  *  bytes to be written out.
  */
-void BufferOutputStream::flush()
-{
-    //nothing to do
+void BufferOutputStream::flush() {
+    // nothing to do
 }
 
 /**
  * Writes the specified byte to this output stream.
  */
-int BufferOutputStream::put(char ch)
-{
-    if (closed)
-        return -1;
+int BufferOutputStream::put(char ch) {
+    if (closed) return -1;
     buffer.push_back(ch);
     return 1;
 }
 
+} // namespace IO
+} // namespace Inkscape
 
-
-
-}  //namespace IO
-}  //namespace Inkscape
-
-//#########################################################################
-//# E N D    O F    F I L E
-//#########################################################################
+// #########################################################################
+// # E N D    O F    F I L E
+// #########################################################################

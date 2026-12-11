@@ -17,17 +17,15 @@
  * RAII blocker for sigc++ signals.
  */
 template <typename T>
-class SignalBlocker
-{
+class SignalBlocker {
 public:
     /**
      * Creates a new instance that if the signal is currently unblocked will block
      * it until this instance is destructed and then will unblock it.
      */
-    [[nodiscard]] explicit SignalBlocker(T &connection)
+    [[nodiscard]] explicit SignalBlocker(T& connection)
         : _connection{connection}
-        , _was_blocked{_connection.blocked()}
-    {
+        , _was_blocked{_connection.blocked()} {
         if (!_was_blocked) {
             _connection.block();
         }
@@ -37,19 +35,18 @@ public:
      * Destructor that will unblock the signal if it was blocked initially by this
      * instance.
      */
-    ~SignalBlocker()
-    {
+    ~SignalBlocker() {
         if (!_was_blocked) {
             _connection.unblock();
         }
     }
 
-    SignalBlocker(SignalBlocker const &) = delete;
-    SignalBlocker &operator=(SignalBlocker const &) = delete;
+    SignalBlocker(const SignalBlocker&) = delete;
+    SignalBlocker& operator = (const SignalBlocker&) = delete;
 
 private:
-    T &_connection;
-    bool const _was_blocked;
+    T& _connection;
+    const bool _was_blocked;
 };
 
 #endif // SEEN_INKSCAPE_UTIL_SIGNAL_BLOCKER_H

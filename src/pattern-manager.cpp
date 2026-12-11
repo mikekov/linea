@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <2geom/symbolic/matrix.h>
-#include <2geom/affine.h>
-#include <cairomm/surface.h>
-#include "colors/color.h"
 #include "pattern-manager.h"
-#include "pattern-manipulation.h"
+
+#include <cairomm/surface.h>
+#include <2geom/affine.h>
+#include <2geom/symbolic/matrix.h>
+
+#include "colors/color.h"
 #include "document.h"
 #include "manipulation/copy-resource.h"
-#include "style.h"
-#include "object/sp-pattern.h"
 #include "object/sp-defs.h"
 #include "object/sp-hatch.h"
+#include "object/sp-pattern.h"
 #include "object/sp-root.h"
-#include "util/units.h"
+#include "pattern-manipulation.h"
+#include "style.h"
 #include "ui/svg-renderer.h"
+#include "util/units.h"
 
 using Inkscape::UI::Widget::PatternItem;
 using namespace std::literals;
@@ -99,7 +101,8 @@ void PatternManager::init() {
 
         std::string name = doc->getDocumentName();
         name = name.substr(0, name.rfind(".svg"));
-        _categories.push_back(std::make_shared<Category>(Category{name, std::move( patterns.empty() ? hatches : patterns), false}));
+        _categories.push_back(
+            std::make_shared<Category>(Category{name, std::move(patterns.empty() ? hatches : patterns), false}));
     }
 
     for (auto pat : all) {
@@ -111,7 +114,7 @@ void PatternManager::init() {
     _categories.push_back(std::make_shared<Category>(Category{_("All patterns"), std::move(all), true}));
 
     // sort by name, keep "all patterns" category first
-    std::sort(_categories.begin(), _categories.end(), [] (auto const &a, auto const &b) {
+    std::sort(_categories.begin(), _categories.end(), [](const auto& a, const auto& b) {
         if (a->all != b->all) {
             return a->all;
         }
@@ -122,12 +125,10 @@ void PatternManager::init() {
 }
 
 // still needed by renderer; to be deleted
-static Cairo::RefPtr<Cairo::Surface> create_pattern_surface(SPDocument &sandbox,
-    char const* name, SPDocument &source, double scale,
-    std::optional<uint32_t> checkerboard = {})
-{
+static Cairo::RefPtr<Cairo::Surface> create_pattern_surface(SPDocument& sandbox, const char* name, SPDocument& source,
+                                                            double scale, std::optional<uint32_t> checkerboard = {}) {
     // Retrieve the pattern named 'name' from the source SVG document
-    SPObject const* pattern = source.getObjectById(name);
+    const SPObject* pattern = source.getObjectById(name);
     if (pattern == nullptr) {
         g_warning("bad name: %s", name);
         return Cairo::RefPtr<Cairo::Surface>();
@@ -165,12 +166,10 @@ static Cairo::RefPtr<Cairo::Surface> create_pattern_surface(SPDocument &sandbox,
     return surface;
 }
 
-static QImage create_pattern_image(SPDocument &sandbox,
-    char const* name, SPDocument &source, double scale,
-    std::optional<uint32_t> checkerboard = {})
-{
+static QImage create_pattern_image(SPDocument& sandbox, const char* name, SPDocument& source, double scale,
+                                   std::optional<uint32_t> checkerboard = {}) {
     // Retrieve the pattern named 'name' from the source SVG document
-    SPObject const* pattern = source.getObjectById(name);
+    const SPObject* pattern = source.getObjectById(name);
     if (pattern == nullptr) {
         g_warning("bad name: %s", name);
         return {};
@@ -244,7 +243,7 @@ static std::shared_ptr<PatternItem> create_hatch_item(SPHatch* hatch, bool stock
         }
     }
 
-    //TODO uniform scaling? no such attribute
+    // TODO uniform scaling? no such attribute
 
     // item->uniform_scale = true; // there's no viewbox
 
@@ -289,8 +288,7 @@ static std::shared_ptr<PatternItem> create_pattern_item(SPPattern* pattern, bool
     if (link_pattern->aspect_set) {
         auto preserve = link_pattern->getAttribute("preserveAspectRatio");
         item->uniform_scale = preserve && strcmp(preserve, "none") != 0;
-    }
-    else {
+    } else {
         item->uniform_scale = false;
     }
     // pattern tile gap (only valid for link patterns)
@@ -302,8 +300,8 @@ static std::shared_ptr<PatternItem> create_pattern_item(SPPattern* pattern, bool
     return item;
 }
 
-Cairo::RefPtr<Cairo::Surface> PatternManager::get_image_surface(SPPaintServer* pattern, int width, int
-height, double device_scale) {
+Cairo::RefPtr<Cairo::Surface> PatternManager::get_image_surface(SPPaintServer* pattern, int width, int height,
+                                                                double device_scale) {
     if (!pattern) return {};
 
     _preview_doc->setWidth(Inkscape::Util::Quantity(width, "px"));
@@ -319,7 +317,8 @@ QImage PatternManager::get_image(SPPaintServer* pattern, int width, int height, 
     return create_pattern_image(*_preview_doc, pattern->getId(), *pattern->document, device_scale);
 }
 
-QImage PatternManager::get_preview(SPPaintServer* pattern, int width, int height, unsigned int rgba_background, double device_scale) {
+QImage PatternManager::get_preview(SPPaintServer* pattern, int width, int height, unsigned int rgba_background,
+                                   double device_scale) {
     if (!pattern) return {};
 
     _big_preview_doc->setWidth(Inkscape::Util::Quantity(width, "px"));
@@ -343,8 +342,7 @@ std::shared_ptr<PatternItem> PatternManager::get_item(SPPaintServer* paint) {
         if (stock) {
             _cache[paint] = item;
         }
-    }
-    else {
+    } else {
         item = it->second;
     }
 
@@ -356,4 +354,4 @@ const std::vector<std::shared_ptr<PatternManager::Category>>& PatternManager::ge
     return _categories;
 }
 
-} // namespace
+} // namespace Inkscape

@@ -16,45 +16,49 @@
 
 #include "lpe-perspective-envelope.h"
 
-#include <2geom/crossing.h>
-#include <2geom/line.h>
-#include <glibmm/i18n.h>
-#include <gsl/gsl_linalg.h>
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
+#include <glibmm/i18n.h>
+#include <gsl/gsl_linalg.h>
+#include <2geom/crossing.h>
+#include <2geom/line.h>
 
-#include "path/path-curve.h"
 #include "helper/geom.h"
 #include "object/sp-lpe-item.h"
+#include "path/path-curve.h"
 
 using namespace Geom;
 
 namespace Inkscape::LivePathEffect {
 
-enum DeformationType {
-    DEFORMATION_PERSPECTIVE,
-    DEFORMATION_ENVELOPE
-};
+enum DeformationType { DEFORMATION_PERSPECTIVE, DEFORMATION_ENVELOPE };
 
 static const Util::EnumData<unsigned> DeformationTypeData[] = {
-    {DEFORMATION_PERSPECTIVE          , N_("Perspective"), "perspective"},
-    {DEFORMATION_ENVELOPE          , N_("Envelope deformation"), "envelope_deformation"}
-};
+    {DEFORMATION_PERSPECTIVE, N_("Perspective"), "perspective"},
+    {DEFORMATION_ENVELOPE, N_("Envelope deformation"), "envelope_deformation"}};
 
-static const Util::EnumDataConverter<unsigned> DeformationTypeConverter(DeformationTypeData, sizeof(DeformationTypeData)/sizeof(*DeformationTypeData));
+static const Util::EnumDataConverter<unsigned>
+    DeformationTypeConverter(DeformationTypeData, sizeof(DeformationTypeData) / sizeof(*DeformationTypeData));
 
-LPEPerspectiveEnvelope::LPEPerspectiveEnvelope(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    horizontal_mirror(_("Mirror movements in horizontal"), _("Mirror movements in horizontal"), "horizontal_mirror", &wr, this, false),
-    vertical_mirror(_("Mirror movements in vertical"), _("Mirror movements in vertical"), "vertical_mirror", &wr, this, false),
-    overflow_perspective(_("Overflow perspective"), _("Overflow perspective"), "overflow_perspective", &wr, this, false),
-    deform_type(_("Type"), _("Select the type of deformation"), "deform_type", DeformationTypeConverter, &wr, this, DEFORMATION_PERSPECTIVE),
-    up_left_point(_("Top Left"), _("Top Left - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"), "up_left_point", &wr, this),
-    up_right_point(_("Top Right"), _("Top Right - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"), "up_right_point", &wr, this),
-    down_left_point(_("Down Left"), _("Down Left - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"), "down_left_point", &wr, this),
-    down_right_point(_("Down Right"), _("Down Right - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"), "down_right_point", &wr, this)
-{
+LPEPerspectiveEnvelope::LPEPerspectiveEnvelope(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , horizontal_mirror(_("Mirror movements in horizontal"), _("Mirror movements in horizontal"), "horizontal_mirror",
+                        &wr, this, false)
+    , vertical_mirror(_("Mirror movements in vertical"), _("Mirror movements in vertical"), "vertical_mirror", &wr,
+                      this, false)
+    , overflow_perspective(_("Overflow perspective"), _("Overflow perspective"), "overflow_perspective", &wr, this,
+                           false)
+    , deform_type(_("Type"), _("Select the type of deformation"), "deform_type", DeformationTypeConverter, &wr, this,
+                  DEFORMATION_PERSPECTIVE)
+    , up_left_point(_("Top Left"), _("Top Left - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"),
+                    "up_left_point", &wr, this)
+    , up_right_point(_("Top Right"), _("Top Right - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"),
+                     "up_right_point", &wr, this)
+    , down_left_point(_("Down Left"), _("Down Left - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"),
+                      "down_left_point", &wr, this)
+    , down_right_point(_("Down Right"), _("Down Right - <b>Ctrl+Alt+Click</b>: reset, <b>Ctrl</b>: move along axes"),
+                       "down_right_point", &wr, this) {
     // register all your parameters here, so Inkscape knows which parameters this effect has:
     registerParameter(&deform_type);
     registerParameter(&horizontal_mirror);
@@ -69,8 +73,7 @@ LPEPerspectiveEnvelope::LPEPerspectiveEnvelope(LivePathEffectObject *lpeobject) 
 
 LPEPerspectiveEnvelope::~LPEPerspectiveEnvelope() = default;
 
-void LPEPerspectiveEnvelope::transform_multiply(Geom::Affine const &postmul, bool /*set*/)
-{
+void LPEPerspectiveEnvelope::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
     if (sp_lpe_item && sp_lpe_item->pathEffectsEnabled() && sp_lpe_item->optimizeTransforms()) {
         up_left_point.param_transform_multiply(postmul, false);
         up_right_point.param_transform_multiply(postmul, false);
@@ -79,8 +82,7 @@ void LPEPerspectiveEnvelope::transform_multiply(Geom::Affine const &postmul, boo
     }
 }
 
-bool pointInTriangle(Geom::Point const &p, std::vector<Geom::Point> points)
-{
+bool pointInTriangle(const Geom::Point& p, std::vector<Geom::Point> points) {
     if (points.size() != 3) {
         g_warning("Incorrect number of points in pointInTriangle\n");
         return false;
@@ -99,10 +101,9 @@ bool pointInTriangle(Geom::Point const &p, std::vector<Geom::Point> points)
     return 0 <= t1 && t1 <= 1 && 0 <= t2 && t2 <= 1 && s <= 1;
 }
 
-void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
-{
+void LPEPerspectiveEnvelope::doEffect(Geom::PathVector& curve) {
     double projmatrix[3][3];
-    if(deform_type == DEFORMATION_PERSPECTIVE) {
+    if (deform_type == DEFORMATION_PERSPECTIVE) {
         using Geom::X;
         using Geom::Y;
         std::vector<Geom::Point> source_handles(4);
@@ -113,40 +114,40 @@ void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
         double solmatrix[8][8] = {{0}};
         double free_term[8] = {0};
         double gslSolmatrix[64];
-        for(unsigned int i = 0; i < 4; ++i) {
+        for (unsigned int i = 0; i < 4; ++i) {
             solmatrix[i][0] = source_handles[i][X];
             solmatrix[i][1] = source_handles[i][Y];
             solmatrix[i][2] = 1;
             solmatrix[i][6] = -handles[i][X] * source_handles[i][X];
             solmatrix[i][7] = -handles[i][X] * source_handles[i][Y];
-            solmatrix[i+4][3] = source_handles[i][X];
-            solmatrix[i+4][4] = source_handles[i][Y];
-            solmatrix[i+4][5] = 1;
-            solmatrix[i+4][6] = -handles[i][Y] * source_handles[i][X];
-            solmatrix[i+4][7] = -handles[i][Y] * source_handles[i][Y];
+            solmatrix[i + 4][3] = source_handles[i][X];
+            solmatrix[i + 4][4] = source_handles[i][Y];
+            solmatrix[i + 4][5] = 1;
+            solmatrix[i + 4][6] = -handles[i][Y] * source_handles[i][X];
+            solmatrix[i + 4][7] = -handles[i][Y] * source_handles[i][Y];
             free_term[i] = handles[i][X];
-            free_term[i+4] = handles[i][Y];
+            free_term[i + 4] = handles[i][Y];
         }
         int h = 0;
-        for(auto & i : solmatrix) {
-            for(double j : i) {
+        for (auto& i : solmatrix) {
+            for (double j : i) {
                 gslSolmatrix[h] = j;
                 h++;
             }
         }
-        //this is get by this page:
-        //http://www.gnu.org/software/gsl/manual/html_node/Linear-Algebra-Examples.html#Linear-Algebra-Examples
-        gsl_matrix_view m = gsl_matrix_view_array (gslSolmatrix, 8, 8);
-        gsl_vector_view b = gsl_vector_view_array (free_term, 8);
-        gsl_vector *x = gsl_vector_alloc (8);
+        // this is get by this page:
+        // http://www.gnu.org/software/gsl/manual/html_node/Linear-Algebra-Examples.html#Linear-Algebra-Examples
+        gsl_matrix_view m = gsl_matrix_view_array(gslSolmatrix, 8, 8);
+        gsl_vector_view b = gsl_vector_view_array(free_term, 8);
+        gsl_vector* x = gsl_vector_alloc(8);
         int s;
-        gsl_permutation * p = gsl_permutation_alloc (8);
-        gsl_linalg_LU_decomp (&m.matrix, p, &s);
-        gsl_linalg_LU_solve (&m.matrix, p, &b.vector, x);
+        gsl_permutation* p = gsl_permutation_alloc(8);
+        gsl_linalg_LU_decomp(&m.matrix, p, &s);
+        gsl_linalg_LU_solve(&m.matrix, p, &b.vector, x);
         h = 0;
-        for(auto & i : projmatrix) {
-            for(double & j : i) {
-                if(h==8) {
+        for (auto& i : projmatrix) {
+            for (double& j : i) {
+                if (h == 8) {
                     projmatrix[2][2] = 1.0;
                     continue;
                 }
@@ -154,36 +155,33 @@ void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
                 h++;
             }
         }
-        gsl_permutation_free (p);
-        gsl_vector_free (x);
+        gsl_permutation_free(p);
+        gsl_vector_free(x);
     }
-    Geom::PathVector const original_pathv = pathv_to_linear_and_cubic_beziers(curve);
+    const Geom::PathVector original_pathv = pathv_to_linear_and_cubic_beziers(curve);
     curve.clear();
-    Geom::CubicBezier const *cubic = nullptr;
+    const Geom::CubicBezier* cubic = nullptr;
     Geom::Point point_at1(0, 0);
     Geom::Point point_at2(0, 0);
     Geom::Point point_at3(0, 0);
-    for (const auto & path_it : original_pathv) {
-        //Si está vacío...
-        if (path_it.empty())
-            continue;
-        //Itreadores
+    for (const auto& path_it : original_pathv) {
+        // Si está vacío...
+        if (path_it.empty()) continue;
+        // Itreadores
         Geom::Path::const_iterator curve_it1 = path_it.begin();
         Geom::Path::const_iterator curve_endit = path_it.end_default();
 
         if (path_it.closed()) {
-            const Geom::Curve &closingline = path_it.back_closed();
+            const Geom::Curve& closingline = path_it.back_closed();
             if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
                 curve_endit = path_it.end_open();
             }
         }
-        auto nCurve = Geom::Path{
-            deform_type == DEFORMATION_PERSPECTIVE
-                ? projectPoint(curve_it1->initialPoint(), projmatrix)
-                : projectPoint(curve_it1->initialPoint())
-        };
+        auto nCurve =
+            Geom::Path{deform_type == DEFORMATION_PERSPECTIVE ? projectPoint(curve_it1->initialPoint(), projmatrix)
+                                                              : projectPoint(curve_it1->initialPoint())};
         while (curve_it1 != curve_endit) {
-            cubic = dynamic_cast<Geom::CubicBezier const *>(&*curve_it1);
+            cubic = dynamic_cast<const Geom::CubicBezier*>(&*curve_it1);
             if (cubic) {
                 point_at1 = (*cubic)[1];
                 point_at2 = (*cubic)[2];
@@ -192,7 +190,7 @@ void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
                 point_at2 = curve_it1->finalPoint();
             }
             point_at3 = curve_it1->finalPoint();
-            if(deform_type == DEFORMATION_PERSPECTIVE) {
+            if (deform_type == DEFORMATION_PERSPECTIVE) {
                 point_at1 = projectPoint(point_at1, projmatrix);
                 point_at2 = projectPoint(point_at2, projmatrix);
                 point_at3 = projectPoint(point_at3, projmatrix);
@@ -208,7 +206,7 @@ void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
             }
             ++curve_it1;
         }
-        //y cerramos la curva
+        // y cerramos la curva
         if (path_it.closed()) {
             move_endpoints(nCurve, point_at3, point_at3);
             closepath_current(nCurve);
@@ -217,9 +215,7 @@ void LPEPerspectiveEnvelope::doEffect(Geom::PathVector &curve)
     }
 }
 
-Geom::Point
-LPEPerspectiveEnvelope::projectPoint(Geom::Point p)
-{
+Geom::Point LPEPerspectiveEnvelope::projectPoint(Geom::Point p) {
     double width = boundingbox_X.extent();
     double height = boundingbox_Y.extent();
     double delta_x = boundingbox_X.min() - p[X];
@@ -228,38 +224,33 @@ LPEPerspectiveEnvelope::projectPoint(Geom::Point p)
     Geom::Coord y_ratio = delta_y / height;
     Geom::Line horiz;
     Geom::Line vert;
-    vert.setPoints (pointAtRatio(y_ratio,down_left_point,up_left_point),pointAtRatio(y_ratio,down_right_point,up_right_point));
-    horiz.setPoints (pointAtRatio(x_ratio,down_left_point,down_right_point),pointAtRatio(x_ratio,up_left_point,up_right_point));
+    vert.setPoints(pointAtRatio(y_ratio, down_left_point, up_left_point),
+                   pointAtRatio(y_ratio, down_right_point, up_right_point));
+    horiz.setPoints(pointAtRatio(x_ratio, down_left_point, down_right_point),
+                    pointAtRatio(x_ratio, up_left_point, up_right_point));
 
-    OptCrossing crossPoint = intersection(horiz,vert);
-    if(crossPoint) {
+    OptCrossing crossPoint = intersection(horiz, vert);
+    if (crossPoint) {
         return horiz.pointAt(Geom::Coord(crossPoint->ta));
     } else {
         return p;
     }
 }
 
-Geom::Point
-LPEPerspectiveEnvelope::projectPoint(Geom::Point p, double m[][3])
-{
+Geom::Point LPEPerspectiveEnvelope::projectPoint(Geom::Point p, double m[][3]) {
     Geom::Coord x = p[0];
     Geom::Coord y = p[1];
-    return Geom::Point(
-               Geom::Coord((x*m[0][0] + y*m[0][1] + m[0][2])/(x*m[2][0]+y*m[2][1]+m[2][2])),
-               Geom::Coord((x*m[1][0] + y*m[1][1] + m[1][2])/(x*m[2][0]+y*m[2][1]+m[2][2])));
+    return Geom::Point(Geom::Coord((x * m[0][0] + y * m[0][1] + m[0][2]) / (x * m[2][0] + y * m[2][1] + m[2][2])),
+                       Geom::Coord((x * m[1][0] + y * m[1][1] + m[1][2]) / (x * m[2][0] + y * m[2][1] + m[2][2])));
 }
 
-Geom::Point
-LPEPerspectiveEnvelope::pointAtRatio(Geom::Coord ratio,Geom::Point A, Geom::Point B)
-{
-    Geom::Coord x = A[X] + (ratio * (B[X]-A[X]));
-    Geom::Coord y = A[Y]+ (ratio * (B[Y]-A[Y]));
+Geom::Point LPEPerspectiveEnvelope::pointAtRatio(Geom::Coord ratio, Geom::Point A, Geom::Point B) {
+    Geom::Coord x = A[X] + (ratio * (B[X] - A[X]));
+    Geom::Coord y = A[Y] + (ratio * (B[Y] - A[Y]));
     return Point(x, y);
 }
 
-QWidget *
-LPEPerspectiveEnvelope::newWidget()
-{
+QWidget* LPEPerspectiveEnvelope::newWidget() {
     auto* vbox = new QWidget();
     auto* layout = new QVBoxLayout(vbox);
     layout->setContentsMargins(5, 5, 5, 5);
@@ -271,31 +262,29 @@ LPEPerspectiveEnvelope::newWidget()
         if (!widg) continue;
         widg->setEnabled(param->widget_is_enabled);
         layout->addWidget(widg);
-        if (auto const tip = param->param_getTooltip()) {
+        if (const auto tip = param->param_getTooltip()) {
             widg->setToolTip(QString::fromStdString(tip->raw()));
         }
     }
 
     auto* reset_button = new QPushButton(QString::fromUtf8(_("Clear")));
-    QObject::connect(reset_button, &QPushButton::clicked, [this](){ resetGrid(); });
+    QObject::connect(reset_button, &QPushButton::clicked, [this]() { resetGrid(); });
     layout->addWidget(reset_button);
 
     return vbox;
 }
 
-void
-LPEPerspectiveEnvelope::vertical(PointParam &param_one, PointParam &param_two, Geom::Line vert)
-{
+void LPEPerspectiveEnvelope::vertical(PointParam& param_one, PointParam& param_two, Geom::Line vert) {
     Geom::Point A = param_one;
     Geom::Point B = param_two;
-    double Y = (A[Geom::Y] + B[Geom::Y])/2;
+    double Y = (A[Geom::Y] + B[Geom::Y]) / 2;
     A[Geom::Y] = Y;
     B[Geom::Y] = Y;
     Geom::Point nearest = vert.pointAt(vert.nearestTime(A));
-    double distance_one = Geom::distance(A,nearest);
-    double distance_two = Geom::distance(B,nearest);
-    double distance_middle = (distance_one + distance_two)/2;
-    if(A[Geom::X] > B[Geom::X]) {
+    double distance_one = Geom::distance(A, nearest);
+    double distance_two = Geom::distance(B, nearest);
+    double distance_middle = (distance_one + distance_two) / 2;
+    if (A[Geom::X] > B[Geom::X]) {
         distance_middle *= -1;
     }
     A[Geom::X] = nearest[Geom::X] - distance_middle;
@@ -304,19 +293,17 @@ LPEPerspectiveEnvelope::vertical(PointParam &param_one, PointParam &param_two, G
     param_two.param_setValue(B);
 }
 
-void
-LPEPerspectiveEnvelope::horizontal(PointParam &param_one, PointParam &param_two, Geom::Line horiz)
-{
+void LPEPerspectiveEnvelope::horizontal(PointParam& param_one, PointParam& param_two, Geom::Line horiz) {
     Geom::Point A = param_one;
     Geom::Point B = param_two;
-    double X = (A[Geom::X] + B[Geom::X])/2;
+    double X = (A[Geom::X] + B[Geom::X]) / 2;
     A[Geom::X] = X;
     B[Geom::X] = X;
     Geom::Point nearest = horiz.pointAt(horiz.nearestTime(A));
-    double distance_one = Geom::distance(A,nearest);
-    double distance_two = Geom::distance(B,nearest);
-    double distance_middle = (distance_one + distance_two)/2;
-    if(A[Geom::Y] > B[Geom::Y]) {
+    double distance_one = Geom::distance(A, nearest);
+    double distance_two = Geom::distance(B, nearest);
+    double distance_middle = (distance_one + distance_two) / 2;
+    if (A[Geom::Y] > B[Geom::Y]) {
         distance_middle *= -1;
     }
     A[Geom::Y] = nearest[Geom::Y] - distance_middle;
@@ -325,14 +312,12 @@ LPEPerspectiveEnvelope::horizontal(PointParam &param_one, PointParam &param_two,
     param_two.param_setValue(B);
 }
 
-void
-LPEPerspectiveEnvelope::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEPerspectiveEnvelope::doBeforeEffect(const SPLPEItem* lpeitem) {
     original_bbox(lpeitem, false, true);
-    if (Geom::are_near(boundingbox_X.min(),boundingbox_X.max()) || 
-        Geom::are_near(boundingbox_Y.min(),boundingbox_Y.max())) 
-    {
-        g_warning("Couldn`t apply perspective/envelope to a element with geometric width or height equal 0 we add a temporary bounding box to allow handle");
+    if (Geom::are_near(boundingbox_X.min(), boundingbox_X.max()) ||
+        Geom::are_near(boundingbox_Y.min(), boundingbox_Y.max())) {
+        g_warning("Couldn`t apply perspective/envelope to a element with geometric width or height equal 0 we add a "
+                  "temporary bounding box to allow handle");
         if (Geom::are_near(boundingbox_X.min(), boundingbox_X.max())) {
             boundingbox_X = Geom::Interval(boundingbox_X.min() - 3, boundingbox_X.max() + 3);
         }
@@ -340,15 +325,17 @@ LPEPerspectiveEnvelope::doBeforeEffect (SPLPEItem const* lpeitem)
             boundingbox_Y = Geom::Interval(boundingbox_Y.min() - 3, boundingbox_Y.max() + 3);
         }
     }
-    Geom::Line vert(Geom::Point(boundingbox_X.middle(),boundingbox_Y.max()), Geom::Point(boundingbox_X.middle(), boundingbox_Y.min()));
-    Geom::Line horiz(Geom::Point(boundingbox_X.min(),boundingbox_Y.middle()), Geom::Point(boundingbox_X.max(), boundingbox_Y.middle()));
-    if(vertical_mirror) {
-        vertical(up_left_point, up_right_point,vert);
-        vertical(down_left_point, down_right_point,vert);
+    Geom::Line vert(Geom::Point(boundingbox_X.middle(), boundingbox_Y.max()),
+                    Geom::Point(boundingbox_X.middle(), boundingbox_Y.min()));
+    Geom::Line horiz(Geom::Point(boundingbox_X.min(), boundingbox_Y.middle()),
+                     Geom::Point(boundingbox_X.max(), boundingbox_Y.middle()));
+    if (vertical_mirror) {
+        vertical(up_left_point, up_right_point, vert);
+        vertical(down_left_point, down_right_point, vert);
     }
-    if(horizontal_mirror) {
-        horizontal(up_left_point, down_left_point,horiz);
-        horizontal(up_right_point, down_right_point,horiz);
+    if (horizontal_mirror) {
+        horizontal(up_left_point, down_left_point, horiz);
+        horizontal(up_right_point, down_right_point, horiz);
     }
     setDefaults();
     if (are_near(up_left_point, up_right_point) && are_near(up_right_point, down_left_point) &&
@@ -463,12 +450,9 @@ LPEPerspectiveEnvelope::doBeforeEffect (SPLPEItem const* lpeitem)
     }
 }
 
-void
-LPEPerspectiveEnvelope::setDefaults()
-{
-    if (Geom::are_near(boundingbox_X.min(),boundingbox_X.max()) || 
-        Geom::are_near(boundingbox_Y.min(),boundingbox_Y.max())) 
-    {
+void LPEPerspectiveEnvelope::setDefaults() {
+    if (Geom::are_near(boundingbox_X.min(), boundingbox_X.max()) ||
+        Geom::are_near(boundingbox_Y.min(), boundingbox_Y.max())) {
         if (Geom::are_near(boundingbox_X.min(), boundingbox_X.max())) {
             boundingbox_X = Geom::Interval(boundingbox_X.min() - 3, boundingbox_X.max() + 3);
         }
@@ -487,27 +471,21 @@ LPEPerspectiveEnvelope::setDefaults()
     down_left_point.param_update_default(down_left);
 }
 
-void
-LPEPerspectiveEnvelope::resetGrid()
-{
+void LPEPerspectiveEnvelope::resetGrid() {
     up_left_point.param_set_default();
     up_right_point.param_set_default();
     down_right_point.param_set_default();
     down_left_point.param_set_default();
 }
 
-void
-LPEPerspectiveEnvelope::resetDefaults(SPItem const* item)
-{
+void LPEPerspectiveEnvelope::resetDefaults(const SPItem* item) {
     Effect::resetDefaults(item);
     original_bbox(cast<SPLPEItem>(item), false, true);
     setDefaults();
     resetGrid();
 }
 
-void
-LPEPerspectiveEnvelope::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEPerspectiveEnvelope::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     hp_vec.clear();
 
     Geom::Path c;

@@ -7,36 +7,33 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "unsharpmask.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "unsharpmask.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Unsharpmask::applyEffect(Magick::Image* image) {
-	double amount = _amount / 100.0;
-	image->unsharpmask(_radius, _sigma, amount, _threshold);
+
+void Unsharpmask::applyEffect(Magick::Image* image) {
+    double amount = _amount / 100.0;
+    image->unsharpmask(_radius, _sigma, amount, _threshold);
 }
 
-void
-Unsharpmask::refreshParameters(Inkscape::Extension::Effect* module) {
-	_radius = module->get_param_float("radius");
-	_sigma = module->get_param_float("sigma");
-	_amount = module->get_param_float("amount");
-	_threshold = module->get_param_float("threshold");
+void Unsharpmask::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
+    _sigma = module->get_param_float("sigma");
+    _amount = module->get_param_float("amount");
+    _threshold = module->get_param_float("threshold");
 }
 
 #include "../clear-n_.h"
 
-void
-Unsharpmask::init()
-{
+void Unsharpmask::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

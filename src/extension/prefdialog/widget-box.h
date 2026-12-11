@@ -13,15 +13,15 @@
 #ifndef SEEN_INK_EXTENSION_WIDGET_BOX_H
 #define SEEN_INK_EXTENSION_WIDGET_BOX_H
 
-#include "widget.h"
-
 #include <glibmm/ustring.h>
+
+#include "widget.h"
 
 class QWidget;
 
 namespace Inkscape {
 namespace Xml {
-	class Node;
+class Node;
 }
 
 namespace Extension {
@@ -29,19 +29,18 @@ namespace Extension {
 /** \brief  A box widget */
 class WidgetBox : public InxWidget {
 public:
-    WidgetBox(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    WidgetBox(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
+
 private:
-    enum Orientation {
-        HORIZONTAL, VERTICAL
-    };
+    enum Orientation { HORIZONTAL, VERTICAL };
 
     /** Layout orientation of the box (default is vertical) **/
     Orientation _orientation = VERTICAL;
 };
 
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */
 
 #endif /* SEEN_INK_EXTENSION_WIDGET_BOX_H */

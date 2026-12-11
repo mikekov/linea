@@ -20,7 +20,6 @@
 #include <optional>
 #include <string>
 #include <utility>
-
 #include <glibmm/ustring.h>
 
 #include "colors/color.h"
@@ -29,9 +28,9 @@
 #include "object/sp-rect.h"
 #include "props/edit-target.h"
 #include "style.h"
-#include "util/paint-item-ops.h"  // set_item_style
-#include "util/style-utils.h"     // make_css, PaintProp, StrokeWidthProp
-#include "util/text-utils.h"      // DecorationThicknessState, is_textual_item
+#include "util/paint-item-ops.h" // set_item_style
+#include "util/style-utils.h"    // make_css, PaintProp, StrokeWidthProp
+#include "util/text-utils.h"     // DecorationThicknessState, is_textual_item
 
 namespace Linea::Props {
 
@@ -56,11 +55,14 @@ struct FixedString {
 // ---------------------------------------------------------------------------
 
 // Deduce the argument type of a single-argument member function.
-template <typename> struct setter_arg;
-template <typename O, typename A> struct setter_arg<void (O::*)(A)> {
+template <typename>
+struct setter_arg;
+template <typename O, typename A>
+struct setter_arg<void (O::*)(A)> {
     using type = std::remove_cvref_t<A>;
 };
-template <auto S> using setter_arg_t = typename setter_arg<decltype(S)>::type;
+template <auto S>
+using setter_arg_t = typename setter_arg<decltype(S)>::type;
 
 // Read via a const member function of a concrete item type:
 //   fn_get<SPRect, &SPRect::getVisibleRx>
@@ -89,8 +91,12 @@ auto style_get(SPItem* item) -> std::optional<decltype(Projection(std::declval<c
 // Default CSS value formatting; irregular values pass a formatter explicitly.
 std::string to_css(double v);
 std::string to_css(int v);
-inline std::string to_css(const std::string& v) { return v; }
-inline std::string to_css(bool v) { return v ? "true" : "false"; }
+inline std::string to_css(const std::string& v) {
+    return v;
+}
+inline std::string to_css(bool v) {
+    return v ? "true" : "false";
+}
 
 // Write one CSS property through the shared transform-aware path:
 //   css_set<"opacity">                       — uses to_css overload
@@ -183,7 +189,7 @@ std::optional<bool> read_rect_round_corners(SPItem* item);
 std::optional<int> read_ellipse_mode(SPItem* item);
 void apply_ellipse_mode(const EditTarget& target, const int& mode);
 
-std::optional<PaintProp> read_fill_paint(SPItem* item);    // classify_paint(style->fill, ...)
+std::optional<PaintProp> read_fill_paint(SPItem* item); // classify_paint(style->fill, ...)
 std::optional<PaintProp> read_stroke_paint(SPItem* item);
 
 // Image properties.

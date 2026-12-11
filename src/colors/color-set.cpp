@@ -27,24 +27,20 @@ namespace Inkscape::Colors {
  */
 ColorSet::ColorSet(std::shared_ptr<Space::AnySpace> space, std::optional<bool> alpha)
     : _space_constraint(std::move(space))
-    , _alpha_constraint(alpha)
-{}
+    , _alpha_constraint(alpha) {}
 
 /**
  * Get a list of components for the color space set to this color set.
  */
-Space::Components const &ColorSet::getComponents() const
-{
-    if (!_space_constraint)
-        throw ColorError("Components are only available on a color space constrained ColorSet.");
+const Space::Components& ColorSet::getComponents() const {
+    if (!_space_constraint) throw ColorError("Components are only available on a color space constrained ColorSet.");
     return _space_constraint->getComponents(_alpha_constraint && *_alpha_constraint);
 }
 
 /**
  * Reset the color set and remove all colors from it.
  */
-void ColorSet::clear()
-{
+void ColorSet::clear() {
     if (!_colors.empty()) {
         _colors.clear();
         _colors_index.clear();
@@ -55,8 +51,7 @@ void ColorSet::clear()
 /**
  * Set this color to being grabbed for a continuous set of changes.
  */
-void ColorSet::grab()
-{
+void ColorSet::grab() {
     if (!_blocked && !_grabbed) {
         block();
         signal_grabbed.emit();
@@ -68,8 +63,7 @@ void ColorSet::grab()
 /**
  * Set the color as being released from continuous changes.
  */
-void ColorSet::release()
-{
+void ColorSet::release() {
     if (!_blocked && _grabbed) {
         _grabbed = false;
         block();
@@ -81,8 +75,7 @@ void ColorSet::release()
 /**
  * Called when the colors change in some way.
  */
-void ColorSet::colors_changed()
-{
+void ColorSet::colors_changed() {
     // Send signals about this change
     if (!_blocked) {
         block();
@@ -94,8 +87,7 @@ void ColorSet::colors_changed()
 /**
  * Called when the list of colors changes (add or clear)
  */
-void ColorSet::colors_cleared()
-{
+void ColorSet::colors_cleared() {
     if (!_blocked) {
         block();
         signal_cleared.emit();
@@ -106,13 +98,10 @@ void ColorSet::colors_cleared()
 /**
  * Returns true if all of the colors are the same color.
  */
-bool ColorSet::isSame() const
-{
-    if (_colors.empty())
-        return true;
-    for (auto const &[id, color] : _colors) {
-        if (color != _colors[0].second)
-            return false;
+bool ColorSet::isSame() const {
+    if (_colors.empty()) return true;
+    for (const auto& [id, color] : _colors) {
+        if (color != _colors[0].second) return false;
     }
     return true;
 }
@@ -124,10 +113,9 @@ bool ColorSet::isSame() const
  *
  * @returns the number of colors changed.
  */
-unsigned ColorSet::setAll(Color const &other)
-{
+unsigned ColorSet::setAll(const Color& other) {
     unsigned changed = 0;
-    for (auto &[id, color] : _colors) {
+    for (auto& [id, color] : _colors) {
         auto was = color;
         color.set(other, true);
         // Comparison after possible color space conversion
@@ -146,10 +134,9 @@ unsigned ColorSet::setAll(Color const &other)
  *
  * @returns the number of colors changed or added
  */
-unsigned ColorSet::setAll(ColorSet const &other)
-{
+unsigned ColorSet::setAll(const ColorSet& other) {
     unsigned changed = 0;
-    for (auto &[id, color] : other) {
+    for (auto& [id, color] : other) {
         changed += _set(id, color);
     }
     if (changed > 0) {
@@ -166,8 +153,7 @@ unsigned ColorSet::setAll(ColorSet const &other)
  *
  * @returns true if this color was changed.
  */
-bool ColorSet::set(std::string id, Color const &other)
-{
+bool ColorSet::set(std::string id, const Color& other) {
     if (_set(std::move(id), other)) {
         colors_changed();
         return true;
@@ -182,8 +168,7 @@ bool ColorSet::set(std::string id, Color const &other)
  *
  * @returns true if the color was new or changed.
  */
-bool ColorSet::set(Color const &other)
-{
+bool ColorSet::set(const Color& other) {
     // Always clear the colors if it's being used differently
     if (_colors.size() != 1 || _colors[0].first != "single") {
         _colors.clear();
@@ -197,19 +182,17 @@ bool ColorSet::set(Color const &other)
  *
  * @returns the available color, normalized
  */
-std::optional<Color> ColorSet::get() const
-{
+std::optional<Color> ColorSet::get() const {
     return get("single");
 }
 
 /*
  * Internal function for setting a color by id without calling the changed signal.
  */
-bool ColorSet::_set(std::string const &id, Color const &other)
-{
+bool ColorSet::_set(const std::string& id, const Color& other) {
     auto it = _colors_index.find(id);
     if (it != _colors_index.end()) {
-        auto &color = _colors[it->second].second;
+        auto& color = _colors[it->second].second;
 
         auto was = color;
         color.set(other, true);
@@ -220,8 +203,7 @@ bool ColorSet::_set(std::string const &id, Color const &other)
     Color copy = other;
 
     // Enforce constraints on space and alpha if any
-    if (_space_constraint)
-        copy.convert(_space_constraint);
+    if (_space_constraint) copy.convert(_space_constraint);
 
     if (_alpha_constraint) {
         copy.enableOpacity(*_alpha_constraint);
@@ -243,11 +225,10 @@ bool ColorSet::_set(std::string const &id, Color const &other)
  *
  * @returns a normalized color object from the given index or none if the id is not found.
  */
-std::optional<Color> ColorSet::get(std::string const &id) const
-{
+std::optional<Color> ColorSet::get(const std::string& id) const {
     auto it = _colors_index.find(id);
     if (it != _colors_index.end()) {
-        auto &color = _colors[it->second].second;
+        auto& color = _colors[it->second].second;
         return color.normalized();
     }
     return {};
@@ -261,13 +242,12 @@ std::optional<Color> ColorSet::get(std::string const &id) const
  *
  * @returns the number of colors changed.
  */
-unsigned ColorSet::setAll(Space::Component const &c, double value)
-{
+unsigned ColorSet::setAll(const Space::Component& c, double value) {
     if (!isValid(c)) {
         throw ColorError("Incompatible color component used in ColorSet::set.");
     }
     unsigned changed = 0;
-    for (auto &[id, color] : _colors) {
+    for (auto& [id, color] : _colors) {
         auto was = color;
         color.set(c.index, value);
         // Comparison after possible color space conversion
@@ -290,12 +270,11 @@ unsigned ColorSet::setAll(Space::Component const &c, double value)
  * @arg c - The component to change the average for
  * @arg value - The new average value that the set will calculate to
  */
-void ColorSet::setAverage(Space::Component const &c, double value)
-{
+void ColorSet::setAverage(const Space::Component& c, double value) {
     if (!_space_constraint || _space_constraint->getComponentType() != c.type)
         throw ColorError("Incompatible color component used in ColorSet::moveAverageTo.");
     auto delta = value - getAverage(c);
-    for (auto &[id, color] : _colors) {
+    for (auto& [id, color] : _colors) {
         color.set(c.index, color[c.index] + delta);
     }
     colors_changed();
@@ -308,12 +287,12 @@ void ColorSet::setAverage(Space::Component const &c, double value)
  *
  * @returns the normalized average value for all colors in this set.
  */
-double ColorSet::getAverage(Space::Component const &c) const {
+double ColorSet::getAverage(const Space::Component& c) const {
     if (!isValid(c)) {
         throw ColorError("Incompatible color component used in ColorSet::get.");
     }
     double value = 0.0;
-    for (auto const &[id, color] : _colors) {
+    for (const auto& [id, color] : _colors) {
         value += color[c.index];
     }
     return c.normalize(value / _colors.size());
@@ -326,14 +305,13 @@ double ColorSet::getAverage(Space::Component const &c) const {
  *
  * @returns a list of normalized values in this component.
  */
-std::vector<double> ColorSet::getAll(Space::Component const &c) const
-{
+std::vector<double> ColorSet::getAll(const Space::Component& c) const {
     if (!isValid(c)) {
         throw ColorError("Incompatible color component used in ColorSet::getAll.");
     }
     std::vector<double> ret(_colors.size());
     std::transform(_colors.begin(), _colors.end(), ret.begin(),
-                   [c](auto &iter) { return c.normalize(iter.second[c.index]); });
+                   [c](auto& iter) { return c.normalize(iter.second[c.index]); });
     return ret;
 }
 
@@ -342,16 +320,14 @@ std::vector<double> ColorSet::getAll(Space::Component const &c) const
  * space is constrained then the result will be that space. Otherwise picks
  * the space with the most colors.
  */
-std::shared_ptr<Space::AnySpace> ColorSet::getBestSpace() const
-{
-    if (_space_constraint)
-        return _space_constraint;
+std::shared_ptr<Space::AnySpace> ColorSet::getBestSpace() const {
+    if (_space_constraint) return _space_constraint;
 
     unsigned biggest = 0;
     std::shared_ptr<Space::AnySpace> ret;
     std::unordered_map<Space::AnySpace*, unsigned> counts;
 
-    for (auto const &color : _colors | std::views::values) {
+    for (const auto& color : _colors | std::views::values) {
         auto space = color.getSpace().get();
         auto& count = counts[space];
 
@@ -374,17 +350,15 @@ bool ColorSet::isValid(const Space::Component& component) const {
  * If space is not constrained, it will return the average in the best color space.
  * If alpha is not constrained, the average will always include an alpha channel
  */
-Color ColorSet::getAverage() const
-{
-    if (isEmpty())
-        throw ColorError("Can't get the average color of no colors.");
+Color ColorSet::getAverage() const {
+    if (isEmpty()) throw ColorError("Can't get the average color of no colors.");
 
     auto avg_space = getBestSpace();
     auto avg_alpha = _alpha_constraint.value_or(true);
 
     std::vector<double> values(avg_space->getComponentCount() + avg_alpha);
 
-    for (auto const &[id, color] : _colors) {
+    for (const auto& [id, color] : _colors) {
         // Colors::Color will return the alpha channel as 1.0 if it doesn't exist.
         if (color.getSpace() == avg_space) {
             for (unsigned int i = 0; i < values.size(); i++) {
@@ -396,7 +370,7 @@ Color ColorSet::getAverage() const
             }
         }
     }
-    for (double &value : values) {
+    for (double& value : values) {
         value /= _colors.size();
     }
     return Color(avg_space, values);
@@ -405,8 +379,7 @@ Color ColorSet::getAverage() const
 /**
  * Return the number of items in the color set.
  */
-unsigned ColorSet::size() const
-{
+unsigned ColorSet::size() const {
     return _colors.size();
 }
 

@@ -14,8 +14,8 @@
 
 #include "lpe-line_segment.h"
 
-#include <2geom/line.h>
 #include <glibmm/i18n.h>
+#include <2geom/line.h>
 
 #include "object/sp-lpe-item.h"
 #include "ui/tools/lpe-tool.h"
@@ -24,31 +24,28 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 static const Util::EnumData<EndType> EndTypeData[] = {
-    {END_CLOSED       , N_("Closed"), "closed"},
-    {END_OPEN_INITIAL , N_("Open start"), "open_start"},
-    {END_OPEN_FINAL   , N_("Open end"), "open_end"},
-    {END_OPEN_BOTH    , N_("Open both"), "open_both"},
+    {END_CLOSED, N_("Closed"), "closed"},
+    {END_OPEN_INITIAL, N_("Open start"), "open_start"},
+    {END_OPEN_FINAL, N_("Open end"), "open_end"},
+    {END_OPEN_BOTH, N_("Open both"), "open_both"},
 };
-static const Util::EnumDataConverter<EndType> EndTypeConverter(EndTypeData, sizeof(EndTypeData)/sizeof(*EndTypeData));
+static const Util::EnumDataConverter<EndType> EndTypeConverter(EndTypeData, sizeof(EndTypeData) / sizeof(*EndTypeData));
 
-LPELineSegment::LPELineSegment(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    end_type(_("End type:"), _("Determines on which side the line or line segment is infinite."), "end_type", EndTypeConverter, &wr, this, END_OPEN_BOTH)
-{
+LPELineSegment::LPELineSegment(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , end_type(_("End type:"), _("Determines on which side the line or line segment is infinite."), "end_type",
+               EndTypeConverter, &wr, this, END_OPEN_BOTH) {
     /* register all your parameters here, so Inkscape knows which parameters this effect has: */
     registerParameter(&end_type);
 }
 
 LPELineSegment::~LPELineSegment() = default;
 
-void LPELineSegment::doBeforeEffect(SPLPEItem const *lpeitem)
-{
+void LPELineSegment::doBeforeEffect(const SPLPEItem* lpeitem) {
     std::tie(bboxA, bboxB) = UI::Tools::lpetool_get_limiting_bbox_corners(lpeitem->document);
 }
 
-Geom::PathVector
-LPELineSegment::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPELineSegment::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector output;
 
     A = path_in.initialPoint();
@@ -58,7 +55,7 @@ LPELineSegment::doEffect_path (Geom::PathVector const & path_in)
     std::optional<Geom::LineSegment> intersection_segment = Geom::Line(A, B).clip(dummyRect);
 
     if (!intersection_segment) {
-        g_warning ("Possible error - no intersection with limiting bounding box.");
+        g_warning("Possible error - no intersection with limiting bounding box.");
         return path_in;
     }
 
@@ -78,5 +75,5 @@ LPELineSegment::doEffect_path (Geom::PathVector const & path_in)
     return output;
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

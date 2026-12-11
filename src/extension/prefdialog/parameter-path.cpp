@@ -12,6 +12,12 @@
 
 #include "parameter-path.h"
 
+#include <QFileDialog>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QWidget>
 #include <cstdlib>
 #include <cstring>
 #include <boost/algorithm/string/case_conv.hpp>
@@ -21,29 +27,21 @@
 #include <glibmm/miscutils.h>
 #include <glibmm/regex.h>
 
-#include <QLineEdit>
-#include <QLabel>
-#include <QPushButton>
-#include <QHBoxLayout>
-#include <QWidget>
-#include <QFileDialog>
-
 #include "extension/extension.h"
 #include "preferences.h"
 #include "xml/node.h"
 
 namespace Inkscape::Extension {
 
-ParamPath::ParamPath(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // get value
-    const char *value = nullptr;
+    const char* value = nullptr;
     if (xml->firstChild()) {
         value = xml->firstChild()->content();
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _value = prefs->getString(pref_name()).raw();
 
     if (_value.empty() && value) {
@@ -51,7 +49,7 @@ ParamPath::ParamPath(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
     }
 
     // parse selection mode
-    const char *mode = xml->attribute("mode");
+    const char* mode = xml->attribute("mode");
     if (mode) {
         if (!strcmp(mode, "file")) {
             _mode = Mode::file;
@@ -68,15 +66,15 @@ ParamPath::ParamPath(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
         } else if (!strcmp(mode, "folder_new")) {
             _mode = Mode::folder_new;
         } else {
-            g_warning("Invalid value ('%s') for mode of parameter '%s' in extension '%s'",
-                      mode, _name, _extension->get_id());
+            g_warning("Invalid value ('%s') for mode of parameter '%s' in extension '%s'", mode, _name,
+                      _extension->get_id());
         }
     }
 
     // parse filetypes
-    const char *filetypes = xml->attribute("filetypes");
+    const char* filetypes = xml->attribute("filetypes");
     if (filetypes) {
-        _filetypes = Glib::Regex::split_simple("," , filetypes);
+        _filetypes = Glib::Regex::split_simple(",", filetypes);
     }
 }
 
@@ -88,18 +86,16 @@ ParamPath::ParamPath(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
  *
  * @param  in   The value to set to.
  */
-const std::string& ParamPath::set(const std::string &in)
-{
+const std::string& ParamPath::set(const std::string& in) {
     _value = in;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setString(pref_name(), _value);
 
     return _value;
 }
 
-std::string ParamPath::value_to_string() const
-{
+std::string ParamPath::value_to_string() const {
     if (!Glib::path_is_absolute(_value) && !_value.empty()) {
         return Glib::build_filename(_extension->get_base_directory(), _value);
     } else {
@@ -107,8 +103,7 @@ std::string ParamPath::value_to_string() const
     }
 }
 
-void ParamPath::string_to_value(const std::string &in)
-{
+void ParamPath::string_to_value(const std::string& in) {
     _value = in;
 }
 
@@ -117,34 +112,33 @@ void ParamPath::string_to_value(const std::string &in)
  *
  * Builds a hbox with a label and a text box in it.
  */
-QWidget* ParamPath::get_widget(sigc::signal<void ()>* changeSignal)
-{
+QWidget* ParamPath::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const hbox = new QWidget();
-    auto const layout = new QHBoxLayout(hbox);
+    const auto hbox = new QWidget();
+    const auto layout = new QHBoxLayout(hbox);
     layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto const label = new QLabel(QString::fromUtf8(_text));
+    const auto label = new QLabel(QString::fromUtf8(_text));
     label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     layout->addWidget(label, 0);
 
-    auto const textbox = new QLineEdit();
+    const auto textbox = new QLineEdit();
     textbox->setText(QString::fromStdString(_value));
     layout->addWidget(textbox, 1);
     _entry = textbox;
 
-    QObject::connect(textbox, &QLineEdit::textChanged, [this, changeSignal](QString const& data) {
+    QObject::connect(textbox, &QLineEdit::textChanged, [this, changeSignal](const QString& data) {
         set(data.toStdString());
         if (changeSignal != nullptr) {
             changeSignal->emit();
         }
     });
 
-    auto const button = new QPushButton(QStringLiteral("…"));
+    const auto button = new QPushButton(QStringLiteral("…"));
     layout->addWidget(button, 0);
     QObject::connect(button, &QPushButton::clicked, [this]() { on_button_clicked(); });
 
@@ -155,15 +149,12 @@ QWidget* ParamPath::get_widget(sigc::signal<void ()>* changeSignal)
  * Create and show the file chooser dialog when the "…" button is clicked
  * Then set the value of the ParamPathEntry holding the current value accordingly
  */
-void ParamPath::on_button_clicked()
-{
+void ParamPath::on_button_clicked() {
     QString caption;
     if (_mode == Mode::file) {
-        caption = _select_multiple ? QObject::tr("Select existing files")
-                                   : QObject::tr("Select existing file");
+        caption = _select_multiple ? QObject::tr("Select existing files") : QObject::tr("Select existing file");
     } else if (_mode == Mode::folder) {
-        caption = _select_multiple ? QObject::tr("Select existing folders")
-                                   : QObject::tr("Select existing folder");
+        caption = _select_multiple ? QObject::tr("Select existing folders") : QObject::tr("Select existing folder");
     } else if (_mode == Mode::file_new) {
         caption = QObject::tr("Choose file name");
     } else if (_mode == Mode::folder_new) {
@@ -176,7 +167,7 @@ void ParamPath::on_button_clicked()
     QString filter;
     if (!_filetypes.empty() && _mode != Mode::folder && _mode != Mode::folder_new) {
         std::vector<std::string> patterns;
-        for (auto const& ft : _filetypes) {
+        for (const auto& ft : _filetypes) {
             patterns.push_back("*." + ft.raw());
         }
         std::string joined = boost::algorithm::join(patterns, " ");
@@ -205,7 +196,8 @@ void ParamPath::on_button_clicked()
             auto files = QFileDialog::getOpenFileNames(nullptr, caption, dir, filter);
             if (!files.isEmpty()) {
                 QStringList list;
-                for (auto const& f : files) list << f;
+                for (const auto& f : files)
+                    list << f;
                 result = list.join("|");
             }
         } else {

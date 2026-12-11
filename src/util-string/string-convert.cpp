@@ -6,7 +6,6 @@
 #include <codecvt>
 #include <locale>
 #include <string>
-
 #include <glib.h>
 
 namespace Inkscape {
@@ -16,20 +15,17 @@ namespace Inkscape {
 // It is expected that the two functions below using wstring_convert will
 // no longer be needed (due to newer lcms2) before this happens.
 
-std::wstring utf8_to_wstring(std::string const &str)
-{
+std::wstring utf8_to_wstring(const std::string& str) {
     std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
     return converter.from_bytes(str);
 }
 
-std::string wstring_to_utf8(wchar_t const *wstr)
-{
+std::string wstring_to_utf8(const wchar_t* wstr) {
     std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
     return converter.to_bytes(wstr);
 }
 
-std::string unicode_char_to_utf8(uint32_t unicode)
-{
+std::string unicode_char_to_utf8(uint32_t unicode) {
     std::string result;
     result.resize(6);
     auto size = g_unichar_to_utf8(unicode, result.data());

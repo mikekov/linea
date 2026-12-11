@@ -11,13 +11,15 @@
  */
 
 #include "transf_mat_3x4.h"
+
 #include <2geom/affine.h>
+
 #include "svg/stringstream.h"
 #include "syseq.h"
 
 namespace Proj {
 
-TransfMat3x4::TransfMat3x4 () {
+TransfMat3x4::TransfMat3x4() {
     for (unsigned int i = 0; i < 3; ++i) {
         for (unsigned int j = 0; j < 4; ++j) {
             tmat[i][j] = (i == j ? 1 : 0); // or should we initialize all values with 0? does it matter at all?
@@ -25,7 +27,7 @@ TransfMat3x4::TransfMat3x4 () {
     }
 }
 
-TransfMat3x4::TransfMat3x4 (Proj::Pt2 vp_x, Proj::Pt2 vp_y, Proj::Pt2 vp_z, Proj::Pt2 origin) {
+TransfMat3x4::TransfMat3x4(Proj::Pt2 vp_x, Proj::Pt2 vp_y, Proj::Pt2 vp_z, Proj::Pt2 origin) {
     for (unsigned int i = 0; i < 3; ++i) {
         tmat[i][0] = vp_x[i];
         tmat[i][1] = vp_y[i];
@@ -34,7 +36,7 @@ TransfMat3x4::TransfMat3x4 (Proj::Pt2 vp_x, Proj::Pt2 vp_y, Proj::Pt2 vp_z, Proj
     }
 }
 
-TransfMat3x4::TransfMat3x4(TransfMat3x4 const &rhs) {
+TransfMat3x4::TransfMat3x4(const TransfMat3x4& rhs) {
     for (unsigned int i = 0; i < 3; ++i) {
         for (unsigned int j = 0; j < 4; ++j) {
             tmat[i][j] = rhs.tmat[i][j];
@@ -42,77 +44,67 @@ TransfMat3x4::TransfMat3x4(TransfMat3x4 const &rhs) {
     }
 }
 
-Pt2
-TransfMat3x4::column (Proj::Axis axis) const {
-    return Proj::Pt2 (tmat[0][axis], tmat[1][axis], tmat[2][axis]);
+Pt2 TransfMat3x4::column(Proj::Axis axis) const {
+    return Proj::Pt2(tmat[0][axis], tmat[1][axis], tmat[2][axis]);
 }
-  
-Pt2
-TransfMat3x4::image (Pt3 const &point) {
+
+Pt2 TransfMat3x4::image(const Pt3& point) {
     double x = tmat[0][0] * point[0] + tmat[0][1] * point[1] + tmat[0][2] * point[2] + tmat[0][3] * point[3];
     double y = tmat[1][0] * point[0] + tmat[1][1] * point[1] + tmat[1][2] * point[2] + tmat[1][3] * point[3];
     double w = tmat[2][0] * point[0] + tmat[2][1] * point[1] + tmat[2][2] * point[2] + tmat[2][3] * point[3];
 
-    return Pt2 (x, y, w);
+    return Pt2(x, y, w);
 }
 
-Pt3
-TransfMat3x4::preimage (Geom::Point const &pt, double coord, Proj::Axis axis) {
+Pt3 TransfMat3x4::preimage(const Geom::Point& pt, double coord, Proj::Axis axis) {
     const double init_val = std::numeric_limits<double>::quiet_NaN();
-    double x[4] = { init_val, init_val, init_val, init_val };
-    double v[3] = { pt[Geom::X], pt[Geom::Y], 1.0 };
-    int index = (int) axis;
+    double x[4] = {init_val, init_val, init_val, init_val};
+    double v[3] = {pt[Geom::X], pt[Geom::Y], 1.0};
+    int index = (int)axis;
 
-    SysEq::SolutionKind sol = SysEq::gaussjord_solve<3,4>(tmat, x, v, index, coord, true);
+    SysEq::SolutionKind sol = SysEq::gaussjord_solve<3, 4>(tmat, x, v, index, coord, true);
 
     if (sol != SysEq::unique) {
         if (sol == SysEq::no_solution) {
-            g_warning ("No solution. Please investigate.");
+            g_warning("No solution. Please investigate.");
         } else {
-            g_warning ("Infinitely many solutions. Please investigate.");
+            g_warning("Infinitely many solutions. Please investigate.");
         }
     }
     return Pt3(x[0], x[1], x[2], x[3]);
 }
- 
-void
-TransfMat3x4::set_image_pt (Proj::Axis axis, Proj::Pt2 const &pt) {
+
+void TransfMat3x4::set_image_pt(Proj::Axis axis, const Proj::Pt2& pt) {
     // FIXME: Do we need to adapt the coordinates in any way or can we just use them as they are?
     for (int i = 0; i < 3; ++i) {
         tmat[i][axis] = pt[i];
     }
 }
 
-void
-TransfMat3x4::toggle_finite (Proj::Axis axis) {
-    g_return_if_fail (axis != Proj::W);
+void TransfMat3x4::toggle_finite(Proj::Axis axis) {
+    g_return_if_fail(axis != Proj::W);
     if (has_finite_image(axis)) {
-        Geom::Point dir (column(axis).affine());
-        Geom::Point origin (column(Proj::W).affine());
+        Geom::Point dir(column(axis).affine());
+        Geom::Point origin(column(Proj::W).affine());
         dir -= origin;
-        set_column (axis, Proj::Pt2(dir[Geom::X], dir[Geom::Y], 0));
+        set_column(axis, Proj::Pt2(dir[Geom::X], dir[Geom::Y], 0));
     } else {
-        Proj::Pt2 dir (column(axis));
-        Proj::Pt2 origin (column(Proj::W).affine());
+        Proj::Pt2 dir(column(axis));
+        Proj::Pt2 origin(column(Proj::W).affine());
         dir = dir + origin;
         dir[2] = 1.0;
-        set_column (axis, dir);
+        set_column(axis, dir);
     }
 }
 
-gchar *
-TransfMat3x4::pt_to_str (Proj::Axis axis) {
+gchar* TransfMat3x4::pt_to_str(Proj::Axis axis) {
     Inkscape::SVGOStringStream os;
-    os << tmat[0][axis] << " : "
-       << tmat[1][axis] << " : "
-       << tmat[2][axis];
+    os << tmat[0][axis] << " : " << tmat[1][axis] << " : " << tmat[2][axis];
     return g_strdup(os.str().c_str());
 }
 
 /* Check for equality (with a small tolerance epsilon) */
-bool
-TransfMat3x4::operator==(const TransfMat3x4 &rhs) const
-{
+bool TransfMat3x4::operator == (const TransfMat3x4& rhs) const {
     // Should we allow a certain tolerance or "normalize" the matrices first?
     for (int i = 0; i < 3; ++i) {
         Proj::Pt2 pt1 = column(Proj::axes[i]);
@@ -126,13 +118,12 @@ TransfMat3x4::operator==(const TransfMat3x4 &rhs) const
 
 /* Multiply a projective matrix by an affine matrix (by only multiplying the 'affine part' of the
  * projective matrix) */
-TransfMat3x4
-TransfMat3x4::operator*(Geom::Affine const &A) const {
+TransfMat3x4 TransfMat3x4::operator * (const Geom::Affine& A) const {
     TransfMat3x4 ret;
 
     for (int j = 0; j < 4; ++j) {
-        ret.tmat[0][j] = A[0]*tmat[0][j] + A[2]*tmat[1][j] + A[4]*tmat[2][j];
-        ret.tmat[1][j] = A[1]*tmat[0][j] + A[3]*tmat[1][j] + A[5]*tmat[2][j];
+        ret.tmat[0][j] = A[0] * tmat[0][j] + A[2] * tmat[1][j] + A[4] * tmat[2][j];
+        ret.tmat[1][j] = A[1] * tmat[0][j] + A[3] * tmat[1][j] + A[5] * tmat[2][j];
         ret.tmat[2][j] = tmat[2][j];
     }
 
@@ -141,14 +132,12 @@ TransfMat3x4::operator*(Geom::Affine const &A) const {
 
 // FIXME: Shouldn't rather operator* call operator*= for efficiency? (Because in operator*=
 //        there is in principle no need to create a temporary object, which happens in the assignment)
-TransfMat3x4 &
-TransfMat3x4::operator*=(Geom::Affine const &A) {
+TransfMat3x4& TransfMat3x4::operator *= (const Geom::Affine& A) {
     *this = *this * A;
     return *this;
 }
 
-void
-TransfMat3x4::copy_tmat(double rhs[3][4]) {
+void TransfMat3x4::copy_tmat(double rhs[3][4]) {
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 4; ++j) {
             rhs[i][j] = tmat[i][j];
@@ -156,24 +145,21 @@ TransfMat3x4::copy_tmat(double rhs[3][4]) {
     }
 }
 
-void
-TransfMat3x4::print () const {
-  g_print ("Transformation matrix:\n");
-  for (const auto & i : tmat) {
-    g_print ("  ");
-    for (double j : i) {
-      g_print ("%8.2f ", j);
+void TransfMat3x4::print() const {
+    g_print("Transformation matrix:\n");
+    for (const auto& i : tmat) {
+        g_print("  ");
+        for (double j : i) {
+            g_print("%8.2f ", j);
+        }
+        g_print("\n");
     }
-    g_print ("\n");
-  }
 }
 
-void
-TransfMat3x4::normalize_column (Proj::Axis axis) {
+void TransfMat3x4::normalize_column(Proj::Axis axis) {
     Proj::Pt2 new_col(column(axis));
     new_col.normalize();
     set_image_pt(axis, new_col);
 }
-
 
 } // namespace Proj

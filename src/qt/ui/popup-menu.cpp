@@ -8,8 +8,8 @@
 
 #include <QEvent>
 #include <QGridLayout>
-#include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QVBoxLayout>
 #include <glib/gi18n.h>
 
 #include "resizing-separator.h"
@@ -18,8 +18,7 @@
 namespace Linea::UI {
 
 PopupMenu::PopupMenu(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     setWindowFlags(Qt::Popup | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_NoSystemBackground);
@@ -131,8 +130,7 @@ void PopupMenu::showAt(QWidget* widget, Placement placement) {
             // Like showLeftOfWidget (vertically centered), but anchored to the
             // widget's right edge instead of its left edge.
             const auto widgetCenter = widget->mapToGlobal(widget->rect().center());
-            popupPos = {widget->mapToGlobal(widget->rect().topRight()).x() - width(),
-                        widgetCenter.y() - height() / 2};
+            popupPos = {widget->mapToGlobal(widget->rect().topRight()).x() - width(), widgetCenter.y() - height() / 2};
             break;
         }
         case Placement::Beside: {

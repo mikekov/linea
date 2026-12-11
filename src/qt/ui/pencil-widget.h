@@ -7,7 +7,6 @@
 #define LINEA_UI_PENCIL_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 class QButtonGroup;

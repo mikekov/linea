@@ -5,21 +5,23 @@
 #ifndef LINEA_UI_STROKE_OPTIONS_H
 #define LINEA_UI_STROKE_OPTIONS_H
 
+#include <QWidget>
 #include <memory>
 #include <vector>
-#include <QWidget>
 
 #include "ui/operation-blocker.h"
 
 class SPDesktop;
 class SPDocument;
 class SPStyle;
-namespace Linea { struct PresentationState; }
+namespace Linea {
+struct PresentationState;
+}
 
 namespace Linea::Props {
 class Binder;
 class Editor;
-}
+} // namespace Linea::Props
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

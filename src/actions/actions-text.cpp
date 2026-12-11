@@ -12,20 +12,19 @@
  */
 
 #include "actions-text.h"
-#include "actions-helper.h"
-#include "action-registry.h"
 
 #include <array>
 #include <giomm.h>
-#include "i18n/action-strings.h"
 
+#include "action-registry.h"
+#include "actions-helper.h"
+#include "actions/actions-svg-processing.h"
 #include "desktop.h"
+#include "i18n/action-strings.h"
 #include "linea-application.h"
-#include "text-chemistry.h"
-
 #include "object/sp-text.h"
 #include "selection.h"
-#include "actions/actions-svg-processing.h"
+#include "text-chemistry.h"
 
 namespace {
 
@@ -58,8 +57,7 @@ void select_text_unflow_and_keep_shape(SPDesktop* desktop) {
     if (!desktop) return;
     auto selection = desktop->getSelection();
     auto text = cast<SPText>(selection->singleItem());
-    if (!text)
-        return;
+    if (!text) return;
     insert_text_fallback(text->getRepr(), selection->document());
     text->hide_shape_inside();
 }

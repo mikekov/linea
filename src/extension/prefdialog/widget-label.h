@@ -15,9 +15,9 @@
 #ifndef SEEN_INK_EXTENSION_WIDGET_LABEL_H
 #define SEEN_INK_EXTENSION_WIDGET_LABEL_H
 
-#include "widget.h"
-
 #include <glibmm/ustring.h>
+
+#include "widget.h"
 
 class QWidget;
 
@@ -32,13 +32,12 @@ namespace Extension {
 /** \brief  A label widget */
 class WidgetLabel : public InxWidget {
 public:
-    enum AppearanceMode {
-        DEFAULT, HEADER, URL
-    };
+    enum AppearanceMode { DEFAULT, HEADER, URL };
 
-    WidgetLabel(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    WidgetLabel(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
+
 private:
     /** \brief  Internal value. */
     Glib::ustring _value;

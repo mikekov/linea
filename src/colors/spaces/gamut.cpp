@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "gamut.h"
+
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+
 #include "colors/color.h"
 #include "colors/manager.h"
 #include "colors/spaces/base.h"
@@ -44,8 +46,8 @@ bool _out_of_gamut(const std::vector<double>& input, const Space::AnySpace& spac
  * @returns {number}
  */
 double deltaEOK(const Color& color, const Color& sample) {
-	// Given this color as the reference and a sample,
-	// calculate deltaEOK, term by term as root sum of squares
+    // Given this color as the reference and a sample,
+    // calculate deltaEOK, term by term as root sum of squares
     auto c = *color.converted(oklab_space);
     auto s = *sample.converted(oklab_space);
 
@@ -56,23 +58,18 @@ double deltaEOK(const Color& color, const Color& sample) {
     auto a2 = s[1];
     auto b2 = s[2];
 
-	auto ΔL = L1 - L2;
-	auto Δa = a1 - a2;
-	auto Δb = b1 - b2;
-	return std::sqrt(ΔL * ΔL + Δa * Δa + Δb * Δb);
+    auto ΔL = L1 - L2;
+    auto Δa = a1 - a2;
+    auto Δb = b1 - b2;
+    return std::sqrt(ΔL * ΔL + Δa * Δa + Δb * Δb);
 }
 
 // Linear sRGB -> linear gamut RGB matrices (D65 white point)
-constexpr std::array<std::array<double, 3>, 3> LINEAR_SRGB_TO_P3 = {{
-    {0.8224619687, 0.1775380313, 0},
-    {0.0331941989, 0.9668058011, 0},
-    {0.0170826307, 0.0723974407, 0.9105199286}
-}};
-constexpr std::array<std::array<double, 3>, 3> LINEAR_SRGB_TO_REC2020 = {{
-    {0.6274038959, 0.3292830384, 0.0433130657},
-    {0.0690972894, 0.9195403951, 0.0113623156},
-    {0.0163914389, 0.0880133079, 0.8955952532}
-}};
+constexpr std::array<std::array<double, 3>, 3> LINEAR_SRGB_TO_P3 = {
+    {{0.8224619687, 0.1775380313, 0}, {0.0331941989, 0.9668058011, 0}, {0.0170826307, 0.0723974407, 0.9105199286}}};
+constexpr std::array<std::array<double, 3>, 3> LINEAR_SRGB_TO_REC2020 = {{{0.6274038959, 0.3292830384, 0.0433130657},
+                                                                          {0.0690972894, 0.9195403951, 0.0113623156},
+                                                                          {0.0163914389, 0.0880133079, 0.8955952532}}};
 
 double min_channel_margin(const std::array<double, 3>& rgb) {
     double margin = std::numeric_limits<double>::max();
@@ -129,7 +126,7 @@ Color to_gamut_css(const Color& origin, const std::shared_ptr<Space::AnySpace>& 
         return black;
     }
 
-    if (!out_of_gamut(origin_OKLCH, space, 0/*{epsilon: 0}*/)) {
+    if (!out_of_gamut(origin_OKLCH, space, 0 /*{epsilon: 0}*/)) {
         return *origin_OKLCH.converted(space);
     }
 
@@ -153,22 +150,19 @@ Color to_gamut_css(const Color& origin, const std::shared_ptr<Space::AnySpace>& 
     while ((max - min) > ε) {
         const auto chroma = (min + max) / 2;
         current.set(1, chroma);
-        if (min_inGamut && !out_of_gamut(current, space, 0/*{epsilon: 0}*/)) {
+        if (min_inGamut && !out_of_gamut(current, space, 0 /*{epsilon: 0}*/)) {
             min = chroma;
-        }
-        else {
+        } else {
             clipped = clip(current);
             E = deltaEOK(clipped, current);
             if (E < JND) {
                 if ((JND - E < ε)) {
                     break;
-                }
-                else {
+                } else {
                     min_inGamut = false;
                     min = chroma;
                 }
-            }
-            else {
+            } else {
                 max = chroma;
             }
         }
@@ -182,10 +176,9 @@ bool out_of_gamut(const Color& color, const std::shared_ptr<Space::AnySpace>& sp
 
     if (color.getSpace() == space) {
         return _out_of_gamut(color.getValues(), *space, eps);
-    }
-    else {
+    } else {
         return _out_of_gamut(color.converted(space)->getValues(), *space, eps);
     }
 }
 
-} // namespace
+} // namespace Inkscape::Colors

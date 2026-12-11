@@ -19,7 +19,7 @@ inline constexpr int node_half_height = node_height / 2;
 inline constexpr int node_width = node_height * 3 / 4;
 inline constexpr int route_offset = node_width - 1;
 inline constexpr int input_circle_radius = node_height / 5;
-}
+} // namespace FilterGraphGeometry
 
 class FilterPrimitiveList final : public QWidget {
     Q_OBJECT

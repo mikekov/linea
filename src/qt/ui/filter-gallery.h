@@ -4,8 +4,8 @@
 #define LINEA_UI_FILTER_GALLERY_H
 
 #include <QWidget>
-
 #include <memory>
+
 #include "document.h"
 
 class QSortFilterProxyModel;

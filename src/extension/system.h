@@ -25,7 +25,9 @@ namespace Inkscape::Extension {
 
 class Extension;
 class Print;
-namespace Implementation { class Implementation; }
+namespace Implementation {
+class Implementation;
+}
 
 /**
  * Used to distinguish between the various invocations of the save dialogs (and thus to determine
@@ -42,13 +44,12 @@ enum FileSaveMethod {
     FILE_SAVE_METHOD_TEMPORARY,
 };
 
-std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_importing = false);
-void save(Extension *key, SPDocument *doc, char const *filename,
-          bool check_overwrite, bool official,
+std::unique_ptr<SPDocument> open(Extension* key, const char* filename, bool is_importing = false);
+void save(Extension* key, SPDocument* doc, const char* filename, bool check_overwrite, bool official,
           Inkscape::Extension::FileSaveMethod save_method);
-Print *get_print(char const *key);
-void build_from_file(char const *filename);
-void build_from_mem(char const *buffer, std::unique_ptr<Implementation::Implementation> in_imp);
+Print* get_print(const char* key);
+void build_from_file(const char* filename);
+void build_from_mem(const char* buffer, std::unique_ptr<Implementation::Implementation> in_imp);
 
 /**
  * Determine the desired default file extension depending on the given file save method.
@@ -57,7 +58,7 @@ void build_from_mem(char const *buffer, std::unique_ptr<Implementation::Implemen
  * @param method the file save method of the dialog
  * @return the corresponding default file extension
  */
-Glib::ustring get_file_save_extension (FileSaveMethod method);
+Glib::ustring get_file_save_extension(FileSaveMethod method);
 
 /**
  * Determine the desired default save path depending on the given FileSaveMethod.
@@ -67,7 +68,7 @@ Glib::ustring get_file_save_extension (FileSaveMethod method);
  * @param doc the file's document
  * @return the corresponding default save path
  */
-Glib::ustring get_file_save_path (SPDocument *doc, FileSaveMethod method);
+Glib::ustring get_file_save_path(SPDocument* doc, FileSaveMethod method);
 
 /**
  * Write the given file extension back to prefs so that it can be used later on.
@@ -75,7 +76,7 @@ Glib::ustring get_file_save_path (SPDocument *doc, FileSaveMethod method);
  * @param extension the file extension which should be written to prefs
  * @param method the file save method of the dialog
  */
-void store_file_extension_in_prefs (Glib::ustring extension, FileSaveMethod method);
+void store_file_extension_in_prefs(Glib::ustring extension, FileSaveMethod method);
 
 /**
  * Write the given path back to prefs so that it can be used later on.
@@ -83,7 +84,7 @@ void store_file_extension_in_prefs (Glib::ustring extension, FileSaveMethod meth
  * @param path the path which should be written to prefs
  * @param method the file save method of the dialog
  */
-void store_save_path_in_prefs (Glib::ustring path, FileSaveMethod method);
+void store_save_path_in_prefs(Glib::ustring path, FileSaveMethod method);
 
 } // namespace Inkscape::Extension
 

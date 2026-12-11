@@ -7,15 +7,13 @@
 #ifndef LINEA_UI_SYMBOLS_WIDGET_H
 #define LINEA_UI_SYMBOLS_WIDGET_H
 
-#include <QWidget>
 #include <QString>
 #include <QStringList>
-
-#include <2geom/point.h>
-
+#include <QWidget>
 #include <functional>
 #include <memory>
 #include <vector>
+#include <2geom/point.h>
 
 class SPDocument;
 class SPSymbol;
@@ -24,7 +22,9 @@ namespace Ui {
 class SymbolsWidget;
 }
 
-namespace Geom { class Point; }
+namespace Geom {
+class Point;
+}
 
 namespace Linea::UI {
 

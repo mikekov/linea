@@ -41,7 +41,7 @@ void set_namedview_color(SPNamedView* nv, const char* key, Inkscape::Util::Inter
 
 void canvas_theme_change(SPDocument* doc, SPNamedView* nv, PageProperties::Theme theme) {
     if (!nv) return;
-    const char* value = theme == PageProperties::Theme::Dark    ? "dark"
+    const char* value = theme == PageProperties::Theme::Dark     ? "dark"
                         : theme == PageProperties::Theme::Custom ? "custom"
                                                                  : "light";
     nv->setAttribute("canvas-theme", value);

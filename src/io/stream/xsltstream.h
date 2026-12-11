@@ -14,33 +14,26 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
-#include "inkscapestream.h"
-
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
 
+#include "inkscapestream.h"
 
-namespace Inkscape
-{
-namespace IO
-{
+namespace Inkscape {
+namespace IO {
 
-//#########################################################################
-//# X S L T    S T Y L E S H E E T
-//#########################################################################
+// #########################################################################
+// # X S L T    S T Y L E S H E E T
+// #########################################################################
 /**
  * This is a container for reusing a loaded stylesheet
  */
-class XsltStyleSheet
-{
-
+class XsltStyleSheet {
 public:
-
     /**
      * Constructor with loading
      */
-    XsltStyleSheet(InputStream &source);
+    XsltStyleSheet(InputStream& source);
 
     /**
      * Simple constructor, no loading
@@ -50,91 +43,74 @@ public:
     /**
      * Loader
      */
-    bool read(InputStream &source);
+    bool read(InputStream& source);
 
     /**
      * Destructor
      */
     virtual ~XsltStyleSheet();
-    
-    xsltStylesheetPtr stylesheet;
 
+    xsltStylesheetPtr stylesheet;
 
 }; // class XsltStyleSheet
 
-
-//#########################################################################
-//# X S L T    I N P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # X S L T    I N P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for transforming stream input by a given stylesheet
  */
-class XsltInputStream : public BasicInputStream
-{
-
+class XsltInputStream : public BasicInputStream {
 public:
+    XsltInputStream(InputStream& xmlSource, XsltStyleSheet& stylesheet);
 
-    XsltInputStream(InputStream &xmlSource, XsltStyleSheet &stylesheet);
-    
     ~XsltInputStream() override;
-    
+
     int available() override;
-    
+
     void close() override;
-    
+
     int get() override;
-    
 
 private:
+    XsltStyleSheet& stylesheet;
 
-    XsltStyleSheet &stylesheet;
-
-    xmlChar *outbuf;
+    xmlChar* outbuf;
     int outsize;
     int outpos;
 
 }; // class XsltInputStream
 
-
-
-
-//#########################################################################
-//# X S L T    O U T P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # X S L T    O U T P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for transforming stream output by a given stylesheet
  */
-class XsltOutputStream : public BasicOutputStream
-{
-
+class XsltOutputStream : public BasicOutputStream {
 public:
+    XsltOutputStream(OutputStream& destination, XsltStyleSheet& stylesheet);
 
-    XsltOutputStream(OutputStream &destination, XsltStyleSheet &stylesheet);
-    
     ~XsltOutputStream() override;
-    
+
     void close() override;
-    
+
     void flush() override;
-    
+
     int put(char ch) override;
 
 private:
-
-    XsltStyleSheet &stylesheet;
+    XsltStyleSheet& stylesheet;
 
     Glib::ustring outbuf;
-    
+
     bool flushed;
 
 }; // class XsltOutputStream
 
-
-
 } // namespace IO
 } // namespace Inkscape
-
 
 #endif // SEEN_INKSCAPE_IO_XSLTSTREAM_H

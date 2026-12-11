@@ -27,36 +27,34 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum RotateMethod {
-    RM_NORMAL,
-    RM_KALEIDOSCOPE,
-    RM_FUSE,
-    RM_END
-};
+enum RotateMethod { RM_NORMAL, RM_KALEIDOSCOPE, RM_FUSE, RM_END };
 
-class LPECopyRotate : public Effect, GroupBBoxEffect {
+class LPECopyRotate
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPECopyRotate(LivePathEffectObject *lpeobject);
+    LPECopyRotate(LivePathEffectObject* lpeobject);
     ~LPECopyRotate() override;
-    void doOnApply (SPLPEItem const* lpeitem) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *curve) override;
-    void split(Geom::PathVector &path_in, Geom::Path const &divider);
-    void resetDefaults(SPItem const* item) override;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) override;
-    bool doOnOpen(SPLPEItem const * /*lpeitem*/) override;
-    void doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) override;
+    void split(Geom::PathVector& path_in, const Geom::Path& divider);
+    void resetDefaults(const SPItem* item) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    bool doOnOpen(const SPLPEItem* /*lpeitem*/) override;
+    void doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) override;
     std::vector<PlanNode> getPlan() override;
-    void cloneStyle(SPObject *orig, SPObject *dest);
-    Geom::PathVector doEffect_path_post (Geom::PathVector const & path_in, FillRule fillrule);
-    void toItem(Geom::Affine transform, size_t i, bool reset, bool &write);
-    void cloneD(SPObject *orig, SPObject *dest);
-    Inkscape::XML::Node * createPathBase(SPObject *elemref);
-    //virtual void setFusion(Geom::PathVector &path_in, Geom::Path divider, double sizeDivider);
+    void cloneStyle(SPObject* orig, SPObject* dest);
+    Geom::PathVector doEffect_path_post(const Geom::PathVector& path_in, FillRule fillrule);
+    void toItem(Geom::Affine transform, size_t i, bool reset, bool& write);
+    void cloneD(SPObject* orig, SPObject* dest);
+    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    // virtual void setFusion(Geom::PathVector &path_in, Geom::Path divider, double sizeDivider);
     BoolParam split_items;
+
 protected:
-    void addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec) override;
+    void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) override;
 
 private:
     SatelliteArrayParam lpesatellites;
@@ -83,12 +81,12 @@ private:
     double previous_num_copies;
     bool reset;
     bool previous_split = false;
-    SPObject *container;
+    SPObject* container;
     LPECopyRotate(const LPECopyRotate&) = delete;
-    LPECopyRotate& operator=(const LPECopyRotate&) = delete;
+    LPECopyRotate& operator = (const LPECopyRotate&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -72,8 +72,7 @@ QMenu* createColorClipboardMenu(std::shared_ptr<ColorHolder> colors, std::functi
     if (entry) {
         // apply the persisted format — the widget itself stays prefs-free
         auto* prefs = Inkscape::Preferences::get();
-        entry->setFormat(static_cast<ColorEntry::Format>(
-            prefs->getIntLimited("/colorselector/entry-format", 0, 0, 1)));
+        entry->setFormat(static_cast<ColorEntry::Format>(prefs->getIntLimited("/colorselector/entry-format", 0, 0, 1)));
 
         menu->addSeparator();
         auto* group = new QActionGroup(menu);

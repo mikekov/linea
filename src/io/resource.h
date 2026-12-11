@@ -43,71 +43,55 @@ enum Type {
     DOCS
 };
 
-enum Domain {
-    SYSTEM,
-    CREATE,
-    CACHE,
-    SHARED,
-    USER
-};
+enum Domain { SYSTEM, CREATE, CACHE, SHARED, USER };
 
 [[nodiscard]]
-Util::ptr_shared get_path(Domain domain, Type type,
-                          char const *filename=nullptr,
-                          char const *extra=nullptr);
+Util::ptr_shared get_path(Domain domain, Type type, const char* filename = nullptr, const char* extra = nullptr);
 
 [[nodiscard]]
-std::string get_path_string(Domain domain, Type type,
-                            char const *filename = nullptr,
-                            char const *extra=nullptr);
+std::string get_path_string(Domain domain, Type type, const char* filename = nullptr, const char* extra = nullptr);
 
-std::string get_filename(Type type, char const *filename, bool localized = false, bool silent = false);
+std::string get_filename(Type type, const char* filename, bool localized = false, bool silent = false);
 
 // TODO: GTK4: Glib::StdStringView
-std::string get_filename(std::string const &path, std::string const& filename);
+std::string get_filename(const std::string& path, const std::string& filename);
 
 // TODO: C++20: Use std::span instead of std::vector.
 
 [[nodiscard]]
-std::vector<std::string> get_filenames(Type type,
-                                       std::vector<const char *> const &extensions={},
-                                       std::vector<const char *> const &exclusions={});
+std::vector<std::string> get_filenames(Type type, const std::vector<const char*>& extensions = {},
+                                       const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]]
-std::vector<std::string> get_filenames(Domain domain, Type type,
-                                       std::vector<const char *> const &extensions={},
-                                       std::vector<const char *> const &exclusions={});
+std::vector<std::string> get_filenames(Domain domain, Type type, const std::vector<const char*>& extensions = {},
+                                       const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]]
-std::vector<std::string> get_filenames(std::string path,
-                                       std::vector<const char *> const &extensions={},
-                                       std::vector<const char *> const &exclusions={});
+std::vector<std::string> get_filenames(std::string path, const std::vector<const char*>& extensions = {},
+                                       const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]]
-std::vector<std::string> get_foldernames(Type type,
-                                         std::vector<const char *> const &exclusions = {});
+std::vector<std::string> get_foldernames(Type type, const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]]
-std::vector<std::string> get_foldernames(Domain domain, Type type,
-                                         std::vector<const char *> const &exclusions = {});
+std::vector<std::string> get_foldernames(Domain domain, Type type, const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]]
-std::vector<std::string> get_foldernames(std::string const &path,
-                                         std::vector<const char *> const &exclusions = {});
+std::vector<std::string> get_foldernames(const std::string& path, const std::vector<const char*>& exclusions = {});
 
-void get_foldernames_from_path(std::vector<std::string> &folders, std::string const &path,
-                               std::vector<const char *> const &exclusions = {});
+void get_foldernames_from_path(std::vector<std::string>& folders, const std::string& path,
+                               const std::vector<const char*>& exclusions = {});
 
-void get_filenames_from_path(std::vector<std::string> &files, std::string const &path,
-                             std::vector<const char *> const &extensions = {},
-                             std::vector<const char *> const &exclusions = {});
+void get_filenames_from_path(std::vector<std::string>& files, const std::string& path,
+                             const std::vector<const char*>& extensions = {},
+                             const std::vector<const char*>& exclusions = {});
 
 [[nodiscard]] std::string profile_path();
-[[nodiscard]] std::string profile_path(const char *filename);
+[[nodiscard]] std::string profile_path(const char* filename);
 [[nodiscard]] std::string shared_path();
-[[nodiscard]] std::string shared_path(const char *filename);
+[[nodiscard]] std::string shared_path(const char* filename);
 [[nodiscard]] std::string homedir_path();
-[[nodiscard]] std::string log_path(const char *filename);
+[[nodiscard]] std::string log_path(const char* filename);
 
 } // namespace Inkscape::IO::Resource
 

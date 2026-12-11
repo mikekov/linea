@@ -16,33 +16,30 @@ namespace Inkscape {
 
 namespace LivePathEffect {
 
-class OriginalPathParam: public PathParam {
+class OriginalPathParam : public PathParam {
 public:
-    OriginalPathParam ( const Glib::ustring& label,
-                const Glib::ustring& tip,
-                const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr,
-                Effect* effect);
+    OriginalPathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                      Inkscape::UI::Widget::Registry* wr, Effect* effect);
     bool linksToPath() const { return (href != nullptr); }
-    SPItem * getObject() const { return ref.getObject(); }
+    SPItem* getObject() const { return ref.getObject(); }
 
     QWidget* param_newWidget() override;
     /** Disable the canvas indicators of parent class by overriding this method */
-    void param_editOncanvas(SPItem * /*item*/, SPDesktop * /*dt*/) override {};
+    void param_editOncanvas(SPItem* /*item*/, SPDesktop* /*dt*/) override {};
     /** Disable the canvas indicators of parent class by overriding this method */
-    void addCanvasIndicators(SPLPEItem const* /*lpeitem*/, std::vector<Geom::PathVector> & /*hp_vec*/) override {};
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& /*hp_vec*/) override {};
     ParamType paramType() const override { return ParamType::ORIGINAL_PATH; };
+
 protected:
     void on_select_original_button_click();
 
 private:
     OriginalPathParam(const OriginalPathParam&) = delete;
-    OriginalPathParam& operator=(const OriginalPathParam&) = delete;
+    OriginalPathParam& operator = (const OriginalPathParam&) = delete;
 };
 
+} // namespace LivePathEffect
 
-} //namespace LivePathEffect
-
-} //namespace Inkscape
+} // namespace Inkscape
 
 #endif

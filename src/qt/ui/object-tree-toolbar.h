@@ -24,7 +24,7 @@ class LayerSelector;
 
 /**
  * Toolbar widget for the object tree.
-*
+ *
  * Contains:
  * - Move up / move down buttons
  * - Layer selection

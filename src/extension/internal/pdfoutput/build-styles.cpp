@@ -15,9 +15,9 @@
 #include "colors/color.h"
 #include "colors/spaces/cms.h"
 #include "colors/spaces/cmyk.h"
+#include "libnrtype/font-instance.h"
 #include "object/sp-gradient.h"
 #include "object/sp-paint-server.h"
-#include "libnrtype/font-instance.h"
 #include "style.h"
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
@@ -25,8 +25,7 @@ namespace Inkscape::Extension::Internal::PdfBuilder {
 /**
  * Get the blend mode for capyPDF output.
  */
-CapyPDF_Blend_Mode get_blendmode(SPBlendMode mode)
-{
+CapyPDF_Blend_Mode get_blendmode(SPBlendMode mode) {
     switch (mode) {
         case SP_CSS_BLEND_MULTIPLY:
             return CAPY_BM_MULTIPLY;
@@ -64,8 +63,7 @@ CapyPDF_Blend_Mode get_blendmode(SPBlendMode mode)
     return CAPY_BM_NORMAL;
 }
 
-CapyPDF_Line_Cap get_linecap(SPStrokeCapType mode)
-{
+CapyPDF_Line_Cap get_linecap(SPStrokeCapType mode) {
     switch (mode) {
         case SP_STROKE_LINECAP_SQUARE:
             return CAPY_LC_PROJECTION;
@@ -78,8 +76,7 @@ CapyPDF_Line_Cap get_linecap(SPStrokeCapType mode)
     return CAPY_LC_BUTT;
 }
 
-CapyPDF_Line_Join get_linejoin(SPStrokeJoinType mode)
-{
+CapyPDF_Line_Join get_linejoin(SPStrokeJoinType mode) {
     switch (mode) {
         case SP_STROKE_LINEJOIN_ROUND:
             return CAPY_LJ_ROUND;
@@ -95,8 +92,7 @@ CapyPDF_Line_Join get_linejoin(SPStrokeJoinType mode)
 /**
  * Returns true if the gradient has transparency.
  */
-bool style_has_gradient_transparency(SPStyle const *style)
-{
+bool style_has_gradient_transparency(const SPStyle* style) {
     if (style->fill.set && style->fill.href) {
         if (gradient_has_transparency(style->fill.href->getObject())) {
             return true;
@@ -113,20 +109,20 @@ bool style_has_gradient_transparency(SPStyle const *style)
 /**
  * Get a PDF specific layer painting pattern for fill, stroke and markers.
  */
-std::vector<PaintLayer> get_paint_layers(SPStyle const *style, SPStyle const *context_style)
-{
+std::vector<PaintLayer> get_paint_layers(const SPStyle* style, const SPStyle* context_style) {
     std::vector<PaintLayer> output;
 
     // If context paint is used outside of a marker or clone, we do not output them if not context_style is provided.
-    auto context_paint_is_none = [context_style](SPIPaint const &paint) {
-        return (paint.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_FILL && (!context_style || context_style->fill.isNone())) ||
-               (paint.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_STROKE && (!context_style || context_style->stroke.isNone()));
+    auto context_paint_is_none = [context_style](const SPIPaint& paint) {
+        return (paint.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_FILL &&
+                (!context_style || context_style->fill.isNone())) ||
+               (paint.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_STROKE &&
+                (!context_style || context_style->stroke.isNone()));
     };
     bool no_fill = style->fill.isNone() || style->fill_opacity.value < 1e-9 || context_paint_is_none(style->fill);
     bool no_stroke = style->stroke.isNone() ||
                      (!style->stroke_extensions.hairline && style->stroke_width.computed < 1e-9) ||
-                     style->stroke_opacity.value == 0 ||
-                     context_paint_is_none(style->stroke);
+                     style->stroke_opacity.value == 0 || context_paint_is_none(style->stroke);
 
     if (no_fill && no_stroke) {
         return output;
@@ -159,8 +155,7 @@ std::vector<PaintLayer> get_paint_layers(SPStyle const *style, SPStyle const *co
 /**
  * Return true if this shape's style requires a PDF transparency group.
  */
-bool style_needs_group(SPStyle const *style)
-{
+bool style_needs_group(const SPStyle* style) {
     // These things are in the graphics-state, plus gradients and pattern use.
     return style->opacity.as_double() < 1.0 || get_blendmode(style->mix_blend_mode.value) ||
            (style->fill.set && style->fill.href && style->fill.href->getObject()) ||
@@ -170,8 +165,7 @@ bool style_needs_group(SPStyle const *style)
 /**
  * Turn a paint into a string for use in caching keys.
  */
-std::string paint_to_cache_key(SPIPaint const &paint, std::optional<double> opacity)
-{
+std::string paint_to_cache_key(const SPIPaint& paint, std::optional<double> opacity) {
     // We don't use SPIPaint::get_value because we need a value from the inherited style.
     if (paint.isNone()) {
         return "none";
@@ -190,8 +184,7 @@ std::string paint_to_cache_key(SPIPaint const &paint, std::optional<double> opac
 /**
  * Find out if any of the item, or its decendents use context-fill and context-stroke
  */
-void get_context_use_recursive(SPItem const *item, bool &fill, bool &stroke)
-{
+void get_context_use_recursive(const SPItem* item, bool& fill, bool& stroke) {
     // Both styles must be checked for both values; four total
     fill |= item->style->fill.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_FILL;
     fill |= item->style->stroke.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_FILL;
@@ -200,7 +193,7 @@ void get_context_use_recursive(SPItem const *item, bool &fill, bool &stroke)
     if (fill && stroke) {
         return;
     }
-    for (auto &obj : item->children) {
+    for (auto& obj : item->children) {
         if (auto child_item = cast<SPItem>(&obj)) {
             get_context_use_recursive(child_item, fill, stroke);
             if (fill && stroke) {
@@ -218,8 +211,7 @@ void get_context_use_recursive(SPItem const *item, bool &fill, bool &stroke)
  * @returns A GraphicsStateId for the object added to the document, or none if none is needed.
  */
 std::optional<CapyPDF_GraphicsStateId>
-Document::get_group_graphics_state(SPStyle const *style, std::optional<CapyPDF_TransparencyGroupId> soft_mask)
-{
+Document::get_group_graphics_state(const SPStyle* style, std::optional<CapyPDF_TransparencyGroupId> soft_mask) {
     if (!style) {
         return {};
     }
@@ -254,8 +246,7 @@ Document::get_group_graphics_state(SPStyle const *style, std::optional<CapyPDF_T
  *
  * @returns the GraphicsStateId for the object added to the document, or none if not needed.
  */
-std::optional<CapyPDF_GraphicsStateId> Document::get_shape_graphics_state(SPStyle const *style)
-{
+std::optional<CapyPDF_GraphicsStateId> Document::get_shape_graphics_state(const SPStyle* style) {
     // PDF allows a lot more to exist in the graphics state, but capypdf does not allow them
     // to be added into the gs and instead they get added directly to the draw context obj.
     auto gstate = capypdf::GraphicsState();
@@ -288,8 +279,8 @@ std::optional<CapyPDF_GraphicsStateId> Document::get_shape_graphics_state(SPStyl
  *
  * @returns the FontId in capypdf to use.
  */
-std::optional<std::pair<std::string, CapyPDF_FontId>> Document::get_font(std::shared_ptr<FontInstance> font, SPIFontVariationSettings &var)
-{
+std::optional<std::pair<std::string, CapyPDF_FontId>> Document::get_font(std::shared_ptr<FontInstance> font,
+                                                                         SPIFontVariationSettings& var) {
     auto filename = font->GetFilename();
     auto key = filename;
     if (!var.axes.empty()) {
@@ -301,14 +292,12 @@ std::optional<std::pair<std::string, CapyPDF_FontId>> Document::get_font(std::sh
         try {
             auto fontprops = capypdf::FontProperties();
             auto axes = font->get_opentype_varaxes();
-            for (auto &axis : axes) {
+            for (auto& axis : axes) {
                 auto iter = var.axes.find(axis.tag);
-                fontprops.set_variation(axis.tag, iter == var.axes.end()
-                        ? (int)axis.def
-                        : iter->second);
+                fontprops.set_variation(axis.tag, iter == var.axes.end() ? (int)axis.def : iter->second);
             }
             _font_cache[key] = _gen.load_font(filename.c_str(), fontprops);
-        } catch (std::exception const &err) {
+        } catch (const std::exception& err) {
             std::cerr << "Can't load font: '" << filename.c_str() << "'\n";
             return {};
         }
@@ -319,9 +308,8 @@ std::optional<std::pair<std::string, CapyPDF_FontId>> Document::get_font(std::sh
 /**
  * Generate a solid color, gradient or pattern based on the SPIPaint
  */
-std::optional<capypdf::Color> Document::get_paint(SPIPaint const &paint, SPStyle const *context_style,
-                                                  std::optional<double> opacity)
-{
+std::optional<capypdf::Color> Document::get_paint(const SPIPaint& paint, const SPStyle* context_style,
+                                                  std::optional<double> opacity) {
     if (context_style) {
         if (paint.paintOrigin == SP_CSS_PAINT_ORIGIN_CONTEXT_FILL) {
             return get_paint(context_style->fill, nullptr, opacity);
@@ -359,8 +347,7 @@ std::optional<capypdf::Color> Document::get_paint(SPIPaint const &paint, SPStyle
     return out;
 }
 
-capypdf::Color Document::get_color(Colors::Color const &color, std::optional<double> opacity)
-{
+capypdf::Color Document::get_color(const Colors::Color& color, std::optional<double> opacity) {
     auto space = color.getSpace();
 
     capypdf::Color out;
@@ -384,8 +371,7 @@ capypdf::Color Document::get_color(Colors::Color const &color, std::optional<dou
     return out;
 }
 
-std::optional<CapyPDF_IccColorSpaceId> Document::get_icc_profile(std::shared_ptr<Colors::Space::CMS> const &profile)
-{
+std::optional<CapyPDF_IccColorSpaceId> Document::get_icc_profile(const std::shared_ptr<Colors::Space::CMS>& profile) {
     auto key = profile->getName();
     if (auto it = _icc_cache.find(key); it != _icc_cache.end()) {
         return it->second;
@@ -395,21 +381,19 @@ std::optional<CapyPDF_IccColorSpaceId> Document::get_icc_profile(std::shared_ptr
         auto channels = profile->getComponentCount();
         auto vec = cms_profile->dumpData();
         CapyPDF_IccColorSpaceId id =
-            _gen.add_icc_profile(reinterpret_cast<char const *>(vec.data()), vec.size(), channels);
+            _gen.add_icc_profile(reinterpret_cast<const char*>(vec.data()), vec.size(), channels);
         _icc_cache[key] = id;
         return id;
     }
     return {};
 }
 
-CapyPDF_Device_Colorspace Document::get_default_colorspace() const
-{
+CapyPDF_Device_Colorspace Document::get_default_colorspace() const {
     // TODO: Make this return the correct color space (icc, etc) for the document
     return CAPY_DEVICE_CS_RGB;
 }
 
-CapyPDF_Device_Colorspace Document::get_colorspace(std::shared_ptr<Colors::Space::AnySpace> const &space) const
-{
+CapyPDF_Device_Colorspace Document::get_colorspace(const std::shared_ptr<Colors::Space::AnySpace>& space) const {
     if (*space == Colors::Space::Type::CMYK) {
         return CAPY_DEVICE_CS_CMYK;
     } else if (*space == Colors::Space::Type::RGB) {
@@ -431,8 +415,7 @@ CapyPDF_Device_Colorspace Document::get_colorspace(std::shared_ptr<Colors::Space
 }
 
 // Because soft masks negate the use of draw opacities, we must fold them in.
-std::optional<double> DrawContext::get_softmask(double opacity) const
-{
+std::optional<double> DrawContext::get_softmask(double opacity) const {
     if (_soft_mask) {
         return opacity;
     }
@@ -447,8 +430,7 @@ std::optional<double> DrawContext::get_softmask(double opacity) const
  * @arg map - The style map indicating changes in the PDF remndering stack
  * @arg style - The style to apply to the stream
  */
-void DrawContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPStyle const *context_style)
-{
+void DrawContext::set_paint_style(const StyleMap& map, const SPStyle* style, const SPStyle* context_style) {
     // NOTE: We might find out that fill_opacity.set is important for style cascading
     if (map.contains(SPAttr::FILL)) {
         if (auto color = _doc.get_paint(style->fill, context_style, get_softmask(style->fill_opacity.as_double()))) {
@@ -456,7 +438,8 @@ void DrawContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPS
         }
     }
     if (map.contains(SPAttr::STROKE)) {
-        if (auto color = _doc.get_paint(style->stroke, context_style, get_softmask(style->stroke_opacity.as_double()))) {
+        if (auto color =
+                _doc.get_paint(style->stroke, context_style, get_softmask(style->stroke_opacity.as_double()))) {
             _ctx.set_stroke(*color);
         }
     }

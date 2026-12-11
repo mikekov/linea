@@ -12,55 +12,50 @@
 
 #include "gradient-editor.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QPushButton>
 #include <QAction>
+#include <QHBoxLayout>
 #include <QIcon>
+#include <QPushButton>
 #include <QSignalBlocker>
+#include <QVBoxLayout>
 #include <QWidgetAction>
+#include <cmath>
+#include <2geom/affine.h>
 
-#include "ui_gradient-editor.h"
-#include "gradient-with-stops.h"
 #include "color-picker-panel.h"
-#include "number-edit.h"
-#include "gradient-selector.h"
-#include "qt/ui/gradient-selector.h"
 #include "document-undo.h"
 #include "gradient-chemistry.h"
+#include "gradient-selector.h"
+#include "gradient-with-stops.h"
+#include "number-edit.h"
 #include "object/sp-linear-gradient.h"
 #include "object/sp-stop.h"
+#include "qt/ui/gradient-selector.h"
 #include "swatch-type.h"
 #include "ui/icon-names.h"
 #include "ui/util.h"
+#include "ui_gradient-editor.h"
 #include "util-string/context-string.h"
-#include <cmath>
-#include <2geom/affine.h>
 
 namespace Linea::UI {
 
 using namespace Inkscape::IO;
 
 const std::array<std::tuple<SPGradientSpread, const char*, const char*>, 3>& spGetSpreadRepeats() {
-    static auto const repeats = std::to_array({std::tuple
-        {SP_GRADIENT_SPREAD_PAD,     QT_TR_NOOP("None"),      "gradient-spread-pad"},
-        {SP_GRADIENT_SPREAD_REPEAT,  QT_TR_NOOP("Direct"),    "gradient-spread-repeat"},
+    static const auto repeats = std::to_array({
+        std::tuple{SP_GRADIENT_SPREAD_PAD, QT_TR_NOOP("None"), "gradient-spread-pad"},
+        {SP_GRADIENT_SPREAD_REPEAT, QT_TR_NOOP("Direct"), "gradient-spread-repeat"},
         {SP_GRADIENT_SPREAD_REFLECT, QT_TR_NOOP("Reflected"), "gradient-spread-reflect"},
     });
     return repeats;
 }
 
-GradientEditor::GradientEditor(
-    const std::string& prefs,
-    Inkscape::Colors::Space::Type space,
-    bool showTypeSelector,
-    bool showColorwheelExpander,
-    QWidget* parent)
+GradientEditor::GradientEditor(const std::string& prefs, Inkscape::Colors::Space::Type space, bool showTypeSelector,
+                               bool showColorwheelExpander, QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::GradientEditor>())
     , _prefs(prefs)
-    , _colors(std::make_shared<ColorHolder>())
-{
+    , _colors(std::make_shared<ColorHolder>()) {
     _ui->setupUi(this);
     setupCustomWidgets(space, showTypeSelector, showColorwheelExpander);
     connectSignals();
@@ -68,7 +63,8 @@ GradientEditor::GradientEditor(
 
 GradientEditor::~GradientEditor() = default;
 
-void GradientEditor::setupCustomWidgets(Inkscape::Colors::Space::Type space, bool showTypeSelector, bool showColorwheelExpander) {
+void GradientEditor::setupCustomWidgets(Inkscape::Colors::Space::Type space, bool showTypeSelector,
+                                        bool showColorwheelExpander) {
     // Create gradient image widget and add to placeholder
     _gradientImage = std::make_unique<GradientWithStops>();
     _ui->gradientWidgetLayout->addWidget(_gradientImage.get());
@@ -97,12 +93,7 @@ void GradientEditor::setupCustomWidgets(Inkscape::Colors::Space::Type space, boo
     }
 
     // Create color picker and add to placeholder
-    _colorPicker = ColorPickerPanel::create(
-        space,
-        get_show_plate_preference(_prefs, false),
-        _colors,
-        this
-    ).release();
+    _colorPicker = ColorPickerPanel::create(space, get_show_plate_preference(_prefs, false), _colors, this).release();
     _colorPicker->showSwatches(true);
 
     if (_ui->colorPickerPlaceholder) {
@@ -137,9 +128,7 @@ void GradientEditor::connectSignals() {
     connect(_gradientImage.get(), &GradientWithStops::deleteStop, this, &GradientEditor::onDeleteStop);
 
     // Color picker
-    _colorChanged = _colors->signal_changed.connect([this]() {
-        setStopColor(_colors->getOrDefault());
-    });
+    _colorChanged = _colors->signal_changed.connect([this]() { setStopColor(_colors->getOrDefault()); });
     // A swatch from the document strip applies to the selected stop as a
     // var() reference; plain colors already flow through the color holder.
     _colorPicker->flatColorClicked().connect([this](const FlatColor& flat) {
@@ -150,11 +139,10 @@ void GradientEditor::connectSignals() {
 
     // Gradient selector in the library menu: adopt the gradient picked in the
     // table and forward it so listeners can assign it to the selection.
-    connect(_selector.get(), &GradientSelector::signalChanged, this,
-            [this](SPGradient* gradient) {
-                setGradient(gradient);
-                Q_EMIT signalChanged(gradient);
-            });
+    connect(_selector.get(), &GradientSelector::signalChanged, this, [this](SPGradient* gradient) {
+        setGradient(gradient);
+        Q_EMIT signalChanged(gradient);
+    });
 }
 
 void GradientEditor::onLinearToggled(bool checked) {
@@ -246,12 +234,11 @@ void GradientEditor::setGradientInternal(SPGradient* gradient) {
     // re-sync selection-dependent controls when the vector is changed outside
     // this editor (e.g. undo/redo); the gradient itself is watched too since
     // its x1..y2 endpoints (the displayed angle) live on it, not the vector
-    _vectorModified = vector
-        ? vector->connectModified([this](SPObject*, guint) { onVectorModified(); })
-        : sigc::connection();
+    _vectorModified =
+        vector ? vector->connectModified([this](SPObject*, guint) { onVectorModified(); }) : sigc::connection();
     _gradientModified = gradient && gradient != vector
-        ? gradient->connectModified([this](SPObject*, guint) { onGradientModified(); })
-        : sigc::connection();
+                            ? gradient->connectModified([this](SPObject*, guint) { onGradientModified(); })
+                            : sigc::connection();
 
     if (vector) {
         vector->ensureVector();
@@ -348,7 +335,8 @@ void GradientEditor::setStopOffset(size_t index, double offset) {
             // coalesce repeated changes (e.g. a stop drag) into one undo step;
             // the key is per-stop so moving different stops stays separate
             auto key = "gradient-editor:offset:" + std::to_string(index);
-            DocumentUndo::maybeDone(_document, key.c_str(), RC_("Undo", "Change gradient stop offset"), INKSCAPE_ICON("color-gradient"));
+            DocumentUndo::maybeDone(_document, key.c_str(), RC_("Undo", "Change gradient stop offset"),
+                                    INKSCAPE_ICON("color-gradient"));
         }
     }
 }
@@ -530,10 +518,8 @@ double lineAngle(const Geom::Line& line) {
 // refresh the angle spinbox from the gradient's current line endpoints
 void GradientEditor::updateAngleSpin() {
     if (auto linear = dynamic_cast<SPLinearGradient*>(_gradient)) {
-        auto line = Geom::Line(
-            Geom::Point(linear->x1.computed, linear->y1.computed),
-            Geom::Point(linear->x2.computed, linear->y2.computed)
-        );
+        auto line = Geom::Line(Geom::Point(linear->x1.computed, linear->y1.computed),
+                               Geom::Point(linear->x2.computed, linear->y2.computed));
         const bool wasBlocked = _ui->angleSpin->blockSignals(true);
         _ui->angleSpin->setValue(lineAngle(line) * 180 / M_PI);
         _ui->angleSpin->blockSignals(wasBlocked);
@@ -546,16 +532,15 @@ void GradientEditor::turnGradient(double angle, bool relative) {
     if (auto linear = dynamic_cast<SPLinearGradient*>(_gradient)) {
         auto scoped = _update.block();
 
-        auto line = Geom::Line(
-            Geom::Point(linear->x1.computed, linear->y1.computed),
-            Geom::Point(linear->x2.computed, linear->y2.computed)
-        );
+        auto line = Geom::Line(Geom::Point(linear->x1.computed, linear->y1.computed),
+                               Geom::Point(linear->x2.computed, linear->y2.computed));
         auto center = line.pointAt(0.5);
         auto radians = angle / 180 * M_PI;
         if (!relative) {
             radians -= lineAngle(line);
         }
-        auto rotate = Geom::Affine(Geom::Translate(-center)) * Geom::Affine(Geom::Rotate(radians)) * Geom::Affine(Geom::Translate(center));
+        auto rotate = Geom::Affine(Geom::Translate(-center)) * Geom::Affine(Geom::Rotate(radians)) *
+                      Geom::Affine(Geom::Translate(center));
         auto rotated = line.transformed(rotate);
 
         linear->x1 = rotated.initialPoint().x();

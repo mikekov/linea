@@ -21,21 +21,19 @@ namespace Box3D {
 
 class PerspectiveLine : public Box3D::Line {
 public:
-    /** 
+    /**
      * Create a perspective line starting at 'pt' and pointing in the direction of the
      * vanishing point corresponding to 'axis'. If the VP has style VP_FINITE then the
      * PL runs through it; otherwise it has the direction specified by the v_dir vector
      * of the VP.
      */
-    PerspectiveLine (Geom::Point const &pt, Proj::Axis const axis, Persp3D const *persp);
+    PerspectiveLine(const Geom::Point& pt, const Proj::Axis axis, const Persp3D* persp);
 
 private:
     Proj::Axis vp_dir; // direction of the associated VP
-    Persp3D const *persp;
+    const Persp3D* persp;
 };
 
-
 } // namespace Box3D
-
 
 #endif /* !SEEN_PERSPECTIVE_LINE_H */

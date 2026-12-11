@@ -18,7 +18,6 @@
 #include <memory>
 #include <optional>
 #include <vector>
-
 #include <sigc++/sigc++.h>
 
 #include "props/edit-target.h"
@@ -44,7 +43,7 @@ public:
     // modification flags — identify which Editor(s) caused the change
     // (0 = external: canvas tool, undo/redo, script). Binders use them for
     // echo suppression.
-    using ChangedSignal = sigc::signal<void (const SelectionState&, const SelectionDelta&, unsigned origin_tags)>;
+    using ChangedSignal = sigc::signal<void(const SelectionState&, const SelectionDelta&, unsigned origin_tags)>;
     ChangedSignal& signalChanged() { return _signal_changed; }
 
     // Text tool integration: the scope lambdas are evaluated on each rebuild.
@@ -81,7 +80,7 @@ private:
     unsigned _pendingFlags = 0;
     bool _rebuildScheduled = false;
     ChangedSignal _signal_changed;
-    std::unique_ptr<QObject> _timerGuard;  // cancels the scheduled rebuild on destruction
+    std::unique_ptr<QObject> _timerGuard; // cancels the scheduled rebuild on destruction
     sigc::scoped_connection _changedConn;
     sigc::scoped_connection _modifiedConn;
     sigc::scoped_connection _toolChangedConn;

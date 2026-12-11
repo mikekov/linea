@@ -11,8 +11,8 @@
 
 #include "oklch.h"
 
-#include <2geom/polynomial.h>
 #include <cmath>
+#include <2geom/polynomial.h>
 
 #include "colors/color.h"
 #include "colors/printer.h"
@@ -28,22 +28,18 @@ namespace Inkscape::Colors::Space {
  * Data needed to compute coefficients in the cubic polynomials which express the lines
  * of constant luminosity and hue (but varying chroma) as curves in the linear RGB space.
  */
-struct ChromaLineCoefficients
-{
+struct ChromaLineCoefficients {
     // Variable naming: `c%d` contains coefficients of c^%d in the polynomial, where c is
     // the OKLch chroma. l refers to the luminosity, cos and sin to the cosine and sine of
     // the hue angle. Trailing digits are exponents. For example,
     // c2.lcos2 is the coefficient of (l * cos(hue_angle)^2) in the overall coefficient of c^2.
-    struct
-    {
+    struct {
         double l2cos, l2sin;
     } c1;
-    struct
-    {
+    struct {
         double lcos2, lcossin, lsin2;
     } c2;
-    struct
-    {
+    struct {
         double cos3, cos2sin, cossin2, sin3;
     } c3;
 };
@@ -108,12 +104,10 @@ ChromaLineCoefficients const LAB_BOUNDS[] = {
 // clang-format on
 
 /** Stores powers of luminance, hue cosine and hue sine angles. */
-struct ConstraintMonomials
-{
+struct ConstraintMonomials {
     double l, l2, l3, c, c2, c3, s, s2, s3;
     ConstraintMonomials(double l, double h)
-        : l{l}
-    {
+        : l{l} {
         l2 = Geom::sqr(l);
         l3 = l2 * l;
         Geom::sincos(Geom::rad_from_deg(h), s, c);
@@ -134,9 +128,8 @@ struct ConstraintMonomials
  * @param m The monomials in L, cos(hue) and sin(hue) needed for the calculation.
  * @return an array whose i-th element is the coefficient of c^i in the polynomial.
  */
-static std::array<double, 4> component_coefficients(unsigned index, ConstraintMonomials const &m)
-{
-    auto const &coeffs = LAB_BOUNDS[index];
+static std::array<double, 4> component_coefficients(unsigned index, const ConstraintMonomials& m) {
+    const auto& coeffs = LAB_BOUNDS[index];
     std::array<double, 4> result;
     // Multiply the coefficients by the corresponding monomials.
     result[0] = m.l3; // The coefficient of l^3 is always 1
@@ -168,15 +161,14 @@ static std::array<double, 4> component_coefficients(unsigned index, ConstraintMo
  *
  * The case of very small or very large luminosity is handled separately.
  */
-double OkLch::max_chroma(double l, double h)
-{
-    static double const EPS = 1e-7;
+double OkLch::max_chroma(double l, double h) {
+    static const double EPS = 1e-7;
     if (l < EPS || l > 1.0 - EPS) { // Black or white allow no chroma.
         return 0;
     }
 
     double chroma_bound = Geom::infinity();
-    auto const process_root = [&](double root) -> bool {
+    const auto process_root = [&](double root) -> bool {
         if (root < EPS) { // Ignore roots less than epsilon
             return false;
         }
@@ -187,9 +179,9 @@ double OkLch::max_chroma(double l, double h)
     };
 
     // Check relevant chroma constraints for all three coordinates R, G, B.
-    auto const monomials = ConstraintMonomials(l, h);
+    const auto monomials = ConstraintMonomials(l, h);
     for (unsigned i = 0; i < 3; i++) {
-        auto const coeffs = component_coefficients(i, monomials);
+        const auto coeffs = component_coefficients(i, monomials);
         // The cubic polynomial is coeffs[3]*c^3 + coeffs[2]*c^2 + coeffs[1]*c + coeffs[0]
 
         // First we solve for the R/G/B component equal to zero.
@@ -224,27 +216,26 @@ double OkLch::max_chroma(double l, double h)
  * @todo Consider rendering the color sliders asynchronously, which might make this
  *       interpolation unnecessary. We would then get full precision gradients.
  */
-unsigned const COLOR_SCALE_INTERVALS = 32; // Must be a power of 2 and less than 1024.
+const unsigned COLOR_SCALE_INTERVALS = 32; // Must be a power of 2 and less than 1024.
 
-uint8_t const *render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024> *map)
-{
-    auto const data = map->data();
+const uint8_t* render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024>* map) {
+    const auto data = map->data();
     auto pos = data;
-    unsigned const interval_length = 1024 / COLOR_SCALE_INTERVALS;
+    const unsigned interval_length = 1024 / COLOR_SCALE_INTERVALS;
 
     double h = 0; // Variable hue
     double chroma_bound = OkLch::max_chroma(l, h);
     double next_chroma_bound;
-    double const step = 360.0 / 1024.0;
-    double const interpolation_step = 360.0 / COLOR_SCALE_INTERVALS;
+    const double step = 360.0 / 1024.0;
+    const double interpolation_step = 360.0 / COLOR_SCALE_INTERVALS;
 
     for (unsigned i = 0; i < COLOR_SCALE_INTERVALS; i++) {
-        double const initial_chroma = chroma_bound * s;
+        const double initial_chroma = chroma_bound * s;
         next_chroma_bound = OkLch::max_chroma(l, h + interpolation_step);
-        double const final_chroma = next_chroma_bound * s;
+        const double final_chroma = next_chroma_bound * s;
 
         for (unsigned j = 0; j < interval_length; j++) {
-            double const c = Geom::lerp(static_cast<double>(j) / interval_length, initial_chroma, final_chroma);
+            const double c = Geom::lerp(static_cast<double>(j) / interval_length, initial_chroma, final_chroma);
             auto rgb = *Color(Space::Type::OKLCH, {l, c, h / 360}).converted(Space::Type::RGB);
             *pos++ = (uint8_t)SP_COLOR_F_TO_U(rgb[0]);
             *pos++ = (uint8_t)SP_COLOR_F_TO_U(rgb[1]);
@@ -257,13 +248,12 @@ uint8_t const *render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024
     return data;
 }
 
-uint8_t const *render_saturation_scale(double h, double l, std::array<uint8_t, 4 * 1024> *map)
-{
-    auto const data = map->data();
+const uint8_t* render_saturation_scale(double h, double l, std::array<uint8_t, 4 * 1024>* map) {
+    const auto data = map->data();
     auto pos = data;
     auto chromax = OkLch::max_chroma(l, h);
     if (chromax == 0.0) { // Render black or white strip.
-        uint8_t const bw = (l > 0.9) ? 0xFF : 0x00;
+        const uint8_t bw = (l > 0.9) ? 0xFF : 0x00;
         for (size_t i = 0; i < 1024; i++) {
             *pos++ = bw;   // red
             *pos++ = bw;   // green
@@ -271,7 +261,7 @@ uint8_t const *render_saturation_scale(double h, double l, std::array<uint8_t, 4
             *pos++ = 0xFF; // alpha
         }
     } else { // Render strip of varying chroma.
-        double const chroma_step = chromax / 1024.0;
+        const double chroma_step = chromax / 1024.0;
         double c = 0.0;
         for (size_t i = 0; i < 1024; i++) {
             auto rgb = *Color(Space::Type::OKLCH, {l, c, h}).converted(Space::Type::RGB);
@@ -285,26 +275,25 @@ uint8_t const *render_saturation_scale(double h, double l, std::array<uint8_t, 4
     return data;
 }
 
-uint8_t const *render_lightness_scale(double h, double s, std::array<uint8_t, 4 * 1024> *map)
-{
-    auto const data = map->data();
+const uint8_t* render_lightness_scale(double h, double s, std::array<uint8_t, 4 * 1024>* map) {
+    const auto data = map->data();
     auto pos = data;
-    unsigned const interval_length = 1024 / COLOR_SCALE_INTERVALS;
+    const unsigned interval_length = 1024 / COLOR_SCALE_INTERVALS;
 
     double l = 0; // Variable lightness
 
     double chroma_bound = OkLch::max_chroma(l, h);
     double next_chroma_bound;
-    double const step = 1.0 / 1024.0;
-    double const interpolation_step = 1.0 / COLOR_SCALE_INTERVALS;
+    const double step = 1.0 / 1024.0;
+    const double interpolation_step = 1.0 / COLOR_SCALE_INTERVALS;
 
     for (unsigned i = 0; i < COLOR_SCALE_INTERVALS; i++) {
-        double const initial_chroma = chroma_bound * s;
+        const double initial_chroma = chroma_bound * s;
         next_chroma_bound = OkLch::max_chroma(l + interpolation_step, h);
-        double const final_chroma = next_chroma_bound * s;
+        const double final_chroma = next_chroma_bound * s;
 
         for (unsigned j = 0; j < interval_length; j++) {
-            double const c = Geom::lerp(static_cast<double>(j) / interval_length, initial_chroma, final_chroma);
+            const double c = Geom::lerp(static_cast<double>(j) / interval_length, initial_chroma, final_chroma);
             auto rgb = *Color(Space::Type::OKLCH, {l, c, h}).converted(Space::Type::RGB);
             *pos++ = (uint8_t)SP_COLOR_F_TO_U(rgb[0]);
             *pos++ = (uint8_t)SP_COLOR_F_TO_U(rgb[1]);
@@ -317,13 +306,12 @@ uint8_t const *render_lightness_scale(double h, double s, std::array<uint8_t, 4 
     return data;
 }
 
-bool OkLch::Parser::parse(std::istringstream &ss, std::vector<double> &output) const
-{
+bool OkLch::Parser::parse(std::istringstream& ss, std::vector<double>& output) const {
     bool end = false;
-    if (append_css_value(ss, output, end, ',')                                 // Luminance
-        && append_css_value(ss, output, end, ',', 1.0, 100.0 / CHROMA_SCALE)   // Chroma
-        && append_css_value(ss, output, end, '/', HUE_SCALE)                   // Hue
-        && (append_css_value(ss, output, end) || true)                         // Optional opacity
+    if (append_css_value(ss, output, end, ',')                               // Luminance
+        && append_css_value(ss, output, end, ',', 1.0, 100.0 / CHROMA_SCALE) // Chroma
+        && append_css_value(ss, output, end, '/', HUE_SCALE)                 // Hue
+        && (append_css_value(ss, output, end) || true)                       // Optional opacity
         && end) {
         output[1] = std::max(0.0, output[1]); // Negative chroma is clamped to 0
         return true;
@@ -337,16 +325,14 @@ bool OkLch::Parser::parse(std::istringstream &ss, std::vector<double> &output) c
  * @arg values - A vector of doubles for each channel in the Lch space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string OkLch::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string OkLch::toString(const std::vector<double>& values, bool opacity) const {
     auto os = CssFuncPrinter(3, "oklch");
 
     os << values[0]              // Luminance
        << values[1]              // Chroma
        << values[2] * HUE_SCALE; // Hue
 
-    if (opacity && values.size() == 4)
-        os << values[3]; // Optional opacity
+    if (opacity && values.size() == 4) os << values[3]; // Optional opacity
 
     return os;
 }

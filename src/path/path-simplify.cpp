@@ -14,26 +14,22 @@
 #ifdef HAVE_CONFIG_H
 #endif
 
+#include "path-simplify.h"
+
 #include <vector>
 
-#include "path-simplify.h"
-#include "path-util.h"
-
 #include "document-undo.h"
-#include "preferences.h"
-
 #include "livarot/Path.h"
-
 #include "object/sp-item-group.h"
 #include "object/sp-path.h"
+#include "path-util.h"
+#include "preferences.h"
 
 using Inkscape::DocumentUndo;
 
 // Return number of paths simplified (can be greater than one if group).
-int
-path_simplify(SPItem *item, float threshold, bool justCoalesce, double size)
-{
-    //If this is a group, do the children instead
+int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size) {
+    // If this is a group, do the children instead
     auto group = cast<SPGroup>(item);
     if (group) {
         int pathsSimplified = 0;
@@ -57,7 +53,7 @@ path_simplify(SPItem *item, float threshold, bool justCoalesce, double size)
     int nodes_before_simplify = path->nodesInPath();
 
     // There is actually no option in the preferences dialog for this!
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool simplifyIndividualPaths = prefs->getBool("/options/simplifyindividualpaths/value");
     if (simplifyIndividualPaths) {
         Geom::OptRect itemBbox = item->documentVisualBounds();
@@ -72,7 +68,7 @@ path_simplify(SPItem *item, float threshold, bool justCoalesce, double size)
     size /= item->i2doc_affine().descrim();
 
     // Save the transform, to re-apply it after simplification.
-    Geom::Affine const transform(item->transform);
+    const Geom::Affine transform(item->transform);
 
     /*
        reset the transform, effectively transforming the item by transform.inverse();
@@ -89,7 +85,7 @@ path_simplify(SPItem *item, float threshold, bool justCoalesce, double size)
         return 0;
     }
 
-    if ( justCoalesce ) {
+    if (justCoalesce) {
         orig->Coalesce(threshold * size);
     } else {
         orig->ConvertEvenLines(threshold * size);
@@ -101,7 +97,7 @@ path_simplify(SPItem *item, float threshold, bool justCoalesce, double size)
 
     // SPLivarot: End  -------------------
 
-    char const *patheffect = item->getRepr()->attribute("inkscape:path-effect");
+    const char* patheffect = item->getRepr()->attribute("inkscape:path-effect");
     if (patheffect) {
         item->setAttribute("inkscape:original-d", simplified_path_str.c_str());
     } else {

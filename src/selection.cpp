@@ -21,21 +21,20 @@
 
 #include "selection.h"
 
-#include <2geom/path-sink.h>
+#include <QTimer>
 #include <cmath>
 #include <glibmm/i18n.h>
-#include <QTimer>
+#include <2geom/path-sink.h>
 
 #include "desktop.h"
 #include "document-undo.h"
 #include "document.h"
 #include "inkscape.h"
 #include "layer-manager.h"
-#include "page-manager.h"
-
 #include "object/sp-defs.h"
 #include "object/sp-page.h"
 #include "object/sp-shape.h"
+#include "page-manager.h"
 #include "ui/icon-names.h"
 #include "ui/tool/control-point-selection.h"
 #include "ui/tool/path-manipulator.h"
@@ -45,20 +44,17 @@
 
 namespace Inkscape {
 
-Selection::Selection(SPDesktop *desktop)
-    : ObjectSet(desktop)
-{}
+Selection::Selection(SPDesktop* desktop)
+    : ObjectSet(desktop) {}
 
-Selection::Selection(SPDocument *document)
-    : ObjectSet(document)
-{}
+Selection::Selection(SPDocument* document)
+    : ObjectSet(document) {}
 
-Selection::~Selection() {
-}
+Selection::~Selection() {}
 
 /* Handler for selected objects "modified" signal */
 
-void Selection::_schedule_modified(SPObject */*obj*/, guint flags) {
+void Selection::_schedule_modified(SPObject* /*obj*/, guint flags) {
     if (!_modified_timer) {
         _modified_timer = new QTimer(this);
         _modified_timer->setSingleShot(true);
@@ -74,10 +70,9 @@ void Selection::_schedule_modified(SPObject */*obj*/, guint flags) {
     _flags |= flags;
 }
 
-void Selection::_emitModified(guint flags)
-{
+void Selection::_emitModified(guint flags) {
     if (_modified_block_count > 0) {
-        return;  // Blocked during drag operations
+        return; // Blocked during drag operations
     }
     // printf("emit modified selectiton: %d\n", flags);
     _modified_signal.emit(this, flags);
@@ -94,7 +89,7 @@ void Selection::_emitModified(guint flags)
     } else if (auto item = singleItem()) {
         pm.selectPage(item, false);
     } else {
-        SPPage *page = pm.getPageFor(firstItem(), true);
+        SPPage* page = pm.getPageFor(firstItem(), true);
         for (auto this_item : this->items()) {
             if (page != pm.getPageFor(this_item, true)) {
                 return;
@@ -104,22 +99,22 @@ void Selection::_emitModified(guint flags)
     }
 }
 
-void Selection::_emitChanged(bool persist_selection_context)
-{
+void Selection::_emitChanged(bool persist_selection_context) {
     ObjectSet::_emitChanged();
     if (persist_selection_context) {
         if (nullptr == _selection_context) {
             _selection_context = _desktop->layerManager().currentLayer();
             sp_object_ref(_selection_context, nullptr);
-            _context_release_connection = _selection_context->connectRelease(sigc::mem_fun(*this, &Selection::_releaseContext));
+            _context_release_connection =
+                _selection_context->connectRelease(sigc::mem_fun(*this, &Selection::_releaseContext));
         }
     } else {
         _releaseContext(_selection_context);
     }
 
     /** Change the layer selection to the item selection
-      * Only change if there's a single object
-      */
+     * Only change if there's a single object
+     */
     if (_document && _desktop) {
         if (auto item = singleItem()) {
             // whether to change the layer with the selection
@@ -150,8 +145,7 @@ void Selection::_emitChanged(bool persist_selection_context)
     _changed_signal.emit(this);
 }
 
-void Selection::_releaseContext(SPObject *obj)
-{
+void Selection::_releaseContext(SPObject* obj) {
     if (!_selection_context || _selection_context != obj) {
         return;
     }
@@ -162,26 +156,26 @@ void Selection::_releaseContext(SPObject *obj)
     _selection_context = nullptr;
 }
 
-SPObject *Selection::activeContext()
-{
+SPObject* Selection::activeContext() {
     if (_selection_context) {
         return _selection_context;
     }
     return _desktop->layerManager().currentLayer();
 }
 
-std::vector<Inkscape::SnapCandidatePoint> Selection::getSnapPoints(SnapPreferences const *snapprefs) const {
+std::vector<Inkscape::SnapCandidatePoint> Selection::getSnapPoints(const SnapPreferences* snapprefs) const {
     std::vector<Inkscape::SnapCandidatePoint> p;
 
-    if (snapprefs != nullptr){
+    if (snapprefs != nullptr) {
         SnapPreferences snapprefs_dummy = *snapprefs; // create a local copy of the snapping prefs
-        snapprefs_dummy.setTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER, false); // locally disable snapping to the item center
-        auto items = const_cast<Selection *>(this)->items();
+        snapprefs_dummy.setTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER,
+                                           false); // locally disable snapping to the item center
+        auto items = const_cast<Selection*>(this)->items();
         for (auto this_item : items) {
             this_item->getSnappoints(p, &snapprefs_dummy);
 
-            //Include the transformation origin for snapping
-            //For a selection or group only the overall center is considered, not for each item individually
+            // Include the transformation origin for snapping
+            // For a selection or group only the overall center is considered, not for each item individually
             if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER)) {
                 p.emplace_back(this_item->getCenter(), SNAPSOURCE_ROTATION_CENTER);
             }
@@ -191,10 +185,9 @@ std::vector<Inkscape::SnapCandidatePoint> Selection::getSnapPoints(SnapPreferenc
     return p;
 }
 
-void Selection::setAnchor(double x, double y, bool set)
-{
+void Selection::setAnchor(double x, double y, bool set) {
     constexpr double epsilon = 1e-12;
-    auto const pt = Geom::Point{x, y};
+    const auto pt = Geom::Point{x, y};
     if (Geom::LInfty(anchor - pt) > epsilon || set != has_anchor) {
         anchor = pt;
         has_anchor = set;
@@ -205,12 +198,11 @@ void Selection::setAnchor(double x, double y, bool set)
     }
 }
 
-void Selection::scaleAnchored(double amount, bool fixed)
-{
+void Selection::scaleAnchored(double amount, bool fixed) {
     if (Geom::OptRect bbox = visualBounds()) {
         // Scale the amount by the size to get the final scale amount
         if (fixed) {
-            double const max_len = bbox->maxExtent();
+            const double max_len = bbox->maxExtent();
             if (max_len + amount <= 1e-3) {
                 return;
             }
@@ -220,14 +212,13 @@ void Selection::scaleAnchored(double amount, bool fixed)
         auto center = has_anchor ? bbox->min() + bbox->dimensions() * Geom::Scale(anchor) : bbox->midpoint();
         scaleRelative(center, Geom::Scale(amount, amount));
 
-        DocumentUndo::maybeDone(document(),
-                                ((amount > 0) ? "selector:grow:larger" : "selector:grow:smaller" ),
-                                ((amount > 0) ? RC_("Undo", "Grow") : RC_("Undo", "Shrink")), INKSCAPE_ICON("tool-pointer"));
+        DocumentUndo::maybeDone(document(), ((amount > 0) ? "selector:grow:larger" : "selector:grow:smaller"),
+                                ((amount > 0) ? RC_("Undo", "Grow") : RC_("Undo", "Shrink")),
+                                INKSCAPE_ICON("tool-pointer"));
     }
 }
 
-void Selection::rotateAnchored(double angle_degrees, double zoom)
-{
+void Selection::rotateAnchored(double angle_degrees, double zoom) {
     if (Geom::OptRect bbox = visualBounds()) {
         auto actionkey = document()->action_key();
 
@@ -249,7 +240,7 @@ void Selection::rotateAnchored(double angle_degrees, double zoom)
                 i = 3 - i;
             }
 
-            double const r = Geom::L2(bbox->corner(i) - center);
+            const double r = Geom::L2(bbox->corner(i) - center);
             angle_degrees = 180 * atan2(angle_degrees / zoom, r) / M_PI;
         }
 
@@ -263,9 +254,11 @@ void Selection::rotateAnchored(double angle_degrees, double zoom)
         double visual_angle = angle_degrees * document()->yaxisdir();
 
         if (visual_angle == 90.0) {
-            DocumentUndo::maybeDone(document(), "selector:rotate:cw", RC_("Undo", "Rotate 90\xc2\xb0 CW"), INKSCAPE_ICON("object-rotate-right"));
+            DocumentUndo::maybeDone(document(), "selector:rotate:cw", RC_("Undo", "Rotate 90\xc2\xb0 CW"),
+                                    INKSCAPE_ICON("object-rotate-right"));
         } else if (visual_angle == -90.0) {
-            DocumentUndo::maybeDone(document(), "selector:rotate:ccw", RC_("Undo", "Rotate 90\xc2\xb0 CCW"), INKSCAPE_ICON("object-rotate-left"));
+            DocumentUndo::maybeDone(document(), "selector:rotate:ccw", RC_("Undo", "Rotate 90\xc2\xb0 CCW"),
+                                    INKSCAPE_ICON("object-rotate-left"));
         } else {
             DocumentUndo::maybeDone(document(), ((visual_angle > 0) ? "selector:rotate:ccw" : "selector:rotate:cw"),
                                     RC_("Undo", "Rotate"), INKSCAPE_ICON("tool-pointer"));
@@ -273,8 +266,7 @@ void Selection::rotateAnchored(double angle_degrees, double zoom)
     }
 }
 
-
-SPObject *Selection::_objectForXMLNode(Inkscape::XML::Node *repr) const {
+SPObject* Selection::_objectForXMLNode(Inkscape::XML::Node* repr) const {
     g_return_val_if_fail(repr != nullptr, NULL);
     auto object = _document->getObjectByRepr(repr);
     assert(object == _document->getObjectById(repr->attribute("id")));
@@ -286,54 +278,51 @@ std::pair<size_t, size_t> Selection::selectionDistinctLayerAndParentCounts() {
     std::unordered_set<SPObject*> layers;
     std::unordered_set<SPObject*> parents;
     auto items = this->items();
-    auto &layerManager = _desktop->layerManager();
+    auto& layerManager = _desktop->layerManager();
 
-    for (auto const item : items) {
-        auto const parent = item->parent;
-        auto const group = cast<SPGroup>(parent);
+    for (const auto item : items) {
+        const auto parent = item->parent;
+        const auto group = cast<SPGroup>(parent);
         parents.insert(parent);
 
         if (group && group->isLayer()) {
             layers.insert(parent);
         } else {
-            SPObject *layer = layerManager.layerForObject(item);
+            SPObject* layer = layerManager.layerForObject(item);
             layers.insert(layer);
         }
-
     }
 
     return {layers.size(), parents.size()};
 }
 
-void Selection::_connectSignals(SPObject *object) {
+void Selection::_connectSignals(SPObject* object) {
     _modified_connections[object] = object->connectModified(sigc::mem_fun(*this, &Selection::_schedule_modified));
 }
 
-void Selection::_releaseSignals(SPObject *object) {
+void Selection::_releaseSignals(SPObject* object) {
     _modified_connections.erase(object);
 }
 
-SelectionState Selection::getState()
-{
+SelectionState Selection::getState() {
     SelectionState state;
 
     // Get IDs of selected objects
-    for (auto const * const item : items()) {
+    for (const auto* const item : items()) {
         if (auto id = item->getId()) {
             state.selected_ids.emplace_back(id);
         }
     }
 
     // If node tool is active, get selected nodes
-    if (SPDesktop *desktop = this->desktop()) {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::NodeTool *>(desktop->getTool())) {
-            for (auto const point : tool->_selected_nodes->_points_list) {
-                auto const node = dynamic_cast<Inkscape::UI::Node const *>(point);
-                if (!node)
-                    continue;
+    if (SPDesktop* desktop = this->desktop()) {
+        if (auto tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+            for (const auto point : tool->_selected_nodes->_points_list) {
+                const auto node = dynamic_cast<const Inkscape::UI::Node*>(point);
+                if (!node) continue;
 
-                auto const &nodeList = node->nodeList();
-                auto const &subpathList = nodeList.subpathList();
+                const auto& nodeList = node->nodeList();
+                const auto& subpathList = nodeList.subpathList();
 
                 // Find subpath index
                 int sp = 0;
@@ -370,12 +359,11 @@ SelectionState Selection::getState()
     return state;
 }
 
-void Selection::setState(SelectionState const &state)
-{
-    SPDesktop *desktop = this->desktop();
-    SPDocument *document = SP_ACTIVE_DOCUMENT;
-    SPDefs * defs = document->getDefs();
-    Inkscape::UI::Tools::NodeTool *tool = nullptr;
+void Selection::setState(const SelectionState& state) {
+    SPDesktop* desktop = this->desktop();
+    SPDocument* document = SP_ACTIVE_DOCUMENT;
+    SPDefs* defs = document->getDefs();
+    Inkscape::UI::Tools::NodeTool* tool = nullptr;
     if (desktop) {
         if (auto nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
             tool = nt;
@@ -383,35 +371,33 @@ void Selection::setState(SelectionState const &state)
     }
 
     // update selection
-    std::vector<SPItem *> new_selection;
-    for (auto const &selected_id : state.selected_ids) {
-        auto const item = cast<SPItem>(document->getObjectById(selected_id.c_str()));
+    std::vector<SPItem*> new_selection;
+    for (const auto& selected_id : state.selected_ids) {
+        const auto item = cast<SPItem>(document->getObjectById(selected_id.c_str()));
         if (item && !defs->isAncestorOf(item)) {
             new_selection.push_back(item);
         }
     }
-    if (size())
-        clear();
+    if (size()) clear();
     add(new_selection.begin(), new_selection.end());
     new_selection.clear();
 
     if (!tool) return;
 
-    auto const cps = tool->_selected_nodes;
+    const auto cps = tool->_selected_nodes;
     cps->selectAll();
-    auto const point = !cps->_points_list.empty() ? cps->_points_list.front() : nullptr;
+    const auto point = !cps->_points_list.empty() ? cps->_points_list.front() : nullptr;
     cps->clear();
     if (!point) return;
 
-    auto const node = dynamic_cast<Inkscape::UI::Node const *>(point);
+    const auto node = dynamic_cast<const Inkscape::UI::Node*>(point);
     if (!node) return;
 
-    auto const &sp = node->nodeList().subpathList();
-    for (auto const &node_state : state.selected_nodes) {
+    const auto& sp = node->nodeList().subpathList();
+    for (const auto& node_state : state.selected_nodes) {
         int sp_count = 0;
         for (auto j = sp.begin(); j != sp.end(); ++j, ++sp_count) {
-            if (sp_count != node_state.subpath_index)
-                continue;
+            if (sp_count != node_state.subpath_index) continue;
 
             int nt_count = 0;
             for (auto k = (*j)->begin(); k != (*j)->end(); ++k, ++nt_count) {

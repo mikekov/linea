@@ -16,17 +16,16 @@
  */
 
 #include <vector>
+#include <2geom/bezier-curve.h>
 #include <2geom/curve.h>
 #include <2geom/line.h>
-#include <2geom/bezier-curve.h>
 #include <2geom/point.h>
 
 /// \todo un-inline this function
-inline bool is_straight_curve(Geom::BezierCurve const &c)
-{
+inline bool is_straight_curve(const Geom::BezierCurve& c) {
     // the curve can be a quad/cubic bezier, but could still be a perfect straight line
     // if the control points are exactly on the line connecting the initial and final points.
-    auto const line = Geom::Line{c.initialPoint(), c.finalPoint()};
+    const auto line = Geom::Line{c.initialPoint(), c.finalPoint()};
     for (int i = 1; i < c.order(); i++) {
         if (!Geom::are_near(c[i], line)) {
             return false;
@@ -35,11 +34,10 @@ inline bool is_straight_curve(Geom::BezierCurve const &c)
     return true;
 }
 
-inline bool is_straight_curve(Geom::Curve const &c)
-{
-    if (dynamic_cast<Geom::LineSegment const *>(&c)) {
+inline bool is_straight_curve(const Geom::Curve& c) {
+    if (dynamic_cast<const Geom::LineSegment*>(&c)) {
         return true;
-    } else if (auto bezier = dynamic_cast<Geom::BezierCurve const *>(&c)) {
+    } else if (auto bezier = dynamic_cast<const Geom::BezierCurve*>(&c)) {
         return is_straight_curve(*bezier);
     } else {
         return false;

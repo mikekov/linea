@@ -36,16 +36,14 @@ namespace Inkscape::Extension::Internal::PdfBuilder {
 /**
  * Set the transformation matrix for this context Group.
  */
-void DrawContext::set_matrix(Geom::Affine const &tr)
-{
+void DrawContext::set_matrix(const Geom::Affine& tr) {
     _ctx.set_group_matrix(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
 }
 
 /**
  * Add a transform to the current context stream.
  */
-void DrawContext::transform(Geom::Affine const &tr)
-{
+void DrawContext::transform(const Geom::Affine& tr) {
     if (tr != Geom::identity()) {
         _ctx.cmd_cm(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
     }
@@ -53,8 +51,7 @@ void DrawContext::transform(Geom::Affine const &tr)
 
 // Some items cannot be drawn using pdf primitives alone.
 // If this returns true, we should render the item to an image and insert that into the pdf instead.
-bool DrawContext::should_rasterize(SPObject const &object, bool recursive)
-{
+bool DrawContext::should_rasterize(const SPObject& object, bool recursive) {
     if (auto item = cast<SPItem>(&object)) {
         if (_doc.get_filter_resolution() && item->isFiltered()) {
             return true;
@@ -71,7 +68,7 @@ bool DrawContext::should_rasterize(SPObject const &object, bool recursive)
     }
 
     if (recursive) {
-        for (auto &child : object.children) {
+        for (auto& child : object.children) {
             if (should_rasterize(child, true)) {
                 return true;
             }
@@ -81,7 +78,7 @@ bool DrawContext::should_rasterize(SPObject const &object, bool recursive)
     return false;
 }
 
-GroupContext::GroupContext(Document &doc, Geom::OptRect const &clip, bool soft_mask)
+GroupContext::GroupContext(Document& doc, const Geom::OptRect& clip, bool soft_mask)
     : DrawContext(doc,
                   doc.generator().new_transparency_group_context(
                       // CapyPDF is very strict about clipping regions being valid. We want to
@@ -90,8 +87,7 @@ GroupContext::GroupContext(Document &doc, Geom::OptRect const &clip, bool soft_m
                       clip ? clip->left() : 0, clip ? clip->top() : 0,
                       clip ? std::max(clip->right(), clip->left() + 0.0001) : 1,
                       clip ? std::max(clip->bottom(), clip->top() + 0.0001) : 1),
-                  soft_mask)
-{
+                  soft_mask) {
     capypdf::TransparencyGroupProperties props;
     if (soft_mask) {
         props.set_CS(CAPY_DEVICE_CS_GRAY);
@@ -106,8 +102,7 @@ GroupContext::GroupContext(Document &doc, Geom::OptRect const &clip, bool soft_m
 /**
  * Paint the given object into the given context, making groups if needed.
  */
-void DrawContext::paint_item(SPItem const *item, Geom::Affine const &tr, SPStyle const *context_style)
-{
+void DrawContext::paint_item(const SPItem* item, const Geom::Affine& tr, const SPStyle* context_style) {
     // Special exception, return without drawing anything when using LaTeX
     if (!_doc.get_text_enabled() && (is<SPText>(item) || is<SPFlowtext>(item))) {
         return;
@@ -115,9 +110,8 @@ void DrawContext::paint_item(SPItem const *item, Geom::Affine const &tr, SPStyle
 
     // Normally groups inherit from their parent, PDF and SVG are the same. But markers don't exist
     // in PDF land, so their special style handling which does NOT inherit must be a special case.
-    auto style_map = is<SPMarker>(item)
-        ? _doc.paint_memory().get_changes(item->style)
-        : _doc.paint_memory().get_ifset(item->style);
+    auto style_map =
+        is<SPMarker>(item) ? _doc.paint_memory().get_changes(item->style) : _doc.paint_memory().get_ifset(item->style);
     auto style_scope = _doc.paint_memory().remember(style_map);
     auto rasterize = should_rasterize(*item);
 
@@ -187,10 +181,9 @@ void DrawContext::paint_item(SPItem const *item, Geom::Affine const &tr, SPStyle
     }
 }
 
-void DrawContext::paint_item_group(SPGroup const *group, SPStyle const *context_style)
-{
+void DrawContext::paint_item_group(const SPGroup* group, const SPStyle* context_style) {
     // Render children in the group
-    for (auto &obj : group->children) {
+    for (auto& obj : group->children) {
         if (auto child_item = cast<SPItem>(&obj)) {
             // Calculate a soft mask
             // const cast because mask references are not created and tracked properly.
@@ -202,7 +195,7 @@ void DrawContext::paint_item_group(SPGroup const *group, SPStyle const *context_
             }
 
             // Find out if this object is a source for a clone
-            std::vector<SPObject *> links;
+            std::vector<SPObject*> links;
             child_item->getLinkedRecursive(links, SPObject::LinkedObjectNature::DEPENDENT);
 
             // Try not creating groups for *every* shape if they don't need them.
@@ -222,11 +215,10 @@ void DrawContext::paint_item_group(SPGroup const *group, SPStyle const *context_
 /**
  * Paint the given clone object, finding or generating a transparency group from it.
  */
-void DrawContext::paint_item_clone(SPUse const *use, SPStyle const *context_style)
-{
+void DrawContext::paint_item_clone(const SPUse* use, const SPStyle* context_style) {
     // Children contains a copy of the clone with the right context style
     // if (auto child_item = use->get_original()) {
-    for (auto &child_obj : use->children) {
+    for (auto& child_obj : use->children) {
         if (auto child_item = cast<SPItem>(&child_obj)) {
             // Consume the SPUse object as the context style
             if (auto item_id = _doc.item_to_transparency_group(child_item, use->style)) {
@@ -241,9 +233,8 @@ void DrawContext::paint_item_clone(SPUse const *use, SPStyle const *context_styl
 /**
  * Paint a child group at the requested location
  */
-void DrawContext::paint_group(CapyPDF_TransparencyGroupId child_id, SPStyle const *style, Geom::Affine const &tr,
-                              std::optional<CapyPDF_TransparencyGroupId> soft_mask)
-{
+void DrawContext::paint_group(CapyPDF_TransparencyGroupId child_id, const SPStyle* style, const Geom::Affine& tr,
+                              std::optional<CapyPDF_TransparencyGroupId> soft_mask) {
     auto gsid = _doc.get_group_graphics_state(style, soft_mask);
 
     if (gsid || tr != Geom::identity()) {
@@ -267,9 +258,8 @@ void DrawContext::paint_group(CapyPDF_TransparencyGroupId child_id, SPStyle cons
  *
  * @param shape - The shape we want to paint
  */
-void DrawContext::paint_shape(SPShape const *shape, SPStyle const *context_style)
-{
-    auto const style = shape->style;
+void DrawContext::paint_shape(const SPShape* shape, const SPStyle* context_style) {
+    const auto style = shape->style;
 
     bool evenodd = style->fill_rule.computed == SP_WIND_RULE_EVENODD;
     for (auto layer : get_paint_layers(style, context_style)) {
@@ -324,8 +314,7 @@ void DrawContext::paint_shape(SPShape const *shape, SPStyle const *context_style
 /**
  * Apply the clip path to the existing context.
  */
-void DrawContext::set_clip_path(std::optional<Geom::PathVector> clip, SPStyle *style)
-{
+void DrawContext::set_clip_path(std::optional<Geom::PathVector> clip, SPStyle* style) {
     if (clip) {
         set_shape_pathvector(*clip);
         // Default to NONZERO when style is nullptr.
@@ -341,40 +330,33 @@ void DrawContext::set_clip_path(std::optional<Geom::PathVector> clip, SPStyle *s
 /**
  * Apply the clipping rectangle with a NONZERO fill rule.
  */
-void DrawContext::set_clip_rectangle(Geom::OptRect const &rect)
-{
+void DrawContext::set_clip_rectangle(const Geom::OptRect& rect) {
     if (rect) {
         set_clip_path(Geom::PathVector(Geom::Path(*rect)));
     }
 }
 
-void DrawContext::start_ocg(CapyPDF_OptionalContentGroupId ocgid)
-{
+void DrawContext::start_ocg(CapyPDF_OptionalContentGroupId ocgid) {
     _ctx.cmd_BDC(ocgid);
 }
 
-void DrawContext::end_ocg()
-{
+void DrawContext::end_ocg() {
     _ctx.cmd_EMC();
 }
 
-ItemContext::ItemContext(Document &doc, SPItem const *item)
+ItemContext::ItemContext(Document& doc, const SPItem* item)
     : GroupContext(doc, item ? item->visualBounds(Geom::identity(), true, false, true) : Geom::OptRect(), false)
-    , _item{item}
-{}
+    , _item{item} {}
 
-bool ItemContext::is_valid() const
-{
+bool ItemContext::is_valid() const {
     return !_item->isHidden();
 }
 
-ItemCacheKey ItemContext::cache_key() const
-{
+ItemCacheKey ItemContext::cache_key() const {
     return {get_document_id(_item->document), get_id(_item), "", ""};
 }
 
-void ItemContext::paint()
-{
+void ItemContext::paint() {
     paint_item(_item);
 }
 

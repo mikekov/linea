@@ -38,9 +38,8 @@ namespace Linea::FilterShadow {
  * used to recognise the filter structurally rather than by its user-editable
  * inkscape:label.
  */
-static constexpr const char* DROP_SHADOW_STRUCTURE[] = {
-    "svg:feFlood", "svg:feGaussianBlur", "svg:feOffset", "svg:feComposite", "svg:feComposite"
-};
+static constexpr const char* DROP_SHADOW_STRUCTURE[] = {"svg:feFlood", "svg:feGaussianBlur", "svg:feOffset",
+                                                        "svg:feComposite", "svg:feComposite"};
 
 /**
  * Count how many times the filter is used by the styles of o and its
@@ -289,7 +288,6 @@ void store_drop_shadow_defaults(const DropShadowParams& params) {
 }
 
 #undef DROP_SHADOW_PREF
-
 
 FilterDisplayInfo get_filter_display_info(SPObject* object) {
     FilterDisplayInfo info;

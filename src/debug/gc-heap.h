@@ -13,20 +13,16 @@
 #ifndef SEEN_INKSCAPE_DEBUG_GC_HEAP_H
 #define SEEN_INKSCAPE_DEBUG_GC_HEAP_H
 
-#include "inkgc/gc-core.h"
 #include "debug/heap.h"
+#include "inkgc/gc-core.h"
 
 namespace Inkscape {
 namespace Debug {
 
 class GCHeap : public Debug::Heap {
 public:
-    int features() const override {
-        return SIZE_AVAILABLE | USED_AVAILABLE | GARBAGE_COLLECTED;
-    }
-    char const *name() const override {
-        return "libgc";
-    }
+    int features() const override { return SIZE_AVAILABLE | USED_AVAILABLE | GARBAGE_COLLECTED; }
+    const char* name() const override { return "libgc"; }
     Heap::Stats stats() const override {
         Stats stats;
         stats.size = GC::Core::get_heap_size();
@@ -36,7 +32,7 @@ public:
     void force_collect() override { GC::Core::gcollect(); }
 };
 
-}
-}
+} // namespace Debug
+} // namespace Inkscape
 
 #endif

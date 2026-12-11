@@ -24,18 +24,16 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPECircle3Pts::LPECircle3Pts(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject)
-{
-}
+LPECircle3Pts::LPECircle3Pts(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject) {}
 
 LPECircle3Pts::~LPECircle3Pts() = default;
 
-static void _circle3(Geom::Point const &A, Geom::Point const &B, Geom::Point const &C, Geom::PathVector &path_out) {
+static void _circle3(const Geom::Point& A, const Geom::Point& B, const Geom::Point& C, Geom::PathVector& path_out) {
     using namespace Geom;
 
-    Point D = (A + B)/2;
-    Point E = (B + C)/2;
+    Point D = (A + B) / 2;
+    Point E = (B + C) / 2;
 
     Point v = (B - A).ccw();
     Point w = (C - B).ccw();
@@ -57,9 +55,7 @@ static void _circle3(Geom::Point const &A, Geom::Point const &B, Geom::Point con
     path_out = Geom::Path(c);
 }
 
-Geom::PathVector
-LPECircle3Pts::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPECircle3Pts::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out = Geom::PathVector();
 
     // we assume that the path has >= 3 nodes
@@ -74,5 +70,5 @@ LPECircle3Pts::doEffect_path (Geom::PathVector const & path_in)
 
 /* ######################## */
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

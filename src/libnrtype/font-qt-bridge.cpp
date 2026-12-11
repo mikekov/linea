@@ -69,7 +69,7 @@ struct FontCache : QObject {
     QHash<QString, QString> resolutions;
     QString fallback;
 };
-}
+} // namespace
 
 // Store the selected family and point size in Pango syntax; style attributes are not serialized here.
 Glib::ustring qfont_to_pango_string(const QFont& font) {
@@ -110,9 +110,9 @@ QFont resolve_qfont_families(QFont font) {
         });
         desc.set_stretch(static_cast<Pango::Stretch>(closest - stretches.begin()));
         desc.set_weight(static_cast<Pango::Weight>(font.weight()));
-        desc.set_style(font.style() == QFont::StyleItalic      ? Pango::Style::ITALIC
+        desc.set_style(font.style() == QFont::StyleItalic    ? Pango::Style::ITALIC
                        : font.style() == QFont::StyleOblique ? Pango::Style::OBLIQUE
-                                                            : Pango::Style::NORMAL);
+                                                             : Pango::Style::NORMAL);
         if (!font.styleName().isEmpty()) {
             Pango::FontDescription face(font.styleName().toStdString());
             face.unset_fields(Pango::FontMask::FAMILY | Pango::FontMask::SIZE);
@@ -145,7 +145,7 @@ QFont pango_string_to_qfont(const Glib::ustring& spec) {
     auto style = desc.get_style();
     font.setStyle(style == Pango::Style::ITALIC    ? QFont::StyleItalic
                   : style == Pango::Style::OBLIQUE ? QFont::StyleOblique
-                                                  : QFont::StyleNormal);
+                                                   : QFont::StyleNormal);
     return resolve_qfont_families(font);
 }
 

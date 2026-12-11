@@ -6,11 +6,11 @@
 #ifndef SEEN_GRADIENT_SELECTOR_QT_H
 #define SEEN_GRADIENT_SELECTOR_QT_H
 
-#include <QWidget>
 #include <QPixmap>
+#include <QWidget>
+#include <map>
 #include <memory>
 #include <vector>
-#include <map>
 #include <sigc++/scoped_connection.h>
 
 #include "object/sp-paint-server-data.h"
@@ -110,7 +110,7 @@ private:
     int _pixHeight = 18;
 
     // Sorting
-    int _sortColumn = 1;  // Default sort by name
+    int _sortColumn = 1; // Default sort by name
     Qt::SortOrder _sortOrder = Qt::AscendingOrder;
 
     // Widget groups for mode switching

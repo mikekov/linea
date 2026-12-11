@@ -28,7 +28,7 @@ class PrimitiveSettingsWidget;
 class ComponentTransferSettingsWidget;
 class LightSourceSettingsWidget;
 class NumberEdit;
-}
+} // namespace Linea::UI
 
 namespace Inkscape {
 class Selection;

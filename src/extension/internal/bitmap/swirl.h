@@ -14,14 +14,14 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Swirl : public ImageMagick
-{
+class Swirl : public ImageMagick {
 private:
-	int _degrees;
+    int _degrees;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

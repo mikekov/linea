@@ -7,35 +7,32 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "raise.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "raise.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Raise::applyEffect(Magick::Image* image) {
-	Magick::Geometry geometry(_width, _height, 0, 0);
-	image->raise(geometry, _raisedFlag);
+
+void Raise::applyEffect(Magick::Image* image) {
+    Magick::Geometry geometry(_width, _height, 0, 0);
+    image->raise(geometry, _raisedFlag);
 }
 
-void
-Raise::refreshParameters(Inkscape::Extension::Effect* module) {
-	_width = module->get_param_int("width");
-	_height = module->get_param_int("height");
-	_raisedFlag = module->get_param_bool("raisedFlag");
+void Raise::refreshParameters(Inkscape::Extension::Effect* module) {
+    _width = module->get_param_int("width");
+    _height = module->get_param_int("height");
+    _raisedFlag = module->get_param_bool("raisedFlag");
 }
 
 #include "../clear-n_.h"
 
-void
-Raise::init()
-{
+void Raise::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

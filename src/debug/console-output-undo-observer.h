@@ -22,6 +22,6 @@ class UndoStackObserver;
  * SPDocumentUndo::undo, SPDocumentUndo::redo, SPDocumentUndo::maybe_done.
  */
 std::unique_ptr<UndoStackObserver> create_console_output_observer();
-}
+} // namespace Inkscape
 
 #endif // SEEN_INKSCAPE_CONSOLE_OUTPUT_UNDO_OBSERVER_H

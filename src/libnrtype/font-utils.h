@@ -17,13 +17,12 @@
 #include <map>
 #include <string>
 #include <vector>
-
 #include <glibmm/ustring.h>
 
 namespace Inkscape {
 
 // Pass fontspec to and back from Pango to get a the fontspec in canonical form.
-Glib::ustring canonize_fontspec(Glib::ustring const &fontspec);
+Glib::ustring canonize_fontspec(const Glib::ustring& fontspec);
 
 // Returns a map of 'tag' => 'value' from a variations string.
 std::map<std::string, std::string> parse_variations(const char* variations);

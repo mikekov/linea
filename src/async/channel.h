@@ -8,6 +8,7 @@
 #include <memory>
 #include <mutex>
 #include <utility>
+
 #include "async/qt-dispatcher.h"
 #include "util/funclog.h"
 
@@ -16,12 +17,9 @@ namespace Async {
 namespace Channel {
 namespace detail {
 
-class Shared final
-    : public std::enable_shared_from_this<Shared>
-{
+class Shared final : public std::enable_shared_from_this<Shared> {
 public:
-    Shared()
-    {
+    Shared() {
         dispatcher = QtDispatcher::create();
         dispatcher->connect([this] {
             auto ref = shared_from_this();
@@ -29,18 +27,16 @@ public:
         });
     }
 
-    Shared(Shared const &) = delete;
-    Shared &operator=(Shared const &) = delete;
+    Shared(const Shared&) = delete;
+    Shared& operator = (const Shared&) = delete;
 
-    operator bool() const
-    {
+    operator bool() const {
         auto g = std::lock_guard(mutables);
         return is_open;
     }
 
     template <typename F>
-    bool run(F &&f) const
-    {
+    bool run(F&& f) const {
         auto g = std::lock_guard(mutables);
         if (!is_open) return false;
         if (funclog.empty()) dispatcher->emit_signal();
@@ -48,8 +44,7 @@ public:
         return true;
     }
 
-    void close()
-    {
+    void close() {
         disconnect_source();
         dispatcher.reset();
         funclog.clear();
@@ -61,14 +56,12 @@ private:
     mutable Util::FuncLog funclog;
     bool is_open = true;
 
-    Util::FuncLog grab() const
-    {
+    Util::FuncLog grab() const {
         auto g = std::lock_guard(mutables);
         return std::move(funclog);
     }
 
-    void disconnect_source()
-    {
+    void disconnect_source() {
         auto g = std::lock_guard(mutables);
         is_open = false;
     }
@@ -78,14 +71,13 @@ struct Create;
 
 } // namespace detail
 
-class Source final
-{
+class Source final {
 public:
     Source() = default;
-    Source(Source const &) = delete;
-    Source &operator=(Source const &) = delete;
-    Source(Source &&) = default;
-    Source &operator=(Source &&) = default;
+    Source(const Source&) = delete;
+    Source& operator = (const Source&) = delete;
+    Source(Source&&) = default;
+    Source& operator = (Source&&) = default;
 
     /**
      * Check whether the channel is still open.
@@ -104,7 +96,9 @@ public:
      * Dest object still exists and \a close() has not been called on it.
      */
     template <typename F>
-    bool run(F &&f) const { return shared && shared->run(std::forward<F>(f)); }
+    bool run(F&& f) const {
+        return shared && shared->run(std::forward<F>(f));
+    }
 
     /**
      * Close the channel. No more functions submitted through run() will be run.
@@ -112,26 +106,31 @@ public:
     void close() { shared.reset(); }
 
 private:
-    std::shared_ptr<detail::Shared const> shared;
-    explicit Source(std::shared_ptr<detail::Shared> shared_) : shared(std::move(shared_)) {}
+    std::shared_ptr<const detail::Shared> shared;
+    explicit Source(std::shared_ptr<detail::Shared> shared_)
+        : shared(std::move(shared_)) {}
     friend struct detail::Create;
 };
 
-class Dest final
-{
+class Dest final {
 public:
     Dest() = default;
-    Dest(Dest const &) = delete;
-    Dest &operator=(Dest const &) = delete;
-    Dest(Dest &&) = default;
-    Dest &operator=(Dest &&) = default;
+    Dest(const Dest&) = delete;
+    Dest& operator = (const Dest&) = delete;
+    Dest(Dest&&) = default;
+    Dest& operator = (Dest&&) = default;
     ~Dest() { close(); }
 
     /**
      * Close the channel. No further functions submitted by the other end will be run, and it will
      * be notified of closure whenever it checks.
      */
-    void close() { if (shared) { shared->close(); shared.reset(); } }
+    void close() {
+        if (shared) {
+            shared->close();
+            shared.reset();
+        }
+    }
 
     /**
      * Check whether \a close() has already been called, or if the channel was never opened.
@@ -145,18 +144,17 @@ public:
 
 private:
     std::shared_ptr<detail::Shared> shared;
-    explicit Dest(std::shared_ptr<detail::Shared> shared_) : shared(std::move(shared_)) {}
+    explicit Dest(std::shared_ptr<detail::Shared> shared_)
+        : shared(std::move(shared_)) {}
     friend struct detail::Create;
 };
 
 namespace detail {
 
-struct Create
-{
+struct Create {
     Create() = delete;
 
-    static auto create()
-    {
+    static auto create() {
         auto shared = std::make_shared<detail::Shared>();
         auto src = Source(shared);
         auto dst = Dest(std::move(shared));
@@ -172,8 +170,7 @@ struct Create
  * As long as the channel is still open, the Source can use it to run commands in the main loop of
  * the creation thread and check if the channel is still open. Destructing either end closes the channel.
  */
-inline std::pair<Source, Dest> create()
-{
+inline std::pair<Source, Dest> create() {
     return detail::Create::create();
 }
 

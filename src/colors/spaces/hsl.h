@@ -15,28 +15,22 @@
 
 namespace Inkscape::Colors::Space {
 
-static float hue_2_rgb(float v1, float v2, float h)
-{
-    if (h < 0)
-        h += 6.0;
-    if (h > 6)
-        h -= 6.0;
-    if (h < 1)
-        return v1 + (v2 - v1) * h;
-    if (h < 3)
-        return v2;
-    if (h < 4)
-        return v1 + (v2 - v1) * (4 - h);
+static float hue_2_rgb(float v1, float v2, float h) {
+    if (h < 0) h += 6.0;
+    if (h > 6) h -= 6.0;
+    if (h < 1) return v1 + (v2 - v1) * h;
+    if (h < 3) return v2;
+    if (h < 4) return v1 + (v2 - v1) * (4 - h);
     return v1;
 }
 
-class HSL : public RGBBase<HSL>
-{
+class HSL : public RGBBase<HSL> {
 public:
     constexpr static int OutputChannels = 3;
     constexpr static int ProfileChannels = 3;
 
-    HSL(): RGBBase(Type::HSL, "HSL", "HSL", "color-selector-hsx") {
+    HSL()
+        : RGBBase(Type::HSL, "HSL", "HSL", "color-selector-hsx") {
         _svgNames.emplace_back("hsl");
     }
     ~HSL() override = default;
@@ -44,9 +38,8 @@ public:
     /**
      * Convert the HSL color into sRGB components used in the sRGB icc profile.
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         double h;
         double s;
         double l;
@@ -84,9 +77,8 @@ public:
     /**
      * Convert from sRGB icc values to HSL values
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         double r = i[0];
         double g = i[1];
         double b = i[2];
@@ -114,10 +106,8 @@ public:
 
             h = h / 6.0;
 
-            if (h < 0)
-                h += 1;
-            if (h > 1)
-                h -= 1;
+            if (h < 0) h += 1;
+            if (h > 1) h -= 1;
         }
         if constexpr (PremultiplyAlpha) {
             o[0] = h * i[3];
@@ -131,14 +121,12 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity = true) const override;
+    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
 
-    class Parser : public HueParser
-    {
+    class Parser : public HueParser {
     public:
         Parser(bool alpha)
-	     : HueParser("hsl", Type::HSL, alpha, 100.0)
-        {}
+            : HueParser("hsl", Type::HSL, alpha, 100.0) {}
     };
 };
 

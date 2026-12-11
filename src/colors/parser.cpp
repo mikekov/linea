@@ -33,8 +33,7 @@
 
 namespace Inkscape::Colors {
 
-Parsers::Parsers()
-{
+Parsers::Parsers() {
     addParser(new HexParser());
     addParser(new Space::NamedColor::NameParser());
     addParser(new Space::CMS::CmsParser());
@@ -70,9 +69,8 @@ Parsers::Parsers()
  *
  * @returns true if the color was parsed.
  */
-bool Parsers::parse(std::string const &input, Space::Type &type, std::string &cms, std::vector<double> &values,
-                    std::vector<double> &fallback) const
-{
+bool Parsers::parse(const std::string& input, Space::Type& type, std::string& cms, std::vector<double>& values,
+                    std::vector<double>& fallback) const {
     std::istringstream ss(input);
     return _parse(ss, type, cms, values, fallback);
 }
@@ -88,16 +86,15 @@ bool Parsers::parse(std::string const &input, Space::Type &type, std::string &cm
  *
  * @returns true if the color was parsed.
  */
-bool Parsers::_parse(std::istringstream &ss, Space::Type &type, std::string &name, std::vector<double> &values,
-                     std::vector<double> &fallback) const
-{
+bool Parsers::_parse(std::istringstream& ss, Space::Type& type, std::string& name, std::vector<double>& values,
+                     std::vector<double>& fallback) const {
     auto ptype = Parser::getCssPrefix(ss);
     auto iter = _parsers.find(ptype);
     if (iter == _parsers.end()) {
         return false;
     }
 
-    for (auto &parser : iter->second) {
+    for (auto& parser : iter->second) {
         auto pos = ss.tellg();
         bool more = false;
         values.clear();
@@ -146,10 +143,9 @@ std::vector<std::string> Parsers::getCssFunctionNames() const {
 /**
  * Add a prser to the list of parser objects used when parsing color strings.
  */
-void Parsers::addParser(Parser *parser)
-{
+void Parsers::addParser(Parser* parser) {
     // Map parsers by their expected prefix for quicker lookup
-    auto const [it, inserted] = _parsers.emplace(parser->getPrefix(), std::vector<std::shared_ptr<Parser>>{});
+    const auto [it, inserted] = _parsers.emplace(parser->getPrefix(), std::vector<std::shared_ptr<Parser>>{});
     it->second.emplace_back(parser);
 }
 
@@ -162,16 +158,14 @@ void Parsers::addParser(Parser *parser)
  *
  * @returns The type of the space found by this parser (if any).
  */
-std::string Parser::parseColor(std::istringstream &ss, std::vector<double> &output, bool &more) const
-{
+std::string Parser::parseColor(std::istringstream& ss, std::vector<double>& output, bool& more) const {
     if (!parse(ss, output, more)) {
         output.clear();
     }
     return "";
 }
 
-bool HueParser::parse(std::istringstream &ss, std::vector<double> &output) const
-{
+bool HueParser::parse(std::istringstream& ss, std::vector<double>& output) const {
     // Modern CSS syntax
     char sep0 = 0x0;
     char sep1 = '/'; // alpha separator
@@ -181,7 +175,7 @@ bool HueParser::parse(std::istringstream &ss, std::vector<double> &output) const
     if (ss.str().find(',') != std::string::npos && getPrefix().starts_with("hsl")) {
         sep0 = ',';
         sep1 = ',';
-	max_count = _alpha ? 4 : 3; // hsl() must have 3 and hsla() 4
+        max_count = _alpha ? 4 : 3; // hsl() must have 3 and hsla() 4
     }
 
     bool end = false;
@@ -189,8 +183,7 @@ bool HueParser::parse(std::istringstream &ss, std::vector<double> &output) const
         auto scale = _scale;
         if (output.size() == 0) scale = 360.0;
         if (output.size() == 3) scale = 1.0;
-        if (!append_css_value(ss, output, end, output.size() == 2 ? sep1 : sep0, scale))
-            break;
+        if (!append_css_value(ss, output, end, output.size() == 2 ? sep1 : sep0, scale)) break;
     }
     return end;
 }
@@ -198,8 +191,7 @@ bool HueParser::parse(std::istringstream &ss, std::vector<double> &output) const
 /**
  * Parse either a hex code or an rgb() css string.
  */
-bool HexParser::parse(std::istringstream &ss, std::vector<double> &output, bool &more) const
-{
+bool HexParser::parse(std::istringstream& ss, std::vector<double>& output, bool& more) const {
     unsigned int hex;
     unsigned int size = 0;
 
@@ -214,13 +206,11 @@ bool HexParser::parse(std::istringstream &ss, std::vector<double> &output, bool 
             output.emplace_back((val + (val << 4)) / 255.0);
         }
     } else if (size == 6 || size == 8) { // #rrggbb(aa)
-        if (size == 6)
-            hex <<= 8;
+        if (size == 6) hex <<= 8;
         output.emplace_back(SP_RGBA32_R_F(hex));
         output.emplace_back(SP_RGBA32_G_F(hex));
         output.emplace_back(SP_RGBA32_B_F(hex));
-        if (size == 8)
-            output.emplace_back(SP_RGBA32_A_F(hex));
+        if (size == 8) output.emplace_back(SP_RGBA32_A_F(hex));
     }
     ss >> std::ws;
     more = (ss.peek() == 'i'); // icc-color is next
@@ -230,12 +220,10 @@ bool HexParser::parse(std::istringstream &ss, std::vector<double> &output, bool 
 /**
  * Prase the given string stream as a CSS Color Module Level 4/5 string.
  */
-bool CssParser::parse(std::istringstream &ss, std::vector<double> &output) const
-{
+bool CssParser::parse(std::istringstream& ss, std::vector<double>& output) const {
     bool end = false;
     while (!end && output.size() < _channels + 1) {
-        if (!append_css_value(ss, output, end, output.size() == _channels - 1 ? '/' : 0x0))
-            break;
+        if (!append_css_value(ss, output, end, output.size() == _channels - 1 ? '/' : 0x0)) break;
     }
     return end;
 }
@@ -249,8 +237,7 @@ bool CssParser::parse(std::istringstream &ss, std::vector<double> &output) const
  *            either the first part of the function, for example rgb or hsla
  *            or the first variable in the case of color(), icc-color() and var()
  */
-std::string Parser::getCssPrefix(std::istringstream &ss)
-{
+std::string Parser::getCssPrefix(std::istringstream& ss) {
     std::string token;
     ss >> std::ws;
     if (ss.peek() == '#') {
@@ -284,8 +271,7 @@ std::string Parser::getCssPrefix(std::istringstream &ss)
  *
  * @returns true if a number and unit was parsed correctly.
  */
-bool Parser::css_number(std::istringstream &ss, double &value, std::string &unit, bool &end, char const sep)
-{
+bool Parser::css_number(std::istringstream& ss, double& value, std::string& unit, bool& end, const char sep) {
     ss.imbue(std::locale("C"));
 
     /*
@@ -307,8 +293,7 @@ bool Parser::css_number(std::istringstream &ss, double &value, std::string &unit
         if (c == '-' && result.empty()) {
             result += ss.get();
         } else if (c == '.') {
-            if (dot)
-                break;
+            if (dot) break;
             dot = true;
             result += ss.get();
         } else if (c >= '0' && c <= '9') {
@@ -365,9 +350,8 @@ bool Parser::css_number(std::istringstream &ss, double &value, std::string &unit
  *
  * @returns True if a number was found and appended.
  */
-bool Parser::append_css_value(std::istringstream &ss, std::vector<double> &output, bool &end, char const sep,
-                              double scale, double pc_scale)
-{
+bool Parser::append_css_value(std::istringstream& ss, std::vector<double>& output, bool& end, const char sep,
+                              double scale, double pc_scale) {
     double value;
     std::string unit;
     if (!end && css_number(ss, value, unit, end, sep)) {

@@ -20,18 +20,16 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPETextLabel::LPETextLabel(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    label(_("Label:"), _("Text label attached to the path"), "label", &wr, this, "This is a label")
-{
+LPETextLabel::LPETextLabel(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , label(_("Label:"), _("Text label attached to the path"), "label", &wr, this, "This is a label") {
     registerParameter(&label);
 }
 
 LPETextLabel::~LPETextLabel() = default;
 
-Geom::Piecewise<Geom::D2<Geom::SBasis> >
-LPETextLabel::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPETextLabel::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
     using namespace Geom;
 
     double t = (pwd2_in.cuts.front() + pwd2_in.cuts.back()) / 2;
@@ -39,12 +37,12 @@ LPETextLabel::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pw
     Point dir(unit_vector(derivative(pwd2_in).valueAt(t)));
     Point n(-rot90(dir) * 30);
 
-    double angle = angle_between(dir, Point(1,0));
+    double angle = angle_between(dir, Point(1, 0));
     label.setPos(pos + n);
     label.setAnchor(std::sin(angle), -std::cos(angle));
 
     return pwd2_in;
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

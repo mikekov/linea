@@ -8,28 +8,26 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "live_effects/effect.h"
 #include <vector>
+
+#include "live_effects/effect.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEBSpline : public Effect {
 public:
-    LPEBSpline(LivePathEffectObject *lpeobject);
+    LPEBSpline(LivePathEffectObject* lpeobject);
     ~LPEBSpline() override;
-    LPEBSpline(const LPEBSpline &) = delete;
-    LPEBSpline &operator=(const LPEBSpline &) = delete;
+    LPEBSpline(const LPEBSpline&) = delete;
+    LPEBSpline& operator = (const LPEBSpline&) = delete;
 
-    LPEPathFlashType pathFlashType() const override
-    {
-        return SUPPRESS_FLASH;
-    }
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    void doEffect(Geom::PathVector &curve) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doBSplineFromWidget(Geom::PathVector &curve, double value);
-    void addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) override;
+    LPEPathFlashType pathFlashType() const override { return SUPPRESS_FLASH; }
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doEffect(Geom::PathVector& curve) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doBSplineFromWidget(Geom::PathVector& curve, double value);
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) override;
     std::vector<PlanNode> getPlan() override;
     void changeWeight(double weightValue);
     void toDefaultWeight();
@@ -48,8 +46,8 @@ private:
     ScalarParam weight;
     Geom::PathVector hp;
 };
-void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::PathVector &hp, bool uniform);
+void sp_bspline_do_effect(Geom::PathVector& curve, double helper_size, Geom::PathVector& hp, bool uniform);
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 #endif

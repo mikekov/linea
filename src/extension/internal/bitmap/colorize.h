@@ -9,24 +9,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "imagemagick.h"
-
 #include "colors/color.h"
+#include "imagemagick.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-
 class Colorize : public ImageMagick {
 public:
     Colorize();
 
-    void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
 
-    static void init ();
+    static void init();
 
 private:
     Colors::Color _color;

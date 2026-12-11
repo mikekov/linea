@@ -26,222 +26,183 @@
 
 #include "odf.h"
 
-//# System includes
-#include <clocale>                        // for setlocale, LC_NUMERIC
-#include <cmath>                          // for fabs, sqrt, atan, pow, M_PI
-#include <cstring>                        // for strcmp
-#include <optional>                       // for optional
-#include <utility>                        // for pair
+// # System includes
+#include <clocale>  // for setlocale, LC_NUMERIC
+#include <cmath>    // for fabs, sqrt, atan, pow, M_PI
+#include <cstring>  // for strcmp
+#include <optional> // for optional
+#include <utility>  // for pair
 
-//# 2geom includes
-#include <2geom/affine.h>                 // for Affine
-#include <2geom/bezier-curve.h>           // for CubicBezier
-#include <2geom/coord.h>                  // for Dim2, X, Y
-#include <2geom/curve.h>                  // for Curve
+// # 2geom includes
+#include <2geom/affine.h>       // for Affine
+#include <2geom/bezier-curve.h> // for CubicBezier
+#include <2geom/coord.h>        // for Dim2, X, Y
+#include <2geom/curve.h>        // for Curve
 #include <2geom/pathvector.h>
 #include <2geom/transforms.h>
-#include "helper/geom.h"
+
 #include "helper/geom-curves.h"
+#include "helper/geom.h"
 
-//# Inkscape includes
-#include "attributes.h"                   // for SPAttr
-#include "document.h"                     // for SPDocument
-#include "preferences.h"                  // for guint32
-#include "style-internal.h"               // for SPIPaint, SPIScale24, SPILe...
-#include "style.h"                        // for SPStyle
-#include "text-editing.h"                 // for te_get_layout
-
-#include "extension/extension.h"          // for Extension (ptr only), INKSC...
-#include "extension/internal/clear-n_.h"  // for N_
-#include "extension/internal/odf.h"       // for OdfOutput, GradientInfo
-#include "extension/system.h"             // for build_from_mem
-#include "helper/geom-curves.h"           // for is_straight_curve
-#include "inkscape-version.h"             // for version_string
-#include "io/stream/bufferstream.h"       // for BufferOutputStream
-#include "io/stream/stringstream.h"       // for StringOutputStream
-#include "io/sys.h"                       // for get_file_extension
-#include "libnrtype/Layout-TNG.h"         // for Layout
-#include "object/sp-flowtext.h"           // for SPFlowtext
-#include "object/sp-gradient.h"           // for SPGradient
-#include "object/sp-image.h"              // for SPImage
-#include "object/sp-item.h"               // for SPItem
-#include "object/sp-linear-gradient.h"    // for SPLinearGradient
-#include "object/sp-object.h"             // for SPObject
-#include "object/sp-radial-gradient.h"    // for SPRadialGradient
-#include "object/sp-root.h"               // for SPRoot
-#include "object/sp-shape.h"              // for SPShape
-#include "object/sp-stop.h"               // for SPStop
-#include "object/sp-text.h"               // for SPText
-#include "object/uri.h"                   // for URI
-#include "svg/svg-length.h"               // for SVGLength
-#include "util/cast.h"                    // for cast, is
-#include "util/ziptool.h"                 // for ZipFile
-#include "xml/node.h"                     // for Node, NodeType
+// # Inkscape includes
+#include "attributes.h"                  // for SPAttr
+#include "document.h"                    // for SPDocument
+#include "extension/extension.h"         // for Extension (ptr only), INKSC...
+#include "extension/internal/clear-n_.h" // for N_
+#include "extension/internal/odf.h"      // for OdfOutput, GradientInfo
+#include "extension/system.h"            // for build_from_mem
+#include "helper/geom-curves.h"          // for is_straight_curve
+#include "inkscape-version.h"            // for version_string
+#include "io/stream/bufferstream.h"      // for BufferOutputStream
+#include "io/stream/stringstream.h"      // for StringOutputStream
+#include "io/sys.h"                      // for get_file_extension
+#include "libnrtype/Layout-TNG.h"        // for Layout
+#include "object/sp-flowtext.h"          // for SPFlowtext
+#include "object/sp-gradient.h"          // for SPGradient
+#include "object/sp-image.h"             // for SPImage
+#include "object/sp-item.h"              // for SPItem
+#include "object/sp-linear-gradient.h"   // for SPLinearGradient
+#include "object/sp-object.h"            // for SPObject
+#include "object/sp-radial-gradient.h"   // for SPRadialGradient
+#include "object/sp-root.h"              // for SPRoot
+#include "object/sp-shape.h"             // for SPShape
+#include "object/sp-stop.h"              // for SPStop
+#include "object/sp-text.h"              // for SPText
+#include "object/uri.h"                  // for URI
+#include "preferences.h"                 // for guint32
+#include "style-internal.h"              // for SPIPaint, SPIScale24, SPILe...
+#include "style.h"                       // for SPStyle
+#include "svg/svg-length.h"              // for SVGLength
+#include "text-editing.h"                // for te_get_layout
+#include "util/cast.h"                   // for cast, is
+#include "util/ziptool.h"                // for ZipFile
+#include "xml/node.h"                    // for Node, NodeType
 
 namespace Inkscape::Extension {
 class Output;
 } // namespace Inkscape::Extension
 
-
 namespace Inkscape::Extension::Internal {
 
-//# Shorthand notation
+// # Shorthand notation
 typedef Inkscape::IO::BufferOutputStream BufferOutputStream;
 typedef Inkscape::IO::OutputStreamWriter OutputStreamWriter;
 typedef Inkscape::IO::StringOutputStream StringOutputStream;
 
+// ########################################################################
+// # C L A S S    SingularValueDecomposition
+// ########################################################################
 
-//########################################################################
-//# C L A S S    SingularValueDecomposition
-//########################################################################
-
-class SVDMatrix
-{
+class SVDMatrix {
 public:
+    SVDMatrix() { init(); }
 
-    SVDMatrix()
-        {
-        init();
-        }
-
-    SVDMatrix(unsigned int rowSize, unsigned int colSize)
-        {
+    SVDMatrix(unsigned int rowSize, unsigned int colSize) {
         init();
         rows = rowSize;
         cols = colSize;
         size = rows * cols;
-        d    = new double[size];
-        for (unsigned int i=0 ; i<size ; i++)
+        d = new double[size];
+        for (unsigned int i = 0; i < size; i++)
             d[i] = 0.0;
-        }
+    }
 
-    SVDMatrix(double *vals, unsigned int rowSize, unsigned int colSize)
-        {
+    SVDMatrix(double* vals, unsigned int rowSize, unsigned int colSize) {
         init();
         rows = rowSize;
         cols = colSize;
         size = rows * cols;
-        d    = new double[size];
-        for (unsigned int i=0 ; i<size ; i++)
+        d = new double[size];
+        for (unsigned int i = 0; i < size; i++)
             d[i] = vals[i];
-        }
+    }
 
-
-    SVDMatrix(const SVDMatrix &other)
-        {
+    SVDMatrix(const SVDMatrix& other) {
         init();
         assign(other);
-        }
+    }
 
-    SVDMatrix &operator=(const SVDMatrix &other)
-        {
+    SVDMatrix& operator = (const SVDMatrix& other) {
         assign(other);
         return *this;
+    }
+
+    virtual ~SVDMatrix() { delete[] d; }
+
+    double& operator () (unsigned int row, unsigned int col) {
+        if (row >= rows || col >= cols) return badval;
+        return d[cols * row + col];
+    }
+
+    double operator () (unsigned int row, unsigned int col) const {
+        if (row >= rows || col >= cols) return badval;
+        return d[cols * row + col];
+    }
+
+    unsigned int getRows() { return rows; }
+
+    unsigned int getCols() { return cols; }
+
+    SVDMatrix multiply(const SVDMatrix& other) {
+        if (cols != other.rows) {
+            SVDMatrix dummy;
+            return dummy;
         }
-
-    virtual ~SVDMatrix()
-        {
-        delete[] d;
+        SVDMatrix result(rows, other.cols);
+        for (unsigned int i = 0; i < rows; i++) {
+            for (unsigned int j = 0; j < other.cols; j++) {
+                double sum = 0.0;
+                for (unsigned int k = 0; k < cols; k++) {
+                    // sum += a[i][k] * b[k][j];
+                    sum += d[i * cols + k] * other(k, j);
+                }
+                result(i, j) = sum;
+            }
         }
+        return result;
+    }
 
-     double& operator() (unsigned int row, unsigned int col)
-         {
-         if (row >= rows || col >= cols)
-             return badval;
-         return d[cols*row + col];
-         }
-
-     double operator() (unsigned int row, unsigned int col) const
-         {
-         if (row >= rows || col >= cols)
-             return badval;
-         return d[cols*row + col];
-         }
-
-     unsigned int getRows()
-         {
-         return rows;
-         }
-
-     unsigned int getCols()
-         {
-         return cols;
-         }
-
-     SVDMatrix multiply(const SVDMatrix &other)
-         {
-         if (cols != other.rows)
-             {
-             SVDMatrix dummy;
-             return dummy;
-             }
-         SVDMatrix result(rows, other.cols);
-         for (unsigned int i=0 ; i<rows ; i++)
-             {
-             for (unsigned int j=0 ; j<other.cols ; j++)
-             {
-                 double sum = 0.0;
-                 for (unsigned int k=0 ; k<cols ; k++)
-                     {
-                     //sum += a[i][k] * b[k][j];
-                     sum += d[i*cols +k] * other(k, j);
-                     }
-                 result(i, j) = sum;
-                 }
-
-             }
-         return result;
-         }
-
-     SVDMatrix transpose()
-         {
-         SVDMatrix result(cols, rows);
-         for (unsigned int i=0 ; i<rows ; i++){
-             for (unsigned int j=0 ; j<cols ; j++){
-                 result(j, i) = d[i*cols + j];
-             }
-         }
-         return result;
-         }
+    SVDMatrix transpose() {
+        SVDMatrix result(cols, rows);
+        for (unsigned int i = 0; i < rows; i++) {
+            for (unsigned int j = 0; j < cols; j++) {
+                result(j, i) = d[i * cols + j];
+            }
+        }
+        return result;
+    }
 
 private:
-
-
-    virtual void init()
-        {
+    virtual void init() {
         badval = 0.0;
-        d      = nullptr;
-        rows   = 0;
-        cols   = 0;
-        size   = 0;
-        }
+        d = nullptr;
+        rows = 0;
+        cols = 0;
+        size = 0;
+    }
 
-     void assign(const SVDMatrix &other)
-        {
-        if (d)
-            {
+    void assign(const SVDMatrix& other) {
+        if (d) {
             delete[] d;
             d = nullptr;
-            }
+        }
         rows = other.rows;
         cols = other.cols;
         size = other.size;
         badval = other.badval;
         d = new double[size];
-        for (unsigned int i=0 ; i<size ; i++){
+        for (unsigned int i = 0; i < size; i++) {
             d[i] = other.d[i];
-            }
         }
+    }
 
     double badval;
 
-    double *d;
+    double* d;
     unsigned int rows;
     unsigned int cols;
     unsigned int size;
 };
-
-
 
 /**
  *
@@ -269,45 +230,40 @@ private:
  * never fail.  The matrix condition number and the effective numerical
  * rank can be computed from this decomposition.
  */
-class SingularValueDecomposition
-{
+class SingularValueDecomposition {
 public:
+    /** Construct the singular value decomposition
+    @param A    Rectangular matrix
+    @return     Structure to access U, S and V.
+    */
 
-   /** Construct the singular value decomposition
-   @param A    Rectangular matrix
-   @return     Structure to access U, S and V.
-   */
-
-    SingularValueDecomposition (const SVDMatrix &mat) :
-        A (mat),
-        U (),
-        s (nullptr),
-        s_size (0),
-        V ()
-        {
+    SingularValueDecomposition(const SVDMatrix& mat)
+        : A(mat)
+        , U()
+        , s(nullptr)
+        , s_size(0)
+        , V() {
         calculate();
-        }
+    }
 
-    virtual ~SingularValueDecomposition()
-        {
-        delete[] s;
-        }
+    virtual ~SingularValueDecomposition() { delete[] s; }
 
     /**
      * Return the left singular vectors
      * @return     U
      */
-    SVDMatrix &getU();
+    SVDMatrix& getU();
 
     /**
      * Return the right singular vectors
      * @return     V
      */
-    SVDMatrix &getV();
+    SVDMatrix& getV();
 
     /**
      *  Return the s[index] value
-     */    double getS(unsigned int index);
+     */
+    double getS(unsigned int index);
 
     /**
      * Two norm
@@ -328,476 +284,450 @@ public:
     int rank();
 
 private:
+    void calculate();
 
-      void calculate();
-
-      SVDMatrix A;
-      SVDMatrix U;
-      double *s;
-      unsigned int s_size;
-      SVDMatrix V;
-
+    SVDMatrix A;
+    SVDMatrix U;
+    double* s;
+    unsigned int s_size;
+    SVDMatrix V;
 };
 
-
-static double svd_hypot(double a, double b)
-{
+static double svd_hypot(double a, double b) {
     double r;
 
-    if (fabs(a) > fabs(b))
-        {
-        r = b/a;
-        r = fabs(a) * sqrt(1+r*r);
-        }
-    else if (b != 0)
-        {
-        r = a/b;
-        r = fabs(b) * sqrt(1+r*r);
-        }
-    else
-        {
+    if (fabs(a) > fabs(b)) {
+        r = b / a;
+        r = fabs(a) * sqrt(1 + r * r);
+    } else if (b != 0) {
+        r = a / b;
+        r = fabs(b) * sqrt(1 + r * r);
+    } else {
         r = 0.0;
-        }
+    }
     return r;
 }
 
+void SingularValueDecomposition::calculate() {
+    // Initialize.
+    int m = A.getRows();
+    int n = A.getCols();
 
+    int nu = (m > n) ? m : n;
+    s_size = (m + 1 < n) ? m + 1 : n;
+    s = new double[s_size];
+    U = SVDMatrix(m, nu);
+    V = SVDMatrix(n, n);
+    double* e = new double[n];
+    double* work = new double[m];
+    bool wantu = true;
+    bool wantv = true;
 
-void SingularValueDecomposition::calculate()
-{
-      // Initialize.
-      int m = A.getRows();
-      int n = A.getCols();
+    // Reduce A to bidiagonal form, storing the diagonal elements
+    // in s and the super-diagonal elements in e.
 
-      int nu = (m > n) ? m : n;
-      s_size = (m+1 < n) ? m+1 : n;
-      s = new double[s_size];
-      U = SVDMatrix(m, nu);
-      V = SVDMatrix(n, n);
-      double *e = new double[n];
-      double *work = new double[m];
-      bool wantu = true;
-      bool wantv = true;
-
-      // Reduce A to bidiagonal form, storing the diagonal elements
-      // in s and the super-diagonal elements in e.
-
-      int nct = (m-1<n) ? m-1 : n;
-      int nrtx = (n-2<m) ? n-2 : m;
-      int nrt = (nrtx>0) ? nrtx : 0;
-      for (int k = 0; k < 2; k++) {
-         if (k < nct) {
-
+    int nct = (m - 1 < n) ? m - 1 : n;
+    int nrtx = (n - 2 < m) ? n - 2 : m;
+    int nrt = (nrtx > 0) ? nrtx : 0;
+    for (int k = 0; k < 2; k++) {
+        if (k < nct) {
             // Compute the transformation for the k-th column and
             // place the k-th diagonal in s[k].
             // Compute 2-norm of k-th column without under/overflow.
             s[k] = 0;
             for (int i = k; i < m; i++) {
-               s[k] = svd_hypot(s[k],A(i, k));
+                s[k] = svd_hypot(s[k], A(i, k));
             }
             if (s[k] != 0.0) {
-               if (A(k, k) < 0.0) {
-                  s[k] = -s[k];
-               }
-               for (int i = k; i < m; i++) {
-                  A(i, k) /= s[k];
-               }
-               A(k, k) += 1.0;
+                if (A(k, k) < 0.0) {
+                    s[k] = -s[k];
+                }
+                for (int i = k; i < m; i++) {
+                    A(i, k) /= s[k];
+                }
+                A(k, k) += 1.0;
             }
             s[k] = -s[k];
-         }
-         for (int j = k+1; j < n; j++) {
-            if ((k < nct) & (s[k] != 0.0))  {
+        }
+        for (int j = k + 1; j < n; j++) {
+            if ((k < nct) & (s[k] != 0.0)) {
+                // Apply the transformation.
 
-            // Apply the transformation.
-
-               double t = 0;
-               for (int i = k; i < m; i++) {
-                  t += A(i, k) * A(i, j);
-               }
-               t = -t/A(k, k);
-               for (int i = k; i < m; i++) {
-                  A(i, j) += t*A(i, k);
-               }
+                double t = 0;
+                for (int i = k; i < m; i++) {
+                    t += A(i, k) * A(i, j);
+                }
+                t = -t / A(k, k);
+                for (int i = k; i < m; i++) {
+                    A(i, j) += t * A(i, k);
+                }
             }
 
             // Place the k-th row of A into e for the
             // subsequent calculation of the row transformation.
 
             e[j] = A(k, j);
-         }
-         if (wantu & (k < nct)) {
-
+        }
+        if (wantu & (k < nct)) {
             // Place the transformation in U for subsequent back
             // multiplication.
 
             for (int i = k; i < m; i++) {
-               U(i, k) = A(i, k);
+                U(i, k) = A(i, k);
             }
-         }
-         if (k < nrt) {
-
+        }
+        if (k < nrt) {
             // Compute the k-th row transformation and place the
             // k-th super-diagonal in e[k].
             // Compute 2-norm without under/overflow.
             e[k] = 0;
-            for (int i = k+1; i < n; i++) {
-               e[k] = svd_hypot(e[k],e[i]);
+            for (int i = k + 1; i < n; i++) {
+                e[k] = svd_hypot(e[k], e[i]);
             }
             if (e[k] != 0.0) {
-               if (e[k+1] < 0.0) {
-                  e[k] = -e[k];
-               }
-               for (int i = k+1; i < n; i++) {
-                  e[i] /= e[k];
-               }
-               e[k+1] += 1.0;
+                if (e[k + 1] < 0.0) {
+                    e[k] = -e[k];
+                }
+                for (int i = k + 1; i < n; i++) {
+                    e[i] /= e[k];
+                }
+                e[k + 1] += 1.0;
             }
             e[k] = -e[k];
-            if ((k+1 < m) & (e[k] != 0.0)) {
+            if ((k + 1 < m) & (e[k] != 0.0)) {
+                // Apply the transformation.
 
-            // Apply the transformation.
-
-               for (int i = k+1; i < m; i++) {
-                  work[i] = 0.0;
-               }
-               for (int j = k+1; j < n; j++) {
-                  for (int i = k+1; i < m; i++) {
-                     work[i] += e[j]*A(i, j);
-                  }
-               }
-               for (int j = k+1; j < n; j++) {
-                  double t = -e[j]/e[k+1];
-                  for (int i = k+1; i < m; i++) {
-                     A(i, j) += t*work[i];
-                  }
-               }
+                for (int i = k + 1; i < m; i++) {
+                    work[i] = 0.0;
+                }
+                for (int j = k + 1; j < n; j++) {
+                    for (int i = k + 1; i < m; i++) {
+                        work[i] += e[j] * A(i, j);
+                    }
+                }
+                for (int j = k + 1; j < n; j++) {
+                    double t = -e[j] / e[k + 1];
+                    for (int i = k + 1; i < m; i++) {
+                        A(i, j) += t * work[i];
+                    }
+                }
             }
             if (wantv) {
+                // Place the transformation in V for subsequent
+                // back multiplication.
 
-            // Place the transformation in V for subsequent
-            // back multiplication.
-
-               for (int i = k+1; i < n; i++) {
-                  V(i, k) = e[i];
-               }
+                for (int i = k + 1; i < n; i++) {
+                    V(i, k) = e[i];
+                }
             }
-         }
-      }
+        }
+    }
 
-      // Set up the final bidiagonal matrix or order p.
+    // Set up the final bidiagonal matrix or order p.
 
-      int p = (n < m+1) ? n : m+1;
-      if (nct < n) {
-         s[nct] = A(nct, nct);
-      }
-      if (m < p) {
-         s[p-1] = 0.0;
-      }
-      if (nrt+1 < p) {
-         e[nrt] = A(nrt, p-1);
-      }
-      e[p-1] = 0.0;
+    int p = (n < m + 1) ? n : m + 1;
+    if (nct < n) {
+        s[nct] = A(nct, nct);
+    }
+    if (m < p) {
+        s[p - 1] = 0.0;
+    }
+    if (nrt + 1 < p) {
+        e[nrt] = A(nrt, p - 1);
+    }
+    e[p - 1] = 0.0;
 
-      // If required, generate U.
+    // If required, generate U.
 
-      if (wantu) {
-         for (int j = nct; j < nu; j++) {
+    if (wantu) {
+        for (int j = nct; j < nu; j++) {
             for (int i = 0; i < m; i++) {
-               U(i, j) = 0.0;
+                U(i, j) = 0.0;
             }
             U(j, j) = 1.0;
-         }
-         for (int k = nct-1; k >= 0; k--) {
+        }
+        for (int k = nct - 1; k >= 0; k--) {
             if (s[k] != 0.0) {
-               for (int j = k+1; j < nu; j++) {
-                  double t = 0;
-                  for (int i = k; i < m; i++) {
-                     t += U(i, k)*U(i, j);
-                  }
-                  t = -t/U(k, k);
-                  for (int i = k; i < m; i++) {
-                     U(i, j) += t*U(i, k);
-                  }
-               }
-               for (int i = k; i < m; i++ ) {
-                  U(i, k) = -U(i, k);
-               }
-               U(k, k) = 1.0 + U(k, k);
-               for (int i = 0; i < k-1; i++) {
-                  U(i, k) = 0.0;
-               }
+                for (int j = k + 1; j < nu; j++) {
+                    double t = 0;
+                    for (int i = k; i < m; i++) {
+                        t += U(i, k) * U(i, j);
+                    }
+                    t = -t / U(k, k);
+                    for (int i = k; i < m; i++) {
+                        U(i, j) += t * U(i, k);
+                    }
+                }
+                for (int i = k; i < m; i++) {
+                    U(i, k) = -U(i, k);
+                }
+                U(k, k) = 1.0 + U(k, k);
+                for (int i = 0; i < k - 1; i++) {
+                    U(i, k) = 0.0;
+                }
             } else {
-               for (int i = 0; i < m; i++) {
-                  U(i, k) = 0.0;
-               }
-               U(k, k) = 1.0;
+                for (int i = 0; i < m; i++) {
+                    U(i, k) = 0.0;
+                }
+                U(k, k) = 1.0;
             }
-         }
-      }
+        }
+    }
 
-      // If required, generate V.
+    // If required, generate V.
 
-      if (wantv) {
-         for (int k = n-1; k >= 0; k--) {
+    if (wantv) {
+        for (int k = n - 1; k >= 0; k--) {
             if ((k < nrt) & (e[k] != 0.0)) {
-               for (int j = k+1; j < nu; j++) {
-                  double t = 0;
-                  for (int i = k+1; i < n; i++) {
-                     t += V(i, k)*V(i, j);
-                  }
-                  t = -t/V(k+1, k);
-                  for (int i = k+1; i < n; i++) {
-                     V(i, j) += t*V(i, k);
-                  }
-               }
+                for (int j = k + 1; j < nu; j++) {
+                    double t = 0;
+                    for (int i = k + 1; i < n; i++) {
+                        t += V(i, k) * V(i, j);
+                    }
+                    t = -t / V(k + 1, k);
+                    for (int i = k + 1; i < n; i++) {
+                        V(i, j) += t * V(i, k);
+                    }
+                }
             }
             for (int i = 0; i < n; i++) {
-               V(i, k) = 0.0;
+                V(i, k) = 0.0;
             }
             V(k, k) = 1.0;
-         }
-      }
+        }
+    }
 
-      // Main iteration loop for the singular values.
+    // Main iteration loop for the singular values.
 
-      int pp = p-1;
-      //double eps = pow(2.0,-52.0);
-      //double tiny = pow(2.0,-966.0);
-      //let's just calculate these now
-      //a double can be e ± 308.25, so this is safe
-      double eps = 2.22e-16;
-      double tiny = 1.6e-291;
-      while (p > 0) {
-         int k,kase;
+    int pp = p - 1;
+    // double eps = pow(2.0,-52.0);
+    // double tiny = pow(2.0,-966.0);
+    // let's just calculate these now
+    // a double can be e ± 308.25, so this is safe
+    double eps = 2.22e-16;
+    double tiny = 1.6e-291;
+    while (p > 0) {
+        int k, kase;
 
-         // Here is where a test for too many iterations would go.
+        // Here is where a test for too many iterations would go.
 
-         // This section of the program inspects for
-         // negligible elements in the s and e arrays.  On
-         // completion the variables kase and k are set as follows.
+        // This section of the program inspects for
+        // negligible elements in the s and e arrays.  On
+        // completion the variables kase and k are set as follows.
 
-         // kase = 1     if s(p) and e[k-1] are negligible and k<p
-         // kase = 2     if s(k) is negligible and k<p
-         // kase = 3     if e[k-1] is negligible, k<p, and
-         //              s(k), ..., s(p) are not negligible (qr step).
-         // kase = 4     if e(p-1) is negligible (convergence).
+        // kase = 1     if s(p) and e[k-1] are negligible and k<p
+        // kase = 2     if s(k) is negligible and k<p
+        // kase = 3     if e[k-1] is negligible, k<p, and
+        //              s(k), ..., s(p) are not negligible (qr step).
+        // kase = 4     if e(p-1) is negligible (convergence).
 
-         for (k = p-2; k >= -1; k--) {
+        for (k = p - 2; k >= -1; k--) {
             if (k == -1) {
-               break;
+                break;
             }
-            if (fabs(e[k]) <=
-                  tiny + eps*(fabs(s[k]) + fabs(s[k+1]))) {
-               e[k] = 0.0;
-               break;
+            if (fabs(e[k]) <= tiny + eps * (fabs(s[k]) + fabs(s[k + 1]))) {
+                e[k] = 0.0;
+                break;
             }
-         }
-         if (k == p-2) {
+        }
+        if (k == p - 2) {
             kase = 4;
-         } else {
+        } else {
             int ks;
-            for (ks = p-1; ks >= k; ks--) {
-               if (ks == k) {
-                  break;
-               }
-               double t = (ks != p ? fabs(e[ks]) : 0.) +
-                          (ks != k+1 ? fabs(e[ks-1]) : 0.);
-               if (fabs(s[ks]) <= tiny + eps*t)  {
-                  s[ks] = 0.0;
-                  break;
-               }
+            for (ks = p - 1; ks >= k; ks--) {
+                if (ks == k) {
+                    break;
+                }
+                double t = (ks != p ? fabs(e[ks]) : 0.) + (ks != k + 1 ? fabs(e[ks - 1]) : 0.);
+                if (fabs(s[ks]) <= tiny + eps * t) {
+                    s[ks] = 0.0;
+                    break;
+                }
             }
             if (ks == k) {
-               kase = 3;
-            } else if (ks == p-1) {
-               kase = 1;
+                kase = 3;
+            } else if (ks == p - 1) {
+                kase = 1;
             } else {
-               kase = 2;
-               k = ks;
+                kase = 2;
+                k = ks;
             }
-         }
-         k++;
+        }
+        k++;
 
-         // Perform the task indicated by kase.
+        // Perform the task indicated by kase.
 
-         switch (kase) {
-
-            // Deflate negligible s(p).
+        switch (kase) {
+                // Deflate negligible s(p).
 
             case 1: {
-               double f = e[p-2];
-               e[p-2] = 0.0;
-               for (int j = p-2; j >= k; j--) {
-                  double t = svd_hypot(s[j],f);
-                  double cs = s[j]/t;
-                  double sn = f/t;
-                  s[j] = t;
-                  if (j != k) {
-                     f = -sn*e[j-1];
-                     e[j-1] = cs*e[j-1];
-                  }
-                  if (wantv) {
-                     for (int i = 0; i < n; i++) {
-                        t = cs*V(i, j) + sn*V(i, p-1);
-                        V(i, p-1) = -sn*V(i, j) + cs*V(i, p-1);
-                        V(i, j) = t;
-                     }
-                  }
-               }
-            }
-            break;
+                double f = e[p - 2];
+                e[p - 2] = 0.0;
+                for (int j = p - 2; j >= k; j--) {
+                    double t = svd_hypot(s[j], f);
+                    double cs = s[j] / t;
+                    double sn = f / t;
+                    s[j] = t;
+                    if (j != k) {
+                        f = -sn * e[j - 1];
+                        e[j - 1] = cs * e[j - 1];
+                    }
+                    if (wantv) {
+                        for (int i = 0; i < n; i++) {
+                            t = cs * V(i, j) + sn * V(i, p - 1);
+                            V(i, p - 1) = -sn * V(i, j) + cs * V(i, p - 1);
+                            V(i, j) = t;
+                        }
+                    }
+                }
+            } break;
 
-            // Split at negligible s(k).
+                // Split at negligible s(k).
 
             case 2: {
-               double f = e[k-1];
-               e[k-1] = 0.0;
-               for (int j = k; j < p; j++) {
-                  double t = svd_hypot(s[j],f);
-                  double cs = s[j]/t;
-                  double sn = f/t;
-                  s[j] = t;
-                  f = -sn*e[j];
-                  e[j] = cs*e[j];
-                  if (wantu) {
-                     for (int i = 0; i < m; i++) {
-                        t = cs*U(i, j) + sn*U(i, k-1);
-                        U(i, k-1) = -sn*U(i, j) + cs*U(i, k-1);
-                        U(i, j) = t;
-                     }
-                  }
-               }
-            }
-            break;
+                double f = e[k - 1];
+                e[k - 1] = 0.0;
+                for (int j = k; j < p; j++) {
+                    double t = svd_hypot(s[j], f);
+                    double cs = s[j] / t;
+                    double sn = f / t;
+                    s[j] = t;
+                    f = -sn * e[j];
+                    e[j] = cs * e[j];
+                    if (wantu) {
+                        for (int i = 0; i < m; i++) {
+                            t = cs * U(i, j) + sn * U(i, k - 1);
+                            U(i, k - 1) = -sn * U(i, j) + cs * U(i, k - 1);
+                            U(i, j) = t;
+                        }
+                    }
+                }
+            } break;
 
-            // Perform one qr step.
+                // Perform one qr step.
 
             case 3: {
+                // Calculate the shift.
 
-               // Calculate the shift.
+                double scale = fabs(s[p - 1]);
+                double d = fabs(s[p - 2]);
+                if (d > scale) scale = d;
+                d = fabs(e[p - 2]);
+                if (d > scale) scale = d;
+                d = fabs(s[k]);
+                if (d > scale) scale = d;
+                d = fabs(e[k]);
+                if (d > scale) scale = d;
+                double sp = s[p - 1] / scale;
+                double spm1 = s[p - 2] / scale;
+                double epm1 = e[p - 2] / scale;
+                double sk = s[k] / scale;
+                double ek = e[k] / scale;
+                double b = ((spm1 + sp) * (spm1 - sp) + epm1 * epm1) / 2.0;
+                double c = (sp * epm1) * (sp * epm1);
+                double shift = 0.0;
+                if ((b != 0.0) | (c != 0.0)) {
+                    shift = sqrt(b * b + c);
+                    if (b < 0.0) {
+                        shift = -shift;
+                    }
+                    shift = c / (b + shift);
+                }
+                double f = (sk + sp) * (sk - sp) + shift;
+                double g = sk * ek;
 
-               double scale = fabs(s[p-1]);
-               double d = fabs(s[p-2]);
-               if (d>scale) scale=d;
-               d = fabs(e[p-2]);
-               if (d>scale) scale=d;
-               d = fabs(s[k]);
-               if (d>scale) scale=d;
-               d = fabs(e[k]);
-               if (d>scale) scale=d;
-               double sp = s[p-1]/scale;
-               double spm1 = s[p-2]/scale;
-               double epm1 = e[p-2]/scale;
-               double sk = s[k]/scale;
-               double ek = e[k]/scale;
-               double b = ((spm1 + sp)*(spm1 - sp) + epm1*epm1)/2.0;
-               double c = (sp*epm1)*(sp*epm1);
-               double shift = 0.0;
-               if ((b != 0.0) | (c != 0.0)) {
-                  shift = sqrt(b*b + c);
-                  if (b < 0.0) {
-                     shift = -shift;
-                  }
-                  shift = c/(b + shift);
-               }
-               double f = (sk + sp)*(sk - sp) + shift;
-               double g = sk*ek;
+                // Chase zeros.
 
-               // Chase zeros.
+                for (int j = k; j < p - 1; j++) {
+                    double t = svd_hypot(f, g);
+                    double cs = f / t;
+                    double sn = g / t;
+                    if (j != k) {
+                        e[j - 1] = t;
+                    }
+                    f = cs * s[j] + sn * e[j];
+                    e[j] = cs * e[j] - sn * s[j];
+                    g = sn * s[j + 1];
+                    s[j + 1] = cs * s[j + 1];
+                    if (wantv) {
+                        for (int i = 0; i < n; i++) {
+                            t = cs * V(i, j) + sn * V(i, j + 1);
+                            V(i, j + 1) = -sn * V(i, j) + cs * V(i, j + 1);
+                            V(i, j) = t;
+                        }
+                    }
+                    t = svd_hypot(f, g);
+                    cs = f / t;
+                    sn = g / t;
+                    s[j] = t;
+                    f = cs * e[j] + sn * s[j + 1];
+                    s[j + 1] = -sn * e[j] + cs * s[j + 1];
+                    g = sn * e[j + 1];
+                    e[j + 1] = cs * e[j + 1];
+                    if (wantu && (j < m - 1)) {
+                        for (int i = 0; i < m; i++) {
+                            t = cs * U(i, j) + sn * U(i, j + 1);
+                            U(i, j + 1) = -sn * U(i, j) + cs * U(i, j + 1);
+                            U(i, j) = t;
+                        }
+                    }
+                }
+                e[p - 2] = f;
+            } break;
 
-               for (int j = k; j < p-1; j++) {
-                  double t = svd_hypot(f,g);
-                  double cs = f/t;
-                  double sn = g/t;
-                  if (j != k) {
-                     e[j-1] = t;
-                  }
-                  f = cs*s[j] + sn*e[j];
-                  e[j] = cs*e[j] - sn*s[j];
-                  g = sn*s[j+1];
-                  s[j+1] = cs*s[j+1];
-                  if (wantv) {
-                     for (int i = 0; i < n; i++) {
-                        t = cs*V(i, j) + sn*V(i, j+1);
-                        V(i, j+1) = -sn*V(i, j) + cs*V(i, j+1);
-                        V(i, j) = t;
-                     }
-                  }
-                  t = svd_hypot(f,g);
-                  cs = f/t;
-                  sn = g/t;
-                  s[j] = t;
-                  f = cs*e[j] + sn*s[j+1];
-                  s[j+1] = -sn*e[j] + cs*s[j+1];
-                  g = sn*e[j+1];
-                  e[j+1] = cs*e[j+1];
-                  if (wantu && (j < m-1)) {
-                     for (int i = 0; i < m; i++) {
-                        t = cs*U(i, j) + sn*U(i, j+1);
-                        U(i, j+1) = -sn*U(i, j) + cs*U(i, j+1);
-                        U(i, j) = t;
-                     }
-                  }
-               }
-               e[p-2] = f;
-            }
-            break;
-
-            // Convergence.
+                // Convergence.
 
             case 4: {
+                // Make the singular values positive.
 
-               // Make the singular values positive.
+                if (s[k] <= 0.0) {
+                    s[k] = (s[k] < 0.0 ? -s[k] : 0.0);
+                    if (wantv) {
+                        for (int i = 0; i <= pp; i++) {
+                            V(i, k) = -V(i, k);
+                        }
+                    }
+                }
 
-               if (s[k] <= 0.0) {
-                  s[k] = (s[k] < 0.0 ? -s[k] : 0.0);
-                  if (wantv) {
-                     for (int i = 0; i <= pp; i++) {
-                        V(i, k) = -V(i, k);
-                     }
-                  }
-               }
+                // Order the singular values.
 
-               // Order the singular values.
+                while (k < pp) {
+                    if (s[k] >= s[k + 1]) {
+                        break;
+                    }
+                    double t = s[k];
+                    s[k] = s[k + 1];
+                    s[k + 1] = t;
+                    if (wantv && (k < n - 1)) {
+                        for (int i = 0; i < n; i++) {
+                            t = V(i, k + 1);
+                            V(i, k + 1) = V(i, k);
+                            V(i, k) = t;
+                        }
+                    }
+                    if (wantu && (k < m - 1)) {
+                        for (int i = 0; i < m; i++) {
+                            t = U(i, k + 1);
+                            U(i, k + 1) = U(i, k);
+                            U(i, k) = t;
+                        }
+                    }
+                    k++;
+                }
+                p--;
+            } break;
+        }
+    }
 
-               while (k < pp) {
-                  if (s[k] >= s[k+1]) {
-                     break;
-                  }
-                  double t = s[k];
-                  s[k] = s[k+1];
-                  s[k+1] = t;
-                  if (wantv && (k < n-1)) {
-                     for (int i = 0; i < n; i++) {
-                        t = V(i, k+1); V(i, k+1) = V(i, k); V(i, k) = t;
-                     }
-                  }
-                  if (wantu && (k < m-1)) {
-                     for (int i = 0; i < m; i++) {
-                        t = U(i, k+1); U(i, k+1) = U(i, k); U(i, k) = t;
-                     }
-                  }
-                  k++;
-               }
-               p--;
-            }
-            break;
-         }
-      }
-
-    delete [] e;
-    delete [] work;
-
+    delete[] e;
+    delete[] work;
 }
-
 
 /**
  * Return the left singular vectors
  * @return     U
  */
-SVDMatrix &SingularValueDecomposition::getU()
-{
+SVDMatrix& SingularValueDecomposition::getU() {
     return U;
 }
 
@@ -806,18 +736,15 @@ SVDMatrix &SingularValueDecomposition::getU()
  * @return     V
  */
 
-SVDMatrix &SingularValueDecomposition::getV()
-{
+SVDMatrix& SingularValueDecomposition::getV() {
     return V;
 }
 
 /**
  *  Return the s[0] value
  */
-double SingularValueDecomposition::getS(unsigned int index)
-{
-    if (index >= s_size)
-        return 0.0;
+double SingularValueDecomposition::getS(unsigned int index) {
+    if (index >= s_size) return 0.0;
     return s[index];
 }
 
@@ -825,8 +752,7 @@ double SingularValueDecomposition::getS(unsigned int index)
  * Two norm
  * @return     max(S)
  */
-double SingularValueDecomposition::norm2()
-{
+double SingularValueDecomposition::norm2() {
     return s[0];
 }
 
@@ -835,91 +761,72 @@ double SingularValueDecomposition::norm2()
  *  @return     max(S)/min(S)
  */
 
-double SingularValueDecomposition::cond()
-{
-    return s[0]/s[2];
+double SingularValueDecomposition::cond() {
+    return s[0] / s[2];
 }
 
 /**
  *  Effective numerical matrix rank
  *  @return     Number of nonnegligible singular values.
  */
-int SingularValueDecomposition::rank()
-{
-    double eps = pow(2.0,-52.0);
-    double tol = 3.0*s[0]*eps;
+int SingularValueDecomposition::rank() {
+    double eps = pow(2.0, -52.0);
+    double tol = 3.0 * s[0] * eps;
     int r = 0;
-    for (int i = 0; i < 3; i++)
-        {
-        if (s[i] > tol)
-            r++;
-        }
+    for (int i = 0; i < 3; i++) {
+        if (s[i] > tol) r++;
+    }
     return r;
 }
 
-//########################################################################
-//# E N D    C L A S S    SingularValueDecomposition
-//########################################################################
+// ########################################################################
+// # E N D    C L A S S    SingularValueDecomposition
+// ########################################################################
 
+// #define pxToCm  0.0275
+#define pxToCm 0.03
 
-
-
-
-//#define pxToCm  0.0275
-#define pxToCm  0.03
-
-
-//########################################################################
-//# O U T P U T
-//########################################################################
+// ########################################################################
+// # O U T P U T
+// ########################################################################
 
 /**
  * Get the value of a node/attribute pair
  */
-static Glib::ustring getAttribute( Inkscape::XML::Node *node, char const *attrName)
-{
+static Glib::ustring getAttribute(Inkscape::XML::Node* node, const char* attrName) {
     Glib::ustring val;
-    char const *valstr = node->attribute(attrName);
-    if (valstr)
-        val = valstr;
+    const char* valstr = node->attribute(attrName);
+    if (valstr) val = valstr;
     return val;
 }
 
-
-static Glib::ustring formatTransform(Geom::Affine &tf)
-{
+static Glib::ustring formatTransform(Geom::Affine& tf) {
     Glib::ustring str;
-    if (!tf.isIdentity())
-        {
+    if (!tf.isIdentity()) {
         StringOutputStream outs;
         OutputStreamWriter out(outs);
-        out.printf("matrix(%.3f %.3f %.3f %.3f %.3f %.3f)",
-                tf[0], tf[1], tf[2], tf[3], tf[4], tf[5]);
+        out.printf("matrix(%.3f %.3f %.3f %.3f %.3f %.3f)", tf[0], tf[1], tf[2], tf[3], tf[4], tf[5]);
         str = outs.getString();
-        }
+    }
     return str;
 }
-
 
 /**
  * Get the general transform from SVG pixels to
  * ODF cm
  */
-static Geom::Affine getODFTransform(const SPItem *item)
-{
-    //### Get SVG-to-ODF transform
-    Geom::Affine tf (item->i2doc_affine());
-    tf                   = tf * Geom::Affine(Geom::Scale(pxToCm));
+static Geom::Affine getODFTransform(const SPItem* item) {
+    // ### Get SVG-to-ODF transform
+    Geom::Affine tf(item->i2doc_affine());
+    tf = tf * Geom::Affine(Geom::Scale(pxToCm));
     return tf;
 }
-
 
 /**
  * Get the bounding box of an item, as mapped onto
  * an ODF document, in cm.
  */
-static Geom::OptRect getODFBoundingBox(const SPItem *item)
-{
+static Geom::OptRect getODFBoundingBox(const SPItem* item) {
     // TODO: geometric or visual?
     Geom::OptRect bbox = item->documentVisualBounds();
     if (bbox) {
@@ -928,26 +835,20 @@ static Geom::OptRect getODFBoundingBox(const SPItem *item)
     return bbox;
 }
 
-
 /**
  * Get the transform for an item, including parents, but without
  * root viewBox transformation.
  */
-static Geom::Affine getODFItemTransform(const SPItem *item)
-{
-    Geom::Affine itemTransform (item->i2doc_affine() *
-            item->document->getRoot()->c2p.inverse());
+static Geom::Affine getODFItemTransform(const SPItem* item) {
+    Geom::Affine itemTransform(item->i2doc_affine() * item->document->getRoot()->c2p.inverse());
     return itemTransform;
 }
-
 
 /**
  * Get some fun facts from the transform
  */
-static void analyzeTransform(Geom::Affine &tf,
-                             double &rotate, double &/*xskew*/, double &/*yskew*/,
-                             double &xscale, double &yscale)
-{
+static void analyzeTransform(Geom::Affine& tf, double& rotate, double& /*xskew*/, double& /*yskew*/, double& xscale,
+                             double& yscale) {
     SVDMatrix mat(2, 2);
     mat(0, 0) = tf[0];
     mat(0, 1) = tf[1];
@@ -964,66 +865,51 @@ static void analyzeTransform(Geom::Affine &tf,
     double s1 = svd.getS(1);
     xscale = s0;
     yscale = s1;
-    rotate = UVt(0,0);
+    rotate = UVt(0, 0);
 }
 
-static void gatherText(Inkscape::XML::Node *node, Glib::ustring &buf)
-{
-    if (node->type() == Inkscape::XML::NodeType::TEXT_NODE)
-        {
-        char *s = (char *)node->content();
-        if (s)
-            buf.append(s);
-        }
+static void gatherText(Inkscape::XML::Node* node, Glib::ustring& buf) {
+    if (node->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+        char* s = (char*)node->content();
+        if (s) buf.append(s);
+    }
 
-    for (Inkscape::XML::Node *child = node->firstChild() ;
-                child != nullptr; child = child->next())
-        {
+    for (Inkscape::XML::Node* child = node->firstChild(); child != nullptr; child = child->next()) {
         gatherText(child, buf);
-        }
-
+    }
 }
-
 
 /**
  * FIRST PASS.
  * Method descends into the repr tree, converting image, style, and gradient info
  * into forms compatible in ODF.
  */
-void OdfOutput::preprocess(ZipFile &zf, SPDocument *doc, Inkscape::XML::Node *node)
-{
+void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Inkscape::XML::Node* node) {
     Glib::ustring nodeName = node->name();
-    Glib::ustring id       = getAttribute(node, "id");
+    Glib::ustring id = getAttribute(node, "id");
 
-    //### First, check for metadata
-    if (nodeName == "metadata" || nodeName == "svg:metadata")
-        {
-        Inkscape::XML::Node *mchild = node->firstChild() ;
-        if (!mchild || strcmp(mchild->name(), "rdf:RDF"))
-            return;
-        Inkscape::XML::Node *rchild = mchild->firstChild() ;
-        if (!rchild || strcmp(rchild->name(), "cc:Work"))
-            return;
-        for (Inkscape::XML::Node *cchild = rchild->firstChild() ;
-            cchild ; cchild = cchild->next())
-            {
+    // ### First, check for metadata
+    if (nodeName == "metadata" || nodeName == "svg:metadata") {
+        Inkscape::XML::Node* mchild = node->firstChild();
+        if (!mchild || strcmp(mchild->name(), "rdf:RDF")) return;
+        Inkscape::XML::Node* rchild = mchild->firstChild();
+        if (!rchild || strcmp(rchild->name(), "cc:Work")) return;
+        for (Inkscape::XML::Node* cchild = rchild->firstChild(); cchild; cchild = cchild->next()) {
             Glib::ustring ccName = cchild->name();
             Glib::ustring ccVal;
             gatherText(cchild, ccVal);
-            //g_message("ccName: %s  ccVal:%s", ccName.c_str(), ccVal.c_str());
+            // g_message("ccName: %s  ccVal:%s", ccName.c_str(), ccVal.c_str());
             metadata[ccName] = ccVal;
-            }
-        return;
         }
-
-    //Now consider items.
-    SPObject *reprobj = doc->getObjectByRepr(node);
-    if (!reprobj)
-    {
         return;
     }
-    if (!is<SPItem>(reprobj))
-    {
+
+    // Now consider items.
+    SPObject* reprobj = doc->getObjectByRepr(node);
+    if (!reprobj) {
+        return;
+    }
+    if (!is<SPItem>(reprobj)) {
         return;
     }
 
@@ -1052,18 +938,15 @@ void OdfOutput::preprocess(ZipFile &zf, SPDocument *doc, Inkscape::XML::Node *no
         }
     }
 
-    for (Inkscape::XML::Node *child = node->firstChild() ;
-            child ; child = child->next())
+    for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next())
         preprocess(zf, doc, child);
 }
-
 
 /**
  * Writes the manifest.  Currently it only changes according to the
  * file names of images packed into the zip file.
  */
-bool OdfOutput::writeManifest(ZipFile &zf)
-{
+bool OdfOutput::writeManifest(ZipFile& zf) {
     BufferOutputStream bouts;
     OutputStreamWriter outs(bouts);
 
@@ -1071,27 +954,29 @@ bool OdfOutput::writeManifest(ZipFile &zf)
     time(&tim);
 
     outs.writeString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-    outs.writeString("<!DOCTYPE manifest:manifest PUBLIC \"-//OpenOffice.org//DTD Manifest 1.0//EN\" \"Manifest.dtd\">\n");
+    outs.writeString(
+        "<!DOCTYPE manifest:manifest PUBLIC \"-//OpenOffice.org//DTD Manifest 1.0//EN\" \"Manifest.dtd\">\n");
     outs.writeString("\n");
     outs.writeString("\n");
     outs.writeString("<!--\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("  file:  manifest.xml\n");
-    outs.printf     ("  Generated by Inkscape: %s", ctime(&tim)); //ctime has its own <cr>
+    outs.printf("  Generated by Inkscape: %s", ctime(&tim)); // ctime has its own <cr>
     outs.writeString("  http://www.inkscape.org\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("-->\n");
     outs.writeString("\n");
     outs.writeString("\n");
     outs.writeString("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\">\n");
-    outs.writeString("    <manifest:file-entry manifest:media-type=\"application/vnd.oasis.opendocument.graphics\" manifest:full-path=\"/\"/>\n");
-    outs.writeString("    <manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"content.xml\"/>\n");
+    outs.writeString("    <manifest:file-entry manifest:media-type=\"application/vnd.oasis.opendocument.graphics\" "
+                     "manifest:full-path=\"/\"/>\n");
+    outs.writeString(
+        "    <manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"content.xml\"/>\n");
     outs.writeString("    <manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"styles.xml\"/>\n");
     outs.writeString("    <manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"meta.xml\"/>\n");
     outs.writeString("    <!--List our images here-->\n");
     std::map<Glib::ustring, Glib::ustring>::iterator iter;
-    for (iter = imageTable.begin() ; iter!=imageTable.end() ; ++iter)
-        {
+    for (iter = imageTable.begin(); iter != imageTable.end(); ++iter) {
         Glib::ustring newName = iter->second;
 
         // note: mime subtype was added as file extension in OdfOutput::preprocess
@@ -1103,25 +988,23 @@ bool OdfOutput::writeManifest(ZipFile &zf)
         outs.printf("\" manifest:full-path=\"");
         outs.writeString(newName.c_str());
         outs.printf("\"/>\n");
-        }
+    }
     outs.printf("</manifest:manifest>\n");
 
     outs.close();
 
-    //Make our entry
-    ZipEntry *ze = zf.newEntry("META-INF/manifest.xml", "ODF file manifest");
+    // Make our entry
+    ZipEntry* ze = zf.newEntry("META-INF/manifest.xml", "ODF file manifest");
     ze->setUncompressedData(bouts.getBuffer());
     ze->finish();
 
     return true;
 }
 
-
 /**
  * This writes the document meta information to meta.xml
  */
-bool OdfOutput::writeMeta(ZipFile &zf)
-{
+bool OdfOutput::writeMeta(ZipFile& zf) {
     BufferOutputStream bouts;
     OutputStreamWriter outs(bouts);
 
@@ -1132,28 +1015,24 @@ bool OdfOutput::writeMeta(ZipFile &zf)
     Glib::ustring InkscapeVersion = Glib::ustring("Inkscape.org - ") + Inkscape::version_string;
     Glib::ustring creator = InkscapeVersion;
     iter = metadata.find("dc:creator");
-    if (iter != metadata.end())
-    {
+    if (iter != metadata.end()) {
         creator = iter->second;
     }
 
     Glib::ustring date;
     Glib::ustring moddate;
-    char buf [80];
+    char buf[80];
     time_t rawtime;
-    struct tm * timeinfo;
-    time (&rawtime);
-    timeinfo = localtime (&rawtime);
-    strftime (buf,80,"%Y-%m-%d %H:%M:%S",timeinfo);
+    struct tm* timeinfo;
+    time(&rawtime);
+    timeinfo = localtime(&rawtime);
+    strftime(buf, 80, "%Y-%m-%d %H:%M:%S", timeinfo);
     moddate = Glib::ustring(buf);
 
     iter = metadata.find("dc:date");
-    if (iter != metadata.end())
-    {
+    if (iter != metadata.end()) {
         date = iter->second;
-    }
-    else
-    {
+    } else {
         date = moddate;
     }
 
@@ -1162,7 +1041,7 @@ bool OdfOutput::writeMeta(ZipFile &zf)
     outs.writeString("<!--\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("  file:  meta.xml\n");
-    outs.printf     ("  Generated by Inkscape: %s", ctime(&tim)); //ctime has its own <cr>
+    outs.printf("  Generated by Inkscape: %s", ctime(&tim)); // ctime has its own <cr>
     outs.writeString("  http://www.inkscape.org\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("-->\n");
@@ -1183,12 +1062,10 @@ bool OdfOutput::writeMeta(ZipFile &zf)
     tmp += Glib::ustring::compose("    <meta:creation-date>%1</meta:creation-date>\n", date);
     tmp += Glib::ustring::compose("    <dc:date>%1</dc:date>\n", moddate);
     outs.writeUString(tmp);
-    for (iter = metadata.begin() ; iter != metadata.end() ; ++iter)
-    {
-        Glib::ustring name  = iter->first;
+    for (iter = metadata.begin(); iter != metadata.end(); ++iter) {
+        Glib::ustring name = iter->first;
         Glib::ustring value = iter->second;
-        if (!name.empty() && !value.empty())
-        {
+        if (!name.empty() && !value.empty()) {
             tmp = Glib::ustring::compose("    <%1>%2</%3>\n", name, value, name);
             outs.writeUString(tmp);
         }
@@ -1204,146 +1081,128 @@ bool OdfOutput::writeMeta(ZipFile &zf)
     outs.writeString("</office:document-meta>\n");
     outs.close();
 
-    //Make our entry
-    ZipEntry *ze = zf.newEntry("meta.xml", "ODF info file");
+    // Make our entry
+    ZipEntry* ze = zf.newEntry("meta.xml", "ODF info file");
     ze->setUncompressedData(bouts.getBuffer());
     ze->finish();
 
     return true;
 }
 
-
 /**
  * Writes an SVG path as an ODF <draw:path> and returns the number of points written
  */
-static int
-writePath(Writer &outs, Geom::PathVector const &pathv,
-          Geom::Affine const &tf, double xoff, double yoff)
-{
+static int writePath(Writer& outs, const Geom::PathVector& pathv, const Geom::Affine& tf, double xoff, double yoff) {
     using Geom::X;
     using Geom::Y;
 
-    int nrPoints  = 0;
+    int nrPoints = 0;
 
     // convert the path to only lineto's and cubic curveto's:
-    Geom::PathVector pv = pathv_to_linear_and_cubic_beziers(pathv * tf * Geom::Translate(xoff, yoff) * Geom::Scale(1000.));
+    Geom::PathVector pv =
+        pathv_to_linear_and_cubic_beziers(pathv * tf * Geom::Translate(xoff, yoff) * Geom::Scale(1000.));
 
-        for (const auto & pit : pv) {
+    for (const auto& pit : pv) {
+        double destx = pit.initialPoint()[X];
+        double desty = pit.initialPoint()[Y];
+        if (fabs(destx) < 1.0) destx = 0.0; // Why is this needed? Shouldn't we just round all numbers then?
+        if (fabs(desty) < 1.0) desty = 0.0;
+        outs.printf("M %.3f %.3f ", destx, desty);
+        nrPoints++;
 
-            double destx = pit.initialPoint()[X];
-            double desty = pit.initialPoint()[Y];
-            if (fabs(destx)<1.0) destx = 0.0;   // Why is this needed? Shouldn't we just round all numbers then?
-            if (fabs(desty)<1.0) desty = 0.0;
-            outs.printf("M %.3f %.3f ", destx, desty);
+        for (Geom::Path::const_iterator cit = pit.begin(); cit != pit.end_closed(); ++cit) {
+            if (is_straight_curve(*cit)) {
+                double destx = cit->finalPoint()[X];
+                double desty = cit->finalPoint()[Y];
+                if (fabs(destx) < 1.0) destx = 0.0; // Why is this needed? Shouldn't we just round all numbers then?
+                if (fabs(desty) < 1.0) desty = 0.0;
+                outs.printf("L %.3f %.3f ", destx, desty);
+            } else if (const Geom::CubicBezier* cubic = dynamic_cast<const Geom::CubicBezier*>(&*cit)) {
+                std::vector<Geom::Point> points = cubic->controlPoints();
+                for (unsigned i = 1; i <= 3; i++) {
+                    if (fabs(points[i][X]) < 1.0)
+                        points[i][X] = 0.0; // Why is this needed? Shouldn't we just round all numbers then?
+                    if (fabs(points[i][Y]) < 1.0) points[i][Y] = 0.0;
+                }
+                outs.printf("C %.3f %.3f %.3f %.3f %.3f %.3f ", points[1][X], points[1][Y], points[2][X], points[2][Y],
+                            points[3][X], points[3][Y]);
+            } else {
+                g_error("logical error, because pathv_to_linear_and_cubic_beziers was used");
+            }
+
             nrPoints++;
-
-            for (Geom::Path::const_iterator cit = pit.begin(); cit != pit.end_closed(); ++cit) {
-
-                if( is_straight_curve(*cit) )
-                {
-                    double destx = cit->finalPoint()[X];
-                    double desty = cit->finalPoint()[Y];
-                    if (fabs(destx)<1.0) destx = 0.0;   // Why is this needed? Shouldn't we just round all numbers then?
-                    if (fabs(desty)<1.0) desty = 0.0;
-                    outs.printf("L %.3f %.3f ",  destx, desty);
-                }
-                else if(Geom::CubicBezier const *cubic = dynamic_cast<Geom::CubicBezier const*>(&*cit)) {
-                    std::vector<Geom::Point> points = cubic->controlPoints();
-                    for (unsigned i = 1; i <= 3; i++) {
-                        if (fabs(points[i][X])<1.0) points[i][X] = 0.0;   // Why is this needed? Shouldn't we just round all numbers then?
-                        if (fabs(points[i][Y])<1.0) points[i][Y] = 0.0;
-                    }
-                    outs.printf("C %.3f %.3f %.3f %.3f %.3f %.3f ", points[1][X],points[1][Y], points[2][X],points[2][Y], points[3][X],points[3][Y]);
-                }
-                else {
-                    g_error ("logical error, because pathv_to_linear_and_cubic_beziers was used");
-                }
-
-                nrPoints++;
-            }
-
-            if (pit.closed()) {
-                outs.printf("Z");
-            }
         }
+
+        if (pit.closed()) {
+            outs.printf("Z");
+        }
+    }
 
     return nrPoints;
 }
 
-bool OdfOutput::processStyle(SPItem *item, const Glib::ustring &id, const Glib::ustring &gradientNameFill, const Glib::ustring &gradientNameStroke, Glib::ustring& output)
-{
+bool OdfOutput::processStyle(SPItem* item, const Glib::ustring& id, const Glib::ustring& gradientNameFill,
+                             const Glib::ustring& gradientNameStroke, Glib::ustring& output) {
     output.clear();
-    if (!item)
-    {
+    if (!item) {
         return false;
     }
 
-    SPStyle *style = item->style;
-    if (!style)
-    {
+    SPStyle* style = item->style;
+    if (!style) {
         return false;
     }
 
     StyleInfo si;
 
     // FILL
-    if (style->fill.isColor())
-    {
+    if (style->fill.isColor()) {
         guint32 fillCol = style->fill.getColor().toRGBA();
         char buf[16];
         int r = (fillCol >> 24) & 0xff;
         int g = (fillCol >> 16) & 0xff;
-        int b = (fillCol >>  8) & 0xff;
+        int b = (fillCol >> 8) & 0xff;
         snprintf(buf, 15, "#%02x%02x%02x", r, g, b);
         si.fillColor = buf;
-        si.fill      = "solid";
+        si.fill = "solid";
         double opacityPercent = 100.0 * style->fill_opacity.as_double();
         snprintf(buf, 15, "%.3f%%", opacityPercent);
         si.fillOpacity = buf;
-    }
-    else if (style->fill.isPaintserver())
-    {
+    } else if (style->fill.isPaintserver()) {
         auto gradient = cast<SPGradient>(SP_STYLE_FILL_SERVER(style));
-        if (gradient)
-        {
+        if (gradient) {
             si.fill = "gradient";
         }
     }
 
     // STROKE
-    if (style->stroke.isColor())
-    {
+    if (style->stroke.isColor()) {
         guint32 strokeCol = style->stroke.getColor().toRGBA();
         char buf[16];
         int r = (strokeCol >> 24) & 0xff;
         int g = (strokeCol >> 16) & 0xff;
-        int b = (strokeCol >>  8) & 0xff;
+        int b = (strokeCol >> 8) & 0xff;
         snprintf(buf, 15, "#%02x%02x%02x", r, g, b);
         si.strokeColor = buf;
         snprintf(buf, 15, "%.3fpt", style->stroke_width.value);
         si.strokeWidth = buf;
-        si.stroke      = "solid";
+        si.stroke = "solid";
         double opacityPercent = 100.0 * style->stroke_opacity.as_double();
         snprintf(buf, 15, "%.3f%%", opacityPercent);
         si.strokeOpacity = buf;
-    }
-    else if (style->stroke.isPaintserver())
-    {
+    } else if (style->stroke.isPaintserver()) {
         auto gradient = cast<SPGradient>(SP_STYLE_STROKE_SERVER(style));
-        if (gradient)
-        {
+        if (gradient) {
             si.stroke = "gradient";
         }
     }
 
-    //Look for existing identical style;
+    // Look for existing identical style;
     bool styleMatch = false;
     std::vector<StyleInfo>::iterator iter;
-    for (iter=styleTable.begin() ; iter!=styleTable.end() ; ++iter)
-    {
-        if (si.equals(*iter))
-        {
-            //map to existing styleTable entry
+    for (iter = styleTable.begin(); iter != styleTable.end(); ++iter) {
+        if (si.equals(*iter)) {
+            // map to existing styleTable entry
             Glib::ustring styleName = iter->name;
             styleLookupTable[id] = styleName;
             styleMatch = true;
@@ -1352,8 +1211,7 @@ bool OdfOutput::processStyle(SPItem *item, const Glib::ustring &id, const Glib::
     }
 
     // Don't need a new style
-    if (styleMatch)
-    {
+    if (styleMatch) {
         return false;
     }
 
@@ -1362,31 +1220,26 @@ bool OdfOutput::processStyle(SPItem *item, const Glib::ustring &id, const Glib::
     styleTable.push_back(si);
     styleLookupTable[id] = styleName;
 
-    output = Glib::ustring::compose ("<style:style style:name=\"%1\" style:family=\"graphic\" style:parent-style-name=\"standard\">\n", si.name);
+    output = Glib::ustring::compose(
+        "<style:style style:name=\"%1\" style:family=\"graphic\" style:parent-style-name=\"standard\">\n", si.name);
     output += "<style:graphic-properties";
-    if (si.fill == "gradient")
-    {
-        output += Glib::ustring::compose (" draw:fill=\"gradient\" draw:fill-gradient-name=\"%1\"", gradientNameFill);
-    }
-    else
-    {
+    if (si.fill == "gradient") {
+        output += Glib::ustring::compose(" draw:fill=\"gradient\" draw:fill-gradient-name=\"%1\"", gradientNameFill);
+    } else {
         output += Glib::ustring(" draw:fill=\"") + si.fill + "\"";
-        if(si.fill != "none")
-        {
+        if (si.fill != "none") {
             output += Glib::ustring::compose(" draw:fill-color=\"%1\"", si.fillColor);
         }
     }
-    if (si.stroke == "gradient")
-    {
-        //does not seem to be supported by Open Office.org
-        output += Glib::ustring::compose (" draw:stroke=\"gradient\" draw:stroke-gradient-name=\"%1\"", gradientNameStroke);
-    }
-    else
-    {
+    if (si.stroke == "gradient") {
+        // does not seem to be supported by Open Office.org
+        output +=
+            Glib::ustring::compose(" draw:stroke=\"gradient\" draw:stroke-gradient-name=\"%1\"", gradientNameStroke);
+    } else {
         output += Glib::ustring(" draw:stroke=\"") + si.stroke + "\"";
-        if (si.stroke != "none")
-        {
-            output += Glib::ustring::compose (" svg:stroke-width=\"%1\" svg:stroke-color=\"%2\" ", si.strokeWidth, si.strokeColor);
+        if (si.stroke != "none") {
+            output += Glib::ustring::compose(" svg:stroke-width=\"%1\" svg:stroke-color=\"%2\" ", si.strokeWidth,
+                                             si.strokeColor);
         }
     }
     output += "/>\n</style:style>\n";
@@ -1394,39 +1247,32 @@ bool OdfOutput::processStyle(SPItem *item, const Glib::ustring &id, const Glib::
     return true;
 }
 
-bool OdfOutput::processGradient(SPItem *item,
-                                const Glib::ustring &id, Geom::Affine &/*tf*/,
-                                Glib::ustring& gradientName, Glib::ustring& output, bool checkFillGradient)
-{
+bool OdfOutput::processGradient(SPItem* item, const Glib::ustring& id, Geom::Affine& /*tf*/,
+                                Glib::ustring& gradientName, Glib::ustring& output, bool checkFillGradient) {
     output.clear();
-    if (!item)
-    {
+    if (!item) {
         return false;
     }
 
-    SPStyle *style = item->style;
-    if (!style)
-    {
+    SPStyle* style = item->style;
+    if (!style) {
         return false;
     }
 
-    if ((checkFillGradient? (!style->fill.isPaintserver()) : (!style->stroke.isPaintserver())))
-    {
+    if ((checkFillGradient ? (!style->fill.isPaintserver()) : (!style->stroke.isPaintserver()))) {
         return false;
     }
 
-    //## Gradient
-    auto gradient = cast<SPGradient>((checkFillGradient?(SP_STYLE_FILL_SERVER(style)) :(SP_STYLE_STROKE_SERVER(style))));
+    // ## Gradient
+    auto gradient =
+        cast<SPGradient>((checkFillGradient ? (SP_STYLE_FILL_SERVER(style)) : (SP_STYLE_STROKE_SERVER(style))));
 
-    if (gradient == nullptr)
-    {
+    if (gradient == nullptr) {
         return false;
     }
     GradientInfo gi;
-    SPGradient *grvec = gradient->getVector(FALSE);
-    for (SPStop *stop = grvec->getFirstStop();
-         stop ; stop = stop->getNextStop())
-    {
+    SPGradient* grvec = gradient->getVector(FALSE);
+    for (SPStop* stop = grvec->getFirstStop(); stop; stop = stop->getNextStop()) {
         // TODO: Replace these with a color object to support more than RGB
         auto color = stop->getColor().toRGBA(false);
         auto opacity = stop->getColor().getOpacity();
@@ -1435,8 +1281,7 @@ bool OdfOutput::processGradient(SPItem *item,
     }
 
     Glib::ustring gradientName2;
-    if (is<SPLinearGradient>(gradient))
-    {
+    if (is<SPLinearGradient>(gradient)) {
         gi.style = "linear";
         auto linGrad = cast<SPLinearGradient>(gradient);
         gi.x1 = linGrad->x1.value;
@@ -1444,30 +1289,24 @@ bool OdfOutput::processGradient(SPItem *item,
         gi.x2 = linGrad->x2.value;
         gi.y2 = linGrad->y2.value;
         gradientName2 = Glib::ustring::compose("ImportedLinearGradient%1", gradientTable.size());
-    }
-    else if (is<SPRadialGradient>(gradient))
-    {
+    } else if (is<SPRadialGradient>(gradient)) {
         gi.style = "radial";
         auto radGrad = cast<SPRadialGradient>(gradient);
         Geom::OptRect bbox = item->documentVisualBounds();
-        gi.cx = (radGrad->cx.value-bbox->left())/bbox->width();
-        gi.cy = (radGrad->cy.value-bbox->top())/bbox->height();
+        gi.cx = (radGrad->cx.value - bbox->left()) / bbox->width();
+        gi.cy = (radGrad->cy.value - bbox->top()) / bbox->height();
         gradientName2 = Glib::ustring::compose("ImportedRadialGradient%1", gradientTable.size());
-    }
-    else
-    {
+    } else {
         g_warning("not a supported gradient type");
         return false;
     }
 
-    //Look for existing identical style;
+    // Look for existing identical style;
     bool gradientMatch = false;
     std::vector<GradientInfo>::iterator iter;
-    for (iter=gradientTable.begin() ; iter!=gradientTable.end() ; ++iter)
-    {
-        if (gi.equals(*iter))
-        {
-            //map to existing gradientTable entry
+    for (iter = gradientTable.begin(); iter != gradientTable.end(); ++iter) {
+        if (gi.equals(*iter)) {
+            // map to existing gradientTable entry
             gradientName = iter->name;
             gradientLookupTable[id] = gradientName;
             gradientMatch = true;
@@ -1475,8 +1314,7 @@ bool OdfOutput::processGradient(SPItem *item,
         }
     }
 
-    if (gradientMatch)
-    {
+    if (gradientMatch) {
         return true;
     }
 
@@ -1488,8 +1326,7 @@ bool OdfOutput::processGradient(SPItem *item,
 
     // int gradientCount = gradientTable.size();
     char buf[128];
-    if (gi.style == "linear")
-    {
+    if (gi.style == "linear") {
         /*
         ===================================================================
         LINEAR gradient.  We need something that looks like this:
@@ -1501,8 +1338,7 @@ bool OdfOutput::processGradient(SPItem *item,
             draw:angle="150" draw:border="0%"/>
         ===================================================================
         */
-        if (gi.stops.size() < 2)
-        {
+        if (gi.stops.size() < 2) {
             g_warning("Need at least 2 stops for a linear gradient");
             return false;
         }
@@ -1511,16 +1347,16 @@ bool OdfOutput::processGradient(SPItem *item,
         output += " draw:style=\"linear\"";
         snprintf(buf, 127, " draw:start-color=\"#%06lx\" draw:end-color=\"#%06lx\"", gi.stops[0].rgb, gi.stops[1].rgb);
         output += buf;
-        //TODO: apply maths, to define begin of gradient, taking gradient begin and end, as well as object boundary into account
-        double angle = (gi.y2-gi.y1);
-        angle = (angle != 0.) ? (atan((gi.x2-gi.x1)/(gi.y2-gi.y1))* 180. / M_PI) : 90;
-        angle = (angle < 0)?(180+angle):angle;
-        angle = angle * 10; //why do we need this: precision?????????????
+        // TODO: apply maths, to define begin of gradient, taking gradient begin and end, as well as object boundary
+        // into account
+        double angle = (gi.y2 - gi.y1);
+        angle = (angle != 0.) ? (atan((gi.x2 - gi.x1) / (gi.y2 - gi.y1)) * 180. / M_PI) : 90;
+        angle = (angle < 0) ? (180 + angle) : angle;
+        angle = angle * 10; // why do we need this: precision?????????????
         output += Glib::ustring::compose(" draw:start-intensity=\"%1\" draw:end-intensity=\"%2\" draw:angle=\"%3\"/>\n",
-            gi.stops[0].opacity * 100.0, gi.stops[1].opacity * 100.0, angle);// draw:border=\"0%%\"
-    }
-    else if (gi.style == "radial")
-    {
+                                         gi.stops[0].opacity * 100.0, gi.stops[1].opacity * 100.0,
+                                         angle); // draw:border=\"0%%\"
+    } else if (gi.style == "radial") {
         /*
         ===================================================================
         RADIAL gradient.  We need something that looks like this:
@@ -1533,61 +1369,53 @@ bool OdfOutput::processGradient(SPItem *item,
             draw:border="0%"/>
         ===================================================================
         */
-        if (gi.stops.size() < 2)
-        {
+        if (gi.stops.size() < 2) {
             g_warning("Need at least 2 stops for a radial gradient");
             return false;
         }
         output += Glib::ustring::compose("<draw:gradient draw:name=\"%1\" draw:display-name=\"%1\" ", gi.name);
-        snprintf(buf, 127, "draw:cx=\"%05.3f\" draw:cy=\"%05.3f\" ", gi.cx*100, gi.cy*100);
+        snprintf(buf, 127, "draw:cx=\"%05.3f\" draw:cy=\"%05.3f\" ", gi.cx * 100, gi.cy * 100);
         output += Glib::ustring("draw:style=\"radial\" ") + buf;
         snprintf(buf, 127, "draw:start-color=\"#%06lx\" draw:end-color=\"#%06lx\" ", gi.stops[0].rgb, gi.stops[1].rgb);
         output += buf;
-        snprintf(buf, 127, "draw:start-intensity=\"%f%%\" draw:end-intensity=\"%f%%\" ", gi.stops[0].opacity*100.0, gi.stops[1].opacity*100.0);
+        snprintf(buf, 127, "draw:start-intensity=\"%f%%\" draw:end-intensity=\"%f%%\" ", gi.stops[0].opacity * 100.0,
+                 gi.stops[1].opacity * 100.0);
         output += buf;
-        output += "/>\n";//draw:border=\"0%\"
-    }
-    else
-    {
+        output += "/>\n"; // draw:border=\"0%\"
+    } else {
         g_warning("unsupported gradient style '%s'", gi.style.c_str());
         return false;
     }
     return true;
 }
 
-
 /**
  * SECOND PASS.
  * This is the main SPObject tree output to ODF.
  */
-bool OdfOutput::writeTree(Writer &couts, Writer &souts,
-                          SPDocument *doc,
-                          Inkscape::XML::Node *node)
-{
-    //# Get the SPItem, if applicable
-    SPObject *reprobj = doc->getObjectByRepr(node);
-    if (!reprobj)
-    {
+bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Inkscape::XML::Node* node) {
+    // # Get the SPItem, if applicable
+    SPObject* reprobj = doc->getObjectByRepr(node);
+    if (!reprobj) {
         return true;
     }
-    if (!is<SPItem>(reprobj))
-    {
+    if (!is<SPItem>(reprobj)) {
         return true;
     }
     auto item = cast<SPItem>(reprobj);
 
     Glib::ustring nodeName = node->name();
-    Glib::ustring id       = getAttribute(node, "id");
-    Geom::Affine tf        = getODFTransform(item);//Get SVG-to-ODF transform
-    Geom::OptRect bbox = getODFBoundingBox(item);//Get ODF bounding box params for item
+    Glib::ustring id = getAttribute(node, "id");
+    Geom::Affine tf = getODFTransform(item);      // Get SVG-to-ODF transform
+    Geom::OptRect bbox = getODFBoundingBox(item); // Get ODF bounding box params for item
     if (!bbox) {
         return true;
     }
 
-    double bbox_x        = bbox->min()[Geom::X];
-    double bbox_y        = bbox->min()[Geom::Y];
-    double bbox_width    = (*bbox)[Geom::X].extent();
-    double bbox_height   = (*bbox)[Geom::Y].extent();
+    double bbox_x = bbox->min()[Geom::X];
+    double bbox_y = bbox->min()[Geom::Y];
+    double bbox_width = (*bbox)[Geom::X].extent();
+    double bbox_height = (*bbox)[Geom::Y].extent();
 
     double rotate;
     double xskew;
@@ -1596,52 +1424,37 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
     double yscale;
     analyzeTransform(tf, rotate, xskew, yskew, xscale, yscale);
 
-    //# Do our stuff
+    // # Do our stuff
 
-    if (nodeName == "svg" || nodeName == "svg:svg")
-    {
-        //# Iterate through the children
-        for (Inkscape::XML::Node *child = node->firstChild() ;
-               child ; child = child->next())
-        {
-            if (!writeTree(couts, souts, doc, child))
-            {
+    if (nodeName == "svg" || nodeName == "svg:svg") {
+        // # Iterate through the children
+        for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next()) {
+            if (!writeTree(couts, souts, doc, child)) {
                 return false;
             }
         }
         return true;
-    }
-    else if (nodeName == "g" || nodeName == "svg:g")
-    {
-        if (!id.empty())
-        {
+    } else if (nodeName == "g" || nodeName == "svg:g") {
+        if (!id.empty()) {
             couts.printf("<draw:g id=\"%s\">\n", id.c_str());
-        }
-        else
-        {
+        } else {
             couts.printf("<draw:g>\n");
         }
-        //# Iterate through the children
-        for (Inkscape::XML::Node *child = node->firstChild() ;
-               child ; child = child->next())
-        {
-            if (!writeTree(couts, souts, doc, child))
-            {
+        // # Iterate through the children
+        for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next()) {
+            if (!writeTree(couts, souts, doc, child)) {
                 return false;
             }
         }
-        if (!id.empty())
-        {
+        if (!id.empty()) {
             couts.printf("</draw:g> <!-- id=\"%s\" -->\n", id.c_str());
-        }
-        else
-        {
+        } else {
             couts.printf("</draw:g>\n");
         }
         return true;
     }
 
-    //# GRADIENT
+    // # GRADIENT
     Glib::ustring gradientNameFill;
     Glib::ustring gradientNameStroke;
     Glib::ustring outputFill;
@@ -1653,29 +1466,27 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
     souts.writeUString(outputFill);
     souts.writeUString(outputStroke);
 
-    //# STYLE
+    // # STYLE
     processStyle(item, id, gradientNameFill, gradientNameStroke, outputStyle);
     souts.writeUString(outputStyle);
 
-    //# ITEM DATA
-    if (nodeName == "image" || nodeName == "svg:image")
-    {
-        if (!is<SPImage>(item))
-        {
+    // # ITEM DATA
+    if (nodeName == "image" || nodeName == "svg:image") {
+        if (!is<SPImage>(item)) {
             g_warning("<image> is not an SPImage.");
             return false;
         }
 
         auto img = cast<SPImage>(item);
-        double ix      = img->x.value;
-        double iy      = img->y.value;
-        double iwidth  = img->width.value;
+        double ix = img->x.value;
+        double iy = img->y.value;
+        double iwidth = img->width.value;
         double iheight = img->height.value;
 
         Geom::Point ibbox_min = Geom::Point(ix, iy) * tf;
-        ix      = ibbox_min.x();
-        iy      = ibbox_min.y();
-        iwidth  = xscale * iwidth;
+        ix = ibbox_min.x();
+        iy = ibbox_min.y();
+        iwidth = xscale * iwidth;
         iheight = yscale * iheight;
 
         Geom::Affine itemTransform = getODFItemTransform(item);
@@ -1684,35 +1495,27 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
 
         Glib::ustring href = getAttribute(node, "xlink:href");
         std::map<Glib::ustring, Glib::ustring>::iterator iter = imageTable.find(href);
-        if (iter == imageTable.end())
-        {
+        if (iter == imageTable.end()) {
             g_warning("image '%s' not in table", href.c_str());
             return false;
         }
         Glib::ustring newName = iter->second;
 
         couts.printf("<draw:frame ");
-        if (!id.empty())
-        {
+        if (!id.empty()) {
             couts.printf("id=\"%s\" ", id.c_str());
         }
         couts.printf("draw:style-name=\"gr1\" draw:text-style-name=\"P1\" draw:layer=\"layout\" ");
-        //no x or y.  make them the translate transform, last one
-        couts.printf("svg:width=\"%.3fcm\" svg:height=\"%.3fcm\" ",
-                                  iwidth, iheight);
-        if (!itemTransformString.empty())
-        {
-            couts.printf("draw:transform=\"%s translate(%.3fcm, %.3fcm)\" ",
-                           itemTransformString.c_str(), ix, iy);
-        }
-        else
-        {
+        // no x or y.  make them the translate transform, last one
+        couts.printf("svg:width=\"%.3fcm\" svg:height=\"%.3fcm\" ", iwidth, iheight);
+        if (!itemTransformString.empty()) {
+            couts.printf("draw:transform=\"%s translate(%.3fcm, %.3fcm)\" ", itemTransformString.c_str(), ix, iy);
+        } else {
             couts.printf("draw:transform=\"translate(%.3fcm, %.3fcm)\" ", ix, iy);
         }
 
         couts.writeString(">\n");
-        couts.printf("    <draw:image xlink:href=\"%s\" xlink:type=\"simple\"\n",
-                              newName.c_str());
+        couts.printf("    <draw:image xlink:href=\"%s\" xlink:type=\"simple\"\n", newName.c_str());
         couts.writeString("        xlink:show=\"embed\" xlink:actuate=\"onLoad\">\n");
         couts.writeString("        <text:p/>\n");
         couts.writeString("    </draw:image>\n");
@@ -1720,8 +1523,8 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
         return true;
     }
 
-    auto process_curve = [&, this] (Geom::PathVector const &curve) {
-        //### Default <path> output
+    auto process_curve = [&, this](const Geom::PathVector& curve) {
+        // ### Default <path> output
         couts.writeString("<draw:path ");
         if (!id.empty()) {
             couts.printf("id=\"%s\" ", id.c_str());
@@ -1729,18 +1532,14 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
 
         std::map<Glib::ustring, Glib::ustring>::iterator siter;
         siter = styleLookupTable.find(id);
-        if (siter != styleLookupTable.end())
-        {
+        if (siter != styleLookupTable.end()) {
             Glib::ustring styleName = siter->second;
             couts.printf("draw:style-name=\"%s\" ", styleName.c_str());
         }
 
-        couts.printf("draw:layer=\"layout\" svg:x=\"%.3fcm\" svg:y=\"%.3fcm\" ",
-                       bbox_x, bbox_y);
-        couts.printf("svg:width=\"%.3fcm\" svg:height=\"%.3fcm\" ",
-                       bbox_width, bbox_height);
-        couts.printf("svg:viewBox=\"0.0 0.0 %.3f %.3f\"",
-                       bbox_width * 1000.0, bbox_height * 1000.0);
+        couts.printf("draw:layer=\"layout\" svg:x=\"%.3fcm\" svg:y=\"%.3fcm\" ", bbox_x, bbox_y);
+        couts.printf("svg:width=\"%.3fcm\" svg:height=\"%.3fcm\" ", bbox_width, bbox_height);
+        couts.printf("svg:viewBox=\"0.0 0.0 %.3f %.3f\"", bbox_width * 1000.0, bbox_height * 1000.0);
 
         couts.printf(" svg:d=\"");
         int nrPoints = writePath(couts, curve, tf, bbox_x, bbox_y);
@@ -1765,8 +1564,7 @@ bool OdfOutput::writeTree(Writer &couts, Writer &souts,
 /**
  * Write the header for the content.xml file
  */
-bool OdfOutput::writeStyleHeader(Writer &outs)
-{
+bool OdfOutput::writeStyleHeader(Writer& outs) {
     time_t tim;
     time(&tim);
 
@@ -1775,7 +1573,7 @@ bool OdfOutput::writeStyleHeader(Writer &outs)
     outs.writeString("<!--\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("  file:  styles.xml\n");
-    outs.printf     ("  Generated by Inkscape: %s", ctime(&tim)); //ctime has its own <cr>
+    outs.printf("  Generated by Inkscape: %s", ctime(&tim)); // ctime has its own <cr>
     outs.writeString("  http://www.inkscape.org\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("-->\n");
@@ -1824,12 +1622,10 @@ bool OdfOutput::writeStyleHeader(Writer &outs)
     return true;
 }
 
-
 /**
  * Write the footer for the style.xml file
  */
-bool OdfOutput::writeStyleFooter(Writer &outs)
-{
+bool OdfOutput::writeStyleFooter(Writer& outs) {
     outs.writeString("\n");
     outs.writeString("</office:styles>\n");
     outs.writeString("\n");
@@ -1838,10 +1634,11 @@ bool OdfOutput::writeStyleFooter(Writer &outs)
     outs.writeString("<style:style style:name=\"dp1\" style:family=\"drawing-page\"/>\n");
     outs.writeString("<style:style style:name=\"standard\" style:family=\"graphic\">\n");
 
-///TODO: add default document style here
+    /// TODO: add default document style here
 
     outs.writeString("</style:style>\n");
-    outs.writeString("<style:style style:name=\"gr1\" style:family=\"graphic\" style:parent-style-name=\"standard\">\n");
+    outs.writeString(
+        "<style:style style:name=\"gr1\" style:family=\"graphic\" style:parent-style-name=\"standard\">\n");
     outs.writeString("  <style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"\n");
     outs.writeString("       draw:textarea-horizontal-align=\"center\"\n");
     outs.writeString("       draw:textarea-vertical-align=\"middle\" draw:color-mode=\"standard\"\n");
@@ -1872,12 +1669,10 @@ bool OdfOutput::writeStyleFooter(Writer &outs)
     return true;
 }
 
-
 /**
  * Write the header for the content.xml file
  */
-bool OdfOutput::writeContentHeader(Writer &outs)
-{
+bool OdfOutput::writeContentHeader(Writer& outs) {
     time_t tim;
     time(&tim);
 
@@ -1886,7 +1681,7 @@ bool OdfOutput::writeContentHeader(Writer &outs)
     outs.writeString("<!--\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("  file:  content.xml\n");
-    outs.printf     ("  Generated by Inkscape: %s", ctime(&tim)); //ctime has its own <cr>
+    outs.printf("  Generated by Inkscape: %s", ctime(&tim)); // ctime has its own <cr>
     outs.writeString("  http://www.inkscape.org\n");
     outs.writeString("*************************************************************************\n");
     outs.writeString("-->\n");
@@ -1939,12 +1734,10 @@ bool OdfOutput::writeContentHeader(Writer &outs)
     return true;
 }
 
-
 /**
  * Write the footer for the content.xml file
  */
-bool OdfOutput::writeContentFooter(Writer &outs)
-{
+bool OdfOutput::writeContentFooter(Writer& outs) {
     outs.writeString("\n");
     outs.writeString("</draw:page>\n");
     outs.writeString("</office:drawing>\n");
@@ -1956,58 +1749,51 @@ bool OdfOutput::writeContentFooter(Writer &outs)
     return true;
 }
 
-
 /**
  * Write the content.xml file. Writes the namespace headers, then
  * calls writeTree().
  */
-bool OdfOutput::writeContent(ZipFile &zf, SPDocument *doc)
-{
-    //Content.xml stream
+bool OdfOutput::writeContent(ZipFile& zf, SPDocument* doc) {
+    // Content.xml stream
     BufferOutputStream cbouts;
     OutputStreamWriter couts(cbouts);
 
-    if (!writeContentHeader(couts))
-    {
+    if (!writeContentHeader(couts)) {
         return false;
     }
 
-    //Style.xml stream
+    // Style.xml stream
     BufferOutputStream sbouts;
     OutputStreamWriter souts(sbouts);
 
-    if (!writeStyleHeader(souts))
-    {
+    if (!writeStyleHeader(souts)) {
         return false;
     }
 
-    //# Descend into the tree, doing all of our conversions
-    //# to both files at the same time
-    char *oldlocale = g_strdup (setlocale (LC_NUMERIC, nullptr));
-    setlocale (LC_NUMERIC, "C");
-    if (!writeTree(couts, souts, doc, doc->getReprRoot()))
-    {
+    // # Descend into the tree, doing all of our conversions
+    // # to both files at the same time
+    char* oldlocale = g_strdup(setlocale(LC_NUMERIC, nullptr));
+    setlocale(LC_NUMERIC, "C");
+    if (!writeTree(couts, souts, doc, doc->getReprRoot())) {
         g_warning("Failed to convert SVG tree");
-        setlocale (LC_NUMERIC, oldlocale);
-        g_free (oldlocale);
+        setlocale(LC_NUMERIC, oldlocale);
+        g_free(oldlocale);
         return false;
     }
-    setlocale (LC_NUMERIC, oldlocale);
-    g_free (oldlocale);
+    setlocale(LC_NUMERIC, oldlocale);
+    g_free(oldlocale);
 
-    //# Finish content file
-    if (!writeContentFooter(couts))
-    {
+    // # Finish content file
+    if (!writeContentFooter(couts)) {
         return false;
     }
 
-    ZipEntry *ze = zf.newEntry("content.xml", "ODF master content file");
+    ZipEntry* ze = zf.newEntry("content.xml", "ODF master content file");
     ze->setUncompressedData(cbouts.getBuffer());
     ze->finish();
 
-    //# Finish style file
-    if (!writeStyleFooter(souts))
-    {
+    // # Finish style file
+    if (!writeStyleFooter(souts)) {
         return false;
     }
 
@@ -2018,12 +1804,10 @@ bool OdfOutput::writeContent(ZipFile &zf, SPDocument *doc)
     return true;
 }
 
-
 /**
  * Resets class to its pristine condition, ready to use again
  */
-void OdfOutput::reset()
-{
+void OdfOutput::reset() {
     metadata.clear();
     styleTable.clear();
     styleLookupTable.clear();
@@ -2032,12 +1816,10 @@ void OdfOutput::reset()
     imageTable.clear();
 }
 
-
 /**
  * Descends into the SVG tree, mapping things to ODF when appropriate
  */
-void OdfOutput::save(Inkscape::Extension::Output */*mod*/, SPDocument *doc, gchar const *filename)
-{
+void OdfOutput::save(Inkscape::Extension::Output* /*mod*/, SPDocument* doc, const gchar* filename) {
     reset();
 
     docBaseUri = Inkscape::URI::from_dirname(doc->getDocumentBase()).str();
@@ -2045,38 +1827,32 @@ void OdfOutput::save(Inkscape::Extension::Output */*mod*/, SPDocument *doc, gcha
     ZipFile zf;
     preprocess(zf, doc, doc->getReprRoot());
 
-    if (!writeManifest(zf))
-        {
+    if (!writeManifest(zf)) {
         g_warning("Failed to write manifest");
         return;
-        }
+    }
 
-    if (!writeContent(zf, doc))
-        {
+    if (!writeContent(zf, doc)) {
         g_warning("Failed to write content");
         return;
-        }
+    }
 
-    if (!writeMeta(zf))
-        {
+    if (!writeMeta(zf)) {
         g_warning("Failed to write metafile");
         return;
-        }
+    }
 
-    if (!zf.writeFile(filename))
-        {
+    if (!zf.writeFile(filename)) {
         return;
-        }
+    }
 }
-
 
 /**
  * This is the definition of OpenDocument Drawing output.  This function just
  * calls the extension system with the memory allocated XML that
  * describes the data.
-*/
-void OdfOutput::init()
-{
+ */
+void OdfOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -2096,8 +1872,7 @@ void OdfOutput::init()
 /**
  * Make sure that we are in the database
  */
-bool OdfOutput::check (Inkscape::Extension::Extension */*module*/)
-{
+bool OdfOutput::check(Inkscape::Extension::Extension* /*module*/) {
     /* We don't need a Key
     if (NULL == Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_POV))
         return false;
@@ -2106,9 +1881,8 @@ bool OdfOutput::check (Inkscape::Extension::Extension */*module*/)
     return true;
 }
 
-}  //namespace Inkscape::Extension::Internal
+} // namespace Inkscape::Extension::Internal
 
-
-//########################################################################
-//# E N D    O F    F I L E
-//########################################################################
+// ########################################################################
+// # E N D    O F    F I L E
+// ########################################################################

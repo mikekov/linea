@@ -11,8 +11,8 @@
 #include "gradient-chemistry.h"
 #include "object/sp-gradient.h"
 #include "object/sp-image.h"
-#include "object/sp-linear-gradient.h"
 #include "object/sp-line.h"
+#include "object/sp-linear-gradient.h"
 #include "object/sp-marker.h"
 #include "object/sp-mask.h"
 #include "object/sp-mesh-gradient.h"
@@ -83,9 +83,10 @@ Color flat_resolved(const Linea::FlatColor& paint) {
 // seen. Flat colors are deduplicated by value, paintservers by object.
 class DistinctColorChecker {
 public:
-    explicit DistinctColorChecker(unsigned limit) : _limit(limit) {}
+    explicit DistinctColorChecker(unsigned limit)
+        : _limit(limit) {}
 
-    bool operator()(const SPIPaint& paint) {
+    bool operator () (const SPIPaint& paint) {
         if (paint.isColor()) {
             _colors.insert(paint.getColor().toRGBA());
         } else if (paint.isPaintserver()) {

@@ -45,30 +45,28 @@ constexpr bool platform_windows = false;
  * either UTF8 or platform-native encoding (see Glib::filename_to_utf8).
  * The return value has the same encoding as the input.
  */
-std::string optimizePath(std::string const &path, std::string const &base, unsigned int parents)
-{
+std::string optimizePath(const std::string& path, const std::string& base, unsigned int parents) {
     std::string result = path;
 
     if (!path.empty() && Glib::path_is_absolute(path)) {
-
         // Whack the parts into pieces
         std::vector<std::string> parts = Inkscape::IO::split_path(path).allocate_strings();
         std::vector<std::string> baseParts = Inkscape::IO::split_path(base).allocate_strings();
 
-        if ( !parts.empty() && !baseParts.empty() && (parts[0] == baseParts[0]) ) {
+        if (!parts.empty() && !baseParts.empty() && (parts[0] == baseParts[0])) {
             // Both paths have the same root. We can proceed.
-            while ( !parts.empty() && !baseParts.empty() && (parts[0] == baseParts[0]) ) {
-                parts.erase( parts.begin() );
-                baseParts.erase( baseParts.begin() );
+            while (!parts.empty() && !baseParts.empty() && (parts[0] == baseParts[0])) {
+                parts.erase(parts.begin());
+                baseParts.erase(baseParts.begin());
             }
 
             if (!parts.empty() && baseParts.size() <= parents) {
                 result.clear();
 
-                for ( size_t i = 0; i < baseParts.size(); ++i ) {
+                for (size_t i = 0; i < baseParts.size(); ++i) {
                     parts.insert(parts.begin(), "..");
                 }
-                result = Glib::build_filename( parts );
+                result = Glib::build_filename(parts);
             }
         }
     }
@@ -76,16 +74,14 @@ std::string optimizePath(std::string const &path, std::string const &base, unsig
     return result;
 }
 
-
-bool fixBrokenLinks(SPDocument *doc);
-
+bool fixBrokenLinks(SPDocument* doc);
 
 /**
  * Walk all links in a document and create a listing of unique broken links.
  *
  * @return a list of all broken links.
  */
-static std::vector<Glib::ustring> findBrokenLinks(SPDocument *doc);
+static std::vector<Glib::ustring> findBrokenLinks(SPDocument* doc);
 
 /**
  * Resolve broken links as a whole and return a map for those that can be found.
@@ -95,15 +91,15 @@ static std::vector<Glib::ustring> findBrokenLinks(SPDocument *doc);
  *
  * @return a map of found links.
  */
-static std::map<Glib::ustring, Glib::ustring> locateLinks(Glib::ustring const & docbase, std::vector<Glib::ustring> const & brokenLinks);
-
+static std::map<Glib::ustring, Glib::ustring> locateLinks(const Glib::ustring& docbase,
+                                                          const std::vector<Glib::ustring>& brokenLinks);
 
 /**
  * Try to parse href into a local filename using standard methods.
  *
  * @return true if successful.
  */
-static bool extractFilepath(Glib::ustring const &href, std::string &filename);
+static bool extractFilepath(const Glib::ustring& href, std::string& filename);
 
 /**
  * Try to parse href into a local filename using some non-standard methods.
@@ -111,29 +107,26 @@ static bool extractFilepath(Glib::ustring const &href, std::string &filename);
  *
  * @return true if successful.
  */
-static bool reconstructFilepath(Glib::ustring const &href, std::string &filename);
+static bool reconstructFilepath(const Glib::ustring& href, std::string& filename);
 
-static bool searchUpwards( std::string const &base, std::string const &subpath, std::string &dest );
+static bool searchUpwards(const std::string& base, const std::string& subpath, std::string& dest);
 
-
-
-static bool extractFilepath(Glib::ustring const &href, std::string &filename)
-{
+static bool extractFilepath(const Glib::ustring& href, std::string& filename) {
     bool isFile = false;
 
     filename.clear();
 
     auto scheme = Glib::uri_parse_scheme(href.raw());
-    if ( !scheme.empty() ) {
+    if (!scheme.empty()) {
         // TODO debug g_message("Scheme is now [%s]", scheme.c_str());
-        if ( scheme == "file" ) {
+        if (scheme == "file") {
             // TODO debug g_message("--- is a file URI                 [%s]", href.c_str());
 
             // throws Glib::ConvertError:
             try {
                 filename = Glib::filename_from_uri(href);
                 isFile = true;
-            } catch(Glib::ConvertError e) {
+            } catch (Glib::ConvertError e) {
                 g_warning("%s", e.what());
             }
         }
@@ -147,15 +140,14 @@ static bool extractFilepath(Glib::ustring const &href, std::string &filename)
     return isFile;
 }
 
-static bool reconstructFilepath(Glib::ustring const &href, std::string &filename)
-{
+static bool reconstructFilepath(const Glib::ustring& href, std::string& filename) {
     bool isFile = false;
 
     filename.clear();
 
     auto scheme = Glib::uri_parse_scheme(href.raw());
-    if ( !scheme.empty() ) {
-        if ( scheme == "file" ) {
+    if (!scheme.empty()) {
+        if (scheme == "file") {
             // try to build a relative filename for URIs like "file:image.png"
             // they're not standard conformant but not uncommon
             Glib::ustring href_new = Glib::ustring(href, 5);
@@ -166,19 +158,17 @@ static bool reconstructFilepath(Glib::ustring const &href, std::string &filename
     return isFile;
 }
 
-
-static std::vector<Glib::ustring> findBrokenLinks( SPDocument *doc )
-{
+static std::vector<Glib::ustring> findBrokenLinks(SPDocument* doc) {
     std::vector<Glib::ustring> result;
     std::set<Glib::ustring> uniques;
 
-    if ( doc ) {
-        std::vector<SPObject *> images = doc->getResourceList("image");
+    if (doc) {
+        std::vector<SPObject*> images = doc->getResourceList("image");
         for (auto image : images) {
-            Inkscape::XML::Node *ir = image->getRepr();
+            Inkscape::XML::Node* ir = image->getRepr();
 
-            gchar const *href = Inkscape::getHrefAttribute(*ir).second;
-            if ( href &&  ( uniques.find(href) == uniques.end() ) ) {
+            const gchar* href = Inkscape::getHrefAttribute(*ir).second;
+            if (href && (uniques.find(href) == uniques.end())) {
                 std::string filename;
                 if (extractFilepath(href, filename)) {
                     if (Glib::path_is_absolute(filename)) {
@@ -188,7 +178,7 @@ static std::vector<Glib::ustring> findBrokenLinks( SPDocument *doc )
                         }
                     } else {
                         std::string combined = Glib::build_filename(doc->getDocumentBase(), filename);
-                        if ( !Glib::file_test(combined, Glib::FileTest::EXISTS) ) {
+                        if (!Glib::file_test(combined, Glib::FileTest::EXISTS)) {
                             result.emplace_back(href);
                             uniques.insert(href);
                         }
@@ -204,11 +194,9 @@ static std::vector<Glib::ustring> findBrokenLinks( SPDocument *doc )
     return result;
 }
 
-
-static std::map<Glib::ustring, Glib::ustring> locateLinks(Glib::ustring const & docbase, std::vector<Glib::ustring> const & brokenLinks)
-{
+static std::map<Glib::ustring, Glib::ustring> locateLinks(const Glib::ustring& docbase,
+                                                          const std::vector<Glib::ustring>& brokenLinks) {
     std::map<Glib::ustring, Glib::ustring> result;
-
 
     // Note: we use a vector because we want them to stay in order:
     std::vector<std::string> priorLocations;
@@ -235,12 +223,12 @@ static std::map<Glib::ustring, Glib::ustring> locateLinks(Glib::ustring const & 
     */
 
     // At the moment we expect this list to contain file:// references, or simple relative or absolute paths.
-    for (const auto & brokenLink : brokenLinks) {
+    for (const auto& brokenLink : brokenLinks) {
         // TODO debug g_message("========{%s}", it->c_str());
 
         std::string filename;
         if (extractFilepath(brokenLink, filename) || reconstructFilepath(brokenLink, filename)) {
-            auto const docbase_native = Glib::filename_from_utf8(docbase);
+            const auto docbase_native = Glib::filename_from_utf8(docbase);
 
             // We were able to get some path. Check it
             std::string origPath = filename;
@@ -257,15 +245,16 @@ static std::map<Glib::ustring, Glib::ustring> locateLinks(Glib::ustring const & 
             }
 
             // Check if the MRU bases point us to it.
-            if ( !exists ) {
-                if ( !Glib::path_is_absolute(origPath) ) {
-                    for ( std::vector<std::string>::iterator it = priorLocations.begin(); !exists && (it != priorLocations.end()); ++it ) {
+            if (!exists) {
+                if (!Glib::path_is_absolute(origPath)) {
+                    for (std::vector<std::string>::iterator it = priorLocations.begin();
+                         !exists && (it != priorLocations.end()); ++it) {
                         exists = searchUpwards(*it, origPath, filename);
                     }
                 }
             }
 
-            if ( exists ) {
+            if (exists) {
                 if (Glib::path_is_absolute(filename)) {
                     filename = optimizePath(filename, docbase_native);
                 }
@@ -281,17 +270,16 @@ static std::map<Glib::ustring, Glib::ustring> locateLinks(Glib::ustring const & 
     return result;
 }
 
-bool fixBrokenLinks(SPDocument *doc)
-{
+bool fixBrokenLinks(SPDocument* doc) {
     bool changed = false;
-    if ( doc ) {
+    if (doc) {
         // TODO debug g_message("FIXUP FIXUP FIXUP FIXUP FIXUP FIXUP FIXUP FIXUP FIXUP FIXUP");
         // TODO debug g_message("      base is [%s]", doc->getDocumentBase());
 
         std::vector<Glib::ustring> brokenHrefs = findBrokenLinks(doc);
-        if ( !brokenHrefs.empty() ) {
+        if (!brokenHrefs.empty()) {
             // TODO debug g_message("    FOUND SOME LINKS %d", static_cast<int>(brokenHrefs.size()));
-            for ( std::vector<Glib::ustring>::iterator it = brokenHrefs.begin(); it != brokenHrefs.end(); ++it ) {
+            for (std::vector<Glib::ustring>::iterator it = brokenHrefs.begin(); it != brokenHrefs.end(); ++it) {
                 // TODO debug g_message("        [%s]", it->c_str());
             }
         }
@@ -302,30 +290,29 @@ bool fixBrokenLinks(SPDocument *doc)
         }
 
         std::map<Glib::ustring, Glib::ustring> mapping = locateLinks(base, brokenHrefs);
-        for ( std::map<Glib::ustring, Glib::ustring>::iterator it = mapping.begin(); it != mapping.end(); ++it )
-        {
+        for (std::map<Glib::ustring, Glib::ustring>::iterator it = mapping.begin(); it != mapping.end(); ++it) {
             // TODO debug g_message("     [%s] ==> {%s}", it->first.c_str(), it->second.c_str());
         }
 
         DocumentUndo::ScopedInsensitive _no_undo(doc);
 
-        std::vector<SPObject *> images = doc->getResourceList("image");
+        std::vector<SPObject*> images = doc->getResourceList("image");
         for (auto image : images) {
-            Inkscape::XML::Node *ir = image->getRepr();
+            Inkscape::XML::Node* ir = image->getRepr();
 
             auto [href_key, href] = Inkscape::getHrefAttribute(*ir);
-            if ( href ) {
+            if (href) {
                 // TODO debug g_message("                  consider [%s]", href);
 
-                if ( mapping.find(href) != mapping.end() ) {
+                if (mapping.find(href) != mapping.end()) {
                     // TODO debug g_message("                     Found a replacement");
 
                     ir->setAttributeOrRemoveIfEmpty(href_key, mapping[href]);
-                    if ( ir->attribute( "sodipodi:absref" ) ) {
+                    if (ir->attribute("sodipodi:absref")) {
                         ir->removeAttribute("sodipodi:absref"); // Remove this attribute
                     }
 
-                    SPObject *updated = doc->getObjectByRepr(ir);
+                    SPObject* updated = doc->getObjectByRepr(ir);
                     if (updated) {
                         // force immediate update of dependent attributes
                         updated->updateRepr();
@@ -335,37 +322,36 @@ bool fixBrokenLinks(SPDocument *doc)
                 }
             }
         }
-        if ( changed ) {
-            DocumentUndo::done( doc, RC_("Undo", "Fixup broken links"), INKSCAPE_ICON("dialog-xml-editor"));
+        if (changed) {
+            DocumentUndo::done(doc, RC_("Undo", "Fixup broken links"), INKSCAPE_ICON("dialog-xml-editor"));
         }
     }
 
     return changed;
 }
 
-static bool searchUpwards( std::string const &base, std::string const &subpath, std::string &dest )
-{
+static bool searchUpwards(const std::string& base, const std::string& subpath, std::string& dest) {
     bool exists = false;
     // TODO debug g_message("............");
 
     std::vector<std::string> parts = Inkscape::IO::split_path(subpath).allocate_strings();
     std::vector<std::string> baseParts = Inkscape::IO::split_path(base).allocate_strings();
 
-    while ( !exists && !baseParts.empty() ) {
+    while (!exists && !baseParts.empty()) {
         std::vector<std::string> current;
         current.insert(current.begin(), parts.begin(), parts.end());
         // TODO debug g_message("         ---{%s}", Glib::build_filename( baseParts ).c_str());
-        while ( !exists && !current.empty() ) {
+        while (!exists && !current.empty()) {
             auto combined = platform_windows ? std::vector<std::string>{} : std::vector<std::string>{"/"};
-            combined.insert( combined.end(), baseParts.begin(), baseParts.end() );
-            combined.insert( combined.end(), current.begin(), current.end() );
-            std::string filepath = Glib::build_filename( combined );
+            combined.insert(combined.end(), baseParts.begin(), baseParts.end());
+            combined.insert(combined.end(), current.begin(), current.end());
+            std::string filepath = Glib::build_filename(combined);
             exists = Glib::file_test(filepath, Glib::FileTest::EXISTS);
             // TODO debug g_message("            ...[%s] %s", filepath.c_str(), (exists ? "XXX" : ""));
-            if ( exists ) {
+            if (exists) {
                 dest = filepath;
             }
-            current.erase( current.begin() );
+            current.erase(current.begin());
         }
         baseParts.pop_back();
     }

@@ -20,18 +20,17 @@
 
 namespace Inkscape::Colors::Space {
 
-class OkHsl : public RGBBase<OkHsl>
-{
+class OkHsl : public RGBBase<OkHsl> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
 
-    OkHsl(): RGBBase(Type::OKHSL, "OkHsl", "OkHsl", "color-selector-okhsl", true) {}
+    OkHsl()
+        : RGBBase(Type::OKHSL, "OkHsl", "OkHsl", "color-selector-okhsl", true) {}
     ~OkHsl() override = default;
 
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         double h, s, l;
         if constexpr (PremultipliedAlpha) {
             h = i[0] / i[3];
@@ -45,8 +44,8 @@ public:
         }
 
         // Get max chroma for this hue and lightness and compute the absolute chroma.
-        double const chromax = OkLch::max_chroma(l, h * 360.0);
-        double const absolute_chroma = s * chromax;
+        const double chromax = OkLch::max_chroma(l, h * 360.0);
+        const double absolute_chroma = s * chromax;
 
         // Convert hue and chroma to the Cartesian a, b coordinates.
         double a, b;
@@ -59,14 +58,13 @@ public:
         LinearRGB::toRGB(o, o);
     }
 
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         LinearRGB::fromRGB(i, o);
         OkLab::fromLinearRGB(o, o);
 
         // Compute the chroma.
-        double const absolute_chroma = std::hypot(o[1], o[2]);
+        const double absolute_chroma = std::hypot(o[1], o[2]);
         if (absolute_chroma < ok_color::ACHROMATIC_CHROMA) {
             // It would be numerically unstable to calculate the hue for this
             // color, so we set the hue and saturation to zero (grayscale color).
@@ -75,13 +73,13 @@ public:
             o[0] = 0.0;
         } else {
             // Compute the hue (in the unit interval).
-            Geom::Angle const hue_angle = std::atan2(o[2], o[1]);
+            const Geom::Angle hue_angle = std::atan2(o[2], o[1]);
             o[2] = std::clamp((double)o[0], 0.0, 1.0);
             o[0] = hue_angle.radians0() / (2.0 * M_PI);
 
             // Compute the linear saturation.
-            double const hue_degrees = Geom::deg_from_rad(hue_angle.radians0());
-            double const chromax = OkLch::max_chroma(o[2], hue_degrees);
+            const double hue_degrees = Geom::deg_from_rad(hue_angle.radians0());
+            const double chromax = OkLch::max_chroma(o[2], hue_degrees);
             o[1] = (chromax == 0.0) ? 0.0 : std::clamp(absolute_chroma / chromax, 0.0, 1.0);
         }
 
@@ -93,7 +91,7 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override { return ""; }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

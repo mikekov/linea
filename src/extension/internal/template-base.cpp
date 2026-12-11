@@ -11,21 +11,21 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "template-base.h"
+
 #include "clear-n_.h"
 #include "document.h"
 #include "extension/prefdialog/parameter.h"
 #include "extension/template.h"
-#include "page-manager.h"
-#include "template-base.h"
 #include "object/sp-page.h"
+#include "page-manager.h"
 
 namespace Inkscape::Extension::Internal {
 
 /**
  * Return the width and height of the new page, the default is a fixed orientation.
  */
-Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template *tmod) const
-{
+Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template* tmod) const {
     try {
         return Geom::Point(tmod->get_param_float("width"), tmod->get_param_float("height"));
     } catch (InxParameter::param_not_float_param) {
@@ -37,8 +37,7 @@ Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template *tmod)
 /**
  * Return the template size in the required unit.
  */
-Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template *tmod, const Util::Unit *unit) const
-{
+Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template* tmod, const Util::Unit* unit) const {
     auto size = get_template_size(tmod);
     auto t_unit = this->get_template_unit(tmod);
     auto width = Util::Quantity((double)size.x(), t_unit).value(unit);
@@ -49,9 +48,8 @@ Geom::Point TemplateBase::get_template_size(Inkscape::Extension::Template *tmod,
 /**
  * Return the unit the size is given in.
  */
-const Util::Unit *TemplateBase::get_template_unit(Inkscape::Extension::Template *tmod) const
-{
-    auto const &unit_table = Util::UnitTable::get();
+const Util::Unit* TemplateBase::get_template_unit(Inkscape::Extension::Template* tmod) const {
+    const auto& unit_table = Util::UnitTable::get();
     try {
         return unit_table.getUnit(tmod->get_param_optiongroup("unit", "cm"));
     } catch (InxParameter::param_not_optiongroup_param) {
@@ -59,8 +57,7 @@ const Util::Unit *TemplateBase::get_template_unit(Inkscape::Extension::Template 
     }
 }
 
-std::unique_ptr<SPDocument> TemplateBase::new_from_template(Inkscape::Extension::Template *tmod)
-{
+std::unique_ptr<SPDocument> TemplateBase::new_from_template(Inkscape::Extension::Template* tmod) {
     auto unit = this->get_template_unit(tmod);
     auto size = this->get_template_size(tmod);
     auto width = Util::Quantity((double)size.x(), unit);
@@ -77,15 +74,13 @@ std::unique_ptr<SPDocument> TemplateBase::new_from_template(Inkscape::Extension:
     return doc;
 }
 
-void TemplateBase::resize_to_template(Inkscape::Extension::Template *tmod, SPDocument *doc, SPPage *page)
-{
+void TemplateBase::resize_to_template(Inkscape::Extension::Template* tmod, SPDocument* doc, SPPage* page) {
     static auto px = Util::UnitTable::get().getUnit("px");
     auto size = this->get_template_size(tmod, px);
     doc->getPageManager().resizePage(page, size.x(), size.y());
 }
 
-bool TemplateBase::match_template_size(Inkscape::Extension::Template *tmod, double width, double height)
-{
+bool TemplateBase::match_template_size(Inkscape::Extension::Template* tmod, double width, double height) {
     static auto px = Util::UnitTable::get().getUnit("px");
     auto temp_size = get_template_size(tmod, px);
     auto page_size = Geom::Point(width, height);

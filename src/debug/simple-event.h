@@ -25,44 +25,38 @@ namespace Inkscape {
 
 namespace Debug {
 
-template <Event::Category C=Event::OTHER>
+template <Event::Category C = Event::OTHER>
 class SimpleEvent : public Event {
 public:
-    explicit SimpleEvent(char const *name) : _name(name) {}
+    explicit SimpleEvent(const char* name)
+        : _name(name) {}
 
     // default copy
     // default assign
 
     static Category category() { return C; }
 
-    char const *name() const override { return _name; }
+    const char* name() const override { return _name; }
     unsigned propertyCount() const override { return _properties.size(); }
-    PropertyPair property(unsigned property) const override {
-        return _properties[property];
-    }
+    PropertyPair property(unsigned property) const override { return _properties[property]; }
 
     void generateChildEvents() const override {}
 
 protected:
-    void _addProperty(char const *name, std::shared_ptr<std::string>&& value) {
+    void _addProperty(const char* name, std::shared_ptr<std::string>&& value) {
         _properties.emplace_back(name, std::move(value));
     }
-    void _addProperty(char const *name, char const *value) {
-        _addProperty(name, std::make_shared<std::string>(value));
-    }
-    void _addProperty(char const *name, long value) {
-        _addFormattedProperty(name, "%ld", value);
-    }
+    void _addProperty(const char* name, const char* value) { _addProperty(name, std::make_shared<std::string>(value)); }
+    void _addProperty(const char* name, long value) { _addFormattedProperty(name, "%ld", value); }
 
 private:
-    char const *_name;
+    const char* _name;
     std::vector<PropertyPair> _properties;
 
-    void _addFormattedProperty(char const *name, char const *format, ...)
-    {
+    void _addFormattedProperty(const char* name, const char* format, ...) {
         va_list args;
         va_start(args, format);
-        gchar *value=g_strdup_vprintf(format, args);
+        gchar* value = g_strdup_vprintf(format, args);
         g_assert(value != nullptr);
         va_end(args);
         _addProperty(name, value);
@@ -70,8 +64,8 @@ private:
     }
 };
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape
 
 #endif

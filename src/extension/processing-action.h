@@ -11,7 +11,7 @@
 #ifndef INKSCAPE_EXTENSION_PROCESSING_ACTION_H__
 #define INKSCAPE_EXTENSION_PROCESSING_ACTION_H__
 
-#include <string>  // for string
+#include <string> // for string
 
 class SPDocument;
 
@@ -23,19 +23,20 @@ namespace Inkscape::Extension {
 
 class ProcessingAction {
 public:
-    ProcessingAction (Inkscape::XML::Node *in_repr);
-    ~ProcessingAction () = default;
+    ProcessingAction(Inkscape::XML::Node* in_repr);
+    ~ProcessingAction() = default;
     bool is_enabled();
-    void run(SPDocument *doc);
+    void run(SPDocument* doc);
 
-    std::string const &get_action_name() const { return _action_name; }
+    const std::string& get_action_name() const { return _action_name; }
+
 private:
-    Inkscape::XML::Node * _repr;
+    Inkscape::XML::Node* _repr;
     std::string _action_name;
     std::string _pref;
     bool _pref_default = true;
 };
 
-}  // namespace Inkscape::Extension
+} // namespace Inkscape::Extension
 
 #endif /* INKSCAPE_EXTENSION_PROCESSING_ACTION_H__ */

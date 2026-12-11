@@ -14,32 +14,33 @@
 #ifndef EXTENSION_INTERNAL_TEMPLATE_FROM_FILE_H
 #define EXTENSION_INTERNAL_TEMPLATE_FROM_FILE_H
 
-#include <string>                                     // for string
-#include "extension/implementation/implementation.h"  // for Implementation
-#include "extension/template.h"                       // for Template (ptr o...
+#include <string> // for string
+
+#include "extension/implementation/implementation.h" // for Implementation
+#include "extension/template.h"                      // for Template (ptr o...
 
 class SPDocument;
-namespace Inkscape::XML { class Node; }
+namespace Inkscape::XML {
+class Node;
+}
 
 namespace Inkscape::Extension::Internal {
 
-class TemplatePresetFile : public TemplatePreset
-{
+class TemplatePresetFile : public TemplatePreset {
 public:
-    TemplatePresetFile(Template *mod, std::string const &filename);
+    TemplatePresetFile(Template* mod, const std::string& filename);
 
 private:
-    void _load_data(const Inkscape::XML::Node *root);
+    void _load_data(const Inkscape::XML::Node* root);
 };
 
-class TemplateFromFile : public Inkscape::Extension::Implementation::Implementation
-{
+class TemplateFromFile : public Inkscape::Extension::Implementation::Implementation {
 public:
     static void init();
-    bool check(Inkscape::Extension::Extension *module) override { return true; };
-    std::unique_ptr<SPDocument> new_from_template(Inkscape::Extension::Template *tmod) override;
+    bool check(Inkscape::Extension::Extension* module) override { return true; };
+    std::unique_ptr<SPDocument> new_from_template(Inkscape::Extension::Template* tmod) override;
 
-    void get_template_presets(const Template *tmod, TemplatePresets &presets) const override;
+    void get_template_presets(const Template* tmod, TemplatePresets& presets) const override;
 };
 
 } // namespace Inkscape::Extension::Internal

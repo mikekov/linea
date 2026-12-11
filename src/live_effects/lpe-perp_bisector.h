@@ -24,31 +24,31 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 namespace PB {
-  // we need a separate namespace to avoid clashes with LPETangentToCurve
-  class KnotHolderEntityEnd;
-  class KnotHolderEntityLeftEnd;
-  class KnotHolderEntityRightEnd;
-  void bisector_end_set(SPItem *item, Geom::Point const &p, guint state, bool left = true);
-}
+// we need a separate namespace to avoid clashes with LPETangentToCurve
+class KnotHolderEntityEnd;
+class KnotHolderEntityLeftEnd;
+class KnotHolderEntityRightEnd;
+void bisector_end_set(SPItem* item, const Geom::Point& p, guint state, bool left = true);
+} // namespace PB
 
 class LPEPerpBisector : public Effect {
 public:
-    LPEPerpBisector(LivePathEffectObject *lpeobject);
+    LPEPerpBisector(LivePathEffectObject* lpeobject);
     ~LPEPerpBisector() override;
 
-    virtual EffectType effectType () { return PERP_BISECTOR; }
+    virtual EffectType effectType() { return PERP_BISECTOR; }
 
-    void doOnApply (SPLPEItem const* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> >
-      doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
     /* the knotholder entity functions must be declared friends */
     friend class PB::KnotHolderEntityEnd;
     friend class PB::KnotHolderEntityLeftEnd;
     friend class PB::KnotHolderEntityRightEnd;
-    friend void PB::bisector_end_set(SPItem *item, Geom::Point const &p, guint state, bool left);
-    void addKnotHolderEntities(KnotHolder *knotholder, SPDesktop *desktop, SPItem *item);
+    friend void PB::bisector_end_set(SPItem* item, const Geom::Point& p, guint state, bool left);
+    void addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop, SPItem* item);
 
 private:
     ScalarParam length_left;
@@ -62,10 +62,10 @@ private:
     Geom::Point perp_dir;
 
     LPEPerpBisector(const LPEPerpBisector&) = delete;
-    LPEPerpBisector& operator=(const LPEPerpBisector&) = delete;
+    LPEPerpBisector& operator = (const LPEPerpBisector&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -7,35 +7,32 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "reduceNoise.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "reduceNoise.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-ReduceNoise::applyEffect(Magick::Image* image) {
-	if (_order > -1)
-		image->reduceNoise(_order);
-	else
-		image->reduceNoise();
+
+void ReduceNoise::applyEffect(Magick::Image* image) {
+    if (_order > -1)
+        image->reduceNoise(_order);
+    else
+        image->reduceNoise();
 }
 
-void
-ReduceNoise::refreshParameters(Inkscape::Extension::Effect* module) {
-	_order = module->get_param_int("order");
+void ReduceNoise::refreshParameters(Inkscape::Extension::Effect* module) {
+    _order = module->get_param_int("order");
 }
 
 #include "../clear-n_.h"
 
-void
-ReduceNoise::init()
-{
+void ReduceNoise::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

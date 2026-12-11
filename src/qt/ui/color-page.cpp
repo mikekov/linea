@@ -10,8 +10,8 @@
 #include <QVBoxLayout>
 
 #include "color-palette-panel.h"
-#include "color-slider.h"
 #include "color-plate.h"
+#include "color-slider.h"
 #include "colors/manager.h"
 #include "number-edit.h"
 #include "util/signal-blocker.h"
@@ -21,8 +21,8 @@ using namespace Inkscape::Colors;
 namespace Linea::UI {
 
 ColorPage::ColorPage(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space,
-                     std::shared_ptr<ColorHolder> selected_color, QWidget* parent,
-                     ChannelLayout channels, bool all_sliders)
+                     std::shared_ptr<ColorHolder> selected_color, QWidget* parent, ChannelLayout channels,
+                     bool all_sliders)
     : QWidget(parent)
     , _space(std::move(space))
     , _selected_color(selected_color)
@@ -62,7 +62,7 @@ ColorPage::ColorPage(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space,
     // Control signals when widget isn't visible
     // (handled in showEvent/hideEvent instead)
 
-    auto const configure_edit = [](NumberEdit* edit, const Space::Component& component) {
+    const auto configure_edit = [](NumberEdit* edit, const Space::Component& component) {
         edit->setMinimum(0.0);
         edit->setMaximum(component.scale);
         edit->setSingleStep(1.0);
@@ -212,8 +212,7 @@ ColorPlate* ColorPage::createColorPlate(Inkscape::Colors::Space::Type type, Colo
     auto plate = ColorPlate::create(type, plateType, gamut, this);
     if (!plate) return nullptr;
     // wheel and ring plates already edit hue — drop the redundant slider
-    if (_hue_slider &&
-        (plateType == ColorPlateType::Wheel || plateType == ColorPlateType::Ring)) {
+    if (_hue_slider && (plateType == ColorPlateType::Wheel || plateType == ColorPlateType::Ring)) {
         _grid->removeWidget(_hue_slider);
         delete _hue_slider;
         _hue_slider = nullptr;
@@ -221,10 +220,9 @@ ColorPlate* ColorPage::createColorPlate(Inkscape::Colors::Space::Type type, Colo
     // they instead hold one channel constant — the lightness in OKHSL. When
     // the page's space is the plate's, give the page a slider for that
     // channel so it drives which lightness the plate displays
-    if ((plateType == ColorPlateType::Wheel || plateType == ColorPlateType::Ring) &&
-        _sliders && plate->plateSpace() == type) {
-        auto slider = new ColorSlider(
-            _space_color, _space_color->getComponents()[plate->fixedChannel()], this);
+    if ((plateType == ColorPlateType::Wheel || plateType == ColorPlateType::Ring) && _sliders &&
+        plate->plateSpace() == type) {
+        auto slider = new ColorSlider(_space_color, _space_color->getComponents()[plate->fixedChannel()], this);
         slider->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         _sliders->insertWidget(0, slider);
     }
@@ -305,18 +303,16 @@ void ColorPage::hideEvent(QHideEvent* event) {
     QWidget::hideEvent(event);
 }
 
-ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color,
-                                   ColorSlider& slider, NumberEdit& edit)
+ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color, ColorSlider& slider, NumberEdit& edit)
     : ColorPageChannel(std::move(color), slider.getComponent(), &slider, edit) {}
 
 ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color,
-                                   const Inkscape::Colors::Space::Component& component,
-                                   NumberEdit& edit)
+                                   const Inkscape::Colors::Space::Component& component, NumberEdit& edit)
     : ColorPageChannel(std::move(color), component, nullptr, edit) {}
 
 ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color,
-                                   const Inkscape::Colors::Space::Component& component,
-                                   ColorSlider* slider, NumberEdit& edit)
+                                   const Inkscape::Colors::Space::Component& component, ColorSlider* slider,
+                                   NumberEdit& edit)
     : _slider(slider)
     , _edit(edit)
     , _component(component)

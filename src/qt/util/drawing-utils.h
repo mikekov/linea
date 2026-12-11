@@ -12,13 +12,13 @@
 #include <QPainterPath>
 #include <QPixmap>
 #include <QRectF>
-#include <functional>
 #include <cstdint>
+#include <functional>
 #include <optional>
 
-#include "colors/color.h"
-#include "2geom/int-rect.h"
 #include "2geom/affine.h"
+#include "2geom/int-rect.h"
+#include "colors/color.h"
 
 class FontInstance;
 class SPGradient;
@@ -35,17 +35,18 @@ double getLuminance(const QColor& color);
 // What to paint in a color tile.
 struct ColorTileParams {
     std::optional<Inkscape::Colors::Color> color; // solid color; empty with none=false paints nothing
-    bool none = false;    // "no color" tile: white with a red diagonal
-    bool swatch = false;  // draw the document-swatch corner marker
-    bool fill = false;    // draw the current-fill indicator dot
-    bool stroke = false;  // draw the current-stroke indicator ring
+    bool none = false;                            // "no color" tile: white with a red diagonal
+    bool swatch = false;                          // draw the document-swatch corner marker
+    bool fill = false;                            // draw the current-fill indicator dot
+    bool stroke = false;                          // draw the current-stroke indicator ring
 };
 
 /**
  * Paint a single color tile: rounded color fill, optional swatch corner marker,
  * red diagonal for "no color", current fill/stroke indicators and a relief border.
  */
-void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette& palette, const ColorTileParams& params);
+void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette& palette,
+                    const ColorTileParams& params);
 
 /**
  * Tooltip text for a color: its name if non-empty, else its string form without opacity.
@@ -77,13 +78,14 @@ void drawBorderShape(QPainter& p, QRectF rect, const QColor& color, double devic
 /**
  * Draw a standard border with relief effect.
  */
-void drawStandardBorder(QPainter& p, const QRectF& rect, bool darkTheme, double radius, double deviceScale, bool circular = false, bool inwards = true);
+void drawStandardBorder(QPainter& p, const QRectF& rect, bool darkTheme, double radius, double deviceScale,
+                        bool circular = false, bool inwards = true);
 
 /**
  * Draw the GTK-style page drop shadow around a rectangular page.
  */
-void drawPageShadow(QPainter& p, const QRectF& rect, double size = 6.0,
-                    const QColor& color = QColor(0, 0, 0), double alpha = 0.30);
+void drawPageShadow(QPainter& p, const QRectF& rect, double size = 6.0, const QColor& color = QColor(0, 0, 0),
+                    double alpha = 0.30);
 
 /**
  * Determine whether the background palette is dark using Qt's palette, so we
@@ -97,8 +99,8 @@ bool isDarkPalette(const QWidget& widget);
  * Used by color sliders and plates, each with its own ring size.
  * 'fill' optionally paints the ring's opening an opaque color.
  */
-void drawThumbRing(QPainter& p, const QPointF& center, double size, double thickness,
-                   const QWidget& widget, const QColor& fill = {});
+void drawThumbRing(QPainter& p, const QPointF& center, double size, double thickness, const QWidget& widget,
+                   const QColor& fill = {});
 
 /**
  * Create a size-independent QLinearGradient from an SPGradient.
@@ -144,7 +146,8 @@ void drawGlyph(const draw_glyph_params& params);
  * @param fillRule The fill rule to use (defaults to WindingFill)
  * @param trans Optional affine transform (defaults to identity)
  */
-QPainterPath pathVectorToQPainterPath(const Geom::PathVector& pathv, Qt::FillRule fillRule = Qt::WindingFill, const Geom::Affine& trans = Geom::identity());
+QPainterPath pathVectorToQPainterPath(const Geom::PathVector& pathv, Qt::FillRule fillRule = Qt::WindingFill,
+                                      const Geom::Affine& trans = Geom::identity());
 
 /**
  * Convert single Geom::Path to QPainterPath.

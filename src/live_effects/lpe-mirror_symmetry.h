@@ -29,37 +29,32 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum ModeType {
-    MT_V,
-    MT_H,
-    MT_FREE,
-    MT_X,
-    MT_Y,
-    MT_END
-};
+enum ModeType { MT_V, MT_H, MT_FREE, MT_X, MT_Y, MT_END };
 
-class LPEMirrorSymmetry : public Effect, GroupBBoxEffect {
+class LPEMirrorSymmetry
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPEMirrorSymmetry(LivePathEffectObject *lpeobject);
+    LPEMirrorSymmetry(LivePathEffectObject* lpeobject);
     ~LPEMirrorSymmetry() override;
-    void doOnApply (SPLPEItem const* lpeitem) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doAfterEffect (SPLPEItem const* lpeitem, Geom::PathVector *curve) override;
-    bool doOnOpen(SPLPEItem const * /*lpeitem*/) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) override;
-    void doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) override;
+    bool doOnOpen(const SPLPEItem* /*lpeitem*/) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    void doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) override;
     std::vector<PlanNode> getPlan() override;
-    void cloneStyle(SPObject *orig, SPObject *dest);
+    void cloneStyle(SPObject* orig, SPObject* dest);
     void toMirror(Geom::Affine transform);
-    void cloneD(SPObject *orig, SPObject *dest);
-    Inkscape::XML::Node * createPathBase(SPObject *elemref);
+    void cloneD(SPObject* orig, SPObject* dest);
+    Inkscape::XML::Node* createPathBase(SPObject* elemref);
     void centerVert();
     void centerHoriz();
     BoolParam split_items;
 
 protected:
-    void addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec) override;
+    void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) override;
 
 private:
     SatelliteArrayParam lpesatellites;
@@ -74,17 +69,17 @@ private:
     PointParam end_point;
     PointParam center_point;
     Geom::Point previous_center;
-    SPObject *container;
+    SPObject* container;
     bool reset;
     bool prev_split = false;
     bool prev_discard_orig_path = false;
     bool center_vert;
     bool center_horiz;
     LPEMirrorSymmetry(const LPEMirrorSymmetry&) = delete;
-    LPEMirrorSymmetry& operator=(const LPEMirrorSymmetry&) = delete;
+    LPEMirrorSymmetry& operator = (const LPEMirrorSymmetry&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

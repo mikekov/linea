@@ -14,17 +14,16 @@
 
 namespace Box3D {
 
-PerspectiveLine::PerspectiveLine (Geom::Point const &pt, Proj::Axis const axis, Persp3D const *persp) :
-        Line (pt, persp->get_VP(axis).affine(), true)
-{
-    g_assert (persp != nullptr);
+PerspectiveLine::PerspectiveLine(const Geom::Point& pt, const Proj::Axis axis, const Persp3D* persp)
+    : Line(pt, persp->get_VP(axis).affine(), true) {
+    g_assert(persp != nullptr);
 
     if (!persp->get_VP(axis).is_finite()) {
         Proj::Pt2 vp(persp->get_VP(axis));
         this->set_direction(Geom::Point(vp[Proj::X], vp[Proj::Y]));
     }
     this->vp_dir = axis;
-    this->persp  = persp;
+    this->persp = persp;
 }
 
 } // namespace Box3D

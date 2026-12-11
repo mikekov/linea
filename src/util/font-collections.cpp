@@ -13,11 +13,10 @@
 #include "font-collections.h"
 
 #include <fstream>
-
 #include <glib/gstdio.h>
 
-#include "io/resource.h"
 #include "io/dir-util.h"
+#include "io/resource.h"
 #include "libnrtype/font-lister.h"
 
 using namespace Inkscape::IO::Resource;
@@ -25,19 +24,16 @@ using namespace Inkscape::IO::Resource;
 namespace Inkscape {
 
 // Function to manage the singleton instance.
-FontCollections* FontCollections::get()
-{
+FontCollections* FontCollections::get() {
     static FontCollections* s_instance = new Inkscape::FontCollections();
     return s_instance;
 }
 
-FontCollections::FontCollections()
-{
+FontCollections::FontCollections() {
     init();
 }
 
-void FontCollections::init()
-{
+void FontCollections::init() {
     // Step 1: Get the collections directory.
     Glib::ustring directory = get_path_string(USER, FONTCOLLECTIONS, "");
 
@@ -45,22 +41,21 @@ void FontCollections::init()
     // g_mkdir_with_parents is portable, idempotent, and creates parent dirs.
     if (g_mkdir_with_parents(directory.c_str(), 0755) == -1) {
         int problem = errno;
-        g_warning("Unable to create font collections directory (%s) (%d)",
-                  g_strerror(problem), problem);
+        g_warning("Unable to create font collections directory (%s) (%d)", g_strerror(problem), problem);
     }
 
     // Clear the previous collections(we may be re-reading).
     clear();
 
     // Step 2: Get the names of the files present in this directory.
-    std::vector<const char *> allowed_user_ext = {"txt"};
-    std::vector<const char *> allowed_system_ext = {"log"};
+    std::vector<const char*> allowed_user_ext = {"txt"};
+    std::vector<const char*> allowed_system_ext = {"log"};
     std::vector<std::string> user_files = {};
     std::vector<std::string> system_files = {};
     Inkscape::IO::Resource::get_filenames_from_path(user_files, directory, allowed_user_ext,
-                                                    (std::vector<const char *>){});
+                                                    (std::vector<const char*>){});
     Inkscape::IO::Resource::get_filenames_from_path(system_files, directory, allowed_system_ext,
-                                                    (std::vector<const char *>){});
+                                                    (std::vector<const char*>){});
 
     // Step 3: Recursively read the contents of the files,
     // and load the collections into the map.
@@ -71,8 +66,7 @@ void FontCollections::init()
 }
 
 // Clear all collections
-void FontCollections::clear()
-{
+void FontCollections::clear() {
     // Write code to clear the collections
     _user_collections.clear();
     _system_collections.clear();
@@ -102,17 +96,15 @@ void FontCollections::print_collection_font_map()
 */
 
 // Read collections files.
-void FontCollections::read(std::vector<std::string> const &files, bool const is_system)
-{
+void FontCollections::read(const std::vector<std::string>& files, const bool is_system) {
     // Iterate over the files vector and read each file.
-    for(auto const &file: files) {
+    for (const auto& file : files) {
         _read(file, is_system);
     }
 }
 
 // Read fonts stored in a collection file.
-void FontCollections::_read(std::string const &file, bool const is_system)
-{
+void FontCollections::_read(const std::string& file, const bool is_system) {
     // Filestream object to read data from the file.
     std::ifstream input_file(file);
 
@@ -126,7 +118,7 @@ void FontCollections::_read(std::string const &file, bool const is_system)
 
         // Now read all the fonts stored in this file.
         std::set<Glib::ustring> fonts;
-        Inkscape::FontLister *font_lister = Inkscape::FontLister::get_instance();
+        Inkscape::FontLister* font_lister = Inkscape::FontLister::get_instance();
 
         while (getline(input_file, line)) {
             // Get rid of unwanted characters from the left and right.
@@ -158,8 +150,8 @@ void FontCollections::_read(std::string const &file, bool const is_system)
 }
 
 // Function to write a collection to file.
-void FontCollections::write_collection(const Glib::ustring& collection_name, const std::set <Glib::ustring>& fonts, bool is_system)
-{
+void FontCollections::write_collection(const Glib::ustring& collection_name, const std::set<Glib::ustring>& fonts,
+                                       bool is_system) {
     std::string collection_file = generate_filename_from_collection(collection_name, is_system);
     std::fstream output_file;
     output_file.open(collection_file, std::fstream::out);
@@ -167,7 +159,7 @@ void FontCollections::write_collection(const Glib::ustring& collection_name, con
     // Check if the file opened or not.
     if (output_file.is_open()) {
         // Insert the fonts into the file.
-        for (auto const &font : fonts) {
+        for (const auto& font : fonts) {
             output_file << font << '\n';
         }
 
@@ -181,8 +173,7 @@ void FontCollections::write_collection(const Glib::ustring& collection_name, con
 }
 
 // System collections.
-void FontCollections::add_system_collections()
-{
+void FontCollections::add_system_collections() {
     // clear the vector, we may be re-reading.
     _system_collections.clear();
 
@@ -198,8 +189,7 @@ void FontCollections::add_system_collections()
 }
 
 // Add a collection.
-void FontCollections::add_collection(const Glib::ustring& collection_name, bool is_system)
-{
+void FontCollections::add_collection(const Glib::ustring& collection_name, bool is_system) {
     // Check for empty name.
     if (collection_name == "") {
         return;
@@ -232,8 +222,7 @@ void FontCollections::add_collection(const Glib::ustring& collection_name, bool 
 }
 
 // Remove a collection. Only user collections are allowed to be removed.
-void FontCollections::remove_collection(const Glib::ustring& collection_name)
-{
+void FontCollections::remove_collection(const Glib::ustring& collection_name) {
     // Check if the collection is there.
     FontCollection temp_col(collection_name, false);
     auto it = _user_collections.find(temp_col);
@@ -274,15 +263,14 @@ void FontCollections::remove_collection(const Glib::ustring& collection_name)
 }
 
 // Only user collections can be renamed.
-void FontCollections::rename_collection(const Glib::ustring& old_name, const Glib::ustring &new_name)
-{
+void FontCollections::rename_collection(const Glib::ustring& old_name, const Glib::ustring& new_name) {
     if (old_name == new_name) {
         return;
     }
 
     // 1. Copy the fonts stored under old_name.
     FontCollection old_col(old_name, false);
-    std::set <Glib::ustring> fonts = get_fonts(old_name);
+    std::set<Glib::ustring> fonts = get_fonts(old_name);
 
     // 2. Remove the old collection from the map.
     auto it = _user_collections.find(old_col);
@@ -323,8 +311,8 @@ void FontCollections::rename_collection(const Glib::ustring& old_name, const Gli
     update_signal.emit();
 }
 
-void FontCollections::rename_font(const Glib::ustring& collection_name, const Glib::ustring &old_name, const Glib::ustring &new_name)
-{
+void FontCollections::rename_font(const Glib::ustring& collection_name, const Glib::ustring& old_name,
+                                  const Glib::ustring& new_name) {
     // 1. Erase the old font.
     remove_font(collection_name, old_name);
 
@@ -333,8 +321,7 @@ void FontCollections::rename_font(const Glib::ustring& collection_name, const Gl
 }
 
 // Add a font to a collection and save that collection.
-void FontCollections::add_font(const Glib::ustring& collection_name, const Glib::ustring& font_name)
-{
+void FontCollections::add_font(const Glib::ustring& collection_name, const Glib::ustring& font_name) {
     // std::cout << "Collection: " << collection_name << ", Font: " << font_name <<std::endl;
 
     if (font_name == "" || collection_name == "") {
@@ -347,7 +334,7 @@ void FontCollections::add_font(const Glib::ustring& collection_name, const Glib:
 
     if (node && !node.empty()) {
         node.value().insert_font(font_name);
-        std::set <Glib::ustring> fonts = node.value().fonts;
+        std::set<Glib::ustring> fonts = node.value().fonts;
         _user_collections.insert(std::move(node));
 
         write_collection(collection_name, fonts);
@@ -366,8 +353,7 @@ void FontCollections::add_font(const Glib::ustring& collection_name, const Glib:
 }
 
 // Remove a font.
-void FontCollections::remove_font(const Glib::ustring& collection_name, const Glib::ustring& font_name)
-{
+void FontCollections::remove_font(const Glib::ustring& collection_name, const Glib::ustring& font_name) {
     if (font_name == "" || collection_name == "") {
         return;
     }
@@ -379,7 +365,7 @@ void FontCollections::remove_font(const Glib::ustring& collection_name, const Gl
     // 2. Delete the font if it exists.
     if (node) {
         node.value().fonts.erase(font_name);
-        std::set <Glib::ustring> fonts = node.value().fonts;
+        std::set<Glib::ustring> fonts = node.value().fonts;
         _user_collections.insert(std::move(node));
 
         // Save the changes to the collection file.
@@ -398,8 +384,7 @@ void FontCollections::remove_font(const Glib::ustring& collection_name, const Gl
     update_signal.emit();
 }
 
-void FontCollections::update_selected_collections(const Glib::ustring& collection_name)
-{
+void FontCollections::update_selected_collections(const Glib::ustring& collection_name) {
     auto it = _selected_collections.find(collection_name);
 
     if (it != _selected_collections.end()) {
@@ -417,19 +402,17 @@ void FontCollections::update_selected_collections(const Glib::ustring& collectio
     selection_update_signal.emit();
 }
 
-bool FontCollections::is_collection_selected(const Glib::ustring& collection_name)
-{
+bool FontCollections::is_collection_selected(const Glib::ustring& collection_name) {
     auto it = _selected_collections.find(collection_name);
 
-    if(it != _selected_collections.end()) {
+    if (it != _selected_collections.end()) {
         return true;
     }
 
     return false;
 }
 
-void FontCollections::clear_selected_collections()
-{
+void FontCollections::clear_selected_collections() {
     _selected_collections.clear();
 
     // Emit the selection update signal.
@@ -437,33 +420,30 @@ void FontCollections::clear_selected_collections()
 }
 
 // Removes unwanted characters from the left and right of the string.
-std::string& FontCollections::trim_left_and_right(std::string& s, const char* t)
-{
+std::string& FontCollections::trim_left_and_right(std::string& s, const char* t) {
     s.erase(0, s.find_first_not_of(t));
     s.erase(s.find_last_not_of(t) + 1);
     return s;
 }
 
-int FontCollections::get_user_collection_location(const Glib::ustring& collection_name)
-{
+int FontCollections::get_user_collection_location(const Glib::ustring& collection_name) {
     // This is a binary-search function on the elements of a set.
-    std::vector <Glib::ustring> collections(_user_collections.size());
+    std::vector<Glib::ustring> collections(_user_collections.size());
 
     // Copy the elements of the set in a vector.
     int i = 0;
-    for(auto const &collection: _user_collections) {
+    for (const auto& collection : _user_collections) {
         collections[i++] = collection.name;
     }
 
     return std::lower_bound(collections.begin(), collections.end(), collection_name) - collections.begin();
 }
 
-std::string FontCollections::generate_filename_from_collection(const Glib::ustring &collection_name, bool is_system)
-{
+std::string FontCollections::generate_filename_from_collection(const Glib::ustring& collection_name, bool is_system) {
     Glib::ustring file_name;
     std::string collection_file;
 
-    if(is_system) {
+    if (is_system) {
         file_name = collection_name + ".log";
     } else {
         file_name = collection_name + ".txt";
@@ -474,22 +454,19 @@ std::string FontCollections::generate_filename_from_collection(const Glib::ustri
     return collection_file;
 }
 
-int FontCollections::get_collections_count(bool is_system) const
-{
-    if(is_system) {
+int FontCollections::get_collections_count(bool is_system) const {
+    if (is_system) {
         return _system_collections.size();
     }
 
     return _user_collections.size();
 }
 
-int FontCollections::get_selected_collections_count() const
-{
+int FontCollections::get_selected_collections_count() const {
     return _selected_collections.size();
 }
 
-bool FontCollections::find_collection(Glib::ustring const &collection_name, bool is_system) const
-{
+bool FontCollections::find_collection(const Glib::ustring& collection_name, bool is_system) const {
     FontCollection temp_collection(collection_name, is_system);
 
     if (is_system) {
@@ -510,15 +487,14 @@ bool FontCollections::find_collection(Glib::ustring const &collection_name, bool
 }
 
 // Get a set of the collections.
-std::vector<Glib::ustring> FontCollections::get_collections(bool is_system) const
-{
-    std::vector <Glib::ustring> collections;
-    if(is_system) {
-        for(auto const &col: _system_collections) {
+std::vector<Glib::ustring> FontCollections::get_collections(bool is_system) const {
+    std::vector<Glib::ustring> collections;
+    if (is_system) {
+        for (const auto& col : _system_collections) {
             collections.push_back(col.name);
         }
     } else {
-        for(auto const &col: _user_collections) {
+        for (const auto& col : _user_collections) {
             collections.push_back(col.name);
         }
     }
@@ -527,19 +503,18 @@ std::vector<Glib::ustring> FontCollections::get_collections(bool is_system) cons
 }
 
 // Get all of the collections.
-std::vector<Glib::ustring> FontCollections::get_all_collections() const
-{
-    std::vector <Glib::ustring> collections(_system_collections.size() + _user_collections.size());
+std::vector<Glib::ustring> FontCollections::get_all_collections() const {
+    std::vector<Glib::ustring> collections(_system_collections.size() + _user_collections.size());
 
     // Iterate over all the key value pairs and
     // Insert them into the set.
     int i = 0;
 
-    for(auto const &col: _system_collections) {
+    for (const auto& col : _system_collections) {
         collections[i++] = col.name;
     }
 
-    for(auto const &col: _user_collections) {
+    for (const auto& col : _user_collections) {
         collections[i++] = col.name;
     }
 
@@ -547,12 +522,11 @@ std::vector<Glib::ustring> FontCollections::get_all_collections() const
 }
 
 // Get the set of fonts stored in a particular collection.
-std::set<Glib::ustring> const &FontCollections::get_fonts(const Glib::ustring& collection_name, bool is_system) const
-{
+const std::set<Glib::ustring>& FontCollections::get_fonts(const Glib::ustring& collection_name, bool is_system) const {
     // Check if the collection exists.
     FontCollection temp_col(collection_name, is_system);
     auto it = _user_collections.find(temp_col);
-    if(it != _user_collections.end()) {
+    if (it != _user_collections.end()) {
         // The collection exists.
         return (*it).fonts;
     }
@@ -561,7 +535,8 @@ std::set<Glib::ustring> const &FontCollections::get_fonts(const Glib::ustring& c
     return empty_set;
 }
 
-bool FontCollections::is_font_in_collection(const Glib::ustring& collection_name, const Glib::ustring& font_name) const {
+bool FontCollections::is_font_in_collection(const Glib::ustring& collection_name,
+                                            const Glib::ustring& font_name) const {
     auto& set = get_fonts(collection_name);
     return set.contains(font_name);
 }
@@ -570,4 +545,4 @@ const std::set<Glib::ustring>& FontCollections::get_selected_collections() const
     return _selected_collections;
 }
 
-} // Namespace
+} // namespace Inkscape

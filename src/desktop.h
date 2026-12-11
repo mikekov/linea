@@ -15,24 +15,22 @@
 #include <map>
 #include <memory>
 #include <string>
-
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
-
 #include <2geom/affine.h>
 #include <2geom/parallelogram.h>
 #include <2geom/point.h>
 #include <2geom/rect.h>
 #include <2geom/transforms.h>
 
-#include "message-stack.h"
 #include "display/rendermode.h"
 #include "message-context.h"
+#include "message-stack.h"
 #include "object/sp-gradient.h" // TODO refactor enums out to their own .h file
 #include "preferences.h"
+#include "qt/util/virtual-node-type.h"
 #include "ui/tools/tool-data.h"
 #include "util/element-properties.h"
-#include "qt/util/virtual-node-type.h"
 
 class QCursor;
 class QWidget;
@@ -40,25 +38,25 @@ class LineaWindow;
 
 // Signal accumulators for style signals
 struct StopOnTrue {
-  using result_type = bool;
+    using result_type = bool;
 
-  template<typename T_iterator>
-  result_type operator()(T_iterator first, T_iterator last) const {
-      for (; first != last; ++first)
-          if (*first) return true;
-      return false;
-  }
+    template <typename T_iterator>
+    result_type operator () (T_iterator first, T_iterator last) const {
+        for (; first != last; ++first)
+            if (*first) return true;
+        return false;
+    }
 };
 
 struct StopOnNonZero {
-  using result_type = int;
+    using result_type = int;
 
-  template<typename T_iterator>
-  result_type operator()(T_iterator first, T_iterator last) const {
-      for (; first != last; ++first)
-          if (*first) return *first;
-      return 0;
-  }
+    template <typename T_iterator>
+    result_type operator () (T_iterator first, T_iterator last) const {
+        for (; first != last; ++first)
+            if (*first) return *first;
+        return 0;
+    }
 };
 
 // Forward declarations (global namespace)
@@ -71,7 +69,9 @@ class SPStop;
 class SPCSSAttr;
 class SPStyle;
 
-namespace Linea::UI { class SPDesktopWidget; }
+namespace Linea::UI {
+class SPDesktopWidget;
+}
 
 namespace Inkscape {
 class CanvasItem;
@@ -96,29 +96,29 @@ class Canvas;
 namespace Tools {
 class ToolBase;
 class TextTool;
-}
-}
+} // namespace Tools
+} // namespace UI
 
 namespace Display {
 class SnapIndicator;
 class TemporaryItem;
 class TemporaryItemList;
 class TranslucencyGroups;
-}
+} // namespace Display
 
 namespace UI {
 namespace Tools {
 class ToolBase;
 class SelectTool;
 class NodeTool;
-}
-}
+} // namespace Tools
+} // namespace UI
 
 namespace QtUI {
 class QtEventConverter;
 }
 
-} // Inkscape
+} // namespace Inkscape
 
 namespace Linea {
 struct PresentationState;
@@ -128,10 +128,10 @@ struct ElementState;
 namespace Props {
 class SelectionStateModel;
 }
-}
+} // namespace Linea
 
 inline constexpr double SP_DESKTOP_ZOOM_MAX = 256.00;
-inline constexpr double SP_DESKTOP_ZOOM_MIN =   0.01;
+inline constexpr double SP_DESKTOP_ZOOM_MIN = 0.01;
 
 /**
  * Desktop adapter for Qt6-based Inkscape
@@ -156,12 +156,12 @@ public:
     SPRoot* root() const;
 
     // Item lookup (delegates to SPDocument)
-    SPItem* getItemFromListAtPointBottom(std::vector<SPItem*> const &list, Geom::Point const &p) const;
+    SPItem* getItemFromListAtPointBottom(const std::vector<SPItem*>& list, const Geom::Point& p) const;
 
     // Viewport and visibility
     Geom::Parallelogram get_display_area() const;
-    bool isWithinViewport(SPItem const *item) const;
-    bool itemIsHidden(SPItem const *item) const;
+    bool isWithinViewport(const SPItem* item) const;
+    bool itemIsHidden(const SPItem* item) const;
 
     void set_rotation_lock(bool lock) { rotation_locked = lock; }
     bool get_rotation_lock() const { return rotation_locked; }
@@ -170,28 +170,24 @@ public:
     void rotate_grab_focus();
 
     void rotate(double angle);
-    void rotate_absolute_keep_point  (Geom::Point const &c, double rotate);
-    void rotate_relative_keep_point  (Geom::Point const &c, double rotate);
-    void rotate_absolute_center_point(Geom::Point const &c, double rotate);
-    void rotate_relative_center_point(Geom::Point const &c, double rotate);
+    void rotate_absolute_keep_point(const Geom::Point& c, double rotate);
+    void rotate_relative_keep_point(const Geom::Point& c, double rotate);
+    void rotate_absolute_center_point(const Geom::Point& c, double rotate);
+    void rotate_relative_center_point(const Geom::Point& c, double rotate);
 
-    enum CanvasFlip {
-        FLIP_NONE       = 0,
-        FLIP_HORIZONTAL = 1,
-        FLIP_VERTICAL   = 2
-    };
-    void flip_absolute_keep_point  (Geom::Point const &c, CanvasFlip flip);
-    void flip_relative_keep_point  (Geom::Point const &c, CanvasFlip flip);
-    void flip_absolute_center_point(Geom::Point const &c, CanvasFlip flip);
-    void flip_relative_center_point(Geom::Point const &c, CanvasFlip flip);
+    enum CanvasFlip { FLIP_NONE = 0, FLIP_HORIZONTAL = 1, FLIP_VERTICAL = 2 };
+    void flip_absolute_keep_point(const Geom::Point& c, CanvasFlip flip);
+    void flip_relative_keep_point(const Geom::Point& c, CanvasFlip flip);
+    void flip_absolute_center_point(const Geom::Point& c, CanvasFlip flip);
+    void flip_relative_center_point(const Geom::Point& c, CanvasFlip flip);
     bool is_flipped(CanvasFlip flip);
 
-    Geom::Rotate const &current_rotation() const { return _current_affine.getRotation(); }
+    const Geom::Rotate& current_rotation() const { return _current_affine.getRotation(); }
 
-    void scroll_absolute(Geom::Point const &point);
-    void scroll_relative(Geom::Point const &delta);
+    void scroll_absolute(const Geom::Point& point);
+    void scroll_relative(const Geom::Point& delta);
     void scroll_relative_in_svg_coords(double dx, double dy);
-    bool scroll_to_point(Geom::Point const &s_dt, double autoscrollspeed = 0);
+    bool scroll_to_point(const Geom::Point& s_dt, double autoscrollspeed = 0);
 
     // Canvas access
     Inkscape::UI::Widget::Canvas* canvas() const { return _canvas.get(); }
@@ -225,21 +221,25 @@ public:
     void setToolboxAdjustmentValueInt(const std::string& id, int value);
 
     // temp desktop style, to be replaced by getter; used by desktop-style.cpp
-    SPCSSAttr* _current = nullptr;  ///< Current style
+    SPCSSAttr* _current = nullptr; ///< Current style
     // current style querying
-    sigc::signal<bool (SPCSSAttr const *, bool)>::accumulated<StopOnTrue> _set_style_signal;
-    sigc::signal<int (SPStyle *, int)>::accumulated<StopOnNonZero> _query_style_signal;
-    template <typename F> sigc::connection connectSetStyle(F &&slot) {
+    sigc::signal<bool(const SPCSSAttr*, bool)>::accumulated<StopOnTrue> _set_style_signal;
+    sigc::signal<int(SPStyle*, int)>::accumulated<StopOnNonZero> _query_style_signal;
+    template <typename F>
+    sigc::connection connectSetStyle(F&& slot) {
         return _set_style_signal.connect(std::forward<F>(slot));
     }
-    template <typename F> sigc::connection connectQueryStyle(F &&slot) {
+    template <typename F>
+    sigc::connection connectQueryStyle(F&& slot) {
         return _query_style_signal.connect(std::forward<F>(slot));
     }
-    void applyCurrentOrToolStyle(SPObject *obj, Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current = "") const;
-    void applyCurrentOrToolStyle(Inkscape::XML::Node *repr, Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current = "") const;
-    SPCSSAttr *getCurrentOrToolStyle(Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current = "") const;
-    Glib::ustring getCurrentOrToolStylePath(Glib::ustring const &tool_path);
-
+    void applyCurrentOrToolStyle(SPObject* obj, const Glib::ustring& tool_path, bool with_text,
+                                 const Glib::ustring& use_current = "") const;
+    void applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
+                                 const Glib::ustring& use_current = "") const;
+    SPCSSAttr* getCurrentOrToolStyle(const Glib::ustring& tool_path, bool with_text,
+                                     const Glib::ustring& use_current = "") const;
+    Glib::ustring getCurrentOrToolStylePath(const Glib::ustring& tool_path);
 
     // Drawing/CanvasItem access
     CanvasItemDrawing* canvasDrawing() const { return _canvasDrawing; }
@@ -257,24 +257,27 @@ public:
     void emit_gradient_stop_selected(SPStop* stop);
 
     // Signal connection methods
-    template <typename F> sigc::connection connectGradientStopSelected(F &&slot) {
+    template <typename F>
+    sigc::connection connectGradientStopSelected(F&& slot) {
         return signal_gradient_stop_selected.connect(std::forward<F>(slot));
     }
 
-    template <typename F> sigc::connection connectHideSelectionBoxes(F &&slot) {
+    template <typename F>
+    sigc::connection connectHideSelectionBoxes(F&& slot) {
         return signal_hide_selection_boxes_changed.connect(std::forward<F>(slot));
     }
 
     // Connection methods for various signals (matching gtk-desktop.h interface)
-    sigc::connection connect_gradient_stop_selected(sigc::slot<void (SPStop *)> const &slot);
-    sigc::connection connect_control_point_selected(sigc::slot<void (Inkscape::UI::ControlPointSelection *)> const &slot);
-    sigc::connection connect_text_cursor_moved(sigc::slot<void (Inkscape::UI::Tools::TextTool *)> const &slot);
+    sigc::connection connect_gradient_stop_selected(const sigc::slot<void(SPStop*)>& slot);
+    sigc::connection connect_control_point_selected(const sigc::slot<void(Inkscape::UI::ControlPointSelection*)>& slot);
+    sigc::connection connect_text_cursor_moved(const sigc::slot<void(Inkscape::UI::Tools::TextTool*)>& slot);
 
     // Temporary item management (stubs)
-    Inkscape::Display::TemporaryItem* add_temporary_canvasitem(Inkscape::CanvasItem* item, int lifetime_msecs, bool move_to_bottom = true);
+    Inkscape::Display::TemporaryItem* add_temporary_canvasitem(Inkscape::CanvasItem* item, int lifetime_msecs,
+                                                               bool move_to_bottom = true);
     void remove_temporary_canvasitem(Inkscape::Display::TemporaryItem* tempitem);
 
-    Inkscape::Display::TranslucencyGroups &getTranslucencyGroups() const { return *_translucency_groups; }
+    Inkscape::Display::TranslucencyGroups& getTranslucencyGroups() const { return *_translucency_groups; }
 
     // Layer management
     Inkscape::LayerManager& layerManager() const;
@@ -319,10 +322,10 @@ public:
 
     // Public state variables (matching gtk-desktop.h)
     unsigned interaction_disabled_counter = 0;
-    bool waiting_cursor = false;  // Alias for _waiting_cursor
+    bool waiting_cursor = false; // Alias for _waiting_cursor
     bool showing_dialogs = false;
     bool guides_active = false;
-    bool _focusMode = false;  ///< Whether we're focused working or general working
+    bool _focusMode = false; ///< Whether we're focused working or general working
 
     // Event handling (called from QtCanvasWidget)
     bool handleCanvasEvent(CanvasEvent* event);
@@ -340,18 +343,18 @@ public:
     Linea::Props::SelectionStateModel* stateModel() const { return _stateModel.get(); }
 
     /// Transformation from window to desktop coordinates (zoom/rotate).
-    Geom::Affine const &w2d() const { return _current_affine.w2d(); }
-    Geom::Point w2d(Geom::Point const &p) const { return p * _current_affine.w2d(); }
+    const Geom::Affine& w2d() const { return _current_affine.w2d(); }
+    Geom::Point w2d(const Geom::Point& p) const { return p * _current_affine.w2d(); }
     /// Transformation from desktop to window coordinates
-    Geom::Affine const &d2w() const { return _current_affine.d2w(); }
-    Geom::Point d2w(Geom::Point const &p) const { return p * _current_affine.d2w(); }
-    Geom::Affine const &doc2dt() const;
-    Geom::Affine const &dt2doc() const;
-    Geom::Point doc2dt(Geom::Point const &p) const { return p * doc2dt(); }
-    Geom::Point dt2doc(Geom::Point const &p) const { return p * dt2doc(); }
+    const Geom::Affine& d2w() const { return _current_affine.d2w(); }
+    Geom::Point d2w(const Geom::Point& p) const { return p * _current_affine.d2w(); }
+    const Geom::Affine& doc2dt() const;
+    const Geom::Affine& dt2doc() const;
+    Geom::Point doc2dt(const Geom::Point& p) const { return p * doc2dt(); }
+    Geom::Point dt2doc(const Geom::Point& p) const { return p * dt2doc(); }
 
     // Y-axis direction
-    double yaxisdir() const { return doc2dt()[3]; }  // Y scaling factor from doc2dt transform
+    double yaxisdir() const { return doc2dt()[3]; } // Y scaling factor from doc2dt transform
     bool yaxisdown() const { return yaxisdir() > 0; }
 
     // NamedView access
@@ -365,9 +368,9 @@ public:
     void zoomIn();
     void zoomOut();
     void zoomFit();
-    void zoom_relative(Geom::Point const &c, double zoom, bool keep_point = true);
-    void zoom_absolute(Geom::Point const &center, double zoom, bool keep_point = true);
-    void zoom_realworld(Geom::Point const &c, double ratio);
+    void zoom_relative(const Geom::Point& c, double zoom, bool keep_point = true);
+    void zoom_absolute(const Geom::Point& center, double zoom, bool keep_point = true);
+    void zoom_realworld(const Geom::Point& c, double ratio);
 
     // Pinch zoom
     void on_zoom_begin();
@@ -375,11 +378,11 @@ public:
     void on_zoom_end();
 
     // Display area control
-    void set_display_area(Geom::Rect const &r, Geom::Coord border, bool log = true);
-    void set_display_area(Geom::Point const &c, Geom::Point const &w, bool log = true);
+    void set_display_area(const Geom::Rect& r, Geom::Coord border, bool log = true);
+    void set_display_area(const Geom::Point& c, const Geom::Point& w, bool log = true);
     void set_display_area(bool log);
-    void set_display_width(Geom::Rect const &rect, Geom::Coord border);
-    void set_display_center(Geom::Rect const &a);
+    void set_display_width(const Geom::Rect& rect, Geom::Coord border);
+    void set_display_center(const Geom::Rect& a);
 
     // Transform history
     void prev_transform();
@@ -422,17 +425,19 @@ public:
     // Toolbar/guides toggles
     void toggleLockGuides();
     void toggleToolbar(const char* toolbar_name);
-    Glib::ustring get_toolbar_by_name(Glib::ustring const &name);
+    Glib::ustring get_toolbar_by_name(const Glib::ustring& name);
 
     // Item picking (find item at point)
     SPItem* itemAtPoint(const Geom::Point& point, bool intoGroups = false) const;
-    SPItem* getItemAtPoint(Geom::Point const& p, bool into_groups, SPItem* upto = nullptr) const;
-    SPItem* getGroupAtPoint(Geom::Point const& p) const;
-    std::vector<SPItem*> getItemsAtPoints(std::vector<Geom::Point> points, bool all_layers = true, bool topmost_only = true, size_t limit = 0, bool active_only = true, double distance = 0.25) const;
+    SPItem* getItemAtPoint(const Geom::Point& p, bool into_groups, SPItem* upto = nullptr) const;
+    SPItem* getGroupAtPoint(const Geom::Point& p) const;
+    std::vector<SPItem*> getItemsAtPoints(std::vector<Geom::Point> points, bool all_layers = true,
+                                          bool topmost_only = true, size_t limit = 0, bool active_only = true,
+                                          double distance = 0.25) const;
     DrawingItem* drawingItemAtPoint(const Geom::Point& point) const;
 
     // Canvas event handling for tools (matches SPDesktop::drawing_handler)
-    bool drawingHandler(CanvasEvent const& event, DrawingItem* drawingItem);
+    bool drawingHandler(const CanvasEvent& event, DrawingItem* drawingItem);
 
     // Cursor management
     void setCursor(const QCursor& cursor);
@@ -448,13 +453,13 @@ public:
     void set_coordinate_status(const Geom::Point& p);
 
     // warning/info UI
-    void showInfoDialog(Glib::ustring const &message);
-    bool warnDialog(Glib::ustring const &text);
-    void showNotice(Glib::ustring const &msg, int timeout = 0);
+    void showInfoDialog(const Glib::ustring& message);
+    bool warnDialog(const Glib::ustring& text);
+    void showNotice(const Glib::ustring& msg, int timeout = 0);
     // main window
     void presentWindow();
     Geom::IntPoint getWindowSize() const;
-    void setWindowSize(Geom::IntPoint const &size);
+    void setWindowSize(const Geom::IntPoint& size);
     void setWindowTransient(QWidget& window, int transient_policy = 1);
     LineaWindow* getLineaWindow() const;
     LineaWindow* getLineaWindow();
@@ -511,8 +516,8 @@ private:
     // Future: merge offset as a translation in w2d.
     class DesktopAffine {
     public:
-        Geom::Affine const &w2d() const { return _w2d; };
-        Geom::Affine const &d2w() const { return _d2w; };
+        const Geom::Affine& w2d() const { return _w2d; };
+        const Geom::Affine& d2w() const { return _d2w; };
 
         void setScale(Geom::Scale scale) {
             _scale = scale;
@@ -527,20 +532,16 @@ private:
             _rotate = rotate;
             _update();
         }
-        void setRotate(double rotate) {
-            setRotate(Geom::Rotate{rotate});
-        }
+        void setRotate(double rotate) { setRotate(Geom::Rotate{rotate}); }
         void addRotate(Geom::Rotate rotate) {
             _rotate *= rotate;
             _update();
         }
-        void addRotate(double rotate) {
-            addRotate(Geom::Rotate{rotate});
-        }
+        void addRotate(double rotate) { addRotate(Geom::Rotate{rotate}); }
 
         void setFlip(CanvasFlip flip) {
             _flip = Geom::Scale();
-            addFlip( flip );
+            addFlip(flip);
         }
 
         bool isFlipped(CanvasFlip flip) {
@@ -562,33 +563,23 @@ private:
             }
             _update();
         }
-        double getZoom() const {
-            return _d2w.descrim();
-        }
-        Geom::Rotate const &getRotation() const {
-            return _rotate;
-        }
-        void setOffset(Geom::Point offset) {
-            _offset = offset;
-        }
-        void addOffset(Geom::Point offset) {
-            _offset += offset;
-        }
-        Geom::Point const &getOffset() {
-            return _offset;
-        }
+        double getZoom() const { return _d2w.descrim(); }
+        const Geom::Rotate& getRotation() const { return _rotate; }
+        void setOffset(Geom::Point offset) { _offset = offset; }
+        void addOffset(Geom::Point offset) { _offset += offset; }
+        const Geom::Point& getOffset() { return _offset; }
 
     private:
         void _update() {
             _d2w = _scale * _rotate * _flip;
             _w2d = _d2w.inverse();
         }
-        Geom::Affine _w2d;      // Window to desktop
-        Geom::Affine _d2w;      // Desktop to window
-        Geom::Rotate _rotate;   // Rotate part of _w2d
-        Geom::Scale  _scale;    // Scale part of _w2d, holds y-axis direction
-        Geom::Scale  _flip;     // Flip part of _w2d
-        Geom::Point  _offset;   // Point on canvas to align to (0,0) of window
+        Geom::Affine _w2d;    // Window to desktop
+        Geom::Affine _d2w;    // Desktop to window
+        Geom::Rotate _rotate; // Rotate part of _w2d
+        Geom::Scale _scale;   // Scale part of _w2d, holds y-axis direction
+        Geom::Scale _flip;    // Flip part of _w2d
+        Geom::Point _offset;  // Point on canvas to align to (0,0) of window
     };
 
     DesktopAffine _current_affine;
@@ -628,14 +619,14 @@ private:
     sigc::connection _document_object_bound_conn;
 
     // Signals (for compatibility with SPDesktop interface)
-    sigc::signal<void (SPDesktop*)> _destroy_signal;
-    sigc::signal<void (SPDesktop*, SPDocument*)> _document_replaced_signal;
-    sigc::signal<void (SPDesktop*, Inkscape::UI::Tools::ToolBase*)> _event_context_changed_signal;
+    sigc::signal<void(SPDesktop*)> _destroy_signal;
+    sigc::signal<void(SPDesktop*, SPDocument*)> _document_replaced_signal;
+    sigc::signal<void(SPDesktop*, Inkscape::UI::Tools::ToolBase*)> _event_context_changed_signal;
 
     // Style signals
-    sigc::signal<void (SPStop *)> signal_gradient_stop_selected;
-    sigc::signal<void (bool)> signal_hide_selection_boxes_changed;
-    sigc::signal<void (Inkscape::UI::Tools::TextTool *)> signal_text_cursor_moved;
+    sigc::signal<void(SPStop*)> signal_gradient_stop_selected;
+    sigc::signal<void(bool)> signal_hide_selection_boxes_changed;
+    sigc::signal<void(Inkscape::UI::Tools::TextTool*)> signal_text_cursor_moved;
 
     // Selection boxes visibility
     bool _hide_selection_boxes = false;
@@ -655,49 +646,57 @@ private:
     void reconstruction_finish();
     void handle_y_axis_flip(double yshift);
 
-    std::deque<SPItem*> const &get_flat_item_list(bool into_groups, bool active_only) const;
-    SPItem *_getItemFromListAtPointBottom(SPGroup *group, std::vector<SPItem*> const &list, Geom::Point const &p) const;
-    std::vector<SPItem*> find_items_at_point(std::deque<SPItem*> const &nodes, Geom::Point const &p, int items_count = 0, SPItem *upto = nullptr, std::optional<double> distance = {}) const;
-    SPItem *find_item_at_point(std::deque<SPItem*> const &nodes, Geom::Point const &p, SPItem *upto = nullptr) const;
-    SPItem *find_group_at_point(SPGroup *group, Geom::Point const &p) const;
+    const std::deque<SPItem*>& get_flat_item_list(bool into_groups, bool active_only) const;
+    SPItem* _getItemFromListAtPointBottom(SPGroup* group, const std::vector<SPItem*>& list, const Geom::Point& p) const;
+    std::vector<SPItem*> find_items_at_point(const std::deque<SPItem*>& nodes, const Geom::Point& p,
+                                             int items_count = 0, SPItem* upto = nullptr,
+                                             std::optional<double> distance = {}) const;
+    SPItem* find_item_at_point(const std::deque<SPItem*>& nodes, const Geom::Point& p, SPItem* upto = nullptr) const;
+    SPItem* find_group_at_point(SPGroup* group, const Geom::Point& p) const;
 
     // Find items by geometry --------------------
     void updateTranslucencyGroups();
 
     mutable std::map<unsigned long, std::deque<SPItem*>> _node_cache; // Used to speed up search.
 
-    sigc::signal<void (StyleChangeArgs&)> _signal_style_changed;
-    sigc::signal<void (SPCSSAttr*)> _signal_desktop_style_changed;
+    sigc::signal<void(StyleChangeArgs&)> _signal_style_changed;
+    sigc::signal<void(SPCSSAttr*)> _signal_desktop_style_changed;
 
     void fireStyleChanged(unsigned flags);
 
 public:
-    sigc::signal<void (double)> signal_zoom_changed;
-    sigc::signal<void (Inkscape::UI::ControlPointSelection *)> signal_control_point_selected;
+    sigc::signal<void(double)> signal_zoom_changed;
+    sigc::signal<void(Inkscape::UI::ControlPointSelection*)> signal_control_point_selected;
 
-    template <typename F> sigc::connection connectDestroy(F &&slot) {
+    template <typename F>
+    sigc::connection connectDestroy(F&& slot) {
         return _destroy_signal.connect(std::forward<F>(slot));
     }
 
-    template <typename F> sigc::connection connectDocumentReplaced(F &&slot) {
+    template <typename F>
+    sigc::connection connectDocumentReplaced(F&& slot) {
         return _document_replaced_signal.connect(std::forward<F>(slot));
     }
 
-    template <typename F> sigc::connection connectEventContextChanged(F &&slot) {
+    template <typename F>
+    sigc::connection connectEventContextChanged(F&& slot) {
         return _event_context_changed_signal.connect(std::forward<F>(slot));
     }
 
-    template <typename F> sigc::connection connectZoomChanged(F &&slot) {
+    template <typename F>
+    sigc::connection connectZoomChanged(F&& slot) {
         return signal_zoom_changed.connect(std::forward<F>(slot));
     }
 
     // style of selected object(s) has changed (b/c selection has changed or has been modified)
-    template <typename F> sigc::connection connectSelectionStyleChanged(F&& slot) {
+    template <typename F>
+    sigc::connection connectSelectionStyleChanged(F&& slot) {
         return _signal_style_changed.connect(std::forward<F>(slot));
     }
 
     // desktop style has changed
-    template <typename F> sigc::connection connectDesktopStyleChanged(F&& slot) {
+    template <typename F>
+    sigc::connection connectDesktopStyleChanged(F&& slot) {
         return _signal_desktop_style_changed.connect(std::forward<F>(slot));
     }
 

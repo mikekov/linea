@@ -13,13 +13,11 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-
-LPEdoEffectStackTest::LPEdoEffectStackTest(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    step(_("Stack step:"), ("How deep we should go into the stack"), "step", &wr, this),
-    point(_("Point param:"), "tooltip of point parameter", "point_param", &wr, this),
-    path(_("Path param:"), "tooltip of path parameter", "path_param", &wr, this,"M 0,100 100,0")
-{
+LPEdoEffectStackTest::LPEdoEffectStackTest(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , step(_("Stack step:"), ("How deep we should go into the stack"), "step", &wr, this)
+    , point(_("Point param:"), "tooltip of point parameter", "point_param", &wr, this)
+    , path(_("Path param:"), "tooltip of path parameter", "path_param", &wr, this, "M 0,100 100,0") {
     registerParameter(&step);
     registerParameter(&point);
     registerParameter(&path);
@@ -30,8 +28,7 @@ LPEdoEffectStackTest::LPEdoEffectStackTest(LivePathEffectObject *lpeobject) :
 
 LPEdoEffectStackTest::~LPEdoEffectStackTest() = default;
 
-void LPEdoEffectStackTest::doEffect(Geom::PathVector &curve)
-{
+void LPEdoEffectStackTest::doEffect(Geom::PathVector& curve) {
     if (step >= 1) {
         Effect::doEffect(curve);
     } else {
@@ -40,9 +37,7 @@ void LPEdoEffectStackTest::doEffect(Geom::PathVector &curve)
     }
 }
 
-Geom::PathVector
-LPEdoEffectStackTest::doEffect_path (Geom::PathVector const &path_in)
-{
+Geom::PathVector LPEdoEffectStackTest::doEffect_path(const Geom::PathVector& path_in) {
     if (step >= 2) {
         return Effect::doEffect_path(path_in);
     } else {
@@ -52,14 +47,12 @@ LPEdoEffectStackTest::doEffect_path (Geom::PathVector const &path_in)
     }
 }
 
-Geom::Piecewise<Geom::D2<Geom::SBasis> > 
-LPEdoEffectStackTest::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > output = pwd2_in;
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPEdoEffectStackTest::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> output = pwd2_in;
 
     return output;
 }
-
 
 } // namespace LivePathEffect
 } /* namespace Inkscape */

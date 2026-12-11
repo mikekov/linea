@@ -19,22 +19,22 @@ namespace Traits {
 
 template <typename T>
 struct Reference {
-    typedef T const &RValue;
-    typedef T &LValue;
-    typedef T *Pointer;
-    typedef T const *ConstPointer;
+    typedef const T& RValue;
+    typedef T& LValue;
+    typedef T* Pointer;
+    typedef const T* ConstPointer;
 };
 
 template <typename T>
-struct Reference<T &> {
-    typedef T &RValue;
-    typedef T &LValue;
-    typedef T *Pointer;
-    typedef T const *ConstPointer;
+struct Reference<T&> {
+    typedef T& RValue;
+    typedef T& LValue;
+    typedef T* Pointer;
+    typedef const T* ConstPointer;
 };
 
-}
+} // namespace Traits
 
-}
+} // namespace Inkscape
 
 #endif

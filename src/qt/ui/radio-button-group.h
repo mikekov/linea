@@ -5,7 +5,6 @@
 #include <QRadioButton>
 #include <QStringList>
 #include <QWidget>
-
 #include <vector>
 
 QT_BEGIN_NAMESPACE

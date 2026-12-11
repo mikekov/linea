@@ -7,14 +7,13 @@
 #ifndef LINEA_UI_ICON_COMBOBOX_H
 #define LINEA_UI_ICON_COMBOBOX_H
 
-#include <utility>
-
 #include <QIcon>
 #include <QMap>
 #include <QMenu>
 #include <QPushButton>
 #include <QString>
 #include <QWidget>
+#include <utility>
 #include <sigc++/signal.h>
 
 namespace Linea::UI {

@@ -16,24 +16,22 @@
 #include <2geom/point.h>
 class SweepTree;
 
-
 /**
  * An intersection event structure to record any intersections that are
  * detected (predicted) during the sweepline.
  */
-class SweepEvent
-{
+class SweepEvent {
 public:
-    SweepTree *sweep[2];   /*!< Nodes associated with the left and right edge of the intersection. */
+    SweepTree* sweep[2]; /*!< Nodes associated with the left and right edge of the intersection. */
 
-    Geom::Point posx;      /*!< Point of the intersection. */
-    double tl;             /*!< Time value of the intersection on the left edge (tl).*/
-    double tr;             /*!< Time value of the intersection on the right edge (tr). */
+    Geom::Point posx; /*!< Point of the intersection. */
+    double tl;        /*!< Time value of the intersection on the left edge (tl).*/
+    double tr;        /*!< Time value of the intersection on the right edge (tr). */
 
-    int ind;               /*!< Index in the binary heap. */
+    int ind; /*!< Index in the binary heap. */
 
-    SweepEvent();   // not used.
-    virtual ~SweepEvent();  // not used.
+    SweepEvent();          // not used.
+    virtual ~SweepEvent(); // not used.
 
     /**
      * Initialize the sweep event.
@@ -44,8 +42,7 @@ public:
      * @param itl The time value of the intersection on the left edge.
      * @param itr The time value of the intersection on the right edge.
      */
-    void MakeNew (SweepTree * iLeft, SweepTree * iRight, Geom::Point const &iPt,
-                  double itl, double itr);
+    void MakeNew(SweepTree* iLeft, SweepTree* iRight, const Geom::Point& iPt, double itl, double itr);
 
     /// Void a SweepEvent structure.
 
@@ -54,8 +51,7 @@ public:
      *
      * Also reset event pointers of any SweepTree nodes that might point to this event.
      */
-    void MakeDelete ();
+    void MakeDelete();
 };
-
 
 #endif /* !INKSCAPE_LIVAROT_SWEEP_EVENT_H */

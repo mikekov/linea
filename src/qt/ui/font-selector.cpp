@@ -6,14 +6,14 @@
 
 #include "font-selector.h"
 
-#include "util/font-discovery.h"
-
+#include <QButtonGroup>
 #include <QHBoxLayout>
-#include <QVBoxLayout>
+#include <QIcon>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QButtonGroup>
-#include <QIcon>
+#include <QVBoxLayout>
+
+#include "util/font-discovery.h"
 
 namespace Linea::UI {
 
@@ -27,7 +27,6 @@ FontSelector::FontSelector(QWidget* parent)
     , _searchBox(nullptr)
     , _sortComboBox(nullptr)
     , _optionsButton(nullptr) {
-
     setAttribute(Qt::WA_StyledBackground, true);
     setupUI();
     setupPopup();
@@ -110,14 +109,11 @@ void FontSelector::setupPopup() {
     });
 
     // Connect sorting
-    connect(_sortComboBox, &IconComboBox::currentChanged, this, [this](int id) {
-        _fontList->setFontOrder(static_cast<Inkscape::FontOrder>(id));
-    });
+    connect(_sortComboBox, &IconComboBox::currentChanged, this,
+            [this](int id) { _fontList->setFontOrder(static_cast<Inkscape::FontOrder>(id)); });
 
     // Connect search
-    connect(_searchBox, &QLineEdit::textChanged, this, [this](const QString& text) {
-        _fontList->filterFonts(text);
-    });
+    connect(_searchBox, &QLineEdit::textChanged, this, [this](const QString& text) { _fontList->filterFonts(text); });
 }
 
 void FontSelector::showPopup() {

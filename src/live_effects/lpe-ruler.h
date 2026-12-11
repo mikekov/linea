@@ -16,17 +16,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "live_effects/parameter/enum.h"
 #include "live_effects/effect.h"
+#include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/unit.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum MarkType {
-    MARK_MAJOR,
-    MARK_MINOR
-};
+enum MarkType { MARK_MAJOR, MARK_MINOR };
 
 enum MarkDirType {
     MARKDIR_LEFT,
@@ -43,14 +40,16 @@ enum BorderMarkType {
 
 class LPERuler : public Effect {
 public:
-    LPERuler(LivePathEffectObject *lpeobject);
+    LPERuler(LivePathEffectObject* lpeobject);
     ~LPERuler() override;
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
     std::vector<PlanNode> getPlan() override;
 
 private:
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > ruler_mark(Geom::Point const &A, Geom::Point const &n, MarkType const &marktype);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> ruler_mark(const Geom::Point& A, const Geom::Point& n,
+                                                       const MarkType& marktype);
 
     ScalarParam mark_distance;
     UnitParam unit;
@@ -69,10 +68,10 @@ private:
     static Geom::Point n_major, n_minor; // used for internal computations
 
     LPERuler(const LPERuler&) = delete;
-    LPERuler& operator=(const LPERuler&) = delete;
+    LPERuler& operator = (const LPERuler&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -8,13 +8,15 @@
  */
 
 #include "object-renderer.h"
+
+#include <QColor>
+#include <optional>
 #include <cairo.h>
 #include <cairomm/enums.h>
 #include <cairomm/pattern.h>
 #include <cairomm/surface.h>
 #include <glibmm/ustring.h>
-#include <optional>
-#include <QColor>
+
 #include "colors/color.h"
 #include "colors/utils.h"
 #include "display/cairo-utils.h"
@@ -28,23 +30,23 @@
 #include "object/sp-use.h"
 #include "ui/svg-renderer.h"
 // #include "ui/widget/stroke-style.h"
-#include "xml/node.h"
+#include "display/drawing.h"
 #include "object/sp-defs.h"
 #include "object/sp-item.h"
 #include "object/sp-root.h"
 #include "object/sp-symbol.h"
 #include "pattern-manager.h"
-#include "display/drawing.h"
-#include "util/scope_exit.h"
 #include "ui/cache/svg_preview_cache.h"
 #include "ui/util.h"
+#include "util/scope_exit.h"
 #include "xml/href-attribute-helper.h"
+#include "xml/node.h"
 using namespace std::literals;
 
 namespace Inkscape {
 
 // traverse nodes starting from a given 'object' until a visitor returns an object that evaluates to true
-template<typename V>
+template <typename V>
 bool visit_until(SPObject& object, V&& visitor) {
     if (visitor(object)) return true;
 
@@ -68,7 +70,7 @@ const char* style_from_use_element(const char* id, SPDocument* document) {
     Glib::ustring ident = "#";
     ident += id;
 
-    visit_until(*root, [&](SPObject& obj){
+    visit_until(*root, [&](SPObject& obj) {
         if (auto use = cast<SPUse>(&obj)) {
             if (auto href = Inkscape::getHrefAttribute(*use->getRepr()).second) {
                 if (ident == href) {
@@ -84,8 +86,7 @@ const char* style_from_use_element(const char* id, SPDocument* document) {
     return style;
 }
 
-static std::unique_ptr<SPDocument> symbols_preview_doc()
-{
+static std::unique_ptr<SPDocument> symbols_preview_doc() {
     constexpr auto buffer = R"A(
 <svg xmlns="http://www.w3.org/2000/svg"
     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -97,7 +98,8 @@ static std::unique_ptr<SPDocument> symbols_preview_doc()
     return SPDocument::createNewDocFromMem(buffer);
 }
 
-Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double box_h, double device_scale, SPDocument* preview_document, bool style_from_use, bool allow_upscale) {
+Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double box_h, double device_scale,
+                                          SPDocument* preview_document, bool style_from_use, bool allow_upscale) {
     // Create a copy repr of the symbol with id="the_symbol"
     Inkscape::XML::Node* repr = symbol.getRepr()->duplicate(preview_document->getReprDoc());
     repr->setAttribute("id", "the_symbol");
@@ -116,8 +118,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
             // may be completely incorrect (for instance, originals may have no fill and stroke).
             auto id = symbol.getId();
             style = style_from_use_element(id, symbol.document);
-        }
-        else {
+        } else {
             style = symbol.document->getReprRoot()->attribute("style");
         }
     }
@@ -160,7 +161,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
     Geom::OptRect dbox = item->documentVisualBounds();
 
     if (dbox) {
-        double width  = dbox->width();
+        double width = dbox->width();
         double height = dbox->height();
 
         if (width == 0.0) width = 1.0;
@@ -183,7 +184,8 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
     return Cairo::RefPtr<Cairo::Surface>(new Cairo::Surface(s, true));
 }
 
-void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient, int x, int width, int checkerboard_tile_size) {
+void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient, int x, int width,
+                   int checkerboard_tile_size) {
     auto check = ink_cairo_pattern_create_checkerboard(0xC4C4C4FF, true, checkerboard_tile_size);
 
     cr->set_source(check);
@@ -203,8 +205,10 @@ void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient
     }
 }
 
-Cairo::RefPtr<Cairo::Surface> draw_gradient(SPGradient* gradient, double width, double height, double device_scale, bool stops) {
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
+Cairo::RefPtr<Cairo::Surface> draw_gradient(SPGradient* gradient, double width, double height, double device_scale,
+                                            bool stops) {
+    auto surface =
+        Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
     cairo_surface_set_device_scale(surface->cobj(), device_scale, device_scale);
     auto ctx = Cairo::Context::create(surface);
 
@@ -240,8 +244,7 @@ Cairo::RefPtr<Cairo::Surface> draw_gradient(SPGradient* gradient, double width, 
     return surface;
 }
 
-std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_id)
-{
+std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_id) {
     // language=XML
     constexpr auto buffer = R"A(
     <svg xmlns="http://www.w3.org/2000/svg"
@@ -324,21 +327,12 @@ std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_i
     return document;
 }
 
-
-Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
-    const Glib::ustring& group_id,
-    SPDocument* _sandbox,
-    QColor marker_color,
-    Geom::IntPoint pixel_size,
-    const char* mname,
-    SPDocument* source,
-    Inkscape::Drawing& drawing,
-    std::optional<guint32> checkerboard,
-    bool no_clip,
-    double scale,
-    double device_scale,
-    bool add_cross)
-{
+Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& group_id, SPDocument* _sandbox,
+                                                       QColor marker_color, Geom::IntPoint pixel_size,
+                                                       const char* mname, SPDocument* source,
+                                                       Inkscape::Drawing& drawing, std::optional<guint32> checkerboard,
+                                                       bool no_clip, double scale, double device_scale,
+                                                       bool add_cross) {
     Cairo::RefPtr<Cairo::ImageSurface> g_bad_marker;
 
     // Retrieve the marker named 'mname' from the source SVG document
@@ -352,18 +346,18 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
         return g_bad_marker;
     }
 
-    SPObject *oldmarker = _sandbox->getObjectById("sample");
+    SPObject* oldmarker = _sandbox->getObjectById("sample");
     if (oldmarker) {
         oldmarker->deleteObject(false);
     }
 
     // Create a copy repr of the marker with id="sample"
-    Inkscape::XML::Document *xml_doc = _sandbox->getReprDoc();
-    Inkscape::XML::Node *mrepr = marker->getRepr()->duplicate(xml_doc);
+    Inkscape::XML::Document* xml_doc = _sandbox->getReprDoc();
+    Inkscape::XML::Node* mrepr = marker->getRepr()->duplicate(xml_doc);
     mrepr->setAttribute("id", "sample");
 
     // Replace the old sample in the sandbox by the new one
-    Inkscape::XML::Node *defsrepr = _sandbox->getObjectById("defs")->getRepr();
+    Inkscape::XML::Node* defsrepr = _sandbox->getObjectById("defs")->getRepr();
 
     // TODO - This causes a SIGTRAP on windows
     defsrepr->appendChild(mrepr);
@@ -371,17 +365,17 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
     Inkscape::GC::release(mrepr);
 
     // If the marker color is a url link to a pattern or gradient, copy that too
-    SPObject *mk = source->getObjectById(mname);
-    SPCSSAttr *css_marker = sp_css_attr_from_object(mk->firstChild(), SP_STYLE_FLAG_ALWAYS);
-    //const char *mfill = sp_repr_css_property(css_marker, "fill", "none");
-    const char *mstroke = sp_repr_css_property(css_marker, "fill", "none");
+    SPObject* mk = source->getObjectById(mname);
+    SPCSSAttr* css_marker = sp_css_attr_from_object(mk->firstChild(), SP_STYLE_FLAG_ALWAYS);
+    // const char *mfill = sp_repr_css_property(css_marker, "fill", "none");
+    const char* mstroke = sp_repr_css_property(css_marker, "fill", "none");
 
-    if (!strncmp (mstroke, "url(", 4)) {
+    if (!strncmp(mstroke, "url(", 4)) {
         // QT TODO: getMarkerObj from stroke-style.cpp not compiled in Qt port
-        SPObject *linkObj = nullptr; // getMarkerObj(mstroke, source);
+        SPObject* linkObj = nullptr; // getMarkerObj(mstroke, source);
         if (linkObj) {
-            Inkscape::XML::Node *grepr = linkObj->getRepr()->duplicate(xml_doc);
-            SPObject *oldmarker = _sandbox->getObjectById(linkObj->getId());
+            Inkscape::XML::Node* grepr = linkObj->getRepr()->duplicate(xml_doc);
+            SPObject* oldmarker = _sandbox->getObjectById(linkObj->getId());
             if (oldmarker) {
                 oldmarker->deleteObject(false);
             }
@@ -389,10 +383,10 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
             Inkscape::GC::release(grepr);
 
             if (is<SPGradient>(linkObj)) {
-                SPGradient *vector = sp_gradient_get_forked_vector_if_necessary(cast<SPGradient>(linkObj), false);
+                SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(cast<SPGradient>(linkObj), false);
                 if (vector) {
-                    Inkscape::XML::Node *grepr = vector->getRepr()->duplicate(xml_doc);
-                    SPObject *oldmarker = _sandbox->getObjectById(vector->getId());
+                    Inkscape::XML::Node* grepr = vector->getRepr()->duplicate(xml_doc);
+                    SPObject* oldmarker = _sandbox->getObjectById(vector->getId());
                     if (oldmarker) {
                         oldmarker->deleteObject(false);
                     }
@@ -403,13 +397,13 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
         }
     }
 
-// Uncomment this to get the sandbox documents saved (useful for debugging)
+    // Uncomment this to get the sandbox documents saved (useful for debugging)
     // FILE *fp = fopen (g_strconcat(combo_id, mname, ".svg", nullptr), "w");
     // sp_repr_save_stream(_sandbox->getReprDoc(), fp);
     // fclose (fp);
 
     // object to render; note that the id is the same as that of the combo we're building
-    SPObject *object = _sandbox->getObjectById(group_id);
+    SPObject* object = _sandbox->getObjectById(group_id);
 
     if (object == nullptr || !is<SPItem>(object)) {
         g_warning("no obj: %s", group_id.c_str());
@@ -417,11 +411,9 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
     }
 
     QColor fg = marker_color;
-    auto const qcolor_to_css = [](QColor const &c) {
-        auto const u32 = static_cast<uint32_t>(c.red()) << 24
-                       | static_cast<uint32_t>(c.green()) << 16
-                       | static_cast<uint32_t>(c.blue()) << 8
-                       | static_cast<uint32_t>(c.alpha());
+    const auto qcolor_to_css = [](const QColor& c) {
+        const auto u32 = static_cast<uint32_t>(c.red()) << 24 | static_cast<uint32_t>(c.green()) << 16 |
+                         static_cast<uint32_t>(c.blue()) << 8 | static_cast<uint32_t>(c.alpha());
         return Glib::ustring(Inkscape::Colors::rgba_to_hex(u32, true));
     };
     auto fgcolor = qcolor_to_css(fg);
@@ -494,7 +486,8 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
     /* Update to renderable state */
     // const double device_scale = get_scale_factor();
     guint32 bgnd_color = checkerboard.has_value() ? *checkerboard : 0;
-    auto surface = render_surface(drawing, scale, *dbox, pixel_size, device_scale, checkerboard.has_value() ? &bgnd_color : nullptr, no_clip);
+    auto surface = render_surface(drawing, scale, *dbox, pixel_size, device_scale,
+                                  checkerboard.has_value() ? &bgnd_color : nullptr, no_clip);
     cairo_surface_set_device_scale(surface, device_scale, device_scale);
     return Cairo::RefPtr<Cairo::ImageSurface>(new Cairo::ImageSurface(surface, true));
 }
@@ -527,13 +520,15 @@ Cairo::RefPtr<Cairo::Surface> render_image(const Inkscape::Pixbuf* pixbuf, int w
     return surface;
 }
 
-Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surface> image, uint32_t rgb, double margin, double radius, int device_scale, std::optional<uint32_t> border) {
+Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surface> image, uint32_t rgb, double margin,
+                                                      double radius, int device_scale, std::optional<uint32_t> border) {
     auto w = image ? cairo_image_surface_get_width(image->cobj()) : 0;
     auto h = image ? cairo_image_surface_get_height(image->cobj()) : 0;
-    auto width =  w / device_scale + 2 * margin;
+    auto width = w / device_scale + 2 * margin;
     auto height = h / device_scale + 2 * margin;
 
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
+    auto surface =
+        Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
     cairo_surface_set_device_scale(surface->cobj(), device_scale, device_scale);
     auto ctx = Cairo::Context::create(surface);
 
@@ -559,8 +554,7 @@ Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surfa
         ctx->set_source_rgb(SP_RGBA32_R_F(b), SP_RGBA32_G_F(b), SP_RGBA32_B_F(b));
         ctx->set_line_width(1.0);
         ctx->stroke();
-    }
-    else {
+    } else {
         ctx->fill();
     }
 
@@ -572,15 +566,18 @@ Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surfa
     return surface;
 }
 
-Cairo::RefPtr<Cairo::Surface> draw_frame(Cairo::RefPtr<Cairo::Surface> image, double image_alpha, uint32_t frame_rgba, double thickness, std::optional<uint32_t> checkerboard_color, int device_scale) {
+Cairo::RefPtr<Cairo::Surface> draw_frame(Cairo::RefPtr<Cairo::Surface> image, double image_alpha, uint32_t frame_rgba,
+                                         double thickness, std::optional<uint32_t> checkerboard_color,
+                                         int device_scale) {
     if (!image) return image;
 
     auto w = cairo_image_surface_get_width(image->cobj());
     auto h = cairo_image_surface_get_height(image->cobj());
-    auto width =  w / device_scale + 2 * thickness;
+    auto width = w / device_scale + 2 * thickness;
     auto height = h / device_scale + 2 * thickness;
 
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
+    auto surface =
+        Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width * device_scale, height * device_scale);
     cairo_surface_set_device_scale(surface->cobj(), device_scale, device_scale);
     auto ctx = Cairo::Context::create(surface);
 
@@ -589,7 +586,7 @@ Cairo::RefPtr<Cairo::Surface> draw_frame(Cairo::RefPtr<Cairo::Surface> image, do
         ctx->save();
         ctx->set_operator(Cairo::Context::Operator::SOURCE);
         ctx->set_source(pattern);
-        ctx->rectangle(thickness, thickness, width - 2*thickness, height - 2*thickness);
+        ctx->rectangle(thickness, thickness, width - 2 * thickness, height - 2 * thickness);
         ctx->fill();
         ctx->restore();
     }
@@ -597,7 +594,8 @@ Cairo::RefPtr<Cairo::Surface> draw_frame(Cairo::RefPtr<Cairo::Surface> image, do
     ctx->rectangle(thickness / 2, thickness / 2, width - thickness, height - thickness);
 
     if (thickness > 0) {
-        ctx->set_source_rgba(SP_RGBA32_R_F(frame_rgba), SP_RGBA32_G_F(frame_rgba), SP_RGBA32_B_F(frame_rgba), SP_RGBA32_A_F(frame_rgba));
+        ctx->set_source_rgba(SP_RGBA32_R_F(frame_rgba), SP_RGBA32_G_F(frame_rgba), SP_RGBA32_B_F(frame_rgba),
+                             SP_RGBA32_A_F(frame_rgba));
         ctx->set_line_width(thickness);
         ctx->stroke();
     }
@@ -608,12 +606,10 @@ Cairo::RefPtr<Cairo::Surface> draw_frame(Cairo::RefPtr<Cairo::Surface> image, do
     return surface;
 }
 
+object_renderer::object_renderer() {}
 
-object_renderer:: object_renderer() {
-}
-
-Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, double width, double height, double device_scale, object_renderer::options opt) {
-
+Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, double width, double height,
+                                                             double device_scale, object_renderer::options opt) {
     Cairo::RefPtr<Cairo::Surface> surface;
     if (opt._draw_frame) {
         width -= 2 * opt._stroke;
@@ -629,9 +625,9 @@ Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, d
             g_warning("render_object: failed to create symbol preview document");
             return surface;
         }
-        surface = draw_symbol(object, width, height, device_scale, _symbol_document.get(), opt._symbol_style_from_use, opt._symbol_allow_upscale);
-    }
-    else if (is<SPMarker>(&object)) {
+        surface = draw_symbol(object, width, height, device_scale, _symbol_document.get(), opt._symbol_style_from_use,
+                              opt._symbol_allow_upscale);
+    } else if (is<SPMarker>(&object)) {
         const auto group = "marker-mid";
         if (!_sandbox) {
             _sandbox = ink_markers_preview_doc(group);
@@ -645,25 +641,22 @@ Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, d
         bool no_clip = true;
         double scale = 1.0;
 
-        unsigned const dkey = SPItem::display_key_new(1);
+        const unsigned dkey = SPItem::display_key_new(1);
         Inkscape::Drawing drawing; // New drawing for offscreen rendering.
         drawing.setRoot(_sandbox->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
         auto invoke_hide_guard = scope_exit([&] { _sandbox->getRoot()->invoke_hide(dkey); });
         drawing.setExact(); // Maximum quality for blurs.
 
-        surface = create_marker_image(group, _sandbox.get(), opt._foreground, Geom::IntPoint(width, height), object.getId(),
-            object.document, drawing, checkerboard, no_clip, scale, device_scale, add_cross);
-    }
-    else if (is<SPGradient>(&object)) {
+        surface =
+            create_marker_image(group, _sandbox.get(), opt._foreground, Geom::IntPoint(width, height), object.getId(),
+                                object.document, drawing, checkerboard, no_clip, scale, device_scale, add_cross);
+    } else if (is<SPGradient>(&object)) {
         surface = draw_gradient(cast<SPGradient>(&object), width, height, device_scale, false);
-    }
-    else if (auto pattern = cast<SPPattern>(&object)) {
+    } else if (auto pattern = cast<SPPattern>(&object)) {
         surface = PatternManager::get().get_image_surface(pattern, width, height, device_scale);
-    }
-    else if (auto image = cast<SPImage>(&object)) {
+    } else if (auto image = cast<SPImage>(&object)) {
         surface = render_image(image->pixbuf.get(), width, height, device_scale);
-    }
-    else {
+    } else {
         g_warning("object_renderer: don't know how to render this object type");
     }
 
@@ -673,7 +666,8 @@ Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, d
 
     // extra decorators: frame, opacity change, checkerboard background
     if (opt._draw_frame || opt._image_opacity != 1 || opt._checkerboard.has_value()) {
-        surface = draw_frame(surface, opt._image_opacity, opt._frame_rgba, opt._stroke, opt._checkerboard, device_scale);
+        surface =
+            draw_frame(surface, opt._image_opacity, opt._frame_rgba, opt._stroke, opt._checkerboard, device_scale);
     }
 
     return surface;
@@ -684,4 +678,4 @@ QImage object_renderer::render(SPObject& object, double width, double height, do
     return UI::cairo_surface_to_qimage(surface->cobj());
 }
 
-} // namespace
+} // namespace Inkscape

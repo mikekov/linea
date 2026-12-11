@@ -26,15 +26,13 @@
 
 namespace Inkscape::Extension::Internal {
 
-std::unique_ptr<SPDocument> VsdInput::open(Inkscape::Extension::Input *, char const *uri, bool)
-{
+std::unique_ptr<SPDocument> VsdInput::open(Inkscape::Extension::Input*, const char* uri, bool) {
     return rvng_open(uri, libvisio::VisioDocument::isSupported, libvisio::VisioDocument::parse);
 }
 
 #include "clear-n_.h"
 
-void VsdInput::init()
-{
+void VsdInput::init() {
     // clang-format off
     /* VSD */
     Inkscape::Extension::build_from_mem(

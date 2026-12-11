@@ -13,13 +13,13 @@
  */
 
 #include "actions-view-window.h"
-#include "action-meta.h"
-#include "action-registry.h"
-#include "linea-application.h"
 
 #include <array>
 #include <glibmm/i18n.h>
 
+#include "action-meta.h"
+#include "action-registry.h"
+#include "linea-application.h"
 #include "linea-window.h"
 #include "ui/desktop/desktop-widget.h"
 
@@ -47,13 +47,11 @@ void window_new(LineaWindow *win)
 }
 #endif
 
-void tab_previous(LineaWindow *win)
-{
+void tab_previous(LineaWindow* win) {
     win->getDesktopWidget()->advanceTab(-1);
 }
 
-void tab_next(LineaWindow *win)
-{
+void tab_next(LineaWindow* win) {
     win->getDesktopWidget()->advanceTab(1);
 }
 
@@ -93,7 +91,7 @@ void add_actions_view_window(LineaWindow* win)
 }
 #endif
 
-Glib::ustring const SECTION = NC_("Action Section", "View");
+const Glib::ustring SECTION = NC_("Action Section", "View");
 
 const auto tabActions = std::to_array<ActionSpec<LineaWindow>>({
     // clang-format off

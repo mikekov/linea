@@ -9,11 +9,9 @@
 
 #include <array>
 #include <cmath>
-
 #include <cairo.h>
 #include <cairomm/context.h>
 #include <cairomm/surface.h>
-
 #include <2geom/point.h>
 #include <2geom/rect.h>
 
@@ -35,25 +33,22 @@ QPixmap draw_handles_preview(double device_scale) {
         Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW,
         Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_ROTATE,
         Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END, // pointy, triangular handle
-        Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, // X mark
+        Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER,   // X mark
         Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_AUTO,
         Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,
         Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH,
     });
     auto h = step;
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32,
-                                               (types.size() + 1) * step * device_scale,
+    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, (types.size() + 1) * step * device_scale,
                                                h * device_scale);
     cairo_surface_set_device_scale(surface->cobj(), device_scale, device_scale);
-    auto buf = Inkscape::CanvasItemBuffer{
-        .rect = Geom::IntRect(0, 0, surface->get_width(), surface->get_height()),
-        .device_scale = device_scale,
-        .cr = Cairo::Context::create(surface),
-        .outline_pass = false
-    };
+    auto buf = Inkscape::CanvasItemBuffer{.rect = Geom::IntRect(0, 0, surface->get_width(), surface->get_height()),
+                                          .device_scale = device_scale,
+                                          .cr = Cairo::Context::create(surface),
+                                          .outline_pass = false};
 
-// buf.cr->set_source_rgb(1.0, 0.9, 0.9); // very light red background
-// buf.cr->paint();
+    // buf.cr->set_source_rgb(1.0, 0.9, 0.9); // very light red background
+    // buf.cr->paint();
 
     auto canvas = std::make_unique<Inkscape::UI::Widget::Canvas>();
     auto root = canvas->get_canvas_item_root();
@@ -64,8 +59,8 @@ QPixmap draw_handles_preview(double device_scale) {
         auto handle = new Inkscape::CanvasItemCtrl(root, type, position);
 
         // if (type == Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW) handle->set_hover();
-        if (type == Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP ||
-            type == Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH) handle->set_selected();
+        if (type == Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP || type == Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH)
+            handle->set_selected();
         if (type == Inkscape::CANVAS_ITEM_CTRL_TYPE_POINTER) handle->set_angle(M_PI);
 
         handle->set_size(Inkscape::HandleSize::NORMAL);

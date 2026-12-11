@@ -15,16 +15,14 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
-#include <2geom/forward.h>
-#include <cairo/cairo.h>    // cairo_font_face_t
-#include <pango/pango-font.h>
-
+#include <cairo/cairo.h> // cairo_font_face_t
 #include <ft2build.h>
+#include <pango/pango-font.h>
+#include <2geom/forward.h>
 #include FT_FREETYPE_H
 
-#include "font-glyph.h"
 #include "OpenTypeUtil.h"
+#include "font-glyph.h"
 #include "style-enums.h"
 
 /**
@@ -38,17 +36,16 @@
  *
  * Note: The font size is a scale factor in the transform matrix of the style.
  */
-class FontInstance
-{
+class FontInstance {
 public:
     /// Constructor; takes ownership of both arguments, which must be non-null. Throws CtorException on failure.
-    FontInstance(PangoFont *p_font, PangoFontDescription *descr);
+    FontInstance(PangoFont* p_font, PangoFontDescription* descr);
 
     /// Exception thrown if construction fails.
-    struct CtorException : std::runtime_error
-    {
+    struct CtorException : std::runtime_error {
         template <typename... Args>
-        CtorException(Args&&... args) : std::runtime_error(std::forward<Args>(args)...) {}
+        CtorException(Args&&... args)
+            : std::runtime_error(std::forward<Args>(args)...) {}
     };
 
     ~FontInstance();
@@ -57,13 +54,13 @@ public:
 
     // Loads the given glyph's info. Glyphs are lazy-loaded, but never unloaded or modified
     // as long as the FontInstance still exists. Pointers to FontGlyphs also remain valid.
-    FontGlyph const *LoadGlyph(unsigned int glyph_id);
+    const FontGlyph* LoadGlyph(unsigned int glyph_id);
 
     // nota: all coordinates returned by these functions are on a [0..1] scale; you need to multiply
     // by the fontsize to get the real sizes
 
     // Return 2geom pathvector for glyph. Deallocated when font instance dies.
-    Geom::PathVector const *PathVector(unsigned int glyph_id);
+    const Geom::PathVector* PathVector(unsigned int glyph_id);
 
     // Various bounding boxes. Color fonts complicate this as some types don't have paths.
     Geom::Rect BBoxExact(unsigned int glyph_id); // Bounding box of glyph. From Harfbuzz.
@@ -71,26 +68,26 @@ public:
     Geom::Rect BBoxDraw(unsigned int glyph_id);  // Contains all inked areas including possible text decorations.
 
     // For drawing bitmap color fonts.
-    cairo_font_face_t *CairoFontFace() { return data->cairo_font_face; }
+    cairo_font_face_t* CairoFontFace() { return data->cairo_font_face; }
 
     // Return if font has various tables.
-    bool FontHasSVG()    const { return has_svg; };
-    bool FontHasPNG()    const { return has_png; }
+    bool FontHasSVG() const { return has_svg; };
+    bool FontHasPNG() const { return has_png; }
     bool FontHasLayers() const { return has_layers; } // COLORv0
-    bool FontHasPaint()  const { return has_paint; }  // COLORv1 HB 7.0.0
-    bool GlyphHasSVG(   unsigned int glyph_id);
-    bool GlyphHasPNG(   unsigned int glyph_id);
-    bool GlyphHasLayers(unsigned int glyph_id);  // COLORv0
-    bool GlyphHasPaint( unsigned int glyph_id);  // COLORv1 HB 7.0.0
+    bool FontHasPaint() const { return has_paint; }   // COLORv1 HB 7.0.0
+    bool GlyphHasSVG(unsigned int glyph_id);
+    bool GlyphHasPNG(unsigned int glyph_id);
+    bool GlyphHasLayers(unsigned int glyph_id); // COLORv0
+    bool GlyphHasPaint(unsigned int glyph_id);  // COLORv1 HB 7.0.0
     std::string UnicodeName(unsigned int glyph_id);
 
-    auto const &get_opentype_varaxes() const { return data->openTypeVarAxes; }
+    const auto& get_opentype_varaxes() const { return data->openTypeVarAxes; }
 
     // Named instances of a variable font: instance name -> Pango variations string.
-    auto const &get_opentype_varnamedinstances() const { return data->openTypeVarNamedInstances; }
+    const auto& get_opentype_varnamedinstances() const { return data->openTypeVarNamedInstances; }
 
     // Return the font's OpenType tables, possibly loading them on-demand.
-    std::map<Glib::ustring, OTSubstitution> const &get_opentype_tables();
+    const std::map<Glib::ustring, OTSubstitution>& get_opentype_tables();
 
     // Return svg document as a string of a SVG glyph or empty string if no SVG glyph exists.
     Glib::ustring SvgDocument(unsigned int glyph_id);
@@ -101,24 +98,24 @@ public:
     double Advance(unsigned int glyph_id, bool vertical);
 
     // Return a shared pointer that will keep alive the pathvector, pixbuf, cairo_font_face data, but nothing else.
-    std::shared_ptr<void const> share_data() const { return data; }
+    std::shared_ptr<const void> share_data() const { return data; }
 
-    double        GetTypoAscent()  const { return _ascent; }
-    double        GetTypoDescent() const { return _descent; }
-    double        GetXHeight()     const { return _xheight; }
-    double        GetMaxAscent()   const { return _ascent_max; }
-    double        GetMaxDescent()  const { return _descent_max; }
-    const double* GetBaselines()   const { return _baselines; }
-    int           GetDesignUnits() const { return _design_units; }
+    double GetTypoAscent() const { return _ascent; }
+    double GetTypoDescent() const { return _descent; }
+    double GetXHeight() const { return _xheight; }
+    double GetMaxAscent() const { return _ascent_max; }
+    double GetMaxDescent() const { return _descent_max; }
+    const double* GetBaselines() const { return _baselines; }
+    int GetDesignUnits() const { return _design_units; }
 
     Glib::ustring GetFilename() const;
 
-    bool FontMetrics(double &ascent, double &descent, double &leading) const;
+    bool FontMetrics(double& ascent, double& descent, double& leading) const;
 
-    bool FontDecoration(double &underline_position, double &underline_thickness,
-                        double &linethrough_position, double &linethrough_thickness) const;
+    bool FontDecoration(double& underline_position, double& underline_thickness, double& linethrough_position,
+                        double& linethrough_thickness) const;
 
-    bool FontSlope(double &run, double &rise) const; // for generating slanted cursors for oblique fonts
+    bool FontSlope(double& run, double& rise) const; // for generating slanted cursors for oblique fonts
 
     bool has_vertical() const { return _has_vertical; }
 
@@ -139,7 +136,7 @@ public:
     std::vector<CharInfo> find_all_characters(uint32_t from = 0, uint32_t to = 0xffff'ffff) const;
 
 private:
-    void acquire(PangoFont *p_font, PangoFontDescription *descr);
+    void acquire(PangoFont* p_font, PangoFontDescription* descr);
     void release();
     void init_face();
     void find_font_metrics(); // Find ascent, descent, x-height, and baselines.
@@ -150,46 +147,46 @@ private:
 
     // The font's fingerprint; this particular PangoFontDescription gives the key at which this font instance
     // resides in the font cache. It may differ from the PangoFontDescription belonging to p_font.
-    PangoFontDescription *descr;
+    PangoFontDescription* descr;
     unsigned int descr_hash;
 
     // The real source of the font
-    PangoFont *p_font;
+    PangoFont* p_font;
 
     // We need to keep around an rw copy of the (read-only) hb font to extract the freetype face.
-    hb_font_t *hb_font;
-    hb_font_t *hb_font_copy;
+    hb_font_t* hb_font;
+    hb_font_t* hb_font_copy;
 
     // Useful for getting metrics without dealing with FreeType archaics.
-    hb_face_t *hb_face;
+    hb_face_t* hb_face;
 
     // It's a pointer in fact; no worries to ref/unref it, pango does its magic
     // as long as p_font is valid, face is too.
     FT_Face face;
 
-    bool has_svg    = false; // SVG glyphs
-    bool has_png    = false; // Color png glyphs (either CBDT or sbix tables)
+    bool has_svg = false;    // SVG glyphs
+    bool has_png = false;    // Color png glyphs (either CBDT or sbix tables)
     bool has_layers = false; // Color vector glyphs (COLRv0 table)
-    bool has_paint  = false; // Color vector glyphs (COLRv1 table) (HB 7.0.0)
+    bool has_paint = false;  // Color vector glyphs (COLRv1 table) (HB 7.0.0)
 
     /*
      * Metrics
      */
 
     // Font metrics in em-box units
-    double  _ascent;       // Typographic ascent.
-    double  _descent;      // Typographic descent.
-    double  _xheight;      // x-height of font.
-    double  _ascent_max;   // Maximum ascent of all glyphs in font.
-    double  _descent_max;  // Maximum descent of all glyphs in font.
-    double  _underline_position  = 0.0; // Underline position from font (em units, positive = below baseline).
-    double  _underline_thickness = 0.0; // Underline thickness from font (em units).
-    int     _design_units; // Design units, (units per em, typically 1000 or 2048).
-    double  _italic_angle = 0.0; // angle for oblique fonts, if specified in a font
-    bool _fixed_width = false; // monospaced font (if advertised as such)
-    bool _oblique = false;  // oblique or italic font
-    bool _has_vertical = false; // Has vertical metrics
-    unsigned short _family_class = 0; // OS/2 sFamily class field
+    double _ascent;                    // Typographic ascent.
+    double _descent;                   // Typographic descent.
+    double _xheight;                   // x-height of font.
+    double _ascent_max;                // Maximum ascent of all glyphs in font.
+    double _descent_max;               // Maximum descent of all glyphs in font.
+    double _underline_position = 0.0;  // Underline position from font (em units, positive = below baseline).
+    double _underline_thickness = 0.0; // Underline thickness from font (em units).
+    int _design_units;                 // Design units, (units per em, typically 1000 or 2048).
+    double _italic_angle = 0.0;        // angle for oblique fonts, if specified in a font
+    bool _fixed_width = false;         // monospaced font (if advertised as such)
+    bool _oblique = false;             // oblique or italic font
+    bool _has_vertical = false;        // Has vertical metrics
+    unsigned short _family_class = 0;  // OS/2 sFamily class field
 
     // Baselines
     double _baselines[SP_CSS_BASELINE_SIZE];
@@ -197,10 +194,9 @@ private:
     // Set of OpenType tables in font.
     std::unordered_set<std::string> openTypeTableList;
 
-    struct Data
-    {
+    struct Data {
         // Used for color glyphs.
-        cairo_font_face_t *cairo_font_face;
+        cairo_font_face_t* cairo_font_face;
 
         /*
          * Tables
@@ -226,7 +222,7 @@ private:
          */
 
         // Lookup table mapping pango glyph ids to glyphs.
-        std::unordered_map<unsigned int, std::unique_ptr<FontGlyph const>> glyphs;
+        std::unordered_map<unsigned int, std::unique_ptr<const FontGlyph>> glyphs;
     };
 
     std::shared_ptr<Data> data;

@@ -17,23 +17,22 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-class LPEPowerMask : public Effect
-{
+class LPEPowerMask : public Effect {
 public:
-    explicit LPEPowerMask(LivePathEffectObject *lpeobject);
+    explicit LPEPowerMask(LivePathEffectObject* lpeobject);
     ~LPEPowerMask() override;
-    void doOnApply(SPLPEItem const *lpeitem) override;
-    void doBeforeEffect(SPLPEItem const *lpeitem) override;
-    void doEffect(Geom::PathVector &curve) override;
-    void doOnRemove(SPLPEItem const * /*lpeitem*/) override;
-    void doOnVisibilityToggled(SPLPEItem const *lpeitem) override;
-    void doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *curve) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doEffect(Geom::PathVector& curve) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    void doOnVisibilityToggled(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) override;
 
 private:
     Glib::ustring getId() const;
-    bool update_mask_visibility(SPLPEItem const *lpeitem);
-    void handle_inverse_filter(Glib::ustring const &filter_uri) const;
-    Glib::ustring prepare_color_inversion_filter(SPLPEItem const *lpeitem);
+    bool update_mask_visibility(const SPLPEItem* lpeitem);
+    void handle_inverse_filter(const Glib::ustring& filter_uri) const;
+    Glib::ustring prepare_color_inversion_filter(const SPLPEItem* lpeitem);
     void update_mask_box();
 
     BoolParam invert;
@@ -43,8 +42,8 @@ private:
     Geom::Path mask_box_path;
 };
 
-void sp_remove_powermask(Inkscape::Selection *sel);
-void sp_inverse_powermask(Inkscape::Selection *sel);
+void sp_remove_powermask(Inkscape::Selection* sel);
+void sp_inverse_powermask(Inkscape::Selection* sel);
 
 } // namespace LivePathEffect
 } // namespace Inkscape

@@ -10,16 +10,16 @@
 #include <algorithm>
 #include <cmath>
 
-#include "2geom/pathvector.h"
-#include "2geom/path.h"
-#include "2geom/curve.h"
-#include "2geom/bezier-curve.h"
-#include "2geom/elliptical-arc.h"
-#include "2geom/sbasis-to-bezier.h"
 #include "2geom/affine.h"
-#include "libnrtype/font-instance.h"
+#include "2geom/bezier-curve.h"
+#include "2geom/curve.h"
+#include "2geom/elliptical-arc.h"
+#include "2geom/path.h"
+#include "2geom/pathvector.h"
+#include "2geom/sbasis-to-bezier.h"
 #include "colors/color.h"
 #include "colors/utils.h"
+#include "libnrtype/font-instance.h"
 #include "object/sp-gradient.h"
 #include "object/sp-stop.h"
 
@@ -45,7 +45,8 @@ QPixmap checkerPattern(const QColor& base, int tile) {
     return p;
 }
 
-void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette& palette, const ColorTileParams& params) {
+void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette& palette,
+                    const ColorTileParams& params) {
     auto rgb = QColor::fromRgba(0xffffffff);
     auto c = params.color ? &*params.color : nullptr;
     if (c) {
@@ -165,8 +166,8 @@ QString colorTooltip(const Inkscape::Colors::Color& color) {
 }
 
 QColor getStandardBorderColor(bool darkTheme) {
-    return darkTheme ? QColor(255, 255, 255, 64)   // 0.25 alpha * 255 = 64
-                     : QColor(0,   0,   0,   64);   // 0.25 alpha * 255 = 64
+    return darkTheme ? QColor(255, 255, 255, 64) // 0.25 alpha * 255 = 64
+                     : QColor(0, 0, 0, 64);      // 0.25 alpha * 255 = 64
 }
 
 void drawBorderShape(QPainter& p, QRectF rect, const QColor& color, double deviceScale,
@@ -205,7 +206,8 @@ void drawBorderShape(QPainter& p, QRectF rect, const QColor& color, double devic
     p.restore();
 }
 
-void drawBorder(QPainter& p, QRectF startRect, double radius, const QColor& color, double deviceScale, bool circular, bool inwards) {
+void drawBorder(QPainter& p, QRectF startRect, double radius, const QColor& color, double deviceScale, bool circular,
+                bool inwards) {
     radius *= deviceScale;
 
     drawBorderShape(p, startRect, color, deviceScale, [&](QRectF& currentRect, int step) {
@@ -229,7 +231,8 @@ void drawBorder(QPainter& p, QRectF startRect, double radius, const QColor& colo
     });
 }
 
-void drawStandardBorder(QPainter& p, const QRectF& rect, bool darkTheme, double radius, double deviceScale, bool circular, bool inwards) {
+void drawStandardBorder(QPainter& p, const QRectF& rect, bool darkTheme, double radius, double deviceScale,
+                        bool circular, bool inwards) {
     QColor color = getStandardBorderColor(darkTheme);
     drawBorder(p, rect, radius, color, deviceScale, circular, inwards);
 }
@@ -245,7 +248,7 @@ void drawPageShadow(QPainter& p, const QRectF& rect, double size, const QColor& 
     auto shadowColor = color;
     // Draw a fake drop shadow built from gradients, matching
     // ink_cairo_draw_drop_shadow().
-    const int stops = 15; // number of gradient stops; stops make the shadow nonlinear
+    const int stops = 15;             // number of gradient stops; stops make the shadow nonlinear
     constexpr double steepness = 4.0; // controls the shadow drop-off
     auto denominator = std::exp(steepness) - 1.0;
 
@@ -289,7 +292,8 @@ void drawPageShadow(QPainter& p, const QRectF& rect, double size, const QColor& 
     p.fillRect(QRectF(topLeft.x() - half, topLeft.y(), half, std::max(rect.height(), 0.0)), left);
     // Bottom and top corner gradients.
     p.fillRect(QRectF(bottomRight.x(), bottomRight.y(), size, size), bottomRightCorner);
-    p.fillRect(QRectF(bottomLeft.x() - half, bottomLeft.y(), std::min(size, rect.width() + half), size), bottomLeftCorner);
+    p.fillRect(QRectF(bottomLeft.x() - half, bottomLeft.y(), std::min(size, rect.width() + half), size),
+               bottomLeftCorner);
     p.fillRect(QRectF(topRight.x(), topRight.y() - half, size, std::min(size, rect.height() + half)), topRightCorner);
     // The top-left corner is only a slice of the shadow because the rest is hidden beneath the page.
     p.fillRect(QRectF(topLeft.x() - half, topLeft.y() - half, half, half), topLeftCorner);
@@ -305,23 +309,23 @@ bool isDarkPalette(const QWidget& widget) {
     return getLuminance(bg) < 0.5;
 }
 
-void drawThumbRing(QPainter& p, const QPointF& center, double size, double thickness,
-                   const QWidget& widget, const QColor& fill) {
-    double const radius = size / 2.0;
+void drawThumbRing(QPainter& p, const QPointF& center, double size, double thickness, const QWidget& widget,
+                   const QColor& fill) {
+    const double radius = size / 2.0;
     // content background: white on light themes, dark on dark themes
-    QColor const ring = widget.palette().color(QPalette::Base);
+    const QColor ring = widget.palette().color(QPalette::Base);
 
     // translucent contrast stroke: black on light themes, white on dark
-    bool const dark = isDarkPalette(widget);
-    float const x = dark ? 1.0f : 0.0f;
-    float const alpha = dark ? 0.40f : 0.25f;
-    QColor const stroke(static_cast<int>(x * 255), static_cast<int>(x * 255),
-                        static_cast<int>(x * 255), static_cast<int>(alpha * 255));
+    const bool dark = isDarkPalette(widget);
+    const float x = dark ? 1.0f : 0.0f;
+    const float alpha = dark ? 0.40f : 0.25f;
+    const QColor stroke(static_cast<int>(x * 255), static_cast<int>(x * 255), static_cast<int>(x * 255),
+                        static_cast<int>(alpha * 255));
 
     // fill the opening; sized to reach under the ring stroke so no
     // background sliver shows at the edge
     if (fill.isValid()) {
-        double const inner = radius - thickness / 2.0;
+        const double inner = radius - thickness / 2.0;
         p.setPen(Qt::NoPen);
         p.setBrush(fill);
         p.drawEllipse(center, inner, inner);
@@ -340,74 +344,69 @@ void drawThumbRing(QPainter& p, const QPointF& center, double size, double thick
 void curveToQPainterPath(QPainterPath& result, const Geom::Curve& c, const Geom::Affine& trans) {
     // Determine curve order
     unsigned order = 0;
-    if (auto* b = dynamic_cast<Geom::BezierCurve const*>(&c)) {
+    if (auto* b = dynamic_cast<const Geom::BezierCurve*>(&c)) {
         order = b->order();
     }
 
     switch (order) {
-    case 1: // Line segment
-    {
-        auto end = c.finalPoint() * trans;
-        result.lineTo(end.x(), end.y());
-    }
-    break;
-    case 2: // Quadratic Bezier - degree elevate to cubic
-    {
-        auto* quad = static_cast<Geom::QuadraticBezier const*>(&c);
-        std::array<Geom::Point, 3> points;
-        for (int i = 0; i < 3; i++) {
-            points[i] = quad->controlPoint(i) * trans;
-        }
-        // Degree-elevate to cubic Bezier
-        Geom::Point b1 = points[0] + (2./3) * (points[1] - points[0]);
-        Geom::Point b2 = b1 + (1./3) * (points[2] - points[0]);
-        result.cubicTo(b1.x(), b1.y(), b2.x(), b2.y(), points[2].x(), points[2].y());
-    }
-    break;
-    case 3: // Cubic Bezier
-    {
-        auto* cubic = static_cast<Geom::CubicBezier const*>(&c);
-        auto c1 = cubic->controlPoint(1) * trans;
-        auto c2 = cubic->controlPoint(2) * trans;
-        auto end = cubic->finalPoint() * trans;
-        result.cubicTo(c1.x(), c1.y(), c2.x(), c2.y(), end.x(), end.y());
-    }
-    break;
-    default:
-    {
-        // Handle elliptical arcs and other curve types
-        if (auto* arc = dynamic_cast<Geom::EllipticalArc const*>(&c)) {
-            if (arc->isChord()) {
-                auto end = arc->finalPoint() * trans;
-                result.lineTo(end.x(), end.y());
+        case 1: // Line segment
+        {
+            auto end = c.finalPoint() * trans;
+            result.lineTo(end.x(), end.y());
+        } break;
+        case 2: // Quadratic Bezier - degree elevate to cubic
+        {
+            auto* quad = static_cast<const Geom::QuadraticBezier*>(&c);
+            std::array<Geom::Point, 3> points;
+            for (int i = 0; i < 3; i++) {
+                points[i] = quad->controlPoint(i) * trans;
+            }
+            // Degree-elevate to cubic Bezier
+            Geom::Point b1 = points[0] + (2. / 3) * (points[1] - points[0]);
+            Geom::Point b2 = b1 + (1. / 3) * (points[2] - points[0]);
+            result.cubicTo(b1.x(), b1.y(), b2.x(), b2.y(), points[2].x(), points[2].y());
+        } break;
+        case 3: // Cubic Bezier
+        {
+            auto* cubic = static_cast<const Geom::CubicBezier*>(&c);
+            auto c1 = cubic->controlPoint(1) * trans;
+            auto c2 = cubic->controlPoint(2) * trans;
+            auto end = cubic->finalPoint() * trans;
+            result.cubicTo(c1.x(), c1.y(), c2.x(), c2.y(), end.x(), end.y());
+        } break;
+        default: {
+            // Handle elliptical arcs and other curve types
+            if (auto* arc = dynamic_cast<const Geom::EllipticalArc*>(&c)) {
+                if (arc->isChord()) {
+                    auto end = arc->finalPoint() * trans;
+                    result.lineTo(end.x(), end.y());
+                } else {
+                    // Convert arc to cubic bezier approximation
+                    const int segments = 20;
+                    for (int i = 1; i <= segments; ++i) {
+                        double t = static_cast<double>(i) / segments;
+                        auto point = arc->pointAt(t) * trans;
+                        result.lineTo(point.x(), point.y());
+                    }
+                }
             } else {
-                // Convert arc to cubic bezier approximation
-                const int segments = 20;
-                for (int i = 1; i <= segments; ++i) {
-                    double t = static_cast<double>(i) / segments;
-                    auto point = arc->pointAt(t) * trans;
-                    result.lineTo(point.x(), point.y());
+                // Generic curve (SBasis, etc.) - convert to cubic bezier path
+                try {
+                    Geom::Path sbasis_path = Geom::cubicbezierpath_from_sbasis(c.toSBasis(), 0.1);
+                    for (const auto& iter : sbasis_path) {
+                        curveToQPainterPath(result, iter, trans);
+                    }
+                } catch (...) {
+                    // Fallback to point sampling if conversion fails
+                    const int segments = 20;
+                    for (int i = 1; i <= segments; ++i) {
+                        double t = static_cast<double>(i) / segments;
+                        auto point = c.pointAt(t) * trans;
+                        result.lineTo(point.x(), point.y());
+                    }
                 }
             }
-        } else {
-            // Generic curve (SBasis, etc.) - convert to cubic bezier path
-            try {
-                Geom::Path sbasis_path = Geom::cubicbezierpath_from_sbasis(c.toSBasis(), 0.1);
-                for (const auto& iter : sbasis_path) {
-                    curveToQPainterPath(result, iter, trans);
-                }
-            } catch (...) {
-                // Fallback to point sampling if conversion fails
-                const int segments = 20;
-                for (int i = 1; i <= segments; ++i) {
-                    double t = static_cast<double>(i) / segments;
-                    auto point = c.pointAt(t) * trans;
-                    result.lineTo(point.x(), point.y());
-                }
-            }
-        }
-    }
-    break;
+        } break;
     }
 }
 
@@ -463,7 +462,7 @@ void drawGlyph(const draw_glyph_params& params) {
     auto glyph = font->LoadGlyph(params.glyph_index);
     if (!glyph) {
         // bitmap font? svg font?
-        //todo
+        // todo
         return;
     }
 
@@ -501,8 +500,7 @@ void drawGlyph(const draw_glyph_params& params) {
     auto bottom = shift + glyph->bbox_exact.top() * font_size;
     if (top >= rect.height()) {
         shift -= top - rect.height();
-    }
-    else if (bottom < 0) {
+    } else if (bottom < 0) {
         shift += -bottom;
     }
 
@@ -526,11 +524,7 @@ void drawGlyph(const draw_glyph_params& params) {
         auto& color = params.line_color;
         painter->setPen(QPen(color, 1.0 / font_size));
 
-        std::array lines = {
-            font->GetBaselines()[SP_CSS_BASELINE_AUTO],
-            font->GetTypoAscent(),
-            -font->GetTypoDescent()
-        };
+        std::array lines = {font->GetBaselines()[SP_CSS_BASELINE_AUTO], font->GetTypoAscent(), -font->GetTypoDescent()};
         for (double y : lines) {
             painter->drawLine(QPointF(0, y), QPointF(w, y));
         }

@@ -7,32 +7,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "edge.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "edge.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Edge::applyEffect(Magick::Image *image) {
-	image->edge(_radius);
+
+void Edge::applyEffect(Magick::Image* image) {
+    image->edge(_radius);
 }
 
-void
-Edge::refreshParameters(Inkscape::Extension::Effect *module) {	
-	_radius = module->get_param_int("radius");
+void Edge::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_int("radius");
 }
 
 #include "../clear-n_.h"
 
-void
-Edge::init()
-{
+void Edge::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

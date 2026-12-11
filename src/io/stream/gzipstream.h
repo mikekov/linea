@@ -19,46 +19,41 @@
  */
 
 #include <vector>
-#include "inkscapestream.h"
 #include <zlib.h>
 
-namespace Inkscape
-{
-namespace IO
-{
+#include "inkscapestream.h"
 
-//#########################################################################
-//# G Z I P    I N P U T    S T R E A M
-//#########################################################################
+namespace Inkscape {
+namespace IO {
+
+// #########################################################################
+// # G Z I P    I N P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for deflating a gzip-compressed InputStream source
  *
  */
-class GzipInputStream : public BasicInputStream
-{
-
+class GzipInputStream : public BasicInputStream {
 public:
+    GzipInputStream(InputStream& sourceStream);
 
-    GzipInputStream(InputStream &sourceStream);
-    
     ~GzipInputStream() override;
-    
-    int available() override;
-    
-    void close() override;
-    
-    int get() override;
-    
-private:
 
+    int available() override;
+
+    void close() override;
+
+    int get() override;
+
+private:
     bool load();
     int fetchMore();
 
     bool loaded;
-    
-    unsigned char *outputBuf;
-    unsigned char *srcBuf;
+
+    unsigned char* outputBuf;
+    unsigned char* srcBuf;
 
     unsigned long crc;
     unsigned long srcCrc;
@@ -70,35 +65,28 @@ private:
     z_stream d_stream;
 }; // class GzipInputStream
 
-
-
-
-//#########################################################################
-//# G Z I P    O U T P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # G Z I P    O U T P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for gzip-compressing data going to the
  * destination OutputStream
  *
  */
-class GzipOutputStream : public BasicOutputStream
-{
-
+class GzipOutputStream : public BasicOutputStream {
 public:
+    GzipOutputStream(OutputStream& destinationStream);
 
-    GzipOutputStream(OutputStream &destinationStream);
-    
     ~GzipOutputStream() override;
-    
+
     void close() override;
-    
+
     void flush() override;
-    
+
     int put(char ch) override;
 
 private:
-
     std::vector<unsigned char> inputBuf;
 
     long totalIn;
@@ -107,14 +95,7 @@ private:
 
 }; // class GzipOutputStream
 
-
-
-
-
-
-
 } // namespace IO
 } // namespace Inkscape
-
 
 #endif // SEEN_INKSCAPE_IO_GZIPSTREAM_H

@@ -7,14 +7,13 @@
 #ifndef LINEA_UI_FONT_LIST_H
 #define LINEA_UI_FONT_LIST_H
 
+#include <QRect>
 #include <atomic>
 #include <functional>
 #include <sigc++/scoped_connection.h>
 
-#include <QRect>
-
-#include "virtual-tree-list.h"
 #include "util/font-discovery.h"
+#include "virtual-tree-list.h"
 
 namespace Linea::UI {
 
@@ -68,7 +67,7 @@ public:
 
     // predicate applied to each font face; faces that fail it are hidden,
     // while families retain only their matching faces; empty std::function clears it
-    using FontFilter = std::function<bool (const Inkscape::FontInfo&)>;
+    using FontFilter = std::function<bool(const Inkscape::FontInfo&)>;
     void setFontFilter(FontFilter filter);
 
     // number of fonts currently displayed / total number of fonts
@@ -93,9 +92,11 @@ private:
     void onItemActivated(const ItemIndex& index);
     void drawRow(QPainter* painter, const ItemIndex& item, const QRect& rect, bool selected);
     enum DrawMode { DrawFamily, DrawStyle, DrawFullName };
-    void drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, DrawMode mode, int count, const QRect& rect, bool selected);
+    void drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, DrawMode mode, int count, const QRect& rect,
+                     bool selected);
     QFontMetrics makePreviewFont(const QString& familyName, const QString& styleName, QFont& outFont) const;
-    void drawSample(QPainter* painter, const QFont& font, const QFontMetrics& metrics, const QString& familyName, int x, int y, int width) const;
+    void drawSample(QPainter* painter, const QFont& font, const QFontMetrics& metrics, const QString& familyName, int x,
+                    int y, int width) const;
     int findFamilyIndex(const QString& fontspec) const;
     int findFamilyRow(int familyIndex) const;
     int findStyleRow(const QString& fontspec) const;

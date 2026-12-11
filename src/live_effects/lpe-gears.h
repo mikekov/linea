@@ -20,10 +20,10 @@ namespace LivePathEffect {
 
 class LPEGears : public Effect {
 public:
-    LPEGears(LivePathEffectObject *lpeobject);
+    LPEGears(LivePathEffectObject* lpeobject);
     ~LPEGears() override;
 
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
 private:
     ScalarParam teeth;
@@ -31,10 +31,10 @@ private:
     ScalarParam min_radius;
 
     LPEGears(const LPEGears&) = delete;
-    LPEGears& operator=(const LPEGears&) = delete;
+    LPEGears& operator = (const LPEGears&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

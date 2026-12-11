@@ -11,12 +11,12 @@
 #include <vector>
 
 #include "inkscape.h"
+#include "object/sp-lpe-item.h"
+#include "path/path-curve.h"
 #include "preferences.h"
 #include "selection.h"
-#include "path/path-curve.h"
-#include "object/sp-lpe-item.h"
-#include "ui/knot/knot-holder.h"
 #include "ui/knot/knot-holder-entity.h"
+#include "ui/knot/knot-holder.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
@@ -51,58 +51,53 @@ namespace LivePathEffect {
 
 namespace BeP {
 class KnotHolderEntityWidthBendPath : public LPEKnotHolderEntity<LPEBendPath> {
-    public:
-        KnotHolderEntityWidthBendPath(LPEBendPath * effect) : LPEKnotHolderEntity(effect) {}
-        ~KnotHolderEntityWidthBendPath() override
-        {
-            _effect->_knotholder = nullptr;
-        }
-        void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) override;
-        Geom::Point knot_get() const override;
-    };
-} // BeP
+public:
+    KnotHolderEntityWidthBendPath(LPEBendPath* effect)
+        : LPEKnotHolderEntity(effect) {}
+    ~KnotHolderEntityWidthBendPath() override { _effect->_knotholder = nullptr; }
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) override;
+    Geom::Point knot_get() const override;
+};
+} // namespace BeP
 
-LPEBendPath::LPEBendPath(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    bend_path(_("Bend path:"), _("Path along which to bend the original path"), "bendpath", &wr, this, "M0,0 L1,0"),
-    original_height(0.0),
-    prop_scale(_("_Width:"), _("Width of the path"), "prop_scale", &wr, this, 1.0),
-    scale_y_rel(_("W_idth in units of length"), _("Scale the width of the path in units of its length"), "scale_y_rel", &wr, this, false),
-    vertical_pattern(_("_Original path is vertical"), _("Rotates the original 90 degrees, before bending it along the bend path"), "vertical", &wr, this, false),
-    hide_knot(_("Hide width knot"), _("Hide width knot"),"hide_knot", &wr, this, false)
-{
-    registerParameter( &bend_path );
-    registerParameter( &prop_scale);
-    registerParameter( &scale_y_rel);
-    registerParameter( &vertical_pattern);
+LPEBendPath::LPEBendPath(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , bend_path(_("Bend path:"), _("Path along which to bend the original path"), "bendpath", &wr, this, "M0,0 L1,0")
+    , original_height(0.0)
+    , prop_scale(_("_Width:"), _("Width of the path"), "prop_scale", &wr, this, 1.0)
+    , scale_y_rel(_("W_idth in units of length"), _("Scale the width of the path in units of its length"),
+                  "scale_y_rel", &wr, this, false)
+    , vertical_pattern(_("_Original path is vertical"),
+                       _("Rotates the original 90 degrees, before bending it along the bend path"), "vertical", &wr,
+                       this, false)
+    , hide_knot(_("Hide width knot"), _("Hide width knot"), "hide_knot", &wr, this, false) {
+    registerParameter(&bend_path);
+    registerParameter(&prop_scale);
+    registerParameter(&scale_y_rel);
+    registerParameter(&vertical_pattern);
     registerParameter(&hide_knot);
 
     prop_scale.param_set_digits(3);
     prop_scale.param_set_increments(0.01, 0.10);
-    
+
     _knotholder = nullptr;
     _provides_knotholder_entities = true;
     apply_to_clippath_and_mask = true;
     concatenate_before_pwd2 = true;
 }
 
-LPEBendPath::~LPEBendPath()
-{
+LPEBendPath::~LPEBendPath() {
     if (_knotholder) {
         _knotholder->clear();
         _knotholder = nullptr;
     }
 }
 
-void 
-LPEBendPath::doOnApply(SPLPEItem const *lpeitem)
-{
+void LPEBendPath::doOnApply(const SPLPEItem* lpeitem) {
     lpeversion.param_setValue("1.5", true);
 }
 
-bool 
-LPEBendPath::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEBendPath::doOnOpen(const SPLPEItem* lpeitem) {
     if (!is_load || is_applied) {
         return false;
     }
@@ -110,10 +105,7 @@ LPEBendPath::doOnOpen(SPLPEItem const *lpeitem)
     return false;
 }
 
-
-void
-LPEBendPath::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEBendPath::doBeforeEffect(const SPLPEItem* lpeitem) {
     // get the item bounding box
     original_bbox(lpeitem, false, true);
     original_height = boundingbox_Y.max() - boundingbox_Y.min();
@@ -131,10 +123,9 @@ LPEBendPath::doBeforeEffect (SPLPEItem const* lpeitem)
     }
 }
 
-void LPEBendPath::transform_multiply(Geom::Affine const &postmul, bool /*set*/)
-{   
-    Inkscape::Selection * selection = nullptr;
-    SPItem *linked = nullptr;
+void LPEBendPath::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
+    Inkscape::Selection* selection = nullptr;
+    SPItem* linked = nullptr;
     if (SP_ACTIVE_DESKTOP) {
         selection = SP_ACTIVE_DESKTOP->getSelection();
         linked = bend_path.getItem();
@@ -145,103 +136,95 @@ void LPEBendPath::transform_multiply(Geom::Affine const &postmul, bool /*set*/)
     }
     if (sp_lpe_item && sp_lpe_item->pathEffectsEnabled() && sp_lpe_item->optimizeTransforms()) {
         bend_path.param_transform_multiply(postmul, false);
-    } else if( //this allow transform user spected way when lpeitem and pathparamenter are both selected
-        sp_lpe_item && 
-        sp_lpe_item->pathEffectsEnabled() &&
-        linked &&
-        (selection->includes(linked))) 
-    {
+    } else if ( // this allow transform user spected way when lpeitem and pathparamenter are both selected
+        sp_lpe_item && sp_lpe_item->pathEffectsEnabled() && linked && (selection->includes(linked))) {
         Geom::Affine transformlpeitem = sp_item_transform_repr(sp_lpe_item).inverse() * postmul;
         sp_lpe_item->transform *= transformlpeitem.inverse();
         sp_lpe_item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 }
 
-Geom::Piecewise<Geom::D2<Geom::SBasis> >
-LPEBendPath::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPEBendPath::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
     using namespace Geom;
 
     /* Much credit should go to jfb and mgsloan of lib2geom development for the code below! */
     Geom::Affine affine = bend_path.get_relative_affine();
 
     if (bend_path.changed) {
-        uskeleton = arc_length_parametrization(Piecewise<D2<SBasis> >(bend_path.get_pwd2() * affine),2,.1);
-        uskeleton = remove_short_cuts(uskeleton,.01);
+        uskeleton = arc_length_parametrization(Piecewise<D2<SBasis>>(bend_path.get_pwd2() * affine), 2, .1);
+        uskeleton = remove_short_cuts(uskeleton, .01);
         n = rot90(derivative(uskeleton));
-        n = force_continuity(remove_short_cuts(n,.01));
+        n = force_continuity(remove_short_cuts(n, .01));
 
         bend_path.changed = false;
     }
 
     if (uskeleton.empty()) {
-        return pwd2_in;  /// \todo or throw an exception instead? might be better to throw an exception so that the UI can display an error message or smth
+        return pwd2_in; /// \todo or throw an exception instead? might be better to throw an exception so that the UI
+                        /// can display an error message or smth
     }
 
-    D2<Piecewise<SBasis> > patternd2 = make_cuts_independent(pwd2_in);
-    Piecewise<SBasis> x = vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[1]) : Piecewise<SBasis>(patternd2[0]);
-    Piecewise<SBasis> y = vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[0]) : Piecewise<SBasis>(patternd2[1]);
+    D2<Piecewise<SBasis>> patternd2 = make_cuts_independent(pwd2_in);
+    Piecewise<SBasis> x =
+        vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[1]) : Piecewise<SBasis>(patternd2[0]);
+    Piecewise<SBasis> y =
+        vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[0]) : Piecewise<SBasis>(patternd2[1]);
 
     Interval bboxHorizontal = vertical_pattern.get_value() ? boundingbox_Y : boundingbox_X;
     Interval bboxVertical = vertical_pattern.get_value() ? boundingbox_X : boundingbox_Y;
-    
-    //We use the group bounding box size or the path bbox size to translate well x and y
+
+    // We use the group bounding box size or the path bbox size to translate well x and y
     if (lpeversion.param_getSVGValue() >= "1.5") {
-        x-= bboxHorizontal.min();
+        x -= bboxHorizontal.min();
     } else {
         //+0.1 in x fix bug #1658855
-        x-= bboxHorizontal.min() + 0.1;
+        x -= bboxHorizontal.min() + 0.1;
     }
-    y-= bboxVertical.middle();
+    y -= bboxVertical.middle();
 
-    double scaling = uskeleton.cuts.back()/bboxHorizontal.extent();
+    double scaling = uskeleton.cuts.back() / bboxHorizontal.extent();
 
     if (scaling != 1.0) {
-        x*=scaling;
+        x *= scaling;
     }
 
-    if ( scale_y_rel.get_value() ) {
-        y*=(scaling*prop_scale);
+    if (scale_y_rel.get_value()) {
+        y *= (scaling * prop_scale);
     } else {
         if (prop_scale != 1.0) y *= prop_scale;
     }
 
-    Piecewise<D2<SBasis> > output = compose(uskeleton,x) + y*compose(n,x);
+    Piecewise<D2<SBasis>> output = compose(uskeleton, x) + y * compose(n, x);
     return output;
 }
 
-void
-LPEBendPath::resetDefaults(SPItem const* item)
-{
+void LPEBendPath::resetDefaults(const SPItem* item) {
     Effect::resetDefaults(item);
     original_bbox(cast<SPLPEItem>(item), false, true);
 
-    Geom::Point start(boundingbox_X.min(), (boundingbox_Y.max()+boundingbox_Y.min())/2);
-    Geom::Point end(boundingbox_X.max(), (boundingbox_Y.max()+boundingbox_Y.min())/2);
+    Geom::Point start(boundingbox_X.min(), (boundingbox_Y.max() + boundingbox_Y.min()) / 2);
+    Geom::Point end(boundingbox_X.max(), (boundingbox_Y.max() + boundingbox_Y.min()) / 2);
 
-    if ( Geom::are_near(start,end) ) {
-        end += Geom::Point(1.,0.);
+    if (Geom::are_near(start, end)) {
+        end += Geom::Point(1., 0.);
     }
-     
+
     Geom::Path path;
-    path.start( start );
-    path.appendNew<Geom::LineSegment>( end );
-    bend_path.set_new_value( path.toPwSb(), true );
+    path.start(start);
+    path.appendNew<Geom::LineSegment>(end);
+    bend_path.set_new_value(path.toPwSb(), true);
 }
 
-void
-LPEBendPath::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEBendPath::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     hp_vec.push_back(helper_path);
 }
 
-void 
-LPEBendPath::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
-{
+void LPEBendPath::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
-    KnotHolderEntity *knot_entity = new BeP::KnotHolderEntityWidthBendPath(this);
+    KnotHolderEntity* knot_entity = new BeP::KnotHolderEntityWidthBendPath(this);
     knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:WidthBend",
-                         _("Change the width"));
+                        _("Change the width"));
     _knotholder->add(knot_entity);
     if (hide_knot) {
         knot_entity->knot->hide();
@@ -251,15 +234,13 @@ LPEBendPath::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
 
 namespace BeP {
 
-void 
-KnotHolderEntityWidthBendPath::knot_set(Geom::Point const &p, Geom::Point const& /*origin*/, guint state)
-{
-    Geom::Point const s = snap_knot_position(p, state);
+void KnotHolderEntityWidthBendPath::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
+    const Geom::Point s = snap_knot_position(p, state);
     Geom::Path path_in = _effect->bend_path.get_pathvector().pathAt(Geom::PathVectorTime(0, 0, 0.0));
     Geom::Point ptA = path_in.pointAt(Geom::PathTime(0, 0.0));
     Geom::Point B = path_in.pointAt(Geom::PathTime(1, 0.0));
-    Geom::Curve const *first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
-    Geom::CubicBezier const *cubic = dynamic_cast<Geom::CubicBezier const *>(&*first_curve);
+    const Geom::Curve* first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
+    const Geom::CubicBezier* cubic = dynamic_cast<const Geom::CubicBezier*>(&*first_curve);
     Geom::Ray ray(ptA, B);
     if (cubic) {
         ray.setPoints(ptA, (*cubic)[1]);
@@ -267,34 +248,33 @@ KnotHolderEntityWidthBendPath::knot_set(Geom::Point const &p, Geom::Point const&
     ray.setAngle(ray.angle() + Geom::rad_from_deg(90));
     Geom::Point knot_pos = this->knot->pos * item->i2dt_affine().inverse();
     Geom::Coord nearest_to_ray = ray.nearestTime(knot_pos);
-    if(nearest_to_ray == 0){
-        _effect->prop_scale.param_set_value(-Geom::distance(s , ptA)/(_effect->original_height/2.0));
+    if (nearest_to_ray == 0) {
+        _effect->prop_scale.param_set_value(-Geom::distance(s, ptA) / (_effect->original_height / 2.0));
     } else {
-        _effect->prop_scale.param_set_value(Geom::distance(s , ptA)/(_effect->original_height/2.0));
+        _effect->prop_scale.param_set_value(Geom::distance(s, ptA) / (_effect->original_height / 2.0));
     }
     if (!_effect->original_height) {
         _effect->prop_scale.param_set_value(0);
     }
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setDouble("/live_effects/bend_path/width", _effect->prop_scale);
 
-    sp_lpe_item_update_patheffect (cast<SPLPEItem>(item), false, true);
+    sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, true);
 }
 
-Geom::Point 
-KnotHolderEntityWidthBendPath::knot_get() const
-{
+Geom::Point KnotHolderEntityWidthBendPath::knot_get() const {
     Geom::Path path_in = _effect->bend_path.get_pathvector().pathAt(Geom::PathVectorTime(0, 0, 0.0));
     Geom::Point ptA = path_in.pointAt(Geom::PathTime(0, 0.0));
     Geom::Point B = path_in.pointAt(Geom::PathTime(1, 0.0));
-    Geom::Curve const *first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
-    Geom::CubicBezier const *cubic = dynamic_cast<Geom::CubicBezier const *>(&*first_curve);
+    const Geom::Curve* first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
+    const Geom::CubicBezier* cubic = dynamic_cast<const Geom::CubicBezier*>(&*first_curve);
     Geom::Ray ray(ptA, B);
     if (cubic) {
         ray.setPoints(ptA, (*cubic)[1]);
     }
     ray.setAngle(ray.angle() + Geom::rad_from_deg(90));
-    Geom::Point result_point = Geom::Point::polar(ray.angle(), (_effect->original_height/2.0) * _effect->prop_scale) + ptA;
+    Geom::Point result_point =
+        Geom::Point::polar(ray.angle(), (_effect->original_height / 2.0) * _effect->prop_scale) + ptA;
     _effect->helper_path.clear();
     if (!_effect->hide_knot) {
         Geom::Path hp(result_point);

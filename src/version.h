@@ -31,26 +31,23 @@ public:
     Version(unsigned major_version, unsigned minor_version, std::string_view suffix);
 
     /// Build a Version form a string, returning an empty optional in case of error.
-    static std::optional<Version> from_string(const char *version_string);
+    static std::optional<Version> from_string(const char* version_string);
 
-    std::partial_ordering operator<=>(Version const &other) const
-    {
+    std::partial_ordering operator <=> (const Version& other) const {
         return _major == other._major ? _minor <=> other._minor : _major <=> other._major;
     }
-    bool operator==(Version const &other) const { return _major == other._major && _minor == other._minor; }
+    bool operator == (const Version& other) const { return _major == other._major && _minor == other._minor; }
 
     // Run Inclusive check on version [min_version, max_version]
-    bool isInsideRangeInclusive(Version const &min_version, Version const &max_version) const
-    {
+    bool isInsideRangeInclusive(const Version& min_version, const Version& max_version) const {
         return min_version <= *this && *this <= max_version;
     }
 
     // Run Exclusive check on version (min_version, max_version)
-    bool isInsideRangeExclusive(Version const &min_version, Version const &max_version) const
-    {
+    bool isInsideRangeExclusive(const Version& min_version, const Version& max_version) const {
         return min_version < *this && *this < max_version;
     }
-    std::string const &str() const;
+    const std::string& str() const;
 
 private:
     unsigned int _major = 0;

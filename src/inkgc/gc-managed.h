@@ -20,31 +20,25 @@ namespace Inkscape {
 namespace GC {
 
 /** @brief A base class for objects for whom the normal new and delete
-  *        operators should use the garbage-collected allocator
-  */
-template <ScanPolicy default_scan=SCANNED,
-          CollectionPolicy default_collect=AUTO>
+ *        operators should use the garbage-collected allocator
+ */
+template <ScanPolicy default_scan = SCANNED, CollectionPolicy default_collect = AUTO>
 class Managed {
 public:
-    void *operator new(std::size_t size,
-                       ScanPolicy scan=default_scan,
-                       CollectionPolicy collect=default_collect)
-    {
-        return ::operator new(size, scan, collect);
+    void* operator new (std::size_t size, ScanPolicy scan = default_scan, CollectionPolicy collect = default_collect) {
+        return ::operator new (size, scan, collect);
     }
 
-    void *operator new[](std::size_t size,
-                         ScanPolicy scan=default_scan,
-                         CollectionPolicy collect=default_collect)
-    {
-        return ::operator new[](size, scan, collect);
+    void* operator new[] (std::size_t size, ScanPolicy scan = default_scan,
+                          CollectionPolicy collect = default_collect) {
+        return ::operator new[] (size, scan, collect);
     }
 
-    void operator delete(void *p) { return ::operator delete(p, GC); }
+    void operator delete (void* p) { return ::operator delete (p, GC); }
 };
 
-}
+} // namespace GC
 
-}
+} // namespace Inkscape
 
 #endif

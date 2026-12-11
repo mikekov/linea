@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "copy-resource.h"
+
 #include "document.h"
 #include "object/sp-defs.h"
 #include "object/sp-object.h"
@@ -10,7 +11,6 @@
 
 // Make a copy of referenced: fill and stroke styles, clip paths
 void copy_style_links(const SPObject* source, SPDocument* src_document, SPDocument* dest_document) {
-
     SPCSSAttr* css = sp_css_attr_from_object(const_cast<SPObject*>(source), SP_STYLE_FLAG_ALWAYS);
 
     const char* fill = sp_repr_css_property(css, "fill", "none");
@@ -35,7 +35,6 @@ void copy_style_links(const SPObject* source, SPDocument* src_document, SPDocume
         copy_style_links(&child, src_document, dest_document);
     }
 }
-
 
 SPObject* sp_copy_resource(const SPObject* source, SPDocument* dest_document) {
     if (!source || !source->document || !dest_document) {

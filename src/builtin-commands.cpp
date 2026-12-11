@@ -12,29 +12,27 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QDir>
-#include <giomm/file.h>
 #include <format>
-
+#include <giomm/file.h>
 #include <2geom/svg-path-parser.h>
 #include <2geom/transforms.h>
 
 #include "actions/action-registry.h"
-#include "desktop.h"
 #include "desktop-style.h"
+#include "desktop.h"
 #include "document-undo.h"
-#include "document-undo.h"
+#include "document.h"
 #include "interpreter.h"
 #include "layer-manager.h"
 #include "linea-application.h"
-#include "selection-chemistry.h"
-#include "selection.h"
-#include "document.h"
-#include "script/script-engine.h"
-#include "script/script-registry.h"
-#include "object/sp-item.h"
 #include "object/sp-item-group.h"
+#include "object/sp-item.h"
 #include "object/sp-object.h"
 #include "object/sp-star.h"
+#include "script/script-engine.h"
+#include "script/script-registry.h"
+#include "selection-chemistry.h"
+#include "selection.h"
 #include "util/cast.h"
 #include "xml/document.h"
 #include "xml/node.h"
@@ -47,9 +45,7 @@ using namespace args;
 void cmdHelp(Interpreter& interp, const ParsedArgs& args, LineaApplication* /*app*/) {
     if (!args.tokens.empty()) {
         const std::string help = interp.commandHelp(args.tokens.front());
-        interp.printOut(help.empty()
-                            ? "unknown command: " + args.tokens.front() + "\n"
-                            : help + "\n");
+        interp.printOut(help.empty() ? "unknown command: " + args.tokens.front() + "\n" : help + "\n");
         return;
     }
     for (const std::string& cmd : interp.commandNames()) {
@@ -59,26 +55,21 @@ void cmdHelp(Interpreter& interp, const ParsedArgs& args, LineaApplication* /*ap
 
 // decode C-style escapes for `echo -e`: \n \t \\ \e \xNN \0NNN
 std::string decodeEscapes(std::string_view in) {
-    const bp::symbols<char> named{
-        {"n", '\n'}, {"t", '\t'}, {"e", '\x1b'}, {"E", '\x1b'}, {"\\", '\\'}};
+    const bp::symbols<char> named{{"n", '\n'}, {"t", '\t'}, {"e", '\x1b'}, {"E", '\x1b'}, {"\\", '\\'}};
 
     std::string out;
-    const auto push = [](auto& ctx) {
-        bp::_globals(ctx) += static_cast<char>(bp::_attr(ctx));
-    };
+    const auto push = [](auto& ctx) { bp::_globals(ctx) += static_cast<char>(bp::_attr(ctx)); };
     const auto hex2 = bp::parser_interface{bp::uint_parser<unsigned, 16, 1, 2>{}};
     const auto oct3 = bp::parser_interface{bp::uint_parser<unsigned, 8, 1, 3>{}};
-    const auto esc =
-        bp::lit('\\') >> (bp::lit('x') >> hex2[push] |
-                          bp::lit('0') >> (oct3[push] | bp::attr('0')[push]) |
-                          named[push] |
-                          // unrecognized escape: emit both chars literally
-                          bp::char_[([](auto& ctx) {
-                              bp::_globals(ctx) += '\\';
-                              bp::_globals(ctx) += bp::_attr(ctx);
-                          })] |
-                          // a lone '\' at end of input
-                          bp::attr('\\')[push]);
+    const auto esc = bp::lit('\\') >>
+                     (bp::lit('x') >> hex2[push] | bp::lit('0') >> (oct3[push] | bp::attr('0')[push]) | named[push] |
+                      // unrecognized escape: emit both chars literally
+                      bp::char_[([](auto& ctx) {
+                          bp::_globals(ctx) += '\\';
+                          bp::_globals(ctx) += bp::_attr(ctx);
+                      })] |
+                      // a lone '\' at end of input
+                      bp::attr('\\')[push]);
     bp::parse(in, bp::with_globals(*(esc | bp::char_[push]), out));
     return out;
 }
@@ -172,10 +163,9 @@ Geom::Point origin(const Interpreter& interp, const ParsedArgs& args) {
 // between transform compensation and updateRepr — for parametric shapes
 // (e.g. sodipodi:star) that configure themselves post-append. Reports
 // errors; returns nullptr on failure.
-SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* cmd,
-                        const char* tag, const char* stylePath, const ParsedArgs& args,
-                        std::initializer_list<std::pair<const char*, std::string>> attrs,
-                        const char* undoDesc,
+SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* cmd, const char* tag,
+                        const char* stylePath, const ParsedArgs& args,
+                        std::initializer_list<std::pair<const char*, std::string>> attrs, const char* undoDesc,
                         const std::function<void(SPItem*)>& post = {}) {
     SPDesktop* desktop = app->get_active_desktop();
     SPDocument* doc = desktop ? desktop->doc() : nullptr;
@@ -187,8 +177,7 @@ SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* 
     auto repr = doc->getReprDoc()->createElement(tag);
     desktop->applyCurrentOrToolStyle(repr, stylePath, false);
     if (args.has("id")) {
-        repr->setAttribute("id",
-                           generate_similar_unique_id(doc, args.str("id")).c_str());
+        repr->setAttribute("id", generate_similar_unique_id(doc, args.str("id")).c_str());
     }
     for (const auto& [name, value] : attrs) {
         repr->setAttribute(name, value.c_str());
@@ -208,8 +197,7 @@ SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* 
 }
 
 // The active selection, or nullptr with an error printed.
-Inkscape::Selection* needSelection(Interpreter& interp, const char* cmd,
-                                   LineaApplication* app) {
+Inkscape::Selection* needSelection(Interpreter& interp, const char* cmd, LineaApplication* app) {
     SPDesktop* desktop = app->get_active_desktop();
     auto sel = desktop ? desktop->getSelection() : nullptr;
     if (!sel || sel->isEmpty()) {
@@ -243,11 +231,10 @@ void cmdOval(Interpreter& interp, const ParsedArgs& args, LineaApplication* app)
 
 void cmdCircle(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) {
     const Geom::Point c = origin(interp, args);
-    createElement(interp, app, "circle", "svg:circle", "/tools/shapes/arc", args,
-                  {{"cx", std::format("{}", c.x())},
-                   {"cy", std::format("{}", c.y())},
-                   {"r", std::format("{}", args.num("r"))}},
-                  "Create circle");
+    createElement(
+        interp, app, "circle", "svg:circle", "/tools/shapes/arc", args,
+        {{"cx", std::format("{}", c.x())}, {"cy", std::format("{}", c.y())}, {"r", std::format("{}", args.num("r"))}},
+        "Create circle");
 }
 
 void cmdLine(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) {
@@ -273,8 +260,8 @@ void cmdLine(Interpreter& interp, const ParsedArgs& args, LineaApplication* app)
         points += std::format("{},{} ", xs[i], ys[i]);
     }
     points.pop_back(); // trailing space
-    createElement(interp, app, "line", "svg:polyline", "/tools/freehand/pen", args,
-                  {{"points", std::move(points)}}, "Create polyline");
+    createElement(interp, app, "line", "svg:polyline", "/tools/freehand/pen", args, {{"points", std::move(points)}},
+                  "Create polyline");
 }
 
 void cmdPolygon(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) {
@@ -285,9 +272,8 @@ void cmdPolygon(Interpreter& interp, const ParsedArgs& args, LineaApplication* a
         return;
     }
     const Geom::Point c = origin(interp, args);
-    createElement(interp, app, "polygon", "svg:path", "/tools/shapes/star", args,
-                  {{"sodipodi:type", "star"}}, "Create polygon",
-                  [c, sides, size = args.num("size")](SPItem* item) {
+    createElement(interp, app, "polygon", "svg:path", "/tools/shapes/star", args, {{"sodipodi:type", "star"}},
+                  "Create polygon", [c, sides, size = args.num("size")](SPItem* item) {
                       if (auto star = cast<SPStar>(item)) {
                           const Geom::Point center = c * item->transform;
                           sp_star_set_regular_polygon(star, sides, center, size);
@@ -307,8 +293,7 @@ void cmdPath(Interpreter& interp, const ParsedArgs& args, LineaApplication* app)
         interp.printErr(std::format("path: invalid path data: {}\n", e.what()));
         return;
     }
-    createElement(interp, app, "path", "svg:path", "/tools/freehand/pen", args,
-                  {{"d", d}}, "Create path");
+    createElement(interp, app, "path", "svg:path", "/tools/freehand/pen", args, {{"d", d}}, "Create path");
 }
 
 void cmdLocation(Interpreter& interp, const ParsedArgs& args, LineaApplication* /*app*/) {
@@ -336,9 +321,8 @@ void cmdRun(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) 
         }
     }
 
-    auto const error = app->scriptEngine().evaluate(
-        *source,
-        [&interp](std::string_view text) { interp.printOut(text); });
+    const auto error =
+        app->scriptEngine().evaluate(*source, [&interp](std::string_view text) { interp.printOut(text); });
     if (!error.message.empty()) {
         if (error.line > 0) {
             interp.printErr(std::format("run: {}:{}: {}\n", source->name, error.line, error.message));
@@ -416,9 +400,8 @@ void cmdFlip(Interpreter& interp, const ParsedArgs& args, LineaApplication* app)
         return;
     }
     const std::string& dir = args.str("dir");
-    sel->scaleRelative(bbox->midpoint(),
-                       Geom::Scale(dir.find('x') != std::string::npos ? -1 : 1,
-                                   dir.find('y') != std::string::npos ? -1 : 1));
+    sel->scaleRelative(bbox->midpoint(), Geom::Scale(dir.find('x') != std::string::npos ? -1 : 1,
+                                                     dir.find('y') != std::string::npos ? -1 : 1));
     DocumentUndo::done(app->get_active_document(), RC_("Undo", "Flip"), "");
 }
 
@@ -501,8 +484,7 @@ void cmdActions(Interpreter& interp, const ParsedArgs& args, LineaApplication* /
         if (!filter.empty() && id.find(filter) == std::string::npos) {
             continue;
         }
-        interp.printOut(std::format("\x1b[1m{}\x1b[0m — {}\n", id,
-                                    registry.action(id)->toolTip().toStdString()));
+        interp.printOut(std::format("\x1b[1m{}\x1b[0m — {}\n", id, registry.action(id)->toolTip().toStdString()));
     }
 }
 
@@ -532,12 +514,10 @@ CompletionResult completeSelectArgs(std::string_view input, LineaApplication* /*
 const Interpreter::CommandDef kCommands[] = {
     {"actions", R"(@b{actions} — list registered actions, optionally filtered)", &cmdActions},
     {"help", R"(@b{help} [command] — list commands or describe one)", &cmdHelp},
-    {"run", R"(@b{run} [name] — run the current or named script)", &cmdRun,
-     spec(-str("name"))},
+    {"run", R"(@b{run} [name] — run the current or named script)", &cmdRun, spec(-str("name"))},
     {"echo", R"(@b{echo} — print arguments; -e decodes escapes (\e \xNN \n \t))", &cmdEcho},
     {"new", R"(@b{new} — create a new document [template-index])", &cmdNew, spec(-integer("index"))},
-    {"open", R"(@b{open} — <file>)", &cmdOpen, spec(filearg("path")),
-     &Interpreter::completeFilePath},
+    {"open", R"(@b{open} — <file>)", &cmdOpen, spec(filearg("path")), &Interpreter::completeFilePath},
     {"close", R"(@b{close} — close the active desktop)", &cmdClose},
     {"revert", R"(@b{revert} — revert the active document to its saved version)", &cmdRevert},
     {"select", R"(@b{select} — select all|invert|none|"id")", &cmdSelect,
@@ -551,28 +531,22 @@ const Interpreter::CommandDef kCommands[] = {
     {"line", R"(@b{line} ["id"] x y [xn yn]+ — create a line or polyline)", &cmdLine,
      spec(-id() >> num("x") >> num("y") >> +(num("xn") >> num("yn")))},
     {"polygon", R"(@b{polygon} ["id"] sides size [x y] — create a regular polygon (3..1024 sides, size = side length))",
-     &cmdPolygon,
-     spec(-id() >> integer("sides") >> pos("size") >> -(num("x") >> num("y")))},
-    {"path", R"(@b{path} ["id"] <svg-path-data> — create a path)", &cmdPath,
-     spec(-id() >> rest("d"))},
+     &cmdPolygon, spec(-id() >> integer("sides") >> pos("size") >> -(num("x") >> num("y")))},
+    {"path", R"(@b{path} ["id"] <svg-path-data> — create a path)", &cmdPath, spec(-id() >> rest("d"))},
     {"location", R"(@b{location} [x y] — get/set the default point for new shapes)", &cmdLocation,
      spec(-(num("x") >> num("y")))},
     {"move", R"(@b{move} dx [dy] — move the selection)", &cmdTranslate, spec(num("dx") >> -num("dy"))},
-    // {"translate", R"(@b{translate} dx [dy] — translate the selection)", &cmdTranslate, spec(num("dx") >> -num("dy"))},
+    // {"translate", R"(@b{translate} dx [dy] — translate the selection)", &cmdTranslate, spec(num("dx") >>
+    // -num("dy"))},
     {"scale", R"(@b{scale} scale [scale-y] — scale the selection about its center)", &cmdScale,
      spec(pos("s") >> -pos("sy"))},
-    {"rotate", R"(@b{rotate} angle — rotate the selection about its center (degrees))", &cmdRotate,
-     spec(num("angle"))},
-    {"skew", R"(@b{skew} sx [sy] — skew the selection about its center)", &cmdSkew,
-     spec(num("sx") >> -num("sy"))},
-    {"flip", R"(@b{flip} x|y|xy — mirror the selection about its center)", &cmdFlip,
-     spec(kw("dir", {"x", "y", "xy"}))},
-    {"fill", R"(@b{fill} none|inherit|NN%|css-color — set fill or fill-opacity)", &cmdFill,
-     spec(paint("value"))},
-    {"opacity", R"(@b{opacity} 0..1|0%..100% — set element opacity)", &cmdOpacity,
-     spec(opacity("value"))},
-    {"stroke", R"(@b{stroke} [none|inherit|NN%|css-color] [width|hairline] — set stroke, opacity, width)",
-     &cmdStroke, spec(strokeWidth("w") | (paint("value") >> -strokeWidth("w")))},
+    {"rotate", R"(@b{rotate} angle — rotate the selection about its center (degrees))", &cmdRotate, spec(num("angle"))},
+    {"skew", R"(@b{skew} sx [sy] — skew the selection about its center)", &cmdSkew, spec(num("sx") >> -num("sy"))},
+    {"flip", R"(@b{flip} x|y|xy — mirror the selection about its center)", &cmdFlip, spec(kw("dir", {"x", "y", "xy"}))},
+    {"fill", R"(@b{fill} none|inherit|NN%|css-color — set fill or fill-opacity)", &cmdFill, spec(paint("value"))},
+    {"opacity", R"(@b{opacity} 0..1|0%..100% — set element opacity)", &cmdOpacity, spec(opacity("value"))},
+    {"stroke", R"(@b{stroke} [none|inherit|NN%|css-color] [width|hairline] — set stroke, opacity, width)", &cmdStroke,
+     spec(strokeWidth("w") | (paint("value") >> -strokeWidth("w")))},
     {"duplicate", R"(@b{duplicate} — clone the selection)", &cmdDuplicate},
     {"quit", R"(@b{quit} — close all documents and exit)", &cmdQuit},
 };

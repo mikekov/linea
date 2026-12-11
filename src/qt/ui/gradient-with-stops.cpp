@@ -13,13 +13,13 @@
 
 #include "gradient-with-stops.h"
 
+#include <QApplication>
+#include <QCursor>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QPainterPath>
-#include <QMouseEvent>
-#include <QKeyEvent>
-#include <QPaintEvent>
-#include <QCursor>
-#include <QApplication>
 #include <QStyle>
 #include <algorithm>
 
@@ -45,8 +45,7 @@ std::string getStopTemplatePath(const char* filename) {
 GradientWithStops::GradientWithStops(QWidget* parent)
     : QWidget(parent)
     , _template(getStopTemplatePath("gradient-stop.svg").c_str())
-    , _tipTemplate(getStopTemplatePath("gradient-tip.svg").c_str())
-{
+    , _tipTemplate(getStopTemplatePath("gradient-tip.svg").c_str()) {
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
 
@@ -62,8 +61,8 @@ void GradientWithStops::setGradient(SPGradient* gradient) {
     _gradient = gradient;
 
     // listen to release & changes
-    _release  = gradient ? gradient->connectRelease([this](SPObject*){ setGradient(nullptr); }) : sigc::connection();
-    _modified = gradient ? gradient->connectModified([this](SPObject*, guint){ modified(); }) : sigc::connection();
+    _release = gradient ? gradient->connectRelease([this](SPObject*) { setGradient(nullptr); }) : sigc::connection();
+    _modified = gradient ? gradient->connectModified([this](SPObject*, guint) { modified(); }) : sigc::connection();
 
     modified();
     setEnabled(gradient != nullptr);
@@ -78,9 +77,8 @@ void GradientWithStops::modified() {
     if (_gradient) {
         SPStop* stop = _gradient->getFirstStop();
         while (stop) {
-            _stops.push_back(Stop {
-                .offset = stop->offset, .color = stop->getColor(), .opacity = stop->getColor().getOpacity()
-            });
+            _stops.push_back(
+                Stop{.offset = stop->offset, .color = stop->getColor(), .opacity = stop->getColor().getOpacity()});
             stop = stop->getNextStop();
         }
     }
@@ -105,7 +103,7 @@ void GradientWithStops::loadCursors() {
 // return on-screen position of the UI stop corresponding to the gradient's color stop at 'index'
 GradientWithStops::StopPos GradientWithStops::getStopPosition(size_t index, const Layout& layout) const {
     if (!_gradient || index >= _stops.size()) {
-        return StopPos {};
+        return StopPos{};
     }
 
     // half of the stop template width; round it to avoid half-pixel coordinates
@@ -135,13 +133,11 @@ GradientWithStops::StopPos GradientWithStops::getStopPosition(size_t index, cons
         }
     }
 
-    return StopPos {
-        .left = left,
-        .tip = offset,
-        .right = right,
-        .top = layout.height - _template.get_height_px(),
-        .bottom = layout.height
-    };
+    return StopPos{.left = left,
+                   .tip = offset,
+                   .right = right,
+                   .top = layout.height - _template.get_height_px(),
+                   .bottom = layout.height};
 }
 
 // widget's layout; mainly location of the gradient's image and stop handles
@@ -152,12 +148,7 @@ GradientWithStops::Layout GradientWithStops::getLayout() const {
     const double width = this->width() - stopWidth;
     const double height = this->height();
 
-    return Layout {
-        .x = x,
-        .y = 0,
-        .width = width,
-        .height = height
-    };
+    return Layout{.x = x, .y = 0, .width = width, .height = height};
 }
 
 // check if stop handle is under (x, y) location, return its index or -1 if not hit
@@ -180,7 +171,7 @@ int GradientWithStops::findStopAt(double x, double y) const {
 
 // this is range of offset adjustment for a given stop
 GradientWithStops::Limits GradientWithStops::getStopLimits(int maybeIndex) const {
-    if (!_gradient) return Limits {};
+    if (!_gradient) return Limits{};
 
     // let negative index turn into a large out-of-range number
     auto index = static_cast<size_t>(maybeIndex);
@@ -202,20 +193,17 @@ GradientWithStops::Limits GradientWithStops::getStopLimits(int maybeIndex) const
             // special cases:
             if (index == 0) { // first stop
                 max = offsets[index + 1];
-            }
-            else if (index + 1 == v.size()) { // last stop
+            } else if (index + 1 == v.size()) { // last stop
                 min = offsets[index - 1];
-            }
-            else {
+            } else {
                 // stops "inside" gradient
                 min = offsets[index - 1];
                 max = offsets[index + 1];
             }
         }
-        return Limits { .minOffset = min, .maxOffset = max, .offset = v[index].offset };
-    }
-    else {
-        return Limits {};
+        return Limits{.minOffset = min, .maxOffset = max, .offset = v[index].offset};
+    } else {
+        return Limits{};
     }
 }
 

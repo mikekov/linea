@@ -12,8 +12,8 @@
 // GTK uses 24 for icon sizes by default.  Spacing adjust to keep the
 // toolbar the same as other GTK applications.  If we want that, use
 // these defines instead:
-//#define AUX_BUTTON_SIZE 24
-//#define AUX_SPACING 2
+// #define AUX_BUTTON_SIZE 24
+// #define AUX_SPACING 2
 
 // #define AUX_BUTTON_SIZE 20
 #define AUX_SPACING 3

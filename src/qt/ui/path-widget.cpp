@@ -11,8 +11,8 @@
 #include <QToolButton>
 
 #include "point-widget.h"
-#include "preferences.h"
 #include "popup-menu.h"
+#include "preferences.h"
 #include "props/binder.h"
 #include "selection.h"
 #include "ui_path-widget.h"
@@ -65,8 +65,9 @@ void PathWidget::bind(Props::Binder& binder) {
     binder.bindField(Props::Field::id, [this](const Props::SelectionState&) { updatePointObject(); });
 
     // only show when there is a single path, polygon, or polyline selected
-    binder.visibleWhen(this, Props::Cond::singleSelection && Props::Cond::single<
-        &Props::Counts::paths, &Props::Counts::polygons, &Props::Counts::polylines>);
+    binder.visibleWhen(
+        this, Props::Cond::singleSelection &&
+                  Props::Cond::single<&Props::Counts::paths, &Props::Counts::polygons, &Props::Counts::polylines>);
 }
 
 void PathWidget::onPathButtonClicked() {
@@ -79,11 +80,10 @@ void PathWidget::onPathButtonClicked() {
         _popup->setResizable(true, kMinimumPopupSize, kMaximumPopupSize);
 
         auto prefs = Inkscape::Preferences::get();
-        const auto popupSize = QSize(
-            prefs->getIntLimited(kPopupWidthPreference, kDefaultPopupSize.width(), kMinimumPopupSize.width(),
-                                 kMaximumPopupSize.width()),
-            prefs->getIntLimited(kPopupHeightPreference, kDefaultPopupSize.height(), kMinimumPopupSize.height(),
-                                 kMaximumPopupSize.height()));
+        const auto popupSize = QSize(prefs->getIntLimited(kPopupWidthPreference, kDefaultPopupSize.width(),
+                                                          kMinimumPopupSize.width(), kMaximumPopupSize.width()),
+                                     prefs->getIntLimited(kPopupHeightPreference, kDefaultPopupSize.height(),
+                                                          kMinimumPopupSize.height(), kMaximumPopupSize.height()));
         _popup->resize(popupSize);
         connect(_popup, &PopupMenu::resized, this, [](QSize size) {
             auto prefs = Inkscape::Preferences::get();
@@ -91,9 +91,7 @@ void PathWidget::onPathButtonClicked() {
             prefs->setInt(kPopupHeightPreference, size.height());
         });
         connect(_pointWidget, &PointWidget::committed, _popup, &PopupMenu::hide);
-        connect(_popup, &PopupMenu::popupHidden, _pointWidget, [this] {
-            _pointWidget->setObject(nullptr);
-        });
+        connect(_popup, &PopupMenu::popupHidden, _pointWidget, [this] { _pointWidget->setObject(nullptr); });
     }
     updatePointObject();
     _popup->showLeftOfWidget(_ui->pathButton);

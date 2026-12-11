@@ -14,8 +14,8 @@
 #include <glibmm/i18n.h>
 
 #include "desktop.h"
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "extension/db.h"
 #include "extension/effect.h"
 #include "filter-chemistry.h"

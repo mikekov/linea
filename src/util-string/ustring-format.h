@@ -22,8 +22,7 @@
 namespace Inkscape::ustring {
 
 template <typename... T>
-inline Glib::ustring format_classic(T const &... args)
-{
+inline Glib::ustring format_classic(const T&... args) {
     std::ostringstream ss;
     ss.imbue(std::locale::classic());
     (ss << ... << args);

@@ -67,7 +67,7 @@ public:
 
     // Non-copyable, non-movable singleton.
     LineaApplication(const LineaApplication&) = delete;
-    LineaApplication& operator=(const LineaApplication&) = delete;
+    LineaApplication& operator = (const LineaApplication&) = delete;
 
     // ------------------------------------------------------------------ //
     // Active context

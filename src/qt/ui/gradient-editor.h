@@ -13,18 +13,17 @@
 #ifndef LINEA_UI_GRADIENT_EDITOR_H
 #define LINEA_UI_GRADIENT_EDITOR_H
 
-#include <QWidget>
 #include <QMenu>
+#include <QWidget>
 #include <memory>
 #include <optional>
 #include <string>
 #include <sigc++/scoped_connection.h>
 
-#include "ui/operation-blocker.h"
-
 #include "color-holder.h"
 #include "object/sp-gradient.h"
 #include "qt/ui/color-picker-panel.h"
+#include "ui/operation-blocker.h"
 #include "ui/widget/gradient-selector-interface.h"
 
 class SPDocument;
@@ -56,16 +55,14 @@ class NumberEdit;
  * Gradient editor widget that allows editing gradient stops,
  * changing gradient type (linear/radial), and adjusting gradient properties.
  */
-class GradientEditor : public QWidget, public GradientSelectorInterface {
+class GradientEditor
+    : public QWidget
+    , public GradientSelectorInterface {
     Q_OBJECT
 
 public:
-    GradientEditor(
-        const std::string& prefs,
-        Inkscape::Colors::Space::Type space,
-        bool showTypeSelector,
-        bool showColorwheelExpander,
-        QWidget* parent = nullptr);
+    GradientEditor(const std::string& prefs, Inkscape::Colors::Space::Type space, bool showTypeSelector,
+                   bool showColorwheelExpander, QWidget* parent = nullptr);
     ~GradientEditor() override;
 
     // GradientSelectorInterface implementation

@@ -5,40 +5,39 @@
  */
 
 #include <QApplication>
+#include <QCommandLineParser>
+#include <QDir>
+#include <QFileInfo>
 #include <QFileOpenEvent>
 #include <QPalette>
-#include <QStyleHints>
-#include <QtGui/qrgb.h>
-#include <QSurfaceFormat>
-#include <QCommandLineParser>
-#include <QFileInfo>
-#include <QDir>
 #include <QString>
 #include <QStringList>
+#include <QStyleHints>
+#include <QSurfaceFormat>
 #include <QTimer>
 #include <iostream>
-
+#include <QtGui/qrgb.h>
+#include <giomm/file.h>
+#include <giomm/init.h>
 #include <glib.h>
 #include <glibmm/init.h>
 #include <glibmm/miscutils.h>
-#include <giomm/file.h>
-#include <giomm/init.h>
 
 #include "auto-save.h"
-#include "util/macos-utils.h"
-#include "util/surface-format.h"
+#include "extension/init.h"
 #include "helper/gettext.h"
 #include "inkgc/gc-core.h"
 #include "inkscape.h"
-#include "io/file.h"
 #include "io/file-export-cmd.h"
+#include "io/file.h"
 #include "linea-application.h"
 #include "path-prefix.h"
-#include "extension/init.h"
 #include "preferences.h"
 #include "theme.h"
 #include "ui/widget-utils.h"
+#include "util/macos-utils.h"
 #include "util/statics.h"
+#include "util/surface-format.h"
 
 // macOS delivers "Open With", Dock-icon drops and document double-clicks as
 // QFileOpenEvent on the application object, not via argv.
@@ -91,8 +90,7 @@ int main(int argc, char* argv[]) {
         QFile file(":/styles/styles.qss");
         if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
             app.setStyleSheet(QString::fromUtf8(file.readAll()));
-        }
-        else {
+        } else {
             std::cerr << "Failed to load styles.qss" << std::endl;
         }
 
@@ -107,19 +105,16 @@ int main(int argc, char* argv[]) {
         app.installEventFilter(new Linea::UI::PopupHoverFix(&app));
         Inkscape::AutoSave::getInstance().init(&LineaApplication::instance());
 
-        auto setTheme = []{
+        auto setTheme = [] {
             auto theme = static_cast<Linea::UI::ThemeMode>(
                 LineaApplication::instance().settings().value("dark-theme", 0).toInt());
             auto scheme = QGuiApplication::styleHints()->colorScheme();
             bool followSystem = (theme == Linea::UI::ThemeMode::System);
             Linea::UI::setApplicationTheme(
-                followSystem ? scheme == Qt::ColorScheme::Dark : (theme == Linea::UI::ThemeMode::Dark),
-                followSystem);
+                followSystem ? scheme == Qt::ColorScheme::Dark : (theme == Linea::UI::ThemeMode::Dark), followSystem);
         };
-        QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
-                         &app, [&setTheme](Qt::ColorScheme scheme) {
-            setTheme();
-        });
+        QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app,
+                         [&setTheme](Qt::ColorScheme scheme) { setTheme(); });
         setTheme();
 
         // Initialize extensions (similar to InkscapeApplication::on_startup)
@@ -166,9 +161,7 @@ int main(int argc, char* argv[]) {
         // LineaApplication owns LineaWindow instances (Qt widgets); if we let
         // them be destroyed by LineaApplication's static destructor after
         // QApplication is gone, Qt's widget infrastructure is already torn down.
-        QObject::connect(&app, &QApplication::aboutToQuit, []() {
-            LINEA_APP.shutdown();
-        });
+        QObject::connect(&app, &QApplication::aboutToQuit, []() { LINEA_APP.shutdown(); });
 
         QCommandLineParser parser;
         parser.setApplicationDescription("Linea Draw SVG editor");
@@ -179,13 +172,10 @@ int main(int argc, char* argv[]) {
         // without opening a window. PNG size comes from -w/-h (independent
         // unless both given), otherwise the document size at -d dpi.
         QCommandLineOption exportFilename({"o", "export-filename"},
-            "Export the input file to this path and exit without a GUI", "file");
-        QCommandLineOption exportWidth({"w", "export-width"},
-            "Export width in pixels (PNG)", "px");
-        QCommandLineOption exportHeight("export-height",
-            "Export height in pixels (PNG)", "px");
-        QCommandLineOption exportDpi({"d", "export-dpi"},
-            "Export resolution in DPI", "dpi");
+                                          "Export the input file to this path and exit without a GUI", "file");
+        QCommandLineOption exportWidth({"w", "export-width"}, "Export width in pixels (PNG)", "px");
+        QCommandLineOption exportHeight("export-height", "Export height in pixels (PNG)", "px");
+        QCommandLineOption exportDpi({"d", "export-dpi"}, "Export resolution in DPI", "dpi");
         parser.addOptions({exportFilename, exportWidth, exportHeight, exportDpi});
 
         parser.process(app);

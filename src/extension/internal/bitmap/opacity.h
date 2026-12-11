@@ -14,14 +14,14 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Opacity : public ImageMagick
-{
+class Opacity : public ImageMagick {
 private:
-	double _opacity;
+    double _opacity;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

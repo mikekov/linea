@@ -8,18 +8,14 @@
 #include <2geom/transforms.h>
 
 #include "desktop.h"
-#include "selection.h"
 #include "object/algorithms/bboxsort.h"
 #include "object/sp-item-transform.h"
+#include "selection.h"
 
 using namespace Inkscape;
 
-void transform_move(Inkscape::Selection* selection,
-                    double x, double y,
-                    bool relative,
-                    bool apply_separately,
-                    double yaxisdir)
-{
+void transform_move(Inkscape::Selection* selection, double x, double y, bool relative, bool apply_separately,
+                    double yaxisdir) {
     if (!selection || selection->isEmpty()) return;
 
     // If relative, Y is specified in screen coordinates (UI); adapt to document y-axis direction
@@ -84,13 +80,8 @@ void transform_move(Inkscape::Selection* selection,
     }
 }
 
-void transform_scale(Inkscape::Selection* selection,
-                     double sx, double sy,
-                     bool is_percent,
-                     bool apply_separately,
-                     bool transform_stroke,
-                     bool preserve)
-{
+void transform_scale(Inkscape::Selection* selection, double sx, double sy, bool is_percent, bool apply_separately,
+                     bool transform_stroke, bool preserve) {
     if (!selection || selection->isEmpty()) return;
 
     if (apply_separately) {
@@ -113,7 +104,8 @@ void transform_scale(Inkscape::Selection* selection,
                 double x1 = bbox_pref->midpoint()[Geom::X] + new_width / 2;
                 double y1 = bbox_pref->midpoint()[Geom::Y] + new_height / 2;
 
-                Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke, preserve, x0, y0, x1, y1);
+                Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke,
+                                                                              preserve, x0, y0, x1, y1);
                 item->set_i2d_affine(item->i2dt_affine() * scaler);
                 item->doWriteTransform(item->transform);
             }
@@ -135,16 +127,14 @@ void transform_scale(Inkscape::Selection* selection,
             double y0 = bbox_pref->midpoint()[Geom::Y] - new_height / 2;
             double x1 = bbox_pref->midpoint()[Geom::X] + new_width / 2;
             double y1 = bbox_pref->midpoint()[Geom::Y] + new_height / 2;
-            Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke, preserve, x0, y0, x1, y1);
+            Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke,
+                                                                          preserve, x0, y0, x1, y1);
             selection->applyAffine(scaler);
         }
     }
 }
 
-void transform_rotate(Inkscape::Selection* selection,
-                      double angle_degrees,
-                      bool apply_separately)
-{
+void transform_rotate(Inkscape::Selection* selection, double angle_degrees, bool apply_separately) {
     if (!selection || selection->isEmpty()) return;
 
     if (apply_separately) {
@@ -160,18 +150,15 @@ void transform_rotate(Inkscape::Selection* selection,
     }
 }
 
-void transform_skew(Inkscape::Selection* selection,
-                    double hx, double hy,
-                    SkewUnits units,
-                    bool apply_separately,
-                    double yaxisdir)
-{
+void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUnits units, bool apply_separately,
+                    double yaxisdir) {
     if (!selection || selection->isEmpty()) return;
 
     if (units == SkewUnits::Percent) {
         hy *= yaxisdir; // match UI behavior for vertical direction
         if (fabs(0.01 * hx * 0.01 * hy - 1.0) < Geom::EPSILON) {
-            selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Transform matrix is singular, <b>not used</b>."));
+            selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                                        _("Transform matrix is singular, <b>not used</b>."));
             return;
         }
         if (apply_separately) {
@@ -188,11 +175,11 @@ void transform_skew(Inkscape::Selection* selection,
     } else if (units == SkewUnits::AngleRadians) {
         double angleX = hx;
         double angleY = hy;
-        if ((fabs(angleX - angleY + M_PI / 2) < Geom::EPSILON)
-            || (fabs(angleX - angleY - M_PI / 2) < Geom::EPSILON)
-            || (fabs((angleX - angleY) / 3 + M_PI / 2) < Geom::EPSILON)
-            || (fabs((angleX - angleY) / 3 - M_PI / 2) < Geom::EPSILON)) {
-            selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Transform matrix is singular, <b>not used</b>."));
+        if ((fabs(angleX - angleY + M_PI / 2) < Geom::EPSILON) || (fabs(angleX - angleY - M_PI / 2) < Geom::EPSILON) ||
+            (fabs((angleX - angleY) / 3 + M_PI / 2) < Geom::EPSILON) ||
+            (fabs((angleX - angleY) / 3 - M_PI / 2) < Geom::EPSILON)) {
+            selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                                        _("Transform matrix is singular, <b>not used</b>."));
             return;
         }
         double skewX = tan(angleX);
@@ -219,7 +206,8 @@ void transform_skew(Inkscape::Selection* selection,
                 double height = bbox->height();
                 double width = bbox->width();
                 if (fabs(x / height * y / width - 1.0) < Geom::EPSILON) {
-                    selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Transform matrix is singular, <b>not used</b>."));
+                    selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                                                _("Transform matrix is singular, <b>not used</b>."));
                     return;
                 }
                 item->skew_rel(x / height, y / width);
@@ -231,7 +219,8 @@ void transform_skew(Inkscape::Selection* selection,
                 double height = bbox->height();
                 double width = bbox->width();
                 if (fabs(x / height * y / width - 1.0) < Geom::EPSILON) {
-                    selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Transform matrix is singular, <b>not used</b>."));
+                    selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                                                _("Transform matrix is singular, <b>not used</b>."));
                     return;
                 }
                 selection->skewRelative(*center, x / height, y / width);
@@ -240,14 +229,12 @@ void transform_skew(Inkscape::Selection* selection,
     }
 }
 
-void transform_apply_matrix(Inkscape::Selection* selection,
-                            const Geom::Affine& affine,
-                            bool replace_matrix)
-{
+void transform_apply_matrix(Inkscape::Selection* selection, const Geom::Affine& affine, bool replace_matrix) {
     if (!selection || selection->isEmpty()) return;
 
     if (affine.isSingular()) {
-        selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Transform matrix is singular, <b>not used</b>."));
+        selection->desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                                    _("Transform matrix is singular, <b>not used</b>."));
         return;
     }
 

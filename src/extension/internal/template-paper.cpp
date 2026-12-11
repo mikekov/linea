@@ -22,8 +22,7 @@ namespace Inkscape::Extension::Internal {
 /**
  * Return the width and height of the new page with the orientation.
  */
-Geom::Point TemplatePaper::get_template_size(Inkscape::Extension::Template *tmod) const
-{
+Geom::Point TemplatePaper::get_template_size(Inkscape::Extension::Template* tmod) const {
     std::string orient = tmod->get_param_optiongroup("orientation", "port");
     double min = tmod->get_param_float("min");
     double max = tmod->get_param_float("max");
@@ -36,8 +35,7 @@ Geom::Point TemplatePaper::get_template_size(Inkscape::Extension::Template *tmod
     return Geom::Point(100, 100);
 }
 
-void TemplatePaper::init()
-{
+void TemplatePaper::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"

@@ -17,15 +17,15 @@
 
 namespace Inkscape {
 
-extern char const *revision_string; ///< code revision string
-extern char const *version_string; ///< full version string
-extern char const *version_string_without_revision; ///< version string excluding revision and date
+extern const char* revision_string;                 ///< code revision string
+extern const char* version_string;                  ///< full version string
+extern const char* version_string_without_revision; ///< version string excluding revision and date
 
-extern unsigned short int const build_year; ///< four digit year of build
+extern const unsigned short int build_year; ///< four digit year of build
 
-extern unsigned int const version_major;
-extern unsigned int const version_minor;
-extern unsigned int const version_patch;
+extern const unsigned int version_major;
+extern const unsigned int version_minor;
+extern const unsigned int version_patch;
 
 } // namespace Inkscape
 
@@ -33,9 +33,9 @@ namespace Linea {
 
 extern const char* version_string_long;
 extern const char* version_string_short;
-extern unsigned int const version_major;
-extern unsigned int const version_minor;
-extern unsigned int const version_patch;
+extern const unsigned int version_major;
+extern const unsigned int version_minor;
+extern const unsigned int version_patch;
 
 } // namespace Linea
 

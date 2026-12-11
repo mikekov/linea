@@ -19,12 +19,12 @@
 
 #include "system.h"
 
-#include <glibmm/miscutils.h>
 #include <QGuiApplication>
+#include <glibmm/miscutils.h>
 
 #include "db.h"
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "effect.h"
 #include "extension.h"
 #include "implementation/script.h"
@@ -64,14 +64,13 @@ namespace Inkscape::Extension {
  *
  * Lastly, the open function is called in the module itself.
  */
-std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_importing)
-{
-    Input *imod = dynamic_cast<Input *>(key ? key : Input::find_by_filename(filename));
+std::unique_ptr<SPDocument> open(Extension* key, const char* filename, bool is_importing) {
+    Input* imod = dynamic_cast<Input*>(key ? key : Input::find_by_filename(filename));
 
     bool last_chance_svg = false;
     if (!key && !imod) {
         last_chance_svg = true;
-        imod = dynamic_cast<Input *>(db.get(SP_MODULE_KEY_INPUT_SVG));
+        imod = dynamic_cast<Input*>(db.get(SP_MODULE_KEY_INPUT_SVG));
     }
 
     if (!imod) {
@@ -79,7 +78,7 @@ std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_i
     }
 
     // Hide pixbuf extensions depending on user preferences.
-    //g_warning("Extension: %s", imod->get_id());
+    // g_warning("Extension: %s", imod->get_id());
 
     // Holding Shift while opening forces the import preferences dialog,
     // regardless of the "don't ask" preference.
@@ -87,7 +86,7 @@ std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_i
 
     bool show = true;
     if (std::strlen(imod->get_id()) > 21) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         bool ask = prefs->getBool("/dialogs/import/ask") || open_prefs;
         bool ask_svg = prefs->getBool("/dialogs/import/ask_svg") || open_prefs;
         Glib::ustring id = Glib::ustring(imod->get_id(), 22);
@@ -99,9 +98,9 @@ std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_i
                 show = false;
                 imod->set_gui(false);
             }
-        } else if(strlen(imod->get_id()) > 27) {
+        } else if (strlen(imod->get_id()) > 27) {
             id = Glib::ustring(imod->get_id(), 28);
-            if (!ask && id.compare( "org.inkscape.input.gdkpixbuf") == 0) {
+            if (!ask && id.compare("org.inkscape.input.gdkpixbuf") == 0) {
                 show = false;
                 imod->set_gui(false);
             }
@@ -126,10 +125,12 @@ std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_i
 
     if (!doc) {
         if (last_chance_svg) {
-            if ( INKSCAPE.use_gui() ) {
-                sp_ui_error_dialog(_("Could not detect file format. Tried to open it as an SVG anyway but this also failed."));
+            if (INKSCAPE.use_gui()) {
+                sp_ui_error_dialog(
+                    _("Could not detect file format. Tried to open it as an SVG anyway but this also failed."));
             } else {
-                g_warning("%s", _("Could not detect file format. Tried to open it as an SVG anyway but this also failed."));
+                g_warning("%s",
+                          _("Could not detect file format. Tried to open it as an SVG anyway but this also failed."));
             }
         }
         throw Input::open_failed();
@@ -163,13 +164,11 @@ std::unique_ptr<SPDocument> open(Extension *key, char const *filename, bool is_i
  *
  * Lastly, the save function is called in the module itself.
  */
-void
-save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrite, bool official,
-    Inkscape::Extension::FileSaveMethod save_method)
-{
+void save(Extension* key, SPDocument* doc, const gchar* filename, bool check_overwrite, bool official,
+          Inkscape::Extension::FileSaveMethod save_method) {
     assert(key);
 
-    Output *omod = dynamic_cast<Output *>(key);
+    Output* omod = dynamic_cast<Output*>(key);
     if (!omod) {
         g_warning("No valid output module provided to handle file: %s\n", filename);
         throw Output::no_extension_found();
@@ -194,13 +193,12 @@ save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrit
         throw Output::file_read_only();
     }
 
-    Inkscape::XML::Node *repr = doc->getReprRoot();
-
+    Inkscape::XML::Node* repr = doc->getReprRoot();
 
     // remember attributes in case this is an unofficial save and/or overwrite fails
-    gchar *saved_filename = g_strdup(doc->getDocumentFilename());
-    gchar *saved_output_extension = nullptr;
-    gchar *saved_dataloss = nullptr;
+    gchar* saved_filename = g_strdup(doc->getDocumentFilename());
+    gchar* saved_output_extension = nullptr;
+    gchar* saved_dataloss = nullptr;
     bool saved_modified = doc->isModifiedSinceSave();
     saved_output_extension = g_strdup(get_file_save_extension(save_method).c_str());
     saved_dataloss = g_strdup(repr->attribute("inkscape:dataloss"));
@@ -214,7 +212,7 @@ save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrit
         {
             DocumentUndo::ScopedInsensitive _no_undo(doc);
             // also save the extension for next use
-            store_file_extension_in_prefs (omod->get_id(), save_method);
+            store_file_extension_in_prefs(omod->get_id(), save_method);
             // set the "dataloss" attribute if the chosen extension is lossy
             repr->removeAttribute("inkscape:dataloss");
             if (omod->causes_dataloss()) {
@@ -226,13 +224,12 @@ save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrit
 
     try {
         omod->save(doc, filename);
-    }
-    catch(...) {
+    } catch (...) {
         // revert attributes in case of official and overwrite
-        if(check_overwrite && official) {
+        if (check_overwrite && official) {
             {
                 DocumentUndo::ScopedInsensitive _no_undo(doc);
-                store_file_extension_in_prefs (saved_output_extension, save_method);
+                store_file_extension_in_prefs(saved_output_extension, save_method);
                 repr->setAttribute("inkscape:dataloss", saved_dataloss);
             }
             doc->changeFilenameAndHrefs(saved_filename);
@@ -247,10 +244,10 @@ save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrit
     }
 
     // If it is an unofficial save, set the modified attributes back to what they were.
-    if ( !official) {
+    if (!official) {
         {
             DocumentUndo::ScopedInsensitive _no_undo(doc);
-            store_file_extension_in_prefs (saved_output_extension, save_method);
+            store_file_extension_in_prefs(saved_output_extension, save_method);
             repr->setAttribute("inkscape:dataloss", saved_dataloss);
         }
         doc->setModifiedSinceSave(saved_modified);
@@ -262,10 +259,8 @@ save(Extension *key, SPDocument *doc, gchar const *filename, bool check_overwrit
     return;
 }
 
-Print *
-get_print(gchar const *key)
-{
-    return dynamic_cast<Print *>(db.get(key));
+Print* get_print(const gchar* key) {
+    return dynamic_cast<Print*>(db.get(key));
 }
 
 /**
@@ -285,24 +280,26 @@ get_print(gchar const *key)
  * get the load and unload functions.  If there is no implementation then these are not set.  This
  * case could apply to modules that are built in (like the SVG load/save functions).
  */
-bool
-build_from_reprdoc(Inkscape::XML::Document *doc, std::unique_ptr<Implementation::Implementation> in_imp, std::string* baseDir, std::string* file_name)
-{
+bool build_from_reprdoc(Inkscape::XML::Document* doc, std::unique_ptr<Implementation::Implementation> in_imp,
+                        std::string* baseDir, std::string* file_name) {
     ModuleImpType module_implementation_type = MODULE_UNKNOWN_IMP;
     ModuleFuncType module_functional_type = MODULE_UNKNOWN_FUNC;
 
     g_return_val_if_fail(doc != nullptr, false);
 
-    Inkscape::XML::Node *repr = doc->root();
+    Inkscape::XML::Node* repr = doc->root();
 
     if (strcmp(repr->name(), INKSCAPE_EXTENSION_NS "inkscape-extension")) {
-        g_warning("Extension definition started with <%s> instead of <" INKSCAPE_EXTENSION_NS "inkscape-extension>.  Extension will not be created. See http://wiki.inkscape.org/wiki/index.php/Extensions for reference.\n", repr->name());
+        g_warning("Extension definition started with <%s> instead of <" INKSCAPE_EXTENSION_NS
+                  "inkscape-extension>.  Extension will not be created. See "
+                  "http://wiki.inkscape.org/wiki/index.php/Extensions for reference.\n",
+                  repr->name());
         return false;
     }
 
-    Inkscape::XML::Node *child_repr = repr->firstChild();
+    Inkscape::XML::Node* child_repr = repr->firstChild();
     while (child_repr != nullptr) {
-        char const *element_name = child_repr->name();
+        const char* element_name = child_repr->name();
         /* printf("Child: %s\n", child_repr->name()); */
         if (!strcmp(element_name, INKSCAPE_EXTENSION_NS "input")) {
             module_functional_type = MODULE_INPUT;
@@ -324,9 +321,9 @@ build_from_reprdoc(Inkscape::XML::Document *doc, std::unique_ptr<Implementation:
             module_implementation_type = MODULE_PLUGIN;
         }
 
-        //Inkscape::XML::Node *old_repr = child_repr;
+        // Inkscape::XML::Node *old_repr = child_repr;
         child_repr = child_repr->next();
-        //Inkscape::GC::release(old_repr);
+        // Inkscape::GC::release(old_repr);
     }
 
     using ImplementationHolder = Util::HybridPointer<Implementation::Implementation>;
@@ -387,15 +384,15 @@ build_from_reprdoc(Inkscape::XML::Document *doc, std::unique_ptr<Implementation:
                 break;
             }
         }
-    } catch (const Extension::extension_no_id &) {
+    } catch (const Extension::extension_no_id&) {
         g_warning("Building extension failed. Extension does not have a valid ID");
         return false;
-    } catch (const Extension::extension_no_name &) {
+    } catch (const Extension::extension_no_name&) {
         g_warning("Building extension failed. Extension does not have a valid name");
         return false;
-    } catch (const Extension::extension_not_compatible &) {
+    } catch (const Extension::extension_not_compatible&) {
         return true; // This is not an actual error; just silently ignore the extension
-    } catch (Extension::no_implementation_for_extension &) {
+    } catch (Extension::no_implementation_for_extension&) {
         g_warning("Building extension failed: no implementation was found");
         return false;
     }
@@ -412,13 +409,11 @@ build_from_reprdoc(Inkscape::XML::Document *doc, std::unique_ptr<Implementation:
  *
  * This function calls build_from_reprdoc with using sp_repr_read_file to create the reprdoc.
  */
-void
-build_from_file(gchar const *filename)
-{
+void build_from_file(const gchar* filename) {
     std::string dir = Glib::path_get_dirname(filename);
     auto file_name = Glib::path_get_basename(filename);
 
-    Inkscape::XML::Document *doc = sp_repr_read_file(filename, INKSCAPE_EXTENSION_URI);
+    Inkscape::XML::Document* doc = sp_repr_read_file(filename, INKSCAPE_EXTENSION_URI);
     if (!doc) {
         g_critical("Inkscape::Extension::build_from_file() - XML description loaded from '%s' not valid.", filename);
         return;
@@ -439,10 +434,8 @@ build_from_file(gchar const *filename)
  * This function calls build_from_reprdoc with using sp_repr_read_mem to create the reprdoc.  It
  * finds the length of the buffer using strlen.
  */
-void
-build_from_mem(gchar const *buffer, std::unique_ptr<Implementation::Implementation> in_imp)
-{
-    Inkscape::XML::Document *doc = sp_repr_read_mem(buffer, strlen(buffer), INKSCAPE_EXTENSION_URI);
+void build_from_mem(const gchar* buffer, std::unique_ptr<Implementation::Implementation> in_imp) {
+    Inkscape::XML::Document* doc = sp_repr_read_mem(buffer, strlen(buffer), INKSCAPE_EXTENSION_URI);
     if (!doc) {
         g_critical("Inkscape::Extension::build_from_mem() - XML description loaded from memory buffer not valid.");
         return;
@@ -459,9 +452,8 @@ build_from_mem(gchar const *buffer, std::unique_ptr<Implementation::Implementati
  * TODO: Is it guaranteed that the returned extension is valid? If so, we can remove the check for
  * filename_extension in sp_file_save_dialog().
  */
-Glib::ustring
-get_file_save_extension (Inkscape::Extension::FileSaveMethod method) {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+Glib::ustring get_file_save_extension(Inkscape::Extension::FileSaveMethod method) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     Glib::ustring extension;
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
@@ -479,21 +471,19 @@ get_file_save_extension (Inkscape::Extension::FileSaveMethod method) {
             break;
     }
 
-    if(extension.empty()) {
+    if (extension.empty()) {
         extension = SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE;
     }
 
     return extension;
 }
 
-Glib::ustring
-get_file_save_path (SPDocument *doc, FileSaveMethod method) {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+Glib::ustring get_file_save_path(SPDocument* doc, FileSaveMethod method) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     Glib::ustring path;
     bool use_current_dir = true;
     switch (method) {
-        case FILE_SAVE_METHOD_SAVE_AS:
-        {
+        case FILE_SAVE_METHOD_SAVE_AS: {
             use_current_dir = prefs->getBool("/dialogs/save_as/use_current_dir", true);
             if (doc->getDocumentFilename() && use_current_dir) {
                 path = Glib::path_get_dirname(doc->getDocumentFilename());
@@ -506,7 +496,8 @@ get_file_save_path (SPDocument *doc, FileSaveMethod method) {
             path = prefs->getString("/dialogs/save_as/path");
             break;
         case FILE_SAVE_METHOD_SAVE_COPY:
-            use_current_dir = prefs->getBool("/dialogs/save_copy/use_current_dir", prefs->getBool("/dialogs/save_as/use_current_dir", true));
+            use_current_dir = prefs->getBool("/dialogs/save_copy/use_current_dir",
+                                             prefs->getBool("/dialogs/save_as/use_current_dir", true));
             if (doc->getDocumentFilename() && use_current_dir) {
                 path = Glib::path_get_dirname(doc->getDocumentFilename());
             } else {
@@ -528,7 +519,7 @@ get_file_save_path (SPDocument *doc, FileSaveMethod method) {
             break;
     }
 
-    if(path.empty()) {
+    if (path.empty()) {
         path = g_get_home_dir(); // Is this the most sensible solution? Note that we should avoid
                                  // g_get_current_dir because this leads to problems on OS X where
                                  // Inkscape opens the dialog inside application bundle when it is
@@ -538,9 +529,8 @@ get_file_save_path (SPDocument *doc, FileSaveMethod method) {
     return path;
 }
 
-void
-store_file_extension_in_prefs (Glib::ustring extension, FileSaveMethod method) {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void store_file_extension_in_prefs(Glib::ustring extension, FileSaveMethod method) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
         case FILE_SAVE_METHOD_TEMPORARY:
@@ -558,9 +548,8 @@ store_file_extension_in_prefs (Glib::ustring extension, FileSaveMethod method) {
     }
 }
 
-void
-store_save_path_in_prefs (Glib::ustring path, FileSaveMethod method) {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void store_save_path_in_prefs(Glib::ustring path, FileSaveMethod method) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
         case FILE_SAVE_METHOD_TEMPORARY:

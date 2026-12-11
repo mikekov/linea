@@ -3,12 +3,11 @@
 
 #include "stock-symbol-source.h"
 
+#include <QTimer>
 #include <algorithm>
 #include <fstream>
 #include <regex>
-
 #include <glibmm/i18n.h>
-#include <QTimer>
 
 #include "document.h"
 #include "io/resource.h"
@@ -79,8 +78,7 @@ std::vector<SymbolData> make_symbols(SPDocument* document) {
         }
 
         auto title = symbol->title();
-        auto shortTitle = title ? QString::fromUtf8(g_dpgettext2(nullptr, "Symbol", title))
-                                 : QString::fromUtf8(id);
+        auto shortTitle = title ? QString::fromUtf8(g_dpgettext2(nullptr, "Symbol", title)) : QString::fromUtf8(id);
         g_free(title);
 
         auto dimensions = Geom::Point{64, 64};
@@ -112,19 +110,17 @@ StockSymbolsSource::StockSymbolsSource(SymbolsWidget* widget, QObject* parent)
         return;
     }
 
-    for (auto const& filename : Inkscape::IO::Resource::get_filenames(
-             Inkscape::IO::Resource::SYMBOLS, {".svg"})) {
+    for (const auto& filename : Inkscape::IO::Resource::get_filenames(Inkscape::IO::Resource::SYMBOLS, {".svg"})) {
         auto set = std::make_unique<Set>();
         set->filename = filename;
         set->title = read_title(filename);
         _sets.push_back(std::move(set));
     }
-    std::sort(_sets.begin(), _sets.end(), [](auto const& lhs, auto const& rhs) {
-        return lhs->title.localeAwareCompare(rhs->title) < 0;
-    });
+    std::sort(_sets.begin(), _sets.end(),
+              [](const auto& lhs, const auto& rhs) { return lhs->title.localeAwareCompare(rhs->title) < 0; });
 
     QStringList names{QString::fromUtf8(_("All symbol sets"))};
-    for (auto const& set : _sets) {
+    for (const auto& set : _sets) {
         names.append(set->title);
     }
     _widget->setCollectionNames(names);
@@ -182,9 +178,7 @@ void StockSymbolsSource::loadNext(int generation, std::shared_ptr<int> next) {
     }
     load(*_sets[*next]);
     ++*next;
-    QTimer::singleShot(0, this, [this, generation, next]() {
-        loadNext(generation, next);
-    });
+    QTimer::singleShot(0, this, [this, generation, next]() { loadNext(generation, next); });
 }
 
 void StockSymbolsSource::loadAll() {
@@ -195,9 +189,7 @@ void StockSymbolsSource::loadAll() {
     _widget->clearSymbols();
     auto generation = _generation;
     auto next = std::make_shared<int>(0);
-    QTimer::singleShot(0, this, [this, generation, next]() {
-        loadNext(generation, next);
-    });
+    QTimer::singleShot(0, this, [this, generation, next]() { loadNext(generation, next); });
 }
 
 } // namespace Linea::UI

@@ -11,9 +11,7 @@
 namespace Linea::UI {
 
 DrawingArea::DrawingArea(QWidget* parent)
-    : QWidget(parent)
-{
-}
+    : QWidget(parent) {}
 
 DrawingArea::~DrawingArea() = default;
 

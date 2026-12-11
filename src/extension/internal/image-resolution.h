@@ -8,16 +8,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
 #ifndef IMAGE_RESOLUTION_H
 #define IMAGE_RESOLUTION_H
 
 namespace Inkscape::Extension::Internal {
 
-class ImageResolution
-{
+class ImageResolution {
 public:
-    explicit ImageResolution(char const *fn);
+    explicit ImageResolution(const char* fn);
 
     bool ok() const { return ok_; }
     double x() const { return x_; }
@@ -28,11 +26,11 @@ private:
     double x_;
     double y_;
 
-    void readpng(char const *fn);
-    void readexif(char const *fn);
-    void readexiv(char const *fn);
-    void readjfif(char const *fn);
-    void readmagick(char const *fn);
+    void readpng(const char* fn);
+    void readexif(const char* fn);
+    void readexiv(const char* fn);
+    void readjfif(const char* fn);
+    void readmagick(const char* fn);
 };
 
 } // namespace Inkscape::Extension::Internal

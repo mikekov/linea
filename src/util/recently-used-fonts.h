@@ -24,15 +24,11 @@
 
 namespace Inkscape {
 
-inline const char *RECENTFONTS_FILENAME = "recently_used_fonts.log";
+inline const char* RECENTFONTS_FILENAME = "recently_used_fonts.log";
 
 class RecentlyUsedFonts {
 public:
-    enum What {
-        All,
-        System,
-        User
-    };
+    enum What { All, System, User };
 
     static RecentlyUsedFonts* get();
     ~RecentlyUsedFonts() = default;
@@ -53,12 +49,10 @@ public:
     bool get_continuous_streak() const;
     void set_continuous_streak(bool streak);
 
-    std::list<Glib::ustring> const &get_fonts() const;
+    const std::list<Glib::ustring>& get_fonts() const;
     int get_count() const;
 
-    sigc::connection connectUpdate(sigc::slot <void ()> slot) {
-        return update_signal.connect(slot);
-    }
+    sigc::connection connectUpdate(sigc::slot<void()> slot) { return update_signal.connect(slot); }
 
 private:
     RecentlyUsedFonts();
@@ -66,7 +60,7 @@ private:
     void _write_recently_used_fonts();
 
     // This list will contain the recently used fonts queue.
-    std::list <Glib::ustring> _recent_list;
+    std::list<Glib::ustring> _recent_list;
 
     // Defines the maximum size the recently_used_font_list can have.
     // TODO: Add an option in the preferences to change the maximum size of
@@ -74,7 +68,7 @@ private:
     int _max_size{};
     bool continuous_streak = false;
 
-    sigc::signal <void ()> update_signal;
+    sigc::signal<void()> update_signal;
 };
 
 } // Namespace Inkscape

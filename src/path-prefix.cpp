@@ -9,7 +9,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #ifdef _WIN32
@@ -17,20 +17,20 @@
 #endif
 
 #ifdef __APPLE__
-#include <mach-o/dyld.h> // for _NSGetExecutablePath
-#include <QString>
 #include <QFileInfo>
+#include <QString>
+#include <mach-o/dyld.h> // for _NSGetExecutablePath
 #endif
 
 #ifdef __NetBSD__
-#include <sys/types.h>
 #include <sys/sysctl.h>
+#include <sys/types.h>
 #endif
 
 #ifdef __FreeBSD__
 #include <sys/param.h>
-#include <sys/types.h>
 #include <sys/sysctl.h>
+#include <sys/types.h>
 #endif
 
 #include <cassert>
@@ -46,9 +46,8 @@
  * On Windows, the result should be identical to
  * g_win32_get_package_installation_directory_of_module(nullptr)
  */
-static std::string _get_bundle_prefix_dir()
-{
-    char const *program_dir = get_program_dir();
+static std::string _get_bundle_prefix_dir() {
+    const char* program_dir = get_program_dir();
     auto prefix = Glib::path_get_dirname(program_dir);
 
 #if defined(__linux__)
@@ -73,9 +72,8 @@ static std::string _get_bundle_prefix_dir()
  * - If a bundle is detected: "<bundle-prefix>/share"
  * - Compile time value of INKSCAPE_DATADIR
  */
-char const *get_inkscape_datadir()
-{
-    static char const *inkscape_datadir = nullptr;
+const char* get_inkscape_datadir() {
+    static const char* inkscape_datadir = nullptr;
     if (!inkscape_datadir) {
         static std::string datadir = Glib::getenv("INKSCAPE_DATADIR");
 
@@ -98,7 +96,7 @@ char const *get_inkscape_datadir()
 
         inkscape_datadir = datadir.c_str();
 
-#if GLIB_CHECK_VERSION(2,58,0)
+#if GLIB_CHECK_VERSION(2, 58, 0)
         inkscape_datadir = g_canonicalize_filename(inkscape_datadir, nullptr);
 #endif
     }
@@ -115,21 +113,19 @@ char const *get_inkscape_datadir()
  *
  * Currently only handles macOS. Windows and Linux (AppImage) use alternative solutions.
  */
-void set_xdg_env()
-{
+void set_xdg_env() {
     static bool ready = false;
-    if (ready)
-        return;
+    if (ready) return;
     ready = true;
 #ifdef __APPLE__
     // use bundle identifier
     // https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html
     auto app_support_dir = Glib::getenv("HOME") + "/Library/Application Support/org.inkscape.Inkscape";
 
-    auto bundle_frameworks_dir      = _get_bundle_prefix_dir() + "/Frameworks";
-    auto bundle_resources_dir       = _get_bundle_prefix_dir() + "/Resources";
-    auto bundle_resources_etc_dir   = bundle_resources_dir + "/etc";
-    auto bundle_resources_lib_dir   = bundle_resources_dir + "/lib";
+    auto bundle_frameworks_dir = _get_bundle_prefix_dir() + "/Frameworks";
+    auto bundle_resources_dir = _get_bundle_prefix_dir() + "/Resources";
+    auto bundle_resources_etc_dir = bundle_resources_dir + "/etc";
+    auto bundle_resources_lib_dir = bundle_resources_dir + "/lib";
     auto bundle_resources_share_dir = bundle_resources_dir + "/share";
 
     // failsafe: Check if the expected content is really there, using GI repository
@@ -146,11 +142,11 @@ void set_xdg_env()
 
     // XDG
     // https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html
-    Glib::setenv("XDG_DATA_HOME",   app_support_dir + "/share");
-    Glib::setenv("XDG_DATA_DIRS",   bundle_resources_share_dir);
+    Glib::setenv("XDG_DATA_HOME", app_support_dir + "/share");
+    Glib::setenv("XDG_DATA_DIRS", bundle_resources_share_dir);
     Glib::setenv("XDG_CONFIG_HOME", app_support_dir + "/config");
     Glib::setenv("XDG_CONFIG_DIRS", bundle_resources_etc_dir + "/xdg");
-    Glib::setenv("XDG_CACHE_HOME",  app_support_dir + "/cache");
+    Glib::setenv("XDG_CACHE_HOME", app_support_dir + "/cache");
 
     // GdkPixbuf
     // https://gitlab.gnome.org/GNOME/gdk-pixbuf
@@ -179,12 +175,10 @@ void set_xdg_env()
 #endif
 }
 
-
 /**
  * Get the user configuration directory.
  */
-const char *get_user_config_dir()
-{
+const char* get_user_config_dir() {
     set_xdg_env();
     return g_get_user_config_dir();
 }
@@ -195,9 +189,8 @@ const char *get_user_config_dir()
  * @return executable name (including full path) encoded as UTF-8
  *         or NULL if it can't be determined
  */
-char const *get_program_name()
-{
-    static gchar *program_name = NULL;
+const char* get_program_name() {
+    static gchar* program_name = NULL;
 #ifdef __APPLE__
     static QString prog_bin;
 #endif
@@ -211,7 +204,7 @@ char const *get_program_name()
 #if defined(_WIN32)
         wchar_t module_file_name[MAX_PATH];
         if (GetModuleFileNameW(NULL, module_file_name, MAX_PATH)) {
-            program_name = g_utf16_to_utf8((gunichar2 *)module_file_name, -1, NULL, NULL, NULL);
+            program_name = g_utf16_to_utf8((gunichar2*)module_file_name, -1, NULL, NULL, NULL);
         } else {
             g_warning("get_program_name() - GetModuleFileNameW failed");
         }
@@ -238,14 +231,14 @@ char const *get_program_name()
             g_warning("get_program_name() - sysctl failed");
         }
 #elif defined(__FreeBSD__)
-       int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1 };
-       char buf[MAXPATHLEN];
-       size_t cb = sizeof(buf);
-       if (sysctl(mib, 4, buf, &cb, NULL, 0) == 0) {
-           program_name = realpath(buf, nullptr);
-       } else {
-           g_warning("get_program_name() - sysctl failed");
-       }
+        int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+        char buf[MAXPATHLEN];
+        size_t cb = sizeof(buf);
+        if (sysctl(mib, 4, buf, &cb, NULL, 0) == 0) {
+            program_name = realpath(buf, nullptr);
+        } else {
+            g_warning("get_program_name() - sysctl failed");
+        }
 #else
 #warning get_program_name() - no known way to obtain executable name on this platform
         g_info("get_program_name() - no known way to obtain executable name on this platform");
@@ -261,8 +254,7 @@ char const *get_program_name()
  * @return full path to directory encoded in native encoding,
  *         or NULL if it can't be determined
  */
-char const *get_program_dir()
-{
-    static char *program_dir = g_path_get_dirname(get_program_name());
+const char* get_program_dir() {
+    static char* program_dir = g_path_get_dirname(get_program_name());
     return program_dir;
 }

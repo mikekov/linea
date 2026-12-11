@@ -15,59 +15,55 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <unistd.h>
-
 #include <boost/stacktrace.hpp>
+#include <unistd.h>
 #ifdef _WIN32
 #undef near
 #undef IGNORE
 #undef DOUBLE_CLICK
 #endif
-#include <glibmm/regex.h>
-#include <glibmm/i18n.h>
-#include <glibmm/miscutils.h>
 #include <glibmm/convert.h>
+#include <glibmm/i18n.h>
 #include <glibmm/main.h>
+#include <glibmm/miscutils.h>
+#include <glibmm/regex.h>
 
 #include "desktop.h"
 #include "document.h"
 #include "inkscape.h"
 // #include "inkscape-application.h"
-#include "inkscape-version-info.h"
-#include "linea-window.h"
-#include "selection.h"
-
-#include "debug/simple-event.h"
 #include "debug/event-tracker.h"
+#include "debug/simple-event.h"
+#include "inkscape-version-info.h"
+#include "io/recent-files.h"
 #include "io/resource.h"
 #include "io/sys.h"
 #include "libnrtype/font-factory.h"
+#include "linea-window.h"
 #include "object/sp-root.h"
-#include "io/resource.h"
-#include "io/recent-files.h"
+#include "selection.h"
 // #include "ui/builder-utils.h"
 // #include "ui/themes.h"
 // #include "ui/dialog-events.h"
 // #include "ui/dialog/dialog-manager.h"
-#include "ui/error-reporter.h"
 #include "qt/ui/dialog/crash-dialog.h"
+#include "ui/error-reporter.h"
 // #include "ui/themes.h"
 #include "ui/tools/tool-base.h"
 #include "ui/util.h"
 // #include "ui/widget/gtk-registry.h"
 #include "util/font-discovery.h"
 
-static bool desktop_is_active(SPDesktop const *d)
-{
+static bool desktop_is_active(const SPDesktop* d) {
     return !INKSCAPE.get_desktops().empty() && d == INKSCAPE.get_desktops().front();
 }
 
-static void (* segv_handler) (int) = SIG_DFL;
-static void (* abrt_handler) (int) = SIG_DFL;
-static void (* fpe_handler)  (int) = SIG_DFL;
-static void (* ill_handler)  (int) = SIG_DFL;
+static void (*segv_handler)(int) = SIG_DFL;
+static void (*abrt_handler)(int) = SIG_DFL;
+static void (*fpe_handler)(int) = SIG_DFL;
+static void (*ill_handler)(int) = SIG_DFL;
 #ifndef _WIN32
-static void (* bus_handler)  (int) = SIG_DFL;
+static void (*bus_handler)(int) = SIG_DFL;
 #endif
 
 static constexpr int SP_INDENT = 8;
@@ -75,18 +71,15 @@ static constexpr int SP_INDENT = 8;
 namespace Inkscape {
 
 // Expose constructor to allow use with std::optional.
-struct Application::ConstructibleApplication : Application
-{
+struct Application::ConstructibleApplication : Application {
     explicit ConstructibleApplication(bool use_gui)
-        : Application(use_gui)
-    {}
+        : Application(use_gui) {}
 };
 
 /**
  *  Creates a new Inkscape::Application global object.
  */
-void Application::create(bool use_gui)
-{
+void Application::create(bool use_gui) {
     if (!_get()) { // block multiple calls by test suite
         _get().emplace(use_gui);
     }
@@ -95,8 +88,7 @@ void Application::create(bool use_gui)
 /**
  *  Checks whether the current Inkscape::Application global object exists.
  */
-bool Application::exists()
-{
+bool Application::exists() {
     return _get().has_value();
 }
 
@@ -104,15 +96,13 @@ bool Application::exists()
  *  Returns the current Inkscape::Application global object.
  *  \pre Application::exists()
  */
-Application &Application::instance()
-{
+Application& Application::instance() {
     return *_get();
 }
 
-Application::Application(bool use_gui) :
-    _use_gui(use_gui)
-    , _pages("all")
-{
+Application::Application(bool use_gui)
+    : _use_gui(use_gui)
+    , _pages("all") {
     using namespace Inkscape::IO::Resource;
     /* fixme: load application defaults */
 
@@ -126,21 +116,21 @@ Application::Application(bool use_gui) :
         }
         Glib::setenv("PYTHONPATH", pythonpath);
     }
-    segv_handler = signal (SIGSEGV, Application::crash_handler);
-    abrt_handler = signal (SIGABRT, Application::crash_handler);
-    fpe_handler  = signal (SIGFPE,  Application::crash_handler);
-    ill_handler  = signal (SIGILL,  Application::crash_handler);
+    segv_handler = signal(SIGSEGV, Application::crash_handler);
+    abrt_handler = signal(SIGABRT, Application::crash_handler);
+    fpe_handler = signal(SIGFPE, Application::crash_handler);
+    ill_handler = signal(SIGILL, Application::crash_handler);
 #ifndef _WIN32
-    bus_handler  = signal (SIGBUS,  Application::crash_handler);
+    bus_handler = signal(SIGBUS, Application::crash_handler);
 #endif
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     ErrorReporter* handler = new ErrorReporter(use_gui);
     prefs->setErrorHandler(handler);
     {
         Glib::ustring msg;
         Glib::ustring secondary;
-        if (prefs->getLastError( msg, secondary )) {
+        if (prefs->getLastError(msg, secondary)) {
             handler->handleError(msg, secondary);
         }
     }
@@ -173,8 +163,7 @@ Application::Application(bool use_gui) :
 
     /* set language for user interface according setting in preferences */
     Glib::ustring ui_language = prefs->getString("/ui/language");
-    if(!ui_language.empty())
-    {
+    if (!ui_language.empty()) {
         Glib::setenv("LANGUAGE", ui_language.raw(), true);
 #ifdef _WIN32
         // locale may be set to C with some Windows Region Formats (like English(Europe)).
@@ -185,8 +174,7 @@ Application::Application(bool use_gui) :
 #endif
     }
 
-    if (use_gui)
-    {
+    if (use_gui) {
         Inkscape::UI::Tools::init_latin_keys_group();
 #if 0
         /* update highlight colors when theme changes */
@@ -204,33 +192,31 @@ Application::Application(bool use_gui) :
 #endif
         /* set PangoCairo rendering backend to FontConfig. See issue #6117 */
         Glib::setenv("PANGOCAIRO_BACKEND", "fontconfig", true);
-
     }
 
     /* Initialize font factory */
-    auto &factory = FontFactory::get();
+    auto& factory = FontFactory::get();
     if (prefs->getBool("/options/font/use_fontsdir_system", true)) {
-        char const *fontsdir = get_path(SYSTEM, FONTS);
+        const char* fontsdir = get_path(SYSTEM, FONTS);
         factory.AddFontsDir(fontsdir);
     }
     // we keep user font dir for simplicity
     if (prefs->getBool("/options/font/use_fontsdir_user", true)) {
-        char const *fontsdirshared = get_path(SHARED, FONTS);
+        const char* fontsdirshared = get_path(SHARED, FONTS);
         if (fontsdirshared) {
             factory.AddFontsDir(fontsdirshared);
         }
-        char const *fontsdir = get_path(USER, FONTS);
+        const char* fontsdir = get_path(USER, FONTS);
         factory.AddFontsDir(fontsdir);
     }
     Glib::ustring fontdirs_pref = prefs->getString("/options/font/custom_fontdirs");
     std::vector<Glib::ustring> fontdirs = Glib::Regex::split_simple("\\|", fontdirs_pref);
-    for (auto &fontdir : fontdirs) {
+    for (auto& fontdir : fontdirs) {
         factory.AddFontsDir(fontdir.c_str());
     }
 }
 
-Application::~Application()
-{
+Application::~Application() {
     if (!_desktops.empty()) {
         g_critical("desktops still in list on application destruction!");
     }
@@ -238,12 +224,10 @@ Application::~Application()
     Inkscape::Preferences::unload();
 }
 
-void
-Application::crash_handler (int /*signum*/)
-{
-    using Inkscape::Debug::SimpleEvent;
+void Application::crash_handler(int /*signum*/) {
     using Inkscape::Debug::EventTracker;
     using Inkscape::Debug::Logger;
+    using Inkscape::Debug::SimpleEvent;
 
     static bool recursion = false;
 
@@ -251,39 +235,39 @@ Application::crash_handler (int /*signum*/)
      * reset all signal handlers: any further crashes should just be allowed
      * to crash normally.
      * */
-    signal (SIGSEGV, segv_handler );
-    signal (SIGABRT, abrt_handler );
-    signal (SIGFPE,  fpe_handler  );
-    signal (SIGILL,  ill_handler  );
+    signal(SIGSEGV, segv_handler);
+    signal(SIGABRT, abrt_handler);
+    signal(SIGFPE, fpe_handler);
+    signal(SIGILL, ill_handler);
 #ifndef _WIN32
-    signal (SIGBUS,  bus_handler  );
+    signal(SIGBUS, bus_handler);
 #endif
 
     /* Stop bizarre loops */
     if (recursion) {
-        abort ();
+        abort();
     }
     recursion = true;
 
-    EventTracker<SimpleEvent<Inkscape::Debug::Event::CORE> > tracker("crash");
-    tracker.set<SimpleEvent<> >("emergency-save");
+    EventTracker<SimpleEvent<Inkscape::Debug::Event::CORE>> tracker("crash");
+    tracker.set<SimpleEvent<>>("emergency-save");
 
     fprintf(stderr, "\nEmergency save activated!\n");
 
-    time_t sptime = time (nullptr);
-    struct tm *sptm = localtime (&sptime);
+    time_t sptime = time(nullptr);
+    struct tm* sptm = localtime(&sptime);
     gchar sptstr[256];
     strftime(sptstr, 256, "%Y_%m_%d_%H_%M_%S", sptm);
 
     gint count = 0;
-    gchar *curdir = g_get_current_dir(); // This one needs to be freed explicitly
-    std::vector<gchar *> savednames;
-    std::vector<gchar *> failednames;
+    gchar* curdir = g_get_current_dir(); // This one needs to be freed explicitly
+    std::vector<gchar*> savednames;
+    std::vector<gchar*> failednames;
     for (auto doc : INKSCAPE._document_set) {
-        Inkscape::XML::Node *repr;
+        Inkscape::XML::Node* repr;
         repr = doc->getReprRoot();
         if (doc->isModifiedSinceSave()) {
-            const gchar *docname;
+            const gchar* docname;
             char n[64];
 
             /* originally, the document name was retrieved from
@@ -291,17 +275,17 @@ Application::crash_handler (int /*signum*/)
             docname = doc->getDocumentName();
             if (docname) {
                 /* Removes an emergency save suffix if present: /(.*)\.[0-9_]*\.[0-9_]*\.[~\.]*$/\1/ */
-                const char* d0 = strrchr ((char*)docname, '.');
+                const char* d0 = strrchr((char*)docname, '.');
                 if (d0 && (d0 > docname)) {
                     const char* d = d0;
                     unsigned int dots = 0;
-                    while ((isdigit (*d) || *d=='_' || *d=='.') && d>docname && dots<2) {
+                    while ((isdigit(*d) || *d == '_' || *d == '.') && d > docname && dots < 2) {
                         d -= 1;
-                        if (*d=='.') dots++;
+                        if (*d == '.') dots++;
                     }
-                    if (*d=='.' && d>docname && dots==2) {
-                        size_t len = MIN (d - docname, 63);
-                        memcpy (n, docname, len);
+                    if (*d == '.' && d > docname && dots == 2) {
+                        size_t len = MIN(d - docname, 63);
+                        memcpy(n, docname, len);
                         n[len] = '\0';
                         docname = n;
                     }
@@ -311,7 +295,7 @@ Application::crash_handler (int /*signum*/)
 
             // Emergency filename
             char c[1024];
-            g_snprintf (c, 1024, "%.256s.%s.%d.svg", docname, sptstr, count);
+            g_snprintf(c, 1024, "%.256s.%s.%d.svg", docname, sptstr, count);
 
             const char* document_filename = doc->getDocumentFilename();
             char* document_base = nullptr;
@@ -327,14 +311,15 @@ Application::crash_handler (int /*signum*/)
                 g_get_tmp_dir(),
                 curdir,
             };
-            FILE *file = nullptr;
-            for(auto & location : locations) {
+            FILE* file = nullptr;
+            for (auto& location : locations) {
                 if (!location) continue; // It seems to be okay, but just in case
-                gchar * filename = g_build_filename(location, c, nullptr);
+                gchar* filename = g_build_filename(location, c, nullptr);
                 Inkscape::IO::dump_fopen_call(filename, "E");
                 file = Inkscape::IO::fopen_utf8name(filename, "w");
                 if (file) {
-                    g_snprintf (c, 1024, "%s", filename); // we want the complete path to be stored in c (for reporting purposes)
+                    g_snprintf(c, 1024, "%s",
+                               filename); // we want the complete path to be stored in c (for reporting purposes)
                     break;
                 }
             }
@@ -344,14 +329,15 @@ Application::crash_handler (int /*signum*/)
 
             // Save
             if (file) {
-                sp_repr_save_stream (repr->document(), file, SP_SVG_NS_URI);
-                savednames.push_back(g_strdup (c));
-                fclose (file);
+                sp_repr_save_stream(repr->document(), file, SP_SVG_NS_URI);
+                savednames.push_back(g_strdup(c));
+                fclose(file);
 
                 // Attempt to add the emergency save to the recent files, so users can find it on restart
                 Linea::IO::addInkscapeRecentSvg(c, docname, {"Crash"}, document_filename ? document_filename : "");
             } else {
-                failednames.push_back((doc->getDocumentName()) ? g_strdup(doc->getDocumentName()) : g_strdup (_("Untitled document")));
+                failednames.push_back((doc->getDocumentName()) ? g_strdup(doc->getDocumentName())
+                                                               : g_strdup(_("Untitled document")));
             }
             count++;
         }
@@ -360,66 +346,66 @@ Application::crash_handler (int /*signum*/)
     Inkscape::Preferences::get()->save();
 
     if (!savednames.empty()) {
-        fprintf (stderr, "\nEmergency save document locations:\n");
-        for (auto i:savednames) {
-            fprintf (stderr, "  %s\n", i);
+        fprintf(stderr, "\nEmergency save document locations:\n");
+        for (auto i : savednames) {
+            fprintf(stderr, "  %s\n", i);
         }
     }
     if (!failednames.empty()) {
-        fprintf (stderr, "\nFailed to do emergency save for documents:\n");
-        for (auto i:failednames) {
-            fprintf (stderr, "  %s\n", i);
+        fprintf(stderr, "\nFailed to do emergency save for documents:\n");
+        for (auto i : failednames) {
+            fprintf(stderr, "  %s\n", i);
         }
     }
 
-    fprintf (stderr, "Emergency save completed. Linea will close now.\n");
-    fprintf (stderr, "If you can reproduce this crash, please file a bug at https://codeberg.org/mkov/linea/issues\n");
-    fprintf (stderr, "with a detailed description of the steps leading to the crash, so we can fix it.\n");
+    fprintf(stderr, "Emergency save completed. Linea will close now.\n");
+    fprintf(stderr, "If you can reproduce this crash, please file a bug at https://codeberg.org/mkov/linea/issues\n");
+    fprintf(stderr, "with a detailed description of the steps leading to the crash, so we can fix it.\n");
 
     /* Show nice dialog box */
 
-    char const *istr = "";
-    char const *sstr = _("Automatic backups of unsaved documents were done to the following locations:\n");
-    char const *fstr = _("Automatic backup of the following documents failed:\n");
-    gint nllen = strlen ("\n");
-    gint len = strlen (istr) + strlen (sstr) + strlen (fstr);
-    for (auto i:savednames) {
-        len = len + SP_INDENT + strlen (i) + nllen;
+    const char* istr = "";
+    const char* sstr = _("Automatic backups of unsaved documents were done to the following locations:\n");
+    const char* fstr = _("Automatic backup of the following documents failed:\n");
+    gint nllen = strlen("\n");
+    gint len = strlen(istr) + strlen(sstr) + strlen(fstr);
+    for (auto i : savednames) {
+        len = len + SP_INDENT + strlen(i) + nllen;
     }
-    for (auto i:failednames) {
-        len = len + SP_INDENT + strlen (i) + nllen;
+    for (auto i : failednames) {
+        len = len + SP_INDENT + strlen(i) + nllen;
     }
     len += 1;
-    gchar *b = g_new (gchar, len);
+    gchar* b = g_new(gchar, len);
     gint pos = 0;
-    len = strlen (istr);
-    memcpy (b + pos, istr, len);
+    len = strlen(istr);
+    memcpy(b + pos, istr, len);
     pos += len;
     if (!savednames.empty()) {
-        len = strlen (sstr);
-        memcpy (b + pos, sstr, len);
+        len = strlen(sstr);
+        memcpy(b + pos, sstr, len);
         pos += len;
-        for (auto i:savednames) {
-            memset (b + pos, ' ', SP_INDENT);
+        for (auto i : savednames) {
+            memset(b + pos, ' ', SP_INDENT);
             pos += SP_INDENT;
             len = strlen(i);
-            memcpy (b + pos, i, len);
+            memcpy(b + pos, i, len);
             pos += len;
-            memcpy (b + pos, "\n", nllen);
+            memcpy(b + pos, "\n", nllen);
             pos += nllen;
         }
     }
     if (!failednames.empty()) {
-        len = strlen (fstr);
-        memcpy (b + pos, fstr, len);
+        len = strlen(fstr);
+        memcpy(b + pos, fstr, len);
         pos += len;
-        for (auto i:failednames) {
-            memset (b + pos, ' ', SP_INDENT);
+        for (auto i : failednames) {
+            memset(b + pos, ' ', SP_INDENT);
             pos += SP_INDENT;
             len = strlen(i);
-            memcpy (b + pos, i, len);
+            memcpy(b + pos, i, len);
             pos += len;
-            memcpy (b + pos, "\n", nllen);
+            memcpy(b + pos, "\n", nllen);
             pos += nllen;
         }
     }
@@ -441,7 +427,7 @@ Application::crash_handler (int /*signum*/)
 
     g_message("Error: %s", b);
     std::cerr << stacktrace;
-    g_free (b);
+    g_free(b);
 
     tracker.clear();
     Logger::shutdown();
@@ -451,14 +437,12 @@ Application::crash_handler (int /*signum*/)
     /* on exit, allow restored signal handler to take over and crash us */
 }
 
-std::optional<Application::ConstructibleApplication> &Application::_get()
-{
+std::optional<Application::ConstructibleApplication>& Application::_get() {
     static std::optional<Application::ConstructibleApplication> instance;
     return instance;
 }
 
-void Application::add_desktop(SPDesktop *desktop)
-{
+void Application::add_desktop(SPDesktop* desktop) {
     g_return_if_fail(desktop);
 
     if (std::find(_desktops.begin(), _desktops.end(), desktop) != _desktops.end()) {
@@ -468,30 +452,27 @@ void Application::add_desktop(SPDesktop *desktop)
     _desktops.insert(_desktops.begin(), desktop);
 }
 
-void Application::remove_desktop(SPDesktop *desktop)
-{
+void Application::remove_desktop(SPDesktop* desktop) {
     g_return_if_fail(desktop);
 
-    if (std::find (_desktops.begin(), _desktops.end(), desktop) == _desktops.end() ) {
+    if (std::find(_desktops.begin(), _desktops.end(), desktop) == _desktops.end()) {
         g_error("Attempted to remove desktop not in list.");
     }
 
     if (desktop_is_active(desktop)) {
         if (_desktops.size() > 1) {
-            SPDesktop * new_desktop = *(++_desktops.begin());
+            SPDesktop* new_desktop = *(++_desktops.begin());
             _desktops.erase(std::find(_desktops.begin(), _desktops.end(), new_desktop));
             _desktops.insert(_desktops.begin(), new_desktop);
         } else {
-            if (desktop->getSelection())
-                desktop->getSelection()->clear();
+            if (desktop->getSelection()) desktop->getSelection()->clear();
         }
     }
 
     _desktops.erase(std::find(_desktops.begin(), _desktops.end(), desktop));
 }
 
-void Application::activate_desktop(SPDesktop *desktop)
-{
+void Application::activate_desktop(SPDesktop* desktop) {
     g_return_if_fail(desktop);
 
     if (desktop_is_active(desktop)) {
@@ -507,9 +488,7 @@ void Application::activate_desktop(SPDesktop *desktop)
     _desktops.insert(_desktops.begin(), desktop);
 }
 
-SPDesktop *
-Application::find_desktop_by_dkey (unsigned int dkey)
-{
+SPDesktop* Application::find_desktop_by_dkey(unsigned int dkey) {
     for (auto desktop : _desktops) {
         if (desktop->dkey == dkey) {
             return desktop;
@@ -518,9 +497,7 @@ Application::find_desktop_by_dkey (unsigned int dkey)
     return nullptr;
 }
 
-unsigned int
-Application::maximum_dkey()
-{
+unsigned int Application::maximum_dkey() {
     unsigned int dkey = 0;
 
     for (auto desktop : _desktops) {
@@ -531,16 +508,14 @@ Application::maximum_dkey()
     return dkey;
 }
 
-SPDesktop *
-Application::next_desktop ()
-{
-    SPDesktop *d = nullptr;
+SPDesktop* Application::next_desktop() {
+    SPDesktop* d = nullptr;
     unsigned int dkey_current = _desktops.front()->dkey;
 
     if (dkey_current < maximum_dkey()) {
         // find next existing
         for (unsigned int i = dkey_current + 1; i <= maximum_dkey(); ++i) {
-            d = find_desktop_by_dkey (i);
+            d = find_desktop_by_dkey(i);
             if (d) {
                 break;
             }
@@ -548,27 +523,25 @@ Application::next_desktop ()
     } else {
         // find first existing
         for (unsigned int i = 0; i <= maximum_dkey(); ++i) {
-            d = find_desktop_by_dkey (i);
+            d = find_desktop_by_dkey(i);
             if (d) {
                 break;
             }
         }
     }
 
-    g_assert (d);
+    g_assert(d);
     return d;
 }
 
-SPDesktop *
-Application::prev_desktop ()
-{
-    SPDesktop *d = nullptr;
+SPDesktop* Application::prev_desktop() {
+    SPDesktop* d = nullptr;
     unsigned int dkey_current = (_desktops.front())->dkey;
 
     if (dkey_current > 0) {
         // find prev existing
         for (signed int i = dkey_current - 1; i >= 0; --i) {
-            d = find_desktop_by_dkey (i);
+            d = find_desktop_by_dkey(i);
             if (d) {
                 break;
             }
@@ -576,38 +549,30 @@ Application::prev_desktop ()
     }
     if (!d) {
         // find last existing
-        d = find_desktop_by_dkey (maximum_dkey());
+        d = find_desktop_by_dkey(maximum_dkey());
     }
 
-    g_assert (d);
+    g_assert(d);
     return d;
 }
 
-void
-Application::switch_desktops_next ()
-{
+void Application::switch_desktops_next() {
     next_desktop()->presentWindow();
 }
 
-void
-Application::switch_desktops_prev()
-{
+void Application::switch_desktops_prev() {
     prev_desktop()->presentWindow();
 }
 
-void Application::add_document(SPDocument *document)
-{
+void Application::add_document(SPDocument* document) {
     _document_set.emplace(document);
 }
 
-void Application::remove_document(SPDocument *document)
-{
+void Application::remove_document(SPDocument* document) {
     _document_set.erase(document);
 }
 
-SPDesktop *
-Application::active_desktop()
-{
+SPDesktop* Application::active_desktop() {
     if (_desktops.empty()) {
         return nullptr;
     }
@@ -615,9 +580,7 @@ Application::active_desktop()
     return _desktops.front();
 }
 
-SPDocument *
-Application::active_document()
-{
+SPDocument* Application::active_document() {
     if (SP_ACTIVE_DESKTOP) {
         return SP_ACTIVE_DESKTOP->getDocument();
     } else if (!_document_set.empty()) {

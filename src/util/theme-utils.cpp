@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "theme-utils.h"
+
 #include "colors/color.h"
 #include "colors/utils.h"
 #include "ui/util.h"
@@ -21,9 +22,7 @@ std::tuple<std::uint32_t, std::uint32_t> get_checkerboard_colors(Gtk::Widget& wi
     auto dark = is_current_theme_dark(widget);
     Colors::Color a(dark ? 0x606060ff : 0xe0e0e0ff, true);
     auto b = make_contrasted_color(a, 1.8);
-    return argb ?
-        std::make_tuple(a.toARGB(), b.toARGB()) :
-        std::make_tuple(a.toRGBA(), b.toRGBA());
+    return argb ? std::make_tuple(a.toARGB(), b.toARGB()) : std::make_tuple(a.toRGBA(), b.toRGBA());
 }
 
-}
+} // namespace Inkscape::Util

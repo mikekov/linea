@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <vector>
+
 #include "libnrtype/font-factory.h"
 
 class SPObject;
@@ -22,10 +23,9 @@ class SPDocument;
 
 // Stock objects kept in documents with controlled life time
 class StockPaintDocuments
-    : public Inkscape::Util::EnableSingleton<StockPaintDocuments, Inkscape::Util::Depends<FontFactory>>
-{
+    : public Inkscape::Util::EnableSingleton<StockPaintDocuments, Inkscape::Util::Depends<FontFactory>> {
 public:
-    std::vector<SPDocument *> get_paint_documents(std::function<bool (SPDocument *)> const &filter);
+    std::vector<SPDocument*> get_paint_documents(const std::function<bool(SPDocument*)>& filter);
 
 private:
     StockPaintDocuments();
@@ -34,6 +34,6 @@ private:
     std::vector<std::unique_ptr<SPDocument>> documents;
 };
 
-SPObject* get_stock_item(SPDocument* current_doc, char const *urn, bool stock = false, SPDocument* stock_doc = nullptr);
+SPObject* get_stock_item(SPDocument* current_doc, const char* urn, bool stock = false, SPDocument* stock_doc = nullptr);
 
 #endif // SEEN_INK_STOCK_ITEMS_H

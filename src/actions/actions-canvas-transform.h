@@ -15,6 +15,6 @@ class LineaWindow;
 class SPDesktop;
 
 void add_actions_canvas_transform(LineaWindow* win);
-void apply_preferences_canvas_transform(SPDesktop *desktop);
+void apply_preferences_canvas_transform(SPDesktop* desktop);
 
 #endif // INK_ACTIONS_CANVAS_TRANSFORM_H

@@ -22,67 +22,49 @@
 
 #include "print.h"
 
-#include "document.h"
-
 #include "display/drawing.h"
-
+#include "document.h"
 #include "extension/print.h"
 #include "extension/system.h"
-
 #include "object/sp-item.h"
 #include "object/sp-root.h"
 
 // #include "ui/dialog/print.h"
 
-
-unsigned int
-SPPrintContext::bind(Geom::Affine const &transform, float opacity)
-{
+unsigned int SPPrintContext::bind(const Geom::Affine& transform, float opacity) {
     return module->bind(transform, opacity);
 }
 
-unsigned int
-SPPrintContext::release()
-{
+unsigned int SPPrintContext::release() {
     return module->release();
 }
 
-unsigned int
-SPPrintContext::fill(Geom::PathVector const &pathv, Geom::Affine const &ctm, SPStyle const *style,
-                     Geom::OptRect const &pbox, Geom::OptRect const &dbox, Geom::OptRect const &bbox)
-{
+unsigned int SPPrintContext::fill(const Geom::PathVector& pathv, const Geom::Affine& ctm, const SPStyle* style,
+                                  const Geom::OptRect& pbox, const Geom::OptRect& dbox, const Geom::OptRect& bbox) {
     return module->fill(pathv, ctm, style, pbox, dbox, bbox);
 }
 
-unsigned int
-SPPrintContext::stroke(Geom::PathVector const &pathv, Geom::Affine const &ctm, SPStyle const *style,
-                       Geom::OptRect const &pbox, Geom::OptRect const &dbox, Geom::OptRect const &bbox)
-{
+unsigned int SPPrintContext::stroke(const Geom::PathVector& pathv, const Geom::Affine& ctm, const SPStyle* style,
+                                    const Geom::OptRect& pbox, const Geom::OptRect& dbox, const Geom::OptRect& bbox) {
     return module->stroke(pathv, ctm, style, pbox, dbox, bbox);
 }
 
-unsigned int
-SPPrintContext::image_R8G8B8A8_N(guchar *px, unsigned int w, unsigned int h, unsigned int rs,
-                                 Geom::Affine const &transform, SPStyle const *style)
-{
+unsigned int SPPrintContext::image_R8G8B8A8_N(guchar* px, unsigned int w, unsigned int h, unsigned int rs,
+                                              const Geom::Affine& transform, const SPStyle* style) {
     return module->image(px, w, h, rs, transform, style);
 }
 
-unsigned int SPPrintContext::text(char const *text, Geom::Point p,
-                           SPStyle const *style)
-{
+unsigned int SPPrintContext::text(const char* text, Geom::Point p, const SPStyle* style) {
     return module->text(text, p, style);
 }
 
 /* UI */
 
-void
-sp_print_document(Gtk::Window& parentWindow, SPDocument *doc)
-{
+void sp_print_document(Gtk::Window& parentWindow, SPDocument* doc) {
     doc->ensureUpToDate();
 
     // Build arena
-    SPItem      *base = doc->getRoot();
+    SPItem* base = doc->getRoot();
     (void)base;
 
     // QT TODO: GTK print dialog not available in Qt port
@@ -91,18 +73,17 @@ sp_print_document(Gtk::Window& parentWindow, SPDocument *doc)
     // (void)res; // TODO handle this
 }
 
-void sp_print_document_to_file(SPDocument *doc, gchar const *filename)
-{
+void sp_print_document_to_file(SPDocument* doc, const gchar* filename) {
     doc->ensureUpToDate();
 
-    Inkscape::Extension::Print *mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_PS);
+    Inkscape::Extension::Print* mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_PS);
     SPPrintContext context;
-    gchar const *oldconst = mod->get_param_string("destination");
-    gchar *oldoutput = g_strdup(oldconst);
+    const gchar* oldconst = mod->get_param_string("destination");
+    gchar* oldoutput = g_strdup(oldconst);
 
-    mod->set_param_string("destination", (gchar *)filename);
+    mod->set_param_string("destination", (gchar*)filename);
 
-/* Start */
+    /* Start */
     context.module = mod;
     /* fixme: This has to go into module constructor somehow */
     /* Create new drawing */
@@ -119,7 +100,7 @@ void sp_print_document_to_file(SPDocument *doc, gchar const *filename)
     (mod->base)->invoke_hide(mod->dkey);
     mod->base = nullptr;
     mod->root = nullptr; // should be deleted by invoke_hide
-/* end */
+                         /* end */
 
     mod->set_param_string("destination", oldoutput);
     g_free(oldoutput);

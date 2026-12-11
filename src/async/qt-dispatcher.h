@@ -6,11 +6,11 @@
 #ifndef INKSCAPE_ASYNC_QT_DISPATCHER_H
 #define INKSCAPE_ASYNC_QT_DISPATCHER_H
 
+#include <QMetaObject>
+#include <QMutex>
+#include <QObject>
 #include <functional>
 #include <memory>
-#include <QObject>
-#include <QMutex>
-#include <QMetaObject>
 
 namespace Inkscape {
 namespace Async {
@@ -19,16 +19,16 @@ namespace Async {
  * Qt-based dispatcher for thread-safe communication from worker threads to main thread.
  * Functions queued from any thread will be executed in the thread where the dispatcher was created.
  */
-class QtDispatcher : public QObject, public std::enable_shared_from_this<QtDispatcher> {
+class QtDispatcher
+    : public QObject
+    , public std::enable_shared_from_this<QtDispatcher> {
     Q_OBJECT
 
 public:
     using Func = std::function<void()>;
     using Ptr = std::shared_ptr<QtDispatcher>;
 
-    static Ptr create(QObject* parent = nullptr) {
-        return Ptr(new QtDispatcher(parent));
-    }
+    static Ptr create(QObject* parent = nullptr) { return Ptr(new QtDispatcher(parent)); }
 
     ~QtDispatcher() override = default;
 

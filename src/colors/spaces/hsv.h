@@ -17,21 +17,20 @@
 
 namespace Inkscape::Colors::Space {
 
-class HSV : public RGBBase<HSV>
-{
+class HSV : public RGBBase<HSV> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
 
-    HSV(): RGBBase(Type::HSV, "HSV", "HSV", "color-selector-hsx") {}
+    HSV()
+        : RGBBase(Type::HSV, "HSV", "HSV", "color-selector-hsx") {}
     ~HSV() override = default;
 
     /**
      * Convert the HSV color into sRGB components used in the sRGB icc profile.
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         double d;
         double e;
         double v;
@@ -81,9 +80,8 @@ public:
     /**
      * Convert from sRGB icc values to HSV values
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         double r = i[0];
         double g = i[1];
         double b = i[2];
@@ -104,8 +102,7 @@ public:
                 o[0] = 4.0 + (r - g) / delta;
             }
             o[0] = o[0] / 6.0;
-            if (o[0] < 0)
-                o[0] += 1.0;
+            if (o[0] < 0) o[0] += 1.0;
         } else
             o[0] = 0.0;
 
@@ -117,7 +114,7 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override;
+    std::string toString(const std::vector<double>& values, bool opacity) const override;
 };
 
 } // namespace Inkscape::Colors::Space

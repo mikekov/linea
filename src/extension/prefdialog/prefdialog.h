@@ -47,12 +47,12 @@ class PrefDialog {
     std::unique_ptr<InxParameter> _param_preview;
 
     /** \brief  XML to define the live effects parameter on the dialog */
-    static const char * live_param_xml;
+    static const char* live_param_xml;
 
     /** \brief Signal that the user is changing the live effect state */
-    sigc::signal<void ()> _signal_preview;
+    sigc::signal<void()> _signal_preview;
     /** \brief Signal that one of the parameters change */
-    sigc::signal<void ()> _signal_param_change;
+    sigc::signal<void()> _signal_param_change;
 
     /** \brief  If this is the preferences for an effect, the effect
                 that we're working with. */
@@ -73,20 +73,17 @@ class PrefDialog {
     void preview_toggle();
     void param_change();
     bool param_timer_expire();
-    void on_response (int signal);
+    void on_response(int signal);
 
 public:
-    PrefDialog (Glib::ustring name,
-                QWidget* controls = nullptr,
-                Effect* effect = nullptr);
-    ~PrefDialog ();
+    PrefDialog(Glib::ustring name, QWidget* controls = nullptr, Effect* effect = nullptr);
+    ~PrefDialog();
 
     void show();
     void present();
     QWidget* window();
     int run();
 };
-
 
 } // namespace Inkscape::Extension
 

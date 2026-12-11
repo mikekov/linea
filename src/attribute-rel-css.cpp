@@ -38,9 +38,8 @@ bool SPAttributeRelCSS::foundFileDefault = false;
  * This function checks whether an element -> CSS property pair
  * is allowed or not
  */
-bool SPAttributeRelCSS::findIfValid(Glib::ustring const &property, Glib::ustring const &element)
-{
-    auto &instance = SPAttributeRelCSS::getInstance();
+bool SPAttributeRelCSS::findIfValid(const Glib::ustring& property, const Glib::ustring& element) {
+    auto& instance = SPAttributeRelCSS::getInstance();
 
     // Always valid if data file not found!
     if (!foundFileProp) {
@@ -67,7 +66,7 @@ bool SPAttributeRelCSS::findIfValid(Glib::ustring const &property, Glib::ustring
         || property.substr(0,4) == "ns1:"  // JessyInk
         || (instance.propertiesOfElements[temp].find(property)
             != instance.propertiesOfElements[temp].end()) ) {
-    // clang-format on
+        // clang-format on
         return true;
     } else {
         // g_warning( "Invalid attribute: %s used on <%s>", property.c_str(), element.c_str() );
@@ -79,9 +78,8 @@ bool SPAttributeRelCSS::findIfValid(Glib::ustring const &property, Glib::ustring
  * This function checks whether an CSS property -> default value
  * pair is allowed or not
  */
-bool SPAttributeRelCSS::findIfDefault(Glib::ustring const &property, Glib::ustring const &value)
-{
-    auto &instance = SPAttributeRelCSS::getInstance();
+bool SPAttributeRelCSS::findIfDefault(const Glib::ustring& property, const Glib::ustring& value) {
+    auto& instance = SPAttributeRelCSS::getInstance();
 
     // Always false if data file not found!
     if (!foundFileDefault) {
@@ -98,9 +96,8 @@ bool SPAttributeRelCSS::findIfDefault(Glib::ustring const &property, Glib::ustri
 /*
  * Check if property can be inherited.
  */
-bool SPAttributeRelCSS::findIfInherit(Glib::ustring const &property)
-{
-    auto &instance = SPAttributeRelCSS::getInstance();
+bool SPAttributeRelCSS::findIfInherit(const Glib::ustring& property) {
+    auto& instance = SPAttributeRelCSS::getInstance();
 
     // Always false if data file not found!
     if (!foundFileDefault) {
@@ -113,21 +110,18 @@ bool SPAttributeRelCSS::findIfInherit(Glib::ustring const &property)
 /*
  * Check if attribute is a property.
  */
-bool SPAttributeRelCSS::findIfProperty(Glib::ustring const &property)
-{
-    auto &instance = SPAttributeRelCSS::getInstance();
+bool SPAttributeRelCSS::findIfProperty(const Glib::ustring& property) {
+    auto& instance = SPAttributeRelCSS::getInstance();
 
     // Always true if data file not found!
     if (!foundFileProp) {
         return true;
     }
 
-    return (instance.defaultValuesOfProps.find(property)
-            != instance.defaultValuesOfProps.end());
+    return (instance.defaultValuesOfProps.find(property) != instance.defaultValuesOfProps.end());
 }
 
-SPAttributeRelCSS::SPAttributeRelCSS()
-{
+SPAttributeRelCSS::SPAttributeRelCSS() {
     // Read data from standard path
 
     using namespace Inkscape::IO::Resource;
@@ -147,14 +141,12 @@ SPAttributeRelCSS::SPAttributeRelCSS()
     }
 }
 
-SPAttributeRelCSS &SPAttributeRelCSS::getInstance()
-{
+SPAttributeRelCSS& SPAttributeRelCSS::getInstance() {
     static SPAttributeRelCSS theInstance;
     return theInstance;
 }
 
-bool SPAttributeRelCSS::readDataFromFileIn(Glib::ustring const &fileName, storageType type)
-{
+bool SPAttributeRelCSS::readDataFromFileIn(const Glib::ustring& fileName, storageType type) {
     std::fstream file;
     file.open(fileName.c_str(), std::ios::in);
 

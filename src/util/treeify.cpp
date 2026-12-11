@@ -5,17 +5,14 @@
 
 namespace Inkscape::Util {
 
-TreeifyResult treeify(int N, std::function<bool(int, int)> const &contains)
-{
+TreeifyResult treeify(int N, const std::function<bool(int, int)>& contains) {
     // Todo: (C++23) Refactor away to a recursive lambda.
-    class Treeifier
-    {
+    class Treeifier {
     public:
-        Treeifier(int N, std::function<bool(int, int)> const &contains)
+        Treeifier(int N, const std::function<bool(int, int)>& contains)
             : N{N}
             , contains{contains}
-            , data(N)
-        {
+            , data(N) {
             for (int i = 0; i < N; i++) {
                 for (int j = 0; j < N; j++) {
                     if (j != i && contains(i, j)) {
@@ -47,11 +44,10 @@ TreeifyResult treeify(int N, std::function<bool(int, int)> const &contains)
     private:
         // Input
         int N{};
-        std::function<bool(int, int)> const &contains;
+        const std::function<bool(int, int)>& contains;
 
         // State
-        struct Data
-        {
+        struct Data {
             int num_containers = 0;
             std::vector<int> contained;
         };
@@ -60,8 +56,7 @@ TreeifyResult treeify(int N, std::function<bool(int, int)> const &contains)
         // Output
         TreeifyResult result;
 
-        void visit(int i)
-        {
+        void visit(int i) {
             result.preorder.emplace_back(i);
 
             for (auto j : data[i].contained) {

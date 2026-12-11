@@ -23,24 +23,25 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 namespace Pl {
-  // we need a separate namespace to avoid clashes with LPEPerpBisector
-  class KnotHolderEntityLeftEnd;
-  class KnotHolderEntityRightEnd;
-}
+// we need a separate namespace to avoid clashes with LPEPerpBisector
+class KnotHolderEntityLeftEnd;
+class KnotHolderEntityRightEnd;
+} // namespace Pl
 
 class LPEParallel : public Effect {
 public:
-    LPEParallel(LivePathEffectObject *lpeobject);
+    LPEParallel(LivePathEffectObject* lpeobject);
     ~LPEParallel() override;
 
-    void doOnApply (SPLPEItem const* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
     /* the knotholder entity classes must be declared friends */
     friend class Pl::KnotHolderEntityLeftEnd;
     friend class Pl::KnotHolderEntityRightEnd;
-    void addKnotHolderEntities(KnotHolder *knotholder, SPDesktop *desktop, SPItem *item);
+    void addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop, SPItem* item);
 
 private:
     PointParam offset_pt;
@@ -56,10 +57,10 @@ private:
     Geom::Point dir;
 
     LPEParallel(const LPEParallel&) = delete;
-    LPEParallel& operator=(const LPEParallel&) = delete;
+    LPEParallel& operator = (const LPEParallel&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

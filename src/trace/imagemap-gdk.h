@@ -13,6 +13,7 @@
 #include <QImage>
 #include <cstdint>
 #include <vector>
+
 #include "imagemap.h"
 #include "trace/trace.h"
 
@@ -20,13 +21,13 @@ namespace Inkscape {
 namespace Trace {
 
 GrayMap bitmapToGrayMap(const BitmapView&);
-RgbMap  bitmapToRgbMap(const BitmapView&);
-QImage  grayMapToQImage(const GrayMap&);
-QImage  indexedMapToQImage(const IndexedMap&);
-QImage  bitmapToQImagePreview(const BitmapView&);
+RgbMap bitmapToRgbMap(const BitmapView&);
+QImage grayMapToQImage(const GrayMap&);
+QImage indexedMapToQImage(const IndexedMap&);
+QImage bitmapToQImagePreview(const BitmapView&);
 
 /// Convert un-premultiplied ARGB uint32_t values (0xAARRGGBB) to a premultiplied QImage.
-QImage  argbToQImage(const uint32_t* argb, int width, int height);
+QImage argbToQImage(const uint32_t* argb, int width, int height);
 
 /// Convert ARGB32 premultiplied to un-premultiplied ARGB uint32_t values.
 /// Each pixel is packed as 0xAARRGGBB.

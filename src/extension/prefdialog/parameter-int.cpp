@@ -9,10 +9,10 @@
 
 #include "parameter-int.h"
 
-#include <cstring>
-#include <QLabel>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QWidget>
+#include <cstring>
 
 #include "extension/extension.h"
 #include "number-edit.h"
@@ -22,26 +22,24 @@
 
 namespace Inkscape::Extension {
 
-ParamInt::ParamInt(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamInt::ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
-        const char *value = xml->firstChild()->content();
-        if (value)
-            string_to_value(value);
+        const char* value = xml->firstChild()->content();
+        if (value) string_to_value(value);
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _value = prefs->getInt(pref_name(), _value);
 
     // parse and apply limits
-    const char *min = xml->attribute("min");
+    const char* min = xml->attribute("min");
     if (min) {
         _min = std::strtol(min, nullptr, 0);
     }
 
-    const char *max = xml->attribute("max");
+    const char* max = xml->attribute("max");
     if (max) {
         _max = std::strtol(max, nullptr, 0);
     }
@@ -59,8 +57,8 @@ ParamInt::ParamInt(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext
         if (!strcmp(_appearance, "full")) {
             _mode = FULL;
         } else {
-            g_warning("Invalid value ('%s') for appearance of parameter '%s' in extension '%s'",
-                      _appearance, _name, _extension->get_id());
+            g_warning("Invalid value ('%s') for appearance of parameter '%s' in extension '%s'", _appearance, _name,
+                      _extension->get_id());
         }
     }
 }
@@ -72,8 +70,7 @@ ParamInt::ParamInt(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext
  *
  * @param  in   The value to set to.
  */
-int ParamInt::set(int in)
-{
+int ParamInt::set(int in) {
     _value = in;
     if (_value > _max) {
         _value = _max;
@@ -82,7 +79,7 @@ int ParamInt::set(int in)
         _value = _min;
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setInt(pref_name(), _value);
 
     return _value;
@@ -93,45 +90,43 @@ int ParamInt::set(int in)
  *
  * Builds a hbox with a label and a int adjustment in it.
  */
-QWidget* ParamInt::get_widget(sigc::signal<void ()>* changeSignal) {
+QWidget* ParamInt::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const hbox = new QWidget();
-    auto const layout = new QHBoxLayout(hbox);
+    const auto hbox = new QWidget();
+    const auto layout = new QHBoxLayout(hbox);
     layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto const label = new QLabel(QString::fromUtf8(_text));
+    const auto label = new QLabel(QString::fromUtf8(_text));
     label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     layout->addWidget(label, 1);
 
     if (_mode == FULL) {
-        auto const scale = new Linea::UI::SpinScale();
+        const auto scale = new Linea::UI::SpinScale();
         scale->setRange(_min, _max);
         scale->setDecimals(0);
         scale->numberEdit()->setSingleStep(1.0);
         scale->setValue(_value);
         layout->addWidget(scale, 0);
 
-        QObject::connect(scale, &Linea::UI::SpinScale::valueChanged,
-                         [this, changeSignal](double val) {
+        QObject::connect(scale, &Linea::UI::SpinScale::valueChanged, [this, changeSignal](double val) {
             set(static_cast<int>(val));
             if (changeSignal != nullptr) {
                 changeSignal->emit();
             }
         });
     } else {
-        auto const spin = new Linea::UI::NumberEdit();
+        const auto spin = new Linea::UI::NumberEdit();
         spin->setRange(_min, _max);
         spin->setDecimals(0);
         spin->setSingleStep(1.0);
         spin->setValue(_value);
         layout->addWidget(spin, 0);
 
-        QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged,
-                         [this, changeSignal](double val) {
+        QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this, changeSignal](double val) {
             set(static_cast<int>(val));
             if (changeSignal != nullptr) {
                 changeSignal->emit();
@@ -142,15 +137,13 @@ QWidget* ParamInt::get_widget(sigc::signal<void ()>* changeSignal) {
     return hbox;
 }
 
-std::string ParamInt::value_to_string() const
-{
+std::string ParamInt::value_to_string() const {
     char value_string[32];
     std::snprintf(value_string, 32, "%d", _value);
     return value_string;
 }
 
-void ParamInt::string_to_value(const std::string &in)
-{
+void ParamInt::string_to_value(const std::string& in) {
     _value = std::strtol(in.c_str(), nullptr, 0);
 }
 

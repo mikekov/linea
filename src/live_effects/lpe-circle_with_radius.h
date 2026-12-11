@@ -23,22 +23,22 @@ namespace LivePathEffect {
 
 class LPECircleWithRadius : public Effect {
 public:
-    LPECircleWithRadius(LivePathEffectObject *lpeobject);
+    LPECircleWithRadius(LivePathEffectObject* lpeobject);
     ~LPECircleWithRadius() override;
 
-//  Choose to implement one of the doEffect functions. You can delete or comment out the others.
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    //  Choose to implement one of the doEffect functions. You can delete or comment out the others.
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
 private:
     // add the parameters for your effect here:
-    //ScalarParam radius;
+    // ScalarParam radius;
     // there are all kinds of parameters. Check the /live_effects/parameter directory which types exist!
 
     LPECircleWithRadius(const LPECircleWithRadius&) = delete;
-    LPECircleWithRadius& operator=(const LPECircleWithRadius&) = delete;
+    LPECircleWithRadius& operator = (const LPECircleWithRadius&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -12,8 +12,8 @@
 
 class SPLPEItem;
 
-#include <2geom/affine.h>    // for identity, Affine (ptr only)
-#include <2geom/interval.h>  // for Interval
+#include <2geom/affine.h>   // for identity, Affine (ptr only)
+#include <2geom/interval.h> // for Interval
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -24,12 +24,13 @@ protected:
     Geom::Interval boundingbox_X;
     Geom::Interval boundingbox_Y;
 
-    //This sets boundingbox_X and boundingbox_Y
-    Geom::OptRect clip_mask_bbox(SPLPEItem * item, Geom::Affine transform);
-    void original_bbox(SPLPEItem const* lpeitem, bool absolute = false, bool clip_mask = false, Geom::Affine base_transform = Geom::identity());
+    // This sets boundingbox_X and boundingbox_Y
+    Geom::OptRect clip_mask_bbox(SPLPEItem* item, Geom::Affine transform);
+    void original_bbox(const SPLPEItem* lpeitem, bool absolute = false, bool clip_mask = false,
+                       Geom::Affine base_transform = Geom::identity());
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

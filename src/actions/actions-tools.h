@@ -22,14 +22,14 @@ class SPItem;
 // Returns the action ID (e.g. "tool-rect") for a tool name (e.g. "Rect").
 // std::string tool_action_id(std::string_view tool_name);
 
-void open_tool_preferences(LineaWindow* win, Glib::ustring const &tool);
+void open_tool_preferences(LineaWindow* win, const Glib::ustring& tool);
 
-void set_active_tool(SPDesktop *desktop, Glib::ustring const &tool);
-void set_active_tool(SPDesktop *desktop, SPItem *item, Geom::Point const p);
+void set_active_tool(SPDesktop* desktop, const Glib::ustring& tool);
+void set_active_tool(SPDesktop* desktop, SPItem* item, const Geom::Point p);
 
 void recreate_active_tool(SPDesktop* desktop);
 
-void tool_preferences(Glib::ustring const &tool, LineaWindow *win);
+void tool_preferences(const Glib::ustring& tool, LineaWindow* win);
 
 // Standard function to add actions.
 void add_actions_tools(LineaApplication* app);

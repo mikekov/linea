@@ -5,8 +5,8 @@
 // #include <gdkmm/rgba.h>
 // #include <gtkmm/stylecontext.h>
 
-#include <2geom/rect.h>
 #include <QPainterPath>
+#include <2geom/rect.h>
 
 namespace Inkscape::Util {
 

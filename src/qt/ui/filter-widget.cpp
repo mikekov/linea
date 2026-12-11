@@ -143,8 +143,9 @@ FilterWidget::FilterWidget(QWidget* parent)
                                     INKSCAPE_ICON("dialog-filters"));
         }
     };
-    connect(_ui->shadowBlurScale, &SpinScale::valueChanged, this,
-            [applyShadowParam](double value) { applyShadowParam([value](FilterShadow::DropShadowParams& p) { p.blur = value; }); });
+    connect(_ui->shadowBlurScale, &SpinScale::valueChanged, this, [applyShadowParam](double value) {
+        applyShadowParam([value](FilterShadow::DropShadowParams& p) { p.blur = value; });
+    });
     connect(_ui->shadowXEdit, &NumberEdit::valueChanged, this, [applyShadowParam](double value) {
         applyShadowParam([value](FilterShadow::DropShadowParams& p) { p.xoffset = value; });
     });
@@ -331,7 +332,8 @@ void FilterWidget::onAddButtonClicked() {
         connect(blurTile, &QToolButton::clicked, this, [this] {
             auto spitem = cast<SPItem>(_object);
             if (!spitem) return;
-            applyFilterAndUndo(spitem, _update, [&] { Linea::add_filter_to_item(spitem, Filters::NR_FILTER_GAUSSIANBLUR); });
+            applyFilterAndUndo(spitem, _update,
+                               [&] { Linea::add_filter_to_item(spitem, Filters::NR_FILTER_GAUSSIANBLUR); });
             _addPopup->hide();
             refreshFilters();
         });
@@ -373,7 +375,8 @@ void FilterWidget::onAddButtonClicked() {
         _addList->setFocusPolicy(Qt::NoFocus); // keep focus on the search edit
         moreLayout->addWidget(_addList);
 
-        auto galleryButton = new QPushButton(QIcon(":/icons/color-filters"), QString::fromUtf8(_("Filter gallery")), moreContainer);
+        auto galleryButton =
+            new QPushButton(QIcon(":/icons/color-filters"), QString::fromUtf8(_("Filter gallery")), moreContainer);
         galleryButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         moreLayout->addWidget(galleryButton, 0, Qt::AlignHCenter);
         connect(galleryButton, &QPushButton::clicked, this, [this] {

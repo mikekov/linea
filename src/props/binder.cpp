@@ -63,10 +63,9 @@ void Binder::switchTo(QStackedWidget* stack, std::vector<SwitchCase> cases) {
 
 void Binder::bind(const PropertyDef<UnitValue>& def, UnitEdit edit) {
     // model -> widget
-    _bindings.emplace_back(def.field, true,
-                           [edit, &def](const SelectionState& s, unsigned) {
-                               WidgetTraits<UnitEdit>::push(edit, def.get(s));
-                           });
+    _bindings.emplace_back(def.field, true, [edit, &def](const SelectionState& s, unsigned) {
+        WidgetTraits<UnitEdit>::push(edit, def.get(s));
+    });
     // widget -> document
     _widgetConns.emplace_back(WidgetTraits<UnitEdit>::on_changed(edit, [this, &def](UnitValue value) {
         if (!_updating.pending() && !_editor->busy()) {

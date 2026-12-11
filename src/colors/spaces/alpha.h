@@ -20,23 +20,17 @@ namespace Inkscape::Colors::Space {
  * be used in color pickers or store data in a color field. Instead it's purely used
  * for converting a surface of pixels into a luminosity mask while rendering.
  */
-class Alpha : public ProfileSpace<true>
-{
+class Alpha : public ProfileSpace<true> {
 public:
     Alpha()
-        : ProfileSpace(Type::Alpha, 0, "Alpha", "Alpha", "")
-    {}
+        : ProfileSpace(Type::Alpha, 0, "Alpha", "Alpha", "") {}
 
-    std::shared_ptr<Colors::CMS::Profile> const getProfile() const override
-    {
+    const std::shared_ptr<Colors::CMS::Profile> getProfile() const override {
         static auto gray_profile = Colors::CMS::Profile::create_gray();
         return gray_profile;
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override
-    {
-        return "";
-    }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

@@ -22,11 +22,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -35,12 +34,13 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Chromolitho filter.
-    
+
     Chromo effect with customizable edge drawing and graininess
 
     Filter's parameters:
     * Drawing (boolean, default checked) -> Checked = blend1 (in="convolve1"), unchecked = blend1 (in="composite1")
-    * Transparent (boolean, default unchecked) -> Checked = colormatrix5 (in="colormatrix4"), Unchecked = colormatrix5 (in="component1")
+    * Transparent (boolean, default unchecked) -> Checked = colormatrix5 (in="colormatrix4"), Unchecked = colormatrix5
+   (in="component1")
     * Invert (boolean, default false) -> component1 (tableValues) [adds a trailing 0]
     * Dented (boolean, default false) -> component1 (tableValues) [adds intermediate 0s]
     * Lightness (0.->10., default 0.) -> composite1 (k1)
@@ -60,13 +60,17 @@ namespace Filter {
 */
 class Chromolitho : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Chromolitho ( ) : Filter() { };
-    ~Chromolitho ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Chromolitho()
+        : Filter() {};
+    ~Chromolitho() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -122,11 +126,9 @@ public:
     };
 };
 
-gchar const *
-Chromolitho::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
-    
+const gchar* Chromolitho::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
+
     std::ostringstream b1in;
     std::ostringstream b2in;
     std::ostringstream col3in;
@@ -165,8 +167,7 @@ Chromolitho::get_filter_text (Inkscape::Extension::Extension * ext)
     } else {
         transf << "0 1 1";
     }
-    if (ext->get_param_bool("inverted"))
-        transf << " 0";
+    if (ext->get_param_bool("inverted")) transf << " 0";
 
     if (ext->get_param_bool("grain"))
         b2in << "colormatrix2";
@@ -212,7 +213,7 @@ Chromolitho::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Cross engraving filter.
-    
+
     Convert image to an engraving made of vertical and horizontal lines
 
     Filter's parameters:
@@ -225,13 +226,17 @@ Chromolitho::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class CrossEngraving : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    CrossEngraving ( ) : Filter() { };
-    ~CrossEngraving ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    CrossEngraving()
+        : Filter() {};
+    ~CrossEngraving() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -257,10 +262,8 @@ public:
     };
 };
 
-gchar const *
-CrossEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* CrossEngraving::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream clean;
     std::ostringstream dilat;
@@ -271,7 +274,7 @@ CrossEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
 
     clean << (-1000 - ext->get_param_int("clean"));
     dilat << ext->get_param_float("dilat");
-    erosion << (- ext->get_param_float("erosion"));
+    erosion << (-ext->get_param_float("erosion"));
     strength << ext->get_param_float("strength");
     length << ext->get_param_float("length");
     if (ext->get_param_bool("trans"))
@@ -301,7 +304,7 @@ CrossEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Drawing filter.
-    
+
     Convert images to duochrome drawings.
 
     Filter's parameters:
@@ -328,13 +331,17 @@ CrossEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class Drawing : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Drawing ( ) : Filter() { };
-    ~Drawing ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Drawing()
+        : Filter() {};
+    ~Drawing() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -380,10 +387,8 @@ public:
     };
 };
 
-gchar const *
-Drawing::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Drawing::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simply;
     std::ostringstream clean;
@@ -404,16 +409,16 @@ Drawing::get_filter_text (Inkscape::Extension::Extension * ext)
     erase << (ext->get_param_float("erase") / 10);
     smooth << ext->get_param_float("smooth");
     dilat << ext->get_param_float("dilat");
-    erosion << (- ext->get_param_float("erosion"));
+    erosion << (-ext->get_param_float("erosion"));
     if (ext->get_param_bool("translucent"))
         translucent << "merge1";
     else
         translucent << "color5";
     offset << ext->get_param_int("offset");
-    
+
     blur << ext->get_param_float("blur");
     bdilat << ext->get_param_float("bdilat");
-    berosion << (- ext->get_param_float("berosion"));
+    berosion << (-ext->get_param_float("berosion"));
 
     auto fcolor = ext->get_param_color("fcolor");
     if (ext->get_param_bool("iof"))
@@ -426,7 +431,7 @@ Drawing::get_filter_text (Inkscape::Extension::Extension * ext)
         ios << "SourceGraphic";
     else
         ios << "flood2";
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Drawing\">\n"
@@ -465,10 +470,9 @@ Drawing::get_filter_text (Inkscape::Extension::Extension * ext)
     return _filter;
 }; /* Drawing filter */
 
-
 /**
     \brief    Custom predefined Electrize filter.
-    
+
     Electro solarization effects.
 
     Filter's parameters:
@@ -479,13 +483,17 @@ Drawing::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class Electrize : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Electrize ( ) : Filter() { };
-    ~Electrize ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Electrize()
+        : Filter() {};
+    ~Electrize() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -512,10 +520,8 @@ public:
     };
 };
 
-gchar const *
-Electrize::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Electrize::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
     std::ostringstream type;
@@ -531,16 +537,15 @@ Electrize::get_filter_text (Inkscape::Extension::Extension * ext)
         val = 1;
     }
     values << val;
-    for ( int step = 1 ; step <= levels ; step++ ) {
+    for (int step = 1; step <= levels; step++) {
         if (val == 1) {
             val = 0;
-        }
-        else {
+        } else {
             val = 1;
         }
         values << " " << val;
     }
-  
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Electrize\">\n"
@@ -558,7 +563,7 @@ Electrize::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Neon draw filter.
-    
+
     Posterize and draw smooth lines around color shapes
 
     Filter's parameters:
@@ -573,13 +578,17 @@ Electrize::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class NeonDraw : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    NeonDraw ( ) : Filter() { };
-    ~NeonDraw ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    NeonDraw()
+        : Filter() {};
+    ~NeonDraw() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -611,10 +620,8 @@ public:
     };
 };
 
-gchar const *
-NeonDraw::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* NeonDraw::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blend;
     std::ostringstream simply;
@@ -656,7 +663,7 @@ NeonDraw::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Point engraving filter.
-    
+
     Convert image to a transparent point engraving
 
     Filter's parameters:
@@ -672,21 +679,25 @@ NeonDraw::get_filter_text (Inkscape::Extension::Extension * ext)
     * Grain lightness (0.->10., default 1.3) -> composite1 (k2)
     * Erase (0.00->1., default 0) -> composite1 (k4)
     * Blur (0.01->2., default 0.5) -> blur (stdDeviation)
-    
+
     * Drawing color (guint32, default rgb(255,255,255)) -> flood1 (flood-color, flood-opacity)
-    
+
     * Background color (guint32, default rgb(99,89,46)) -> flood2 (flood-color, flood-opacity)
 */
 
 class PointEngraving : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    PointEngraving ( ) : Filter() { };
-    ~PointEngraving ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    PointEngraving()
+        : Filter() {};
+    ~PointEngraving() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -736,14 +747,11 @@ public:
             "</inkscape-extension>\n", std::make_unique<PointEngraving>());
         // clang-format on
     };
-
 };
 
-gchar const *
-PointEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
-  
+const gchar* PointEngraving::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
+
     std::ostringstream type;
     std::ostringstream hfreq;
     std::ostringstream vfreq;
@@ -769,7 +777,7 @@ PointEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
     grain << ext->get_param_float("grain");
     erase << ext->get_param_float("erase");
     blur << ext->get_param_float("blur");
-    
+
     auto fcolor = ext->get_param_color("fcolor");
     auto pcolor = ext->get_param_color("pcolor");
 
@@ -812,7 +820,7 @@ PointEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Poster paint filter.
-    
+
     Poster and painting effects.
 
     Filter's parameters:
@@ -830,13 +838,17 @@ PointEngraving::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class Posterize : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Posterize ( ) : Filter() { };
-    ~Posterize ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Posterize()
+        : Filter() {};
+    ~Posterize() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -877,10 +889,8 @@ public:
     };
 };
 
-gchar const *
-Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Posterize::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream table;
     std::ostringstream blendmode;
@@ -890,7 +900,7 @@ Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
     std::ostringstream postsat;
     std::ostringstream transf;
     std::ostringstream antialias;
-    
+
     table << ext->get_param_optiongroup("table");
     blendmode << ext->get_param_optiongroup("blend");
     blur1 << ext->get_param_float("blur1");
@@ -901,7 +911,7 @@ Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
     // TransfertComponent table values are calculated based on the poster type.
     transf << "0";
     int levels = ext->get_param_int("levels") + 1;
-    const gchar *effecttype =  ext->get_param_optiongroup("type");
+    const gchar* effecttype = ext->get_param_optiongroup("type");
     if (levels == 1) {
         if ((g_ascii_strcasecmp("dented", effecttype) == 0)) {
             transf << " 1 0 1";
@@ -909,21 +919,21 @@ Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
             transf << " 1";
         }
     } else {
-        for ( int step = 1 ; step <= levels ; step++ ) {
-            float val = (float) step / levels;
+        for (int step = 1; step <= levels; step++) {
+            float val = (float)step / levels;
             transf << " " << val;
             if ((g_ascii_strcasecmp("dented", effecttype) == 0)) {
-                transf << " " << (val - ((float) 1 / (3 * levels))) << " " << (val + ((float) 1 / (2 * levels)));
+                transf << " " << (val - ((float)1 / (3 * levels))) << " " << (val + ((float)1 / (2 * levels)));
             }
         }
     }
     transf << " 1";
-    
+
     if (ext->get_param_bool("antialiasing"))
         antialias << "0.5";
     else
         antialias << "0.01";
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Poster Paint\">\n"
@@ -948,7 +958,7 @@ Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Posterize basic filter.
-    
+
     Simple posterizing effect
 
     Filter's parameters:
@@ -957,13 +967,17 @@ Posterize::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class PosterizeBasic : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    PosterizeBasic ( ) : Filter() { };
-    ~PosterizeBasic ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    PosterizeBasic()
+        : Filter() {};
+    ~PosterizeBasic() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -985,20 +999,18 @@ public:
     };
 };
 
-gchar const *
-PosterizeBasic::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* PosterizeBasic::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
     std::ostringstream transf;
-    
+
     blur << ext->get_param_float("blur");
 
     transf << "0";
     int levels = ext->get_param_int("levels") + 1;
-    for ( int step = 1 ; step <= levels ; step++ ) {
-        const float val = (float) step / levels;
+    for (int step = 1; step <= levels; step++) {
+        const float val = (float)step / levels;
         transf << " " << val;
     }
     transf << " 1";

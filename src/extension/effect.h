@@ -8,20 +8,19 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
 #ifndef INKSCAPE_EXTENSION_EFFECT_H__
 #define INKSCAPE_EXTENSION_EFFECT_H__
 
-#include <glibmm/ustring.h>
 #include <list>
-
-#include <glibmm/i18n.h>
 #include <string>
+#include <glibmm/i18n.h>
+#include <glibmm/ustring.h>
+
 #include "extension.h"
 // #include "inkscape-application.h"
 
 namespace Gtk {
-	class Box;
+class Box;
 }
 
 class SPDocument;
@@ -29,7 +28,6 @@ class SPDesktop;
 class SPItem;
 
 namespace Inkscape {
-
 
 namespace Extension {
 class PrefDialog;
@@ -41,23 +39,24 @@ class PrefDialog;
 class Effect : public Extension {
     /** \brief  This is the last effect that was used.  This is used in
                 a menu item to rapidly recall the same effect. */
-    static Effect * _last_effect;
+    static Effect* _last_effect;
 
-    Inkscape::XML::Node *find_menu (Inkscape::XML::Node * menustruct, const gchar *name);
-    void get_menu(Inkscape::XML::Node * pattern, std::list<Glib::ustring>& sub_menu_list) const;
+    Inkscape::XML::Node* find_menu(Inkscape::XML::Node* menustruct, const gchar* name);
+    void get_menu(Inkscape::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const;
 
     /** \brief  Menu node created for this effect */
-    Inkscape::XML::Node * _menu_node;
+    Inkscape::XML::Node* _menu_node;
 
     /** \brief  The preference dialog if it is shown */
-    PrefDialog * _prefDialog;
+    PrefDialog* _prefDialog;
 
 public:
-    Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory, std::string* file_name);
+    Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
+           std::string* file_name);
     ~Effect() override;
 
-    bool prefs(SPDesktop * desktop);
-    void effect(SPDesktop *desktop, SPDocument *document = nullptr);
+    bool prefs(SPDesktop* desktop);
+    void effect(SPDesktop* desktop, SPDocument* document = nullptr);
 
     /** \brief  Whether a working dialog should be shown */
     bool _workingDialog = true;
@@ -69,17 +68,18 @@ public:
     bool pipe_diffs = false;
 
     /** \brief  Static function to get the last effect used */
-    static Effect *  get_last_effect () { return _last_effect; };
-    static void      set_last_effect (Effect * in_effect);
+    static Effect* get_last_effect() { return _last_effect; };
+    static void set_last_effect(Effect* in_effect);
 
-    static void      place_menus ();
-    void             place_menu (Inkscape::XML::Node * menus);
+    static void place_menus();
+    void place_menu(Inkscape::XML::Node* menus);
 
-    bool no_doc; // if true, the effect does not process SVG document at all, so no need to save, read, and watch for errors
+    bool no_doc; // if true, the effect does not process SVG document at all, so no need to save, read, and watch for
+                 // errors
     bool no_live_preview; // if true, the effect does not need "live preview" checkbox in its dialog
 
-    PrefDialog *get_pref_dialog ();
-    void        set_pref_dialog (PrefDialog * prefdialog);
+    PrefDialog* get_pref_dialog();
+    void set_pref_dialog(PrefDialog* prefdialog);
 
     void deactivate() override;
 
@@ -117,9 +117,10 @@ private:
     Inkscape::XML::Node* _local_effects_menu = nullptr;
     std::string _icon_path;
 
-    static gchar *   remove_ (gchar * instr);
-    static void _sanitizeId(std::string &id);
+    static gchar* remove_(gchar* instr);
+    static void _sanitizeId(std::string& id);
 };
 
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape
 #endif /* INKSCAPE_EXTENSION_EFFECT_H__ */

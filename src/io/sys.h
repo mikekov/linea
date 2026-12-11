@@ -20,7 +20,6 @@
 
 #include <cstdio>
 #include <string>
-
 #include <glib.h>
 #include <glibmm/ustring.h>
 
@@ -30,20 +29,20 @@
 
 namespace Inkscape::IO {
 
-void dump_fopen_call( char const *utf8name, char const *id );
+void dump_fopen_call(const char* utf8name, const char* id);
 
-FILE *fopen_utf8name( char const *utf8name, char const *mode );
+FILE* fopen_utf8name(const char* utf8name, const char* mode);
 
-bool file_test( char const *utf8name, GFileTest test );
+bool file_test(const char* utf8name, GFileTest test);
 
-bool file_is_writable( char const *utf8name);
+bool file_is_writable(const char* utf8name);
 
-Glib::ustring sanitizeString(char const *str);
+Glib::ustring sanitizeString(const char* str);
 
-Glib::ustring get_file_extension(Glib::ustring const &path);
+Glib::ustring get_file_extension(const Glib::ustring& path);
 
-std::string get_file_extension(std::string const &path);
-void remove_file_extension(std::string &path);
+std::string get_file_extension(const std::string& path);
+void remove_file_extension(std::string& path);
 
 /**
  * Changes the extension of a filename.
@@ -59,7 +58,7 @@ void remove_file_extension(std::string &path);
  * @param path original filename or path, to be modified in-place
  * @param new_ext the new filename extension suffix (like ".svg")
  */
-void swap_file_extension(std::string &path, std::string const &new_ext);
+void swap_file_extension(std::string& path, const std::string& new_ext);
 
 } // namespace Inkscape::IO
 

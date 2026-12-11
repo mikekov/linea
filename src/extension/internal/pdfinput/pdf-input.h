@@ -12,15 +12,15 @@
 #define SEEN_EXTENSION_INTERNAL_PDFINPUT_H
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #include <glibmm/refptr.h>
 // #include <gtkmm/dialog.h>
 #include <unordered_map>
 
-#include "extension/implementation/implementation.h"
 #include "async/channel.h"
+#include "extension/implementation/implementation.h"
 #include "poppler-utils.h"
 #include "svg-builder.h"
 
@@ -65,7 +65,7 @@
 
 #ifdef HAVE_POPPLER_CAIRO
 struct _PopplerDocument;
-typedef struct _PopplerDocument            PopplerDocument;
+typedef struct _PopplerDocument PopplerDocument;
 #endif
 
 class Page;
@@ -168,24 +168,19 @@ private:
 
 namespace Extension::Internal {
 
-class PdfInput : public Inkscape::Extension::Implementation::Implementation
-{
+class PdfInput : public Inkscape::Extension::Implementation::Implementation {
 public:
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input *mod, char const *uri, bool is_importing) override;
+    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 
     bool custom_gui() const override { return true; }
 
 private:
-    void add_builder_page(
-        std::shared_ptr<PDFDoc> pdf_doc,
-        SvgBuilder *builder, SPDocument *doc,
-        int page_num,
-        std::string const &crop_to,
-        double color_delta);
+    void add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
+                          const std::string& crop_to, double color_delta);
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Extension::Internal
 
 } // namespace Inkscape
 

@@ -33,7 +33,7 @@ public:
 
     // not copyable because of the vision key / drawing state
     PagePreviewDrawing(const PagePreviewDrawing&) = delete;
-    PagePreviewDrawing& operator=(const PagePreviewDrawing&) = delete;
+    PagePreviewDrawing& operator = (const PagePreviewDrawing&) = delete;
 
     void construct(SPDocument* document) {
         destruct();

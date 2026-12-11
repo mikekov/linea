@@ -14,10 +14,10 @@
  */
 
 #include <stack>
+#include <2geom/2geom.h>
 
-#include "extension/implementation/implementation.h"
 #include "extension/extension.h"
-
+#include "extension/implementation/implementation.h"
 #include "svg/stringstream.h"
 
 namespace Inkscape {
@@ -25,45 +25,42 @@ namespace Extension {
 namespace Internal {
 
 class PrintLatex : public Inkscape::Extension::Implementation::Implementation {
+    float _width;
+    float _height;
+    FILE* _stream;
 
-    float  _width;
-    float  _height;
-    FILE * _stream;
-    
     std::stack<Geom::Affine> m_tr_stack;
 
-    void print_pathvector(SVGOStringStream &os, Geom::PathVector const &pathv_in, const Geom::Affine & /*transform*/);
-    void print_2geomcurve(SVGOStringStream &os, Geom::Curve const & c );
+    void print_pathvector(SVGOStringStream& os, const Geom::PathVector& pathv_in, const Geom::Affine& /*transform*/);
+    void print_2geomcurve(SVGOStringStream& os, const Geom::Curve& c);
 
 public:
-        PrintLatex ();
-        ~PrintLatex () override;
+    PrintLatex();
+    ~PrintLatex() override;
 
-        /* Print functions */
-        unsigned int setup (Inkscape::Extension::Print * module) override;
+    /* Print functions */
+    unsigned int setup(Inkscape::Extension::Print* module) override;
 
-        unsigned int begin (Inkscape::Extension::Print * module, SPDocument *doc) override;
-        unsigned int finish (Inkscape::Extension::Print * module) override;
+    unsigned int begin(Inkscape::Extension::Print* module, SPDocument* doc) override;
+    unsigned int finish(Inkscape::Extension::Print* module) override;
 
-        /* Rendering methods */
-        unsigned int bind(Inkscape::Extension::Print *module, Geom::Affine const &transform, float opacity) override;
-        unsigned int release(Inkscape::Extension::Print *module) override;
+    /* Rendering methods */
+    unsigned int bind(Inkscape::Extension::Print* module, const Geom::Affine& transform, float opacity) override;
+    unsigned int release(Inkscape::Extension::Print* module) override;
 
-        unsigned int fill (Inkscape::Extension::Print *module, Geom::PathVector const &pathv,
-                                   Geom::Affine const &ctm, SPStyle const *style,
-                                   Geom::OptRect const &pbox, Geom::OptRect const &dbox,
-                                   Geom::OptRect const &bbox) override;
-        unsigned int stroke (Inkscape::Extension::Print *module, Geom::PathVector const &pathv,
-                                     Geom::Affine const &ctm, SPStyle const *style,
-                                     Geom::OptRect const &pbox, Geom::OptRect const &dbox,
-                                     Geom::OptRect const &bbox) override;
-        bool textToPath (Inkscape::Extension::Print * ext) override;
+    unsigned int fill(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+                      const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
+                      const Geom::OptRect& bbox) override;
+    unsigned int stroke(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+                        const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
+                        const Geom::OptRect& bbox) override;
+    bool textToPath(Inkscape::Extension::Print* ext) override;
 
-        static void init ();
+    static void init();
 };
 
-}  /* namespace Internal */
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Internal */
+} /* namespace Extension */
+} /* namespace Inkscape */
 
 #endif /* __INKSCAPE_EXTENSION_INTERNAL_PRINT_LATEX */

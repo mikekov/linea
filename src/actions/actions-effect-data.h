@@ -14,15 +14,13 @@
 
 #include <list>
 #include <string>
-#include <vector>
 #include <utility>
-
+#include <vector>
 #include <glibmm/ustring.h>
 
-class InkActionEffectData
-{
+class InkActionEffectData {
 public:
-    InkActionEffectData()  = default;
+    InkActionEffectData() = default;
 
     struct datum {
         std::string effect_id;
@@ -37,7 +35,8 @@ public:
     const std::vector<datum>& give_all_data() const;
 
     // Add Data
-    void add_data(std::string effect_id, bool is_filter, std::list<Glib::ustring> effect_submenu_vector, Glib::ustring const &effect_name);
+    void add_data(std::string effect_id, bool is_filter, std::list<Glib::ustring> effect_submenu_vector,
+                  const Glib::ustring& effect_name);
 
 private:
     std::vector<datum> data;

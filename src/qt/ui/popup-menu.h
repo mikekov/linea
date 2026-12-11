@@ -7,9 +7,9 @@
 #ifndef LINEA_UI_POPUP_MENU_H
 #define LINEA_UI_POPUP_MENU_H
 
-#include <QWidget>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QWidget>
 
 namespace Linea::UI {
 

@@ -16,30 +16,31 @@
  */
 
 #include "live_effects/effect.h"
+#include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/text.h"
 #include "live_effects/parameter/unit.h"
-#include "live_effects/parameter/bool.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEPathLength : public Effect {
 public:
-    LPEPathLength(LivePathEffectObject *lpeobject);
+    LPEPathLength(LivePathEffectObject* lpeobject);
     ~LPEPathLength() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
 private:
     LPEPathLength(const LPEPathLength&) = delete;
-    LPEPathLength& operator=(const LPEPathLength&) = delete;
+    LPEPathLength& operator = (const LPEPathLength&) = delete;
     ScalarParam scale;
     TextParamInternal info_text;
     UnitParam unit;
     BoolParam display_unit;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

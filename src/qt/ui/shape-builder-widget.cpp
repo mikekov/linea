@@ -17,14 +17,11 @@ ShapeBuilderWidget::ShapeBuilderWidget(QWidget* parent)
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
     auto& actions = ActionRegistry::get();
-    connect(_ui->okButton, &QPushButton::clicked,
-            actions.action("tool-shape-builder-accept"), &QAction::trigger);
-    connect(_ui->cancelButton, &QPushButton::clicked,
-            actions.action("tool-shape-builder-cancel"), &QAction::trigger);
+    connect(_ui->okButton, &QPushButton::clicked, actions.action("tool-shape-builder-accept"), &QAction::trigger);
+    connect(_ui->cancelButton, &QPushButton::clicked, actions.action("tool-shape-builder-cancel"), &QAction::trigger);
 
-    for (auto [button, id] : {
-             std::pair{_ui->modeAddButton, "shapebuilder-additive-mode"},
-             std::pair{_ui->modeSubtractButton, "shapebuilder-subtractive-mode"}}) {
+    for (auto [button, id] : {std::pair{_ui->modeAddButton, "shapebuilder-additive-mode"},
+                              std::pair{_ui->modeSubtractButton, "shapebuilder-subtractive-mode"}}) {
         auto action = actions.action(id);
         connect(button, &QPushButton::clicked, action, &QAction::trigger);
         connect(action, &QAction::toggled, button, &QPushButton::setChecked);

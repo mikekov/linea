@@ -23,8 +23,8 @@
 #include <cstdint>
 #include <cairomm/surface.h>
 
-#include "display/drawing.h"
 #include "async/channel.h"
+#include "display/drawing.h"
 
 class SPDocument;
 class SPItem;
@@ -52,9 +52,9 @@ namespace Preview {
  *      ownership of the drawing (=> Sync), and snapshotting prevents modification of the data being read by the
  *      background task (=> Send/const).
  */
-Cairo::RefPtr<Cairo::ImageSurface>
-render_preview(SPDocument *doc, std::shared_ptr<Inkscape::Drawing> drawing, uint32_t bg_color, Inkscape::DrawingItem *item,
-                                    unsigned width_in, unsigned height_in, Geom::Rect const &dboxIn);
+Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
+                                                  uint32_t bg_color, Inkscape::DrawingItem* item, unsigned width_in,
+                                                  unsigned height_in, const Geom::Rect& dboxIn);
 
 /**
  * Render a page preview to a transparent surface.
@@ -67,14 +67,11 @@ render_preview(SPDocument *doc, std::shared_ptr<Inkscape::Drawing> drawing, uint
  * so all pages are rendered with the same relative size. Otherwise the page is
  * scaled to fit the requested preview size.
  */
-Cairo::RefPtr<Cairo::ImageSurface>
-render_page_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
-                    Geom::Rect const& page_rect, uint32_t page_color,
-                    uint32_t border_color, uint32_t shadow_color,
-                    bool draw_border, bool draw_shadow,
-                    unsigned width_in, unsigned height_in,
-                    double dpr = 1.0,
-                    Geom::Rect const& max_page_rect = {});
+Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
+                                                       const Geom::Rect& page_rect, uint32_t page_color,
+                                                       uint32_t border_color, uint32_t shadow_color, bool draw_border,
+                                                       bool draw_shadow, unsigned width_in, unsigned height_in,
+                                                       double dpr = 1.0, const Geom::Rect& max_page_rect = {});
 
 } // namespace Preview
 } // namespace UI

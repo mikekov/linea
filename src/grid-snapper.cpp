@@ -19,8 +19,7 @@
 #include "object/sp-namedview.h"
 #include "preferences.h"
 
-static int calculate_scaling_factor(double length, int major)
-{
+static int calculate_scaling_factor(double length, int major) {
     int multiply = 1;
     int step = std::max(major, 1);
     int watchdog = 0;
@@ -36,78 +35,79 @@ static int calculate_scaling_factor(double length, int major)
 }
 
 // Project a vector onto the given axis.
-static auto proj(Geom::Point const &p, int dim)
-{
-    return dim == 0
-         ? Geom::Point(p.x(), 0.0)
-         : Geom::Point(0.0, p.y());
+static auto proj(const Geom::Point& p, int dim) {
+    return dim == 0 ? Geom::Point(p.x(), 0.0) : Geom::Point(0.0, p.y());
 }
 
 // Return the unit vector along the given axis.
-static auto basis(int dim)
-{
-    return dim == 0
-         ? Geom::Point(1.0, 0.0)
-         : Geom::Point(0.0, 1.0);
+static auto basis(int dim) {
+    return dim == 0 ? Geom::Point(1.0, 0.0) : Geom::Point(0.0, 1.0);
 }
 
 namespace Inkscape {
 
-GridSnapper::GridSnapper(SPGrid const *grid, SnapManager *sm, Geom::Coord const d)
+GridSnapper::GridSnapper(const SPGrid* grid, SnapManager* sm, const Geom::Coord d)
     : LineSnapper(sm, d)
-    , _grid(grid)
-{
-}
+    , _grid(grid) {}
 
 /**
  *  \return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen pixels
  */
-Geom::Coord GridSnapper::getSnapperTolerance() const
-{
+Geom::Coord GridSnapper::getSnapperTolerance() const {
     return _snapmanager->getSnapperTolerance(_snapmanager->snapprefs.getGridTolerance());
 }
 
-bool GridSnapper::getSnapperAlwaysSnap(SnapSourceType const &/*source*/) const
-{
+bool GridSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
     return Preferences::get()->getBool("/options/snap/grid/always", false);
 }
 
-LineSnapper::LineList GridSnapper::_getSnapLines(Geom::Point const &p) const
-{
+LineSnapper::LineList GridSnapper::_getSnapLines(const Geom::Point& p) const {
     if (!_snapmanager->getNamedView() || !ThisSnapperMightSnap()) {
         return {};
     }
 
     switch (_grid->getType()) {
-        case GridType::RECTANGULAR: return get_snap_lines(p, 0);
-        case GridType::AXONOMETRIC: return getSnapLinesAxonom(p);
-        case GridType::MODULAR: return get_snap_lines(p, 4);
-        case GridType::PERSPECTIVE: return getSnapLinesPerspective(p);
-        default: g_assert_not_reached(); return {};
+        case GridType::RECTANGULAR:
+            return get_snap_lines(p, 0);
+        case GridType::AXONOMETRIC:
+            return getSnapLinesAxonom(p);
+        case GridType::MODULAR:
+            return get_snap_lines(p, 4);
+        case GridType::PERSPECTIVE:
+            return getSnapLinesPerspective(p);
+        default:
+            g_assert_not_reached();
+            return {};
     }
 }
 
-SnappedLine &GridSnapper::_addSnappedLine(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance,  SnapSourceType const &source, long source_num, Geom::Point const &normal_to_line, Geom::Point const &point_on_line) const
-{
-    isr.grid_lines.emplace_back(snapped_point, snapped_distance, source, source_num, SNAPTARGET_GRID, getSnapperTolerance(), getSnapperAlwaysSnap(source), normal_to_line, point_on_line);
+SnappedLine& GridSnapper::_addSnappedLine(IntermSnapResults& isr, const Geom::Point& snapped_point,
+                                          const Geom::Coord& snapped_distance, const SnapSourceType& source,
+                                          long source_num, const Geom::Point& normal_to_line,
+                                          const Geom::Point& point_on_line) const {
+    isr.grid_lines.emplace_back(snapped_point, snapped_distance, source, source_num, SNAPTARGET_GRID,
+                                getSnapperTolerance(), getSnapperAlwaysSnap(source), normal_to_line, point_on_line);
     return isr.grid_lines.back();
 }
 
-void GridSnapper::_addSnappedPoint(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, bool constrained_snap) const
-{
-    isr.points.emplace_back(snapped_point, source, source_num, SNAPTARGET_GRID, snapped_distance, getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
+void GridSnapper::_addSnappedPoint(IntermSnapResults& isr, const Geom::Point& snapped_point,
+                                   const Geom::Coord& snapped_distance, const SnapSourceType& source, long source_num,
+                                   bool constrained_snap) const {
+    isr.points.emplace_back(snapped_point, source, source_num, SNAPTARGET_GRID, snapped_distance, getSnapperTolerance(),
+                            getSnapperAlwaysSnap(source), constrained_snap, true);
 }
 
-void GridSnapper::_addSnappedLinePerpendicularly(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, bool constrained_snap) const
-{
-    isr.points.emplace_back(snapped_point, source, source_num, SNAPTARGET_GRID_PERPENDICULAR, snapped_distance, getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
+void GridSnapper::_addSnappedLinePerpendicularly(IntermSnapResults& isr, const Geom::Point& snapped_point,
+                                                 const Geom::Coord& snapped_distance, const SnapSourceType& source,
+                                                 long source_num, bool constrained_snap) const {
+    isr.points.emplace_back(snapped_point, source, source_num, SNAPTARGET_GRID_PERPENDICULAR, snapped_distance,
+                            getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
 }
 
 /**
  *  \return true if this Snapper will snap at least one kind of point.
  */
-bool GridSnapper::ThisSnapperMightSnap() const
-{
+bool GridSnapper::ThisSnapperMightSnap() const {
     return _snap_enabled && _snapmanager->snapprefs.isTargetSnappable(SNAPTARGET_GRID);
 }
 
@@ -120,15 +120,16 @@ LineSnapper::LineList GridSnapper::get_snap_lines(const Geom::Point& p, int limi
     for (int index = start; index < limit; ++index) {
         const auto [origin, spacing] = _grid->getEffectiveOriginAndSpacing(index);
         // empty spacing - skip this element
-        if (spacing.isZero()) continue;;
+        if (spacing.isZero()) continue;
+        ;
 
         for (int i = 0; i < 2; ++i) {
             double scaled_spacing = spacing[i];
 
             if (getSnapVisibleOnly() && desktop) {
                 // Only snap to visible grid lines.
-                auto const sw = proj(spacing, i) * desktop->d2w().withoutTranslation();
-                int const mult = calculate_scaling_factor(sw.length(), _grid->getMajorLineInterval());
+                const auto sw = proj(spacing, i) * desktop->d2w().withoutTranslation();
+                const int mult = calculate_scaling_factor(sw.length(), _grid->getMajorLineInterval());
                 scaled_spacing *= mult;
             }
 
@@ -140,19 +141,16 @@ LineSnapper::LineList GridSnapper::get_snap_lines(const Geom::Point& p, int limi
     return s;
 }
 
-LineSnapper::LineList GridSnapper::getSnapLinesAxonom(Geom::Point const &p) const
-{
+LineSnapper::LineList GridSnapper::getSnapLinesAxonom(const Geom::Point& p) const {
     LineList s;
 
-    auto const *desktop = _snapmanager->getDesktop();
-    auto const [origin, spacing] = _grid->getEffectiveOriginAndSpacing();
+    const auto* desktop = _snapmanager->getDesktop();
+    const auto [origin, spacing] = _grid->getEffectiveOriginAndSpacing();
 
     bool is_y_vertical = _grid->isAngleYVertical();
 
-    double angle_y_rad = Util::derived_angle_y(
-            Geom::rad_from_deg(_grid->getAngleX()),
-            Geom::rad_from_deg(_grid->getAngleZ())
-        );
+    double angle_y_rad =
+        Util::derived_angle_y(Geom::rad_from_deg(_grid->getAngleX()), Geom::rad_from_deg(_grid->getAngleZ()));
 
     double ta_x = tan(Geom::rad_from_deg(_grid->getAngleX()));
     double ta_z = tan(Geom::rad_from_deg(_grid->getAngleZ()));
@@ -167,8 +165,8 @@ LineSnapper::LineList GridSnapper::getSnapLinesAxonom(Geom::Point const &p) cons
 
     if (getSnapVisibleOnly() && desktop) {
         // Only snap to visible grid lines.
-        auto const lyw = spacing.y() * desktop->d2w().descrim();
-        int const mult = calculate_scaling_factor(lyw, _grid->getMajorLineInterval());
+        const auto lyw = spacing.y() * desktop->d2w().descrim();
+        const int mult = calculate_scaling_factor(lyw, _grid->getMajorLineInterval());
         spacing_h *= mult;
         spacing_v *= mult;
     }
@@ -220,12 +218,9 @@ LineSnapper::LineList GridSnapper::getSnapLinesAxonom(Geom::Point const &p) cons
     Geom::Line line_y(p_y, p_y + vers_y);
 
     Geom::OptCrossing inters = Geom::OptCrossing(); // empty by default
-    try
-    {
+    try {
         inters = Geom::intersection(line_x, line_z);
-    }
-    catch (Geom::InfiniteSolutions &e)
-    {
+    } catch (Geom::InfiniteSolutions& e) {
         // We're probably dealing with parallel lines; this is useless!
         return s;
     }
@@ -266,24 +261,24 @@ LineSnapper::LineList GridSnapper::getSnapLinesAxonom(Geom::Point const &p) cons
     return s;
 }
 
-LineSnapper::LineList GridSnapper::getSnapLinesPerspective(Geom::Point const &p) const
-{
+LineSnapper::LineList GridSnapper::getSnapLinesPerspective(const Geom::Point& p) const {
     auto desktop = _snapmanager->getDesktop();
     if (!desktop || (getSnapVisibleOnly() && !_grid->isVisible())) {
         return {};
     }
-    auto const transform = desktop->d2w();
-    auto const inverse = transform.inverse();
-    auto const screen = p * transform;
-    auto const tolerance = std::max(8.0, getSnapperTolerance() * transform.descrim());
-    auto const bounds = Geom::Rect(screen - Geom::Point(tolerance, tolerance), screen + Geom::Point(tolerance, tolerance));
-    auto const perspective = _grid->getEffectivePerspective();
-    auto const page = getSnapVisibleOnly() ? _grid->getPageRect() : Geom::OptRect();
+    const auto transform = desktop->d2w();
+    const auto inverse = transform.inverse();
+    const auto screen = p * transform;
+    const auto tolerance = std::max(8.0, getSnapperTolerance() * transform.descrim());
+    const auto bounds =
+        Geom::Rect(screen - Geom::Point(tolerance, tolerance), screen + Geom::Point(tolerance, tolerance));
+    const auto perspective = _grid->getEffectivePerspective();
+    const auto page = getSnapVisibleOnly() ? _grid->getPageRect() : Geom::OptRect();
     LineList result;
-    for (auto const &line : perspective.lines(bounds, transform, _grid->getMajorLineInterval(), getSnapVisibleOnly())) {
-        auto const origin = line.origin * inverse;
-        auto const direction = line.direction * inverse.withoutTranslation();
-        result.emplace_back(Geom::rot90(direction), origin, [=](Geom::Point const &point) {
+    for (const auto& line : perspective.lines(bounds, transform, _grid->getMajorLineInterval(), getSnapVisibleOnly())) {
+        const auto origin = line.origin * inverse;
+        const auto direction = line.direction * inverse.withoutTranslation();
+        result.emplace_back(Geom::rot90(direction), origin, [=](const Geom::Point& point) {
             return (!page || page->contains(point)) && line.accepts(point * transform);
         });
     }

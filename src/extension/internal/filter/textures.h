@@ -15,23 +15,21 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Filter {
 
-
 /**
     \brief    Custom predefined Ink Blot filter.
-    
+
     Inkblot on tissue or rough paper.
-    
+
     Filter's parameters:
 
     * Turbulence type (enum, default fractalNoise else turbulence) -> turbulence (type)
@@ -50,14 +48,18 @@ namespace Filter {
 */
 class InkBlot : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-	gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-	InkBlot ( ) : Filter() { };
-	~InkBlot ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    InkBlot()
+        : Filter() {};
+    ~InkBlot() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
 public:
-	static void init () {
+    static void init() {
         // clang-format off
 		Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -97,14 +99,11 @@ public:
               "</effect>\n"
             "</inkscape-extension>\n", std::make_unique<InkBlot>());
         // clang-format on
-	};
-
+    };
 };
 
-gchar const *
-InkBlot::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-	if (_filter != nullptr) g_free((void *)_filter);
+const gchar* InkBlot::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
     std::ostringstream freq;
@@ -126,9 +125,10 @@ InkBlot::get_filter_text (Inkscape::Extension::Extension * ext)
     displacement << ext->get_param_float("displacement");
     blend << ext->get_param_float("blend");
 
-    const gchar *ope = ext->get_param_optiongroup("stroke");
+    const gchar* ope = ext->get_param_optiongroup("stroke");
     if (g_ascii_strcasecmp("arithmetic", ope) == 0) {
-        custom << "k1=\"" << ext->get_param_float("k1") << "\" k2=\"" << ext->get_param_float("k2") << "\" k3=\"" << ext->get_param_float("k3") << "\"";
+        custom << "k1=\"" << ext->get_param_float("k1") << "\" k2=\"" << ext->get_param_float("k2") << "\" k3=\""
+               << ext->get_param_float("k3") << "\"";
     } else {
         custom << "";
     }
@@ -149,10 +149,9 @@ InkBlot::get_filter_text (Inkscape::Extension::Extension * ext)
                        custom.str().c_str(), stroke.str().c_str() );
     // clang-format on
 
-	return _filter;
+    return _filter;
 
 }; /* Ink Blot filter */
-
 
 }; /* namespace Filter */
 }; /* namespace Internal */

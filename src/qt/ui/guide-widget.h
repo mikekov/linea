@@ -8,6 +8,7 @@
 #define LINEA_UI_GUIDE_WIDGET_H
 
 #include <QWidget>
+
 #include "colors/color.h"
 
 QT_BEGIN_NAMESPACE

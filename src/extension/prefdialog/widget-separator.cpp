@@ -14,30 +14,26 @@
 
 #include <QFrame>
 
-#include "xml/node.h"
 #include "extension/extension.h"
+#include "xml/node.h"
 
 namespace Inkscape {
 namespace Extension {
 
-
-WidgetSeparator::WidgetSeparator(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxWidget(xml, ext)
-{
-}
+WidgetSeparator::WidgetSeparator(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxWidget(xml, ext) {}
 
 /** \brief  Create a label for the description */
-QWidget *WidgetSeparator::get_widget(sigc::signal<void ()> *changeSignal)
-{
+QWidget* WidgetSeparator::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const separator = new QFrame();
+    const auto separator = new QFrame();
     separator->setFrameShape(QFrame::HLine);
     separator->setFrameShadow(QFrame::Sunken);
     return separator;
 }
 
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */

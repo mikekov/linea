@@ -7,7 +7,6 @@
 #define LINEA_UI_CALLIGRAPHIC_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 #include <string>
 #include <vector>
@@ -36,7 +35,6 @@ private:
     std::unique_ptr<Ui::CalligraphicWidget> _ui;
     SPDesktop* _desktop = nullptr;
     std::vector<std::string> _presetPaths;
-
 };
 
 } // namespace Linea::UI

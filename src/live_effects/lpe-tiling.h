@@ -21,10 +21,10 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
+#include "live_effects/parameter/random.h"
 #include "live_effects/parameter/satellitearray.h"
 #include "live_effects/parameter/text.h"
 #include "live_effects/parameter/unit.h"
-#include "live_effects/parameter/random.h"
 // this is only to fillrule
 #include "livarot/Shape.h"
 
@@ -45,33 +45,35 @@ class KnotHolderEntityCopyGapY;
 
 typedef FillRule FillRuleBool;
 
-class LPETiling final : public Effect, GroupBBoxEffect {
+class LPETiling final
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPETiling(LivePathEffectObject *lpeobject);
+    LPETiling(LivePathEffectObject* lpeobject);
     ~LPETiling() final;
-    void doOnApply (SPLPEItem const* lpeitem) final;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) final;
-    void doBeforeEffect (SPLPEItem const* lpeitem) final;
-    void doAfterEffect (SPLPEItem const* lpeitem, Geom::PathVector *curve) final;
-    void split(Geom::PathVector &path_in, Geom::Path const &divider);
-    void resetDefaults(SPItem const* item) final;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) final;
-    bool doOnOpen(SPLPEItem const * /*lpeitem*/) final;
-    void doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/) final;
+    void doOnApply(const SPLPEItem* lpeitem) final;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) final;
+    void doBeforeEffect(const SPLPEItem* lpeitem) final;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) final;
+    void split(Geom::PathVector& path_in, const Geom::Path& divider);
+    void resetDefaults(const SPItem* item) final;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) final;
+    bool doOnOpen(const SPLPEItem* /*lpeitem*/) final;
+    void doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) final;
     QWidget* newWidget() final;
     std::vector<PlanNode> getPlan() final;
-    void cloneStyle(SPObject *orig, SPObject *dest);
-    Geom::PathVector doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fillrule);
-    SPItem * toItem(size_t i, bool reset, bool &write);
-    void cloneD(SPObject *orig, SPObject *dest);
-    Inkscape::XML::Node * createPathBase(SPObject *elemref);
+    void cloneStyle(SPObject* orig, SPObject* dest);
+    Geom::PathVector doEffect_path_post(const Geom::PathVector& path_in, FillRuleBool fillrule);
+    SPItem* toItem(size_t i, bool reset, bool& write);
+    void cloneD(SPObject* orig, SPObject* dest);
+    Inkscape::XML::Node* createPathBase(SPObject* elemref);
     friend class CoS::KnotHolderEntityCopyGapX;
     friend class CoS::KnotHolderEntityCopyGapY;
-    void addKnotHolderEntities(KnotHolder * knotholder, SPItem * item) final;
+    void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) final;
 
 protected:
-    void addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec) final;
-    KnotHolder *_knotholder;
+    void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) final;
+    KnotHolder* _knotholder;
     double gapx_unit = 0;
     double gapy_unit = 0;
     double offset_unit = 0;
@@ -138,9 +140,9 @@ private:
     Geom::Affine hideaffine = Geom::identity();
     Geom::Affine originatrans = Geom::identity();
     bool prev_split = false;
-    SPObject *container;
+    SPObject* container;
     LPETiling(const LPETiling&) = delete;
-    LPETiling& operator=(const LPETiling&) = delete;
+    LPETiling& operator = (const LPETiling&) = delete;
 };
 
 } // namespace Inkscape::LivePathEffect

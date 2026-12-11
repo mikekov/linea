@@ -13,50 +13,38 @@
 #ifndef INKSCAPE_LPE_ROUGHEN_H
 #define INKSCAPE_LPE_ROUGHEN_H
 
+#include <memory>
+
 #include "live_effects/effect.h"
+#include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/path.h"
-#include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/random.h"
-
-#include <memory>
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum DivisionMethod {
-    DM_SEGMENTS,
-    DM_SIZE,
-    DM_END
-};
+enum DivisionMethod { DM_SEGMENTS, DM_SIZE, DM_END };
 
-enum HandlesMethod {
-    HM_ALONG_NODES,
-    HM_RAND,
-    HM_RETRACT,
-    HM_SMOOTH,
-    HM_END
-};
+enum HandlesMethod { HM_ALONG_NODES, HM_RAND, HM_RETRACT, HM_SMOOTH, HM_END };
 
 class LPERoughen : public Effect {
-
 public:
-    LPERoughen(LivePathEffectObject *lpeobject);
+    LPERoughen(LivePathEffectObject* lpeobject);
     ~LPERoughen() override;
 
-    void doOnApply(SPLPEItem const *lpeitem) override;
-    void doEffect(Geom::PathVector &curve) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doEffect(Geom::PathVector& curve) override;
     virtual double sign(double randNumber);
     virtual Geom::Point randomize(double max_length, bool is_node = false);
-    void doBeforeEffect(SPLPEItem const * lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
     virtual Geom::Point tPoint(Geom::Point A, Geom::Point B, double t = 0.5);
     std::vector<PlanNode> getPlan() override;
 
 private:
-    Geom::Path addNodesAndJitter(Geom::Curve const &A, Geom::Point &prev, Geom::Point &last_move,
-                              double t, bool last);
-    Geom::Path jitter(Geom::Curve const &A, Geom::Point &prev, Geom::Point &last_move);
+    Geom::Path addNodesAndJitter(const Geom::Curve& A, Geom::Point& prev, Geom::Point& last_move, double t, bool last);
+    Geom::Path jitter(const Geom::Curve& A, Geom::Point& prev, Geom::Point& last_move);
 
     EnumParam<DivisionMethod> method;
     ScalarParam max_segment_size;
@@ -69,11 +57,11 @@ private:
     BoolParam fixed_displacement;
     BoolParam spray_tool_friendly;
     long seed;
-    LPERoughen(const LPERoughen &) = delete;
-    LPERoughen &operator=(const LPERoughen &) = delete;
+    LPERoughen(const LPERoughen&) = delete;
+    LPERoughen& operator = (const LPERoughen&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

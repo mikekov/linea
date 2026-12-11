@@ -32,15 +32,11 @@ static std::map<cmsUInt32Number, Space::Type> _lcmssig_to_space = {
 };
 
 CMS::CMS(std::shared_ptr<Inkscape::Colors::CMS::Profile> profile, std::string name)
-    : ProfileSpace(Type::CMS,
-            profile ? profile->getSize() : 3,
-            name.empty() ? profile->getName(true) : name,
-            name.empty() ? profile->getName(true) : name,
-            "color-selector-cms")
+    : ProfileSpace(Type::CMS, profile ? profile->getSize() : 3, name.empty() ? profile->getName(true) : name,
+                   name.empty() ? profile->getName(true) : name, "color-selector-cms")
     , _profile_size(profile->getSize())
     , _profile_type(_lcmssig_to_space[profile->getColorSpace()])
-    , _profile(profile)
-{
+    , _profile(profile) {
     _svgNames.emplace_back(getName());
     _intent_priority = 100;
 }
@@ -52,8 +48,7 @@ CMS::CMS(std::string profile_name, unsigned profile_size, Space::Type profile_ty
     : ProfileSpace(Type::CMS, profile_size + 3, profile_name, profile_name, {profile_name}, "color-selector-cms")
     , _profile_size(profile_size)
     , _profile_type(profile_type)
-    , _profile(nullptr)
-{
+    , _profile(nullptr) {
     _intent_priority = 100;
 }
 
@@ -61,8 +56,7 @@ CMS::CMS(std::string profile_name, unsigned profile_size, Space::Type profile_ty
  * Return the profile for this cms space. If this is anonymous, it returns srgb
  * so the transformation on the fallback color is transparent.
  */
-std::shared_ptr<Colors::CMS::Profile> const CMS::getProfile() const
-{
+const std::shared_ptr<Colors::CMS::Profile> CMS::getProfile() const {
     static auto srgb_profile = Colors::CMS::Profile::create_srgb();
     if (!hasValidCmsProfile()) {
         return srgb_profile;
@@ -78,8 +72,7 @@ std::shared_ptr<Colors::CMS::Profile> const CMS::getProfile() const
  * Not needed for surface conversions, just SVG ones. So this isn't a
  * static version of spaceToProfile you will see in other modules.
  */
-bool CMS::spaceToProfile(std::vector<double> &io) const
-{
+bool CMS::spaceToProfile(std::vector<double>& io) const {
     bool has_rgb = io.size() >= _profile_size + 3;
     bool has_alpha = io.size() == _profile_size + (has_rgb * 3) + 1;
 
@@ -101,13 +94,11 @@ bool CMS::spaceToProfile(std::vector<double> &io) const
  * @returns output - The vector to populate with the numbers found in the string.
  * @returns the name of the cms profile requested.
  */
-std::string CMS::CmsParser::parseColor(std::istringstream &ss, std::vector<double> &output, bool &more) const
-{
+std::string CMS::CmsParser::parseColor(std::istringstream& ss, std::vector<double>& output, bool& more) const {
     std::string icc_name;
     ss >> icc_name;
 
-    if (!icc_name.empty() && icc_name.back() == ',')
-        icc_name.pop_back();
+    if (!icc_name.empty() && icc_name.back() == ',') icc_name.pop_back();
 
     bool end = false;
     while (!end && append_css_value(ss, output, end, ','))
@@ -134,10 +125,8 @@ std::string CMS::CmsParser::parseColor(std::istringstream &ss, std::vector<doubl
  *
  * @returns the string suitable for css and style use.
  */
-std::string CMS::toString(std::vector<double> const &values, bool /*opacity*/) const
-{
-    if (values.size() < _profile_size)
-        return "";
+std::string CMS::toString(const std::vector<double>& values, bool /*opacity*/) const {
+    if (values.size() < _profile_size) return "";
 
     // RGBA Hex fallback plus icc-color section
     auto oo = IccColorPrinter(_profile_size, getName());
@@ -145,8 +134,7 @@ std::string CMS::toString(std::vector<double> const &values, bool /*opacity*/) c
     // When an icc color was parsed, but there is no profile
     if (!hasValidCmsProfile()) {
         // Not enough values for a fallback option (maybe corrupt?)
-        if (values.size() < _profile_size + 3)
-            return "";
+        if (values.size() < _profile_size + 3) return "";
         std::vector<double> remains(values.begin() + 3, values.end());
         oo << remains;
     } else {
@@ -164,10 +152,8 @@ std::string CMS::toString(std::vector<double> const &values, bool /*opacity*/) c
  *
  * @arg input - Channel values in this space.
  */
-bool CMS::overInk(std::vector<double> const &input) const
-{
-    if (input.empty() || _profile_type != Type::CMYK)
-        return false;
+bool CMS::overInk(const std::vector<double>& input) const {
+    if (input.empty() || _profile_type != Type::CMYK) return false;
 
     /* Some literature states that when the sum of paint values exceed 320%, it is considered to be a satured color,
        which means the paper can get too wet due to an excessive amount of ink. This may lead to several issues

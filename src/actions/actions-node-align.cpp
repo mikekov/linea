@@ -25,8 +25,8 @@
 #include <2geom/coord.h>
 
 #include "action-registry.h"
-#include "actions/action-meta.h"
 #include "actions-helper.h"
+#include "actions/action-meta.h"
 #include "desktop.h"
 #include "i18n/action-strings.h"
 #include "linea-application.h"

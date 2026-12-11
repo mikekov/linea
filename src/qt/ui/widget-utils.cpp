@@ -8,8 +8,8 @@
 
 #include <QAbstractButton>
 #include <QApplication>
-#include <QCursor>
 #include <QCoreApplication>
+#include <QCursor>
 #include <QEasingCurve>
 #include <QEvent>
 #include <QGridLayout>
@@ -266,8 +266,7 @@ ScrollBarAutoHide::ScrollBarAutoHide(QScrollArea* scrollArea, Mode mode, Qt::Ori
     , _scrollArea(scrollArea)
     , _mode(mode)
     , _orientation(orientation) {
-    _bar = _orientation == Qt::Vertical ? scrollArea->verticalScrollBar()
-                                        : scrollArea->horizontalScrollBar();
+    _bar = _orientation == Qt::Vertical ? scrollArea->verticalScrollBar() : scrollArea->horizontalScrollBar();
     auto bar = _bar;
     if (_mode == Overlay) {
         if (_orientation == Qt::Vertical) {
@@ -382,7 +381,7 @@ void ScrollBarAutoHide::apply() {
     }
 
     const auto policy = _orientation == Qt::Vertical ? _scrollArea->verticalScrollBarPolicy()
-                                                   : _scrollArea->horizontalScrollBarPolicy();
+                                                     : _scrollArea->horizontalScrollBarPolicy();
     if (policy != Qt::ScrollBarAlwaysOn) return;
     auto sp = bar->sizePolicy();
     if (!sp.retainSizeWhenHidden()) {
@@ -487,8 +486,7 @@ void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
             if (col != column) continue;
             if (auto btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget())) btn->setFixedSize(size);
         }
-    }
-    else if (auto box = widget->findChild<QBoxLayout*>()) {
+    } else if (auto box = widget->findChild<QBoxLayout*>()) {
         for (int i = 0; i < box->count(); ++i) {
             if (auto btn = qobject_cast<QToolButton*>(box->itemAt(i)->widget())) btn->setFixedSize(size);
         }
@@ -534,8 +532,7 @@ void ensurePopupOnScreen(QPoint& pos, QSize size) {
     }
 }
 
-void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color,
-                    int flags) {
+void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color, int flags) {
     if (painter.fontMetrics().size(flags, text).width() <= rect.width()) {
         painter.setPen(color);
         painter.drawText(rect, flags, text);
@@ -649,7 +646,6 @@ public:
         return QObject::eventFilter(watched, event);
     }
 
-
 private:
     void applyExpanded(bool expanded) {
         if (_expanded == expanded) return;
@@ -723,7 +719,7 @@ private:
 
     QPointer<Expander> _toggleBtn;
     std::vector<QPointer<QWidget>> _containers;
-    std::vector<int> _minHeights;   // declared constraints, restored after animation/resync
+    std::vector<int> _minHeights; // declared constraints, restored after animation/resync
     std::vector<int> _maxHeights;
     std::vector<int> _startHeights;
     std::vector<int> _endHeights;

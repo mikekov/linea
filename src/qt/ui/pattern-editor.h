@@ -30,7 +30,9 @@ class SPHatch;
 class SPPaintServer;
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class PatternEditor; }
+namespace Ui {
+class PatternEditor;
+}
 QT_END_NAMESPACE
 
 namespace Linea::UI {
@@ -80,7 +82,7 @@ protected:
     void showEvent(QShowEvent* event) override;
 
 private:
-    using PatternItem    = Inkscape::UI::Widget::PatternItem;
+    using PatternItem = Inkscape::UI::Widget::PatternItem;
     using PatternItemPtr = std::shared_ptr<PatternItem>;
 
     void setupCustomWidgets();
@@ -112,8 +114,8 @@ private:
     void drawPreview(QPainter* painter, const QRect& rect);
 
     // Draw one cell of a gallery
-    void drawGalleryCell(QPainter* painter, const std::vector<PatternItemPtr>& items,
-                         uint32_t index, const Geom::IntRect& rect, bool selected);
+    void drawGalleryCell(QPainter* painter, const std::vector<PatternItemPtr>& items, uint32_t index,
+                         const Geom::IntRect& rect, bool selected);
 
     // Build/refresh the draw callbacks on both galleries
     void rebuildGalleryCallbacks();
@@ -128,16 +130,20 @@ private:
     Inkscape::PatternManager& _manager;
     OperationBlocker _update;
 
-    bool _scaleLinked      = true;
+    bool _scaleLinked = true;
     bool _uniformSupported = true;
-    bool _showNames        = false;
-    int  _tileSize         = 45;
+    bool _showNames = false;
+    int _tileSize = 45;
     QString _filterText;
 
     SPDocument* _currentDocument = nullptr;
 
     // The pattern being edited: root id, link id, and preserved translation offset.
-    struct { std::string id; std::string linkId; Geom::Point offset; } _currentPattern;
+    struct {
+        std::string id;
+        std::string linkId;
+        Geom::Point offset;
+    } _currentPattern;
 
     bool _initialSelectionDone = false;
 
@@ -149,7 +155,7 @@ private:
     // Cached current-document pattern items (key = pattern id)
     std::unordered_map<std::string, PatternItemPtr> _cachedItems;
 
-    int _docSelected   = -1;
+    int _docSelected = -1;
     int _stockSelected = -1;
 
     // Options popup shown below the gear button

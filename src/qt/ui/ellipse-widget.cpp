@@ -15,8 +15,8 @@
 #include <QToolButton>
 
 #include "number-edit.h"
-#include "ui_ellipse-widget.h"
 #include "props/binder.h"
+#include "ui_ellipse-widget.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {

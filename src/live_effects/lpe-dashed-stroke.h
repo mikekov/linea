@@ -15,13 +15,14 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEDashedStroke : public Effect {
-  public:
-    LPEDashedStroke(LivePathEffectObject *lpeobject);
+public:
+    LPEDashedStroke(LivePathEffectObject* lpeobject);
     ~LPEDashedStroke() override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    double timeAtLength(double const A, Geom::Path const &segment);
-    double timeAtLength(double const A, Geom::Piecewise<Geom::D2<Geom::SBasis> > pwd2);
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    double timeAtLength(const double A, const Geom::Path& segment);
+    double timeAtLength(const double A, Geom::Piecewise<Geom::D2<Geom::SBasis>> pwd2);
+
 private:
     ScalarParam numberdashes;
     ScalarParam holefactor;
@@ -31,6 +32,6 @@ private:
     MessageParam message;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 #endif

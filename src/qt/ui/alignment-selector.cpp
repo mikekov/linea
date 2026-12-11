@@ -28,22 +28,15 @@ struct ButtonInfo {
 
 // Icon names matching the GTK version's boundingbox icons
 const ButtonInfo button_info[9] = {
-    {"boundingbox_top_left"},
-    {"boundingbox_top"},
-    {"boundingbox_top_right"},
-    {"boundingbox_left"},
-    {"boundingbox_center"},
-    {"boundingbox_right"},
-    {"boundingbox_bottom_left"},
-    {"boundingbox_bottom"},
-    {"boundingbox_bottom_right"},
+    {"boundingbox_top_left"},    {"boundingbox_top"},    {"boundingbox_top_right"},
+    {"boundingbox_left"},        {"boundingbox_center"}, {"boundingbox_right"},
+    {"boundingbox_bottom_left"}, {"boundingbox_bottom"}, {"boundingbox_bottom_right"},
 };
 
 } // namespace
 
 AlignmentSelector::AlignmentSelector(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     _grid = new QGridLayout(this);
     _grid->setContentsMargins(2, 2, 2, 2);
     _grid->setSpacing(0);
@@ -57,9 +50,7 @@ AlignmentSelector::AlignmentSelector(QWidget* parent)
         _grid->addWidget(button, row, col);
         _buttons[i] = button;
 
-        connect(button, &QToolButton::clicked, this, [this, i]() {
-            Q_EMIT alignmentClicked(i);
-        });
+        connect(button, &QToolButton::clicked, this, [this, i]() { Q_EMIT alignmentClicked(i); });
     }
 
     setLayout(_grid);

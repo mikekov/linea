@@ -67,7 +67,8 @@ private:
  * value opens a popup with a QSyntaxHighlighter-based editor appropriate for
  * the attribute type (CSS, SVG path data, etc.).
  */
-class AttributeEditWidget : public QWidget
+class AttributeEditWidget
+    : public QWidget
     , private Inkscape::XML::NodeObserver {
     Q_OBJECT
 
@@ -98,11 +99,9 @@ private:
     void clearAttributeList();
     void ensureContentView(Syntax::SyntaxMode mode);
 
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark name,
-                                Inkscape::Util::ptr_shared old_value,
+    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark name, Inkscape::Util::ptr_shared old_value,
                                 Inkscape::Util::ptr_shared new_value) override;
-    void notifyContentChanged(Inkscape::XML::Node& node,
-                              Inkscape::Util::ptr_shared old_content,
+    void notifyContentChanged(Inkscape::XML::Node& node, Inkscape::Util::ptr_shared old_content,
                               Inkscape::Util::ptr_shared new_content) override;
 
     Inkscape::XML::Node* _repr = nullptr;

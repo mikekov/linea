@@ -17,18 +17,18 @@
 
 namespace Inkscape {
 
-    std::string inkscape_version();
-    std::string inkscape_revision();
-    std::string os_version();
-    std::string debug_info();
+std::string inkscape_version();
+std::string inkscape_revision();
+std::string os_version();
+std::string debug_info();
 
-    unsigned short int inkscape_build_year();
+unsigned short int inkscape_build_year();
 } // namespace Inkscape
 
 namespace Linea {
 
-    std::string linea_version();
-    std::string linea_version_full();
+std::string linea_version();
+std::string linea_version_full();
 
 } // namespace Linea
 

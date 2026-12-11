@@ -29,28 +29,20 @@ public:
     template <typename T,
               // disable this template for float and double
               typename std::enable_if<!std::is_floating_point<T>::value, int>::type = 0>
-    CSSOStringStream &operator<<(T const &arg)
-    {
+    CSSOStringStream& operator << (const T& arg) {
         ostr << arg;
         return *this;
     }
 
-    CSSOStringStream &operator<<(double);
+    CSSOStringStream& operator << (double);
 
-    std::string str() const {
-        return ostr.str();
-    }
+    std::string str() const { return ostr.str(); }
 
-    std::streamsize precision() const {
-        return ostr.precision();
-    }
+    std::streamsize precision() const { return ostr.precision(); }
 
-    std::streamsize precision(std::streamsize p) {
-        return ostr.precision(p);
-    }
+    std::streamsize precision(std::streamsize p) { return ostr.precision(p); }
 };
 
-}
-
+} // namespace Inkscape
 
 #endif /* !SVG_CSS_OSTRINGSTREAM_H_INKSCAPE */

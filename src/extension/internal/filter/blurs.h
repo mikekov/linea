@@ -19,11 +19,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -32,24 +31,28 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Blur filter.
-    
+
     Simple horizontal and vertical blur
 
     Filter's parameters:
     * Horizontal blur (0.01->100., default 2) -> blur (stdDeviation)
     * Vertical blur (0.01->100., default 2) -> blur (stdDeviation)
-    * Blur content only (boolean, default false) -> 
+    * Blur content only (boolean, default false) ->
 */
 
 class Blur : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Blur ( ) : Filter() { };
-    ~Blur ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Blur()
+        : Filter() {};
+    ~Blur() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -70,13 +73,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Blur>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Blur::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Blur::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream bbox;
     std::ostringstream hblur;
@@ -91,10 +91,9 @@ Blur::get_filter_text (Inkscape::Extension::Extension * ext)
         content << "<feColorMatrix values=\"1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 50 0 \" result=\"colormatrix\" />\n"
                 << "<feComposite in=\"colormatrix\" in2=\"SourceGraphic\" operator=\"in\" />\n";
     } else {
-        bbox << "" ;
-        content << "" ;
+        bbox << "";
+        content << "";
     }
-
 
     // clang-format off
     _filter = g_strdup_printf(
@@ -109,7 +108,7 @@ Blur::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Clean edges filter.
-    
+
     Removes or decreases glows and jaggeries around objects edges after applying some filters
 
     Filter's parameters:
@@ -118,13 +117,17 @@ Blur::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class CleanEdges : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    CleanEdges ( ) : Filter() { };
-    ~CleanEdges ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    CleanEdges()
+        : Filter() {};
+    ~CleanEdges() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -143,13 +146,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<CleanEdges>());
         // clang-format on
     };
-
 };
 
-gchar const *
-CleanEdges::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* CleanEdges::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
 
@@ -169,7 +169,7 @@ CleanEdges::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Cross blur filter.
-    
+
     Combine vertical and horizontal blur
 
     Filter's parameters:
@@ -182,13 +182,17 @@ CleanEdges::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class CrossBlur : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    CrossBlur ( ) : Filter() { };
-    ~CrossBlur ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    CrossBlur()
+        : Filter() {};
+    ~CrossBlur() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -216,13 +220,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<CrossBlur>());
         // clang-format on
     };
-
 };
 
-gchar const *
-CrossBlur::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* CrossBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream bright;
     std::ostringstream fade;
@@ -235,7 +236,7 @@ CrossBlur::get_filter_text (Inkscape::Extension::Extension * ext)
     hblur << ext->get_param_float("hblur");
     vblur << ext->get_param_float("vblur");
     blend << ext->get_param_optiongroup("blend");
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Cross Blur\">\n"
@@ -252,7 +253,7 @@ CrossBlur::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Feather filter.
-    
+
     Blurred mask on the edge without altering the contents
 
     Filter's parameters:
@@ -261,13 +262,17 @@ CrossBlur::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class Feather : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Feather ( ) : Filter() { };
-    ~Feather ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Feather()
+        : Filter() {};
+    ~Feather() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -286,13 +291,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Feather>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Feather::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Feather::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
 
@@ -313,7 +315,7 @@ Feather::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Out of Focus filter.
-    
+
     Blur eroded by white or transparency
 
     Filter's parameters:
@@ -330,13 +332,17 @@ Feather::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class ImageBlur : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    ImageBlur ( ) : Filter() { };
-    ~ImageBlur ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    ImageBlur()
+        : Filter() {};
+    ~ImageBlur() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -374,13 +380,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<ImageBlur>());
         // clang-format on
     };
-
 };
 
-gchar const *
-ImageBlur::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* ImageBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream hblur;
     std::ostringstream vblur;
@@ -400,9 +403,9 @@ ImageBlur::get_filter_text (Inkscape::Extension::Extension * ext)
     blend << ext->get_param_optiongroup("blend");
 
     if (ext->get_param_bool("background")) {
-        background << "BackgroundImage" ;
+        background << "BackgroundImage";
     } else {
-        background << "flood" ;
+        background << "flood";
     }
 
     // clang-format off

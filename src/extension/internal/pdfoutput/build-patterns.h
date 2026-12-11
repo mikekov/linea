@@ -17,10 +17,9 @@
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-class PatternContext : public DrawContext
-{
+class PatternContext : public DrawContext {
 public:
-    PatternContext(Document &doc, Geom::Rect const &bbox);
+    PatternContext(Document& doc, const Geom::Rect& bbox);
 };
 
 } // namespace Inkscape::Extension::Internal::PdfBuilder

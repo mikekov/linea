@@ -16,15 +16,14 @@
 
 namespace Inkscape::Colors::Space {
 
-class CssColor
-{
+class CssColor {
 public:
     typedef std::map<std::string, unsigned int> ColorMap;
     static const ColorMap color_map;
 };
 
 // These are all the colors defined in the CSS standard
-CssColor::ColorMap const CssColor::color_map = {
+const CssColor::ColorMap CssColor::color_map = {
     // clang-format off
     {"aliceblue", 0xF0F8FF},
     {"antiquewhite", 0xFAEBD7},
@@ -180,8 +179,7 @@ CssColor::ColorMap const CssColor::color_map = {
 /**
  * Parse a name into RGB values.
  */
-bool NamedColor::NameParser::parse(std::istringstream &ss, std::vector<double> &output) const
-{
+bool NamedColor::NameParser::parse(std::istringstream& ss, std::vector<double>& output) const {
     std::string name;
     ss >> name; // ignore whitespace then string
     std::transform(name.begin(), name.end(), name.begin(), ::tolower);
@@ -203,15 +201,12 @@ bool NamedColor::NameParser::parse(std::istringstream &ss, std::vector<double> &
  * @arg values - A vector of doubles for each channel in the RGB space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string NamedColor::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string NamedColor::toString(const std::vector<double>& values, bool opacity) const {
     // If opacity is set, pass down
-    if (values.size() == 4 && opacity)
-        return RGB::toString(values, true);
+    if (values.size() == 4 && opacity) return RGB::toString(values, true);
 
     auto name = getNameFor(toRGBA(values));
-    if (!name.empty())
-        return name;
+    if (!name.empty()) return name;
 
     return RGB::toString(values, opacity);
 }
@@ -219,12 +214,11 @@ std::string NamedColor::toString(std::vector<double> const &values, bool opacity
 /**
  * Look up the css color name, if not found returns empty string.
  */
-std::string NamedColor::getNameFor(unsigned int rgba)
-{
+std::string NamedColor::getNameFor(unsigned int rgba) {
     rgba >>= 8;
     // We removed the SVG Tiny support for named colors because it disrupted our ability
     // to support SVG named colors properly. If support is needed, add it to a new space.
-    for (auto &pair : CssColor::color_map) {
+    for (auto& pair : CssColor::color_map) {
         if (pair.second == rgba) {
             return pair.first;
         }

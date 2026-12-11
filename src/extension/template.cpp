@@ -11,13 +11,13 @@
 #include "template.h"
 
 #include <string>
-#include <glibmm/i18n.h>
 #include <glibmm/fileutils.h>
+#include <glibmm/i18n.h>
 #include <glibmm/miscutils.h>
 #include <glibmm/regex.h>
 
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "implementation/implementation.h"
 #include "io/file.h"
 #include "io/resource.h"
@@ -32,20 +32,19 @@ namespace Extension {
 /**
  * Parse the inx xml node for preset information.
  */
-TemplatePreset::TemplatePreset(Template *mod, const Inkscape::XML::Node *repr, TemplatePrefs const prefs, int priority)
+TemplatePreset::TemplatePreset(Template* mod, const Inkscape::XML::Node* repr, const TemplatePrefs prefs, int priority)
     : _mod(mod)
     , _prefs(prefs)
     , _name("Unnamed")
     , _label("")
     , _visibility(mod->get_visibility())
-    , _priority(priority)
-{
+    , _priority(priority) {
     // Default icon and priority aren't a prefs, though they may at first look like it.
     _icon = mod->get_icon();
     _category = mod->get_category();
 
     if (repr) {
-        for (const auto &iter : repr->attributeList()) {
+        for (const auto& iter : repr->attributeList()) {
             std::string name = g_quark_to_string(iter.key);
             std::string value = std::string(iter.value);
             if (name == "name")
@@ -77,19 +76,17 @@ TemplatePreset::TemplatePreset(Template *mod, const Inkscape::XML::Node *repr, T
  *  2. Searches the inx folder location (if any)
  *  3. Returns a default icon file path.
  */
-std::string TemplatePreset::get_icon_path() const
-{
+std::string TemplatePreset::get_icon_path() const {
     static auto default_icon = _get_icon_path("default");
     auto filename = _get_icon_path(_icon);
     return filename.empty() ? default_icon : filename;
 }
 
-std::string TemplatePreset::_get_icon_path(std::string const &name) const
-{
+std::string TemplatePreset::_get_icon_path(const std::string& name) const {
     auto filename = name + ".svg";
 
-    auto const filepath = Glib::build_filename("icons", filename);
-    auto const fullpath = get_filename(TEMPLATES, filepath.c_str(), false, true);
+    const auto filepath = Glib::build_filename("icons", filename);
+    const auto fullpath = get_filename(TEMPLATES, filepath.c_str(), false, true);
     if (!fullpath.empty()) return fullpath;
 
     auto base = _mod->get_base_directory();
@@ -111,8 +108,7 @@ std::string TemplatePreset::_get_icon_path(std::string const &name) const
  *
  * Can cause a GUI popup.
  */
-bool TemplatePreset::setup_prefs(const TemplatePrefs &others)
-{
+bool TemplatePreset::setup_prefs(const TemplatePrefs& others) {
     _add_prefs(_prefs);
     _add_prefs(others);
 
@@ -130,8 +126,7 @@ bool TemplatePreset::setup_prefs(const TemplatePrefs &others)
 /**
  * Called by setup_prefs to save the given prefs into this extension.
  */
-void TemplatePreset::_add_prefs(const TemplatePrefs &prefs)
-{
+void TemplatePreset::_add_prefs(const TemplatePrefs& prefs) {
     for (auto pref : prefs) {
         try {
             _mod->set_param_any(pref.first.c_str(), pref.second);
@@ -147,8 +142,7 @@ void TemplatePreset::_add_prefs(const TemplatePrefs &prefs)
  *
  * Sets the preferences and then calls back to it's parent extension.
  */
-std::unique_ptr<SPDocument> TemplatePreset::new_from_template(TemplatePrefs const &others)
-{
+std::unique_ptr<SPDocument> TemplatePreset::new_from_template(const TemplatePrefs& others) {
     if (setup_prefs(others)) {
         return _mod->new_from_template();
     }
@@ -158,8 +152,7 @@ std::unique_ptr<SPDocument> TemplatePreset::new_from_template(TemplatePrefs cons
 /**
  * Resize the given page to however the page format requires it to be.
  */
-void TemplatePreset::resize_to_template(SPDocument *doc, SPPage *page, const TemplatePrefs &others)
-{
+void TemplatePreset::resize_to_template(SPDocument* doc, SPPage* page, const TemplatePrefs& others) {
     if (_mod->can_resize() && setup_prefs(others)) {
         _mod->resize_to_template(doc, page);
     }
@@ -168,8 +161,7 @@ void TemplatePreset::resize_to_template(SPDocument *doc, SPPage *page, const Tem
 /**
  * Reverse match for templates, allowing page duplication and labeling
  */
-bool TemplatePreset::match_size(double width, double height, const TemplatePrefs &others)
-{
+bool TemplatePreset::match_size(double width, double height, const TemplatePrefs& others) {
     if (is_visible(TEMPLATE_SIZE_SEARCH) || is_visible(TEMPLATE_SIZE_LIST)) {
         _add_prefs(_prefs);
         _add_prefs(others);
@@ -183,13 +175,12 @@ bool TemplatePreset::match_size(double width, double height, const TemplatePrefs
     \param    in_repr The XML description in a Inkscape::XML::Node tree
     \param    implementation The implementation of the extension
 */
-Template::Template(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory)
-    : Extension(in_repr, std::move(implementation), base_directory)
-{
+Template::Template(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+    : Extension(in_repr, std::move(implementation), base_directory) {
     if (!repr) {
         return;
     }
-    auto const t_node = sp_repr_lookup_name(repr, INKSCAPE_EXTENSION_NS "template", 1);
+    const auto t_node = sp_repr_lookup_name(repr, INKSCAPE_EXTENSION_NS "template", 1);
     if (!t_node) {
         return;
     }
@@ -199,7 +190,7 @@ Template::Template(Inkscape::XML::Node *in_repr, ImplementationHolder implementa
 
     // Remember any global/default preferences from the root node.
     TemplatePrefs prefs;
-    for (const auto &iter : t_node->attributeList()) {
+    for (const auto& iter : t_node->attributeList()) {
         std::string name = g_quark_to_string(iter.key);
         std::string value = std::string(iter.value);
         if (name == "icon") {
@@ -220,27 +211,24 @@ Template::Template(Inkscape::XML::Node *in_repr, ImplementationHolder implementa
         _presets.emplace_back(preset);
         priority += 1;
         // If any preset is resizable, then the module is considered to support it.
-        if ( preset->is_visible(TEMPLATE_SIZE_SEARCH)
-          || preset->is_visible(TEMPLATE_SIZE_LIST)) {
+        if (preset->is_visible(TEMPLATE_SIZE_SEARCH) || preset->is_visible(TEMPLATE_SIZE_LIST)) {
             _can_resize = true;
         }
     }
     // Keep presets sorted internally for simple use cases.
     std::sort(std::begin(_presets), std::end(_presets),
-        [](std::shared_ptr<TemplatePreset> const &a,
-           std::shared_ptr<TemplatePreset> const &b) {
-        return a->get_sort_priority() < b->get_sort_priority();
-    });
+              [](const std::shared_ptr<TemplatePreset>& a, const std::shared_ptr<TemplatePreset>& b) {
+                  return a->get_sort_priority() < b->get_sort_priority();
+              });
 }
 
 /**
  * Parse the expected value for the visibility value, turn into enum.
  */
-int Template::parse_visibility(const std::string &value)
-{
+int Template::parse_visibility(const std::string& value) {
     int ret = 0;
-    auto values = Glib::Regex::split_simple("," , value.c_str());
-    for (auto const &val : values) {
+    auto values = Glib::Regex::split_simple(",", value.c_str());
+    for (const auto& val : values) {
         ret |= (val == "icon") * TEMPLATE_NEW_ICON;
         ret |= (val == "list") * TEMPLATE_SIZE_LIST;
         ret |= (val == "search") * TEMPLATE_SIZE_SEARCH;
@@ -257,8 +245,7 @@ int Template::parse_visibility(const std::string &value)
     a filename extension and a MIME type.  Then it calls the parent
     class' check function which also checks out the implementation.
 */
-bool Template::check()
-{
+bool Template::check() {
     if (_category.empty()) {
         return false;
     }
@@ -271,8 +258,7 @@ bool Template::check()
 
     This function acts as the first step in creating a new document.
 */
-std::unique_ptr<SPDocument> Template::new_from_template()
-{
+std::unique_ptr<SPDocument> Template::new_from_template() {
     if (!loaded()) {
         set_state(Extension::STATE_LOADED);
     }
@@ -292,8 +278,7 @@ std::unique_ptr<SPDocument> Template::new_from_template()
  * @param doc - The active document to change
  * @param page - The select page to resize, or nullptr if not multipage.
  */
-void Template::resize_to_template(SPDocument *doc, SPPage *page)
-{
+void Template::resize_to_template(SPDocument* doc, SPPage* page) {
     if (!loaded()) {
         set_state(Extension::STATE_LOADED);
     }
@@ -306,8 +291,7 @@ void Template::resize_to_template(SPDocument *doc, SPPage *page)
 /**
  * Return a list of all template presets.
  */
-TemplatePresets Template::get_presets(TemplateShow visibility) const
-{
+TemplatePresets Template::get_presets(TemplateShow visibility) const {
     auto all_presets = _presets;
     imp->get_template_presets(this, all_presets);
 
@@ -323,8 +307,7 @@ TemplatePresets Template::get_presets(TemplateShow visibility) const
 /**
  * Return the template preset based on the key from this template class.
  */
-std::shared_ptr<TemplatePreset> Template::get_preset(const std::string &key)
-{
+std::shared_ptr<TemplatePreset> Template::get_preset(const std::string& key) {
     for (auto preset : get_presets()) {
         if (preset->get_key() == key) {
             return preset;
@@ -336,8 +319,7 @@ std::shared_ptr<TemplatePreset> Template::get_preset(const std::string &key)
 /**
  * Matches the given page against the given page.
  */
-std::shared_ptr<TemplatePreset> Template::get_preset(double width, double height)
-{
+std::shared_ptr<TemplatePreset> Template::get_preset(double width, double height) {
     for (auto preset : get_presets()) {
         if (preset->match_size(width, height)) {
             return preset;
@@ -349,49 +331,45 @@ std::shared_ptr<TemplatePreset> Template::get_preset(double width, double height
 /**
  * Return the template preset based on the key from any template class (static method).
  */
-std::shared_ptr<TemplatePreset> Template::get_any_preset(const std::string &key)
-{
+std::shared_ptr<TemplatePreset> Template::get_any_preset(const std::string& key) {
     Inkscape::Extension::DB::TemplateList extensions;
     Inkscape::Extension::db.get_template_list(extensions);
     for (auto tmod : extensions) {
         if (auto preset = tmod->get_preset(key)) {
             return preset;
         }
-    }   
+    }
     return nullptr;
 }
 
 /**
  * Return the template preset based on the key from any template class (static method).
  */
-std::shared_ptr<TemplatePreset> Template::get_any_preset(double width, double height)
-{
+std::shared_ptr<TemplatePreset> Template::get_any_preset(double width, double height) {
     Inkscape::Extension::DB::TemplateList extensions;
     Inkscape::Extension::db.get_template_list(extensions);
     for (auto tmod : extensions) {
-        if (!tmod->can_resize())
-            continue;
+        if (!tmod->can_resize()) continue;
         if (auto preset = tmod->get_preset(width, height)) {
             return preset;
         }
-    }   
+    }
     return nullptr;
 }
 
 /**
  * Get the template filename, or return the default template
  */
-Glib::RefPtr<Gio::File> Template::get_template_filename() const
-{
+Glib::RefPtr<Gio::File> Template::get_template_filename() const {
     Glib::RefPtr<Gio::File> file;
 
     if (!_source.empty()) {
-        auto const filename = get_filename(TEMPLATES, _source.c_str(), true);
+        const auto filename = get_filename(TEMPLATES, _source.c_str(), true);
         file = Gio::File::create_for_path(filename);
     }
     if (!file) {
         // Failure to open, so open up a new document instead.
-        auto const filename = get_filename(TEMPLATES, "default.svg", true);
+        const auto filename = get_filename(TEMPLATES, "default.svg", true);
         file = Gio::File::create_for_path(filename);
 
         if (!file) {
@@ -404,8 +382,7 @@ Glib::RefPtr<Gio::File> Template::get_template_filename() const
 /**
  * Get the raw document svg for this template (pre-processing).
  */
-std::unique_ptr<SPDocument> Template::get_template_document() const
-{
+std::unique_ptr<SPDocument> Template::get_template_document() const {
     if (auto file = get_template_filename()) {
         return ink_file_new(file->get_path());
     }

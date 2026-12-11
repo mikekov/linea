@@ -16,22 +16,21 @@
 
 #include "attribute-rel-util.h"
 #include "desktop.h"
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "message-stack.h"
-#include "preferences.h"
-
 #include "object/object-set.h"
 #include "path/path-outline.h"
 #include "path/path-simplify.h"
+#include "preferences.h"
 #include "ui/icon-names.h"
 
 using Inkscape::ObjectSet;
 
-bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo)
-{
+bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo) {
     if (desktop() && isEmpty()) {
-        desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>stroked path(s)</b> to convert stroke to path."));
+        desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                                         _("Select <b>stroked path(s)</b> to convert stroke to path."));
         return false;
     }
 
@@ -49,7 +48,7 @@ bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo)
     for (auto item : items_vector()) {
         // Do not remove the object from the selection here
         // as we want to keep it selected if the whole operation fails
-        Inkscape::XML::Node *new_node = item_to_paths(item, legacy);
+        Inkscape::XML::Node* new_node = item_to_paths(item, legacy);
         if (new_node) {
             SPObject* new_item = document()->getObjectByRepr(new_node);
 
@@ -74,17 +73,15 @@ bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo)
     return did;
 }
 
-bool
-ObjectSet::simplifyPaths(bool skip_undo)
-{
+bool ObjectSet::simplifyPaths(bool skip_undo) {
     if (desktop() && isEmpty()) {
         desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to simplify."));
         return false;
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double threshold = prefs->getDouble("/options/simplifythreshold/value", 0.003);
-    bool justCoalesce = prefs->getBool(  "/options/simplifyjustcoalesce/value", false);
+    bool justCoalesce = prefs->getBool("/options/simplifyjustcoalesce/value", false);
 
     // Keep track of accelerated simplify
     static gint64 previous_time = 0;
@@ -95,9 +92,8 @@ ObjectSet::simplifyPaths(bool skip_undo)
 
     // Was the previous call to this function recent? (<0.5 sec)
     if (previous_time > 0 && current_time - previous_time < 500000) {
-
         // add to the threshold 1/2 of its original value
-        multiply  += 0.5;
+        multiply += 0.5;
         threshold *= multiply;
 
     } else {
@@ -132,9 +128,11 @@ ObjectSet::simplifyPaths(bool skip_undo)
     if (desktop()) {
         desktop()->clearWaitingCursor();
         if (pathsSimplified > 0) {
-            desktop()->messageStack()->flashF(Inkscape::NORMAL_MESSAGE, _("<b>%d</b> paths simplified."), pathsSimplified);
+            desktop()->messageStack()->flashF(Inkscape::NORMAL_MESSAGE, _("<b>%d</b> paths simplified."),
+                                              pathsSimplified);
         } else {
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No paths</b> to simplify in the selection."));
+            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+                                             _("<b>No paths</b> to simplify in the selection."));
         }
     }
 

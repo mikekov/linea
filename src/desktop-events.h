@@ -23,15 +23,15 @@ struct CanvasEvent;
 namespace UI::Widget {
 class Canvas;
 }
-}
+} // namespace Inkscape
 
 /* Item handlers */
 
-bool sp_desktop_root_handler(Inkscape::CanvasEvent const &event, SPDesktop *desktop);
+bool sp_desktop_root_handler(const Inkscape::CanvasEvent& event, SPDesktop* desktop);
 
 /* Guides */
 
-bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemGuideLine *guide_item, SPGuide *guide);
+bool sp_dt_guide_event(const Inkscape::CanvasEvent& event, Inkscape::CanvasItemGuideLine* guide_item, SPGuide* guide);
 
 /// Begin dragging an existing guide from outside the normal press handler
 /// (e.g. from a ruler drag). Looks up the guide's canvas item for the given

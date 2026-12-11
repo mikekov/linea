@@ -16,44 +16,42 @@
 
 #include "trace.h"
 
+#include <QImage>
+#include <QMessageBox>
+#include <QWidget>
 #include <algorithm>
 #include <cassert>
 #include <mutex>
 #include <optional>
-#include <2geom/transforms.h>
 #include <glibmm/i18n.h>
 #include <glibmm/ustring.h>
+#include <2geom/transforms.h>
 
-#include <QMessageBox>
-#include <QWidget>
-#include <QImage>
-
-#include "siox.h"
+#include "async/async.h"
+#include "async/background-progress.h"
+#include "async/progress-splitter.h"
 #include "desktop.h"
-#include "document.h"
+#include "display/cairo-utils.h"
+#include "display/drawing-context.h"
+#include "display/drawing.h"
 #include "document-undo.h"
+#include "document.h"
 #include "helper/geom.h"
 #include "inkscape.h"
 #include "linea-window.h"
 #include "message-stack.h"
-#include "selection.h"
-#include "svg/svg.h"
-#include "async/async.h"
-#include "async/progress-splitter.h"
-#include "async/background-progress.h"
-#include "display/cairo-utils.h"
-#include "display/drawing.h"
-#include "display/drawing-context.h"
-#include "object/sp-item.h"
 #include "object/sp-image.h"
+#include "object/sp-item.h"
 #include "object/weakptr.h"
+#include "selection.h"
+#include "siox.h"
+#include "svg/svg.h"
 #include "ui/icon-names.h"
 
 namespace Inkscape::Trace {
 namespace {
 
-void log(MessageType type, char const *message)
-{
+void log(MessageType type, const char* message) {
     if (auto desktop = SP_ACTIVE_DESKTOP) {
         desktop->messageStack()->flash(type, message);
     } else {
@@ -65,8 +63,7 @@ void log(MessageType type, char const *message)
     }
 }
 
-Selection *getActiveSelection()
-{
+Selection* getActiveSelection() {
     if (auto desktop = SP_ACTIVE_DESKTOP) {
         return desktop->getSelection();
     } else if (auto document = SP_ACTIVE_DOCUMENT) {
@@ -79,15 +76,14 @@ Selection *getActiveSelection()
 /**
  * Grab the image and siox items from the current selection, performing some validation.
  */
-std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool sioxEnabled, bool notifications = true)
-{
+std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool sioxEnabled, bool notifications = true) {
     auto sel = getActiveSelection();
 
     if (sioxEnabled) {
         auto selection = sel->items_vector();
         std::sort(selection.begin(), selection.end(), sp_item_repr_compare_position_bool);
 
-        SPImage *img = nullptr;
+        SPImage* img = nullptr;
         std::vector<SPItem*> items;
 
         for (auto item : selection) {
@@ -122,15 +118,14 @@ std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool s
             return {};
         }
 
-        return {{ img, {} }};
+        return {{img, {}}};
     }
 }
 
 /**
  * Given an SPImage, get the transform from pixbuf coordinates to the document.
  */
-Geom::Affine getImageTransform(SPImage const *img)
-{
+Geom::Affine getImageTransform(const SPImage* img) {
     double x = img->x.computed;
     double y = img->y.computed;
     double w = img->width.computed;
@@ -145,18 +140,15 @@ Geom::Affine getImageTransform(SPImage const *img)
     return Geom::Scale(wscale, hscale) * Geom::Translate(x, y) * img->transform;
 }
 
-Geom::IntPoint dimensions(Inkscape::Pixbuf const &pixbuf)
-{
-    return { pixbuf.width(), pixbuf.height() };
+Geom::IntPoint dimensions(const Inkscape::Pixbuf& pixbuf) {
+    return {pixbuf.width(), pixbuf.height()};
 }
 
-bool confirm_image_size(TracingEngine const *engine, Geom::IntPoint const &dimensions)
-{
+bool confirm_image_size(const TracingEngine* engine, const Geom::IntPoint& dimensions) {
     if (engine->check_image_size(dimensions)) {
-        QString message = QString::fromUtf8(
-            _("Image looks too big. Process may take a while and it is"
-              " wise to save your document before continuing."
-              "\n\nContinue the procedure (without saving)?"));
+        QString message = QString::fromUtf8(_("Image looks too big. Process may take a while and it is"
+                                              " wise to save your document before continuing."
+                                              "\n\nContinue the procedure (without saving)?"));
 
         QWidget* parent = nullptr;
         if (auto desktop = SP_ACTIVE_DESKTOP) {
@@ -181,11 +173,11 @@ bool confirm_image_size(TracingEngine const *engine, Geom::IntPoint const &dimen
 /**
  * Given a list of SPItems, apply a transform and rasterize them to a surface of the specified dimensions.
  */
-Cairo::RefPtr<Cairo::ImageSurface> rasterizeItems(std::vector<SPItem*> &items, Geom::Affine const &affine, Geom::IntPoint dimensions)
-{
+Cairo::RefPtr<Cairo::ImageSurface> rasterizeItems(std::vector<SPItem*>& items, const Geom::Affine& affine,
+                                                  Geom::IntPoint dimensions) {
     auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, dimensions.x(), dimensions.y());
     auto dc = Inkscape::DrawingContext(surface->cobj(), {});
-    auto const inv = affine.inverse();
+    const auto inv = affine.inverse();
 
     auto dkey = SPItem::display_key_new(1);
     Inkscape::Drawing drawing;
@@ -202,12 +194,10 @@ Cairo::RefPtr<Cairo::ImageSurface> rasterizeItems(std::vector<SPItem*> &items, G
     return surface;
 }
 
-class SioxImageCache
-{
+class SioxImageCache {
 public:
-    static auto &get()
-    {
-        static SioxImageCache const instance;
+    static auto& get() {
+        static const SioxImageCache instance;
         return instance;
     }
 
@@ -221,8 +211,7 @@ private:
     SioxImageCache() = default;
 };
 
-QImage SioxImageCache::process(const SioxImage& sioximage, Async::Progress<double>& progress) const
-{
+QImage SioxImageCache::process(const SioxImage& sioximage, Async::Progress<double>& progress) const {
     auto hash = sioximage.hash();
 
     auto g = std::lock_guard(mutables);
@@ -241,8 +230,8 @@ QImage SioxImageCache::process(const SioxImage& sioximage, Async::Progress<doubl
     return last_result;
 }
 
-QImage sioxProcessImage(const BitmapView& bmp, Cairo::RefPtr<Cairo::ImageSurface> siox_mask, Async::Progress<double>& progress)
-{
+QImage sioxProcessImage(const BitmapView& bmp, Cairo::RefPtr<Cairo::ImageSurface> siox_mask,
+                        Async::Progress<double>& progress) {
     // Copy the bitmap into the siox image.
     auto sioximage = SioxImage(bmp);
     int iwidth = sioximage.getWidth();
@@ -255,7 +244,8 @@ QImage sioxProcessImage(const BitmapView& bmp, Cairo::RefPtr<Cairo::ImageSurface
         for (int x = 0; x < iwidth; x++) {
             auto p = siox_mask->get_data() + y * siox_mask->get_stride() + 4 * x;
             float a = p[3] / 255.0f;
-            float cm = Siox::CERTAIN_BACKGROUND_CONFIDENCE + (Siox::UNKNOWN_REGION_CONFIDENCE - Siox::CERTAIN_BACKGROUND_CONFIDENCE) * a;
+            float cm = Siox::CERTAIN_BACKGROUND_CONFIDENCE +
+                       (Siox::UNKNOWN_REGION_CONFIDENCE - Siox::CERTAIN_BACKGROUND_CONFIDENCE) * a;
             sioximage.setConfidence(x, y, cm);
         }
     }
@@ -274,12 +264,10 @@ QImage sioxProcessImage(const BitmapView& bmp, Cairo::RefPtr<Cairo::ImageSurface
 
 namespace detail {
 
-struct TraceFutureCreate
-{
+struct TraceFutureCreate {
     TraceFutureCreate() = delete;
 
-    static auto create(decltype(TraceFuture::channel) &&channel, decltype(TraceFuture::image_watcher) &&image_watcher)
-    {
+    static auto create(decltype(TraceFuture::channel)&& channel, decltype(TraceFuture::image_watcher)&& image_watcher) {
         TraceFuture result;
         result.channel = std::move(channel);
         result.image_watcher = std::move(image_watcher);
@@ -290,10 +278,10 @@ struct TraceFutureCreate
 } // namespace detail
 
 // Todo: Consider rewriting using C++20 coroutines.
-class TraceTask
-{
+class TraceTask {
 public:
-    TraceTask(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(double)> onprogress, std::function<void()> onfinished)
+    TraceTask(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(double)> onprogress,
+              std::function<void()> onfinished)
         : engine(std::move(engine))
         , sioxEnabled(sioxEnabled)
         , type(Type::Trace)
@@ -304,11 +292,11 @@ public:
         : engine(std::move(engine))
         , sioxEnabled(sioxEnabled)
         , type(Type::Preview)
-        , onprogress([] (auto&&) {})
+        , onprogress([](auto&&) {})
         , onfinished_preview(std::move(onfinished)) {}
 
-    TraceTask(TraceTask const &) = delete;
-    TraceTask &operator=(TraceTask const &) = delete;
+    TraceTask(const TraceTask&) = delete;
+    TraceTask& operator = (const TraceTask&) = delete;
 
     TraceFuture launch(std::unique_ptr<TraceTask> self);
 
@@ -317,22 +305,19 @@ private:
     bool sioxEnabled;
 
     // Whether this is the full trace task, or just the preview task.
-    enum class Type
-    {
-        Trace,
-        Preview
-    };
+    enum class Type { Trace, Preview };
     Type type;
 
-    // Unsafe. Cannot call from worker thread since may perform actions in main thread. (This isn't Rust so we need a comment.)
+    // Unsafe. Cannot call from worker thread since may perform actions in main thread. (This isn't Rust so we need a
+    // comment.)
     std::function<void(double)> onprogress;
-    std::function<void()> onfinished_trace; // For trace task.
+    std::function<void()> onfinished_trace;         // For trace task.
     std::function<void(QImage)> onfinished_preview; // For preview task.
 
     // Unsafe. Cannot lock from worker thread since must be destroyed by main thread. (See above.)
     std::weak_ptr<SPWeakPtr<SPImage>> image_watcher_weak;
 
-    std::shared_ptr<Inkscape::Pixbuf const> image_pixbuf;
+    std::shared_ptr<const Inkscape::Pixbuf> image_pixbuf;
     Geom::Affine image_transform;
     Cairo::RefPtr<Cairo::ImageSurface> siox_mask;
     Async::Channel::Source channel;
@@ -343,22 +328,21 @@ private:
     void do_final_work(std::unique_ptr<TraceTask> self);
 };
 
-TraceFuture trace(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(double)> onprogress, std::function<void()> onfinished)
-{
-    auto task = std::make_unique<TraceTask>(std::move(engine), sioxEnabled, std::move(onprogress), std::move(onfinished));
+TraceFuture trace(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(double)> onprogress,
+                  std::function<void()> onfinished) {
+    auto task =
+        std::make_unique<TraceTask>(std::move(engine), sioxEnabled, std::move(onprogress), std::move(onfinished));
     auto saved = task.get();
     return saved->launch(std::move(task));
 }
 
-TraceFuture preview(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(QImage)> onfinished)
-{
+TraceFuture preview(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(QImage)> onfinished) {
     auto task = std::make_unique<TraceTask>(std::move(engine), sioxEnabled, std::move(onfinished));
     auto saved = task.get();
     return saved->launch(std::move(task));
 }
 
-TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self)
-{
+TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self) {
     // Grab data and validate setup.
 
     auto doc = SP_ACTIVE_DOCUMENT;
@@ -404,15 +388,12 @@ TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self)
     channel = std::move(src);
     image_watcher_weak = image_watcher;
 
-    Async::fire_and_forget([this, self = std::move(self)] () mutable {
-        do_async_work(std::move(self));
-    });
+    Async::fire_and_forget([this, self = std::move(self)]() mutable { do_async_work(std::move(self)); });
 
     return detail::TraceFutureCreate::create(std::move(dst), std::move(image_watcher));
 }
 
-void TraceTask::do_async_work(std::unique_ptr<TraceTask> self)
-{
+void TraceTask::do_async_work(std::unique_ptr<TraceTask> self) {
     if (!channel) {
         // Cancelled while suspended.
         return;
@@ -432,12 +413,8 @@ void TraceTask::do_async_work(std::unique_ptr<TraceTask> self)
         // Create a BitmapView directly from the immutable Inkscape::Pixbuf data.
         // SPImage always stores images in PF_CAIRO (ARGB32 premultiplied), so no
         // copy or format conversion is needed.
-        BitmapView bmp{
-            image_pixbuf->width(),
-            image_pixbuf->height(),
-            image_pixbuf->rowstride(),
-            image_pixbuf->pixels()
-        };
+        BitmapView bmp{image_pixbuf->width(), image_pixbuf->height(), image_pixbuf->rowstride(),
+                       image_pixbuf->pixels()};
 
         // If SIOX has been enabled, run SIOX processing.
         // The SIOX result is a QImage (ARGB32 premultiplied); create a BitmapView
@@ -447,12 +424,8 @@ void TraceTask::do_async_work(std::unique_ptr<TraceTask> self)
             siox_result = sioxProcessImage(bmp, siox_mask, *sub_siox);
             siox_mask.reset();
             sub_siox->report_or_throw(1.0);
-            bmp = BitmapView{
-                siox_result.width(),
-                siox_result.height(),
-                static_cast<int>(siox_result.bytesPerLine()),
-                siox_result.constBits()
-            };
+            bmp = BitmapView{siox_result.width(), siox_result.height(), static_cast<int>(siox_result.bytesPerLine()),
+                             siox_result.constBits()};
         }
 
         // If in preview mode, compute and return the preview and exit now.
@@ -468,28 +441,22 @@ void TraceTask::do_async_work(std::unique_ptr<TraceTask> self)
         progress.report_or_throw(1.0);
 
         // Return to the original thread for the remainder of the processing.
-        channel.run([this, self = std::move(self)] () mutable {
-            do_final_work(std::move(self));
-        });
+        channel.run([this, self = std::move(self)]() mutable { do_final_work(std::move(self)); });
 
-    } catch (Async::CancelledException const &) {
-
+    } catch (const Async::CancelledException&) {
         // no need to emit signals if manually aborted
 
     } catch (...) {
-
         g_warning("TraceTask::do_async_work: tracing aborted due to exception");
         if (type == Type::Trace) {
             channel.run(onfinished_trace);
         } else {
             channel.run(std::bind(onfinished_preview, QImage()));
         }
-
     }
 }
 
-void TraceTask::do_final_work(std::unique_ptr<TraceTask> self)
-{
+void TraceTask::do_final_work(std::unique_ptr<TraceTask> self) {
     assert(type == Type::Trace);
     assert(channel);
 
@@ -512,15 +479,15 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self)
 
     // Get pointers to the <image> and its parent.
     // XML Tree being used directly here while it shouldn't be
-    Inkscape::XML::Node *imgRepr = image->getRepr();
-    Inkscape::XML::Node *par     = imgRepr->parent();
+    Inkscape::XML::Node* imgRepr = image->getRepr();
+    Inkscape::XML::Node* par = imgRepr->parent();
 
     // Update the image transform - it may have changed from its initial value.
     image_transform = getImageTransform(image);
 
     // OK. Now let's start making new nodes.
-    Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node *groupRepr = nullptr;
+    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Inkscape::XML::Node* groupRepr = nullptr;
 
     // If more than one path, make a <g>roup of <path>s.
     int nrPaths = traceresult.size();
@@ -531,10 +498,10 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self)
 
     long totalNodeCount = 0;
 
-    for (auto const &result : traceresult) {
+    for (const auto& result : traceresult) {
         totalNodeCount += count_pathvector_nodes(result.path);
 
-        Inkscape::XML::Node *pathRepr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Node* pathRepr = xml_doc->createElement("svg:path");
         pathRepr->setAttributeOrRemoveIfEmpty("style", result.style);
         pathRepr->setAttributeOrRemoveIfEmpty("d", sp_svg_write_path(result.path * image_transform));
 
@@ -562,7 +529,7 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self)
     // Inform the document, so we can undo.
     DocumentUndo::done(doc, RC_("Undo", "Trace bitmap"), INKSCAPE_ICON("bitmap-trace"));
 
-    auto const msg = Glib::ustring::compose(_("Trace: Done. %1 node(s) created"), totalNodeCount);
+    const auto msg = Glib::ustring::compose(_("Trace: Done. %1 node(s) created"), totalNodeCount);
     log(Inkscape::NORMAL_MESSAGE, msg.c_str());
 
     onfinished_trace();

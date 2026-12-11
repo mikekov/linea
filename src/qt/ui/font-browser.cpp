@@ -19,11 +19,11 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
-#include <QToolButton>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QStyle>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidgetAction>
 #include <algorithm>
@@ -114,8 +114,7 @@ FontBrowser::FontBrowser(QWidget* parent)
     _categoryList = createCategoryList();
     _categoryPopup = new PopupMenu(this);
     _categoryPopup->setContent(_categoryList);
-    ui->categoryButton->
-    connect(ui->categoryButton, &QPushButton::clicked, this, [this] {
+    ui->categoryButton->connect(ui->categoryButton, &QPushButton::clicked, this, [this] {
         syncCategoryChecks();
         _categoryPopup->showBelowWidget(ui->categoryButton);
     });
@@ -124,9 +123,8 @@ FontBrowser::FontBrowser(QWidget* parent)
     auto options = new FontBrowserOptions;
     _optionsPopup = new PopupMenu(this);
     _optionsPopup->setContent(options);
-    connect(ui->optionsButton, &QToolButton::clicked, this, [this] {
-        _optionsPopup->showBelowWidget(ui->optionsButton);
-    });
+    connect(ui->optionsButton, &QToolButton::clicked, this,
+            [this] { _optionsPopup->showBelowWidget(ui->optionsButton); });
 
     // preview size is a percentage of the base point size
     constexpr int basePreviewPoints = 13;

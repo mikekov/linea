@@ -12,35 +12,33 @@
 
 #include "desktop.h"
 #include "document.h"
-#include "selection.h"
-
-#include "extension/extension.h"
 #include "extension/effect.h"
+#include "extension/extension.h"
 #include "extension/system.h"
 #include "object/sp-defs.h"
+#include "selection.h"
+#include "xml/attribute-record.h"
 #include "xml/repr.h"
 #include "xml/simple-node.h"
-#include "xml/attribute-record.h"
-
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Filter {
 
-Filter::Filter() :
-    Inkscape::Extension::Implementation::Implementation(),
-    _filter(nullptr) {
+Filter::Filter()
+    : Inkscape::Extension::Implementation::Implementation()
+    , _filter(nullptr) {
     return;
 }
 
-Filter::Filter(gchar const * filter) :
-    Inkscape::Extension::Implementation::Implementation(),
-    _filter(filter) {
+Filter::Filter(const gchar* filter)
+    : Inkscape::Extension::Implementation::Implementation()
+    , _filter(filter) {
     return;
 }
 
-Filter::~Filter () {
+Filter::~Filter() {
     if (_filter != nullptr) {
         _filter = nullptr;
     }
@@ -48,37 +46,31 @@ Filter::~Filter () {
     return;
 }
 
-bool Filter::load(Inkscape::Extension::Extension * /*module*/)
-{
+bool Filter::load(Inkscape::Extension::Extension* /*module*/) {
     return true;
 }
 
-Inkscape::Extension::Implementation::ImplementationDocumentCache *
-Filter::newDocCache(Inkscape::Extension::Extension * /*ext*/, SPDesktop * /*desktop*/)
-{
+Inkscape::Extension::Implementation::ImplementationDocumentCache*
+Filter::newDocCache(Inkscape::Extension::Extension* /*ext*/, SPDesktop* /*desktop*/) {
     return nullptr;
 }
 
-gchar const *Filter::get_filter_text(Inkscape::Extension::Extension * /*ext*/)
-{
+const gchar* Filter::get_filter_text(Inkscape::Extension::Extension* /*ext*/) {
     return _filter;
 }
 
-Inkscape::XML::Document *
-Filter::get_filter (Inkscape::Extension::Extension * ext) {
-    gchar const * filter = get_filter_text(ext);
+Inkscape::XML::Document* Filter::get_filter(Inkscape::Extension::Extension* ext) {
+    const gchar* filter = get_filter_text(ext);
     return sp_repr_read_mem(filter, strlen(filter), nullptr);
 }
 
-void merge_filters( Inkscape::XML::Node * to, Inkscape::XML::Node * from,
-		       Inkscape::XML::Document * doc,
-		       gchar const * srcGraphic = nullptr, gchar const * srcGraphicAlpha = nullptr)
-{
+void merge_filters(Inkscape::XML::Node* to, Inkscape::XML::Node* from, Inkscape::XML::Document* doc,
+                   const gchar* srcGraphic = nullptr, const gchar* srcGraphicAlpha = nullptr) {
     if (from == nullptr) return;
 
     // copy attributes
-    for ( const auto & iter : from->attributeList()) {
-        gchar const * attr = g_quark_to_string(iter.key);
+    for (const auto& iter : from->attributeList()) {
+        const gchar* attr = g_quark_to_string(iter.key);
 
         if (!strcmp(attr, "id")) continue; // nope, don't copy that one!
         to->setAttribute(attr, from->attribute(attr));
@@ -95,16 +87,16 @@ void merge_filters( Inkscape::XML::Node * to, Inkscape::XML::Node * from,
     }
 
     // for each child call recursively
-    for (Inkscape::XML::Node * from_child = from->firstChild();
-         from_child != nullptr ; from_child = from_child->next()) {
+    for (Inkscape::XML::Node* from_child = from->firstChild(); from_child != nullptr; from_child = from_child->next()) {
         Glib::ustring name = "svg:";
         name += from_child->name();
 
-        Inkscape::XML::Node * to_child = doc->createElement(name.c_str());
+        Inkscape::XML::Node* to_child = doc->createElement(name.c_str());
         to->appendChild(to_child);
         merge_filters(to_child, from_child, doc, srcGraphic, srcGraphicAlpha);
 
-        if (from_child == from->firstChild() && !strcmp("filter", from->name()) && srcGraphic != nullptr && to_child->attribute("in") == nullptr) {
+        if (from_child == from->firstChild() && !strcmp("filter", from->name()) && srcGraphic != nullptr &&
+            to_child->attribute("in") == nullptr) {
             to_child->setAttribute("in", srcGraphic);
         }
         Inkscape::GC::release(to_child);
@@ -116,14 +108,16 @@ void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc) {
 
     Inkscape::XML::Node* node = item->getRepr();
     auto document = item->document;
-    Inkscape::XML::Document * xmldoc = document->getReprDoc();
-    Inkscape::XML::Node * defsrepr = document->getDefs()->getRepr();
-    Inkscape::XML::Node * newfilterroot = xmldoc->createElement("svg:filter");
+    Inkscape::XML::Document* xmldoc = document->getReprDoc();
+    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
+    Inkscape::XML::Node* newfilterroot = xmldoc->createElement("svg:filter");
     merge_filters(newfilterroot, filterdoc->root(), xmldoc);
     defsrepr->appendChild(newfilterroot);
     document->resources_changed_signals[g_quark_from_string("filter")].emit();
 
-    Glib::ustring url = "url(#"; url += newfilterroot->attribute("id"); url += ")";
+    Glib::ustring url = "url(#";
+    url += newfilterroot->attribute("id");
+    url += ")";
     Inkscape::GC::release(newfilterroot);
 
     SPCSSAttr* css = sp_repr_css_attr(node, "style");
@@ -131,30 +125,29 @@ void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc) {
     sp_repr_css_set(node, css, "style");
 }
 
-#define FILTER_SRC_GRAPHIC       "fbSourceGraphic"
+#define FILTER_SRC_GRAPHIC "fbSourceGraphic"
 #define FILTER_SRC_GRAPHIC_ALPHA "fbSourceGraphicAlpha"
 
-void Filter::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*executionEnv*/, SPDesktop *desktop,
-                    Inkscape::Extension::Implementation::ImplementationDocumentCache * /*docCache*/)
-{
-    Inkscape::XML::Document *filterdoc = get_filter(module);
+void Filter::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
+                    Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+    Inkscape::XML::Document* filterdoc = get_filter(module);
     if (!filterdoc) {
         return; // could not parse the XML source of the filter; typically parser will stderr a warning
     }
 
-    Inkscape::Selection * selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
 
     // TODO need to properly refcount the items, at least
     auto items = selection->items_vector();
 
-    Inkscape::XML::Document * xmldoc = desktop->doc()->getReprDoc();
-    Inkscape::XML::Node * defsrepr = desktop->doc()->getDefs()->getRepr();
+    Inkscape::XML::Document* xmldoc = desktop->doc()->getReprDoc();
+    Inkscape::XML::Node* defsrepr = desktop->doc()->getDefs()->getRepr();
 
     for (auto spitem : items) {
-        Inkscape::XML::Node *node = spitem->getRepr();
+        Inkscape::XML::Node* node = spitem->getRepr();
 
-        SPCSSAttr * css = sp_repr_css_attr(node, "style");
-        gchar const * filter = sp_repr_css_property(css, "filter", nullptr);
+        SPCSSAttr* css = sp_repr_css_attr(node, "style");
+        const gchar* filter = sp_repr_css_property(css, "filter", nullptr);
 
         if (!filter) {
             create_and_apply_filter(spitem, filterdoc);
@@ -164,10 +157,10 @@ void Filter::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*execut
                 continue;
             }
 
-            gchar * lfilter = g_strndup(filter + 5, strlen(filter) - 6);
-            Inkscape::XML::Node * filternode = nullptr;
-            for (Inkscape::XML::Node * child = defsrepr->firstChild(); child != nullptr; child = child->next()) {
-                const char * child_id = child->attribute("id");
+            gchar* lfilter = g_strndup(filter + 5, strlen(filter) - 6);
+            Inkscape::XML::Node* filternode = nullptr;
+            for (Inkscape::XML::Node* child = defsrepr->firstChild(); child != nullptr; child = child->next()) {
+                const char* child_id = child->attribute("id");
                 if (child_id != nullptr && !strcmp(lfilter, child_id)) {
                     filternode = child;
                     break;
@@ -187,7 +180,7 @@ void Filter::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*execut
             } else {
                 // existing filter, we merge
                 filternode->lastChild()->setAttribute("result", FILTER_SRC_GRAPHIC);
-                Inkscape::XML::Node * alpha = xmldoc->createElement("svg:feColorMatrix");
+                Inkscape::XML::Node* alpha = xmldoc->createElement("svg:feColorMatrix");
                 alpha->setAttribute("result", FILTER_SRC_GRAPHIC_ALPHA);
                 alpha->setAttribute("in", FILTER_SRC_GRAPHIC); // not required, but we're being explicit
                 alpha->setAttribute("values", "0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0");
@@ -204,9 +197,8 @@ void Filter::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*execut
 
 #include "extension/internal/clear-n_.h"
 
-void
-Filter::filter_init (gchar const * id, gchar const * name, gchar const * submenu, gchar const * tip, gchar const * filter)
-{
+void Filter::filter_init(const gchar* id, const gchar* name, const gchar* submenu, const gchar* tip,
+                         const gchar* filter) {
     // clang-format off
     gchar * xml_str = g_strdup_printf(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

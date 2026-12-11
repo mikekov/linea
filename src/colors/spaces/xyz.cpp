@@ -26,29 +26,24 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the xyz space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string XYZ::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string XYZ::toString(const std::vector<double>& values, bool opacity) const {
     auto os = CssColorPrinter(3, "xyz");
     os << values;
-    if (opacity && values.size() == 4)
-        os << values[3];
+    if (opacity && values.size() == 4) os << values[3];
     return os;
 }
 
-std::string XYZ50::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string XYZ50::toString(const std::vector<double>& values, bool opacity) const {
     auto os = CssColorPrinter(3, "xyz-d50");
     os << values;
-    if (opacity && values.size() == 4)
-        os << values[3];
+    if (opacity && values.size() == 4) os << values[3];
     return os;
 }
 
 /**
  * Return the XYZ D50 color profile
  */
-std::shared_ptr<Inkscape::Colors::CMS::Profile> const XYZ50::getProfile() const
-{
+const std::shared_ptr<Inkscape::Colors::CMS::Profile> XYZ50::getProfile() const {
     static std::shared_ptr<Colors::CMS::Profile> xyz_profile = Colors::CMS::Profile::create_xyz50();
     return xyz_profile;
 }

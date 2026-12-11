@@ -30,8 +30,7 @@
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-static CapyPDF_Image_Interpolation get_interpolation(SPImageRendering rendering)
-{
+static CapyPDF_Image_Interpolation get_interpolation(SPImageRendering rendering) {
     switch (rendering) {
         case SP_CSS_IMAGE_RENDERING_OPTIMIZEQUALITY:
             return CAPY_INTERPOLATION_SMOOTH;
@@ -51,8 +50,7 @@ static CapyPDF_Image_Interpolation get_interpolation(SPImageRendering rendering)
 /**
  * Draw the raster data stored in URI into the PDF context.
  */
-void DrawContext::paint_raster(SPImage const *image)
-{
+void DrawContext::paint_raster(const SPImage* image) {
     auto image_box = image->bbox(Geom::identity(), SPItem::GEOMETRIC_BBOX);
     if (!image_box) {
         g_warning("Couldn't get the size of image, ignoring in PDF output.");
@@ -73,7 +71,7 @@ void DrawContext::paint_raster(SPImage const *image)
     std::unique_ptr<SPDocument> svg;
 
     gsize decoded_len = 0;
-    const char *decoded = nullptr;
+    const char* decoded = nullptr;
 
     if (base64_type == Base64Data::NONE) {
         // We don't use Inkscape::URI for base64 because if it's memory limits
@@ -86,13 +84,13 @@ void DrawContext::paint_raster(SPImage const *image)
                 // be loaded multiple times in the same document.
                 raster_id = _doc.get_image(uri.toNativeFilename(), props);
             }
-        } catch (Inkscape::BadURIException const &e) {
+        } catch (const Inkscape::BadURIException& e) {
             g_warning("Couldn't read image: %s", e.what());
-        } catch (std::exception const &e) {
+        } catch (const std::exception& e) {
             g_warning("Could not add image file to PDF: %s", e.what());
         }
     } else {
-        decoded = (char *)g_base64_decode(base64, &decoded_len);
+        decoded = (char*)g_base64_decode(base64, &decoded_len);
     }
 
     if (decoded && base64_type == Base64Data::RASTER) {
@@ -100,7 +98,7 @@ void DrawContext::paint_raster(SPImage const *image)
             // Note this memory image is not cached.
             auto image = _doc._gen.load_image_from_memory(decoded, decoded_len);
             raster_id = _doc._gen.add_image(image, props);
-        } catch (std::exception &e) {
+        } catch (std::exception& e) {
             g_warning("Could not add image file to PDF: %s", e.what());
         }
     }
@@ -154,7 +152,7 @@ void DrawContext::paint_raster(SPImage const *image)
         g_warning("No image loaded for image tag.");
     }
 
-    g_free(const_cast<char *>(decoded));
+    g_free(const_cast<char*>(decoded));
 }
 
 /**
@@ -165,16 +163,16 @@ void DrawContext::paint_raster(SPImage const *image)
  * @arg resolution - The DPI resolution to use.
  * @arg antialias - Optionally turn off antialiasing.
  */
-void DrawContext::paint_item_to_raster(SPItem const *item, Geom::Affine const &tr, double resolution, bool antialias)
-{
+void DrawContext::paint_item_to_raster(const SPItem* item, const Geom::Affine& tr, double resolution, bool antialias) {
     auto doc = item->document;
 
-    std::vector<SPItem const *> items = {item};
-    auto const bbox = item->visualBounds(item->i2doc_affine(), true, false, true);
-    auto const gbox = item->visualBounds(Geom::identity(), true, false, true);
+    std::vector<const SPItem*> items = {item};
+    const auto bbox = item->visualBounds(item->i2doc_affine(), true, false, true);
+    const auto gbox = item->visualBounds(Geom::identity(), true, false, true);
     auto aa = antialias ? Antialiasing::Good : Antialiasing::None;
 
-    auto pb = std::unique_ptr<Pixbuf>{sp_generate_internal_bitmap(doc, *bbox, resolution, items, false, nullptr, 1, aa)};
+    auto pb =
+        std::unique_ptr<Pixbuf>{sp_generate_internal_bitmap(doc, *bbox, resolution, items, false, nullptr, 1, aa)};
     if (!pb || pb->height() <= 0) {
         return;
     }
@@ -206,7 +204,7 @@ void DrawContext::paint_item_to_raster(SPItem const *item, Geom::Affine const &t
             // Cairo surfaces are alpha pre-multiplied, PDF is not.
             pixels.push_back(unpremul_alpha(data[p + 2], data[p + 3]));
             pixels.push_back(unpremul_alpha(data[p + 1], data[p + 3]));
-            pixels.push_back(unpremul_alpha(data[p],     data[p + 3]));
+            pixels.push_back(unpremul_alpha(data[p], data[p + 3]));
             alpha.push_back(data[p + 3]);
             p += 4;
         }

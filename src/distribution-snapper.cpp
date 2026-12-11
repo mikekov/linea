@@ -16,98 +16,75 @@
 
 #include "desktop.h"
 #include "document.h"
+#include "object/sp-item.h"
+#include "object/sp-root.h"
+#include "object/sp-use.h"
 #include "preferences.h"
 #include "selection.h"
 #include "snap.h"
 
-#include "object/sp-item.h"
-#include "object/sp-root.h"
-#include "object/sp-use.h"
-
 #define DISTRIBUTION_SNAPPING_EPSILON 0.5e-4f
 
-static bool compare_double(double x, double y, double epsilon = DISTRIBUTION_SNAPPING_EPSILON)
-{
-    if (abs(x - y) < epsilon)
-        return true;
+static bool compare_double(double x, double y, double epsilon = DISTRIBUTION_SNAPPING_EPSILON) {
+    if (abs(x - y) < epsilon) return true;
     return false;
 }
 
-static int sortBoxesRight(Geom::Rect const &a, Geom::Rect const &b)
-{
-    if (a.midpoint().x() < b.midpoint().x())
-        return 1;
+static int sortBoxesRight(const Geom::Rect& a, const Geom::Rect& b) {
+    if (a.midpoint().x() < b.midpoint().x()) return 1;
     return 0;
 }
 
-static int sortBoxesLeft(Geom::Rect const &a, Geom::Rect const &b)
-{
-    if (a.midpoint().x() > b.midpoint().x())
-        return 1;
+static int sortBoxesLeft(const Geom::Rect& a, const Geom::Rect& b) {
+    if (a.midpoint().x() > b.midpoint().x()) return 1;
     return 0;
 }
 
-static int sortBoxesUp(Geom::Rect const &a, Geom::Rect const &b)
-{
-    if (a.midpoint().y() > b.midpoint().y())
-        return 1;
+static int sortBoxesUp(const Geom::Rect& a, const Geom::Rect& b) {
+    if (a.midpoint().y() > b.midpoint().y()) return 1;
     return 0;
 }
 
-static int sortBoxesDown(Geom::Rect const &a, Geom::Rect const &b)
-{
-    if (a.midpoint().y() < b.midpoint().y())
-        return 1;
+static int sortBoxesDown(const Geom::Rect& a, const Geom::Rect& b) {
+    if (a.midpoint().y() < b.midpoint().y()) return 1;
     return 0;
 }
 
-Inkscape::DistributionSnapper::DistributionSnapper(SnapManager *sm, Geom::Coord const d)
-    : Snapper(sm, d)
-{
+Inkscape::DistributionSnapper::DistributionSnapper(SnapManager* sm, const Geom::Coord d)
+    : Snapper(sm, d) {
     _bboxes_right = std::make_unique<std::vector<Geom::Rect>>();
     _bboxes_left = std::make_unique<std::vector<Geom::Rect>>();
     _bboxes_up = std::make_unique<std::vector<Geom::Rect>>();
     _bboxes_down = std::make_unique<std::vector<Geom::Rect>>();
 }
 
-Inkscape::DistributionSnapper::~DistributionSnapper()
-{
+Inkscape::DistributionSnapper::~DistributionSnapper() {
     _bboxes_right->clear();
     _bboxes_left->clear();
     _bboxes_up->clear();
     _bboxes_down->clear();
 }
 
-Geom::Coord Inkscape::DistributionSnapper::distRight(Geom::Rect const &a, Geom::Rect const &b)
-{
+Geom::Coord Inkscape::DistributionSnapper::distRight(const Geom::Rect& a, const Geom::Rect& b) {
     return -a.max().x() + b.min().x();
 }
 
-Geom::Coord Inkscape::DistributionSnapper::distLeft(Geom::Rect const &a, Geom::Rect const &b)
-{
+Geom::Coord Inkscape::DistributionSnapper::distLeft(const Geom::Rect& a, const Geom::Rect& b) {
     return a.min().x() - b.max().x();
 }
 
-Geom::Coord Inkscape::DistributionSnapper::distUp(Geom::Rect const &a, Geom::Rect const &b)
-{
+Geom::Coord Inkscape::DistributionSnapper::distUp(const Geom::Rect& a, const Geom::Rect& b) {
     return a.min().y() - b.max().y();
 }
 
-Geom::Coord Inkscape::DistributionSnapper::distDown(Geom::Rect const &a, Geom::Rect const &b)
-{
+Geom::Coord Inkscape::DistributionSnapper::distDown(const Geom::Rect& a, const Geom::Rect& b) {
     return -a.max().y() + b.min().y();
 }
 
 bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
-                                    Geom::Rect const &source_bbox,
-                                    std::vector<Geom::Rect>::iterator it,
-                                    std::vector<Geom::Rect>::iterator end,
-                                    std::vector<Geom::Rect> &vec,
-                                    Geom::Coord &dist,
-                                    Geom::Coord tol,
-                                    std::function<Geom::Coord(Geom::Rect const &, Geom::Rect const &)> const &distance_func,
-                                    int level) const
-{
+    const Geom::Rect& source_bbox, std::vector<Geom::Rect>::iterator it, std::vector<Geom::Rect>::iterator end,
+    std::vector<Geom::Rect>& vec, Geom::Coord& dist, Geom::Coord tol,
+    const std::function<Geom::Coord(const Geom::Rect&, const Geom::Rect&)>& distance_func, int level) const {
     std::vector<Geom::Rect>::iterator next_bbox = it;
     std::vector<Geom::Rect>::iterator _next_bbox = it;
 
@@ -149,11 +126,9 @@ bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
     }
 
     // if not the zeroth level
-    if (level != 1)
-        vec.push_back(source_bbox); 
+    if (level != 1) vec.push_back(source_bbox);
 
-    if (it == end || level > 10)
-        return true;
+    if (it == end || level > 10) return true;
 
     int og_level = level;
     std::vector<Geom::Rect> best_result;
@@ -165,7 +140,7 @@ bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
 
         std::vector<Geom::Rect> temp_result;
 
-        if (level == 1 && compare_double(dist, next_dist, tol)){
+        if (level == 1 && compare_double(dist, next_dist, tol)) {
             // if this is the first level, check if the snap is within tolerance
             // we cancel here if the possible snap in not whithing tolerance, saves us some time!
             this_dist = next_dist;
@@ -178,7 +153,6 @@ bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
             }
 
         } else if (compare_double(dist, next_dist, level * DISTRIBUTION_SNAPPING_EPSILON)) {
-
             if (_findSidewaysSnaps(*next_bbox, ++it, end, temp_result, dist, tol, distance_func, ++level)) {
                 if (temp_result.size() > 0) {
                     best_result = temp_result;
@@ -187,8 +161,7 @@ bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
             }
         }
 
-        if (best_result.size() > 10)
-            break;
+        if (best_result.size() > 10) break;
 
         ++next_bbox;
     }
@@ -197,10 +170,8 @@ bool Inkscape::DistributionSnapper::_findSidewaysSnaps(
     return true;
 }
 
-void Inkscape::DistributionSnapper::_collectBBoxes(Geom::OptRect const &bbox_to_snap, bool const &first_point) const
-{
-    if (!first_point)
-        return;
+void Inkscape::DistributionSnapper::_collectBBoxes(const Geom::OptRect& bbox_to_snap, const bool& first_point) const {
+    if (!first_point) return;
 
     _bboxes_right->clear();
     _bboxes_left->clear();
@@ -209,13 +180,13 @@ void Inkscape::DistributionSnapper::_collectBBoxes(Geom::OptRect const &bbox_to_
 
     SPItem::BBoxType bbox_type = SPItem::GEOMETRIC_BBOX;
 
-    Preferences *prefs = Preferences::get();
+    Preferences* prefs = Preferences::get();
     bool prefs_bbox = prefs->getBool("/tools/bounding_box");
     bbox_type = !prefs_bbox ? SPItem::VISUAL_BBOX : SPItem::GEOMETRIC_BBOX;
 
     // collect bounding boxes of other objects
-    for (const auto &candidate : *(_snapmanager->_align_snapper_candidates)) {
-        SPItem *root_item = candidate.item;
+    for (const auto& candidate : *(_snapmanager->_align_snapper_candidates)) {
+        SPItem* root_item = candidate.item;
 
         // get the root item in case we have a duplicate at hand
         auto use = cast<SPUse>(candidate.item);
@@ -264,7 +235,7 @@ void Inkscape::DistributionSnapper::_collectBBoxes(Geom::OptRect const &bbox_to_
     _addBBoxForIntersectingBoxes(_bboxes_down.get(), Direction::DOWN);
 }
 
-void Inkscape::DistributionSnapper::_addBBoxForIntersectingBoxes(std::vector<Geom::Rect> *vec, Direction dir) const {
+void Inkscape::DistributionSnapper::_addBBoxForIntersectingBoxes(std::vector<Geom::Rect>* vec, Direction dir) const {
     if (vec->size() < 1) {
         return;
     }
@@ -288,7 +259,7 @@ void Inkscape::DistributionSnapper::_addBBoxForIntersectingBoxes(std::vector<Geo
             insertPositions.emplace_back(insertPos, comb);
         }
     }
-    
+
     if (insertPositions.size() != 0) {
         // TODO: Does this improve performance?
         vec->reserve(vec->size() + insertPositions.size());
@@ -301,13 +272,11 @@ void Inkscape::DistributionSnapper::_addBBoxForIntersectingBoxes(std::vector<Geo
     }
 }
 
-void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &isr,
-                                                           SnapCandidatePoint const &p,
-                                                           Geom::OptRect const &bbox_to_snap,
-                                                           std::vector<SnapCandidatePoint> *unselected_nodes,
-                                                           SnapConstraint const &c,
-                                                           Geom::Point const &p_proj_on_constraint) const
-{
+void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults& isr, const SnapCandidatePoint& p,
+                                                           const Geom::OptRect& bbox_to_snap,
+                                                           std::vector<SnapCandidatePoint>* unselected_nodes,
+                                                           const SnapConstraint& c,
+                                                           const Geom::Point& p_proj_on_constraint) const {
     bool consider_x = true;
     bool consider_y = true;
     if (!c.isUndefined() && c.isLinear()) {
@@ -321,8 +290,7 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
 
     Geom::Coord offset;
 
-    if (p.getSourceType() != SNAPSOURCE_BBOX_MIDPOINT)
-        return;
+    if (p.getSourceType() != SNAPSOURCE_BBOX_MIDPOINT) return;
 
     bool always = getSnapperAlwaysSnap(p.getSourceType());
     Geom::Coord equal_dist;
@@ -337,7 +305,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
     std::vector<Geom::Rect> vecRight;
     std::vector<Geom::Rect> vecLeft;
     if (consider_x && _bboxes_right->size() > 0) {
-        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_right->begin(), _bboxes_right->end(), vecRight, equal_dist, getSnapperTolerance(), &DistributionSnapper::distRight)) {
+        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_right->begin(), _bboxes_right->end(), vecRight, equal_dist,
+                               getSnapperTolerance(), &DistributionSnapper::distRight)) {
             auto first_dist = distRight(*bbox_to_snap, vecRight.front());
             Geom::Coord offset = first_dist - equal_dist;
             Geom::Point target = bbox_to_snap->midpoint() + Geom::Point(offset, 0);
@@ -352,7 +321,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
                 first_dist = distLeft(bbox, _bboxes_left->front());
                 Geom::Coord left_dist;
                 vecLeft.clear();
-                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_left->begin(), _bboxes_left->end(), vecLeft, left_dist, getSnapperTolerance(), &DistributionSnapper::distLeft)) {
+                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_left->begin(), _bboxes_left->end(), vecLeft, left_dist,
+                                       getSnapperTolerance(), &DistributionSnapper::distLeft)) {
                     if (compare_double(left_dist, equal_dist)) {
                         std::reverse(vecLeft.begin(), vecLeft.end());
                         vecRight.insert(vecRight.begin(), vecLeft.begin(), vecLeft.end());
@@ -364,7 +334,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             }
 
             dist_x = abs(offset);
-            sx = SnappedPoint(target, vecRight, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_RIGHT, dist_x, getSnapperTolerance(), always, false, true);
+            sx = SnappedPoint(target, vecRight, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_RIGHT, dist_x, getSnapperTolerance(), always, false, true);
             snap_x = true;
         }
     }
@@ -374,7 +345,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
     // add those bboxes too
     if (consider_x && !snap_x && _bboxes_left->size() > 0) {
         vecLeft.clear();
-        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_left->begin(), _bboxes_left->end(), vecLeft, equal_dist, getSnapperTolerance(), &DistributionSnapper::distLeft)) {
+        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_left->begin(), _bboxes_left->end(), vecLeft, equal_dist,
+                               getSnapperTolerance(), &DistributionSnapper::distLeft)) {
             auto first_dist = distLeft(*bbox_to_snap, vecLeft.front());
             Geom::Coord offset = first_dist - equal_dist;
             Geom::Point target = bbox_to_snap->midpoint() - Geom::Point(offset, 0);
@@ -391,7 +363,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
                 first_dist = distRight(bbox, _bboxes_right->front());
                 Geom::Coord right_dist;
                 vecRight.clear();
-                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_right->begin(), _bboxes_right->end(), vecRight, right_dist, getSnapperTolerance(), &DistributionSnapper::distRight)) {
+                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_right->begin(), _bboxes_right->end(), vecRight,
+                                       right_dist, getSnapperTolerance(), &DistributionSnapper::distRight)) {
                     if (compare_double(right_dist, equal_dist)) {
                         vecLeft.insert(vecLeft.end(), vecRight.begin(), vecRight.end());
                     }
@@ -402,7 +375,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             }
 
             dist_x = abs(offset);
-            sx = SnappedPoint(target, vecLeft, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_LEFT, dist_x, getSnapperTolerance(), always, false, true);
+            sx = SnappedPoint(target, vecLeft, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_LEFT, dist_x, getSnapperTolerance(), always, false, true);
             snap_x = true;
         }
     }
@@ -421,7 +395,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             _correctSelectionBBox(target, p.getPoint(), *bbox_to_snap);
 
             equal_dist = bbox.min().x() - vecLeft.front().max().x();
-            sx = SnappedPoint(target, bboxes, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_X, offset, getSnapperTolerance(), always, false, true);
+            sx = SnappedPoint(target, bboxes, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_X, offset, getSnapperTolerance(), always, false, true);
             snap_x = true;
         }
     }
@@ -432,7 +407,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
     std::vector<Geom::Rect> vecUp;
     std::vector<Geom::Rect> vecDown;
     if (consider_y && _bboxes_up->size() > 0) {
-        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_up->begin(), _bboxes_up->end(), vecUp, equal_dist, getSnapperTolerance(), &DistributionSnapper::distUp)) {
+        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_up->begin(), _bboxes_up->end(), vecUp, equal_dist,
+                               getSnapperTolerance(), &DistributionSnapper::distUp)) {
             auto first_dist = distUp(*bbox_to_snap, vecUp.front());
             Geom::Coord offset = first_dist - equal_dist;
             Geom::Point target = bbox_to_snap->midpoint() - Geom::Point(0, offset);
@@ -450,7 +426,7 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
                 Geom::Coord down_dist;
                 vecDown.clear();
                 if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_down->begin(), _bboxes_down->end(), vecDown, down_dist,
-                                      getSnapperTolerance(), &DistributionSnapper::distDown)) {
+                                       getSnapperTolerance(), &DistributionSnapper::distDown)) {
                     if (abs(down_dist - equal_dist) < 1e-4) {
                         vecUp.insert(vecUp.end(), vecDown.begin(), vecDown.end());
                     }
@@ -461,7 +437,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             }
 
             dist_y = abs(offset);
-            sy = SnappedPoint(target, vecUp, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_UP, dist_y, getSnapperTolerance(), always, false, true);
+            sy = SnappedPoint(target, vecUp, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_UP, dist_y, getSnapperTolerance(), always, false, true);
             snap_y = true;
         }
     }
@@ -471,7 +448,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
     // add those bboxes too
     if (consider_y && !snap_y && _bboxes_down->size() > 0) {
         vecDown.clear();
-        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_down->begin(), _bboxes_down->end(), vecDown, equal_dist, getSnapperTolerance(), &DistributionSnapper::distDown)) {
+        if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_down->begin(), _bboxes_down->end(), vecDown, equal_dist,
+                               getSnapperTolerance(), &DistributionSnapper::distDown)) {
             auto first_dist = distDown(*bbox_to_snap, vecDown.front());
             Geom::Coord offset = first_dist - equal_dist;
             Geom::Point target = bbox_to_snap->midpoint() + Geom::Point(0, offset);
@@ -488,7 +466,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
                 Geom::Coord up_dist;
                 vecUp.clear();
 
-                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_up->begin(), _bboxes_up->end(), vecUp, up_dist, getSnapperTolerance(), &DistributionSnapper::distUp)) {
+                if (_findSidewaysSnaps(*bbox_to_snap, _bboxes_up->begin(), _bboxes_up->end(), vecUp, up_dist,
+                                       getSnapperTolerance(), &DistributionSnapper::distUp)) {
                     if (compare_double(up_dist, equal_dist)) {
                         std::reverse(vecUp.begin(), vecUp.end());
                         vecDown.insert(vecDown.begin(), vecUp.begin(), vecUp.end());
@@ -499,7 +478,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             }
 
             dist_y = abs(offset);
-            sy = SnappedPoint(target, vecDown, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_DOWN, dist_y, getSnapperTolerance(), always, false, true);
+            sy = SnappedPoint(target, vecDown, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_DOWN, dist_y, getSnapperTolerance(), always, false, true);
             snap_y = true;
         }
     }
@@ -518,7 +498,8 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
             _correctSelectionBBox(target, p.getPoint(), *bbox_to_snap);
 
             equal_dist = bbox.min().y() - vecUp.front().max().y();
-            sy = SnappedPoint(target, bboxes, bbox, equal_dist, p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_Y, offset, getSnapperTolerance(), always, false, true);
+            sy = SnappedPoint(target, bboxes, bbox, equal_dist, p.getSourceType(), p.getSourceNum(),
+                              SNAPTARGET_DISTRIBUTION_Y, offset, getSnapperTolerance(), always, false, true);
             snap_y = true;
         }
     }
@@ -532,7 +513,9 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
 
         // Do not need to correct here, already did that earlier for each direction separately
         //_correctSelectionBBox(target, p.getPoint(), *bbox_to_snap);
-        auto si = SnappedPoint(target, bboxes_x, bboxes_y, bbox, sx.getDistributionDistance(), sy.getDistributionDistance(), p.getSourceType(), p.getSourceNum(), SNAPTARGET_DISTRIBUTION_XY, offset, getSnapperTolerance(), always, false, true);
+        auto si = SnappedPoint(target, bboxes_x, bboxes_y, bbox, sx.getDistributionDistance(),
+                               sy.getDistributionDistance(), p.getSourceType(), p.getSourceNum(),
+                               SNAPTARGET_DISTRIBUTION_XY, offset, getSnapperTolerance(), always, false, true);
         isr.points.push_back(si);
         return;
     }
@@ -546,24 +529,18 @@ void Inkscape::DistributionSnapper::_snapEquidistantPoints(IntermSnapResults &is
     }
 }
 
-void Inkscape::DistributionSnapper::_correctSelectionBBox(Geom::Point &target,
-                                                          Geom::Point const &p,
-                                                          Geom::Rect const &bbox_to_snap) const
-{
+void Inkscape::DistributionSnapper::_correctSelectionBBox(Geom::Point& target, const Geom::Point& p,
+                                                          const Geom::Rect& bbox_to_snap) const {
     if (_snapmanager->_desktop->getSelection()->size() > 1) {
         auto correction = bbox_to_snap.midpoint() - p;
         target -= correction;
     }
 }
 
-void Inkscape::DistributionSnapper::freeSnap(IntermSnapResults &isr,
-                                             Inkscape::SnapCandidatePoint const &p,
-                                             Geom::OptRect const &bbox_to_snap,
-                                             std::vector<SPObject const *> const *it,
-                                             std::vector<SnapCandidatePoint> *unselected_nodes) const
-{
-    if (bbox_to_snap.empty())
-        return;
+void Inkscape::DistributionSnapper::freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+                                             const Geom::OptRect& bbox_to_snap, const std::vector<const SPObject*>* it,
+                                             std::vector<SnapCandidatePoint>* unselected_nodes) const {
+    if (bbox_to_snap.empty()) return;
 
     if (!(p.getSourceType() & SNAPSOURCE_BBOX_CATEGORY)) {
         return;
@@ -575,22 +552,19 @@ void Inkscape::DistributionSnapper::freeSnap(IntermSnapResults &isr,
         return;
 
     if (p.getSourceNum() <= 0) {
-        Geom::Rect const local_bbox_to_snap = bbox_to_snap ? *bbox_to_snap : Geom::Rect(p.getPoint(), p.getPoint());
-        _snapmanager->_findCandidates(_snapmanager->getDocument()->getRoot(), it, local_bbox_to_snap, false, Geom::identity());
+        const Geom::Rect local_bbox_to_snap = bbox_to_snap ? *bbox_to_snap : Geom::Rect(p.getPoint(), p.getPoint());
+        _snapmanager->_findCandidates(_snapmanager->getDocument()->getRoot(), it, local_bbox_to_snap, false,
+                                      Geom::identity());
     }
 
     _snapEquidistantPoints(isr, p, bbox_to_snap, unselected_nodes);
 }
 
-void Inkscape::DistributionSnapper::constrainedSnap(IntermSnapResults &isr,
-                                                    Inkscape::SnapCandidatePoint const &p,
-                                                    Geom::OptRect const &bbox_to_snap,
-                                                    SnapConstraint const &c,
-                                                    std::vector<SPObject const *> const *it,
-                                                    std::vector<SnapCandidatePoint> *unselected_nodes) const
-{
-    if (bbox_to_snap.empty())
-        return;
+void Inkscape::DistributionSnapper::constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+                                                    const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
+                                                    const std::vector<const SPObject*>* it,
+                                                    std::vector<SnapCandidatePoint>* unselected_nodes) const {
+    if (bbox_to_snap.empty()) return;
 
     // toggle checks
     if (!_snap_enabled || !_snapmanager->snapprefs.isTargetSnappable(SNAPTARGET_DISTRIBUTION_CATEGORY) ||
@@ -601,24 +575,22 @@ void Inkscape::DistributionSnapper::constrainedSnap(IntermSnapResults &isr,
     Geom::Point pp = c.projection(p.getPoint());
 
     if (p.getSourceNum() <= 0) {
-        Geom::Rect const local_bbox_to_snap = bbox_to_snap ? *bbox_to_snap : Geom::Rect(p.getPoint(), p.getPoint());
-        _snapmanager->_findCandidates(_snapmanager->getDocument()->getRoot(), it, local_bbox_to_snap, false, Geom::identity());
+        const Geom::Rect local_bbox_to_snap = bbox_to_snap ? *bbox_to_snap : Geom::Rect(p.getPoint(), p.getPoint());
+        _snapmanager->_findCandidates(_snapmanager->getDocument()->getRoot(), it, local_bbox_to_snap, false,
+                                      Geom::identity());
     }
 
     _snapEquidistantPoints(isr, p, bbox_to_snap, unselected_nodes, c, pp);
 }
 
-bool Inkscape::DistributionSnapper::ThisSnapperMightSnap() const
-{
+bool Inkscape::DistributionSnapper::ThisSnapperMightSnap() const {
     return true;
 }
 
-bool Inkscape::DistributionSnapper::getSnapperAlwaysSnap(SnapSourceType const &/*source*/) const
-{
+bool Inkscape::DistributionSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
     return Preferences::get()->getBool("/options/snap/distribution/always", false);
 }
 
-Geom::Coord Inkscape::DistributionSnapper::getSnapperTolerance() const
-{
+Geom::Coord Inkscape::DistributionSnapper::getSnapperTolerance() const {
     return _snapmanager->getSnapperTolerance(_snapmanager->snapprefs.getDistributionTolerance());
 }

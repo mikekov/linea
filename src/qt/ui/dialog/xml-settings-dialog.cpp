@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "xml-settings-dialog.h"
 
-#include "preferences.h"
-
 #include <QFile>
 #include <QFileDialog>
 #include <QGridLayout>
@@ -21,6 +19,8 @@
 #include <QTextStream>
 #include <QTreeView>
 #include <QVBoxLayout>
+
+#include "preferences.h"
 
 static QString buildPrefNodePath(const QDomElement& element) {
     QStringList ids;
@@ -252,9 +252,8 @@ void XmlSettingsDialog::onAttrCellChanged(int row, int column) {
 
     _currentElement.setAttribute(name, valueItem->text());
     if (!_currentPrefPath.isEmpty()) {
-        Inkscape::Preferences::get()->setString(
-            Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()),
-            Glib::ustring(valueItem->text().toUtf8().constData()));
+        Inkscape::Preferences::get()->setString(Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()),
+                                                Glib::ustring(valueItem->text().toUtf8().constData()));
         Inkscape::Preferences::get()->save();
     }
     save();
@@ -279,9 +278,8 @@ void XmlSettingsDialog::addAttribute() {
 
     _currentElement.setAttribute(name, QString());
     if (!_currentPrefPath.isEmpty()) {
-        Inkscape::Preferences::get()->setString(
-            Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()),
-            Glib::ustring(""));
+        Inkscape::Preferences::get()->setString(Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()),
+                                                Glib::ustring(""));
         Inkscape::Preferences::get()->save();
     }
     save();
@@ -322,8 +320,7 @@ void XmlSettingsDialog::removeAttribute() {
 
     _currentElement.removeAttribute(name);
     if (!_currentPrefPath.isEmpty()) {
-        Inkscape::Preferences::get()->remove(
-            Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()));
+        Inkscape::Preferences::get()->remove(Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()));
         Inkscape::Preferences::get()->save();
     }
     save();

@@ -17,6 +17,7 @@
 
 #include "blend-mode-combo.h"
 #include "desktop.h"
+#include "ellipse-widget.h"
 #include "feature-support.h"
 #include "group-widget.h"
 #include "image-widget.h"
@@ -25,26 +26,25 @@
 #include "paint-order-widget.h"
 #include "path-widget.h"
 #include "popup-menu.h"
-#include "recolor-panel.h"
 #include "props/binder.h"
 #include "props/property-def.h"
-#include "selection.h"
-#include "ellipse-widget.h"
+#include "recolor-panel.h"
 #include "rectangle-widget.h"
+#include "selection.h"
 #include "separator.h"
-#include "star-widget.h"
 #include "size-widget.h"
+#include "star-widget.h"
 #include "style-enums.h"
 #include "style-internal.h"
 #include "style-panel.h"
 #include "text-panel.h"
 #include "ui/tools/text-tool.h"
-#include "util/element-properties.h"
+#include "ui_appearance-panel.h"
 #include "util/element-edit.h"
+#include "util/element-properties.h"
 #include "util/object-modified-tags.h"
 #include "util/text-utils.h"
 #include "widget-utils.h"
-#include "ui_appearance-panel.h"
 
 namespace Linea::UI {
 
@@ -81,9 +81,11 @@ void AppearancePanel::setupUi() {
 
     // Paint order popup on appearanceOptionsBtn — reorderable drag stack.
     _paintOrder = new PaintOrderWidget(this);
-    _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"), SP_CSS_PAINT_ORDER_MARKER);
-    _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line around the shape"), SP_CSS_PAINT_ORDER_STROKE);
-    _paintOrder->addOption(tr("Fill"),   "paint-order-fill",    tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
+    _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"),
+                           SP_CSS_PAINT_ORDER_MARKER);
+    _paintOrder->addOption(tr("Stroke"), "paint-order-stroke", tr("The border line around the shape"),
+                           SP_CSS_PAINT_ORDER_STROKE);
+    _paintOrder->addOption(tr("Fill"), "paint-order-fill", tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
 
     auto orderTitle = new QLabel(tr("Paint order"), this);
     orderTitle->setProperty("class", "panel-label");
@@ -96,9 +98,8 @@ void AppearancePanel::setupUi() {
     _orderPopup = new PopupMenu(this);
     _orderPopup->setContent(orderContent);
 
-    connect(_ui->appearanceOptionsBtn, &QToolButton::clicked, this, [this]() {
-        _orderPopup->showBelowWidget(_ui->appearanceOptionsBtn);
-    });
+    connect(_ui->appearanceOptionsBtn, &QToolButton::clicked, this,
+            [this]() { _orderPopup->showBelowWidget(_ui->appearanceOptionsBtn); });
 
     // we have 7 columns in a main grid
     int colspan = 7;
@@ -166,8 +167,8 @@ void AppearancePanel::setupUi() {
     // collapses as one unit. elementPanels is a wrapper: its children keep
     // binder-managed visibility inside it, so expand can't force-show them.
     setupCollapsibleSection(_ui->appearanceExpander,
-        {_ui->opacityLabel, _ui->opacity, _ui->blendModeButton, _ui->elementPanels},
-        "/appearance-panel/appearance_expanded", true);
+                            {_ui->opacityLabel, _ui->opacity, _ui->blendModeButton, _ui->elementPanels},
+                            "/appearance-panel/appearance_expanded", true);
 
     // Apply left/right padding to every direct child's layout content margins.
     // Separators are skipped: they span the full panel width by design.
@@ -185,7 +186,7 @@ void AppearancePanel::setupUi() {
     // syncVisibility(_elementSeparator, _stylePanel);
     syncVisibility(_ui->appearanceSeparator, _sizeWidget);
     // syncVisibilityAny(_styleSeparator, {_pageWidget, _rectangleWidget, _ellipseWidget,
-        // _starWidget, _textPanel, _imageWidget, _pathWidget});
+    // _starWidget, _textPanel, _imageWidget, _pathWidget});
     syncVisibility(_filterSeparator, _filterWidget);
     syncVisibility(_lpeSeparator, _lpeWidget);
 
@@ -195,7 +196,7 @@ void AppearancePanel::setupUi() {
 
 void AppearancePanel::bind(Props::Binder& binder) {
     using namespace Props::Cond;
-    
+
     binder.visibleWhen(_ui->appearanceExpander, hasSelection);
 
     // Opacity — SpinScale with percent scaling (model 0..1, UI 0..100).
@@ -218,13 +219,13 @@ void AppearancePanel::bind(Props::Binder& binder) {
         for (auto action : _ui->blendModeButton->menu()->actions()) {
             action->setChecked(action->data().toInt() == current);
         }
-        _ui->blendModeButton->setIcon(QIcon(
-            mode.is_mixed() ? ":/icons/blend-mode-mixed"
-            : mode.is_single() && mode.value() == SP_CSS_BLEND_NORMAL
-                ? ":/icons/blend-mode-normal" : ":/icons/blend-mode-other"));
+        _ui->blendModeButton->setIcon(QIcon(mode.is_mixed() ? ":/icons/blend-mode-mixed"
+                                            : mode.is_single() && mode.value() == SP_CSS_BLEND_NORMAL
+                                                ? ":/icons/blend-mode-normal"
+                                                : ":/icons/blend-mode-other"));
     });
-    binder.track(connect(_ui->blendModeButton->menu(), &QMenu::triggered, this,
-        [editor = binder.editor()](QAction* action) {
+    binder.track(
+        connect(_ui->blendModeButton->menu(), &QMenu::triggered, this, [editor = binder.editor()](QAction* action) {
             editor->set(Props::blend_mode, static_cast<SPBlendMode>(action->data().toInt()));
         }));
 
@@ -238,10 +239,9 @@ void AppearancePanel::bind(Props::Binder& binder) {
             _paintOrder->setValue(const_cast<SPIPaintOrder&>(s.style.paint_order.value()), has_markers);
         }
     });
-    binder.track(connect(_paintOrder, &PaintOrderWidget::orderChanged, this,
-        [this, editor = binder.editor()]() {
-            editor->set(Props::paint_order, _paintOrder->getValue());
-        }));
+    binder.track(connect(_paintOrder, &PaintOrderWidget::orderChanged, this, [this, editor = binder.editor()]() {
+        editor->set(Props::paint_order, _paintOrder->getValue());
+    }));
 
     // Paint order applies to styled items only — same "editable" rule the
     // style panel uses (anything but a pure image selection).
@@ -250,7 +250,6 @@ void AppearancePanel::bind(Props::Binder& binder) {
 
     // Reset-blend button visible when blend mode is not uniformly Normal.
     // binder.visibleWhen(_ui->resetBlendBtn, hasSelection && differsFrom(Props::blend_mode, SP_CSS_BLEND_NORMAL));
-
 }
 
 void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props::Binder* binder) {
@@ -286,7 +285,6 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     // _binder->visibleWhen(_pathOperations, [](const Props::SelectionState& s) {
     //     return pathOperationsSupported(s);
     // });
-
 }
 
 Inkscape::UI::Tools::TextTool* AppearancePanel::getTextTool() {
@@ -307,7 +305,7 @@ std::pair<std::vector<SPItem*>, bool> AppearancePanel::getSubselection(Selection
 
 void AppearancePanel::updateText(const TypographyState& state, bool subselection_active) {
     (void)state;
-    (void)subselection_active;  // header text now driven by binder via has_text_subselection
+    (void)subselection_active; // header text now driven by binder via has_text_subselection
     _textPanel->updateTypographyState(getTextTool());
     _textPanel->setVisible(true);
 }

@@ -24,7 +24,6 @@
 #include <QTextDocument>
 #include <QTextLayout>
 #include <QXmlStreamReader>
-
 #include <algorithm>
 #include <functional>
 #include <stdexcept>
@@ -111,8 +110,7 @@ QString findSchemeFile(QString theme) {
         return pathFor(dark ? QStringLiteral("inkscape-dark") : QStringLiteral("inkscape-light"));
     };
 
-    if (theme.isEmpty() || theme == QLatin1String("inkscape-light") ||
-        theme == QLatin1String("inkscape-dark")) {
+    if (theme.isEmpty() || theme == QLatin1String("inkscape-light") || theme == QLatin1String("inkscape-dark")) {
         return fallback();
     }
 
@@ -152,8 +150,7 @@ const QHash<QString, Style>& schemeStyles(const QString& theme) {
             }
             const auto attrs = xml.attributes();
             if (xml.name() == QLatin1String("color")) {
-                colors[attrs.value(QLatin1String("name")).toString()] =
-                    attrs.value(QLatin1String("value")).toString();
+                colors[attrs.value(QLatin1String("name")).toString()] = attrs.value(QLatin1String("value")).toString();
             } else if (xml.name() == QLatin1String("style")) {
                 auto& s = rawStyles[attrs.value(QLatin1String("name")).toString()];
                 s.foreground = attrs.value(QLatin1String("foreground")).toString();
@@ -161,8 +158,8 @@ const QHash<QString, Style>& schemeStyles(const QString& theme) {
                 s.bold = attrs.value(QLatin1String("bold")) == QLatin1String("true");
                 s.italic = attrs.value(QLatin1String("italic")) == QLatin1String("true");
                 const auto underline = attrs.value(QLatin1String("underline"));
-                s.underline = !underline.isEmpty() && underline != QLatin1String("none") &&
-                              underline != QLatin1String("false");
+                s.underline =
+                    !underline.isEmpty() && underline != QLatin1String("none") && underline != QLatin1String("false");
             }
         }
     }
@@ -238,9 +235,7 @@ QString joinPatternAlternatives(QStringList names) {
         name = QRegularExpression::escape(name);
     }
     // Longer alternatives must come first so e.g. stroke-width wins over stroke.
-    std::sort(names.begin(), names.end(), [](const QString& a, const QString& b) {
-        return a.size() > b.size();
-    });
+    std::sort(names.begin(), names.end(), [](const QString& a, const QString& b) { return a.size() > b.size(); });
     return names.join(QLatin1Char('|'));
 }
 
@@ -256,10 +251,9 @@ const QRegularExpression& cssColorTokenPattern() {
     static const QRegularExpression pattern = [] {
         QStringList funcs = cssColorFunctionNames();
         funcs.append(QStringLiteral("url"));
-        const QString expr =
-            QStringLiteral("(?<![\\w#.@-])(?:#[0-9a-fA-F]{3,8}(?![\\w-])(?!\\s*\\{)|(?:") +
-            joinPatternAlternatives(std::move(funcs)) +
-            QStringLiteral(")\\([^()]*\\)|[A-Za-z]+(?![\\w(-])(?!\\s*[:{]))");
+        const QString expr = QStringLiteral("(?<![\\w#.@-])(?:#[0-9a-fA-F]{3,8}(?![\\w-])(?!\\s*\\{)|(?:") +
+                             joinPatternAlternatives(std::move(funcs)) +
+                             QStringLiteral(")\\([^()]*\\)|[A-Za-z]+(?![\\w(-])(?!\\s*[:{]))");
         return QRegularExpression(expr, QRegularExpression::CaseInsensitiveOption);
     }();
     return pattern;
@@ -289,8 +283,7 @@ public:
         bool hidesColors = false;
     };
 
-    RuleHighlighter(QTextDocument* parent, std::vector<Rule> rules, bool svgPath = false,
-                    bool colorPatches = false)
+    RuleHighlighter(QTextDocument* parent, std::vector<Rule> rules, bool svgPath = false, bool colorPatches = false)
         : QSyntaxHighlighter(parent)
         , _rules(std::move(rules))
         , _svgPath(svgPath)
@@ -336,13 +329,24 @@ protected:
 private:
     static int argumentCount(QChar command) {
         switch (command.toUpper().toLatin1()) {
-            case 'M': case 'L': case 'T': return 2;
-            case 'H': case 'V': return 1;
-            case 'C': return 6;
-            case 'S': case 'Q': return 4;
-            case 'A': return 7;
-            case 'Z': return 0;
-            default: return 0;
+            case 'M':
+            case 'L':
+            case 'T':
+                return 2;
+            case 'H':
+            case 'V':
+                return 1;
+            case 'C':
+                return 6;
+            case 'S':
+            case 'Q':
+                return 4;
+            case 'A':
+                return 7;
+            case 'Z':
+                return 0;
+            default:
+                return 0;
         }
     }
 
@@ -360,7 +364,8 @@ private:
     }
 
     void highlightSvgPath(const QString& text) {
-        QRegularExpression token(QStringLiteral("[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?"));
+        QRegularExpression token(
+            QStringLiteral("[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?"));
         auto match = token.globalMatch(text);
         QChar command;
         int argument = 0;
@@ -402,8 +407,9 @@ private:
             const auto match = it.next();
             const int start = match.capturedStart();
             const int len = match.capturedLength();
-            const bool hidden = std::any_of(opaque.begin(), opaque.end(),
-                [start, len](const auto& range) { return start < range.second && start + len > range.first; });
+            const bool hidden = std::any_of(opaque.begin(), opaque.end(), [start, len](const auto& range) {
+                return start < range.second && start + len > range.first;
+            });
             if (hidden) {
                 continue;
             }
@@ -412,9 +418,9 @@ private:
                 continue;
             }
             const uint32_t rgba = color->toRGBA();
-            data->patches.push_back({start, len,
-                QColor(SP_RGBA32_R_U(rgba), SP_RGBA32_G_U(rgba), SP_RGBA32_B_U(rgba),
-                       SP_RGBA32_A_U(rgba))});
+            data->patches.push_back(
+                {start, len,
+                 QColor(SP_RGBA32_R_U(rgba), SP_RGBA32_G_U(rgba), SP_RGBA32_B_U(rgba), SP_RGBA32_A_U(rgba))});
             QTextCharFormat gap = format(start + len - 1);
             gap.setFontLetterSpacingType(QFont::AbsoluteSpacing);
             gap.setFontLetterSpacing(data->gap);
@@ -442,8 +448,9 @@ Formatter noReformat() {
     return [](const QString& s) { return s; };
 }
 
-QRegularExpression makeKeywordPattern(QStringList names, const QString& lookahead,
-                                      QRegularExpression::PatternOptions options = QRegularExpression::NoPatternOption) {
+QRegularExpression
+makeKeywordPattern(QStringList names, const QString& lookahead,
+                   QRegularExpression::PatternOptions options = QRegularExpression::NoPatternOption) {
     return QRegularExpression(QStringLiteral("(?<![\\w-])(?:") + joinPatternAlternatives(std::move(names)) +
                                   QStringLiteral(")") + lookahead,
                               options);
@@ -489,43 +496,43 @@ const QRegularExpression& cssValueKeywordPattern() {
     static const QRegularExpression pattern = [] {
         QStringList names;
         for (const SPStyleEnum* table : {
-                enum_fill_rule,
-                enum_stroke_linejoin,
-                enum_stroke_linecap,
-                enum_font_style,
-                enum_font_size,
-                enum_font_variant,
-                enum_font_weight,
-                enum_font_stretch,
-                enum_font_variant_ligatures,
-                enum_font_variant_position,
-                enum_font_variant_caps,
-                enum_font_variant_numeric,
-                enum_font_variant_alternates,
-                enum_font_variant_east_asian,
-                enum_text_align,
-                enum_text_transform,
-                enum_text_anchor,
-                enum_white_space,
-                enum_direction,
-                enum_writing_mode,
-                enum_text_orientation,
-                enum_baseline,
-                enum_baseline_shift,
-                enum_visibility,
-                enum_overflow,
-                enum_isolation,
-                enum_blend_mode,
-                enum_display,
-                enum_shape_rendering,
-                enum_color_rendering,
-                enum_image_rendering,
-                enum_text_rendering,
-                enum_enable_background,
-                enum_clip_rule,
-                enum_vector_effect,
-                enum_stroke_extensions,
-            }) {
+                 enum_fill_rule,
+                 enum_stroke_linejoin,
+                 enum_stroke_linecap,
+                 enum_font_style,
+                 enum_font_size,
+                 enum_font_variant,
+                 enum_font_weight,
+                 enum_font_stretch,
+                 enum_font_variant_ligatures,
+                 enum_font_variant_position,
+                 enum_font_variant_caps,
+                 enum_font_variant_numeric,
+                 enum_font_variant_alternates,
+                 enum_font_variant_east_asian,
+                 enum_text_align,
+                 enum_text_transform,
+                 enum_text_anchor,
+                 enum_white_space,
+                 enum_direction,
+                 enum_writing_mode,
+                 enum_text_orientation,
+                 enum_baseline,
+                 enum_baseline_shift,
+                 enum_visibility,
+                 enum_overflow,
+                 enum_isolation,
+                 enum_blend_mode,
+                 enum_display,
+                 enum_shape_rendering,
+                 enum_color_rendering,
+                 enum_image_rendering,
+                 enum_text_rendering,
+                 enum_enable_background,
+                 enum_clip_rule,
+                 enum_vector_effect,
+                 enum_stroke_extensions,
+             }) {
             appendEnumKeys(table, names);
         }
         // Universal values parsed by hand in style-internal.cpp, not in any enum table.
@@ -551,11 +558,13 @@ std::vector<Rule> makeCssRules(const ColorTheme& t) {
     // Custom (--x) and vendor (-x) properties are stored without being understood
     // (SPStyle::_mergeDecl); shown non-bold to distinguish them from known properties.
     // The known-property rule follows and overwrites, so e.g. -inkscape-font-specification stays bold.
-    rules.push_back({QRegularExpression(QStringLiteral(R"((?<![\w-])--?[A-Za-z_][\w-]*(?=\s*:))")), makeFormat(t.property), true});
+    rules.push_back(
+        {QRegularExpression(QStringLiteral(R"((?<![\w-])--?[A-Za-z_][\w-]*(?=\s*:))")), makeFormat(t.property), true});
     rules.push_back({cssPropertyNamePattern(), makeFormat(t.property, true), true});
     rules.push_back({cssFunctionNamePattern(), makeFormat(t.value)});
     rules.push_back({QRegularExpression(R"(\B#[0-9a-fA-F]{3,8}\b)"), makeFormat(t.number)});
-    rules.push_back({QRegularExpression(R"(\b[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?(?:px|pt|em|rem|ex|ch|cm|mm|in|pc|%)?\b)"), makeFormat(t.number)});
+    rules.push_back({QRegularExpression(R"(\b[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?(?:px|pt|em|rem|ex|ch|cm|mm|in|pc|%)?\b)"),
+                     makeFormat(t.number)});
     rules.push_back({QRegularExpression("[;:{},]"), makeFormat(t.punctuation)});
     return rules;
 }
@@ -579,8 +588,12 @@ std::vector<Rule> makeJsRules(const ColorTheme& t) {
     std::vector<Rule> rules;
     rules.push_back({QRegularExpression("/\\*.*?\\*/"), makeFormat(t.comment)});
     rules.push_back({QRegularExpression("//.*"), makeFormat(t.comment)});
-    rules.push_back({QRegularExpression(R"("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)"), makeFormat(t.string)});
-    rules.push_back({QRegularExpression(R"(\b(?:function|var|let|const|if|else|for|while|do|return|class|new|this|true|false|null|undefined|import|export|from|try|catch|throw|async|await)\b)"), makeFormat(t.keyword, true)});
+    rules.push_back(
+        {QRegularExpression(R"("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)"), makeFormat(t.string)});
+    rules.push_back(
+        {QRegularExpression(
+             R"(\b(?:function|var|let|const|if|else|for|while|do|return|class|new|this|true|false|null|undefined|import|export|from|try|catch|throw|async|await)\b)"),
+         makeFormat(t.keyword, true)});
     rules.push_back({QRegularExpression(R"(\b\d+\.?\d*\b)"), makeFormat(t.number)});
     rules.push_back({QRegularExpression(R"(\b([a-zA-Z_$][\w$]*)(?=\s*\())"), makeFormat(t.value)});
     return rules;
@@ -589,7 +602,10 @@ std::vector<Rule> makeJsRules(const ColorTheme& t) {
 std::vector<Rule> makeLuaRules(const ColorTheme& t) {
     std::vector<Rule> rules;
     rules.push_back({QRegularExpression(R"("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')"), makeFormat(t.string)});
-    rules.push_back({QRegularExpression(R"(\b(?:and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b)"), makeFormat(t.keyword, true)});
+    rules.push_back(
+        {QRegularExpression(
+             R"(\b(?:and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b)"),
+         makeFormat(t.keyword, true)});
     rules.push_back({QRegularExpression(R"(\b\d+(?:\.\d+)?\b)"), makeFormat(t.number)});
     rules.push_back({QRegularExpression(R"(\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\())"), makeFormat(t.value)});
     // Apply comments last so keywords and numbers inside comments keep comment styling.
@@ -707,16 +723,19 @@ QString prettifyStylesheet(const QString& css) {
                 // at-rule whose block holds nested rules vs a ruleset or a
                 // declaration-style at-rule like @font-face.
                 qsizetype j = out.size() - 1;
-                while (j >= 0 && out[j].isSpace()) --j;
+                while (j >= 0 && out[j].isSpace())
+                    --j;
                 const qsizetype chunkEnd = j;
-                while (j >= 0 && out[j] != '\n' && out[j] != '{' && out[j] != '}' && out[j] != ';') --j;
+                while (j >= 0 && out[j] != '\n' && out[j] != '{' && out[j] != '}' && out[j] != ';')
+                    --j;
                 const QString chunk = out.mid(j + 1, chunkEnd - j).trimmed();
                 bool declarations = true;
                 if (!chunk.isEmpty() && chunk.front() == '@') {
                     qsizetype w = 1;
-                    while (w < chunk.size() && (chunk[w].isLetterOrNumber() || chunk[w] == '-')) ++w;
-                    static const QStringList containers =
-                        {"media", "supports", "keyframes", "layer", "scope", "document", "-moz-document"};
+                    while (w < chunk.size() && (chunk[w].isLetterOrNumber() || chunk[w] == '-'))
+                        ++w;
+                    static const QStringList containers = {"media", "supports", "keyframes",    "layer",
+                                                           "scope", "document", "-moz-document"};
                     declarations = !containers.contains(chunk.mid(1, w - 1).toLower());
                 }
                 declBlock.push_back(declarations);
@@ -827,8 +846,7 @@ protected:
                 const qreal endX = line.cursorToX(patch.pos + patch.len);
                 const qreal size = std::min<qreal>(data->gap - 4, line.height() - 3);
                 const QRectF rect(geo.left() + line.x() + endX - data->gap + 2,
-                                  geo.top() + line.y() + (line.height() - size) / 2.0,
-                                  size, size);
+                                  geo.top() + line.y() + (line.height() - size) / 2.0, size, size);
 
                 painter.save();
                 QPainterPath clip;
@@ -853,8 +871,8 @@ protected:
 
 class HighlightingEditView : public TextEditView {
 public:
-    HighlightingEditView(RuleBuilder builder, Formatter prettify, Formatter minify,
-                         bool svgPath = false, bool colorPatches = false);
+    HighlightingEditView(RuleBuilder builder, Formatter prettify, Formatter minify, bool svgPath = false,
+                         bool colorPatches = false);
 
     void setStyle(const QString& /*theme*/) override;
     void setText(const QString& text) override;
@@ -891,8 +909,8 @@ QPlainTextEdit& PlainTextEditView::getEditor() const {
     return *_editor;
 }
 
-HighlightingEditView::HighlightingEditView(RuleBuilder builder, Formatter prettify, Formatter minify,
-                                           bool svgPath, bool colorPatches)
+HighlightingEditView::HighlightingEditView(RuleBuilder builder, Formatter prettify, Formatter minify, bool svgPath,
+                                           bool colorPatches)
     : _editor(std::make_unique<ColorPatchEdit>())
     , _highlighter(std::make_unique<RuleHighlighter>(_editor->document(), std::vector<Rule>{}, svgPath, colorPatches))
     , _builder(std::move(builder))
@@ -984,8 +1002,7 @@ void XMLFormatter::addAttribute(const QString& name, const QString& value) {
 }
 
 QString XMLFormatter::finishTag(bool selfClose) {
-    return _wip + format(_style.angular_brackets,
-                         selfClose ? QStringLiteral("/>") : QStringLiteral(">"));
+    return _wip + format(_style.angular_brackets, selfClose ? QStringLiteral("/>") : QStringLiteral(">"));
 }
 
 QString XMLFormatter::formatContent(const QString& content) const {
@@ -994,9 +1011,7 @@ QString XMLFormatter::formatContent(const QString& content) const {
 
 XMLStyles buildXmlStyles(const QString& theme) {
     const auto& styles = schemeStyles(theme);
-    auto get = [&styles](const char* id) {
-        return styles.value(QLatin1String(id));
-    };
+    auto get = [&styles](const char* id) { return styles.value(QLatin1String(id)); };
 
     // Same style-id mapping as upstream's build_xml_styles()
     XMLStyles s;

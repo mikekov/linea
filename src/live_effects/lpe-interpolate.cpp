@@ -11,19 +11,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 #include "live_effects/lpe-interpolate.h"
+
 #include <2geom/ray.h>
 #include <2geom/sbasis-to-bezier.h>
-#include "path/path-curve.h"
+
 #include "object/sp-path.h"
+#include "path/path-curve.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPEInterpolate::LPEInterpolate(LivePathEffectObject *lpeobject)
+LPEInterpolate::LPEInterpolate(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
     , trajectory_path(_("Trajectory:"), _("Path along which intermediate steps are created."), "trajectory", &wr, this,
                       "M0,0 L0,0")
@@ -31,8 +32,7 @@ LPEInterpolate::LPEInterpolate(LivePathEffectObject *lpeobject)
     , equidistant_spacing(_("E_quidistant spacing"),
                           _("If true, the spacing between intermediates is constant along the length of the path. If "
                             "false, the distance depends on the location of the nodes of the trajectory path."),
-                          "equidistant_spacing", &wr, this, true)
-{
+                          "equidistant_spacing", &wr, this, true) {
     show_orig_path = true;
 
     registerParameter(&trajectory_path);
@@ -45,10 +45,7 @@ LPEInterpolate::LPEInterpolate(LivePathEffectObject *lpeobject)
 
 LPEInterpolate::~LPEInterpolate() = default;
 
-
-bool 
-LPEInterpolate::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEInterpolate::doOnOpen(const SPLPEItem* lpeitem) {
     if (!is_load || is_applied) {
         return false;
     }
@@ -56,9 +53,7 @@ LPEInterpolate::doOnOpen(SPLPEItem const *lpeitem)
     return false;
 }
 
-
-void LPEInterpolate::transform_multiply(Geom::Affine const &postmul, bool /*set*/)
-{
+void LPEInterpolate::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
     if (sp_lpe_item && sp_lpe_item->pathEffectsEnabled() && sp_lpe_item->optimizeTransforms()) {
         trajectory_path.param_transform_multiply(postmul, false);
     }
@@ -67,8 +62,7 @@ void LPEInterpolate::transform_multiply(Geom::Affine const &postmul, bool /*set*
 /*
  * interpolate path_in[0] to path_in[1]
  */
-Geom::PathVector LPEInterpolate::doEffect_path(Geom::PathVector const &path_in)
-{
+Geom::PathVector LPEInterpolate::doEffect_path(const Geom::PathVector& path_in) {
     if ((path_in.size() < 2) || (number_of_steps < 2)) {
         return path_in;
     }
@@ -82,8 +76,8 @@ Geom::PathVector LPEInterpolate::doEffect_path(Geom::PathVector const &path_in)
 
     Geom::PathVector path_out;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > pwd2_A = path_in[0].toPwSb();
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > pwd2_B = path_in[1].toPwSb();
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> pwd2_A = path_in[0].toPwSb();
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> pwd2_B = path_in[1].toPwSb();
 
     // Transform both paths to (0,0) midpoint, so they can easily be positioned along interpolate_path
     Geom::OptRect bounds_A = Geom::bounds_exact(pwd2_A);
@@ -97,8 +91,8 @@ Geom::PathVector LPEInterpolate::doEffect_path(Geom::PathVector const &path_in)
 
     // Make sure both paths have the same number of segments and cuts at the same locations
     pwd2_B.setDomain(pwd2_A.domain());
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > pA = Geom::partition(pwd2_A, pwd2_B.cuts);
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > pB = Geom::partition(pwd2_B, pwd2_A.cuts);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> pA = Geom::partition(pwd2_A, pwd2_B.cuts);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> pB = Geom::partition(pwd2_B, pwd2_A.cuts);
 
     auto trajectory = calculate_trajectory(bounds_A, bounds_B);
 
@@ -107,7 +101,7 @@ Geom::PathVector LPEInterpolate::doEffect_path(Geom::PathVector const &path_in)
     for (int i = 0; i < number_of_steps; ++i) {
         double fraction = i / (number_of_steps - 1);
 
-        Geom::Piecewise<Geom::D2<Geom::SBasis> > pResult = pA * (1 - fraction) + pB * fraction;
+        Geom::Piecewise<Geom::D2<Geom::SBasis>> pResult = pA * (1 - fraction) + pB * fraction;
         pResult += trajectory.valueAt(trajectory_domain.min() + fraction * trajectory_domain.extent());
 
         Geom::PathVector pathv = Geom::path_from_piecewise(pResult, LPE_CONVERSION_TOLERANCE);
@@ -117,15 +111,13 @@ Geom::PathVector LPEInterpolate::doEffect_path(Geom::PathVector const &path_in)
     return path_out;
 }
 
-
 // returns the lpe parameter trajectory_path, transformed so that it starts at the
 // bounding box center of the first path and ends at the bounding box center of the
 // second path
-Geom::Piecewise<Geom::D2<Geom::SBasis> > LPEInterpolate::calculate_trajectory(Geom::OptRect bounds_A,
-                                                                              Geom::OptRect bounds_B)
-{
+Geom::Piecewise<Geom::D2<Geom::SBasis>> LPEInterpolate::calculate_trajectory(Geom::OptRect bounds_A,
+                                                                             Geom::OptRect bounds_B) {
     Geom::Affine affine = trajectory_path.get_relative_affine();
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > trajectory = trajectory_path.get_pathvector()[0].toPwSb() * affine;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> trajectory = trajectory_path.get_pathvector()[0].toPwSb() * affine;
 
     if (equidistant_spacing) {
         trajectory = Geom::arc_length_parametrization(trajectory);
@@ -158,17 +150,14 @@ Geom::Piecewise<Geom::D2<Geom::SBasis> > LPEInterpolate::calculate_trajectory(Ge
     return trajectory * transformation;
 }
 
-void LPEInterpolate::resetDefaults(SPItem const *item)
-{
+void LPEInterpolate::resetDefaults(const SPItem* item) {
     Effect::resetDefaults(item);
 
-    if (!is<SPPath>(item))
-        return;
+    if (!is<SPPath>(item)) return;
 
-    auto const *crv = cast<SPPath>(item)->curveForEdit();
-    Geom::PathVector const &pathv = *crv;
-    if ((pathv.size() < 2))
-        return;
+    const auto* crv = cast<SPPath>(item)->curveForEdit();
+    const Geom::PathVector& pathv = *crv;
+    if ((pathv.size() < 2)) return;
 
     Geom::OptRect bounds_A = pathv[0].boundsExact();
     Geom::OptRect bounds_B = pathv[1].boundsExact();
@@ -179,8 +168,7 @@ void LPEInterpolate::resetDefaults(SPItem const *item)
         traj_pathv[0].start(bounds_A->midpoint());
         traj_pathv[0].appendNew<Geom::LineSegment>(bounds_B->midpoint());
         trajectory_path.set_new_value(traj_pathv, true);
-    }
-    else {
+    } else {
         trajectory_path.param_set_and_write_default();
     }
 }

@@ -37,7 +37,6 @@ void build(QMenu* menu, const std::initializer_list<Item>& items, bool iconsVisi
 } // namespace
 
 void createMainMenu(QMenuBar* bar) {
-
     // clang-format off
     static auto file_menu = std::initializer_list<Item>{
         {"document-new"},

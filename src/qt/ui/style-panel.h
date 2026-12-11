@@ -7,10 +7,10 @@
 #ifndef LINEA_UI_STYLE_PANEL_H
 #define LINEA_UI_STYLE_PANEL_H
 
+#include <QWidget>
 #include <functional>
 #include <memory>
 #include <vector>
-#include <QWidget>
 
 #include "util/style-utils.h"
 
@@ -33,7 +33,9 @@ namespace Inkscape::Util {
 class Unit;
 }
 
-namespace Linea::Props { class Binder; }
+namespace Linea::Props {
+class Binder;
+}
 
 namespace Linea::UI {
 

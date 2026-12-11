@@ -72,48 +72,55 @@ XmlTreeWidget::XmlTreeWidget(QWidget* parent)
     _ui->toolbar->setDefaultButtonSize(24);
     _ui->toolbar->setMargins(0, 0, 0, 0);
 
-    _newElementButton = _ui->toolbar->addCallbackButton(
-        QIcon(":/icons/xml-element-new"), tr("New element node"), [this] { onNewElement(); });
+    _newElementButton = _ui->toolbar->addCallbackButton(QIcon(":/icons/xml-element-new"), tr("New element node"),
+                                                        [this] { onNewElement(); });
 
     const Linea::UI::CustomMenuItem menu_items[] = {
-        {.title = tr("New text node"), .icon = QIcon(":/icons/xml-text-new"),
-         .onTrigger = [this] { onNewText(); }},
-        {.title = tr("Duplicate node"), .icon = QIcon(":/icons/xml-node-duplicate"),
+        {.title = tr("New text node"), .icon = QIcon(":/icons/xml-text-new"), .onTrigger = [this] { onNewText(); }},
+        {.title = tr("Duplicate node"),
+         .icon = QIcon(":/icons/xml-node-duplicate"),
          .onTrigger = [this] { onDuplicateNode(); }},
     };
     _ui->toolbar->addDropDownButton(menu_items, "");
 
-    _deleteButton = _ui->toolbar->addCallbackButton(
-        QIcon(":/icons/xml-node-delete"), tr("Delete node"), [this] { onDeleteNode(); });
+    _deleteButton = _ui->toolbar->addCallbackButton(QIcon(":/icons/xml-node-delete"), tr("Delete node"),
+                                                    [this] { onDeleteNode(); });
 
     _moveButton = _ui->toolbar->addDynamicMenuButton(
         [this] {
             const auto flags = moveNodeFlags();
             return std::vector<Linea::UI::CustomMenuItem>{
-                {.title = tr("Raise node"), .icon = QIcon(":/icons/move-up"),
-                 .onTrigger = [this] { onRaiseNode(); }, .enabled = flags.raise},
-                {.title = tr("Lower node"), .icon = QIcon(":/icons/move-down"),
-                 .onTrigger = [this] { onLowerNode(); }, .enabled = flags.lower},
-                {.title = tr("Indent node"), .icon = QIcon(":/icons/format-indent-more"),
-                 .onTrigger = [this] { onIndentNode(); }, .enabled = flags.indent},
-                {.title = tr("Unindent node"), .icon = QIcon(":/icons/format-indent-less"),
-                 .onTrigger = [this] { onUnindentNode(); }, .enabled = flags.unindent},
+                {.title = tr("Raise node"),
+                 .icon = QIcon(":/icons/move-up"),
+                 .onTrigger = [this] { onRaiseNode(); },
+                 .enabled = flags.raise},
+                {.title = tr("Lower node"),
+                 .icon = QIcon(":/icons/move-down"),
+                 .onTrigger = [this] { onLowerNode(); },
+                 .enabled = flags.lower},
+                {.title = tr("Indent node"),
+                 .icon = QIcon(":/icons/format-indent-more"),
+                 .onTrigger = [this] { onIndentNode(); },
+                 .enabled = flags.indent},
+                {.title = tr("Unindent node"),
+                 .icon = QIcon(":/icons/format-indent-less"),
+                 .onTrigger = [this] { onUnindentNode(); },
+                 .enabled = flags.unindent},
             };
         },
         QIcon(":/icons/move-object"), tr("Move node"));
 
     _ui->toolbar->addStretch();
 
-    _layoutButton = _ui->toolbar->addCallbackButton(
-        QIcon(":/icons/layout-auto"), tr("Panel layout"), []{});
+    _layoutButton = _ui->toolbar->addCallbackButton(QIcon(":/icons/layout-auto"), tr("Panel layout"), [] {});
     _layoutButton->setMenu(_layoutMenu);
     _ui->toolbar->setMenuButtonSize(_layoutButton);
     _layoutButton->setPopupMode(QToolButton::InstantPopup);
     _layoutButton->hide();
     updateLayoutIcon();
 
-    auto goBackButton = _ui->toolbar->addCallbackButton(
-        QIcon(":/icons/go-back"), tr("Return to the object tree"), []{});
+    auto goBackButton =
+        _ui->toolbar->addCallbackButton(QIcon(":/icons/go-back"), tr("Return to the object tree"), [] {});
     auto toggleXml = ActionRegistry::get().action("dialog-toggle-xml");
     connect(goBackButton, &QToolButton::clicked, toggleXml, &QAction::trigger);
 
@@ -568,12 +575,12 @@ void XmlTreeWidget::restoreLayout() {
     auto prefs = Inkscape::Preferences::get();
 
     _savedPanePosition = prefs->getInt("/dialogs/xml/panedpos", 200);
-/* fixed layout
-    const int layout =
-        prefs->getIntLimited("/dialogs/xml/layout", static_cast<int>(DialogLayout::Auto),
-                             static_cast<int>(DialogLayout::Auto), static_cast<int>(DialogLayout::Vertical));
-    _layout = static_cast<DialogLayout>(layout);
-*/
+    /* fixed layout
+        const int layout =
+            prefs->getIntLimited("/dialogs/xml/layout", static_cast<int>(DialogLayout::Auto),
+                                 static_cast<int>(DialogLayout::Auto), static_cast<int>(DialogLayout::Vertical));
+        _layout = static_cast<DialogLayout>(layout);
+    */
     applyLayout();
     updateLayoutIcon();
 }

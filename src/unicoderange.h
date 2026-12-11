@@ -11,18 +11,18 @@
 #ifndef UNICODE_RANGE_H
 #define UNICODE_RANGE_H
 
-#include <glibmm/ustring.h>
 #include <vector>
+#include <glibmm/ustring.h>
 
 // A type which can hold any UTF-32 or UCS-4 character code.
 typedef unsigned int gunichar;
 
-struct Urange{
+struct Urange {
     char* start;
     char* end;
 };
 
-class UnicodeRange{
+class UnicodeRange {
 public:
     UnicodeRange(const char* val);
     int add_range(char* val);

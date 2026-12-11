@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "gaussianBlur.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "gaussianBlur.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-GaussianBlur::applyEffect(Magick::Image* image) {
-	image->gaussianBlur(_width, _sigma);
+
+void GaussianBlur::applyEffect(Magick::Image* image) {
+    image->gaussianBlur(_width, _sigma);
 }
 
-void
-GaussianBlur::refreshParameters(Inkscape::Extension::Effect* module) {
-	_width = module->get_param_float("width");
-	_sigma = module->get_param_float("sigma");
+void GaussianBlur::refreshParameters(Inkscape::Extension::Effect* module) {
+    _width = module->get_param_float("width");
+    _sigma = module->get_param_float("sigma");
 }
 
 #include "../clear-n_.h"
 
-void
-GaussianBlur::init()
-{
+void GaussianBlur::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

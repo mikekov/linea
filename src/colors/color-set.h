@@ -10,11 +10,11 @@
 
 #include <memory>
 #include <optional>
-#include <sigc++/signal.h>
 #include <vector>
+#include <sigc++/scoped_connection.h>
+#include <sigc++/signal.h>
 
 #include "colors/color.h"
-#include <sigc++/scoped_connection.h>
 
 namespace Inkscape::Colors {
 class Color;
@@ -26,13 +26,12 @@ class Component;
 
 using IdColors = std::vector<std::pair<std::string, Color>>;
 
-class ColorSet
-{
+class ColorSet {
 public:
     ColorSet(std::shared_ptr<Space::AnySpace> space = {}, std::optional<bool> alpha = {});
 
     // By default, disallow copy constructor
-    ColorSet(ColorSet const &obj) = delete;
+    ColorSet(const ColorSet& obj) = delete;
 
     IdColors::const_iterator begin() const { return std::begin(_colors); }
     IdColors::const_iterator end() const { return std::end(_colors); }
@@ -54,28 +53,28 @@ public:
     void unblock() { _blocked = false; }
 
     // Information about the color set's meta data
-    Space::Components const &getComponents() const;
-    std::shared_ptr<Space::AnySpace> const getSpaceConstraint() const { return _space_constraint; }
-    std::optional<bool> const getAlphaConstraint() const { return _alpha_constraint; }
+    const Space::Components& getComponents() const;
+    const std::shared_ptr<Space::AnySpace> getSpaceConstraint() const { return _space_constraint; }
+    const std::optional<bool> getAlphaConstraint() const { return _alpha_constraint; }
 
     // Set and get a single color (i.e. not a list of colors)
-    bool set(Color const &color);
+    bool set(const Color& color);
     std::optional<Color> get() const;
     void clear();
 
     // Control the list of colors by id
-    std::optional<Color> get(std::string const &id) const;
-    bool set(std::string id, Color const &color);
+    std::optional<Color> get(const std::string& id) const;
+    bool set(std::string id, const Color& color);
 
     // Change the colors in some way and send signals
-    unsigned setAll(ColorSet const &other);
-    unsigned setAll(Color const &other);
-    unsigned setAll(Space::Component const &c, double value);
-    std::vector<double> getAll(Space::Component const &c) const;
+    unsigned setAll(const ColorSet& other);
+    unsigned setAll(const Color& other);
+    unsigned setAll(const Space::Component& c, double value);
+    std::vector<double> getAll(const Space::Component& c) const;
 
     // Set and get specific color components
-    void setAverage(Space::Component const &c, double value);
-    double getAverage(Space::Component const &c) const;
+    void setAverage(const Space::Component& c, double value);
+    double getAverage(const Space::Component& c) const;
     Color getAverage() const;
 
     // Ask for information about the whole set of colors
@@ -86,8 +85,9 @@ public:
     std::shared_ptr<Space::AnySpace> getBestSpace() const;
 
     bool isValid(const Space::Component& component) const;
+
 private:
-    bool _set(std::string const &id, Color const &color);
+    bool _set(const std::string& id, const Color& color);
     void colors_changed();
     void colors_cleared();
 
@@ -97,8 +97,8 @@ private:
     std::unordered_map<std::string, size_t> _colors_index;
 
     // Constraints can only be set up at construction so are immutable.
-    std::shared_ptr<Space::AnySpace> const _space_constraint;
-    std::optional<bool> const _alpha_constraint;
+    const std::shared_ptr<Space::AnySpace> _space_constraint;
+    const std::optional<bool> _alpha_constraint;
 
     // States which are set during the lifetime of the set
     bool _grabbed = false;

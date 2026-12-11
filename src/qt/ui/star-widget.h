@@ -7,8 +7,8 @@
 #ifndef LINEA_UI_STAR_WIDGET_H
 #define LINEA_UI_STAR_WIDGET_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 namespace Ui {
 class StarWidget;

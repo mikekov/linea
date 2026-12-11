@@ -11,18 +11,17 @@
 
 #include "execution-env.h"
 
-#include "desktop.h"
-#include "document-undo.h"
-#include "effect.h"
-#include "inkscape.h"
-#include "linea-window.h"
-#include "selection.h"
-
 #include <QMessageBox>
 #include <QString>
 
+#include "desktop.h"
+#include "document-undo.h"
+#include "effect.h"
 #include "implementation/implementation.h"
+#include "inkscape.h"
+#include "linea-window.h"
 #include "prefdialog/prefdialog.h"
+#include "selection.h"
 #include "ui/widget/canvas.h" // To get window (perverse!)
 
 namespace Inkscape {
@@ -39,20 +38,20 @@ namespace Extension {
     Grabs the selection of the current document so that it can get
     restored.  Will generate a document cache if one isn't provided.
 */
-ExecutionEnv::ExecutionEnv (Effect * effect, SPDesktop *desktop, Implementation::ImplementationDocumentCache * docCache, bool show_working, bool show_errors) :
-    _state(ExecutionEnv::INIT),
-    _desktop(desktop),
-    _docCache(docCache),
-    _effect(effect),
-    _show_working(show_working)
-{
+ExecutionEnv::ExecutionEnv(Effect* effect, SPDesktop* desktop, Implementation::ImplementationDocumentCache* docCache,
+                           bool show_working, bool show_errors)
+    : _state(ExecutionEnv::INIT)
+    , _desktop(desktop)
+    , _docCache(docCache)
+    , _effect(effect)
+    , _show_working(show_working) {
     if (_desktop) {
         document = desktop->doc();
     }
     if (document) {
         // Temporarily prevent undo in this scope
         Inkscape::DocumentUndo::ScopedInsensitive pauseUndo(document);
-        Inkscape::Selection *selection = desktop->getSelection();
+        Inkscape::Selection* selection = desktop->getSelection();
         if (selection) {
             // Make sure all selected objects have an ID attribute
             selection->enforceIds();
@@ -65,7 +64,7 @@ ExecutionEnv::ExecutionEnv (Effect * effect, SPDesktop *desktop, Implementation:
 
     Destroys the dialog if created and the document cache.
 */
-ExecutionEnv::~ExecutionEnv () {
+ExecutionEnv::~ExecutionEnv() {
     if (_visibleDialog != nullptr) {
         _visibleDialog->hide();
         delete _visibleDialog;
@@ -80,8 +79,7 @@ ExecutionEnv::~ExecutionEnv () {
     If there isn't one we create a new one from the implementation
     from the effect's implementation.
 */
-void
-ExecutionEnv::genDocCache () {
+void ExecutionEnv::genDocCache() {
     if (_docCache == nullptr && _desktop) {
         // printf("Gen Doc Cache\n");
         _docCache = _effect->get_imp()->newDocCache(_effect, _desktop);
@@ -93,8 +91,7 @@ ExecutionEnv::genDocCache () {
 
     Just delete it.
 */
-void
-ExecutionEnv::killDocCache () {
+void ExecutionEnv::killDocCache() {
     if (_docCache != nullptr) {
         // printf("Killed Doc Cache\n");
         delete _docCache;
@@ -108,10 +105,8 @@ ExecutionEnv::killDocCache () {
     Builds the dialog with a message saying that the effect is working.
     And make sure to connect to the cancel.
 */
-void
-ExecutionEnv::createWorkingDialog () {
-    if (!_desktop)
-        return;
+void ExecutionEnv::createWorkingDialog() {
+    if (!_desktop) return;
 
     if (_visibleDialog != nullptr) {
         _visibleDialog->hide();
@@ -119,7 +114,7 @@ ExecutionEnv::createWorkingDialog () {
         _visibleDialog = nullptr;
     }
 
-    auto const msg = QString::fromUtf8(_("Running '%1'...")).arg(QString::fromUtf8(_effect->get_name()));
+    const auto msg = QString::fromUtf8(_("Running '%1'...")).arg(QString::fromUtf8(_effect->get_name()));
     auto box = new QMessageBox(_popup_parent());
     box->setIcon(QMessageBox::Information);
     box->setText(msg);
@@ -131,34 +126,29 @@ ExecutionEnv::createWorkingDialog () {
 }
 
 QWidget* ExecutionEnv::_popup_parent() const {
-    //QT TODO: get main window from desktop
-    if (auto* dlg = _effect->get_pref_dialog())
-        return dlg->window();
+    // QT TODO: get main window from desktop
+    if (auto* dlg = _effect->get_pref_dialog()) return dlg->window();
     return nullptr;
 }
 
-void
-ExecutionEnv::workingCanceled( const int /*resp*/) {
+void ExecutionEnv::workingCanceled(const int /*resp*/) {
     cancel();
     undo();
     return;
 }
 
-void
-ExecutionEnv::cancel () {
+void ExecutionEnv::cancel() {
     _desktop->clearWaitingCursor();
     _effect->get_imp()->cancelProcessing();
     return;
 }
 
-void
-ExecutionEnv::undo () {
+void ExecutionEnv::undo() {
     DocumentUndo::cancel(document);
     return;
 }
 
-void
-ExecutionEnv::commit () {
+void ExecutionEnv::commit() {
     DocumentUndo::done(document, Inkscape::Util::Internal::ContextString(_effect->get_name()), "");
     Effect::set_last_effect(_effect);
     _effect->get_imp()->commitDocument();
@@ -166,8 +156,7 @@ ExecutionEnv::commit () {
     return;
 }
 
-void
-ExecutionEnv::reselect () {
+void ExecutionEnv::reselect() {
     if (_desktop && _selectionState) {
         if (auto selection = _desktop->getSelection()) {
             selection->setState(*_selectionState);
@@ -176,8 +165,7 @@ ExecutionEnv::reselect () {
     return;
 }
 
-void
-ExecutionEnv::run () {
+void ExecutionEnv::run() {
     _state = ExecutionEnv::RUNNING;
 
     if (_desktop) {
@@ -204,13 +192,11 @@ ExecutionEnv::run () {
     // _runComplete.signal();
 }
 
-void
-ExecutionEnv::runComplete () {
+void ExecutionEnv::runComplete() {
     _mainloop->quit();
 }
 
-bool
-ExecutionEnv::wait () {
+bool ExecutionEnv::wait() {
     if (_state != ExecutionEnv::COMPLETE) {
         if (_mainloop) {
             _mainloop = Glib::MainLoop::create(false);
@@ -225,6 +211,5 @@ ExecutionEnv::wait () {
     return true;
 }
 
-
-
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape

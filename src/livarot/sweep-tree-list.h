@@ -32,10 +32,10 @@ class SweepTree;
  */
 class SweepTreeList {
 public:
-    int nbTree;          /*!< Number of nodes in the tree. */
-    int const maxTree;   /*!< Max number of nodes in the tree. */
-    SweepTree *trees;    /*!< The array of nodes. */
-    SweepTree *racine;   /*!< Root of the tree. */
+    int nbTree;        /*!< Number of nodes in the tree. */
+    const int maxTree; /*!< Max number of nodes in the tree. */
+    SweepTree* trees;  /*!< The array of nodes. */
+    SweepTree* racine; /*!< Root of the tree. */
 
     /**
      * Constructor to create a new SweepTreeList.
@@ -66,8 +66,7 @@ public:
      * @param The address of the newly added node. Can be used later for Inserting it or anything
      * else.
      */
-    SweepTree *add(Shape *iSrc, int iBord, int iWeight, int iStartPoint, Shape *iDst);
+    SweepTree* add(Shape* iSrc, int iBord, int iWeight, int iStartPoint, Shape* iDst);
 };
-
 
 #endif /* !INKSCAPE_LIVAROT_SWEEP_TREE_LIST_H */

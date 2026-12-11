@@ -19,24 +19,21 @@ const double Layout::LINE_HEIGHT_NORMAL = 1.25;
 
 Layout::Layout() = default;
 
-Layout::~Layout()
-{
+Layout::~Layout() {
     clear();
 }
 
-void Layout::clear()
-{
+void Layout::clear() {
     _clearInputObjects();
     _clearOutputObjects();
 
-     textLength._set = false;
-     textLengthMultiplier = 1;
-     textLengthIncrement = 0;
-     lengthAdjust = LENGTHADJUST_SPACING;
+    textLength._set = false;
+    textLengthMultiplier = 1;
+    textLengthIncrement = 0;
+    lengthAdjust = LENGTHADJUST_SPACING;
 }
 
-bool Layout::_directions_are_orthogonal(Direction d1, Direction d2)
-{
+bool Layout::_directions_are_orthogonal(Direction d1, Direction d2) {
     if (d1 == BOTTOM_TO_TOP) d1 = TOP_TO_BOTTOM;
     if (d2 == BOTTOM_TO_TOP) d2 = TOP_TO_BOTTOM;
     if (d1 == RIGHT_TO_LEFT) d1 = LEFT_TO_RIGHT;
@@ -44,5 +41,5 @@ bool Layout::_directions_are_orthogonal(Direction d1, Direction d2)
     return d1 != d2;
 }
 
-}//namespace Text
-}//namespace Inkscape
+} // namespace Text
+} // namespace Inkscape

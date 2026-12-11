@@ -6,7 +6,6 @@
  */
 
 #include "powerstrokepointarray.h"
-#include "ui/modifier-masks.h"
 
 #include <QWidget>
 #include <glibmm/i18n.h>
@@ -20,6 +19,7 @@
 #include "live_effects/lpe-powerstroke.h"
 #include "object/sp-lpe-item.h"
 #include "preferences.h" // for proportional stroke/path scaling behavior
+#include "ui/modifier-masks.h"
 // #include "ui/dialog/lpe-powerstroke-properties.h"
 #include "ui/knot/knot-holder.h"
 #include "ui/knot/knot.h"
@@ -28,47 +28,41 @@ namespace Inkscape {
 
 namespace LivePathEffect {
 
-PowerStrokePointArrayParam::PowerStrokePointArrayParam( const Glib::ustring& label, const Glib::ustring& tip,
-                        const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
-                        Effect* effect)
+PowerStrokePointArrayParam::PowerStrokePointArrayParam(const Glib::ustring& label, const Glib::ustring& tip,
+                                                       const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                                       Effect* effect)
     : ArrayParam<Geom::Point>(label, tip, key, wr, effect, 0)
     , knot_shape(Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND)
-    , knot_color(0xff88ff00)
-{
-}
+    , knot_color(0xff88ff00) {}
 
 PowerStrokePointArrayParam::~PowerStrokePointArrayParam() = default;
 
-QWidget*
-PowerStrokePointArrayParam::param_newWidget()
-{
+QWidget* PowerStrokePointArrayParam::param_newWidget() {
     // this param has no UI to use
     return nullptr;
 }
 
-void PowerStrokePointArrayParam::param_transform_multiply(Geom::Affine const &postmul, bool /*set*/)
-{
+void PowerStrokePointArrayParam::param_transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
     // Check if proportional stroke-width scaling is on
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke) {
         std::vector<Geom::Point> result;
         result.reserve(_vector.size()); // reserve space for the points that will be added in the for loop
-        for (auto point_it : _vector)
-        {
+        for (auto point_it : _vector) {
             // scale each width knot with the average scaling in X and Y
-            Geom::Coord const A = point_it[Geom::Y] * postmul.descrim();
+            const Geom::Coord A = point_it[Geom::Y] * postmul.descrim();
             result.emplace_back(point_it[Geom::X], A);
         }
         param_set_and_write_new_value(result);
     }
 }
 
-/** call this method to recalculate the controlpoints such that they stay at the same location relative to the new path. Useful after adding/deleting nodes to the path.*/
-void
-PowerStrokePointArrayParam::recalculate_controlpoints(Geom::PathVector pv)
-{
-    Inkscape::LivePathEffect::LPEPowerStroke *lpe = dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke *>(param_effect);
+/** call this method to recalculate the controlpoints such that they stay at the same location relative to the new path.
+ * Useful after adding/deleting nodes to the path.*/
+void PowerStrokePointArrayParam::recalculate_controlpoints(Geom::PathVector pv) {
+    Inkscape::LivePathEffect::LPEPowerStroke* lpe =
+        dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke*>(param_effect);
     Geom::PathVector prev_pv = path_from_piecewise(last_pwd2, 0.01);
     if (lpe) {
         std::vector<Geom::Point> points;
@@ -79,15 +73,14 @@ PowerStrokePointArrayParam::recalculate_controlpoints(Geom::PathVector pv)
     }
 }
 
-Geom::Point
-PowerStrokePointArrayParam::knot_get(size_t index)
-{
+Geom::Point PowerStrokePointArrayParam::knot_get(size_t index) {
     using namespace Geom;
 
-    Piecewise<D2<SBasis> > pwd2 = get_pwd2();
-    Piecewise<D2<SBasis> > n = get_pwd2_normal();
+    Piecewise<D2<SBasis>> pwd2 = get_pwd2();
+    Piecewise<D2<SBasis>> n = get_pwd2_normal();
     Point offset_point = _vector.at(index);
-    if (pwd2.empty() || n.empty() || offset_point[X] > path_from_piecewise(pwd2,0.1).curveCount() || offset_point[X] < 0) {
+    if (pwd2.empty() || n.empty() || offset_point[X] > path_from_piecewise(pwd2, 0.1).curveCount() ||
+        offset_point[X] < 0) {
         g_warning("Broken powerstroke point at %f, I won't try to add that", offset_point[X]);
         return Point(infinity(), infinity());
     }
@@ -104,32 +97,30 @@ size_t sp_calculate_origin(size_t i, Geom::PathVector pathv) {
         }
         size_t psize = count_pathvector_curves(path);
         origin += psize;
-        pos ++;
+        pos++;
     }
     return origin;
 }
 
-Geom::Point
-PowerStrokePointArrayParam::knot_reposition(size_t index, Geom::PathVector pathv) {
+Geom::Point PowerStrokePointArrayParam::knot_reposition(size_t index, Geom::PathVector pathv) {
     Geom::Point p = knot_get(index);
     std::optional<Geom::PathVectorTime> pos = pathv.nearestTime(p);
     if (pos) {
-        _vector.at(index)[Geom::X] = (double)sp_calculate_origin((*pos).path_index, pathv) + (double)(*pos).curve_index + (*pos).t;
+        _vector.at(index)[Geom::X] =
+            (double)sp_calculate_origin((*pos).path_index, pathv) + (double)(*pos).curve_index + (*pos).t;
     }
     return p;
 }
 
 /** call this method to recalculate the controlpoints when path is reversed.*/
-std::vector<Geom::Point>
-PowerStrokePointArrayParam::reverse_controlpoints(bool write)
-{
+std::vector<Geom::Point> PowerStrokePointArrayParam::reverse_controlpoints(bool write) {
     std::vector<Geom::Point> controlpoints;
     if (!last_pwd2.empty()) {
-        Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in_reverse = reverse(last_pwd2);
-        for (auto & i : _vector) {
+        const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in_reverse = reverse(last_pwd2);
+        for (auto& i : _vector) {
             Geom::Point control_pos = last_pwd2.valueAt(i[Geom::X]);
             double new_pos = Geom::nearest_time(control_pos, pwd2_in_reverse);
-            controlpoints.emplace_back(new_pos,i[Geom::Y]);
+            controlpoints.emplace_back(new_pos, i[Geom::Y]);
             i[Geom::X] = new_pos;
         }
         if (write) {
@@ -144,9 +135,8 @@ PowerStrokePointArrayParam::reverse_controlpoints(bool write)
     return controlpoints;
 }
 
-float PowerStrokePointArrayParam::median_width()
-{
-    auto const size = _vector.size();
+float PowerStrokePointArrayParam::median_width() {
+    const auto size = _vector.size();
 
     if (size == 0) {
         return 1;
@@ -159,15 +149,13 @@ float PowerStrokePointArrayParam::median_width()
     return _vector[size / 2].y();
 }
 
-void
-PowerStrokePointArrayParam::set_pwd2(Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in, Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_normal_in)
-{
+void PowerStrokePointArrayParam::set_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in,
+                                          const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_normal_in) {
     last_pwd2 = pwd2_in;
     last_pwd2_normal = pwd2_normal_in;
 }
 
-void PowerStrokePointArrayParam::set_oncanvas_looks(CanvasItemCtrlShape shape, uint32_t color)
-{
+void PowerStrokePointArrayParam::set_oncanvas_looks(CanvasItemCtrlShape shape, uint32_t color) {
     knot_shape = shape;
     knot_color = color;
 }
@@ -192,26 +180,24 @@ private:
     unsigned int _index;
 };*/
 
-PowerStrokePointArrayParamKnotHolderEntity::PowerStrokePointArrayParamKnotHolderEntity(PowerStrokePointArrayParam *p, unsigned int index)
-  : _pparam(p),
-    _index(index)
-{
-}
+PowerStrokePointArrayParamKnotHolderEntity::PowerStrokePointArrayParamKnotHolderEntity(PowerStrokePointArrayParam* p,
+                                                                                       unsigned int index)
+    : _pparam(p)
+    , _index(index) {}
 
-void
-PowerStrokePointArrayParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, guint state)
-{
+void PowerStrokePointArrayParamKnotHolderEntity::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/,
+                                                          guint state) {
     using namespace Geom;
 
     if (!valid_index(_index)) {
         return;
     }
-    _pparam->current_path  = true;
-    LPEPowerStroke *ps = dynamic_cast<LPEPowerStroke *>(_pparam->param_effect);
+    _pparam->current_path = true;
+    LPEPowerStroke* ps = dynamic_cast<LPEPowerStroke*>(_pparam->param_effect);
     ps->knotdragging = true;
     static gint prev_index = 0;
-    Piecewise<D2<SBasis> > const & pwd2 = _pparam->get_pwd2();
-    Piecewise<D2<SBasis> > pwd2port = _pparam->get_pwd2();
+    const Piecewise<D2<SBasis>>& pwd2 = _pparam->get_pwd2();
+    Piecewise<D2<SBasis>> pwd2port = _pparam->get_pwd2();
     Geom::Point s = snap_knot_position(p, state);
     double t2 = _pparam->_vector.at(_index)[Geom::X];
     Geom::PathVector pathv = path_from_piecewise(pwd2port, 0.001);
@@ -236,9 +222,9 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom:
     }
     /// @todo how about item transforms???
 
-    Piecewise<D2<SBasis> > const & n = _pparam->get_pwd2_normal();
+    const Piecewise<D2<SBasis>>& n = _pparam->get_pwd2_normal();
     double pos = 0;
-    if (_pparam->unplaced ) {
+    if (_pparam->unplaced) {
         pos = nearest_time(s, pwd2);
     } else {
         pos = nearest_time(s, pwd2, begin, end);
@@ -246,7 +232,7 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom:
     gint index = std::floor(pos);
     if (pos == begin || pos == end) {
         if (pathv.size() > 1 && knot->is_grabbed()) {
-            _pparam->unplaced  = true;
+            _pparam->unplaced = true;
         }
     }
     bool bigjump = false;
@@ -257,7 +243,7 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom:
     }
 
     double t = 0;
-    if (_pparam->unplaced ) {
+    if (_pparam->unplaced) {
         t = nearest_time(s, pwd2port);
     } else {
         t = nearest_time(s, pwd2port, begin, end);
@@ -267,54 +253,50 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_set(Geom::Point const &p, Geom:
         t = _pparam->_vector.at(_index)[Geom::X];
     }
     offset = dot(s - pwd2.valueAt(t), n.valueAt(t));
-    _pparam->_vector.at(_index) = Geom::Point(t, offset/_pparam->_scale_width);
-    if (_pparam->_vector.size() == 1 ) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    _pparam->_vector.at(_index) = Geom::Point(t, offset / _pparam->_scale_width);
+    if (_pparam->_vector.size() == 1) {
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         prefs->setDouble("/live_effects/powerstroke/width", offset);
     }
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, false);
 }
 
-Geom::Point
-PowerStrokePointArrayParamKnotHolderEntity::knot_get() const
-{
+Geom::Point PowerStrokePointArrayParamKnotHolderEntity::knot_get() const {
     if (!valid_index(_index)) {
         return Geom::Point(Geom::infinity(), Geom::infinity());
     }
     return _pparam->knot_get(_index);
 }
 
-void
-PowerStrokePointArrayParamKnotHolderEntity::knot_ungrabbed(Geom::Point const &p, Geom::Point const &origin, guint state)
-{
-    if (_pparam->unplaced ) {
-        _pparam->unplaced  = false;
+void PowerStrokePointArrayParamKnotHolderEntity::knot_ungrabbed(const Geom::Point& p, const Geom::Point& origin,
+                                                                guint state) {
+    if (_pparam->unplaced) {
+        _pparam->unplaced = false;
         _pparam->current_path = Glib::ustring::npos;
     }
-    dynamic_cast<LPEPowerStroke *>(_pparam->param_effect)->knotdragging = false;
+    dynamic_cast<LPEPowerStroke*>(_pparam->param_effect)->knotdragging = false;
     _pparam->param_effect->makeUndoDone(RC_("Undo", "Move handle"));
 }
 
-void PowerStrokePointArrayParamKnotHolderEntity::knot_set_offset(Geom::Point offset)
-{
+void PowerStrokePointArrayParamKnotHolderEntity::knot_set_offset(Geom::Point offset) {
     _pparam->_vector.at(_index) = Geom::Point(offset.x(), offset.y() / 2);
     this->parent_holder->knot_ungrabbed_handler(this->knot, 0);
 }
 
-void
-PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state)
-{
+void PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state) {
     if (state & INK_CONTROL_MASK) {
         if (state & INK_ALT_MASK) {
             // delete the clicked knot
-            std::vector<Geom::Point> & vec = _pparam->_vector;
-            if (vec.size() > 1) { //Force don't remove last knot
+            std::vector<Geom::Point>& vec = _pparam->_vector;
+            if (vec.size() > 1) { // Force don't remove last knot
                 vec.erase(vec.begin() + _index);
                 _pparam->param_set_and_write_new_value(vec);
                 // shift knots down one index
-                for(auto & ent : parent_holder->entity) {
-                    PowerStrokePointArrayParamKnotHolderEntity *pspa_ent = dynamic_cast<PowerStrokePointArrayParamKnotHolderEntity *>(ent);
-                    if ( pspa_ent && pspa_ent->_pparam == this->_pparam ) {  // check if the knotentity belongs to this powerstrokepointarray parameter
+                for (auto& ent : parent_holder->entity) {
+                    PowerStrokePointArrayParamKnotHolderEntity* pspa_ent =
+                        dynamic_cast<PowerStrokePointArrayParamKnotHolderEntity*>(ent);
+                    if (pspa_ent && pspa_ent->_pparam == this->_pparam) { // check if the knotentity belongs to this
+                                                                          // powerstrokepointarray parameter
                         if (pspa_ent->_index > this->_index) {
                             --pspa_ent->_index;
                         }
@@ -326,21 +308,24 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state)
             return;
         } else {
             // add a knot to XML
-            std::vector<Geom::Point> & vec = _pparam->_vector;
+            std::vector<Geom::Point>& vec = _pparam->_vector;
             vec.insert(vec.begin() + _index, 1, vec.at(_index)); // this clicked knot is duplicated
             _pparam->param_set_and_write_new_value(vec);
 
             // shift knots up one index
-            for(auto & ent : parent_holder->entity) {
-                PowerStrokePointArrayParamKnotHolderEntity *pspa_ent = dynamic_cast<PowerStrokePointArrayParamKnotHolderEntity *>(ent);
-                if ( pspa_ent && pspa_ent->_pparam == this->_pparam ) {  // check if the knotentity belongs to this powerstrokepointarray parameter
+            for (auto& ent : parent_holder->entity) {
+                PowerStrokePointArrayParamKnotHolderEntity* pspa_ent =
+                    dynamic_cast<PowerStrokePointArrayParamKnotHolderEntity*>(ent);
+                if (pspa_ent && pspa_ent->_pparam == this->_pparam) { // check if the knotentity belongs to this
+                                                                      // powerstrokepointarray parameter
                     if (pspa_ent->_index > this->_index) {
                         ++pspa_ent->_index;
                     }
                 }
             };
             // add knot to knotholder
-            PowerStrokePointArrayParamKnotHolderEntity *e = new PowerStrokePointArrayParamKnotHolderEntity(_pparam, _index+1);
+            PowerStrokePointArrayParamKnotHolderEntity* e =
+                new PowerStrokePointArrayParamKnotHolderEntity(_pparam, _index + 1);
             e->create(this->desktop, this->item, parent_holder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
                       _("<b>Stroke width control point</b>: drag to alter the stroke width. <b>Ctrl+click</b> adds a "
                         "control point, <b>Ctrl+Alt+click</b> deletes it, <b>Shift+click</b> launches width dialog."),
@@ -353,10 +338,9 @@ PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state)
     }
 }
 
-void PowerStrokePointArrayParam::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
-{
+void PowerStrokePointArrayParam::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     for (unsigned int i = 0; i < _vector.size(); ++i) {
-        PowerStrokePointArrayParamKnotHolderEntity *e = new PowerStrokePointArrayParamKnotHolderEntity(this, i);
+        PowerStrokePointArrayParamKnotHolderEntity* e = new PowerStrokePointArrayParamKnotHolderEntity(this, i);
         e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
                   _("<b>Stroke width control point</b>: drag to alter the stroke width. <b>Ctrl+click</b> adds a "
                     "control point, <b>Ctrl+Alt+click</b> deletes it, <b>Shift+click</b> launches width dialog."),

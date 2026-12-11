@@ -64,14 +64,14 @@ public:
     constexpr static double MIN_SCALE = -0.4;
     constexpr static double MAX_SCALE = 0.4;
 
-    OkLab(): RGBBase(Type::OKLAB, "OkLab", "OkLab", "color-selector-oklab", true) {
+    OkLab()
+        : RGBBase(Type::OKLAB, "OkLab", "OkLab", "color-selector-oklab", true) {
         _svgNames.emplace_back("oklab");
     }
     ~OkLab() override = default;
 
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         if constexpr (PremultipliedAlpha) {
             o[0] = i[0] / i[3];
             o[1] = SCALE_UP(i[1] / i[3], MIN_SCALE, MAX_SCALE);
@@ -86,9 +86,8 @@ public:
         toLinearRGB(o, o);
         LinearRGB::toRGB(o, o);
     }
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         LinearRGB::fromRGB(i, o);
         fromLinearRGB(o, o);
 
@@ -103,27 +102,23 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override;
+    std::string toString(const std::vector<double>& values, bool opacity) const override;
 
 public:
-    class Parser : public Colors::Parser
-    {
+    class Parser : public Colors::Parser {
     public:
         Parser()
-            : Colors::Parser("oklab", Type::OKLAB)
-        {}
-        bool parse(std::istringstream &input, std::vector<double> &output) const override;
+            : Colors::Parser("oklab", Type::OKLAB) {}
+        bool parse(std::istringstream& input, std::vector<double>& output) const override;
     };
 
     template <typename A1, typename A2>
-    inline static constexpr double dot3(const A1 &a1, const A2 &a2)
-    {
+    inline static constexpr double dot3(const A1& a1, const A2& a2) {
         return a1[0] * a2[0] + a1[1] * a2[1] + a1[2] * a2[2];
     }
 
-    template<typename T>
-    static void toLinearRGB(T const *i, T *o)
-    {
+    template <typename T>
+    static void toLinearRGB(const T* i, T* o) {
         std::array<double, 3> cones;
         for (unsigned c = 0; c < 3; c++) {
             cones[c] = Geom::cube(dot3(M2_INVERSE[c], i));
@@ -134,9 +129,8 @@ public:
         }
     }
 
-    template<typename T>
-    static void fromLinearRGB(T const *i, T *o)
-    {
+    template <typename T>
+    static void fromLinearRGB(const T* i, T* o) {
         std::array<double, 3> cones;
         for (unsigned c = 0; c < 3; c++) {
             cones[c] = std::cbrt(dot3(LRGB2CONE[c], i));

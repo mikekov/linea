@@ -16,29 +16,29 @@
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
-#include "live_effects/parameter/random.h"
 #include "live_effects/parameter/point.h"
+#include "live_effects/parameter/random.h"
 
 #define LPE_SKETCH_USE_CONSTRUCTION_LINES
-//#define LPE_SKETCH_USE_CURVATURE
+// #define LPE_SKETCH_USE_CURVATURE
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 class LPESketch : public Effect {
-    
 public:
-    LPESketch(LivePathEffectObject *lpeobject);
+    LPESketch(LivePathEffectObject* lpeobject);
     ~LPESketch() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
     std::vector<PlanNode> getPlan() override;
 
 private:
     // add the parameters for your effect here:
-    //PointParam testpointA;
+    // PointParam testpointA;
     ScalarParam nbiter_approxstrokes;
     ScalarParam strokelength;
     RandomParam strokelength_rdm;
@@ -61,13 +61,12 @@ private:
 #endif
 #endif
     LPESketch(const LPESketch&) = delete;
-    LPESketch& operator=(const LPESketch&) = delete;
+    LPESketch& operator = (const LPESketch&) = delete;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > computePerturbation (double s0, double s1);
-
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> computePerturbation(double s0, double s1);
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

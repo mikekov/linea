@@ -13,17 +13,12 @@
 #include <cstring>
 
 /** Convenience/readability wrapper for strcmp(a,b)==0. */
-inline bool
-streq(char const *a, char const *b)
-{
+inline bool streq(const char* a, const char* b) {
     return std::strcmp(a, b) == 0;
 }
 
 struct streq_rel {
-    bool operator()(char const *a, char const *b) const
-    {
-        return (std::strcmp(a, b) == 0);
-    }
+    bool operator () (const char* a, const char* b) const { return (std::strcmp(a, b) == 0); }
 };
 
 #endif /* !INKSCAPE_STREQ_H */

@@ -34,12 +34,12 @@ namespace Linea::FilterShadow {
  * composite mode and the "use object's color" flag.
  */
 struct DropShadowParams {
-    double blur = 0.0;                          // blur radius, in user units
-    double xoffset = 0.0;                       // horizontal offset, in user units
-    double yoffset = 0.0;                       // vertical offset, in user units
+    double blur = 0.0;    // blur radius, in user units
+    double xoffset = 0.0; // horizontal offset, in user units
+    double yoffset = 0.0; // vertical offset, in user units
     Inkscape::Colors::Color color = Inkscape::Colors::Color::black();
-    std::string type = "outer";                 // outer | inner | outercut | innercut | shadow
-    bool objcolor = false;                      // use the object's own color as the flood source
+    std::string type = "outer"; // outer | inner | outercut | innercut | shadow
+    bool objcolor = false;      // use the object's own color as the flood source
 };
 
 // true if the object's attached filter is a Drop Shadow filter

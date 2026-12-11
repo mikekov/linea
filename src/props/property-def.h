@@ -38,57 +38,37 @@ struct PropertyDef {
 // Editable rows produce a PropertyDef; LINEA_PROP_RO rows produce nothing here
 // (their fields are still queried, diffed and bindable read-only via Field).
 
-#define LINEA_PROP(type, name, reader, applier, key, label)                       \
-    inline constexpr PropertyDef<type> name{                                      \
-        Field::name,                                                              \
-        [](const SelectionState& s) -> const mixed_property<type>& {              \
-            return s.element.name;                                                \
-        },                                                                        \
-        LINEA_STRIP(applier),                                                     \
-        key,                                                                      \
-        [] { return label; }};
+#define LINEA_PROP(type, name, reader, applier, key, label)                                                 \
+    inline constexpr PropertyDef<type> name{                                                                \
+        Field::name, [](const SelectionState& s) -> const mixed_property<type>& { return s.element.name; }, \
+        LINEA_STRIP(applier), key, [] { return label; }};
 #define LINEA_PROP_RO(type, name, reader)
 #include "props/element-props.def"
 #undef LINEA_PROP
 #undef LINEA_PROP_RO
 
-#define LINEA_PROP(type, name, reader, applier, key, label)                       \
-    inline constexpr PropertyDef<type> name{                                      \
-        Field::name,                                                              \
-        [](const SelectionState& s) -> const mixed_property<type>& {              \
-            return s.style.name;                                                  \
-        },                                                                        \
-        LINEA_STRIP(applier),                                                     \
-        key,                                                                      \
-        [] { return label; }};
+#define LINEA_PROP(type, name, reader, applier, key, label)                                               \
+    inline constexpr PropertyDef<type> name{                                                              \
+        Field::name, [](const SelectionState& s) -> const mixed_property<type>& { return s.style.name; }, \
+        LINEA_STRIP(applier), key, [] { return label; }};
 #define LINEA_PROP_RO(type, name, reader)
 #include "props/presentation-props.def"
 #undef LINEA_PROP
 #undef LINEA_PROP_RO
 
-#define LINEA_PROP(type, name, reader, applier, key, label)                       \
-    inline constexpr PropertyDef<type> name{                                      \
-        Field::name,                                                              \
-        [](const SelectionState& s) -> const mixed_property<type>& {              \
-            return s.typography.name;                                             \
-        },                                                                        \
-        LINEA_STRIP(applier),                                                     \
-        key,                                                                      \
-        [] { return label; }};
+#define LINEA_PROP(type, name, reader, applier, key, label)                                                    \
+    inline constexpr PropertyDef<type> name{                                                                   \
+        Field::name, [](const SelectionState& s) -> const mixed_property<type>& { return s.typography.name; }, \
+        LINEA_STRIP(applier), key, [] { return label; }};
 #define LINEA_PROP_RO(type, name, reader)
 #include "props/typography-props.def"
 #undef LINEA_PROP
 #undef LINEA_PROP_RO
 
-#define LINEA_PROP(type, name, reader, applier, key, label)                       \
-    inline constexpr PropertyDef<type> name{                                      \
-        Field::name,                                                              \
-        [](const SelectionState& s) -> const mixed_property<type>& {              \
-            return s.object.name;                                                 \
-        },                                                                        \
-        LINEA_STRIP(applier),                                                     \
-        key,                                                                      \
-        [] { return label; }};
+#define LINEA_PROP(type, name, reader, applier, key, label)                                                \
+    inline constexpr PropertyDef<type> name{                                                               \
+        Field::name, [](const SelectionState& s) -> const mixed_property<type>& { return s.object.name; }, \
+        LINEA_STRIP(applier), key, [] { return label; }};
 #define LINEA_PROP_RO(type, name, reader)
 #include "props/object-props.def"
 #undef LINEA_PROP

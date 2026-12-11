@@ -3,15 +3,14 @@
 // Stroke options widget — style, pattern, offset, join, cap, miter limit, markers, paint order.
 
 #include "stroke-options.h"
-#include "ui_stroke-options.h"
 
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLineEdit>
-#include <QToolButton>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <QToolButton>
 
 #include "actions/actions-tools.h"
 #include "dash-selector.h"
@@ -24,10 +23,11 @@
 #include "props/binder.h"
 #include "props/property-def.h"
 #include "radio-toggle.h"
-#include "style.h"
 #include "style-enums.h"
 #include "style-internal.h"
+#include "style.h"
 #include "ui/tools/marker-tool.h"
+#include "ui_stroke-options.h"
 #include "util-string/context-string.h"
 #include "util/paint-item-ops.h"
 #include "util/style-utils.h"
@@ -55,8 +55,7 @@ namespace Linea::UI {
 
 StrokeOptions::StrokeOptions(QWidget* parent)
     : QWidget(parent)
-    , _ui(std::make_unique<Ui::StrokeOptions>())
-{
+    , _ui(std::make_unique<Ui::StrokeOptions>()) {
     _ui->setupUi(this);
 
     auto resetPolicy = _ui->resetStyle->sizePolicy();
@@ -136,9 +135,10 @@ void StrokeOptions::setupMarkers() {
 
 // void StrokeOptions::setupPaintOrder() {
 //     _paintOrder = new PaintOrderWidget(this);
-//     _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"), SP_CSS_PAINT_ORDER_MARKER);
-//     _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line around the shape"), SP_CSS_PAINT_ORDER_STROKE);
-//     _paintOrder->addOption(tr("Fill"),   "paint-order-fill",    tr("The content of the shape"), SP_CSS_PAINT_ORDER_FILL);
+//     _paintOrder->addOption(tr("Marker"), "paint-order-markers", tr("Arrows, markers and points"),
+//     SP_CSS_PAINT_ORDER_MARKER); _paintOrder->addOption(tr("Stroke"), "paint-order-stroke",  tr("The border line
+//     around the shape"), SP_CSS_PAINT_ORDER_STROKE); _paintOrder->addOption(tr("Fill"),   "paint-order-fill", tr("The
+//     content of the shape"), SP_CSS_PAINT_ORDER_FILL);
 
 //     _orderPopup = new PopupMenu(this);
 //     _orderPopup->setContent(_paintOrder);
@@ -155,8 +155,10 @@ void StrokeOptions::connectSignals() {
         if (_update.pending()) return;
         setMiterEnabled(v == SP_STROKE_LINEJOIN_MITER);
         const char* kw = "miter";
-        if (v == SP_STROKE_LINEJOIN_ROUND) kw = "round";
-        else if (v == SP_STROKE_LINEJOIN_BEVEL) kw = "bevel";
+        if (v == SP_STROKE_LINEJOIN_ROUND)
+            kw = "round";
+        else if (v == SP_STROKE_LINEJOIN_BEVEL)
+            kw = "bevel";
         Q_EMIT joinChanged(kw);
     });
 
@@ -164,8 +166,10 @@ void StrokeOptions::connectSignals() {
     connect(_capToggle, &RadioToggle::valueChanged, this, [this](int v) {
         if (_update.pending()) return;
         const char* kw = "butt";
-        if (v == SP_STROKE_LINECAP_ROUND) kw = "round";
-        else if (v == SP_STROKE_LINECAP_SQUARE) kw = "square";
+        if (v == SP_STROKE_LINECAP_ROUND)
+            kw = "round";
+        else if (v == SP_STROKE_LINECAP_SQUARE)
+            kw = "square";
         Q_EMIT capChanged(kw);
     });
 
@@ -207,8 +211,7 @@ void StrokeOptions::updateWidgets(SPStyle& style) {
     _ui->miterLimit->setValue(miterToDegrees(style.stroke_miterlimit.value));
 
     _joinToggle->setValue(static_cast<int>(style.stroke_linejoin.value));
-    setMiterEnabled(style.stroke_linejoin.value == SP_STROKE_LINEJOIN_MITER
-                    && !style.stroke_extensions.hairline);
+    setMiterEnabled(style.stroke_linejoin.value == SP_STROKE_LINEJOIN_MITER && !style.stroke_extensions.hairline);
 
     _capToggle->setValue(static_cast<int>(style.stroke_linecap.value));
 
@@ -231,8 +234,8 @@ void StrokeOptions::updateWidgets(const Linea::PresentationState& props) {
         _joinToggle->setMixed(false);
         _joinToggle->setValue(props.stroke_linejoin.value());
         bool hairline = props.hairline.is_single() && props.hairline.value();
-        setMiterEnabled(props.stroke_linejoin.value() == SP_STROKE_LINEJOIN_MITER
-                        && !hairline && !props.stroke_miterlimit.is_mixed());
+        setMiterEnabled(props.stroke_linejoin.value() == SP_STROKE_LINEJOIN_MITER && !hairline &&
+                        !props.stroke_miterlimit.is_mixed());
     } else {
         _joinToggle->setMixed(true);
     }
@@ -295,7 +298,7 @@ void StrokeOptions::bind(Props::Binder& binder) {
     binder.track(connect(_ui->offsetEdit, &NumberEdit::valueChanged, this, [this, editor](double value) {
         if (_update.pending()) return;
         auto scope(_update.block());
-        auto const& pattern = _ui->dashSelector->getDashPattern();
+        const auto& pattern = _ui->dashSelector->getDashPattern();
         _ui->dashSelector->setPlaceholder(QString());
         _ui->dashSelector->setDashPattern(pattern, value);
         applyDash(editor, pattern, value);
@@ -329,7 +332,7 @@ void StrokeOptions::bind(Props::Binder& binder) {
     // RadioToggle emits the enum value via valueChanged(int); the property
     // table stores int, so binder.bind() handles both directions.
     binder.bind(Props::stroke_linejoin, _joinToggle);
-    binder.bind(Props::stroke_linecap,  _capToggle);
+    binder.bind(Props::stroke_linecap, _capToggle);
 
     // Miter limit — the model stores the stroke-miterlimit ratio while the
     // widget displays it as a join angle in degrees: bindField + track for the
@@ -344,10 +347,10 @@ void StrokeOptions::bind(Props::Binder& binder) {
         }
     });
 
-    binder.track(connect(_ui->miterLimit, &NumberEdit::valueChanged, this,
-                         [this, editor = binder.editor()](double degrees) {
-        editor->set(Props::stroke_miterlimit, degreesToMiter(degrees));
-    }));
+    binder.track(
+        connect(_ui->miterLimit, &NumberEdit::valueChanged, this, [this, editor = binder.editor()](double degrees) {
+            editor->set(Props::stroke_miterlimit, degreesToMiter(degrees));
+        }));
 
     // Miter field is enabled when join is not uniformly non-miter and not
     // uniformly hairline. Enabled in mixed mode (editing applies the new

@@ -55,12 +55,10 @@ namespace UI::Dialog {
  * @param accept      Label for the accept button (e.g. "Open" or "Import").
  * @return            List of selected files (empty if canceled).
  */
-[[nodiscard]] std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(
-    const Glib::ustring& title,
-    LineaWindow* parent,
-    const std::string& pref_path,
-    const Glib::ustring& accept = {}
-);
+[[nodiscard]] std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(const Glib::ustring& title,
+                                                                           LineaWindow* parent,
+                                                                           const std::string& pref_path,
+                                                                           const Glib::ustring& accept = {});
 
 /**
  * Show a modal "save file" dialog.
@@ -72,12 +70,9 @@ namespace UI::Dialog {
  * @param current_folder  Initial folder; updated to the parent of the selected file.
  * @return                Selected file, or empty if canceled.
  */
-[[nodiscard]] Glib::RefPtr<Gio::File> choose_file_save(
-    const Glib::ustring& title,
-    LineaWindow* parent,
-    const QString& filters,
-    const std::string& file_name,
-    std::string& current_folder);
+[[nodiscard]] Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow* parent,
+                                                       const QString& filters, const std::string& file_name,
+                                                       std::string& current_folder);
 
 /**
  * Show a modal "save file" dialog with a single MIME-type filter.
@@ -89,12 +84,9 @@ namespace UI::Dialog {
  * @param current_folder  Initial folder; updated to the parent of the selected file.
  * @return                Selected file, or empty if canceled.
  */
-[[nodiscard]] Glib::RefPtr<Gio::File> choose_file_save(
-    const Glib::ustring& title,
-    LineaWindow* parent,
-    const Glib::ustring& mime_type,
-    const std::string& file_name,
-    std::string& current_folder);
+[[nodiscard]] Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow* parent,
+                                                       const Glib::ustring& mime_type, const std::string& file_name,
+                                                       std::string& current_folder);
 
 } // namespace Inkscape
 

@@ -30,10 +30,10 @@
 #include "object/weakptr.h"
 #include "page-manager.h"
 #include "selection.h"
-#include "util/cast.h"
 #include "ui/desktop/desktop-widget.h"
 #include "ui/interface.h"
 #include "ui/util.h"
+#include "util/cast.h"
 
 namespace Linea::IO {
 
@@ -465,9 +465,7 @@ std::vector<std::string> exportSelection(SPDesktop* desktop, const std::vector<E
     };
     std::vector<Entry> entries;
     Geom::OptRect area;
-    auto unite = [&area](const Geom::Rect& r) {
-        area = area ? Geom::Rect(*area | r) : r;
-    };
+    auto unite = [&area](const Geom::Rect& r) { area = area ? Geom::Rect(*area | r) : r; };
     for (auto object : selection->objects()) {
         if (auto page = cast<SPPage>(object)) {
             entries.push_back({object, nullptr, page, page->getDesktopRect()});
@@ -556,8 +554,8 @@ std::vector<std::string> exportSelection(SPDesktop* desktop, const std::vector<E
                 if (entry.item) {
                     items.push_back(entry.item);
                 }
-                ok = exportRaster(bounds, width, height, dpi, bgcolor, filename, true, nullptr, nullptr,
-                                  extension, entry.item ? &items : nullptr);
+                ok = exportRaster(bounds, width, height, dpi, bgcolor, filename, true, nullptr, nullptr, extension,
+                                  entry.item ? &items : nullptr);
             } else {
                 auto copy = doc->copy();
                 std::vector<const SPItem*> items;

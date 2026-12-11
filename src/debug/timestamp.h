@@ -24,6 +24,6 @@ std::shared_ptr<std::string> timestamp();
 
 }
 
-}
+} // namespace Inkscape
 
 #endif

@@ -18,13 +18,12 @@
 #include <memory>
 #include <unordered_set>
 #include <vector>
-
-#include <glibmm/ustring.h>
 #include <glibmm/refptr.h>
+#include <glibmm/ustring.h>
 
 namespace Gdk {
 class Pixbuf;
-} // Gdk
+} // namespace Gdk
 
 /*
  * A set of utilities to extract data from OpenType fonts.
@@ -36,8 +35,7 @@ class Pixbuf;
 struct hb_font_t;
 
 // OpenType substitution
-struct OTSubstitution
-{
+struct OTSubstitution {
     Glib::ustring before;
     Glib::ustring input;
     Glib::ustring after;
@@ -45,18 +43,13 @@ struct OTSubstitution
 };
 
 // An OpenType fvar axis.
-struct OTVarAxis
-{
-    bool operator==(OTVarAxis const &other) const = default;
+struct OTVarAxis {
+    bool operator == (const OTVarAxis& other) const = default;
 
     // compare axis definition, ignore set value
     bool same_definition(const OTVarAxis& other) const {
-        return
-            tag     == other.tag     &&
-            name    == other.name    &&
-            minimum == other.minimum &&
-            def     == other.def     &&
-            maximum == other.maximum;
+        return tag == other.tag && name == other.name && minimum == other.minimum && def == other.def &&
+               maximum == other.maximum;
     }
 
     std::string tag;
@@ -67,34 +60,28 @@ struct OTVarAxis
     double set_val = 500;
 };
 
-struct SVGGlyphEntry
-{
+struct SVGGlyphEntry {
     unsigned entry_index;
     ~SVGGlyphEntry();
 };
 
-void readOpenTypeTableList (hb_font_t* hb_font,
-                            std::unordered_set<std::string>& list);
+void readOpenTypeTableList(hb_font_t* hb_font, std::unordered_set<std::string>& list);
 
 // This would be better if one had std::vector<OTSubstitution> instead of OTSubstitution where each
 // entry corresponded to one substitution (e.g. ff -> ﬀ) but Harfbuzz at the moment cannot return
 // individual substitutions. See Harfbuzz issue #673.
-void readOpenTypeGsubTable (hb_font_t* hb_font,
-                            std::map<Glib::ustring, OTSubstitution >& tables);
+void readOpenTypeGsubTable(hb_font_t* hb_font, std::map<Glib::ustring, OTSubstitution>& tables);
 
 // Read the variation font axes parameters including set values. Axis order is defined by font.
-void readOpenTypeFvarAxes  (hb_font_t* hb_font,
-                            std::vector<OTVarAxis>& axes);
+void readOpenTypeFvarAxes(hb_font_t* hb_font, std::vector<OTVarAxis>& axes);
 
 // Construct a map of variable font named instances with names as key and corresponding Pango string as data.
-void readOpenTypeFvarNamedInstances (hb_font_t* hb_font, std::map<Glib::ustring, Glib::ustring>& named_instances);
+void readOpenTypeFvarNamedInstances(hb_font_t* hb_font, std::map<Glib::ustring, Glib::ustring>& named_instances);
 
-void readOpenTypeSVGTable  (hb_font_t* hb_font,
-                            std::map<unsigned int, SVGGlyphEntry>& glyphs,
-                            std::map<int, std::string>& svgs);
+void readOpenTypeSVGTable(hb_font_t* hb_font, std::map<unsigned int, SVGGlyphEntry>& glyphs,
+                          std::map<int, std::string>& svgs);
 
-void readOpenTypePNG       (hb_font_t* hb_font,
-                            std::vector<Glib::RefPtr<Gdk::Pixbuf>>& pixbufs);
+void readOpenTypePNG(hb_font_t* hb_font, std::vector<Glib::RefPtr<Gdk::Pixbuf>>& pixbufs);
 
 #endif /* !USE_PANGO_WIND32    */
 #endif /* !SEEN_OPENTYPEUTIL_H */

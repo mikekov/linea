@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "opacity.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "opacity.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Opacity::applyEffect(Magick::Image* image) {
-	Magick::Quantum opacity = Magick::Color::scaleDoubleToQuantum((100 - _opacity) / 100.0);
-	image->opacity(opacity);
+
+void Opacity::applyEffect(Magick::Image* image) {
+    Magick::Quantum opacity = Magick::Color::scaleDoubleToQuantum((100 - _opacity) / 100.0);
+    image->opacity(opacity);
 }
 
-void
-Opacity::refreshParameters(Inkscape::Extension::Effect* module) {
-	_opacity = module->get_param_float("opacity");
+void Opacity::refreshParameters(Inkscape::Extension::Effect* module) {
+    _opacity = module->get_param_float("opacity");
 }
 
 #include "../clear-n_.h"
 
-void
-Opacity::init()
-{
+void Opacity::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

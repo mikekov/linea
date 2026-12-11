@@ -15,11 +15,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "live_effects/parameter/enum.h"
 #include "live_effects/effect.h"
+#include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/path.h"
-#include "live_effects/parameter/bool.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -33,36 +33,36 @@ enum DynastrokeMethod {
 enum DynastrokeCappingType {
     DSCT_SHARP = 0,
     DSCT_ROUND,
-    //DSCT_CUSTOM,
+    // DSCT_CUSTOM,
     DSCT_END // This must be last
 };
 
-
 class LPEDynastroke : public Effect {
 public:
-    LPEDynastroke(LivePathEffectObject *lpeobject);
+    LPEDynastroke(LivePathEffectObject* lpeobject);
     ~LPEDynastroke() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
 private:
     EnumParam<DynastrokeMethod> method;
     ScalarParam width;
     ScalarParam roundness;
     ScalarParam angle;
-    //BoolParam modulo_pi;
+    // BoolParam modulo_pi;
     EnumParam<DynastrokeCappingType> start_cap;
     EnumParam<DynastrokeCappingType> end_cap;
     ScalarParam growfor;
     ScalarParam fadefor;
     BoolParam round_ends;
-    PathParam  capping;
+    PathParam capping;
 
     LPEDynastroke(const LPEDynastroke&) = delete;
-    LPEDynastroke& operator=(const LPEDynastroke&) = delete;
+    LPEDynastroke& operator = (const LPEDynastroke&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

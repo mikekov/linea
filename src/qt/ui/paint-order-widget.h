@@ -10,8 +10,8 @@
 #ifndef LINEA_UI_PAINT_ORDER_WIDGET_H
 #define LINEA_UI_PAINT_ORDER_WIDGET_H
 
-#include <vector>
 #include <QWidget>
+#include <vector>
 
 class QVBoxLayout;
 class SPIPaintOrder;

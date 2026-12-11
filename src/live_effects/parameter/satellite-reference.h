@@ -18,22 +18,19 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-class SatelliteReference : public Inkscape::URIReference
-{
+class SatelliteReference : public Inkscape::URIReference {
 public:
-    SatelliteReference(SPObject *owner, bool hasactive = false)
+    SatelliteReference(SPObject* owner, bool hasactive = false)
         : URIReference(owner)
         , _hasactive(hasactive)
-        , _active(true)
-    {
-    }
+        , _active(true) {}
 
     bool getHasActive() const { return _hasactive; }
     bool getActive() const { return _active; }
     void setActive(bool active) { _active = active; }
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 
 private:
     bool _active;

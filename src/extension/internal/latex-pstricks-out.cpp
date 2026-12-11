@@ -11,46 +11,42 @@
  */
 
 #include "latex-pstricks-out.h"
+
 #include <print.h>
-#include "extension/system.h"
-#include "extension/print.h"
-#include "extension/db.h"
+
 #include "display/drawing.h"
-#include "object/sp-root.h"
-
-
 #include "document.h"
-
+#include "extension/db.h"
+#include "extension/print.h"
+#include "extension/system.h"
+#include "object/sp-root.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-LatexOutput::LatexOutput () // The null constructor
+LatexOutput::LatexOutput() // The null constructor
 {
     return;
 }
 
-LatexOutput::~LatexOutput () //The destructor
+LatexOutput::~LatexOutput() // The destructor
 {
     return;
 }
 
-bool LatexOutput::check(Inkscape::Extension::Extension * /*module*/)
-{
+bool LatexOutput::check(Inkscape::Extension::Extension* /*module*/) {
     bool result = Inkscape::Extension::db.get("org.inkscape.print.latex") != nullptr;
     return result;
 }
 
-
-void LatexOutput::save(Inkscape::Extension::Output * /*mod2*/, SPDocument *doc, gchar const *filename)
-{
+void LatexOutput::save(Inkscape::Extension::Output* /*mod2*/, SPDocument* doc, const gchar* filename) {
     SPPrintContext context;
     doc->ensureUpToDate();
 
-    Inkscape::Extension::Print *mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_LATEX);
-    const gchar * oldconst = mod->get_param_string("destination");
-    gchar * oldoutput = g_strdup(oldconst);
+    Inkscape::Extension::Print* mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_LATEX);
+    const gchar* oldconst = mod->get_param_string("destination");
+    gchar* oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
 
     // Start
@@ -84,9 +80,7 @@ void LatexOutput::save(Inkscape::Extension::Output * /*mod2*/, SPDocument *doc, 
     calls the extension system with the memory allocated XML that
     describes the data.
 */
-void
-LatexOutput::init ()
-{
+void LatexOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -104,4 +98,6 @@ LatexOutput::init ()
     return;
 }
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape

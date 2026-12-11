@@ -26,15 +26,14 @@ namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-class PngOutput : public Inkscape::Extension::Implementation::Implementation
-{
+class PngOutput : public Inkscape::Extension::Implementation::Implementation {
 public:
-    PngOutput(){};
+    PngOutput() {};
 
-    bool check(Inkscape::Extension::Extension *module) override { return true; };
+    bool check(Inkscape::Extension::Extension* module) override { return true; };
 
-    void export_raster(Inkscape::Extension::Output *module,
-        const SPDocument *doc, std::string const &png_file, gchar const *filename) override;
+    void export_raster(Inkscape::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
+                       const gchar* filename) override;
 
     static void init();
 

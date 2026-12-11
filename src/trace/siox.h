@@ -20,23 +20,26 @@
  * Many thanks to the fine people at siox.org.
  */
 
+#include <QImage>
 #include <string>
 #include <vector>
-#include <QImage>
 #include <glib.h>
+
 #include "cielab.h"
 #include "trace/trace.h"
 
 namespace Inkscape {
-namespace Async { template <typename... T> class Progress; }
+namespace Async {
+template <typename... T>
+class Progress;
+}
 namespace Trace {
 
 /**
  * SioxImage is the input/output format of Siox.
  * It pairs a 32-bit image with an equally-sized matrix of floats representing foreground confidence values.
  */
-class SioxImage
-{
+class SioxImage {
 public:
     /**
      * Create an image from an ARGB32 premultiplied bitmap view.
@@ -53,8 +56,8 @@ public:
     /**
      * Return the image data buffer.
      */
-    uint32_t *getImageData() { return pixdata.data(); }
-    uint32_t const *getImageData() const { return pixdata.data(); }
+    uint32_t* getImageData() { return pixdata.data(); }
+    const uint32_t* getImageData() const { return pixdata.data(); }
 
     /**
      * Set a confidence value at the x, y coordinates to the given value.
@@ -64,8 +67,8 @@ public:
     /**
      * Return the confidence data buffer.
      */
-    float *getConfidenceData() { return cmdata.data(); }
-    float const *getConfidenceData() const { return cmdata.data(); }
+    float* getConfidenceData() { return cmdata.data(); }
+    const float* getConfidenceData() const { return cmdata.data(); }
 
     /**
      * Return the width of this image
@@ -80,7 +83,7 @@ public:
     /**
      * Save this image as a simple color PPM
      */
-    bool writePPM(char const *filename) const;
+    bool writePPM(const char* filename) const;
 
     /**
      * Return an extremely naive but fast hash of the image/confidence map contents.
@@ -99,8 +102,7 @@ private:
     int constexpr offset(int x, int y) const { return width * y + x; }
 };
 
-class Siox
-{
+class Siox {
 public:
     /**
      * Confidence corresponding to a certain foreground region (equals one).
@@ -127,7 +129,7 @@ public:
      */
     static constexpr float CERTAIN_BACKGROUND_CONFIDENCE = 0.0f;
 
-    Siox(Async::Progress<double> &progress);
+    Siox(Async::Progress<double>& progress);
 
     /**
      * Extract the foreground of the original image, according to the values in the confidence matrix.
@@ -136,23 +138,23 @@ public:
      * \throws Siox::Exception on error.
      * \throws Async::CancelledException on cancellation.
      */
-    SioxImage extractForeground(SioxImage const &originalImage, uint32_t backgroundFillColor);
+    SioxImage extractForeground(const SioxImage& originalImage, uint32_t backgroundFillColor);
 
     class Exception {};
 
 private:
-    Async::Progress<double> *progress;
+    Async::Progress<double>* progress;
 
     int width;       ///< Width of the image
     int height;      ///< Height of the image
     int pixelCount;  ///< Number of pixels in the image
-    uint32_t *image; ///< Working image data
-    float *cm;       ///< Working image confidence matrix
+    uint32_t* image; ///< Working image data
+    float* cm;       ///< Working image confidence matrix
 
     /**
      * Markup for image editing
      */
-    int *labelField;
+    int* labelField;
 
     /**
      * Our signature limits
@@ -173,40 +175,29 @@ private:
     /**
      * Error logging
      */
-    void error(std::string const &str);
+    void error(const std::string& str);
 
     /**
      * Trace logging
      */
-    void trace(std::string const &str);
+    void trace(const std::string& str);
 
     /**
      * Stage 1 of the color signature work. 'dims' will be either 2 for grays, or 3 for colors.
      */
-    void colorSignatureStage1(CieLab *points,
-                              unsigned leftBase,
-                              unsigned rightBase,
-                              unsigned recursionDepth,
-                              unsigned *clusters,
-                              unsigned dims);
+    void colorSignatureStage1(CieLab* points, unsigned leftBase, unsigned rightBase, unsigned recursionDepth,
+                              unsigned* clusters, unsigned dims);
 
     /**
      * Stage 2 of the color signature work
      */
-    void colorSignatureStage2(CieLab *points,
-                              unsigned leftBase,
-                              unsigned rightBase,
-                              unsigned recursionDepth,
-                              unsigned *clusters,
-                              float    threshold,
-                              unsigned dims);
+    void colorSignatureStage2(CieLab* points, unsigned leftBase, unsigned rightBase, unsigned recursionDepth,
+                              unsigned* clusters, float threshold, unsigned dims);
 
     /**
      * Main color signature method
      */
-    void colorSignature(std::vector<CieLab> const &inputVec,
-                        std::vector<CieLab> &result,
-                        unsigned dims);
+    void colorSignature(const std::vector<CieLab>& inputVec, std::vector<CieLab>& result, unsigned dims);
 
     void keepOnlyLargeComponents(float threshold, double sizeFactorToKeep);
 

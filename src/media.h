@@ -16,7 +16,7 @@ public:
     bool screen;
 };
 
-void media_clear_all(Media &);
-void media_set_all(Media &);
+void media_clear_all(Media&);
+void media_set_all(Media&);
 
 #endif /* !INKSCAPE_MEDIA_H */

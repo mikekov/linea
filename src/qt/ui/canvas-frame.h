@@ -88,7 +88,7 @@ private:
     bool _rulersVisible = true;
     QPointF _lastMousePos;
     SPDesktop* _desktop = nullptr;
-    bool _rulerDragActive = false;            // true while a ruler-initiated guide drag holds the mouse grab
+    bool _rulerDragActive = false; // true while a ruler-initiated guide drag holds the mouse grab
     sigc::scoped_connection _pageSelectedConn;
     sigc::scoped_connection _pageModifiedConn;
     sigc::scoped_connection _pageOriginConn;

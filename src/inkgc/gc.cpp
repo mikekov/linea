@@ -10,26 +10,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "inkgc/gc-core.h"
-#include <stdexcept>
+#include <cstddef>
 #include <cstring>
+#include <stdexcept>
 #include <string>
 #include <glib.h>
-#include <sigc++/functors/ptr_fun.h>
 #include <glibmm/main.h>
-#include <cstddef>
+#include <sigc++/functors/ptr_fun.h>
+
+#include "inkgc/gc-core.h"
 
 namespace Inkscape {
 namespace GC {
 
 namespace {
 
-#if GC_VERSION_MAJOR >= 8 and GC_VERSION_MINOR >=3
-void display_warning(const char *msg, GC_word arg) {
+#if GC_VERSION_MAJOR >= 8 and GC_VERSION_MINOR >= 3
+void display_warning(const char* msg, GC_word arg) {
     g_warning(msg, arg);
 }
 #else
-void display_warning(char *msg, GC_word arg) {
+void display_warning(char* msg, GC_word arg) {
     g_warning(msg, arg);
 }
 #endif
@@ -44,55 +45,55 @@ void do_init() {
     GC_set_warn_proc(&display_warning);
 }
 
-void *debug_malloc(std::size_t size) {
+void* debug_malloc(std::size_t size) {
     return GC_debug_malloc(size, GC_EXTRAS);
 }
 
-void *debug_malloc_atomic(std::size_t size) {
+void* debug_malloc_atomic(std::size_t size) {
     return GC_debug_malloc_atomic(size, GC_EXTRAS);
 }
 
-void *debug_malloc_uncollectable(std::size_t size) {
+void* debug_malloc_uncollectable(std::size_t size) {
     return GC_debug_malloc_uncollectable(size, GC_EXTRAS);
 }
 
-void *debug_malloc_atomic_uncollectable(std::size_t size) {
+void* debug_malloc_atomic_uncollectable(std::size_t size) {
     return GC_debug_malloc_uncollectable(size, GC_EXTRAS);
 }
 
 std::ptrdiff_t compute_debug_base_fixup() {
-    char *base=reinterpret_cast<char *>(GC_debug_malloc(1, GC_EXTRAS));
-    char *real_base=reinterpret_cast<char *>(GC_base(base));
+    char* base = reinterpret_cast<char*>(GC_debug_malloc(1, GC_EXTRAS));
+    char* real_base = reinterpret_cast<char*>(GC_base(base));
     GC_debug_free(base);
     return base - real_base;
 }
 
-inline std::ptrdiff_t const &debug_base_fixup() {
-    static std::ptrdiff_t fixup=compute_debug_base_fixup();
+inline const std::ptrdiff_t& debug_base_fixup() {
+    static std::ptrdiff_t fixup = compute_debug_base_fixup();
     return fixup;
 }
 
-void *debug_base(void *ptr) {
-    char *base=reinterpret_cast<char *>(GC_base(ptr));
+void* debug_base(void* ptr) {
+    char* base = reinterpret_cast<char*>(GC_base(ptr));
     return base + debug_base_fixup();
 }
 
-int debug_general_register_disappearing_link(void **p_ptr, void const *base) {
-    char const *real_base = reinterpret_cast<char const *>(base) - debug_base_fixup();
+int debug_general_register_disappearing_link(void** p_ptr, const void* base) {
+    const char* real_base = reinterpret_cast<const char*>(base) - debug_base_fixup();
 #if (GC_MAJOR_VERSION >= 7 && GC_MINOR_VERSION >= 4)
     return GC_general_register_disappearing_link(p_ptr, real_base);
 #else // compatibility with older Boehm GC versions
-    return GC_general_register_disappearing_link(p_ptr, const_cast<char *>(real_base));
+    return GC_general_register_disappearing_link(p_ptr, const_cast<char*>(real_base));
 #endif
 }
 
 void dummy_do_init() {}
 
-void *dummy_base(void *) { return nullptr; }
+void* dummy_base(void*) {
+    return nullptr;
+}
 
-void dummy_register_finalizer(void *, CleanupFunc, void *,
-                                      CleanupFunc *old_func, void **old_data)
-{
+void dummy_register_finalizer(void*, CleanupFunc, void*, CleanupFunc* old_func, void** old_data) {
     if (old_func) {
         *old_func = nullptr;
     }
@@ -101,13 +102,21 @@ void dummy_register_finalizer(void *, CleanupFunc, void *,
     }
 }
 
-int dummy_general_register_disappearing_link(void **, void const *) { return false; }
+int dummy_general_register_disappearing_link(void**, const void*) {
+    return false;
+}
 
-int dummy_unregister_disappearing_link(void **/*link*/) { return false; }
+int dummy_unregister_disappearing_link(void** /*link*/) {
+    return false;
+}
 
-std::size_t dummy_get_heap_size() { return 0; }
+std::size_t dummy_get_heap_size() {
+    return 0;
+}
 
-std::size_t dummy_get_free_bytes() { return 0; }
+std::size_t dummy_get_free_bytes() {
+    return 0;
+}
 
 void dummy_gcollect() {}
 
@@ -115,73 +124,66 @@ void dummy_enable() {}
 
 void dummy_disable() {}
 
-Ops enabled_ops = {
-    &do_init,
-    &GC_malloc,
-    &GC_malloc_atomic,
-    &GC_malloc_uncollectable,
-    &GC_malloc_atomic_uncollectable,
-    &GC_base,
-    &GC_register_finalizer_ignore_self,
+Ops enabled_ops = {&do_init,
+                   &GC_malloc,
+                   &GC_malloc_atomic,
+                   &GC_malloc_uncollectable,
+                   &GC_malloc_atomic_uncollectable,
+                   &GC_base,
+                   &GC_register_finalizer_ignore_self,
 #if (GC_MAJOR_VERSION >= 7 && GC_MINOR_VERSION >= 4)
-     &GC_general_register_disappearing_link,
+                   &GC_general_register_disappearing_link,
 #else // compatibility with older Boehm GC versions
-    (int (*)(void**, const void*))(&GC_general_register_disappearing_link),
+                   (int (*)(void**, const void*))(&GC_general_register_disappearing_link),
 #endif
-    &GC_unregister_disappearing_link,
-    &GC_get_heap_size,
-    &GC_get_free_bytes,
-    &GC_gcollect,
-    &GC_enable,
-    &GC_disable,
-    &GC_free
-};
+                   &GC_unregister_disappearing_link,
+                   &GC_get_heap_size,
+                   &GC_get_free_bytes,
+                   &GC_gcollect,
+                   &GC_enable,
+                   &GC_disable,
+                   &GC_free};
 
-Ops debug_ops = {
-    &do_init,
-    &debug_malloc,
-    &debug_malloc_atomic,
-    &debug_malloc_uncollectable,
-    &debug_malloc_atomic_uncollectable,
-    &debug_base,
-    &GC_debug_register_finalizer_ignore_self,
-    &debug_general_register_disappearing_link,
-    &GC_unregister_disappearing_link,
-    &GC_get_heap_size,
-    &GC_get_free_bytes,
-    &GC_gcollect,
-    &GC_enable,
-    &GC_disable,
-    &GC_debug_free
-};
+Ops debug_ops = {&do_init,
+                 &debug_malloc,
+                 &debug_malloc_atomic,
+                 &debug_malloc_uncollectable,
+                 &debug_malloc_atomic_uncollectable,
+                 &debug_base,
+                 &GC_debug_register_finalizer_ignore_self,
+                 &debug_general_register_disappearing_link,
+                 &GC_unregister_disappearing_link,
+                 &GC_get_heap_size,
+                 &GC_get_free_bytes,
+                 &GC_gcollect,
+                 &GC_enable,
+                 &GC_disable,
+                 &GC_debug_free};
 
-Ops disabled_ops = {
-    &dummy_do_init,
-    &std::malloc,
-    &std::malloc,
-    &std::malloc,
-    &std::malloc,
-    &dummy_base,
-    &dummy_register_finalizer,
-    &dummy_general_register_disappearing_link,
-    &dummy_unregister_disappearing_link,
-    &dummy_get_heap_size,
-    &dummy_get_free_bytes,
-    &dummy_gcollect,
-    &dummy_enable,
-    &dummy_disable,
-    &std::free
-};
+Ops disabled_ops = {&dummy_do_init,
+                    &std::malloc,
+                    &std::malloc,
+                    &std::malloc,
+                    &std::malloc,
+                    &dummy_base,
+                    &dummy_register_finalizer,
+                    &dummy_general_register_disappearing_link,
+                    &dummy_unregister_disappearing_link,
+                    &dummy_get_heap_size,
+                    &dummy_get_free_bytes,
+                    &dummy_gcollect,
+                    &dummy_enable,
+                    &dummy_disable,
+                    &std::free};
 
 class InvalidGCModeError : public std::runtime_error {
 public:
-    InvalidGCModeError(const char *mode)
-    : runtime_error(std::string("Unknown GC mode \"") + mode + "\"")
-    {}
+    InvalidGCModeError(const char* mode)
+        : runtime_error(std::string("Unknown GC mode \"") + mode + "\"") {}
 };
 
-Ops const &get_ops() {
-    char *mode_string=std::getenv("_INKSCAPE_GC");
+const Ops& get_ops() {
+    char* mode_string = std::getenv("_INKSCAPE_GC");
     if (mode_string) {
         if (!std::strcmp(mode_string, "enable")) {
             return enabled_ops;
@@ -201,28 +203,26 @@ void die_because_not_initialized() {
     g_error("Attempt to use GC allocator before call to Inkscape::GC::init()");
 }
 
-void *stub_malloc(std::size_t) {
+void* stub_malloc(std::size_t) {
     die_because_not_initialized();
     return nullptr;
 }
 
-void *stub_base(void *) {
+void* stub_base(void*) {
     die_because_not_initialized();
     return nullptr;
 }
 
-void stub_register_finalizer_ignore_self(void *, CleanupFunc, void *,
-                                                 CleanupFunc *, void **)
-{
+void stub_register_finalizer_ignore_self(void*, CleanupFunc, void*, CleanupFunc*, void**) {
     die_because_not_initialized();
 }
 
-int stub_general_register_disappearing_link(void **, void const *) {
+int stub_general_register_disappearing_link(void**, const void*) {
     die_because_not_initialized();
     return 0;
 }
 
-int stub_unregister_disappearing_link(void **) {
+int stub_unregister_disappearing_link(void**) {
     die_because_not_initialized();
     return 0;
 }
@@ -249,34 +249,32 @@ void stub_disable() {
     die_because_not_initialized();
 }
 
-void stub_free(void *) {
+void stub_free(void*) {
     die_because_not_initialized();
 }
 
-}
+} // namespace
 
-Ops Core::_ops = {
-    nullptr,
-    &stub_malloc,
-    &stub_malloc,
-    &stub_malloc,
-    &stub_malloc,
-    &stub_base,
-    &stub_register_finalizer_ignore_self,
-    &stub_general_register_disappearing_link,
-    &stub_unregister_disappearing_link,
-    &stub_get_heap_size,
-    &stub_get_free_bytes,
-    &stub_gcollect,
-    &stub_enable,
-    &stub_disable,
-    &stub_free
-};
+Ops Core::_ops = {nullptr,
+                  &stub_malloc,
+                  &stub_malloc,
+                  &stub_malloc,
+                  &stub_malloc,
+                  &stub_base,
+                  &stub_register_finalizer_ignore_self,
+                  &stub_general_register_disappearing_link,
+                  &stub_unregister_disappearing_link,
+                  &stub_get_heap_size,
+                  &stub_get_free_bytes,
+                  &stub_gcollect,
+                  &stub_enable,
+                  &stub_disable,
+                  &stub_free};
 
 void Core::init() {
     try {
         _ops = get_ops();
-    } catch (InvalidGCModeError &e) {
+    } catch (InvalidGCModeError& e) {
         g_warning("%s; enabling normal collection", e.what());
         _ops = enabled_ops;
     }
@@ -284,25 +282,24 @@ void Core::init() {
     _ops.do_init();
 }
 
-
 namespace {
 
-bool collection_requested=false;
+bool collection_requested = false;
 bool collection_task() {
     Core::gcollect();
     Core::gcollect();
-    collection_requested=false;
+    collection_requested = false;
     return false;
 }
 
-}
+} // namespace
 
 void request_early_collection() {
     if (!collection_requested) {
-        collection_requested=true;
+        collection_requested = true;
         Glib::signal_idle().connect(sigc::ptr_fun(&collection_task));
     }
 }
 
-}
-}
+} // namespace GC
+} // namespace Inkscape

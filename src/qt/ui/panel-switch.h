@@ -13,7 +13,6 @@
 #include <QIcon>
 #include <QString>
 #include <QWidget>
-
 #include <vector>
 
 class QPushButton;

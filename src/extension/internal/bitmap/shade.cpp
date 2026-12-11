@@ -7,35 +7,32 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "shade.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "shade.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Shade::applyEffect(Magick::Image* image) {
-	image->shade(_azimuth, _elevation, !_colorShading);
-	// I don't know why, but I have to invert colorShading here
+
+void Shade::applyEffect(Magick::Image* image) {
+    image->shade(_azimuth, _elevation, !_colorShading);
+    // I don't know why, but I have to invert colorShading here
 }
 
-void
-Shade::refreshParameters(Inkscape::Extension::Effect* module) {
-	_azimuth = module->get_param_float("azimuth");
-	_elevation = module->get_param_float("elevation");
-	_colorShading = module->get_param_bool("colorShading");
+void Shade::refreshParameters(Inkscape::Extension::Effect* module) {
+    _azimuth = module->get_param_float("azimuth");
+    _elevation = module->get_param_float("elevation");
+    _colorShading = module->get_param_bool("colorShading");
 }
 
 #include "../clear-n_.h"
 
-void
-Shade::init()
-{
+void Shade::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

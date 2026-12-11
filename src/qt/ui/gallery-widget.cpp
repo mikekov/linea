@@ -8,7 +8,6 @@
 #include <QPushButton>
 #include <QSplitter>
 #include <QTimer>
-
 #include <algorithm>
 
 #include "ui_gallery-widget.h"
@@ -160,8 +159,8 @@ void GalleryWidget::setModel(QAbstractItemModel* model) {
         return;
     }
 
-    _selectionConnection = connect(selectionModel, &QItemSelectionModel::currentChanged,
-                                   this, [this](const QModelIndex& current, const QModelIndex&) {
+    _selectionConnection = connect(selectionModel, &QItemSelectionModel::currentChanged, this,
+                                   [this](const QModelIndex& current, const QModelIndex&) {
                                        updateFooter(current);
                                        Q_EMIT currentItemChanged(current);
                                    });
@@ -178,10 +177,9 @@ void GalleryWidget::setCategoryModel(QAbstractItemModel* model) {
     auto selectionModel = _ui->categories->selectionModel();
     if (!selectionModel) return;
 
-    _categoryConnection = connect(selectionModel, &QItemSelectionModel::currentChanged,
-                                  this, [this](const QModelIndex& current, const QModelIndex&) {
-                                      Q_EMIT categoryChanged(current);
-                                  });
+    _categoryConnection =
+        connect(selectionModel, &QItemSelectionModel::currentChanged, this,
+                [this](const QModelIndex& current, const QModelIndex&) { Q_EMIT categoryChanged(current); });
     if (model && model->rowCount() > 0) {
         _ui->categories->setCurrentIndex(model->index(0, 0));
     }

@@ -11,8 +11,8 @@
 
 #include "select-widget.h"
 
-#include <QAction>
 #include <QAbstractButton>
+#include <QAction>
 #include <array>
 
 #include "actions/action-registry.h"
@@ -52,12 +52,8 @@ SelectWidget::SelectWidget(QWidget* parent)
     connect_action(_ui->lower_one_step_btn, "selection-lower");
 
     constexpr std::array select_action_ids = {
-        "select-touch-box",
-        "select-click-pivot",
-        "-",
-        "select-transform-stroke",
-        "select-transform-corners",
-        "select-transform-gradient",
+        "select-touch-box",         "select-click-pivot",       "-",
+        "select-transform-stroke",  "select-transform-corners", "select-transform-gradient",
         "select-transform-pattern",
     };
     auto menu = createCustomMenu(_ui->selectOptionsBtn, select_action_ids);

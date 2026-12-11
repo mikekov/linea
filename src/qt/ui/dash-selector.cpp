@@ -5,23 +5,22 @@
  */
 
 #include "dash-selector.h"
-#include "ui_dash-selector.h"
 
-#include <QPainter>
-#include <QMouseEvent>
-#include <QKeyEvent>
-#include <QPushButton>
-#include <QLabel>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPushButton>
+#include <numeric>
+#include <sstream>
 
 #include "drawing-area.h"
 #include "popup-menu.h"
 #include "svg/css-ostringstream.h"
+#include "ui_dash-selector.h"
 #include "util/style-utils.h"
-
-#include <numeric>
-#include <sstream>
 
 namespace Linea::UI {
 
@@ -32,8 +31,8 @@ const std::vector<double> DEFAULT_CUSTOM_PATTERN = {1, 2, 1, 4};
 constexpr int ITEM_HEIGHT = 16;
 
 // Helper to draw a dash pattern within a given rectangle
-void drawDashPattern(QPainter& p, const QRect& rect, const std::vector<double>& pattern,
-                     const QColor& color, double offset = 0.0, int penWidth = 2) {
+void drawDashPattern(QPainter& p, const QRect& rect, const std::vector<double>& pattern, const QColor& color,
+                     double offset = 0.0, int penWidth = 2) {
     p.setPen(QPen(color, penWidth, Qt::SolidLine, Qt::FlatCap));
 
     if (pattern.empty()) {
@@ -97,14 +96,13 @@ class DashPatternItem : public QWidget {
     Q_OBJECT
 
 public:
-    explicit DashPatternItem(int index, DashSelector* selector, bool isCustom,
-                             const QString& label, QWidget* parent = nullptr)
+    explicit DashPatternItem(int index, DashSelector* selector, bool isCustom, const QString& label,
+                             QWidget* parent = nullptr)
         : QWidget(parent)
         , _index(index)
         , _selector(selector)
         , _isCustom(isCustom)
-        , _label(label)
-    {
+        , _label(label) {
         setFixedHeight(ITEM_HEIGHT);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setCursor(Qt::PointingHandCursor);
@@ -147,9 +145,7 @@ protected:
         }
     }
 
-    void mousePressEvent(QMouseEvent*) override {
-        Q_EMIT clicked(_index);
-    }
+    void mousePressEvent(QMouseEvent*) override { Q_EMIT clicked(_index); }
 
     void enterEvent(QEnterEvent*) override {
         _hovered = true;
@@ -175,8 +171,7 @@ private:
 // ---------------------------------------------------------------------------
 
 DashSelector::DashSelector(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     construct();
 }
 
@@ -224,13 +219,12 @@ void DashSelector::construct() {
     iconLabel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     buttonLayout->addWidget(iconLabel);
 
-
     auto layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
     layout->addWidget(_dashButton);
 
-    loadDashPatterns();   // Must load patterns BEFORE building popup grid
+    loadDashPatterns(); // Must load patterns BEFORE building popup grid
     buildPopupMenu();
     setDashPattern({}, 0.0);
 }
@@ -286,11 +280,11 @@ void DashSelector::loadDashPatterns() {
     // Add defaults if still just solid
     if (_dashPatterns.size() <= 1) {
         _dashPatterns.insert(_dashPatterns.end(), {
-            {3, 3},
-            {1, 3},
-            {6, 3, 1, 3},
-            {6, 3, 1, 3, 1, 3},
-        });
+                                                      {3, 3},
+                                                      {1, 3},
+                                                      {6, 3, 1, 3},
+                                                      {6, 3, 1, 3, 1, 3},
+                                                  });
     }
 }
 
@@ -298,8 +292,8 @@ void DashSelector::setDashPattern(const std::vector<double>& dash, double offset
     auto scoped = _update.block();
 
     // Find matching pattern in _dashPatterns
-    double const delta = std::accumulate(dash.begin(), dash.end(), 0.0)
-                       / (10000.0 * (dash.empty() ? 1.0 : dash.size()));
+    const double delta =
+        std::accumulate(dash.begin(), dash.end(), 0.0) / (10000.0 * (dash.empty() ? 1.0 : dash.size()));
 
     int position = _customPos;
     for (size_t i = 0; i < _dashPatterns.size(); ++i) {
@@ -364,8 +358,7 @@ QString DashSelector::formatDashPattern(const std::vector<double>& pattern) {
     return QString::fromStdString(ost.str());
 }
 
-void DashSelector::paintEvent(QPaintEvent*) {
-}
+void DashSelector::paintEvent(QPaintEvent*) {}
 
 void DashSelector::applyPatternIndex(int index) {
     for (auto item : _patternItems) {
@@ -406,9 +399,7 @@ void DashSelector::stepPattern(int direction) {
     }
 
     const int last = static_cast<int>(_dashPatterns.size()) - 1;
-    const int next = current < 0
-        ? (direction > 0 ? 0 : last)
-        : std::clamp(current + direction, 0, last);
+    const int next = current < 0 ? (direction > 0 ? 0 : last) : std::clamp(current + direction, 0, last);
     if (next == current) {
         return;
     }
@@ -429,8 +420,7 @@ bool DashSelector::eventFilter(QObject* watched, QEvent* event) {
             return true;
         }
         // Enter commits the (already applied) selection and closes the popup
-        if (watched == _popup &&
-            (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter)) {
+        if (watched == _popup && (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter)) {
             _popup->hide();
             return true;
         }

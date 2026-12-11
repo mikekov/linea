@@ -100,8 +100,7 @@ class InterpreterCompleter : public ConsoleCompleter {
     Q_OBJECT
 
 public:
-    InterpreterCompleter(Linea::CommandInterpreter* interpreter, LineaApplication* app,
-                         QObject* parent = nullptr);
+    InterpreterCompleter(Linea::CommandInterpreter* interpreter, LineaApplication* app, QObject* parent = nullptr);
 
     int updateCompletionModel(const QString& commandText) override;
     int insertPos() const override { return _insertPos; }

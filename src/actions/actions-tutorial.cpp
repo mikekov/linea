@@ -18,27 +18,24 @@
 
 #include "actions/actions-extra-data.h"
 #include "inkscape-application.h"
-#include "ui/interface.h"
-#include "ui/dialog/about.h"
 #include "io/resource.h"
+#include "ui/dialog/about.h"
+#include "ui/interface.h"
 
 class SPDocument;
 
 using Inkscape::IO::Resource::UIS;
 
-
-void help_about()
-{
+void help_about() {
     // QT TODO: Inkscape::UI::Dialog::show_about();
 }
 
-void help_open_tutorial(Glib::ustring const &name)
-{
+void help_open_tutorial(const Glib::ustring& name) {
     Glib::ustring filename = name + ".svg";
 
     filename = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::TUTORIALS, filename.c_str(), true);
     if (!filename.empty()) {
-        auto *app = InkscapeApplication::instance();
+        auto* app = InkscapeApplication::instance();
         SPDocument* doc = app->document_new(filename);
         app->desktopOpen(doc);
     } else {
@@ -52,8 +49,7 @@ void help_open_tutorial(Glib::ustring const &name)
 
 const Glib::ustring SECTION = NC_("Action Section", "Tutorial");
 
-std::vector<std::vector<Glib::ustring>> raw_data_tutorial =
-{
+std::vector<std::vector<Glib::ustring>> raw_data_tutorial = {
     // clang-format off
     { "app.tutorial-basic",               N_("Inkscape: Basic"),             SECTION, N_("Getting started with Inkscape")},
     { "app.tutorial-shapes",              N_("Inkscape: Shapes"),            SECTION, N_("Using shape tools to create and edit shapes")},
@@ -68,14 +64,12 @@ std::vector<std::vector<Glib::ustring>> raw_data_tutorial =
     // clang-format on
 };
 
-void
-add_actions_tutorial(InkscapeApplication* app)
-{
+void add_actions_tutorial(InkscapeApplication* app) {
     if (!app->gtk_app()) {
         return;
     }
 
-    auto *gapp = app->gio_app();
+    auto* gapp = app->gio_app();
 
     // clang-format off
     gapp->add_action( "tutorial-basic",                  sigc::bind(&help_open_tutorial, "tutorial-basic"));

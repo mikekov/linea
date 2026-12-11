@@ -126,8 +126,7 @@ void DocumentStyleSheet::setDocument(SPDocument* document) {
     _elem = nullptr;
     _root.reset();
     if (_document) {
-        _root = std::make_unique<StyleRootWatcher>(_document->getReprRoot(),
-                                                 [this] { syncStyleElement(); });
+        _root = std::make_unique<StyleRootWatcher>(_document->getReprRoot(), [this] { syncStyleElement(); });
     }
     syncStyleElement();
 }
@@ -137,7 +136,7 @@ std::string DocumentStyleSheet::text() const {
     return sp_repr_text_content(_elem).raw();
 }
 
-void DocumentStyleSheet::setText(std::string const& text) {
+void DocumentStyleSheet::setText(const std::string& text) {
     if (!_document) return;
     // Creating the element fires the root watcher synchronously, binding _elem.
     set_style_text(_document, ensure_style_element(_document), text.c_str());

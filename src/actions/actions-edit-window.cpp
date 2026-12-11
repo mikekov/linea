@@ -17,11 +17,11 @@
 #include <giomm.h>
 
 #include "action-registry.h"
-#include "linea-application.h"
 #include "actions-helper.h"
 #include "actions/action-meta.h"
 #include "desktop.h"
 #include "i18n/action-strings.h"
+#include "linea-application.h"
 #include "linea-window.h"
 #include "selection-chemistry.h"
 

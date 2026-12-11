@@ -318,7 +318,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
  * Notes:
  *   Text must have been layed out. Access via old document.
  */
-void insert_text_fallback(Inkscape::XML::Node* repr, SPDocument const* doc, Inkscape::XML::Node* defs) {
+void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inkscape::XML::Node* defs) {
     if (repr) {
         if (strncmp("svg:text", repr->name(), 8) == 0) {
             auto id = repr->attribute("id");

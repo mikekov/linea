@@ -17,7 +17,7 @@
 namespace Inkscape::Async {
 namespace detail {
 
-void extend(std::future<void> &&future);
+void extend(std::future<void>&& future);
 
 } // namespace detail
 
@@ -25,8 +25,7 @@ void extend(std::future<void> &&future);
  * Launch an async which will delay program exit until its termination.
  */
 template <typename F>
-inline void fire_and_forget(F &&f)
-{
+inline void fire_and_forget(F&& f) {
     detail::extend(std::async(std::launch::async, std::forward<F>(f)));
 }
 

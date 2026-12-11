@@ -12,17 +12,16 @@
 
 #include "resizing-separator.h"
 
-#include <algorithm>
+#include <QApplication>
 #include <QCursor>
 #include <QMouseEvent>
-#include <QApplication>
+#include <algorithm>
 
 namespace Linea::UI {
 
 ResizingSeparator::ResizingSeparator(QWidget* parent, Orientation orientation)
     : QWidget(parent)
-    , _orientation(orientation)
-{
+    , _orientation(orientation) {
     setMinimumSize(_size);
     // setObjectName("ResizingSeparator");
     setProperty("class", "resizing-separator");
@@ -66,15 +65,15 @@ void ResizingSeparator::updateGeometry() {
 
 void ResizingSeparator::updateCursor() {
     switch (_orientation) {
-    case Orientation::Horizontal:
-        setCursor(Qt::SizeHorCursor);
-        break;
-    case Orientation::Vertical:
-        setCursor(Qt::SizeVerCursor);
-        break;
-    case Orientation::Both:
-        setCursor(Qt::SizeFDiagCursor);
-        break;
+        case Orientation::Horizontal:
+            setCursor(Qt::SizeHorCursor);
+            break;
+        case Orientation::Vertical:
+            setCursor(Qt::SizeVerCursor);
+            break;
+        case Orientation::Both:
+            setCursor(Qt::SizeFDiagCursor);
+            break;
     }
 }
 
@@ -109,16 +108,15 @@ void ResizingSeparator::mousePressEvent(QMouseEvent* event) {
     if (event->button() != Qt::LeftButton || !_resizeWidget) return;
 
     _dragging = true;
-    _initialSize = { static_cast<double>(_resizeWidget->width()), static_cast<double>(_resizeWidget->height()) };
-    _initialPosition = { event->globalPosition().x(), event->globalPosition().y() };
+    _initialSize = {static_cast<double>(_resizeWidget->width()), static_cast<double>(_resizeWidget->height())};
+    _initialPosition = {event->globalPosition().x(), event->globalPosition().y()};
 }
 
 void ResizingSeparator::mouseMoveEvent(QMouseEvent* event) {
     if (!_dragging || !_resizeWidget) return;
 
-    const auto pos  = event->globalPosition();
-    const auto dist = Geom::Point(pos.x() - _initialPosition.x(),
-                                  pos.y() - _initialPosition.y());
+    const auto pos = event->globalPosition();
+    const auto dist = Geom::Point(pos.x() - _initialPosition.x(), pos.y() - _initialPosition.y());
     const auto size = _initialSize + dist;
 
     auto clampedSize = [](double v, double min, double max) {
@@ -132,8 +130,8 @@ void ResizingSeparator::mouseMoveEvent(QMouseEvent* event) {
     } else if (_orientation == Orientation::Vertical) {
         const int h = clampedSize(size.y(), _minSize.height(), _maxSize.height());
         _resizeWidget->setFixedHeight(h);
-        //TODO: verify
-        // _resizeWidget->setMaximumHeight(h);
+        // TODO: verify
+        //  _resizeWidget->setMaximumHeight(h);
         Q_EMIT resized(Geom::Point(0, h));
     } else {
         const int w = clampedSize(size.x(), _minSize.width(), _maxSize.width());

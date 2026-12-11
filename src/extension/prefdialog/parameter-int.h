@@ -18,29 +18,27 @@ namespace Inkscape {
 
 namespace XML {
 class Node;
-} // namespace Xml
+} // namespace XML
 
 namespace Extension {
 
 class ParamInt : public InxParameter {
 public:
-    enum AppearanceMode {
-        DEFAULT, FULL
-    };
+    enum AppearanceMode { DEFAULT, FULL };
 
-    ParamInt(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
     /** Returns \c _value. */
     int get() const { return _value; }
     int set(int in);
 
-    int max () { return _max; }
-    int min () { return _min; }
+    int max() { return _max; }
+    int min() { return _min; }
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
 private:
     /** Internal value. */

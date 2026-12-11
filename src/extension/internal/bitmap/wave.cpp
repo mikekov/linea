@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "wave.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "wave.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Wave::applyEffect(Magick::Image* image) {
-	image->wave(_amplitude, _wavelength);
+
+void Wave::applyEffect(Magick::Image* image) {
+    image->wave(_amplitude, _wavelength);
 }
 
-void
-Wave::refreshParameters(Inkscape::Extension::Effect* module) {
-	_amplitude = module->get_param_float("amplitude");
-	_wavelength = module->get_param_float("wavelength");
+void Wave::refreshParameters(Inkscape::Extension::Effect* module) {
+    _amplitude = module->get_param_float("amplitude");
+    _wavelength = module->get_param_float("wavelength");
 }
 
 #include "../clear-n_.h"
 
-void
-Wave::init()
-{
+void Wave::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

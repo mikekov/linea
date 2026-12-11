@@ -18,13 +18,13 @@ namespace Inkscape::Colors::Space {
 /**
  * This sRGB based DeviceCMYK space is uncalibrated and fixed to the sRGB icc profile.
  */
-class DeviceCMYK : public RGBBase<DeviceCMYK>
-{
+class DeviceCMYK : public RGBBase<DeviceCMYK> {
 public:
     constexpr static int OutputChannels = 4;
     constexpr static int ProfileChannels = 3;
 
-    DeviceCMYK(): RGBBase(Type::CMYK, "DeviceCMYK", "CMYK", "color-selector-cmyk") {
+    DeviceCMYK()
+        : RGBBase(Type::CMYK, "DeviceCMYK", "CMYK", "color-selector-cmyk") {
         _svgNames.emplace_back("device-cmyk");
     }
     ~DeviceCMYK() override = default;
@@ -36,9 +36,8 @@ public:
      *
      * @arg io - A vector of the input values, where the new values will be stored.
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         double black;
         double white;
 
@@ -62,12 +61,11 @@ public:
      *
      * @arg io - A vector of the input values, where the new values will be stored.
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         // Insert black channel at position 3
         o[3] = 1.0 - std::max(std::max(i[0], i[1]), i[2]);
-        double const white = 1.0 - o[3];
+        const double white = 1.0 - o[3];
 
         // Each channel is its color chart opposite (cyan->red) with a bit of white removed.
         o[0] = white ? (1.0 - i[0] - o[3]) / white : 0.0;
@@ -83,9 +81,9 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity = true) const override;
+    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
 
-    bool overInk(std::vector<double> const &input) const override;
+    bool overInk(const std::vector<double>& input) const override;
 };
 
 } // namespace Inkscape::Colors::Space

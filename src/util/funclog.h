@@ -5,8 +5,9 @@
 #ifndef INKSCAPE_UTIL_FUNCLOG_H
 #define INKSCAPE_UTIL_FUNCLOG_H
 
-#include <utility>
 #include <exception>
+#include <utility>
+
 #include "util/pool.h"
 
 namespace Inkscape {
@@ -20,12 +21,15 @@ namespace Util {
  * contiguously. This gives a 2x speedup when std::function uses the small-lambda optimisation,
  * and a 7x speedup when it has to heap-allocate.
  */
-class FuncLog final
-{
+class FuncLog final {
 public:
     FuncLog() = default;
-    FuncLog(FuncLog &&other) noexcept { movefrom(other); }
-    FuncLog &operator=(FuncLog &&other) noexcept { destroy(); movefrom(other); return *this; }
+    FuncLog(FuncLog&& other) noexcept { movefrom(other); }
+    FuncLog& operator = (FuncLog&& other) noexcept {
+        destroy();
+        movefrom(other);
+        return *this;
+    }
     ~FuncLog() { destroy(); }
 
     /**
@@ -33,8 +37,7 @@ public:
      * On exception, no object is inserted, though memory will not be returned immediately.
      */
     template <typename F>
-    void emplace(F &&f)
-    {
+    void emplace(F&& f) {
         using Fd = typename std::decay<F>::type;
         auto entry = pool.allocate<Entry<Fd>>();
         new (entry) Entry<Fd>(std::forward<F>(f));
@@ -51,7 +54,7 @@ public:
     void exec();
 
     /// Convenience alias for exec().
-    void operator()() { exec(); }
+    void operator () () { exec(); }
 
     /**
      * Execute and destroy each callable in the log while condition \a c() is true, then destroy the rest.
@@ -59,8 +62,7 @@ public:
      * \post empty() == true
      */
     template <typename C>
-    void exec_while(C &&c)
-    {
+    void exec_while(C&& c) {
         for (auto h = first; h; destroy_and_advance(h)) {
             try {
                 if (!c()) {
@@ -81,36 +83,41 @@ public:
      * Destroy all callables in the log without executing them.
      * \post empty() == true
      */
-    void clear() { destroy(); reset(); }
+    void clear() {
+        destroy();
+        reset();
+    }
 
     bool empty() const { return !first; }
 
 private:
-    struct Header
-    {
-        Header *next;
+    struct Header {
+        Header* next;
         virtual ~Header() = default;
-        virtual void operator()() = 0;
+        virtual void operator () () = 0;
     };
 
     template <typename Fd>
-    struct Entry : Header
-    {
+    struct Entry : Header {
         Fd f;
         template <typename F>
-        Entry(F &&f) : f(std::forward<F>(f)) {}
-        void operator()() override { f(); }
+        Entry(F&& f)
+            : f(std::forward<F>(f)) {}
+        void operator () () override { f(); }
     };
 
     Pool pool;
-    Header *first = nullptr;
-    Header **lastnext = &first;
+    Header* first = nullptr;
+    Header** lastnext = &first;
 
     void destroy() { destroy_from(first); }
-    static void destroy_from(Header *h) { while (h) destroy_and_advance(h); }
-    static void destroy_and_advance(Header *&h) noexcept;
+    static void destroy_from(Header* h) {
+        while (h)
+            destroy_and_advance(h);
+    }
+    static void destroy_and_advance(Header*& h) noexcept;
     void reset() noexcept;
-    void movefrom(FuncLog &other) noexcept;
+    void movefrom(FuncLog& other) noexcept;
 };
 
 } // namespace Util

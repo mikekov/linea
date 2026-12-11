@@ -17,7 +17,6 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
-
 #include <algorithm>
 #include <vector>
 
@@ -155,17 +154,19 @@ void RulerWidget::drawRuler(QPainter& painter) {
     const auto [aparallel, aperp] = _orientation == Qt::Horizontal ? std::pair{w, h} : std::pair{h, w};
 
     // Most colors used by drawRuler
-    auto dark_color  = palette().color(QPalette::Dark);
+    auto dark_color = palette().color(QPalette::Dark);
     dark_color.setAlphaF(dark_color.alphaF() * (dark ? 0.7 : 0.5));
-    auto text_color  = dark_color;
-    auto tick_color  = dark_color;
+    auto text_color = dark_color;
+    auto tick_color = dark_color;
     auto minor_color = tick_color;
-    auto page_fill   = palette().color(QPalette::Base);
-    if (dark) { page_fill = page_fill.darker(130); }
+    auto page_fill = palette().color(QPalette::Base);
+    if (dark) {
+        page_fill = page_fill.darker(130);
+    }
     auto selection_highlight = palette().color(QPalette::Highlight);
-    auto sel_bgnd    = selection_highlight;
+    auto sel_bgnd = selection_highlight;
     sel_bgnd.setAlphaF(sel_bgnd.alphaF() * 0.4);
-    auto sel_stroke  = selection_highlight;
+    auto sel_stroke = selection_highlight;
     auto sel_text = palette().color(QPalette::Accent);
 
     // Helper to convert (parallel, perpendicular) coords to widget rect.
@@ -333,10 +334,10 @@ void RulerWidget::drawRuler(QPainter& painter) {
             return Label{text, start, end, sel_text};
         };
 
-        selection_labels.push_back(make_selection_label(
-            lower_position, upper_position, _lower + _sel_lower * sign / pixels_per_unit));
-        selection_labels.push_back(make_selection_label(
-            upper_position, lower_position, _lower + _sel_upper * sign / pixels_per_unit));
+        selection_labels.push_back(
+            make_selection_label(lower_position, upper_position, _lower + _sel_lower * sign / pixels_per_unit));
+        selection_labels.push_back(
+            make_selection_label(upper_position, lower_position, _lower + _sel_upper * sign / pixels_per_unit));
     }
 
     painter.setRenderHint(QPainter::Antialiasing, true);
@@ -456,9 +457,8 @@ void RulerWidget::mouseMoveEvent(QMouseEvent* event) {
         const int tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
         if ((event->position() - _press_pos).manhattanLength() > tolerance) {
             _dragged = true;
-            const double pos = _orientation == Qt::Horizontal
-                ? static_cast<double>(event->position().x())
-                : static_cast<double>(event->position().y());
+            const double pos = _orientation == Qt::Horizontal ? static_cast<double>(event->position().x())
+                                                              : static_cast<double>(event->position().y());
             Q_EMIT rulerDragStarted(this, pos);
         }
     }

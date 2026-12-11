@@ -198,8 +198,7 @@ QString PointWidget::undoLabel() const {
 }
 
 bool PointWidget::isSupportedObject(SPObject* object) const {
-    return dynamic_cast<SPPath*>(object) || dynamic_cast<SPPolyLine*>(object) ||
-           dynamic_cast<SPPolygon*>(object);
+    return dynamic_cast<SPPath*>(object) || dynamic_cast<SPPolyLine*>(object) || dynamic_cast<SPPolygon*>(object);
 }
 
 int PointWidget::nodeCount() const {
@@ -214,7 +213,7 @@ int PointWidget::nodeCount() const {
     }
     std::size_t node_count = curve ? curve->curveCount() : 0;
     if (node_count == 0 && curve && !curve->empty()) {
-        for (auto const &subpath : *curve) {
+        for (const auto& subpath : *curve) {
             if (subpath.closed()) {
                 // An "empty" closed path has one node (the starting move), but zero curves
                 // because the degenerate close curve is discounted.

@@ -3,12 +3,12 @@
 
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QObject>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QPainterPath>
-#include <QObject>
 #include <QStyle>
 #include <algorithm>
 
@@ -69,15 +69,13 @@ void drawRoundedConnector(QPainter& painter, const QPoint& node, const QPoint& o
     painter.restore();
 }
 
-void drawSourceConnector(QPainter& painter, const QPoint& node, const QPoint& inputPoint,
-                        const QColor& color) {
+void drawSourceConnector(QPainter& painter, const QPoint& node, const QPoint& inputPoint, const QColor& color) {
     painter.save();
     painter.setPen(color);
     painter.setBrush(Qt::NoBrush);
     painter.drawLine(node, inputPoint);
     painter.setBrush(color);
-    painter.drawEllipse(inputPoint, FilterGraphGeometry::input_circle_radius,
-                        FilterGraphGeometry::input_circle_radius);
+    painter.drawEllipse(inputPoint, FilterGraphGeometry::input_circle_radius, FilterGraphGeometry::input_circle_radius);
     painter.restore();
 }
 
@@ -213,17 +211,19 @@ void FilterPrimitiveList::sanitizeConnections() {
         if (auto blend = cast<SPFeBlend>(primitive)) {
             if (blend->get_in2() >= 0 && outputIndex(blend->get_in2()) >= index) primitive->removeAttribute("in2");
         } else if (auto composite = cast<SPFeComposite>(primitive)) {
-            if (composite->get_in2() >= 0 && outputIndex(composite->get_in2()) >= index) primitive->removeAttribute("in2");
+            if (composite->get_in2() >= 0 && outputIndex(composite->get_in2()) >= index)
+                primitive->removeAttribute("in2");
         } else if (auto displacement = cast<SPFeDisplacementMap>(primitive)) {
-            if (displacement->get_in2() >= 0 && outputIndex(displacement->get_in2()) >= index) primitive->removeAttribute("in2");
+            if (displacement->get_in2() >= 0 && outputIndex(displacement->get_in2()) >= index)
+                primitive->removeAttribute("in2");
         }
     }
 }
 
 void FilterPrimitiveList::drawNode(QPainter& painter, const QPointF& point, bool active) const {
     QPolygonF triangle({point + QPointF(0, -FilterGraphGeometry::node_half_height),
-                           point + QPointF(0, FilterGraphGeometry::node_half_height),
-                           point + QPointF(-FilterGraphGeometry::node_width, 0)});
+                        point + QPointF(0, FilterGraphGeometry::node_half_height),
+                        point + QPointF(-FilterGraphGeometry::node_width, 0)});
     painter.setBrush(active ? palette().highlight() : palette().base());
     painter.setPen(palette().text().color());
     painter.drawPolygon(triangle);
@@ -246,9 +246,8 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
         painter.setPen(mix(palette().base().color(), fg, 70));
         painter.translate(band.center());
         painter.rotate(-90);
-        painter.drawText(
-            QRect(-height() / 2, -SourceWidth / 2, height(), SourceWidth), Qt::AlignCenter,
-            QObject::tr(FPInputConverter.get_label(static_cast<FilterPrimitiveInput>(source)).c_str()));
+        painter.drawText(QRect(-height() / 2, -SourceWidth / 2, height(), SourceWidth), Qt::AlignCenter,
+                         QObject::tr(FPInputConverter.get_label(static_cast<FilterPrimitiveInput>(source)).c_str()));
         painter.restore();
     }
 
@@ -273,7 +272,8 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
                 if (list.at(prior).primitive->get_out() == slot && slot >= 0) target = prior;
             painter.setPen(fg);
             if (target >= 0) {
-                const QPoint out(sourceX - (target + 1) * FilterGraphGeometry::route_offset, list.at(target).y + list.at(target).height);
+                const QPoint out(sourceX - (target + 1) * FilterGraphGeometry::route_offset,
+                                 list.at(target).y + list.at(target).height);
                 drawRoundedConnector(painter, node, out);
             } else if (slot < -1) {
                 const int source = -slot - 2;
@@ -287,7 +287,8 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
                 drawSourceConnector(painter, node, inputPoint, fg);
             } else {
                 const int previous = index - 1;
-                const QPoint out(sourceX - (previous + 1) * FilterGraphGeometry::route_offset, list.at(previous).y + list.at(previous).height);
+                const QPoint out(sourceX - (previous + 1) * FilterGraphGeometry::route_offset,
+                                 list.at(previous).y + list.at(previous).height);
                 drawRoundedConnector(painter, node, out);
             }
             if (_dragging && row.primitive == _dragPrimitive && input == _dragInput) {
@@ -300,7 +301,8 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
 
 QSize FilterPrimitiveList::sizeHint() const {
     const auto list = rows();
-    const int height = list.isEmpty() ? FilterGraphGeometry::single_input_height : list.constLast().y + list.constLast().height;
+    const int height =
+        list.isEmpty() ? FilterGraphGeometry::single_input_height : list.constLast().y + list.constLast().height;
     return {LabelWidth + SourceWidth * visibleInputCount(), height};
 }
 
@@ -336,8 +338,8 @@ void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
         const auto point = event->position().toPoint();
         for (int input = 0; input < row.inputs - 1; ++input) {
             const int nodeY = row.y + row.height * (input * 2 + 1) / (row.inputs * 2);
-            if (point.x() < nodeX - FilterGraphGeometry::node_width - 4 ||
-                point.x() > nodeX + 4 || point.y() < nodeY - FilterGraphGeometry::node_half_height - 4 ||
+            if (point.x() < nodeX - FilterGraphGeometry::node_width - 4 || point.x() > nodeX + 4 ||
+                point.y() < nodeY - FilterGraphGeometry::node_half_height - 4 ||
                 point.y() > nodeY + FilterGraphGeometry::node_half_height + 4) {
                 continue;
             }
@@ -387,11 +389,15 @@ void FilterPrimitiveList::mouseMoveEvent(QMouseEvent* event) {
     if (_dragging) {
         if (auto scroll = qobject_cast<QScrollArea*>(parentWidget()->parentWidget())) {
             auto bar = scroll->verticalScrollBar();
-            if (_dragPoint.y() < 20) bar->setValue(bar->value() - 10);
-            else if (_dragPoint.y() > height() - 20) bar->setValue(bar->value() + 10);
+            if (_dragPoint.y() < 20)
+                bar->setValue(bar->value() - 10);
+            else if (_dragPoint.y() > height() - 20)
+                bar->setValue(bar->value() + 10);
             auto horizontal = scroll->horizontalScrollBar();
-            if (_dragPoint.x() < 20) horizontal->setValue(horizontal->value() - 10);
-            else if (_dragPoint.x() > width() - 20) horizontal->setValue(horizontal->value() + 10);
+            if (_dragPoint.x() < 20)
+                horizontal->setValue(horizontal->value() - 10);
+            else if (_dragPoint.x() > width() - 20)
+                horizontal->setValue(horizontal->value() + 10);
         }
     }
     update();
@@ -407,9 +413,9 @@ void FilterPrimitiveList::mouseReleaseEvent(QMouseEvent* event) {
     }
     if (_reordering) {
         const auto list = rows();
-        const int sourceIndex = std::find_if(list.begin(), list.end(), [this](const auto& row) {
-            return row.primitive == _reorderPrimitive;
-        }) - list.begin();
+        const int sourceIndex = std::find_if(list.begin(), list.end(),
+                                             [this](const auto& row) { return row.primitive == _reorderPrimitive; }) -
+                                list.begin();
         const int targetIndex = rowAt(event->position().toPoint());
         if (sourceIndex >= 0 && sourceIndex < list.size() && targetIndex >= 0 && targetIndex < list.size() &&
             sourceIndex != targetIndex && _filter) {
@@ -441,8 +447,8 @@ void FilterPrimitiveList::keyPressEvent(QKeyEvent* event) {
         }
     }
 
-    if (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down ||
-        event->key() == Qt::Key_Home || event->key() == Qt::Key_End) {
+    if (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down || event->key() == Qt::Key_Home ||
+        event->key() == Qt::Key_End) {
         if (event->key() == Qt::Key_Up) index = std::max(0, index - 1);
         if (event->key() == Qt::Key_Down) index = std::min(static_cast<int>(list.size()) - 1, index + 1);
         if (event->key() == Qt::Key_Home) index = 0;

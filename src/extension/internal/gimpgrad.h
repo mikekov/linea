@@ -19,12 +19,12 @@ namespace Inkscape::Extension::Internal {
  * Implementation class of the GIMP gradient plugin.
  * This mostly just creates a namespace for the GIMP gradient plugin today.
  */
-class GimpGrad : public Inkscape::Extension::Implementation::Implementation
-{
+class GimpGrad : public Inkscape::Extension::Implementation::Implementation {
 public:
-    bool load(Inkscape::Extension::Extension *module) override;
-    void unload(Inkscape::Extension::Extension *module) override;
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input *module, char const *filename, bool is_importing) override;
+    bool load(Inkscape::Extension::Extension* module) override;
+    void unload(Inkscape::Extension::Extension* module) override;
+    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* module, const char* filename,
+                                     bool is_importing) override;
 
     static void init();
 };

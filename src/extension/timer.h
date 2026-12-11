@@ -15,8 +15,8 @@
 #define INKSCAPE_EXTENSION_TIMER_H__
 
 #include <cstddef>
-#include <sigc++/sigc++.h>
 #include <glibmm/datetime.h>
+#include <sigc++/sigc++.h>
 
 namespace Inkscape {
 namespace Extension {
@@ -25,9 +25,9 @@ class Extension;
 
 class ExpirationTimer {
     /** \brief Circularly linked list of all timers */
-    static ExpirationTimer * timer_list;
+    static ExpirationTimer* timer_list;
     /** \brief Which timer was on top when we started the idle loop */
-    static ExpirationTimer * idle_start;
+    static ExpirationTimer* idle_start;
     /** \brief What the current timeout is (in seconds) */
     static long timeout;
     /** \brief Has the timer been started? */
@@ -36,29 +36,30 @@ class ExpirationTimer {
     /** \brief Is this extension locked from being unloaded? */
     int locked;
     /** \brief Next entry in the list */
-    ExpirationTimer * next;
+    ExpirationTimer* next;
     /** \brief When this timer expires */
     Glib::DateTime expiration;
     /** \brief What extension this function relates to */
-    Extension * extension;
+    Extension* extension;
 
     bool expired() const;
 
-    static bool idle_func ();
-    static bool timer_func ();
+    static bool idle_func();
+    static bool timer_func();
 
 public:
-    ExpirationTimer(Extension * in_extension);
+    ExpirationTimer(Extension* in_extension);
     virtual ~ExpirationTimer();
 
-    void touch ();
-    void lock ()   { locked++;  };
-    void unlock () { locked--; };
+    void touch();
+    void lock() { locked++; };
+    void unlock() { locked--; };
 
     /** \brief Set the timeout variable */
-    static void set_timeout (long in_seconds) { timeout = in_seconds; };
+    static void set_timeout(long in_seconds) { timeout = in_seconds; };
 };
 
-}; }; /* namespace Inkscape, Extension */
+}; // namespace Extension
+}; // namespace Inkscape
 
 #endif /* INKSCAPE_EXTENSION_TIMER_H__ */

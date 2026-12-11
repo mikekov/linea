@@ -13,6 +13,7 @@
  */
 
 #include "live_effects/lpe-interpolate_points.h"
+
 #include "live_effects/lpe-powerstroke-interpolators.h"
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
@@ -20,39 +21,35 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-
 static const Util::EnumData<unsigned> InterpolatorTypeData[] = {
-    {Geom::Interpolate::INTERP_LINEAR          , N_("Linear"), "Linear"},
-    {Geom::Interpolate::INTERP_CUBICBEZIER          , N_("CubicBezierFit"), "CubicBezierFit"},
-    {Geom::Interpolate::INTERP_CUBICBEZIER_JOHAN     , N_("CubicBezierJohan"), "CubicBezierJohan"},
-    {Geom::Interpolate::INTERP_SPIRO  , N_("SpiroInterpolator"), "SpiroInterpolator"},
-    {Geom::Interpolate::INTERP_CENTRIPETAL_CATMULLROM, N_("Centripetal Catmull-Rom"), "CentripetalCatmullRom"}
-};
-static const Util::EnumDataConverter<unsigned> InterpolatorTypeConverter(InterpolatorTypeData, sizeof(InterpolatorTypeData)/sizeof(*InterpolatorTypeData));
+    {Geom::Interpolate::INTERP_LINEAR, N_("Linear"), "Linear"},
+    {Geom::Interpolate::INTERP_CUBICBEZIER, N_("CubicBezierFit"), "CubicBezierFit"},
+    {Geom::Interpolate::INTERP_CUBICBEZIER_JOHAN, N_("CubicBezierJohan"), "CubicBezierJohan"},
+    {Geom::Interpolate::INTERP_SPIRO, N_("SpiroInterpolator"), "SpiroInterpolator"},
+    {Geom::Interpolate::INTERP_CENTRIPETAL_CATMULLROM, N_("Centripetal Catmull-Rom"), "CentripetalCatmullRom"}};
+static const Util::EnumDataConverter<unsigned>
+    InterpolatorTypeConverter(InterpolatorTypeData, sizeof(InterpolatorTypeData) / sizeof(*InterpolatorTypeData));
 
-LPEInterpolatePoints::LPEInterpolatePoints(LivePathEffectObject *lpeobject)
+LPEInterpolatePoints::LPEInterpolatePoints(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
     , interpolator_type(
           _("Interpolator type:"),
           _("Determines which kind of interpolator will be used to interpolate between stroke width along the path"),
-          "interpolator_type", InterpolatorTypeConverter, &wr, this, Geom::Interpolate::INTERP_CENTRIPETAL_CATMULLROM)
-{
+          "interpolator_type", InterpolatorTypeConverter, &wr, this, Geom::Interpolate::INTERP_CENTRIPETAL_CATMULLROM) {
     show_orig_path = false;
 
-    registerParameter( &interpolator_type );
+    registerParameter(&interpolator_type);
 }
 
 LPEInterpolatePoints::~LPEInterpolatePoints() = default;
 
-Geom::PathVector
-LPEInterpolatePoints::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPEInterpolatePoints::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out;
-    std::unique_ptr<Geom::Interpolate::Interpolator> interpolator(  Geom::Interpolate::Interpolator::create(static_cast<Geom::Interpolate::InterpolatorType>(interpolator_type.get_value())) );
+    std::unique_ptr<Geom::Interpolate::Interpolator> interpolator(Geom::Interpolate::Interpolator::create(
+        static_cast<Geom::Interpolate::InterpolatorType>(interpolator_type.get_value())));
 
-    for(const auto & path_it : path_in) {
-        if (path_it.empty())
-            continue;
+    for (const auto& path_it : path_in) {
+        if (path_it.empty()) continue;
 
         if (path_it.closed()) {
             g_warning("Interpolate points LPE currently ignores whether path is closed or not.");
@@ -73,6 +70,5 @@ LPEInterpolatePoints::doEffect_path (Geom::PathVector const & path_in)
     return path_out;
 }
 
-
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

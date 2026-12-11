@@ -24,8 +24,7 @@ namespace Inkscape::Colors {
 namespace {
 
 template <typename T>
-static decltype(auto) assert_nonnull(T &&t)
-{
+static decltype(auto) assert_nonnull(T&& t) {
     assert(t);
     return std::forward<T>(t);
 }
@@ -92,8 +91,7 @@ int get_value_channel(Space::Type type) {
  *               which will be moved to the new Color object.
  */
 Color::Color(Space::Type space_type, std::vector<double> values)
-    : Color(assert_nonnull(Manager::get().find(space_type)), std::move(values))
-{}
+    : Color(assert_nonnull(Manager::get().find(space_type)), std::move(values)) {}
 
 /**
  * Construct an opaque RGB color from a packed 0xRRGGBB integer.
@@ -144,8 +142,7 @@ const Color& Color::transparent() {
  */
 Color::Color(std::shared_ptr<Space::AnySpace> space, std::vector<double> colors)
     : _values(std::move(colors))
-    , _space(std::move(space))
-{
+    , _space(std::move(space)) {
     assert(_space->isValidData(_values));
 }
 
@@ -155,22 +152,21 @@ Color::Color(std::shared_ptr<Space::AnySpace> space, std::vector<double> colors)
  * The color space AND the values must be the same. But the name doesn't not
  *  have to be the same in both colors.
  */
-bool Color::operator==(Color const &other) const
-{
+bool Color::operator == (const Color& other) const {
     // TODO: Adjust epsilon value to ignore roundtrip conversion rounding errors,
     // but still keep high precision of color comparison.
     //
     // I arrived at this value empirically. If it is too big, then sometimes changes (by the user) are not picked up,
-    // and no refresh happens. If it is too small, then roundtrip conversions will also trigger changes, while they ideally should not.
-    // It's all a bit fragile.
+    // and no refresh happens. If it is too small, then roundtrip conversions will also trigger changes, while they
+    // ideally should not. It's all a bit fragile.
     return _space == other._space && _isnear(other._values, 0.00001);
 }
 
-bool Color::isNear(Color const &other, double epsilon) const {
+bool Color::isNear(const Color& other, double epsilon) const {
     if (_space->getType() != other._space->getType()) {
         return false;
     }
-    auto const n = std::min(_values.size(), other._values.size());
+    const auto n = std::min(_values.size(), other._values.size());
     for (size_t i = 0; i < n; i++) {
         if (std::abs(_values[i] - other._values[i]) >= epsilon) {
             return false;
@@ -182,8 +178,7 @@ bool Color::isNear(Color const &other, double epsilon) const {
 /**
  * Get a single channel from this color.
  */
-double Color::get(unsigned index) const
-{
+double Color::get(unsigned index) const {
     assert(index <= getOpacityChannel());
     if (index < _values.size()) {
         return _values[index];
@@ -201,8 +196,7 @@ double Color::get(unsigned index) const
  * are outputting to a CSS version that only supports RGB hex codes, then convert
  * the color to that color space before printing.
  */
-std::string Color::toString(bool opacity) const
-{
+std::string Color::toString(bool opacity) const {
     auto str = _space->toString(_values, opacity);
     if (str.empty()) {
         // Picker-only spaces without CSS syntax (OkHsl, OkHsv, HSLuv, ...)
@@ -218,16 +212,14 @@ std::string Color::toString(bool opacity) const
  * @args opacity - optional opacity to be mixed into any existing
  *                 opacity in this color.
  */
-uint32_t Color::toRGBA(double opacity) const
-{
+uint32_t Color::toRGBA(double opacity) const {
     return _space->toRGBA(_values, opacity);
 }
 
 /**
  * Return the RGBA int32 as an ARGB format number.
  */
-uint32_t Color::toARGB(double opacity) const
-{
+uint32_t Color::toARGB(double opacity) const {
     auto value = toRGBA(opacity);
     return (value >> 8) | ((value & 0xff) << 24);
 }
@@ -235,8 +227,7 @@ uint32_t Color::toARGB(double opacity) const
 /**
  * Return the RGBA int32 as an ABGR format color.
  */
-uint32_t Color::toABGR(double opacity) const
-{
+uint32_t Color::toABGR(double opacity) const {
     auto value = toRGBA(opacity);
     return (value << 24) | ((value << 8) & 0x00ff0000) | ((value >> 8) & 0x0000ff00) | (value >> 24);
 }
@@ -246,8 +237,7 @@ uint32_t Color::toABGR(double opacity) const
  *
  * @arg other - Another color to copy the space and opacity from.
  */
-bool Color::convert(Color const &other)
-{
+bool Color::convert(const Color& other) {
     if (convert(other._space)) {
         enableOpacity(other.hasOpacity());
         return true;
@@ -260,8 +250,7 @@ bool Color::convert(Color const &other)
  *
  * @arg to_space - The target space to convert the color values to
  */
-bool Color::convert(std::shared_ptr<Space::AnySpace> to_space)
-{
+bool Color::convert(std::shared_ptr<Space::AnySpace> to_space) {
     if (!to_space || !to_space->hasValidCmsProfile()) {
         return false;
     }
@@ -292,8 +281,7 @@ bool Color::convert(std::shared_ptr<Space::AnySpace> to_space)
 /**
  * Convert this color into the first matched color space of the given type.
  */
-bool Color::convert(Space::Type type)
-{
+bool Color::convert(Space::Type type) {
     if (auto space = Manager::get().find(type)) {
         return convert(space);
     }
@@ -303,8 +291,7 @@ bool Color::convert(Space::Type type)
 /**
  * Return a copy of this color converted to the same format as the other color.
  */
-std::optional<Color> Color::converted(Color const &other) const
-{
+std::optional<Color> Color::converted(const Color& other) const {
     Color copy = *this;
     if (copy.convert(other)) {
         return copy;
@@ -315,8 +302,7 @@ std::optional<Color> Color::converted(Color const &other) const
 /**
  * Convert a copy of this color into a different color space.
  */
-std::optional<Color> Color::converted(std::shared_ptr<Space::AnySpace> to_space) const
-{
+std::optional<Color> Color::converted(std::shared_ptr<Space::AnySpace> to_space) const {
     Color copy = *this;
     if (copy.convert(std::move(to_space))) {
         return copy;
@@ -329,8 +315,7 @@ std::optional<Color> Color::converted(std::shared_ptr<Space::AnySpace> to_space)
  *
  * if the space is not available in this color manager, an empty color is returned.
  */
-std::optional<Color> Color::converted(Space::Type type) const
-{
+std::optional<Color> Color::converted(Space::Type type) const {
     Color copy = *this;
     if (copy.convert(type)) {
         return copy;
@@ -344,8 +329,7 @@ std::optional<Color> Color::converted(Space::Type type) const
  * @arg values - A vector of doubles, one value between 0.0 and 1.0 for
  *               each channel. An extra channel can be included for opacity.
  */
-void Color::setValues(std::vector<double> values)
-{
+void Color::setValues(std::vector<double> values) {
     _name = "";
     _values = std::move(values);
     assert(_space->isValidData(_values));
@@ -363,8 +347,7 @@ void Color::setValues(std::vector<double> values)
  *
  * @returns true if the new value if different from the old value
  */
-bool Color::set(Color const &other, bool keep_space)
-{
+bool Color::set(const Color& other, bool keep_space) {
     if (keep_space) {
         auto prev_space = _space;
         auto prev_values = _values;
@@ -395,8 +378,7 @@ bool Color::set(Color const &other, bool keep_space)
  *
  * @returns true if the new value if different from the old value
  */
-bool Color::set(std::string const &parsable, bool keep_space)
-{
+bool Color::set(const std::string& parsable, bool keep_space) {
     if (auto color = Color::parse(parsable)) {
         return set(*color, keep_space);
     }
@@ -406,8 +388,7 @@ bool Color::set(std::string const &parsable, bool keep_space)
 /**
  * Returns true if the values are near to the other values
  */
-bool Color::_isnear(std::vector<double> const &other, double epsilon) const
-{
+bool Color::_isnear(const std::vector<double>& other, double epsilon) const {
     bool is_near = _values.size() == other.size();
     for (size_t i = 0; is_near && i < _values.size(); i++) {
         is_near &= std::abs(_values[i] - other[i]) < epsilon;
@@ -418,8 +399,7 @@ bool Color::_isnear(std::vector<double> const &other, double epsilon) const
 /**
  * Create an optional color if value is valid.
  */
-std::optional<Color> Color::parse(char const *value)
-{
+std::optional<Color> Color::parse(const char* value) {
     if (!value) {
         return {};
     }
@@ -429,8 +409,7 @@ std::optional<Color> Color::parse(char const *value)
 /**
  * Create an optional color, if possible, from the given string.
  */
-std::optional<Color> Color::parse(std::string const &value)
-{
+std::optional<Color> Color::parse(const std::string& value) {
     Space::Type space_type;
     std::string cms_name;
     std::vector<double> values;
@@ -445,8 +424,7 @@ std::optional<Color> Color::parse(std::string const &value)
 /**
  * Construct a color from the space type and values, if the values are valid
  */
-std::optional<Color> Color::ifValid(Space::Type space_type, std::vector<double> values)
-{
+std::optional<Color> Color::ifValid(Space::Type space_type, std::vector<double> values) {
     if (auto space = Manager::get().find(space_type)) {
         if (space->isValidData(values)) {
             return std::make_optional<Color>(std::move(space), std::move(values));
@@ -464,13 +442,12 @@ std::optional<Color> Color::ifValid(Space::Type space_type, std::vector<double> 
  *
  * @returns true if the new value if different from the old value
  */
-bool Color::set(unsigned int index, double value)
-{
+bool Color::set(unsigned int index, double value) {
     assert(index <= getOpacityChannel());
     if (index == _values.size()) {
         _values.push_back(1.0);
     }
-    auto const changed = std::abs(_values[index] - value) >= 0.001;
+    const auto changed = std::abs(_values[index] - value) >= 0.001;
     _values[index] = value;
     return changed;
 }
@@ -478,9 +455,8 @@ bool Color::set(unsigned int index, double value)
 /**
  * Enables or disables the opacity channel.
  */
-void Color::enableOpacity(bool enable)
-{
-    auto const has_opacity = hasOpacity();
+void Color::enableOpacity(bool enable) {
+    const auto has_opacity = hasOpacity();
     if (enable && !has_opacity) {
         _values.push_back(1.0);
     } else if (!enable && has_opacity) {
@@ -491,8 +467,7 @@ void Color::enableOpacity(bool enable)
 /**
  * Returns true if there is an opacity channel in this color.
  */
-bool Color::hasOpacity() const
-{
+bool Color::hasOpacity() const {
     return _values.size() > getOpacityChannel();
 }
 
@@ -500,8 +475,7 @@ bool Color::hasOpacity() const
  * Get the opacity in this color, if it's stored. Returns 1.0 if no
  * opacity exists in this color or 0.0 if this color is empty.
  */
-double Color::getOpacity() const
-{
+double Color::getOpacity() const {
     return hasOpacity() ? _values.back() : 1.0;
 }
 
@@ -510,8 +484,7 @@ double Color::getOpacity() const
  * into an svg css property that has it's own opacity property but you aren't ready to
  * create a string (see toString(false) for that use)
  */
-double Color::stealOpacity()
-{
+double Color::stealOpacity() {
     auto ret = getOpacity();
     enableOpacity(false);
     return ret;
@@ -520,8 +493,7 @@ double Color::stealOpacity()
 /**
  * Get the opacity channel index
  */
-unsigned int Color::getOpacityChannel() const
-{
+unsigned int Color::getOpacityChannel() const {
     return _space->getComponentCount();
 }
 
@@ -529,16 +501,14 @@ unsigned int Color::getOpacityChannel() const
  * Return the pin number (pow2) of the channel index to pin
  * that channel in a mutation.
  */
-unsigned int Color::getPin(unsigned int channel) const
-{
+unsigned int Color::getPin(unsigned int channel) const {
     return 1 << channel;
 }
 
 /**
  * Set the opacity of this color object.
  */
-bool Color::setOpacity(double opacity)
-{
+bool Color::setOpacity(double opacity) {
     if (hasOpacity()) {
         if (opacity == _values.back()) {
             return false;
@@ -553,8 +523,7 @@ bool Color::setOpacity(double opacity)
 /**
  * Make a copy and add the given opacity on top.
  */
-Color Color::withOpacity(double opacity) const
-{
+Color Color::withOpacity(double opacity) const {
     Color copy = *this;
     copy.addOpacity(opacity);
     return copy;
@@ -563,9 +532,8 @@ Color Color::withOpacity(double opacity) const
 /**
  * Make sure the values for this color are within acceptable ranges.
  */
-void Color::normalize()
-{
-    for (auto const &comp : _space->getComponents(hasOpacity())) {
+void Color::normalize() {
+    for (const auto& comp : _space->getComponents(hasOpacity())) {
         _values[comp.index] = comp.normalize(_values[comp.index]);
     }
 }
@@ -573,8 +541,7 @@ void Color::normalize()
 /**
  * Return a normalized copy of this color so the values are within acceptable ranges.
  */
-Color Color::normalized() const
-{
+Color Color::normalized() const {
     Color copy = *this;
     copy.normalize();
     return copy;
@@ -586,8 +553,7 @@ Color Color::normalized() const
  * @arg pin - Bit field, which channels should not change if not specified
  *            the opacity pin is used as this is the most reasonable default.
  */
-void Color::invert(unsigned int pin)
-{
+void Color::invert(unsigned int pin) {
     for (unsigned int i = 0; i < _values.size(); i++) {
         if (pin & (1 << i)) {
             continue;
@@ -602,8 +568,7 @@ void Color::invert(unsigned int pin)
  @ @arg force - The amount of jitter to add to each channel.
  * @arg pin   - Bit field, which channels should not change (see invert).
  */
-void Color::jitter(double force, unsigned int pin)
-{
+void Color::jitter(double force, unsigned int pin) {
     for (unsigned int i = 0; i < _values.size(); i++) {
         if (pin & (1 << i)) {
             continue;
@@ -620,11 +585,11 @@ void Color::jitter(double force, unsigned int pin)
  *
  * @arg other - The other color to compose with this one.
  */
-void Color::compose(Color const &other)
-{
+void Color::compose(const Color& other) {
     auto alpha = other.getOpacity();
-    _color_mutate_inplace(other, getPin(getOpacityChannel()),
-                          [alpha](auto &value, auto otherValue) { value = value * (1.0 - alpha) + otherValue * alpha; });
+    _color_mutate_inplace(other, getPin(getOpacityChannel()), [alpha](auto& value, auto otherValue) {
+        value = value * (1.0 - alpha) + otherValue * alpha;
+    });
     setOpacity(1.0 - (1.0 - getOpacity()) * (1.0 - alpha));
 }
 
@@ -633,8 +598,7 @@ void Color::compose(Color const &other)
  *
  * @arg other - The other color to compose with this one.
  */
-Color Color::composed(Color const &other) const
-{
+Color Color::composed(const Color& other) const {
     Color copy = *this;
     copy.compose(other);
     return copy;
@@ -647,10 +611,9 @@ Color Color::composed(Color const &other) const
  * @arg pos    - The position (i.e. t) between the two colors.
  * @pin pin    - Bit field, which channels should not change (see invert)
  */
-void Color::average(Color const &other, double pos, unsigned int pin)
-{
+void Color::average(const Color& other, double pos, unsigned int pin) {
     _color_mutate_inplace(other, pin,
-                          [pos](auto &value, auto otherValue) { value = value * (1 - pos) + otherValue * pos; });
+                          [pos](auto& value, auto otherValue) { value = value * (1 - pos) + otherValue * pos; });
 }
 
 /**
@@ -659,8 +622,7 @@ void Color::average(Color const &other, double pos, unsigned int pin)
  * @arg other - The other color to average with
  * @arg pos - The weighting to give each color
  */
-Color Color::averaged(Color const &other, double pos) const
-{
+Color Color::averaged(const Color& other, double pos) const {
     Color copy = *this;
     copy.average(other, pos);
     return copy;
@@ -669,8 +631,7 @@ Color Color::averaged(Color const &other, double pos) const
 /**
  * Get the mean square difference between this color and another.
  */
-double Color::difference(Color const &other) const
-{
+double Color::difference(const Color& other) const {
     double ret = 0.0;
     if (auto copy = other.converted(*this)) {
         for (unsigned int i = 0; i < _values.size(); i++) {
@@ -686,8 +647,7 @@ double Color::difference(Color const &other) const
  * @returns true if the colors are the same structure (space, opacity)
  *          and have values which are no more than epison apart.
  */
-bool Color::isClose(Color const &other, double epsilon) const
-{
+bool Color::isClose(const Color& other, double epsilon) const {
     bool match = _space == other._space && _values.size() == other._values.size();
     for (unsigned int i = 0; match && i < _values.size(); i++) {
         match &= (std::fabs(_values[i] - other._values[i]) < epsilon);
@@ -702,8 +662,7 @@ bool Color::isClose(Color const &other, double epsilon) const
  *
  * @returns true if the colors are similar when converted to the same space.
  */
-bool Color::isSimilar(Color const &other, double epsilon) const
-{
+bool Color::isSimilar(const Color& other, double epsilon) const {
     if (other._space != _space) {
         if (auto copy = other.converted(_space)) {
             return isClose(*copy, epsilon);
@@ -718,23 +677,20 @@ bool Color::isSimilar(Color const &other, double epsilon) const
  *
  * @arg other - The other color space to compare against.
  */
-bool Color::isOutOfGamut(std::shared_ptr<Space::AnySpace> other) const
-{
+bool Color::isOutOfGamut(std::shared_ptr<Space::AnySpace> other) const {
     return _space->outOfGamut(_values, other);
 }
 
 /**
  * Return true if this color would be considered over-inked.
  */
-bool Color::isOverInked() const
-{
+bool Color::isOverInked() const {
     return _space->overInk(_values);
 }
 
 // Color-color in-place modification template
 template <typename Func>
-void Color::_color_mutate_inplace(Color const &other, unsigned int pin, Func func)
-{
+void Color::_color_mutate_inplace(const Color& other, unsigned int pin, Func func) {
     // Convert the other's space and opacity if it's different
     if (other._space != _space || other.hasOpacity() != hasOpacity()) {
         if (auto copy = other.converted(*this)) {

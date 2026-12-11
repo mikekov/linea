@@ -22,13 +22,7 @@ namespace Inkscape {
  * a message advising the user of some significant or unexpected condition,
  * or a message indicating an unambiguous error.
  */
-enum MessageType {
-    NORMAL_MESSAGE,
-    IMMEDIATE_MESSAGE,
-    WARNING_MESSAGE,
-    ERROR_MESSAGE,
-    INFORMATION_MESSAGE
-};
+enum MessageType { NORMAL_MESSAGE, IMMEDIATE_MESSAGE, WARNING_MESSAGE, ERROR_MESSAGE, INFORMATION_MESSAGE };
 
 /**
  * An integer ID which identifies a displayed message in a particular

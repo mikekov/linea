@@ -12,10 +12,10 @@
 #ifndef INK_FILE_IO_H
 #define INK_FILE_IO_H
 
-#include <glibmm/refptr.h>
-#include <string>
 #include <memory>
 #include <span>
+#include <string>
+#include <glibmm/refptr.h>
 
 #include "io/file-error.h"
 
@@ -25,18 +25,18 @@ class File;
 
 class SPDocument;
 
-std::unique_ptr<SPDocument> ink_file_new(std::string const &Template = "");
-std::unique_ptr<SPDocument> ink_file_open(std::span<char const> buffer);
-std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(Glib::RefPtr<Gio::File> const &file);
+std::unique_ptr<SPDocument> ink_file_new(const std::string& Template = "");
+std::unique_ptr<SPDocument> ink_file_open(std::span<const char> buffer);
+std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const Glib::RefPtr<Gio::File>& file);
 
 namespace Inkscape::IO {
 
 class TempFilename {
 public:
-    TempFilename(const std::string &pattern);
+    TempFilename(const std::string& pattern);
     ~TempFilename();
 
-    std::string const &get_filename() const { return _filename; }
+    const std::string& get_filename() const { return _filename; }
 
 private:
     std::string _filename;

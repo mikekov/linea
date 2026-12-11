@@ -7,8 +7,9 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cstdio>
 #include "imagemap.h"
+
+#include <cstdio>
 
 namespace Inkscape {
 namespace Trace {
@@ -18,12 +19,9 @@ namespace Trace {
  */
 
 GrayMap::GrayMap(int width, int height)
-    : MapBase(width, height)
-{
-}
+    : MapBase(width, height) {}
 
-bool GrayMap::writePPM(char const *fileName)
-{
+bool GrayMap::writePPM(const char* fileName) {
     if (!fileName) {
         return false;
     }
@@ -55,12 +53,9 @@ bool GrayMap::writePPM(char const *fileName)
  */
 
 RgbMap::RgbMap(int width, int height)
-    : MapBase(width, height)
-{
-}
+    : MapBase(width, height) {}
 
-bool RgbMap::writePPM(char const *fileName)
-{
+bool RgbMap::writePPM(const char* fileName) {
     if (!fileName) {
         return false;
     }
@@ -92,13 +87,11 @@ bool RgbMap::writePPM(char const *fileName)
 
 IndexedMap::IndexedMap(int width, int height)
     : MapBase(width, height)
-    , nrColors(0)
-{
+    , nrColors(0) {
     clut.fill(RGB{0, 0, 0});
 }
 
-bool IndexedMap::writePPM(char const *fileName)
-{
+bool IndexedMap::writePPM(const char* fileName) {
     if (!fileName) {
         return false;
     }

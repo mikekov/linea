@@ -18,67 +18,56 @@
 #define EXTENSION_INTERNAL_POV_OUT_H
 
 #include <glib.h>
+
 #include "extension/implementation/implementation.h"
 
 class SPObject;
 class SPItem;
 
-namespace Inkscape
-{
-namespace Extension
-{
-namespace Internal
-{
-
-
+namespace Inkscape {
+namespace Extension {
+namespace Internal {
 
 /**
  * Output bezier splines in POVRay format.
- * 
- * For information, @see:  
- * http://www.povray.org 
- */ 
-class PovOutput : public Inkscape::Extension::Implementation::Implementation
-{
-
-
+ *
+ * For information, @see:
+ * http://www.povray.org
+ */
+class PovOutput : public Inkscape::Extension::Implementation::Implementation {
 public:
-
     PovOutput();
-    
+
     /**
      * Our internal String definition
      */
     typedef Glib::ustring String;
 
-
     /**
      * Check whether we can actually output using this module
      */
-	bool check (Inkscape::Extension::Extension * module) override;
+    bool check(Inkscape::Extension::Extension* module) override;
 
     /**
      * API call to perform the output to a file
      */
-    void save(Inkscape::Extension::Output *mod,
-              SPDocument *doc, gchar const *filename) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
 
     /**
      * Inkscape runtime startup call.
      */
-	static void init();
-	
+    static void init();
+
     /**
      * Reset variables to initial state
      */
-	void reset();
-	
-private:
+    void reset();
 
-	/**
-	 * Format text to our output buffer
-	 */     	
-	void out(const char *fmt, ...) G_GNUC_PRINTF(2,3);
+private:
+    /**
+     * Format text to our output buffer
+     */
+    void out(const char* fmt, ...) G_GNUC_PRINTF(2, 3);
 
     /**
      * Output a 2d vector
@@ -101,14 +90,10 @@ private:
     void rgbf(double r, double g, double b, double f);
 
     /**
-     * Output one bezier's start, start-control, 
+     * Output one bezier's start, start-control,
      *      end-control, and end nodes
      */
-    void segment(int segNr, double a0, double a1,
-                            double b0, double b1,
-                            double c0, double c1,
-                            double d0, double d1);
-
+    void segment(int segNr, double a0, double a1, double b0, double b1, double c0, double c1, double d0, double d1);
 
     /**
      * Output the file header
@@ -123,67 +108,57 @@ private:
     /**
      * Output the SVG document's curve data as POV curves
      */
-    bool doCurve(SPItem *item, const String &id);
-    bool doTreeRecursive(SPDocument *doc, SPObject *obj);
-    bool doTree(SPDocument *doc);
+    bool doCurve(SPItem* item, const String& id);
+    bool doTreeRecursive(SPDocument* doc, SPObject* obj);
+    bool doTree(SPDocument* doc);
 
     /**
      * Actual method to save document
      */
-    void saveDocument(SPDocument *doc, gchar const *filename);
-
+    void saveDocument(SPDocument* doc, const gchar* filename);
 
     /**
      * used for saving information about shapes
      */
-    class PovShapeInfo
-    {
+    class PovShapeInfo {
     public:
-        PovShapeInfo()
-            = default;
-        PovShapeInfo(const PovShapeInfo &other)
-            { assign(other); }
-        PovShapeInfo& operator=(const PovShapeInfo &other)
-            { assign(other); return *this; }
-        virtual ~PovShapeInfo()
-            = default;
+        PovShapeInfo() = default;
+        PovShapeInfo(const PovShapeInfo& other) { assign(other); }
+        PovShapeInfo& operator = (const PovShapeInfo& other) {
+            assign(other);
+            return *this;
+        }
+        virtual ~PovShapeInfo() = default;
         String id;
         String color;
 
     private:
-        void assign(const PovShapeInfo &other)
-            {
-            id    = other.id;
+        void assign(const PovShapeInfo& other) {
+            id = other.id;
             color = other.color;
-            }
+        }
     };
 
-    //A list for saving information about the shapes
+    // A list for saving information about the shapes
     std::vector<PovShapeInfo> povShapes;
-    
-    //For formatted output
-	String outbuf;
 
-    //For statistics
+    // For formatted output
+    String outbuf;
+
+    // For statistics
     int nrNodes;
     int nrSegments;
     int nrShapes;
     int idIndex;
-    
+
     double minx;
     double miny;
     double maxx;
     double maxy;
-
 };
 
-
-
-
-}  // namespace Internal
-}  // namespace Extension
-}  // namespace Inkscape
-
-
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* EXTENSION_INTERNAL_POV_OUT_H */

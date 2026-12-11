@@ -18,6 +18,6 @@ bool transfer_item_style(SPObject* src, SPObject* dest);
 // Returns true if the style has been removed.
 bool remove_item_style(SPObject* obj);
 
-} // Inkscape
+} // namespace Inkscape::Css
 
-#endif //CSS_UTILS_H
+#endif // CSS_UTILS_H

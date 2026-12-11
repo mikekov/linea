@@ -15,12 +15,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <gsl/gsl_linalg.h>
+
 #include "live_effects/effect.h"
 #include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/enum.h"
-
-#include <gsl/gsl_linalg.h>
-
 
 // struct gsl_vector;
 // struct gsl_permutation;
@@ -39,35 +38,34 @@ enum EllipseMethod {
 };
 
 class LPEPts2Ellipse : public Effect {
-  public:
-    LPEPts2Ellipse(LivePathEffectObject *lpeobject);
+public:
+    LPEPts2Ellipse(LivePathEffectObject* lpeobject);
     ~LPEPts2Ellipse() override;
 
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
-  private:
-    LPEPts2Ellipse(const LPEPts2Ellipse &) = delete;
-    LPEPts2Ellipse &operator=(const LPEPts2Ellipse &) = delete;
+private:
+    LPEPts2Ellipse(const LPEPts2Ellipse&) = delete;
+    LPEPts2Ellipse& operator = (const LPEPts2Ellipse&) = delete;
 
+    int genIsometricEllipse(const std::vector<Geom::Point>& points_in, Geom::PathVector& path_out);
 
-    int genIsometricEllipse(std::vector<Geom::Point> const &points_in, Geom::PathVector &path_out);
+    int genFitEllipse(const std::vector<Geom::Point>& points_in, Geom::PathVector& path_out);
 
-    int genFitEllipse(std::vector<Geom::Point> const &points_in, Geom::PathVector &path_out);
+    int genSteinerEllipse(const std::vector<Geom::Point>& points_in, bool gen_inellipse, Geom::PathVector& path_out);
 
-    int genSteinerEllipse(std::vector<Geom::Point> const &points_in, bool gen_inellipse, Geom::PathVector &path_out);
-
-    int genPerspectiveEllipse(std::vector<Geom::Point> const &points_in, Geom::PathVector &path_out);
+    int genPerspectiveEllipse(const std::vector<Geom::Point>& points_in, Geom::PathVector& path_out);
 
     // utility functions
-    static int unit_arc_path(Geom::Path &path_in, Geom::Affine &affine, double start = 0.0,
+    static int unit_arc_path(Geom::Path& path_in, Geom::Affine& affine, double start = 0.0,
                              double end = 2.0 * M_PI, // angles
                              bool slice = false);
-    static void gen_iso_frame_paths(Geom::PathVector &path_out, const Geom::Affine &affine);
-    static void gen_perspective_frame_paths(Geom::PathVector &path_out, const double rot_angle,
+    static void gen_iso_frame_paths(Geom::PathVector& path_out, const Geom::Affine& affine);
+    static void gen_perspective_frame_paths(Geom::PathVector& path_out, const double rot_angle,
                                             double projmatrix[3][3]);
-    static void gen_axes_paths(Geom::PathVector &path_out, const Geom::Affine &affine);
-    static void gen_perspective_axes_paths(Geom::PathVector &path_out, const double rot_angle, double projmatrix[3][3]);
-    static bool is_ccw(const std::vector<Geom::Point> &pts);
+    static void gen_axes_paths(Geom::PathVector& path_out, const Geom::Affine& affine);
+    static void gen_perspective_axes_paths(Geom::PathVector& path_out, const double rot_angle, double projmatrix[3][3]);
+    static bool is_ccw(const std::vector<Geom::Point>& pts);
     static Geom::Point projectPoint(Geom::Point p, double m[][3]);
 
     // GUI parameters
@@ -86,8 +84,8 @@ class LPEPts2Ellipse : public Effect {
     std::vector<Geom::Point> points;
 
     // used for solving perspective circle
-    gsl_vector *gsl_x;
-    gsl_permutation *gsl_p;
+    gsl_vector* gsl_x;
+    gsl_permutation* gsl_p;
     std::vector<Geom::Point> five_pts;
 };
 

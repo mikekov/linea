@@ -11,15 +11,15 @@
 #ifndef LINEA_UI_VIRTUAL_TREE_LIST_H
 #define LINEA_UI_VIRTUAL_TREE_LIST_H
 
-#include <cstdint>
-#include <QWidget>
-#include <QScrollBar>
 #include <QIcon>
+#include <QScrollBar>
 #include <QTimer>
-#include <functional>
+#include <QWidget>
 #include <cstddef>
-#include <set>
+#include <cstdint>
+#include <functional>
 #include <optional>
+#include <set>
 
 namespace Linea::UI {
 
@@ -38,20 +38,22 @@ public:
     // Index identifying an item in the tree structure.
     // Can refer to either a top-level item or a subitem.
     struct ItemIndex {
-        int itemIndex;      // Index within its level (top-level or subitems)
-        int parentIndex;    // For subitems: parent's top-level index
+        int itemIndex;   // Index within its level (top-level or subitems)
+        int parentIndex; // For subitems: parent's top-level index
 
-        ItemIndex() : itemIndex(-1), parentIndex(-1) {}
+        ItemIndex()
+            : itemIndex(-1)
+            , parentIndex(-1) {}
         ItemIndex(int itemIdx, std::size_t parentIdx = -1)
-            : itemIndex(itemIdx), parentIndex(parentIdx) {}
+            : itemIndex(itemIdx)
+            , parentIndex(parentIdx) {}
 
         bool isSubitem() const { return parentIndex >= 0; }
         bool isTopLevel() const { return parentIndex < 0; }
         bool isValid() const { return itemIndex >= 0; }
 
         bool operator == (const ItemIndex& other) const {
-            return itemIndex == other.itemIndex &&
-                parentIndex == other.parentIndex;
+            return itemIndex == other.itemIndex && parentIndex == other.parentIndex;
         }
 
         bool operator < (const ItemIndex& other) const {
@@ -75,27 +77,24 @@ public:
             return itemIndex < other.parentIndex;
         }
 
-        bool operator > (const ItemIndex& other) const {
-            return !(*this < other) && !(*this == other);
-        }
+        bool operator > (const ItemIndex& other) const { return !(*this < other) && !(*this == other); }
 
-        bool operator <= (const ItemIndex& other) const {
-            return *this < other || *this == other;
-        }
+        bool operator <= (const ItemIndex& other) const { return *this < other || *this == other; }
     };
 
     // set number of top level items
     void setItemCount(int count);
 
     // Callback to get number of subitems for a given top level item
-    using GetSubitemCountFunc = std::function<int (int topLevelItemIndex)>;
+    using GetSubitemCountFunc = std::function<int(int topLevelItemIndex)>;
     void setGetSubitemCountFunc(GetSubitemCountFunc func);
 
-    using GetRowHeightFunc = std::function<int (const ItemIndex& index)>;
+    using GetRowHeightFunc = std::function<int(const ItemIndex& index)>;
     void setGetRowHeightFunc(GetRowHeightFunc func);
 
     // Callback to draw an item
-    using DrawItemFunc = std::function<void (QPainter* painter, const ItemIndex& index, const QRect& rect, bool selected)>;
+    using DrawItemFunc =
+        std::function<void(QPainter* painter, const ItemIndex& index, const QRect& rect, bool selected)>;
     void setDrawItemFunc(DrawItemFunc func);
 
     // Expand/collapse a parent item
@@ -155,7 +154,7 @@ private:
     void drawExpander(QPainter* painter, const QRect& rect, bool expanded, bool hovered) const;
     ItemIndex getItemAtPosition(int y) const;
     void selectItem(const ItemIndex& index);
-    void moveSelection(int delta); // relative movement
+    void moveSelection(int delta);                      // relative movement
     void moveSelectionAbsolute(const ItemIndex& index); // absolute movement
     void toggleExpansion(const ItemIndex& index);
     void scrollToItem(const ItemIndex& index);
@@ -200,9 +199,7 @@ private:
         int height = 0;
 
         bool operator == (const RowInfo& other) const {
-            return index == other.index &&
-                yPosition == other.yPosition &&
-                height == other.height;
+            return index == other.index && yPosition == other.yPosition && height == other.height;
         }
     };
 

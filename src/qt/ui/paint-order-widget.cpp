@@ -21,10 +21,9 @@ namespace Linea::UI {
 // A single row: [icon] [label] [drag handle]
 class PaintOrderWidget::RowWidget : public QWidget {
 public:
-    RowWidget(const QString& label, const QString& iconName, const QString& tooltip,
-              PaintOrderWidget* parent)
-        : QWidget(static_cast<QWidget*>(parent)), _parent(parent)
-    {
+    RowWidget(const QString& label, const QString& iconName, const QString& tooltip, PaintOrderWidget* parent)
+        : QWidget(static_cast<QWidget*>(parent))
+        , _parent(parent) {
         setToolTip(tooltip);
         setCursor(Qt::OpenHandCursor);
 
@@ -77,8 +76,8 @@ protected:
         if (!(event->buttons() & Qt::LeftButton)) return;
 
         if (!_dragging) {
-            if ((event->globalPosition().toPoint() - _dragStartPos).manhattanLength()
-                < QApplication::startDragDistance()) {
+            if ((event->globalPosition().toPoint() - _dragStartPos).manhattanLength() <
+                QApplication::startDragDistance()) {
                 return;
             }
             _dragging = true;
@@ -125,15 +124,13 @@ private:
 // --- PaintOrderWidget ---
 
 PaintOrderWidget::PaintOrderWidget(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     _layout = new QVBoxLayout(this);
     _layout->setContentsMargins(0, 0, 0, 0);
     _layout->setSpacing(0);
 }
 
-void PaintOrderWidget::addOption(const QString& label, const QString& icon,
-                                  const QString& tooltip, int value) {
+void PaintOrderWidget::addOption(const QString& label, const QString& icon, const QString& tooltip, int value) {
     auto row = new RowWidget(label, icon, tooltip, this);
     _layout->addWidget(row);
     _rows.push_back({row, value});

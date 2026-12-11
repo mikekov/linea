@@ -11,22 +11,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "conn-avoid-ref.h"
 
 #include <cstring>
 #include <iostream>
-
 #include <libavoid/router.h>
 #include <libavoid/shape.h>
 #include <2geom/convex-hull.h>
 #include <2geom/line.h>
 
-#include "conn-avoid-ref.h"
 #include "desktop.h"
 #include "document-undo.h"
 #include "document.h"
 #include "inkscape.h"
 #include "layer-manager.h"
-
 #include "object/sp-namedview.h"
 #include "object/sp-shape.h"
 
@@ -34,26 +32,21 @@ using Inkscape::DocumentUndo;
 
 using Avoid::Router;
 
-static Avoid::Polygon avoid_item_poly(SPItem const *item);
+static Avoid::Polygon avoid_item_poly(const SPItem* item);
 
-
-SPAvoidRef::SPAvoidRef(SPItem *spitem)
+SPAvoidRef::SPAvoidRef(SPItem* spitem)
     : shapeRef(nullptr)
     , item(spitem)
     , setting(false)
     , new_setting(false)
-    , _transformed_connection()
-{
-}
+    , _transformed_connection() {}
 
-
-SPAvoidRef::~SPAvoidRef()
-{
+SPAvoidRef::~SPAvoidRef() {
     _transformed_connection.disconnect();
 
     // If the document is being destroyed then the router instance
     // and the ShapeRefs will have been destroyed with it.
-    Router *router = item->document->getRouter();
+    Router* router = item->document->getRouter();
 
     if (shapeRef && router) {
         router->deleteShape(shapeRef);
@@ -61,11 +54,9 @@ SPAvoidRef::~SPAvoidRef()
     shapeRef = nullptr;
 }
 
-
-void SPAvoidRef::setAvoid(char const *value)
-{
+void SPAvoidRef::setAvoid(const char* value) {
     // Don't keep avoidance information for cloned objects.
-    if ( !item->cloned ) {
+    if (!item->cloned) {
         new_setting = false;
         if (value && (strcmp(value, "true") == 0)) {
             new_setting = true;
@@ -73,9 +64,8 @@ void SPAvoidRef::setAvoid(char const *value)
     }
 }
 
-void SPAvoidRef::handleSettingChange()
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+void SPAvoidRef::handleSettingChange() {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop == nullptr) {
         return;
     }
@@ -95,16 +85,15 @@ void SPAvoidRef::handleSettingChange()
     }
     setting = new_setting;
 
-    Router *router = item->document->getRouter();
+    Router* router = item->document->getRouter();
 
     _transformed_connection.disconnect();
     if (new_setting) {
         Avoid::Polygon poly = avoid_item_poly(item);
         if (poly.size() > 0) {
-            _transformed_connection = item->connectTransformed(
-                    sigc::ptr_fun(&avoid_item_move));
+            _transformed_connection = item->connectTransformed(sigc::ptr_fun(&avoid_item_move));
 
-            char const *id = item->getAttribute("id");
+            const char* id = item->getAttribute("id");
             g_assert(id != nullptr);
 
             // Get a unique ID for the item.
@@ -112,29 +101,26 @@ void SPAvoidRef::handleSettingChange()
 
             shapeRef = new Avoid::ShapeRef(router, poly, itemID);
         }
-    }
-    else if (shapeRef)
-    {
+    } else if (shapeRef) {
         router->deleteShape(shapeRef);
         shapeRef = nullptr;
     }
 }
 
-
-std::vector<SPItem *> SPAvoidRef::getAttachedShapes(const unsigned int type)
-{
-    std::vector<SPItem *> list;
+std::vector<SPItem*> SPAvoidRef::getAttachedShapes(const unsigned int type) {
+    std::vector<SPItem*> list;
 
     Avoid::IntList shapes;
     GQuark shapeId = g_quark_from_string(item->getId());
     item->document->getRouter()->attachedShapes(shapes, shapeId, type);
 
-    for (auto const shape: shapes) {
-        auto const connId = g_quark_to_string(shape);
-        SPObject *obj = item->document->getObjectById(connId);
+    for (const auto shape : shapes) {
+        const auto connId = g_quark_to_string(shape);
+        SPObject* obj = item->document->getObjectById(connId);
         if (obj == nullptr) {
             g_warning("getAttachedShapes: Object with id=\"%s\" is not "
-                      "found. Skipping.", connId);
+                      "found. Skipping.",
+                      connId);
             continue;
         }
         auto shapeItem = cast<SPItem>(obj);
@@ -143,21 +129,20 @@ std::vector<SPItem *> SPAvoidRef::getAttachedShapes(const unsigned int type)
     return list;
 }
 
-
-std::vector<SPItem *> SPAvoidRef::getAttachedConnectors(const unsigned int type)
-{
-    std::vector<SPItem *> list;
+std::vector<SPItem*> SPAvoidRef::getAttachedConnectors(const unsigned int type) {
+    std::vector<SPItem*> list;
 
     Avoid::IntList conns;
     GQuark shapeId = g_quark_from_string(item->getId());
     item->document->getRouter()->attachedConns(conns, shapeId, type);
 
-    for (auto const conn: conns) {
-        auto const connId = g_quark_to_string(conn);
-        SPObject *obj = item->document->getObjectById(connId);
+    for (const auto conn : conns) {
+        const auto connId = g_quark_to_string(conn);
+        SPObject* obj = item->document->getObjectById(connId);
         if (obj == nullptr) {
             g_warning("getAttachedConnectors: Object with id=\"%s\" is not "
-                      "found. Skipping.", connId);
+                      "found. Skipping.",
+                      connId);
             continue;
         }
         auto connItem = cast<SPItem>(obj);
@@ -166,8 +151,7 @@ std::vector<SPItem *> SPAvoidRef::getAttachedConnectors(const unsigned int type)
     return list;
 }
 
-Geom::Point SPAvoidRef::getConnectionPointPos()
-{
+Geom::Point SPAvoidRef::getConnectionPointPos() {
     g_assert(item);
     // the center is all we are interested in now; we used to care
     // about non-center points, but that's moot.
@@ -175,11 +159,10 @@ Geom::Point SPAvoidRef::getConnectionPointPos()
     return (bbox) ? bbox->midpoint() : Geom::Point(0, 0);
 }
 
-static std::vector<Geom::Point> approxCurveWithPoints(Geom::PathVector const &curve_pv)
-{
+static std::vector<Geom::Point> approxCurveWithPoints(const Geom::PathVector& curve_pv) {
     // The number of segments to use for not straight curves approximation
     constexpr unsigned NUM_SEGS = 4;
-   
+
     // The structure to hold the output
     std::vector<Geom::Point> poly_points;
 
@@ -189,29 +172,22 @@ static std::vector<Geom::Point> approxCurveWithPoints(Geom::PathVector const &cu
     double at;
     at = 0;
     Geom::PathVector::const_iterator pit = curve_pv.begin();
-    while (pit != curve_pv.end())
-    {
+    while (pit != curve_pv.end()) {
         Geom::Path::const_iterator cit = pit->begin();
-        while (cit != pit->end())
-        {
-            if (cit == pit->begin())
-            {
+        while (cit != pit->end()) {
+            if (cit == pit->begin()) {
                 poly_points.push_back(cit->initialPoint());
             }
 
-            if (dynamic_cast<Geom::CubicBezier const*>(&*cit))
-            {
+            if (dynamic_cast<const Geom::CubicBezier*>(&*cit)) {
                 at += seg_size;
-                if (at <= 1.0 )
+                if (at <= 1.0)
                     poly_points.push_back(cit->pointAt(at));
-                else
-                {
+                else {
                     at = 0.0;
                     ++cit;
                 }
-            }
-            else
-            {
+            } else {
                 poly_points.push_back(cit->finalPoint());
                 ++cit;
             }
@@ -221,16 +197,16 @@ static std::vector<Geom::Point> approxCurveWithPoints(Geom::PathVector const &cu
     return poly_points;
 }
 
-static std::vector<Geom::Point> approxItemWithPoints(SPItem const *item, const Geom::Affine& item_transform)
-{
-    auto item_mutable = const_cast<SPItem *>(item);
+static std::vector<Geom::Point> approxItemWithPoints(const SPItem* item, const Geom::Affine& item_transform) {
+    auto item_mutable = const_cast<SPItem*>(item);
 
     if (auto group = cast<SPGroup>(item_mutable)) {
         std::vector<Geom::Point> poly_points;
         // consider all first-order children
         std::vector<SPItem*> itemlist = group->item_list();
         for (auto child_item : itemlist) {
-            std::vector<Geom::Point> child_points = approxItemWithPoints(child_item, item_transform * child_item->transform);
+            std::vector<Geom::Point> child_points =
+                approxItemWithPoints(child_item, item_transform * child_item->transform);
             poly_points.insert(poly_points.end(), child_points.begin(), child_points.end());
         }
         return poly_points;
@@ -254,11 +230,10 @@ static std::vector<Geom::Point> approxItemWithPoints(SPItem const *item, const G
     }
 }
 
-static Avoid::Polygon avoid_item_poly(SPItem const *item)
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+static Avoid::Polygon avoid_item_poly(const SPItem* item) {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     g_assert(desktop != nullptr);
-    auto const spacing = desktop->getNamedView()->connector_spacing;
+    const auto spacing = desktop->getNamedView()->connector_spacing;
 
     Geom::Affine itd_mat = item->i2doc_affine();
     std::vector<Geom::Point> hull_points;
@@ -279,9 +254,8 @@ static Avoid::Polygon avoid_item_poly(SPItem const *item)
     prev_parallel_hull_edge.setOrigin(hull_edge.origin() + hull_edge.versor().ccw() * spacing);
     prev_parallel_hull_edge.setVector(hull_edge.versor());
 
-    std::size_t const hull_size = hull.size();
-    for (std::size_t i = 0; i < hull_size; ++i)
-    {
+    const std::size_t hull_size = hull.size();
+    for (std::size_t i = 0; i < hull_size; ++i) {
         if (i + 1 == hull_size) {
             hull_edge.setPoints(hull.back(), hull.front());
         } else {
@@ -296,14 +270,15 @@ static Avoid::Polygon avoid_item_poly(SPItem const *item)
         try {
             Geom::OptCrossing int_pt = Geom::intersection(parallel_hull_edge, prev_parallel_hull_edge);
             if (int_pt) {
-                Avoid::Point avoid_pt((parallel_hull_edge.origin()+parallel_hull_edge.versor()*int_pt->ta)[Geom::X],
-                                        (parallel_hull_edge.origin()+parallel_hull_edge.versor()*int_pt->ta)[Geom::Y]);
+                Avoid::Point avoid_pt(
+                    (parallel_hull_edge.origin() + parallel_hull_edge.versor() * int_pt->ta)[Geom::X],
+                    (parallel_hull_edge.origin() + parallel_hull_edge.versor() * int_pt->ta)[Geom::Y]);
                 poly.ps.push_back(avoid_pt);
             } else {
                 // something went wrong...
-                std::cerr<<"conn-avoid-ref.cpp: avoid_item_poly: Geom:intersection failed."<<std::endl;
+                std::cerr << "conn-avoid-ref.cpp: avoid_item_poly: Geom:intersection failed." << std::endl;
             }
-        } catch (Geom::InfiniteSolutions const &e) {
+        } catch (const Geom::InfiniteSolutions& e) {
             // the parallel_hull_edge and prev_parallel_hull_edge lie on top of each other, hence infinite crossings
             g_message("conn-avoid-ref.cpp: trying to get crossings of identical lines");
         }
@@ -314,25 +289,21 @@ static Avoid::Polygon avoid_item_poly(SPItem const *item)
     return poly;
 }
 
-static inline void get_avoided_items_rec(std::vector<SPItem *> &list, SPObject *from, SPDesktop *desktop, bool initialised);
+static inline void get_avoided_items_rec(std::vector<SPItem*>& list, SPObject* from, SPDesktop* desktop,
+                                         bool initialised);
 
-std::vector<SPItem *> get_avoided_items(SPObject *from, SPDesktop *desktop, bool initialised)
-{
-    std::vector<SPItem *> list;
+std::vector<SPItem*> get_avoided_items(SPObject* from, SPDesktop* desktop, bool initialised) {
+    std::vector<SPItem*> list;
     get_avoided_items_rec(list, from, desktop, initialised);
     return list;
 }
 
-static inline void get_avoided_items_rec(std::vector<SPItem *> &list, SPObject *from, SPDesktop *desktop, bool initialised)
-{
-    for (auto &child: from->children) {
-        if (is<SPItem>(&child) &&
-            !desktop->layerManager().isLayer(cast<SPItem>(&child)) &&
-            !cast_unsafe<SPItem>(&child)->isLocked() &&
-            !desktop->itemIsHidden(cast<SPItem>(&child)) &&
-            (!initialised || cast<SPItem>(&child)->getAvoidRef().shapeRef)
-            )
-        {
+static inline void get_avoided_items_rec(std::vector<SPItem*>& list, SPObject* from, SPDesktop* desktop,
+                                         bool initialised) {
+    for (auto& child : from->children) {
+        if (is<SPItem>(&child) && !desktop->layerManager().isLayer(cast<SPItem>(&child)) &&
+            !cast_unsafe<SPItem>(&child)->isLocked() && !desktop->itemIsHidden(cast<SPItem>(&child)) &&
+            (!initialised || cast<SPItem>(&child)->getAvoidRef().shapeRef)) {
             list.push_back(cast<SPItem>(&child));
         }
 
@@ -342,25 +313,21 @@ static inline void get_avoided_items_rec(std::vector<SPItem *> &list, SPObject *
     }
 }
 
-
-void avoid_item_move(Geom::Affine const */*mp*/, SPItem *moved_item)
-{
-    Avoid::ShapeRef *shapeRef = moved_item->getAvoidRef().shapeRef;
+void avoid_item_move(const Geom::Affine* /*mp*/, SPItem* moved_item) {
+    Avoid::ShapeRef* shapeRef = moved_item->getAvoidRef().shapeRef;
     g_assert(shapeRef);
 
-    Router *router = moved_item->document->getRouter();
+    Router* router = moved_item->document->getRouter();
     Avoid::Polygon poly = avoid_item_poly(moved_item);
     if (!poly.empty()) {
         router->moveShape(shapeRef, poly);
     }
 }
 
-
-void init_avoided_shape_geometry(SPDesktop *desktop)
-{
+void init_avoided_shape_geometry(SPDesktop* desktop) {
     // Don't count this as changes to the document,
     // it is basically just late initialisation.
-    SPDocument *document = desktop->getDocument();
+    SPDocument* document = desktop->getDocument();
     DocumentUndo::ScopedInsensitive _no_undo(document);
 
     bool initialised = false;

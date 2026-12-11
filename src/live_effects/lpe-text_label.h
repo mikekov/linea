@@ -23,19 +23,20 @@ namespace LivePathEffect {
 
 class LPETextLabel : public Effect {
 public:
-    LPETextLabel(LivePathEffectObject *lpeobject);
+    LPETextLabel(LivePathEffectObject* lpeobject);
     ~LPETextLabel() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
 private:
     TextParam label;
 
     LPETextLabel(const LPETextLabel&) = delete;
-    LPETextLabel& operator=(const LPETextLabel&) = delete;
+    LPETextLabel& operator = (const LPETextLabel&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -17,7 +17,7 @@
 #ifndef GTKMM_CHECK_VERSION
 
 #if !defined(GTKMM_MAJOR_VERSION) || !defined(GTKMM_MINOR_VERSION) || !defined(GTKMM_MICRO_VERSION)
-    #error "Missing defines for gtkmm version (GTKMM_MAJOR_VERSION / GTKMM_MINOR_VERSION / GTKMM_MICRO_VERSION)"
+#error "Missing defines for gtkmm version (GTKMM_MAJOR_VERSION / GTKMM_MINOR_VERSION / GTKMM_MICRO_VERSION)"
 #endif
 
 /**
@@ -34,11 +34,9 @@
  *
  * Returns: %TRUE if GTK+ headers are new enough
  */
-#define GTKMM_CHECK_VERSION(major,minor,micro)                            \
-    (GTKMM_MAJOR_VERSION > (major) ||                                     \
-    (GTKMM_MAJOR_VERSION == (major) && GTKMM_MINOR_VERSION > (minor)) ||  \
-    (GTKMM_MAJOR_VERSION == (major) && GTKMM_MINOR_VERSION == (minor) &&  \
-     GTKMM_MICRO_VERSION >= (micro)))
+#define GTKMM_CHECK_VERSION(major, minor, micro)                                                           \
+    (GTKMM_MAJOR_VERSION > (major) || (GTKMM_MAJOR_VERSION == (major) && GTKMM_MINOR_VERSION > (minor)) || \
+     (GTKMM_MAJOR_VERSION == (major) && GTKMM_MINOR_VERSION == (minor) && GTKMM_MICRO_VERSION >= (micro)))
 
 #endif // #ifndef GTKMM_CHECK_VERSION
 

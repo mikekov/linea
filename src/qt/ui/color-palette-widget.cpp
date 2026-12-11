@@ -43,8 +43,7 @@ std::size_t bandRowCount(std::size_t itemCount, int columns) {
 }
 
 // Map local (col, row) coordinates inside a sub-grid band back to a container index.
-std::size_t subGridIndex(int col, int row, int columns, std::size_t bandRows,
-                         ColorPaletteWidget::Alignment alignment) {
+std::size_t subGridIndex(int col, int row, int columns, std::size_t bandRows, ColorPaletteWidget::Alignment alignment) {
     if (alignment == ColorPaletteWidget::Alignment::Horizontal) {
         return static_cast<std::size_t>(row) * columns + col;
     }
@@ -91,25 +90,26 @@ ColorPaletteWidget::ColorPaletteWidget(QWidget* parent)
 
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    connect(_basicGrid, &SimpleGrid::cellPress, this, [this](int index, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons) {
-        if (index >= 0 && index < static_cast<int>(_basics.size())) {
-            emitColorClicked(_basics[index], modifiers, buttons);
-        }
-    });
+    connect(_basicGrid, &SimpleGrid::cellPress, this,
+            [this](int index, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons) {
+                if (index >= 0 && index < static_cast<int>(_basics.size())) {
+                    emitColorClicked(_basics[index], modifiers, buttons);
+                }
+            });
 
-    connect(_grid, &SimpleGrid::cellPress, this, [this](int index, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons) {
-        auto entry = entryForCell(index);
-        if (auto swatch = std::get_if<const Linea::Swatch*>(&entry)) {
-            Q_EMIT cellClicked(**swatch, modifiers, buttons);
-        } else if (auto color = std::get_if<const PaletteFileData::ColorItem*>(&entry)) {
-            emitColorClicked(**color, modifiers, buttons);
-        }
-    });
+    connect(_grid, &SimpleGrid::cellPress, this,
+            [this](int index, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons) {
+                auto entry = entryForCell(index);
+                if (auto swatch = std::get_if<const Linea::Swatch*>(&entry)) {
+                    Q_EMIT cellClicked(**swatch, modifiers, buttons);
+                } else if (auto color = std::get_if<const PaletteFileData::ColorItem*>(&entry)) {
+                    emitColorClicked(**color, modifiers, buttons);
+                }
+            });
 
     // Changing column count alters how many empty gap cells sit between swatches and palette.
-    connect(_grid, &SimpleGrid::gridSizeChanged, this, [this](Geom::IntPoint colsRows) {
-        _grid->setCellCount(calcTotalCells(std::max(1, colsRows.x())));
-    });
+    connect(_grid, &SimpleGrid::gridSizeChanged, this,
+            [this](Geom::IntPoint colsRows) { _grid->setCellCount(calcTotalCells(std::max(1, colsRows.x()))); });
 
     _basicGrid->setDrawFunc(
         [this](QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool /*selected*/) {
@@ -188,7 +188,8 @@ std::size_t ColorPaletteWidget::calcTotalCells(int columns) const {
     const auto paletteRows = bandRowCount(paletteCount, columns);
     const auto totalRows = swatchRows + paletteRows;
     const auto lastSwatch = ((swatchCount - 1) / swatchRows) * totalRows + ((swatchCount - 1) % swatchRows);
-    const auto lastPalette = ((paletteCount - 1) / paletteRows) * totalRows + swatchRows + ((paletteCount - 1) % paletteRows);
+    const auto lastPalette =
+        ((paletteCount - 1) / paletteRows) * totalRows + swatchRows + ((paletteCount - 1) % paletteRows);
     const auto minForRows = (totalRows - 1) * cols + 1;
     return std::max({minForRows, lastSwatch + 1, lastPalette + 1});
 }
@@ -203,8 +204,9 @@ Geom::IntPoint ColorPaletteWidget::cellToGridPos(int index, int columns, int tot
 
 // Rows [0, swatchRows) belong to the swatch band; rows [swatchRows, swatchRows + paletteRows)
 // belong to the palette band. Unfilled slots in either band return monostate (empty cell).
-ColorPaletteWidget::CellEntry ColorPaletteWidget::entryAtGridPos(
-    Geom::IntPoint pos, int columns, std::size_t swatchRows, std::size_t paletteRows) const {
+ColorPaletteWidget::CellEntry ColorPaletteWidget::entryAtGridPos(Geom::IntPoint pos, int columns,
+                                                                 std::size_t swatchRows,
+                                                                 std::size_t paletteRows) const {
     if (pos.x() < 0 || pos.x() >= columns || pos.y() < 0) return {};
 
     const auto row = static_cast<std::size_t>(pos.y());
@@ -264,19 +266,20 @@ void ColorPaletteWidget::paintColor(QPainter* painter, const Geom::IntRect& rect
     // exactly the tile it references, never a tile sharing the resolved
     // color.
     const bool is_fill = swatch ? (c && _currentFill.cssVar && *_currentFill.cssVar == c->getName())
-                                : none ? _currentFill.none
-                                       : _currentFill.solid && _currentFill.solid->rgb() == rgb.rgb();
+                         : none ? _currentFill.none
+                                : _currentFill.solid && _currentFill.solid->rgb() == rgb.rgb();
     const bool is_stroke = swatch ? (c && _currentStroke.cssVar && *_currentStroke.cssVar == c->getName())
-                                  : none ? _currentStroke.none
-                                         : _currentStroke.solid && _currentStroke.solid->rgb() == rgb.rgb();
+                           : none ? _currentStroke.none
+                                  : _currentStroke.solid && _currentStroke.solid->rgb() == rgb.rgb();
 
-    paintColorTile(painter, rect, palette(), ColorTileParams{
-        .color = c ? std::optional<Inkscape::Colors::Color>{*c} : std::nullopt,
-        .none = none,
-        .swatch = swatch,
-        .fill = is_fill,
-        .stroke = is_stroke,
-    });
+    paintColorTile(painter, rect, palette(),
+                   ColorTileParams{
+                       .color = c ? std::optional<Inkscape::Colors::Color>{*c} : std::nullopt,
+                       .none = none,
+                       .swatch = swatch,
+                       .fill = is_fill,
+                       .stroke = is_stroke,
+                   });
 }
 
 QString ColorPaletteWidget::colorTooltip(const PaletteFileData::ColorItem& item) const {
@@ -289,7 +292,8 @@ QString ColorPaletteWidget::colorTooltip(const PaletteFileData::ColorItem& item)
     return {};
 }
 
-void ColorPaletteWidget::emitColorClicked(const PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers, Qt::MouseButtons buttons) {
+void ColorPaletteWidget::emitColorClicked(const PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers,
+                                          Qt::MouseButtons buttons) {
     if (const auto& color = std::get_if<Inkscape::Colors::Color>(&item)) {
         Q_EMIT cellClicked(*color, modifiers, buttons);
     } else if (std::holds_alternative<PaletteFileData::None>(item)) {

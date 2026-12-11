@@ -38,13 +38,12 @@
 
 namespace Inkscape::Extension::Internal {
 
-class Svg : public Inkscape::Extension::Implementation::Implementation
-{
+class Svg : public Inkscape::Extension::Implementation::Implementation {
 public:
     void setDetachBase(bool detach) override { m_detachbase = detach; }
 
-    void save(Inkscape::Extension::Output *mod, SPDocument *doc, char const *filename) override;
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input *mod, char const *uri, bool is_importing) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) override;
+    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 
 private:

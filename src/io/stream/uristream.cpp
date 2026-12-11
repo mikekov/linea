@@ -11,27 +11,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
 #include "uristream.h"
+
 #include "io/sys.h"
 
+namespace Inkscape {
+namespace IO {
 
-namespace Inkscape
-{
-namespace IO
-{
-
-//#########################################################################
-//# F I L E    I N P U T    S T R E A M
-//#########################################################################
-
+// #########################################################################
+// # F I L E    I N P U T    S T R E A M
+// #########################################################################
 
 /**
  *
  */
-FileInputStream::FileInputStream(FILE *source)
-    : inf(source)
-{
+FileInputStream::FileInputStream(FILE* source)
+    : inf(source) {
     if (!inf) {
         Glib::ustring err = "FileInputStream passed NULL";
         throw StreamException(err);
@@ -41,8 +36,7 @@ FileInputStream::FileInputStream(FILE *source)
 /**
  *
  */
-FileInputStream::~FileInputStream()
-{
+FileInputStream::~FileInputStream() {
     close();
 }
 
@@ -51,54 +45,42 @@ FileInputStream::~FileInputStream()
  * this input stream without blocking by the next caller of a method for
  * this input stream.
  */
-int FileInputStream::available()
-{
+int FileInputStream::available() {
     return 0;
 }
-
 
 /**
  *  Closes this input stream and releases any system resources
  *  associated with the stream.
  */
-void FileInputStream::close()
-{
-            if (!inf)
-                return;
-            fflush(inf);
-            fclose(inf);
-            inf=nullptr;
+void FileInputStream::close() {
+    if (!inf) return;
+    fflush(inf);
+    fclose(inf);
+    inf = nullptr;
 }
 
 /**
  * Reads the next byte of data from the input stream.  -1 if EOF
  */
-int FileInputStream::get()
-{
+int FileInputStream::get() {
     int retVal = -1;
-                if (!inf || feof(inf))
-                {
-                    retVal = -1;
-                }
-                else
-                {
-                    retVal = fgetc(inf);
-                }
+    if (!inf || feof(inf)) {
+        retVal = -1;
+    } else {
+        retVal = fgetc(inf);
+    }
 
     return retVal;
 }
 
+// #########################################################################
+// #  F I L E    O U T P U T    S T R E A M
+// #########################################################################
 
-
-
-//#########################################################################
-//#  F I L E    O U T P U T    S T R E A M
-//#########################################################################
-
-FileOutputStream::FileOutputStream(FILE *fp)
+FileOutputStream::FileOutputStream(FILE* fp)
     : ownsFile(false)
-    , outf(fp)
-{
+    , outf(fp) {
     if (!outf) {
         Glib::ustring err = "FileOutputStream given null file ";
         throw StreamException(err);
@@ -108,8 +90,7 @@ FileOutputStream::FileOutputStream(FILE *fp)
 /**
  *
  */
-FileOutputStream::~FileOutputStream()
-{
+FileOutputStream::~FileOutputStream() {
     close();
 }
 
@@ -117,53 +98,41 @@ FileOutputStream::~FileOutputStream()
  * Closes this output stream and releases any system resources
  * associated with this stream.
  */
-void FileOutputStream::close()
-{
-            if (!outf)
-                return;
-            fflush(outf);
-            if ( ownsFile )
-                fclose(outf);
-            outf=nullptr;
+void FileOutputStream::close() {
+    if (!outf) return;
+    fflush(outf);
+    if (ownsFile) fclose(outf);
+    outf = nullptr;
 }
 
 /**
  *  Flushes this output stream and forces any buffered output
  *  bytes to be written out.
  */
-void FileOutputStream::flush()
-{
-            if (!outf)
-                return;
-            fflush(outf);
+void FileOutputStream::flush() {
+    if (!outf) return;
+    fflush(outf);
 }
 
 /**
  * Writes the specified byte to this output stream.
  */
-int FileOutputStream::put(char ch)
-{
+int FileOutputStream::put(char ch) {
     unsigned char uch;
 
-            if (!outf)
-                return -1;
-            uch = (unsigned char)(ch & 0xff);
-            if (fputc(uch, outf) == EOF) {
-                Glib::ustring err = "ERROR writing to file ";
-                throw StreamException(err);
-            }
+    if (!outf) return -1;
+    uch = (unsigned char)(ch & 0xff);
+    if (fputc(uch, outf) == EOF) {
+        Glib::ustring err = "ERROR writing to file ";
+        throw StreamException(err);
+    }
 
     return 1;
 }
 
-
-
-
-
 } // namespace IO
 } // namespace Inkscape
 
-
-//#########################################################################
-//# E N D    O F    F I L E
-//#########################################################################
+// #########################################################################
+// # E N D    O F    F I L E
+// #########################################################################

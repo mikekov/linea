@@ -11,15 +11,15 @@
 
 #include "lpe-fillet-chamfer.h"
 
-#include <2geom/elliptical-arc.h>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
+#include <2geom/elliptical-arc.h>
 
 #include "helper/geom-curves.h"
-#include "helper/geom.h"
 #include "helper/geom-nodesatellite.h"
+#include "helper/geom.h"
 #include "object/sp-rect.h"
 #include "object/sp-shape.h"
 #include "ui/knot/knot-holder.h"
@@ -30,11 +30,9 @@
 
 namespace Inkscape::LivePathEffect {
 
-static const Util::EnumData<Filletmethod> FilletmethodData[] = {
-    { FM_AUTO, N_("Auto"), "auto" },
-    { FM_ARC, N_("Force arc"), "arc" },
-    { FM_BEZIER, N_("Force bezier"), "bezier" }
-};
+static const Util::EnumData<Filletmethod> FilletmethodData[] = {{FM_AUTO, N_("Auto"), "auto"},
+                                                                {FM_ARC, N_("Force arc"), "arc"},
+                                                                {FM_BEZIER, N_("Force bezier"), "bezier"}};
 static const Util::EnumDataConverter<Filletmethod> FMConverter(FilletmethodData, FM_END);
 
 static const std::map<NodeSatelliteType, Glib::ustring> nodesatellite_type_to_name_map = boost::assign::map_list_of(
@@ -43,39 +41,29 @@ static const std::map<NodeSatelliteType, Glib::ustring> nodesatellite_type_to_na
 static const std::map<std::string, NodeSatelliteType> name_to_nodesatellite_type_map = boost::assign::map_list_of(
     "F", FILLET)("IF", INVERSE_FILLET)("C", CHAMFER)("IC", INVERSE_CHAMFER)("KO", INVALID_SATELLITE);
 
-
-LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject *lpeobject)
-    : Effect(lpeobject),
-      unit(_("Unit"), _("Unit"), "unit", &wr, this, "px"),
-      nodesatellites_param("NodeSatellite_param", "NodeSatellite_param",
-                       "nodesatellites_param", &wr, this),
-      method(_("Method"), _("Method to calculate the fillet or chamfer"),
-             "method", FMConverter, &wr, this, FM_AUTO),
-      mode(_("Mode"), _("Mode, e.g. fillet or chamfer"),
-             "mode", &wr, this, "F", true),
-      radius(_("Radius"), _("Radius, in unit or %"), "radius", &wr,
-             this, 0.0),
-      chamfer_steps(_("Chamfer steps"), _("Chamfer steps"), "chamfer_steps",
-                    &wr, this, 1),
-      chamfer_scale(_("Chamfer scale"), _("Scale chamfer steps toward the single-step chamfer line"),
-                   "chamfer_scale", &wr, this, 100.0, "%"),
-      flexible(_("Radius in %"), _("Flexible radius size (%)"),
-               "flexible", &wr, this, false),
-      only_selected(_("Change only selected nodes"),
-                    _("Change only selected nodes"), "only_selected", &wr, this,
-                    false),
-      use_knot_distance(_("Use knots distance instead radius"),
-                        _("Use knots distance instead radius"),
-                        "use_knot_distance", &wr, this, true),
-      hide_knots(_("Hide knots"), _("Hide knots"), "hide_knots", &wr, this,
-                 false),
-      apply_no_radius(_("Apply changes if radius = 0"), _("Apply changes if radius = 0"), "apply_no_radius", &wr, this, true),
-      apply_with_radius(_("Apply changes if radius > 0"), _("Apply changes if radius > 0"), "apply_with_radius", &wr, this, true),
-      _pathvector_nodesatellites(nullptr)
-{
+LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , unit(_("Unit"), _("Unit"), "unit", &wr, this, "px")
+    , nodesatellites_param("NodeSatellite_param", "NodeSatellite_param", "nodesatellites_param", &wr, this)
+    , method(_("Method"), _("Method to calculate the fillet or chamfer"), "method", FMConverter, &wr, this, FM_AUTO)
+    , mode(_("Mode"), _("Mode, e.g. fillet or chamfer"), "mode", &wr, this, "F", true)
+    , radius(_("Radius"), _("Radius, in unit or %"), "radius", &wr, this, 0.0)
+    , chamfer_steps(_("Chamfer steps"), _("Chamfer steps"), "chamfer_steps", &wr, this, 1)
+    , chamfer_scale(_("Chamfer scale"), _("Scale chamfer steps toward the single-step chamfer line"), "chamfer_scale",
+                    &wr, this, 100.0, "%")
+    , flexible(_("Radius in %"), _("Flexible radius size (%)"), "flexible", &wr, this, false)
+    , only_selected(_("Change only selected nodes"), _("Change only selected nodes"), "only_selected", &wr, this, false)
+    , use_knot_distance(_("Use knots distance instead radius"), _("Use knots distance instead radius"),
+                        "use_knot_distance", &wr, this, true)
+    , hide_knots(_("Hide knots"), _("Hide knots"), "hide_knots", &wr, this, false)
+    , apply_no_radius(_("Apply changes if radius = 0"), _("Apply changes if radius = 0"), "apply_no_radius", &wr, this,
+                      true)
+    , apply_with_radius(_("Apply changes if radius > 0"), _("Apply changes if radius > 0"), "apply_with_radius", &wr,
+                        this, true)
+    , _pathvector_nodesatellites(nullptr) {
     // fix legacy < 1.2:
     const char* satellites_param = getLPEObj()->getAttribute("satellites_param");
-    if (satellites_param){
+    if (satellites_param) {
         getLPEObj()->setAttribute("nodesatellites_param", satellites_param);
     };
     registerParameter(&nodesatellites_param);
@@ -107,13 +95,12 @@ LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject *lpeobject)
     previous_unit = Glib::ustring("");
 }
 
-void LPEFilletChamfer::doOnApply(SPLPEItem const *lpeItem)
-{
-    SPLPEItem *splpeitem = const_cast<SPLPEItem *>(lpeItem);
+void LPEFilletChamfer::doOnApply(const SPLPEItem* lpeItem) {
+    SPLPEItem* splpeitem = const_cast<SPLPEItem*>(lpeItem);
     auto shape = cast<SPShape>(splpeitem);
     if (!shape) {
         g_warning("LPE Fillet/Chamfer can only be applied to shapes (not groups).");
-        SPLPEItem *item = const_cast<SPLPEItem *>(lpeItem);
+        SPLPEItem* item = const_cast<SPLPEItem*>(lpeItem);
         item->removeCurrentPathEffect(false);
         return;
     }
@@ -141,7 +128,8 @@ void LPEFilletChamfer::doOnApply(SPLPEItem const *lpeItem)
     NodeSatellites nodesatellites;
     if (!flexible && Geom::are_near(a, 0)) {
         auto trans = lpeItem->transform.inverse();
-        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") / getSPDoc()->getDocumentScale()[Geom::X];
+        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+                getSPDoc()->getDocumentScale()[Geom::X];
         power *= ((trans.expansionX() + trans.expansionY()) / 2.0);
     }
 
@@ -189,12 +177,22 @@ std::vector<PlanNode> LPEFilletChamfer::getPlan() {
         p(&only_selected, colspan),
         p(&hide_knots, colspan),
         // Fillet / Inverse fillet buttons / Chamfer / Inverse chamfer buttons
-        radiogroup(_("Apply"), {
-            chk_btn(_("Fillet"), [this]() { updateNodeSatelliteType(FILLET); }, "lpe-fillet-corners", _("Fillet"), mode.get_value() == "F", 1, true),
-            chk_btn(_("Inverse fillet"), [this]() { updateNodeSatelliteType(INVERSE_FILLET); }, "lpe-inverse-fillet-corners", _("Inverse fillet"), mode.get_value() == "IF", 1, true),
-            chk_btn(_("Chamfer"), [this]() { updateNodeSatelliteType(CHAMFER); }, "lpe-chamfer-corners", _("Chamfer"), mode.get_value() == "C", 1, true),
-            chk_btn(_("Inverse chamfer"), [this]() { updateNodeSatelliteType(INVERSE_CHAMFER); }, "lpe-inverse-chamfer-corners", _("Inverse chamfer"), mode.get_value() == "IC", 1, true),
-        }, colspan, true, false),
+        radiogroup(_("Apply"),
+                   {
+                       chk_btn(
+                           _("Fillet"), [this]() { updateNodeSatelliteType(FILLET); }, "lpe-fillet-corners",
+                           _("Fillet"), mode.get_value() == "F", 1, true),
+                       chk_btn(
+                           _("Inverse fillet"), [this]() { updateNodeSatelliteType(INVERSE_FILLET); },
+                           "lpe-inverse-fillet-corners", _("Inverse fillet"), mode.get_value() == "IF", 1, true),
+                       chk_btn(
+                           _("Chamfer"), [this]() { updateNodeSatelliteType(CHAMFER); }, "lpe-chamfer-corners",
+                           _("Chamfer"), mode.get_value() == "C", 1, true),
+                       chk_btn(
+                           _("Inverse chamfer"), [this]() { updateNodeSatelliteType(INVERSE_CHAMFER); },
+                           "lpe-inverse-chamfer-corners", _("Inverse chamfer"), mode.get_value() == "IC", 1, true),
+                   },
+                   colspan, true, false),
     };
 }
 
@@ -208,16 +206,16 @@ bool LPEFilletChamfer::ensureNodeSatellites() {
     return _pathvector_nodesatellites != nullptr;
 }
 
-void LPEFilletChamfer::updateAmount()
-{
+void LPEFilletChamfer::updateAmount() {
     if (!ensureNodeSatellites()) { // empty item
         return;
     }
     setSelected(_pathvector_nodesatellites);
     double power = radius;
     if (!flexible) {
-        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") / getSPDoc()->getDocumentScale()[Geom::X];
-        std::vector<SPLPEItem *> lpeitems = getCurrrentLPEItems();
+        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+                getSPDoc()->getDocumentScale()[Geom::X];
+        std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
         if (lpeitems.size() == 1) {
             sp_lpe_item = lpeitems[0];
             auto trans = sp_lpe_item->transform.inverse();
@@ -229,8 +227,7 @@ void LPEFilletChamfer::updateAmount()
     nodesatellites_param.setPathVectorNodeSatellites(_pathvector_nodesatellites);
 }
 
-void LPEFilletChamfer::updateChamferSteps()
-{
+void LPEFilletChamfer::updateChamferSteps() {
     if (!ensureNodeSatellites()) { // empty item
         return;
     }
@@ -239,8 +236,7 @@ void LPEFilletChamfer::updateChamferSteps()
     nodesatellites_param.setPathVectorNodeSatellites(_pathvector_nodesatellites);
 }
 
-void LPEFilletChamfer::updateChamferScale()
-{
+void LPEFilletChamfer::updateChamferScale() {
     if (!ensureNodeSatellites()) { // empty item
         return;
     }
@@ -249,8 +245,7 @@ void LPEFilletChamfer::updateChamferScale()
     nodesatellites_param.setPathVectorNodeSatellites(_pathvector_nodesatellites);
 }
 
-void LPEFilletChamfer::updateNodeSatelliteType(NodeSatelliteType nodesatellitetype)
-{
+void LPEFilletChamfer::updateNodeSatelliteType(NodeSatelliteType nodesatellitetype) {
     if (!ensureNodeSatellites()) { // empty item
         return;
     }
@@ -261,23 +256,22 @@ void LPEFilletChamfer::updateNodeSatelliteType(NodeSatelliteType nodesatellitety
     nodesatellites_param.setPathVectorNodeSatellites(_pathvector_nodesatellites);
 }
 
-void LPEFilletChamfer::setSelected(PathVectorNodeSatellites *_pathvector_nodesatellites)
-{
+void LPEFilletChamfer::setSelected(PathVectorNodeSatellites* _pathvector_nodesatellites) {
     if (!_pathvector_nodesatellites) { // empty item
         return;
     }
-    std::vector<SPLPEItem *> lpeitems = getCurrrentLPEItems();
+    std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
     if (lpeitems.size() == 1) {
         sp_lpe_item = lpeitems[0];
         if (!_pathvector_nodesatellites) {
             sp_lpe_item_update_patheffect(sp_lpe_item, false, false);
         } else {
-            Geom::PathVector const pathv = _pathvector_nodesatellites->getPathVector();
+            const Geom::PathVector pathv = _pathvector_nodesatellites->getPathVector();
             NodeSatellites nodesatellites = _pathvector_nodesatellites->getNodeSatellites();
             for (size_t i = 0; i < nodesatellites.size(); ++i) {
                 for (size_t j = 0; j < nodesatellites[i].size(); ++j) {
-                    Geom::Curve const &curve_in = pathv[i][j];
-                    if (only_selected && isNodePointSelected(curve_in.initialPoint()) ){
+                    const Geom::Curve& curve_in = pathv[i][j];
+                    if (only_selected && isNodePointSelected(curve_in.initialPoint())) {
                         nodesatellites[i][j].setSelected(true);
                     } else {
                         nodesatellites[i][j].setSelected(false);
@@ -289,16 +283,15 @@ void LPEFilletChamfer::setSelected(PathVectorNodeSatellites *_pathvector_nodesat
     }
 }
 
-void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
-{
+void LPEFilletChamfer::doBeforeEffect(const SPLPEItem* lpeItem) {
     if (!pathvector_before_effect.empty()) {
-        bool const legacy_without_chamfer_scale = is_load && !getLPEObj()->getAttribute("chamfer_scale");
-        //fillet chamfer specific calls
+        const bool legacy_without_chamfer_scale = is_load && !getLPEObj()->getAttribute("chamfer_scale");
+        // fillet chamfer specific calls
         nodesatellites_param.setUseDistance(use_knot_distance);
         nodesatellites_param.setCurrentZoom(current_zoom);
-        //mandatory call
+        // mandatory call
         nodesatellites_param.setEffectType(effectType());
-        Geom::PathVector const pathv = pathv_to_linear_and_cubic_beziers(pathvector_before_effect);
+        const Geom::PathVector pathv = pathv_to_linear_and_cubic_beziers(pathvector_before_effect);
         NodeSatellites nodesatellites = nodesatellites_param.data();
         if (nodesatellites.empty()) {
             doOnApply(lpeItem); // dont want _impl to not update versioning
@@ -306,7 +299,6 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
         }
 
         for (size_t i = 0; i < nodesatellites.size(); ++i) {
-
             if (i >= pathv.size()) {
                 // We have more nodesatellites vectors than paths. This could happen if two paths
                 // are merged.
@@ -321,7 +313,7 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
                     break;
                 }
 
-                Geom::Curve const &curve_in = pathv[i][j];
+                const Geom::Curve& curve_in = pathv[i][j];
                 if (nodesatellites[i][j].is_time != flexible) {
                     nodesatellites[i][j].is_time = flexible;
                     double amount = nodesatellites[i][j].amount;
@@ -331,14 +323,14 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
                     } else {
                         double size = arcLengthAt(amount, curve_in);
                         nodesatellites[i][j].amount = size;
-                     }
+                    }
                 }
 
                 nodesatellites[i][j].hidden = hide_knots;
                 if (legacy_without_chamfer_scale) {
                     nodesatellites[i][j].angle = 100.0;
                 }
-                if (only_selected && isNodePointSelected(curve_in.initialPoint()) ){
+                if (only_selected && isNodePointSelected(curve_in.initialPoint())) {
                     nodesatellites[i][j].setSelected(true);
                 }
             }
@@ -359,7 +351,8 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
         if (is_load || _adjust_path) {
             double power = radius;
             if (!flexible) {
-                power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") / getSPDoc()->getDocumentScale()[Geom::X];
+                power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+                        getSPDoc()->getDocumentScale()[Geom::X];
             }
             _adjust_path = false; // not wait till effect finish
             NodeSatelliteType nodesatellite_type = FILLET;
@@ -389,22 +382,18 @@ void LPEFilletChamfer::doBeforeEffect(SPLPEItem const *lpeItem)
     }
 }
 
-void
-LPEFilletChamfer::adjustForNewPath() {
+void LPEFilletChamfer::adjustForNewPath() {
     _adjust_path = true;
 }
 
-void
-LPEFilletChamfer::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEFilletChamfer::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     hp_vec.push_back(_hp);
 }
 
-void
-LPEFilletChamfer::addChamferSteps(Geom::Path &tmp_path, Geom::Path path_chamfer, Geom::Point end_arc_point, size_t steps, double scale)
-{
+void LPEFilletChamfer::addChamferSteps(Geom::Path& tmp_path, Geom::Path path_chamfer, Geom::Point end_arc_point,
+                                       size_t steps, double scale) {
     setSelected(_pathvector_nodesatellites);
-    Geom::Point const start_arc_point = tmp_path.finalPoint();
+    const Geom::Point start_arc_point = tmp_path.finalPoint();
 
     if (steps <= 1) {
         tmp_path.appendNew<Geom::LineSegment>(end_arc_point);
@@ -417,11 +406,11 @@ LPEFilletChamfer::addChamferSteps(Geom::Path &tmp_path, Geom::Path path_chamfer,
     } else if (clamped_scale > 100.0) {
         clamped_scale = 100.0;
     }
-    double const scale_factor = clamped_scale / 100.0;
+    const double scale_factor = clamped_scale / 100.0;
 
-    Geom::Point const line = end_arc_point - start_arc_point;
-    double const line_length = Geom::L2(line);
-    bool const can_project = line_length > Geom::EPSILON;
+    const Geom::Point line = end_arc_point - start_arc_point;
+    const double line_length = Geom::L2(line);
+    const bool can_project = line_length > Geom::EPSILON;
     Geom::Point normal;
     if (can_project) {
         normal = Geom::Point(-line[Geom::Y], line[Geom::X]) / line_length;
@@ -431,7 +420,7 @@ LPEFilletChamfer::addChamferSteps(Geom::Path &tmp_path, Geom::Path path_chamfer,
     for (size_t i = 1; i < steps; i++) {
         Geom::Point chamfer_step = path_chamfer.pointAt(path_subdivision * i);
         if (can_project && scale_factor < 1.0) {
-            double const signed_distance = Geom::dot(chamfer_step - start_arc_point, normal);
+            const double signed_distance = Geom::dot(chamfer_step - start_arc_point, normal);
             chamfer_step -= normal * (signed_distance * (1.0 - scale_factor));
         }
         tmp_path.appendNew<Geom::LineSegment>(chamfer_step);
@@ -442,25 +431,21 @@ LPEFilletChamfer::addChamferSteps(Geom::Path &tmp_path, Geom::Path path_chamfer,
 /*
  * Convert the original path to the LPE path.
  */
-Geom::PathVector
-LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
-{
+Geom::PathVector LPEFilletChamfer::doEffect_path(const Geom::PathVector& path_in) {
     if (!_pathvector_nodesatellites) { // Empty item pathv with lpe
-        std::cerr << "LPEFilletChamfer::doEffect_path:  No node satellites! "
-                  << path_in << std::endl;
+        std::cerr << "LPEFilletChamfer::doEffect_path:  No node satellites! " << path_in << std::endl;
         return path_in;
     }
 
     const double GAP_HELPER = 0.00001;
     const double K = (4.0 / 3.0) * (sqrt(2.0) - 1.0);
 
-    Geom::PathVector const pathv = _pathvector_nodesatellites->getPathVector();
+    const Geom::PathVector pathv = _pathvector_nodesatellites->getPathVector();
     NodeSatellites nodesatellites = _pathvector_nodesatellites->getNodeSatellites();
     Geom::PathVector path_out;
     std::size_t path = -1; // Used to keep path and nodesatellites in sync.
 
-    for (const auto &path_it : pathv) {
-
+    for (const auto& path_it : pathv) {
         ++path; // Must increment before skipping empty paths.
 
         // Skip empty paths ("M 0,0" or "M 0,0 z"). (But must include them in the indexing.)
@@ -474,7 +459,7 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
         // Treat almost degenerate closing lines as degenerate (allows for rounding errors).
         // Matches count_path_curves() and count_path_nodes().
         if (path_it.closed()) {
-            auto const &closingline = path_it.closingSegment(); // Always a Geom::LineSegment.
+            const auto& closingline = path_it.closingSegment(); // Always a Geom::LineSegment.
             if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
                 curve_endit = path_it.end_open();
             }
@@ -489,7 +474,6 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
             continue;
         }
         while (curve_it1 != curve_endit) {
-
             ++curve;
             size_t next_index = curve + 1;
 
@@ -505,7 +489,7 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
                 if (time0 != 1) {
                     // Previous nodesatellite not at 100% amount (thus we still are using part of
                     // the original path).
-                    Geom::Curve *last_curve = curve_it1->portion(time0, 1);
+                    Geom::Curve* last_curve = curve_it1->portion(time0, 1);
                     last_curve->setInitial(tmp_path.finalPoint()); // Seamless connection.
                     tmp_path.append(*last_curve);
                 }
@@ -513,7 +497,7 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
                 break; // We're done!
             }
 
-            Geom::Curve const &curve_it2 = pathv.at(path).at(next_index);
+            const Geom::Curve& curve_it2 = pathv.at(path).at(next_index);
             NodeSatellite nodesatellite = nodesatellites.at(path).at(next_index);
 
             // Start of path.
@@ -538,10 +522,10 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
             }
 
             // Part of curve we are keeping.
-            Geom::Curve *knot_curve_1 = curve_it1->portion(time0, time1);
+            Geom::Curve* knot_curve_1 = curve_it1->portion(time0, time1);
 
             // Part of next curve we may be keeping.
-            Geom::Curve *knot_curve_2 = curve_it2.portion(time2, 1);
+            Geom::Curve* knot_curve_2 = curve_it2.portion(time2, 1);
 
             // Ensure seemless connections.
             if (curve > 0) {
@@ -569,8 +553,8 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
             double k2 = distance(curve_it2.initialPoint(), end_arc_point) * K;
 
             // What happens if input curves are quadratic?
-            Geom::CubicBezier const *cubic_1 = dynamic_cast<Geom::CubicBezier const *>(&*knot_curve_1);
-            Geom::CubicBezier const *cubic_2 = dynamic_cast<Geom::CubicBezier const *>(&*knot_curve_2);
+            const Geom::CubicBezier* cubic_1 = dynamic_cast<const Geom::CubicBezier*>(&*knot_curve_1);
+            const Geom::CubicBezier* cubic_2 = dynamic_cast<const Geom::CubicBezier*>(&*knot_curve_2);
             Geom::Ray ray_1(start_arc_point, curveit1);
             Geom::Ray ray_2(curveit2, end_arc_point);
             if (cubic_1) {
@@ -605,11 +589,10 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
             }
 
             // Can part of this test be moved earlier?
-            if (time1 != 1 && // We have a section to replace
+            if (time1 != 1 &&                                      // We have a section to replace
                 !Geom::are_near(angle, Geom::rad_from_deg(360)) && // It's not a straight connection
-                !curve_it1->isDegenerate() && // Curves are not degenerate.
-                !curve_it2.isDegenerate())
-            {
+                !curve_it1->isDegenerate() &&                      // Curves are not degenerate.
+                !curve_it2.isDegenerate()) {
                 // Add section we're keeping.
                 if (time1 != time0 || (time1 == 1 && time0 == 1)) {
                     if (!knot_curve_1->isDegenerate()) {
@@ -621,63 +604,61 @@ LPEFilletChamfer::doEffect_path(Geom::PathVector const &path_in)
                 NodeSatelliteType type = nodesatellite.nodesatellite_type;
                 size_t steps = nodesatellite.steps;
                 if (!steps) steps = 1;
-                Geom::Line const x_line(Geom::Point(0, 0), Geom::Point(1, 0));
-                Geom::Line const angled_line(start_arc_point, end_arc_point);
+                const Geom::Line x_line(Geom::Point(0, 0), Geom::Point(1, 0));
+                const Geom::Line angled_line(start_arc_point, end_arc_point);
                 double arc_angle = Geom::angle_between(x_line, angled_line);
-                double radius = Geom::distance(start_arc_point, middle_point(start_arc_point, end_arc_point)) /
-                                               sin(angle / 2.0);
+                double radius =
+                    Geom::distance(start_arc_point, middle_point(start_arc_point, end_arc_point)) / sin(angle / 2.0);
                 Geom::Coord rx = radius;
                 Geom::Coord ry = rx;
-                bool eliptical = (is_straight_curve(*curve_it1) &&
-                                  is_straight_curve(curve_it2) && method != FM_BEZIER) ||
-                                  method == FM_ARC;
+                bool eliptical =
+                    (is_straight_curve(*curve_it1) && is_straight_curve(curve_it2) && method != FM_BEZIER) ||
+                    method == FM_ARC;
 
                 // Add corner.
                 switch (type) {
-                case CHAMFER:
-                    {
+                    case CHAMFER: {
                         Geom::Path path_chamfer;
                         path_chamfer.start(tmp_path.finalPoint());
                         if (eliptical) {
                             ccw_toggle = !ccw_toggle;
-                            path_chamfer.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle, end_arc_point);
+                            path_chamfer.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle,
+                                                                        end_arc_point);
                         } else {
                             path_chamfer.appendNew<Geom::CubicBezier>(handle_1, handle_2, end_arc_point);
                         }
                         addChamferSteps(tmp_path, path_chamfer, end_arc_point, steps, nodesatellite.angle);
-                    }
-                    break;
-                case INVERSE_CHAMFER:
-                    {
+                    } break;
+                    case INVERSE_CHAMFER: {
                         Geom::Path path_chamfer;
                         path_chamfer.start(tmp_path.finalPoint());
                         if (eliptical) {
-                            path_chamfer.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle, end_arc_point);
+                            path_chamfer.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle,
+                                                                        end_arc_point);
                         } else {
-                            path_chamfer.appendNew<Geom::CubicBezier>(inverse_handle_1, inverse_handle_2, end_arc_point);
+                            path_chamfer.appendNew<Geom::CubicBezier>(inverse_handle_1, inverse_handle_2,
+                                                                      end_arc_point);
                         }
                         addChamferSteps(tmp_path, path_chamfer, end_arc_point, steps, nodesatellite.angle);
-                    }
-                    break;
-                case INVERSE_FILLET:
-                    {
+                    } break;
+                    case INVERSE_FILLET: {
                         if (eliptical) {
-                            tmp_path.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle, end_arc_point);
+                            tmp_path.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle,
+                                                                    end_arc_point);
                         } else {
                             tmp_path.appendNew<Geom::CubicBezier>(inverse_handle_1, inverse_handle_2, end_arc_point);
                         }
-                    }
-                    break;
-                default: // Fillet
+                    } break;
+                    default: // Fillet
                     {
                         if (eliptical) {
                             ccw_toggle = !ccw_toggle;
-                            tmp_path.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle, end_arc_point);
+                            tmp_path.appendNew<Geom::EllipticalArc>(rx, ry, arc_angle, false, ccw_toggle,
+                                                                    end_arc_point);
                         } else {
                             tmp_path.appendNew<Geom::CubicBezier>(handle_1, handle_2, end_arc_point);
                         }
-                    }
-                    break;
+                    } break;
                 }
             } else {
                 // We didn't have a section to replace...

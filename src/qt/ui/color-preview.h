@@ -10,10 +10,10 @@
 #ifndef LINEA_UI_COLOR_PREVIEW_H
 #define LINEA_UI_COLOR_PREVIEW_H
 
-#include <cstdint>
-#include <vector>
 #include <QImage>
 #include <QWidget>
+#include <cstdint>
+#include <vector>
 
 namespace Linea::UI {
 
@@ -59,7 +59,9 @@ public:
     void setStroke(bool on);
 
     // gradient preview (overrides solid color)
-    struct GradientStop { double offset, r, g, b, a; };
+    struct GradientStop {
+        double offset, r, g, b, a;
+    };
     void setGradient(std::vector<GradientStop> stops);
 
     // image preview (overrides solid color and gradient; e.g. for patterns)
@@ -67,7 +69,7 @@ public:
 
     // QSize sizeHint() const override { return {16, 16}; }
 
-Q_SIGNAL void clicked();
+    Q_SIGNAL void clicked();
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -87,16 +89,16 @@ private:
     void drawBadge(QPainter& p, const QRectF& rect, const class QIcon& darkIcon, const class QIcon& lightIcon) const;
 
     std::uint32_t _rgba = 0;
-    Style    _style    = Simple;
+    Style _style = Simple;
     Indicator _indicator = None;
-    int      _radius   = -1;
+    int _radius = -1;
     Qt::Edges _flat_edges{};
-    bool     _frame    = false;
-    bool     _isFill   = false;
-    bool     _isStroke = false;
-    bool     _warning  = false;
-    bool     _pipette  = false;
-    bool     _pressed  = false;
+    bool _frame = false;
+    bool _isFill = false;
+    bool _isStroke = false;
+    bool _warning = false;
+    bool _pipette = false;
+    bool _pressed = false;
     unsigned _checkerTile = 6;
     std::vector<GradientStop> _gradient;
     QImage _image;

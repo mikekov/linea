@@ -10,10 +10,10 @@
 #ifndef INKSCAPE_LPE_PATTERN_ALONG_PATH_H
 #define INKSCAPE_LPE_PATTERN_ALONG_PATH_H
 
-#include "live_effects/parameter/enum.h"
 #include "live_effects/effect.h"
-#include "live_effects/parameter/path.h"
 #include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/enum.h"
+#include "live_effects/parameter/path.h"
 #include "live_effects/parameter/point.h"
 
 namespace Inkscape {
@@ -38,17 +38,18 @@ enum PAPCopyType {
 
 class LPEPatternAlongPath : public Effect {
 public:
-    LPEPatternAlongPath(LivePathEffectObject *lpeobject);
+    LPEPatternAlongPath(LivePathEffectObject* lpeobject);
     ~LPEPatternAlongPath() override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void transform_multiply(Geom::Affine const &postmul, bool set) override;
-    void addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) override;
-    void addKnotHolderEntities(KnotHolder * knotholder, SPItem * item) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void transform_multiply(const Geom::Affine& postmul, bool set) override;
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) override;
+    void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) override;
 
-    PathParam  pattern;
+    PathParam pattern;
     friend class WPAP::KnotHolderEntityWidthPatternAlongPath;
     friend class Inkscape::UI::Toolbar::PencilToolbar;
 
@@ -59,22 +60,22 @@ protected:
 private:
     EnumParam<PAPCopyType> copytype;
     BoolParam scale_y_rel;
-    ScalarParam  spacing;
-    ScalarParam  normal_offset;
-    ScalarParam  tang_offset;
-    BoolParam    prop_units;
-    BoolParam    vertical_pattern;
-    BoolParam    hide_knot;
-    ScalarParam  fuse_tolerance;
-    KnotHolder * _knotholder;
+    ScalarParam spacing;
+    ScalarParam normal_offset;
+    ScalarParam tang_offset;
+    BoolParam prop_units;
+    BoolParam vertical_pattern;
+    BoolParam hide_knot;
+    ScalarParam fuse_tolerance;
+    KnotHolder* _knotholder;
     Geom::PathVector helper_path;
     void on_pattern_pasted();
 
     LPEPatternAlongPath(const LPEPatternAlongPath&);
-    LPEPatternAlongPath& operator=(const LPEPatternAlongPath&);
+    LPEPatternAlongPath& operator = (const LPEPatternAlongPath&);
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif // INKSCAPE_LPE_PATTERN_ALONG_PATH_H

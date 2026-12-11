@@ -9,29 +9,22 @@
 
 #include "live_effects/parameter/scalararray.h"
 
-#include <glibmm/i18n.h>
-
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QWidget>
-
-#include "qt/ui/number-edit.h"
-#include "qt/ui/spin-scale.h"
+#include <glibmm/i18n.h>
 
 #include "live_effects/effect.h"
-#include "ui/knot/knot-holder-entity.h"
+#include "qt/ui/number-edit.h"
+#include "qt/ui/spin-scale.h"
 #include "svg/svg.h"
+#include "ui/knot/knot-holder-entity.h"
 
 namespace Inkscape::LivePathEffect {
 
-ScalarArrayParam::ScalarArrayParam(Glib::ustring const &label,
-                                   Glib::ustring const &tip,
-                                   Glib::ustring const &key,
-                                   Inkscape::UI::Widget::Registry *wr,
-                                   Effect *effect,
-                                   double default_value,
-                                   bool visible,
-                                   size_t n)
+ScalarArrayParam::ScalarArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                                   Inkscape::UI::Widget::Registry* wr, Effect* effect, double default_value,
+                                   bool visible, size_t n)
     : ArrayParam<double>(label, tip, key, wr, effect, n)
     , defvalue(default_value)
     , min(-SCALARPARAM_G_MAXDOUBLE)
@@ -41,13 +34,11 @@ ScalarArrayParam::ScalarArrayParam(Glib::ustring const &label,
     , inc_step(0.1)
     , inc_page(1)
     , add_slider(false)
-    , _set_undo(true)
-{
+    , _set_undo(true) {
     widget_is_visible = visible;
 }
 
-QWidget* ScalarArrayParam::param_newWidget()
-{
+QWidget* ScalarArrayParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
     if (_active_index >= _vector.size()) {
         g_warning("ScalarArrayParam::param_newWidget(): _active_index >= _vector.size()");
@@ -86,31 +77,27 @@ QWidget* ScalarArrayParam::param_newWidget()
     }
 }
 
-void
-ScalarArrayParam::on_value_changed()
-{
+void ScalarArrayParam::on_value_changed() {
     // No longer needed — signal handlers are inline lambdas
 }
 
-Glib::ustring
-ScalarArrayParam::param_getDefaultSVGValue() const
-{
+Glib::ustring ScalarArrayParam::param_getDefaultSVGValue() const {
     Inkscape::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
 
-
 void ScalarArrayParam::param_set_default() {
-    for (auto &vec : _vector) {
+    for (auto& vec : _vector) {
         vec = defvalue;
     }
 }
 
-void ScalarArrayParam::param_update_default(double default_value) { defvalue = default_value; }
+void ScalarArrayParam::param_update_default(double default_value) {
+    defvalue = default_value;
+}
 
-void ScalarArrayParam::param_update_default(char const * const default_value)
-{
+void ScalarArrayParam::param_update_default(const char* const default_value) {
     double newval;
     unsigned int success = sp_svg_number_read_d(default_value, &newval);
     if (success == 1) {
@@ -118,8 +105,7 @@ void ScalarArrayParam::param_update_default(char const * const default_value)
     }
 }
 
-void ScalarArrayParam::param_set_range(double min, double max)
-{
+void ScalarArrayParam::param_set_range(double min, double max) {
     // if you look at client code, you'll see that many effects
     // has a tendency to set an upper range of Geom::infinity().
     // Once again, in gtk2, this is not a problem. But in gtk3,
@@ -138,20 +124,22 @@ void ScalarArrayParam::param_set_range(double min, double max)
     this->param_effect->refresh_widgets = true;
 }
 
-void ScalarArrayParam::param_make_integer(bool yes)
-{
+void ScalarArrayParam::param_make_integer(bool yes) {
     integer = yes;
     digits = 0;
     inc_step = 1;
     inc_page = 10;
 }
 
-void ScalarArrayParam::param_set_undo(bool set_undo) { _set_undo = set_undo; }
+void ScalarArrayParam::param_set_undo(bool set_undo) {
+    _set_undo = set_undo;
+}
 
-void ScalarArrayParam::param_set_digits(unsigned digits) { this->digits = digits; }
+void ScalarArrayParam::param_set_digits(unsigned digits) {
+    this->digits = digits;
+}
 
-void ScalarArrayParam::param_set_increments(double step, double page)
-{
+void ScalarArrayParam::param_set_increments(double step, double page) {
     inc_step = step;
     inc_page = page;
 }

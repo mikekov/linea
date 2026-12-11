@@ -13,8 +13,8 @@
 #ifndef SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
 #define SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
 
-#include <iterator>
 #include <functional>
+#include <iterator>
 
 namespace Inkscape {
 
@@ -31,37 +31,36 @@ namespace Algorithms {
  */
 
 template <typename ForwardIterator>
-ForwardIterator nearest_common_ancestor(ForwardIterator a, ForwardIterator b, ForwardIterator end)
-{
-    if ( a == end || b == end ) {
+ForwardIterator nearest_common_ancestor(ForwardIterator a, ForwardIterator b, ForwardIterator end) {
+    if (a == end || b == end) {
         return end;
     }
 
     /* Handle in O(1) time the common cases of identical lists or tails. */
     {
         /* identical lists? */
-        if ( a == b ) {
+        if (a == b) {
             return a;
         }
 
         /* identical tails? */
         ForwardIterator tail_a(a);
         ForwardIterator tail_b(b);
-        if ( ++tail_a == ++tail_b ) {
+        if (++tail_a == ++tail_b) {
             return tail_a;
         }
     }
 
     /* Build parallel lists of suffixes, ordered by increasing length. */
 
-    ForwardIterator lists[2] = { a, b };
+    ForwardIterator lists[2] = {a, b};
     std::vector<ForwardIterator> suffixes[2];
 
-    for ( int i=0 ; i < 2 ; i++ ) {
-        for ( ForwardIterator iter(lists[i]) ; iter != end ; ++iter ) {
-            if ( iter == lists[1-i] ) {
+    for (int i = 0; i < 2; i++) {
+        for (ForwardIterator iter(lists[i]); iter != end; ++iter) {
+            if (iter == lists[1 - i]) {
                 // the other list is a suffix of this one
-                return lists[1-i];
+                return lists[1 - i];
             }
             suffixes[i].push_back(iter);
         }
@@ -73,9 +72,7 @@ ForwardIterator nearest_common_ancestor(ForwardIterator a, ForwardIterator b, Fo
 
     ForwardIterator longest_common(end);
 
-    while ( !suffixes[0].empty() && !suffixes[1].empty() &&
-             suffixes[0].back() == suffixes[1].back() )
-    {
+    while (!suffixes[0].empty() && !suffixes[1].empty() && suffixes[0].back() == suffixes[1].back()) {
         longest_common = suffixes[0].back();
         suffixes[0].pop_back();
         suffixes[1].pop_back();
@@ -84,8 +81,8 @@ ForwardIterator nearest_common_ancestor(ForwardIterator a, ForwardIterator b, Fo
     return longest_common;
 }
 
-}
+} // namespace Algorithms
 
-}
+} // namespace Inkscape
 
 #endif /* !SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H */

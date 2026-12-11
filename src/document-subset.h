@@ -21,40 +21,39 @@ class SPDocument;
 
 namespace Inkscape {
 
-class DocumentSubset
-{
+class DocumentSubset {
 public:
-    bool includes(SPObject *obj) const;
+    bool includes(SPObject* obj) const;
 
-    SPObject *parentOf(SPObject *obj) const;
-    unsigned childCount(SPObject *obj) const;
-    unsigned indexOf(SPObject *obj) const;
-    SPObject *nthChildOf(SPObject *obj, unsigned n) const;
+    SPObject* parentOf(SPObject* obj) const;
+    unsigned childCount(SPObject* obj) const;
+    unsigned indexOf(SPObject* obj) const;
+    SPObject* nthChildOf(SPObject* obj, unsigned n) const;
 
-    sigc::connection connectChanged(sigc::slot<void ()> slot) const;
-    sigc::connection connectAdded(sigc::slot<void (SPObject *)> slot) const;
-    sigc::connection connectRemoved(sigc::slot<void (SPObject *)> slot) const;
+    sigc::connection connectChanged(sigc::slot<void()> slot) const;
+    sigc::connection connectAdded(sigc::slot<void(SPObject*)> slot) const;
+    sigc::connection connectRemoved(sigc::slot<void(SPObject*)> slot) const;
 
 protected:
     DocumentSubset();
     ~DocumentSubset();
 
-    void _addOne(SPObject *obj);
-    void _removeOne(SPObject *obj) { _remove(obj, false); }
-    void _removeSubtree(SPObject *obj) { _remove(obj, true); }
+    void _addOne(SPObject* obj);
+    void _removeOne(SPObject* obj) { _remove(obj, false); }
+    void _removeSubtree(SPObject* obj) { _remove(obj, true); }
     void _clear();
 
 private:
-    DocumentSubset(DocumentSubset const &) = delete; // no copy
-    void operator=(DocumentSubset const &) = delete; // no assign
+    DocumentSubset(const DocumentSubset&) = delete;   // no copy
+    void operator = (const DocumentSubset&) = delete; // no assign
 
-    void _remove(SPObject *obj, bool subtree);
+    void _remove(SPObject* obj, bool subtree);
 
     struct Relations;
 
     std::unique_ptr<Relations> _relations;
 };
 
-}
+} // namespace Inkscape
 
 #endif

@@ -10,6 +10,6 @@ namespace Linea::UI::NumberRange {
 inline constexpr double minimum = -100'000.0;
 inline constexpr double maximum = 100'000.0;
 inline constexpr int decimals = 6;
-}
+} // namespace Linea::UI::NumberRange
 
 #endif // LINEA_UI_NUMBER_RANGE_H

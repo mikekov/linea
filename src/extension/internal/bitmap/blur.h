@@ -14,14 +14,14 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Blur : public ImageMagick
-{
+class Blur : public ImageMagick {
 private:
-	double _radius;
-	double _sigma;
+    double _radius;
+    double _sigma;
+
 public:
-    void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
     static void init();
 };
 

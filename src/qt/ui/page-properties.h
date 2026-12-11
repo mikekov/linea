@@ -7,15 +7,20 @@
 #ifndef LINEA_UI_PAGE_PROPERTIES_H
 #define LINEA_UI_PAGE_PROPERTIES_H
 
+#include <QWidget>
 #include <memory>
 #include <vector>
-#include <QWidget>
+
 #include "colors/color.h"
 #include "ui/operation-blocker.h"
 #include "util/paper.h"
 
-namespace Ui { class PageProperties; }
-namespace Inkscape::Util { class Unit; }
+namespace Ui {
+class PageProperties;
+}
+namespace Inkscape::Util {
+class Unit;
+}
 
 namespace Linea::UI {
 
@@ -50,15 +55,21 @@ public:
     void setColor(Color element, const Inkscape::Colors::Color& color);
 
     enum class Check {
-        Border, Shadow, BorderOnTop, AntiAlias,
-        NonuniformScale, DisabledScale, UnsupportedSize,
-        ClipToPage, PageLabelStyle, YAxisPointsDown, OriginCurrentPage
+        Border,
+        Shadow,
+        BorderOnTop,
+        AntiAlias,
+        NonuniformScale,
+        DisabledScale,
+        UnsupportedSize,
+        ClipToPage,
+        PageLabelStyle,
+        YAxisPointsDown,
+        OriginCurrentPage
     };
     void setCheck(Check element, bool checked);
 
-    enum class Dimension {
-        PageSize, ViewboxSize, ViewboxPosition, Scale, ScaleContent, PageTemplate
-    };
+    enum class Dimension { PageSize, ViewboxSize, ViewboxPosition, Scale, ScaleContent, PageTemplate };
     void setDimension(Dimension dim, double x, double y);
 
     enum class Units { Display, Document };
@@ -72,8 +83,7 @@ Q_SIGNALS:
     void colorChanged(const Inkscape::Colors::Color& color, PageProperties::Color element);
     void checkToggled(bool checked, PageProperties::Check element);
     // unit pointer is valid only for PageSize / PageTemplate dimensions
-    void dimensionChanged(double x, double y, const Inkscape::Util::Unit* unit,
-                          PageProperties::Dimension dimension);
+    void dimensionChanged(double x, double y, const Inkscape::Util::Unit* unit, PageProperties::Dimension dimension);
     void unitChanged(const Inkscape::Util::Unit* unit, PageProperties::Units which);
     void canvasThemeChanged(PageProperties::Theme theme);
     void resizeToFit();

@@ -18,19 +18,19 @@
  * su_v
  */
 
+#include "document-update.h"
+
 #include <clocale>
 #include <string>
 #include <vector>
-
 #include <glib/gi18n.h>
 
 #include "desktop.h"
-#include "document.h"
 #include "document-undo.h"
-#include "document-update.h"
+#include "document.h"
 #include "inkscape.h"
-#include "linea-window.h"
 #include "io/sys.h"
+#include "linea-window.h"
 #include "live_effects/effect.h"
 #include "live_effects/lpeobject.h"
 #include "object/filters/composite.h"
@@ -57,36 +57,33 @@ using Inkscape::DocumentUndo;
 
 int sp_file_convert_dpi_method_commandline = -1; // Unset
 
-bool is_line(SPObject *i)
-{
-    if (!(i->getAttribute("sodipodi:role")))
-        return false;
+bool is_line(SPObject* i) {
+    if (!(i->getAttribute("sodipodi:role"))) return false;
     return !strcmp(i->getAttribute("sodipodi:role"), "line");
 }
 
-void fix_blank_line(SPObject *o)
-{
+void fix_blank_line(SPObject* o) {
     if (is<SPText>(o))
-        ((SPText *)o)->rebuildLayout();
+        ((SPText*)o)->rebuildLayout();
     else if (is<SPFlowtext>(o))
-        ((SPFlowtext *)o)->rebuildLayout();
+        ((SPFlowtext*)o)->rebuildLayout();
 
     SPIFontSize fontsize = o->style->font_size;
     SPILengthOrNormal lineheight = o->style->line_height;
-    std::vector<SPObject *> cl = o->childList(false);
+    std::vector<SPObject*> cl = o->childList(false);
     bool beginning = true;
-    for (std::vector<SPObject *>::const_iterator ci = cl.begin(); ci != cl.end(); ++ci) {
-        SPObject *i = *ci;
+    for (std::vector<SPObject*>::const_iterator ci = cl.begin(); ci != cl.end(); ++ci) {
+        SPObject* i = *ci;
         if ((is<SPTSpan>(i) && is_line(i)) || is<SPFlowpara>(i) || is<SPFlowdiv>(i)) {
-            if (sp_text_get_length((SPItem *)i) <= 1) { // empty line
+            if (sp_text_get_length((SPItem*)i) <= 1) { // empty line
                 Inkscape::Text::Layout::iterator pos =
-                    te_get_layout((SPItem *)(o))
+                    te_get_layout((SPItem*)(o))
                         ->charIndexToIterator(
                             ((is<SPFlowpara>(i) || is<SPFlowdiv>(i)) ? 0 : ((ci == cl.begin()) ? 0 : 1)) +
                             sp_text_get_length_upto(o, i));
-                sp_te_insert((SPItem *)o, pos, "\u00a0"); //"\u00a0"
-                gchar *l = g_strdup_printf("%f", lineheight.value);
-                gchar *f = g_strdup_printf("%f", fontsize.value);
+                sp_te_insert((SPItem*)o, pos, "\u00a0"); //"\u00a0"
+                gchar* l = g_strdup_printf("%f", lineheight.value);
+                gchar* f = g_strdup_printf("%f", fontsize.value);
                 i->style->line_height.readIfUnset(l);
                 if (!beginning)
                     i->style->font_size.read(f);
@@ -103,15 +100,14 @@ void fix_blank_line(SPObject *o)
     }
 }
 
-void fix_line_spacing(SPObject *o)
-{
+void fix_line_spacing(SPObject* o) {
     SPILengthOrNormal lineheight = o->style->line_height;
     bool inner = false;
-    std::vector<SPObject *> cl = o->childList(false);
+    std::vector<SPObject*> cl = o->childList(false);
     for (auto i : cl) {
         if ((is<SPTSpan>(i) && is_line(i)) || is<SPFlowpara>(i) || is<SPFlowdiv>(i)) {
             // if no line-height attribute, set it
-            gchar *l = g_strdup_printf("%f", lineheight.value);
+            gchar* l = g_strdup_printf("%f", lineheight.value);
             i->style->line_height.readIfUnset(l);
             g_free(l);
         }
@@ -126,9 +122,8 @@ void fix_line_spacing(SPObject *o)
     }
 }
 
-void fix_font_name(SPObject *o)
-{
-    std::vector<SPObject *> cl = o->childList(false);
+void fix_font_name(SPObject* o) {
+    std::vector<SPObject*> cl = o->childList(false);
     for (auto ci : cl)
         fix_font_name(ci);
     std::string prev = o->style->font_family.value();
@@ -140,29 +135,24 @@ void fix_font_name(SPObject *o)
         o->style->font_family.read("monospace");
 }
 
-void fix_font_size(SPObject *o)
-{
+void fix_font_size(SPObject* o) {
     SPIFontSize fontsize = o->style->font_size;
-    if (!fontsize.set)
-        return;
+    if (!fontsize.set) return;
     bool inner = false;
-    std::vector<SPObject *> cl = o->childList(false);
+    std::vector<SPObject*> cl = o->childList(false);
     for (auto i : cl) {
         fix_font_size(i);
         if ((is<SPTSpan>(i) && is_line(i)) || is<SPFlowpara>(i) || is<SPFlowdiv>(i)) {
             inner = true;
-            gchar *s = g_strdup_printf("%f", fontsize.value);
-            if (fontsize.set)
-                i->style->font_size.readIfUnset(s);
+            gchar* s = g_strdup_printf("%f", fontsize.value);
+            if (fontsize.set) i->style->font_size.readIfUnset(s);
             g_free(s);
         }
     }
-    if (inner && (is<SPText>(o) || is<SPFlowtext>(o)))
-        o->style->font_size.clear();
+    if (inner && (is<SPText>(o) || is<SPFlowtext>(o))) o->style->font_size.clear();
 }
 
-void fix_osb(SPObject *i)
-{
+void fix_osb(SPObject* i) {
     if (auto a = i->getAttribute("osb:paint")) {
         i->setAttribute("inkscape:swatch", a);
         i->setAttribute("osb:paint", nullptr);
@@ -171,26 +161,23 @@ void fix_osb(SPObject *i)
 }
 
 // helper function
-void sp_file_text_run_recursive(void (*f)(SPObject *), SPObject *o)
-{
+void sp_file_text_run_recursive(void (*f)(SPObject*), SPObject* o) {
     if (is<SPText>(o) || is<SPFlowtext>(o))
         f(o);
     else {
-        std::vector<SPObject *> cl = o->childList(false);
+        std::vector<SPObject*> cl = o->childList(false);
         for (auto ci : cl)
             sp_file_text_run_recursive(f, ci);
     }
 }
 
-void fix_update(SPObject *o)
-{
+void fix_update(SPObject* o) {
     o->style->write();
     o->updateRepr();
 }
 
-void sp_file_convert_text_baseline_spacing(SPDocument *doc)
-{
-    char *oldlocale = g_strdup(setlocale(LC_NUMERIC, nullptr));
+void sp_file_convert_text_baseline_spacing(SPDocument* doc) {
+    char* oldlocale = g_strdup(setlocale(LC_NUMERIC, nullptr));
     setlocale(LC_NUMERIC, "C");
     sp_file_text_run_recursive(fix_blank_line, doc->getRoot());
     sp_file_text_run_recursive(fix_line_spacing, doc->getRoot());
@@ -201,10 +188,9 @@ void sp_file_convert_text_baseline_spacing(SPDocument *doc)
     sp_file_text_run_recursive(fix_update, doc->getRoot());
 }
 
-void sp_file_fix_osb(SPObject *o)
-{
+void sp_file_fix_osb(SPObject* o) {
     fix_osb(o);
-    std::vector<SPObject *> cl = o->childList(false);
+    std::vector<SPObject*> cl = o->childList(false);
     for (auto ci : cl)
         sp_file_fix_osb(ci);
 }
@@ -219,19 +205,15 @@ void sp_file_fix_osb(SPObject *o)
  * first empty lines and style attrs on other empty lines.
  *
  * */
-void _fix_pre_v1_empty_lines(SPObject *o)
-{
-    std::vector<SPObject *> cl = o->childList(false);
+void _fix_pre_v1_empty_lines(SPObject* o) {
+    std::vector<SPObject*> cl = o->childList(false);
     bool begin = true;
     std::string cur_y = "";
     for (auto ci : cl) {
-        if (!is<SPTSpan>(ci))
-            continue;
-        if (!is_line(ci))
-            continue;
+        if (!is<SPTSpan>(ci)) continue;
+        if (!is_line(ci)) continue;
         if (!ci->childList(false).empty()) {
-            if (begin)
-                cur_y = ci->getAttribute("y") ? ci->getAttribute("y") : cur_y;
+            if (begin) cur_y = ci->getAttribute("y") ? ci->getAttribute("y") : cur_y;
             begin = false;
         } else {
             ci->removeAttribute("style");
@@ -240,36 +222,32 @@ void _fix_pre_v1_empty_lines(SPObject *o)
                 ci->deleteObject();
             }
         }
-        if (cur_y != "")
-            o->setAttribute("y", cur_y);
+        if (cur_y != "") o->setAttribute("y", cur_y);
     }
 }
 
-void sp_file_fix_empty_lines(SPDocument *doc)
-{
+void sp_file_fix_empty_lines(SPDocument* doc) {
     sp_file_text_run_recursive(_fix_pre_v1_empty_lines, doc->getRoot());
     sp_file_text_run_recursive(fix_update, doc->getRoot());
 }
 
-void sp_file_convert_font_name(SPDocument *doc)
-{
+void sp_file_convert_font_name(SPDocument* doc) {
     sp_file_text_run_recursive(fix_font_name, doc->getRoot());
     sp_file_text_run_recursive(fix_update, doc->getRoot());
 }
 
 // Quick and dirty internal backup function
-bool sp_file_save_backup(Glib::ustring uri)
-{
+bool sp_file_save_backup(Glib::ustring uri) {
     Glib::ustring out = uri;
     out.insert(out.find(".svg"), "_backup");
 
-    FILE *filein = Inkscape::IO::fopen_utf8name(uri.c_str(), "rb");
+    FILE* filein = Inkscape::IO::fopen_utf8name(uri.c_str(), "rb");
     if (!filein) {
         std::cerr << "sp_file_save_backup: failed to open: " << uri.raw() << std::endl;
         return false;
     }
 
-    FILE *fileout = Inkscape::IO::fopen_utf8name(out.c_str(), "wb");
+    FILE* fileout = Inkscape::IO::fopen_utf8name(out.c_str(), "wb");
     if (!fileout) {
         std::cerr << "sp_file_save_backup: failed to open: " << out.raw() << std::endl;
         fclose(filein);
@@ -294,8 +272,7 @@ bool sp_file_save_backup(Glib::ustring uri)
     return return_value;
 }
 
-int gui_request_dpi_fix_method(SPDocument *doc)
-{
+int gui_request_dpi_fix_method(SPDocument* doc) {
 #if 0 // QT TODO
     Inkscape::Preferences *prefs = Inkscape::Preferences::get();
     Gtk::Dialog scale_dialog(_("Convert legacy Inkscape file"));
@@ -402,10 +379,9 @@ int gui_request_dpi_fix_method(SPDocument *doc)
     return FILE_DPI_UNCHANGED;
 }
 
-void sp_file_convert_dpi(SPDocument *doc)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    SPRoot *root = doc->getRoot();
+void sp_file_convert_dpi(SPDocument* doc) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    SPRoot* root = doc->getRoot();
 
     // See if we need to offer the user a fix for the 90->96 px per inch change.
     // std::cout << "SPFileOpen:" << std::endl;
@@ -487,7 +463,7 @@ void sp_file_convert_dpi(SPDocument *doc)
 
         bool backup = prefs->getBool("/options/dpifixbackup", true);
         if (backup && (response != FILE_DPI_UNCHANGED)) {
-            const char *filename = doc->getDocumentFilename();
+            const char* filename = doc->getDocumentFilename();
             if (filename) {
                 sp_file_save_backup(Glib::ustring(filename));
             }
@@ -551,12 +527,12 @@ void sp_file_convert_dpi(SPDocument *doc)
     }
 
     // Fix guides and grids and perspective
-    for (SPObject *child = root->firstChild(); child; child = child->getNext()) {
+    for (SPObject* child = root->firstChild(); child; child = child->getNext()) {
         auto nv = cast<SPNamedView>(child);
         if (nv) {
             if (need_fix_guides) {
                 // std::cout << "Fixing guides" << std::endl;
-                for (SPObject *child2 = nv->firstChild(); child2; child2 = child2->getNext()) {
+                for (SPObject* child2 = nv->firstChild(); child2; child2 = child2->getNext()) {
                     auto gd = cast<SPGuide>(child2);
                     if (gd) {
                         gd->moveto(gd->getPoint() / ratio, true);
@@ -600,15 +576,15 @@ void sp_file_convert_dpi(SPDocument *doc)
 
         auto defs = cast<SPDefs>(child);
         if (defs && need_fix_box3d) {
-            for (SPObject *child = defs->firstChild(); child; child = child->getNext()) {
+            for (SPObject* child = defs->firstChild(); child; child = child->getNext()) {
                 auto persp3d = cast<Persp3D>(child);
                 if (persp3d) {
                     std::vector<Glib::ustring> tokens;
 
-                    const gchar *vp_x = persp3d->getAttribute("inkscape:vp_x");
-                    const gchar *vp_y = persp3d->getAttribute("inkscape:vp_y");
-                    const gchar *vp_z = persp3d->getAttribute("inkscape:vp_z");
-                    const gchar *vp_o = persp3d->getAttribute("inkscape:persp3d-origin");
+                    const gchar* vp_x = persp3d->getAttribute("inkscape:vp_x");
+                    const gchar* vp_y = persp3d->getAttribute("inkscape:vp_y");
+                    const gchar* vp_z = persp3d->getAttribute("inkscape:vp_z");
+                    const gchar* vp_o = persp3d->getAttribute("inkscape:persp3d-origin");
                     // std::cout << "Found Persp3d: "
                     //           << " vp_x: " << vp_x
                     //           << " vp_y: " << vp_y
@@ -637,10 +613,8 @@ void sp_file_convert_dpi(SPDocument *doc)
 // pre-1.1:
 // Do not use canvas API-specific feComposite operators, they do *not* apply to SVG.
 // https://github.com/w3c/csswg-drafts/issues/5267
-void fix_feComposite(SPObject *i)
-{
-    if (!is<SPFeComposite>(i))
-        return;
+void fix_feComposite(SPObject* i) {
+    if (!is<SPFeComposite>(i)) return;
     auto oper = i->getAttribute("operator");
     if (!g_strcmp0(oper, "clear")) {
         i->setAttribute("operator", "arithmetic");
@@ -688,16 +662,14 @@ void fix_feComposite(SPObject *i)
     i->updateRepr();
 }
 
-void sp_file_fix_feComposite(SPObject *o)
-{
+void sp_file_fix_feComposite(SPObject* o) {
     fix_feComposite(o);
-    std::vector<SPObject *> cl = o->childList(false);
+    std::vector<SPObject*> cl = o->childList(false);
     for (auto ci : cl)
         sp_file_fix_feComposite(ci);
 }
 
-void sp_file_fix_hotspot(SPRoot *o)
-{
+void sp_file_fix_hotspot(SPRoot* o) {
     if (auto x = o->getAttribute("inkscape:hotspot-x")) {
         o->removeAttribute("inkscape:hotspot-x");
         o->setAttribute("x", "-" + std::string(x));
@@ -708,14 +680,13 @@ void sp_file_fix_hotspot(SPRoot *o)
     }
 }
 
-void sp_file_fix_lpe(SPDocument *doc)
-{
+void sp_file_fix_lpe(SPDocument* doc) {
     // need document insensitive to avoid problems on last undo
     DocumentUndo::ScopedInsensitive _no_undo(doc);
-    for (auto &obj : doc->getObjectsByElement("path-effect", true)) {
+    for (auto& obj : doc->getObjectsByElement("path-effect", true)) {
         auto lpeobj = cast<LivePathEffectObject>(obj);
         if (lpeobj) {
-            auto *lpe = lpeobj->get_lpe();
+            auto* lpe = lpeobj->get_lpe();
             if (lpe) {
                 lpe->doOnOpen_impl();
             }
@@ -723,22 +694,19 @@ void sp_file_fix_lpe(SPDocument *doc)
     }
 }
 
-void sp_file_fix_page_elements(std::unique_ptr<SPDocument> &doc)
-{
-    std::vector<Inkscape::XML::Node *> to_delete;
-    std::vector<Inkscape::XML::Node *> to_add;
+void sp_file_fix_page_elements(std::unique_ptr<SPDocument>& doc) {
+    std::vector<Inkscape::XML::Node*> to_delete;
+    std::vector<Inkscape::XML::Node*> to_add;
 
     if (auto nv = doc->getNamedView()) {
         bool done = false;
         auto defs = doc->getDefs()->getRepr();
-        for (auto child = nv->getRepr()->firstChild() ; child != nullptr; child = child->next()) {
+        for (auto child = nv->getRepr()->firstChild(); child != nullptr; child = child->next()) {
             if (child->name() && std::string(child->name()) == "inkscape:page") {
                 auto page = doc->getReprDoc()->createElement("svg:view");
-                auto rect = Geom::Rect::from_xywh(
-                    child->getAttributeDouble("x"),
-                    child->getAttributeDouble("y"),
-                    child->getAttributeDouble("width"),
-                    child->getAttributeDouble("height"));
+                auto rect =
+                    Geom::Rect::from_xywh(child->getAttributeDouble("x"), child->getAttributeDouble("y"),
+                                          child->getAttributeDouble("width"), child->getAttributeDouble("height"));
                 page->setAttributeRect("viewBox", rect);
                 page->copyAttribute("id", child, true);
                 page->copyAttribute("inkscape:label", child, true);
@@ -751,11 +719,11 @@ void sp_file_fix_page_elements(std::unique_ptr<SPDocument> &doc)
             }
         }
         if (done) {
-            for (auto &i : to_delete) {
+            for (auto& i : to_delete) {
                 nv->getRepr()->removeChild(i);
             }
             // To preserve ids, we remove and then add replacements
-            for (auto &i : to_add) {
+            for (auto& i : to_add) {
                 defs->appendChild(i);
                 Inkscape::GC::release(i);
             }

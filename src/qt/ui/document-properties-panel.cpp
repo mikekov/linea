@@ -21,18 +21,18 @@
 #include "document.h"
 #include "grids-panel.h"
 #include "guides-panel.h"
-#include "pages-panel.h"
 #include "license-panel.h"
 #include "metadata-panel.h"
+#include "pages-panel.h"
+#include "props/binder.h"
+#include "props/conditions.h"
+#include "props/editor.h"
 #include "selection.h"
 #include "separator.h"
 #include "style-helpers.h"
 #include "styles-panel.h"
 #include "util/object-modified-tags.h"
 #include "widget-utils.h"
-#include "props/binder.h"
-#include "props/conditions.h"
-#include "props/editor.h"
 
 namespace Linea::UI {
 
@@ -177,12 +177,25 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     // The appearance panel is skipped: it receives the padding values in its
     // constructor and manages its own margins.
     for (auto widget : std::initializer_list<QWidget*>{
-        _selectWidget, _penWidget, _pencilWidget, _calligraphicWidget,
-        _eraserWidget, _tweakWidget, _sprayWidget, _paintbucketWidget,
-        _connectorWidget, _zoomWidget, _nodeWidget,
-        _aboutPanel, _documentWidget, _displayWidget,
-        _gridsPanel, _guidesPanel, _pagesPanel, _stylesPanel,
-    }) {
+             _selectWidget,
+             _penWidget,
+             _pencilWidget,
+             _calligraphicWidget,
+             _eraserWidget,
+             _tweakWidget,
+             _sprayWidget,
+             _paintbucketWidget,
+             _connectorWidget,
+             _zoomWidget,
+             _nodeWidget,
+             _aboutPanel,
+             _documentWidget,
+             _displayWidget,
+             _gridsPanel,
+             _guidesPanel,
+             _pagesPanel,
+             _stylesPanel,
+         }) {
         applyHorizontalPadding(widget, paddingLeft, paddingRight);
     }
 
@@ -266,18 +279,18 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
         // no tool panel applies), hiding the stack when nothing matches.
         using namespace Props::Cond;
         _binder->switchTo(_toolWidgetStack, {
-            {toolIs<ToolEnum::Select>,          _selectWidget},
-            {toolIs<ToolEnum::FreehandPen>,     _penWidget},
-            {toolIs<ToolEnum::FreehandPencil>,  _pencilWidget},
-            {toolIs<ToolEnum::Calligraphic>,    _calligraphicWidget},
-            {toolIs<ToolEnum::Eraser>,          _eraserWidget},
-            {toolIs<ToolEnum::Tweak>,           _tweakWidget},
-            {toolIs<ToolEnum::Spray>,           _sprayWidget},
-            {toolIs<ToolEnum::PaintBucket>,     _paintbucketWidget},
-            {toolIs<ToolEnum::Connector>,       _connectorWidget},
-            {toolIs<ToolEnum::Nodes>,           _nodeWidget},
-            {toolIs<ToolEnum::Zoom>,            _zoomWidget},
-        });
+                                                {toolIs<ToolEnum::Select>, _selectWidget},
+                                                {toolIs<ToolEnum::FreehandPen>, _penWidget},
+                                                {toolIs<ToolEnum::FreehandPencil>, _pencilWidget},
+                                                {toolIs<ToolEnum::Calligraphic>, _calligraphicWidget},
+                                                {toolIs<ToolEnum::Eraser>, _eraserWidget},
+                                                {toolIs<ToolEnum::Tweak>, _tweakWidget},
+                                                {toolIs<ToolEnum::Spray>, _sprayWidget},
+                                                {toolIs<ToolEnum::PaintBucket>, _paintbucketWidget},
+                                                {toolIs<ToolEnum::Connector>, _connectorWidget},
+                                                {toolIs<ToolEnum::Nodes>, _nodeWidget},
+                                                {toolIs<ToolEnum::Zoom>, _zoomWidget},
+                                            });
 
         // Re-resolve the panel page on tool change — showProperties routes
         // to the shape builder page while the tool is active and back to
@@ -304,8 +317,7 @@ void DocumentPropertiesPanel::onSelectionChanged() {
 
     // The first root-level <style> element is what the virtual Styles node
     // edits — selecting it shows the same panel.
-    if (auto obj = _selection->single();
-        obj && obj->getRepr() == Inkscape::Css::first_style_element(_document)) {
+    if (auto obj = _selection->single(); obj && obj->getRepr() == Inkscape::Css::first_style_element(_document)) {
         _desktop->setSelectedVirtualNode(Linea::UI::VirtualNodeType::Styles);
         showStyles(_document);
         return;
@@ -377,8 +389,8 @@ void DocumentPropertiesPanel::showGuides(SPNamedView* namedview) {
 }
 
 void DocumentPropertiesPanel::showObjectProperties() {
-    _stackedWidget->setCurrentWidget(
-        shapeBuilderActive() ? static_cast<QWidget*>(_shapeBuilderWidget) : _containerWidget);
+    _stackedWidget->setCurrentWidget(shapeBuilderActive() ? static_cast<QWidget*>(_shapeBuilderWidget)
+                                                          : _containerWidget);
 }
 
 void DocumentPropertiesPanel::showDocumentProperties(SPDocument* document) {

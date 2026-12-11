@@ -8,14 +8,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cstring>
-#include <string>
-#include <iostream>
+#include "svg/svg-box.h"
 
+#include <cstring>
+#include <iostream>
+#include <string>
 #include <glib.h>
 #include <glibmm/regex.h>
 
-#include "svg/svg-box.h"
 #include "util/units.h"
 
 // Match a side to it's fallback index,
@@ -26,22 +26,19 @@
  * An svg box is a type of css/html type which contains up to 4 svg lengths.
  * Usally representing widths, margins, padding of the html box model.
  */
-SVGBox::SVGBox()
-{}
+SVGBox::SVGBox() {}
 
 /**
  * Read in the value, may be an array of four
  */
-bool SVGBox::read(const std::string &value, const Geom::Scale &doc_scale)
-{
+bool SVGBox::read(const std::string& value, const Geom::Scale& doc_scale) {
     return fromString(value, "", doc_scale);
 }
 
 /**
  * Update box with em, ex and percentage scaling.
  */
-void SVGBox::update(double em, double ex, double width, double height)
-{
+void SVGBox::update(double em, double ex, double width, double height) {
     _value[0].update(em, ex, height);
     _value[1].update(em, ex, width);
     _value[2].update(em, ex, height);
@@ -51,16 +48,15 @@ void SVGBox::update(double em, double ex, double width, double height)
 /**
  * Write out the values into a compact form.
  */
-std::string SVGBox::write() const
-{
+std::string SVGBox::write() const {
     return toString("", Geom::Scale(1));
 }
 
 /**
  * Write as specific unit for user display
  */
-std::string SVGBox::toString(const std::string &unit, const Geom::Scale &doc_scale, std::optional<unsigned int> precision, bool add_unit) const
-{
+std::string SVGBox::toString(const std::string& unit, const Geom::Scale& doc_scale,
+                             std::optional<unsigned int> precision, bool add_unit) const {
     std::string ret = "";
     bool write = false;
     for (int i = 3; i >= 0; i--) {
@@ -83,16 +79,15 @@ std::string SVGBox::toString(const std::string &unit, const Geom::Scale &doc_sca
 /**
  * Set the svg box from user input, with a default unit
  */
-bool SVGBox::fromString(const std::string &value, const std::string &unit, const Geom::Scale &doc_scale)
-{
+bool SVGBox::fromString(const std::string& value, const std::string& unit, const Geom::Scale& doc_scale) {
     if (!value.size()) return false;
 
     // A. Split by spaces.
     std::vector<Glib::ustring> elements = Glib::Regex::split_simple("\\s*[,\\s]\\s*", value.c_str());
-    
+
     // Take item zero
     for (int i = 0; i < 4; i++) {
-        if ((i == BOX_TOP || (int)elements.size() >= i+1) && elements[i].size() > 0) {
+        if ((i == BOX_TOP || (int)elements.size() >= i + 1) && elements[i].size() > 0) {
             if (!fromString((BoxSide)i, elements[i], unit, doc_scale)) {
                 return false; // One position failed.
             }
@@ -113,8 +108,7 @@ bool SVGBox::fromString(const std::string &value, const std::string &unit, const
  * @param unit - The default units the context is using
  * @param doc_scale - The document scale factor, for when units are being parsed
  */
-bool SVGBox::fromString(BoxSide side, const std::string &value, const std::string &unit, const Geom::Scale &doc_scale)
-{
+bool SVGBox::fromString(BoxSide side, const std::string& value, const std::string& unit, const Geom::Scale& doc_scale) {
     double axis_scale = doc_scale[get_scale_axis(side)];
     return _value[side].fromString(value, unit, axis_scale);
 }
@@ -122,12 +116,8 @@ bool SVGBox::fromString(BoxSide side, const std::string &value, const std::strin
 /**
  * Returns true if the box is set, but all values are zero
  */
-bool SVGBox::isZero() const
-{
-    return _value[0] == 0.0
-        && _value[1] == 0.0
-        && _value[2] == 0.0
-        && _value[3] == 0.0;
+bool SVGBox::isZero() const {
+    return _value[0] == 0.0 && _value[1] == 0.0 && _value[2] == 0.0 && _value[3] == 0.0;
 }
 
 /**
@@ -160,7 +150,7 @@ void SVGBox::unset() {
     _is_set = false;
 }
 
-void SVGBox::readOrUnset(gchar const *value, const Geom::Scale &doc_scale) {
+void SVGBox::readOrUnset(const gchar* value, const Geom::Scale& doc_scale) {
     if (!value || !read(value, doc_scale)) {
         unset();
     }

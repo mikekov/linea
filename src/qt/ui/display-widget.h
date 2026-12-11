@@ -12,14 +12,18 @@
 #define LINEA_UI_DISPLAY_WIDGET_H
 
 #include <QWidget>
-#include "page-properties.h"
 
+#include "page-properties.h"
 
 class SPDocument;
 class SPNamedView;
 
-namespace Inkscape::Colors { class Color; }
-namespace Inkscape::Util   { class Unit;  }
+namespace Inkscape::Colors {
+class Color;
+}
+namespace Inkscape::Util {
+class Unit;
+}
 
 namespace Linea::UI {
 
@@ -46,8 +50,8 @@ private:
 
     void updateDisplayUnitUi(SPNamedView* nv);
 
-    PageProperties*  _page     = nullptr;
-    SPDocument*      _document = nullptr;
+    PageProperties* _page = nullptr;
+    SPDocument* _document = nullptr;
     OperationBlocker _update;
 };
 

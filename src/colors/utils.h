@@ -16,57 +16,44 @@
 
 /* Useful composition macros */
 
-constexpr double SP_COLOR_U_TO_F(uint32_t v)
-{
+constexpr double SP_COLOR_U_TO_F(uint32_t v) {
     return v / 255.0;
 }
-constexpr uint32_t SP_COLOR_F_TO_U(double v)
-{
+constexpr uint32_t SP_COLOR_F_TO_U(double v) {
     return (unsigned int)(std::clamp(v, 0.0, 1.0) * 255. + .5);
 }
-constexpr uint32_t SP_RGBA32_R_U(uint32_t v)
-{
+constexpr uint32_t SP_RGBA32_R_U(uint32_t v) {
     return (v >> 24) & 0xff;
 }
-constexpr uint32_t SP_RGBA32_G_U(uint32_t v)
-{
+constexpr uint32_t SP_RGBA32_G_U(uint32_t v) {
     return (v >> 16) & 0xff;
 }
-constexpr uint32_t SP_RGBA32_B_U(uint32_t v)
-{
+constexpr uint32_t SP_RGBA32_B_U(uint32_t v) {
     return (v >> 8) & 0xff;
 }
-constexpr uint32_t SP_RGBA32_A_U(uint32_t v)
-{
+constexpr uint32_t SP_RGBA32_A_U(uint32_t v) {
     return v & 0xff;
 }
-constexpr double SP_RGBA32_R_F(uint32_t v)
-{
+constexpr double SP_RGBA32_R_F(uint32_t v) {
     return SP_COLOR_U_TO_F(SP_RGBA32_R_U(v));
 }
-constexpr double SP_RGBA32_G_F(uint32_t v)
-{
+constexpr double SP_RGBA32_G_F(uint32_t v) {
     return SP_COLOR_U_TO_F(SP_RGBA32_G_U(v));
 }
-constexpr double SP_RGBA32_B_F(uint32_t v)
-{
+constexpr double SP_RGBA32_B_F(uint32_t v) {
     return SP_COLOR_U_TO_F(SP_RGBA32_B_U(v));
 }
-constexpr double SP_RGBA32_A_F(uint32_t v)
-{
+constexpr double SP_RGBA32_A_F(uint32_t v) {
     return SP_COLOR_U_TO_F(SP_RGBA32_A_U(v));
 }
 
-constexpr uint32_t SP_RGBA32_U_COMPOSE(uint32_t r, uint32_t g, uint32_t b, uint32_t a)
-{
+constexpr uint32_t SP_RGBA32_U_COMPOSE(uint32_t r, uint32_t g, uint32_t b, uint32_t a) {
     return ((r & 0xff) << 24) | ((g & 0xff) << 16) | ((b & 0xff) << 8) | (a & 0xff);
 }
-constexpr uint32_t SP_RGBA32_F_COMPOSE(double r, double g, double b, double a)
-{
+constexpr uint32_t SP_RGBA32_F_COMPOSE(double r, double g, double b, double a) {
     return SP_RGBA32_U_COMPOSE(SP_COLOR_F_TO_U(r), SP_COLOR_F_TO_U(g), SP_COLOR_F_TO_U(b), SP_COLOR_F_TO_U(a));
 }
-constexpr uint32_t SP_RGBA32_C_COMPOSE(uint32_t c, double o)
-{
+constexpr uint32_t SP_RGBA32_C_COMPOSE(uint32_t c, double o) {
     return SP_RGBA32_U_COMPOSE(SP_RGBA32_R_U(c), SP_RGBA32_G_U(c), SP_RGBA32_B_U(c), SP_COLOR_F_TO_U(o));
 }
 
@@ -82,24 +69,24 @@ namespace Inkscape::Colors {
 
 class Color;
 
-uint32_t hex_to_rgba(std::string const &value);
+uint32_t hex_to_rgba(const std::string& value);
 std::vector<double> rgba_to_values(uint32_t rgba, bool opacity);
 std::string rgba_to_hex(uint32_t value, bool alpha = false);
-std::string color_to_id(std::optional<Color> const &color);
-std::string desc_to_id(std::string const &desc);
+std::string color_to_id(const std::optional<Color>& color);
+std::string desc_to_id(const std::string& desc);
 
-Color make_contrasted_color(Color const &orig, double amount);
-Color make_theme_color(Color const &orig, bool dark);
-Color make_disabled_color(Color const &orig, bool dark);
+Color make_contrasted_color(const Color& orig, double amount);
+Color make_theme_color(const Color& orig, bool dark);
+Color make_disabled_color(const Color& orig, bool dark);
 
 double lightness(Color color);
 double perceptual_lightness(double l);
-double get_perceptual_lightness(Color const &color);
+double get_perceptual_lightness(const Color& color);
 std::pair<double, double> get_contrasting_color(double l);
 
 /// Premultiply a vector of colour channels, assuming alpha is last.
 constexpr void premultiply(std::span<double> vec) {
-    auto const alpha = vec.back();
+    const auto alpha = vec.back();
     for (int i = 0; i < vec.size() - 1; i++) {
         vec[i] *= alpha;
     }
@@ -111,7 +98,7 @@ constexpr std::vector<double> premultiplied(std::vector<double> vec) {
 
 /// Unpremultiply a vector of colour channels, assuming alpha is last.
 constexpr void unpremultiply(std::span<double> vec) {
-    auto const alpha = vec.back();
+    const auto alpha = vec.back();
     if (alpha == 0) {
         return;
     }

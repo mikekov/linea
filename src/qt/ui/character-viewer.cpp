@@ -11,35 +11,30 @@
  */
 
 #include "character-viewer.h"
-#include "drawing-area.h"
-#include "ui_character-viewer.h"
-#include "icon-combobox.h"
-#include "popup-menu.h"
 
 #include <QColor>
-#include <QPainter>
-#include <QPaintEvent>
-#include <QSlider>
-#include <QLabel>
-#include <QHBoxLayout>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QLineEdit>
-#include <QSlider>
-#include <QLabel>
-#include <QPushButton>
-#include <QToolButton>
 #include <QEvent>
+#include <QHBoxLayout>
 #include <QHelpEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPaintEvent>
+#include <QPainter>
+#include <QPushButton>
+#include <QSlider>
+#include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
-
 #include <optional>
 
-#include "preferences.h"
+#include "drawing-area.h"
+#include "icon-combobox.h"
 #include "libnrtype/font-instance.h"
-#include "util/unicode.h"
+#include "popup-menu.h"
+#include "preferences.h"
 #include "qt/util/drawing-utils.h"
+#include "ui_character-viewer.h"
+#include "util/unicode.h"
 #include "widget-utils.h"
 
 using namespace Inkscape;
@@ -48,8 +43,7 @@ namespace Linea::UI {
 
 CharacterViewer::CharacterViewer(QWidget* parent)
     : QWidget(parent)
-    , ui(std::make_unique<Ui::CharacterViewer>())
-{
+    , ui(std::make_unique<Ui::CharacterViewer>()) {
     ui->setupUi(this);
     setupUi();
 }
@@ -58,15 +52,12 @@ CharacterViewer::~CharacterViewer() = default;
 
 void CharacterViewer::setupUi() {
     // Setup glyph preview drawing callback
-    ui->glyphPreview->setDrawCallback([this](QPainter* painter, const QRect& rect) {
-        drawGlyphPreview(painter, rect);
-    });
+    ui->glyphPreview->setDrawCallback(
+        [this](QPainter* painter, const QRect& rect) { drawGlyphPreview(painter, rect); });
 
     // Setup options button
     ui->optionsButton->setFixedSize(defaultButtonSize);
-    connect(ui->optionsButton, &QToolButton::clicked, this, [this]() {
-        showCharSizePopup();
-    });
+    connect(ui->optionsButton, &QToolButton::clicked, this, [this]() { showCharSizePopup(); });
 
     // Setup range selector as IconComboBox
     static_cast<IconComboBox*>(ui->rangeSelector)->setHeaderType(IconComboBox::LabelOnly);
@@ -74,16 +65,15 @@ void CharacterViewer::setupUi() {
 
     // Connect signals
     connect(ui->searchEntry, &QLineEdit::textChanged, this, &CharacterViewer::refresh);
-    connect(static_cast<IconComboBox*>(ui->rangeSelector), &IconComboBox::currentChanged, this, &CharacterViewer::refresh);
+    connect(static_cast<IconComboBox*>(ui->rangeSelector), &IconComboBox::currentChanged, this,
+            &CharacterViewer::refresh);
 
     // Setup SimpleGrid
     ui->charGrid->setCellSize(_cellSize, _cellSize);
     ui->charGrid->setGap(1, 1);
     ui->charGrid->setFocusPolicy(Qt::StrongFocus);
 
-    connect(ui->charGrid, &SimpleGrid::cellSelected, this, [this](int index) {
-        updateSelectedChar(index);
-    });
+    connect(ui->charGrid, &SimpleGrid::cellSelected, this, [this](int index) { updateSelectedChar(index); });
 
     connect(ui->charGrid, &SimpleGrid::cellOpened, this, [this](int index) {
         if (!_font || index < 0 || index >= _characters.size()) return;
@@ -91,7 +81,7 @@ void CharacterViewer::setupUi() {
         auto [unicode, glyph_index] = _characters.at(index);
         if (unicode) {
             char u[10];
-            auto const len = g_unichar_to_utf8(unicode, u);
+            const auto len = g_unichar_to_utf8(unicode, u);
             u[len] = '\0';
             Q_EMIT insertText(QString::fromUtf8(u));
         }
@@ -232,9 +222,9 @@ void CharacterViewer::updateSelectedChar(int index) {
     QColor dimmed = ui->charName->palette().color(QPalette::WindowText);
     dimmed.setAlphaF(dimmed.alphaF() * 0.5);
     QString result = QString("<br>U+%1<br><br><span style=\"color: %2\">%3</span>")
-        .arg(QString::number(unicode, 16).toUpper().rightJustified(4, '0'))
-        .arg(dimmed.name(QColor::HexArgb))
-        .arg(QString::fromStdString(Util::get_unicode_name(unicode)).toHtmlEscaped());
+                         .arg(QString::number(unicode, 16).toUpper().rightJustified(4, '0'))
+                         .arg(dimmed.name(QColor::HexArgb))
+                         .arg(QString::fromStdString(Util::get_unicode_name(unicode)).toHtmlEscaped());
     ui->charName->setText(result);
     ui->glyphPreview->update();
 }
@@ -259,10 +249,10 @@ void CharacterViewer::showCharacters(std::uint32_t from, std::uint32_t to, const
     if (!filter.isEmpty()) {
         QString filterUpper = filter.toUpper();
         std::copy_if(characters.begin(), characters.end(), std::back_inserter(_characters),
-            [&filterUpper](const FontInstance::CharInfo& info) {
-                QString name = QString::fromStdString(Util::get_unicode_name(info.unicode));
-                return name.contains(filterUpper, Qt::CaseInsensitive);
-            });
+                     [&filterUpper](const FontInstance::CharInfo& info) {
+                         QString name = QString::fromStdString(Util::get_unicode_name(info.unicode));
+                         return name.contains(filterUpper, Qt::CaseInsensitive);
+                     });
     } else {
         _characters = std::move(characters);
     }
@@ -270,8 +260,9 @@ void CharacterViewer::showCharacters(std::uint32_t from, std::uint32_t to, const
 
     // reselect the same unicode glyph if it is still present
     if (!selected_char) return;
-    auto it = std::find_if(_characters.begin(), _characters.end(),
-        [selected_char](const FontInstance::CharInfo& info) { return info.unicode == *selected_char; });
+    auto it = std::find_if(_characters.begin(), _characters.end(), [selected_char](const FontInstance::CharInfo& info) {
+        return info.unicode == *selected_char;
+    });
     if (it == _characters.end()) return;
     int index = static_cast<int>(std::distance(_characters.begin(), it));
     ui->charGrid->setSelectedCell(index);
@@ -287,18 +278,16 @@ void CharacterViewer::drawGlyphPreview(QPainter* painter, const QRect& rect) {
     QColor line = fg;
     line.setAlphaF(0.15);
 
-    Linea::UI::drawGlyph({
-        .font = _font,
-        .font_size = 0, // auto
-        .glyph_index = glyph_index,
-        .painter = painter,
-        .rect = Geom::IntRect::from_xywh(rect.x(), rect.y(), rect.width(), rect.height()),
-        .glyph_color = fg,
-        .line_color = line,
-        .background_color = QColor(),
-        .draw_metrics = true,
-        .draw_background = false
-    });
+    Linea::UI::drawGlyph({.font = _font,
+                          .font_size = 0, // auto
+                          .glyph_index = glyph_index,
+                          .painter = painter,
+                          .rect = Geom::IntRect::from_xywh(rect.x(), rect.y(), rect.width(), rect.height()),
+                          .glyph_color = fg,
+                          .line_color = line,
+                          .background_color = QColor(),
+                          .draw_metrics = true,
+                          .draw_background = false});
 }
 
 void CharacterViewer::drawGridCell(QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool selected) {
@@ -321,18 +310,16 @@ void CharacterViewer::drawGridCell(QPainter* painter, std::uint32_t index, const
     }
 
     // Use Qt glyph drawing
-    Linea::UI::drawGlyph({
-        .font = _font,
-        .font_size = 0, // auto
-        .glyph_index = glyph_index,
-        .painter = painter,
-        .rect = rect,
-        .glyph_color = fgColor,
-        .line_color = QColor(),
-        .background_color = selected ? bgColor : QColor(),
-        .draw_metrics = false,
-        .draw_background = selected
-    });
+    Linea::UI::drawGlyph({.font = _font,
+                          .font_size = 0, // auto
+                          .glyph_index = glyph_index,
+                          .painter = painter,
+                          .rect = rect,
+                          .glyph_color = fgColor,
+                          .line_color = QColor(),
+                          .background_color = selected ? bgColor : QColor(),
+                          .draw_metrics = false,
+                          .draw_background = selected});
 }
 
 } // namespace Linea::UI

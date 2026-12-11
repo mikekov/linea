@@ -7,36 +7,33 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "level.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "level.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Level::applyEffect(Magick::Image* image) {
-	Magick::Quantum black_point = Magick::Color::scaleDoubleToQuantum(_black_point / 100.0);
-	Magick::Quantum white_point = Magick::Color::scaleDoubleToQuantum(_white_point / 100.0);
-	image->level(black_point, white_point, _mid_point);
+
+void Level::applyEffect(Magick::Image* image) {
+    Magick::Quantum black_point = Magick::Color::scaleDoubleToQuantum(_black_point / 100.0);
+    Magick::Quantum white_point = Magick::Color::scaleDoubleToQuantum(_white_point / 100.0);
+    image->level(black_point, white_point, _mid_point);
 }
 
-void
-Level::refreshParameters(Inkscape::Extension::Effect* module) {
-	_black_point = module->get_param_float("blackPoint");
-	_white_point = module->get_param_float("whitePoint");
-	_mid_point = module->get_param_float("midPoint");
+void Level::refreshParameters(Inkscape::Extension::Effect* module) {
+    _black_point = module->get_param_float("blackPoint");
+    _white_point = module->get_param_float("whitePoint");
+    _mid_point = module->get_param_float("midPoint");
 }
 
 #include "../clear-n_.h"
 
-void
-Level::init()
-{
+void Level::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

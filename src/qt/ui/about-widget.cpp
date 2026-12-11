@@ -8,7 +8,6 @@
 
 #include <QAbstractButton>
 #include <QPainter>
-
 #include <glibmm/fileutils.h>
 
 #include "document.h" // IWYU pragma: keep
@@ -27,8 +26,8 @@ AboutWidget::AboutWidget(QWidget* parent)
     _ui->setupUi(this);
     connect(_ui->closeButton, &QAbstractButton::clicked, this, &QWidget::hide);
 
-    auto filename = Inkscape::IO::Resource::get_path_string(
-        Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "about.svg");
+    auto filename = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
+                                                            "about.svg");
     if (filename.empty()) {
         qWarning() << "About SVG not found";
         return;
@@ -36,15 +35,15 @@ AboutWidget::AboutWidget(QWidget* parent)
 
     try {
         auto svg = Glib::file_get_contents(filename);
-        Glib::ustring const version = Linea::linea_version();
-        Glib::ustring const placeholder = "{VERSION}";
+        const Glib::ustring version = Linea::linea_version();
+        const Glib::ustring placeholder = "{VERSION}";
         Glib::ustring::size_type position = 0;
         while ((position = svg.find(placeholder, position)) != Glib::ustring::npos) {
             svg.replace(position, placeholder.size(), version);
             position += version.size();
         }
 
-        auto document = ink_file_open(std::span<char const>(svg.data(), svg.size()));
+        auto document = ink_file_open(std::span<const char>(svg.data(), svg.size()));
         if (!document) {
             qWarning() << "Failed to parse About SVG";
             return;
@@ -61,7 +60,7 @@ AboutWidget::AboutWidget(QWidget* parent)
         image.setDevicePixelRatio(scale);
         _background = std::move(image);
         setFixedSize(_background.deviceIndependentSize().toSize());
-    } catch (std::exception const& e) {
+    } catch (const std::exception& e) {
         qWarning() << "Exception rendering About SVG:" << e.what();
         // Keep the standard widget background until the About SVG is available.
     }

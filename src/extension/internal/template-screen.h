@@ -17,8 +17,7 @@
 
 namespace Inkscape::Extension::Internal {
 
-class TemplateScreen : public TemplateBase
-{
+class TemplateScreen : public TemplateBase {
 public:
     static void init();
 };

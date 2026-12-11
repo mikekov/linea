@@ -8,10 +8,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <iostream>
-
 #include "base.h"
 
+#include <iostream>
 #include <sstream>
 #include <utility>
 
@@ -34,30 +33,28 @@ namespace Inkscape::Colors::Space {
  *
  * Further information about the components themselves are contained within components.cpp
  */
-AnySpace::AnySpace(Type type, int components, std::string name, std::string shortName, std::string icon, bool spaceIsUnbounded)
+AnySpace::AnySpace(Type type, int components, std::string name, std::string shortName, std::string icon,
+                   bool spaceIsUnbounded)
     : _type(type)
     , _components(components)
     , _name(std::move(name))
     , _shortName(std::move(shortName))
     , _icon(std::move(icon))
-    , _spaceIsUnbounded(spaceIsUnbounded)
-{}
+    , _spaceIsUnbounded(spaceIsUnbounded) {}
 
 /**
  * Return true if the given data would be valid for this color space.
  */
-bool AnySpace::isValidData(std::vector<double> const &values) const
-{
-    auto const n_values = values.size();
-    auto const n_space = getComponentCount();
+bool AnySpace::isValidData(const std::vector<double>& values) const {
+    const auto n_values = values.size();
+    const auto n_space = getComponentCount();
     return n_values == n_space || n_values == n_space + 1;
 }
 
 /**
  * Get the best rendering intent for this color space conversion.
  */
-RenderingIntent AnySpace::getBestIntent(std::shared_ptr<AnySpace> const &to_space) const
-{
+RenderingIntent AnySpace::getBestIntent(const std::shared_ptr<AnySpace>& to_space) const {
     // Choose best rendering intent based on the intent priority
     auto intent = RenderingIntent::UNKNOWN;
     if (_intent_priority <= to_space->_intent_priority || getIntent() == RenderingIntent::UNKNOWN) {
@@ -74,9 +71,8 @@ RenderingIntent AnySpace::getBestIntent(std::shared_ptr<AnySpace> const &to_spac
 /**
  * Convert the color into an RGBA32 for use within Gdk rendering.
  */
-uint32_t AnySpace::toRGBA(std::vector<double> const &values, double opacity) const
-{
-    auto to_int32 = [opacity](std::vector<double> const &values) {
+uint32_t AnySpace::toRGBA(const std::vector<double>& values, double opacity) const {
+    auto to_int32 = [opacity](const std::vector<double>& values) {
         switch (values.size()) {
             case 3:
                 return SP_RGBA32_F_COMPOSE(values[0], values[1], values[2], opacity);
@@ -99,8 +95,6 @@ uint32_t AnySpace::toRGBA(std::vector<double> const &values, double opacity) con
     return to_int32(values);
 }
 
-
-
 /**
  * Return true if the color would be out of gamut in the target color space.
  *
@@ -112,18 +106,15 @@ uint32_t AnySpace::toRGBA(std::vector<double> const &values, double opacity) con
  * @arg input - Channel values in this space.
  * @arg to_space - The target space to compare against.
  */
-bool AnySpace::outOfGamut(std::vector<double> const &input, std::shared_ptr<AnySpace> to_space) const
-{
+bool AnySpace::outOfGamut(const std::vector<double>& input, std::shared_ptr<AnySpace> to_space) const {
     auto from_profile = getProfile();
     auto to_profile = to_space->getProfile();
-    if (*to_profile == *from_profile)
-        return false;
+    if (*to_profile == *from_profile) return false;
     // 1. Look in the checker cache for the color profile
     auto to_profile_id = to_profile->getId();
     if (_gamut_checkers.find(to_profile_id) == _gamut_checkers.end()) {
         // 2. Create a new transform for this one way profile-pair
-        _gamut_checkers.emplace(to_profile_id,
-                                std::make_shared<Colors::CMS::GamutChecker>(from_profile, to_profile));
+        _gamut_checkers.emplace(to_profile_id, std::make_shared<Colors::CMS::GamutChecker>(from_profile, to_profile));
     }
 
     return _gamut_checkers[to_profile_id]->check_gamut(input);
@@ -145,8 +136,7 @@ Color AnySpace::toGamut(const Colors::Color& color) {
  *
  * @arg alpha - If true, returns the alpha component as well
  */
-Components const &AnySpace::getComponents(bool alpha) const
-{
+const Components& AnySpace::getComponents(bool alpha) const {
     return Space::Components::get(getComponentType(), alpha);
 }
 

@@ -5,12 +5,12 @@
 
 #include "color-preview.h"
 
-#include <algorithm>
-#include <cmath>
 #include <QIcon>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <algorithm>
+#include <cmath>
 
 #include "qt/util/drawing-utils.h"
 
@@ -20,38 +20,31 @@ namespace Linea::UI {
 // helpers
 // ---------------------------------------------------------------------------
 
-static void addRoundedRect(QPainterPath& path, const QRectF& r,
-                           double tl, double tr, double br, double bl) {
+static void addRoundedRect(QPainterPath& path, const QRectF& r, double tl, double tr, double br, double bl) {
     if (tl <= 0.0 && tr <= 0.0 && br <= 0.0 && bl <= 0.0) {
         path.addRect(r);
         return;
     }
     path.moveTo(r.left() + tl, r.top());
     path.lineTo(r.right() - tr, r.top());
-    if (tr > 0.0) path.arcTo(QRectF(r.right() - 2*tr, r.top(), 2*tr, 2*tr), 90, -90);
+    if (tr > 0.0) path.arcTo(QRectF(r.right() - 2 * tr, r.top(), 2 * tr, 2 * tr), 90, -90);
     path.lineTo(r.right(), r.bottom() - br);
-    if (br > 0.0) path.arcTo(QRectF(r.right() - 2*br, r.bottom() - 2*br, 2*br, 2*br), 0, -90);
+    if (br > 0.0) path.arcTo(QRectF(r.right() - 2 * br, r.bottom() - 2 * br, 2 * br, 2 * br), 0, -90);
     path.lineTo(r.left() + bl, r.bottom());
-    if (bl > 0.0) path.arcTo(QRectF(r.left(), r.bottom() - 2*bl, 2*bl, 2*bl), 270, -90);
+    if (bl > 0.0) path.arcTo(QRectF(r.left(), r.bottom() - 2 * bl, 2 * bl, 2 * bl), 270, -90);
     path.lineTo(r.left(), r.top() + tl);
-    if (tl > 0.0) path.arcTo(QRectF(r.left(), r.top(), 2*tl, 2*tl), 180, -90);
+    if (tl > 0.0) path.arcTo(QRectF(r.left(), r.top(), 2 * tl, 2 * tl), 180, -90);
     path.closeSubpath();
 }
 
 static QColor fromRgba32(std::uint32_t rgba) {
-    return QColor(
-        (rgba >> 24) & 0xff,
-        (rgba >> 16) & 0xff,
-        (rgba >>  8) & 0xff,
-        (rgba      ) & 0xff);
+    return QColor((rgba >> 24) & 0xff, (rgba >> 16) & 0xff, (rgba >> 8) & 0xff, (rgba) & 0xff);
 }
 
 // perceptual lightness of a color, 0..1 — WCAG relative luminance (linearized
 // sRGB, Rec.709 weights) passed through the CIE L* curve, so 0.5 ≈ mid-gray
 static double lightness(const QColor& c) {
-    auto lin = [](float v) {
-        return v <= 0.04045f ? v / 12.92f : std::pow((v + 0.055f) / 1.055f, 2.4f);
-    };
+    auto lin = [](float v) { return v <= 0.04045f ? v / 12.92f : std::pow((v + 0.055f) / 1.055f, 2.4f); };
     const double y = 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF());
     constexpr double e = 216.0 / 24389.0; // (6/29)^3
     return (y > e ? 116.0 * std::cbrt(y) - 16.0 : (24389.0 / 27.0) * y) / 100.0;
@@ -65,8 +58,7 @@ constexpr double LIGHT_INK_CUTOFF = 0.60;
 
 ColorPreview::ColorPreview(QWidget* parent, std::uint32_t rgba)
     : QWidget(parent)
-    , _rgba(rgba)
-{
+    , _rgba(rgba) {
     setObjectName("ColorPreview");
 }
 
@@ -215,8 +207,8 @@ void ColorPreview::drawSolidColor(QPainter& p, const QRectF& rect, double radius
         // left-rounded rectangle: manually build
         leftPath.moveTo(rect.left() + halfW, rect.top());
         leftPath.lineTo(rect.left() + halfW, rect.bottom());
-        leftPath.arcTo(QRectF(rect.left(), rect.bottom() - 2*radiusL, 2*radiusL, 2*radiusL), 270, -90);
-        leftPath.arcTo(QRectF(rect.left(), rect.top(), 2*radiusL, 2*radiusL), 180, -90);
+        leftPath.arcTo(QRectF(rect.left(), rect.bottom() - 2 * radiusL, 2 * radiusL, 2 * radiusL), 270, -90);
+        leftPath.arcTo(QRectF(rect.left(), rect.top(), 2 * radiusL, 2 * radiusL), 180, -90);
         leftPath.closeSubpath();
     } else {
         leftPath.addRect(QRectF(rect.left(), rect.top(), halfW, rect.height()));
@@ -227,8 +219,9 @@ void ColorPreview::drawSolidColor(QPainter& p, const QRectF& rect, double radius
     QPainterPath rightPath;
     if (radiusR > 0.0) {
         rightPath.moveTo(rect.left() + halfW, rect.top());
-        rightPath.arcTo(QRectF(rect.right() - 2*radiusR, rect.top(), 2*radiusR, 2*radiusR), 90, -90);
-        rightPath.arcTo(QRectF(rect.right() - 2*radiusR, rect.bottom() - 2*radiusR, 2*radiusR, 2*radiusR), 0, -90);
+        rightPath.arcTo(QRectF(rect.right() - 2 * radiusR, rect.top(), 2 * radiusR, 2 * radiusR), 90, -90);
+        rightPath.arcTo(QRectF(rect.right() - 2 * radiusR, rect.bottom() - 2 * radiusR, 2 * radiusR, 2 * radiusR), 0,
+                        -90);
         rightPath.lineTo(rect.left() + halfW, rect.bottom());
         rightPath.closeSubpath();
     } else {
@@ -253,7 +246,7 @@ void ColorPreview::drawIndicators(QPainter& p, const QRectF& rect) const {
 
         double minwh = std::min(rect.width(), rect.height());
         double cx = rect.left() + (rect.width() - minwh) / 2.0 + minwh / 2.0;
-        double cy = rect.top()  + (rect.height() - minwh) / 2.0 + minwh / 2.0;
+        double cy = rect.top() + (rect.height() - minwh) / 2.0 + minwh / 2.0;
         double scale = minwh / 2.0;
 
         p.save();
@@ -279,8 +272,8 @@ void ColorPreview::drawIndicators(QPainter& p, const QRectF& rect) const {
 
     constexpr double side = 6.5;
     constexpr double line = 1.5;
-    double left   = rect.left();
-    double top    = rect.top();
+    double left = rect.left();
+    double top = rect.top();
 
     p.save();
     p.setPen(Qt::NoPen);
@@ -288,10 +281,9 @@ void ColorPreview::drawIndicators(QPainter& p, const QRectF& rect) const {
     if (_indicator & Swatch) {
         // black corner triangle with white separator line
         QPolygonF white, black;
-        white << QPointF(left, top + side) << QPointF(left, top + side - line)
-              << QPointF(left + side - line, top) << QPointF(left + side, top);
-        black << QPointF(left, top + side - line) << QPointF(left, top)
-              << QPointF(left + side - line, top);
+        white << QPointF(left, top + side) << QPointF(left, top + side - line) << QPointF(left + side - line, top)
+              << QPointF(left + side, top);
+        black << QPointF(left, top + side - line) << QPointF(left, top) << QPointF(left + side - line, top);
         p.setBrush(Qt::white);
         p.drawPolygon(white);
         p.setBrush(Qt::black);
@@ -309,27 +301,33 @@ void ColorPreview::drawIndicators(QPainter& p, const QRectF& rect) const {
     if (_indicator & (LinearGradient | RadialGradient)) {
         double s = 3.0, h = s / 2.0;
         double minwh = std::min(rect.width(), rect.height());
-        double w = minwh - 2*s - 2;
+        double w = minwh - 2 * s - 2;
         double cx = std::round(rect.left() + rect.width() / 2.0);
-        double cy = std::round(rect.top()  + rect.height() / 2.0);
+        double cy = std::round(rect.top() + rect.height() / 2.0);
 
         QPainterPath arrow;
         if (_indicator & LinearGradient) {
             QPointF p0(rect.left() + 1 + s + (rect.width() - minwh) / 2.0, cy);
             // arrow right → traverse → arrow left
-            const double dx[] = {0,  -s,  s,  0,  w,  0,  s, -s,  0};
-            const double dy[] = {h,  -h, -h,  h,  0,  h, -h, -h,  h};
+            const double dx[] = {0, -s, s, 0, w, 0, s, -s, 0};
+            const double dy[] = {h, -h, -h, h, 0, h, -h, -h, h};
             arrow.moveTo(p0);
             QPointF cur = p0;
-            for (int i = 0; i < 9; ++i) { cur += QPointF(dx[i], dy[i]); arrow.lineTo(cur); }
+            for (int i = 0; i < 9; ++i) {
+                cur += QPointF(dx[i], dy[i]);
+                arrow.lineTo(cur);
+            }
         } else {
             QPointF p0(cx, rect.top() + 1 + s);
             double rcx = std::min(cx, cy);
-            const double dx[] = {h,  -h, -h,  h,  0,  rcx-s-1,  0,  s, -s,  0,  -(rcx-s-1)};
-            const double dy[] = {0,  -s,  s,  0,  cy-s-1,  0,  h, -h, -h,  h,  0};
+            const double dx[] = {h, -h, -h, h, 0, rcx - s - 1, 0, s, -s, 0, -(rcx - s - 1)};
+            const double dy[] = {0, -s, s, 0, cy - s - 1, 0, h, -h, -h, h, 0};
             arrow.moveTo(p0);
             QPointF cur = p0;
-            for (int i = 0; i < 11; ++i) { cur += QPointF(dx[i], dy[i]); arrow.lineTo(cur); }
+            for (int i = 0; i < 11; ++i) {
+                cur += QPointF(dx[i], dy[i]);
+                arrow.lineTo(cur);
+            }
         }
         arrow.closeSubpath();
 
@@ -365,9 +363,8 @@ void ColorPreview::drawOutline(QPainter& p, const QRectF& rect, double radiusL, 
     QColor borderColor = !dark ? QColor(0, 0, 0, 25) : QColor(0xff, 0xff, 0xff, 25);
 
     QPainterPath border;
-    addRoundedRect(border, rect.adjusted(0.5, 0.5, -0.5, -0.5),
-                   std::max(0.0, radiusL - 0.5), std::max(0.0, radiusR - 0.5),
-                   std::max(0.0, radiusR - 0.5), std::max(0.0, radiusL - 0.5));
+    addRoundedRect(border, rect.adjusted(0.5, 0.5, -0.5, -0.5), std::max(0.0, radiusL - 0.5),
+                   std::max(0.0, radiusR - 0.5), std::max(0.0, radiusR - 0.5), std::max(0.0, radiusL - 0.5));
 
     p.save();
     p.setPen(QPen(borderColor, 1.0));
@@ -415,7 +412,7 @@ void ColorPreview::paintEvent(QPaintEvent*) {
     }
 
     // flat edges drop both corners on that side (butt-joined neighbor)
-    const double radiusL = (_flat_edges & Qt::LeftEdge)  ? 0.0 : contentRadius;
+    const double radiusL = (_flat_edges & Qt::LeftEdge) ? 0.0 : contentRadius;
     const double radiusR = (_flat_edges & Qt::RightEdge) ? 0.0 : contentRadius;
 
     // clip to final rect
@@ -429,8 +426,7 @@ void ColorPreview::paintEvent(QPaintEvent*) {
         p.drawText(content, Qt::AlignCenter, tr("Mixed"));
     } else if (!_image.isNull()) {
         double ratio = _image.devicePixelRatio();
-        QRectF src(0, 0,
-                   std::min((double)_image.width(),  content.width()  * ratio),
+        QRectF src(0, 0, std::min((double)_image.width(), content.width() * ratio),
                    std::min((double)_image.height(), content.height() * ratio));
         QRectF dst(content.left(), content.top(), src.width() / ratio, src.height() / ratio);
         p.drawImage(dst, _image, src);

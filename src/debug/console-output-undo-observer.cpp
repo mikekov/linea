@@ -20,57 +20,43 @@
 
 namespace Inkscape {
 
-class ConsoleOutputUndoObserver : public UndoStackObserver
-{
+class ConsoleOutputUndoObserver : public UndoStackObserver {
 public:
     ~ConsoleOutputUndoObserver() override = default;
 
-    void notifyUndoEvent(Event *log) override;
-    void notifyRedoEvent(Event *log) override;
-    void notifyUndoCommitEvent(Event *log) override;
-    void notifyUndoExpired(Event *log) override;
+    void notifyUndoEvent(Event* log) override;
+    void notifyRedoEvent(Event* log) override;
+    void notifyUndoCommitEvent(Event* log) override;
+    void notifyUndoExpired(Event* log) override;
     void notifyClearUndoEvent() override;
     void notifyClearRedoEvent() override;
 };
 
-void
-ConsoleOutputUndoObserver::notifyUndoEvent(Event * /*log*/)
-{
+void ConsoleOutputUndoObserver::notifyUndoEvent(Event* /*log*/) {
     // g_message("notifyUndoEvent(SPDocumentUndo::undo) called; log=%p\n", log->event);
 }
 
-void
-ConsoleOutputUndoObserver::notifyRedoEvent(Event * /*log*/)
-{
+void ConsoleOutputUndoObserver::notifyRedoEvent(Event* /*log*/) {
     // g_message("notifyRedoEvent(SPDocumentUndo::redo) called; log=%p\n", log->event);
 }
 
-void
-ConsoleOutputUndoObserver::notifyUndoCommitEvent(Event * /*log*/)
-{
+void ConsoleOutputUndoObserver::notifyUndoCommitEvent(Event* /*log*/) {
     // g_message("notifyUndoCommitEvent(SPDocumentUndo::maybe_done) called; log=%p\n", log->event);
 }
 
-void
-ConsoleOutputUndoObserver::notifyUndoExpired(Event * /*log*/)
-{
+void ConsoleOutputUndoObserver::notifyUndoExpired(Event* /*log*/) {
     // g_message("notifyUndoCommitEvent(SPDocumentUndo::maybe_done) called; log=%p\n", log->event);
 }
 
-void
-ConsoleOutputUndoObserver::notifyClearUndoEvent()
-{
+void ConsoleOutputUndoObserver::notifyClearUndoEvent() {
     // g_message("notifyClearUndoEvent(sp_document_clear_undo) called);
 }
 
-void
-ConsoleOutputUndoObserver::notifyClearRedoEvent()
-{
+void ConsoleOutputUndoObserver::notifyClearRedoEvent() {
     // g_message("notifyClearRedoEvent(sp_document_clear_redo) called);
 }
 
-std::unique_ptr<UndoStackObserver> create_console_output_observer()
-{
+std::unique_ptr<UndoStackObserver> create_console_output_observer() {
     return std::make_unique<ConsoleOutputUndoObserver>();
 }
 } // namespace Inkscape

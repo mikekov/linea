@@ -16,19 +16,19 @@ namespace LivePathEffect {
 
 class LPEPowerClip : public Effect {
 public:
-    LPEPowerClip(LivePathEffectObject *lpeobject);
+    LPEPowerClip(LivePathEffectObject* lpeobject);
     ~LPEPowerClip() override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) override;
-    void doOnVisibilityToggled(SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    void doOnVisibilityToggled(const SPLPEItem* lpeitem) override;
     Glib::ustring getId();
     void add();
     void upd();
     void del();
     Geom::PathVector getClipPathvector();
 
-  private:
+private:
     BoolParam inverse;
     BoolParam flatten;
     BoolParam hide_clip;
@@ -37,9 +37,9 @@ public:
     bool _legacy;
 };
 
-void sp_remove_powerclip(Inkscape::Selection *sel);
-void sp_inverse_powerclip(Inkscape::Selection *sel);
+void sp_remove_powerclip(Inkscape::Selection* sel);
+void sp_inverse_powerclip(Inkscape::Selection* sel);
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 #endif

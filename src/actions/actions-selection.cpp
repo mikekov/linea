@@ -12,22 +12,20 @@
 
 #include <array>
 #include <iostream>
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
-#include "i18n/action-strings.h"
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 
-#include "actions-helper.h"
 #include "action-registry.h"
+#include "actions-helper.h"
 #include "document.h"
+#include "i18n/action-strings.h"
 #include "linea-application.h"
-#include "selection.h"            // Selection
-
-#include "object/sp-root.h"       // select_all: document->getRoot();
 #include "object/sp-item-group.h" // select_all
+#include "object/sp-root.h"       // select_all: document->getRoot();
+#include "selection.h"            // Selection
 
 namespace {
 
-void select_clear(Glib::ustring /*param*/, LineaApplication* app)
-{
+void select_clear(Glib::ustring /*param*/, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -36,8 +34,7 @@ void select_clear(Glib::ustring /*param*/, LineaApplication* app)
     selection->clear();
 }
 
-void select_by_id(Glib::ustring ids, LineaApplication* app)
-{
+void select_by_id(Glib::ustring ids, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -55,8 +52,7 @@ void select_by_id(Glib::ustring ids, LineaApplication* app)
     }
 }
 
-void unselect_by_id(Glib::ustring ids, LineaApplication* app)
-{
+void unselect_by_id(Glib::ustring ids, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -74,8 +70,7 @@ void unselect_by_id(Glib::ustring ids, LineaApplication* app)
     }
 }
 
-void select_by_class(Glib::ustring klass, LineaApplication* app)
-{
+void select_by_class(Glib::ustring klass, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -86,8 +81,7 @@ void select_by_class(Glib::ustring klass, LineaApplication* app)
     selection->add(objects.begin(), objects.end());
 }
 
-void select_by_element(Glib::ustring element, LineaApplication* app)
-{
+void select_by_element(Glib::ustring element, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -97,8 +91,7 @@ void select_by_element(Glib::ustring element, LineaApplication* app)
     selection->add(objects.begin(), objects.end());
 }
 
-void select_by_selector(Glib::ustring selector, LineaApplication* app)
-{
+void select_by_selector(Glib::ustring selector, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -109,12 +102,9 @@ void select_by_selector(Glib::ustring selector, LineaApplication* app)
     selection->add(objects.begin(), objects.end());
 }
 
-
 // Helper
-void
-get_all_items_recursive(std::vector<SPObject *> &objects, SPObject *object, Glib::ustring &condition)
-{
-    for (auto &o : object->childList(false)) {
+void get_all_items_recursive(std::vector<SPObject*>& objects, SPObject* object, Glib::ustring& condition) {
+    for (auto& o : object->childList(false)) {
         if (is<SPItem>(o)) {
             auto group = cast<SPGroup>(o);
             if (condition == "layers") {
@@ -147,7 +137,6 @@ get_all_items_recursive(std::vector<SPObject *> &objects, SPObject *object, Glib
     }
 }
 
-
 /*
  * 'layers':            All layers.
  * 'groups':            All groups (including layers).
@@ -157,11 +146,10 @@ get_all_items_recursive(std::vector<SPObject *> &objects, SPObject *object, Glib
  *
  * Note: GUI "Select All" requires knowledge of selected layer, which is a desktop property.
  */
-void select_all(Glib::ustring condition, LineaApplication* app)
-{
-    if (condition != "" && condition != "layers" && condition != "no-layers" &&
-        condition != "groups" && condition != "no-groups" && condition != "all") {
-        show_output( "select_all: allowed options are '', 'all', 'layers', 'no-layers', 'groups', and 'no-groups'" );
+void select_all(Glib::ustring condition, LineaApplication* app) {
+    if (condition != "" && condition != "layers" && condition != "no-layers" && condition != "groups" &&
+        condition != "no-groups" && condition != "all") {
+        show_output("select_all: allowed options are '', 'all', 'layers', 'no-layers', 'groups', and 'no-groups'");
         return;
     }
 
@@ -171,17 +159,16 @@ void select_all(Glib::ustring condition, LineaApplication* app)
         return;
     }
 
-    std::vector<SPObject *> objects;
+    std::vector<SPObject*> objects;
     get_all_items_recursive(objects, document->getRoot(), condition);
 
     selection->setList(objects);
 }
 
-void select_invert(Glib::ustring condition, LineaApplication* app)
-{
-    if (condition != "" && condition != "layers" && condition != "no-layers" &&
-        condition != "groups" && condition != "no-groups" && condition != "all") {
-        show_output( "select_all: allowed options are '', 'all', 'layers', 'no-layers', 'groups', and 'no-groups'" );
+void select_invert(Glib::ustring condition, LineaApplication* app) {
+    if (condition != "" && condition != "layers" && condition != "no-layers" && condition != "groups" &&
+        condition != "no-groups" && condition != "all") {
+        show_output("select_all: allowed options are '', 'all', 'layers', 'no-layers', 'groups', and 'no-groups'");
         return;
     }
 
@@ -192,14 +179,14 @@ void select_invert(Glib::ustring condition, LineaApplication* app)
     }
 
     // Find all objects that match condition.
-    std::vector<SPObject *> objects;
+    std::vector<SPObject*> objects;
     get_all_items_recursive(objects, document->getRoot(), condition);
 
     // Get current selection.
     auto current = selection->items_vector();
 
     // Remove current selection from object vector.
-    std::erase_if(objects, [&current] (SPObject const *x) {
+    std::erase_if(objects, [&current](const SPObject* x) {
         return std::find(current.begin(), current.end(), x) != current.end();
     });
 
@@ -208,8 +195,7 @@ void select_invert(Glib::ustring condition, LineaApplication* app)
 }
 
 // Debug... print selected items
-void select_list(Glib::ustring /*param*/, LineaApplication* app)
-{
+void select_list(Glib::ustring /*param*/, LineaApplication* app) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {

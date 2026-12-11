@@ -31,47 +31,46 @@ struct Event;
  */
 class UndoStackObserver {
 public:
-	UndoStackObserver() = default;
-	virtual ~UndoStackObserver() = default;
+    UndoStackObserver() = default;
+    virtual ~UndoStackObserver() = default;
 
-	/**
-	 * Triggered when the user issues an undo command.
-	 *
-	 * \param log Pointer to an Event describing the undone event.
-	 */
-	virtual void notifyUndoEvent(Event* log) = 0;
+    /**
+     * Triggered when the user issues an undo command.
+     *
+     * \param log Pointer to an Event describing the undone event.
+     */
+    virtual void notifyUndoEvent(Event* log) = 0;
 
-	/**
-	 * Triggered when the user issues a redo command.
-	 *
-	 * \param log Pointer to an Event describing the redone event.
-	 */
-	virtual void notifyRedoEvent(Event* log) = 0;
+    /**
+     * Triggered when the user issues a redo command.
+     *
+     * \param log Pointer to an Event describing the redone event.
+     */
+    virtual void notifyRedoEvent(Event* log) = 0;
 
-	/**
-	 * Triggered when a set of transactions is committed to the undo log.
-	 *
-	 * \param log Pointer to an Event describing the committed events.
-	 */
-	virtual void notifyUndoCommitEvent(Event* log) = 0;
+    /**
+     * Triggered when a set of transactions is committed to the undo log.
+     *
+     * \param log Pointer to an Event describing the committed events.
+     */
+    virtual void notifyUndoCommitEvent(Event* log) = 0;
 
-        /**
-         * Triggered when undo items are removed from the back of the log (expired)
-         */
-        virtual void notifyUndoExpired(Event *log) = 0;
+    /**
+     * Triggered when undo items are removed from the back of the log (expired)
+     */
+    virtual void notifyUndoExpired(Event* log) = 0;
 
-	/**
-	 * Triggered when the undo log is cleared.
-	 */
-	virtual void notifyClearUndoEvent() = 0;
+    /**
+     * Triggered when the undo log is cleared.
+     */
+    virtual void notifyClearUndoEvent() = 0;
 
-	/**
-	 * Triggered when the redo log is cleared.
-	 */
-	virtual void notifyClearRedoEvent() = 0;
-
+    /**
+     * Triggered when the redo log is cleared.
+     */
+    virtual void notifyClearRedoEvent() = 0;
 };
 
-}
+} // namespace Inkscape
 
 #endif // SEEN_UNDO_COMMIT_OBSERVER_H

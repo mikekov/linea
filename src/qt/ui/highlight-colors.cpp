@@ -5,7 +5,6 @@
 
 #include "highlight-colors.h"
 
-#include <glibmm/i18n.h>
 #include <QHBoxLayout>
 #include <QMenu>
 #include <QPainter>
@@ -13,6 +12,7 @@
 #include <QPixmap>
 #include <QToolButton>
 #include <QWidgetAction>
+#include <glibmm/i18n.h>
 
 #include "document-undo.h"
 #include "theme.h"
@@ -47,7 +47,7 @@ Color highlightColor(ItemHighlight tag, bool dark) {
     return Color::rgba(0);
 }
 
-Color effectiveHighlightColor(SPItem const* item, const Color& fallback) {
+Color effectiveHighlightColor(const SPItem* item, const Color& fallback) {
     if (auto tag = item ? item->highlightColor() : std::nullopt) {
         return highlightColor(*tag, isDarkTheme());
     }

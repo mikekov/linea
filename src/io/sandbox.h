@@ -28,10 +28,10 @@
 #ifndef SEEN_INKSCAPE_IO_SANDBOX_H
 #define SEEN_INKSCAPE_IO_SANDBOX_H
 
+#include <optional>
 #include <giomm/file.h>
 #include <glibmm/refptr.h>
 #include <glibmm/ustring.h>
-#include <optional>
 
 namespace Inkscape::IO::Sandbox {
 
@@ -64,7 +64,7 @@ bool filesystem_is_sandboxed();
  * This new path should not be used programmatically and should not be edited by the user.
  * Value is in UTF8 encoding.
  */
-Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<Gio::File const>> path,
+Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<const Gio::File>> path,
                                           Glib::ustring placeholder_if_empty = "");
 
 } // namespace Inkscape::IO::Sandbox

@@ -10,62 +10,63 @@
 #ifndef SEEN_SP_DOCUMENT_UNDO_H
 #define SEEN_SP_DOCUMENT_UNDO_H
 
+#include <glib.h> // gboolean, gchar
+
 #include "util-string/context-string.h" // ContextString
-#include <glib.h>   // gboolean, gchar
 
 namespace Glib {
-    class ustring;
+class ustring;
 }
 
 class SPDocument;
 
 namespace Inkscape {
 
-class DocumentUndo
-{
+class DocumentUndo {
 public:
-
     /**
      * Set undo sensitivity.
      *
      * Don't use this to temporarily turn sensitivity off, use ScopedInsensitive instead.
-    */
-    static void setUndoSensitive(SPDocument *doc, bool sensitive);
+     */
+    static void setUndoSensitive(SPDocument* doc, bool sensitive);
 
-    static bool getUndoSensitive(SPDocument const *document);
+    static bool getUndoSensitive(const SPDocument* document);
 
-    static void clearUndo(SPDocument *document);
+    static void clearUndo(SPDocument* document);
 
-    static void clearRedo(SPDocument *document);
+    static void clearRedo(SPDocument* document);
 
     /* undo_icon is only used in History dialog. */
-    static void done(SPDocument *document, Util::Internal::ContextString event_description, Glib::ustring const &undo_icon, unsigned int object_modified_tag = 0);
+    static void done(SPDocument* document, Util::Internal::ContextString event_description,
+                     const Glib::ustring& undo_icon, unsigned int object_modified_tag = 0);
 
-    static void maybeDone(SPDocument *document, const gchar *keyconst, Util::Internal::ContextString event_description, Glib::ustring const &undo_icon, unsigned int object_modified_tag = 0);
+    static void maybeDone(SPDocument* document, const gchar* keyconst, Util::Internal::ContextString event_description,
+                          const Glib::ustring& undo_icon, unsigned int object_modified_tag = 0);
 
 private:
-    static void finish_incomplete_transaction(SPDocument &document);
+    static void finish_incomplete_transaction(SPDocument& document);
 
-    static void perform_document_update(SPDocument &document);
+    static void perform_document_update(SPDocument& document);
 
-    static void maybeDoneInternal(SPDocument *document, gchar const *keyconst,
-                                  Util::Internal::ContextString event_description, Glib::ustring const &undo_icon,
+    static void maybeDoneInternal(SPDocument* document, const gchar* keyconst,
+                                  Util::Internal::ContextString event_description, const Glib::ustring& undo_icon,
                                   unsigned int object_modified_tag = 0, bool temporary = false);
-    static gboolean undoInternal(SPDocument *document, bool temporary = false);
+    static gboolean undoInternal(SPDocument* document, bool temporary = false);
 
 public:
-    static void resetKey(SPDocument *document);
+    static void resetKey(SPDocument* document);
 
     /**
      * Set the timeout for the last maybeDone call.
      */
-    static void setKeyExpires(SPDocument *document, double timeout);
+    static void setKeyExpires(SPDocument* document, double timeout);
 
-    static void cancel(SPDocument *document);
+    static void cancel(SPDocument* document);
 
-    static gboolean undo(SPDocument *document);
+    static gboolean undo(SPDocument* document);
 
-    static gboolean redo(SPDocument *document);
+    static gboolean redo(SPDocument* document);
 
     /**
      * RAII-style mechanism for creating a temporary undo-insensitive context.
@@ -78,13 +79,12 @@ public:
         } \endverbatim
      */
     class ScopedInsensitive {
-        SPDocument * m_doc;
+        SPDocument* m_doc;
         bool m_saved;
 
-      public:
-        ScopedInsensitive(SPDocument *doc)
-            : m_doc(doc)
-        {
+    public:
+        ScopedInsensitive(SPDocument* doc)
+            : m_doc(doc) {
             m_saved = getUndoSensitive(doc);
             setUndoSensitive(doc, false);
         }

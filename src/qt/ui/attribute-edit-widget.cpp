@@ -10,17 +10,17 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QShowEvent>
 #include <QStackedWidget>
 #include <QVBoxLayout>
-#include <QLabel>
 #include <cstring>
 #include <glib.h>
 
-#include "xml/node.h"
 #include "widget-utils.h"
+#include "xml/node.h"
 
 namespace Linea::UI {
 
@@ -72,8 +72,7 @@ void replaceLayoutWidget(QVBoxLayout& layout, QWidget& widget) {
 // Structured or multiline values need the popup editor; everything else is
 // edited in place, like upstream's AttrDialog.
 bool needsPopupEditor(const QString& attrName, const QString& value) {
-    return modeForAttribute(attrName) != Linea::UI::Syntax::SyntaxMode::PlainText ||
-           value.contains(QLatin1Char('\n'));
+    return modeForAttribute(attrName) != Linea::UI::Syntax::SyntaxMode::PlainText || value.contains(QLatin1Char('\n'));
 }
 
 } // namespace

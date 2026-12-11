@@ -35,8 +35,8 @@ struct PlateMarker {
 // Gamut inputs for plates drawn in unbounded spaces (OkLch rect plate)
 struct PlateGamut {
     Inkscape::Colors::Gamut gamut = Inkscape::Colors::Gamut::sRGB; // colors shown only within this gamut
-    bool srgb_line = false; // outline sRGB when a wider gamut is drawn
-    bool p3_line = false;   // outline Display P3 when Rec2020 is drawn
+    bool srgb_line = false;                                        // outline sRGB when a wider gamut is drawn
+    bool p3_line = false;                                          // outline Display P3 when Rec2020 is drawn
     // space of the window surface the plate's pixels are read in:
     // DisplayP3 when the surface is tagged Display P3
     Inkscape::Colors::Gamut surface = Inkscape::Colors::Gamut::sRGB;
@@ -52,8 +52,8 @@ public:
     ~ColorPlate() override;
 
     // null if 'source' has no plate or shape is None
-    static ColorPlate* create(Inkscape::Colors::Space::Type source, ColorPlateType shape,
-                              const PlateGamut& gamut, QWidget* parent = nullptr);
+    static ColorPlate* create(Inkscape::Colors::Space::Type source, ColorPlateType shape, const PlateGamut& gamut,
+                              QWidget* parent = nullptr);
     // true if 'source' has a plate space
     static bool supports(Inkscape::Colors::Space::Type source);
     // the single plate shape configured for 'source' (None if it has none)
@@ -76,15 +76,16 @@ public:
     QSize sizeHint() const override { return {215, 215}; }
 
 protected:
-    ColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space,
-               int fixed_channel, Inkscape::Colors::Gamut surface, QWidget* parent);
+    ColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, int fixed_channel,
+               Inkscape::Colors::Gamut surface, QWidget* parent);
 
     // subclass hooks, all in plate-space colors
-    virtual void colorChanged() = 0;                         // _color changed: invalidate images, recompute cached local marker positions
-    virtual void paintPlate(QPainter& p) = 0;              // images, clip, borders
-    virtual std::vector<PlateMarker> markers() const = 0;  // marker positions + fills, from cached local positions
-    virtual void beginPick(const QPointF& pos) {}          // drag start (ring: band vs triangle)
-    virtual Inkscape::Colors::Color colorAt(const QPointF& pos) const = 0; // plate color at a widget position, clamped onto the pickable area
+    virtual void colorChanged() = 0; // _color changed: invalidate images, recompute cached local marker positions
+    virtual void paintPlate(QPainter& p) = 0;             // images, clip, borders
+    virtual std::vector<PlateMarker> markers() const = 0; // marker positions + fills, from cached local positions
+    virtual void beginPick(const QPointF& pos) {}         // drag start (ring: band vs triangle)
+    virtual Inkscape::Colors::Color colorAt(const QPointF& pos) const = 0; // plate color at a widget position, clamped
+                                                                           // onto the pickable area
 
     const Inkscape::Colors::Color& color() const { return _color; }
     Inkscape::Colors::Gamut surface() const { return _surface; }

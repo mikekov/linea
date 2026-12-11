@@ -14,7 +14,7 @@
 #define N_(x) x
 #endif
 
-SPSelTransHandle const hands[] = {
+const SPSelTransHandle hands[] = {
     // clang-format off
     //center handle will be 0 so we can reference it quickly.
     { HANDLE_CENTER,        SP_ANCHOR_CENTER,  12,    0.5,  0.5 },

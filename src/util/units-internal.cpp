@@ -7,13 +7,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "util/units.h"
 #include "io/resource.h"
+#include "util/units.h"
 
 namespace Inkscape::Util {
 
-std::string UnitTable::getUnitsFilename()
-{
+std::string UnitTable::getUnitsFilename() {
     using namespace Inkscape::IO::Resource;
     return get_filename(UIS, "units.xml", false, true);
 }

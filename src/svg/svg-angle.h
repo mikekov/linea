@@ -18,19 +18,11 @@
 
 #include <glib.h>
 
-class SVGAngle
-{
+class SVGAngle {
 public:
     SVGAngle();
 
-    enum class Unit {
-        NONE,
-        DEG,
-        GRAD,
-        RAD,
-        TURN,
-        LAST_UNIT = TURN
-    };
+    enum class Unit { NONE, DEG, GRAD, RAD, TURN, LAST_UNIT = TURN };
 
     // The object's value is valid / exists in SVG.
     bool _set;
@@ -44,16 +36,16 @@ public:
     // The value in degrees.
     double computed;
 
-    double operator=(double v) {
+    double operator = (double v) {
         _set = true;
         unit = Unit::NONE;
         value = computed = v;
         return v;
     }
 
-    bool read(gchar const *str);
+    bool read(const gchar* str);
     void unset(Unit u = Unit::NONE, double v = 0, double c = 0);
-    void readOrUnset(gchar const *str, Unit u = Unit::NONE, double v = 0, double c = 0);
+    void readOrUnset(const gchar* str, Unit u = Unit::NONE, double v = 0, double c = 0);
 };
 
 #endif // SEEN_SP_SVG_ANGLE_H

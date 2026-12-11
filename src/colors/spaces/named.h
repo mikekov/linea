@@ -19,10 +19,10 @@ namespace Inkscape::Colors::Space {
  * A named color is still a purely RGB color, it's just formatted so it
  * can be written back out as a named color faithfully.
  */
-class NamedColor : public RGB
-{
+class NamedColor : public RGB {
 public:
-    NamedColor(): RGB(Type::CSSNAME, "CSSNAME", "CSS", "color-selector-named") {}
+    NamedColor()
+        : RGB(Type::CSSNAME, "CSSNAME", "CSS", "color-selector-named") {}
     ~NamedColor() override = default;
 
     Type getComponentType() const override { return Type::RGB; }
@@ -32,18 +32,16 @@ public:
 protected:
     friend class Inkscape::Colors::Color;
 
-    std::string toString(std::vector<double> const &values, bool opacity = true) const override;
+    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
 
 public:
-    class NameParser : public Colors::Parser
-    {
+    class NameParser : public Colors::Parser {
     public:
         NameParser()
-            : Colors::Parser("", Type::CSSNAME)
-        {}
+            : Colors::Parser("", Type::CSSNAME) {}
         // Named colors are bare names, not a function syntax.
         std::string getCssFunctionName() const override { return ""; }
-        bool parse(std::istringstream &input, std::vector<double> &output) const override;
+        bool parse(std::istringstream& input, std::vector<double>& output) const override;
     };
 };
 

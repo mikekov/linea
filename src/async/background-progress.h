@@ -6,6 +6,7 @@
 #define INKSCAPE_ASYNC_BACKGROUND_PROGRESS_H
 
 #include <functional>
+
 #include "channel.h"
 #include "progress.h"
 
@@ -13,9 +14,7 @@ namespace Inkscape {
 namespace Async {
 
 template <typename... T>
-class BackgroundProgress final
-    : public Progress<T...>
-{
+class BackgroundProgress final : public Progress<T...> {
 public:
     /**
      * Construct a Progress object which becomes cancelled as soon as \a channel is closed,
@@ -23,16 +22,16 @@ public:
      *
      * The result can only be used within the lifetime of \a channel.
      */
-    BackgroundProgress(Channel::Source &channel, std::function<void(T...)> &onprogress)
+    BackgroundProgress(Channel::Source& channel, std::function<void(T...)>& onprogress)
         : channel(&channel)
         , onprogress(std::move(onprogress)) {}
 
 private:
-    Channel::Source *channel;
+    Channel::Source* channel;
     std::function<void(T...)> onprogress;
 
     bool _keepgoing() const override { return channel->operator bool(); }
-    bool _report(T const &... progress) override { return channel->run(std::bind(onprogress, progress...)); }
+    bool _report(const T&... progress) override { return channel->run(std::bind(onprogress, progress...)); }
 };
 
 } // namespace Async

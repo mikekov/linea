@@ -15,26 +15,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "svg.h"
+
 #include <giomm/file.h>
 
-#include "document.h"
-#include "inkscape.h"
-#include "preferences.h"
-#include "extension/output.h"
-#include "extension/input.h"
-#include "extension/system.h"
-#include "svg.h"
 #include "display/cairo-utils.h"
-#include "extension/system.h"
+#include "document.h"
+#include "extension/input.h"
 #include "extension/output.h"
-
+#include "extension/system.h"
+#include "inkscape.h"
 #include "object/sp-image.h"
 #include "object/sp-root.h"
-
-#include "util/units.h"
-#include "util-string/ustring-format.h"
-
+#include "preferences.h"
 #include "selection-chemistry.h"
+#include "util-string/ustring-format.h"
+#include "util/units.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
@@ -55,9 +51,7 @@ namespace Inkscape::Extension::Internal {
     have is the key function for the operation.  And that is linked at
     the end of each call.
 */
-void
-Svg::init()
-{
+void Svg::init() {
     // clang-format off
     /* SVG in */
     Inkscape::Extension::build_from_mem(
@@ -120,7 +114,6 @@ Svg::init()
     return;
 }
 
-
 /**
     \return    A new document just for you!
     \brief     This function takes in a filename of a SVG document and
@@ -137,8 +130,7 @@ Svg::init()
 
     Most of the import code was copied from gdkpixpuf-input.cpp.
 */
-std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char const *uri, bool is_importing)
-{
+std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) {
     g_assert(mod);
 
     // This is only used at the end... but it should go here once uri stuff is fixed.
@@ -158,12 +150,12 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
     // std::cout << "         : parse:  " << file->get_parse_name() << std::endl;
     // std::cout << "         : base:   " << file->get_basename() << std::endl;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     // Get import preferences.
-    bool ask_svg                   = prefs->getBool(  "/dialogs/import/ask_svg");
-    Glib::ustring import_mode_svg  = prefs->getString("/dialogs/import/import_mode_svg");
-    Glib::ustring scale            = prefs->getString("/dialogs/import/scale");
+    bool ask_svg = prefs->getBool("/dialogs/import/ask_svg");
+    Glib::ustring import_mode_svg = prefs->getString("/dialogs/import/import_mode_svg");
+    Glib::ustring scale = prefs->getString("/dialogs/import/scale");
 
     // Selecting some of the pages (via command line) in some future update
     // we could add an option which would allow user page selection.
@@ -171,18 +163,18 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
 
     // If we popped up a window asking about import preferences, get values from
     // there and update preferences.
-    if(mod->get_gui()) {
-        ask_svg         = !mod->get_param_bool("do_not_ask", false);
-        import_mode_svg =  mod->get_param_optiongroup("import_mode_svg");
-        scale           =  mod->get_param_optiongroup("scale");
+    if (mod->get_gui()) {
+        ask_svg = !mod->get_param_bool("do_not_ask", false);
+        import_mode_svg = mod->get_param_optiongroup("import_mode_svg");
+        scale = mod->get_param_optiongroup("scale");
 
-        prefs->setBool(  "/dialogs/import/ask_svg",         ask_svg);
-        prefs->setString("/dialogs/import/import_mode_svg", import_mode_svg );
-        prefs->setString("/dialogs/import/scale",           scale );
+        prefs->setBool("/dialogs/import/ask_svg", ask_svg);
+        prefs->setString("/dialogs/import/import_mode_svg", import_mode_svg);
+        prefs->setString("/dialogs/import/scale", scale);
     }
 
-    bool const import_pages = import_mode_svg == "pages";
-    bool const import_new = import_mode_svg == "new";
+    const bool import_pages = import_mode_svg == "pages";
+    const bool import_new = import_mode_svg == "new";
 
     // Do we "import" as <image>?
     if (is_importing && import_mode_svg != "include" && !import_pages && !import_new) {
@@ -207,8 +199,8 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
         }
 
         // Create image node
-        Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node *image_node = xml_doc->createElement("svg:image");
+        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+        Inkscape::XML::Node* image_node = xml_doc->createElement("svg:image");
 
         // Set default value as we honor "preserveAspectRatio".
         image_node->setAttribute("preserveAspectRatio", "none");
@@ -221,23 +213,23 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
 
         // This is actually "image-rendering"
         Glib::ustring scale = prefs->getString("/dialogs/import/scale");
-        if( scale != "auto") {
-            SPCSSAttr *css = sp_repr_css_attr_new();
+        if (scale != "auto") {
+            SPCSSAttr* css = sp_repr_css_attr_new();
             sp_repr_css_set_property(css, "image-rendering", scale.c_str());
             sp_repr_css_set(image_node, css, "style");
-            sp_repr_css_attr_unref( css );
+            sp_repr_css_attr_unref(css);
         }
 
         // Do we embed or link?
         if (import_mode_svg == "embed") {
             std::unique_ptr<Inkscape::Pixbuf> pb(Inkscape::Pixbuf::create_from_file(uri, svgdpi));
-            if(pb) {
+            if (pb) {
                 sp_embed_svg(image_node, uri);
             }
         } else {
             // Convert filename to uri (why do we need to do this, we claimed it was already a uri).
             gchar* _uri = g_filename_to_uri(uri, nullptr, nullptr);
-            if(_uri) {
+            if (_uri) {
                 // if (strcmp(_uri, uri) != 0) {
                 //     std::cout << "Svg::open: _uri != uri! " << _uri << ":" << uri << std::endl;
                 // }
@@ -249,7 +241,7 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
         }
 
         // Add the image to a layer.
-        Inkscape::XML::Node *layer_node = xml_doc->createElement("svg:g");
+        Inkscape::XML::Node* layer_node = xml_doc->createElement("svg:g");
         layer_node->setAttribute("inkscape:groupmode", "layer");
         layer_node->setAttribute("inkscape:label", "Image");
         doc->getRoot()->appendChildRepr(layer_node);
@@ -260,7 +252,8 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
 
         // Set viewBox if it doesn't exist. What is display unit doing here?
         if (!doc->getRoot()->viewBox_set) {
-            doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()), doc->getHeight().value(doc->getDisplayUnit())));
+            doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()),
+                                                  doc->getHeight().value(doc->getDisplayUnit())));
         }
         return doc;
     }
@@ -271,11 +264,11 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
     if (!file->get_uri_scheme().empty()) {
         if (path.empty()) {
             try {
-                char *contents;
+                char* contents;
                 gsize length;
                 file->load_contents(contents, length);
                 return SPDocument::createNewDocFromMem({contents, length});
-            } catch (Gio::Error &e) {
+            } catch (Gio::Error& e) {
                 g_warning("Could not load contents of non-local URI %s\n", uri);
                 return nullptr;
             }
@@ -311,14 +304,11 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input *mod, char cons
     \param     doc   Document to save.
     \param     uri   The filename to save the file to.
 */
-void
-Svg::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
-{
+void Svg::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
     g_return_if_fail(doc != nullptr);
     g_return_if_fail(filename != nullptr);
 
-    if (!sp_repr_save_rebased_file(doc->getReprDoc(), filename, SP_SVG_NS_URI,
-                                   doc->getDocumentBase(),
+    if (!sp_repr_save_rebased_file(doc->getReprDoc(), filename, SP_SVG_NS_URI, doc->getDocumentBase(),
                                    m_detachbase ? nullptr : filename)) {
         throw Inkscape::Extension::Output::save_failed();
     }

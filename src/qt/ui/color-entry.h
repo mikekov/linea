@@ -6,9 +6,9 @@
 #ifndef LINEA_UI_COLOR_ENTRY_H
 #define LINEA_UI_COLOR_ENTRY_H
 
+#include <QLineEdit>
 #include <memory>
 #include <optional>
-#include <QLineEdit>
 #include <sigc++/scoped_connection.h>
 #include <sigc++/signal.h>
 

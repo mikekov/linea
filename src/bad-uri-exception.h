@@ -18,15 +18,14 @@ class BadURIException : public std::exception {};
 
 class UnsupportedURIException : public BadURIException {
 public:
-    char const *what() const noexcept override { return "Unsupported URI"; }
+    const char* what() const noexcept override { return "Unsupported URI"; }
 };
 
 class MalformedURIException : public BadURIException {
 public:
-    char const *what() const noexcept override { return "Malformed URI"; }
+    const char* what() const noexcept override { return "Malformed URI"; }
 };
 
-}
-
+} // namespace Inkscape
 
 #endif /* !SEEN_BAD_URI_EXCEPTION_H */

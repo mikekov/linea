@@ -17,17 +17,17 @@
 #ifndef SEEN_INKSCAPE_SELECTION_H
 #define SEEN_INKSCAPE_SELECTION_H
 
+#include <QObject>
+#include <QTimer>
 #include <cstddef>
 #include <list>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-#include <QObject>
-#include <QTimer>
+#include <sigc++/scoped_connection.h>
 #include <sigc++/signal.h>
 #include <sigc++/slot.h>
 
-#include <sigc++/scoped_connection.h>
 #include "object/object-set.h"
 
 namespace Inkscape {
@@ -39,8 +39,7 @@ class Node;
 /**
  * Represents a selected node in a path
  */
-struct PathNodeState
-{
+struct PathNodeState {
     std::string path_id; // ID of the path containing the node
     int subpath_index;   // Index of the subpath
     int node_index;      // Index of the node within the subpath
@@ -48,15 +47,13 @@ struct PathNodeState
     PathNodeState(std::string id, int sp, int n)
         : path_id(std::move(id))
         , subpath_index(sp)
-        , node_index(n)
-    {}
+        , node_index(n) {}
 };
 
 /**
  * Complete state of a selection, including selected objects and nodes
  */
-struct SelectionState
-{
+struct SelectionState {
     std::vector<std::string> selected_ids;     // IDs of selected objects
     std::vector<PathNodeState> selected_nodes; // Selected path nodes (when node tool is active)
 };
@@ -78,8 +75,9 @@ struct SelectionState
  * It also implements its own asynchronous notification signals that
  * UI elements can listen to.
  */
-class Selection : public QObject, public ObjectSet
-{
+class Selection
+    : public QObject
+    , public ObjectSet {
     Q_OBJECT
 public:
     /**
@@ -89,8 +87,8 @@ public:
      * @param layers the layer model (for the SPDesktop, if GUI)
      * @param desktop the desktop associated with the layer model, or NULL if in console mode
      */
-    Selection(SPDesktop *desktop);
-    Selection(SPDocument *document);
+    Selection(SPDesktop* desktop);
+    Selection(SPDocument* document);
     ~Selection() override;
 
     /**
@@ -98,7 +96,7 @@ public:
      *
      * @return layer item the selection is bound to
      */
-    SPObject *activeContext();
+    SPObject* activeContext();
 
     using ObjectSet::add;
 
@@ -107,20 +105,16 @@ public:
      *
      * @param the xml node of the item to add
      */
-    void add(XML::Node *repr) {
-        add(_objectForXMLNode(repr));
-    }
+    void add(XML::Node* repr) { add(_objectForXMLNode(repr)); }
 
-     using ObjectSet::set;
+    using ObjectSet::set;
 
     /**
      * Set the selection to an XML node's SPObject.
      *
      * @param repr the xml node of the item to select
      */
-    void set(XML::Node *repr) {
-        set(_objectForXMLNode(repr));
-    }
+    void set(XML::Node* repr) { set(_objectForXMLNode(repr)); }
 
     using ObjectSet::remove;
 
@@ -131,27 +125,21 @@ public:
      *
      * @param repr the xml node of the item to remove
      */
-    void remove(XML::Node *repr) {
-        remove(_objectForXMLNode(repr));
-    }
+    void remove(XML::Node* repr) { remove(_objectForXMLNode(repr)); }
 
     using ObjectSet::includes;
 
     /**
      * Returns true if the given item is selected.
      */
-    bool includes(XML::Node *repr, bool anyAncestor = false) {
-        return includes(_objectForXMLNode(repr), anyAncestor);
-    }
+    bool includes(XML::Node* repr, bool anyAncestor = false) { return includes(_objectForXMLNode(repr), anyAncestor); }
 
     using ObjectSet::includesAncestor;
 
     /**
      * Returns ancestor if the given object has ancestor selected.
      */
-    SPObject * includesAncestor(XML::Node *repr) {
-        return includesAncestor(_objectForXMLNode(repr));
-    }
+    SPObject* includesAncestor(XML::Node* repr) { return includesAncestor(_objectForXMLNode(repr)); }
 
     /**
      * Returns {layer_count, parent_count} for the current selection,
@@ -165,7 +153,7 @@ public:
      *
      * @return Selection's snap points
      */
-    std::vector<Inkscape::SnapCandidatePoint> getSnapPoints(SnapPreferences const *snapprefs) const;
+    std::vector<Inkscape::SnapCandidatePoint> getSnapPoints(const SnapPreferences* snapprefs) const;
 
     // Fixme: Hack should not exist, but used by live_effects.
     void emitModified() { _emitModified(_flags); };
@@ -180,7 +168,7 @@ public:
      *
      * @return the resulting connection
      */
-    sigc::connection connectChanged(sigc::slot<void (Selection *)> slot) {
+    sigc::connection connectChanged(sigc::slot<void(Selection*)> slot) {
         return _changed_signal.connect(std::move(slot));
     }
 
@@ -189,7 +177,7 @@ public:
      *
      * This is a hack; see cf86d4abd17 for explanation.
      */
-    sigc::connection connectChangedFirst(sigc::slot<void (Selection *)> slot) {
+    sigc::connection connectChangedFirst(sigc::slot<void(Selection*)> slot) {
         return _changed_signal.connect_first(std::move(slot));
     }
 
@@ -233,14 +221,14 @@ public:
      * @return the resulting connection
      *
      */
-    sigc::connection connectModified(sigc::slot<void (Selection *, unsigned)> slot) {
+    sigc::connection connectModified(sigc::slot<void(Selection*, unsigned)> slot) {
         return _modified_signal.connect(std::move(slot));
     }
 
     /**
      * Similar to connectModified, but will be run first.
      */
-    sigc::connection connectModifiedFirst(sigc::slot<void (Selection *, unsigned)> slot) {
+    sigc::connection connectModifiedFirst(sigc::slot<void(Selection*, unsigned)> slot) {
         return _modified_signal.connect_first(std::move(slot));
     }
 
@@ -252,7 +240,7 @@ public:
     /**
      * Restores a selection state previously obtained from getState()
      */
-    void setState(SelectionState const &state);
+    void setState(const SelectionState& state);
 
     /**
      * Get whether the layer changes with the current selection
@@ -279,7 +267,9 @@ public:
      * Used during drag operations to prevent feedback loops.
      */
     void blockModified() { _modified_block_count++; }
-    void unblockModified() { if (_modified_block_count > 0) _modified_block_count--; }
+    void unblockModified() {
+        if (_modified_block_count > 0) _modified_block_count--;
+    }
 
 protected:
     void _connectSignals(SPObject* object) override;
@@ -287,28 +277,28 @@ protected:
 
 private:
     /** Schedules an item modification signal to be sent. */
-    void _schedule_modified(SPObject *obj, unsigned int flags);
+    void _schedule_modified(SPObject* obj, unsigned int flags);
 
     /** Issues modified selection signal. */
     void _emitModified(unsigned int flags);
     /** Issues changed selection signal. */
     void _emitChanged(bool persist_selection_context = false) override;
     /** returns the SPObject corresponding to an xml node (if any). */
-    SPObject *_objectForXMLNode(XML::Node *repr) const;
+    SPObject* _objectForXMLNode(XML::Node* repr) const;
     /** Releases an active layer object that is being removed. */
-    void _releaseContext(SPObject *obj);
+    void _releaseContext(SPObject* obj);
 
-    SPObject *_selection_context = nullptr;
+    SPObject* _selection_context = nullptr;
     unsigned _flags = 0;
-    QTimer *_modified_timer = nullptr;
+    QTimer* _modified_timer = nullptr;
     bool _change_layer = true;
     bool _change_page = true;
-    int _modified_block_count = 0;  // Block counter for modified signal emission during drag
-    std::unordered_map<SPObject *, sigc::scoped_connection> _modified_connections;
+    int _modified_block_count = 0; // Block counter for modified signal emission during drag
+    std::unordered_map<SPObject*, sigc::scoped_connection> _modified_connections;
     sigc::scoped_connection _context_release_connection;
 
-    sigc::signal<void (Selection *)> _changed_signal;
-    sigc::signal<void (Selection *, unsigned)> _modified_signal;
+    sigc::signal<void(Selection*)> _changed_signal;
+    sigc::signal<void(Selection*, unsigned)> _modified_signal;
 
     Geom::Point _previous_rotate_anchor;
 };

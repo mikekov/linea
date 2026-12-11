@@ -6,8 +6,8 @@
 #ifndef LINEA_UI_XML_TREE_WIDGET_H
 #define LINEA_UI_XML_TREE_WIDGET_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 #include "preferences.h"
 #include "syntax.h"

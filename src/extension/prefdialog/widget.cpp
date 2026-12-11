@@ -10,32 +10,28 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "parameter.h"
 #include "widget.h"
+
+#include <algorithm>
+#include <cstring>
+#include <sigc++/sigc++.h>
+
+#include "extension/extension.h"
+#include "parameter.h"
 #include "widget-box.h"
 #include "widget-image.h"
 #include "widget-label.h"
 #include "widget-separator.h"
 #include "widget-spacer.h"
-
-#include <algorithm>
-#include <cstring>
-
-#include <sigc++/sigc++.h>
-
-#include "extension/extension.h"
-
 #include "xml/node.h"
-
 
 namespace Inkscape {
 namespace Extension {
 
-InxWidget *InxWidget::make(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *in_ext)
-{
-    InxWidget *widget = nullptr;
+InxWidget* InxWidget::make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext) {
+    InxWidget* widget = nullptr;
 
-    const char *name = in_repr->name();
+    const char* name = in_repr->name();
     if (!strncmp(name, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
         name += strlen(INKSCAPE_EXTENSION_NS);
     }
@@ -68,11 +64,10 @@ InxWidget *InxWidget::make(Inkscape::XML::Node *in_repr, Inkscape::Extension::Ex
     return widget;
 }
 
-bool InxWidget::is_valid_widget_name(const char *name)
-{
+bool InxWidget::is_valid_widget_name(const char* name) {
     // keep in sync with names supported in InxWidget::make() above
-    static const std::vector<std::string> valid_names =
-        {"hbox", "vbox", "image", "label", "separator", "spacer", "param"};
+    static const std::vector<std::string> valid_names = {"hbox",      "vbox",   "image", "label",
+                                                         "separator", "spacer", "param"};
 
     if (std::find(valid_names.begin(), valid_names.end(), name) != valid_names.end()) {
         return true;
@@ -81,25 +76,23 @@ bool InxWidget::is_valid_widget_name(const char *name)
     }
 }
 
-
-InxWidget::InxWidget(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *ext)
-    : _extension(ext)
-{
+InxWidget::InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
+    : _extension(ext) {
     // translatable (optional)
-    const char *translatable = in_repr->attribute("translatable");
+    const char* translatable = in_repr->attribute("translatable");
     if (translatable) {
         if (!strcmp(translatable, "yes")) {
             _translatable = YES;
-        } else if (!strcmp(translatable, "no"))  {
+        } else if (!strcmp(translatable, "no")) {
             _translatable = NO;
         } else {
-            g_warning("Invalid value ('%s') for translatable attribute of widget '%s' in extension '%s'",
-                      translatable, in_repr->name(), _extension->get_id());
+            g_warning("Invalid value ('%s') for translatable attribute of widget '%s' in extension '%s'", translatable,
+                      in_repr->name(), _extension->get_id());
         }
     }
 
     // context (optional)
-    const char *context = in_repr->attribute("context");
+    const char* context = in_repr->attribute("context");
     if (!context) {
         context = in_repr->attribute("msgctxt"); // backwards-compatibility with previous name
     }
@@ -108,7 +101,7 @@ InxWidget::InxWidget(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extensio
     }
 
     // gui-hidden (optional)
-    const char *gui_hidden = in_repr->attribute("gui-hidden");
+    const char* gui_hidden = in_repr->attribute("gui-hidden");
     if (gui_hidden != nullptr) {
         if (strcmp(gui_hidden, "true") == 0) {
             _gui_hidden = true;
@@ -117,20 +110,19 @@ InxWidget::InxWidget(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extensio
     }
 
     // indent (optional)
-    const char *indent = in_repr->attribute("indent");
+    const char* indent = in_repr->attribute("indent");
     if (indent != nullptr) {
         _indent = strtol(indent, nullptr, 0);
     }
 
     // appearance (optional, does not apply to all parameters)
-    const char *appearance = in_repr->attribute("appearance");
+    const char* appearance = in_repr->attribute("appearance");
     if (appearance) {
         _appearance = g_strdup(appearance);
     }
 }
 
-InxWidget::~InxWidget()
-{
+InxWidget::~InxWidget() {
     for (auto child : _children) {
         delete child;
     }
@@ -142,25 +134,24 @@ InxWidget::~InxWidget()
     _appearance = nullptr;
 }
 
-QWidget* InxWidget::get_widget(sigc::signal<void ()>* /*changeSignal*/) {
+QWidget* InxWidget::get_widget(sigc::signal<void()>* /*changeSignal*/) {
     // if we end up here we're missing a definition of ::get_widget() in one of the subclasses
-    g_critical("InxWidget::get_widget called from widget of type '%s' in extension '%s'",
-               typeid(this).name(), _extension->get_id());
+    g_critical("InxWidget::get_widget called from widget of type '%s' in extension '%s'", typeid(this).name(),
+               _extension->get_id());
     g_assert_not_reached();
     return nullptr;
 }
 
-const char *InxWidget::get_translation(const char* msgid) {
+const char* InxWidget::get_translation(const char* msgid) {
     return _extension->get_translation(msgid, _context);
 }
 
-void InxWidget::get_widgets(std::vector<InxWidget *> &list)
-{
+void InxWidget::get_widgets(std::vector<InxWidget*>& list) {
     list.push_back(this);
     for (auto child : _children) {
         child->get_widgets(list);
     }
 }
 
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape

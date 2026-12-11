@@ -14,10 +14,10 @@
  */
 
 #include <algorithm>
-#include <iostream>
-#include <iomanip>
-#include <vector>
 #include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <vector>
 
 namespace SysEq {
 
@@ -45,25 +45,15 @@ inline void explain(SolutionKind sol) {
     }
 }
 
-inline double
-determinant3x3 (double A[3][3]) {
-    return (A[0][0]*A[1][1]*A[2][2] +
-            A[0][1]*A[1][2]*A[2][0] +
-            A[0][2]*A[1][0]*A[2][1] -
-            A[0][0]*A[1][2]*A[2][1] -
-            A[0][1]*A[1][0]*A[2][2] -
-            A[0][2]*A[1][1]*A[2][0]);
+inline double determinant3x3(double A[3][3]) {
+    return (A[0][0] * A[1][1] * A[2][2] + A[0][1] * A[1][2] * A[2][0] + A[0][2] * A[1][0] * A[2][1] -
+            A[0][0] * A[1][2] * A[2][1] - A[0][1] * A[1][0] * A[2][2] - A[0][2] * A[1][1] * A[2][0]);
 }
 
 /* Determinant of the 3x3 matrix having a, b, and c as columns */
-inline double
-determinant3v (const double a[3], const double b[3], const double c[3]) {
-    return (a[0]*b[1]*c[2] +
-            a[1]*b[2]*c[0] +
-            a[2]*b[0]*c[1] -
-            a[0]*b[2]*c[1] -
-            a[1]*b[0]*c[2] -
-            a[2]*b[1]*c[0]);
+inline double determinant3v(const double a[3], const double b[3], const double c[3]) {
+    return (a[0] * b[1] * c[2] + a[1] * b[2] * c[0] + a[2] * b[0] * c[1] - a[0] * b[2] * c[1] - a[1] * b[0] * c[2] -
+            a[2] * b[1] * c[0]);
 }
 
 /* Copy the elements of A into B */
@@ -77,14 +67,15 @@ inline void copy_mat(double A[S][T], double B[S][T]) {
 }
 
 template <int S, int T>
-inline void print_mat (const double A[S][T]) {
+inline void print_mat(const double A[S][T]) {
     std::cout.setf(std::ios::left, std::ios::internal);
     for (int i = 0; i < S; ++i) {
         for (int j = 0; j < T; ++j) {
-            printf ("%8.2f ", A[i][j]);
+            printf("%8.2f ", A[i][j]);
         }
-        std::cout << std::endl;;
-    }    
+        std::cout << std::endl;
+        ;
+    }
 }
 
 /* Multiplication of two matrices */
@@ -122,11 +113,11 @@ inline void multiply(double A[S][T], double v[T], double res[S]) {
 //        instead of double[S][T]. This would allow us to avoid templates. Would the performance degrade?
 
 /*
- * Find the element of maximal absolute value in row i that 
+ * Find the element of maximal absolute value in row i that
  * does not lie in one of the columns given in avoid_cols.
  */
 template <int S, int T>
-static int find_pivot(const double A[S][T], unsigned int i, std::vector<int> const &avoid_cols) {
+static int find_pivot(const double A[S][T], unsigned int i, const std::vector<int>& avoid_cols) {
     if (i >= S) {
         return -1;
     }
@@ -149,7 +140,7 @@ static int find_pivot(const double A[S][T], unsigned int i, std::vector<int> con
  * two vectors).
  */
 template <int S, int T>
-static void gauss_jordan_step (double A[S][T], int row, int col) {
+static void gauss_jordan_step(double A[S][T], int row, int col) {
     double piv = A[row][col]; // pivot element
     /* adapt the entries of the matrix, first outside the pivot row/column */
     for (int k = 0; k < S; ++k) {
@@ -162,29 +153,29 @@ static void gauss_jordan_step (double A[S][T], int row, int col) {
     /* now adapt the pivot column ... */
     for (int k = 0; k < S; ++k) {
         if (k == row) continue;
-        A[k][col]  /= piv;
+        A[k][col] /= piv;
     }
     /* and the pivot row */
     for (int l = 0; l < T; ++l) {
         if (l == col) continue;
-        A[row][l]  /= -piv;
+        A[row][l] /= -piv;
     }
     /* finally, set the element at the pivot position itself */
-    A[row][col] = 1/piv;
+    A[row][col] = 1 / piv;
 }
 
 /*
  * Perform Gauss-Jordan elimination on the matrix A, optionally avoiding a given column during pivot search
  */
 template <int S, int T>
-static std::vector<int> gauss_jordan (double A[S][T], int avoid_col = -1) {
+static std::vector<int> gauss_jordan(double A[S][T], int avoid_col = -1) {
     std::vector<int> cols_used;
     if (avoid_col != -1) {
-        cols_used.push_back (avoid_col);
+        cols_used.push_back(avoid_col);
     }
     for (int i = 0; i < S; ++i) {
         /* for each row find a pivot element of maximal absolute value, skipping the columns that were used before */
-        int col = find_pivot<S,T>(A, i, cols_used);
+        int col = find_pivot<S, T>(A, i, cols_used);
         cols_used.push_back(col);
         if (col == -1) {
             // no non-zero elements in the row
@@ -192,7 +183,7 @@ static std::vector<int> gauss_jordan (double A[S][T], int avoid_col = -1) {
         }
 
         /* if pivot search was successful we can perform a Gauss-Jordan step */
-        gauss_jordan_step<S,T> (A, i, col);
+        gauss_jordan_step<S, T>(A, i, col);
     }
     if (avoid_col != -1) {
         // since the columns that were used will be needed later on, we need to clean up the column vector
@@ -203,13 +194,13 @@ static std::vector<int> gauss_jordan (double A[S][T], int avoid_col = -1) {
 
 /* compute the modified value that x[index] needs to assume so that in the end we have x[index]/x[T-1] = val */
 template <int S, int T>
-static double projectify (std::vector<int> const &cols, const double B[S][T], const double x[T],
-                          const int index, const double val) {
+static double projectify(const std::vector<int>& cols, const double B[S][T], const double x[T], const int index,
+                         const double val) {
     double val_proj = 0.0;
     if (index != -1) {
         int c = -1;
         for (int i = 0; i < S; ++i) {
-            if (cols[i] == T-1) {
+            if (cols[i] == T - 1) {
                 c = i;
                 break;
             }
@@ -229,7 +220,7 @@ static double projectify (std::vector<int> const &cols, const double B[S][T], co
             std::cerr << "No solution since adapted value is too close to zero" << std::endl;
             return SysEq::no_solution;
         }
-        val_proj = sp*val/mu;
+        val_proj = sp * val / mu;
     } else {
         val_proj = val; // FIXME: Is this correct?
     }
@@ -251,12 +242,13 @@ static double projectify (std::vector<int> const &cols, const double B[S][T], co
  * Remark: We don't need this but it would be relatively simple to let the calling function
  * prescripe the value of _multiple_ components of the solution vector instead of only a single one.
  */
-template <int S, int T> SolutionKind gaussjord_solve (double A[S][T], double x[T], double v[S],
-                                                      int index = -1, double val = 0.0, bool proj = false) {
+template <int S, int T>
+SolutionKind gaussjord_solve(double A[S][T], double x[T], double v[S], int index = -1, double val = 0.0,
+                             bool proj = false) {
     double B[S][T];
-    //copy_mat<S,T>(A,B);
-    SysEq::copy_mat<S,T>(A,B);
-    std::vector<int> cols = gauss_jordan<S,T>(B, index);
+    // copy_mat<S,T>(A,B);
+    SysEq::copy_mat<S, T>(A, B);
+    std::vector<int> cols = gauss_jordan<S, T>(B, index);
     if (std::find(cols.begin(), cols.end(), -1) != cols.end()) {
         // pivot search failed for some row so the system is not solvable
         return SysEq::no_solution;
@@ -277,7 +269,7 @@ template <int S, int T> SolutionKind gaussjord_solve (double A[S][T], double x[T
     }
 
     // we need to adapt the value if we are in the "projective case" (see above)
-    double val_new = (proj ? projectify<S,T>(cols, B, x, index, val) : val);
+    double val_new = (proj ? projectify<S, T>(cols, B, x, index, val) : val);
 
     if (index >= 0 && index < T) {
         // we want the specified coefficient of the solution vector to have a given value
@@ -289,7 +281,7 @@ template <int S, int T> SolutionKind gaussjord_solve (double A[S][T], double x[T
      * afterwards copy the result back to x
      */
     double w[S];
-    SysEq::multiply<S,T>(B,x,w); // initializes w
+    SysEq::multiply<S, T>(B, x, w); // initializes w
     for (int j = 0; j < S; ++j) {
         x[cols[j]] = w[j];
     }

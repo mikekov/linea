@@ -20,29 +20,17 @@ namespace LPEEmbroderyStitchOrdering {
 // Used for simple ordering functions like zig-zag
 
 struct OrderingInfo {
-    int   index;
-    bool  reverse;
-    bool  used;
-    bool  connect;
+    int index;
+    bool reverse;
+    bool used;
+    bool connect;
     Geom::Point begOrig; // begin point in original orientation
     Geom::Point endOrig; // end point in original orientation
 
-    Geom::Point GetBegOrig() const
-    {
-        return begOrig;
-    }
-    Geom::Point GetEndOrig() const
-    {
-        return endOrig;
-    }
-    Geom::Point GetBegRev() const
-    {
-        return reverse ? endOrig : begOrig;
-    }
-    Geom::Point GetEndRev() const
-    {
-        return reverse ? begOrig : endOrig;
-    }
+    Geom::Point GetBegOrig() const { return begOrig; }
+    Geom::Point GetEndOrig() const { return endOrig; }
+    Geom::Point GetBegRev() const { return reverse ? endOrig : begOrig; }
+    Geom::Point GetEndRev() const { return reverse ? begOrig : endOrig; }
 };
 
 // Structure for a path end-point in OrderingInfoEx.
@@ -51,37 +39,30 @@ struct OrderingInfo {
 struct OrderingInfoEx;
 
 struct OrderingPoint {
-    OrderingPoint(const Geom::Point &pointIn, OrderingInfoEx *infoexIn, bool beginIn) :
-        point(pointIn),
-        infoex(infoexIn),
-        begin(beginIn)
-    {
+    OrderingPoint(const Geom::Point& pointIn, OrderingInfoEx* infoexIn, bool beginIn)
+        : point(pointIn)
+        , infoex(infoexIn)
+        , begin(beginIn) {
         nearest[0] = nearest[1] = nullptr;
     }
 
     // Check if both nearest values are valid
-    bool IsNearestValid() const
-    {
-        return nearest[0] && nearest[1];
-    }
+    bool IsNearestValid() const { return nearest[0] && nearest[1]; }
     // Check if at least one nearest values are valid
-    bool HasNearest() const
-    {
-        return nearest[0] || nearest[1];
-    }
+    bool HasNearest() const { return nearest[0] || nearest[1]; }
     // Find 2 nearest points to given point
-    void FindNearest2(const std::vector<OrderingInfoEx *> &infos);
+    void FindNearest2(const std::vector<OrderingInfoEx*>& infos);
     // Check if "this" is among the nearest of its nearest
     void EnforceMutual();
     // Check if the subpath indices of this and other are the same, otherwise zero both nearest
-    void EnforceSymmetric(const OrderingPoint &other);
+    void EnforceSymmetric(const OrderingPoint& other);
     // Dump point information
     void Dump();
 
     Geom::Point point;
-    OrderingInfoEx *infoex;
-    bool  begin;
-    const OrderingPoint *nearest[2];
+    OrderingInfoEx* infoex;
+    bool begin;
+    const OrderingPoint* nearest[2];
 };
 
 // Structure keeping information on the ordering and reversing of sub paths
@@ -92,24 +73,23 @@ struct OrderingPoint {
 struct OrderingGroup;
 
 struct OrderingInfoEx {
-    OrderingInfoEx(const OrderingInfo &infoIn, int idxIn) :
-        beg(infoIn.begOrig, this, true),
-        end(infoIn.endOrig, this, false),
-        idx(idxIn),
-        grouped(false)
-    {
+    OrderingInfoEx(const OrderingInfo& infoIn, int idxIn)
+        : beg(infoIn.begOrig, this, true)
+        , end(infoIn.endOrig, this, false)
+        , idx(idxIn)
+        , grouped(false) {
         origIndices.push_back(infoIn.index);
     }
 
     // If this element can be grouped (has neighbours) but is not yet grouped, create a new group
-    void MakeGroup(std::vector<OrderingInfoEx *> &infos, std::vector<OrderingGroup *> *groups);
+    void MakeGroup(std::vector<OrderingInfoEx*>& infos, std::vector<OrderingGroup*>* groups);
     // Add this and all connected elements to the group
-    void AddToGroup(std::vector<OrderingInfoEx *> &infos, OrderingGroup *group);
+    void AddToGroup(std::vector<OrderingInfoEx*>& infos, OrderingGroup* group);
 
     int idx;
-    bool grouped;      // true if this element has been grouped
-    OrderingPoint beg; // begin point in original orientation
-    OrderingPoint end; // end point in original orientation
+    bool grouped;                 // true if this element has been grouped
+    OrderingPoint beg;            // begin point in original orientation
+    OrderingPoint end;            // end point in original orientation
     std::vector<int> origIndices; // Indices of the original OrderInfos (more than 1 if directly connected
 };
 
@@ -118,15 +98,15 @@ struct OrderingInfoEx {
 struct OrderingGroupPoint;
 
 struct OrderingGroupNeighbor {
-    OrderingGroupNeighbor(OrderingGroupPoint *me, OrderingGroupPoint *other);
+    OrderingGroupNeighbor(OrderingGroupPoint* me, OrderingGroupPoint* other);
 
     // Distance from owner of this neighbor info
     Geom::Coord distance;
     // Neighbor point (which in turn contains a pointer to the neighbor group
-    OrderingGroupPoint *point;
+    OrderingGroupPoint* point;
 
     // Comparison function for sorting by distance
-    static bool Compare(const OrderingGroupNeighbor &a, const OrderingGroupNeighbor &b);
+    static bool Compare(const OrderingGroupNeighbor& a, const OrderingGroupNeighbor& b);
 };
 
 // An end point in an OrderingGroup, with nearest neighbor information
@@ -134,24 +114,22 @@ struct OrderingGroupNeighbor {
 struct OrderingGroupConnection;
 
 struct OrderingGroupPoint {
-    OrderingGroupPoint(const Geom::Point &pointIn, OrderingGroup *groupIn, int indexIn, bool beginIn, bool frontIn) :
-        point(pointIn),
-        group(groupIn),
-        indexInGroup(indexIn),
-        connection(nullptr),
-        indexInConnection(0),
-        begin(beginIn),
-        front(frontIn),
-        used(false)
-    {
-    }
+    OrderingGroupPoint(const Geom::Point& pointIn, OrderingGroup* groupIn, int indexIn, bool beginIn, bool frontIn)
+        : point(pointIn)
+        , group(groupIn)
+        , indexInGroup(indexIn)
+        , connection(nullptr)
+        , indexInConnection(0)
+        , begin(beginIn)
+        , front(frontIn)
+        , used(false) {}
 
     // Find the nearest unused neighbor point
-    OrderingGroupNeighbor *FindNearestUnused();
+    OrderingGroupNeighbor* FindNearestUnused();
     // Return the other end in the group of the point
-    OrderingGroupPoint *GetOtherEndGroup();
+    OrderingGroupPoint* GetOtherEndGroup();
     // Return the alternate point (if one exists), 0 otherwise
-    OrderingGroupPoint *GetAltPointGroup();
+    OrderingGroupPoint* GetAltPointGroup();
     // Sets the rev flags in the group assuming that the group starts with this point
     void SetRevInGroup();
     // Mark an end point as used and also mark the two other alternating points as used
@@ -161,16 +139,16 @@ struct OrderingGroupPoint {
     // Returns the used point
     void UnusePoint();
     // Return the other end in the connection
-    OrderingGroupPoint *GetOtherEndConnection();
+    OrderingGroupPoint* GetOtherEndConnection();
 
     // The coordinates of the point
     Geom::Point point;
     // The group to which the point belongs
-    OrderingGroup *group;
+    OrderingGroup* group;
     // The end-point index within the group
     int indexInGroup;
     // The connection, which connects this point
-    OrderingGroupConnection *connection;
+    OrderingGroupConnection* connection;
     // The end point index in the connection
     int indexInConnection;
     // True if this is a begin point (rather than an end point)
@@ -185,9 +163,8 @@ struct OrderingGroupPoint {
 
 // A connection between two points/groups
 struct OrderingGroupConnection {
-    OrderingGroupConnection(OrderingGroupPoint *fromIn, OrderingGroupPoint *toIn, int indexIn) :
-        index(indexIn)
-    {
+    OrderingGroupConnection(OrderingGroupPoint* fromIn, OrderingGroupPoint* toIn, int indexIn)
+        : index(indexIn) {
         assert(fromIn->connection == 0);
         assert(toIn->connection == 0);
         points[0] = nullptr;
@@ -197,8 +174,7 @@ struct OrderingGroupConnection {
     }
 
     // Connect one of the connection endpoints to the given point
-    void Connect(int index, OrderingGroupPoint *point)
-    {
+    void Connect(int index, OrderingGroupPoint* point) {
         assert(point);
         points[index] = point;
         point->connection = this;
@@ -206,12 +182,9 @@ struct OrderingGroupConnection {
     }
 
     // Get length of connection
-    Geom::Coord Distance()
-    {
-        return Geom::distance(points[0]->point, points[1]->point);
-    }
+    Geom::Coord Distance() { return Geom::distance(points[0]->point, points[1]->point); }
 
-    OrderingGroupPoint *points[2];
+    OrderingGroupPoint* points[2];
     // index of connection in the connections vector (just for debugging)
     int index;
 };
@@ -221,19 +194,17 @@ struct OrderingGroupConnection {
 // If a block has 2 sets of endpoints, one can swap between the two sets.
 
 struct OrderingGroup {
-    OrderingGroup(int indexIn) :
-        nEndPoints(0),
-        revItemList(false),
-        revItems(false),
-        index(indexIn)
-    {
-        for (auto & endpoint : endpoints) {
+    OrderingGroup(int indexIn)
+        : nEndPoints(0)
+        , revItemList(false)
+        , revItems(false)
+        , index(indexIn) {
+        for (auto& endpoint : endpoints) {
             endpoint = nullptr;
         }
     }
 
-    ~OrderingGroup()
-    {
+    ~OrderingGroup() {
         for (int i = 0; i < nEndPoints; i++) {
             delete endpoints[i];
         }
@@ -242,18 +213,18 @@ struct OrderingGroup {
     // Set the endpoints of a group from the items
     void SetEndpoints();
     // Add all points from another group as neighbors
-    void AddNeighbors(OrderingGroup *nghb);
+    void AddNeighbors(OrderingGroup* nghb);
     // Mark an end point as used and also mark the two other alternating points as used
     // Returns the used point
-    OrderingGroupPoint *UsePoint(int index);
+    OrderingGroupPoint* UsePoint(int index);
     // Mark an end point as unused and possibly also mark the two other alternating points as unused
     // Returns the used point
     void UnusePoint(int index);
 
     // Items on the group
-    std::vector<OrderingInfoEx *> items;
+    std::vector<OrderingInfoEx*> items;
     // End points of the group
-    OrderingGroupPoint *endpoints[4];
+    OrderingGroupPoint* endpoints[4];
     // Number of endpoints used (either 2 or 4)
     int nEndPoints;
     // Index of the group (just for debugging purposes)
@@ -271,21 +242,20 @@ struct OrderingGroup {
 // A main difference between a segment and a group is that the segment does not own the end points.
 
 struct OrderingSegment {
-    OrderingSegment() :
-        nEndPoints(0),
-        endbit(0),
-        swapbit(0)
-    {}
+    OrderingSegment()
+        : nEndPoints(0)
+        , endbit(0)
+        , swapbit(0) {}
 
     // Add an end point
-    void AddPoint(OrderingGroupPoint *point);
+    void AddPoint(OrderingGroupPoint* point);
     // Get begin point (taking swap and end bit into account
-    OrderingGroupPoint *GetBeginPoint(unsigned int iSwap, unsigned int iEnd);
+    OrderingGroupPoint* GetBeginPoint(unsigned int iSwap, unsigned int iEnd);
     // Get end point (taking swap and end bit into account
-    OrderingGroupPoint *GetEndPoint(unsigned int iSwap, unsigned int iEnd);
+    OrderingGroupPoint* GetEndPoint(unsigned int iSwap, unsigned int iEnd);
 
     // End points of the group
-    OrderingGroupPoint *endpoints[4];
+    OrderingGroupPoint* endpoints[4];
     // Number of endpoints used (either 2 or 4)
     int nEndPoints;
     // bit index in the end counter
@@ -294,21 +264,20 @@ struct OrderingSegment {
     int swapbit;
 };
 
-
 // Sub-path reordering: do nothing - keep original order
-void OrderingOriginal(std::vector<OrderingInfo> &infos);
+void OrderingOriginal(std::vector<OrderingInfo>& infos);
 
 // Sub-path reordering: reverse every other sub path
-void OrderingZigZag(std::vector<OrderingInfo> &infos, bool revfirst);
+void OrderingZigZag(std::vector<OrderingInfo>& infos, bool revfirst);
 
 // Sub-path reordering: continue with the neartest start or end point of yet unused sub paths
-void OrderingClosest(std::vector<OrderingInfo> &infos, bool revfirst);
+void OrderingClosest(std::vector<OrderingInfo>& infos, bool revfirst);
 
 // Global optimization of path length
-void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims);
+void OrderingAdvanced(std::vector<OrderingInfo>& infos, int nDims);
 
-} //LPEEmbroderyStitchOrdering
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LPEEmbroderyStitchOrdering
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

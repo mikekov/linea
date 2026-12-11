@@ -17,7 +17,7 @@ namespace CMS {
 class Profile;
 class System;
 class Transform;
-}
+} // namespace CMS
 class Color;
 class ColorSet;
 class Components;

@@ -14,26 +14,23 @@
 #include <glibmm/i18n.h>
 
 #include "desktop.h"
-#include "path/path-curve.h"
 #include "inkscape.h"
 #include "live_effects/effect.h"
 #include "live_effects/parameter/satellite-reference.h"
 #include "object/uri.h"
+#include "path/path-curve.h"
 #include "qt/ui/object-picker-button.h"
 #include "selection.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-OriginalSatelliteParam::OriginalSatelliteParam(const Glib::ustring &label, const Glib::ustring &tip,
-                                               const Glib::ustring &key, Inkscape::UI::Widget::Registry *wr,
-                                               Effect *effect)
-    : SatelliteParam(label, tip, key, wr, effect)
-{
-}
+OriginalSatelliteParam::OriginalSatelliteParam(const Glib::ustring& label, const Glib::ustring& tip,
+                                               const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                               Effect* effect)
+    : SatelliteParam(label, tip, key, wr, effect) {}
 
-QWidget* OriginalSatelliteParam::param_newWidget()
-{
+QWidget* OriginalSatelliteParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
 
     auto hbox = new QWidget();
@@ -42,11 +39,13 @@ QWidget* OriginalSatelliteParam::param_newWidget()
     layout->setSpacing(4);
 
     // Pick item on canvas button
-    auto pickButton = Linea::UI::create_object_picker_button([this](SPObject* obj) {
-        if (obj && obj->getId()) {
-            link(obj->getId());
-        }
-    }, "Pick item on canvas");
+    auto pickButton = Linea::UI::create_object_picker_button(
+        [this](SPObject* obj) {
+            if (obj && obj->getId()) {
+                link(obj->getId());
+            }
+        },
+        "Pick item on canvas");
     layout->addWidget(pickButton);
 
     // Paste item to link button
@@ -68,14 +67,13 @@ QWidget* OriginalSatelliteParam::param_newWidget()
     return hbox;
 }
 
-void OriginalSatelliteParam::on_select_original_button_click()
-{
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
+void OriginalSatelliteParam::on_select_original_button_click() {
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     auto original = cast<SPItem>(lperef->getObject());
     if (desktop == nullptr || original == nullptr) {
         return;
     }
-    Inkscape::Selection *selection = desktop->getSelection();
+    Inkscape::Selection* selection = desktop->getSelection();
     selection->clear();
     selection->set(original);
 }

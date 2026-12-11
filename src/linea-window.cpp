@@ -41,10 +41,10 @@
 #include "actions/actions-selection-object.h"
 #include "actions/actions-selection-window.h"
 #include "actions/actions-selection.h"
+#include "actions/actions-svg-processing.h"
 #include "actions/actions-text.h"
 #include "actions/actions-tools.h"
 #include "actions/actions-transform.h"
-#include "actions/actions-svg-processing.h"
 #include "actions/actions-undo-document.h"
 #include "actions/actions-view-mode.h"
 #include "actions/actions-view-window.h"
@@ -104,8 +104,7 @@ void LineaWindow::setupUI() {
     _desktop_widget = new Linea::UI::SPDesktopWidget(canvas, this);
     if (_desktop) {
         _desktop_widget->addDesktop(_desktop);
-    }
-    else {
+    } else {
         // setActiveTab(nullptr);
     }
     setCentralWidget(_desktop_widget);

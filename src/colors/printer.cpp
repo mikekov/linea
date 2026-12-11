@@ -9,8 +9,7 @@
 
 namespace Inkscape::Colors {
 
-CssPrinter &CssPrinter::operator<<(double value)
-{
+CssPrinter& CssPrinter::operator << (double value) {
     if (!_done) {
         auto base_printer = (std::ostringstream*)this;
         if (_count == _channels && _slash_opacity) {
@@ -28,8 +27,7 @@ CssPrinter &CssPrinter::operator<<(double value)
                    (number.substr(number.length() - 1, 1) == "0" || number.substr(number.length() - 1, 1) == "."))
                 number.pop_back();
 
-            if (number == "-0")
-                number = "0";
+            if (number == "-0") number = "0";
 
             *base_printer << (_count ? _sep : "") << number;
         }
@@ -38,8 +36,7 @@ CssPrinter &CssPrinter::operator<<(double value)
     return *this;
 }
 
-CssPrinter &CssPrinter::operator<<(int value)
-{
+CssPrinter& CssPrinter::operator << (int value) {
     if (!_done && _count < _channels) {
         auto base_printer = (std::ostringstream*)this;
         *base_printer << (_count ? _sep : "") << value;
@@ -48,11 +45,9 @@ CssPrinter &CssPrinter::operator<<(int value)
     return *this;
 }
 
-CssPrinter &CssPrinter::operator<<(std::vector<double> const &values)
-{
-    for (auto &value : values) {
-        if (_count < _channels)
-            *this << value;
+CssPrinter& CssPrinter::operator << (const std::vector<double>& values) {
+    for (auto& value : values) {
+        if (_count < _channels) *this << value;
     }
     return *this;
 }

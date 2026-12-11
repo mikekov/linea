@@ -96,12 +96,8 @@ SprayWidget::SprayWidget(QWidget* parent)
             widget->setVisible(showRotation);
         }
         const std::array<QWidget*, 6> generalWidgets = {
-            _ui->optionsLabel,
-            _ui->overNoTransparentButton,
-            _ui->overTransparentButton,
-            _ui->pickNoOverlapButton,
-            _ui->noOverlapButton,
-            _ui->offsetSpin,
+            _ui->optionsLabel,        _ui->overNoTransparentButton, _ui->overTransparentButton,
+            _ui->pickNoOverlapButton, _ui->noOverlapButton,         _ui->offsetSpin,
         };
         for (auto widget : generalWidgets) {
             widget->setVisible(showGeneral);

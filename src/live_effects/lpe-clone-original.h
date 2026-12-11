@@ -20,14 +20,16 @@ namespace LivePathEffect {
 
 enum Clonelpemethod { CLM_NONE, CLM_D, CLM_ORIGINALD, CLM_BSPLINESPIRO, CLM_END };
 
-class LPECloneOriginal : public Effect, GroupBBoxEffect {
+class LPECloneOriginal
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPECloneOriginal(LivePathEffectObject *lpeobject);
+    LPECloneOriginal(LivePathEffectObject* lpeobject);
     ~LPECloneOriginal() override;
-    void doEffect(Geom::PathVector &curve) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void doOnRemove(SPLPEItem const * /*lpeitem*/) override;
+    void doEffect(Geom::PathVector& curve) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
     bool getHolderRemove() override;
     std::vector<PlanNode> getPlan() override;
     OriginalSatelliteParam linkeditem;
@@ -41,15 +43,15 @@ private:
     Glib::ustring old_css_properties;
     Glib::ustring linked;
     void syncOriginal();
-    void cloneAttributes(SPObject *origin, SPObject *dest, const gchar *attributes, const gchar *css_properties,
+    void cloneAttributes(SPObject* origin, SPObject* dest, const gchar* attributes, const gchar* css_properties,
                          bool init);
     bool sync;
     bool holderRemove = false; // move to effect if use more
     LPECloneOriginal(const LPECloneOriginal&) = delete;
-    LPECloneOriginal& operator=(const LPECloneOriginal&) = delete;
+    LPECloneOriginal& operator = (const LPECloneOriginal&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

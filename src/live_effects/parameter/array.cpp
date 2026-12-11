@@ -18,27 +18,21 @@
 namespace Inkscape::LivePathEffect {
 
 template <>
-double
-ArrayParam<double>::readsvg(char const * const str)
-{
+double ArrayParam<double>::readsvg(const char* const str) {
     double newx = Geom::infinity();
     sp_svg_number_read_d(str, &newx);
     return newx;
 }
 
 template <>
-float
-ArrayParam<float>::readsvg(char const * const str)
-{
+float ArrayParam<float>::readsvg(const char* const str) {
     float newx = Geom::infinity();
     sp_svg_number_read_f(str, &newx);
     return newx;
 }
 
 template <>
-Glib::ustring
-ArrayParam<Glib::ustring>::readsvg(char const * const str)
-{
+Glib::ustring ArrayParam<Glib::ustring>::readsvg(const char* const str) {
     if (str) {
         return Glib::ustring(str);
     }
@@ -46,30 +40,26 @@ ArrayParam<Glib::ustring>::readsvg(char const * const str)
 }
 
 template <>
-Geom::Point
-ArrayParam<Geom::Point>::readsvg(char const * const str)
-{
-    auto const strarray = g_strsplit(str, ",", 2);
+Geom::Point ArrayParam<Geom::Point>::readsvg(const char* const str) {
+    const auto strarray = g_strsplit(str, ",", 2);
     double newx, newy;
     unsigned int success = sp_svg_number_read_d(strarray[0], &newx);
     success += sp_svg_number_read_d(strarray[1], &newy);
-    g_strfreev (strarray);
+    g_strfreev(strarray);
     if (success == 2) {
         return Geom::Point(newx, newy);
     }
-    return Geom::Point(Geom::infinity(),Geom::infinity());
+    return Geom::Point(Geom::infinity(), Geom::infinity());
 }
 
 template <>
-std::shared_ptr<SatelliteReference>
-ArrayParam<std::shared_ptr<SatelliteReference>>::readsvg(char const * const str)
-{
+std::shared_ptr<SatelliteReference> ArrayParam<std::shared_ptr<SatelliteReference>>::readsvg(const char* const str) {
     std::shared_ptr<SatelliteReference> satellitereference = nullptr;
     if (!str) {
         return satellitereference;
     }
 
-    auto const strarray = g_strsplit(str, ",", 2);
+    const auto strarray = g_strsplit(str, ",", 2);
     if (strarray[0] != nullptr && g_strstrip(strarray[0])[0] == '#') {
         try {
             bool active = strarray[1] != nullptr;
@@ -78,7 +68,7 @@ ArrayParam<std::shared_ptr<SatelliteReference>>::readsvg(char const * const str)
             if (active) {
                 satellitereference->setActive(strncmp(strarray[1], "1", 1) == 0);
             }
-        } catch (Inkscape::BadURIException &e) {
+        } catch (Inkscape::BadURIException& e) {
             g_warning("%s (%s)", e.what(), strarray[0]);
             satellitereference->detach();
         }
@@ -88,24 +78,23 @@ ArrayParam<std::shared_ptr<SatelliteReference>>::readsvg(char const * const str)
 }
 
 template <>
-std::vector<NodeSatellite> ArrayParam<std::vector<NodeSatellite>>::readsvg(char const * const str)
-{
+std::vector<NodeSatellite> ArrayParam<std::vector<NodeSatellite>>::readsvg(const char* const str) {
     std::vector<NodeSatellite> subpath_nodesatellites;
     if (!str) {
         return subpath_nodesatellites;
     }
-    auto const strarray = g_strsplit(str, "@", 0);
+    const auto strarray = g_strsplit(str, "@", 0);
     auto iter = strarray;
     while (*iter != nullptr) {
-        auto const strsubarray = g_strsplit(*iter, ",", 8);
-        if (*strsubarray[7]) {//steps always > 0
+        const auto strsubarray = g_strsplit(*iter, ",", 8);
+        if (*strsubarray[7]) { // steps always > 0
             NodeSatellite nodesatellite{};
             nodesatellite.setNodeSatellitesType(g_strstrip(strsubarray[0]));
             nodesatellite.is_time = strncmp(strsubarray[1], "1", 1) == 0;
             nodesatellite.selected = strncmp(strsubarray[2], "1", 1) == 0;
             nodesatellite.has_mirror = strncmp(strsubarray[3], "1", 1) == 0;
             nodesatellite.hidden = strncmp(strsubarray[4], "1", 1) == 0;
-            double amount,angle;
+            double amount, angle;
             float stepsTmp;
             sp_svg_number_read_d(strsubarray[5], &amount);
             sp_svg_number_read_d(strsubarray[6], &angle);
@@ -116,10 +105,10 @@ std::vector<NodeSatellite> ArrayParam<std::vector<NodeSatellite>>::readsvg(char 
             nodesatellite.steps = steps;
             subpath_nodesatellites.push_back(std::move(nodesatellite));
         }
-        g_strfreev (strsubarray);
+        g_strfreev(strsubarray);
         iter++;
     }
-    g_strfreev (strarray);
+    g_strfreev(strarray);
     return subpath_nodesatellites;
 }
 

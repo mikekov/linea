@@ -10,42 +10,40 @@
 #ifndef LIBNRTYPE_FONT_FACTORY_H
 #define LIBNRTYPE_FONT_FACTORY_H
 
+#include <algorithm>
 #include <cstddef>
 #include <functional>
-#include <algorithm>
-#include <glibmm/refptr.h>
-#include <pangomm/fontfamily.h>
-#include <pangomm/fontmap.h>
-#include <utility>
-#include <memory>
 #include <map>
-
+#include <memory>
+#include <utility>
+#include <ft2build.h>
+#include <glibmm/refptr.h>
 #include <pango/pango.h>
 #include <pango/pangoft2.h>
-#include <ft2build.h>
+#include <pangomm/fontfamily.h>
+#include <pangomm/fontmap.h>
 #include FT_FREETYPE_H
 
-#include "util/statics.h"
 #include "util/cached_map.h"
+#include "util/statics.h"
 
 class FontInstance;
 
 // Wraps calls to pango_font_description_get_family with some name substitution
-char const *sp_font_description_get_family(PangoFontDescription const *fontDescr);
+const char* sp_font_description_get_family(const PangoFontDescription* fontDescr);
 
 // Map a non-existent font name to an existing one.
 std::string getSubstituteFontName(const std::string& font);
 std::string getSubstituteFontName(const PangoFontDescription* descr);
 
 // Class for style strings: both CSS and as suggested by font.
-struct StyleNames
-{
+struct StyleNames {
     StyleNames() = default;
-    StyleNames(Glib::ustring name) : StyleNames{name, std::move(name)} {}
+    StyleNames(Glib::ustring name)
+        : StyleNames{name, std::move(name)} {}
     StyleNames(Glib::ustring cssname, Glib::ustring displayname)
         : css_name{std::move(cssname)}
-        , display_name{std::move(displayname)}
-    {}
+        , display_name{std::move(displayname)} {}
 
     Glib::ustring css_name;     // Style as Pango/CSS would write it.
     Glib::ustring display_name; // Style as Font designer named it.
@@ -57,8 +55,7 @@ class FontFactory
      * FreeType instance will come before us in the static destruction order and our destructor will crash.
      * Related - https://gitlab.com/inkscape/inkscape/-/issues/3765.
      */
-    : public Inkscape::Util::EnableSingleton<FontFactory>
-{
+    : public Inkscape::Util::EnableSingleton<FontFactory> {
 public:
     // Refresh pango font configuration
     void refreshConfig();
@@ -69,40 +66,40 @@ public:
     std::vector<std::string> GetAllFontNames();
 
     /// Returns strings to be used in the UI for family and face (or "style" as the column is labeled)
-    Glib::ustring GetUIFamilyString(PangoFontDescription const *fontDescr);
-    Glib::ustring GetUIStyleString(PangoFontDescription const *fontDescr);
-    bool hasFontFamily(std::string const &family);
+    Glib::ustring GetUIFamilyString(const PangoFontDescription* fontDescr);
+    Glib::ustring GetUIStyleString(const PangoFontDescription* fontDescr);
+    bool hasFontFamily(const std::string& family);
 
     // Helpfully returns all font families in a map.
     std::map<std::string, Glib::RefPtr<Pango::FontFamily>> GetUIFamilies();
     // Retrieves style information about a font family.
-    std::vector<StyleNames> GetUIStyles(const Glib::RefPtr<Pango::FontFamily> &in);
+    std::vector<StyleNames> GetUIStyles(const Glib::RefPtr<Pango::FontFamily>& in);
 
     std::vector<Glib::RefPtr<Pango::FontFamily>> get_font_families();
 
     // Various functions to get a FontInstance from different descriptions.
-    std::shared_ptr<FontInstance> FaceFromDescr(char const *family, char const *style);
-    std::shared_ptr<FontInstance> FaceFromPangoString(char const *pangoString);
-    std::shared_ptr<FontInstance> FaceFromFontSpecification(char const *fontSpecification);
-    std::shared_ptr<FontInstance> Face(PangoFontDescription *descr, bool canFail = true);
+    std::shared_ptr<FontInstance> FaceFromDescr(const char* family, const char* style);
+    std::shared_ptr<FontInstance> FaceFromPangoString(const char* pangoString);
+    std::shared_ptr<FontInstance> FaceFromFontSpecification(const char* fontSpecification);
+    std::shared_ptr<FontInstance> Face(PangoFontDescription* descr, bool canFail = true);
 
     std::unique_ptr<FontInstance> create_face(PangoFontDescription* descr);
 
-# ifdef _WIN32
-    void AddFontFilesWin32(char const *directory_path);
-# endif
+#ifdef _WIN32
+    void AddFontFilesWin32(const char* directory_path);
+#endif
 
     /// Add a directory from which to include additional fonts
-    void AddFontsDir(char const *utf8dir);
+    void AddFontsDir(const char* utf8dir);
 
     /// Add an additional font.
-    void AddFontFile(char const *utf8file);
+    void AddFontFile(const char* utf8file);
 
     /// Add a new font config file
-    void AddFontConfig(char const *utf8file);
+    void AddFontConfig(const char* utf8file);
 
-    PangoContext *get_font_context() const { return fontContext; }
-    PangoFontDescription *parsePostscriptName(std::string const &name, bool substitute);
+    PangoContext* get_font_context() const { return fontContext; }
+    PangoFontDescription* parsePostscriptName(const std::string& name, bool substitute);
     Glib::RefPtr<Pango::FontMap> get_font_map() const { return _font_map; }
 
 private:
@@ -111,20 +108,18 @@ private:
     friend class EnableSingleton;
 
     // Pango data. Backend-specific structures are cast to these opaque types.
-    PangoFontMap *fontServer;
-    PangoContext *fontContext;
-    FcConfig *fontConfig;
+    PangoFontMap* fontServer;
+    PangoContext* fontContext;
+    FcConfig* fontConfig;
     Glib::RefPtr<Pango::FontMap> _font_map;
 
     // A hashmap of all the loaded font instances, indexed by their PangoFontDescription.
     // Note: Since pango already does that, using the PangoFont could work too.
-    struct Hash
-    {
-        size_t operator()(PangoFontDescription const *x) const;
+    struct Hash {
+        size_t operator () (const PangoFontDescription* x) const;
     };
-    struct Compare
-    {
-        bool operator()(PangoFontDescription const *a, PangoFontDescription const *b) const;
+    struct Compare {
+        bool operator () (const PangoFontDescription* a, const PangoFontDescription* b) const;
     };
     Inkscape::Util::cached_map<PangoFontDescription*, FontInstance, Hash, Compare> loaded;
 
@@ -143,7 +138,6 @@ private:
     // One possible method to keep track of font faces would be to use the 'display name', keeping
     // pointers to the appropriate PangoFontFace. The FontFactory loadedFaces map indexing would
     // have to be changed to incorporate 'display name' (InkscapeFontDescription?).
-
 
     // These two maps are used for translating between what's in the UI and a pango
     // font description. This is necessary because Pango cannot always

@@ -27,13 +27,13 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPESkeleton::LPESkeleton(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
+LPESkeleton::LPESkeleton(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    ,
     // initialise your parameters here:
-    number(_("Float parameter"), _("just a real number like 1.4!"), "svgname", &wr, this, 1.2)
-{
+    number(_("Float parameter"), _("just a real number like 1.4!"), "svgname", &wr, this, 1.2) {
     /* uncomment the following line to have the original path displayed while the item is selected */
-    //show_orig_path = true;
+    // show_orig_path = true;
     /* uncomment the following line to enable display of the effect-specific on-canvas handles (knotholder entities) */
     //_provides_knotholder_entities
 
@@ -42,7 +42,6 @@ LPESkeleton::LPESkeleton(LivePathEffectObject *lpeobject) :
 }
 
 LPESkeleton::~LPESkeleton() = default;
-
 
 /* ########################
  *  Choose to implement one of the doEffect functions. You can delete or comment out the others.
@@ -64,12 +63,11 @@ Geom::PathVector LPESkeleton::doEffect_path(Geom::PathVector const &path_in)
 }
 */
 
-Geom::Piecewise<Geom::D2<Geom::SBasis> >
-LPESkeleton::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > output;
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPESkeleton::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> output;
 
-    output = pwd2_in;   // spice this up to make the effect actually *do* something!
+    output = pwd2_in; // spice this up to make the effect actually *do* something!
 
     return output;
 }
@@ -106,5 +104,5 @@ LPESkeleton::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item) {
 
 /* ######################## */
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

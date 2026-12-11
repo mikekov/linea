@@ -33,8 +33,7 @@ class ColorHolder;
  * switches the entry's display format.
  */
 QMenu* createColorClipboardMenu(std::shared_ptr<ColorHolder> colors,
-                                std::function<Inkscape::Colors::Space::Type()> display_space,
-                                QWidget* parent = nullptr,
+                                std::function<Inkscape::Colors::Space::Type()> display_space, QWidget* parent = nullptr,
                                 ColorEntry* entry = nullptr);
 QMenu* createColorClipboardMenu(std::shared_ptr<ColorHolder> colors, QWidget* parent = nullptr);
 

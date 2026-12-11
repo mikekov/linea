@@ -23,7 +23,6 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
-
 #include <2geom/path-sink.h>
 #include <2geom/svg-path-parser.h>
 
@@ -37,22 +36,18 @@ using Inkscape::XML::Node;
 /**
  * Get preferences
  */
-unsigned int sp_attribute_clean_get_prefs()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+unsigned int sp_attribute_clean_get_prefs() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     unsigned int flags = 0;
-    if (prefs->getBool("/options/svgoutput/incorrect_attributes_warn"))
-        flags += SP_ATTRCLEAN_ATTR_WARN;
+    if (prefs->getBool("/options/svgoutput/incorrect_attributes_warn")) flags += SP_ATTRCLEAN_ATTR_WARN;
     if (prefs->getBool("/options/svgoutput/incorrect_attributes_remove") &&
         !prefs->getBool("/options/svgoutput/disable_optimizations"))
         flags += SP_ATTRCLEAN_ATTR_REMOVE;
-    if (prefs->getBool("/options/svgoutput/incorrect_style_properties_warn"))
-        flags += SP_ATTRCLEAN_STYLE_WARN;
+    if (prefs->getBool("/options/svgoutput/incorrect_style_properties_warn")) flags += SP_ATTRCLEAN_STYLE_WARN;
     if (prefs->getBool("/options/svgoutput/incorrect_style_properties_remove") &&
         !prefs->getBool("/options/svgoutput/disable_optimizations"))
         flags += SP_ATTRCLEAN_STYLE_REMOVE;
-    if (prefs->getBool("/options/svgoutput/style_defaults_warn"))
-        flags += SP_ATTRCLEAN_DEFAULT_WARN;
+    if (prefs->getBool("/options/svgoutput/style_defaults_warn")) flags += SP_ATTRCLEAN_DEFAULT_WARN;
     if (prefs->getBool("/options/svgoutput/style_defaults_remove") &&
         !prefs->getBool("/options/svgoutput/disable_optimizations"))
         flags += SP_ATTRCLEAN_DEFAULT_REMOVE;
@@ -64,8 +59,7 @@ unsigned int sp_attribute_clean_get_prefs()
  * Remove or warn about inappropriate attributes and useless stype properties.
  * repr: the root node in a document or any other node.
  */
-void sp_attribute_clean_tree(Node *repr)
-{
+void sp_attribute_clean_tree(Node* repr) {
     g_return_if_fail(repr != nullptr);
 
     unsigned int flags = sp_attribute_clean_get_prefs();
@@ -78,8 +72,7 @@ void sp_attribute_clean_tree(Node *repr)
 /**
  * Clean recursively over all elements.
  */
-void sp_attribute_clean_recursive(Node *repr, unsigned int flags)
-{
+void sp_attribute_clean_recursive(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
 
     if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
@@ -91,7 +84,7 @@ void sp_attribute_clean_recursive(Node *repr, unsigned int flags)
         }
     }
 
-    for (Node *child = repr->firstChild(); child; child = child->next()) {
+    for (Node* child = repr->firstChild(); child; child = child->next()) {
         // Don't remove default css values if element is in <defs> or is a <symbol>
         Glib::ustring element = child->name();
         unsigned int flags_temp = flags;
@@ -105,8 +98,7 @@ void sp_attribute_clean_recursive(Node *repr, unsigned int flags)
 /**
  * Clean attributes on an element
  */
-void sp_attribute_clean_element(Node *repr, unsigned int flags)
-{
+void sp_attribute_clean_element(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
     g_return_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE);
 
@@ -119,7 +111,7 @@ void sp_attribute_clean_element(Node *repr, unsigned int flags)
 
     // Clean attributes
     std::set<Glib::ustring> attributesToDelete;
-    for (const auto &iter : repr->attributeList()) {
+    for (const auto& iter : repr->attributeList()) {
         Glib::ustring attribute = g_quark_to_string(iter.key);
         // Glib::ustring value = (const char*)iter->value;
 
@@ -130,7 +122,7 @@ void sp_attribute_clean_element(Node *repr, unsigned int flags)
     }
 
     // Do actual deleting (done after so as not to perturb List iterator).
-    for (const auto &iter_d : attributesToDelete) {
+    for (const auto& iter_d : attributesToDelete) {
         repr->removeAttribute(iter_d);
     }
 }
@@ -138,13 +130,12 @@ void sp_attribute_clean_element(Node *repr, unsigned int flags)
 /**
  * Clean CSS style on an element.
  */
-void sp_attribute_clean_style(Node *repr, unsigned int flags)
-{
+void sp_attribute_clean_style(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
     g_return_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE);
 
     // Find element's style
-    SPCSSAttr *css = sp_repr_css_attr(repr, "style");
+    SPCSSAttr* css = sp_repr_css_attr(repr, "style");
     sp_attribute_clean_style(repr, css, flags);
 
     // Convert css node's properties data to string and set repr node's attribute "style" to that string.
@@ -159,12 +150,11 @@ void sp_attribute_clean_style(Node *repr, unsigned int flags)
 /**
  * Clean CSS style on an element.
  */
-Glib::ustring sp_attribute_clean_style(Node *repr, gchar const *string, unsigned int flags)
-{
+Glib::ustring sp_attribute_clean_style(Node* repr, const gchar* string, unsigned int flags) {
     g_return_val_if_fail(repr != nullptr, "");
     g_return_val_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE, "");
 
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_attr_add_from_string(css, string);
     sp_attribute_clean_style(repr, css, flags);
     Glib::ustring string_cleaned;
@@ -184,8 +174,7 @@ Glib::ustring sp_attribute_clean_style(Node *repr, gchar const *string, unsigned
  *    Is it the same as the parent and it inherits?
  *    Is it the default value (and the property on the parent is not set or does not inherit)?
  */
-void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags)
-{
+void sp_attribute_clean_style(Node* repr, SPCSSAttr* css, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
     g_return_if_fail(css != nullptr);
 
@@ -194,15 +183,14 @@ void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags)
 
     // Find parent's style, including properties that are inherited.
     // Note, a node may not have a parent if it has not yet been added to tree.
-    SPCSSAttr *css_parent = nullptr;
-    if (repr->parent())
-        css_parent = sp_repr_css_attr_inherited(repr->parent(), "style");
+    SPCSSAttr* css_parent = nullptr;
+    if (repr->parent()) css_parent = sp_repr_css_attr_inherited(repr->parent(), "style");
 
     // Loop over all properties in "style" node, keeping track of which to delete.
     std::set<Glib::ustring> toDelete;
-    for (const auto &iter : css->attributeList()) {
+    for (const auto& iter : css->attributeList()) {
         Glib::ustring property = g_quark_to_string(iter.key);
-        gchar const *value = iter.value;
+        const gchar* value = iter.value;
 
         // Check if a property is applicable to an element (i.e. is font-family useful for a <rect>?).
         if (!SPAttributeRelCSS::findIfValid(property, element)) {
@@ -217,10 +205,10 @@ void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags)
         }
 
         // Find parent value for same property (property)
-        gchar const *value_p = nullptr;
+        const gchar* value_p = nullptr;
         if (css_parent != nullptr) {
-            for (const auto &iter_p : css_parent->attributeList()) {
-                gchar const *property_p = g_quark_to_string(iter_p.key);
+            for (const auto& iter_p : css_parent->attributeList()) {
+                const gchar* property_p = g_quark_to_string(iter_p.key);
 
                 if (!g_strcmp0(property.c_str(), property_p)) {
                     value_p = iter_p.value;
@@ -258,7 +246,7 @@ void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags)
     } // End loop over style properties
 
     // Delete unneeded style properties. Do this at the end so as to not perturb List iterator.
-    for (const auto &iter_d : toDelete) {
+    for (const auto& iter_d : toDelete) {
         sp_repr_css_set_property(css, iter_d.c_str(), nullptr);
     }
 }
@@ -266,15 +254,14 @@ void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags)
 /**
  * Remove CSS style properties with default values.
  */
-void sp_attribute_purge_default_style(SPCSSAttr *css, unsigned int flags)
-{
+void sp_attribute_purge_default_style(SPCSSAttr* css, unsigned int flags) {
     g_return_if_fail(css != nullptr);
 
     // Loop over all properties in "style" node, keeping track of which to delete.
     std::set<Glib::ustring> toDelete;
-    for (const auto &iter : css->attributeList()) {
+    for (const auto& iter : css->attributeList()) {
         Glib::ustring property = g_quark_to_string(iter.key);
-        gchar const *value = iter.value;
+        const gchar* value = iter.value;
 
         // If property value is same as default mark for deletion.
         if (SPAttributeRelCSS::findIfDefault(property, value)) {
@@ -291,7 +278,7 @@ void sp_attribute_purge_default_style(SPCSSAttr *css, unsigned int flags)
     } // End loop over style properties
 
     // Delete unneeded style properties. Do this at the end so as to not perturb List iterator.
-    for (const auto &iter_d : toDelete) {
+    for (const auto& iter_d : toDelete) {
         sp_repr_css_set_property(css, iter_d.c_str(), nullptr);
     }
 }
@@ -299,9 +286,8 @@ void sp_attribute_purge_default_style(SPCSSAttr *css, unsigned int flags)
 /**
  * Check one attribute on an element
  */
-bool sp_attribute_check_attribute(Glib::ustring const &element, Glib::ustring const &id, Glib::ustring const &attribute,
-                                  bool warn)
-{
+bool sp_attribute_check_attribute(const Glib::ustring& element, const Glib::ustring& id, const Glib::ustring& attribute,
+                                  bool warn) {
     bool is_useful = true;
 
     if (SPAttributeRelCSS::findIfProperty(attribute)) {
@@ -333,31 +319,29 @@ bool sp_attribute_check_attribute(Glib::ustring const &element, Glib::ustring co
     return is_useful;
 }
 
-bool sp_is_valid_svg_path_d(Glib::ustring const &d)
-{
+bool sp_is_valid_svg_path_d(const Glib::ustring& d) {
     /** A PathSink going straight to /dev/null */
-    class PathBlackHole final : public Geom::PathSink
-    {
+    class PathBlackHole final : public Geom::PathSink {
         using Geom::PathSink::feed;
-        void moveTo(Geom::Point const &) final {}
-        void lineTo(Geom::Point const &) final {}
-        void curveTo(Geom::Point const &, Geom::Point const &, Geom::Point const &) final {}
-        void quadTo(Geom::Point const &, Geom::Point const &) final {}
-        void arcTo(Geom::Coord, Geom::Coord, Geom::Coord, bool, bool, Geom::Point const &) final {}
+        void moveTo(const Geom::Point&) final {}
+        void lineTo(const Geom::Point&) final {}
+        void curveTo(const Geom::Point&, const Geom::Point&, const Geom::Point&) final {}
+        void quadTo(const Geom::Point&, const Geom::Point&) final {}
+        void arcTo(Geom::Coord, Geom::Coord, Geom::Coord, bool, bool, const Geom::Point&) final {}
         void closePath() final {}
         void flush() final {}
-        void feed(Geom::Curve const &, bool) final {}
-        void feed(Geom::Path const &) final {}
-        void feed(Geom::PathVector const &) final {}
-        void feed(Geom::Rect const &) final {}
-        void feed(Geom::Circle const &) final {}
-        void feed(Geom::Ellipse const &) final {}
+        void feed(const Geom::Curve&, bool) final {}
+        void feed(const Geom::Path&) final {}
+        void feed(const Geom::PathVector&) final {}
+        void feed(const Geom::Rect&) final {}
+        void feed(const Geom::Circle&) final {}
+        void feed(const Geom::Ellipse&) final {}
     } dev_null;
 
     auto validator = Geom::SVGPathParser(dev_null);
     try {
         validator.parse(static_cast<std::string>(d));
-    } catch (Geom::SVGPathParseError &) {
+    } catch (Geom::SVGPathParseError&) {
         return false;
     }
     return true;

@@ -21,37 +21,33 @@
 #include <glibmm/ustring.h>
 #include <glibmm/ustring_hash.h>
 
-enum class ParamType
-{
+enum class ParamType {
     INTEGER,
     DOUBLE,
     STRING,
 };
 
-struct InkActionExtraDatum
-{
+struct InkActionExtraDatum {
     Glib::ustring label;
     Glib::ustring section;
     Glib::ustring tooltip;
 };
 
-class InkActionExtraData
-{
+class InkActionExtraData {
 public:
     InkActionExtraData() = default;
 
     std::vector<Glib::ustring> get_actions();
 
-    void add_data(std::vector<std::vector<Glib::ustring>> const &raw_data);
+    void add_data(const std::vector<std::vector<Glib::ustring>>& raw_data);
 
-    Glib::ustring get_label_for_action  (Glib::ustring const &action_name,
-                                         bool translated = true          ) const;
-    Glib::ustring get_section_for_action(Glib::ustring const &action_name) const;
-    Glib::ustring get_tooltip_for_action(Glib::ustring const &action_name,
-                                         bool translated = true          ,
-                                         bool expanded   = false         ) const;
+    Glib::ustring get_label_for_action(const Glib::ustring& action_name, bool translated = true) const;
+    Glib::ustring get_section_for_action(const Glib::ustring& action_name) const;
+    Glib::ustring get_tooltip_for_action(const Glib::ustring& action_name, bool translated = true,
+                                         bool expanded = false) const;
 
-    bool isSameContext(Glib::ustring const &action_one, Glib::ustring const &action_two) const;
+    bool isSameContext(const Glib::ustring& action_one, const Glib::ustring& action_two) const;
+
 private:
     std::unordered_map<std::string, InkActionExtraDatum> data;
 };

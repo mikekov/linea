@@ -14,10 +14,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
-#include <glibmm/ustring.h>
-
 #include <utility>
+#include <glibmm/ustring.h>
 
 #include "xml/event-fns.h"
 
@@ -25,20 +23,20 @@ namespace Inkscape {
 namespace XML {
 class Event;
 }
-}
+} // namespace Inkscape
 
 namespace Inkscape {
 
 class Event {
-
 public:
+    Event(XML::Event* _event, Glib::ustring _description = "", Glib::ustring _icon_name = "")
+        : event(_event)
+        , description(std::move(_description))
+        , icon_name(std::move(_icon_name)) {}
 
-    Event(XML::Event *_event, Glib::ustring _description="", Glib::ustring _icon_name="")
-        : event (_event), description (std::move(_description)), icon_name (std::move(_icon_name))  { }
+    virtual ~Event() { sp_repr_free_log(event); }
 
-    virtual ~Event() { sp_repr_free_log (event); }
-
-    XML::Event *event;
+    XML::Event* event;
     unsigned int type = 0;
     Glib::ustring description; // The description to use in the Undo dialog.
     Glib::ustring icon_name;   // The icon to use in the Undo dialog.

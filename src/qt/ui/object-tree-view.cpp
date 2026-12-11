@@ -13,19 +13,19 @@
 #include <QHelpEvent>
 #include <QKeyEvent>
 #include <QLineEdit>
-#include <QMouseEvent>
 #include <QMimeData>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QStyledItemDelegate>
 #include <QToolTip>
 
 #include "desktop.h"
-#include "ui/contextmenu.h"
 #include "layer-manager.h"
 #include "object-tree-model.h"
 #include "object/sp-item.h"
 #include "qt/util/virtual-node-type.h"
 #include "selection.h"
+#include "ui/contextmenu.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -56,7 +56,9 @@ public:
 
     void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override {
         if (index.column() != ObjectTreeModel::ColumnLabel) return;
-        if (auto vtype = static_cast<VirtualNodeType>(index.data(ObjectTreeModel::VirtualTypeRole).toInt()); vtype != VirtualNodeType::None) return;
+        if (auto vtype = static_cast<VirtualNodeType>(index.data(ObjectTreeModel::VirtualTypeRole).toInt());
+            vtype != VirtualNodeType::None)
+            return;
         auto value = static_cast<QLineEdit*>(editor)->text();
         if (value.isEmpty()) return;
         if (auto obj = static_cast<ObjectTreeModel*>(model)->objectForIndex(index)) {
@@ -65,7 +67,7 @@ public:
     }
 
     QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option,
-                      const QModelIndex& index) const override {
+                          const QModelIndex& index) const override {
         auto editor = QStyledItemDelegate::createEditor(parent, option, index);
         if (auto lineEdit = qobject_cast<QLineEdit*>(editor)) {
             lineEdit->setFrame(true);
@@ -95,15 +97,17 @@ public:
         // hidden/locked icons are always shown, as are faint icons on children
         // of hidden/locked parents. Virtual nodes are exempt.
         const int col = index.column();
-        const bool isIconColumn = !isVirtual &&
-            (col == ObjectTreeModel::ColumnVisible || col == ObjectTreeModel::ColumnLocked);
-        const bool ownState = isIconColumn &&
+        const bool isIconColumn =
+            !isVirtual && (col == ObjectTreeModel::ColumnVisible || col == ObjectTreeModel::ColumnLocked);
+        const bool ownState =
+            isIconColumn &&
             ((col == ObjectTreeModel::ColumnVisible && isHidden) ||
              (col == ObjectTreeModel::ColumnLocked && index.data(ObjectTreeModel::IsLockedRole).toBool()));
-        const bool ancestorState = isIconColumn &&
-            index.data(col == ObjectTreeModel::ColumnVisible ? ObjectTreeModel::AncestorHiddenRole
-                                                            : ObjectTreeModel::AncestorLockedRole)
-                      .toBool();
+        const bool ancestorState =
+            isIconColumn && index
+                                .data(col == ObjectTreeModel::ColumnVisible ? ObjectTreeModel::AncestorHiddenRole
+                                                                            : ObjectTreeModel::AncestorLockedRole)
+                                .toBool();
         const bool raised = opt.state & (QStyle::State_MouseOver | QStyle::State_Selected);
         const bool gossamer = isIconColumn && ancestorState && !ownState && !raised;
         if (!raised && iconCellSuppressed(index)) {
@@ -231,7 +235,7 @@ ObjectTreeView::ObjectTreeView(QWidget* parent)
     setFrameShape(QFrame::NoFrame);
     setHeaderHidden(true);
     setUniformRowHeights(true);
-    setAnimated(false);  // Disable animation for performance with large trees
+    setAnimated(false); // Disable animation for performance with large trees
     setAllColumnsShowFocus(true);
     setSelectionBehavior(QAbstractItemView::SelectRows);
     setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -259,8 +263,8 @@ ObjectTreeView::ObjectTreeView(QWidget* parent)
     // See _modelMutationDepth's comment: block selectionChanged() from
     // forwarding to the desktop while the model is in the middle of a
     // structural change.
-    auto const beginMutating = [this] { ++_modelMutationDepth; };
-    auto const endMutating = [this] { --_modelMutationDepth; };
+    const auto beginMutating = [this] { ++_modelMutationDepth; };
+    const auto endMutating = [this] { --_modelMutationDepth; };
     connect(_model, &QAbstractItemModel::rowsAboutToBeInserted, this, beginMutating);
     connect(_model, &QAbstractItemModel::rowsInserted, this, endMutating);
     connect(_model, &QAbstractItemModel::rowsAboutToBeRemoved, this, beginMutating);
@@ -413,7 +417,6 @@ void ObjectTreeView::mousePressEvent(QMouseEvent* event) {
                     return;
                 }
             }
-
         }
     }
     // selectionChanged() is suppressed while the event is dispatched; the
@@ -423,8 +426,8 @@ void ObjectTreeView::mousePressEvent(QMouseEvent* event) {
     // selection didn't change — e.g. a second click selects the current layer.
     auto guard = _inputEvent.block();
     QTreeView::mousePressEvent(event);
-    const bool reclicked = index.isValid() && cursorBefore.isValid()
-        && index.row() == cursorBefore.row() && index.parent() == cursorBefore.parent();
+    const bool reclicked = index.isValid() && cursorBefore.isValid() && index.row() == cursorBefore.row() &&
+                           index.parent() == cursorBefore.parent();
     if (reclicked || selectionModel()->selectedRows() != before) {
         emitSelectionSignals(event->modifiers(), reclicked);
     }
@@ -435,7 +438,8 @@ void ObjectTreeView::mouseMoveEvent(QMouseEvent* event) {
     const int col = index.column();
     // Same condition as the click handlers: the cell is only an actionable
     // icon when the corresponding state role is present.
-    const bool isIcon = index.isValid() &&
+    const bool isIcon =
+        index.isValid() &&
         ((col == ObjectTreeModel::ColumnVisible && !index.data(ObjectTreeModel::IsHiddenRole).isNull()) ||
          (col == ObjectTreeModel::ColumnLocked && !index.data(ObjectTreeModel::IsLockedRole).isNull()));
     const QPersistentModelIndex hot = isIcon ? index : QModelIndex();
@@ -526,8 +530,7 @@ void ObjectTreeView::startDrag(Qt::DropActions supportedActions) {
     }
 
     // Don't drag virtual nodes
-    bool isVirtual = index.data(ObjectTreeModel::VirtualTypeRole).toInt() !=
-                    static_cast<int>(VirtualNodeType::None);
+    bool isVirtual = index.data(ObjectTreeModel::VirtualTypeRole).toInt() != static_cast<int>(VirtualNodeType::None);
     if (isVirtual) {
         return;
     }
@@ -563,8 +566,8 @@ void ObjectTreeView::dragMoveEvent(QDragMoveEvent* event) {
     // Reject drops onto virtual nodes; container vs non-container is handled by flags().
     auto index = indexAt(event->position().toPoint());
     if (index.isValid()) {
-        bool isVirtual = index.data(ObjectTreeModel::VirtualTypeRole).toInt() !=
-                         static_cast<int>(VirtualNodeType::None);
+        bool isVirtual =
+            index.data(ObjectTreeModel::VirtualTypeRole).toInt() != static_cast<int>(VirtualNodeType::None);
         if (isVirtual) {
             event->ignore();
             return;
@@ -634,8 +637,8 @@ bool ObjectTreeView::pruneVirtualSelection() {
     const auto current = currentIndex().siblingAtColumn(0);
     QItemSelection toDeselect;
     for (const auto& idx : rows) {
-        const bool isVirtual = idx.data(ObjectTreeModel::VirtualTypeRole).toInt() !=
-                               static_cast<int>(VirtualNodeType::None);
+        const bool isVirtual =
+            idx.data(ObjectTreeModel::VirtualTypeRole).toInt() != static_cast<int>(VirtualNodeType::None);
         const bool isItem = !isVirtual && is<SPItem>(_model->objectForIndex(idx));
         if (isVirtual || (!isItem && (hasItems || idx != current))) {
             toDeselect.select(idx, idx);
@@ -644,8 +647,7 @@ bool ObjectTreeView::pruneVirtualSelection() {
     if (toDeselect.isEmpty()) return false;
 
     auto guard = _pruningVirtuals.block();
-    selectionModel()->select(toDeselect,
-                             QItemSelectionModel::Deselect | QItemSelectionModel::Rows);
+    selectionModel()->select(toDeselect, QItemSelectionModel::Deselect | QItemSelectionModel::Rows);
     return true;
 }
 
@@ -663,11 +665,10 @@ void ObjectTreeView::emitSelectionSignals(Qt::KeyboardModifiers modifiers, bool 
     // Check if a single virtual node is selected
     auto selectedRows = selectionModel()->selectedRows();
     if (selectedRows.size() == 1) {
-        auto virtualType = static_cast<VirtualNodeType>(
-            selectedRows[0].data(ObjectTreeModel::VirtualTypeRole).toInt());
+        auto virtualType = static_cast<VirtualNodeType>(selectedRows[0].data(ObjectTreeModel::VirtualTypeRole).toInt());
         if (virtualType != VirtualNodeType::None) {
             Q_EMIT virtualNodeSelected(virtualType);
-            return;  // Don't emit objectsSelected for virtual nodes
+            return; // Don't emit objectsSelected for virtual nodes
         }
     }
 

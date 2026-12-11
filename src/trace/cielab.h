@@ -12,11 +12,9 @@
 namespace Inkscape {
 namespace Trace {
 
-class CieLab
-{
+class CieLab {
 public:
-    CieLab()
-    {
+    CieLab() {
         C = 0;
         L = A = B = 0.0f;
     }
@@ -26,24 +24,21 @@ public:
      */
     CieLab(uint32_t rgb);
 
-    CieLab(float l, float a, float b)
-    {
+    CieLab(float l, float a, float b) {
         C = 0;
         L = l;
         A = a;
         B = b;
     }
 
-    CieLab(CieLab const &other)
-    {
+    CieLab(const CieLab& other) {
         C = other.C;
         L = other.L;
         A = other.A;
         B = other.B;
     }
 
-    CieLab &operator=(CieLab const &other)
-    {
+    CieLab& operator = (const CieLab& other) {
         C = other.C;
         L = other.L;
         A = other.A;
@@ -54,26 +49,27 @@ public:
     /**
      * Retrieve a CieLab value via index.
      */
-    float operator()(unsigned index) const
-    {
+    float operator () (unsigned index) const {
         switch (index) {
-            case 0: return L;
-            case 1: return A;
-            case 2: return B;
-            default: return 0;
+            case 0:
+                return L;
+            case 1:
+                return A;
+            case 2:
+                return B;
+            default:
+                return 0;
         }
     }
 
-    void add(CieLab const &other)
-    {
+    void add(const CieLab& other) {
         C += other.C;
         L += other.L;
         A += other.A;
         B += other.B;
     }
 
-    void mul(float scale)
-    {
+    void mul(float scale) {
         L *= scale;
         A *= scale;
         B *= scale;
@@ -87,12 +83,12 @@ public:
     /**
      * Squared Euclidean distance between two colors in CieLab space.
      */
-    static float diffSq(CieLab const &c1, CieLab const &c2);
+    static float diffSq(const CieLab& c1, const CieLab& c2);
 
     /**
      * Computes euclidean distance in CieLab space between two colors.
      */
-    static float diff(CieLab const &c1, CieLab const &c2);
+    static float diff(const CieLab& c1, const CieLab& c2);
 
     unsigned C;
     float L;

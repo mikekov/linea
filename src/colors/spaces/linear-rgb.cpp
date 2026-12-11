@@ -11,7 +11,6 @@
 
 #include "linear-rgb.h"
 
-
 #include "colors/printer.h"
 
 namespace Inkscape::Colors::Space {
@@ -19,8 +18,7 @@ namespace Inkscape::Colors::Space {
 /**
  * Return the RGB color profile, this is static for all RGB sub-types
  */
-std::shared_ptr<Inkscape::Colors::CMS::Profile> const LinearRGB::getProfile() const
-{
+const std::shared_ptr<Inkscape::Colors::CMS::Profile> LinearRGB::getProfile() const {
     static std::shared_ptr<Colors::CMS::Profile> linearrgb_profile = Colors::CMS::Profile::create_linearrgb();
     return linearrgb_profile;
 }
@@ -31,12 +29,10 @@ std::shared_ptr<Inkscape::Colors::CMS::Profile> const LinearRGB::getProfile() co
  * @arg values - A vector of doubles for each channel in the RGB space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string LinearRGB::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string LinearRGB::toString(const std::vector<double>& values, bool opacity) const {
     auto os = CssColorPrinter(3, "srgb-linear");
     os << values;
-    if (opacity && values.size() == 4)
-        os << values.back();
+    if (opacity && values.size() == 4) os << values.back();
     return os;
 }
 

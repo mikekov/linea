@@ -22,25 +22,23 @@
 
 #include "document.h"
 #include "inkscape.h"
-
 #include "io/resource.h"
 #include "manipulation/copy-resource.h"
+#include "object/sp-defs.h"
 #include "object/sp-gradient.h"
 #include "object/sp-hatch.h"
-#include "object/sp-pattern.h"
 #include "object/sp-marker.h"
-#include "object/sp-defs.h"
+#include "object/sp-pattern.h"
 #include "util/static-doc.h"
 
-StockPaintDocuments::StockPaintDocuments()
-{
+StockPaintDocuments::StockPaintDocuments() {
     using namespace Inkscape::IO::Resource;
     auto files = get_filenames(SYSTEM, PAINT, {".svg"});
     auto share = get_filenames(SHARED, PAINT, {".svg"});
-    auto user  = get_filenames(USER,   PAINT, {".svg"});
+    auto user = get_filenames(USER, PAINT, {".svg"});
     files.insert(files.end(), user.begin(), user.end());
     files.insert(files.end(), share.begin(), share.end());
-    for (auto const &file : files) {
+    for (const auto& file : files) {
         if (Glib::file_test(file, Glib::FileTest::IS_REGULAR)) {
             if (auto doc = SPDocument::createNewDoc(file.c_str())) {
                 doc->ensureUpToDate(); // update, so patterns referencing clippaths render properly
@@ -52,11 +50,10 @@ StockPaintDocuments::StockPaintDocuments()
     }
 }
 
-std::vector<SPDocument *> StockPaintDocuments::get_paint_documents(std::function<bool (SPDocument *)> const &filter)
-{
-    std::vector<SPDocument *> out;
+std::vector<SPDocument*> StockPaintDocuments::get_paint_documents(const std::function<bool(SPDocument*)>& filter) {
+    std::vector<SPDocument*> out;
 
-    for (auto const &doc : documents) {
+    for (const auto& doc : documents) {
         if (filter(doc.get())) {
             out.push_back(doc.get());
         }
@@ -65,12 +62,12 @@ std::vector<SPDocument *> StockPaintDocuments::get_paint_documents(std::function
     return out;
 }
 
-static std::unique_ptr<SPDocument> load_paint_doc(char const *basename, Inkscape::IO::Resource::Type type = Inkscape::IO::Resource::PAINT)
-{
+static std::unique_ptr<SPDocument> load_paint_doc(const char* basename,
+                                                  Inkscape::IO::Resource::Type type = Inkscape::IO::Resource::PAINT) {
     using namespace Inkscape::IO::Resource;
 
-    for (Domain const domain : {SYSTEM, CREATE}) {
-        auto const filename = get_path_string(domain, type, basename);
+    for (const Domain domain : {SYSTEM, CREATE}) {
+        const auto filename = get_path_string(domain, type, basename);
         if (Glib::file_test(filename, Glib::FileTest::IS_REGULAR)) {
             if (auto doc = SPDocument::createNewDoc(filename.c_str())) {
                 doc->ensureUpToDate();
@@ -125,7 +122,7 @@ static SPObject* sp_marker_load_from_svg(const char* name, SPDocument* current_d
 }
 
 // return pattern or hatch object, if found
-static SPObject* sp_pattern_load_from_svg(gchar const *name, SPDocument *current_doc, SPDocument* source_doc) {
+static SPObject* sp_pattern_load_from_svg(const gchar* name, SPDocument* current_doc, SPDocument* source_doc) {
     if (!current_doc || !source_doc) {
         return nullptr;
     }
@@ -141,14 +138,13 @@ static SPObject* sp_pattern_load_from_svg(gchar const *name, SPDocument *current
     return nullptr;
 }
 
-static SPObject *sp_gradient_load_from_svg(char const *name, SPDocument *current_doc)
-{
+static SPObject* sp_gradient_load_from_svg(const char* name, SPDocument* current_doc) {
     if (!current_doc) {
         return nullptr;
     }
 
     // Try to load from document.
-    auto const doc = Inkscape::Util::cache_static_doc([] { return load_paint_doc("gradients.svg"); });
+    const auto doc = Inkscape::Util::cache_static_doc([] { return load_paint_doc("gradients.svg"); });
     if (!doc) {
         return nullptr;
     }
@@ -173,49 +169,42 @@ static SPObject *sp_gradient_load_from_svg(char const *name, SPDocument *current
 // if necessary it will import the object. Copes with name clashes through use of the inkscape:stockid property
 // This should be set to be the same as the id in the library file.
 
-SPObject* get_stock_item(SPDocument* current_doc, gchar const *urn, bool stock, SPDocument* stock_doc)
-{
+SPObject* get_stock_item(SPDocument* current_doc, const gchar* urn, bool stock, SPDocument* stock_doc) {
     g_assert(urn != nullptr);
 
     /* check its an inkscape URN */
-    if (!strncmp (urn, "urn:inkscape:", 13)) {
-
-        gchar const *e = urn + 13;
+    if (!strncmp(urn, "urn:inkscape:", 13)) {
+        const gchar* e = urn + 13;
         int a = 0;
-        gchar * name = g_strdup(e);
-        gchar *name_p = name;
-        while (*name_p != ':' && *name_p != '\0'){
+        gchar* name = g_strdup(e);
+        gchar* name_p = name;
+        while (*name_p != ':' && *name_p != '\0') {
             name_p++;
             a++;
         }
 
-        if (*name_p ==':') {
+        if (*name_p == ':') {
             name_p++;
         }
 
-        gchar * base = g_strndup(e, a);
+        gchar* base = g_strndup(e, a);
 
-        SPDocument *doc = current_doc;
-        SPDefs *defs = doc->getDefs();
+        SPDocument* doc = current_doc;
+        SPDefs* defs = doc->getDefs();
         if (!defs) {
             g_free(base);
             return nullptr;
         }
-        SPObject *object = nullptr;
+        SPObject* object = nullptr;
         if (!strcmp(base, "marker") && !stock) {
-            for (auto& child: defs->children)
-            {
+            for (auto& child : defs->children) {
                 if (child.getRepr()->attribute("inkscape:stockid") &&
-                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) &&
-                    is<SPMarker>(&child))
-                {
+                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) && is<SPMarker>(&child)) {
                     object = &child;
                 }
             }
-        }
-        else if (!strcmp(base,"pattern") && !stock)  {
-            for (auto& child: defs->children)
-            {
+        } else if (!strcmp(base, "pattern") && !stock) {
+            for (auto& child : defs->children) {
                 if (child.getRepr()->attribute("inkscape:stockid") &&
                     !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) &&
                     (is<SPPattern>(&child) || is<SPHatch>(&child))) // allow hatches too
@@ -223,31 +212,24 @@ SPObject* get_stock_item(SPDocument* current_doc, gchar const *urn, bool stock, 
                     object = &child;
                 }
             }
-        }
-        else if (!strcmp(base,"gradient") && !stock)  {
-            for (auto& child: defs->children)
-            {
+        } else if (!strcmp(base, "gradient") && !stock) {
+            for (auto& child : defs->children) {
                 if (child.getRepr()->attribute("inkscape:stockid") &&
-                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) &&
-                    is<SPGradient>(&child))
-                {
+                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) && is<SPGradient>(&child)) {
                     object = &child;
                 }
             }
         }
 
         if (object == nullptr) {
-
-            if (!strcmp(base, "marker"))  {
+            if (!strcmp(base, "marker")) {
                 object = sp_marker_load_from_svg(name_p, doc);
-            }
-            else if (!strcmp(base, "pattern"))  {
+            } else if (!strcmp(base, "pattern")) {
                 object = sp_pattern_load_from_svg(name_p, doc, stock_doc);
                 if (object) {
                     object->getRepr()->setAttribute("inkscape:collect", "always");
                 }
-            }
-            else if (!strcmp(base, "gradient"))  {
+            } else if (!strcmp(base, "gradient")) {
                 object = sp_gradient_load_from_svg(name_p, doc);
             }
         }
@@ -260,8 +242,7 @@ SPObject* get_stock_item(SPDocument* current_doc, gchar const *urn, bool stock, 
         }
 
         return object;
-    }
-    else {
+    } else {
         SPObject* object = current_doc ? current_doc->getObjectById(urn) : nullptr;
 
         return object;

@@ -15,13 +15,11 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-SPItem *PathReference::getObject() const
-{
+SPItem* PathReference::getObject() const {
     return static_cast<SPItem*>(URIReference::getObject());
 }
 
-bool PathReference::_acceptObject(SPObject *obj) const
-{
+bool PathReference::_acceptObject(SPObject* obj) const {
     if (is<SPShape>(obj) || is<SPText>(obj)) {
         /* Refuse references to lpeobject */
         if (obj == getOwner()) {

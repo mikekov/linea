@@ -95,7 +95,7 @@ PaintIndicator::Layout PaintIndicator::layout() const {
     int offset = qRound(side * offsetRatio);
 
     int x = bounds.left() + (bounds.width() - side) / 2;
-    int y = bounds.top()  + (bounds.height() - side) / 2;
+    int y = bounds.top() + (bounds.height() - side) / 2;
     QRect centered(x, y, side, side);
 
     return {centered.translated(-offset, -offset), centered.translated(offset - 1, offset - 1)};

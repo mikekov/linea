@@ -14,28 +14,31 @@
  * is provided by the generosity of Peter Selinger, to whom we are grateful.
  *
  */
+#include "inkscape-potrace.h"
+
 #include <iomanip>
 #include <potracelib.h>
 
-#include "inkscape-potrace.h"
-#include "bitmap.h"
-
 #include "async/progress.h"
+#include "bitmap.h"
 #include "trace/filterset.h"
-#include "trace/quantize.h"
 #include "trace/imagemap-gdk.h"
+#include "trace/quantize.h"
 #include "util-string/ustring-format.h"
 
 namespace {
 
-struct potrace_state_deleter { void operator()(potrace_state_t *p) { potrace_state_free(p); }; };
+struct potrace_state_deleter {
+    void operator () (potrace_state_t* p) { potrace_state_free(p); };
+};
 using potrace_state_uniqptr = std::unique_ptr<potrace_state_t, potrace_state_deleter>;
 
-struct potrace_bitmap_deleter { void operator()(potrace_bitmap_t *p) { bm_free(p); }; };
+struct potrace_bitmap_deleter {
+    void operator () (potrace_bitmap_t* p) { bm_free(p); };
+};
 using potrace_bitmap_uniqptr = std::unique_ptr<potrace_bitmap_t, potrace_bitmap_deleter>;
 
-Glib::ustring twohex(int value)
-{
+Glib::ustring twohex(int value) {
     return Inkscape::ustring::format_classic(std::hex, std::setfill('0'), std::setw(2), value);
 }
 
@@ -45,9 +48,14 @@ namespace Inkscape {
 namespace Trace {
 namespace Potrace {
 
-PotraceTracingEngine::PotraceTracingEngine() { common_init(); }
+PotraceTracingEngine::PotraceTracingEngine() {
+    common_init();
+}
 
-PotraceTracingEngine::PotraceTracingEngine(TraceType traceType, bool invert, int quantizationNrColors, double brightnessThreshold, double brightnessFloor, double cannyHighThreshold, int multiScanNrColors, bool multiScanStack, bool multiScanSmooth, bool multiScanRemoveBackground)
+PotraceTracingEngine::PotraceTracingEngine(TraceType traceType, bool invert, int quantizationNrColors,
+                                           double brightnessThreshold, double brightnessFloor,
+                                           double cannyHighThreshold, int multiScanNrColors, bool multiScanStack,
+                                           bool multiScanSmooth, bool multiScanRemoveBackground)
     : traceType(traceType)
     , invert(invert)
     , quantizationNrColors(quantizationNrColors)
@@ -57,35 +65,31 @@ PotraceTracingEngine::PotraceTracingEngine(TraceType traceType, bool invert, int
     , multiScanNrColors(multiScanNrColors)
     , multiScanStack(multiScanStack)
     , multiScanSmooth(multiScanSmooth)
-    , multiScanRemoveBackground(multiScanRemoveBackground) { common_init(); }
+    , multiScanRemoveBackground(multiScanRemoveBackground) {
+    common_init();
+}
 
-void PotraceTracingEngine::common_init()
-{
+void PotraceTracingEngine::common_init() {
     potraceParams = potrace_param_default();
 }
 
-PotraceTracingEngine::~PotraceTracingEngine()
-{
+PotraceTracingEngine::~PotraceTracingEngine() {
     potrace_param_free(potraceParams);
 }
 
-void PotraceTracingEngine::setOptiCurve(int opticurve)
-{
+void PotraceTracingEngine::setOptiCurve(int opticurve) {
     potraceParams->opticurve = opticurve;
 }
 
-void PotraceTracingEngine::setOptTolerance(double opttolerance)
-{
+void PotraceTracingEngine::setOptTolerance(double opttolerance) {
     potraceParams->opttolerance = opttolerance;
 }
 
-void PotraceTracingEngine::setAlphaMax(double alphamax)
-{
+void PotraceTracingEngine::setAlphaMax(double alphamax) {
     potraceParams->alphamax = alphamax;
 }
 
-void PotraceTracingEngine::setTurdSize(int turdsize)
-{
+void PotraceTracingEngine::setTurdSize(int turdsize) {
     potraceParams->turdsize = turdsize;
 }
 
@@ -93,23 +97,22 @@ void PotraceTracingEngine::setTurdSize(int turdsize)
  * Recursively descend the potrace_path_t node tree \a paths, writing paths to \a builder.
  * The \a points set is used to prevent redundant paths.
  */
-void PotraceTracingEngine::writePaths(potrace_path_t *paths, Geom::PathBuilder &builder, std::unordered_set<Geom::Point> &points, Async::Progress<double> &progress) const
-{
-    auto to_geom = [] (potrace_dpoint_t const &c) {
-        return Geom::Point(c.x, c.y);
-    };
+void PotraceTracingEngine::writePaths(potrace_path_t* paths, Geom::PathBuilder& builder,
+                                      std::unordered_set<Geom::Point>& points,
+                                      Async::Progress<double>& progress) const {
+    auto to_geom = [](const potrace_dpoint_t& c) { return Geom::Point(c.x, c.y); };
 
     for (auto path = paths; path; path = path->sibling) {
         progress.throw_if_cancelled();
 
-        auto const &curve = path->curve;
+        const auto& curve = path->curve;
         // g_message("node->fm:%d\n", node->fm);
         if (curve.n == 0) {
             continue;
         }
 
         auto seg = curve.c[curve.n - 1];
-        auto const pt = to_geom(seg[2]);
+        const auto pt = to_geom(seg[2]);
         // Have we been here already?
         auto inserted = points.emplace(pt).second;
         if (!inserted) {
@@ -140,19 +143,16 @@ void PotraceTracingEngine::writePaths(potrace_path_t *paths, Geom::PathBuilder &
     }
 }
 
-std::optional<GrayMap> PotraceTracingEngine::filter(const BitmapView& bmp) const
-{
+std::optional<GrayMap> PotraceTracingEngine::filter(const BitmapView& bmp) const {
     std::optional<GrayMap> map;
 
     if (traceType == TraceType::QUANT) {
-
         // Color quantization -- banding
         auto rgbmap = bitmapToRgbMap(bmp);
         // rgbMap->writePPM(rgbMap, "rgb.ppm");
         map = quantizeBand(rgbmap, quantizationNrColors);
 
     } else if (traceType == TraceType::BRIGHTNESS || traceType == TraceType::BRIGHTNESS_MULTI) {
-
         // Brightness threshold
         auto gm = bitmapToGrayMap(bmp);
         map = GrayMap(gm.width, gm.height);
@@ -170,12 +170,10 @@ std::optional<GrayMap> PotraceTracingEngine::filter(const BitmapView& bmp) const
         // map->writePPM(map, "brightness.ppm");
 
     } else if (traceType == TraceType::CANNY) {
-
         // Canny edge detection
         auto gm = bitmapToGrayMap(bmp);
         map = grayMapCanny(gm, 0.1, cannyHighThreshold);
         // map->writePPM(map, "canny.ppm");
-
     }
 
     // Invert the image if necessary.
@@ -192,8 +190,7 @@ std::optional<GrayMap> PotraceTracingEngine::filter(const BitmapView& bmp) const
     return map;
 }
 
-IndexedMap PotraceTracingEngine::filterIndexed(const BitmapView& bmp) const
-{
+IndexedMap PotraceTracingEngine::filterIndexed(const BitmapView& bmp) const {
     auto map = bitmapToRgbMap(bmp);
 
     if (multiScanSmooth) {
@@ -202,14 +199,14 @@ IndexedMap PotraceTracingEngine::filterIndexed(const BitmapView& bmp) const
 
     auto imap = rgbMapQuantize(map, multiScanNrColors);
 
-    auto tomono = [] (RGB c) -> RGB {
+    auto tomono = [](RGB c) -> RGB {
         unsigned char s = ((int)c.r + (int)c.g + (int)c.b) / 3;
-        return { s, s, s };
+        return {s, s, s};
     };
 
     if (traceType == TraceType::QUANT_MONO || traceType == TraceType::BRIGHTNESS_MULTI) {
         // Turn to grays
-        for (auto &c : imap.clut) {
+        for (auto& c : imap.clut) {
             c = tomono(c);
         }
     }
@@ -217,18 +214,16 @@ IndexedMap PotraceTracingEngine::filterIndexed(const BitmapView& bmp) const
     return imap;
 }
 
-QImage PotraceTracingEngine::preview(const BitmapView& bmp)
-{
-    if (traceType == TraceType::QUANT_COLOR ||
-        traceType == TraceType::QUANT_MONO  ||
-        traceType == TraceType::BRIGHTNESS_MULTI) // this is a lie: multipass doesn't use filterIndexed, but it's a better preview approx than filter()
+QImage PotraceTracingEngine::preview(const BitmapView& bmp) {
+    if (traceType == TraceType::QUANT_COLOR || traceType == TraceType::QUANT_MONO ||
+        traceType == TraceType::BRIGHTNESS_MULTI) // this is a lie: multipass doesn't use filterIndexed, but it's a
+                                                  // better preview approx than filter()
     {
         auto gm = filterIndexed(bmp);
 
         return indexedMapToQImage(gm);
 
     } else {
-
         auto gm = filter(bmp);
         if (!gm) {
             return {};
@@ -241,8 +236,7 @@ QImage PotraceTracingEngine::preview(const BitmapView& bmp)
 /**
  * This is the actual wrapper of the call to Potrace.
  */
-Geom::PathVector PotraceTracingEngine::grayMapToPath(GrayMap const &grayMap, Async::Progress<double> &progress)
-{
+Geom::PathVector PotraceTracingEngine::grayMapToPath(const GrayMap& grayMap, Async::Progress<double>& progress) {
     auto potraceBitmap = potrace_bitmap_uniqptr(bm_new(grayMap.width, grayMap.height));
     if (!potraceBitmap) {
         return {};
@@ -259,7 +253,7 @@ Geom::PathVector PotraceTracingEngine::grayMapToPath(GrayMap const &grayMap, Asy
 
     progress.throw_if_cancelled();
 
-    //##Debug
+    // ##Debug
     /*
     FILE *f = fopen("poimage.pbm", "wb");
     bm_writepbm(f, bm);
@@ -271,7 +265,9 @@ Geom::PathVector PotraceTracingEngine::grayMapToPath(GrayMap const &grayMap, Asy
     auto throttled = Async::ProgressStepThrottler(progress, 0.02);
 
     potraceParams->progress.data = &throttled;
-    potraceParams->progress.callback = [] (double progress, void *data) { reinterpret_cast<decltype(throttled)*>(data)->report(progress); };
+    potraceParams->progress.callback = [](double progress, void* data) {
+        reinterpret_cast<decltype(throttled)*>(data)->report(progress);
+    };
     auto potraceState = potrace_state_uniqptr(potrace_trace(potraceParams, potraceBitmap.get()));
 
     potraceBitmap.reset();
@@ -288,8 +284,7 @@ Geom::PathVector PotraceTracingEngine::grayMapToPath(GrayMap const &grayMap, Asy
 /**
  * This is called for a single scan.
  */
-TraceResult PotraceTracingEngine::traceSingle(const BitmapView& bmp, Async::Progress<double>& progress)
-{
+TraceResult PotraceTracingEngine::traceSingle(const BitmapView& bmp, Async::Progress<double>& progress) {
     brightnessFloor = 0.0; // important to set this, since used by filter()
 
     auto grayMap = filter(bmp);
@@ -310,8 +305,7 @@ TraceResult PotraceTracingEngine::traceSingle(const BitmapView& bmp, Async::Prog
 /**
  * This allows routines that already generate GrayMaps to skip image filtering, increasing performance.
  */
-TraceResult PotraceTracingEngine::traceGrayMap(GrayMap const &grayMap, Async::Progress<double> &progress)
-{
+TraceResult PotraceTracingEngine::traceGrayMap(const GrayMap& grayMap, Async::Progress<double>& progress) {
     auto pv = grayMapToPath(grayMap, progress);
 
     TraceResult results;
@@ -322,11 +316,10 @@ TraceResult PotraceTracingEngine::traceGrayMap(GrayMap const &grayMap, Async::Pr
 /**
  * Called for multiple-scanning algorithms
  */
-TraceResult PotraceTracingEngine::traceBrightnessMulti(const BitmapView& bmp, Async::Progress<double>& progress)
-{
-    double constexpr low   = 0.2; // bottom of range
-    double constexpr high  = 0.9; // top of range
-    double const     delta = (high - low) / multiScanNrColors;
+TraceResult PotraceTracingEngine::traceBrightnessMulti(const BitmapView& bmp, Async::Progress<double>& progress) {
+    double constexpr low = 0.2;  // bottom of range
+    double constexpr high = 0.9; // top of range
+    const double delta = (high - low) / multiScanNrColors;
 
     brightnessFloor = 0.0; // Set bottom to black
 
@@ -352,7 +345,8 @@ TraceResult PotraceTracingEngine::traceBrightnessMulti(const BitmapView& bmp, As
 
         // get style info
         int grayVal = 256.0 * brightnessThreshold;
-        auto style = Glib::ustring::compose("fill-opacity:1.0;fill:#%1%2%3", twohex(grayVal), twohex(grayVal), twohex(grayVal));
+        auto style =
+            Glib::ustring::compose("fill-opacity:1.0;fill:#%1%2%3", twohex(grayVal), twohex(grayVal), twohex(grayVal));
 
         // g_message("### GOT '%s' \n", style.c_str());
         results.emplace_back(style.raw(), std::move(pv));
@@ -375,8 +369,7 @@ TraceResult PotraceTracingEngine::traceBrightnessMulti(const BitmapView& bmp, As
 /**
  * Quantization
  */
-TraceResult PotraceTracingEngine::traceQuant(const BitmapView& bmp, Async::Progress<double>& progress)
-{
+TraceResult PotraceTracingEngine::traceQuant(const BitmapView& bmp, Async::Progress<double>& progress) {
     auto imap = filterIndexed(bmp);
 
     // Create and clear a gray map
@@ -428,8 +421,7 @@ TraceResult PotraceTracingEngine::traceQuant(const BitmapView& bmp, Async::Progr
     return results;
 }
 
-TraceResult PotraceTracingEngine::trace(const BitmapView& bmp, Async::Progress<double>& progress)
-{
+TraceResult PotraceTracingEngine::trace(const BitmapView& bmp, Async::Progress<double>& progress) {
     if (traceType == TraceType::QUANT_COLOR || traceType == TraceType::QUANT_MONO) {
         return traceQuant(bmp, progress);
     } else if (traceType == TraceType::BRIGHTNESS_MULTI) {

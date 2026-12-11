@@ -15,30 +15,29 @@
 
 #include "desktop-events.h"
 
-#include <map>
-#include <string>
-#include <2geom/line.h>
-#include <2geom/angle.h>
-#include <glibmm/i18n.h>
-#include <glibmm/ustring_hash.h>
-
 #include <QGuiApplication>
 #include <QInputDevice>
+#include <map>
+#include <string>
+#include <glibmm/i18n.h>
+#include <glibmm/ustring_hash.h>
+#include <2geom/angle.h>
+#include <2geom/line.h>
 
+#include "actions/actions-tools.h"
 #include "desktop.h"
+#include "display/control/canvas-item-guideline.h"
 #include "document-undo.h"
 #include "message-context.h"
-#include "preferences.h"
-#include "snap.h"
-#include "actions/actions-tools.h"
-#include "display/control/canvas-item-guideline.h"
 #include "object/sp-guide.h"
 #include "object/sp-namedview.h"
+#include "preferences.h"
+#include "snap.h"
 #include "ui/cursor-utils.h"
 // #include "ui/dialog/guides.h"
-#include "ui/tools/tool-base.h"
 #include "ui/tools/node-tool.h"
 #include "ui/tools/select-tool.h"
+#include "ui/tools/tool-base.h"
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 #include "ui/widget/events/debug.h"
@@ -46,11 +45,10 @@
 using Inkscape::DocumentUndo;
 using Inkscape::EventType;
 
-static void snoop_extended(Inkscape::CanvasEvent const &event, SPDesktop *desktop);
+static void snoop_extended(const Inkscape::CanvasEvent& event, SPDesktop* desktop);
 static void init_extended();
 
-bool sp_desktop_root_handler(Inkscape::CanvasEvent const &event, SPDesktop *desktop)
-{
+bool sp_desktop_root_handler(const Inkscape::CanvasEvent& event, SPDesktop* desktop) {
     if constexpr (Inkscape::DEBUG_EVENTS) {
         Inkscape::dump_event(event, "sp_desktop_root_handler");
     }
@@ -60,9 +58,7 @@ bool sp_desktop_root_handler(Inkscape::CanvasEvent const &event, SPDesktop *desk
 
     if (first) {
         auto prefs = Inkscape::Preferences::get();
-        if (prefs->getBool("/options/useextinput/value", true) &&
-            prefs->getBool("/options/switchonextinput/value"))
-        {
+        if (prefs->getBool("/options/useextinput/value", true) && prefs->getBool("/options/switchonextinput/value")) {
             watch = true;
             init_extended();
         }
@@ -73,7 +69,7 @@ bool sp_desktop_root_handler(Inkscape::CanvasEvent const &event, SPDesktop *desk
         snoop_extended(event, desktop);
     }
 
-    if (auto const tool = desktop->getTool()) {
+    if (const auto tool = desktop->getTool()) {
         return tool->start_root_handler(event);
     }
 
@@ -85,8 +81,7 @@ static SPGuideDragType drag_type = SP_DRAG_NONE;
 static bool guide_moved = false;
 static bool ruler_initiated = false; ///< True while a ruler-initiated guide drag is in progress.
 
-bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemGuideLine *guide_item, SPGuide *guide)
-{
+bool sp_dt_guide_event(const Inkscape::CanvasEvent& event, Inkscape::CanvasItemGuideLine* guide_item, SPGuide* guide) {
     if constexpr (Inkscape::DEBUG_EVENTS) {
         Inkscape::dump_event(event, "sp_dt_guide_event");
     }
@@ -101,25 +96,24 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
 
     // Limit to select/node tools only, unless this is a ruler-initiated drag.
     if (!ruler_initiated) {
-        if (!dynamic_cast<Inkscape::UI::Tools::SelectTool *>(desktop->getTool()) &&
-            !dynamic_cast<Inkscape::UI::Tools::NodeTool *>(desktop->getTool()))
-        {
+        if (!dynamic_cast<Inkscape::UI::Tools::SelectTool*>(desktop->getTool()) &&
+            !dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
             return false;
         }
     }
 
-    auto apply_snap = [desktop, guide] (Geom::Point &event_dt, unsigned modifiers) {
+    auto apply_snap = [desktop, guide](Geom::Point& event_dt, unsigned modifiers) {
         // This is for snapping while dragging existing guidelines. New guidelines,
         // which are dragged off the ruler, are being snapped in sp_dt_ruler_event
-        auto &m = desktop->getNamedView()->snap_manager;
+        auto& m = desktop->getNamedView()->snap_manager;
         m.setup(desktop, true, guide, nullptr);
         if (drag_type == SP_DRAG_MOVE_ORIGIN) {
             // If we snap in guideConstrainedSnap() below, then motion_dt will
             // be forced to be on the guide. If we don't snap however, then
             // the origin should still be constrained to the guide. So let's do
             // that explicitly first:
-            auto const line = Geom::Line(guide->getPoint(), guide->angle());
-            auto const t = line.nearestTime(event_dt);
+            const auto line = Geom::Line(guide->getPoint(), guide->angle());
+            const auto t = line.nearestTime(event_dt);
             event_dt = line.pointAt(t);
             if (!(modifiers & INK_SHIFT_MASK)) {
                 m.guideConstrainedSnap(event_dt, *guide);
@@ -140,7 +134,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
         m.unSetup();
     };
 
-    auto move_guide = [guide] (Geom::Point const &event_dt, unsigned modifiers, bool flag) {
+    auto move_guide = [guide](const Geom::Point& event_dt, unsigned modifiers, bool flag) {
         switch (drag_type) {
             case SP_DRAG_TRANSLATE:
             case SP_DRAG_MOVE_ORIGIN:
@@ -170,8 +164,9 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
         }
     };
 
-    inspect_event(event,
-        [&] (Inkscape::ButtonPressEvent const &event) {
+    inspect_event(
+        event,
+        [&](const Inkscape::ButtonPressEvent& event) {
             if (event.num_press == 2) {
                 if (event.button == 1) {
                     drag_type = SP_DRAG_NONE;
@@ -182,7 +177,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
                 }
             } else if (event.num_press == 1) {
                 if (event.button == 1 && !guide->getLocked()) {
-                    auto const event_dt = desktop->w2d(event.pos);
+                    const auto event_dt = desktop->w2d(event.pos);
 
                     // Due to the tolerance allowed when grabbing a guide, event_dt will generally
                     // be close to the guide but not just exactly on it. The drag origin calculated
@@ -201,22 +196,20 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
                     }
 
                     if (drag_type == SP_DRAG_ROTATE || drag_type == SP_DRAG_TRANSLATE) {
-                        guide_item->grab(EventType::BUTTON_RELEASE |
-                                         EventType::BUTTON_PRESS   |
-                                         EventType::MOTION);
+                        guide_item->grab(EventType::BUTTON_RELEASE | EventType::BUTTON_PRESS | EventType::MOTION);
                     }
                     ret = true;
                 }
             }
         },
 
-        [&] (Inkscape::MotionEvent const &event) {
+        [&](const Inkscape::MotionEvent& event) {
             if (drag_type == SP_DRAG_NONE) {
                 return;
             }
 
             desktop->getTool()->snap_delay_handler(guide_item, guide, event,
-                                                           Inkscape::UI::Tools::DelayedSnapEvent::GUIDE_HANDLER);
+                                                   Inkscape::UI::Tools::DelayedSnapEvent::GUIDE_HANDLER);
 
             auto event_dt = desktop->w2d(event.pos);
             apply_snap(event_dt, event.modifiers);
@@ -229,7 +222,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             ret = true;
         },
 
-        [&] (Inkscape::ButtonReleaseEvent const &event) {
+        [&](const Inkscape::ButtonReleaseEvent& event) {
             if (drag_type == SP_DRAG_NONE || event.button != 1) {
                 return;
             }
@@ -267,8 +260,8 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             ret = true;
         },
 
-        [&] (Inkscape::EnterEvent const &event) {
-            auto const canvas = desktop->getCanvas();
+        [&](const Inkscape::EnterEvent& event) {
+            const auto canvas = desktop->getCanvas();
             g_assert(canvas);
 
             // This is a UX thing. Check if the canvas has focus, so the user knows they can
@@ -287,11 +280,12 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             }
 
             auto guide_description = guide->description();
-            desktop->guidesMessageContext()->setF(Inkscape::NORMAL_MESSAGE, _("<b>Guideline</b>: %s"), guide_description);
+            desktop->guidesMessageContext()->setF(Inkscape::NORMAL_MESSAGE, _("<b>Guideline</b>: %s"),
+                                                  guide_description);
             g_free(guide_description);
         },
 
-        [&] (Inkscape::LeaveEvent const &event) {
+        [&](const Inkscape::LeaveEvent& event) {
             guide_item->set_stroke(guide->getColor());
 
             // restore event context's cursor
@@ -300,7 +294,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             desktop->guidesMessageContext()->clear();
         },
 
-        [&] (Inkscape::KeyPressEvent const &event) {
+        [&](const Inkscape::KeyPressEvent& event) {
             switch (Inkscape::UI::Tools::get_latin_keyval(event)) {
                 case INK_KEY_Delete:
                 case INK_KEY_KP_Delete:
@@ -327,7 +321,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             }
         },
 
-        [&] (Inkscape::KeyReleaseEvent const &event) {
+        [&](const Inkscape::KeyReleaseEvent& event) {
             switch (Inkscape::UI::Tools::get_latin_keyval(event)) {
                 case INK_KEY_Shift_L:
                 case INK_KEY_Shift_R: {
@@ -339,8 +333,7 @@ bool sp_dt_guide_event(Inkscape::CanvasEvent const &event, Inkscape::CanvasItemG
             }
         },
 
-        [&] (Inkscape::CanvasEvent const &event) {}
-    );
+        [&](const Inkscape::CanvasEvent& event) {});
 
     return ret;
 }
@@ -364,17 +357,16 @@ static std::unordered_map<std::string, std::string> name_to_tool;
 static std::string last_name;
 static Inkscape::InputSource last_source = Inkscape::InputSource::MOUSE;
 
-static void init_extended()
-{
+static void init_extended() {
     // Enumerate Qt input devices and map tablet tools to Inkscape tools.
     const auto devices = QInputDevice::devices();
-    for (const auto &dev : devices) {
+    for (const auto& dev : devices) {
         if (!dev) continue;
 
-        auto const src = dev->type();
+        const auto src = dev->type();
         if (src == QInputDevice::DeviceType::Mouse) continue;
 
-        auto const name = dev->name().toStdString();
+        const auto name = dev->name().toStdString();
         if (name.empty() || name == "pad") continue;
 
         // Set the initial tool for the device.
@@ -392,8 +384,7 @@ static void init_extended()
 // Switch tool based on device that generated event.
 // For example, switch to Calligraphy or Eraser tool when using a Wacom tablet pen.
 // Enabled in "Input" section of preferences dialog.
-void snoop_extended(Inkscape::CanvasEvent const &event, SPDesktop *desktop)
-{
+void snoop_extended(const Inkscape::CanvasEvent& event, SPDesktop* desktop) {
     // Restrict to events we're interested in.
     switch (event.type()) {
         case EventType::MOTION:
@@ -413,8 +404,8 @@ void snoop_extended(Inkscape::CanvasEvent const &event, SPDesktop *desktop)
         return;
     }
 
-    auto const &source = device->source;
-    auto const &name = device->name;
+    const auto& source = device->source;
+    const auto& name = device->name;
 
     if (name.empty()) {
         std::cerr << "snoop_extended: name empty!" << std::endl;

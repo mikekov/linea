@@ -14,8 +14,7 @@
 namespace Linea::UI {
 
 SwitchWidget::SwitchWidget(QWidget* parent)
-    : QAbstractButton(parent)
-{
+    : QAbstractButton(parent) {
     setCheckable(true);
     setFocusPolicy(Qt::StrongFocus);
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
@@ -29,10 +28,7 @@ SwitchWidget::SwitchWidget(QWidget* parent)
 QSize SwitchWidget::sizeHint() const {
     // Allow QSS min-width/min-height to override defaults
     const QSize min = minimumSize();
-    return QSize(
-        min.width()  > 0 ? min.width()  : 44,
-        min.height() > 0 ? min.height() : 24
-    );
+    return QSize(min.width() > 0 ? min.width() : 44, min.height() > 0 ? min.height() : 24);
 }
 
 void SwitchWidget::setPosition(qreal pos) {
@@ -54,9 +50,9 @@ void SwitchWidget::paintEvent(QPaintEvent*) {
     QColor borderColor = getForegroundColor();
     borderColor.setAlpha(40);
 
-    int red   = trackOff.red()   + _position * (trackOn.red()   - trackOff.red());
+    int red = trackOff.red() + _position * (trackOn.red() - trackOff.red());
     int green = trackOff.green() + _position * (trackOn.green() - trackOff.green());
-    int blue  = trackOff.blue()  + _position * (trackOn.blue()  - trackOff.blue());
+    int blue = trackOff.blue() + _position * (trackOn.blue() - trackOff.blue());
     QColor trackColor(red, green, blue);
 
     // Draw track
@@ -69,7 +65,7 @@ void SwitchWidget::paintEvent(QPaintEvent*) {
 
     p.setPen(border);
     auto pw = p.pen().widthF();
-    QRectF inset = r.adjusted(pw/2, pw/2, -pw/2, -pw/2);
+    QRectF inset = r.adjusted(pw / 2, pw / 2, -pw / 2, -pw / 2);
     p.drawRoundedRect(inset, radius, radius);
 
     // Knob

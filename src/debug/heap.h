@@ -28,26 +28,22 @@ public:
         std::size_t bytes_used;
     };
 
-    enum {
-        SIZE_AVAILABLE    = ( 1 << 0 ),
-        USED_AVAILABLE    = ( 1 << 1 ),
-        GARBAGE_COLLECTED = ( 1 << 2 )
-    };
+    enum { SIZE_AVAILABLE = (1 << 0), USED_AVAILABLE = (1 << 1), GARBAGE_COLLECTED = (1 << 2) };
 
-    virtual int features() const=0;
+    virtual int features() const = 0;
 
-    virtual char const *name() const=0;
-    virtual Stats stats() const=0;
-    virtual void force_collect()=0;
+    virtual const char* name() const = 0;
+    virtual Stats stats() const = 0;
+    virtual void force_collect() = 0;
 };
 
 unsigned heap_count();
-Heap *get_heap(unsigned i);
+Heap* get_heap(unsigned i);
 
-void register_extra_heap(Heap &heap);
+void register_extra_heap(Heap& heap);
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape
 
 #endif

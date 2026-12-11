@@ -9,8 +9,7 @@ namespace Inkscape::IO {
 
 #ifdef _WIN32
 
-enum class PathType
-{
+enum class PathType {
     Empty,
     LegacyDevice,
     DeviceNormalized,
@@ -26,8 +25,7 @@ enum class PathType
 
 #else // no _WIN32
 
-enum class PathType
-{
+enum class PathType {
     Empty,
     Absolute,
     RelativeCWD,
@@ -35,16 +33,15 @@ enum class PathType
 
 #endif
 
-struct PathParts
-{
+struct PathParts {
     std::vector<std::string_view> data;
     PathType type;
 
     size_t size() const { return data.size(); }
     bool empty() const { return data.empty(); }
-    std::string_view const operator[](size_t index) { return data[index]; }
+    const std::string_view operator [] (size_t index) { return data[index]; }
     std::string_view basename() const { return data.back(); }
-    std::span<std::string_view const> dirnames() const { return std::span(data).first(data.size() - 1); }
+    std::span<const std::string_view> dirnames() const { return std::span(data).first(data.size() - 1); }
     std::vector<std::string> allocate_strings() const { return std::vector<std::string>(data.begin(), data.end()); }
     bool is_relative() const;
     std::string_view prefix() const;

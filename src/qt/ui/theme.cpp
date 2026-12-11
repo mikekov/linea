@@ -31,11 +31,8 @@ namespace Linea::UI {
 /// @return Mixed color
 QColor mixColors(const QColor& color1, const QColor& color2, double ratio = 0.5) {
     return QColor(
-        color1.red() * (1 - ratio) + color2.red() * ratio,
-        color1.green() * (1 - ratio) + color2.green() * ratio,
-        color1.blue() * (1 - ratio) + color2.blue() * ratio,
-        color1.alpha() * (1 - ratio) + color2.alpha() * ratio
-    );
+        color1.red() * (1 - ratio) + color2.red() * ratio, color1.green() * (1 - ratio) + color2.green() * ratio,
+        color1.blue() * (1 - ratio) + color2.blue() * ratio, color1.alpha() * (1 - ratio) + color2.alpha() * ratio);
 }
 
 QColor fromColor(QColor color, float withAlpha) {
@@ -136,7 +133,8 @@ bool isDarkTheme() {
     QColor textColor = palette.color(QPalette::WindowText);
 
     // Calculate luminance
-    double windowLuminance = (0.299 * windowColor.red() + 0.587 * windowColor.green() + 0.114 * windowColor.blue()) / 255.0;
+    double windowLuminance =
+        (0.299 * windowColor.red() + 0.587 * windowColor.green() + 0.114 * windowColor.blue()) / 255.0;
     double textLuminance = (0.299 * textColor.red() + 0.587 * textColor.green() + 0.114 * textColor.blue()) / 255.0;
 
     // Dark theme if background is darker than text
@@ -182,15 +180,13 @@ void setIconTheme(bool dark) {
 }
 
 void setApplicationTheme(bool dark, bool followSystem) {
-    QApplication::styleHints()->setColorScheme(
-        followSystem ? Qt::ColorScheme::Unknown
-                     : (dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light));
+    QApplication::styleHints()->setColorScheme(followSystem ? Qt::ColorScheme::Unknown
+                                                            : (dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light));
 
     auto pal = QApplication::palette();
     if (dark) {
         setDarkThemePalette(pal);
-    }
-    else {
+    } else {
         setLightThemePalette(pal);
     }
     QApplication::setPalette(pal);

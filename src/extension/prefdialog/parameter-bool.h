@@ -25,7 +25,7 @@ namespace Extension {
  */
 class ParamBool : public InxParameter {
 public:
-    ParamBool(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamBool(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
     /**
      * Returns the current state/value.
@@ -45,21 +45,21 @@ public:
      * Creates a bool check button for a bool parameter.
      * Builds a hbox with a label and a check button in it.
      */
-    QWidget* get_widget(sigc::signal<void ()> *changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     /**
      * Appends 'true' or 'false'.
      * @todo investigate. Returning a value that can then be appended would probably work better/safer.
      */
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
 private:
     /** Internal value. */
     bool _value = true;
 };
 
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape
 
 #endif // SEEN_INK_EXTENSION_PARAMBOOL_H

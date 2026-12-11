@@ -17,13 +17,12 @@
 
 namespace Inkscape::Extension::Internal {
 
-class TemplatePaper : public TemplateBase
-{
+class TemplatePaper : public TemplateBase {
 public:
     static void init();
 
 protected:
-    Geom::Point get_template_size(Inkscape::Extension::Template *tmod) const override;
+    Geom::Point get_template_size(Inkscape::Extension::Template* tmod) const override;
 };
 
 } // namespace Inkscape::Extension::Internal

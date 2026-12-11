@@ -18,7 +18,7 @@
 #include "linea-window.h"
 
 #if 0
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 
 #include "actions-helper.h"

@@ -24,44 +24,43 @@ namespace Inkscape {
 
 class ObjectHierarchy;
 
-class LayerManager : public DocumentSubset
-{
+class LayerManager : public DocumentSubset {
 public:
-    LayerManager(SPDesktop *desktop);
+    LayerManager(SPDesktop* desktop);
     ~LayerManager();
 
-    void renameLayer( SPObject* obj, char const *label, bool uniquify );
-    Glib::ustring getNextLayerName( SPObject* obj, char const *label);
+    void renameLayer(SPObject* obj, const char* label, bool uniquify);
+    Glib::ustring getNextLayerName(SPObject* obj, const char* label);
 
-    sigc::connection connectCurrentLayerChanged(const sigc::slot<void (SPGroup *)> & slot) {
+    sigc::connection connectCurrentLayerChanged(const sigc::slot<void(SPGroup*)>& slot) {
         return _layer_changed_signal.connect(slot);
     }
 
-    SPGroup *currentRoot() const;
-    SPGroup *currentLayer() const;
+    SPGroup* currentRoot() const;
+    SPGroup* currentLayer() const;
 
     unsigned getLayerCount() const { return childCount(currentRoot()); }
 
     void reset();
-    void setCurrentLayer(SPObject *object, bool clear=false);
-    void toggleLayerSolo(SPObject *object, bool force_hide = false);
+    void setCurrentLayer(SPObject* object, bool clear = false);
+    void toggleLayerSolo(SPObject* object, bool force_hide = false);
     void toggleHideAllLayers(bool hide);
     void toggleLockAllLayers(bool lock);
-    void toggleLockOtherLayers(SPObject *object, bool force_lock = false);
-    SPObject *layerForObject(SPObject *object) const;
-    std::list<SPItem *> getAllLayers();
-    bool isLayer(SPObject *object) const;
-    static SPGroup *asLayer(SPObject *object);
+    void toggleLockOtherLayers(SPObject* object, bool force_lock = false);
+    SPObject* layerForObject(SPObject* object) const;
+    std::list<SPItem*> getAllLayers();
+    bool isLayer(SPObject* object) const;
+    static SPGroup* asLayer(SPObject* object);
 
     bool isRoot() const { return currentLayer() == currentRoot(); }
 
 private:
-    void _setDocument(SPDesktop *, SPDocument *document);
+    void _setDocument(SPDesktop*, SPDocument* document);
     void _rebuild();
 
-    void _selectedLayerChanged(SPObject *top, SPObject *bottom);
-    void _layer_activated(SPObject *layer);
-    void _layer_deactivated(SPObject *layer);
+    void _selectedLayerChanged(SPObject* top, SPObject* bottom);
+    void _layer_activated(SPObject* layer);
+    void _layer_deactivated(SPObject* layer);
 
     sigc::connection _layer_connection;
     sigc::connection _activate_connection;
@@ -69,11 +68,11 @@ private:
     sigc::connection _document_connection;
     sigc::connection _resource_connection;
 
-    SPDesktop *_desktop;
-    SPDocument *_document;
+    SPDesktop* _desktop;
+    SPDocument* _document;
 
     std::unique_ptr<Inkscape::ObjectHierarchy> _layer_hierarchy;
-    sigc::signal<void (SPGroup *)> _layer_changed_signal;
+    sigc::signal<void(SPGroup*)> _layer_changed_signal;
 };
 
 enum LayerRelativePosition {
@@ -82,9 +81,9 @@ enum LayerRelativePosition {
     LPOS_BELOW,
 };
 
-SPObject *create_layer(SPObject *root, SPObject *layer, LayerRelativePosition position);
-SPObject *next_layer(SPObject *root, SPObject *layer);
-SPObject *previous_layer(SPObject *root, SPObject *layer);
+SPObject* create_layer(SPObject* root, SPObject* layer, LayerRelativePosition position);
+SPObject* next_layer(SPObject* root, SPObject* layer);
+SPObject* previous_layer(SPObject* root, SPObject* layer);
 
 } // namespace Inkscape
 

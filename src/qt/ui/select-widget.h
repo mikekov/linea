@@ -8,7 +8,6 @@
 #define LINEA_UI_SELECT_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 class SPDesktop;

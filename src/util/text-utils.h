@@ -9,26 +9,32 @@
 #ifndef LINEA_TEXT_UTILS_H
 #define LINEA_TEXT_UTILS_H
 
-#include <glibmm/ustring.h>
 #include <optional>
-#include <pangomm/fontdescription.h>
 #include <string>
 #include <vector>
+#include <glibmm/ustring.h>
+#include <pangomm/fontdescription.h>
 
 #include "colors/color.h"
-#include "style-internal.h"
-#include "util/units.h"
 #include "mixed-property.h"
+#include "style-internal.h"
 #include "util/style-utils.h"
+#include "util/units.h"
 
 class SPCSSAttr;
 class SPDesktop;
 class SPItem;
 class SPText;
 
-namespace Inkscape { class Selection; }
-namespace Inkscape::Util { class Unit; }
-namespace Inkscape::UI::Tools { class TextTool; }
+namespace Inkscape {
+class Selection;
+}
+namespace Inkscape::Util {
+class Unit;
+}
+namespace Inkscape::UI::Tools {
+class TextTool;
+}
 
 namespace Linea {
 
@@ -39,7 +45,6 @@ namespace Linea {
 // index 0..3 of the button to highlight, where buttons are left, center, right, justify
 //
 int get_text_align_button_index(bool rtl, SPCSSTextAlign text_align);
-
 
 // Value type for decoration thickness: value + auto/from-font flags.
 struct DecorationThicknessState {
@@ -63,7 +68,7 @@ struct TypographyState {
     mixed_property<Glib::ustring> font_style;
     mixed_property<SPIFontVariationSettings> font_variation;
     // enums
-    mixed_property<int> text_align{-1};   // button index 0-3
+    mixed_property<int> text_align{-1}; // button index 0-3
     mixed_property<int> writing_mode{0};
     mixed_property<int> direction{0};
     mixed_property<int> text_orientation{0};
@@ -103,8 +108,8 @@ CssPtr apply_text_script(bool setSuper, bool setSub);
 // Fill CSS attributes from a Pango font description: sets font-family, font-style,
 // font-weight, font-stretch, font-variant and -inkscape-font-specification.
 // Mirrors FontLister::fill_css but takes a FontDescription directly instead of going through FontLister.
-void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
-    const Pango::FontDescription& desc, const Glib::ustring& fontspec);
+void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family, const Pango::FontDescription& desc,
+                                    const Glib::ustring& fontspec);
 
 // Fill CSS attributes from a fontspec string (e.g. "Family, Style"). Extracts the
 // family via Pango (matching FontLister::ui_from_fontspec) and delegates to
@@ -147,21 +152,20 @@ void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCS
 // --- Unit helpers for font-size / line-height ---
 
 // True if unit is relative (unitless/em/ex/%).
-bool is_relative_unit(Inkscape::Util::Unit const *unit);
+bool is_relative_unit(const Inkscape::Util::Unit* unit);
 bool is_relative_unit(int css_unit);
 
 // Convert a Unit abbreviation to SP_CSS_UNIT_xx.
-int unit_to_css_unit(Inkscape::Util::Unit const *unit);
+int unit_to_css_unit(const Inkscape::Util::Unit* unit);
 
 // Convert a line-height value between old and new units.
 // avg_font_size is needed for relative ↔ absolute conversion (in px).
-double convert_lineheight_between_units(double value, int old_css_unit,
-                                        Inkscape::Util::Unit const *new_unit, double avg_font_size);
+double convert_lineheight_between_units(double value, int old_css_unit, const Inkscape::Util::Unit* new_unit,
+                                        double avg_font_size);
 
 // Format a line-height value + unit as a CSS string suitable for sp_repr_css_set_property.
 // Relative units emit "value + abbr"; absolute units convert to px.
-std::string format_line_height_css(double value, Inkscape::Util::Unit const *unit);
-
+std::string format_line_height_css(double value, const Inkscape::Util::Unit* unit);
 
 // Return all text spans in a text object
 std::vector<SPItem*> get_all_text_spans(SPItem* text);
@@ -172,6 +176,6 @@ std::vector<SPItem*> get_all_text_spans(Inkscape::Selection* selection);
 // true if obj represents a textual element
 bool is_textual_item(const SPObject* obj);
 
-} // namespace
+} // namespace Linea
 
 #endif // LINEA_TEXT_UTILS_H

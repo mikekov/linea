@@ -7,42 +7,44 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
+#include "livarot/sweep-event.h"
+
 #include <glib.h>
+
+#include "livarot/Shape.h"
 #include "livarot/sweep-event-queue.h"
 #include "livarot/sweep-tree.h"
-#include "livarot/sweep-event.h"
-#include "livarot/Shape.h"
 
-SweepEventQueue::SweepEventQueue(int s) : nbEvt(0), maxEvt(s)
-{
+SweepEventQueue::SweepEventQueue(int s)
+    : nbEvt(0)
+    , maxEvt(s) {
     /* FIXME: use new[] for this, but this causes problems when delete[]
     ** calls the SweepEvent destructors.
     */
-    events = (SweepEvent *) g_malloc(maxEvt * sizeof(SweepEvent));
+    events = (SweepEvent*)g_malloc(maxEvt * sizeof(SweepEvent));
     inds = new int[maxEvt];
 }
 
-SweepEventQueue::~SweepEventQueue()
-{
+SweepEventQueue::~SweepEventQueue() {
     g_free(events);
-    delete []inds;
+    delete[] inds;
 }
 
-SweepEvent *SweepEventQueue::add(SweepTree *iLeft, SweepTree *iRight, Geom::Point &px, double itl, double itr)
-{
+SweepEvent* SweepEventQueue::add(SweepTree* iLeft, SweepTree* iRight, Geom::Point& px, double itl, double itr) {
     if (nbEvt > maxEvt) {
-	return nullptr;
+        return nullptr;
     }
-    
-    int const n = nbEvt++;
-    events[n].MakeNew (iLeft, iRight, px, itl, itr);
 
-    SweepTree *t[2] = { iLeft, iRight };
-    for (auto & i : t) {
-        Shape *s = i->src;
-	Shape::dg_arete const &e = s->getEdge(i->bord);
-	int const n = std::max(e.st, e.en);
-	s->pData[n].pending++;;
+    const int n = nbEvt++;
+    events[n].MakeNew(iLeft, iRight, px, itl, itr);
+
+    SweepTree* t[2] = {iLeft, iRight};
+    for (auto& i : t) {
+        Shape* s = i->src;
+        const Shape::dg_arete& e = s->getEdge(i->bord);
+        const int n = std::max(e.st, e.en);
+        s->pData[n].pending++;
+        ;
     }
 
     events[n].ind = n;
@@ -50,173 +52,148 @@ SweepEvent *SweepEventQueue::add(SweepTree *iLeft, SweepTree *iRight, Geom::Poin
 
     int curInd = n;
     while (curInd > 0) {
-	int const half = (curInd - 1) / 2;
-	int const no = inds[half];
-	if (px[1] < events[no].posx[1]
-	    || (px[1] == events[no].posx[1] && px[0] < events[no].posx[0]))
-	{
-	    events[n].ind = half;
-	    events[no].ind = curInd;
-	    inds[half] = n;
-	    inds[curInd] = no;
-	} else {
-	    break;
-	}
-	
-	curInd = half;
+        const int half = (curInd - 1) / 2;
+        const int no = inds[half];
+        if (px[1] < events[no].posx[1] || (px[1] == events[no].posx[1] && px[0] < events[no].posx[0])) {
+            events[n].ind = half;
+            events[no].ind = curInd;
+            inds[half] = n;
+            inds[curInd] = no;
+        } else {
+            break;
+        }
+
+        curInd = half;
     }
-  
+
     return events + n;
 }
 
-
-
-bool SweepEventQueue::peek(SweepTree * &iLeft, SweepTree * &iRight, Geom::Point &px, double &itl, double &itr)
-{
+bool SweepEventQueue::peek(SweepTree*& iLeft, SweepTree*& iRight, Geom::Point& px, double& itl, double& itr) {
     if (nbEvt <= 0) {
-	return false;
+        return false;
     }
-    
-    SweepEvent const &e = events[inds[0]];
+
+    const SweepEvent& e = events[inds[0]];
 
     iLeft = e.sweep[LEFT];
     iRight = e.sweep[RIGHT];
     px = e.posx;
     itl = e.tl;
     itr = e.tr;
-    
+
     return true;
 }
 
-bool SweepEventQueue::extract(SweepTree * &iLeft, SweepTree * &iRight, Geom::Point &px, double &itl, double &itr)
-{
+bool SweepEventQueue::extract(SweepTree*& iLeft, SweepTree*& iRight, Geom::Point& px, double& itl, double& itr) {
     if (nbEvt <= 0) {
-	return false;
+        return false;
     }
 
-    SweepEvent &e = events[inds[0]];
-    
+    SweepEvent& e = events[inds[0]];
+
     iLeft = e.sweep[LEFT];
     iRight = e.sweep[RIGHT];
     px = e.posx;
     itl = e.tl;
     itr = e.tr;
     remove(&e);
-    
+
     return true;
 }
 
-
-void SweepEventQueue::remove(SweepEvent *e)
-{
+void SweepEventQueue::remove(SweepEvent* e) {
     if (nbEvt <= 1) {
-	e->MakeDelete ();
-	nbEvt = 0;
-	return;
+        e->MakeDelete();
+        nbEvt = 0;
+        return;
     }
-    
-    int const n = e->ind;
+
+    const int n = e->ind;
     int to = inds[n];
     e->MakeDelete();
     relocate(&events[--nbEvt], to);
 
-    int const moveInd = nbEvt;
+    const int moveInd = nbEvt;
     if (moveInd == n) {
-	return;
+        return;
     }
-    
+
     to = inds[moveInd];
 
     events[to].ind = n;
     inds[n] = to;
 
     int curInd = n;
-    Geom::Point const px = events[to].posx;
+    const Geom::Point px = events[to].posx;
     bool didClimb = false;
     while (curInd > 0) {
-	int const half = (curInd - 1) / 2;
-	int const no = inds[half];
-	if (px[1] < events[no].posx[1]
-	    || (px[1] == events[no].posx[1] && px[0] < events[no].posx[0]))
-	{
-	  events[to].ind = half;
-	  events[no].ind = curInd;
-	  inds[half] = to;
-	  inds[curInd] = no;
-	  didClimb = true;
-	} else {
-	    break;
-	}
-	curInd = half;
+        const int half = (curInd - 1) / 2;
+        const int no = inds[half];
+        if (px[1] < events[no].posx[1] || (px[1] == events[no].posx[1] && px[0] < events[no].posx[0])) {
+            events[to].ind = half;
+            events[no].ind = curInd;
+            inds[half] = to;
+            inds[curInd] = no;
+            didClimb = true;
+        } else {
+            break;
+        }
+        curInd = half;
     }
-    
+
     if (didClimb) {
-	return;
+        return;
     }
-    
+
     while (2 * curInd + 1 < nbEvt) {
-	int const child1 = 2 * curInd + 1;
-	int const child2 = child1 + 1;
-	int const no1 = inds[child1];
-	int const no2 = inds[child2];
-	if (child2 < nbEvt) {
-	    if (px[1] > events[no1].posx[1]
-		|| (px[1] == events[no1].posx[1]
-		    && px[0] > events[no1].posx[0]))
-	    {
-		if (events[no2].posx[1] > events[no1].posx[1]
-		    || (events[no2].posx[1] == events[no1].posx[1]
-			&& events[no2].posx[0] > events[no1].posx[0]))
-		{
-		    events[to].ind = child1;
-		    events[no1].ind = curInd;
-		    inds[child1] = to;
-		    inds[curInd] = no1;
-		    curInd = child1;
-		} else {
-		    events[to].ind = child2;
-		    events[no2].ind = curInd;
-		    inds[child2] = to;
-		    inds[curInd] = no2;
-		    curInd = child2;
-		}
-	    } else {
-		if (px[1] > events[no2].posx[1]
-		    || (px[1] == events[no2].posx[1]
-			&& px[0] > events[no2].posx[0]))
-		{
-		    events[to].ind = child2;
-		    events[no2].ind = curInd;
-		    inds[child2] = to;
-		    inds[curInd] = no2;
-		    curInd = child2;
-		} else {
-		    break;
-		}
-	    }
-	} else {
-	    if (px[1] > events[no1].posx[1]
-		|| (px[1] == events[no1].posx[1]
-		    && px[0] > events[no1].posx[0]))
-	    {
-		events[to].ind = child1;
-		events[no1].ind = curInd;
-		inds[child1] = to;
-		inds[curInd] = no1;
-	    }
-	    
-	    break;
-	}
+        const int child1 = 2 * curInd + 1;
+        const int child2 = child1 + 1;
+        const int no1 = inds[child1];
+        const int no2 = inds[child2];
+        if (child2 < nbEvt) {
+            if (px[1] > events[no1].posx[1] || (px[1] == events[no1].posx[1] && px[0] > events[no1].posx[0])) {
+                if (events[no2].posx[1] > events[no1].posx[1] ||
+                    (events[no2].posx[1] == events[no1].posx[1] && events[no2].posx[0] > events[no1].posx[0])) {
+                    events[to].ind = child1;
+                    events[no1].ind = curInd;
+                    inds[child1] = to;
+                    inds[curInd] = no1;
+                    curInd = child1;
+                } else {
+                    events[to].ind = child2;
+                    events[no2].ind = curInd;
+                    inds[child2] = to;
+                    inds[curInd] = no2;
+                    curInd = child2;
+                }
+            } else {
+                if (px[1] > events[no2].posx[1] || (px[1] == events[no2].posx[1] && px[0] > events[no2].posx[0])) {
+                    events[to].ind = child2;
+                    events[no2].ind = curInd;
+                    inds[child2] = to;
+                    inds[curInd] = no2;
+                    curInd = child2;
+                } else {
+                    break;
+                }
+            }
+        } else {
+            if (px[1] > events[no1].posx[1] || (px[1] == events[no1].posx[1] && px[0] > events[no1].posx[0])) {
+                events[to].ind = child1;
+                events[no1].ind = curInd;
+                inds[child1] = to;
+                inds[curInd] = no1;
+            }
+
+            break;
+        }
     }
 }
 
-
-
-
-void SweepEventQueue::relocate(SweepEvent *e, int to)
-{
+void SweepEventQueue::relocate(SweepEvent* e, int to) {
     if (inds[e->ind] == to) {
-	return;			// j'y suis deja
+        return; // j'y suis deja
     }
 
     events[to] = *e;
@@ -226,7 +203,6 @@ void SweepEventQueue::relocate(SweepEvent *e, int to)
     inds[e->ind] = to;
 }
 
-
 /*
  * a simple binary heap
  * it only contains intersection events
@@ -234,18 +210,15 @@ void SweepEventQueue::relocate(SweepEvent *e, int to)
  * are already sorted. and the binary heap is much faster with only intersections...
  * the code sample on which this code is based comes from purists.org
  */
-SweepEvent::SweepEvent()
-{
-    MakeNew (nullptr, nullptr, Geom::Point(0, 0), 0, 0);
+SweepEvent::SweepEvent() {
+    MakeNew(nullptr, nullptr, Geom::Point(0, 0), 0, 0);
 }
 
-SweepEvent::~SweepEvent()
-{
+SweepEvent::~SweepEvent() {
     MakeDelete();
 }
 
-void SweepEvent::MakeNew(SweepTree *iLeft, SweepTree *iRight, Geom::Point const &px, double itl, double itr)
-{
+void SweepEvent::MakeNew(SweepTree* iLeft, SweepTree* iRight, const Geom::Point& px, double itl, double itr) {
     ind = -1;
     posx = px;
     tl = itl;
@@ -256,17 +229,16 @@ void SweepEvent::MakeNew(SweepTree *iLeft, SweepTree *iRight, Geom::Point const 
     sweep[RIGHT]->evt[LEFT] = this;
 }
 
-void SweepEvent::MakeDelete()
-{
+void SweepEvent::MakeDelete() {
     for (int i = 0; i < 2; i++) {
-	if (sweep[i]) {
-	    Shape *s = sweep[i]->src;
-	    Shape::dg_arete const &e = s->getEdge(sweep[i]->bord);
-	    int const n = std::max(e.st, e.en);
-	    s->pData[n].pending--;
-	}
+        if (sweep[i]) {
+            Shape* s = sweep[i]->src;
+            const Shape::dg_arete& e = s->getEdge(sweep[i]->bord);
+            const int n = std::max(e.st, e.en);
+            s->pData[n].pending--;
+        }
 
-	sweep[i]->evt[1 - i] = nullptr;
-	sweep[i] = nullptr;
+        sweep[i]->evt[1 - i] = nullptr;
+        sweep[i] = nullptr;
     }
 }

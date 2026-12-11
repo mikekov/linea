@@ -13,12 +13,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <vector>
 #include <cstring>
 #include <string>
+#include <vector>
+#include <2geom/forward.h>
 
 #include "svg/svg-length.h"
-#include <2geom/forward.h>
 
 /* Generic */
 
@@ -29,13 +29,13 @@
  * Return FALSE and let val untouched on error
  */
 
-unsigned int sp_svg_number_read_f( const char *str, float *val );
-unsigned int sp_svg_number_read_d( const char *str, double *val );
+unsigned int sp_svg_number_read_f(const char* str, float* val);
+unsigned int sp_svg_number_read_d(const char* str, double* val);
 
 /*
  * No buffer overflow checking is done, so better wrap them if needed
  */
-std::string sp_svg_number_write_de( double val, unsigned int tprec, int min_exp );
+std::string sp_svg_number_write_de(double val, unsigned int tprec, int min_exp);
 
 /* Length */
 
@@ -48,21 +48,22 @@ std::string sp_svg_number_write_de( double val, unsigned int tprec, int min_exp 
  * Any return value pointer can be NULL
  */
 
-std::vector<SVGLength> sp_svg_length_list_read( const char *str );
-bool parse_number_with_unit(char const *str, SVGLength::Unit &unit, double &value, double &computed, bool abs, char **next = nullptr);
+std::vector<SVGLength> sp_svg_length_list_read(const char* str);
+bool parse_number_with_unit(const char* str, SVGLength::Unit& unit, double& value, double& computed, bool abs,
+                            char** next = nullptr);
 
-std::string sp_svg_length_write_with_units(SVGLength const &length);
+std::string sp_svg_length_write_with_units(const SVGLength& length);
 
-bool sp_svg_transform_read(char const *str, Geom::Affine *transform);
+bool sp_svg_transform_read(const char* str, Geom::Affine* transform);
 
-std::string sp_svg_transform_write(Geom::Affine const &transform);
+std::string sp_svg_transform_write(const Geom::Affine& transform);
 
-double sp_svg_read_percentage( const char * str, double def );
+double sp_svg_read_percentage(const char* str, double def);
 
 /* NB! As paths can be long, we use here dynamic string */
 
-Geom::PathVector sp_svg_read_pathv( char const * str );
-std::string sp_svg_write_path(Geom::PathVector const &p, bool normalize = false);
-std::string sp_svg_write_path(Geom::Path const &p);
+Geom::PathVector sp_svg_read_pathv(const char* str);
+std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize = false);
+std::string sp_svg_write_path(const Geom::Path& p);
 
 #endif // SEEN_SP_SVG_H

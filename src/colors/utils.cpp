@@ -7,10 +7,10 @@
 
 #include <algorithm>
 #include <cmath>
-#include <glibmm/regex.h>
-#include <glibmm/stringutils.h>
 #include <iomanip>
 #include <sstream>
+#include <glibmm/regex.h>
+#include <glibmm/stringutils.h>
 
 #include "colors/color.h"
 #include "colors/spaces/base.h"
@@ -29,10 +29,8 @@ namespace Inkscape::Colors {
  *
  * @arg value - Must be in format #RRGGBBAA only or an empty string.
  */
-uint32_t hex_to_rgba(std::string const &value)
-{
-    if (value.empty())
-        return 0x0;
+uint32_t hex_to_rgba(const std::string& value) {
+    if (value.empty()) return 0x0;
 
     std::istringstream ss(value);
     if (value.size() != 9 || ss.get() != '#') {
@@ -51,8 +49,7 @@ uint32_t hex_to_rgba(std::string const &value)
  *
  * @returns the values of the rgba channels between 0.0 and 1.0
  */
-std::vector<double> rgba_to_values(uint32_t rgba, bool opacity)
-{
+std::vector<double> rgba_to_values(uint32_t rgba, bool opacity) {
     std::vector<double> values(3 + opacity);
     values[0] = SP_RGBA32_R_F(rgba);
     values[1] = SP_RGBA32_G_F(rgba);
@@ -67,8 +64,7 @@ std::vector<double> rgba_to_values(uint32_t rgba, bool opacity)
  * Output the RGBA value as a #RRGGBB hex color, if alpha is true
  * then the output will be #RRGGBBAA instead.
  */
-std::string rgba_to_hex(uint32_t value, bool alpha)
-{
+std::string rgba_to_hex(uint32_t value, bool alpha) {
     std::ostringstream oo;
     oo.imbue(std::locale("C"));
     oo << "#" << std::setfill('0') << std::setw(alpha ? 8 : 6) << std::hex << (alpha ? value : value >> 8);
@@ -78,14 +74,11 @@ std::string rgba_to_hex(uint32_t value, bool alpha)
 /**
  * Create a somewhat unique id for the given color used for palette identification.
  */
-std::string color_to_id(std::optional<Color> const &color)
-{
-    if (!color)
-        return "none";
+std::string color_to_id(const std::optional<Color>& color) {
+    if (!color) return "none";
 
     auto name = color->getName();
-    if (!name.empty() && name[0] != '#')
-        return desc_to_id(name);
+    if (!name.empty() && name[0] != '#') return desc_to_id(name);
 
     std::ostringstream oo;
 
@@ -99,7 +92,7 @@ std::string color_to_id(std::optional<Color> const &color)
     }
 
     oo << color->getSpace()->getName() << "-" << std::hex << std::setfill('0');
-    for (double const &value : color->getValues()) {
+    for (const double& value : color->getValues()) {
         unsigned int diget = value * 0xff;
         oo << std::setw(2) << diget;
     }
@@ -112,18 +105,17 @@ std::string color_to_id(std::optional<Color> const &color)
 /**
  * Transform a color name or description into an id used for palette identification.
  */
-std::string desc_to_id(std::string const &desc)
-{
+std::string desc_to_id(const std::string& desc) {
     auto name = Glib::ustring(desc);
     // Convert description to ascii, strip out symbols, remove duplicate dashes and prefixes
-    static auto const reg1 = Glib::Regex::create("[^[:alnum:]]");
+    static const auto reg1 = Glib::Regex::create("[^[:alnum:]]");
     name = reg1->replace(name, 0, "-", static_cast<Glib::Regex::MatchFlags>(0));
-    static auto const reg2 = Glib::Regex::create("-{2,}");
+    static const auto reg2 = Glib::Regex::create("-{2,}");
     name = reg2->replace(name, 0, "-", static_cast<Glib::Regex::MatchFlags>(0));
-    static auto const reg3 = Glib::Regex::create("(^-|-$)");
+    static const auto reg3 = Glib::Regex::create("(^-|-$)");
     name = reg3->replace(name, 0, "", static_cast<Glib::Regex::MatchFlags>(0));
     // Move important numbers from the start where they are invalid xml, to the end.
-    static auto const reg4 = Glib::Regex::create("^(\\d+)(-?)([^\\d]*)");
+    static const auto reg4 = Glib::Regex::create("^(\\d+)(-?)([^\\d]*)");
     name = reg4->replace(name, 0, "\\3\\2\\1", static_cast<Glib::Regex::MatchFlags>(0));
     return name.lowercase();
 }
@@ -131,8 +123,7 @@ std::string desc_to_id(std::string const &desc)
 /**
  * Make a darker or lighter version of the color, useful for making checkerboards.
  */
-Color make_contrasted_color(Color const &orig, double amount)
-{
+Color make_contrasted_color(const Color& orig, double amount) {
     if (auto color = orig.converted(Space::Type::HSL)) {
         auto lightness = (*color)[2];
         color->set(2, lightness + ((lightness < 0.08 ? 0.08 : -0.08) * amount));
@@ -145,8 +136,7 @@ Color make_contrasted_color(Color const &orig, double amount)
 /**
  * Make a themed dark or light color based on a previous shade, returns RGB color.
  */
-Color make_theme_color(Color const &orig, bool dark)
-{
+Color make_theme_color(const Color& orig, bool dark) {
     // color of the image strip to HSL, so we can manipulate its lightness
     auto color = *orig.converted(Colors::Space::Type::HSLUV);
 
@@ -166,8 +156,7 @@ Color make_theme_color(Color const &orig, bool dark)
 /**
  * Make a disabled color, a desaturated version of the given color.
  */
-Color make_disabled_color(Color const &orig, bool dark)
-{
+Color make_disabled_color(const Color& orig, bool dark) {
     auto hsl = *orig.converted(Colors::Space::Type::HSLUV);
     // reduce saturation and lightness/darkness (on dark/light theme)
     static double lf = 0.35; // lightness factor - 35% of lightness
@@ -182,21 +171,18 @@ Color make_disabled_color(Color const &orig, bool dark)
     return *hsl.converted(Colors::Space::Type::RGB);
 }
 
-double perceptual_lightness(double l)
-{
+double perceptual_lightness(double l) {
     return l <= 0.885645168 ? l * 0.09032962963 : std::cbrt(l) * 0.249914424 - 0.16;
 }
 
 /**
  * Return a value for how the light the color appears to be using HSLUV
  */
-double get_perceptual_lightness(Color const &color)
-{
+double get_perceptual_lightness(const Color& color) {
     return perceptual_lightness((*color.converted(Space::Type::HSLUV))[2] * 100);
 }
 
-std::pair<double, double> get_contrasting_color(double l)
-{
+std::pair<double, double> get_contrasting_color(double l) {
     double constexpr l_threshold = 0.85;
     if (l > l_threshold) { // Draw dark over light.
         auto t = (l - l_threshold) / (1.0 - l_threshold);

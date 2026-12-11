@@ -12,12 +12,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cstring>
+#include "parameter.h"
 
+#include <cstring>
 #include <glibmm/i18n.h>
 #include <sigc++/sigc++.h>
 
-#include "parameter.h"
+#include "extension/extension.h"
 #include "parameter-bool.h"
 #include "parameter-color.h"
 #include "parameter-float.h"
@@ -26,31 +27,25 @@
 #include "parameter-optiongroup.h"
 #include "parameter-path.h"
 #include "parameter-string.h"
-#include "widget.h"
-#include "widget-label.h"
-
-#include "extension/extension.h"
-
 #include "preferences.h"
-
+#include "widget-label.h"
+#include "widget.h"
 #include "xml/node.h"
-
 
 namespace Inkscape {
 namespace Extension {
 
-
 // Re-implement ParamDescription for backwards-compatibility, deriving from both, WidgetLabel and InxParameter.
 // TODO: Should go away eventually...
-class ParamDescription : public virtual WidgetLabel, public virtual InxParameter {
+class ParamDescription
+    : public virtual WidgetLabel
+    , public virtual InxParameter {
 public:
-    ParamDescription(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
+    ParamDescription(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
         : WidgetLabel(xml, ext)
-        , InxParameter(xml, ext)
-    {}
+        , InxParameter(xml, ext) {}
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override
-    {
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override {
         return this->WidgetLabel::get_widget(changeSignal);
     }
 
@@ -58,18 +53,15 @@ public:
     std::string value_to_string() const override { return ""; }
 };
 
-
-
-InxParameter *InxParameter::make(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *in_ext)
-{
-    InxParameter *param = nullptr;
+InxParameter* InxParameter::make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext) {
+    InxParameter* param = nullptr;
 
     try {
-        const char *type = in_repr->attribute("type");
+        const char* type = in_repr->attribute("type");
         if (!type) {
             // we can't create a parameter without type
             g_warning("Parameter without type in extension '%s'.", in_ext->get_id());
-        } else if(!strcmp(type, "bool") || !strcmp(type, "boolean")) { // support "boolean" for backwards-compatibility
+        } else if (!strcmp(type, "bool") || !strcmp(type, "boolean")) { // support "boolean" for backwards-compatibility
             param = new ParamBool(in_repr, in_ext);
         } else if (!strcmp(type, "int")) {
             param = new ParamInt(in_repr, in_ext);
@@ -104,127 +96,107 @@ InxParameter *InxParameter::make(Inkscape::XML::Node *in_repr, Inkscape::Extensi
     return param;
 }
 
-bool InxParameter::get_bool() const
-{
-    ParamBool const *boolpntr = dynamic_cast<ParamBool const *>(this);
+bool InxParameter::get_bool() const {
+    const ParamBool* boolpntr = dynamic_cast<const ParamBool*>(this);
     if (!boolpntr) {
         throw param_not_bool_param();
     }
     return boolpntr->get();
 }
 
-int InxParameter::get_int() const
-{
-    ParamInt const *intpntr = dynamic_cast<ParamInt const *>(this);
+int InxParameter::get_int() const {
+    const ParamInt* intpntr = dynamic_cast<const ParamInt*>(this);
     if (!intpntr) {
         // This allows option groups to contain integers. Consider just using this.
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         return prefs->getInt(this->pref_name());
     }
     return intpntr->get();
 }
 
-double InxParameter::get_float() const
-{
-    ParamFloat const *floatpntr = dynamic_cast<ParamFloat const *>(this);
+double InxParameter::get_float() const {
+    const ParamFloat* floatpntr = dynamic_cast<const ParamFloat*>(this);
     if (!floatpntr) {
         throw param_not_float_param();
     }
     return floatpntr->get();
 }
 
-const char *InxParameter::get_string() const
-{
-    ParamString const *stringpntr = dynamic_cast<ParamString const *>(this);
+const char* InxParameter::get_string() const {
+    const ParamString* stringpntr = dynamic_cast<const ParamString*>(this);
     if (!stringpntr) {
         throw param_not_string_param();
     }
     return stringpntr->get().c_str();
 }
 
-const char *InxParameter::get_optiongroup() const
-{
-    ParamOptionGroup const *param = dynamic_cast<ParamOptionGroup const *>(this);
+const char* InxParameter::get_optiongroup() const {
+    const ParamOptionGroup* param = dynamic_cast<const ParamOptionGroup*>(this);
     if (!param) {
         throw param_not_optiongroup_param();
     }
     return param->get().c_str();
 }
 
-bool InxParameter::get_optiongroup_contains(const char *value) const
-{
-    ParamOptionGroup const *param = dynamic_cast<ParamOptionGroup const *>(this);
+bool InxParameter::get_optiongroup_contains(const char* value) const {
+    const ParamOptionGroup* param = dynamic_cast<const ParamOptionGroup*>(this);
     if (!param) {
         throw param_not_optiongroup_param();
     }
     return param->contains(value);
 }
 
-Inkscape::Colors::Color InxParameter::get_color() const
-{
-    ParamColor const *param = dynamic_cast<ParamColor const *>(this);
+Inkscape::Colors::Color InxParameter::get_color() const {
+    const ParamColor* param = dynamic_cast<const ParamColor*>(this);
     if (!param) {
         throw param_not_color_param();
     }
     return param->get();
 }
 
-bool InxParameter::set_bool(bool in)
-{
-    ParamBool * boolpntr = dynamic_cast<ParamBool *>(this);
-    if (boolpntr == nullptr)
-        throw param_not_bool_param();
+bool InxParameter::set_bool(bool in) {
+    ParamBool* boolpntr = dynamic_cast<ParamBool*>(this);
+    if (boolpntr == nullptr) throw param_not_bool_param();
     return boolpntr->set(in);
 }
 
-int InxParameter::set_int(int in)
-{
-    ParamInt *intpntr = dynamic_cast<ParamInt *>(this);
-    if (intpntr == nullptr)
-        throw param_not_int_param();
+int InxParameter::set_int(int in) {
+    ParamInt* intpntr = dynamic_cast<ParamInt*>(this);
+    if (intpntr == nullptr) throw param_not_int_param();
     return intpntr->set(in);
 }
 
-double InxParameter::set_float(double in)
-{
-    ParamFloat * floatpntr;
-    floatpntr = dynamic_cast<ParamFloat *>(this);
-    if (floatpntr == nullptr)
-        throw param_not_float_param();
+double InxParameter::set_float(double in) {
+    ParamFloat* floatpntr;
+    floatpntr = dynamic_cast<ParamFloat*>(this);
+    if (floatpntr == nullptr) throw param_not_float_param();
     return floatpntr->set(in);
 }
 
-const char *InxParameter::set_string(const char *in)
-{
-    ParamString * stringpntr = dynamic_cast<ParamString *>(this);
-    if (stringpntr == nullptr)
-        throw param_not_string_param();
+const char* InxParameter::set_string(const char* in) {
+    ParamString* stringpntr = dynamic_cast<ParamString*>(this);
+    if (stringpntr == nullptr) throw param_not_string_param();
     return stringpntr->set(in).c_str();
 }
 
-const char *InxParameter::set_optiongroup(const char *in)
-{
-    ParamOptionGroup *param = dynamic_cast<ParamOptionGroup *>(this);
+const char* InxParameter::set_optiongroup(const char* in) {
+    ParamOptionGroup* param = dynamic_cast<ParamOptionGroup*>(this);
     if (!param) {
         throw param_not_optiongroup_param();
     }
     return param->set(in).c_str();
 }
 
-void InxParameter::set_color(Inkscape::Colors::Color const &in)
-{
-    ParamColor*param = dynamic_cast<ParamColor *>(this);
-    if (param == nullptr)
-        throw param_not_color_param();
+void InxParameter::set_color(const Inkscape::Colors::Color& in) {
+    ParamColor* param = dynamic_cast<ParamColor*>(this);
+    if (param == nullptr) throw param_not_color_param();
     param->set(in);
 }
 
-
-InxParameter::InxParameter(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *ext)
-    : InxWidget(in_repr, ext)
-{
+InxParameter::InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
+    : InxWidget(in_repr, ext) {
     // name (mandatory for all parameters)
-    const char *name = in_repr->attribute("name");
+    const char* name = in_repr->attribute("name");
     if (name) {
         _name = g_strstrip(g_strdup(name));
     }
@@ -234,7 +206,7 @@ InxParameter::InxParameter(Inkscape::XML::Node *in_repr, Inkscape::Extension::Ex
     }
 
     // gui-text
-    const char *gui_text = in_repr->attribute("gui-text");
+    const char* gui_text = in_repr->attribute("gui-text");
     if (!gui_text) {
         gui_text = in_repr->attribute("_gui-text"); // backwards-compatibility with underscored variants
     }
@@ -245,13 +217,13 @@ InxParameter::InxParameter(Inkscape::XML::Node *in_repr, Inkscape::Extension::Ex
         _text = g_strdup(gui_text);
     }
     if (!_text && !_hidden) {
-        g_warning("Parameter '%s' in extension '%s' is visible but does not have a 'gui-text'.",
-                  _name, _extension->get_id());
+        g_warning("Parameter '%s' in extension '%s' is visible but does not have a 'gui-text'.", _name,
+                  _extension->get_id());
         throw param_no_text();
     }
 
     // gui-description (optional)
-    const char *gui_description = in_repr->attribute("gui-description");
+    const char* gui_description = in_repr->attribute("gui-description");
     if (!gui_description) {
         gui_description = in_repr->attribute("_gui-description"); // backwards-compatibility with underscored variants
     }
@@ -263,8 +235,7 @@ InxParameter::InxParameter(Inkscape::XML::Node *in_repr, Inkscape::Extension::Ex
     }
 }
 
-InxParameter::~InxParameter()
-{
+InxParameter::~InxParameter() {
     g_free(_name);
     _name = nullptr;
 
@@ -275,34 +246,31 @@ InxParameter::~InxParameter()
     _description = nullptr;
 }
 
-Glib::ustring InxParameter::pref_name() const
-{
+Glib::ustring InxParameter::pref_name() const {
     return Glib::ustring::compose("/extensions/%1.%2", _extension->get_id(), _name);
 }
 
-std::string InxParameter::value_to_string() const
-{
+std::string InxParameter::value_to_string() const {
     // if we end up here we're missing a definition of ::string() in one of the subclasses
-    g_critical("InxParameter::value_to_string called from parameter '%s' in extension '%s'", _name, _extension->get_id());
+    g_critical("InxParameter::value_to_string called from parameter '%s' in extension '%s'", _name,
+               _extension->get_id());
     g_assert_not_reached();
     return "";
 }
 
-void InxParameter::string_to_value(const std::string &in)
-{
+void InxParameter::string_to_value(const std::string& in) {
     g_critical("InxParameter::string_to_value called from parameter '%s' in extension '%s'", _name,
                _extension->get_id());
     g_assert_not_reached();
 }
 
-const std::string &InxParameter::set(const std::string &in)
-{
+const std::string& InxParameter::set(const std::string& in) {
     // Default and generic setter where in and out are consistant
     string_to_value(in);
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setString(pref_name(), value_to_string());
     return in;
 }
 
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape

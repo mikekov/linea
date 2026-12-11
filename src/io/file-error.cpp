@@ -13,7 +13,7 @@ QString FileError::error() const {
     if (!reason) {
         return QString::fromStdString(message);
     }
-    
+
     switch (*reason) {
         case OpenFailure::FileNotFound:
             return QObject::tr("File not found");

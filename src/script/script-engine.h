@@ -57,7 +57,7 @@ public:
     void setApplication(LineaApplication* app);
 
     Engine(const Engine&) = delete;
-    Engine& operator=(const Engine&) = delete;
+    Engine& operator = (const Engine&) = delete;
 
     Error evaluate(const Source& source, Output output = {}, EventCallback events = {});
     void abort();

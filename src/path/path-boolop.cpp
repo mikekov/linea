@@ -14,32 +14,28 @@
 #include "path-boolop.h"
 
 #include <vector>
-
 #include <glibmm/i18n.h>
-
 #include <2geom/intersection-graph.h>
 #include <2geom/svg-path-parser.h> // to get from SVG on boolean to Geom::Path
 #include <2geom/utils.h>
 
 #include "document-undo.h"
 #include "document.h"
-#include "message-stack.h"
-#include "path-chemistry.h"     // copy_object_properties()
-#include "path-util.h"
-#include "text-editing.h"
-
 #include "livarot/Path.h"
 #include "livarot/Shape.h"
-#include "object/object-set.h"  // This file defines some member functions of ObjectSet.
+#include "message-stack.h"
+#include "object/object-set.h" // This file defines some member functions of ObjectSet.
 #include "object/sp-flowtext.h"
 #include "object/sp-shape.h"
 #include "object/sp-text.h"
+#include "path-chemistry.h" // copy_object_properties()
+#include "path-util.h"
+#include "style.h"
+#include "text-editing.h"
 #include "ui/icon-names.h"
 #include "xml/repr-sorting.h"
-#include "style.h"
 
-static bool item_has_curve(SPItem* item)
-{
+static bool item_has_curve(SPItem* item) {
     return (is<SPShape>(item) || is<SPText>(item) || is<SPFlowtext>(item));
 }
 
@@ -49,40 +45,35 @@ using Inkscape::DocumentUndo;
  * ObjectSet functions
  */
 
-void Inkscape::ObjectSet::pathUnion(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathUnion(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_union, INKSCAPE_ICON("path-union"), RC_("Undo", "Union"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathIntersect(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathIntersect(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_inters, INKSCAPE_ICON("path-intersection"), RC_("Undo", "Intersection"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathDiff(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathDiff(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_diff, INKSCAPE_ICON("path-difference"), RC_("Undo", "Difference"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathSymDiff(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathSymDiff(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_symdiff, INKSCAPE_ICON("path-exclusion"), RC_("Undo", "Exclusion"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathCut(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathCut(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_cut, INKSCAPE_ICON("path-division"), RC_("Undo", "Division"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathSlice(bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::pathSlice(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_slice, INKSCAPE_ICON("path-cut"), RC_("Undo", "Cut path"), skip_undo, silent);
 }
 
 // This allows Difference, Divsion, and Cut to work on more than two objects by repeatedly copying the
 // top object and applying the operation one-by-one on the objects beneath.
-void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, char const *icon_name, Inkscape::Util::Internal::ContextString description, bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, const char* icon_name,
+                                               Inkscape::Util::Internal::ContextString description, bool skip_undo,
+                                               bool silent) {
     auto items = items_vector();
 
     if (items.size() <= 2) {
@@ -115,7 +106,6 @@ void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, char const *icon_n
     bool done = false;
     while (!items.empty()) {
         if (item_has_curve(items.back())) {
-
             // Duplicate top element and insert it next to original
             auto top_copy = top_repr->duplicate(xml_doc);
             top_repr->parent()->addChild(top_copy, top_repr);
@@ -135,7 +125,7 @@ void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, char const *icon_n
             // Clear selection and add our two objects.
             clear();
             add(items.back()); // Add item
-            add(top_copy); // Add repr
+            add(top_copy);     // Add repr
 
             _pathBoolOp(bop, icon_name, description, true, silent);
 
@@ -167,8 +157,7 @@ void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, char const *icon_n
  * @param fill_rule The fill rule with which to flatten the path.
  * @param close_if_needed If the path is not closed, whether to add a closing segment.
  */
-static Shape make_shape(Path &path, int path_id = -1, FillRule fill_rule = fill_nonZero, bool close_if_needed = true)
-{
+static Shape make_shape(Path& path, int path_id = -1, FillRule fill_rule = fill_nonZero, bool close_if_needed = true) {
     Shape result;
 
     Shape tmp;
@@ -184,8 +173,7 @@ constexpr auto RELATIVE_THRESHOLD = 0.08;
  * Create a path with backdata from a pathvector,
  * automatically estimating a suitable conversion threshold.
  */
-static Path make_path(Geom::PathVector const &pathv, std::vector<Geom::PathVectorTime> const &cuts)
-{
+static Path make_path(const Geom::PathVector& pathv, const std::vector<Geom::PathVectorTime>& cuts) {
     Path result;
 
     result.LoadPathVector(pathv, cuts);
@@ -197,32 +185,32 @@ static Path make_path(Geom::PathVector const &pathv, std::vector<Geom::PathVecto
 /**
  * Return whether a path is a single open line segment.
  */
-static bool is_line(Path const &path)
-{
+static bool is_line(const Path& path) {
     return path.pts.size() == 2 && path.pts[0].isMoveTo && !path.pts[1].isMoveTo;
 }
 
-static inline void distribute_intersection_times(std::vector<Geom::PathVectorTime> &dst1, std::vector<Geom::PathVectorTime> &dst2, std::vector<Geom::PathVectorIntersection> const &intersections)
-{
-    auto filter_and_add = [] (auto const &x, auto &dst) {
+static inline void distribute_intersection_times(std::vector<Geom::PathVectorTime>& dst1,
+                                                 std::vector<Geom::PathVectorTime>& dst2,
+                                                 const std::vector<Geom::PathVectorIntersection>& intersections) {
+    auto filter_and_add = [](const auto& x, auto& dst) {
         if (x.t > Geom::EPSILON && x.t < 1.0 - Geom::EPSILON) {
             dst.emplace_back(x);
         }
     };
 
-    for (auto const &x : intersections) {
+    for (const auto& x : intersections) {
         filter_and_add(x.first, dst1);
         filter_and_add(x.second, dst2);
     }
 }
 
-static void sort_and_clean_intersection_times(std::vector<Geom::PathVectorTime> &vec)
-{
+static void sort_and_clean_intersection_times(std::vector<Geom::PathVectorTime>& vec) {
     std::sort(begin(vec), end(vec));
 
     auto prev = Geom::PathVectorTime{0, 0, 0.0};
-    for (auto it = vec.begin(); it != vec.end(); ) {
-        if (it->path_index == prev.path_index && it->curve_index == prev.curve_index && it->t < prev.t + Geom::EPSILON) {
+    for (auto it = vec.begin(); it != vec.end();) {
+        if (it->path_index == prev.path_index && it->curve_index == prev.curve_index &&
+            it->t < prev.t + Geom::EPSILON) {
             it = vec.erase(it);
         } else {
             prev = *it;
@@ -235,8 +223,7 @@ static void sort_and_clean_intersection_times(std::vector<Geom::PathVectorTime> 
  * Flattening
  */
 
-Geom::PathVector flattened(Geom::PathVector const &pathv, FillRule fill_rule)
-{
+Geom::PathVector flattened(const Geom::PathVector& pathv, FillRule fill_rule) {
     std::vector<Geom::PathVectorTime> times;
     distribute_intersection_times(times, times, pathv.intersectSelf());
     sort_and_clean_intersection_times(times);
@@ -245,13 +232,12 @@ Geom::PathVector flattened(Geom::PathVector const &pathv, FillRule fill_rule)
     auto shape = make_shape(path, 0, fill_rule);
 
     Path res;
-    shape.ConvertToForme(&res, 1, std::begin({ &path }));
+    shape.ConvertToForme(&res, 1, std::begin({&path}));
 
     return res.MakePathVector();
 }
 
-void flatten(Geom::PathVector &pathv, FillRule fill_rule)
-{
+void flatten(Geom::PathVector& pathv, FillRule fill_rule) {
     pathv = flattened(pathv, fill_rule);
 }
 
@@ -259,8 +245,7 @@ void flatten(Geom::PathVector &pathv, FillRule fill_rule)
  * Boolean operations on pathvectors
  */
 
-std::vector<Geom::PathVector> pathvector_cut(Geom::PathVector const &pathv, Geom::PathVector const &lines)
-{
+std::vector<Geom::PathVector> pathvector_cut(const Geom::PathVector& pathv, const Geom::PathVector& lines) {
     std::vector<Geom::PathVectorTime> timesa, timesb;
     distribute_intersection_times(timesa, timesa, pathv.intersectSelf());
     distribute_intersection_times(timesb, timesb, lines.intersectSelf());
@@ -278,9 +263,9 @@ std::vector<Geom::PathVector> pathvector_cut(Geom::PathVector const &pathv, Geom
 
     Path path;
     int num_nesting = 0;
-    int *nesting = nullptr;
-    int *conts = nullptr;
-    shape.ConvertToFormeNested(&path, 2, std::begin({ &patha, &pathb }), num_nesting, nesting, conts, true);
+    int* nesting = nullptr;
+    int* conts = nullptr;
+    shape.ConvertToFormeNested(&path, 2, std::begin({&patha, &pathb}), num_nesting, nesting, conts, true);
 
     int num_paths;
     auto paths = path.SubPathsWithNesting(num_paths, false, num_nesting, nesting, conts);
@@ -300,8 +285,8 @@ std::vector<Geom::PathVector> pathvector_cut(Geom::PathVector const &pathv, Geom
     return result;
 }
 
-Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::PathVector const &pathvb, BooleanOp bop, FillRule fra, FillRule frb)
-{
+Geom::PathVector sp_pathvector_boolop(const Geom::PathVector& pathva, const Geom::PathVector& pathvb, BooleanOp bop,
+                                      FillRule fra, FillRule frb) {
     std::vector<Geom::PathVectorTime> timesa, timesb;
     distribute_intersection_times(timesa, timesa, pathva.intersectSelf());
     distribute_intersection_times(timesb, timesb, pathvb.intersectSelf());
@@ -323,7 +308,7 @@ Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::Path
         Shape shape;
         shape.Booleen(&shapeb, &shapea, bop);
 
-        shape.ConvertToForme(&result, 2, std::begin({ &patha, &pathb }));
+        shape.ConvertToForme(&result, 2, std::begin({&patha, &pathb}));
 
     } else if (bop == bool_op_cut) {
         // cuts= sort of a bastard boolean operation, thus not the axact same modus operandi
@@ -345,7 +330,7 @@ Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::Path
         Shape shape;
         shape.Booleen(&shapea, &shapeb, bool_op_cut, 1);
 
-        shape.ConvertToForme(&result, 2, std::begin({ &pathb, &patha }), true);
+        shape.ConvertToForme(&result, 2, std::begin({&pathb, &patha}), true);
 
     } else if (bop == bool_op_slice) {
         // slice is not really a boolean operation
@@ -358,7 +343,7 @@ Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::Path
 
         Shape tmp;
         pathb.Fill(&tmp, 0, false, false, false); // don't closeIfNeeded
-        patha.Fill(&tmp, 1, true, false, false); // don't closeIfNeeded and just dump in the shape, don't reset it
+        patha.Fill(&tmp, 1, true, false, false);  // don't closeIfNeeded and just dump in the shape, don't reset it
 
         Shape shape;
         shape.ConvertToShape(&tmp, fill_justDont);
@@ -395,7 +380,7 @@ Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::Path
                     // point incident to both path and cut: an intersection
                     // note that you only keep one position on the source; you could have degenerate
                     // cases where the source crosses itself at this point, and you wouyld miss an intersection
-                    toCut.push_back({ .piece = piece, .t = t });
+                    toCut.push_back({.piece = piece, .t = t});
                 }
             }
         }
@@ -414,14 +399,15 @@ Geom::PathVector sp_pathvector_boolop(Geom::PathVector const &pathva, Geom::Path
     return result.MakePathVector();
 }
 
-void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop, char const *icon_name, Inkscape::Util::Internal::ContextString description, bool skip_undo, bool silent)
-{
+void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop, const char* icon_name,
+                                      Inkscape::Util::Internal::ContextString description, bool skip_undo,
+                                      bool silent) {
     try {
         ObjectSet::_pathBoolOp(bop);
         if (!skip_undo) {
             DocumentUndo::done(document(), description, icon_name);
         }
-    } catch (char const *msg) {
+    } catch (const char* msg) {
         if (!silent) {
             if (desktop()) {
                 desktop()->messageStack()->flash(ERROR_MESSAGE, msg);
@@ -432,12 +418,11 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop, char const *icon_name, Inks
     }
 }
 
-void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
-{
-    auto const doc = document();
+void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
+    const auto doc = document();
 
     // Grab the items list.
-    auto const il = items_vector();
+    const auto il = items_vector();
 
     // Validate number of items.
     switch (bop) {
@@ -465,8 +450,8 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
 
     if (bop == bool_op_diff || bop == bool_op_cut || bop == bool_op_slice) {
         // check in the tree to find which element of the selection list is topmost (for 2-operand commands only)
-        Inkscape::XML::Node *a = il.front()->getRepr();
-        Inkscape::XML::Node *b = il.back()->getRepr();
+        Inkscape::XML::Node* a = il.front()->getRepr();
+        Inkscape::XML::Node* b = il.back()->getRepr();
 
         if (!a || !b) {
             return;
@@ -478,27 +463,25 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
             // reverse order
             reverseOrderForOp = true;
         } else {
-
             // objects are not in parent/child relationship;
             // find their lowest common ancestor
-            Inkscape::XML::Node *parent = lowest_common_ancestor(a, b);
+            Inkscape::XML::Node* parent = lowest_common_ancestor(a, b);
             if (!parent) {
                 return;
             }
 
             // find the children of the LCA that lead from it to the a and b
-            Inkscape::XML::Node *as = find_containing_child(a, parent);
-            Inkscape::XML::Node *bs = find_containing_child(b, parent);
+            Inkscape::XML::Node* as = find_containing_child(a, parent);
+            Inkscape::XML::Node* bs = find_containing_child(b, parent);
 
             // find out which comes first
-            for (Inkscape::XML::Node *child = parent->firstChild(); child; child = child->next()) {
+            for (Inkscape::XML::Node* child = parent->firstChild(); child; child = child->next()) {
                 if (child == as) {
                     /* a first, so reverse. */
                     reverseOrderForOp = true;
                     break;
                 }
-                if (child == bs)
-                    break;
+                if (child == bs) break;
             }
         }
     }
@@ -511,8 +494,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
         }
     }
 
-    struct Operand
-    {
+    struct Operand {
         // From source objects
         FillRule fill_rule{};
         Geom::PathVector pathv;
@@ -528,14 +510,14 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
     // Extract the fill rules and pathvectors from the source objects.
     for (int i = 0; i < il.size(); i++) {
         auto item = il[i];
-        auto &operand = operands[i];
+        auto& operand = operands[i];
 
         // apply live path effects prior to performing boolean operation
-        char const *id = item->getAttribute("id");
+        const char* id = item->getAttribute("id");
         if (auto lpeitem = cast<SPLPEItem>(item)) {
-            SPDocument * document = item->document;
+            SPDocument* document = item->document;
             lpeitem->removeAllPathEffects(true);
-            SPObject *elemref = document->getObjectById(id);
+            SPObject* elemref = document->getObjectById(id);
             if (elemref && elemref != item) {
                 // If the LPE item is a shape, it is converted to a path
                 // so we need to reupdate the item
@@ -562,11 +544,12 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
     // Compute the intersections and self-intersections, and use this information when converting to livarot paths.
     for (int i = 0; i < operands.size(); i++) {
         for (int j = 0; j < i; j++) {
-            distribute_intersection_times(operands[i].cuts, operands[j].cuts, operands[i].pathv.intersect(operands[j].pathv));
+            distribute_intersection_times(operands[i].cuts, operands[j].cuts,
+                                          operands[i].pathv.intersect(operands[j].pathv));
         }
     }
 
-    for (auto &operand : operands) {
+    for (auto& operand : operands) {
         distribute_intersection_times(operand.cuts, operand.cuts, operand.pathv.intersectSelf());
         sort_and_clean_intersection_times(operand.cuts);
 
@@ -587,12 +570,12 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
 
     // and work
     // some temporary instances, first
-    Shape *theShapeA = new Shape;
-    Shape *theShapeB = new Shape;
-    Shape *theShape = new Shape;
-    Path *res = new Path;
-    Path::cut_position  *toCut=nullptr;
-    int                  nbToCut=0;
+    Shape* theShapeA = new Shape;
+    Shape* theShapeB = new Shape;
+    Shape* theShape = new Shape;
+    Path* res = new Path;
+    Path::cut_position* toCut = nullptr;
+    int nbToCut = 0;
 
     if (bop == bool_op_inters || bop == bool_op_union || bop == bool_op_diff || bop == bool_op_symdiff) {
         // true boolean op
@@ -628,9 +611,8 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
             bool zeroB = theShapeB->numberOfEdges() == 0;
             if (zeroA || zeroB) {
                 // We might need to do a swap. Apply the above rules depending on operation type.
-                bool resultIsB =   ((bop == bool_op_union || bop == bool_op_symdiff) && zeroA)
-                                   || ((bop == bool_op_inters) && zeroB)
-                                   ||  (bop == bool_op_diff);
+                bool resultIsB = ((bop == bool_op_union || bop == bool_op_symdiff) && zeroA) ||
+                                 ((bop == bool_op_inters) && zeroB) || (bop == bool_op_diff);
                 if (resultIsB) {
                     // Swap A and B to use B as the result
                     std::swap(theShapeA, theShapeB);
@@ -682,7 +664,8 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
 
         operands[0].path->Fill(theShapeA, 0, false, false, false); // don't closeIfNeeded
 
-        operands[1].path->Fill(theShapeA, 1, true, false, false); // don't closeIfNeeded and just dump in the shape, don't reset it
+        operands[1].path->Fill(theShapeA, 1, true, false,
+                               false); // don't closeIfNeeded and just dump in the shape, don't reset it
 
         theShape->ConvertToShape(theShapeA, fill_justDont);
 
@@ -690,36 +673,36 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
             // should always be the case, but ya never know
             {
                 for (int i = 0; i < theShape->numberOfPoints(); i++) {
-                    if ( theShape->getPoint(i).totalDegree() > 2 ) {
+                    if (theShape->getPoint(i).totalDegree() > 2) {
                         // possibly an intersection
                         // we need to check that at least one edge from the source path is incident to it
                         // before we declare it's an intersection
                         int cb = theShape->getPoint(i).incidentEdge[FIRST];
-                        int   nbOrig=0;
-                        int   nbOther=0;
-                        int   piece=-1;
-                        float t=0.0;
-                        while ( cb >= 0 && cb < theShape->numberOfEdges() ) {
-                            if ( theShape->ebData[cb].pathID == 0 ) {
+                        int nbOrig = 0;
+                        int nbOther = 0;
+                        int piece = -1;
+                        float t = 0.0;
+                        while (cb >= 0 && cb < theShape->numberOfEdges()) {
+                            if (theShape->ebData[cb].pathID == 0) {
                                 // the source has an edge incident to the point, get its position on the path
-                                piece=theShape->ebData[cb].pieceID;
-                                if ( theShape->getEdge(cb).st == i ) {
-                                    t=theShape->ebData[cb].tSt;
+                                piece = theShape->ebData[cb].pieceID;
+                                if (theShape->getEdge(cb).st == i) {
+                                    t = theShape->ebData[cb].tSt;
                                 } else {
-                                    t=theShape->ebData[cb].tEn;
+                                    t = theShape->ebData[cb].tEn;
                                 }
                                 nbOrig++;
                             }
-                            if ( theShape->ebData[cb].pathID == 1 ) nbOther++; // the cut is incident to this point
-                            cb=theShape->NextAt(i, cb);
+                            if (theShape->ebData[cb].pathID == 1) nbOther++; // the cut is incident to this point
+                            cb = theShape->NextAt(i, cb);
                         }
-                        if ( nbOrig > 0 && nbOther > 0 ) {
+                        if (nbOrig > 0 && nbOther > 0) {
                             // point incident to both path and cut: an intersection
                             // note that you only keep one position on the source; you could have degenerate
                             // cases where the source crosses itself at this point, and you wouyld miss an intersection
-                            toCut=(Path::cut_position*)realloc(toCut, (nbToCut+1)*sizeof(Path::cut_position));
-                            toCut[nbToCut].piece=piece;
-                            toCut[nbToCut].t=t;
+                            toCut = (Path::cut_position*)realloc(toCut, (nbToCut + 1) * sizeof(Path::cut_position));
+                            toCut[nbToCut].piece = piece;
+                            toCut[nbToCut].t = t;
                             nbToCut++;
                         }
                     }
@@ -728,28 +711,27 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
             {
                 // i think it's useless now
                 int i = theShape->numberOfEdges() - 1;
-                for (;i>=0;i--) {
-                    if ( theShape->ebData[i].pathID == 1 ) {
+                for (; i >= 0; i--) {
+                    if (theShape->ebData[i].pathID == 1) {
                         theShape->SubEdge(i);
                     }
                 }
             }
-
         }
     }
 
     auto get_path_arr = [&] {
-        std::vector<Path *> result;
+        std::vector<Path*> result;
         result.reserve(operands.size());
-        for (auto &operand : operands) {
+        for (auto& operand : operands) {
             result.emplace_back(operand.path.get());
         }
         return result;
     };
 
-    int*    nesting=nullptr;
-    int*    conts=nullptr;
-    int     nbNest=0;
+    int* nesting = nullptr;
+    int* conts = nullptr;
+    int nbNest = 0;
     // pour compenser le swap juste avant
     if (bop == bool_op_slice) {
         res->Copy(operands[0].path.get());
@@ -772,7 +754,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
 
     if (res->descr_cmd.size() <= 1) {
         // only one command, presumably a moveto: it isn't a path
-        for (auto l : il){
+        for (auto l : il) {
             l->deleteObject();
         }
         clear();
@@ -782,8 +764,8 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
     }
 
     // get the source path object
-    SPObject *source;
-    if ( bop == bool_op_diff || bop == bool_op_cut || bop == bool_op_slice ) {
+    SPObject* source;
+    if (bop == bool_op_diff || bop == bool_op_cut || bop == bool_op_slice) {
         if (reverseOrderForOp) {
             source = il[0];
         } else {
@@ -801,52 +783,52 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
     auto item_source = cast<SPItem>(source);
     Geom::Affine i2doc(item_source->i2doc_affine());
 
-    Inkscape::XML::Node *repr_source = source->getRepr();
+    Inkscape::XML::Node* repr_source = source->getRepr();
 
     // remember important aspects of the source path, to be restored
     gint pos = repr_source->position();
-    Inkscape::XML::Node *parent = repr_source->parent();
+    Inkscape::XML::Node* parent = repr_source->parent();
     // remove source paths
     clear();
-    for (auto l : il){
+    for (auto l : il) {
         if (l != item_source) {
             // delete the object for real, so that its clones can take appropriate action
             l->deleteObject();
         }
     }
 
-    auto const source2doc_inverse = i2doc.inverse();
-    char const *const old_transform_attibute = repr_source->attribute("transform");
+    const auto source2doc_inverse = i2doc.inverse();
+    const char* const old_transform_attibute = repr_source->attribute("transform");
 
     // now that we have the result, add it on the canvas
-    if ( bop == bool_op_cut || bop == bool_op_slice ) {
-        int    nbRP=0;
+    if (bop == bool_op_cut || bop == bool_op_slice) {
+        int nbRP = 0;
         Path** resPath;
-        if ( bop == bool_op_slice ) {
+        if (bop == bool_op_slice) {
             // there are moveto's at each intersection, but it's still one unique path
             // so break it down and add each subpath independently
             // we could call break_apart to do this, but while we have the description...
-            resPath=res->SubPaths(nbRP, false);
+            resPath = res->SubPaths(nbRP, false);
         } else {
             // cut operation is a bit wicked: you need to keep holes
             // that's why you needed the nesting
             // ConvertToFormeNested() dumped all the subpath in a single Path "res", so we need
             // to get the path for each part of the polygon. that's why you need the nesting info:
             // to know in which subpath to add a subpath
-            resPath=res->SubPathsWithNesting(nbRP, true, nbNest, nesting, conts);
+            resPath = res->SubPathsWithNesting(nbRP, true, nbNest, nesting, conts);
 
             // cleaning
-            if ( conts ) free(conts);
-            if ( nesting ) free(nesting);
+            if (conts) free(conts);
+            if (nesting) free(nesting);
         }
 
         // add all the pieces resulting from cut or slice
-        std::vector <Inkscape::XML::Node*> selection;
-        for (int i=0;i<nbRP;i++) {
+        std::vector<Inkscape::XML::Node*> selection;
+        for (int i = 0; i < nbRP; i++) {
             resPath[i]->Transform(source2doc_inverse);
 
-            Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-            Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+            Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+            Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
 
             Inkscape::copy_object_properties(repr, repr_source);
 
@@ -860,7 +842,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
 
             // for slice, remove fill
             if (bop == bool_op_slice) {
-                SPCSSAttr *css;
+                SPCSSAttr* css;
 
                 css = sp_repr_css_attr_new();
                 sp_repr_css_set_property(css, "fill", "none");
@@ -882,13 +864,13 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop)
             delete resPath[i];
         }
         setReprList(selection);
-        if ( resPath ) free(resPath);
+        if (resPath) free(resPath);
 
     } else {
         res->Transform(source2doc_inverse);
 
-        Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
 
         Inkscape::copy_object_properties(repr, repr_source);
 

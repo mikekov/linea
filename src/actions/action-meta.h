@@ -18,11 +18,11 @@ enum class ActionScope { Application, Window, Document, Selection };
 
 struct ActionMeta {
     // unique action ID
-    const char* id;        // "tool-select"
+    const char* id; // "tool-select"
     // UI label (translated)
-    const char* label;     // N_("Select")
+    const char* label; // N_("Select")
     // UI tooltip (translated)
-    const char* tooltip;   // N_("Select objects")
+    const char* tooltip; // N_("Select objects")
     // Icon name, if any
     const char* icon_name;
 };
@@ -36,19 +36,19 @@ struct BoolActionMeta : ActionMeta {
 
 struct ActionMeta2 {
     // unique action ID
-    const char* id;        // "tool-select"
+    const char* id; // "tool-select"
     // UI label (translated)
-    const char* label;     // N_("Select")
+    const char* label; // N_("Select")
     // section (translated)
     Glib::ustring section;
     // UI tooltip (translated)
-    const char* tooltip;   // N_("Select objects")
+    const char* tooltip; // N_("Select objects")
 };
 
 // Group info for discovery (used by shortcuts UI)
 struct ActionGroup {
-    const char* id;           // "tools", "edit", "view"
-    const char* section;      // N_("Tools"), N_("Edit")
+    const char* id;      // "tools", "edit", "view"
+    const char* section; // N_("Tools"), N_("Edit")
     ActionScope scope;
 };
 
@@ -78,7 +78,7 @@ struct ActionSpec {
 
 // Parameterized action metadata (e.g., tool-switch with specific tool name)
 struct ActionParamMeta : BoolActionMeta {
-    const char* param;  // "Select", "Node", etc.
+    const char* param; // "Select", "Node", etc.
 };
 
 #endif

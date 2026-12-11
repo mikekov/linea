@@ -3,29 +3,25 @@
 
 namespace Inkscape::Util {
 
-Statics *Statics::instance = nullptr;
+Statics* Statics::instance = nullptr;
 
-Statics::Statics()
-{
+Statics::Statics() {
     assert(!instance);
     instance = this;
 }
 
-Statics::~Statics()
-{
+Statics::~Statics() {
     assert(instance);
     clear_list();
     instance = nullptr;
 }
 
-void Statics::add_to_list(detail::FuncListItem *holder)
-{
+void Statics::add_to_list(detail::FuncListItem* holder) {
     holder->next = head;
     head = holder;
 }
 
-void Statics::clear_list()
-{
+void Statics::clear_list() {
     auto guard = std::unique_lock(lock);
 
     while (head) {

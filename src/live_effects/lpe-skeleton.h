@@ -32,17 +32,18 @@ namespace Skeleton {
 
 class LPESkeleton : public Effect {
 public:
-    LPESkeleton(LivePathEffectObject *lpeobject);
+    LPESkeleton(LivePathEffectObject* lpeobject);
     ~LPESkeleton() override;
 
-//  Choose to implement one of the doEffect functions. You can delete or comment out the others.
-//    virtual void doEffect(Geom::PathVector &curve);
-//    virtual Geom::PathVector doEffect_path(Geom::PathVector const &path_in);
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const &pwd2_in) override;
+    //  Choose to implement one of the doEffect functions. You can delete or comment out the others.
+    //    virtual void doEffect(Geom::PathVector &curve);
+    //    virtual Geom::PathVector doEffect_path(Geom::PathVector const &path_in);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
     /* the knotholder entity classes (if any) can be declared friends */
-    //friend class Skeleton::KnotHolderEntityMyHandle;
-    //virtual void addKnotHolderEntities(KnotHolder *knotholder, SPItem *item);
+    // friend class Skeleton::KnotHolderEntityMyHandle;
+    // virtual void addKnotHolderEntities(KnotHolder *knotholder, SPItem *item);
 
 private:
     // add the parameters for your effect here:
@@ -50,10 +51,10 @@ private:
     // there are all kinds of parameters. Check the /live_effects/parameter directory which types exist!
 
     LPESkeleton(const LPESkeleton&) = delete;
-    LPESkeleton& operator=(const LPESkeleton&) = delete;
+    LPESkeleton& operator = (const LPESkeleton&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

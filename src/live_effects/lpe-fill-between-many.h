@@ -18,22 +18,18 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum Filllpemethod {
-    FLM_ORIGINALD,
-    FLM_BSPLINESPIRO,
-    FLM_D,
-    FLM_END
-};
+enum Filllpemethod { FLM_ORIGINALD, FLM_BSPLINESPIRO, FLM_D, FLM_END };
 
 class LPEFillBetweenMany : public Effect {
 public:
-    LPEFillBetweenMany(LivePathEffectObject *lpeobject);
+    LPEFillBetweenMany(LivePathEffectObject* lpeobject);
     ~LPEFillBetweenMany() override;
-    void doEffect(Geom::PathVector &curve) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doOnApply (SPLPEItem const* lpeitem) override;
-    void transform_multiply_nested(Geom::Affine const &postmul);
+    void doEffect(Geom::PathVector& curve) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void transform_multiply_nested(const Geom::Affine& postmul);
+
 private:
     PathArrayParam linked_paths;
     EnumParam<Filllpemethod> method;
@@ -45,10 +41,10 @@ private:
     Geom::Affine prevaffine = Geom::identity();
     Filllpemethod previous_method;
     LPEFillBetweenMany(const LPEFillBetweenMany&) = delete;
-    LPEFillBetweenMany& operator=(const LPEFillBetweenMany&) = delete;
+    LPEFillBetweenMany& operator = (const LPEFillBetweenMany&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

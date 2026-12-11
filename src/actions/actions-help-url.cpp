@@ -11,15 +11,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "actions-help-url.h"
+
 #include <giomm.h>
 #include <glibmm/i18n.h>
 
-#include "actions-help-url.h"
 #include "actions-helper.h"
-#include "inkscape-application.h"
-#include "linea-window.h"
 #include "desktop.h"
+#include "inkscape-application.h"
 #include "inkscape-version.h"
+#include "linea-window.h"
 
 namespace {
 
@@ -29,83 +30,71 @@ namespace {
  *
  * @param url URL to be opened
  */
-void help_open_url(Glib::ustring const &url)
-{
+void help_open_url(const Glib::ustring& url) {
     try {
         Gio::AppInfo::launch_default_for_uri(url);
-    } catch (const Glib::Error &e) {
+    } catch (const Glib::Error& e) {
         g_warning("Unable to show '%s': %s", url.c_str(), e.what());
     }
 }
 
-void help_url_ask_question(LineaWindow *win, const char *lang)
-{
+void help_url_ask_question(LineaWindow* win, const char* lang) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/community/", lang);
     help_open_url(url);
 }
 
-void help_url_man(LineaWindow *win, const char *lang, const Glib::ustring branch)
-{
+void help_url_man(LineaWindow* win, const char* lang, const Glib::ustring branch) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/doc/inkscape-man-%2.html", lang, branch);
     help_open_url(url);
 }
 
-void help_url_faq(LineaWindow *win, const char *lang)
-{
+void help_url_faq(LineaWindow* win, const char* lang) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/learn/faq/", lang);
     help_open_url(url);
 }
 
-void help_url_keys(LineaWindow *win, const char *lang, const Glib::ustring branch)
-{
+void help_url_keys(LineaWindow* win, const char* lang, const Glib::ustring branch) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/doc/keys-%2.html", lang, branch);
     help_open_url(url);
 }
 
-void help_url_release_notes(LineaWindow *win, const char *lang, const char *version, const bool development_version)
-{
-    Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/release/inkscape-%2", lang, development_version ? "master" : version);
+void help_url_release_notes(LineaWindow* win, const char* lang, const char* version, const bool development_version) {
+    Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/release/inkscape-%2", lang,
+                                               development_version ? "master" : version);
     help_open_url(url);
 }
 
-void help_url_report_bug(LineaWindow *win, const char *lang)
-{
+void help_url_report_bug(LineaWindow* win, const char* lang) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/contribute/report-bugs/", lang);
     help_open_url(url);
 }
 
-void help_url_manual(LineaWindow *win)
-{
+void help_url_manual(LineaWindow* win) {
     Glib::ustring url = "https://inkscape.org/manual";
     help_open_url(url);
 }
 
-void help_url_beginners_guide(LineaWindow *win)
-{
+void help_url_beginners_guide(LineaWindow* win) {
     Glib::ustring url = "https://inkscape.org/manual/beginners_guide";
     help_open_url(url);
 }
 
-void help_url_inkex(LineaWindow *win)
-{
+void help_url_inkex(LineaWindow* win) {
     Glib::ustring url = "https://inkscape.org/manual/inkex";
     help_open_url(url);
 }
 
-void help_url_donate(LineaWindow *win, const char *lang, const char *version)
-{
+void help_url_donate(LineaWindow* win, const char* lang, const char* version) {
     Glib::ustring url = Glib::ustring::compose("https://inkscape.org/%1/donate#lang=%1&version=%2", lang, version);
     help_open_url(url);
 }
 
-void help_url_svg11_spec(LineaWindow *win)
-{
+void help_url_svg11_spec(LineaWindow* win) {
     Glib::ustring url = "http://www.w3.org/TR/SVG11/";
     help_open_url(url);
 }
 
-void help_url_svg2_spec(LineaWindow *win)
-{
+void help_url_svg2_spec(LineaWindow* win) {
     Glib::ustring url = "http://www.w3.org/TR/SVG2/";
     help_open_url(url);
 }
@@ -131,12 +120,14 @@ std::vector<std::vector<Glib::ustring>> raw_data_help_url = {
 
 } // namespace
 
-void add_actions_help_url(LineaWindow *win)
-{
-    const char *lang = _("en"); // TODO: strip /en/ for English version?
-    const char *version = Inkscape::version_string_without_revision;
-    const bool development_version = g_str_has_suffix(version, "-dev"); // this detection is not perfect but should be close enough
-    const Glib::ustring branch = development_version ? "master" : Glib::ustring::compose("%1.%2.x", Inkscape::version_major,  Inkscape::version_minor);
+void add_actions_help_url(LineaWindow* win) {
+    const char* lang = _("en"); // TODO: strip /en/ for English version?
+    const char* version = Inkscape::version_string_without_revision;
+    const bool development_version =
+        g_str_has_suffix(version, "-dev"); // this detection is not perfect but should be close enough
+    const Glib::ustring branch =
+        development_version ? "master"
+                            : Glib::ustring::compose("%1.%2.x", Inkscape::version_major, Inkscape::version_minor);
 
     // clang-format off
     win->add_action( "help-url-ask-question",    sigc::bind(sigc::ptr_fun(&help_url_ask_question), win, lang));

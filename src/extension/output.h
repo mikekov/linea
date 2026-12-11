@@ -9,8 +9,6 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
-
 #ifndef INKSCAPE_EXTENSION_OUTPUT_H__
 #define INKSCAPE_EXTENSION_OUTPUT_H__
 
@@ -21,14 +19,14 @@ namespace Inkscape {
 namespace Extension {
 
 class Output : public Extension {
-    gchar *mimetype;             /**< What is the mime type this inputs? */
-    gchar *extension;            /**< The extension of the input files */
-    gchar *filetypename;         /**< A userfriendly name for the file type */
-    gchar *filetypetooltip;      /**< A more detailed description of the filetype */
-    bool   dataloss;             /**< The extension causes data loss on save */
-    bool   savecopyonly;         /**< Limit output option to Save a Copy */
-    bool   raster = false;       /**< Is the extension expecting a png file */
-    bool   exported = false;     /**< Is the extension available in the export dialog */
+    gchar* mimetype;        /**< What is the mime type this inputs? */
+    gchar* extension;       /**< The extension of the input files */
+    gchar* filetypename;    /**< A userfriendly name for the file type */
+    gchar* filetypetooltip; /**< A more detailed description of the filetype */
+    bool dataloss;          /**< The extension causes data loss on save */
+    bool savecopyonly;      /**< Limit output option to Save a Copy */
+    bool raster = false;    /**< Is the extension expecting a png file */
+    bool exported = false;  /**< Is the extension available in the export dialog */
 
 public:
     class save_failed {};        /**< Generic failure for an undescribed reason */
@@ -36,35 +34,32 @@ public:
     class no_extension_found {}; /**< Failed because we couldn't find an extension to match the filename */
     class file_read_only {};     /**< The existing file can not be opened for writing */
     class export_id_not_found {  /**< The object ID requested for export could not be found in the document */
-        public:
-            const gchar * const id;
-            export_id_not_found(const gchar * const id = nullptr) : id{id} {};
+    public:
+        const gchar* const id;
+        export_id_not_found(const gchar* const id = nullptr)
+            : id{id} {};
     };
     struct lost_document {}; ///< Document was closed during execution of async extension.
 
-    Output(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory);
-    ~Output () override;
+    Output(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    ~Output() override;
 
     bool check() override;
 
-    void         save (SPDocument *doc,
-                       gchar const *filename,
-                       bool detachbase = false);
-    void         export_raster (const SPDocument *doc,
-                                std::string png_filename,
-                                gchar const *filename,
-                                bool detachbase);
-    gchar const *get_mimetype() const;
-    gchar const *get_extension() const;
-    const char * get_filetypename(bool translated=false) const;
-    const char * get_filetypetooltip(bool translated=false) const;
-    bool         causes_dataloss() const { return dataloss; };
-    bool         savecopy_only() const { return savecopyonly; };
-    bool         is_raster() const { return raster; };
-    bool         is_exported() const { return exported; };
-    void         add_extension(std::string &filename);
-    bool         can_save_filename(gchar const *filename) const;
+    void save(SPDocument* doc, const gchar* filename, bool detachbase = false);
+    void export_raster(const SPDocument* doc, std::string png_filename, const gchar* filename, bool detachbase);
+    const gchar* get_mimetype() const;
+    const gchar* get_extension() const;
+    const char* get_filetypename(bool translated = false) const;
+    const char* get_filetypetooltip(bool translated = false) const;
+    bool causes_dataloss() const { return dataloss; };
+    bool savecopy_only() const { return savecopyonly; };
+    bool is_raster() const { return raster; };
+    bool is_exported() const { return exported; };
+    void add_extension(std::string& filename);
+    bool can_save_filename(const gchar* filename) const;
 };
 
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape
 #endif /* INKSCAPE_EXTENSION_OUTPUT_H__ */

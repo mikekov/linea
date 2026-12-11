@@ -35,7 +35,6 @@ class ElidingLabel;
 /// SPObject* in Qt::UserRole.
 void populateLayerTree(QTreeWidget* tree, SPObject* currentRoot, SPObject* currentLayer);
 
-
 class LayerSelector : public QWidget {
     Q_OBJECT
 

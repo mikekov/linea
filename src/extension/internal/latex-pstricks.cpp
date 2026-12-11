@@ -11,59 +11,54 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/pathvector.h>
-#include <2geom/sbasis-to-bezier.h>
-#include <2geom/curves.h>
+#include "latex-pstricks.h"
+
 #include <cerrno>
 #include <csignal>
-#include "util/units.h"
-#include "helper/geom-curves.h"
+#include <cstring>
+#include <2geom/curves.h>
+#include <2geom/pathvector.h>
+#include <2geom/sbasis-to-bezier.h>
 
 #include "colors/color.h"
+#include "document.h"
 #include "extension/print.h"
 #include "extension/system.h"
+#include "helper/geom-curves.h"
 #include "inkscape-version.h"
 #include "io/sys.h"
-#include "latex-pstricks.h"
 #include "style.h"
-#include "document.h"
-#include <cstring>
+#include "util/units.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-PrintLatex::PrintLatex ():
-    _width(0),
-    _height(0),
-    _stream(nullptr)
-{
-}
+PrintLatex::PrintLatex()
+    : _width(0)
+    , _height(0)
+    , _stream(nullptr) {}
 
-PrintLatex::~PrintLatex ()
-{
+PrintLatex::~PrintLatex() {
     if (_stream) fclose(_stream);
 }
 
-unsigned int PrintLatex::setup(Inkscape::Extension::Print * /*mod*/)
-{
+unsigned int PrintLatex::setup(Inkscape::Extension::Print* /*mod*/) {
     return TRUE;
 }
 
-unsigned int PrintLatex::begin (Inkscape::Extension::Print *mod, SPDocument *doc)
-{
+unsigned int PrintLatex::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
     Inkscape::SVGOStringStream os;
     int res;
-    FILE *osf = nullptr;
-    const gchar * fn = nullptr;
+    FILE* osf = nullptr;
+    const gchar* fn = nullptr;
     gsize bytesRead = 0;
     gsize bytesWritten = 0;
     GError* error = nullptr;
 
     os.setf(std::ios::fixed);
     fn = mod->get_param_string("destination");
-    gchar* local_fn = g_filename_from_utf8( fn,
-                                            -1,  &bytesRead,  &bytesWritten, &error);
+    gchar* local_fn = g_filename_from_utf8(fn, -1, &bytesRead, &bytesWritten, &error);
     fn = local_fn;
 
     /* TODO: Replace the below fprintf's with something that does the right thing whether in
@@ -72,7 +67,8 @@ unsigned int PrintLatex::begin (Inkscape::Extension::Print *mod, SPDocument *doc
      * return code.
      */
     if (fn != nullptr) {
-        while (isspace(*fn)) fn += 1;
+        while (isspace(*fn))
+            fn += 1;
         Inkscape::IO::dump_fopen_call(fn, "K");
         osf = Inkscape::IO::fopen_utf8name(fn, "w+");
         if (!osf) {
@@ -90,8 +86,7 @@ unsigned int PrintLatex::begin (Inkscape::Extension::Print *mod, SPDocument *doc
     if (fflush(_stream)) {
         /*g_warning("caught error in sp_module_print_plain_begin");*/
         if (ferror(_stream)) {
-            g_warning("Error %d on output stream: %s", errno,
-                    g_strerror(errno));
+            g_warning("Error %d on output stream: %s", errno, g_strerror(errno));
         }
         g_warning("Printing failed");
         /* fixme: should use pclose() for pipes */
@@ -106,7 +101,6 @@ unsigned int PrintLatex::begin (Inkscape::Extension::Print *mod, SPDocument *doc
     _height = doc->getHeight().value("pt");
 
     if (res >= 0) {
-
         os << "%%Creator: Inkscape " << Inkscape::version_string << "\n";
         os << "%%Please note this file requires PSTricks extensions\n";
 
@@ -116,13 +110,13 @@ unsigned int PrintLatex::begin (Inkscape::Extension::Print *mod, SPDocument *doc
         os << "\\begin{pspicture}(" << doc->getWidth().value("px") << "," << doc->getHeight().value("px") << ")\n";
     }
 
-    m_tr_stack.push( Geom::Scale(1, -1) * Geom::Translate(0, doc->getHeight().value("px")));  /// @fixme hardcoded doc2dt transform
+    m_tr_stack.push(Geom::Scale(1, -1) * Geom::Translate(0, doc->getHeight().value("px"))); /// @fixme hardcoded doc2dt
+                                                                                            /// transform
 
     return fprintf(_stream, "%s", os.str().c_str());
 }
 
-unsigned int PrintLatex::finish(Inkscape::Extension::Print * /*mod*/)
-{
+unsigned int PrintLatex::finish(Inkscape::Extension::Print* /*mod*/) {
     if (_stream) {
         fprintf(_stream, "\\end{pspicture}\n");
 
@@ -135,8 +129,7 @@ unsigned int PrintLatex::finish(Inkscape::Extension::Print * /*mod*/)
     return 0;
 }
 
-unsigned int PrintLatex::bind(Inkscape::Extension::Print * /*mod*/, Geom::Affine const &transform, float /*opacity*/)
-{
+unsigned int PrintLatex::bind(Inkscape::Extension::Print* /*mod*/, const Geom::Affine& transform, float /*opacity*/) {
     if (!m_tr_stack.empty()) {
         Geom::Affine tr_top = m_tr_stack.top();
         m_tr_stack.push(transform * tr_top);
@@ -147,16 +140,14 @@ unsigned int PrintLatex::bind(Inkscape::Extension::Print * /*mod*/, Geom::Affine
     return 1;
 }
 
-unsigned int PrintLatex::release(Inkscape::Extension::Print * /*mod*/)
-{
+unsigned int PrintLatex::release(Inkscape::Extension::Print* /*mod*/) {
     m_tr_stack.pop();
     return 1;
 }
 
-unsigned int PrintLatex::fill(Inkscape::Extension::Print * /*mod*/,
-                              Geom::PathVector const &pathv, Geom::Affine const &transform, SPStyle const *style,
-                              Geom::OptRect const & /*pbox*/, Geom::OptRect const & /*dbox*/, Geom::OptRect const & /*bbox*/)
-{
+unsigned int PrintLatex::fill(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+                              const Geom::Affine& transform, const SPStyle* style, const Geom::OptRect& /*pbox*/,
+                              const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     if (!_stream) {
         return 0; // XXX: fixme, returning -1 as unsigned.
     }
@@ -171,8 +162,8 @@ unsigned int PrintLatex::fill(Inkscape::Extension::Print * /*mod*/,
         auto rgb = *style->fill.getColor().converted(Colors::Space::Type::RGB);
         os << "{\n\\newrgbcolor{curcolor}{" << rgb[0] << " " << rgb[1] << " " << rgb[2] << "}\n";
         os << "\\pscustom[linestyle=none,fillstyle=solid,fillcolor=curcolor";
-        if (fill_opacity!=1.0) {
-            os << ",opacity="<<fill_opacity;
+        if (fill_opacity != 1.0) {
+            os << ",opacity=" << fill_opacity;
         }
 
         os << "]\n{\n";
@@ -187,10 +178,9 @@ unsigned int PrintLatex::fill(Inkscape::Extension::Print * /*mod*/,
     return 0;
 }
 
-unsigned int PrintLatex::stroke(Inkscape::Extension::Print * /*mod*/,
-                                Geom::PathVector const &pathv, Geom::Affine const &transform, SPStyle const *style,
-                                Geom::OptRect const & /*pbox*/, Geom::OptRect const & /*dbox*/, Geom::OptRect const & /*bbox*/)
-{
+unsigned int PrintLatex::stroke(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+                                const Geom::Affine& transform, const SPStyle* style, const Geom::OptRect& /*pbox*/,
+                                const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     if (!_stream) {
         return 0; // XXX: fixme, returning -1 as unsigned.
     }
@@ -198,20 +188,20 @@ unsigned int PrintLatex::stroke(Inkscape::Extension::Print * /*mod*/,
     if (style->stroke.isColor()) {
         Inkscape::SVGOStringStream os;
         Geom::Affine tr_stack = m_tr_stack.top();
-        double const scale = tr_stack.descrim();
+        const double scale = tr_stack.descrim();
         os.setf(std::ios::fixed);
 
         double stroke_opacity = style->stroke_opacity.as_double();
         auto rgb = *style->stroke.getColor().converted(Colors::Space::Type::RGB);
         os << "{\n\\newrgbcolor{curcolor}{" << rgb[0] << " " << rgb[1] << " " << rgb[2] << "}\n";
 
-        os << "\\pscustom[linewidth=" << style->stroke_width.computed*scale<< ",linecolor=curcolor";
+        os << "\\pscustom[linewidth=" << style->stroke_width.computed * scale << ",linecolor=curcolor";
 
-        if (stroke_opacity!=1.0) {
-            os<<",strokeopacity="<<stroke_opacity;
+        if (stroke_opacity != 1.0) {
+            os << ",strokeopacity=" << stroke_opacity;
         }
 
-        if (style->stroke_dasharray.set &&  !style->stroke_dasharray.values.empty()) {
+        if (style->stroke_dasharray.set && !style->stroke_dasharray.values.empty()) {
             os << ",linestyle=dashed,dash=";
             for (unsigned i = 0; i < style->stroke_dasharray.values.size(); i++) {
                 if ((i)) {
@@ -221,7 +211,7 @@ unsigned int PrintLatex::stroke(Inkscape::Extension::Print * /*mod*/,
             }
         }
 
-        os <<"]\n{\n";
+        os << "]\n{\n";
 
         print_pathvector(os, pathv, transform);
 
@@ -234,69 +224,57 @@ unsigned int PrintLatex::stroke(Inkscape::Extension::Print * /*mod*/,
 }
 
 // FIXME: why is 'transform' argument not used?
-void
-PrintLatex::print_pathvector(SVGOStringStream &os, Geom::PathVector const &pathv_in, const Geom::Affine & /*transform*/)
-{
-    if (pathv_in.empty())
-        return;
+void PrintLatex::print_pathvector(SVGOStringStream& os, const Geom::PathVector& pathv_in,
+                                  const Geom::Affine& /*transform*/) {
+    if (pathv_in.empty()) return;
 
-//    Geom::Affine tf=transform;   // why was this here?
-    Geom::Affine tf_stack=m_tr_stack.top(); // and why is transform argument not used?
-    Geom::PathVector pathv = pathv_in * tf_stack; // generates new path, which is a bit slow, but this doesn't have to be performance optimized
+    //    Geom::Affine tf=transform;   // why was this here?
+    Geom::Affine tf_stack = m_tr_stack.top();     // and why is transform argument not used?
+    Geom::PathVector pathv = pathv_in * tf_stack; // generates new path, which is a bit slow, but this doesn't have to
+                                                  // be performance optimized
 
     os << "\\newpath\n";
 
-    for(const auto & it : pathv) {
-
+    for (const auto& it : pathv) {
         os << "\\moveto(" << it.initialPoint()[Geom::X] << "," << it.initialPoint()[Geom::Y] << ")\n";
 
-        for(Geom::Path::const_iterator cit = it.begin(); cit != it.end_open(); ++cit) {
+        for (Geom::Path::const_iterator cit = it.begin(); cit != it.end_open(); ++cit) {
             print_2geomcurve(os, *cit);
         }
 
         if (it.closed()) {
             os << "\\closepath\n";
         }
-
     }
 }
 
-void
-PrintLatex::print_2geomcurve(SVGOStringStream &os, Geom::Curve const &c)
-{
+void PrintLatex::print_2geomcurve(SVGOStringStream& os, const Geom::Curve& c) {
     using Geom::X;
     using Geom::Y;
 
-    if( is_straight_curve(c) )
-    {
+    if (is_straight_curve(c)) {
         os << "\\lineto(" << c.finalPoint()[X] << "," << c.finalPoint()[Y] << ")\n";
-    }
-    else if(Geom::CubicBezier const *cubic_bezier = dynamic_cast<Geom::CubicBezier const*>(&c)) {
+    } else if (const Geom::CubicBezier* cubic_bezier = dynamic_cast<const Geom::CubicBezier*>(&c)) {
         std::vector<Geom::Point> points = cubic_bezier->controlPoints();
-        os << "\\curveto(" << points[1][X] << "," << points[1][Y] << ")("
-                           << points[2][X] << "," << points[2][Y] << ")("
-                           << points[3][X] << "," << points[3][Y] << ")\n";
-    }
-    else {
-        //this case handles sbasis as well as all other curve types
+        os << "\\curveto(" << points[1][X] << "," << points[1][Y] << ")(" << points[2][X] << "," << points[2][Y] << ")("
+           << points[3][X] << "," << points[3][Y] << ")\n";
+    } else {
+        // this case handles sbasis as well as all other curve types
         Geom::Path sbasis_path = Geom::cubicbezierpath_from_sbasis(c.toSBasis(), 0.1);
 
-        for(const auto & iter : sbasis_path) {
+        for (const auto& iter : sbasis_path) {
             print_2geomcurve(os, iter);
         }
     }
 }
 
-bool
-PrintLatex::textToPath(Inkscape::Extension::Print * ext)
-{
+bool PrintLatex::textToPath(Inkscape::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
 #include "clear-n_.h"
 
-void PrintLatex::init()
-{
+void PrintLatex::init() {
     /* SVG in */
     // clang-format off
     Inkscape::Extension::build_from_mem(
@@ -310,6 +288,6 @@ void PrintLatex::init()
     // clang-format on
 }
 
-}  /* namespace Internal */
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Internal */
+} /* namespace Extension */
+} /* namespace Inkscape */

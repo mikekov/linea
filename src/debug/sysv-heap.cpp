@@ -11,11 +11,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #ifdef HAVE_MALLOC_H
-# include <malloc.h>
+#include <malloc.h>
 #endif
 
 #include "debug/sysv-heap.h"
@@ -32,13 +32,13 @@ int SysVHeap::features() const {
 }
 
 Heap::Stats SysVHeap::stats() const {
-    Stats stats = { 0, 0 };
+    Stats stats = {0, 0};
 
 #ifdef HAVE_MALLINFO
 #ifdef HAVE_MALLINFO2
-    struct mallinfo2 info=mallinfo2();
+    struct mallinfo2 info = mallinfo2();
 #else
-    struct mallinfo info=mallinfo();
+    struct mallinfo info = mallinfo();
 #endif
 
 #ifdef HAVE_STRUCT_MALLINFO_USMBLKS
@@ -69,5 +69,5 @@ Heap::Stats SysVHeap::stats() const {
     return stats;
 }
 
-}
-}
+} // namespace Debug
+} // namespace Inkscape

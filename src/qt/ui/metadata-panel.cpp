@@ -6,31 +6,30 @@
 
 #include "metadata-panel.h"
 
-#include <cstring>
-#include <glibmm/i18n.h>
-#include <QVBoxLayout>
+#include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QTextEdit>
 #include <QPushButton>
-#include <QSignalBlocker>
 #include <QScrollArea>
-#include <QFrame>
+#include <QSignalBlocker>
+#include <QTextEdit>
+#include <QVBoxLayout>
+#include <cstring>
+#include <glibmm/i18n.h>
 
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
+#include "object/sp-root.h"
 #include "preferences.h"
 #include "rdf.h"
 #include "streq.h"
-#include "object/sp-root.h"
 
 namespace Linea::UI {
 
 MetadataPanel::MetadataPanel(bool enable_scrollbar, QWidget* parent)
     : QWidget(parent)
-    , _document(nullptr)
-{
+    , _document(nullptr) {
     auto mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(4);
@@ -104,9 +103,7 @@ MetadataPanel::MetadataPanel(bool enable_scrollbar, QWidget* parent)
             entryRow.editor = textedit;
             entryRow.textedit = textedit;
 
-            connect(textedit, &QTextEdit::textChanged, [this, entity, textedit]() {
-                onTextChanged(entity, textedit);
-            });
+            connect(textedit, &QTextEdit::textChanged, [this, entity, textedit]() { onTextChanged(entity, textedit); });
         } else {
             auto entry = new QLineEdit();
             entry->setToolTip(tr(entity->tip));
@@ -116,9 +113,7 @@ MetadataPanel::MetadataPanel(bool enable_scrollbar, QWidget* parent)
             entryRow.editor = entry;
             entryRow.entry = entry;
 
-            connect(entry, &QLineEdit::textChanged, [this, entity, entry]() {
-                onEntryChanged(entity, entry);
-            });
+            connect(entry, &QLineEdit::textChanged, [this, entity, entry]() { onEntryChanged(entity, entry); });
         }
 
         _rows.push_back(entryRow);
@@ -252,8 +247,7 @@ void MetadataPanel::updateRow(Row& row, SPDocument* document) {
     if (row.entry) {
         QSignalBlocker blocker(row.entry);
         row.entry->setText(qtext);
-    }
-    else if (row.textedit) {
+    } else if (row.textedit) {
         QSignalBlocker blocker(row.textedit);
         row.textedit->setPlainText(qtext);
     }

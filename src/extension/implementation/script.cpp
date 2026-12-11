@@ -15,6 +15,10 @@
 
 #include "script.h"
 
+#include <QMessageBox>
+#include <QScrollArea>
+#include <QTextEdit>
+#include <QVBoxLayout>
 #include <algorithm>
 #include <climits>
 #include <memory>
@@ -24,11 +28,6 @@
 #include <glibmm/fileutils.h>
 #include <glibmm/main.h>
 #include <glibmm/miscutils.h>
-
-#include <QMessageBox>
-#include <QTextEdit>
-#include <QScrollArea>
-#include <QVBoxLayout>
 
 #include "desktop.h"
 #include "event.h"
@@ -40,10 +39,10 @@
 #include "extension/output.h"
 #include "extension/system.h"
 #include "extension/template.h"
-#include "linea-window.h"
 #include "inkscape.h"
 #include "io/file.h"
 #include "layer-manager.h"
+#include "linea-window.h"
 #include "object/sp-namedview.h"
 #include "object/sp-page.h"
 #include "object/sp-root.h"
@@ -67,9 +66,9 @@
 #define KILL_PROCESS(pid) TerminateProcess(pid, 0)
 #define WAIT_PROCESS(pid) WaitForSingleObject(pid, INFINITE)
 #else
-#include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <unistd.h>
 #define KILL_PROCESS(pid) kill(pid, SIGTERM)
 #define WAIT_PROCESS(pid) waitpid(pid, NULL, 0)
 #endif
@@ -83,7 +82,7 @@ namespace Inkscape::Extension::Implementation {
     the given interpreter to a custom one per user.
 */
 const std::map<std::string, Script::interpreter_t> Script::interpreterTab = {
-    // clang-format off
+// clang-format off
 #ifdef _WIN32
     { "perl",    {"perl-interpreter",    {"wperl"             }}},
     { "python",  {"python-interpreter",  {"pythonw"           }}},
@@ -100,15 +99,12 @@ const std::map<std::string, Script::interpreter_t> Script::interpreterTab = {
     // clang-format on
 };
 
-
-
 /** \brief Look up an interpreter name, and translate to something that
     is executable
     \param interpNameArg  The name of the interpreter that we're looking
     for, should be an entry in interpreterTab
 */
-std::string Script::resolveInterpreterExecutable(const Glib::ustring &interpNameArg)
-{
+std::string Script::resolveInterpreterExecutable(const Glib::ustring& interpNameArg) {
     // 0. Do we have a supported interpreter type?
     auto interp = interpreterTab.find(interpNameArg);
     if (interp == interpreterTab.end()) {
@@ -124,7 +120,7 @@ std::string Script::resolveInterpreterExecutable(const Glib::ustring &interpName
     auto prefInterp = prefs->getString("/extensions/" + Glib::ustring(interp->second.prefstring));
 
     if (!prefInterp.empty()) {
-	searchList.push_front(prefInterp);
+        searchList.push_front(prefInterp);
     }
 
     // 2. Search for things in the path if they're there or an absolute
@@ -142,7 +138,8 @@ std::string Script::resolveInterpreterExecutable(const Glib::ustring &interpName
     }
 
     // 3. Error
-    g_critical("Script::resolveInterpreterExecutable(): failed to locate script interpreter '%s'", interpNameArg.c_str());
+    g_critical("Script::resolveInterpreterExecutable(): failed to locate script interpreter '%s'",
+               interpNameArg.c_str());
     return "";
 }
 
@@ -157,16 +154,12 @@ std::string Script::resolveInterpreterExecutable(const Glib::ustring &interpName
 Script::Script()
     : Implementation()
     , _canceled(false)
-    , parent_window(nullptr)
-{
-}
+    , parent_window(nullptr) {}
 
 /**
  *   \brief     Destructor
  */
-Script::~Script()
-= default;
-
+Script::~Script() = default;
 
 /**
     \return   none
@@ -186,8 +179,7 @@ Script::~Script()
     and should error out at a higher level.
 */
 
-bool Script::load(Inkscape::Extension::Extension *module)
-{
+bool Script::load(Inkscape::Extension::Extension* module) {
     if (module->loaded()) {
         return true;
     }
@@ -195,12 +187,12 @@ bool Script::load(Inkscape::Extension::Extension *module)
     helper_extension = "";
 
     /* This should probably check to find the executable... */
-    Inkscape::XML::Node *child_repr = module->get_repr()->firstChild();
+    Inkscape::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
         if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "script")) {
             for (child_repr = child_repr->firstChild(); child_repr != nullptr; child_repr = child_repr->next()) {
                 if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "command")) {
-                    const gchar *interpretstr = child_repr->attribute("interpreter");
+                    const gchar* interpretstr = child_repr->attribute("interpreter");
                     if (interpretstr != nullptr) {
                         std::string interpString = resolveInterpreterExecutable(interpretstr);
                         if (interpString.empty()) {
@@ -210,7 +202,7 @@ bool Script::load(Inkscape::Extension::Extension *module)
                     }
                     // TODO: we already parse commands as dependencies in extension.cpp
                     //       can can we optimize this to be less indirect?
-                    const char *script_name = child_repr->firstChild()->content();
+                    const char* script_name = child_repr->firstChild()->content();
                     std::string script_location = module->get_dependency_location(script_name);
                     command.push_back(std::move(script_location));
                 } else if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "helper_extension")) {
@@ -229,7 +221,6 @@ bool Script::load(Inkscape::Extension::Extension *module)
     return true;
 }
 
-
 /**
     \return   None.
     \brief    Unload this puppy!
@@ -238,14 +229,10 @@ bool Script::load(Inkscape::Extension::Extension *module)
     This function just sets the module to unloaded.  It free's the
     command if it has been allocated.
 */
-void Script::unload(Inkscape::Extension::Extension */*module*/)
-{
+void Script::unload(Inkscape::Extension::Extension* /*module*/) {
     command.clear();
     helper_extension = "";
 }
-
-
-
 
 /**
     \return   Whether the check passed or not
@@ -253,10 +240,9 @@ void Script::unload(Inkscape::Extension::Extension */*module*/)
     \param    module  The Extension in question
 
 */
-bool Script::check(Inkscape::Extension::Extension *module)
-{
+bool Script::check(Inkscape::Extension::Extension* module) {
     int script_count = 0;
-    Inkscape::XML::Node *child_repr = module->get_repr()->firstChild();
+    Inkscape::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
         if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "script")) {
             script_count++;
@@ -265,7 +251,7 @@ bool Script::check(Inkscape::Extension::Extension *module)
             child_repr = child_repr->firstChild();
             while (child_repr != nullptr) {
                 if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "helper_extension")) {
-                    gchar const *helper = child_repr->firstChild()->content();
+                    const gchar* helper = child_repr->firstChild()->content();
                     if (Inkscape::Extension::db.get(helper) == nullptr) {
                         return false;
                     }
@@ -289,8 +275,7 @@ bool Script::check(Inkscape::Extension::Extension *module)
 /**
  * Create a new document based on the given template.
  */
-std::unique_ptr<SPDocument> Script::new_from_template(Inkscape::Extension::Template *module)
-{
+std::unique_ptr<SPDocument> Script::new_from_template(Inkscape::Extension::Template* module) {
     std::list<std::string> params;
     module->paramListString(params);
     module->set_environment();
@@ -312,8 +297,7 @@ std::unique_ptr<SPDocument> Script::new_from_template(Inkscape::Extension::Templ
 /**
  * Take an existing document and selected page and resize or add items as needed.
  */
-void Script::resize_to_template(Inkscape::Extension::Template *tmod, SPDocument *doc, SPPage *page)
-{
+void Script::resize_to_template(Inkscape::Extension::Template* tmod, SPDocument* doc, SPPage* page) {
     std::list<std::string> params;
     {
         std::string param = "--page=";
@@ -349,8 +333,7 @@ void Script::resize_to_template(Inkscape::Extension::Template *tmod, SPDocument 
     the incoming filename (so that it's not the temporary filename).
     That document is then returned from this function.
 */
-std::unique_ptr<SPDocument> Script::open(Inkscape::Extension::Input *module, char const *filenameArg, bool)
-{
+std::unique_ptr<SPDocument> Script::open(Inkscape::Extension::Input* module, const char* filenameArg, bool) {
     std::list<std::string> params;
     module->paramListString(params);
     module->set_environment();
@@ -372,14 +355,12 @@ std::unique_ptr<SPDocument> Script::open(Inkscape::Extension::Input *module, cha
 
     std::unique_ptr<SPDocument> mydoc;
     if (data_read > 10) {
-        if (helper_extension.size()==0) {
-            mydoc = Inkscape::Extension::open(
-                  Inkscape::Extension::db.get(SP_MODULE_KEY_INPUT_SVG),
-                  tempfilename_out.c_str());
+        if (helper_extension.size() == 0) {
+            mydoc = Inkscape::Extension::open(Inkscape::Extension::db.get(SP_MODULE_KEY_INPUT_SVG),
+                                              tempfilename_out.c_str());
         } else {
-            mydoc = Inkscape::Extension::open(
-                  Inkscape::Extension::db.get(helper_extension.c_str()),
-                  tempfilename_out.c_str());
+            mydoc = Inkscape::Extension::open(Inkscape::Extension::db.get(helper_extension.c_str()),
+                                              tempfilename_out.c_str());
         }
     } // data_read
 
@@ -395,8 +376,6 @@ std::unique_ptr<SPDocument> Script::open(Inkscape::Extension::Input *module, cha
 
     return mydoc;
 } // open
-
-
 
 /**
     \return   none
@@ -423,10 +402,7 @@ std::unique_ptr<SPDocument> Script::open(Inkscape::Extension::Input *module, cha
     put the output of the script into the final output file.  We then
     delete the temporary file.
 */
-void Script::save(Inkscape::Extension::Output *module,
-             SPDocument *doc,
-             const gchar *filenameArg)
-{
+void Script::save(Inkscape::Extension::Output* module, SPDocument* doc, const gchar* filenameArg) {
     std::list<std::string> params;
     module->paramListString(params);
     module->set_environment(doc);
@@ -441,17 +417,13 @@ void Script::save(Inkscape::Extension::Output *module,
     }
 
     if (helper_extension.size() == 0) {
-        Inkscape::Extension::save(
-                   Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE),
-                   doc, tempfilename_in.c_str(), false, false,
-                   Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
+        Inkscape::Extension::save(Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE), doc,
+                                  tempfilename_in.c_str(), false, false,
+                                  Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
     } else {
-        Inkscape::Extension::save(
-                   Inkscape::Extension::db.get(helper_extension.c_str()),
-                   doc, tempfilename_in.c_str(), false, false,
-                   Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
+        Inkscape::Extension::save(Inkscape::Extension::db.get(helper_extension.c_str()), doc, tempfilename_in.c_str(),
+                                  false, false, Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
     }
-
 
     file_listener fileout;
     int data_read = execute(command, params, tempfilename_in, fileout);
@@ -473,13 +445,9 @@ void Script::save(Inkscape::Extension::Output *module,
     }
 }
 
-
-void Script::export_raster(Inkscape::Extension::Output *module,
-             const SPDocument *doc,
-             const std::string &png_file,
-             const gchar *filenameArg)
-{
-    if(!module->is_raster()) {
+void Script::export_raster(Inkscape::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
+                           const gchar* filenameArg) {
+    if (!module->is_raster()) {
         g_error("Can not export raster to non-raster extension.");
         return;
     }
@@ -531,11 +499,9 @@ void Script::export_raster(Inkscape::Extension::Output *module,
     exists at the time, the other is created by that script).  At that
     point both should be full, and the second one is loaded.
 */
-void Script::effect(Inkscape::Extension::Effect *module, ExecutionEnv *executionEnv, SPDesktop *desktop,
-                    ImplementationDocumentCache *docCache)
-{
-    if (desktop == nullptr)
-    {
+void Script::effect(Inkscape::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
+                    ImplementationDocumentCache* docCache) {
+    if (desktop == nullptr) {
         g_warning("Script::effect: Desktop not defined");
         return;
     }
@@ -572,27 +538,27 @@ void Script::effect(Inkscape::Extension::Effect *module, ExecutionEnv *execution
             auto state = selection->getState();
 
             // Add selected object IDs
-            for (auto const &id : state.selected_ids) {
+            for (const auto& id : state.selected_ids) {
                 std::string selected_id = "--id=";
                 selected_id += id;
                 params.push_back(std::move(selected_id));
             }
 
             // Add selected nodes
-            for (auto const &node : state.selected_nodes) {
+            for (const auto& node : state.selected_nodes) {
                 params.push_back(Glib::ustring::compose("--selected-nodes=%1:%2:%3", node.path_id, node.subpath_index,
                                                         node.node_index));
             }
         }
     }
-    _change_extension(module, executionEnv, desktop->getDocument(), params, module->ignore_stderr, module->pipe_diffs, !module->_workingDialog);
+    _change_extension(module, executionEnv, desktop->getDocument(), params, module->ignore_stderr, module->pipe_diffs,
+                      !module->_workingDialog);
 }
 
 /**
  * Pure document version for calling an extension from the command line
  */
-void Script::effect(Inkscape::Extension::Effect *mod, ExecutionEnv *executionEnv, SPDocument *document)
-{
+void Script::effect(Inkscape::Extension::Effect* mod, ExecutionEnv* executionEnv, SPDocument* document) {
     std::list<std::string> params;
     _change_extension(mod, executionEnv, document, params, mod->ignore_stderr);
 }
@@ -601,8 +567,7 @@ void Script::effect(Inkscape::Extension::Effect *mod, ExecutionEnv *executionEnv
  * Conservative budget for the maximum command-line size
  * Used to decide when to spill arguments to a file (see _change_extension).
  */
-static size_t get_cmdline_budget()
-{
+static size_t get_cmdline_budget() {
 #ifdef _WIN32
     // Windows: Length limit is fixed at 32737
     // Leave 4096 of overhead for executable and files
@@ -611,7 +576,7 @@ static size_t get_cmdline_budget()
     // Unix: Length limit is from sysconf
     // Leave 32K of overhead for executable, files, and environment
     // Also guard against sysconf failure (-1)
-    long const arg_max = sysconf(_SC_ARG_MAX);
+    const long arg_max = sysconf(_SC_ARG_MAX);
     size_t usable = 0;
     if (arg_max > 32768) {
         usable = static_cast<size_t>(arg_max) - 32768;
@@ -623,9 +588,8 @@ static size_t get_cmdline_budget()
 /**
  * Internally, any modification of an existing document, used by effect and resize_page extensions.
  */
-void Script::_change_extension(Inkscape::Extension::Extension *module, ExecutionEnv *executionEnv, SPDocument *doc,
-                               std::list<std::string> &params, bool ignore_stderr, bool pipe_diffs, bool custom_ui)
-{
+void Script::_change_extension(Inkscape::Extension::Extension* module, ExecutionEnv* executionEnv, SPDocument* doc,
+                               std::list<std::string>& params, bool ignore_stderr, bool pipe_diffs, bool custom_ui) {
     module->paramListString(params);
     module->set_environment(doc);
 
@@ -637,12 +601,11 @@ void Script::_change_extension(Inkscape::Extension::Extension *module, Execution
     auto tempfile_in = Inkscape::IO::TempFilename("ink_ext_XXXXXX.svg");
 
     // Save current document to a temporary file we can send to the extension
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     prefs->setBool("/options/svgoutput/disable_optimizations", true);
-    Inkscape::Extension::save(
-              Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE),
-              doc, tempfile_in.get_filename().c_str(), false, false,
-              Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
+    Inkscape::Extension::save(Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE), doc,
+                              tempfile_in.get_filename().c_str(), false, false,
+                              Inkscape::Extension::FILE_SAVE_METHOD_TEMPORARY);
     prefs->setBool("/options/svgoutput/disable_optimizations", false);
 
     // Workaround for command-line length limits
@@ -650,19 +613,19 @@ void Script::_change_extension(Inkscape::Extension::Extension *module, Execution
     // Spill into a temp file and replace with a single --arg-file=<path>.
     auto tempfile_sel = Inkscape::IO::TempFilename("ink_sel_XXXXXX.txt");
     size_t cmdline_size = 0;
-    for (auto const &p : params) {
+    for (const auto& p : params) {
         cmdline_size += p.size() + 1;
     }
     if (cmdline_size > get_cmdline_budget()) {
         try {
             auto sel_channel = Glib::IOChannel::create_from_file(tempfile_sel.get_filename(), "w");
             sel_channel->set_encoding("UTF-8");
-            for (auto const &p : params) {
+            for (const auto& p : params) {
                 sel_channel->write(p + "\n");
             }
             sel_channel->close();
             params = {"--arg-file=" + tempfile_sel.get_filename()};
-        } catch (Glib::Error const &e) {
+        } catch (const Glib::Error& e) {
             g_warning("Script::_change_extension(): failed to spill args: %s", e.what());
         }
     }
@@ -674,14 +637,14 @@ void Script::_change_extension(Inkscape::Extension::Extension *module, Execution
     }
     fileout.toFile(tempfile_out.get_filename());
 
-    Inkscape::XML::Document *new_xmldoc = nullptr;
+    Inkscape::XML::Document* new_xmldoc = nullptr;
     if (data_read > 10) {
         new_xmldoc = sp_repr_read_file(tempfile_out.get_filename().c_str(), SP_SVG_NS_URI);
     } // data_read
 
     if (new_xmldoc) {
-        //uncomment if issues on ref extensions links (with previous function)
-        //sp_change_hrefs(new_xmldoc, tempfile_out.get_filename().c_str(), doc->getDocumentFilename());
+        // uncomment if issues on ref extensions links (with previous function)
+        // sp_change_hrefs(new_xmldoc, tempfile_out.get_filename().c_str(), doc->getDocumentFilename());
         doc->rebase(new_xmldoc);
     } else {
         Inkscape::UI::gui_warning(_("The output from the extension could not be parsed."), 0 /*QT TODO parent_window*/);
@@ -692,30 +655,24 @@ void Script::_change_extension(Inkscape::Extension::Extension *module, Execution
              shows it in a warning dialog to the user
      \param  filename  Filename of the stderr file
 */
-void Script::showPopupError (const Glib::ustring& data,
-                             QMessageBox::Icon icon,
-                             const Glib::ustring& message)
-{
-    QMessageBox box(icon,
-                    QString::fromUtf8(_("Inkscape")),
-                    QString::fromStdString(message.raw()),
-                    QMessageBox::Ok,
+void Script::showPopupError(const Glib::ustring& data, QMessageBox::Icon icon, const Glib::ustring& message) {
+    QMessageBox box(icon, QString::fromUtf8(_("Inkscape")), QString::fromStdString(message.raw()), QMessageBox::Ok,
                     parent_window);
     box.setInformativeText(QString::fromStdString(data.raw()));
 
     // Add a scrollable text view for long stderr output
-    auto const text_edit = new QTextEdit();
+    const auto text_edit = new QTextEdit();
     text_edit->setReadOnly(true);
     text_edit->setLineWrapMode(QTextEdit::WidgetWidth);
     text_edit->setPlainText(QString::fromStdString(data.raw()));
     text_edit->setMinimumHeight(120);
 
-    auto const scroll = new QScrollArea();
+    const auto scroll = new QScrollArea();
     scroll->setWidget(text_edit);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::Box);
 
-    auto const layout = qobject_cast<QVBoxLayout*>(box.layout());
+    const auto layout = qobject_cast<QVBoxLayout*>(box.layout());
     if (layout) {
         layout->insertWidget(layout->count() - 1, scroll, 1);
     }
@@ -723,7 +680,7 @@ void Script::showPopupError (const Glib::ustring& data,
     box.exec();
 }
 
-bool Script::cancelProcessing () {
+bool Script::cancelProcessing() {
     KILL_PROCESS(_pid);
 
     _canceled = true;
@@ -761,10 +718,9 @@ bool Script::cancelProcessing () {
     At the very end (after the data has been copied) both of the files
     are closed, and we return to what we were doing.
 */
-int Script::execute(std::list<std::string> const &in_command, std::list<std::string> const &in_params,
-                    Glib::ustring const &filein, file_listener &fileout, bool ignore_stderr, bool pipe_diffs,
-                    bool custom_ui)
-{
+int Script::execute(const std::list<std::string>& in_command, const std::list<std::string>& in_params,
+                    const Glib::ustring& filein, file_listener& fileout, bool ignore_stderr, bool pipe_diffs,
+                    bool custom_ui) {
     g_return_val_if_fail(!in_command.empty(), 0);
 
     std::vector<std::string> argv;
@@ -774,8 +730,8 @@ int Script::execute(std::list<std::string> const &in_command, std::list<std::str
     std::string script = interpreted ? in_command.back() : "";
     std::string working_directory = "";
 
-    auto const desktop = SP_ACTIVE_DESKTOP;
-    auto const document = desktop ? desktop->doc() : nullptr;
+    const auto desktop = SP_ACTIVE_DESKTOP;
+    const auto document = desktop ? desktop->doc() : nullptr;
     if (!document) {
         pipe_diffs = false; // pipe_diffs mode requires a desktop and document to attach to
     }
@@ -826,11 +782,11 @@ int Script::execute(std::list<std::string> const &in_command, std::list<std::str
                                      argv,              // arg v
                                      spawn_flags,       // spawn flags
                                      sigc::slot<void()>(),
-                                     &local_pid,         // Pid
+                                     &local_pid,    // Pid
                                      &stdin_pipe,   // STDIN
                                      &stdout_pipe,  // STDOUT
                                      &stderr_pipe); // STDERR
-    } catch (Glib::Error const &e) {
+    } catch (const Glib::Error& e) {
         g_critical("Script::execute(): failed to execute program '%s'.\n\tReason: %s", program.c_str(), e.what());
         return 0;
     }
@@ -841,9 +797,7 @@ int Script::execute(std::list<std::string> const &in_command, std::list<std::str
     // Create a new MainContext for the loop so that the original context sources are not run here,
     // this enforces that only the file_listeners should be read in this new MainLoop
     // Unless in pipe_diffs mode, in which case use the application-wide main loop
-    auto const main_context = !pipe_diffs
-        ? Glib::MainContext::create()
-        : Glib::MainContext::get_default();
+    const auto main_context = !pipe_diffs ? Glib::MainContext::create() : Glib::MainContext::get_default();
 
     _main_loop = Glib::MainLoop::create(main_context, false);
 
@@ -873,8 +827,8 @@ int Script::execute(std::list<std::string> const &in_command, std::list<std::str
             lost_document = true;
             conns.clear();
         };
-        conns.emplace_back(desktop->connectDestroy([=] (auto...) { on_lose_document(); }));
-        conns.emplace_back(desktop->connectDocumentReplaced([=] (auto...) { on_lose_document(); }));
+        conns.emplace_back(desktop->connectDestroy([=](auto...) { on_lose_document(); }));
+        conns.emplace_back(desktop->connectDocumentReplaced([=](auto...) { on_lose_document(); }));
         conns.emplace_back(document->connectDestroy(on_lose_document));
     }
 
@@ -910,9 +864,10 @@ int Script::execute(std::list<std::string> const &in_command, std::list<std::str
     Glib::ustring stderr_data = fileerr.string();
     if (!stderr_data.empty() && !ignore_stderr) {
         if (INKSCAPE.use_gui()) {
-            showPopupError(stderr_data, QMessageBox::Information,
-                                 _("Inkscape has received additional data from the script executed.  "
-                                   "The script did not return an error, but this may indicate the results will not be as expected."));
+            showPopupError(
+                stderr_data, QMessageBox::Information,
+                _("Inkscape has received additional data from the script executed.  "
+                  "The script did not return an error, but this may indicate the results will not be as expected."));
         } else {
             std::cerr << "Script Error\n----\n" << stderr_data.c_str() << "\n----\n";
         }
@@ -928,7 +883,9 @@ void Script::file_listener::init(int fd, Glib::RefPtr<Glib::MainLoop> main) {
     _channel = Glib::IOChannel::create_from_fd(fd);
     _channel->set_close_on_unref(true);
     _channel->set_encoding();
-    _conn = main->get_context()->signal_io().connect(sigc::mem_fun(*this, &file_listener::read), _channel, Glib::IOCondition::IO_IN | Glib::IOCondition::IO_HUP | Glib::IOCondition::IO_ERR);
+    _conn = main->get_context()->signal_io().connect(sigc::mem_fun(*this, &file_listener::read), _channel,
+                                                     Glib::IOCondition::IO_IN | Glib::IOCondition::IO_HUP |
+                                                         Glib::IOCondition::IO_ERR);
     _main_loop = main;
 }
 
@@ -956,7 +913,7 @@ bool Script::file_listener::read(Glib::IOCondition condition) {
  * @param name File path.
  *             Value is in UTF8 encoding.
  */
-bool Script::file_listener::toFile(const Glib::ustring &name) {
+bool Script::file_listener::toFile(const Glib::ustring& name) {
     return toFile(Glib::filename_from_utf8(name));
 }
 
@@ -964,27 +921,25 @@ bool Script::file_listener::toFile(const Glib::ustring &name) {
  * @param name File path.
  *             Value is in platform-native encoding (see Glib::filename_to_utf8).
  */
-bool Script::file_listener::toFile(const std::string &name) {
+bool Script::file_listener::toFile(const std::string& name) {
     try {
         Glib::RefPtr<Glib::IOChannel> stdout_file = Glib::IOChannel::create_from_file(name, "w");
         stdout_file->set_encoding();
         stdout_file->write(_string);
-    } catch (Glib::FileError &e) {
+    } catch (Glib::FileError& e) {
         return false;
     }
     return true;
 }
 
 Script::PreviewObserver::PreviewObserver(Glib::RefPtr<Glib::IOChannel> channel)
-    : _channel{std::move(channel)}
-{}
+    : _channel{std::move(channel)} {}
 
-void Script::PreviewObserver::connect(SPDesktop const *desktop, SPDocument *document)
-{
+void Script::PreviewObserver::connect(const SPDesktop* desktop, SPDocument* document) {
     document->addUndoObserver(*this);
     auto selection = desktop->getSelection();
     _select_changed =
-        selection->connectChanged([this](Inkscape::Selection *selection) { selectionChanged(selection); });
+        selection->connectChanged([this](Inkscape::Selection* selection) { selectionChanged(selection); });
     // We don't want to spam deselect / select events
     // while document reconstruction is ongoing.
     // The selection is restored after the reconstruction, so
@@ -995,8 +950,7 @@ void Script::PreviewObserver::connect(SPDesktop const *desktop, SPDocument *docu
         document->connectReconstructionFinish([this]() { _pause_select_events = false; });
 }
 
-void Script::PreviewObserver::disconnect(SPDocument *document)
-{
+void Script::PreviewObserver::disconnect(SPDocument* document) {
     document->removeUndoObserver(*this);
     _select_changed.disconnect();
     _reconstruction_start_connection.disconnect();
@@ -1004,10 +958,9 @@ void Script::PreviewObserver::disconnect(SPDocument *document)
 }
 
 void Script::PreviewObserver::createAndSendEvent(
-    std::function<void(Inkscape::XML::Document *, Inkscape::XML::Node *)> const &eventPopulator)
-{
-    Inkscape::XML::Document *doc = new Inkscape::XML::SimpleDocument();
-    Inkscape::XML::Node *event_node = doc->createElement("event");
+    const std::function<void(Inkscape::XML::Document*, Inkscape::XML::Node*)>& eventPopulator) {
+    Inkscape::XML::Document* doc = new Inkscape::XML::SimpleDocument();
+    Inkscape::XML::Node* event_node = doc->createElement("event");
     doc->addChildAtPos(event_node, 0);
     Inkscape::GC::release(event_node);
 
@@ -1020,15 +973,14 @@ void Script::PreviewObserver::createAndSendEvent(
     delete doc;
 }
 
-void Script::PreviewObserver::selectionChanged(Inkscape::Selection *selection)
-{
+void Script::PreviewObserver::selectionChanged(Inkscape::Selection* selection) {
     if (_pause_select_events) {
         return;
     }
-    createAndSendEvent([&](Inkscape::XML::Document *doc, Inkscape::XML::Node *event_node) {
+    createAndSendEvent([&](Inkscape::XML::Document* doc, Inkscape::XML::Node* event_node) {
         event_node->setAttribute("type", "updateSelection");
         for (auto objsel : selection->objects()) {
-            Inkscape::XML::Node *item = event_node->document()->createElement("selObj");
+            Inkscape::XML::Node* item = event_node->document()->createElement("selObj");
             item->setAttribute("id", objsel->getId());
             event_node->appendChild(item);
             Inkscape::GC::release(item);
@@ -1036,9 +988,8 @@ void Script::PreviewObserver::selectionChanged(Inkscape::Selection *selection)
     });
 }
 
-void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
-{
-    std::vector<XML::Event *> events;
+void Script::PreviewObserver::notifyUndoCommitEvent(Event* ee) {
+    std::vector<XML::Event*> events;
 
     // First collect all events
     for (auto e = ee->event; e; e = e->next) {
@@ -1047,14 +998,14 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
 
     // Process events in reverse order (chronological order)
     for (auto e : events | std::views::reverse) {
-        createAndSendEvent([&](Inkscape::XML::Document *doc, Inkscape::XML::Node *event_node) {
-            if (auto eadd = dynamic_cast<XML::EventAdd *>(e)) {
+        createAndSendEvent([&](Inkscape::XML::Document* doc, Inkscape::XML::Node* event_node) {
+            if (auto eadd = dynamic_cast<XML::EventAdd*>(e)) {
                 event_node->setAttribute("type", "add");
                 if (eadd->ref) {
                     event_node->setAttribute("after", eadd->ref->attribute("id"));
                 }
                 if (eadd->child) {
-                    Inkscape::XML::Node *new_child = eadd->child->duplicate(doc);
+                    Inkscape::XML::Node* new_child = eadd->child->duplicate(doc);
 
                     event_node->appendChild(new_child);
                     Inkscape::GC::release(new_child);
@@ -1062,7 +1013,7 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
                 if (eadd->repr) {
                     event_node->setAttribute("parent", eadd->repr->attribute("id"));
                 }
-            } else if (auto edel = dynamic_cast<XML::EventDel *>(e)) {
+            } else if (auto edel = dynamic_cast<XML::EventDel*>(e)) {
                 event_node->setAttribute("type", "delete");
                 if (edel->repr && edel->repr->attribute("id")) {
                     event_node->setAttribute("parent", edel->repr->attribute("id"));
@@ -1073,7 +1024,7 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
                 if (edel->child) {
                     event_node->setAttribute("child", edel->child->attribute("id"));
                 }
-            } else if (auto echga = dynamic_cast<XML::EventChgAttr *>(e)) {
+            } else if (auto echga = dynamic_cast<XML::EventChgAttr*>(e)) {
                 event_node->setAttribute("type", "attribute_change");
                 if (echga->repr && e->repr->attribute("id")) {
                     event_node->setAttribute("element-id", echga->repr->attribute("id"));
@@ -1081,14 +1032,14 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
                 event_node->setAttribute("attribute-name", g_quark_to_string(echga->key));
                 event_node->setAttribute("old-value", &*(echga->oldval));
                 event_node->setAttribute("new-value", &*(echga->newval));
-            } else if (auto echgc = dynamic_cast<XML::EventChgContent *>(e)) {
+            } else if (auto echgc = dynamic_cast<XML::EventChgContent*>(e)) {
                 event_node->setAttribute("type", "content_change");
                 if (e->repr && e->repr->attribute("id")) {
                     event_node->setAttribute("element-id", e->repr->attribute("id"));
                 }
                 event_node->setAttribute("old-content", &*(echgc->oldval));
                 event_node->setAttribute("new-content", &*(echgc->newval));
-            } else if (auto echgo = dynamic_cast<XML::EventChgOrder *>(e)) {
+            } else if (auto echgo = dynamic_cast<XML::EventChgOrder*>(e)) {
                 event_node->setAttribute("type", "order_change");
                 if (echgo->repr && echgo->repr->attribute("id")) {
                     event_node->setAttribute("element-id", e->repr->attribute("id"));
@@ -1100,7 +1051,7 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
                 if (echgo->newref) {
                     event_node->setAttribute("new-ref", echgo->newref->attribute("id"));
                 }
-            } else if (auto echgn = dynamic_cast<XML::EventChgElementName *>(e)) {
+            } else if (auto echgn = dynamic_cast<XML::EventChgElementName*>(e)) {
                 event_node->setAttribute("type", "element_name_change");
                 if (echgn->repr && echgn->repr->attribute("id")) {
                     event_node->setAttribute("element-id", e->repr->attribute("id"));
@@ -1114,28 +1065,23 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event *ee)
     }
 }
 
-void Script::PreviewObserver::notifyUndoEvent(Event *e)
-{
+void Script::PreviewObserver::notifyUndoEvent(Event* e) {
     notifyUndoCommitEvent(e);
 }
 
-void Script::PreviewObserver::notifyRedoEvent(Event *e)
-{
+void Script::PreviewObserver::notifyRedoEvent(Event* e) {
     notifyUndoCommitEvent(e);
 }
 
-void Script::PreviewObserver::notifyClearUndoEvent()
-{
+void Script::PreviewObserver::notifyClearUndoEvent() {
     // do nothing
 }
 
-void Script::PreviewObserver::notifyClearRedoEvent()
-{
+void Script::PreviewObserver::notifyClearRedoEvent() {
     // do nothing
 }
 
-void Script::PreviewObserver::notifyUndoExpired(Event *e)
-{
+void Script::PreviewObserver::notifyUndoExpired(Event* e) {
     // do nothing
 }
 

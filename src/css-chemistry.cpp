@@ -31,4 +31,4 @@ bool remove_item_style(SPObject* obj) {
     return false;
 }
 
-} // Inkscape
+} // namespace Inkscape::Css

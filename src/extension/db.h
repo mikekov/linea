@@ -16,11 +16,10 @@
 #ifndef SEEN_MODULES_DB_H
 #define SEEN_MODULES_DB_H
 
-#include <string>
 #include <memory>
+#include <string>
 #include <unordered_map>
 #include <vector>
-
 #include <glib.h>
 
 #include "extension.h"
@@ -40,34 +39,34 @@ private:
 
 public:
     DB() = default;
-    DB(DB &&)            = delete; // Database is non-movable, hence also non-copyable.
-    DB &operator=(DB &&) = delete;
+    DB(DB&&) = delete; // Database is non-movable, hence also non-copyable.
+    DB& operator = (DB&&) = delete;
 
-    Extension *get(const gchar *key) const;
+    Extension* get(const gchar* key) const;
     void take_ownership(std::unique_ptr<Extension> module);
-    void foreach(void (*in_func)(Extension * in_plug, gpointer in_data), gpointer in_data);
+    void foreach (void (*in_func)(Extension* in_plug, gpointer in_data), gpointer in_data);
 
 private:
-    static void template_internal(Extension *in_plug, gpointer data);
-    static void input_internal (Extension * in_plug, gpointer data);
-    static void output_internal (Extension * in_plug, gpointer data);
-    static void effect_internal (Extension * in_plug, gpointer data);
+    static void template_internal(Extension* in_plug, gpointer data);
+    static void input_internal(Extension* in_plug, gpointer data);
+    static void output_internal(Extension* in_plug, gpointer data);
+    static void effect_internal(Extension* in_plug, gpointer data);
 
 public:
-    typedef std::list<Template *> TemplateList;
-    typedef std::list<Output *> OutputList;
-    typedef std::list<Input *> InputList;
-    typedef std::list<Effect *> EffectList;
+    typedef std::list<Template*> TemplateList;
+    typedef std::list<Output*> OutputList;
+    typedef std::list<Input*> InputList;
+    typedef std::list<Effect*> EffectList;
 
-    TemplateList &get_template_list(TemplateList &ou_list);
-    InputList  &get_input_list  (InputList &ou_list);
-    OutputList &get_output_list (OutputList &ou_list);
+    TemplateList& get_template_list(TemplateList& ou_list);
+    InputList& get_input_list(InputList& ou_list);
+    OutputList& get_output_list(OutputList& ou_list);
 
     std::vector<Effect*> get_effect_list();
 }; /* class DB */
 
 extern DB db;
 
-}  // namespace Inkscape::Extension
+} // namespace Inkscape::Extension
 
 #endif // SEEN_MODULES_DB_H

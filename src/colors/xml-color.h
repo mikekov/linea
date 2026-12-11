@@ -24,18 +24,16 @@ struct Document;
 namespace Inkscape::Colors {
 
 class Color;
-struct NoColor
-{
-};
+struct NoColor {};
 
 // NoColor must go first for default constructor
 using Paint = std::variant<NoColor, Color>;
 
-XML::Document *paint_to_xml(Paint const &paint);
-std::string paint_to_xml_string(Paint const &paint);
+XML::Document* paint_to_xml(const Paint& paint);
+std::string paint_to_xml_string(const Paint& paint);
 
-Paint xml_string_to_paint(std::string const &xmls, SPDocument *doc);
-Paint xml_to_paint(XML::Document const *xml, SPDocument *doc);
+Paint xml_string_to_paint(const std::string& xmls, SPDocument* doc);
+Paint xml_to_paint(const XML::Document* xml, SPDocument* doc);
 
 } // namespace Inkscape::Colors
 

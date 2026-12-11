@@ -31,9 +31,7 @@ struct Style {
     bool italic = false;
     bool underline = false;
 
-    bool isDefault() const {
-        return !color && !background && !bold && !italic && !underline;
-    }
+    bool isDefault() const { return !color && !background && !bold && !italic && !underline; }
 
     QTextCharFormat toFormat() const;
 
@@ -154,14 +152,13 @@ public:
         // QStyle::alignedRect(). Trim the editor's height by the difference so
         // the inline text lands on the painted text's baseline.
         const int textHeight = opt.fontMetrics.height();
-        editor->setGeometry(opt.rect.adjusted(0, 0, 0,
-            (opt.rect.height() - textHeight) / 2 - (opt.rect.height() - textHeight + 1) / 2));
+        editor->setGeometry(opt.rect.adjusted(
+            0, 0, 0, (opt.rect.height() - textHeight) / 2 - (opt.rect.height() - textHeight + 1) / 2));
 
         // Painted item text is inset by PM_FocusFrameHMargin + 1; a QLineEdit's
         // own left margin is smaller. Compensate so the text doesn't jump.
         if (auto lineEdit = qobject_cast<QLineEdit*>(editor)) {
-            const int dx = lineEdit->style()->pixelMetric(
-                QStyle::PM_FocusFrameHMargin, &opt, opt.widget) - 1;
+            const int dx = lineEdit->style()->pixelMetric(QStyle::PM_FocusFrameHMargin, &opt, opt.widget) - 1;
             lineEdit->setTextMargins(dx, 0, -dx, 0);
         }
     }

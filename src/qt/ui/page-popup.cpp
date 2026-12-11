@@ -21,8 +21,7 @@ PagePopup::PagePopup(QWidget* parent)
     , _ui(std::make_unique<Ui::PagePopup>()) {
     _ui->setupUi(this);
 
-    for (auto edit : {_ui->marginTop, _ui->marginRight, _ui->marginBottom, _ui->marginLeft,
-                      _ui->bleedEdit}) {
+    for (auto edit : {_ui->marginTop, _ui->marginRight, _ui->marginBottom, _ui->marginLeft, _ui->bleedEdit}) {
         edit->setRange(0, NumberRange::maximum);
         edit->setDecimals(2);
     }

@@ -12,6 +12,6 @@
 
 class SPItem;
 
-int path_simplify(SPItem *item, float threshold, bool justCoalesce, double size);
+int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size);
 
 #endif // PATH_SIMPLIFY_H

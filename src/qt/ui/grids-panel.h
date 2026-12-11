@@ -15,7 +15,9 @@ class SPDocument;
 class SPGrid;
 class SPNamedView;
 
-namespace Ui { class GridsPanel; }
+namespace Ui {
+class GridsPanel;
+}
 
 namespace Linea::UI {
 

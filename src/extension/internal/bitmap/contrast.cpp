@@ -7,35 +7,32 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "contrast.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "contrast.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Contrast::applyEffect(Magick::Image *image) {
-	// the contrast method's argument seems to be binary, so we perform it multiple times
-	// to get the desired level of effect
-	for (unsigned int i = 0; i < _sharpen; i ++)
-    	image->contrast(1);
+
+void Contrast::applyEffect(Magick::Image* image) {
+    // the contrast method's argument seems to be binary, so we perform it multiple times
+    // to get the desired level of effect
+    for (unsigned int i = 0; i < _sharpen; i++)
+        image->contrast(1);
 }
 
-void
-Contrast::refreshParameters(Inkscape::Extension::Effect *module) {	
-	_sharpen = module->get_param_int("sharpen");
+void Contrast::refreshParameters(Inkscape::Extension::Effect* module) {
+    _sharpen = module->get_param_int("sharpen");
 }
 
 #include "../clear-n_.h"
 
-void
-Contrast::init()
-{
+void Contrast::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

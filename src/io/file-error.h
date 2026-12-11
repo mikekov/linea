@@ -6,9 +6,9 @@
 #ifndef LINEA_IO_FILE_ERROR_H
 #define LINEA_IO_FILE_ERROR_H
 
+#include <QString>
 #include <optional>
 #include <string>
-#include <QString>
 
 namespace Linea::IO {
 

@@ -35,9 +35,8 @@ bool SPAttributeRelSVG::foundFile = false;
 /*
  * This function returns true if element is an SVG element.
  */
-bool SPAttributeRelSVG::isSVGElement(Glib::ustring const &element)
-{
-    auto &instance = SPAttributeRelSVG::getInstance();
+bool SPAttributeRelSVG::isSVGElement(const Glib::ustring& element) {
+    auto& instance = SPAttributeRelSVG::getInstance();
 
     // Always valid if data file not found!
     if (!foundFile) {
@@ -50,16 +49,14 @@ bool SPAttributeRelSVG::isSVGElement(Glib::ustring const &element)
         temp.erase(temp.find("svg:"), 4);
     }
 
-    return (instance.attributesOfElements.find(temp)
-            != instance.attributesOfElements.end());
+    return (instance.attributesOfElements.find(temp) != instance.attributesOfElements.end());
 }
 
 /*
  * This functions checks whether an element -> attribute pair is allowed or not
  */
-bool SPAttributeRelSVG::findIfValid(Glib::ustring const &attribute, Glib::ustring const &element)
-{
-    auto &instance = SPAttributeRelSVG::getInstance();
+bool SPAttributeRelSVG::findIfValid(const Glib::ustring& attribute, const Glib::ustring& element) {
+    auto& instance = SPAttributeRelSVG::getInstance();
 
     // Always valid if data file not found!
     if (!foundFile) {
@@ -85,7 +82,7 @@ bool SPAttributeRelSVG::findIfValid(Glib::ustring const &attribute, Glib::ustrin
         || attribute.substr(0,4) == "ns1:"  // JessyInk
         || (instance.attributesOfElements[temp].find(attribute)
             != instance.attributesOfElements[temp].end())) {
-    // clang-format on
+        // clang-format on
         return true;
     } else {
         // g_warning( "Invalid attribute: %s used on <%s>", attribute.c_str(), element.c_str() );
@@ -97,8 +94,7 @@ bool SPAttributeRelSVG::findIfValid(Glib::ustring const &attribute, Glib::ustrin
  * One timer singleton constructor, to load the element -> attributes data
  * into memory.
  */
-SPAttributeRelSVG::SPAttributeRelSVG()
-{
+SPAttributeRelSVG::SPAttributeRelSVG() {
     std::fstream f;
 
     // Read data from standard path
@@ -139,8 +135,7 @@ SPAttributeRelSVG::SPAttributeRelSVG()
     f.close();
 }
 
-SPAttributeRelSVG &SPAttributeRelSVG::getInstance()
-{
+SPAttributeRelSVG& SPAttributeRelSVG::getInstance() {
     static SPAttributeRelSVG theInstance;
     return theInstance;
 }

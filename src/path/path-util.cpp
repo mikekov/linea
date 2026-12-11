@@ -12,25 +12,23 @@
  */
 
 #include "path-util.h"
-#include "path/path-boolop.h"
-#include "text-editing.h"
-#include "livarot/Path.h"
-#include "path/path-curve.h"
 
+#include "livarot/Path.h"
 #include "object/sp-flowtext.h"
 #include "object/sp-image.h"
 #include "object/sp-path.h"
 #include "object/sp-text.h"
+#include "path/path-boolop.h"
+#include "path/path-curve.h"
+#include "text-editing.h"
 
-std::unique_ptr<Path> Path_for_pathvector(Geom::PathVector const &pathv)
-{
+std::unique_ptr<Path> Path_for_pathvector(const Geom::PathVector& pathv) {
     auto dest = std::make_unique<Path>();
     dest->LoadPathVector(pathv);
     return dest;
 }
 
-std::unique_ptr<Path> Path_for_item(SPItem *item, bool doTransformation, bool transformFull)
-{
+std::unique_ptr<Path> Path_for_item(SPItem* item, bool doTransformation, bool transformFull) {
     auto curve = curve_for_item(item);
 
     if (!curve) {
@@ -42,23 +40,22 @@ std::unique_ptr<Path> Path_for_item(SPItem *item, bool doTransformation, bool tr
     return Path_for_pathvector(pathv);
 }
 
-std::unique_ptr<Path> Path_for_item_before_LPE(SPItem *item, bool doTransformation, bool transformFull)
-{
+std::unique_ptr<Path> Path_for_item_before_LPE(SPItem* item, bool doTransformation, bool transformFull) {
     auto curve = curve_for_item_before_LPE(item);
 
     if (!curve) {
         return nullptr;
     }
-    
+
     auto pathv = pathvector_for_curve(item, *curve, doTransformation, transformFull);
-    
+
     return Path_for_pathvector(pathv);
 }
 
-Geom::PathVector pathvector_for_curve(SPItem *item, Geom::PathVector const &curve, bool doTransformation, bool transformFull)
-{
+Geom::PathVector pathvector_for_curve(SPItem* item, const Geom::PathVector& curve, bool doTransformation,
+                                      bool transformFull) {
     auto result = curve;
-    
+
     if (doTransformation) {
         if (transformFull) {
             result *= item->i2doc_affine();
@@ -70,12 +67,11 @@ Geom::PathVector pathvector_for_curve(SPItem *item, Geom::PathVector const &curv
     return result;
 }
 
-std::optional<Geom::PathVector> curve_for_item(SPItem *item)
-{
+std::optional<Geom::PathVector> curve_for_item(SPItem* item) {
     if (!item) {
         return {};
     }
-    
+
     if (auto path = cast<SPPath>(item)) {
         return ptr_to_opt(path->curveForEdit());
     } else if (auto shape = cast<SPShape>(item)) {
@@ -85,12 +81,11 @@ std::optional<Geom::PathVector> curve_for_item(SPItem *item)
     } else if (auto image = cast<SPImage>(item)) {
         return ptr_to_opt(image->get_curve());
     }
-    
+
     return {};
 }
 
-std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem *item)
-{
+std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem* item) {
     if (!item) {
         return {};
     }
@@ -102,12 +97,11 @@ std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem *item)
     } else if (auto image = cast<SPImage>(item)) {
         return ptr_to_opt(image->get_curve());
     }
-    
+
     return {};
 }
 
-std::optional<Path::cut_position> get_nearest_position_on_Path(Path *path, Geom::Point p, unsigned seg)
-{
+std::optional<Path::cut_position> get_nearest_position_on_Path(Path* path, Geom::Point p, unsigned seg) {
     if (!path) {
         return {};
     }
@@ -115,15 +109,14 @@ std::optional<Path::cut_position> get_nearest_position_on_Path(Path *path, Geom:
     return path->PointToCurvilignPosition(p, seg);
 }
 
-Geom::Point get_point_on_Path(Path *path, int piece, double t)
-{
+Geom::Point get_point_on_Path(Path* path, int piece, double t) {
     Geom::Point p;
     path->PointAt(piece, t, p);
     return p;
 }
 
-std::optional<Geom::PathVector> intersect_clips(std::optional<Geom::PathVector> &&a, std::optional<Geom::PathVector> &&b)
-{
+std::optional<Geom::PathVector> intersect_clips(std::optional<Geom::PathVector>&& a,
+                                                std::optional<Geom::PathVector>&& b) {
     if (!a) return std::move(b);
     if (!b) return std::move(a);
     if (a->empty()) return std::move(a);

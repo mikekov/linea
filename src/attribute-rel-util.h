@@ -25,8 +25,7 @@ using Inkscape::XML::Node;
 /**
  * Enum for preferences
  */
-enum SPAttrClean
-{
+enum SPAttrClean {
     // clang-format off
     SP_ATTRCLEAN_ATTR_WARN      =  1,
     SP_ATTRCLEAN_ATTR_REMOVE    =  2,
@@ -46,44 +45,44 @@ unsigned int sp_attribute_clean_get_prefs();
  * Remove or warn about inappropriate attributes and useless style properties.
  * repr: the root node in a document or any other node.
  */
-void sp_attribute_clean_tree(Node *repr);
+void sp_attribute_clean_tree(Node* repr);
 
 /**
  * Recursively clean.
  * repr: the root node in a document or any other node.
  * pref_attr, pref_style, pref_defaults: ignore, delete, or warn.
  */
-void sp_attribute_clean_recursive(Node *repr, unsigned int flags);
+void sp_attribute_clean_recursive(Node* repr, unsigned int flags);
 
 /**
  * Clean one element (attributes and style properties).
  */
-void sp_attribute_clean_element(Node *repr, unsigned int flags);
+void sp_attribute_clean_element(Node* repr, unsigned int flags);
 
 /**
  * Clean style properties for one element.
  */
-void sp_attribute_clean_style(Node *repr, unsigned int flags);
+void sp_attribute_clean_style(Node* repr, unsigned int flags);
 
 /**
  * Clean style properties for one style string.
  */
-Glib::ustring sp_attribute_clean_style(Node *repr, gchar const *string, unsigned int flags);
+Glib::ustring sp_attribute_clean_style(Node* repr, const gchar* string, unsigned int flags);
 
 /**
  * Clean style properties for one CSS.
  */
-void sp_attribute_clean_style(Node *repr, SPCSSAttr *css, unsigned int flags);
+void sp_attribute_clean_style(Node* repr, SPCSSAttr* css, unsigned int flags);
 
 /**
  * Remove CSS style properties with default values.
  */
-void sp_attribute_purge_default_style(SPCSSAttr *css, unsigned int flags);
+void sp_attribute_purge_default_style(SPCSSAttr* css, unsigned int flags);
 
 /**
  * Check one attribute on an element
  */
-bool sp_attribute_check_attribute(Glib::ustring const &element, Glib::ustring const &id, Glib::ustring const &attribute,
+bool sp_attribute_check_attribute(const Glib::ustring& element, const Glib::ustring& id, const Glib::ustring& attribute,
                                   bool warn);
 
 /**
@@ -92,6 +91,6 @@ bool sp_attribute_check_attribute(Glib::ustring const &element, Glib::ustring co
  * @param d The value of the 'd' attribute.
  * @return false if the value causes a parser error, true otherwise.
  */
-bool sp_is_valid_svg_path_d(Glib::ustring const &d);
+bool sp_is_valid_svg_path_d(const Glib::ustring& d);
 
 #endif // SEEN_ATTRIBUTE_REL_UTIL_H

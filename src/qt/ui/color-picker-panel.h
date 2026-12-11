@@ -28,8 +28,12 @@ class ColorPickerPanel;
 QT_END_NAMESPACE
 
 class SPDesktop;
-namespace Inkscape::UI::Tools { class DropperTool; }
-namespace Linea { class RecentColors; }
+namespace Inkscape::UI::Tools {
+class DropperTool;
+}
+namespace Linea {
+class RecentColors;
+}
 
 namespace Linea::UI {
 
@@ -42,7 +46,6 @@ class ColorPage;
 class ColorPickerPanel : public QWidget {
     Q_OBJECT
 public:
-
     static std::unique_ptr<ColorPickerPanel> create(Inkscape::Colors::Space::Type space, bool show_plate,
                                                     std::shared_ptr<ColorHolder> color, QWidget* parent = nullptr);
 
@@ -107,8 +110,8 @@ private:
     std::shared_ptr<ColorHolder> _colorSet;
     SPDesktop* _desktop = nullptr;
 
-    ColorPlate* _plate = nullptr;    // owned by the layout
-    QSpacerItem* _topGap = nullptr;  // spacing above the plate, when present
+    ColorPlate* _plate = nullptr;   // owned by the layout
+    QSpacerItem* _topGap = nullptr; // spacing above the plate, when present
     ColorPage* _page = nullptr;
     // custom widgets created in code (not uic-constructible), owned by colorEntryFrame
     std::unique_ptr<QMenu> _spacesMenu;

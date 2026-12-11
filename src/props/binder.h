@@ -45,10 +45,9 @@ public:
         requires BindableWidget<W, T>
     void bind(const PropertyDef<T>& def, W* widget) {
         // model -> widget (runs only when this property's delta bit is set)
-        _bindings.emplace_back(def.field, true,
-                               [widget, &def](const SelectionState& s, unsigned) {
-                                   WidgetTraits<W>::push(widget, def.get(s));
-                               });
+        _bindings.emplace_back(def.field, true, [widget, &def](const SelectionState& s, unsigned) {
+            WidgetTraits<W>::push(widget, def.get(s));
+        });
         // widget -> document
         _widgetConns.emplace_back(WidgetTraits<W>::on_changed(widget, [this, &def](T value) {
             if (!_updating.pending() && !_editor->busy()) {

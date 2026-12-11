@@ -29,29 +29,26 @@
 
 namespace Inkscape::LivePathEffect {
 
-enum OrientationMethod {
-    OM_HORIZONTAL,
-    OM_VERTICAL,
-    OM_PARALLEL,
-    OM_END
-};
+enum OrientationMethod { OM_HORIZONTAL, OM_VERTICAL, OM_PARALLEL, OM_END };
 
 class LPEMeasureSegments final : public Effect {
 public:
-    LPEMeasureSegments(LivePathEffectObject *lpeobject);
+    LPEMeasureSegments(LivePathEffectObject* lpeobject);
 
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) override;
-    void doEffect(Geom::PathVector &curve) override {};
-    void doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    void doEffect(Geom::PathVector& curve) override {};
+    void doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
     void processObjects(LPEAction lpe_action) override;
     std::vector<PlanNode> getPlan() override;
-    void createLine(Geom::Point start,Geom::Point end, Glib::ustring name, size_t counter, bool main, bool remove, bool arrows = false);
-    void createTextLabel(Geom::Point &pos, size_t counter, double length, Geom::Coord angle, bool remove, bool valid);
+    void createLine(Geom::Point start, Geom::Point end, Glib::ustring name, size_t counter, bool main, bool remove,
+                    bool arrows = false);
+    void createTextLabel(Geom::Point& pos, size_t counter, double length, Geom::Coord angle, bool remove, bool valid);
     void createArrowMarker(Glib::ustring mode);
-    bool isWhitelist(size_t i,  std::string listsegments, bool whitelist);
+    bool isWhitelist(size_t i, std::string listsegments, bool whitelist);
+
 private:
     UnitParam unit;
     EnumParam<OrientationMethod> orientation;
@@ -99,10 +96,9 @@ private:
     guint pagenumber;
     size_t prevsatellitecount = 0;
     bool prev_active_projection = false;
-    SPObject *parent = nullptr;
-    LPEMeasureSegments(const LPEMeasureSegments &) = delete;
-    LPEMeasureSegments &operator=(const LPEMeasureSegments &) = delete;
-
+    SPObject* parent = nullptr;
+    LPEMeasureSegments(const LPEMeasureSegments&) = delete;
+    LPEMeasureSegments& operator = (const LPEMeasureSegments&) = delete;
 };
 
 } // namespace Inkscape::LivePathEffect

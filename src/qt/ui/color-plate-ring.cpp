@@ -7,8 +7,8 @@
 #include <QElapsedTimer>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QTimer>
 #include <QPainterPath>
+#include <QTimer>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -46,7 +46,7 @@ QImage buildColorRing(int resolution, const Color& base) {
     double limit = radius;
     // paint a couple of pixels past both edges, giving the clip's
     // antialiased rim extra margin
-    double const margin = 2.0 / radius;
+    const double margin = 2.0 / radius;
     double outer_sqr = std::pow(1.0 + margin, 2);
     double inner_sqr = std::pow(RING_INNER_RATIO - margin - 1.0 / radius, 2);
     Color color = base;
@@ -129,10 +129,16 @@ QImage buildColorTriangle(int resolution, const Color& base, double inner) {
     // cover the triangle bounds, plus a few pixels of margin so the
     // antialiased clip edge — and the 2px hover swell — has room to work
     const double eps = 4.0 / radius;
-    const int x0 = std::clamp(static_cast<int>(std::floor((std::min({apex.x(), black.x(), white.x()}) - eps) * radius)) + radius, 0, size - 1);
-    const int x1 = std::clamp(static_cast<int>(std::ceil((std::max({apex.x(), black.x(), white.x()}) + eps) * radius)) + radius, 0, size - 1);
-    const int y0 = std::clamp(static_cast<int>(std::floor((std::min({apex.y(), black.y(), white.y()}) - eps) * radius)) + radius, 0, size - 1);
-    const int y1 = std::clamp(static_cast<int>(std::ceil((std::max({apex.y(), black.y(), white.y()}) + eps) * radius)) + radius, 0, size - 1);
+    const int x0 =
+        std::clamp(static_cast<int>(std::floor((std::min({apex.x(), black.x(), white.x()}) - eps) * radius)) + radius,
+                   0, size - 1);
+    const int x1 = std::clamp(
+        static_cast<int>(std::ceil((std::max({apex.x(), black.x(), white.x()}) + eps) * radius)) + radius, 0, size - 1);
+    const int y0 =
+        std::clamp(static_cast<int>(std::floor((std::min({apex.y(), black.y(), white.y()}) - eps) * radius)) + radius,
+                   0, size - 1);
+    const int y1 = std::clamp(
+        static_cast<int>(std::ceil((std::max({apex.y(), black.y(), white.y()}) + eps) * radius)) + radius, 0, size - 1);
 
     for (int iy = y0; iy <= y1; ++iy) {
         auto line = reinterpret_cast<QRgb*>(img.scanLine(iy));
@@ -180,8 +186,7 @@ bool RingColorPlate::ringGrab(const QPointF& pos) const {
     const auto local = polarFromScreen(area, pos);
     const double r = std::hypot(local.x(), local.y());
     return r >= RING_INNER_RATIO ||
-           RING_INNER_RATIO - r <
-               distanceToTriangle(local, triangleVerts(grownTriRadius(area), color()[PLATE_HUE]));
+           RING_INNER_RATIO - r < distanceToTriangle(local, triangleVerts(grownTriRadius(area), color()[PLATE_HUE]));
 }
 
 // triangle circumradius incl. the hover swell, in local units — clip,
@@ -225,14 +230,11 @@ void RingColorPlate::setTargets(bool ring, bool tri) {
 
 void RingColorPlate::onSwellTick() {
     const qint64 now = _elapsed.elapsed();
-    const double dt = _last_tick_ms == 0 ? SWELL_TICK_MS / 1000.0
-                                         : (now - _last_tick_ms) / 1000.0;
+    const double dt = _last_tick_ms == 0 ? SWELL_TICK_MS / 1000.0 : (now - _last_tick_ms) / 1000.0;
     _last_tick_ms = now;
     // grow fast toward the target, ease off when leaving — same asymmetric
     // feel as ColorSlider::onAnimationTick
-    auto approach = [dt](double v, bool target) {
-        return std::clamp(v + (target ? dt * 8.0 : -dt * 4.0), 0.0, 1.0);
-    };
+    auto approach = [dt](double v, bool target) { return std::clamp(v + (target ? dt * 8.0 : -dt * 4.0), 0.0, 1.0); };
     const double ring = approach(_swell, _ringTarget);
     const double tri = approach(_triSwell, _triTarget);
     if (ring == _swell && tri == _triSwell) {
@@ -293,8 +295,8 @@ void RingColorPlate::colorChanged() {
     // including points this widget just emitted along the v=1 edge —
     // must not be re-projected, or the marker flickers between boundary
     // positions while dragging.
-    const bool outOfRange = !std::isfinite(raw_s) || !std::isfinite(raw_v) ||
-                            raw_s < 0.0 || raw_s > 1.0 || raw_v < 0.0 || raw_v > 1.0;
+    const bool outOfRange =
+        !std::isfinite(raw_s) || !std::isfinite(raw_v) || raw_s < 0.0 || raw_s > 1.0 || raw_v < 0.0 || raw_v > 1.0;
     // Out-of-gamut spaces can produce an (s,v) pair whose RGB escapes the
     // gamut. Reduce saturation until the color lands inside sRGB — the
     // marker then sits on the gamut boundary, not in a corner.
@@ -436,15 +438,16 @@ void RingColorPlate::paintPlate(QPainter& p) {
 
     // border — tracks the band's outer edge so the outline always hugs it
     bool dark = palette().color(QPalette::Window).lightness() < 128;
-    drawStandardBorder(p, a.adjusted(1.0 - swell, 1.0 - swell, swell - 1.0, swell - 1.0),
-                       dark, PLATE_CORNER_RADIUS, devicePixelRatio(), true);
+    drawStandardBorder(p, a.adjusted(1.0 - swell, 1.0 - swell, swell - 1.0, swell - 1.0), dark, PLATE_CORNER_RADIUS,
+                       devicePixelRatio(), true);
 
     // inner border of the ring — shrink the rect concentrically and draw
     // outwards so the relief lands on the band, not inside the hole;
     // enlarge by one physical pixel per side (device-ratio aware)
     double inset = std::min(a.width(), a.height()) * (1.0 - RING_INNER_RATIO) / 2.0 - 1.0 / devicePixelRatio();
     inset -= 1.0 - swell;
-    drawStandardBorder(p, a.adjusted(inset, inset, -inset, -inset), dark, PLATE_CORNER_RADIUS, devicePixelRatio(), true, false);
+    drawStandardBorder(p, a.adjusted(inset, inset, -inset, -inset), dark, PLATE_CORNER_RADIUS, devicePixelRatio(), true,
+                       false);
     // triangle border — same soft relief the standard border gives other
     // shapes: 1px concentric strokes marching inward with decaying alpha.
     // Insetting each edge of an equilateral triangle by d shrinks its

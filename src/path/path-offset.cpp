@@ -18,111 +18,89 @@
 #include "path-offset.h"
 
 #include <vector>
-
 #include <glibmm/i18n.h>
 
-#include "document.h"
 #include "document-undo.h"
-#include "message-stack.h"
-#include "path-chemistry.h"     // copy_object_properties()
-#include "path-util.h"
-#include "preferences.h"
-#include "selection.h"
-
-#include "path/path-curve.h"
-
+#include "document.h"
 #include "livarot/Path.h"
 #include "livarot/Shape.h"
-
+#include "message-stack.h"
 #include "object/sp-flowtext.h"
 #include "object/sp-path.h"
 #include "object/sp-text.h"
-
-#include "ui/icon-names.h"
-
+#include "path-chemistry.h" // copy_object_properties()
+#include "path-util.h"
+#include "path/path-curve.h"
+#include "preferences.h"
+#include "selection.h"
 #include "style.h"
+#include "ui/icon-names.h"
 
 #define MIN_OFFSET 0.01
 
 using Inkscape::DocumentUndo;
 
-void sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset);
-void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool updating);
+void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffset);
+void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool updating);
 
-void
-sp_selected_path_offset(SPDesktop *desktop)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void sp_selected_path_offset(SPDesktop* desktop) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double prefOffset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     sp_selected_path_do_offset(desktop, true, prefOffset);
 }
-void
-sp_selected_path_inset(SPDesktop *desktop)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void sp_selected_path_inset(SPDesktop* desktop) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double prefOffset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     sp_selected_path_do_offset(desktop, false, prefOffset);
 }
 
-void
-sp_selected_path_offset_screen(SPDesktop *desktop, double pixels)
-{
-    sp_selected_path_do_offset(desktop, true,  pixels / desktop->current_zoom());
+void sp_selected_path_offset_screen(SPDesktop* desktop, double pixels) {
+    sp_selected_path_do_offset(desktop, true, pixels / desktop->current_zoom());
 }
 
-void
-sp_selected_path_inset_screen(SPDesktop *desktop, double pixels)
-{
-    sp_selected_path_do_offset(desktop, false,  pixels / desktop->current_zoom());
+void sp_selected_path_inset_screen(SPDesktop* desktop, double pixels) {
+    sp_selected_path_do_offset(desktop, false, pixels / desktop->current_zoom());
 }
 
-
-void sp_selected_path_create_offset_object_zero(SPDesktop *desktop)
-{
+void sp_selected_path_create_offset_object_zero(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, 0, false);
 }
 
-void sp_selected_path_create_offset(SPDesktop *desktop)
-{
+void sp_selected_path_create_offset(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, 1, false);
 }
-void sp_selected_path_create_inset(SPDesktop *desktop)
-{
+void sp_selected_path_create_inset(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, -1, false);
 }
 
-void sp_selected_path_create_updating_offset_object_zero(SPDesktop *desktop)
-{
+void sp_selected_path_create_updating_offset_object_zero(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, 0, true);
 }
 
-void sp_selected_path_create_updating_offset(SPDesktop *desktop)
-{
+void sp_selected_path_create_updating_offset(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, 1, true);
 }
 
-void sp_selected_path_create_updating_inset(SPDesktop *desktop)
-{
+void sp_selected_path_create_updating_inset(SPDesktop* desktop) {
     sp_selected_path_create_offset_object(desktop, -1, true);
 }
 
-void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool updating)
-{
-    Inkscape::Selection *selection = desktop->getSelection();
-    SPItem *item = selection->singleItem();
+void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool updating) {
+    Inkscape::Selection* selection = desktop->getSelection();
+    SPItem* item = selection->singleItem();
 
     if (auto shape = cast<SPShape>(item)) {
-        if (!shape->curve())
-            return;
+        if (!shape->curve()) return;
     } else if (is<SPText>(item)) {
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Selected object is <b>not a path</b>, cannot inset/outset."));
+        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+                                       _("Selected object is <b>not a path</b>, cannot inset/outset."));
         return;
     }
 
-    Geom::Affine const transform(item->transform);
+    const Geom::Affine transform(item->transform);
     auto scaling_factor = item->i2doc_affine().descrim();
 
     item->doWriteTransform(Geom::identity());
@@ -131,11 +109,11 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
     gint pos = item->getRepr()->position();
 
     // remember parent
-    Inkscape::XML::Node *parent = item->getRepr()->parent();
+    Inkscape::XML::Node* parent = item->getRepr()->parent();
 
     float o_width = 0;
     {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         o_width = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
         o_width /= scaling_factor;
         if (scaling_factor == 0 || o_width < MIN_OFFSET) {
@@ -148,47 +126,39 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
         return;
     }
 
-    Path *res = new Path;
+    Path* res = new Path;
     res->SetBackData(false);
 
     {
-        Shape *theShape = new Shape;
-        Shape *theRes = new Shape;
+        Shape* theShape = new Shape;
+        Shape* theRes = new Shape;
 
         orig->ConvertWithBackData(1.0);
         orig->Fill(theShape, 0);
 
-        SPCSSAttr *css = sp_repr_css_attr(item->getRepr(), "style");
-        gchar const *val = sp_repr_css_property(css, "fill-rule", nullptr);
-        if (val && strcmp(val, "nonzero") == 0)
-        {
+        SPCSSAttr* css = sp_repr_css_attr(item->getRepr(), "style");
+        const gchar* val = sp_repr_css_property(css, "fill-rule", nullptr);
+        if (val && strcmp(val, "nonzero") == 0) {
             theRes->ConvertToShape(theShape, fill_nonZero);
-        }
-        else if (val && strcmp(val, "evenodd") == 0)
-        {
+        } else if (val && strcmp(val, "evenodd") == 0) {
             theRes->ConvertToShape(theShape, fill_oddEven);
-        }
-        else
-        {
+        } else {
             theRes->ConvertToShape(theShape, fill_nonZero);
         }
 
-        Path *paths[] = { orig.get() };
+        Path* paths[] = {orig.get()};
         theRes->ConvertToForme(res, 1, paths);
 
         delete theShape;
         delete theRes;
     }
 
-    if (res->descr_cmd.size() <= 1)
-    {
+    if (res->descr_cmd.size() <= 1) {
         // pas vraiment de points sur le resultat
         // donc il ne reste rien
         DocumentUndo::done(desktop->getDocument(),
-                           (updating ? RC_("Undo", "Create linked offset")
-                            : RC_("Undo", "Create dynamic offset")),
-                           (updating ? INKSCAPE_ICON("path-offset-linked")
-                            : INKSCAPE_ICON("path-offset-dynamic")));
+                           (updating ? RC_("Undo", "Create linked offset") : RC_("Undo", "Create dynamic offset")),
+                           (updating ? INKSCAPE_ICON("path-offset-linked") : INKSCAPE_ICON("path-offset-dynamic")));
         selection->clear();
 
         delete res;
@@ -196,33 +166,28 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
     }
 
     {
-        Inkscape::XML::Document *xml_doc = desktop->doc()->getReprDoc();
-        Inkscape::XML::Node *repr = xml_doc->createElement("svg:path");
+        Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
 
         if (!updating) {
             Inkscape::copy_object_properties(repr, item->getRepr());
         } else {
-            gchar const *style = item->getRepr()->attribute("style");
+            const gchar* style = item->getRepr()->attribute("style");
             repr->setAttribute("style", style);
         }
 
         repr->setAttribute("sodipodi:type", "inkscape:offset");
-        repr->setAttributeSvgDouble("inkscape:radius", ( expand > 0
-                                                          ? o_width
-                                                          : expand < 0
-                                                          ? -o_width
-                                                          : 0 ));
+        repr->setAttributeSvgDouble("inkscape:radius", (expand > 0 ? o_width : expand < 0 ? -o_width : 0));
 
         repr->setAttribute("inkscape:original", res->svg_dump_path().c_str());
 
-        if ( updating ) {
-
-			//XML Tree being used directly here while it shouldn't be
+        if (updating) {
+            // XML Tree being used directly here while it shouldn't be
             item->doWriteTransform(transform);
-            char const *id = item->getRepr()->attribute("id");
-            char const *uri = g_strdup_printf("#%s", id);
+            const char* id = item->getRepr()->attribute("id");
+            const char* uri = g_strdup_printf("#%s", id);
             repr->setAttribute("xlink:href", uri);
-            g_free((void *) uri);
+            g_free((void*)uri);
         } else {
             repr->removeAttribute("inkscape:href");
             // delete original
@@ -233,9 +198,9 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
         // move to the saved position
         parent->addChildAtPos(repr, pos);
 
-        SPItem *nitem = reinterpret_cast<SPItem *>(desktop->getDocument()->getObjectByRepr(repr));
+        SPItem* nitem = reinterpret_cast<SPItem*>(desktop->getDocument()->getObjectByRepr(repr));
 
-        if ( !updating ) {
+        if (!updating) {
             // apply the transform to the offset
             nitem->doWriteTransform(transform);
         }
@@ -250,10 +215,8 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
     }
 
     DocumentUndo::done(desktop->getDocument(),
-                       (updating ? RC_("Undo", "Create linked offset")
-                        : RC_("Undo", "Create dynamic offset")),
-                       (updating ? INKSCAPE_ICON("path-offset-linked")
-                        : INKSCAPE_ICON("path-offset-dynamic")));
+                       (updating ? RC_("Undo", "Create linked offset") : RC_("Undo", "Create dynamic offset")),
+                       (updating ? INKSCAPE_ICON("path-offset-linked") : INKSCAPE_ICON("path-offset-dynamic")));
 
     delete res;
 }
@@ -264,10 +227,8 @@ void sp_selected_path_create_offset_object(SPDesktop *desktop, int expand, bool 
  * @param expand True if offset expands, False if it shrinks paths
  * @param prefOffset Size of offset in pixels
  */
-void
-sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
-{
-    Inkscape::Selection *selection = desktop->getSelection();
+void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffset) {
+    Inkscape::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
         desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to inset/outset."));
@@ -277,14 +238,13 @@ sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
     bool did = false;
     for (auto item : selection->items_vector()) {
         if (auto shape = cast<SPShape>(item)) {
-            if (!shape->curve())
-                continue;
+            if (!shape->curve()) continue;
         } else if (is<SPText>(item) || is<SPFlowtext>(item)) {
         } else {
             continue;
         }
 
-        Geom::Affine const transform(item->transform);
+        const Geom::Affine transform(item->transform);
         auto scaling_factor = item->i2doc_affine().descrim();
 
         item->doWriteTransform(Geom::identity());
@@ -292,10 +252,10 @@ sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
         float o_width = 0;
         float o_miter = 0;
         JoinType o_join = join_straight;
-        //ButtType o_butt = butt_straight;
+        // ButtType o_butt = butt_straight;
 
         {
-            SPStyle *i_style = item->style;
+            SPStyle* i_style = item->style;
             int jointype = i_style->stroke_linejoin.value;
 
             switch (jointype) {
@@ -324,66 +284,58 @@ sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
             continue;
         }
 
-        Path *res = new Path;
+        Path* res = new Path;
         res->SetBackData(false);
 
         {
-            Shape *theShape = new Shape;
-            Shape *theRes = new Shape;
+            Shape* theShape = new Shape;
+            Shape* theRes = new Shape;
 
             orig->ConvertWithBackData(0.03);
             orig->Fill(theShape, 0);
 
-            SPCSSAttr *css = sp_repr_css_attr(item->getRepr(), "style");
-            gchar const *val = sp_repr_css_property(css, "fill-rule", nullptr);
-            if (val && strcmp(val, "nonzero") == 0)
-            {
+            SPCSSAttr* css = sp_repr_css_attr(item->getRepr(), "style");
+            const gchar* val = sp_repr_css_property(css, "fill-rule", nullptr);
+            if (val && strcmp(val, "nonzero") == 0) {
                 theRes->ConvertToShape(theShape, fill_nonZero);
-            }
-            else if (val && strcmp(val, "evenodd") == 0)
-            {
+            } else if (val && strcmp(val, "evenodd") == 0) {
                 theRes->ConvertToShape(theShape, fill_oddEven);
-            }
-            else
-            {
+            } else {
                 theRes->ConvertToShape(theShape, fill_nonZero);
             }
 
             // et maintenant: offset
             // methode inexacte
-/*			Path *originaux[1];
-			originaux[0] = orig;
-			theRes->ConvertToForme(res, 1, originaux);
+            /*			Path *originaux[1];
+                        originaux[0] = orig;
+                        theRes->ConvertToForme(res, 1, originaux);
 
-			if (expand) {
-                        res->OutsideOutline(orig, 0.5 * o_width, o_join, o_butt, o_miter);
-			} else {
-                        res->OutsideOutline(orig, -0.5 * o_width, o_join, o_butt, o_miter);
-			}
+                        if (expand) {
+                                    res->OutsideOutline(orig, 0.5 * o_width, o_join, o_butt, o_miter);
+                        } else {
+                                    res->OutsideOutline(orig, -0.5 * o_width, o_join, o_butt, o_miter);
+                        }
 
-			orig->ConvertWithBackData(1.0);
-			orig->Fill(theShape, 0);
-			theRes->ConvertToShape(theShape, fill_positive);
-			originaux[0] = orig;
-			theRes->ConvertToForme(res, 1, originaux);
+                        orig->ConvertWithBackData(1.0);
+                        orig->Fill(theShape, 0);
+                        theRes->ConvertToShape(theShape, fill_positive);
+                        originaux[0] = orig;
+                        theRes->ConvertToForme(res, 1, originaux);
 
-			if (o_width >= 0.5) {
-                        //     res->Coalesce(1.0);
-                        res->ConvertEvenLines(1.0);
-                        res->Simplify(1.0);
-			} else {
-                        //      res->Coalesce(o_width);
-                        res->ConvertEvenLines(1.0*o_width);
-                        res->Simplify(1.0 * o_width);
-			}    */
+                        if (o_width >= 0.5) {
+                                    //     res->Coalesce(1.0);
+                                    res->ConvertEvenLines(1.0);
+                                    res->Simplify(1.0);
+                        } else {
+                                    //      res->Coalesce(o_width);
+                                    res->ConvertEvenLines(1.0*o_width);
+                                    res->Simplify(1.0 * o_width);
+                        }    */
             // methode par makeoffset
 
-            if (expand)
-            {
+            if (expand) {
                 theShape->MakeOffset(theRes, o_width, o_join, o_miter);
-            }
-            else
-            {
+            } else {
                 theShape->MakeOffset(theRes, -o_width, o_join, o_miter);
             }
             theRes->ConvertToShape(theShape, fill_positive);
@@ -403,14 +355,14 @@ sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
         // remember the position of the item
         gint pos = item->getRepr()->position();
         // remember parent
-        Inkscape::XML::Node *parent = item->getRepr()->parent();
+        Inkscape::XML::Node* parent = item->getRepr()->parent();
 
         selection->remove(item);
 
-        Inkscape::XML::Node *repr = nullptr;
+        Inkscape::XML::Node* repr = nullptr;
 
         if (res->descr_cmd.size() > 1) { // if there's 0 or 1 node left, drop this path altogether
-            Inkscape::XML::Document *xml_doc = desktop->doc()->getReprDoc();
+            Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
             repr = xml_doc->createElement("svg:path");
 
             Inkscape::copy_object_properties(repr, item->getRepr());
@@ -440,8 +392,7 @@ sp_selected_path_do_offset(SPDesktop *desktop, bool expand, double prefOffset)
     }
 
     if (did) {
-        DocumentUndo::done(desktop->getDocument(),
-                           (expand ? RC_("Undo", "Outset path") : RC_("Undo", "Inset path")),
+        DocumentUndo::done(desktop->getDocument(), (expand ? RC_("Undo", "Outset path") : RC_("Undo", "Inset path")),
                            (expand ? INKSCAPE_ICON("path-outset") : INKSCAPE_ICON("path-inset")));
     } else {
         desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No paths</b> to inset/outset in the selection."));

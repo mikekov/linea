@@ -7,13 +7,13 @@
 #ifndef LINEA_UI_FONT_SELECTOR_H
 #define LINEA_UI_FONT_SELECTOR_H
 
-#include <QWidget>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QWidget>
 
-#include "popup-menu.h"
 #include "font-list.h"
 #include "icon-combobox.h"
+#include "popup-menu.h"
 
 namespace Linea::UI {
 

@@ -43,11 +43,15 @@ QPainterPath gamutBoundary(const std::vector<float>& grid, int size) {
             // diagonals, so they cannot be folded into each other
             if (mask == 5 || mask == 10) {
                 if (((tl + tr + br + bl) / 4 >= 0) == (mask == 5)) {
-                    path.moveTo(top); path.lineTo(right);
-                    path.moveTo(left); path.lineTo(bottom);
+                    path.moveTo(top);
+                    path.lineTo(right);
+                    path.moveTo(left);
+                    path.lineTo(bottom);
                 } else {
-                    path.moveTo(left); path.lineTo(top);
-                    path.moveTo(right); path.lineTo(bottom);
+                    path.moveTo(left);
+                    path.lineTo(top);
+                    path.moveTo(right);
+                    path.lineTo(bottom);
                 }
                 continue;
             }
@@ -55,22 +59,28 @@ QPainterPath gamutBoundary(const std::vector<float>& grid, int size) {
             if (mask > 7) mask = 15 - mask;
             switch (mask) {
                 case 1: // tl inside
-                    path.moveTo(left); path.lineTo(top);
+                    path.moveTo(left);
+                    path.lineTo(top);
                     break;
                 case 2: // tr inside
-                    path.moveTo(top); path.lineTo(right);
+                    path.moveTo(top);
+                    path.lineTo(right);
                     break;
                 case 3: // top half inside
-                    path.moveTo(left); path.lineTo(right);
+                    path.moveTo(left);
+                    path.lineTo(right);
                     break;
                 case 4: // br inside
-                    path.moveTo(right); path.lineTo(bottom);
+                    path.moveTo(right);
+                    path.lineTo(bottom);
                     break;
                 case 6: // right half inside
-                    path.moveTo(top); path.lineTo(bottom);
+                    path.moveTo(top);
+                    path.lineTo(bottom);
                     break;
                 default: // 7: only bl outside
-                    path.moveTo(bottom); path.lineTo(left);
+                    path.moveTo(bottom);
+                    path.lineTo(left);
                     break;
             }
         }
@@ -112,8 +122,7 @@ Color RectColorPlate::colorAt(const QPointF& pos) const {
 std::vector<PlateMarker> RectColorPlate::markers() const {
     if (!_marker) return {};
     const auto active = activeArea();
-    return {{{active.left() + _marker->x() * active.width(),
-              active.top() + _marker->y() * active.height()},
+    return {{{active.left() + _marker->x() * active.width(), active.top() + _marker->y() * active.height()},
              QColor::fromRgb(QRgb(color().toARGB()))}};
 }
 
@@ -192,8 +201,7 @@ void RectColorPlate::rebuildGamutPlate(int resolution) {
             // clamp; the curve is monotonic, so this equals clamping linear
             out = linear_srgb_to(lin, _gamut.surface);
             LinearRGB::toRGB(out.data(), out.data());
-            line[ix] = qRgba(qRound(std::clamp(out[0], 0.0, 1.0) * 255),
-                             qRound(std::clamp(out[1], 0.0, 1.0) * 255),
+            line[ix] = qRgba(qRound(std::clamp(out[0], 0.0, 1.0) * 255), qRound(std::clamp(out[1], 0.0, 1.0) * 255),
                              qRound(std::clamp(out[2], 0.0, 1.0) * 255), 255);
         }
     }

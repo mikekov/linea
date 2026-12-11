@@ -10,237 +10,258 @@
  *  Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <utility>
 #include "snapped-point.h"
+
+#include <utility>
+
 #include "preferences.h"
 
 // overloaded constructor
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained, Geom::OptRect target_bbox) :
-    _point(p),
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
+                                     const SnapTargetType& target, const Geom::Coord& d, const Geom::Coord& t,
+                                     const bool& a, const bool& constrained_snap, const bool& fully_constrained,
+                                     Geom::OptRect target_bbox)
+    : _point(p)
+    ,
     //_alignment_target(Geom::Point(0,0)),
     //_alignment_target2(Geom::Point(0,0)),
-    _equal_distance(Geom::infinity()),
-    _tangent(Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),// tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't want a division by zero.
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox(std::move(target_bbox)),
-    _pointer_distance (Geom::infinity())
-{
-}
+    _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , // tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't
+      // want a division by zero.
+    _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(std::move(target_bbox))
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, Geom::Point const &ap, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained, Geom::OptRect target_bbox) :
-    _point(p),
-    _alignment_target(ap),
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const SnapSourceType& source,
+                                     long source_num, const SnapTargetType& target, const Geom::Coord& d,
+                                     const Geom::Coord& t, const bool& a, const bool& constrained_snap,
+                                     const bool& fully_constrained, Geom::OptRect target_bbox)
+    : _point(p)
+    , _alignment_target(ap)
+    ,
     //_alignment_target2(Geom::Point(0,0)),
-    _alignment_target_type(target),
-    _equal_distance(Geom::infinity()),
-    _tangent(Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),// tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't want a division by zero.
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox(std::move(target_bbox)),
-    _pointer_distance (Geom::infinity())
-{
-}
+    _alignment_target_type(target)
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , // tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't
+      // want a division by zero.
+    _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(std::move(target_bbox))
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, Geom::Point const &ap, Geom::Point const &ap2, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained, Geom::OptRect target_bbox) :
-    _point(p),
-    _alignment_target(ap),
-    _alignment_target2(ap2),
-    _alignment_target_type(target),
-    _equal_distance(Geom::infinity()),
-    _tangent(Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),// tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't want a division by zero.
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox(std::move(target_bbox)),
-    _pointer_distance (Geom::infinity())
-{
-}
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const Geom::Point& ap2,
+                                     const SnapSourceType& source, long source_num, const SnapTargetType& target,
+                                     const Geom::Coord& d, const Geom::Coord& t, const bool& a,
+                                     const bool& constrained_snap, const bool& fully_constrained,
+                                     Geom::OptRect target_bbox)
+    : _point(p)
+    , _alignment_target(ap)
+    , _alignment_target2(ap2)
+    , _alignment_target_type(target)
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , // tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't
+      // want a division by zero.
+    _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(std::move(target_bbox))
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, std::vector<Geom::Rect> const &bboxes, Geom::Rect const &source_bbox, Geom::Coord equal_dist, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained) :
-    _point(p),
-    _equal_distance(equal_dist),
-    _distribution_bboxes(std::move(bboxes)), 
-    _source_bbox(source_bbox),
-    _tangent(Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),// tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't want a division by zero.
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
+                                     const Geom::Rect& source_bbox, Geom::Coord equal_dist,
+                                     const SnapSourceType& source, long source_num, const SnapTargetType& target,
+                                     const Geom::Coord& d, const Geom::Coord& t, const bool& a,
+                                     const bool& constrained_snap, const bool& fully_constrained)
+    : _point(p)
+    , _equal_distance(equal_dist)
+    , _distribution_bboxes(std::move(bboxes))
+    , _source_bbox(source_bbox)
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , // tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't
+      // want a division by zero.
+    _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    ,
     //_target_bbox(std::move(target_bbox)),
-    _pointer_distance (Geom::infinity())
-{
-}
+    _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, std::vector<Geom::Rect> const &bboxes, std::vector<Geom::Rect> const &bboxes2, Geom::Rect const &source_bbox, Geom::Coord equal_dist, Geom::Coord equal_dist2, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained) :
-    _point(p),
-    _equal_distance(equal_dist),
-    _equal_distance2(equal_dist2),
-    _distribution_bboxes(std::move(bboxes)), 
-    _distribution_bboxes2(std::move(bboxes2)), 
-    _source_bbox(source_bbox),
-    _tangent(Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),// tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't want a division by zero.
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
+                                     const std::vector<Geom::Rect>& bboxes2, const Geom::Rect& source_bbox,
+                                     Geom::Coord equal_dist, Geom::Coord equal_dist2, const SnapSourceType& source,
+                                     long source_num, const SnapTargetType& target, const Geom::Coord& d,
+                                     const Geom::Coord& t, const bool& a, const bool& constrained_snap,
+                                     const bool& fully_constrained)
+    : _point(p)
+    , _equal_distance(equal_dist)
+    , _equal_distance2(equal_dist2)
+    , _distribution_bboxes(std::move(bboxes))
+    , _distribution_bboxes2(std::move(bboxes2))
+    , _source_bbox(source_bbox)
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , // tolerance should never be smaller than 1 px, as it is used for normalization in isOtherSnapBetter. We don't
+      // want a division by zero.
+    _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    ,
     //_target_bbox(std::move(target_bbox)),
-    _pointer_distance (Geom::infinity())
-{
-}
+    _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Inkscape::SnapCandidatePoint const &p, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &constrained_snap, bool const &fully_constrained) :
-    _point (p.getPoint()),
-    _equal_distance(Geom::infinity()),
-    _tangent (Geom::Point(0,0)),
-    _source (p.getSourceType()),
-    _source_num (p.getSourceNum()),
-    _target(target),
-    _at_intersection (false),
-    _constrained_snap (constrained_snap),
-    _fully_constrained (fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),
-    _always_snap(a),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox (p.getTargetBBox()),
-    _pointer_distance (Geom::infinity())
-{
-}
+Inkscape::SnappedPoint::SnappedPoint(const Inkscape::SnapCandidatePoint& p, const SnapTargetType& target,
+                                     const Geom::Coord& d, const Geom::Coord& t, const bool& a,
+                                     const bool& constrained_snap, const bool& fully_constrained)
+    : _point(p.getPoint())
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(p.getSourceType())
+    , _source_num(p.getSourceNum())
+    , _target(target)
+    , _at_intersection(false)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , _always_snap(a)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(p.getTargetBBox())
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p, SnapSourceType const &source, long source_num, SnapTargetType const &target, Geom::Coord const &d, Geom::Coord const &t, bool const &a, bool const &at_intersection, bool const &constrained_snap, bool const &fully_constrained, Geom::Coord const &d2, Geom::Coord const &t2, bool const &a2) :
-    _point(p),
-    _equal_distance(Geom::infinity()),
-    _tangent (Geom::Point(0,0)),
-    _source(source),
-    _source_num(source_num),
-    _target(target),
-    _at_intersection(at_intersection),
-    _constrained_snap(constrained_snap),
-    _fully_constrained(fully_constrained),
-    _distance(d),
-    _tolerance(std::max(t,1.0)),
-    _always_snap(a),
-    _second_distance(d2),
-    _second_tolerance(std::max(t2,1.0)),
-    _second_always_snap(a2),
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
+                                     const SnapTargetType& target, const Geom::Coord& d, const Geom::Coord& t,
+                                     const bool& a, const bool& at_intersection, const bool& constrained_snap,
+                                     const bool& fully_constrained, const Geom::Coord& d2, const Geom::Coord& t2,
+                                     const bool& a2)
+    : _point(p)
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(source)
+    , _source_num(source_num)
+    , _target(target)
+    , _at_intersection(at_intersection)
+    , _constrained_snap(constrained_snap)
+    , _fully_constrained(fully_constrained)
+    , _distance(d)
+    , _tolerance(std::max(t, 1.0))
+    , _always_snap(a)
+    , _second_distance(d2)
+    , _second_tolerance(std::max(t2, 1.0))
+    , _second_always_snap(a2)
+    ,
     // tolerance should never be smaller than 1 px, as it is used for normalization in
     // isOtherSnapBetter. We don't want a division by zero.
-    _target_bbox (Geom::OptRect()),
-    _pointer_distance (Geom::infinity())
-{
-}
+    _target_bbox(Geom::OptRect())
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint():
-    _point (Geom::Point(0,0)),
-    _equal_distance(Geom::infinity()),
-    _tangent (Geom::Point(0,0)),
-    _source (SNAPSOURCE_UNDEFINED),
-    _source_num (-1),
-    _target (SNAPTARGET_UNDEFINED),
-    _at_intersection (false),
-    _constrained_snap (false),
-    _fully_constrained (false),
-    _distance (Geom::infinity()),
-    _tolerance (1),
-    _always_snap (false),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox (Geom::OptRect()),
-    _pointer_distance (Geom::infinity())
-{
-}
+Inkscape::SnappedPoint::SnappedPoint()
+    : _point(Geom::Point(0, 0))
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(SNAPSOURCE_UNDEFINED)
+    , _source_num(-1)
+    , _target(SNAPTARGET_UNDEFINED)
+    , _at_intersection(false)
+    , _constrained_snap(false)
+    , _fully_constrained(false)
+    , _distance(Geom::infinity())
+    , _tolerance(1)
+    , _always_snap(false)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(Geom::OptRect())
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(Geom::Point const &p):
-    _point (p),
-    _equal_distance(Geom::infinity()),
-    _tangent (Geom::Point(0,0)),
-    _source (SNAPSOURCE_UNDEFINED),
-    _source_num (-1),
-    _target (SNAPTARGET_UNDEFINED),
-    _at_intersection (false),
-    _constrained_snap (false),
-    _fully_constrained (false),
-    _distance (Geom::infinity()),
-    _tolerance (1),
-    _always_snap (false),
-    _second_distance (Geom::infinity()),
-    _second_tolerance (1),
-    _second_always_snap (false),
-    _target_bbox (Geom::OptRect()),
-    _pointer_distance (Geom::infinity())
-{
-}
+Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p)
+    : _point(p)
+    , _equal_distance(Geom::infinity())
+    , _tangent(Geom::Point(0, 0))
+    , _source(SNAPSOURCE_UNDEFINED)
+    , _source_num(-1)
+    , _target(SNAPTARGET_UNDEFINED)
+    , _at_intersection(false)
+    , _constrained_snap(false)
+    , _fully_constrained(false)
+    , _distance(Geom::infinity())
+    , _tolerance(1)
+    , _always_snap(false)
+    , _second_distance(Geom::infinity())
+    , _second_tolerance(1)
+    , _second_always_snap(false)
+    , _target_bbox(Geom::OptRect())
+    , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::~SnappedPoint()
-= default;
+Inkscape::SnappedPoint::~SnappedPoint() = default;
 
-void Inkscape::SnappedPoint::getPointIfSnapped(Geom::Point &p) const
-{
+void Inkscape::SnappedPoint::getPointIfSnapped(Geom::Point& p) const {
     // When we have snapped
     if (getSnapped()) {
         // then return the snapped point by overwriting p
         p = _point;
-    } //otherwise p will be left untouched; this way the caller doesn't have to check whether we've snapped
+    } // otherwise p will be left untouched; this way the caller doesn't have to check whether we've snapped
 }
 
 // search for the closest snapped point
 // This function give preference to the snapped points that are not in SNAPTARGET_ALIGNMENT_CATEGORY
-// ie. for example, a longer Corner to Corner snap will be given prefrence over 
+// ie. for example, a longer Corner to Corner snap will be given prefrence over
 // a Corner to alignment snap with lesser snapDistance.
 //
 // Incase there is an alignment snap along with a distribution snap possible, this
 // function returns a new SnappedPoint that is are mix of the both
-bool getClosestSP(std::list<Inkscape::SnappedPoint> const &list, Inkscape::SnappedPoint &result)
-{
+bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::SnappedPoint& result) {
     bool success = false;
     bool aligned_success = false;
 
@@ -258,22 +279,20 @@ bool getClosestSP(std::list<Inkscape::SnappedPoint> const &list, Inkscape::Snapp
                 if ((*i).getSnapDistance() == aligned.getSnapDistance()) {
                     if ((*i).getDistanceToAlignTarget() < aligned.getDistanceToAlignTarget()) {
                         aligned = *i;
-                        aligned_success = true; 
+                        aligned_success = true;
                     }
                 } else {
-                        aligned = *i;
-                        aligned_success = true; 
+                    aligned = *i;
+                    aligned_success = true;
                 }
-           }
-        } else if (!success || (*i).getSnapDistance() < result.getSnapDistance()){
+            }
+        } else if (!success || (*i).getSnapDistance() < result.getSnapDistance()) {
             result = *i;
             success = true;
         }
-        
     }
 
-    if (!success && aligned_success)
-        result = aligned;
+    if (!success && aligned_success) result = aligned;
 
     // the following code merges an alignment snap and a distribution snap
     if (success && aligned_success) {
@@ -290,7 +309,8 @@ bool getClosestSP(std::list<Inkscape::SnappedPoint> const &list, Inkscape::Snapp
                         result.setAlignmentTargetType(Inkscape::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
                         result.setAlignmentTarget(aligned.getAlignmentTarget());
 
-                        if (align_intersection && abs(result.getPoint().x() - aligned.getAlignmentTarget2()->x()) <1e-4) {
+                        if (align_intersection &&
+                            abs(result.getPoint().x() - aligned.getAlignmentTarget2()->x()) < 1e-4) {
                             result.setPoint(aligned.getPoint());
                             result.setAlignmentTarget2(aligned.getAlignmentTarget2());
                             result.setAlignmentTargetType(aligned.getAlignmentTargetType());
@@ -308,15 +328,15 @@ bool getClosestSP(std::list<Inkscape::SnappedPoint> const &list, Inkscape::Snapp
                             result.setAlignmentTarget(aligned.getAlignmentTarget());
                         }
                     } else if (aligned.getPoint().x() == aligned.getAlignmentTarget2()->x()) {
-                            result.setPoint({aligned.getPoint().x(), result.getPoint().y()});
-                            result.setAlignmentTargetType(Inkscape::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
-                            result.setAlignmentTarget(aligned.getAlignmentTarget2());
+                        result.setPoint({aligned.getPoint().x(), result.getPoint().y()});
+                        result.setAlignmentTargetType(Inkscape::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
+                        result.setAlignmentTarget(aligned.getAlignmentTarget2());
 
-                            if (abs(result.getPoint().y() - aligned.getAlignmentTarget()->y()) <1e-4) {
-                                result.setPoint(aligned.getPoint());
-                                result.setAlignmentTarget2(aligned.getAlignmentTarget());
-                                result.setAlignmentTargetType(aligned.getAlignmentTargetType());
-                            }
+                        if (abs(result.getPoint().y() - aligned.getAlignmentTarget()->y()) < 1e-4) {
+                            result.setPoint(aligned.getPoint());
+                            result.setAlignmentTarget2(aligned.getAlignmentTarget());
+                            result.setAlignmentTargetType(aligned.getAlignmentTargetType());
+                        }
                     }
                     break;
 
@@ -341,9 +361,7 @@ bool getClosestSP(std::list<Inkscape::SnappedPoint> const &list, Inkscape::Snapp
     return success ? success : aligned_success;
 }
 
-bool Inkscape::SnappedPoint::isOtherSnapBetter(Inkscape::SnappedPoint const &other_one, bool weighted) const
-{
-
+bool Inkscape::SnappedPoint::isOtherSnapBetter(const Inkscape::SnappedPoint& other_one, bool weighted) const {
     if (getSnapped() && !other_one.getSnapped()) {
         return false;
     }
@@ -359,11 +377,11 @@ bool Inkscape::SnappedPoint::isOtherSnapBetter(Inkscape::SnappedPoint const &oth
     // there's more than one). It is not useful when trying to find the best snapped target point.
     // (both the snap distance and the pointer distance are measured in document pixels, not in screen pixels)
     if (weighted) {
-        Geom::Coord const dist_pointer_other = other_one.getPointerDistance();
-        Geom::Coord const dist_pointer_this = getPointerDistance();
+        const Geom::Coord dist_pointer_other = other_one.getPointerDistance();
+        const Geom::Coord dist_pointer_this = getPointerDistance();
         // Weight factor: controls which node should be preferred for snapping, which is either
         // the node with the closest snap (w = 0), or the node closest to the mousepointer (w = 1)
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         double w = prefs->getDoubleLimited("/options/snapweight/value", 0.5, 0, 1);
         if (prefs->getBool("/options/snapclosestonly/value", false)) {
             w = 1;
@@ -374,16 +392,17 @@ bool Inkscape::SnappedPoint::isOtherSnapBetter(Inkscape::SnappedPoint const &oth
                 // have that distance set. If not, then this is a bug. Either "weighted" must be set to false, or the
                 // mouse pointer distance must be set.
                 g_assert(dist_pointer_this != Geom::infinity() || dist_pointer_other != Geom::infinity());
-                // The snap distance will always be smaller than the tolerance set for the snapper. The pointer distance can
-                // however be very large. To compare these in a fair way, we will have to normalize these metrics first
-                // The closest pointer distance will be normalized to 1.0; the other one will be > 1.0
-                // The snap distance will be normalized to 1.0 if it's equal to the snapper tolerance
-                double const norm_p = std::min(dist_pointer_this, dist_pointer_other) + 1;
-                // make sure norm_p is never too close to zero (e.g. when snapping the bbox-corner that was grabbed), by incr. with 1
-                double const norm_t_other = std::min(50.0, other_one.getTolerance());
-                double const norm_t_this = std::min(50.0, getTolerance());
-                dist_other = w * dist_pointer_other / norm_p + (1-w) * dist_other / norm_t_other;
-                dist_this = w * dist_pointer_this / norm_p + (1-w) * dist_this / norm_t_this;
+                // The snap distance will always be smaller than the tolerance set for the snapper. The pointer distance
+                // can however be very large. To compare these in a fair way, we will have to normalize these metrics
+                // first The closest pointer distance will be normalized to 1.0; the other one will be > 1.0 The snap
+                // distance will be normalized to 1.0 if it's equal to the snapper tolerance
+                const double norm_p = std::min(dist_pointer_this, dist_pointer_other) + 1;
+                // make sure norm_p is never too close to zero (e.g. when snapping the bbox-corner that was grabbed), by
+                // incr. with 1
+                const double norm_t_other = std::min(50.0, other_one.getTolerance());
+                const double norm_t_this = std::min(50.0, getTolerance());
+                dist_other = w * dist_pointer_other / norm_p + (1 - w) * dist_other / norm_t_other;
+                dist_this = w * dist_pointer_this / norm_p + (1 - w) * dist_this / norm_t_this;
             }
         }
     }
@@ -403,47 +422,53 @@ bool Inkscape::SnappedPoint::isOtherSnapBetter(Inkscape::SnappedPoint const &oth
     bool c2 = other_one.getAlwaysSnap() && !getAlwaysSnap();
     // But in no case fall back from a snapper with "always snap" on to one with "always snap" off
     bool c2n = !other_one.getAlwaysSnap() && getAlwaysSnap();
-    // or, if we have a fully constrained snappoint (e.g. to a node or an intersection), while the previous one was only partly constrained (e.g. to a line)
-    bool c3 = (other_one.getFullyConstrained() && !other_one.getConstrainedSnap()) && !getFullyConstrained(); // Do not consider constrained snaps here, because these will always be fully constrained anyway
+    // or, if we have a fully constrained snappoint (e.g. to a node or an intersection), while the previous one was only
+    // partly constrained (e.g. to a line)
+    bool c3 = (other_one.getFullyConstrained() && !other_one.getConstrainedSnap()) &&
+              !getFullyConstrained(); // Do not consider constrained snaps here, because these will always be fully
+                                      // constrained anyway
     // But in no case fall back; (has less priority than c3n, so it is allowed to fall back when c3 is true, see below)
     bool c3n = !other_one.getFullyConstrained() && (getFullyConstrained() && !getConstrainedSnap());
 
     // When both are fully constrained AND coincident, then prefer nodes over intersections
-    bool d = other_one.getFullyConstrained() && getFullyConstrained() && (Geom::L2(other_one.getPoint() - getPoint()) < 1e-9);
+    bool d = other_one.getFullyConstrained() && getFullyConstrained() &&
+             (Geom::L2(other_one.getPoint() - getPoint()) < 1e-9);
     bool c4 = d && !other_one.getAtIntersection() && getAtIntersection();
     // But don't fall back...
     bool c4n = d && other_one.getAtIntersection() && !getAtIntersection();
 
     // or, if it's just as close then consider the second distance ...
     bool c5a = (dist_other == dist_this);
-    bool c5b = (other_one.getSecondSnapDistance() < getSecondSnapDistance()) && (getSecondSnapDistance() < Geom::infinity());
+    bool c5b =
+        (other_one.getSecondSnapDistance() < getSecondSnapDistance()) && (getSecondSnapDistance() < Geom::infinity());
     // ... or prefer free snaps over constrained snaps
     bool c5c = !other_one.getConstrainedSnap() && getConstrainedSnap();
 
     bool other_is_better = (c1 || c2 || c3 || c4 || (c5a && (c5b || c5c))) && !c2n && (!c3n || c2) && !c4n;
 
     /*
-    std::cout << other_one.getPoint() << " (Other one, dist = " << dist_other << ") vs. " << getPoint() << " (this one, dist = " << dist_this << ") ---> ";
-    std::cout << "c1 = " << c1 << " | c2 = " << c2 << " | c2n = " << c2n << " | c3 = " << c3 << " | c3n = " << c3n << " | c4 = " << c4 << " | c4n = " << c4n << " | c5a = " << c5a << " | c5b = " << c5b << " | c5c = " << c5c << std::endl;
-    std::cout << "Other one provides a better snap: " << other_is_better << std::endl;
+    std::cout << other_one.getPoint() << " (Other one, dist = " << dist_other << ") vs. " << getPoint() << " (this one,
+    dist = " << dist_this << ") ---> "; std::cout << "c1 = " << c1 << " | c2 = " << c2 << " | c2n = " << c2n << " | c3 =
+    " << c3 << " | c3n = " << c3n << " | c4 = " << c4 << " | c4n = " << c4n << " | c5a = " << c5a << " | c5b = " << c5b
+    << " | c5c = " << c5c << std::endl; std::cout << "Other one provides a better snap: " << other_is_better <<
+    std::endl;
     */
 
     return other_is_better;
 }
 
-// Returns true if the snapped point is on a path (or on a line); returns false for e.g. bounding box edges, page border, and text baseline
+// Returns true if the snapped point is on a path (or on a line); returns false for e.g. bounding box edges, page
+// border, and text baseline
 bool Inkscape::SnappedPoint::getOnPath() const {
-    std::vector<Inkscape::SnapTargetType> snaptargets_on_path{
-        Inkscape::SNAPTARGET_LINE_MIDPOINT,
-        Inkscape::SNAPTARGET_PATH,
-        Inkscape::SNAPTARGET_PATH_PERPENDICULAR,
-        Inkscape::SNAPTARGET_PATH_TANGENTIAL,
-        Inkscape::SNAPTARGET_PATH_INTERSECTION,
-        Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION,
-        Inkscape::SNAPTARGET_PATH_CLIP,
-        Inkscape::SNAPTARGET_PATH_MASK,
-        Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT
-    };
+    std::vector<Inkscape::SnapTargetType> snaptargets_on_path{Inkscape::SNAPTARGET_LINE_MIDPOINT,
+                                                              Inkscape::SNAPTARGET_PATH,
+                                                              Inkscape::SNAPTARGET_PATH_PERPENDICULAR,
+                                                              Inkscape::SNAPTARGET_PATH_TANGENTIAL,
+                                                              Inkscape::SNAPTARGET_PATH_INTERSECTION,
+                                                              Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION,
+                                                              Inkscape::SNAPTARGET_PATH_CLIP,
+                                                              Inkscape::SNAPTARGET_PATH_MASK,
+                                                              Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT};
 
     return std::find(snaptargets_on_path.begin(), snaptargets_on_path.end(), _target) != snaptargets_on_path.end();
 }

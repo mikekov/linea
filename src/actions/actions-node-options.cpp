@@ -25,7 +25,8 @@ struct NodeOptionEntry {
 };
 
 const NodeOptionEntry nodeOptions[] = {
-    {{"node-show-outline", N_("Show Path Outline"), N_("Show path outline (without path effects)"), "show-path-outline"},
+    {{"node-show-outline", N_("Show Path Outline"), N_("Show path outline (without path effects)"),
+      "show-path-outline"},
      "/tools/nodes/show_outline"},
     {{"node-show-handles", N_("Show Bezier Handles"), N_("Show Bezier handles of selected nodes"), "show-node-handles"},
      "/tools/nodes/show_handles"},

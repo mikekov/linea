@@ -14,13 +14,13 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Contrast : public ImageMagick
-{
+class Contrast : public ImageMagick {
 private:
-	unsigned int _sharpen;
+    unsigned int _sharpen;
+
 public:
-    void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
     static void init();
 };
 

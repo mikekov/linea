@@ -17,14 +17,14 @@
 
 #include "parameter-optiongroup.h"
 
-#include <unordered_set>
-#include <QComboBox>
-#include <QRadioButton>
-#include <QLabel>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QWidget>
 #include <QButtonGroup>
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QRadioButton>
+#include <QVBoxLayout>
+#include <QWidget>
+#include <unordered_set>
 
 #include "extension/extension.h"
 #include "preferences.h"
@@ -32,31 +32,29 @@
 
 namespace Inkscape::Extension {
 
-ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // Read valid optiongroup choices from XML tree, i,e.
     //   - <option> elements
     //   - <item> elements (for backwards-compatibility with params of type enum)
     //   - underscored variants of both (for backwards-compatibility)
     if (xml) {
-        Inkscape::XML::Node *child_repr = xml->firstChild();
+        Inkscape::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char *chname = child_repr->name();
-            if (chname && (!strcmp(chname, INKSCAPE_EXTENSION_NS "option") ||
-                           !strcmp(chname, INKSCAPE_EXTENSION_NS "_option") ||
-                           !strcmp(chname, INKSCAPE_EXTENSION_NS "item") ||
-                           !strcmp(chname, INKSCAPE_EXTENSION_NS "_item")) ) {
-                child_repr->setAttribute("name", "option"); // TODO: hack to allow options to be parameters
+            const char* chname = child_repr->name();
+            if (chname &&
+                (!strcmp(chname, INKSCAPE_EXTENSION_NS "option") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_option") ||
+                 !strcmp(chname, INKSCAPE_EXTENSION_NS "item") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_item"))) {
+                child_repr->setAttribute("name", "option");     // TODO: hack to allow options to be parameters
                 child_repr->setAttribute("gui-text", "option"); // TODO: hack to allow options to be parameters
-                ParamOptionGroupOption *param = new ParamOptionGroupOption(child_repr, ext, this);
+                ParamOptionGroupOption* param = new ParamOptionGroupOption(child_repr, ext, this);
                 choices.push_back(param);
             } else if (child_repr->type() == XML::NodeType::ELEMENT_NODE) {
                 g_warning("Invalid child element ('%s') for parameter '%s' in extension '%s'. Expected 'option'.",
                           chname, _name, _extension->get_id());
-            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE){
-                g_warning("Invalid child element found in parameter '%s' in extension '%s'. Expected 'option'.",
-                          _name, _extension->get_id());
+            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE) {
+                g_warning("Invalid child element found in parameter '%s' in extension '%s'. Expected 'option'.", _name,
+                          _extension->get_id());
             }
             child_repr = child_repr->next();
         }
@@ -71,25 +69,25 @@ ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node *xml, Inkscape::Extension
     for (auto choice : choices) {
         auto ret1 = texts.emplace(choice->_text.raw());
         if (!ret1.second) {
-            g_warning("Duplicate option text ('%s') for parameter '%s' in extension '%s'.",
-                      choice->_text.c_str(), _name, _extension->get_id());
+            g_warning("Duplicate option text ('%s') for parameter '%s' in extension '%s'.", choice->_text.c_str(),
+                      _name, _extension->get_id());
         }
         auto ret2 = values.emplace(choice->_value.raw());
         if (!ret2.second) {
-            g_warning("Duplicate option value ('%s') for parameter '%s' in extension '%s'.",
-                      choice->_value.c_str(), _name, _extension->get_id());
+            g_warning("Duplicate option value ('%s') for parameter '%s' in extension '%s'.", choice->_value.c_str(),
+                      _name, _extension->get_id());
         }
     }
 
     // get value (initialize with value of first choice if pref is empty)
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _value = prefs->getString(pref_name());
 
     if (_value.empty()) {
         if (!choices.empty()) {
             _value = choices[0]->_value;
         }
-        for (auto const * choice : choices) {
+        for (const auto* choice : choices) {
             if (choice->_is_default) {
                 _value = choice->_value;
                 break;
@@ -105,14 +103,13 @@ ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node *xml, Inkscape::Extension
         } else if (!strcmp(_appearance, "radio")) {
             _mode = RADIOBUTTON;
         } else {
-            g_warning("Invalid value ('%s') for appearance of parameter '%s' in extension '%s'",
-                      _appearance, _name, _extension->get_id());
+            g_warning("Invalid value ('%s') for appearance of parameter '%s' in extension '%s'", _appearance, _name,
+                      _extension->get_id());
         }
     }
 }
 
-ParamOptionGroup::~ParamOptionGroup ()
-{
+ParamOptionGroup::~ParamOptionGroup() {
     // destroy choice strings
     for (auto choice : choices) {
         delete choice;
@@ -127,22 +124,20 @@ ParamOptionGroup::~ParamOptionGroup ()
  *
  * @param  in   The value to set.
  */
-const Glib::ustring &ParamOptionGroup::set(const Glib::ustring &in)
-{
+const Glib::ustring& ParamOptionGroup::set(const Glib::ustring& in) {
     if (contains(in)) {
         _value = in;
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         prefs->setString(pref_name(), _value.c_str());
     } else {
-        g_warning("Could not set value ('%s') for parameter '%s' in extension '%s'. Not a valid choice.",
-                  in.c_str(), _name, _extension->get_id());
+        g_warning("Could not set value ('%s') for parameter '%s' in extension '%s'. Not a valid choice.", in.c_str(),
+                  _name, _extension->get_id());
     }
 
     return _value;
 }
 
-bool ParamOptionGroup::contains(const Glib::ustring text) const
-{
+bool ParamOptionGroup::contains(const Glib::ustring text) const {
     for (auto choice : choices) {
         if (choice->_value == text) {
             return true;
@@ -152,21 +147,18 @@ bool ParamOptionGroup::contains(const Glib::ustring text) const
     return false;
 }
 
-std::string ParamOptionGroup::value_to_string() const
-{
+std::string ParamOptionGroup::value_to_string() const {
     return _value.raw();
 }
 
-void ParamOptionGroup::string_to_value(const std::string &in)
-{
+void ParamOptionGroup::string_to_value(const std::string& in) {
     _value = in;
 }
 
 /**
  * Returns the value for the options label parameter
  */
-Glib::ustring ParamOptionGroup::value_from_label(const Glib::ustring label)
-{
+Glib::ustring ParamOptionGroup::value_from_label(const Glib::ustring label) {
     Glib::ustring value;
 
     for (auto choice : choices) {
@@ -182,22 +174,22 @@ Glib::ustring ParamOptionGroup::value_from_label(const Glib::ustring label)
 /**
  * Creates the widget for the optiongroup parameter.
  */
-QWidget* ParamOptionGroup::get_widget(sigc::signal<void ()>* changeSignal) {
+QWidget* ParamOptionGroup::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const hbox = new QWidget();
-    auto const layout = new QHBoxLayout(hbox);
+    const auto hbox = new QWidget();
+    const auto layout = new QHBoxLayout(hbox);
     layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto const label = new QLabel(QString::fromUtf8(_text));
+    const auto label = new QLabel(QString::fromUtf8(_text));
     label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     layout->addWidget(label, 1);
 
     if (_mode == COMBOBOX) {
-        auto const combo = new QComboBox();
+        const auto combo = new QComboBox();
 
         int selected = 0;
         int idx = 0;
@@ -210,8 +202,7 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void ()>* changeSignal) {
         }
         combo->setCurrentIndex(selected);
 
-        QObject::connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                         [this, combo, changeSignal](int) {
+        QObject::connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), [this, combo, changeSignal](int) {
             QString text = combo->currentText();
             Glib::ustring value = value_from_label(Glib::ustring(text.toUtf8().constData()));
             set(value.c_str());
@@ -222,15 +213,15 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void ()>* changeSignal) {
 
         layout->addWidget(combo, 0);
     } else if (_mode == RADIOBUTTON) {
-        auto const radios = new QWidget();
-        auto const radio_layout = new QVBoxLayout(radios);
+        const auto radios = new QWidget();
+        const auto radio_layout = new QVBoxLayout(radios);
         radio_layout->setContentsMargins(0, 0, 0, 0);
         radio_layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
 
-        auto const group = new QButtonGroup(radios);
+        const auto group = new QButtonGroup(radios);
 
         for (auto choice : choices) {
-            auto const radio = new QRadioButton(QString::fromStdString(choice->_text.raw()));
+            const auto radio = new QRadioButton(QString::fromStdString(choice->_text.raw()));
             if (choice->_value == _value) {
                 radio->setChecked(true);
             }
@@ -253,12 +244,12 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void ()>* changeSignal) {
     return hbox;
 }
 
-ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext,
-                                                                 const Inkscape::Extension::ParamOptionGroup *parent)
-    : InxParameter(xml, ext)
-{
+ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::Node* xml,
+                                                                 Inkscape::Extension::Extension* ext,
+                                                                 const Inkscape::Extension::ParamOptionGroup* parent)
+    : InxParameter(xml, ext) {
     // get content (=label) of option and translate it
-    const char *text = nullptr;
+    const char* text = nullptr;
     if (xml->firstChild()) {
         text = xml->firstChild()->content();
     }
@@ -269,25 +260,25 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::
             _text = text;
         }
     } else {
-        g_warning("Missing content in option of parameter '%s' in extension '%s'.",
-                  parent->_name, _extension->get_id());
+        g_warning("Missing content in option of parameter '%s' in extension '%s'.", parent->_name,
+                  _extension->get_id());
     }
 
     // get string value of option
-    const char *value = xml->attribute("value");
+    const char* value = xml->attribute("value");
     if (value) {
         _value = value;
     } else {
         if (text) {
-            const char *name = xml->name();
+            const char* name = xml->name();
             if (!strcmp(name, INKSCAPE_EXTENSION_NS "item") || !strcmp(name, INKSCAPE_EXTENSION_NS "_item")) {
                 _value = text; // use untranslated UI text as value (for backwards-compatibility)
             } else {
                 _value = _text; // use translated UI text as value
             }
         } else {
-            g_warning("Missing value for option '%s' of parameter '%s' in extension '%s'.",
-                      _text.c_str(), parent->_name, _extension->get_id());
+            g_warning("Missing value for option '%s' of parameter '%s' in extension '%s'.", _text.c_str(),
+                      parent->_name, _extension->get_id());
         }
     }
 

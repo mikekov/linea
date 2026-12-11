@@ -14,7 +14,7 @@
 #ifndef INKSCAPE_UTIL_CONTEXT_STRING_H
 #define INKSCAPE_UTIL_CONTEXT_STRING_H
 
-#include <glibmm/i18n.h>  // for C_() macro
+#include <glibmm/i18n.h> // for C_() macro
 
 namespace Inkscape::Util::Internal {
 
@@ -36,7 +36,8 @@ class ContextString {
 
 public:
     ContextString() = delete;
-    explicit ContextString(const char* s) : _str(s) {}
+    explicit ContextString(const char* s)
+        : _str(s) {}
 
     const char* c_str() const { return _str; }
 };

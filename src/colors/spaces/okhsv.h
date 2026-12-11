@@ -11,26 +11,24 @@
 #ifndef SEEN_COLORS_SPACES_OKHSV_H
 #define SEEN_COLORS_SPACES_OKHSV_H
 
-#include "oklab.h"
-
 #include "colors/spaces/ok-color.h"
+#include "oklab.h"
 
 namespace Inkscape::Colors::Space {
 
-class OkHsv : public RGBBase<OkHsv>
-{
+class OkHsv : public RGBBase<OkHsv> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
 
-    OkHsv(): RGBBase(Type::OKHSV, "OkHsv", "OkHsv", "color-selector-okhsv") {}
+    OkHsv()
+        : RGBBase(Type::OKHSV, "OkHsv", "OkHsv", "color-selector-okhsv") {}
     ~OkHsv() override = default;
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override { return ""; }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 
     template <typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    inline static void spaceToProfile(const T* i, T* o) {
         float h, s, v;
         if constexpr (PremultipliedAlpha) {
             h = static_cast<float>(std::clamp((double)i[0] / i[3], 0.0, 1.0));
@@ -51,8 +49,7 @@ public:
     }
 
     template <typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    inline static void profileToSpace(const T* i, T* o) {
         ok_color::RGB rgb{(float)i[0], (float)i[1], (float)i[2]};
         auto hsv = ok_color::srgb_to_okhsv(rgb);
 
@@ -67,7 +64,6 @@ public:
             o[2] = hsv.v;
         }
     }
-
 };
 
 } // namespace Inkscape::Colors::Space

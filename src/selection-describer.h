@@ -14,6 +14,7 @@
 #define INKSCAPE_SELECTION_DESCRIBER_H
 
 #include <sigc++/scoped_connection.h>
+
 #include "message-context.h"
 
 namespace Inkscape {
@@ -21,21 +22,20 @@ namespace Inkscape {
 class MessageStack;
 class Selection;
 
-class SelectionDescriber : public sigc::trackable
-{
+class SelectionDescriber : public sigc::trackable {
 public:
-    SelectionDescriber(Inkscape::Selection *selection, MessageStack &stack, char *when_selected, char *when_nothing);
+    SelectionDescriber(Inkscape::Selection* selection, MessageStack& stack, char* when_selected, char* when_nothing);
     ~SelectionDescriber();
 
-    void updateMessage(Inkscape::Selection *selection);
+    void updateMessage(Inkscape::Selection* selection);
 
 private:
     sigc::scoped_connection _selection_changed_connection;
 
     MessageContext _context;
 
-    char *_when_selected;
-    char *_when_nothing;
+    char* _when_selected;
+    char* _when_nothing;
 };
 
 } // namespace Inkscape

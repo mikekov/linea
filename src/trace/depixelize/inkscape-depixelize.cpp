@@ -11,19 +11,19 @@
 
 #include "inkscape-depixelize.h"
 
-#include <glibmm/i18n.h>
 #include <depixelize/depixelize.h>
+#include <glibmm/i18n.h>
 
-#include "colors/utils.h"
 #include "async/progress.h"
-#include "trace/imagemap-gdk.h"
+#include "colors/utils.h"
 #include "svg/css-ostringstream.h"
+#include "trace/imagemap-gdk.h"
 
 namespace Inkscape::Trace::Depixelize {
 
-DepixelizeTracingEngine::DepixelizeTracingEngine(TraceType traceType, double curves, int islands, int sparsePixels, double sparseMultiplier, bool optimize)
-    : traceType(traceType)
-{
+DepixelizeTracingEngine::DepixelizeTracingEngine(TraceType traceType, double curves, int islands, int sparsePixels,
+                                                 double sparseMultiplier, bool optimize)
+    : traceType(traceType) {
     params = std::make_unique<::Depixelize::Options>();
     params->curves_multiplier = curves;
     params->islands_weight = islands;
@@ -34,19 +34,16 @@ DepixelizeTracingEngine::DepixelizeTracingEngine(TraceType traceType, double cur
 
 DepixelizeTracingEngine::~DepixelizeTracingEngine() = default;
 
-TraceResult DepixelizeTracingEngine::trace(const BitmapView& bmp, Async::Progress<double>& progress)
-{
+TraceResult DepixelizeTracingEngine::trace(const BitmapView& bmp, Async::Progress<double>& progress) {
     TraceResult res;
 
     auto rgba = bitmapToRgba(bmp);
 
-    auto const img = ::Depixelize::Image{
-        .pixels = rgba.data(),
-        .n_channels = bmp.channels,
-        .width = bmp.width,
-        .height = bmp.height,
-        .rowstride = bmp.channels * bmp.width
-    };
+    const auto img = ::Depixelize::Image{.pixels = rgba.data(),
+                                         .n_channels = bmp.channels,
+                                         .width = bmp.width,
+                                         .height = bmp.height,
+                                         .rowstride = bmp.channels * bmp.width};
 
     ::Depixelize::Splines splines;
 
@@ -64,15 +61,12 @@ TraceResult DepixelizeTracingEngine::trace(const BitmapView& bmp, Async::Progres
     int num_splines = std::distance(splines.begin(), splines.end());
     int i = 0;
 
-    for (auto &it : splines) {
+    for (auto& it : splines) {
         throttled.report_or_throw((double)i / num_splines);
         i++;
 
-        auto hex = Inkscape::Colors::rgba_to_hex(
-                           SP_RGBA32_U_COMPOSE(unsigned(it.rgba[0]),
-                                               unsigned(it.rgba[1]),
-                                               unsigned(it.rgba[2]),
-                                               unsigned(it.rgba[3])));
+        auto hex = Inkscape::Colors::rgba_to_hex(SP_RGBA32_U_COMPOSE(unsigned(it.rgba[0]), unsigned(it.rgba[1]),
+                                                                     unsigned(it.rgba[2]), unsigned(it.rgba[3])));
         Inkscape::CSSOStringStream ss;
         ss << "fill:" << hex.c_str() << ";fill-opacity:" << (it.rgba[3] / 255.0f) << ";";
         res.emplace_back(ss.str(), std::move(it.pathVector));
@@ -81,13 +75,11 @@ TraceResult DepixelizeTracingEngine::trace(const BitmapView& bmp, Async::Progres
     return res;
 }
 
-QImage DepixelizeTracingEngine::preview(const BitmapView& bmp)
-{
+QImage DepixelizeTracingEngine::preview(const BitmapView& bmp) {
     return bitmapToQImagePreview(bmp);
 }
 
-bool DepixelizeTracingEngine::check_image_size(Geom::IntPoint const &size) const
-{
+bool DepixelizeTracingEngine::check_image_size(const Geom::IntPoint& size) const {
     return size.x() > 256 || size.y() > 256;
 }
 

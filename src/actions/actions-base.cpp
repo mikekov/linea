@@ -11,72 +11,55 @@
 #include "actions-base.h"
 
 #include <iostream>
-
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 
 #include "actions-helper.h"
-
-#include "inkscape-application.h"
-
-#include "document.h"             // SPDocument
-#include "document-update.h"
-#include "file.h"                 // dpi convert method
-#include "inkscape-version-info.h"// Inkscape version
-#include "inkscape.h"             // Inkscape::Application
-#include "preferences.h"
-#include "page-manager.h"
-#include "path-prefix.h"          // Extension directory
-#include "selection.h"            // Selection
-
 #include "actions/actions-extra-data.h"
-#include "util-string/ustring-format.h"
+#include "document-update.h"
+#include "document.h" // SPDocument
+#include "file.h"     // dpi convert method
+#include "inkscape-application.h"
+#include "inkscape-version-info.h" // Inkscape version
+#include "inkscape.h"              // Inkscape::Application
 #include "io/resource.h"
-#include "object/sp-root.h"       // query_all()
+#include "object/sp-root.h" // query_all()
+#include "page-manager.h"
+#include "path-prefix.h" // Extension directory
+#include "preferences.h"
+#include "selection.h" // Selection
+#include "util-string/ustring-format.h"
 
-void
-print_inkscape_version()
-{
+void print_inkscape_version() {
     show_output(Inkscape::inkscape_version(), false);
 }
 
-void
-active_window_start() {
+void active_window_start() {
     active_window_start_helper();
 }
 
-void
-active_window_end() {
+void active_window_end() {
     active_window_end_helper();
 }
 
-void
-save_preferences() {
+void save_preferences() {
     Inkscape::Preferences::get()->save();
 }
 
-void
-print_debug_info()
-{
+void print_debug_info() {
     show_output(Inkscape::debug_info(), false);
 }
 
-void
-print_system_data_directory()
-{
+void print_system_data_directory() {
     show_output(Glib::build_filename(get_inkscape_datadir(), "inkscape"), false);
 }
 
-void
-print_user_data_directory()
-{
+void print_user_data_directory() {
     show_output(Inkscape::IO::Resource::profile_path(), false);
 }
 
 // Helper function for query_x(), query_y(), query_width(), and query_height().
-void
-query_dimension(InkscapeApplication* app, bool extent, Geom::Dim2 const axis)
-{
+void query_dimension(InkscapeApplication* app, bool extent, const Geom::Dim2 axis) {
     SPDocument* document = nullptr;
     Inkscape::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
@@ -109,34 +92,24 @@ query_dimension(InkscapeApplication* app, bool extent, Geom::Dim2 const axis)
     show_output(out, false);
 }
 
-void
-query_x(InkscapeApplication* app)
-{
+void query_x(InkscapeApplication* app) {
     query_dimension(app, false, Geom::X);
 }
 
-void
-query_y(InkscapeApplication* app)
-{
+void query_y(InkscapeApplication* app) {
     query_dimension(app, false, Geom::Y);
 }
 
-void
-query_width(InkscapeApplication* app)
-{
+void query_width(InkscapeApplication* app) {
     query_dimension(app, true, Geom::X);
 }
 
-void
-query_height(InkscapeApplication* app)
-{
+void query_height(InkscapeApplication* app) {
     query_dimension(app, true, Geom::Y);
 }
 
 // Helper for query_all()
-void
-query_all_recurse (SPObject *o)
-{
+void query_all_recurse(SPObject* o) {
     auto item = cast<SPItem>(o);
     if (item && item->getId()) {
         Geom::OptRect area = item->documentVisualBounds();
@@ -151,47 +124,39 @@ query_all_recurse (SPObject *o)
             // clang-format on
         }
         show_output(out, false);
-        for (auto& child: o->children) {
-            query_all_recurse (&child);
+        for (auto& child : o->children) {
+            query_all_recurse(&child);
         }
     }
 }
 
-void
-query_all(InkscapeApplication* app)
-{
+void query_all(InkscapeApplication* app) {
     SPDocument* doc = app->get_active_document();
     if (!doc) {
         show_output("query_all: no document!");
         return;
     }
 
-    SPObject *o = doc->getRoot();
+    SPObject* o = doc->getRoot();
     if (o) {
         query_all_recurse(o);
     }
 }
 
-void
-query_pages(InkscapeApplication *app)
-{
+void query_pages(InkscapeApplication* app) {
     if (SPDocument* doc = app->get_active_document()) {
-        auto &pm = doc->getPageManager();
+        auto& pm = doc->getPageManager();
         show_output(Inkscape::ustring::format_classic(pm.getPageCount()));
         return;
     }
     show_output("query-pages: no document!");
 }
 
-void
-pdf_page(int page)
-{
+void pdf_page(int page) {
     INKSCAPE.set_pages(std::to_string(page));
 }
 
-void
-convert_dpi_method(Glib::ustring method)
-{
+void convert_dpi_method(Glib::ustring method) {
     if (method == "none") {
         sp_file_convert_dpi_method_commandline = FILE_DPI_UNCHANGED;
     } else if (method == "scale-viewbox") {
@@ -203,15 +168,11 @@ convert_dpi_method(Glib::ustring method)
     }
 }
 
-void
-no_convert_baseline()
-{
+void no_convert_baseline() {
     sp_no_convert_text_baseline_spacing = true;
 }
 
-void 
-active_document_file_name(InkscapeApplication *app)
-{
+void active_document_file_name(InkscapeApplication* app) {
     if (SPDocument* doc = app->get_active_document()) {
         show_output(doc->getDocumentFilename());
     } else {
@@ -223,8 +184,7 @@ const Glib::ustring SECTION_BASE = NC_("Action Section", "Base");
 const Glib::ustring SECTION_IMPORT = NC_("Action Section", "Import");
 const Glib::ustring SECTION_QUERY = NC_("Action Section", "Query");
 
-std::vector<std::vector<Glib::ustring>> raw_data_base =
-{
+std::vector<std::vector<Glib::ustring>> raw_data_base = {
     // clang-format off
     {"app.inkscape-version",      N_("Inkscape Version"),           SECTION_BASE,    N_("Print Inkscape version and exit")                   },
     {"app.active-document-file-name", N_("Active Document File Name"), SECTION_BASE, N_("Print active document file name")                   },
@@ -252,10 +212,8 @@ std::vector<std::vector<Glib::ustring>> raw_data_base =
     // clang-format on
 };
 
-void
-add_actions_base(InkscapeApplication* app)
-{
-    auto *gapp = app->gio_app();
+void add_actions_base(InkscapeApplication* app) {
+    auto* gapp = app->gio_app();
     // Note: "radio" actions are just an easy way to set type without using templating.
     // clang-format off
     gapp->add_action(               "inkscape-version",                                    sigc::ptr_fun(&print_inkscape_version)                 );

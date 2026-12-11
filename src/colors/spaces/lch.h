@@ -21,8 +21,7 @@
 
 namespace Inkscape::Colors::Space {
 
-class Lch : public LabBase<Lch>
-{
+class Lch : public LabBase<Lch> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
@@ -31,14 +30,14 @@ public:
     constexpr static double CHROMA_SCALE = 150;
     constexpr static double HUE_SCALE = 360;
 
-    Lch(): LabBase(Type::LCH, "Lch", "Lch", "color-selector-lch", true) {
+    Lch()
+        : LabBase(Type::LCH, "Lch", "Lch", "color-selector-lch", true) {
         _svgNames.emplace_back("lch");
     }
     ~Lch() override = default;
 
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         // Changes the values from 0..1, to typical lch scaling used in calculations.
         // L:0..100, C:0..150 H:0..360
         o[0] = SCALE_UP(i[0], 0, LUMA_SCALE);
@@ -66,9 +65,8 @@ public:
         o[1] = SCALE_DOWN(o[1], Lab::MIN_SCALE, Lab::MAX_SCALE);
         o[2] = SCALE_DOWN(o[2], Lab::MIN_SCALE, Lab::MAX_SCALE);
     }
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         // Changes the values from 0..1, to typical lab scaling used in calculations.
         o[0] = SCALE_UP(i[0], 0, Lab::LUMA_SCALE);
         o[1] = SCALE_UP(i[1], Lab::MIN_SCALE, Lab::MAX_SCALE);
@@ -78,7 +76,7 @@ public:
         double l = o[0];
         auto ab = Geom::Point(o[1], o[2]);
         double h;
-        double const c = ab.length();
+        const double c = ab.length();
 
         /* Grays: disambiguate hue */
         if (c < 0.00000001) {
@@ -104,15 +102,13 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override;
+    std::string toString(const std::vector<double>& values, bool opacity) const override;
 
-    class Parser : public Colors::Parser
-    {
+    class Parser : public Colors::Parser {
     public:
         Parser()
-            : Colors::Parser("lch", Type::LCH)
-        {}
-        bool parse(std::istringstream &input, std::vector<double> &output) const override;
+            : Colors::Parser("lch", Type::LCH) {}
+        bool parse(std::istringstream& input, std::vector<double>& output) const override;
     };
 };
 

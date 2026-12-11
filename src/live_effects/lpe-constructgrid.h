@@ -23,20 +23,20 @@ namespace LivePathEffect {
 
 class LPEConstructGrid : public Effect {
 public:
-    LPEConstructGrid(LivePathEffectObject *lpeobject);
+    LPEConstructGrid(LivePathEffectObject* lpeobject);
     ~LPEConstructGrid() override;
 
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
 private:
     ScalarParam nr_x;
     ScalarParam nr_y;
 
     LPEConstructGrid(const LPEConstructGrid&) = delete;
-    LPEConstructGrid& operator=(const LPEConstructGrid&) = delete;
+    LPEConstructGrid& operator = (const LPEConstructGrid&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif // INKSCAPE_LPE_CONSTRUCTGRID_H

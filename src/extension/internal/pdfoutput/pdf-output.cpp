@@ -28,16 +28,14 @@
 
 namespace Inkscape::Extension::Internal {
 
-bool PdfOutput::check(Inkscape::Extension::Extension *)
-{
+bool PdfOutput::check(Inkscape::Extension::Extension*) {
     return Inkscape::Extension::db.get("org.inkscape.output.pdf.capypdf");
 }
 
 /**
  * Save the PDF file
  */
-void PdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, char const *filename)
-{
+void PdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) {
     capypdf::DocumentProperties opt;
 
     auto root = doc->getRoot();
@@ -46,10 +44,10 @@ void PdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, char con
         return;
     }
 
-    if (char const *title = rdf_get_work_entity(doc, rdf_find_entity("title"))) {
+    if (const char* title = rdf_get_work_entity(doc, rdf_find_entity("title"))) {
         opt.set_title(title);
     }
-    if (char const *author = rdf_get_work_entity(doc, rdf_find_entity("creator"))) {
+    if (const char* author = rdf_get_work_entity(doc, rdf_find_entity("creator"))) {
         opt.set_author(author);
     }
     // Nothing to set yet.
@@ -92,12 +90,12 @@ void PdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, char con
     //      at the most useful level. i.e. all children are shared thus share the parent group.
 
     // Step 2. Enable pages for this document. It SHOULD be a copy by this stage
-    auto &pm = doc->getPageManager();
+    auto& pm = doc->getPageManager();
     pm.enablePages();
 
     uint32_t page = 0;
     // Step 3. Tell the PDF where to draw that whole plate on the PDF pages
-    for (auto const &svg_page : pm.getPages()) {
+    for (const auto& svg_page : pm.getPages()) {
         auto pdf_page = PdfBuilder::PageContext(pdf, svg_page);
 
         if (!svg_page->isBarePage()) {
@@ -120,15 +118,14 @@ void PdfOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, char con
     }
     try {
         pdf.write();
-    } catch (std::exception &ex) {
+    } catch (std::exception& ex) {
         g_warning("Couldn't save pdf file: %s", ex.what());
     }
 }
 
 #include "../clear-n_.h"
 
-void PdfOutput::init()
-{
+void PdfOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

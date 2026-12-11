@@ -7,31 +7,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "despeckle.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "despeckle.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Despeckle::applyEffect(Magick::Image *image) {
-	image->despeckle();
+
+void Despeckle::applyEffect(Magick::Image* image) {
+    image->despeckle();
 }
 
-void
-Despeckle::refreshParameters(Inkscape::Extension::Effect */*module*/) {	
-}
+void Despeckle::refreshParameters(Inkscape::Extension::Effect* /*module*/) {}
 
 #include "../clear-n_.h"
 
-void
-Despeckle::init()
-{
+void Despeckle::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

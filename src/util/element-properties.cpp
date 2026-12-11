@@ -10,8 +10,8 @@
 
 #include "live_effects/effect-enum.h"
 #include "live_effects/effect.h"
-#include "live_effects/lpeobject.h"
 #include "live_effects/lpeobject-reference.h"
+#include "live_effects/lpeobject.h"
 #include "object/sp-ellipse.h"
 #include "object/sp-flowtext.h"
 #include "object/sp-image.h"
@@ -68,8 +68,7 @@ void merge_item_properties(ElementState& props, SPItem* item) {
         props.rect_ry.merge(rect->ry.value);
         auto lpe = find_lpeffect(rect, Inkscape::LivePathEffect::FILLET_CHAMFER);
         props.rect_round_corners.set(rect->rx.value > 0 || rect->ry.value > 0 || lpe);
-    }
-    else if (auto ellipse = cast<SPGenericEllipse>(item)) {
+    } else if (auto ellipse = cast<SPGenericEllipse>(item)) {
         props.count.ellipses++;
         // props.ellipse_cx.merge(ell->getVisibleCx());   maybe?
         props.ellipse_cx.merge(ellipse->cx.value);
@@ -79,8 +78,7 @@ void merge_item_properties(ElementState& props, SPItem* item) {
         props.ellipse_ry.merge(ellipse->ry.value);
         props.ellipse_start_angle.merge(ellipse->start);
         props.ellipse_end_angle.merge(ellipse->end);
-    }
-    else if (auto star = cast<SPStar>(item)) {
+    } else if (auto star = cast<SPStar>(item)) {
         if (star->flatsided) {
             props.count.polygons++;
             // props.polygons.set(props.polygons.value() + 1);
@@ -96,30 +94,24 @@ void merge_item_properties(ElementState& props, SPItem* item) {
         props.star_r2.merge(r2);
         props.star_rounded.merge(star->rounded);
         props.star_randomized.merge(star->randomized);
-    }
-    else if (auto image = cast<SPImage>(item)) {
+    } else if (auto image = cast<SPImage>(item)) {
         props.count.images++;
         // TODO: handle image properties
-    }
-    else if (auto path = cast<SPPath>(item)) {
+    } else if (auto path = cast<SPPath>(item)) {
         props.count.paths++;
         // TODO: handle path properties
-    }
-    else if (auto line = cast<SPLine>(item)) {
+    } else if (auto line = cast<SPLine>(item)) {
         props.count.lines++;
         // TODO: handle line properties
-    }
-    else if (auto group = cast<SPGroup>(item)) {
+    } else if (auto group = cast<SPGroup>(item)) {
         if (group->isLayer()) {
             props.count.layers++;
-        }
-        else {
-            //todo: handle mask helpers
+        } else {
+            // todo: handle mask helpers
             props.count.groups++;
             // TODO: handle group properties
         }
-    }
-    else {
+    } else {
         if (is_textual_item(item)) {
             props.count.textual++;
         }
@@ -129,7 +121,6 @@ void merge_item_properties(ElementState& props, SPItem* item) {
 
         // more types to handle...
     }
-
 }
 
 } // namespace detail

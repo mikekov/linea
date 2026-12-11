@@ -9,14 +9,15 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <memory>
+#include "quantize.h"
+
 #include <cassert>
 #include <cstdio>
+#include <memory>
 #include <glib.h>
 
-#include "pool.h"
 #include "imagemap.h"
-#include "quantize.h"
+#include "pool.h"
 
 namespace Inkscape {
 namespace Trace {
@@ -26,11 +27,10 @@ namespace {
 /**
  * an octree node datastructure
  */
-struct Ocnode
-{
-    Ocnode *parent;           // parent node
-    Ocnode **ref;             // node's reference
-    Ocnode *child[8];         // children
+struct Ocnode {
+    Ocnode* parent;           // parent node
+    Ocnode** ref;             // node's reference
+    Ocnode* child[8];         // children
     int nchild;               // number of children
     int width;                // width level of this node
     RGB rgb;                  // rgb's prefix of that node
@@ -146,8 +146,7 @@ struct Ocnode
 
 */
 
-RGB operator>>(RGB rgb, int s)
-{
+RGB operator >> (RGB rgb, int s) {
     RGB res;
     res.r = rgb.r >> s;
     res.g = rgb.g >> s;
@@ -155,44 +154,39 @@ RGB operator>>(RGB rgb, int s)
     return res;
 }
 
-bool operator==(RGB rgb1, RGB rgb2)
-{
+bool operator == (RGB rgb1, RGB rgb2) {
     return rgb1.r == rgb2.r && rgb1.g == rgb2.g && rgb1.b == rgb2.b;
 }
 
-int childIndex(RGB rgb)
-{
+int childIndex(RGB rgb) {
     return ((rgb.r & 1) << 2) | ((rgb.g & 1) << 1) | (rgb.b & 1);
 }
 
 /**
  * allocate a new node
  */
-Ocnode *ocnodeNew(Pool<Ocnode> &pool)
-{
-    Ocnode *node = pool.draw();
+Ocnode* ocnodeNew(Pool<Ocnode>& pool) {
+    Ocnode* node = pool.draw();
     node->ref = nullptr;
     node->parent = nullptr;
     node->nchild = 0;
-    for (auto &i : node->child) {
+    for (auto& i : node->child) {
         i = nullptr;
     }
     node->mi = 0;
     return node;
 }
 
-void ocnodeFree(Pool<Ocnode> &pool, Ocnode *node)
-{
+void ocnodeFree(Pool<Ocnode>& pool, Ocnode* node) {
     pool.drop(node);
 }
 
 /**
  * free a full octree
  */
-void octreeDelete(Pool<Ocnode> &pool, Ocnode *node)
-{
+void octreeDelete(Pool<Ocnode>& pool, Ocnode* node) {
     if (!node) return;
-    for (auto &i : node->child) {
+    for (auto& i : node->child) {
         octreeDelete(pool, i);
     }
     ocnodeFree(pool, node);
@@ -233,13 +227,14 @@ void octreePrint(Ocnode *node)
 /**
  * builds a single <rgb> color leaf at location <ref>
  */
-void ocnodeLeaf(Pool<Ocnode> &pool, Ocnode **ref, RGB rgb)
-{
+void ocnodeLeaf(Pool<Ocnode>& pool, Ocnode** ref, RGB rgb) {
     assert(ref);
-    Ocnode *node = ocnodeNew(pool);
+    Ocnode* node = ocnodeNew(pool);
     node->width = 0;
     node->rgb = rgb;
-    node->rs = rgb.r; node->gs = rgb.g; node->bs = rgb.b;
+    node->rs = rgb.r;
+    node->gs = rgb.g;
+    node->bs = rgb.b;
     node->weight = 1;
     node->nleaf = 1;
     node->mi = 0;
@@ -250,26 +245,33 @@ void ocnodeLeaf(Pool<Ocnode> &pool, Ocnode **ref, RGB rgb)
 /**
  *  merge nodes <node1> and <node2> at location <ref> with parent <parent>
  */
-int octreeMerge(Pool<Ocnode> &pool, Ocnode *parent, Ocnode **ref, Ocnode *node1, Ocnode *node2)
-{
+int octreeMerge(Pool<Ocnode>& pool, Ocnode* parent, Ocnode** ref, Ocnode* node1, Ocnode* node2) {
     assert(ref);
     if (!node1 && !node2) return 0;
     assert(node1 != node2);
     if (parent && !*ref) parent->nchild++;
     if (!node1) {
-        *ref = node2; node2->ref = ref; node2->parent = parent;
+        *ref = node2;
+        node2->ref = ref;
+        node2->parent = parent;
         return node2->nleaf;
     }
     if (!node2) {
-        *ref = node1; node1->ref = ref; node1->parent = parent;
+        *ref = node1;
+        node1->ref = ref;
+        node1->parent = parent;
         return node1->nleaf;
     }
     int dwitdth = node1->width - node2->width;
     if (dwitdth > 0 && node1->rgb == node2->rgb >> dwitdth) {
         // place node2 below node1
-        *ref = node1; node1->ref = ref; node1->parent = parent;
+        *ref = node1;
+        node1->ref = ref;
+        node1->parent = parent;
         int i = childIndex(node2->rgb >> (dwitdth - 1));
-        node1->rs += node2->rs; node1->gs += node2->gs; node1->bs += node2->bs;
+        node1->rs += node2->rs;
+        node1->gs += node2->gs;
+        node1->bs += node2->bs;
         node1->weight += node2->weight;
         node1->mi = 0;
         if (node1->child[i]) node1->nleaf -= node1->child[i]->nleaf;
@@ -277,9 +279,13 @@ int octreeMerge(Pool<Ocnode> &pool, Ocnode *parent, Ocnode **ref, Ocnode *node1,
         return node1->nleaf;
     } else if (dwitdth < 0 && node2->rgb == node1->rgb >> (-dwitdth)) {
         // place node1 below node2
-        *ref = node2; node2->ref = ref; node2->parent = parent;
+        *ref = node2;
+        node2->ref = ref;
+        node2->parent = parent;
         int i = childIndex(node1->rgb >> (-dwitdth - 1));
-        node2->rs += node1->rs; node2->gs += node1->gs; node2->bs += node1->bs;
+        node2->rs += node1->rs;
+        node2->gs += node1->gs;
+        node2->bs += node1->bs;
         node2->weight += node1->weight;
         node2->mi = 0;
         if (node2->child[i]) node2->nleaf -= node2->child[i]->nleaf;
@@ -287,13 +293,15 @@ int octreeMerge(Pool<Ocnode> &pool, Ocnode *parent, Ocnode **ref, Ocnode *node1,
         return node2->nleaf;
     } else {
         // nodes have either no intersection or the same root
-        Ocnode *newnode;
+        Ocnode* newnode;
         newnode = ocnodeNew(pool);
         newnode->rs = node1->rs + node2->rs;
         newnode->gs = node1->gs + node2->gs;
         newnode->bs = node1->bs + node2->bs;
         newnode->weight = node1->weight + node2->weight;
-        *ref = newnode; newnode->ref = ref; newnode->parent = parent;
+        *ref = newnode;
+        newnode->ref = ref;
+        newnode->parent = parent;
         if (dwitdth == 0 && node1->rgb == node2->rgb) {
             // merge the nodes in <newnode>
             newnode->width = node1->width; // == node2->width
@@ -305,11 +313,13 @@ int octreeMerge(Pool<Ocnode> &pool, Ocnode *parent, Ocnode **ref, Ocnode *node1,
             } else {
                 for (int i = 0; i < 8; i++) {
                     if (node1->child[i] || node2->child[i]) {
-                        newnode->nleaf += octreeMerge(pool, newnode, &newnode->child[i], node1->child[i], node2->child[i]);
+                        newnode->nleaf +=
+                            octreeMerge(pool, newnode, &newnode->child[i], node1->child[i], node2->child[i]);
                     }
                 }
             }
-            ocnodeFree(pool, node1); ocnodeFree(pool, node2);
+            ocnodeFree(pool, node1);
+            ocnodeFree(pool, node2);
             return newnode->nleaf;
         } else {
             // use <newnode> as a fork node with children <node1> and <node2>
@@ -342,8 +352,7 @@ int octreeMerge(Pool<Ocnode> &pool, Ocnode *parent, Ocnode **ref, Ocnode *node1,
 /**
  * upatade mi value for leaves
  */
-void ocnodeMi(Ocnode *node)
-{
+void ocnodeMi(Ocnode* node) {
     node->mi = node->parent ? node->weight << (2 * node->parent->width) : 0;
 }
 
@@ -352,14 +361,13 @@ void ocnodeMi(Ocnode *node)
  * <count> leaves are removed, and <count> is decreased on each removal.
  * all parameters including minimal impact values are regenerated.
  */
-void ocnodeStrip(Pool<Ocnode> &pool, Ocnode **ref, int &count, unsigned long lvl)
-{
-    Ocnode *node = *ref;
+void ocnodeStrip(Pool<Ocnode>& pool, Ocnode** ref, int& count, unsigned long lvl) {
+    Ocnode* node = *ref;
     if (!node) return;
     assert(ref == node->ref);
-    if (node->nchild == 0) { // leaf node
+    if (node->nchild == 0) {           // leaf node
         if (!node->mi) ocnodeMi(node); // mi generation may be required
-        if (node->mi > lvl) return; // leaf is above strip level
+        if (node->mi > lvl) return;    // leaf is above strip level
         ocnodeFree(pool, node);
         *ref = nullptr;
         count--;
@@ -368,8 +376,8 @@ void ocnodeStrip(Pool<Ocnode> &pool, Ocnode **ref, int &count, unsigned long lvl
         node->nchild = 0;
         node->nleaf = 0;
         node->mi = 0;
-        Ocnode **lonelychild = nullptr;
-        for (auto & i : node->child) {
+        Ocnode** lonelychild = nullptr;
+        for (auto& i : node->child) {
             if (i) {
                 ocnodeStrip(pool, &i, count, lvl);
                 if (i) {
@@ -409,8 +417,7 @@ void ocnodeStrip(Pool<Ocnode> &pool, Ocnode **ref, int &count, unsigned long lvl
 /**
  * reduce the leaves of an octree to a given number
  */
-void octreePrune(Pool<Ocnode> &pool, Ocnode **ref, int ncolor)
-{
+void octreePrune(Pool<Ocnode>& pool, Ocnode** ref, int ncolor) {
     assert(ref);
     assert(ncolor > 0);
     int n = (*ref)->nleaf - ncolor;
@@ -424,12 +431,12 @@ void octreePrune(Pool<Ocnode> &pool, Ocnode **ref, int ncolor)
  * build an octree associated to the area of a color map <rgbmap>,
  * included in the specified (x1,y1)--(x2,y2) rectangle.
  */
-void octreeBuildArea(Pool<Ocnode> &pool, RgbMap const &rgbmap, Ocnode **ref, int x1, int y1, int x2, int y2, int ncolor)
-{
+void octreeBuildArea(Pool<Ocnode>& pool, const RgbMap& rgbmap, Ocnode** ref, int x1, int y1, int x2, int y2,
+                     int ncolor) {
     int dx = x2 - x1, dy = y2 - y1;
     int xm = x1 + dx / 2, ym = y1 + dy / 2;
-    Ocnode *ref1 = nullptr;
-    Ocnode *ref2 = nullptr;
+    Ocnode* ref1 = nullptr;
+    Ocnode* ref2 = nullptr;
     if (dx == 1 && dy == 1) {
         ocnodeLeaf(pool, ref, rgbmap.getPixel(x1, y1));
     } else if (dx > dy) {
@@ -440,7 +447,7 @@ void octreeBuildArea(Pool<Ocnode> &pool, RgbMap const &rgbmap, Ocnode **ref, int
         octreeBuildArea(pool, rgbmap, &ref1, x1, y1, x2, ym, ncolor);
         octreeBuildArea(pool, rgbmap, &ref2, x1, ym, x2, y2, ncolor);
         octreeMerge(pool, nullptr, ref, ref1, ref2);
-	}
+    }
 
     // octreePrune(ref, 2 * ncolor);
     // affects result quality for almost same performance :/
@@ -450,13 +457,10 @@ void octreeBuildArea(Pool<Ocnode> &pool, RgbMap const &rgbmap, Ocnode **ref, int
  * build an octree associated to the <rgbmap> color map,
  * pruned to <ncolor> colors.
  */
-Ocnode *octreeBuild(Pool<Ocnode> &pool, RgbMap const &rgbmap, int ncolor)
-{
+Ocnode* octreeBuild(Pool<Ocnode>& pool, const RgbMap& rgbmap, int ncolor) {
     // create the octree
-    Ocnode *node = nullptr;
-    octreeBuildArea(pool,
-                    rgbmap, &node,
-                    0, 0, rgbmap.width, rgbmap.height, ncolor);
+    Ocnode* node = nullptr;
+    octreeBuildArea(pool, rgbmap, &node, 0, 0, rgbmap.width, rgbmap.height, ncolor);
 
     // prune the octree
     octreePrune(pool, &node, ncolor);
@@ -467,8 +471,7 @@ Ocnode *octreeBuild(Pool<Ocnode> &pool, RgbMap const &rgbmap, int ncolor)
 /**
  * compute the color palette associated to an octree.
  */
-void octreeIndex(Ocnode *node, RGB *rgbpal, int &index)
-{
+void octreeIndex(Ocnode* node, RGB* rgbpal, int& index) {
     if (!node) return;
     if (node->nchild == 0) {
         rgbpal[index].r = node->rs / node->weight;
@@ -476,7 +479,7 @@ void octreeIndex(Ocnode *node, RGB *rgbpal, int &index)
         rgbpal[index].b = node->bs / node->weight;
         index++;
     } else {
-        for (auto &i : node->child) {
+        for (auto& i : node->child) {
             if (i) {
                 octreeIndex(i, rgbpal, index);
             }
@@ -487,22 +490,22 @@ void octreeIndex(Ocnode *node, RGB *rgbpal, int &index)
 /**
  * compute the squared distance between two colors
  */
-int distRGB(RGB rgb1, RGB rgb2)
-{
-    return (rgb1.r - rgb2.r) * (rgb1.r - rgb2.r)
-         + (rgb1.g - rgb2.g) * (rgb1.g - rgb2.g)
-         + (rgb1.b - rgb2.b) * (rgb1.b - rgb2.b);
+int distRGB(RGB rgb1, RGB rgb2) {
+    return (rgb1.r - rgb2.r) * (rgb1.r - rgb2.r) + (rgb1.g - rgb2.g) * (rgb1.g - rgb2.g) +
+           (rgb1.b - rgb2.b) * (rgb1.b - rgb2.b);
 }
 
 /**
  * find the index of closest color in a palette
  */
-int findRGB(RGB const *rgbs, int ncolor, RGB rgb)
-{
+int findRGB(RGB const* rgbs, int ncolor, RGB rgb) {
     int index = -1, dist = 0;
     for (int k = 0; k < ncolor; k++) {
         int d = distRGB(rgbs[k], rgb);
-        if (index == -1 || d < dist) { dist = d; index = k; }
+        if (index == -1 || d < dist) {
+            dist = d;
+            index = k;
+        }
     }
     return index;
 }
@@ -512,8 +515,7 @@ int findRGB(RGB const *rgbs, int ncolor, RGB rgb)
 /**
  * quantize an RGB image to a reduced number of colors.
  */
-IndexedMap rgbMapQuantize(RgbMap const &rgbmap, int ncolor)
-{
+IndexedMap rgbMapQuantize(const RgbMap& rgbmap, int ncolor) {
     assert(ncolor > 0);
 
     auto imap = IndexedMap(rgbmap.width, rgbmap.height);
@@ -528,9 +530,8 @@ IndexedMap rgbMapQuantize(RgbMap const &rgbmap, int ncolor)
     octreeDelete(pool, tree);
 
     // stacking with increasing contrasts
-    std::sort(rgbs.get(), rgbs.get() + ncolor, [] (auto &ra, auto &rb) {
-        return (ra.r + ra.g + ra.b) < (rb.r + rb.g + rb.b);
-    });
+    std::sort(rgbs.get(), rgbs.get() + ncolor,
+              [](auto& ra, auto& rb) { return (ra.r + ra.g + ra.b) < (rb.r + rb.g + rb.b); });
 
     // make the new map
     // fill in the color lookup table

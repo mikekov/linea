@@ -8,49 +8,43 @@
  */
 
 #include "spiro-converters.h"
-#include <2geom/path.h>
+
 #include <glib.h>
+#include <2geom/path.h>
 
 #define SPIRO_SHOW_INFINITE_COORDINATE_CALLS
 #ifdef SPIRO_SHOW_INFINITE_COORDINATE_CALLS
-#  define SPIRO_G_MESSAGE(x) g_message(x)
+#define SPIRO_G_MESSAGE(x) g_message(x)
 #else
-#  define SPIRO_G_MESSAGE(x)
+#define SPIRO_G_MESSAGE(x)
 #endif
 
 namespace Spiro {
 
-ConverterPath::ConverterPath(Geom::Path &path)
-    : _path(path)
-{
+ConverterPath::ConverterPath(Geom::Path& path)
+    : _path(path) {
     _path.setStitching(true);
 }
 
-void
-ConverterPath::moveto(double x, double y)
-{
-    if ( std::isfinite(x) && std::isfinite(y) ) {
+void ConverterPath::moveto(double x, double y) {
+    if (std::isfinite(x) && std::isfinite(y)) {
         _path.start(Geom::Point(x, y));
     } else {
         SPIRO_G_MESSAGE("spiro moveto not finite");
     }
 }
 
-void
-ConverterPath::lineto(double x, double y, bool close_last)
-{
-    if ( std::isfinite(x) && std::isfinite(y) ) {
-        _path.appendNew<Geom::LineSegment>( Geom::Point(x, y) );
+void ConverterPath::lineto(double x, double y, bool close_last) {
+    if (std::isfinite(x) && std::isfinite(y)) {
+        _path.appendNew<Geom::LineSegment>(Geom::Point(x, y));
         _path.close(close_last);
     } else {
         SPIRO_G_MESSAGE("spiro lineto not finite");
     }
 }
 
-void
-ConverterPath::quadto(double xm, double ym, double x3, double y3, bool close_last)
-{
-    if ( std::isfinite(xm) && std::isfinite(ym) && std::isfinite(x3) && std::isfinite(y3) ) {
+void ConverterPath::quadto(double xm, double ym, double x3, double y3, bool close_last) {
+    if (std::isfinite(xm) && std::isfinite(ym) && std::isfinite(x3) && std::isfinite(y3)) {
         _path.appendNew<Geom::QuadraticBezier>(Geom::Point(xm, ym), Geom::Point(x3, y3));
         _path.close(close_last);
     } else {
@@ -58,10 +52,8 @@ ConverterPath::quadto(double xm, double ym, double x3, double y3, bool close_las
     }
 }
 
-void
-ConverterPath::curveto(double x1, double y1, double x2, double y2, double x3, double y3, bool close_last)
-{
-    if ( std::isfinite(x1) && std::isfinite(y1) && std::isfinite(x2) && std::isfinite(y2) ) {
+void ConverterPath::curveto(double x1, double y1, double x2, double y2, double x3, double y3, bool close_last) {
+    if (std::isfinite(x1) && std::isfinite(y1) && std::isfinite(x2) && std::isfinite(y2)) {
         _path.appendNew<Geom::CubicBezier>(Geom::Point(x1, y1), Geom::Point(x2, y2), Geom::Point(x3, y3));
         _path.close(close_last);
     } else {

@@ -21,9 +21,7 @@ using at_fitting_opts_type = struct _at_fitting_opts_type;
 
 namespace Inkscape::Trace::Autotrace {
 
-class AutotraceTracingEngine final
-    : public TracingEngine
-{
+class AutotraceTracingEngine final : public TracingEngine {
 public:
     AutotraceTracingEngine();
     ~AutotraceTracingEngine() override;
@@ -38,7 +36,7 @@ public:
     void setErrorThreshold(float);
 
 private:
-    at_fitting_opts_type *opts;
+    at_fitting_opts_type* opts;
 };
 
 } // namespace Inkscape::Trace::Autotrace

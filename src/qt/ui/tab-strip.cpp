@@ -17,6 +17,7 @@
 
 #include <QApplication>
 #include <QDrag>
+#include <QHelpEvent>
 #include <QIcon>
 #include <QMenu>
 #include <QMimeData>
@@ -24,7 +25,6 @@
 #include <QPainter>
 #include <QStyleOption>
 #include <QTimer>
-#include <QHelpEvent>
 #include <QToolButton>
 #include <QToolTip>
 #include <QWheelEvent>
@@ -35,11 +35,11 @@ namespace Linea::UI {
 
 // ── Internal constants ────────────────────────────────────────────────────────
 
-static constexpr int DRAG_INIT_DIST  = 8;   // px before a press becomes a drag
-static constexpr int DETACH_DIST     = 25;  // px outside strip before tab detaches
+static constexpr int DRAG_INIT_DIST = 8; // px before a press becomes a drag
+static constexpr int DETACH_DIST = 25;   // px outside strip before tab detaches
 // Tab width bounds (horizontal orientation)
-static constexpr int TAB_MIN_WIDTH   = 60;  // never shrink below this
-static constexpr int TAB_MAX_WIDTH   = 200; // never grow beyond this
+static constexpr int TAB_MIN_WIDTH = 60;  // never shrink below this
+static constexpr int TAB_MAX_WIDTH = 200; // never grow beyond this
 
 // MIME type that identifies an in-app tab drag payload
 static const char* const kTabMimeType = "application/x-linea-tab-strip";
@@ -167,8 +167,7 @@ struct TabItem : public QWidget {
 /// clipping; otherwise left-aligns (so a fade-out gradient on overflow reads
 /// naturally from the left). The caller is responsible for clipping and any
 /// fade-out masking.
-void drawTabLabel(QPainter& p, const TabItem& t, const QRect& rect,
-                  const QColor& pen, bool singleLine) {
+void drawTabLabel(QPainter& p, const TabItem& t, const QRect& rect, const QColor& pen, bool singleLine) {
     if (!t.labelVisible || t.labelRect.isEmpty()) return;
 
     p.setPen(pen);
@@ -228,8 +227,7 @@ private:
 // ── TabStrip ──────────────────────────────────────────────────────────────────
 
 TabStrip::TabStrip(QWidget* parent)
-    : TabStrip(Qt::Horizontal, parent) {
-}
+    : TabStrip(Qt::Horizontal, parent) {}
 
 TabStrip::TabStrip(Qt::Orientation orientation, QWidget* parent)
     : QWidget(parent)
@@ -496,11 +494,12 @@ void TabStrip::_doLayout() {
     constexpr int iconSpace = 16;
     auto tabNatSize = [&](const TabItem& t) -> int {
         if (!horiz) return t.labelVisible ? 80 : 32;
-        int nat = 2 * MARGIN; // left + right outer padding (sub-rect uses r.x()+MARGIN and w-=2*MARGIN)
-        if (t.iconVisible)   nat += iconSpace;      // iconW (sub-rect only advances x by iconW)
-        if (t.closeVisible)  nat += closeW;  // cw + MARGIN
-        if (t.labelVisible)  nat += fm.horizontalAdvance(t.label) + 2 * MARGIN; // text + MARGIN left + MARGIN right of text
-        if (t.handleVisible) nat += 16 + MARGIN; // hw + MARGIN
+        int nat = 2 * MARGIN;                // left + right outer padding (sub-rect uses r.x()+MARGIN and w-=2*MARGIN)
+        if (t.iconVisible) nat += iconSpace; // iconW (sub-rect only advances x by iconW)
+        if (t.closeVisible) nat += closeW;   // cw + MARGIN
+        if (t.labelVisible)
+            nat += fm.horizontalAdvance(t.label) + 2 * MARGIN; // text + MARGIN left + MARGIN right of text
+        if (t.handleVisible) nat += 16 + MARGIN;               // hw + MARGIN
         return std::min(nat, TAB_MAX_WIDTH);
     };
     auto tabMinSize = [&](const TabItem& t) -> int {
@@ -509,7 +508,7 @@ void TabStrip::_doLayout() {
         if (t.iconVisible) minS += iconSpace;
         // Close button and handle are mandatory — protect them from shrinking.
         // Only label space can be reclaimed by shrink_sizes.
-        if (t.closeVisible) minS += closeW;     // cw + MARGIN
+        if (t.closeVisible) minS += closeW;       // cw + MARGIN
         if (t.handleVisible) minS += 16 + MARGIN; // hw + MARGIN
         return t.labelVisible ? std::max(minS, TAB_MIN_WIDTH) : minS;
     };
@@ -761,8 +760,7 @@ void TabStrip::_startDrag(TabItem* tab, QPoint pressOffset) {
             tab->icon.paint(&p, ir);
         }
         // Draw label
-        drawTabLabel(p, *tab, tab->labelRect.translated(-tab->rect.topLeft()),
-                     p.pen().color(), false);
+        drawTabLabel(p, *tab, tab->labelRect.translated(-tab->rect.topLeft()), p.pen().color(), false);
     }
 
     auto qdrag = new QDrag(this);
@@ -828,10 +826,10 @@ void TabStrip::_updateDragDrop(QPoint pos) {
     }
 
     // Check if pointer is outside the strip by DETACH_DIST
-    const bool outside = horiz ? (pos.y() < -DETACH_DIST || pos.y() > H + DETACH_DIST ||
-                                  pos.x() < -DETACH_DIST || pos.x() > W + DETACH_DIST)
-                                : (pos.x() < -DETACH_DIST || pos.x() > W + DETACH_DIST ||
-                                   pos.y() < -DETACH_DIST || pos.y() > H + DETACH_DIST);
+    const bool outside = horiz ? (pos.y() < -DETACH_DIST || pos.y() > H + DETACH_DIST || pos.x() < -DETACH_DIST ||
+                                  pos.x() > W + DETACH_DIST)
+                               : (pos.x() < -DETACH_DIST || pos.x() > W + DETACH_DIST || pos.y() < -DETACH_DIST ||
+                                  pos.y() > H + DETACH_DIST);
 
     if (outside && _rearrange == Rearrange::Externally) {
         // Escalate to QDrag for cross-window move
@@ -867,7 +865,7 @@ QSize TabStrip::sizeHint() const {
     const bool horiz = (_orientation == Qt::Horizontal);
     QFontMetrics fm(font());
     const int iconSize = 16 + 2 * MARGIN;
-    const int tabH = iconSize;// + 2 * MARGIN;
+    const int tabH = iconSize; // + 2 * MARGIN;
 
     int total = static_cast<int>(_tabs.size()) * (horiz ? iconSize * 2 : tabH);
     total += _plusButtonWidth();
@@ -878,7 +876,7 @@ QSize TabStrip::sizeHint() const {
 QSize TabStrip::minimumSizeHint() const {
     const bool horiz = (_orientation == Qt::Horizontal);
     const int iconSize = 16 + 2 * MARGIN;
-    const int tabH = iconSize + MARGIN;// + 2 * MARGIN;
+    const int tabH = iconSize + MARGIN; // + 2 * MARGIN;
     const int minPerTab = iconSize / 2;
 
     int total = static_cast<int>(_tabs.size()) * minPerTab;
@@ -973,9 +971,7 @@ void TabStrip::paintEvent(QPaintEvent*) {
         if (t.closeVisible && !t.closeRect.isEmpty()) {
             static const QIcon closeIcon(":/icons/close-button");
             const bool hovered = (&t == _hoveredCloseTab);
-            closeIcon.paint(&p, t.closeRect, Qt::AlignCenter,
-                            hovered ? QIcon::Normal : QIcon::Disabled,
-                            QIcon::Off);
+            closeIcon.paint(&p, t.closeRect, Qt::AlignCenter, hovered ? QIcon::Normal : QIcon::Disabled, QIcon::Off);
         }
 
         // Drag handle (⠿-style dots on right)
@@ -1014,8 +1010,7 @@ void TabStrip::paintEvent(QPaintEvent*) {
             src.icon.paint(&p, ir);
         }
         // Label
-        drawTabLabel(p, src,
-                     src.labelRect.translated(ghostRect.topLeft() - src.rect.topLeft()),
+        drawTabLabel(p, src, src.labelRect.translated(ghostRect.topLeft() - src.rect.topLeft()),
                      pal.color(QPalette::WindowText), true);
         p.restore();
     }
@@ -1138,8 +1133,8 @@ bool TabStrip::event(QEvent* ev) {
             const TabItem& t = *tabPtr;
             if (!t.rect.contains(he->pos()) || t.tooltip.isEmpty()) continue;
             // Only show when the label is actually clipped
-            const bool clipped = !t.labelRect.isEmpty() &&
-                                 fontMetrics().horizontalAdvance(t.label) > t.labelRect.width();
+            const bool clipped =
+                !t.labelRect.isEmpty() && fontMetrics().horizontalAdvance(t.label) > t.labelRect.width();
             if (clipped) {
                 QToolTip::showText(he->globalPos(), t.tooltip, this, t.rect);
             } else {

@@ -30,8 +30,8 @@
 #include "matrix-editor-widget.h"
 #include "number-edit.h"
 #include "object/filters/sp-filter-primitive.h"
-#include "spin-scale.h"
 #include "selection.h"
+#include "spin-scale.h"
 #include "svg-attribute-format.h"
 #include "util/enums.h"
 #include "xml/repr.h"
@@ -158,11 +158,14 @@ QString defaultValueFor(const QString& element, const QString& attribute) {
     if (attribute == QStringLiteral("order")) return QStringLiteral("3 3");
     if (attribute == QStringLiteral("divisor")) return QStringLiteral("1");
     if (attribute == QStringLiteral("edgeMode")) return QStringLiteral("none");
-    if (attribute == QStringLiteral("type")) return element == QStringLiteral("feTurbulence") ? QStringLiteral("turbulence") : QStringLiteral("matrix");
-    if (attribute == QStringLiteral("xChannelSelector") || attribute == QStringLiteral("yChannelSelector")) return QStringLiteral("A");
+    if (attribute == QStringLiteral("type"))
+        return element == QStringLiteral("feTurbulence") ? QStringLiteral("turbulence") : QStringLiteral("matrix");
+    if (attribute == QStringLiteral("xChannelSelector") || attribute == QStringLiteral("yChannelSelector"))
+        return QStringLiteral("A");
     if (attribute == QStringLiteral("numOctaves")) return QStringLiteral("1");
     if (attribute == QStringLiteral("baseFrequency")) return QStringLiteral("0");
-    if (attribute == QStringLiteral("diffuseConstant") || attribute == QStringLiteral("specularConstant")) return QStringLiteral("1");
+    if (attribute == QStringLiteral("diffuseConstant") || attribute == QStringLiteral("specularConstant"))
+        return QStringLiteral("1");
     if (attribute == QStringLiteral("specularExponent")) return QStringLiteral("1");
     return QStringLiteral("0");
 }
@@ -171,17 +174,21 @@ QString tooltipFor(const QString& element, const QString& attribute) {
     if (attribute == QStringLiteral("flood-color")) return QObject::tr("Color used to fill the filter region.");
     if (attribute == QStringLiteral("flood-opacity")) return QObject::tr("Opacity of the flood color.");
     if (attribute == QStringLiteral("stdDeviation")) return QObject::tr("Standard deviation of the Gaussian blur.");
-    if (attribute == QStringLiteral("surfaceScale")) return QObject::tr("Amplifies heights from the input alpha channel.");
-    if (attribute == QStringLiteral("diffuseConstant")) return QObject::tr("Constant used by the Phong lighting model.");
-    if (attribute == QStringLiteral("specularConstant")) return QObject::tr("Constant used by the Phong lighting model.");
-    if (attribute == QStringLiteral("specularExponent")) return QObject::tr("Exponent controlling the specular highlight.");
+    if (attribute == QStringLiteral("surfaceScale"))
+        return QObject::tr("Amplifies heights from the input alpha channel.");
+    if (attribute == QStringLiteral("diffuseConstant"))
+        return QObject::tr("Constant used by the Phong lighting model.");
+    if (attribute == QStringLiteral("specularConstant"))
+        return QObject::tr("Constant used by the Phong lighting model.");
+    if (attribute == QStringLiteral("specularExponent"))
+        return QObject::tr("Exponent controlling the specular highlight.");
     if (attribute == QStringLiteral("scale")) return QObject::tr("Intensity of the displacement effect.");
     if (attribute == QStringLiteral("seed")) return QObject::tr("Starting value for the turbulence random generator.");
     if (attribute == QStringLiteral("numOctaves")) return QObject::tr("Number of noise layers used by the turbulence.");
     if (attribute == QStringLiteral("baseFrequency")) return QObject::tr("Base frequency of the turbulence.");
     if (attribute == QStringLiteral("operator")) {
         return element == QStringLiteral("feMorphology") ? QObject::tr("Erode or dilate the input.")
-                                                            : QObject::tr("Composite operation applied to the inputs.");
+                                                         : QObject::tr("Composite operation applied to the inputs.");
     }
     return QObject::tr("Edit the %1 attribute.").arg(labelFor(attribute));
 }
@@ -295,7 +302,8 @@ void PrimitiveSettingsWidget::addSettings() {
             connect(check, &QCheckBox::toggled, this, [this, valuesGrid, edits, names](bool enabled) {
                 valuesGrid->setEnabled(enabled);
                 if (!enabled) {
-                    for (auto name : names) setAttribute(name, QString());
+                    for (auto name : names)
+                        setAttribute(name, QString());
                 } else {
                     for (int index = 0; index < 4; ++index)
                         setAttribute(names[index], Filter::format_number(edits[index]->value()));
@@ -467,8 +475,8 @@ void PrimitiveSettingsWidget::addSettings() {
             shortcut->setDecimals(2);
             shortcut->setSingleStep(1.0);
             bool valid = false;
-            const auto shortcutValue = QString::fromUtf8(_primitive->getRepr()->attribute("values") ?: "0")
-                                           .toDouble(&valid);
+            const auto shortcutValue =
+                QString::fromUtf8(_primitive->getRepr()->attribute("values") ?: "0").toDouble(&valid);
             shortcut->setValue(valid ? shortcutValue : 0.0);
             shortcut->setToolTip(tr("Value used by the selected color-matrix shortcut mode."));
             add_row(tr("Value"), shortcut);
@@ -479,7 +487,8 @@ void PrimitiveSettingsWidget::addSettings() {
             connect(typeEditor, qOverload<int>(&QComboBox::currentIndexChanged), this,
                     [updateShortcutVisibility](int) { updateShortcutVisibility(); });
             connect(shortcut, &SpinScale::valueChanged, this, [this, shortcut](double) {
-                if (!_loading.pending()) setAttribute(QStringLiteral("values"), Filter::format_number(shortcut->value()));
+                if (!_loading.pending())
+                    setAttribute(QStringLiteral("values"), Filter::format_number(shortcut->value()));
             });
             updateShortcutVisibility();
         }
@@ -501,11 +510,11 @@ void PrimitiveSettingsWidget::addSettings() {
 
     if (element == QStringLiteral("feComposite")) {
         auto operatorEditor = qobject_cast<QComboBox*>(editors[QStringLiteral("operator")]);
-        std::array<QWidget*, 4> coefficients{
-            editors[QStringLiteral("k1")], editors[QStringLiteral("k2")],
-            editors[QStringLiteral("k3")], editors[QStringLiteral("k4")]};
+        std::array<QWidget*, 4> coefficients{editors[QStringLiteral("k1")], editors[QStringLiteral("k2")],
+                                             editors[QStringLiteral("k3")], editors[QStringLiteral("k4")]};
         auto updateCoefficientSensitivity = [operatorEditor, coefficients] {
-            const bool arithmetic = operatorEditor && operatorEditor->currentData().toString() == QStringLiteral("arithmetic");
+            const bool arithmetic =
+                operatorEditor && operatorEditor->currentData().toString() == QStringLiteral("arithmetic");
             for (auto coefficient : coefficients) {
                 if (coefficient) coefficient->setEnabled(arithmetic);
             }

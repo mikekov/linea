@@ -12,11 +12,11 @@
 #ifndef SEEN_COLORS_COMPONENTS_H
 #define SEEN_COLORS_COMPONENTS_H
 
-#include <lcms2.h>
 #include <map>
 #include <optional>
 #include <string>
 #include <vector>
+#include <lcms2.h>
 
 #include "enum.h"
 
@@ -35,7 +35,8 @@ struct PlateAxes {
 
 // How color plates present colors of a space
 struct PlateSpec {
-    Type polar = Type::NONE; // space of wheel/ring plates; must be HSV-like: 0 hue (angle), 1 saturation (radius), 2 value
+    Type polar =
+        Type::NONE; // space of wheel/ring plates; must be HSV-like: 0 hue (angle), 1 saturation (radius), 2 value
     Type rect = Type::NONE;  // space of the rectangular plate
     Type ring = Type::NONE;  // space of the ring plate
     PlateAxes axes;          // channel roles in the 'rect' space
@@ -67,9 +68,9 @@ enum class Unit {
     Chroma      // absolute OkLch chroma, shown as a number; slider covers 0..0.4
 };
 
-struct Component
-{
-    Component(Type type, unsigned int index, std::string id, std::string name, std::string tip, Unit unit = Unit::EightBit);
+struct Component {
+    Component(Type type, unsigned int index, std::string id, std::string name, std::string tip,
+              Unit unit = Unit::EightBit);
     Component(std::string id, std::string name, std::string tip, Unit unit = Unit::EightBit);
 
     Type type;
@@ -84,20 +85,22 @@ struct Component
     double normalize(double value) const;
 };
 
-class Components
-{
+class Components {
 public:
     Components() = default;
-    Components(Type type, PlateSpec plate, Traits traits, std::vector<Component> components):
-        _type(type), _components(std::move(components)), _plate(plate), _traits(traits) {}
+    Components(Type type, PlateSpec plate, Traits traits, std::vector<Component> components)
+        : _type(type)
+        , _components(std::move(components))
+        , _plate(plate)
+        , _traits(traits) {}
 
-    static Components const &get(Type type, bool alpha = false);
+    static const Components& get(Type type, bool alpha = false);
 
     const std::vector<Component>& getAll() const { return _components; }
 
     std::vector<Component>::const_iterator begin() const { return std::begin(_components); }
     std::vector<Component>::const_iterator end() const { return std::end(_components); }
-    Component const &operator[](const unsigned int index) const { return _components[index]; }
+    const Component& operator [] (const unsigned int index) const { return _components[index]; }
 
     Type getType() const { return _type; }
     unsigned size() const { return _components.size(); }

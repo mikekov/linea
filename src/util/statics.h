@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cassert>
 #include <mutex>
+
 #include "unsafe-optional.h"
 
 /**
@@ -31,9 +32,9 @@
  *    This endows it with a ::get() method that initialises and returns the static instance.
  *    It is safe against concurrent initialisation, like the idiom above.
  *    If the class has a private ctor/dtor, then adding
- * 
+ *
  *        friend class EnableSingleton;
- * 
+ *
  *    to X will also be necessary.
  *
  *  - To ensure that X is outlived by another singleton Y, pass in the dependency using Depends:
@@ -66,29 +67,28 @@ template <typename Deps>
 struct ForEachDep;
 
 template <typename... Ts>
-struct ForEachDep<Depends<Ts...>>
-{
+struct ForEachDep<Depends<Ts...>> {
     template <typename F>
-    ForEachDep(F &&f)
-    {
-        ([&]<typename T> { // for each T in Ts
-            f.template operator()<T>();
-        }.template operator()<Ts>(), ...);
+    ForEachDep(F&& f) {
+        (
+            [&]<typename T> { // for each T in Ts
+                f.template operator ()<T>();
+            }
+                .template operator ()<Ts>(),
+            ...);
     }
 };
 
 /// Simple non-owning singly-linked list of callbacks.
-struct FuncListItem
-{
+struct FuncListItem {
     virtual void exec() = 0;
-    FuncListItem *next = nullptr;
+    FuncListItem* next = nullptr;
 };
 
 } // namespace detail
 
 /// Manages the global list of statics.
-class Statics
-{
+class Statics {
 public:
     Statics();
     ~Statics();
@@ -98,31 +98,30 @@ public:
 
 private:
     /// Pointer to the global instance which lives on the stack of main().
-    static Statics *instance;
+    static Statics* instance;
 
     std::mutex lock;
-    detail::FuncListItem *head = nullptr;
+    detail::FuncListItem* head = nullptr;
 
-    void add_to_list(detail::FuncListItem *item);
+    void add_to_list(detail::FuncListItem* item);
     void clear_list();
 
-    template <typename, typename> friend class EnableSingleton;
+    template <typename, typename>
+    friend class EnableSingleton;
 };
 
 /// CRTP mixin class used to imbue a class with singleton functionality.
 template <typename T, typename Deps = Depends<>>
-class EnableSingleton
-{
+class EnableSingleton {
 public:
-    EnableSingleton(EnableSingleton const &) = delete;
-    EnableSingleton &operator=(EnableSingleton const &) = delete;
+    EnableSingleton(const EnableSingleton&) = delete;
+    EnableSingleton& operator = (const EnableSingleton&) = delete;
 
     template <typename... Args>
-    static T &get(Args&&... args)
-    {
+    static T& get(Args&&... args) {
         assert(Statics::instance);
 
-        auto &holder = getholder();
+        auto& holder = getholder();
 
         [[unlikely]] if (!std::atomic_ref(inited).load(std::memory_order_acquire)) {
             // Create the holders in the correct order under the global lock.
@@ -133,7 +132,8 @@ public:
 
             // Create the static instance.
             std::call_once(holder->once_flag, [&] {
-                new (holder->opt.get_bytes()) T(std::forward<Args>(args)...); // bypass construct() to allow calling private ctors
+                new (holder->opt.get_bytes())
+                    T(std::forward<Args>(args)...); // bypass construct() to allow calling private ctors
                 std::atomic_ref(inited).store(true, std::memory_order_release);
             });
         }
@@ -145,14 +145,12 @@ protected:
     EnableSingleton() = default;
 
 private:
-    struct Holder : detail::FuncListItem
-    {
+    struct Holder : detail::FuncListItem {
         std::once_flag once_flag;
         UnsafeOptional<T> opt;
 
-        void exec() override
-        {
-            auto &holder = getholder();
+        void exec() override {
+            auto& holder = getholder();
             if (inited) {
                 holder->opt->~T(); // bypass destruct() to allow calling private dtors
             }
@@ -162,14 +160,13 @@ private:
         }
     };
 
-    inline static bool inited = false; // Protected by std::atomic_ref.
+    inline static bool inited = false;         // Protected by std::atomic_ref.
     inline static bool holder_created = false; // Protected by Statics::lock.
 
     // inline static UnsafeOptional<Holder> holder;
     // Above doesn't compile with GCC (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=63296).
     // Use the following workaround:
-    static auto &getholder()
-    {
+    static auto& getholder() {
         static UnsafeOptional<Holder> holder;
         return holder;
     }
@@ -185,24 +182,22 @@ private:
      * Note that this function does no construction of the actual static
      * instances held by each holder; they are lazily-initialised.
      */
-    static void ensure_holder()
-    {
+    static void ensure_holder() {
         if (holder_created) {
             return;
         }
 
-        detail::ForEachDep<Deps>([]<typename Dep> {
-            Dep::ensure_holder();
-        });
+        detail::ForEachDep<Deps>([]<typename Dep> { Dep::ensure_holder(); });
 
-        auto &holder = getholder();
+        auto& holder = getholder();
         holder.construct();
         Statics::instance->add_to_list(holder.get());
 
         holder_created = true;
     }
 
-    template <typename, typename> friend class EnableSingleton; // to allow recursion of ensure_holder()
+    template <typename, typename>
+    friend class EnableSingleton; // to allow recursion of ensure_holder()
 };
 
 } // namespace Inkscape::Util

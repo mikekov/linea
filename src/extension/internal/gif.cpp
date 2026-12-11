@@ -7,18 +7,17 @@
 
 #include <cairomm/context.h>
 #include <cairomm/surface.h>
+#include <glibmm/i18n.h>
 
 #include "cairo-render-context.h"
 #include "cairo-renderer.h"
 #include "document.h"
+#include "extension/extension.h"
+#include "extension/output.h"
 #include "extension/system.h"
 #include "lib-gif.h"
 #include "page-manager.h"
-#include "extension/extension.h"
 #include "util/units.h"
-#include <glibmm/i18n.h>
-
-#include "extension/output.h"
 
 namespace Inkscape::Extension::Internal {
 
@@ -27,11 +26,12 @@ namespace Inkscape::Extension::Internal {
 
 void Gif::init() {
     build_from_mem(
-R"(<?xml version="1.0" encoding="UTF-8" ?>
+        R"(<?xml version="1.0" encoding="UTF-8" ?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
     <_name>Animated GIF</_name>
     <id>org.inkscape.output.gif.animated</id>
-    <param name='delay' gui-text=')" N_("Default frame duration (ms)") R"(' type='float' min='0.0' max='100000000.0'>100.0</param>
+    <param name='delay' gui-text=')" N_(
+            "Default frame duration (ms)") R"(' type='float' min='0.0' max='100000000.0'>100.0</param>
     <label>)" N_("Note: frame duration accuracy is 10 ms.") R"(</label>
     <param name='bit-depth' gui-text=')" N_("Bit depth (1-8)") R"(' type='int' min='1' max='8'>8</param>
     <param name='dither' type='bool' gui-text=')" N_("Dithering") R"('>false</param>
@@ -45,12 +45,13 @@ R"(<?xml version="1.0" encoding="UTF-8" ?>
         <filetypetooltip>)" N_("Graphics Interchange Format") R"(</filetypetooltip>
     </output>
 </inkscape-extension>
-)", std::make_unique<Gif>());
+)",
+        std::make_unique<Gif>());
 }
 
 #undef N_
 
-void Gif::save(Output* extension, SPDocument* doc, char const* filename) {
+void Gif::save(Output* extension, SPDocument* doc, const char* filename) {
     if (!doc || !filename || !extension) return;
 
     auto width = static_cast<uint32_t>(doc->getWidth().value("px"));
@@ -98,7 +99,7 @@ void Gif::save(Output* extension, SPDocument* doc, char const* filename) {
             break;
         }
         renderer.renderPage(&ctx, doc, page, false);
-        ctx.finish(false);  // do not finish the cairo_surface_t - it's owned by our GtkPrintContext!
+        ctx.finish(false); // do not finish the cairo_surface_t - it's owned by our GtkPrintContext!
 
         // swap Red with Blue
         auto pix = frame.data();
@@ -113,4 +114,4 @@ void Gif::save(Output* extension, SPDocument* doc, char const* filename) {
     GifEnd(&writer);
 }
 
-} // namespace
+} // namespace Inkscape::Extension::Internal

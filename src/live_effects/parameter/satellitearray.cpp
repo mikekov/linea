@@ -15,19 +15,18 @@
 #include <glibmm/i18n.h>
 
 #include "inkscape.h"
-#include "selection.h"
 #include "live_effects/effect.h"
 #include "live_effects/lpeobject.h"
 #include "object/sp-lpe-item.h"
+#include "selection.h"
 #include "ui/clipboard.h"
 
 namespace Inkscape::LivePathEffect {
 
-SatelliteArrayParam::SatelliteArrayParam(const Glib::ustring &label, const Glib::ustring &tip, const Glib::ustring &key,
-                                         Inkscape::UI::Widget::Registry *wr, Effect *effect, bool visible)
+SatelliteArrayParam::SatelliteArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                                         Inkscape::UI::Widget::Registry* wr, Effect* effect, bool visible)
     : ArrayParam<std::shared_ptr<SatelliteReference>>(label, tip, key, wr, effect)
-    , _visible(visible)
-{
+    , _visible(visible) {
     param_widget_is_visible(_visible);
 
     if (_visible) {
@@ -40,17 +39,16 @@ SatelliteArrayParam::~SatelliteArrayParam() {
     quit_listening();
 }
 
-void SatelliteArrayParam::start_listening()
-{
+void SatelliteArrayParam::start_listening() {
     quit_listening();
-    for (auto const &ref : _vector) {
+    for (const auto& ref : _vector) {
         if (ref && ref->isAttached()) {
             auto item = cast<SPItem>(ref->getObject());
             if (item) {
-                linked_connections.emplace_back(item->connectRelease(
-                    sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal))));
-                linked_connections.emplace_back(item->connectModified(
-                    sigc::mem_fun(*this, &SatelliteArrayParam::linked_modified)));
+                linked_connections.emplace_back(
+                    item->connectRelease(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal))));
+                linked_connections.emplace_back(
+                    item->connectModified(sigc::mem_fun(*this, &SatelliteArrayParam::linked_modified)));
                 linked_connections.emplace_back(item->connectTransformed(
                     sigc::hide(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal)))));
                 linked_connections.emplace_back(ref->changedSignal().connect(
@@ -60,36 +58,28 @@ void SatelliteArrayParam::start_listening()
     }
 }
 
-void SatelliteArrayParam::linked_modified(SPObject *linked_obj, guint flags) {
+void SatelliteArrayParam::linked_modified(SPObject* linked_obj, guint flags) {
     if (!_updating && (!SP_ACTIVE_DESKTOP || SP_ACTIVE_DESKTOP->getSelection()->includes(linked_obj)) &&
-        (!param_effect->is_load || ownerlocator || !SP_ACTIVE_DESKTOP ) && 
-        param_effect->_lpe_action == LPE_NONE &&
+        (!param_effect->is_load || ownerlocator || !SP_ACTIVE_DESKTOP) && param_effect->_lpe_action == LPE_NONE &&
         param_effect->isReady() &&
-        flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
-                 SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG))
-    {
+        flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG |
+                 SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         param_effect->processObjects(LPE_UPDATE);
     }
 }
 
-void SatelliteArrayParam::updatesignal()
-{
-    if (!_updating && 
-        (!param_effect->is_load || ownerlocator || !SP_ACTIVE_DESKTOP ) && 
-        param_effect->_lpe_action == LPE_NONE 
-        && param_effect->isReady()) 
-    {
+void SatelliteArrayParam::updatesignal() {
+    if (!_updating && (!param_effect->is_load || ownerlocator || !SP_ACTIVE_DESKTOP) &&
+        param_effect->_lpe_action == LPE_NONE && param_effect->isReady()) {
         param_effect->processObjects(LPE_UPDATE);
     }
 }
 
-void SatelliteArrayParam::quit_listening()
-{
+void SatelliteArrayParam::quit_listening() {
     linked_connections.clear();
 };
 
-bool SatelliteArrayParam::param_readSVGValue(char const * const strvalue)
-{
+bool SatelliteArrayParam::param_readSVGValue(const char* const strvalue) {
     if (strvalue) {
         bool changed = !linked_connections.size() || !param_effect->is_load;
         if (!ArrayParam::param_readSVGValue(strvalue)) {
@@ -98,18 +88,18 @@ bool SatelliteArrayParam::param_readSVGValue(char const * const strvalue)
         auto lpeitems = param_effect->getCurrrentLPEItems();
         if (!lpeitems.size() && !param_effect->is_applied && !param_effect->getSPDoc()->isSeeking()) {
             size_t pos = 0;
-            for (auto const &w : _vector) {
+            for (const auto& w : _vector) {
                 if (w) {
-                    SPObject * tmp = w->getObject();
+                    SPObject* tmp = w->getObject();
                     if (tmp) {
-                        SPObject * tmpsuccessor = tmp->_tmpsuccessor;
+                        SPObject* tmpsuccessor = tmp->_tmpsuccessor;
                         unlink(tmp);
                         if (tmpsuccessor && tmpsuccessor->getId()) {
-                            link(tmpsuccessor,pos);
+                            link(tmpsuccessor, pos);
                         }
                     }
                 }
-                pos ++;
+                pos++;
             }
             param_write_to_repr(param_getSVGValue().c_str());
         }
@@ -121,8 +111,7 @@ bool SatelliteArrayParam::param_readSVGValue(char const * const strvalue)
     return false;
 }
 
-QWidget* SatelliteArrayParam::param_newWidget()
-{
+QWidget* SatelliteArrayParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
 
     // this parameter type is used by some LPEs, but it is invisible
@@ -136,12 +125,11 @@ QWidget* SatelliteArrayParam::param_newWidget()
     return label;
 }
 
-std::vector<SPObject *> SatelliteArrayParam::param_get_satellites()
-{
-    std::vector<SPObject *> objs;
-    for (auto &iter : _vector) {
+std::vector<SPObject*> SatelliteArrayParam::param_get_satellites() {
+    std::vector<SPObject*> objs;
+    for (auto& iter : _vector) {
         if (iter && iter->isAttached()) {
-            SPObject *obj = iter->getObject();
+            SPObject* obj = iter->getObject();
             if (obj) {
                 objs.push_back(obj);
             }
@@ -155,13 +143,11 @@ std::vector<SPObject *> SatelliteArrayParam::param_get_satellites()
  * @param obj: object to link
  * @param obj: position in vector
  */
-void SatelliteArrayParam::link(SPObject *obj, size_t pos)
-{
+void SatelliteArrayParam::link(SPObject* obj, size_t pos) {
     if (obj && obj->getId()) {
         Glib::ustring itemid = "#";
         itemid += obj->getId();
-        auto satellitereference =
-            std::make_shared<SatelliteReference>(param_effect->getLPEObj(), _visible);
+        auto satellitereference = std::make_shared<SatelliteReference>(param_effect->getLPEObj(), _visible);
         try {
             satellitereference->attach(Inkscape::URI(itemid.c_str()));
             if (_visible) {
@@ -172,31 +158,28 @@ void SatelliteArrayParam::link(SPObject *obj, size_t pos)
             } else {
                 _vector[pos] = std::move(satellitereference);
             }
-        } catch (Inkscape::BadURIException &e) {
+        } catch (Inkscape::BadURIException& e) {
             g_warning("%s", e.what());
             satellitereference->detach();
         }
     }
 }
 
-void SatelliteArrayParam::unlink(SPObject *obj)
-{
+void SatelliteArrayParam::unlink(SPObject* obj) {
     if (!obj) {
         return;
     }
 
-    auto const it = std::find_if(_vector.begin(), _vector.end(),
-                                 [=](auto const &w){ return w && w->getObject() == obj; });
+    const auto it =
+        std::find_if(_vector.begin(), _vector.end(), [=](const auto& w) { return w && w->getObject() == obj; });
     if (it != _vector.end()) it->reset();
 }
 
-void SatelliteArrayParam::unlink(std::shared_ptr<SatelliteReference> const &to)
-{
+void SatelliteArrayParam::unlink(const std::shared_ptr<SatelliteReference>& to) {
     unlink(to->getObject());
 }
 
-void SatelliteArrayParam::clear()
-{
+void SatelliteArrayParam::clear() {
     _vector.clear();
 }
 

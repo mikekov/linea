@@ -9,16 +9,12 @@
  */
 #include "media.h"
 
-void
-media_clear_all(Media &media)
-{
+void media_clear_all(Media& media) {
     media.print = false;
     media.screen = false;
 }
 
-void
-media_set_all(Media &media)
-{
+void media_set_all(Media& media) {
     media.print = true;
     media.screen = true;
 }

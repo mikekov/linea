@@ -15,21 +15,22 @@ namespace Inkscape::UI {
 
 class QueryFileInfo final {
 public:
-    QueryFileInfo(const std::string& path_to_test, std::function<void (Glib::RefPtr<Gio::FileInfo>)> on_result);
+    QueryFileInfo(const std::string& path_to_test, std::function<void(Glib::RefPtr<Gio::FileInfo>)> on_result);
 
     QueryFileInfo(const QueryFileInfo&) = delete;
     QueryFileInfo& operator = (const QueryFileInfo&) = delete;
 
     ~QueryFileInfo();
+
 private:
     void results(Glib::RefPtr<Gio::AsyncResult>& result) const;
     static void results_callback(QueryFileInfo* self, Glib::RefPtr<Gio::AsyncResult>& result);
 
-    std::function<void (Glib::RefPtr<Gio::FileInfo>)> _on_result;
+    std::function<void(Glib::RefPtr<Gio::FileInfo>)> _on_result;
     Glib::RefPtr<Gio::File> _file;
     Glib::RefPtr<Gio::Cancellable> _operation;
 };
 
-} // namespace
+} // namespace Inkscape::UI
 
-#endif //QUERY_FILE_INFO_H
+#endif // QUERY_FILE_INFO_H

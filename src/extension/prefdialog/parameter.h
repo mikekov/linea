@@ -15,6 +15,7 @@
 #define SEEN_INK_EXTENSION_PARAM_H__
 
 #include <string>
+
 #include "widget.h"
 
 class QWidget;
@@ -39,8 +40,7 @@ namespace Inkscape::Extension {
  */
 class InxParameter : public InxWidget {
 public:
-    InxParameter(Inkscape::XML::Node *in_repr,
-                 Inkscape::Extension::Extension *ext);
+    InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext);
 
     ~InxParameter() override;
 
@@ -54,11 +54,11 @@ public:
     double get_float() const;
 
     /** Wrapper to cast to the object and use it's function. */
-    const char *get_string() const;
+    const char* get_string() const;
 
     /** Wrapper to cast to the object and use it's function. */
-    const char *get_optiongroup() const;
-    bool get_optiongroup_contains(const char *value) const;
+    const char* get_optiongroup() const;
+    bool get_optiongroup_contains(const char* value) const;
 
     /** Wrapper to cast to the object and use it's function. */
     Inkscape::Colors::Color get_color() const;
@@ -67,21 +67,21 @@ public:
     bool set_bool(bool in);
 
     /** Wrapper to cast to the object and use it's function. */
-    int set_int(int  in);
+    int set_int(int in);
 
     /** Wrapper to cast to the object and use it's function. */
     double set_float(double in);
 
     /** Wrapper to cast to the object and use it's function. */
-    const char *set_string(const char *in);
+    const char* set_string(const char* in);
 
     /** Wrapper to cast to the object and use it's function. */
-    const char *set_optiongroup(const char *in);
+    const char* set_optiongroup(const char* in);
 
     /** Wrapper to cast to the object and use it's function. */
-    void set_color(Inkscape::Colors::Color const &in);
+    void set_color(const Inkscape::Colors::Color& in);
 
-    char const *name() const { return _name; }
+    const char* name() const { return _name; }
 
     /**
      * Creates a new extension parameter for usage in a prefdialog.
@@ -95,9 +95,9 @@ public:
      * @param  in_ext  The extension the widget belongs to.
      * @return a pointer to a new Widget if applicable, null otherwise..
      */
-    static InxParameter *make(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *in_ext);
+    static InxParameter* make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
 
-    const char *get_tooltip() const override { return _description; }
+    const char* get_tooltip() const override { return _description; }
 
     /**
      * Gets the current value of the parameter in a string form.
@@ -114,12 +114,12 @@ public:
      *
      * \internal Must be implemented by all derived classes.
      */
-    virtual void string_to_value(const std::string &in);
+    virtual void string_to_value(const std::string& in);
 
     /**
      * Calls string_to_value and then saves the result in the prefs.
      */
-    virtual const std::string &set(const std::string &in);
+    virtual const std::string& set(const std::string& in);
 
     /** Recommended spacing between the widgets making up a single Parameter (e.g. label and input) (in px) */
     static constexpr int GUI_PARAM_WIDGETS_SPACING = 4;
@@ -136,13 +136,13 @@ public:
 
 protected:
     /** The name of this parameter. */
-    char *_name = nullptr;
+    char* _name = nullptr;
 
     /** Parameter text to show as the GUI label. */
-    char *_text = nullptr;
+    char* _text = nullptr;
 
     /** Extended description of the parameter (currently shown as tooltip on hover). */
-    char *_description = nullptr;
+    char* _description = nullptr;
 
     /* **** member functions **** */
 

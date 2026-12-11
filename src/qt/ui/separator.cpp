@@ -56,8 +56,7 @@ void Separator::paintEvent(QPaintEvent* event) {
 
     // Draw a 1 logical pixel tall line centered in the contents rect.
     const int y = cr.y() + (cr.height() - LINE_HINT_HEIGHT) / 2;
-    painter.fillRect(QRectF(cr.x(), y, cr.width(), LINE_HINT_HEIGHT),
-                     opt.palette.color(QPalette::WindowText));
+    painter.fillRect(QRectF(cr.x(), y, cr.width(), LINE_HINT_HEIGHT), opt.palette.color(QPalette::WindowText));
 }
 
 } // namespace Linea::UI

@@ -10,10 +10,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "filter-enums.h"
+
 #include <glibmm.h>
 #include <glibmm/i18n.h>
-
-#include "filter-enums.h"
 
 using Inkscape::Util::EnumData;
 using Inkscape::Util::EnumDataConverter;
@@ -23,28 +23,27 @@ namespace Inkscape {
 // Blend modes are grouped with separators for the GTK and Qt selectors.
 const int SP_CSS_BLEND_COUNT = SP_CSS_BLEND_ENDMODE + 5;
 const EnumData<SPBlendMode> SPBlendModeData[SP_CSS_BLEND_COUNT] = {
-    {SP_CSS_BLEND_NORMAL,     NC_("BlendMode", "Normal"),     "normal"},
-    {SP_CSS_BLEND_ENDMODE,    "-",                             "-"},
-    {SP_CSS_BLEND_DARKEN,     NC_("BlendMode", "Darken"),     "darken"},
-    {SP_CSS_BLEND_MULTIPLY,   NC_("BlendMode", "Multiply"),   "multiply"},
-    {SP_CSS_BLEND_COLORBURN,  NC_("BlendMode", "Color Burn"), "color-burn"},
-    {SP_CSS_BLEND_ENDMODE,    "-",                             "-"},
-    {SP_CSS_BLEND_LIGHTEN,    NC_("BlendMode", "Lighten"),    "lighten"},
-    {SP_CSS_BLEND_SCREEN,     NC_("BlendMode", "Screen"),     "screen"},
+    {SP_CSS_BLEND_NORMAL, NC_("BlendMode", "Normal"), "normal"},
+    {SP_CSS_BLEND_ENDMODE, "-", "-"},
+    {SP_CSS_BLEND_DARKEN, NC_("BlendMode", "Darken"), "darken"},
+    {SP_CSS_BLEND_MULTIPLY, NC_("BlendMode", "Multiply"), "multiply"},
+    {SP_CSS_BLEND_COLORBURN, NC_("BlendMode", "Color Burn"), "color-burn"},
+    {SP_CSS_BLEND_ENDMODE, "-", "-"},
+    {SP_CSS_BLEND_LIGHTEN, NC_("BlendMode", "Lighten"), "lighten"},
+    {SP_CSS_BLEND_SCREEN, NC_("BlendMode", "Screen"), "screen"},
     {SP_CSS_BLEND_COLORDODGE, NC_("BlendMode", "Color Dodge"), "color-dodge"},
-    {SP_CSS_BLEND_ENDMODE,    "-",                             "-"},
-    {SP_CSS_BLEND_OVERLAY,    NC_("BlendMode", "Overlay"),    "overlay"},
-    {SP_CSS_BLEND_SOFTLIGHT,  NC_("BlendMode", "Soft Light"), "soft-light"},
-    {SP_CSS_BLEND_HARDLIGHT,  NC_("BlendMode", "Hard Light"), "hard-light"},
-    {SP_CSS_BLEND_ENDMODE,    "-",                             "-"},
+    {SP_CSS_BLEND_ENDMODE, "-", "-"},
+    {SP_CSS_BLEND_OVERLAY, NC_("BlendMode", "Overlay"), "overlay"},
+    {SP_CSS_BLEND_SOFTLIGHT, NC_("BlendMode", "Soft Light"), "soft-light"},
+    {SP_CSS_BLEND_HARDLIGHT, NC_("BlendMode", "Hard Light"), "hard-light"},
+    {SP_CSS_BLEND_ENDMODE, "-", "-"},
     {SP_CSS_BLEND_DIFFERENCE, NC_("BlendMode", "Difference"), "difference"},
-    {SP_CSS_BLEND_EXCLUSION,  NC_("BlendMode", "Exclusion"),  "exclusion"},
-    {SP_CSS_BLEND_ENDMODE,    "-",                             "-"},
-    {SP_CSS_BLEND_HUE,        NC_("BlendMode", "Hue"),        "hue"},
+    {SP_CSS_BLEND_EXCLUSION, NC_("BlendMode", "Exclusion"), "exclusion"},
+    {SP_CSS_BLEND_ENDMODE, "-", "-"},
+    {SP_CSS_BLEND_HUE, NC_("BlendMode", "Hue"), "hue"},
     {SP_CSS_BLEND_SATURATION, NC_("BlendMode", "Saturation"), "saturation"},
-    {SP_CSS_BLEND_COLOR,      NC_("BlendMode", "Color"),      "color"},
-    {SP_CSS_BLEND_LUMINOSITY, NC_("BlendMode", "Luminosity"), "luminosity"}
-};
+    {SP_CSS_BLEND_COLOR, NC_("BlendMode", "Color"), "color"},
+    {SP_CSS_BLEND_LUMINOSITY, NC_("BlendMode", "Luminosity"), "luminosity"}};
 const EnumDataConverter<SPBlendMode> SPBlendModeConverter(SPBlendModeData, SP_CSS_BLEND_COUNT);
 
 } // namespace Inkscape
@@ -70,7 +69,8 @@ const EnumData<Inkscape::Filters::FilterPrimitiveType> FPData[Inkscape::Filters:
     {Inkscape::Filters::NR_FILTER_TURBULENCE,        _("Turbulence"),         "svg:feTurbulence"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterPrimitiveType> FPConverter(FPData, Inkscape::Filters::NR_FILTER_ENDPRIMITIVETYPE);
+const EnumDataConverter<Inkscape::Filters::FilterPrimitiveType>
+    FPConverter(FPData, Inkscape::Filters::NR_FILTER_ENDPRIMITIVETYPE);
 
 const EnumData<FilterPrimitiveInput> FPInputData[FPINPUT_END] = {
     // clang-format off
@@ -92,7 +92,8 @@ const EnumData<Inkscape::Filters::FilterColorMatrixType> ColorMatrixTypeData[Ink
     {Inkscape::Filters::COLORMATRIX_LUMINANCETOALPHA, _("Luminance to Alpha"), "luminanceToAlpha"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterColorMatrixType> ColorMatrixTypeConverter(ColorMatrixTypeData, Inkscape::Filters::COLORMATRIX_ENDTYPE);
+const EnumDataConverter<Inkscape::Filters::FilterColorMatrixType>
+    ColorMatrixTypeConverter(ColorMatrixTypeData, Inkscape::Filters::COLORMATRIX_ENDTYPE);
 
 // feComposite
 const EnumData<FeCompositeOperator> CompositeOperatorData[COMPOSITE_ENDOPERATOR] = {
@@ -110,26 +111,30 @@ const EnumData<FeCompositeOperator> CompositeOperatorData[COMPOSITE_ENDOPERATOR]
 const EnumDataConverter<FeCompositeOperator> CompositeOperatorConverter(CompositeOperatorData, COMPOSITE_ENDOPERATOR);
 
 // feComponentTransfer
-const EnumData<Inkscape::Filters::FilterComponentTransferType> ComponentTransferTypeData[Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR] = {
-    // clang-format off
+const EnumData<Inkscape::Filters::FilterComponentTransferType>
+    ComponentTransferTypeData[Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR] = {
+        // clang-format off
     {Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY, _("Identity"), "identity"},
     {Inkscape::Filters::COMPONENTTRANSFER_TYPE_TABLE,    _("Table Lookup"),    "table"},
     {Inkscape::Filters::COMPONENTTRANSFER_TYPE_DISCRETE, _("Discrete Values"), "discrete"},
     {Inkscape::Filters::COMPONENTTRANSFER_TYPE_LINEAR,   _("Linear"),   "linear"},
     {Inkscape::Filters::COMPONENTTRANSFER_TYPE_GAMMA,    _("Gamma"),    "gamma"},
-    // clang-format on
+        // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterComponentTransferType> ComponentTransferTypeConverter(ComponentTransferTypeData, Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR);
+const EnumDataConverter<Inkscape::Filters::FilterComponentTransferType>
+    ComponentTransferTypeConverter(ComponentTransferTypeData, Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR);
 
 // feConvolveMatrix
-const EnumData<Inkscape::Filters::FilterConvolveMatrixEdgeMode> ConvolveMatrixEdgeModeData[Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE] = {
-    // clang-format off
+const EnumData<Inkscape::Filters::FilterConvolveMatrixEdgeMode>
+    ConvolveMatrixEdgeModeData[Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE] = {
+        // clang-format off
     {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE, _("Duplicate"), "duplicate"},
     {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP,      _("Wrap"),      "wrap"},
     {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_NONE,      C_("Convolve matrix, edge mode", "None"),      "none"}
-    // clang-format on
+        // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterConvolveMatrixEdgeMode> ConvolveMatrixEdgeModeConverter(ConvolveMatrixEdgeModeData, Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE);
+const EnumDataConverter<Inkscape::Filters::FilterConvolveMatrixEdgeMode>
+    ConvolveMatrixEdgeModeConverter(ConvolveMatrixEdgeModeData, Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE);
 
 // feDisplacementMap
 const EnumData<FilterDisplacementMapChannelSelector> DisplacementMapChannelData[DISPLACEMENTMAP_CHANNEL_ENDTYPE] = {
@@ -140,16 +145,19 @@ const EnumData<FilterDisplacementMapChannelSelector> DisplacementMapChannelData[
     {DISPLACEMENTMAP_CHANNEL_ALPHA, _("Alpha"), "A"}
     // clang-format on
 };
-const EnumDataConverter<FilterDisplacementMapChannelSelector> DisplacementMapChannelConverter(DisplacementMapChannelData, DISPLACEMENTMAP_CHANNEL_ENDTYPE);
+const EnumDataConverter<FilterDisplacementMapChannelSelector>
+    DisplacementMapChannelConverter(DisplacementMapChannelData, DISPLACEMENTMAP_CHANNEL_ENDTYPE);
 
 // feMorphology
-const EnumData<Inkscape::Filters::FilterMorphologyOperator> MorphologyOperatorData[Inkscape::Filters::MORPHOLOGY_OPERATOR_END] = {
-    // clang-format off
+const EnumData<Inkscape::Filters::FilterMorphologyOperator>
+    MorphologyOperatorData[Inkscape::Filters::MORPHOLOGY_OPERATOR_END] = {
+        // clang-format off
     {Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE,  _("Erode"),   "erode"},
     {Inkscape::Filters::MORPHOLOGY_OPERATOR_DILATE, _("Dilate"),  "dilate"}
-    // clang-format on
+        // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterMorphologyOperator> MorphologyOperatorConverter(MorphologyOperatorData, Inkscape::Filters::MORPHOLOGY_OPERATOR_END);
+const EnumDataConverter<Inkscape::Filters::FilterMorphologyOperator>
+    MorphologyOperatorConverter(MorphologyOperatorData, Inkscape::Filters::MORPHOLOGY_OPERATOR_END);
 
 // feTurbulence
 const EnumData<Inkscape::Filters::FilterTurbulenceType> TurbulenceTypeData[Inkscape::Filters::TURBULENCE_ENDTYPE] = {
@@ -158,7 +166,8 @@ const EnumData<Inkscape::Filters::FilterTurbulenceType> TurbulenceTypeData[Inksc
     {Inkscape::Filters::TURBULENCE_TURBULENCE,   _("Turbulence"),    "turbulence"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterTurbulenceType> TurbulenceTypeConverter(TurbulenceTypeData, Inkscape::Filters::TURBULENCE_ENDTYPE);
+const EnumDataConverter<Inkscape::Filters::FilterTurbulenceType>
+    TurbulenceTypeConverter(TurbulenceTypeData, Inkscape::Filters::TURBULENCE_ENDTYPE);
 
 // Light source
 const EnumData<LightSource> LightSourceData[LIGHT_ENDSOURCE] = {

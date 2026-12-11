@@ -79,9 +79,9 @@ inline constexpr AllOf<Member> allOf{};
 // Exactly one selected item is one of the given types.
 //   Cond::single<&Counts::pages, &Counts::svgs>  -> "one page or one svg root selected"
 template <int Counts::*... Members>
-    requires (sizeof...(Members) >= 2)
+    requires(sizeof...(Members) >= 2)
 struct Single {
-    bool operator()(const SelectionState& s) const {
+    bool operator () (const SelectionState& s) const {
         const auto& c = s.element.count;
         int matches = 0;
         ((matches += c.*Members), ...);
@@ -89,16 +89,14 @@ struct Single {
     }
 };
 template <int Counts::*... Members>
-    requires (sizeof...(Members) >= 2)
+    requires(sizeof...(Members) >= 2)
 inline constexpr Single<Members...> single{};
 
 // At least one item of a type.
 //   Cond::hasType<&Counts::images>  -> "has an image"
 template <int Counts::* Member>
 struct HasType {
-    bool operator () (const SelectionState& s) const {
-        return s.element.count.*Member > 0;
-    }
+    bool operator () (const SelectionState& s) const { return s.element.count.*Member > 0; }
 };
 template <int Counts::* Member>
 inline constexpr HasType<Member> hasType{};
@@ -106,7 +104,7 @@ inline constexpr HasType<Member> hasType{};
 // All selected items belong to one of the given types (panel visibility).
 //   Cond::allOfSum<&Counts::stars, &Counts::polygons>  -> "only stars or polygons"
 template <int Counts::*... Members>
-    requires (sizeof...(Members) >= 2)
+    requires(sizeof...(Members) >= 2)
 struct AllOfSum {
     bool operator () (const SelectionState& s) const {
         const auto& c = s.element.count;
@@ -116,7 +114,7 @@ struct AllOfSum {
     }
 };
 template <int Counts::*... Members>
-    requires (sizeof...(Members) >= 2)
+    requires(sizeof...(Members) >= 2)
 inline constexpr AllOfSum<Members...> allOfSum{};
 
 // Non-empty selection with at least one item that is NOT of the given type.
@@ -133,17 +131,13 @@ inline constexpr HasOtherThan<Member> hasOtherThan{};
 
 // Text tool has no active span subselection (object-level edits are valid).
 struct NoTextSubselection {
-    bool operator () (const SelectionState& s) const {
-        return !s.element.count.has_text_subselection;
-    }
+    bool operator () (const SelectionState& s) const { return !s.element.count.has_text_subselection; }
 };
 inline constexpr NoTextSubselection noTextSubselection{};
 
 // Text tool is the current tool.
 struct TextToolActive {
-    bool operator () (const SelectionState& s) const {
-        return s.element.count.text_tool_active;
-    }
+    bool operator () (const SelectionState& s) const { return s.element.count.text_tool_active; }
 };
 inline constexpr TextToolActive textToolActive{};
 
@@ -153,9 +147,7 @@ inline constexpr TextToolActive textToolActive{};
 //   Cond::toolIs<ToolEnum::ShapesRect> || Cond::toolIs<ToolEnum::ShapesEllipse>
 template <ToolEnum Tool>
 struct ToolIs {
-    bool operator () (const SelectionState& s) const {
-        return s.element.count.activeTool == Tool;
-    }
+    bool operator () (const SelectionState& s) const { return s.element.count.activeTool == Tool; }
 };
 template <ToolEnum Tool>
 inline constexpr ToolIs<Tool> toolIs{};
@@ -166,27 +158,21 @@ inline constexpr ToolIs<Tool> toolIs{};
 template <typename T>
 struct Present {
     const PropertyDef<T>* def;
-    bool operator () (const SelectionState& s) const {
-        return !def->get(s).is_unset();
-    }
+    bool operator () (const SelectionState& s) const { return !def->get(s).is_unset(); }
 };
 
 // All items agree (is_single). Rarely the right primitive for enablement.
 template <typename T>
 struct Uniform {
     const PropertyDef<T>* def;
-    bool operator () (const SelectionState& s) const {
-        return def->get(s).is_single();
-    }
+    bool operator () (const SelectionState& s) const { return def->get(s).is_single(); }
 };
 
 // Items disagree (is_mixed).
 template <typename T>
 struct Mixed {
     const PropertyDef<T>* def;
-    bool operator () (const SelectionState& s) const {
-        return def->get(s).is_mixed();
-    }
+    bool operator () (const SelectionState& s) const { return def->get(s).is_mixed(); }
 };
 
 // All items agree AND the agreed value equals `value`.
@@ -220,13 +206,15 @@ struct DiffersFrom {
 
 template <Condition A, Condition B>
 struct And {
-    A a; B b;
+    A a;
+    B b;
     bool operator () (const SelectionState& s) const { return a(s) && b(s); }
 };
 
 template <Condition A, Condition B>
 struct Or {
-    A a; B b;
+    A a;
+    B b;
     bool operator () (const SelectionState& s) const { return a(s) || b(s); }
 };
 
@@ -249,7 +237,7 @@ constexpr Or<std::decay_t<A>, std::decay_t<B>> operator || (A&& a, B&& b) {
 }
 
 template <Condition A>
-constexpr Not<std::decay_t<A>> operator ! (A&& a) {
+constexpr Not<std::decay_t<A>> operator !(A&& a) {
     return {std::forward<A>(a)};
 }
 

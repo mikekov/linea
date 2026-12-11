@@ -18,23 +18,22 @@
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-class TextContext
-{
+class TextContext {
 public:
-    TextContext(Document &doc, capypdf::DrawContext &ctx, bool soft_mask);
+    TextContext(Document& doc, capypdf::DrawContext& ctx, bool soft_mask);
 
-    bool set_text_style(std::shared_ptr<FontInstance> const &font, SPStyle *style);
-    void set_paint_style(StyleMap const &map, SPStyle const *style, SPStyle const *context_style);
+    bool set_text_style(const std::shared_ptr<FontInstance>& font, SPStyle* style);
+    void set_paint_style(const StyleMap& map, const SPStyle* style, const SPStyle* context_style);
     void set_text_mode(CapyPDF_Text_Mode mode);
-    void render_text(Text::Layout const &layout, Text::Layout::Span const &span);
+    void render_text(const Text::Layout& layout, const Text::Layout::Span& span);
     void finalize();
 
 protected:
     std::optional<double> get_softmask(double opacity) const;
 
 private:
-    Document &_doc;
-    capypdf::DrawContext &_ctx;
+    Document& _doc;
+    capypdf::DrawContext& _ctx;
     capypdf::Text _tx;
     bool _soft_mask;
 

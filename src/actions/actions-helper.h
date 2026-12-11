@@ -32,7 +32,7 @@ using action_vector_t = std::vector<std::pair<std::string, Glib::VariantBase>>;
 void active_window_start_helper();
 void active_window_end_helper();
 std::string get_active_desktop_commands_location();
-void show_output(Glib::ustring const &data, bool is_cerr = true);
+void show_output(const Glib::ustring& data, bool is_cerr = true);
 bool get_document_and_selection(LineaApplication* app, SPDocument** document, Inkscape::Selection** selection);
 // bool get_document_and_selection(LineaApplication* app, SPDocument** document, Inkscape::Selection** selection);
 std::string to_string_for_actions(double x);

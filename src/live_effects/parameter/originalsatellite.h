@@ -16,23 +16,23 @@ namespace Inkscape {
 
 namespace LivePathEffect {
 
-class OriginalSatelliteParam : public SatelliteParam
-{
+class OriginalSatelliteParam : public SatelliteParam {
 public:
-    OriginalSatelliteParam(const Glib::ustring &label, const Glib::ustring &tip, const Glib::ustring &key,
-                           Inkscape::UI::Widget::Registry *wr, Effect *effect);
+    OriginalSatelliteParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                           Inkscape::UI::Widget::Registry* wr, Effect* effect);
     QWidget* param_newWidget() override;
     ParamType paramType() const override { return ParamType::ORIGINAL_SATELLITE; };
+
 protected:
     void on_select_original_button_click();
 
 private:
-    OriginalSatelliteParam(const OriginalSatelliteParam &) = delete;
-    OriginalSatelliteParam &operator=(const OriginalSatelliteParam &) = delete;
+    OriginalSatelliteParam(const OriginalSatelliteParam&) = delete;
+    OriginalSatelliteParam& operator = (const OriginalSatelliteParam&) = delete;
 };
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 
-} //namespace Inkscape
+} // namespace Inkscape
 
 #endif

@@ -14,14 +14,14 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Implode : public ImageMagick
-{
+class Implode : public ImageMagick {
 private:
-	float _factor;
+    float _factor;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

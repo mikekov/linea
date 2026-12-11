@@ -95,8 +95,8 @@ namespace {
 
 class FlatColorEditor : public QWidget {
 public:
-    FlatColorEditor(const std::string& prefs, Type space, std::shared_ptr<ColorHolder> colors,
-                    bool default_plate, QWidget* parent = nullptr)
+    FlatColorEditor(const std::string& prefs, Type space, std::shared_ptr<ColorHolder> colors, bool default_plate,
+                    QWidget* parent = nullptr)
         : QWidget(parent)
         , _prefs(prefs)
         , _picker(ColorPickerPanel::create(space, get_show_plate_preference(_prefs, default_plate), colors)) {
@@ -297,8 +297,8 @@ public:
 };
 
 PaintSelectorImpl::PaintSelectorImpl(bool support_no_paint, bool support_fill_rule, bool compact_mode,
-                                     bool compact_inherited, const std::string& prefs_path,
-                                     bool default_plate, QWidget* parent)
+                                     bool compact_inherited, const std::string& prefs_path, bool default_plate,
+                                     QWidget* parent)
     : PaintSelector()
     , _flat_color(prefs_path + "/color-editor", get_color_type(), _color, default_plate)
     , _gradient(prefs_path + "/gradient-editor", get_color_type(), true, false)
@@ -485,8 +485,8 @@ void PaintSelectorImpl::setColor(const Inkscape::Colors::Color& color) {
     // its space) instead of absorbing the lossy serialized form.
     // Alpha travels via *-opacity, not the serialized color, so it must be
     // compared separately — an alpha-only change is not an echo.
-    if (_last_emitted && sp_color_to_css(*_last_emitted) == sp_color_to_css(color)
-        && std::abs(_last_emitted->getOpacity() - color.getOpacity()) < 0.001) {
+    if (_last_emitted && sp_color_to_css(*_last_emitted) == sp_color_to_css(color) &&
+        std::abs(_last_emitted->getOpacity() - color.getOpacity()) < 0.001) {
         return;
     }
     _last_emitted = color;
@@ -650,9 +650,9 @@ void PaintSelectorImpl::updateFromPaintProps(const Linea::PaintProp& paint) {
 }
 
 // void PaintSelectorImpl::setFillRule(FillRule fill_rule) {
-    // _fill_rule = fill_rule;
-    // const char* icon = fill_rule == FillRule::NonZero ? "fill-rule-nonzero" : "fill-rule-even-odd";
-    // _ui.fillRuleButton->setIcon(QIcon(QString(":/icons/") + icon));
+// _fill_rule = fill_rule;
+// const char* icon = fill_rule == FillRule::NonZero ? "fill-rule-nonzero" : "fill-rule-even-odd";
+// _ui.fillRuleButton->setIcon(QIcon(QString(":/icons/") + icon));
 // }
 
 std::unique_ptr<PaintSelector> PaintSelector::create(bool support_no_paint, bool support_fill_rule, bool compact_mode,

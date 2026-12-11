@@ -16,6 +16,7 @@
 #define LINEA_UI_COLOR_BUTTON_H
 
 #include <QPushButton>
+
 #include "colors/color.h"
 
 class QColorDialog;

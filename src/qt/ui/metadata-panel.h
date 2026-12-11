@@ -7,8 +7,8 @@
 #ifndef LINEA_UI_METADATA_PANEL_H
 #define LINEA_UI_METADATA_PANEL_H
 
-#include <vector>
 #include <QWidget>
+#include <vector>
 
 QT_BEGIN_NAMESPACE
 class QGridLayout;
@@ -56,9 +56,9 @@ private:
     void loadFromPreferences(const Row& row);
     void updateRow(Row& row, SPDocument* document);
 
-    SPDocument*      _document = nullptr;
+    SPDocument* _document = nullptr;
     OperationBlocker _update;
-    QGridLayout*     _grid = nullptr;
+    QGridLayout* _grid = nullptr;
     std::vector<Row> _rows;
 
     // Default buttons

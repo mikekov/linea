@@ -20,7 +20,7 @@ void draw_glyph(const draw_glyph_params& params) {
     auto glyph = font->LoadGlyph(params.glyph_index);
     if (!glyph) {
         // bitmap font? svg font?
-        //todo
+        // todo
         return;
     }
 
@@ -58,8 +58,7 @@ void draw_glyph(const draw_glyph_params& params) {
     auto bottom = shift + glyph->bbox_exact.top() * font_size;
     if (top >= rect.height()) {
         shift -= top - rect.height();
-    }
-    else if (bottom < 0) {
+    } else if (bottom < 0) {
         shift += -bottom;
     }
 
@@ -84,11 +83,7 @@ void draw_glyph(const draw_glyph_params& params) {
         ctx->set_source_rgba(color.get_red(), color.get_green(), color.get_blue(), color.get_alpha());
         ctx->set_line_width(1.0 / font_size);
 
-        std::array lines = {
-            font->GetBaselines()[SP_CSS_BASELINE_AUTO],
-            font->GetTypoAscent(),
-            -font->GetTypoDescent()
-        };
+        std::array lines = {font->GetBaselines()[SP_CSS_BASELINE_AUTO], font->GetTypoAscent(), -font->GetTypoDescent()};
         for (double y : lines) {
             ctx->move_to(0, y);
             ctx->line_to(w, y);
@@ -116,4 +111,4 @@ void draw_glyph(const draw_glyph_params& params) {
     ctx->restore();
 }
 
-} // namespace
+} // namespace Inkscape::Util

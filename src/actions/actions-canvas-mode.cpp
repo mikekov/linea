@@ -13,24 +13,19 @@
 #include <QActionGroup>
 #include <array>
 #include <iostream>
-
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 
 #include "action-meta.h"
 #include "action-registry.h"
-#include "linea-application.h"
-#include "ui/interface.h"
-
 #include "actions-helper.h"
-
 #include "desktop.h"
-#include "linea-window.h"
-
-#include "display/rendermode.h"
-#include "display/drawing.h"  // Setting gray scale parameters.
 #include "display/control/canvas-item-drawing.h"
-
+#include "display/drawing.h" // Setting gray scale parameters.
+#include "display/rendermode.h"
+#include "linea-application.h"
+#include "linea-window.h"
+#include "ui/interface.h"
 #include "ui/widget/canvas.h"
 
 /**
@@ -78,7 +73,7 @@ void canvas_display_mode_cycle(SPDesktop* desktop) {
     current_mode %= static_cast<int>(Inkscape::RenderMode::size);
     canvas->set_render_mode(static_cast<Inkscape::RenderMode>(current_mode));
 
-    #if 0
+#if 0
     auto action = win->lookup_action("canvas-display-mode");
     if (!action) {
         show_output("canvas_display_mode_cycle: action 'canvas-display-mode' missing!");
@@ -98,9 +93,8 @@ void canvas_display_mode_cycle(SPDesktop* desktop) {
     value %= (int)Inkscape::RenderMode::size;
 
     saction->activate_variant(Glib::Variant<int>::create(value));
-    #endif
+#endif
 }
-
 
 /**
  * Toggle between normal and last set other value.
@@ -117,7 +111,7 @@ void canvas_display_mode_toggle(SPDesktop* desktop) {
         canvas->set_render_mode(Inkscape::RenderMode::NORMAL);
     }
 
-    #if 0
+#if 0
     auto action = win->lookup_action("canvas-display-mode");
     if (!action) {
         show_output("canvas_display_mode_toggle: action 'canvas-display-mode' missing!");
@@ -144,7 +138,7 @@ void canvas_display_mode_toggle(SPDesktop* desktop) {
         new_value = normal;
     }
     saction->activate_variant(Glib::Variant<int>::create(new_value));
-    #endif
+#endif
 }
 
 void canvas_display_mode_toggle_preview(SPDesktop* desktop) {
@@ -200,19 +194,13 @@ void canvas_split_mode(SPDesktop* desktop, Inkscape::SplitMode mode) {
 /**
  * Set gray scale for canvas.
  */
-void
-canvas_color_mode_gray(SPDesktop* desktop)
-{
+void canvas_color_mode_gray(SPDesktop* desktop) {
     if (!desktop) return;
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    gdouble r = prefs->getDoubleLimited("/options/rendering/grayscale/red-factor",   0.21,  0.0, 1.0);
-    gdouble g = prefs->getDoubleLimited("/options/rendering/grayscale/green-factor", 0.72,  0.0, 1.0);
-    gdouble b = prefs->getDoubleLimited("/options/rendering/grayscale/blue-factor",  0.072, 0.0, 1.0);
-    gdouble grayscale_value_matrix[20] =
-        { r, g, b, 0, 0,
-          r, g, b, 0, 0,
-          r, g, b, 0, 0,
-          0, 0, 0, 1, 0 };
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    gdouble r = prefs->getDoubleLimited("/options/rendering/grayscale/red-factor", 0.21, 0.0, 1.0);
+    gdouble g = prefs->getDoubleLimited("/options/rendering/grayscale/green-factor", 0.72, 0.0, 1.0);
+    gdouble b = prefs->getDoubleLimited("/options/rendering/grayscale/blue-factor", 0.072, 0.0, 1.0);
+    gdouble grayscale_value_matrix[20] = {r, g, b, 0, 0, r, g, b, 0, 0, r, g, b, 0, 0, 0, 0, 0, 1, 0};
     desktop->getCanvasDrawing()->get_drawing()->setGrayscaleMatrix(grayscale_value_matrix);
 }
 
@@ -223,7 +211,8 @@ void canvas_color_mode_toggle(SPDesktop* desktop) {
     if (!desktop) return;
     auto canvas = desktop->getCanvas();
     auto mode = canvas->get_color_mode();
-    canvas->set_color_mode(mode == Inkscape::ColorMode::GRAYSCALE ? Inkscape::ColorMode::NORMAL : Inkscape::ColorMode::GRAYSCALE);
+    canvas->set_color_mode(mode == Inkscape::ColorMode::GRAYSCALE ? Inkscape::ColorMode::NORMAL
+                                                                  : Inkscape::ColorMode::GRAYSCALE);
 
 #if 0
     auto action = win->lookup_action("canvas-color-mode");

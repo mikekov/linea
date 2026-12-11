@@ -15,9 +15,9 @@
 namespace Inkscape::GC {
 
 /**
- * A base class for anchored objects.  
+ * A base class for anchored objects.
  *
- * Objects are managed by our mark-and-sweep collector, but are anchored 
+ * Objects are managed by our mark-and-sweep collector, but are anchored
  * against garbage collection so long as their reference count is nonzero.
  *
  * Object and member destructors will not be called on destruction
@@ -49,31 +49,35 @@ public:
     void release() const;
 
     // for debugging
-    unsigned _anchored_refcount() const {
-        return ( _anchor ? _anchor->refcount : 0 );
-    }
+    unsigned _anchored_refcount() const { return (_anchor ? _anchor->refcount : 0); }
 
-    Anchored(Anchored const &) = delete; // no copy
-    void operator=(Anchored const &) = delete; // no assign
+    Anchored(const Anchored&) = delete;         // no copy
+    void operator = (const Anchored&) = delete; // no assign
 
 protected:
-    Anchored() : _anchor(nullptr) { anchor(); } // initial refcount of one
+    Anchored()
+        : _anchor(nullptr) {
+        anchor();
+    } // initial refcount of one
     virtual ~Anchored() = default;
 
 private:
     struct Anchor : public Managed<SCANNED, MANUAL> {
-        Anchor() : refcount(0),base(nullptr) {}
-        Anchor(Anchored const *obj) : refcount(0) {
-            base = Core::base(const_cast<Anchored *>(obj));
+        Anchor()
+            : refcount(0)
+            , base(nullptr) {}
+        Anchor(const Anchored* obj)
+            : refcount(0) {
+            base = Core::base(const_cast<Anchored*>(obj));
         }
         int refcount;
-        void *base;
+        void* base;
     };
 
-    mutable Anchor *_anchor;
+    mutable Anchor* _anchor;
 
-    Anchor *_new_anchor() const;
-    void _free_anchor(Anchor *anchor) const;
+    Anchor* _new_anchor() const;
+    void _free_anchor(Anchor* anchor) const;
 };
 
 /**
@@ -89,8 +93,8 @@ private:
  * @return the reference to the object
  */
 template <typename R>
-static R &anchor(R &r) {
-    static_cast<Anchored const &>(const_cast<R const &>(r)).anchor();
+static R& anchor(R& r) {
+    static_cast<const Anchored&>(const_cast<const R&>(r)).anchor();
     return r;
 }
 
@@ -107,8 +111,8 @@ static R &anchor(R &r) {
  * @return the pointer to the object
  */
 template <typename R>
-static R *anchor(R *r) {
-    static_cast<Anchored const *>(const_cast<R const *>(r))->anchor();
+static R* anchor(R* r) {
+    static_cast<const Anchored*>(const_cast<const R*>(r))->anchor();
     return r;
 }
 
@@ -130,8 +134,8 @@ static R *anchor(R *r) {
  * @return the reference to the object
  */
 template <typename R>
-static R &release(R &r) {
-    static_cast<Anchored const &>(const_cast<R const &>(r)).release();
+static R& release(R& r) {
+    static_cast<const Anchored&>(const_cast<const R&>(r)).release();
     return r;
 }
 
@@ -153,8 +157,8 @@ static R &release(R &r) {
  * @return the pointer to the object
  */
 template <typename R>
-static R *release(R *r) {
-    static_cast<Anchored const *>(const_cast<R const *>(r))->release();
+static R* release(R* r) {
+    static_cast<const Anchored*>(const_cast<const R*>(r))->release();
     return r;
 }
 

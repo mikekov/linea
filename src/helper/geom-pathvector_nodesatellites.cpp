@@ -22,55 +22,48 @@
 
 #include "util/units.h"
 
-Geom::PathVector PathVectorNodeSatellites::getPathVector() const
-{
+Geom::PathVector PathVectorNodeSatellites::getPathVector() const {
     return _pathvector;
 }
 
-void PathVectorNodeSatellites::setPathVector(Geom::PathVector pathv)
-{
+void PathVectorNodeSatellites::setPathVector(Geom::PathVector pathv) {
     _pathvector = pathv;
 }
 
-NodeSatellites PathVectorNodeSatellites::getNodeSatellites()
-{
+NodeSatellites PathVectorNodeSatellites::getNodeSatellites() {
     return _nodesatellites;
 }
 
-void PathVectorNodeSatellites::setNodeSatellites(NodeSatellites nodesatellites)
-{
+void PathVectorNodeSatellites::setNodeSatellites(NodeSatellites nodesatellites) {
     _nodesatellites = nodesatellites;
 }
 
-size_t PathVectorNodeSatellites::getTotalNodeSatellites()
-{
+size_t PathVectorNodeSatellites::getTotalNodeSatellites() {
     size_t counter = 0;
-    for (auto &_nodesatellite : _nodesatellites) {
+    for (auto& _nodesatellite : _nodesatellites) {
         counter += _nodesatellite.size();
     }
     return counter;
 }
 
-std::pair<size_t, size_t> PathVectorNodeSatellites::getIndexData(size_t index)
-{
+std::pair<size_t, size_t> PathVectorNodeSatellites::getIndexData(size_t index) {
     size_t counter = 0;
     for (size_t i = 0; i < _nodesatellites.size(); ++i) {
         for (size_t j = 0; j < _nodesatellites[i].size(); ++j) {
             if (index == counter) {
-                return std::make_pair(i,j);
+                return std::make_pair(i, j);
             }
             counter++;
         }
     }
-    return std::make_pair(0,0);
+    return std::make_pair(0, 0);
 }
 
-void PathVectorNodeSatellites::setSelected(std::vector<size_t> selected)
-{
+void PathVectorNodeSatellites::setSelected(std::vector<size_t> selected) {
     size_t counter = 0;
-    for (auto &_nodesatellite : _nodesatellites) {
-        for (auto &j : _nodesatellite) {
-            if (find (selected.begin(), selected.end(), counter) != selected.end()) {
+    for (auto& _nodesatellite : _nodesatellites) {
+        for (auto& j : _nodesatellite) {
+            if (find(selected.begin(), selected.end(), counter) != selected.end()) {
                 j.setSelected(true);
             } else {
                 j.setSelected(false);
@@ -81,13 +74,10 @@ void PathVectorNodeSatellites::setSelected(std::vector<size_t> selected)
 }
 
 void PathVectorNodeSatellites::updateSteps(size_t steps, bool apply_no_radius, bool apply_with_radius,
-                                           bool only_selected)
-{
-    for (auto &_nodesatellite : _nodesatellites) {
-        for (auto &j : _nodesatellite) {
-            if ((!apply_no_radius && j.amount == 0) ||
-                (!apply_with_radius && j.amount != 0)) 
-            {
+                                           bool only_selected) {
+    for (auto& _nodesatellite : _nodesatellites) {
+        for (auto& j : _nodesatellite) {
+            if ((!apply_no_radius && j.amount == 0) || (!apply_with_radius && j.amount != 0)) {
                 continue;
             }
             if (only_selected) {
@@ -102,13 +92,10 @@ void PathVectorNodeSatellites::updateSteps(size_t steps, bool apply_no_radius, b
 }
 
 void PathVectorNodeSatellites::updateAngle(double angle, bool apply_no_radius, bool apply_with_radius,
-                                           bool only_selected)
-{
-    for (auto &_nodesatellite : _nodesatellites) {
-        for (auto &j : _nodesatellite) {
-            if ((!apply_no_radius && j.amount == 0) ||
-                (!apply_with_radius && j.amount != 0))
-            {
+                                           bool only_selected) {
+    for (auto& _nodesatellite : _nodesatellites) {
+        for (auto& j : _nodesatellite) {
+            if ((!apply_no_radius && j.amount == 0) || (!apply_with_radius && j.amount != 0)) {
                 continue;
             }
             if (only_selected) {
@@ -123,8 +110,7 @@ void PathVectorNodeSatellites::updateAngle(double angle, bool apply_no_radius, b
 }
 
 void PathVectorNodeSatellites::updateAmount(double radius, bool apply_no_radius, bool apply_with_radius,
-                                            bool only_selected, bool use_knot_distance, bool flexible)
-{
+                                            bool only_selected, bool use_knot_distance, bool flexible) {
     double power = 0;
     if (!flexible) {
         power = radius;
@@ -171,8 +157,7 @@ void PathVectorNodeSatellites::updateAmount(double radius, bool apply_no_radius,
 }
 
 void PathVectorNodeSatellites::convertUnit(Glib::ustring in, Glib::ustring to, bool apply_no_radius,
-                                           bool apply_with_radius)
-{
+                                           bool apply_with_radius) {
     for (size_t i = 0; i < _nodesatellites.size(); ++i) {
         for (size_t j = 0; j < _nodesatellites[i].size(); ++j) {
             if (!_pathvector[i].closed() && j == 0) {
@@ -193,8 +178,7 @@ void PathVectorNodeSatellites::convertUnit(Glib::ustring in, Glib::ustring to, b
 }
 
 void PathVectorNodeSatellites::updateNodeSatelliteType(NodeSatelliteType nodesatellitetype, bool apply_no_radius,
-                                                       bool apply_with_radius, bool only_selected)
-{
+                                                       bool apply_with_radius, bool only_selected) {
     for (size_t i = 0; i < _nodesatellites.size(); ++i) {
         for (size_t j = 0; j < _nodesatellites[i].size(); ++j) {
             if ((!apply_no_radius && _nodesatellites[i][j].amount == 0) ||
@@ -234,13 +218,13 @@ void PathVectorNodeSatellites::updateNodeSatelliteType(NodeSatelliteType nodesat
  *
  * Inputs: new path (new_pathv), default NodeSatellite (S).
  */
-void PathVectorNodeSatellites::recalculateForNewPathVector(Geom::PathVector const new_pathvector, NodeSatellite const S)
-{
+void PathVectorNodeSatellites::recalculateForNewPathVector(const Geom::PathVector new_pathvector,
+                                                           const NodeSatellite S) {
     NodeSatellites new_nodesatellites;
 
     // Loop over new paths
     size_t new_paths_size = new_pathvector.size();
-    for (size_t i_np = 0; i_np < new_paths_size; ++i_np) {  // OLD i
+    for (size_t i_np = 0; i_np < new_paths_size; ++i_np) { // OLD i
 
         std::vector<NodeSatellite> new_nodesatellite_vector;
 
@@ -272,7 +256,9 @@ void PathVectorNodeSatellites::recalculateForNewPathVector(Geom::PathVector cons
                         break;
                     }
 
-                    if (Geom::are_near(_pathvector[i_op][i_oc].initialPoint(), new_pathvector[i_np][i_nc].initialPoint(), 0.001)) { // epsilon is not big enough.
+                    if (Geom::are_near(_pathvector[i_op][i_oc].initialPoint(),
+                                       new_pathvector[i_np][i_nc].initialPoint(), 0.001)) { // epsilon is not big
+                                                                                            // enough.
                         new_nodesatellite_vector.push_back(_nodesatellites[i_op][i_oc]);
                         found = true;
                         break;
@@ -285,17 +271,15 @@ void PathVectorNodeSatellites::recalculateForNewPathVector(Geom::PathVector cons
             } // Loop over old paths.
 
             if (!found) {
-                bool const push_satellite = _pathvector.empty() &&
-                                            i_np < _nodesatellites.size() &&
-                                            i_nc < _nodesatellites[i_np].size();
+                const bool push_satellite =
+                    _pathvector.empty() && i_np < _nodesatellites.size() && i_nc < _nodesatellites[i_np].size();
                 new_nodesatellite_vector.push_back(push_satellite ? _nodesatellites[i_np][i_nc] : S);
             }
 
         } // Loop over new curves.
 
         // Add entry for final node of non-empty open paths, this is not used but matches previous behavior.
-        if (!new_pathvector[i_np].empty() &&
-            !new_pathvector[i_np].closed()) {
+        if (!new_pathvector[i_np].empty() && !new_pathvector[i_np].closed()) {
             new_nodesatellite_vector.push_back(S);
         }
 

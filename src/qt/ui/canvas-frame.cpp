@@ -49,9 +49,7 @@ public:
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     }
 
-    ~WidgetSlot() override {
-        setWidget(nullptr);
-    }
+    ~WidgetSlot() override { setWidget(nullptr); }
 
     void setWidget(QWidget* widget) {
         if (_current == widget) return;
@@ -203,13 +201,13 @@ void CanvasFrame::setDesktop(SPDesktop* desktop) {
     _hruler->setUnit(unit);
     _vruler->setUnit(unit);
 
-    _pageSelectedConn = pm.connectPageSelected([this](SPPage const*) { updateRulers(); });
-    _pageModifiedConn = pm.connectPageModified([this](SPPage const*) { updateRulers(); });
+    _pageSelectedConn = pm.connectPageSelected([this](const SPPage*) { updateRulers(); });
+    _pageModifiedConn = pm.connectPageModified([this](const SPPage*) { updateRulers(); });
     _pageOriginConn = pm.connectSelectedPageOriginChanged([this] { updateRulers(); });
 
     if (sel) {
-        _selModifiedConn = sel->connectModified([this](Inkscape::Selection const*, int) { updateRulers(); });
-        _selChangedConn = sel->connectChanged([this](Inkscape::Selection const*) { updateRulers(); });
+        _selModifiedConn = sel->connectModified([this](const Inkscape::Selection*, int) { updateRulers(); });
+        _selChangedConn = sel->connectChanged([this](const Inkscape::Selection*) { updateRulers(); });
     }
 
     if (_desktop) {
@@ -234,7 +232,7 @@ void CanvasFrame::updateRulers() {
 
     auto canvas = currentCanvas();
     if (!canvas) return;
-    
+
     // Set unit from document display units if none is selected
     auto unit = _hruler->unit();
     if (!_hruler->unit() || !_vruler->unit()) {
@@ -318,8 +316,7 @@ void CanvasFrame::onRulerDragStarted(RulerWidget* ruler, double position) {
     // Convert the ruler-local position to canvas-local coordinates.
     // Use global coordinates as an intermediary — the canvas (a QOpenGLWidget)
     // may be a native window, which breaks QWidget::mapTo between siblings.
-    const QPoint ruler_pos = horiz ? QPoint(static_cast<int>(position), 0)
-                                   : QPoint(0, static_cast<int>(position));
+    const QPoint ruler_pos = horiz ? QPoint(static_cast<int>(position), 0) : QPoint(0, static_cast<int>(position));
     const QPoint canvas_pos = canvas->mapFromGlobal(ruler->mapToGlobal(ruler_pos));
 
     // Canvas → world → document coordinates.
@@ -351,21 +348,21 @@ void CanvasFrame::onRulerDragStarted(RulerWidget* ruler, double position) {
 
 void CanvasFrame::paintEvent(QPaintEvent* event) {
     QWidget::paintEvent(event);
-/*
-    if (!_rulersVisible) return;
+    /*
+        if (!_rulersVisible) return;
 
-    // Draw corner edge lines to match the rulers' canvas-facing edges.
-    const int rs = _hruler ? _hruler->rulerSize() : 20;
-    const auto tick_color = palette().color(QPalette::Text);
+        // Draw corner edge lines to match the rulers' canvas-facing edges.
+        const int rs = _hruler ? _hruler->rulerSize() : 20;
+        const auto tick_color = palette().color(QPalette::Text);
 
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing, false);
-    painter.setPen(QPen(tick_color, 1));
-    // Bottom edge of corner (aligns with HRuler's bottom line)
-    painter.drawLine(0, rs - 1, rs - 1, rs - 1);
-    // Right edge of corner (aligns with VRuler's right line)
-    painter.drawLine(rs - 1, 0, rs - 1, rs - 1);
-*/
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing, false);
+        painter.setPen(QPen(tick_color, 1));
+        // Bottom edge of corner (aligns with HRuler's bottom line)
+        painter.drawLine(0, rs - 1, rs - 1, rs - 1);
+        // Right edge of corner (aligns with VRuler's right line)
+        painter.drawLine(rs - 1, 0, rs - 1, rs - 1);
+    */
 }
 
 } // namespace Linea::UI

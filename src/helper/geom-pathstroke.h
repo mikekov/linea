@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <vector>
 #include <functional>
+#include <vector>
 #include <2geom/path.h>
 #include <2geom/pathvector.h>
 
@@ -53,13 +53,8 @@ enum LineCapType {
  *         If the input path is closed, the resultant vector will contain two paths.
  *         Otherwise, there should be only one in the output.
  */
-Geom::PathVector outline(
-        Geom::Path const& input,
-        double width,
-        double miter,
-        LineJoinType join = JOIN_BEVEL,
-        LineCapType cap = BUTT_FLAT,
-        double tolerance = -1);
+Geom::PathVector outline(const Geom::Path& input, double width, double miter, LineJoinType join = JOIN_BEVEL,
+                         LineCapType cap = BUTT_FLAT, double tolerance = -1);
 
 /**
  * Offset the input path by @a width.
@@ -73,18 +68,14 @@ Geom::PathVector outline(
  *
  * @return Offsetted output.
  */
-Geom::Path half_outline(
-        Geom::Path const& input,
-        double width,
-        double miter,
-        LineJoinType join = JOIN_BEVEL,
-        double tolerance = -1);
+Geom::Path half_outline(const Geom::Path& input, double width, double miter, LineJoinType join = JOIN_BEVEL,
+                        double tolerance = -1);
 
 /**
  * Builds a join on the provided path.
  * Joins may behave oddly if the width is negative.
  *
- * @param[inout] res      The path to build the join on. 
+ * @param[inout] res      The path to build the join on.
  *                        The outgoing path (or a portion thereof) will be appended after the join is created.
  *                        Previous segments may be modified as an optimization, beware!
  *
@@ -95,12 +86,13 @@ Geom::Path half_outline(
  * @param[in]    miter
  * @param[in]    join
  */
-void outline_join(Geom::Path &res, Geom::Path const& outgoing, Geom::Point in_tang, Geom::Point out_tang, double width, double miter, LineJoinType join);
+void outline_join(Geom::Path& res, const Geom::Path& outgoing, Geom::Point in_tang, Geom::Point out_tang, double width,
+                  double miter, LineJoinType join);
 
 /**
  * Return true if the given path has close to zero area.
  */
-bool is_path_empty(const Geom::Path &path);
+bool is_path_empty(const Geom::Path& path);
 
 /**
  * Split a pathvector into its connected components when filled using the given fill rule.
@@ -108,30 +100,18 @@ bool is_path_empty(const Geom::Path &path);
  * This problem only has a well-defined answer when the input pathvector is flattened.
  * Otherwise a sensible answer is returned on a best-effort basis.
  */
-std::vector<Geom::PathVector> split_non_intersecting_paths(Geom::PathVector &&paths, FillRule fill_rule);
+std::vector<Geom::PathVector> split_non_intersecting_paths(Geom::PathVector&& paths, FillRule fill_rule);
 
 /**
  * Create a user spected offset from a pathvector
  */
-Geom::PathVector 
-do_offset(Geom::PathVector const & path_in
-        , double to_offset
-        , double tolerance
-        , double miter_limit
-        , FillRule fillrule
-        , Inkscape::LineJoinType join
-        , Geom::Point point // knot on LPE
-        , Geom::PathVector &helper_path
-        , Geom::PathVector &mix_pathv_all);
+Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
+                           FillRule fillrule, Inkscape::LineJoinType join, Geom::Point point // knot on LPE
+                           ,
+                           Geom::PathVector& helper_path, Geom::PathVector& mix_pathv_all);
 
-Geom::PathVector 
-do_offset(Geom::PathVector const & path_in
-        , double to_offset
-        , double tolerance
-        , double miter_limit
-        , FillRule fillrule
-        , Inkscape::LineJoinType join);
-
+Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
+                           FillRule fillrule, Inkscape::LineJoinType join);
 
 } // namespace Inkscape
 

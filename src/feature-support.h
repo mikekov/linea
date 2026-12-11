@@ -16,14 +16,14 @@
 namespace Inkscape {
 class LayerManager;
 class Selection;
-}
+} // namespace Inkscape
 
 namespace Linea {
 
 namespace Props {
 class Binder;
 struct SelectionState;
-}
+} // namespace Props
 
 /** The shape builder can work here: two or more items are selected (the
  * builder extracts pathvectors, so any shape-like item — including
@@ -49,7 +49,7 @@ bool pathOperationsSupported(Props::Binder* binder);
 
 /** Clip/mask operations (set, inverse, release, clip group) apply: at least
  * two items are selected — the topmost becomes the mask or clipping path. */
-//TODO: This is not accurate - release doesn't need two items, it needs a *specific* item
+// TODO: This is not accurate - release doesn't need two items, it needs a *specific* item
 bool maskOperationsSupported(const Props::SelectionState& state);
 
 /** Editing is taking place inside a group: the layer manager's current

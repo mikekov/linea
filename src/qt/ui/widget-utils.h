@@ -183,8 +183,7 @@ void ensurePopupOnScreen(QPoint& pos, QSize size);
  * is wider than the rect, the right edge fades out via an alpha gradient
  * instead of eliding with "..." (the painter's font must already be set).
  */
-void paintFadedText(QPainter& painter, const QRect& rect, const QString& text,
-                    const QColor& color, int flags);
+void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color, int flags);
 
 /**
  * Settle `widget`'s layout geometry synchronously after visibility changes.
@@ -225,7 +224,8 @@ void resyncHoverStates();
  */
 class PopupHoverFix final : public QObject {
 public:
-    explicit PopupHoverFix(QObject* parent) : QObject(parent) {}
+    explicit PopupHoverFix(QObject* parent)
+        : QObject(parent) {}
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

@@ -17,34 +17,36 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Filter {
 
-
 /**
     \brief    Custom predefined Snow filter.
-    
+
     Snow has fallen on object.
 */
 class Snow : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-	gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-	Snow ( ) : Filter() { };
-	~Snow ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Snow()
+        : Filter() {};
+    ~Snow() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
 public:
-	static void init () {
-		// clang-format off
+    static void init() {
+        // clang-format off
 		Inkscape::Extension::build_from_mem(
 			"<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
 				"<name>" N_("Snow Crest") "</name>\n"
@@ -60,20 +62,17 @@ public:
 					"<menu-tip>" N_("Snow has fallen on object") "</menu-tip>\n"
 				"</effect>\n"
             "</inkscape-extension>\n", std::make_unique<Snow>());
-		// clang-format on
-	};
-
+        // clang-format on
+    };
 };
 
-gchar const *
-Snow::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-	if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Snow::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
-        std::ostringstream drift;
-        drift << ext->get_param_float("drift");
+    std::ostringstream drift;
+    drift << ext->get_param_float("drift");
 
-	// clang-format off
+    // clang-format off
 	_filter = g_strdup_printf(
 				"<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Snow\">\n"
 					"<feConvolveMatrix order=\"3 3\" kernelMatrix=\"1 1 1 0 0 0 -1 -1 -1\" preserveAlpha=\"false\" divisor=\"3\"/>\n"
@@ -89,11 +88,10 @@ Snow::get_filter_text (Inkscape::Extension::Extension * ext)
 					"<feComposite in2=\"result5\" in=\"result4\"/>\n"
 					"<feComposite in2=\"SourceGraphic\"/>\n"
 				"</filter>\n", drift.str().c_str());
-	// clang-format on
+    // clang-format on
 
-	return _filter;
+    return _filter;
 }; /* Snow filter */
-
 
 }; /* namespace Filter */
 }; /* namespace Internal */

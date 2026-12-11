@@ -16,10 +16,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/ustring.h>
 #include <optional>
 #include <string>
+#include <glibmm/ustring.h>
 #include <2geom/point.h>
+
 #include "extension/system.h"
 
 class LineaWindow;
@@ -30,10 +31,10 @@ class SPObject;
 class SPRoot;
 
 namespace Inkscape {
-    namespace Extension {
-        class Extension;
-    }
+namespace Extension {
+class Extension;
 }
+} // namespace Inkscape
 
 namespace Gtk {
 class Window;
@@ -50,8 +51,8 @@ std::string sp_file_default_template_uri();
  * Creates a new Inkscape document and window.
  * Return value is a pointer to the newly created desktop.
  */
-SPDesktop* sp_file_new (const std::string &templ);
-SPDesktop* sp_file_new_default ();
+SPDesktop* sp_file_new(const std::string& templ);
+SPDesktop* sp_file_new_default();
 
 /*######################
 ## D E L E T E
@@ -60,7 +61,7 @@ SPDesktop* sp_file_new_default ();
 /**
  * Close the document/view
  */
-void sp_file_exit ();
+void sp_file_exit();
 
 /*######################
 ## O P E N
@@ -71,7 +72,7 @@ void sp_file_exit ();
 /**
  * Reverts file to disk-copy on "YES"
  */
-void sp_file_revert_dialog ();
+void sp_file_revert_dialog();
 
 /*######################
 ## S A V E
@@ -80,13 +81,13 @@ void sp_file_revert_dialog ();
 /**
  *
  */
-bool sp_file_save (LineaWindow& parentWindow, void* object, void* data);
+bool sp_file_save(LineaWindow& parentWindow, void* object, void* data);
 
 /**
  *  Saves the given document.  Displays a file select dialog
  *  to choose the new name.
  */
-bool sp_file_save_as (LineaWindow& parentWindow, void* object, void* data);
+bool sp_file_save_as(LineaWindow& parentWindow, void* object, void* data);
 
 // Export a document in selected format
 bool sp_file_export(LineaWindow& parentWindow, SPDocument* document);
@@ -95,48 +96,42 @@ bool sp_file_export(LineaWindow& parentWindow, SPDocument* document);
  *  Saves a copy of the given document.  Displays a file select dialog
  *  to choose a name for the copy.
  */
-bool sp_file_save_a_copy (LineaWindow& parentWindow, void* object, void* data);
+bool sp_file_save_a_copy(LineaWindow& parentWindow, void* object, void* data);
 
 /**
  *  Save a copy of a document as template.
  */
-bool
-sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name,
-    Glib::ustring author, Glib::ustring description, Glib::ustring keywords,
-    bool isDefault);
+bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::ustring author,
+                           Glib::ustring description, Glib::ustring keywords, bool isDefault);
 
 /**
  *  Saves the given document.  Displays a file select dialog
  *  if needed.
  */
-bool sp_file_save_document (LineaWindow& parentWindow, SPDocument *document);
+bool sp_file_save_document(LineaWindow& parentWindow, SPDocument* document);
 
 /* Do the saveas dialog with a document as the parameter */
-bool sp_file_save_dialog (LineaWindow& parentWindow, SPDocument *doc, Inkscape::Extension::FileSaveMethod save_method);
-
+bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::Extension::FileSaveMethod save_method);
 
 /*######################
 ## I M P O R T
 ######################*/
 
-void sp_import_document(SPDesktop *desktop, SPDocument *clipdoc, bool in_place, bool on_page = false);
+void sp_import_document(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, bool on_page = false);
 
 // See src/actions/actions-file-window.h
 
 /**
  * Imports pages into the document.
  */
-void file_import_pages(SPDocument *this_doc, SPDocument *that_doc);
+void file_import_pages(SPDocument* this_doc, SPDocument* that_doc);
 
 /**
  * Imports a resource
  */
-SPObject* file_import(SPDocument *in_doc, const std::string &path,
-                 Inkscape::Extension::Extension *key,
-                 std::optional<Geom::Point> drop_pos = std::nullopt);
+SPObject* file_import(SPDocument* in_doc, const std::string& path, Inkscape::Extension::Extension* key,
+                      std::optional<Geom::Point> drop_pos = std::nullopt);
 
 #endif // SEEN_SP_FILE_H
-
-
 
 // vi: set autoindent shiftwidth=4 tabstop=8 filetype=cpp expandtab softtabstop=4 fileencoding=utf-8 textwidth=99 :

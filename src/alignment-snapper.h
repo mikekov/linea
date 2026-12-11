@@ -11,12 +11,12 @@
 #ifndef SEEN_ALIGNMENT_SNAPPER_H
 #define SEEN_ALIGNMENT_SNAPPER_H
 
-#include <2geom/affine.h>
 #include <memory>
+#include <2geom/affine.h>
 
+#include "snap-candidate.h"
 #include "snap-enums.h"
 #include "snapper.h"
-#include "snap-candidate.h"
 
 class SPDesktop;
 class SPNamedView;
@@ -24,17 +24,14 @@ class SPObject;
 class SPPath;
 class SPDesktop;
 
-namespace Inkscape
-{
+namespace Inkscape {
 
 /**
  * Snapping things to on-canvas alignment guides
  */
-class AlignmentSnapper : public Snapper
-{
-
+class AlignmentSnapper : public Snapper {
 public:
-    AlignmentSnapper(SnapManager *sm, Geom::Coord const d);
+    AlignmentSnapper(SnapManager* sm, const Geom::Coord d);
     ~AlignmentSnapper() override;
 
     /**
@@ -43,24 +40,23 @@ public:
     bool ThisSnapperMightSnap() const override;
 
     /**
-     * @return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen pixels.
+     * @return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen
+     * pixels.
      */
-    Geom::Coord getSnapperTolerance() const override; //returns the tolerance of the snapper in screen pixels (i.e. independent of zoom)
+    Geom::Coord getSnapperTolerance() const override; // returns the tolerance of the snapper in screen pixels (i.e.
+                                                      // independent of zoom)
 
-    bool getSnapperAlwaysSnap(SnapSourceType const &source) const override; //if true, then the snapper will always snap, regardless of its tolerance
+    bool getSnapperAlwaysSnap(const SnapSourceType& source) const override; // if true, then the snapper will always
+                                                                            // snap, regardless of its tolerance
 
-    void freeSnap(IntermSnapResults &isr,
-                  Inkscape::SnapCandidatePoint const &p,
-                  Geom::OptRect const &bbox_to_snap,
-                  std::vector<SPObject const *> const *it,
-                  std::vector<SnapCandidatePoint> *unselected_nodes) const override;
+    void freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
+                  const std::vector<const SPObject*>* it,
+                  std::vector<SnapCandidatePoint>* unselected_nodes) const override;
 
-    void constrainedSnap(IntermSnapResults &isr,
-                  Inkscape::SnapCandidatePoint const &p,
-                  Geom::OptRect const &bbox_to_snap,
-                  SnapConstraint const &c,
-                  std::vector<SPObject const *> const *it,
-                  std::vector<SnapCandidatePoint> *unselected_nodes) const override;
+    void constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+                         const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
+                         const std::vector<const SPObject*>* it,
+                         std::vector<SnapCandidatePoint>* unselected_nodes) const override;
 
 private:
     std::unique_ptr<std::vector<SnapCandidatePoint>> _points_to_snap_to;
@@ -68,13 +64,11 @@ private:
     /** Collects and caches points on bounding boxes of the candidates
      * @param is the point first point in the selection?
      */
-    void _collectBBoxPoints(bool const &first_point) const;
+    void _collectBBoxPoints(const bool& first_point) const;
 
-    void _snapBBoxPoints(IntermSnapResults &isr,
-                         SnapCandidatePoint const &p,
-                         std::vector<SnapCandidatePoint> *unselected_nodes,
-                         SnapConstraint const &c =  SnapConstraint(),
-                         Geom::Point const &p_proj_on_constraint = Geom::Point()) const;
+    void _snapBBoxPoints(IntermSnapResults& isr, const SnapCandidatePoint& p,
+                         std::vector<SnapCandidatePoint>* unselected_nodes, const SnapConstraint& c = SnapConstraint(),
+                         const Geom::Point& p_proj_on_constraint = Geom::Point()) const;
 
     SnapSourceType source2alignment(SnapSourceType s) const;
 

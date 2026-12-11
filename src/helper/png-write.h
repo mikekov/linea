@@ -15,9 +15,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h> // Only for gchar.
 #include <vector>
-
+#include <glib.h> // Only for gchar.
 #include <2geom/forward.h>
 
 class SPDocument;
@@ -27,51 +26,25 @@ namespace Inkscape::Colors {
 class Color;
 }
 
-enum ExportResult {
-    EXPORT_ERROR = 0,
-    EXPORT_OK,
-    EXPORT_ABORTED
-};
+enum ExportResult { EXPORT_ERROR = 0, EXPORT_OK, EXPORT_ABORTED };
 
 /**
  * Export the given document as a Portable Network Graphics (PNG) file.
  *
  * @return EXPORT_OK if succeeded, EXPORT_ABORTED if no action was taken, EXPORT_ERROR (false) if an error occurred.
  */
-ExportResult sp_export_png_file(SPDocument *doc,
-                                gchar const *filename,
-                                double x0, double y0, double x1, double y1,
-                                unsigned long int width,
-                                unsigned long int height,
-                                double xdpi,
-                                double ydpi,
-                                Inkscape::Colors::Color const &bgcolor,
-                                unsigned int (*status) (float, void *),
-                                void *data,
-                                bool force_overwrite = false,
-                                std::vector<SPItem const *> const &items_only = {},
-                                bool interlace = false,
-                                int color_type = 6,
-                                int bit_depth = 8,
-                                int zlib = 6,
-                                int antialiasing = 2);
+ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, double x0, double y0, double x1, double y1,
+                                unsigned long int width, unsigned long int height, double xdpi, double ydpi,
+                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                void* data, bool force_overwrite = false,
+                                const std::vector<const SPItem*>& items_only = {}, bool interlace = false,
+                                int color_type = 6, int bit_depth = 8, int zlib = 6, int antialiasing = 2);
 
-ExportResult sp_export_png_file(SPDocument *doc,
-                                gchar const *filename,
-                                Geom::Rect const &area,
-                                unsigned long int width,
-                                unsigned long int height,
-                                double xdpi,
-                                double ydpi,
-                                Inkscape::Colors::Color const &bgcolor,
-                                unsigned int (*status) (float, void *),
-                                void *data,
-                                bool force_overwrite = false,
-                                std::vector<SPItem const *> const &items_only = {},
-                                bool interlace = false,
-                                int color_type = 6,
-                                int bit_depth = 8,
-                                int zlib = 6,
-                                int antialiasing = 2);
+ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, const Geom::Rect& area, unsigned long int width,
+                                unsigned long int height, double xdpi, double ydpi,
+                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                void* data, bool force_overwrite = false,
+                                const std::vector<const SPItem*>& items_only = {}, bool interlace = false,
+                                int color_type = 6, int bit_depth = 8, int zlib = 6, int antialiasing = 2);
 
 #endif // SEEN_SP_PNG_WRITE_H

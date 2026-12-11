@@ -14,26 +14,23 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <sstream>
 #include "version.h"
+
+#include <sstream>
 
 namespace Inkscape {
 Version::Version()
-    : _string_representation{"0.0"}
-{}
+    : _string_representation{"0.0"} {}
 
 Version::Version(unsigned major_version, unsigned minor_version, std::string_view suffix)
     : _major{major_version}
     , _minor{minor_version}
-    , _suffix{suffix}
-{}
+    , _suffix{suffix} {}
 
 Version::Version(unsigned major_version, unsigned minor_version)
-    : Version(major_version, minor_version, "")
-{}
+    : Version(major_version, minor_version, "") {}
 
-std::optional<Version> Version::from_string(char const *version_string)
-{
+std::optional<Version> Version::from_string(const char* version_string) {
     if (!version_string) {
         return {};
     }
@@ -64,8 +61,7 @@ std::optional<Version> Version::from_string(char const *version_string)
     }
 }
 
-std::string const &Version::str() const
-{
+const std::string& Version::str() const {
     if (_string_representation.empty()) {
         _string_representation = std::to_string(_major) + '.' + std::to_string(_minor) + _suffix;
     }

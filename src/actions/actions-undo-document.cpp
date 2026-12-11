@@ -11,16 +11,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "actions-undo-document.h"
+
 #include <array>
 #include <giomm.h>
 
-#include "actions-undo-document.h"
-#include "actions-helper.h"
 #include "action-registry.h"
+#include "actions-helper.h"
 #include "actions/action-meta.h"
-
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "i18n/action-strings.h"
 #include "linea-application.h"
 

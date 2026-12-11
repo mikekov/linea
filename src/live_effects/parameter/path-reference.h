@@ -14,28 +14,28 @@
 
 class SPItem;
 namespace Inkscape {
-namespace XML { class Node; }
+namespace XML {
+class Node;
+}
 
 namespace LivePathEffect {
 
 /**
  * The reference corresponding to href of LPE PathParam.
  */
-class PathReference
-    : public Inkscape::URIReference
-{
+class PathReference : public Inkscape::URIReference {
 public:
-    PathReference(SPObject *owner)
+    PathReference(SPObject* owner)
         : URIReference(owner) {}
 
-    SPItem *getObject() const;
+    SPItem* getObject() const;
 
 protected:
-    bool _acceptObject(SPObject *obj) const override;
+    bool _acceptObject(SPObject* obj) const override;
 
 private:
-    PathReference(PathReference const &) = delete;
-    PathReference &operator=(PathReference const &) = delete;
+    PathReference(const PathReference&) = delete;
+    PathReference& operator = (const PathReference&) = delete;
 };
 
 } // namespace LivePathEffect

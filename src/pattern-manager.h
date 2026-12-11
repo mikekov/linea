@@ -8,22 +8,19 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-
 #include <cairomm/surface.h>
 
 #include "helper/stock-items.h"
+#include "style.h"
 #include "ui/widget/pattern-store.h"
 #include "util/statics.h"
-#include "style.h"
 
 class SPPattern;
 class SPDocument;
 
 namespace Inkscape {
 
-class PatternManager
-    : public Util::EnableSingleton<PatternManager, Util::Depends<StockPaintDocuments>>
-{
+class PatternManager : public Util::EnableSingleton<PatternManager, Util::Depends<StockPaintDocuments>> {
 public:
     struct Category {
         const std::string name;
@@ -41,10 +38,10 @@ public:
     QImage get_image(SPPaintServer* pattern, int width, int height, double device_scale);
 
     // get pattern image on a checkerboard background for use as a larger preview
-    QImage get_preview(SPPaintServer* pattern, int width, int height, unsigned int rgba_background, double device_scale);
+    QImage get_preview(SPPaintServer* pattern, int width, int height, unsigned int rgba_background,
+                       double device_scale);
 
-    Cairo::RefPtr<Cairo::Surface> get_image_surface(SPPaintServer* pattern, int width, int
-height, double device_scale);
+    Cairo::RefPtr<Cairo::Surface> get_image_surface(SPPaintServer* pattern, int width, int height, double device_scale);
 
 private:
     PatternManager();
@@ -57,6 +54,6 @@ private:
     bool _initialized = false;
 };
 
-} // namespace
+} // namespace Inkscape
 
 #endif

@@ -16,11 +16,11 @@ namespace Inkscape::Extension::Internal {
 
 class Gif : public Implementation::Implementation {
 public:
-    void save(Output* mod, SPDocument* doc, char const* filename) override;
+    void save(Output* mod, SPDocument* doc, const char* filename) override;
 
     static void init();
 };
 
-}
+} // namespace Inkscape::Extension::Internal
 
-#endif //GIF_H
+#endif // GIF_H

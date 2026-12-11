@@ -11,17 +11,18 @@
  */
 
 #include "recently-used-fonts.h"
+
+#include <exception>
+#include <fstream>
+#include <iostream>
+#include <glibmm/error.h>
+
 #include "font-collections.h"
 #include "libnrtype/font-lister.h"
 #include "preferences.h"
 
-#include <exception>
-#include <fstream>
-#include <glibmm/error.h>
-#include <iostream>
-
 #ifdef _WIN32
-#include<direct.h>
+#include <direct.h>
 #endif
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -31,22 +32,19 @@ using namespace Inkscape::IO::Resource;
 namespace Inkscape {
 
 // get_instance method for the singleton class.
-RecentlyUsedFonts* RecentlyUsedFonts::get()
-{
+RecentlyUsedFonts* RecentlyUsedFonts::get() {
     static RecentlyUsedFonts* s_instance = new Inkscape::RecentlyUsedFonts();
     return s_instance;
 }
 
-RecentlyUsedFonts::RecentlyUsedFonts()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+RecentlyUsedFonts::RecentlyUsedFonts() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _max_size = prefs->getInt("/tools/text/recently_used_fonts_size", 10);
 
     init();
 }
 
-void RecentlyUsedFonts::init()
-{
+void RecentlyUsedFonts::init() {
     // Clear the previous collections(we may be re-reading).
     clear();
 
@@ -56,7 +54,7 @@ void RecentlyUsedFonts::init()
 
     static bool create_dir = true;
 
-    if(create_dir) {
+    if (create_dir) {
 #ifdef _WIN32
         mkdir(file_dir.c_str());
 #else
@@ -69,8 +67,7 @@ void RecentlyUsedFonts::init()
     read(file_path);
 }
 
-void RecentlyUsedFonts::clear()
-{
+void RecentlyUsedFonts::clear() {
     _recent_list.clear();
 }
 
@@ -91,14 +88,12 @@ void RecentlyUsedFonts::print_recently_used_fonts()
 void RecentlyUsedFonts::read(const Glib::ustring& file_path) {
     try {
         _read(file_path);
-    }
-    catch (std::exception& ex) {
+    } catch (std::exception& ex) {
         std::cerr << "Failed to read recently used fonts file: " << ex.what() << std::endl;
     }
 }
 
-void RecentlyUsedFonts::_read(const Glib::ustring& file_path)
-{
+void RecentlyUsedFonts::_read(const Glib::ustring& file_path) {
     // Filestream object to read data from the file.
     std::ifstream input_file(file_path);
 
@@ -106,7 +101,7 @@ void RecentlyUsedFonts::_read(const Glib::ustring& file_path)
     if (input_file.is_open()) {
         // Now read all the fonts stored in this file.
         std::string line;
-        FontCollections *font_collections = Inkscape::FontCollections::get();
+        FontCollections* font_collections = Inkscape::FontCollections::get();
 
         while (getline(input_file, line)) {
             // Get rid of unwanted characters from the left and right.
@@ -132,14 +127,12 @@ void RecentlyUsedFonts::_read(const Glib::ustring& file_path)
 void RecentlyUsedFonts::write_recently_used_fonts() {
     try {
         _write_recently_used_fonts();
-    }
-    catch (std::exception& ex) {
+    } catch (std::exception& ex) {
         std::cerr << "Failed to write recently used fonts file: " << ex.what() << std::endl;
     }
 }
 
-void RecentlyUsedFonts::_write_recently_used_fonts()
-{
+void RecentlyUsedFonts::_write_recently_used_fonts() {
     // Step 1: Fetch the collections directory from the system directory.
 
     // Generate the name of the file.
@@ -163,11 +156,10 @@ void RecentlyUsedFonts::_write_recently_used_fonts()
     }
 }
 
-void RecentlyUsedFonts::change_max_list_size(const int& max_size)
-{
+void RecentlyUsedFonts::change_max_list_size(const int& max_size) {
     // std::cout << "Changing size from: " << _max_size << " to: " << max_size << "\n";
 
-    if(max_size < 0) {
+    if (max_size < 0) {
         std::cerr << "Can not set negative size" << std::endl;
         return;
     }
@@ -179,8 +171,8 @@ void RecentlyUsedFonts::change_max_list_size(const int& max_size)
     // to make sure that the list if not longer than the max size.
     int difference = _recent_list.size() - _max_size;
 
-    if(difference > 0) {
-        while(difference--) {
+    if (difference > 0) {
+        while (difference--) {
             _recent_list.pop_back();
         }
     }
@@ -201,26 +193,25 @@ void RecentlyUsedFonts::prepend_to_list(const Glib::ustring& font_name) {
      * If the element is already present
      * Delete it, because we'll re-insert it at the top
      */
-     if(it != _recent_list.end()) {
-         _recent_list.erase(it);
-     }
+    if (it != _recent_list.end()) {
+        _recent_list.erase(it);
+    }
 
-     _recent_list.push_front(font_name);
+    _recent_list.push_front(font_name);
 
-     /*
-      * Check if the current size exceeds the max size
-      * If yes, then delete an element from the end
-      */
-     if(_recent_list.size() > _max_size) {
-         _recent_list.pop_back();
-     }
+    /*
+     * Check if the current size exceeds the max size
+     * If yes, then delete an element from the end
+     */
+    if (_recent_list.size() > _max_size) {
+        _recent_list.pop_back();
+    }
 
-     write_recently_used_fonts();
-     update_signal.emit();
+    write_recently_used_fonts();
+    update_signal.emit();
 }
 
-void RecentlyUsedFonts::pop_front()
-{
+void RecentlyUsedFonts::pop_front() {
     if (_recent_list.empty()) {
         return;
     }
@@ -231,13 +222,11 @@ void RecentlyUsedFonts::pop_front()
     update_signal.emit();
 }
 
-bool RecentlyUsedFonts::get_continuous_streak() const
-{
+bool RecentlyUsedFonts::get_continuous_streak() const {
     return continuous_streak;
 }
 
-void RecentlyUsedFonts::set_continuous_streak(bool streak)
-{
+void RecentlyUsedFonts::set_continuous_streak(bool streak) {
     continuous_streak = streak;
 }
 
@@ -248,15 +237,13 @@ bool RecentlyUsedFonts::is_empty()
 }
 */
 
-int RecentlyUsedFonts::get_count() const
-{
+int RecentlyUsedFonts::get_count() const {
     return _recent_list.size();
 }
 
 // Returns the recently used fonts.
-std::list<Glib::ustring> const &RecentlyUsedFonts::get_fonts() const
-{
+const std::list<Glib::ustring>& RecentlyUsedFonts::get_fonts() const {
     return _recent_list;
 }
 
-} // Namespace
+} // namespace Inkscape

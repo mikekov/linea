@@ -16,11 +16,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -29,7 +28,7 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Cross-smooth filter.
-    
+
     Smooth the outside of shapes and pictures.
 
     Filter's parameters:
@@ -47,13 +46,17 @@ namespace Filter {
 
 class Crosssmooth : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Crosssmooth ( ) : Filter() { };
-    ~Crosssmooth ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Crosssmooth()
+        : Filter() {};
+    ~Crosssmooth() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -83,13 +86,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Crosssmooth>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Crosssmooth::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Crosssmooth::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
     std::ostringstream width;
@@ -133,7 +133,7 @@ Crosssmooth::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Outline filter.
-    
+
     Adds a colorizable outline
 
     Filter's parameters:
@@ -154,18 +154,22 @@ Crosssmooth::get_filter_text (Inkscape::Extension::Extension * ext)
     * Color (guint, default 0,0,0,255) -> flood (flood-color, flood-opacity)
     * Fill opacity (0.->1., default 1) -> composite5 (k2)
     * Stroke opacity (0.->1., default 1) -> composite5 (k3)
-        
+
 */
 
 class Outline : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Outline ( ) : Filter() { };
-    ~Outline ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Outline()
+        : Filter() {};
+    ~Outline() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -214,13 +218,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Outline>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Outline::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Outline::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream width1;
     std::ostringstream dilat1;
@@ -240,32 +241,31 @@ Outline::get_filter_text (Inkscape::Extension::Extension * ext)
     std::ostringstream c2op;
     std::ostringstream c4in;
 
-    
     width1 << ext->get_param_float("width1");
     dilat1 << ext->get_param_float("dilat1");
-    erosion1 << (- ext->get_param_float("erosion1"));
+    erosion1 << (-ext->get_param_float("erosion1"));
     width2 << ext->get_param_float("width2");
     dilat2 << ext->get_param_float("dilat2");
-    erosion2 << (- ext->get_param_float("erosion2"));
+    erosion2 << (-ext->get_param_float("erosion2"));
     antialias << ext->get_param_float("antialias");
     auto color = ext->get_param_color("color");
 
     fopacity << ext->get_param_float("fopacity");
     sopacity << ext->get_param_float("sopacity");
 
-    const gchar *position = ext->get_param_optiongroup("position");
-    if((g_ascii_strcasecmp("inside", position) == 0)) {
-    // Inside
+    const gchar* position = ext->get_param_optiongroup("position");
+    if ((g_ascii_strcasecmp("inside", position) == 0)) {
+        // Inside
         c1in << "SourceGraphic";
         c1in2 << "blur1";
         c1op << "out";
-    } else if((g_ascii_strcasecmp("outside", position) == 0)) {
-    // Outside
+    } else if ((g_ascii_strcasecmp("outside", position) == 0)) {
+        // Outside
         c1in << "blur1";
         c1in2 << "SourceGraphic";
         c1op << "out";
     } else {
-    // Overlayed
+        // Overlayed
         c1in << "blur1";
         c1in2 << "SourceGraphic";
         c1op << "xor";
@@ -278,7 +278,7 @@ Outline::get_filter_text (Inkscape::Extension::Extension * ext)
     }
 
     c2op << ext->get_param_optiongroup("type");
-        
+
     if (ext->get_param_bool("outline")) {
         c4in << "composite3";
     } else {
@@ -290,7 +290,7 @@ Outline::get_filter_text (Inkscape::Extension::Extension * ext)
     } else {
         smooth << "5 -1";
     }
-     
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" height=\"1.4\" width=\"1.4\" y=\"-0.2\" x=\"-0.2\" inkscape:label=\"Outline\">\n"

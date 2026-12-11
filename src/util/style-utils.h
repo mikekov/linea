@@ -15,12 +15,13 @@
 #include <ranges>
 #include <string>
 #include <vector>
+
 #include "colors/color.h"
+#include "mixed-property.h"
 #include "object/sp-paint-server.h"
 #include "style-enums.h"
 #include "style-internal.h"
 #include "ui/widget/paint-enums.h"
-#include "mixed-property.h"
 #include "util/delete-with.h"
 #include "xml/repr.h"
 
@@ -68,7 +69,7 @@ struct PaintProp {
 
     // Pattern or Hatch
     SPPattern* pattern = nullptr;
-    SPHatch*   hatch   = nullptr;
+    SPHatch* hatch = nullptr;
 
     // Derived: how the paint is inherited, if it is inherited
     std::optional<Linea::UI::PaintDerivedMode> derived_mode;
@@ -82,8 +83,8 @@ PaintProp classify_paint(const SPIPaint& paint, double opacity);
 
 // Value type for stroke-width: width in px plus hairline flag.
 struct StrokeWidthProp {
-    double value    = 1.0;
-    bool   hairline = false;
+    double value = 1.0;
+    bool hairline = false;
     // same_value drives mixed_property::merge classification only: value is
     // derived (stroke_width * i2dt.descrim()), and transforms equivalent on
     // paper can differ by float noise, so near-equal widths must not flip a
@@ -101,28 +102,28 @@ struct StrokeWidthProp {
 struct StrokeDashProp {
     std::vector<double> dashes;
     double offset = 0.0;
-    bool operator==(const StrokeDashProp&) const = default;
+    bool operator == (const StrokeDashProp&) const = default;
 };
 
 // Resolved style property values across one or more items.
 // For mixed properties, the stored value is the first encountered value.
 struct PresentationState {
     // --- fill ---
-    mixed_property<PaintProp>  fill;
-    mixed_property<double>     fill_opacity{1.0};
+    mixed_property<PaintProp> fill;
+    mixed_property<double> fill_opacity{1.0};
     mixed_property<SPWindRule> fill_rule{SP_WIND_RULE_NONZERO};
 
     // --- stroke ---
     mixed_property<PaintProp> stroke;
-    mixed_property<double>    stroke_opacity{1.0};
+    mixed_property<double> stroke_opacity{1.0};
 
     // --- stroke geometry ---
     mixed_property<StrokeWidthProp> stroke_width; // in px (document units, before item transform)
-    mixed_property<int>             stroke_linecap{SP_STROKE_LINECAP_BUTT};
-    mixed_property<int>             stroke_linejoin{SP_STROKE_LINEJOIN_MITER};
-    mixed_property<double>          stroke_miterlimit{4.0};
-    mixed_property<StrokeDashProp>  stroke_dash;
-    mixed_property<bool>            hairline{false};
+    mixed_property<int> stroke_linecap{SP_STROKE_LINECAP_BUTT};
+    mixed_property<int> stroke_linejoin{SP_STROKE_LINEJOIN_MITER};
+    mixed_property<double> stroke_miterlimit{4.0};
+    mixed_property<StrokeDashProp> stroke_dash;
+    mixed_property<bool> hairline{false};
 
     // --- markers ---
     mixed_property<std::string> marker_start;
@@ -137,7 +138,7 @@ struct PresentationState {
     mixed_property<SPBlendMode> blend_mode{SP_CSS_BLEND_NORMAL};
 
     // --- visibility ---
-    mixed_property<bool> visibility{false};  // true = hidden
+    mixed_property<bool> visibility{false}; // true = hidden
 
     // --- render ---
     mixed_property<SPImageRendering> image_rendering{SP_CSS_IMAGE_RENDERING_AUTO};
@@ -150,15 +151,15 @@ struct PresentationStateDelta {
 
 // Flags controlling which items are visited during iteration.
 enum class StyleQueryFlags : unsigned {
-    None         = 0x00,   // only each item itself
-    EnterGroups  = 0x01,   // recurse into SPGroup children
-    EnterText    = 0x02,   // recurse into SPText/SPFlowtext children (TSpans etc.)
+    None = 0x00,        // only each item itself
+    EnterGroups = 0x01, // recurse into SPGroup children
+    EnterText = 0x02,   // recurse into SPText/SPFlowtext children (TSpans etc.)
 };
 
-inline StyleQueryFlags operator|(StyleQueryFlags a, StyleQueryFlags b) {
+inline StyleQueryFlags operator | (StyleQueryFlags a, StyleQueryFlags b) {
     return static_cast<StyleQueryFlags>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
 }
-inline bool operator&(StyleQueryFlags a, StyleQueryFlags b) {
+inline bool operator & (StyleQueryFlags a, StyleQueryFlags b) {
     return (static_cast<unsigned>(a) & static_cast<unsigned>(b)) != 0;
 }
 
@@ -168,8 +169,7 @@ void query_style_impl(PresentationState& props, SPItem* item, StyleQueryFlags fl
 } // namespace detail
 
 // Query style properties from a single item.
-inline PresentationState query_style_properties(SPItem* item,
-                                              StyleQueryFlags flags = StyleQueryFlags::None) {
+inline PresentationState query_style_properties(SPItem* item, StyleQueryFlags flags = StyleQueryFlags::None) {
     PresentationState props;
     if (item) {
         detail::query_style_impl(props, item, flags);
@@ -178,10 +178,9 @@ inline PresentationState query_style_properties(SPItem* item,
 }
 
 // Query style properties from any range of SPItem* (e.g. ObjectSet::items(), a vector, a span).
-template<std::ranges::input_range Range>
+template <std::ranges::input_range Range>
     requires std::convertible_to<std::ranges::range_value_t<Range>, SPItem*>
-PresentationState query_style_properties(Range&& items,
-                                       StyleQueryFlags flags = StyleQueryFlags::None) {
+PresentationState query_style_properties(Range&& items, StyleQueryFlags flags = StyleQueryFlags::None) {
     PresentationState props;
     for (SPItem* item : items) {
         detail::query_style_impl(props, item, flags);
@@ -193,7 +192,9 @@ PresentationState query_style_properties(Range&& items,
 using CssPtr = std::unique_ptr<SPCSSAttr, ::Inkscape::Util::Deleter<sp_repr_css_attr_unref>>;
 
 // Create an empty SPCSSAttr wrapped in a CssPtr.
-inline CssPtr make_css() { return CssPtr(sp_repr_css_attr_new()); }
+inline CssPtr make_css() {
+    return CssPtr(sp_repr_css_attr_new());
+}
 
 SPObject* getMarkerObj(const char* n, SPDocument* doc);
 
@@ -203,7 +204,7 @@ std::pair<std::vector<double>, double> getDashFromStyle(SPStyle* style);
 // each <dash> element's stroke-dasharray becomes one pattern.
 std::vector<std::vector<double>> load_dash_patterns();
 
-void set_scaled_dash(SPCSSAttr* css, int ndash, const double *dash, double offset, double scale);
+void set_scaled_dash(SPCSSAttr* css, int ndash, const double* dash, double offset, double scale);
 
 double calc_scale_line_width(double width_typed, const SPItem* item, const ::Inkscape::Util::Unit* unit);
 

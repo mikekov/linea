@@ -26,28 +26,34 @@
 #include "livarot/LivarotDefs.h"
 
 namespace Inkscape {
-namespace UI { namespace Widget { class Scalar; } }
+namespace UI {
+namespace Widget {
+class Scalar;
+}
+} // namespace UI
 namespace LivePathEffect {
 
 namespace OfS {
 // we need a separate namespace to avoid clashes with other LPEs
 class KnotHolderEntityOffsetPoint;
-}
+} // namespace OfS
 
-class LPEOffset : public Effect, GroupBBoxEffect {
+class LPEOffset
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPEOffset(LivePathEffectObject *lpeobject);
+    LPEOffset(LivePathEffectObject* lpeobject);
     ~LPEOffset() override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doAfterEffect(SPLPEItem const *, Geom::PathVector *curve) override;
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    void transform_multiply(Geom::Affine const &postmul, bool set) override;
-    void addKnotHolderEntities(KnotHolder * knotholder, SPItem * item) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem*, Geom::PathVector* curve) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void transform_multiply(const Geom::Affine& postmul, bool set) override;
+    void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) override;
     std::vector<PlanNode> getPlan() override;
-    void addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec) override;
-    void calculateOffset (Geom::PathVector const & path_in);
+    void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) override;
+    void calculateOffset(const Geom::PathVector& path_in);
     Geom::Path cleanupPathSelfIntersects(Geom::Path path, size_t originpos, double tolerance);
     Geom::Point get_default_point(Geom::PathVector pathv);
     double sp_get_offset();
@@ -64,20 +70,20 @@ private:
     Geom::Point offset_pt;
     bool sign = true;
     Glib::ustring prev_unit;
-    double scale = 1; //take document scale and additional parent transformations into account
-    KnotHolder * _knotholder;
+    double scale = 1; // take document scale and additional parent transformations into account
+    KnotHolder* _knotholder;
     Geom::PathVector mix_pathv_all;
     Geom::PathVector helper_path;
-    Inkscape::UI::Widget::Scalar *offset_widget;
+    Inkscape::UI::Widget::Scalar* offset_widget;
     FillRule fillrule;
     bool liveknot;
-    void modified(SPObject */*obj*/, guint flags);
+    void modified(SPObject* /*obj*/, guint flags);
     sigc::connection modified_connection;
     LPEOffset(const LPEOffset&);
-    LPEOffset& operator=(const LPEOffset&);
+    LPEOffset& operator = (const LPEOffset&);
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

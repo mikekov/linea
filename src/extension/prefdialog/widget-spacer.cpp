@@ -12,19 +12,18 @@
 
 #include "widget-spacer.h"
 
-#include <QWidget>
 #include <QSizePolicy>
+#include <QWidget>
 
-#include "xml/node.h"
 #include "extension/extension.h"
+#include "xml/node.h"
 
 namespace Inkscape::Extension {
 
-WidgetSpacer::WidgetSpacer(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxWidget(xml, ext)
-{
+WidgetSpacer::WidgetSpacer(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxWidget(xml, ext) {
     // get size
-    const char *size = xml->attribute("size");
+    const char* size = xml->attribute("size");
     if (size) {
         _size = strtol(size, nullptr, 0);
         if (_size == 0) {
@@ -38,13 +37,12 @@ WidgetSpacer::WidgetSpacer(Inkscape::XML::Node *xml, Inkscape::Extension::Extens
 }
 
 /** \brief  Create a label for the description */
-QWidget *WidgetSpacer::get_widget(sigc::signal<void ()> *changeSignal)
-{
+QWidget* WidgetSpacer::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const spacer = new QWidget();
+    const auto spacer = new QWidget();
     if (_expand) {
         spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     } else {

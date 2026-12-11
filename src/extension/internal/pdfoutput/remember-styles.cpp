@@ -14,10 +14,9 @@
 
 namespace Inkscape::Extension::Internal {
 
-StyleMap StyleMemory::get_changes(SPStyle const *style) const
-{
+StyleMap StyleMemory::get_changes(const SPStyle* style) const {
     StyleMap map;
-    auto const &current = get_state();
+    const auto& current = get_state();
 
     for (auto prop : style->properties()) {
         auto attr = prop->id();
@@ -26,7 +25,7 @@ StyleMap StyleMemory::get_changes(SPStyle const *style) const
         auto value = prop->get_value().raw();
 
         if (_attrs.contains(attr)) {
-            auto const it = current.find(attr);
+            const auto it = current.find(attr);
             if (it == current.end() || it->second != value) {
                 map[attr] = std::move(value);
             }
@@ -35,8 +34,7 @@ StyleMap StyleMemory::get_changes(SPStyle const *style) const
     return map;
 }
 
-StyleMap StyleMemory::get_ifset(SPStyle const *style) const
-{
+StyleMap StyleMemory::get_ifset(const SPStyle* style) const {
     StyleMap map;
     for (auto prop : style->properties()) {
         if (prop->set) {

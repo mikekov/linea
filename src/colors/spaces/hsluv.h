@@ -16,28 +16,24 @@
 
 #include "luv.h"
 
-#include <2geom/line.h>
-#include <2geom/ray.h>
-
 namespace Inkscape::Colors::Space {
 
 double max_chroma_for_lh(double l, double h);
 
-class HSLuv : public XYZBase<HSLuv>
-{
+class HSLuv : public XYZBase<HSLuv> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
 
-    HSLuv(): XYZBase(Type::HSLUV, "HSLuv", "HSLuv", "color-selector-hsluv") {}
+    HSLuv()
+        : XYZBase(Type::HSLUV, "HSLuv", "HSLuv", "color-selector-hsluv") {}
     ~HSLuv() override = default;
 
     /**
      * Convert a color from the the HSLuv colorspace to the XYZ65 colorspace
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         double h;
         double s;
         double l;
@@ -81,15 +77,14 @@ public:
     /**
      * Convert a color from the the XYZ65 colorspace to the HSLuv colorspace
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         Luv::fromXYZ(i, o);
 
         double l = o[0];
         auto uv = Geom::Point(o[1], o[2]);
         double h;
-        double const c = uv.length();
+        const double c = uv.length();
 
         /* Grays: disambiguate hue */
         if (c < 0.00000001) {
@@ -122,7 +117,7 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override { return ""; }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 
     static std::array<Geom::Line, 6> get_bounds(double l);
 };

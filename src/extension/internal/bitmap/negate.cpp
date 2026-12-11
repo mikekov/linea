@@ -7,31 +7,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "negate.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "negate.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Negate::applyEffect(Magick::Image* image) {
-	image->negate();
+
+void Negate::applyEffect(Magick::Image* image) {
+    image->negate();
 }
 
-void
-Negate::refreshParameters(Inkscape::Extension::Effect* /*module*/) {	
-}
+void Negate::refreshParameters(Inkscape::Extension::Effect* /*module*/) {}
 
 #include "../clear-n_.h"
 
-void
-Negate::init()
-{
+void Negate::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

@@ -13,18 +13,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "selection-describer.h"
+
 #include <memory>
 #include <unordered_set>
 #include <utility>
-
 #include <glibmm/i18n.h>
 
-#include "selection-describer.h"
-
-#include "layer-manager.h"
-#include "selection.h"
 #include "desktop.h"
-
+#include "layer-manager.h"
 #include "object/sp-flowtext.h"
 #include "object/sp-image.h"
 #include "object/sp-offset.h"
@@ -32,12 +29,11 @@
 #include "object/sp-symbol.h"
 #include "object/sp-textpath.h"
 #include "object/sp-use.h"
-
+#include "selection.h"
 #include "xml/quote.h"
 
 // Returns a list of terms for the items to be used in the statusbar
-std::pair<std::string, int> collect_terms(const std::vector<SPItem*> &items)
-{
+std::pair<std::string, int> collect_terms(const std::vector<SPItem*>& items) {
     // Currently, there are roughly 25 - 40 different displayNames
     // Hence, reserving 64 locations should suffice
     std::unordered_set<std::string> seen;
@@ -78,9 +74,8 @@ std::pair<std::string, int> collect_terms(const std::vector<SPItem*> &items)
 }
 
 // Returns the number of filtered items in the list
-static int count_filtered (const std::vector<SPItem*> &items)
-{
-    int count=0;
+static int count_filtered(const std::vector<SPItem*>& items) {
+    int count = 0;
     for (auto item : items) {
         if (item) {
             count += item->isFiltered();
@@ -89,46 +84,43 @@ static int count_filtered (const std::vector<SPItem*> &items)
     return count;
 }
 
-
 namespace Inkscape {
 
-SelectionDescriber::SelectionDescriber(Inkscape::Selection *selection, MessageStack &stack, char *when_selected, char *when_nothing)
+SelectionDescriber::SelectionDescriber(Inkscape::Selection* selection, MessageStack& stack, char* when_selected,
+                                       char* when_nothing)
     : _context{stack}
     , _when_selected{when_selected}
-    , _when_nothing{when_nothing}
-{
-    _selection_changed_connection = selection->connectChanged(
-                 sigc::mem_fun(*this, &SelectionDescriber::updateMessage));
+    , _when_nothing{when_nothing} {
+    _selection_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &SelectionDescriber::updateMessage));
     updateMessage(selection);
 }
 
 SelectionDescriber::~SelectionDescriber() = default;
 
-void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
-{
+void SelectionDescriber::updateMessage(Inkscape::Selection* selection) {
     // Only look at "items", not just any selected object. SPItems are visual, but non-visual
     // SPObjects can also be selected (like swatches) and shoudn't be mentioned here.
-    auto const items = selection->items_vector();
+    const auto items = selection->items_vector();
     if (items.empty()) { // no items
         _context.set(Inkscape::NORMAL_MESSAGE, _when_nothing);
     } else {
-        SPItem *item = items.front();
+        SPItem* item = items.front();
         if (!item) {
-            //TODO
+            // TODO
             return;
         }
         g_assert(item != nullptr);
-        SPObject *layer = selection->desktop()->layerManager().layerForObject(item);
-        SPObject *root = selection->desktop()->layerManager().currentRoot();
+        SPObject* layer = selection->desktop()->layerManager().layerForObject(item);
+        SPObject* root = selection->desktop()->layerManager().currentRoot();
 
         // Layer name
-        gchar *layer_name;
+        gchar* layer_name;
         if (layer == root) {
             layer_name = g_strdup(_("root"));
-        } else if(!layer) {
+        } else if (!layer) {
             layer_name = g_strdup(_("none"));
         } else {
-            char const *layer_label;
+            const char* layer_label;
             bool is_label = false;
             if (layer->label()) {
                 layer_label = layer->label();
@@ -136,7 +128,7 @@ void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
             } else {
                 layer_label = layer->defaultLabel();
             }
-            char *quoted_layer_label = xml_quote_strdup(layer_label);
+            char* quoted_layer_label = xml_quote_strdup(layer_label);
             if (is_label) {
                 layer_name = g_strdup_printf(_("layer <b>%s</b>"), quoted_layer_label);
             } else {
@@ -146,20 +138,20 @@ void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
         }
 
         // Parent name
-        SPObject *parent = item->parent;
+        SPObject* parent = item->parent;
         if (!parent) { // fix selector * to "svg:svg"
             return;
         }
-        gchar const *parent_label = parent->getId();
-        gchar *parent_name = nullptr;
+        const gchar* parent_label = parent->getId();
+        gchar* parent_name = nullptr;
         if (parent_label) {
-            char *quoted_parent_label = xml_quote_strdup(parent_label);
+            char* quoted_parent_label = xml_quote_strdup(parent_label);
             parent_name = g_strdup_printf(_("<i>%s</i>"), quoted_parent_label);
             g_free(quoted_parent_label);
         }
 
-        gchar *in_phrase;
-        auto const [num_layers, num_parents] = selection->selectionDistinctLayerAndParentCounts();
+        gchar* in_phrase;
+        const auto [num_layers, num_parents] = selection->selectionDistinctLayerAndParentCounts();
         if (num_layers == 1) {
             if (num_parents == 1) {
                 if (layer == parent)
@@ -171,48 +163,45 @@ void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
                 else
                     in_phrase = g_strdup_printf(_(" in unnamed group (%s)"), layer_name);
             } else {
-                    in_phrase = g_strdup_printf(ngettext(" in <b>%zu</b> parent (%s)", " in <b>%zu</b> parents (%s)", num_parents), num_parents, layer_name);
+                in_phrase =
+                    g_strdup_printf(ngettext(" in <b>%zu</b> parent (%s)", " in <b>%zu</b> parents (%s)", num_parents),
+                                    num_parents, layer_name);
             }
         } else {
-            in_phrase = g_strdup_printf(ngettext(" in <b>%zu</b> layer", " in <b>%zu</b> layers", num_layers), num_layers);
+            in_phrase =
+                g_strdup_printf(ngettext(" in <b>%zu</b> layer", " in <b>%zu</b> layers", num_layers), num_layers);
         }
-        g_free (layer_name);
-        g_free (parent_name);
+        g_free(layer_name);
+        g_free(parent_name);
 
         int objcount = items.size();
         if (objcount == 1) { // one item
-            char *item_desc = item->detailedDescription();
+            char* item_desc = item->detailedDescription();
 
             bool isUse = is<SPUse>(item);
             if (isUse && is<SPSymbol>(item->firstChild())) {
-                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.",
-                              item_desc, in_phrase,
+                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                               _("Convert symbol to group to edit"), _when_selected);
             } else if (is<SPSymbol>(item)) {
-                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.",
-                              item_desc, in_phrase,
+                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase,
                               _("Remove from symbols tray to edit symbol"));
             } else {
-                SPOffset *offset = isUse ? nullptr : cast<SPOffset>(item);
+                SPOffset* offset = isUse ? nullptr : cast<SPOffset>(item);
                 if (isUse || (offset && offset->sourceHref)) {
-                    _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.",
-                                  item_desc, in_phrase,
+                    _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                   _("Use <b>Shift+D</b> to look up original"), _when_selected);
                 } else {
                     auto text = cast<SPText>(item);
                     if (text && text->firstChild() && is<SPText>(text->firstChild())) {
-                        _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.",
-                                      item_desc, in_phrase,
+                        _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                       _("Use <b>Shift+D</b> to look up path"), _when_selected);
                     } else {
                         auto flowtext = cast<SPFlowtext>(item);
                         if (flowtext && !flowtext->has_internal_frame()) {
-                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.",
-                                          item_desc, in_phrase,
+                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                           _("Use <b>Shift+D</b> to look up frame"), _when_selected);
                         } else {
-                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.",
-                                          item_desc, in_phrase, _when_selected);
+                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase, _when_selected);
                         }
                     }
                 }
@@ -220,19 +209,18 @@ void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
 
             g_free(item_desc);
         } else { // multiple items
-            auto const &[types, num] = collect_terms(items);
+            const auto& [types, num] = collect_terms(items);
 
-            gchar *objects_str = g_strdup_printf(ngettext(
-                "<b>%1$i</b> objects selected of type %2$s",
-                "<b>%1$i</b> objects selected of types %2$s", num),
-                 objcount, types.c_str());
+            gchar* objects_str = g_strdup_printf(ngettext("<b>%1$i</b> objects selected of type %2$s",
+                                                          "<b>%1$i</b> objects selected of types %2$s", num),
+                                                 objcount, types.c_str());
 
             // indicate all, some, or none filtered
-            gchar *filt_str = nullptr;
-            int n_filt = count_filtered(items);  //all filtered
+            gchar* filt_str = nullptr;
+            int n_filt = count_filtered(items); // all filtered
             if (n_filt) {
-                filt_str = g_strdup_printf(ngettext("; <i>%d filtered object</i> ",
-                                                     "; <i>%d filtered objects</i> ", n_filt), n_filt);
+                filt_str = g_strdup_printf(
+                    ngettext("; <i>%d filtered object</i> ", "; <i>%d filtered objects</i> ", n_filt), n_filt);
             } else {
                 filt_str = g_strdup("");
             }
@@ -252,4 +240,4 @@ void SelectionDescriber::updateMessage(Inkscape::Selection *selection)
     }
 }
 
-}
+} // namespace Inkscape

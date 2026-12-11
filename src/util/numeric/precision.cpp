@@ -8,15 +8,15 @@
  */
 
 #include "precision.h"
+
 #include "preferences.h"
 
 // WARNING: Do not include this file in Unit Testing! Use the mock file instead.
 
 namespace Inkscape::Util {
 
-int get_default_numeric_precision()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+int get_default_numeric_precision() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     return prefs->getInt("/options/svgoutput/numericprecision", 10);
 }
 

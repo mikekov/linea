@@ -10,8 +10,8 @@
 
 #include "system.h"
 
-#include <glibmm.h> // home-dir and filename building
 #include <iomanip>
+#include <glibmm.h> // home-dir and filename building
 
 #include "io/resource.h"
 #include "profile.h"
@@ -27,15 +27,13 @@
 
 namespace Inkscape::Colors::CMS {
 
-System &System::get()
-{
+System& System::get() {
     static System instance;
     return instance;
 }
 
-System::System()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+System::System() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _prefs_observer = prefs->createObserver("/options/displayprofile", [this]() {
         _display_profile.reset();
         _display_transform.reset();
@@ -45,15 +43,14 @@ System::System()
 /**
  * Search for system ICC profile files and add them to list.
  */
-void System::refreshProfiles()
-{
+void System::refreshProfiles() {
     _profiles.clear(); // Allows us to refresh list if necessary.
 
     // Get list of all possible file directories, with flag if they are "home" directories or not.
     // Look for icc files in specified directories.
-    for (auto const &directory_path : getDirectoryPaths()) {
+    for (const auto& directory_path : getDirectoryPaths()) {
         using Inkscape::IO::Resource::get_filenames;
-        for (auto &&filename : get_filenames(directory_path.first, {".icc", ".icm"})) {
+        for (auto&& filename : get_filenames(directory_path.first, {".icc", ".icm"})) {
             // Check if files are ICC files and extract out basic information, add to list.
             if (!Profile::isIccFile(filename)) {
                 g_warning("System::load_profiles: '%s' is not an ICC file!", filename.c_str());
@@ -62,7 +59,7 @@ void System::refreshProfiles()
 
             auto profile = Profile::create_from_uri(std::move(filename), directory_path.second);
 
-            for (auto const &other : _profiles) {
+            for (const auto& other : _profiles) {
                 if (other->getName() == profile->getName() && other->getId() != profile->getId()) {
                     std::cerr << "System::load_profiles: Different ICC profile with duplicate name: "
                               << profile->getName() << ":" << std::endl;
@@ -76,8 +73,7 @@ void System::refreshProfiles()
     }
 }
 
-static DirPaths get_directory_paths()
-{
+static DirPaths get_directory_paths() {
     DirPaths paths;
 
     // First try user's local directory.
@@ -95,7 +91,7 @@ static DirPaths get_directory_paths()
     paths.emplace_back("/var/lib/colord/icc", false);
 
     auto data_directories = Glib::get_system_data_dirs();
-    for (auto const &data_directory : data_directories) {
+    for (const auto& data_directory : data_directories) {
         paths.emplace_back(Glib::build_filename(data_directory, "color", "icc"), false);
     }
 
@@ -112,7 +108,7 @@ static DirPaths get_directory_paths()
     DWORD pathSize = sizeof(pathBuf);
     g_assert(sizeof(wchar_t) == sizeof(gunichar2));
     if (GetColorDirectoryW(NULL, pathBuf, &pathSize)) {
-        auto utf8Path = g_utf16_to_utf8((gunichar2 *)(&pathBuf[0]), -1, NULL, NULL, NULL);
+        auto utf8Path = g_utf16_to_utf8((gunichar2*)(&pathBuf[0]), -1, NULL, NULL, NULL);
         if (!g_utf8_validate(utf8Path, -1, NULL)) {
             g_warning("GetColorDirectoryW() resulted in invalid UTF-8");
         } else {
@@ -128,8 +124,7 @@ static DirPaths get_directory_paths()
 /**
  * Create list of all directories where ICC profiles are expected to be found.
  */
-DirPaths const &System::getDirectoryPaths()
-{
+const DirPaths& System::getDirectoryPaths() {
     if (_paths.empty()) {
         _paths = get_directory_paths();
     }
@@ -139,24 +134,21 @@ DirPaths const &System::getDirectoryPaths()
 /**
  * Remove all directory paths that might have been generated (useful for refreshing)
  */
-void System::clearDirectoryPaths()
-{
+void System::clearDirectoryPaths() {
     _paths.clear();
 }
 
 /**
  * Replace all generated profile paths with this single path, useful for testing.
  */
-void System::addDirectoryPath(std::string path, bool is_user)
-{
+void System::addDirectoryPath(std::string path, bool is_user) {
     _paths.emplace_back(std::move(path), is_user);
 }
 
 /**
  * Returns a list of profiles sorted by their internal names.
  */
-std::vector<std::shared_ptr<Profile>> System::getProfiles() const
-{
+std::vector<std::shared_ptr<Profile>> System::getProfiles() const {
     auto result = _profiles; // copy
     std::sort(result.begin(), result.end(), Profile::sortByName);
     return result;
@@ -165,9 +157,8 @@ std::vector<std::shared_ptr<Profile>> System::getProfiles() const
 /**
  * Get the user set display profile, if set.
  */
-const std::shared_ptr<Profile> &System::getDisplayProfile(bool &updated)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+const std::shared_ptr<Profile>& System::getDisplayProfile(bool& updated) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     std::string uri = prefs->getString("/options/displayprofile/uri");
 
     if (!uri.empty() && (!_display_profile || _display_profile->getPath() != uri)) {
@@ -185,12 +176,11 @@ const std::shared_ptr<Profile> &System::getDisplayProfile(bool &updated)
 /**
  * Returns a list of profiles that can apply to the display (display), sorted by their internal names.
  */
-std::vector<std::shared_ptr<Profile>> System::getDisplayProfiles() const
-{
+std::vector<std::shared_ptr<Profile>> System::getDisplayProfiles() const {
     std::vector<std::shared_ptr<Profile>> result;
     result.reserve(_profiles.size());
 
-    for (auto const &profile : _profiles) {
+    for (const auto& profile : _profiles) {
         if (profile->isForDisplay()) {
             result.push_back(profile);
         }
@@ -202,12 +192,11 @@ std::vector<std::shared_ptr<Profile>> System::getDisplayProfiles() const
 /**
  * Return vector of profiles which can be used for cms output
  */
-std::vector<std::shared_ptr<Profile>> System::getOutputProfiles() const
-{
+std::vector<std::shared_ptr<Profile>> System::getOutputProfiles() const {
     std::vector<std::shared_ptr<Profile>> result;
     result.reserve(_profiles.size());
 
-    for (auto const &profile : _profiles) {
+    for (const auto& profile : _profiles) {
         if (profile->getProfileClass() == cmsSigOutputClass) {
             result.push_back(profile);
         }
@@ -224,9 +213,8 @@ std::vector<std::shared_ptr<Profile>> System::getOutputProfiles() const
  *             stored in the icc file. Or the path where the profile was found.
  * @returns A pointer to the profile object, or nullptr
  */
-const std::shared_ptr<Profile> &System::getProfile(std::string const &name) const
-{
-    for (auto const &profile : _profiles) {
+const std::shared_ptr<Profile>& System::getProfile(const std::string& name) const {
+    for (const auto& profile : _profiles) {
         if (name == profile->getName() || name == profile->getId() || name == profile->getPath()) {
             return profile;
         }
@@ -243,11 +231,10 @@ const std::shared_ptr<Profile> &System::getProfile(std::string const &name) cons
  *
  * Transform immutably shared between System and Canvas.
  */
-const std::shared_ptr<TransformSurface> &System::getDisplayTransform()
-{
+const std::shared_ptr<TransformSurface>& System::getDisplayTransform() {
     bool need_to_update = false;
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool display = prefs->getIntLimited("/options/displayprofile/enabled", false);
     int display_intent = prefs->getIntLimited("/options/displayprofile/intent", 0, 0, 3);
 

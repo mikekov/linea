@@ -14,14 +14,14 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class OilPaint : public ImageMagick
-{
+class OilPaint : public ImageMagick {
 private:
-	int _radius;
+    int _radius;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

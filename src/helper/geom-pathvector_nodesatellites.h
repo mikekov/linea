@@ -12,16 +12,15 @@
 #ifndef SEEN_PATHVECTORSATELLITES_H
 #define SEEN_PATHVECTORSATELLITES_H
 
+#include <helper/geom-nodesatellite.h>
 #include <2geom/path.h>
 #include <2geom/pathvector.h>
-#include <helper/geom-nodesatellite.h>
 
 // First index is path, second is node in path.
 typedef std::vector<std::vector<NodeSatellite>> NodeSatellites;
 
 ///@brief PathVectorNodeSatellites a class to manage nodesatellites in a pathvector. Used by fillet/chamfer LPE.
-class PathVectorNodeSatellites
-{
+class PathVectorNodeSatellites {
 public:
     Geom::PathVector getPathVector() const;
     void setPathVector(Geom::PathVector pathv);
@@ -31,17 +30,17 @@ public:
     void setSelected(std::vector<size_t> selected);
     void updateSteps(size_t steps, bool apply_no_radius, bool apply_with_radius, bool only_selected);
     void updateAngle(double angle, bool apply_no_radius, bool apply_with_radius, bool only_selected);
-    void updateAmount(double radius, bool apply_no_radius, bool apply_with_radius, bool only_selected, 
+    void updateAmount(double radius, bool apply_no_radius, bool apply_with_radius, bool only_selected,
                       bool use_knot_distance, bool flexible);
     void convertUnit(Glib::ustring in, Glib::ustring to, bool apply_no_radius, bool apply_with_radius);
     void updateNodeSatelliteType(NodeSatelliteType nodesatellitetype, bool apply_no_radius, bool apply_with_radius,
                                  bool only_selected);
     std::pair<size_t, size_t> getIndexData(size_t index);
-    void recalculateForNewPathVector(Geom::PathVector const pathv, NodeSatellite const S);
+    void recalculateForNewPathVector(const Geom::PathVector pathv, const NodeSatellite S);
 
 private:
     Geom::PathVector _pathvector;
     NodeSatellites _nodesatellites;
 };
 
-#endif //SEEN_PATHVECTORSATELLITES_H
+#endif // SEEN_PATHVECTORSATELLITES_H

@@ -7,32 +7,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "oilPaint.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "oilPaint.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-OilPaint::applyEffect(Magick::Image* image) {
-	image->oilPaint(_radius);
+
+void OilPaint::applyEffect(Magick::Image* image) {
+    image->oilPaint(_radius);
 }
 
-void
-OilPaint::refreshParameters(Inkscape::Extension::Effect* module) {
-	_radius = module->get_param_int("radius");
+void OilPaint::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_int("radius");
 }
 
 #include "../clear-n_.h"
 
-void
-OilPaint::init()
-{
+void OilPaint::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

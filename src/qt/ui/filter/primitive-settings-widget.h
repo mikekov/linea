@@ -8,8 +8,8 @@
 #define LINEA_UI_FILTER_PRIMITIVE_SETTINGS_WIDGET_H
 
 #include <QGridLayout>
-#include <QWidget>
 #include <QString>
+#include <QWidget>
 
 #include "ui/operation-blocker.h"
 

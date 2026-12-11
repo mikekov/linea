@@ -75,8 +75,7 @@ static std::string expandHelpMarkup(std::string_view text) {
 
 size_t Interpreter::tokenStart(std::string_view input) {
     size_t pos = input.size();
-    while (pos > 0 && !args::isSpace(input[pos - 1]) &&
-           input[pos - 1] != '"' && input[pos - 1] != '\'') {
+    while (pos > 0 && !args::isSpace(input[pos - 1]) && input[pos - 1] != '"' && input[pos - 1] != '\'') {
         --pos;
     }
     return pos;
@@ -254,8 +253,7 @@ CompletionResult Interpreter::completeFilePath(std::string_view input, LineaAppl
     const QDir dir(dirName);
     const QFileInfoList entries =
         dir.entryInfoList({QString::fromUtf8(base.data(), base.size()) + u'*'},
-                          QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot,
-                          QDir::Name | QDir::DirsFirst);
+                          QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot, QDir::Name | QDir::DirsFirst);
     for (const QFileInfo& entry : entries) {
         result.items.push_back({std::string(dirPart) + entry.fileName().toStdString() + (entry.isDir() ? "/" : ""),
                                 entry.isDir() ? "dir" : "file"});

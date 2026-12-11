@@ -15,11 +15,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -28,7 +27,7 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Noise fill filter.
-    
+
     Basic noise fill and transparency texture
 
     Filter's parameters:
@@ -45,13 +44,17 @@ namespace Filter {
 
 class NoiseFill : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    NoiseFill ( ) : Filter() { };
-    ~NoiseFill ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    NoiseFill()
+        : Filter() {};
+    ~NoiseFill() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -87,13 +90,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<NoiseFill>());
         // clang-format on
     };
-
 };
 
-gchar const *
-NoiseFill::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* NoiseFill::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
     std::ostringstream hfreq;
@@ -110,7 +110,7 @@ NoiseFill::get_filter_text (Inkscape::Extension::Extension * ext)
     complexity << ext->get_param_int("complexity");
     variation << ext->get_param_int("variation");
     dilat << ext->get_param_float("dilat");
-    erosion << (- ext->get_param_float("erosion"));
+    erosion << (-ext->get_param_float("erosion"));
     auto color = ext->get_param_color("color");
     if (ext->get_param_bool("inverted"))
         inverted << "out";
@@ -118,18 +118,21 @@ NoiseFill::get_filter_text (Inkscape::Extension::Extension * ext)
         inverted << "in";
 
     _filter = g_strdup_printf(
-        "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Noise Fill\">\n"
-          "<feTurbulence type=\"%s\" baseFrequency=\"%s %s\" numOctaves=\"%s\" seed=\"%s\" result=\"turbulence\"/>\n"
-          "<feComposite in=\"SourceGraphic\" in2=\"turbulence\" operator=\"%s\" result=\"composite1\" />\n"
-          "<feColorMatrix values=\"1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 %s %s \" result=\"color\" />\n"
-          "<feFlood flood-opacity=\"%f\" flood-color=\"%s\" result=\"flood\" />\n"
-          "<feMerge result=\"merge\">\n"
-            "<feMergeNode in=\"flood\" />\n"
-            "<feMergeNode in=\"color\" />\n"
-          "</feMerge>\n"
-          "<feComposite in2=\"SourceGraphic\" operator=\"in\" result=\"composite2\" />\n"
-        "</filter>\n", type.str().c_str(), hfreq.str().c_str(), vfreq.str().c_str(), complexity.str().c_str(), variation.str().c_str(), inverted.str().c_str(), dilat.str().c_str(), erosion.str().c_str(),
-        color.getOpacity(), color.toString(false).c_str());
+        "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" "
+        "style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Noise Fill\">\n"
+        "<feTurbulence type=\"%s\" baseFrequency=\"%s %s\" numOctaves=\"%s\" seed=\"%s\" result=\"turbulence\"/>\n"
+        "<feComposite in=\"SourceGraphic\" in2=\"turbulence\" operator=\"%s\" result=\"composite1\" />\n"
+        "<feColorMatrix values=\"1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 %s %s \" result=\"color\" />\n"
+        "<feFlood flood-opacity=\"%f\" flood-color=\"%s\" result=\"flood\" />\n"
+        "<feMerge result=\"merge\">\n"
+        "<feMergeNode in=\"flood\" />\n"
+        "<feMergeNode in=\"color\" />\n"
+        "</feMerge>\n"
+        "<feComposite in2=\"SourceGraphic\" operator=\"in\" result=\"composite2\" />\n"
+        "</filter>\n",
+        type.str().c_str(), hfreq.str().c_str(), vfreq.str().c_str(), complexity.str().c_str(), variation.str().c_str(),
+        inverted.str().c_str(), dilat.str().c_str(), erosion.str().c_str(), color.getOpacity(),
+        color.toString(false).c_str());
 
     return _filter;
 }; /* NoiseFill filter */

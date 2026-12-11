@@ -6,20 +6,21 @@
 
 #include "guide-widget.h"
 
-#include "ui_guide-widget.h"
-#include "color-button.h"
-#include "number-edit.h"
-#include "widget-utils.h"
 #include <QIcon>
 #include <QToolButton>
+
+#include "color-button.h"
+#include "number-edit.h"
+#include "ui_guide-widget.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
 namespace {
-    const char* lockIcon(bool locked) {
-        return locked ? ":/icons/object-locked" : ":/icons/object-unlocked";
-    }
+const char* lockIcon(bool locked) {
+    return locked ? ":/icons/object-locked" : ":/icons/object-unlocked";
 }
+} // namespace
 
 GuideWidget::GuideWidget(QWidget* parent)
     : QWidget(parent)

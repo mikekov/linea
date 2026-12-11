@@ -17,14 +17,14 @@
 #ifndef SEEN_DIALOGS_SP_ATTRIBUTE_WIDGET_H
 #define SEEN_DIALOGS_SP_ATTRIBUTE_WIDGET_H
 
-#include <gtkmm/textview.h>
 #include <memory>
 #include <vector>
 #include <glibmm/ustring.h>
 #include <gtkmm/box.h>
 #include <gtkmm/grid.h>
-
+#include <gtkmm/textview.h>
 #include <sigc++/scoped_connection.h>
+
 #include "ui/syntax.h"
 
 namespace Gtk {
@@ -36,7 +36,7 @@ namespace Inkscape::XML {
 class Node;
 } // namespace Inkscape::XML
 
-class  SPObject;
+class SPObject;
 
 /**
  * A base class for dialogs to enter the value of several properties.
@@ -50,18 +50,18 @@ public:
     /**
      * Constructor defaulting to no content. Call create() afterwards.
      */
-    SPAttributeTable(Inkscape::UI::Syntax::SyntaxMode mode = Inkscape::UI::Syntax::SyntaxMode::PlainText): _syntax(mode) {}
+    SPAttributeTable(Inkscape::UI::Syntax::SyntaxMode mode = Inkscape::UI::Syntax::SyntaxMode::PlainText)
+        : _syntax(mode) {}
 
     /**
      * Constructor referring to a specific object.
      *
      * This constructor initializes all data fields and creates the necessary widgets.
-     * 
+     *
      * @param labels list of labels to be shown for the different attributes.
      * @param attributes list of attributes whose value can be edited.
      */
-    SPAttributeTable(std::vector<Glib::ustring> const &labels,
-                     std::vector<Glib::ustring> const &attributes);
+    SPAttributeTable(const std::vector<Glib::ustring>& labels, const std::vector<Glib::ustring>& attributes);
 
     // create all widgets
     void create(const std::vector<Glib::ustring>& labels, const std::vector<Glib::ustring>& attributes);
@@ -75,14 +75,15 @@ public:
      * the parent class (holding the SPAttributeTable instance). This function
      * should only be called when the number of properties/entries nor
      * the labels do not change.
-     * 
-     * @param object the SPObject to which this instance is referring to. It should be the object that is currently selected and whose properties are being shown by this SPAttribuTable instance.
+     *
+     * @param object the SPObject to which this instance is referring to. It should be the object that is currently
+     * selected and whose properties are being shown by this SPAttribuTable instance.
      */
-    void change_object(SPObject *object);
+    void change_object(SPObject* object);
 
     /**
      * Reads the object attributes.
-     * 
+     *
      * Reads the object attributes and shows the new object attributes in the
      * entry boxes. Caution: function should only be used when which there is
      * no change in which objects are selected.
@@ -98,7 +99,7 @@ private:
     /**
      * Stores pointer to the selected object.
      */
-    SPObject *_object = nullptr;
+    SPObject* _object = nullptr;
 
     /**
      * Indicates whether SPAttributeTable is processing callbacks and whether it should accept any updating.
@@ -125,7 +126,7 @@ private:
 
     /**
      * List of attributes.
-     * 
+     *
      * _attributes stores the attribute names of the selected object that
      * are valid and can be modified through this widget.
      */
@@ -133,7 +134,7 @@ private:
 
     /**
      * List of pointers to the respective entry boxes.
-     * 
+     *
      * _entries stores pointers to the dynamically created entry boxes in which
      * the user can midify the attributes of the selected object.
      */

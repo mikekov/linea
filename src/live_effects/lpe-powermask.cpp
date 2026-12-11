@@ -21,14 +21,13 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPEPowerMask::LPEPowerMask(LivePathEffectObject *lpeobject)
+LPEPowerMask::LPEPowerMask(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
     , invert(_("Invert mask"), _("Invert mask"), "invert", &wr, this, true)
     , hide_mask(_("Hide mask"), _("Hide mask"), "hide_mask", &wr, this, false)
     , background(_("Add background to mask"), _("Add background to mask"), "background", &wr, this, true)
     , background_color(_("Background color and opacity"), _("Set color and opacity of the background"),
-                       "background_color", &wr, this, Colors::Color::white())
-{
+                       "background_color", &wr, this, Colors::Color::white()) {
     // Register parameters (order matters for UI)
     registerParameter(&invert);
     registerParameter(&hide_mask);
@@ -38,29 +37,26 @@ LPEPowerMask::LPEPowerMask(LivePathEffectObject *lpeobject)
 
 LPEPowerMask::~LPEPowerMask() = default;
 
-Glib::ustring LPEPowerMask::getId() const
-{
+Glib::ustring LPEPowerMask::getId() const {
     return Glib::ustring("mask-powermask-") + getLPEObj()->getId();
 }
 
-void LPEPowerMask::doOnApply(SPLPEItem const *lpeitem)
-{
+void LPEPowerMask::doOnApply(const SPLPEItem* lpeitem) {
     // Update the mask id
-    auto const mask = sp_lpe_item->getMaskObject();
+    const auto mask = sp_lpe_item->getMaskObject();
     if (!mask) {
         return;
     }
 
-    auto const new_mask_id = getId();
+    const auto new_mask_id = getId();
     mask->setAttribute("id", new_mask_id);
 
     // Update the mask uri
-    auto const new_uri = "url(#" + new_mask_id + ")";
+    const auto new_uri = "url(#" + new_mask_id + ")";
     sp_lpe_item->setAttribute("mask", new_uri);
 }
 
-void LPEPowerMask::doBeforeEffect(SPLPEItem const *lpeitem)
-{
+void LPEPowerMask::doBeforeEffect(const SPLPEItem* lpeitem) {
     // Handle the hide_mask and visibility toggles
     if (!update_mask_visibility(lpeitem)) {
         return;
@@ -70,48 +66,45 @@ void LPEPowerMask::doBeforeEffect(SPLPEItem const *lpeitem)
     update_mask_box();
 
     // Prepare the filter
-    auto const filter_uri = prepare_color_inversion_filter(lpeitem);
+    const auto filter_uri = prepare_color_inversion_filter(lpeitem);
 
     // Apply filter based on current parameters
     handle_inverse_filter(filter_uri);
 }
 
-void LPEPowerMask::doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector * /*curve*/) {}
+void LPEPowerMask::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* /*curve*/) {}
 
-void LPEPowerMask::doOnVisibilityToggled(SPLPEItem const *lpeitem)
-{
+void LPEPowerMask::doOnVisibilityToggled(const SPLPEItem* lpeitem) {
     update_mask_visibility(lpeitem);
 }
 
-void LPEPowerMask::doEffect(Geom::PathVector &curve) {}
+void LPEPowerMask::doEffect(Geom::PathVector& curve) {}
 
-void LPEPowerMask::doOnRemove(SPLPEItem const *lpeitem)
-{
-    auto const document = getSPDoc();
+void LPEPowerMask::doOnRemove(const SPLPEItem* lpeitem) {
+    const auto document = getSPDoc();
     if (!document) {
         return;
     }
 
     // 1. Remove the filter
-    auto const mask_id = getId();
-    auto const filter_id = mask_id + "_inverse";
+    const auto mask_id = getId();
+    const auto filter_id = mask_id + "_inverse";
 
-    if (auto const element_ref = document->getObjectById(filter_id)) {
+    if (const auto element_ref = document->getObjectById(filter_id)) {
         element_ref->deleteObject(true);
     }
 
     // 2. Remove the Background box
-    auto const box_id = mask_id + "_box";
+    const auto box_id = mask_id + "_box";
 
-    if (auto const element_ref = document->getObjectById(box_id)) {
+    if (const auto element_ref = document->getObjectById(box_id)) {
         element_ref->deleteObject(true);
     }
 }
 
-void sp_inverse_powermask(Inkscape::Selection *sel)
-{
+void sp_inverse_powermask(Inkscape::Selection* sel) {
     if (!sel->isEmpty()) {
-        SPDocument *document = SP_ACTIVE_DOCUMENT;
+        SPDocument* document = SP_ACTIVE_DOCUMENT;
         if (!document) {
             return;
         }
@@ -123,8 +116,7 @@ void sp_inverse_powermask(Inkscape::Selection *sel)
     }
 }
 
-void sp_remove_powermask(Inkscape::Selection *sel)
-{
+void sp_remove_powermask(Inkscape::Selection* sel) {
     if (sel->isEmpty()) {
         return;
     }
@@ -134,8 +126,8 @@ void sp_remove_powermask(Inkscape::Selection *sel)
             continue;
         }
 
-        for (auto &lperef : *lpeitem->path_effect_list) {
-            LivePathEffectObject *lpeobj = lperef->lpeobject;
+        for (auto& lperef : *lpeitem->path_effect_list) {
+            LivePathEffectObject* lpeobj = lperef->lpeobject;
             if (!lpeobj) {
                 /**
                  * TODO: Investigate the cause of this.
@@ -154,20 +146,19 @@ void sp_remove_powermask(Inkscape::Selection *sel)
     }
 }
 
-bool LPEPowerMask::update_mask_visibility(SPLPEItem const *lpeitem)
-{
+bool LPEPowerMask::update_mask_visibility(const SPLPEItem* lpeitem) {
     auto attached_uri = sp_lpe_item->getMaskRef().getURI();
     auto attached_uri_str = attached_uri ? attached_uri->str() : std::string();
 
     sp_lpe_item->getMaskRef().detach();
 
     // Prepare the bounding box
-    Geom::OptRect const bbox = lpeitem->visualBounds();
+    const Geom::OptRect bbox = lpeitem->visualBounds();
     if (!bbox) {
         return false;
     }
 
-    Geom::Rect const bbox_rect = (*bbox);
+    const Geom::Rect bbox_rect = (*bbox);
     mask_box_path.clear();
     mask_box_path = Geom::Path(bbox_rect);
 
@@ -178,20 +169,19 @@ bool LPEPowerMask::update_mask_visibility(SPLPEItem const *lpeitem)
     return false;
 }
 
-void LPEPowerMask::handle_inverse_filter(Glib::ustring const &filter_uri) const
-{
+void LPEPowerMask::handle_inverse_filter(const Glib::ustring& filter_uri) const {
     // Mask updates
-    auto const mask = sp_lpe_item->getMaskObject();
+    const auto mask = sp_lpe_item->getMaskObject();
     if (!mask) {
         return;
     }
 
-    for (auto const mask_child : mask->childList(true)) {
-        auto const mask_data = cast<SPItem>(mask_child);
+    for (const auto mask_child : mask->childList(true)) {
+        const auto mask_data = cast<SPItem>(mask_child);
 
         // Parse existing style attribute into CSS object
-        auto const new_css = sp_repr_css_attr_new();
-        if (auto const style_attr = mask_child->getAttribute("style")) {
+        const auto new_css = sp_repr_css_attr_new();
+        if (const auto style_attr = mask_child->getAttribute("style")) {
             sp_repr_css_attr_add_from_string(new_css, style_attr);
         }
 
@@ -214,54 +204,53 @@ void LPEPowerMask::handle_inverse_filter(Glib::ustring const &filter_uri) const
     }
 }
 
-Glib::ustring LPEPowerMask::prepare_color_inversion_filter(SPLPEItem const *lpeitem)
-{
-    auto const document = getSPDoc();
+Glib::ustring LPEPowerMask::prepare_color_inversion_filter(const SPLPEItem* lpeitem) {
+    const auto document = getSPDoc();
     if (!document) {
         return "";
     }
 
-    auto const filter_id = getId() + "_inverse";
-    auto const filter_uri = "url(#" + filter_id + ")";
+    const auto filter_id = getId() + "_inverse";
+    const auto filter_uri = "url(#" + filter_id + ")";
 
     if (document->getObjectById(filter_id)) {
         return filter_uri;
     }
 
     // Create only if the filter is not present
-    auto const xml_doc = document->getReprDoc();
-    auto const filter = xml_doc->createElement("svg:filter");
+    const auto xml_doc = document->getReprDoc();
+    const auto filter = xml_doc->createElement("svg:filter");
     filter->setAttribute("id", filter_id);
-    auto const filter_label = "filter" + getId();
+    const auto filter_label = "filter" + getId();
     filter->setAttribute("inkscape:label", filter_label);
 
     // Create CSS for the filter
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_set_property(css, "color-interpolation-filters", "sRGB");
     sp_repr_css_change(filter, css, "style");
     sp_repr_css_attr_unref(css);
 
     // Transformation matrix to normalize the color space
-    auto const primitive1 = xml_doc->createElement("svg:feColorMatrix");
-    auto const primitive1_id = getId() + "_primitive1";
+    const auto primitive1 = xml_doc->createElement("svg:feColorMatrix");
+    const auto primitive1_id = getId() + "_primitive1";
     primitive1->setAttribute("id", primitive1_id);
     primitive1->setAttribute("values", "1");
     primitive1->setAttribute("type", "saturate");
     primitive1->setAttribute("result", "fbSourceGraphic");
 
     // Transformation matrix to invert RGB
-    auto const primitive2 = xml_doc->createElement("svg:feColorMatrix");
-    auto const primitive2_id = getId() + "_primitive2";
+    const auto primitive2 = xml_doc->createElement("svg:feColorMatrix");
+    const auto primitive2_id = getId() + "_primitive2";
     primitive2->setAttribute("id", primitive2_id);
     primitive2->setAttribute("in", "fbSourceGraphic");
-    auto const rgb_inversion_transformation_matrix = "-1 0 0 0 1 "
+    const auto rgb_inversion_transformation_matrix = "-1 0 0 0 1 "
                                                      "0 -1 0 0 1 "
                                                      "0 0 -1 0 1 "
                                                      "0 0 0 1 0";
     primitive2->setAttribute("values", rgb_inversion_transformation_matrix);
 
     // Add the filter to the defs
-    auto const defs = document->getDefs();
+    const auto defs = document->getDefs();
     defs->appendChildRepr(filter);
 
     filter->appendChild(primitive1);
@@ -274,38 +263,37 @@ Glib::ustring LPEPowerMask::prepare_color_inversion_filter(SPLPEItem const *lpei
     return filter_uri;
 }
 
-void LPEPowerMask::update_mask_box()
-{
-    SPDocument *document = getSPDoc();
+void LPEPowerMask::update_mask_box() {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
 
-    SPMask *mask = sp_lpe_item->getMaskObject();
+    SPMask* mask = sp_lpe_item->getMaskObject();
     if (!mask) {
         return;
     }
 
-    auto const box_id = getId() + "_box";
-    auto const box_ref = document->getObjectById(box_id);
+    const auto box_id = getId() + "_box";
+    const auto box_ref = document->getObjectById(box_id);
 
     if (!background && box_ref) {
         // Delete the background box
-        auto const box_item = cast<SPItem>(box_ref);
+        const auto box_item = cast<SPItem>(box_ref);
         box_item->setHidden(true);
         return;
     }
 
     // Prepare the background box
-    Inkscape::XML::Node *box = nullptr;
+    Inkscape::XML::Node* box = nullptr;
 
     if (box_ref) {
-        auto const box_item = cast<SPItem>(box_ref);
+        const auto box_item = cast<SPItem>(box_ref);
         box_item->setHidden(false);
         box = box_ref->getRepr();
     } else {
         // Initialize a box node if not present
-        auto const xml_doc = document->getReprDoc();
+        const auto xml_doc = document->getReprDoc();
         box = xml_doc->createElement("svg:path");
         box->setAttribute("id", box_id);
         mask->appendChildRepr(box);
@@ -313,7 +301,7 @@ void LPEPowerMask::update_mask_box()
     }
 
     // Add CSS
-    auto const css = sp_repr_css_attr_new();
+    const auto css = sp_repr_css_attr_new();
     sp_repr_css_set_property_string(css, "fill", background_color.get_value()->toString(false));
     sp_repr_css_set_property_double(css, "fill-opacity", background_color.get_value()->getOpacity());
     sp_repr_css_set_property_string(css, "stroke", "none");

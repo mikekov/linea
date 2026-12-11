@@ -25,8 +25,8 @@ namespace Linea::UI {
  */
 enum class ThemeMode {
     System = 0, ///< Follow the system color scheme
-    Dark   = 1,
-    Light  = 2
+    Dark = 1,
+    Light = 2
 };
 
 // Prepare/alter light/dark theme palettes

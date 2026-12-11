@@ -27,20 +27,17 @@
 
 namespace Inkscape {
 
-SelCue::BoundingBoxPrefsObserver::BoundingBoxPrefsObserver(SelCue &sel_cue)
+SelCue::BoundingBoxPrefsObserver::BoundingBoxPrefsObserver(SelCue& sel_cue)
     : Observer("/tools/bounding_box")
-    , _sel_cue(sel_cue)
-{}
+    , _sel_cue(sel_cue) {}
 
-void SelCue::BoundingBoxPrefsObserver::notify(Preferences::Entry const &val)
-{
+void SelCue::BoundingBoxPrefsObserver::notify(const Preferences::Entry& val) {
     _sel_cue._boundingBoxPrefsChanged(static_cast<int>(val.getBool()));
 }
 
-SelCue::SelCue(SPDesktop *desktop)
+SelCue::SelCue(SPDesktop* desktop)
     : _desktop(desktop)
-    , _bounding_box_prefs_observer(*this)
-{
+    , _bounding_box_prefs_observer(*this) {
     _selection = _desktop->getSelection();
 
     _sel_changed_connection = _selection->connectChanged(sigc::hide(sigc::mem_fun(*this, &SelCue::_newItemBboxes)));
@@ -51,24 +48,21 @@ SelCue::SelCue(SPDesktop *desktop)
             _selection->connectModified(sigc::hide(sigc::hide(sigc::mem_fun(*this, modifiedSignal))));
     }
 
-    Preferences *prefs = Preferences::get();
+    Preferences* prefs = Preferences::get();
     _updateItemBboxes(prefs);
     prefs->addObserver(_bounding_box_prefs_observer);
 }
 
-SelCue::~SelCue()
-{
+SelCue::~SelCue() {
     _sel_changed_connection.disconnect();
     _sel_modified_connection.disconnect();
 }
 
-void SelCue::_updateItemBboxes()
-{
+void SelCue::_updateItemBboxes() {
     _updateItemBboxes(Preferences::get());
 }
 
-void SelCue::_updateItemBboxes(Preferences *prefs)
-{
+void SelCue::_updateItemBboxes(Preferences* prefs) {
     gint mode = prefs->getInt("/options/selcue/value", MARK);
     if (mode == NONE) {
         return;
@@ -82,14 +76,13 @@ void SelCue::_updateItemBboxes(Preferences *prefs)
 }
 
 SelCue::ItemCue::ItemCue(SPDesktop* desktop, int cue_mode, const Geom::Rect& b, bool visible)
-    : mode(cue_mode)
-{
+    : mode(cue_mode) {
     if (mode == MARK) {
         mark_bl = make_canvasitem<CanvasItemCtrl>(desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SELCUE,
                                                   Geom::Point(b.min().x(), b.max().y()));
         mark_tr = make_canvasitem<CanvasItemCtrl>(desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SELCUE_2,
                                                   Geom::Point(b.max().x(), b.min().y()));
-        for (auto *ctrl : {mark_bl.get(), mark_tr.get()}) {
+        for (auto* ctrl : {mark_bl.get(), mark_tr.get()}) {
             ctrl->set_pickable(false);
             ctrl->lower_to_bottom(); // Just low enough to not get in the way of other draggable knots.
             ctrl->set_visible(visible);
@@ -107,7 +100,7 @@ SelCue::ItemCue::ItemCue(SPDesktop* desktop, int cue_mode, const Geom::Rect& b, 
 }
 
 void SelCue::ItemCue::update(const Geom::OptRect& b, bool visible) {
-    bool const show = visible && b.has_value();
+    const bool show = visible && b.has_value();
 
     if (mark_bl) {
         mark_bl->set_visible(show);
@@ -123,8 +116,7 @@ void SelCue::ItemCue::update(const Geom::OptRect& b, bool visible) {
     }
 }
 
-void SelCue::_updateItemBboxes(gint mode, int prefs_bbox)
-{
+void SelCue::_updateItemBboxes(gint mode, int prefs_bbox) {
     auto items = _selection->items();
     if (_item_cues.size() != static_cast<size_t>(std::ranges::distance(items)) ||
         (!_item_cues.empty() && _item_cues.front().mode != mode)) {
@@ -134,7 +126,7 @@ void SelCue::_updateItemBboxes(gint mode, int prefs_bbox)
 
     size_t i = 0;
     for (auto item : items) {
-        Geom::OptRect const bbox = (prefs_bbox == 0) ? item->desktopVisualBounds() : item->desktopGeometricBounds();
+        const Geom::OptRect bbox = (prefs_bbox == 0) ? item->desktopVisualBounds() : item->desktopGeometricBounds();
         _item_cues[i++].update(bbox, _bboxes_visible);
     }
 
@@ -142,11 +134,10 @@ void SelCue::_updateItemBboxes(gint mode, int prefs_bbox)
     _newTextBaselines();
 }
 
-void SelCue::_newItemBboxes()
-{
+void SelCue::_newItemBboxes() {
     _item_cues.clear();
 
-    Preferences *prefs = Preferences::get();
+    Preferences* prefs = Preferences::get();
     gint mode = prefs->getInt("/options/selcue/value", MARK);
     if (mode == NONE) {
         return;
@@ -170,8 +161,7 @@ void SelCue::_newItemBboxes()
 /**
  * Create any required visual-only guide lines related to the selection.
  */
-void SelCue::_newItemLines()
-{
+void SelCue::_newItemLines() {
     _item_lines.clear();
 
     auto bbox = _selection->preferredBounds();
@@ -181,7 +171,8 @@ void SelCue::_newItemLines()
         auto anchor = Geom::Scale(_selection->anchor);
         auto point = bbox->min() + (bbox->dimensions() * anchor);
         for (bool horz : {false, true}) {
-            auto line = make_canvasitem<CanvasItemGuideLine>(_desktop->getCanvasGuides(), "", point, Geom::Point(!horz, horz));
+            auto line =
+                make_canvasitem<CanvasItemGuideLine>(_desktop->getCanvasGuides(), "", point, Geom::Point(!horz, horz));
             line->lower_to_bottom();
             line->set_visible(true);
             line->set_stroke(0xddddaa11);
@@ -191,8 +182,7 @@ void SelCue::_newItemLines()
     }
 }
 
-void SelCue::_newTextBaselines()
-{
+void SelCue::_newTextBaselines() {
     _text_baselines.clear();
 
     auto items = _selection->items();
@@ -204,7 +194,8 @@ void SelCue::_newTextBaselines()
             pt = flow->getBaselinePoint();
         }
         if (pt) {
-            auto canvas_item = make_canvasitem<CanvasItemCtrl>(_desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SIZER, (*pt) * item->i2dt_affine());
+            auto canvas_item = make_canvasitem<CanvasItemCtrl>(
+                _desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SIZER, (*pt) * item->i2dt_affine());
             canvas_item->set_size(Inkscape::HandleSize::XTINY);
             canvas_item->lower_to_bottom();
             canvas_item->set_visible(true);
@@ -213,9 +204,8 @@ void SelCue::_newTextBaselines()
     }
 }
 
-void SelCue::_boundingBoxPrefsChanged(int prefs_bbox)
-{
-    Preferences *prefs = Preferences::get();
+void SelCue::_boundingBoxPrefsChanged(int prefs_bbox) {
+    Preferences* prefs = Preferences::get();
     gint mode = prefs->getInt("/options/selcue/value", MARK);
     if (mode == NONE) {
         return;
@@ -226,8 +216,7 @@ void SelCue::_boundingBoxPrefsChanged(int prefs_bbox)
     _updateItemBboxes(mode, prefs_bbox);
 }
 
-void SelCue::setBboxesVisible(bool visible)
-{
+void SelCue::setBboxesVisible(bool visible) {
     _bboxes_visible = visible;
     _updateItemBboxes();
 }

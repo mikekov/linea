@@ -8,39 +8,33 @@
 #include <functional> // for std::hash
 
 template <typename T>
-struct TransparentPtrHash
-{
+struct TransparentPtrHash {
     using is_transparent = void;
 
     template <typename U>
-    size_t operator()(U const &u) const
-    {
-        return std::hash<T const *>{}(&*u);
+    size_t operator () (const U& u) const {
+        return std::hash<const T*>{}(&*u);
     }
 };
 
 template <typename T>
-struct TransparentPtrLess
-{
+struct TransparentPtrLess {
     using is_transparent = void;
 
     template <typename U, typename V>
-    bool operator()(U const &u, V const &v) const
-    {
-        using Tp = T const *;
+    bool operator () (const U& u, const V& v) const {
+        using Tp = const T*;
         return Tp{&*u} < Tp{&*v};
     }
 };
 
 template <typename T>
-struct TransparentPtrEqual
-{
+struct TransparentPtrEqual {
     using is_transparent = void;
 
     template <typename U, typename V>
-    bool operator()(U const &u, V const &v) const
-    {
-        using Tp = T const *;
+    bool operator () (const U& u, const V& v) const {
+        using Tp = const T*;
         return Tp{&*u} == Tp{&*v};
     }
 };

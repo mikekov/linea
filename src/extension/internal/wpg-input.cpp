@@ -41,42 +41,41 @@
  */
 
 #include "wpg-input.h"
-#include "extension/system.h"
-#include "extension/input.h"
+
+#include <librevenge-stream/librevenge-stream.h>
+#include <libwpg/libwpg.h>
+
 #include "document.h"
+#include "extension/input.h"
+#include "extension/system.h"
 #include "object/sp-root.h"
 #include "util/units.h"
 
-#include <libwpg/libwpg.h>
-#include <librevenge-stream/librevenge-stream.h>
-
-using librevenge::RVNGString;
 using librevenge::RVNGFileStream;
 using librevenge::RVNGInputStream;
+using librevenge::RVNGString;
 
 using namespace libwpg;
 
 namespace Inkscape::Extension::Internal {
 
-static std::span<char const> as_span(RVNGString const &str)
-{
+static std::span<const char> as_span(const RVNGString& str) {
     return {str.cstr(), str.size()};
 }
 
-std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input *, char const *uri, bool)
-{
+std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input*, const char* uri, bool) {
     std::unique_ptr<RVNGInputStream> input;
 
-    #ifdef _WIN32
-        // RVNGFileStream uses fopen() internally which unfortunately only uses ANSI encoding on Windows
-        // therefore attempt to convert uri to the system codepage
-        // even if this is not possible the alternate short (8.3) file name will be used if available
-        auto converted_uri = g_win32_locale_filename_from_utf8(uri);
-        input = std::make_unique<RVNGFileStream>(converted_uri);
-        g_free(converted_uri);
-    #else
-        input = std::make_unique<RVNGFileStream>(uri);
-    #endif
+#ifdef _WIN32
+    // RVNGFileStream uses fopen() internally which unfortunately only uses ANSI encoding on Windows
+    // therefore attempt to convert uri to the system codepage
+    // even if this is not possible the alternate short (8.3) file name will be used if available
+    auto converted_uri = g_win32_locale_filename_from_utf8(uri);
+    input = std::make_unique<RVNGFileStream>(converted_uri);
+    g_free(converted_uri);
+#else
+    input = std::make_unique<RVNGFileStream>(uri);
+#endif
 
     if (input->isStructured()) {
         if (auto olestream = input->getSubStreamByName("PerfectOffice_MAIN")) {
@@ -98,11 +97,12 @@ std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input *, char co
         return nullptr;
     }
 
-    RVNGString output("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n");
+    RVNGString output("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC "
+                      "\"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n");
     output.append(vec[0]);
 
     auto doc = SPDocument::createNewDocFromMem(as_span(output));
-    
+
     // Set viewBox if it doesn't exist
     if (doc && !doc->getRoot()->viewBox_set) {
         // Scales the document to account for 72dpi scaling in librevenge(<=0.0.4)
@@ -110,7 +110,7 @@ std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input *, char co
         doc->setHeight(Inkscape::Util::Quantity(doc->getHeight().quantity, "pt"), false);
         doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value("pt"), doc->getHeight().value("pt")));
     }
-    
+
     return doc;
 }
 

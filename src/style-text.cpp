@@ -9,9 +9,8 @@
 #include "style-text.h"
 
 // User must free return value.
-PangoFontDescription *ink_font_description_from_style(SPStyle const *style)
-{
-    PangoFontDescription *descr = pango_font_description_new();
+PangoFontDescription* ink_font_description_from_style(const SPStyle* style) {
+    PangoFontDescription* descr = pango_font_description_new();
 
     pango_font_description_set_family(descr, style->font_family.value());
 
@@ -104,20 +103,15 @@ PangoFontDescription *ink_font_description_from_style(SPStyle const *style)
     return descr;
 }
 
-std::shared_ptr<FontInstance> ink_font_from_style(SPStyle const *style)
-{
+std::shared_ptr<FontInstance> ink_font_from_style(const SPStyle* style) {
     std::shared_ptr<FontInstance> font;
 
     g_assert(style);
 
     if (style) {
-
         //  First try to use the font specification if it is set
-        char const *val;
-        if (style->font_specification.set
-            && (val = style->font_specification.value())
-            && val[0]) {
-
+        const char* val;
+        if (style->font_specification.set && (val = style->font_specification.value()) && val[0]) {
             font = FontFactory::get().FaceFromFontSpecification(val);
         }
 

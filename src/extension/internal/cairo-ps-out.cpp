@@ -18,33 +18,30 @@
 #include <cairo.h>
 #ifdef CAIRO_HAS_PS_SURFACE
 
-#include "cairo-ps.h"
+#include <print.h>
+
 #include "cairo-ps-out.h"
+#include "cairo-ps.h"
 #include "cairo-render-context.h"
 #include "cairo-renderer.h"
-#include "latex-text-renderer.h"
-#include "path-chemistry.h"
-#include <print.h>
-#include "extension/system.h"
-#include "extension/print.h"
+#include "display/drawing.h"
+#include "document.h"
 #include "extension/db.h"
 #include "extension/output.h"
-#include "display/drawing.h"
-
-#include "path/path-curve.h"
-
+#include "extension/print.h"
+#include "extension/system.h"
+#include "io/sys.h"
+#include "latex-text-renderer.h"
 #include "object/sp-item.h"
 #include "object/sp-root.h"
-
-#include "io/sys.h"
-#include "document.h"
+#include "path-chemistry.h"
+#include "path/path-curve.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-bool CairoPsOutput::check (Inkscape::Extension::Extension * /*module*/)
-{
+bool CairoPsOutput::check(Inkscape::Extension::Extension* /*module*/) {
     if (nullptr == Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS)) {
         return FALSE;
     } else {
@@ -52,8 +49,7 @@ bool CairoPsOutput::check (Inkscape::Extension::Extension * /*module*/)
     }
 }
 
-bool CairoEpsOutput::check (Inkscape::Extension::Extension * /*module*/)
-{
+bool CairoEpsOutput::check(Inkscape::Extension::Extension* /*module*/) {
     if (nullptr == Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS)) {
         return FALSE;
     } else {
@@ -61,10 +57,8 @@ bool CairoEpsOutput::check (Inkscape::Extension::Extension * /*module*/)
     }
 }
 
-static bool
-ps_print_document_to_file(SPDocument *doc, gchar const *filename, unsigned int level, bool texttopath, bool omittext,
-                          bool filtertobitmap, int resolution, bool eps = false)
-{
+static bool ps_print_document_to_file(SPDocument* doc, const gchar* filename, unsigned int level, bool texttopath,
+                                      bool omittext, bool filtertobitmap, int resolution, bool eps = false) {
     if (texttopath) {
         assert(!omittext);
         // Cairo's text-to-path method has numerical precision and font matching
@@ -75,7 +69,7 @@ ps_print_document_to_file(SPDocument *doc, gchar const *filename, unsigned int l
 
     doc->ensureUpToDate();
 
-    SPRoot *root = doc->getRoot();
+    SPRoot* root = doc->getRoot();
     if (!root) {
         return false;
     }
@@ -109,171 +103,156 @@ ps_print_document_to_file(SPDocument *doc, gchar const *filename, unsigned int l
     return ret;
 }
 
-
 /**
     \brief  This function calls the output module with the filename
-	\param  mod   unused
-	\param  doc   Document to be saved
+    \param  mod   unused
+    \param  doc   Document to be saved
     \param  filename   Filename to save to (probably will end in .ps)
 */
-void
-CairoPsOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
-{
-    Inkscape::Extension::Extension * ext;
+void CairoPsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Inkscape::Extension::Extension* ext;
     unsigned int ret;
 
     ext = Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS);
-    if (ext == nullptr)
-        return;
+    if (ext == nullptr) return;
 
     int level = CAIRO_PS_LEVEL_2;
     try {
-        const gchar *new_level = mod->get_param_optiongroup("PSlevel");
-        if((new_level != nullptr) && (g_ascii_strcasecmp("PS3", new_level) == 0)) {
+        const gchar* new_level = mod->get_param_optiongroup("PSlevel");
+        if ((new_level != nullptr) && (g_ascii_strcasecmp("PS3", new_level) == 0)) {
             level = CAIRO_PS_LEVEL_3;
         }
-    } catch(...) {}
+    } catch (...) {
+    }
 
-    bool new_textToPath  = FALSE;
+    bool new_textToPath = FALSE;
     try {
         new_textToPath = (strcmp(mod->get_param_optiongroup("textToPath"), "paths") == 0);
-    } catch(...) {}
+    } catch (...) {
+    }
 
-    bool new_textToLaTeX  = FALSE;
+    bool new_textToLaTeX = FALSE;
     try {
         new_textToLaTeX = (strcmp(mod->get_param_optiongroup("textToPath"), "LaTeX") == 0);
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <textToLaTeX> might not exist");
     }
 
-    bool new_blurToBitmap  = FALSE;
+    bool new_blurToBitmap = FALSE;
     try {
-        new_blurToBitmap  = mod->get_param_bool("blurToBitmap");
-    } catch(...) {}
+        new_blurToBitmap = mod->get_param_bool("blurToBitmap");
+    } catch (...) {
+    }
 
-    int new_bitmapResolution  = 72;
+    int new_bitmapResolution = 72;
     try {
         new_bitmapResolution = mod->get_param_int("resolution");
-    } catch(...) {}
+    } catch (...) {
+    }
 
     // Create PS
     {
-        gchar * final_name;
+        gchar* final_name;
         final_name = g_strdup_printf("> %s", filename);
-        ret = ps_print_document_to_file(doc, final_name, level, new_textToPath,
-                                        new_textToLaTeX, new_blurToBitmap,
+        ret = ps_print_document_to_file(doc, final_name, level, new_textToPath, new_textToLaTeX, new_blurToBitmap,
                                         new_bitmapResolution);
         g_free(final_name);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (new_textToLaTeX) {
         ret = latex_render_document_text_to_file(doc, filename, false);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 }
-
 
 /**
     \brief  This function calls the output module with the filename
-	\param  mod   unused
-	\param  doc   Document to be saved
+    \param  mod   unused
+    \param  doc   Document to be saved
     \param  filename   Filename to save to (probably will end in .ps)
 */
-void
-CairoEpsOutput::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
-{
-    Inkscape::Extension::Extension * ext;
+void CairoEpsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Inkscape::Extension::Extension* ext;
     unsigned int ret;
 
     ext = Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS);
-    if (ext == nullptr)
-        return;
+    if (ext == nullptr) return;
 
     int level = CAIRO_PS_LEVEL_2;
     try {
-        const gchar *new_level = mod->get_param_optiongroup("PSlevel");
-        if((new_level != nullptr) && (g_ascii_strcasecmp("PS3", new_level) == 0)) {
+        const gchar* new_level = mod->get_param_optiongroup("PSlevel");
+        if ((new_level != nullptr) && (g_ascii_strcasecmp("PS3", new_level) == 0)) {
             level = CAIRO_PS_LEVEL_3;
         }
-    } catch(...) {}
+    } catch (...) {
+    }
 
-    bool new_textToPath  = FALSE;
+    bool new_textToPath = FALSE;
     try {
         new_textToPath = (strcmp(mod->get_param_optiongroup("textToPath"), "paths") == 0);
-    } catch(...) {}
+    } catch (...) {
+    }
 
-    bool new_textToLaTeX  = FALSE;
+    bool new_textToLaTeX = FALSE;
     try {
         new_textToLaTeX = (strcmp(mod->get_param_optiongroup("textToPath"), "LaTeX") == 0);
-    }
-    catch(...) {
+    } catch (...) {
         g_warning("Parameter <textToLaTeX> might not exist");
     }
 
-    bool new_blurToBitmap  = FALSE;
+    bool new_blurToBitmap = FALSE;
     try {
-        new_blurToBitmap  = mod->get_param_bool("blurToBitmap");
-    } catch(...) {}
+        new_blurToBitmap = mod->get_param_bool("blurToBitmap");
+    } catch (...) {
+    }
 
-    int new_bitmapResolution  = 72;
+    int new_bitmapResolution = 72;
     try {
         new_bitmapResolution = mod->get_param_int("resolution");
-    } catch(...) {}
+    } catch (...) {
+    }
 
     // Create EPS
     {
-        gchar * final_name;
+        gchar* final_name;
         final_name = g_strdup_printf("> %s", filename);
-        ret = ps_print_document_to_file(doc, final_name, level, new_textToPath,
-                                        new_textToLaTeX, new_blurToBitmap,
+        ret = ps_print_document_to_file(doc, final_name, level, new_textToPath, new_textToLaTeX, new_blurToBitmap,
                                         new_bitmapResolution, true);
         g_free(final_name);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (new_textToLaTeX) {
         ret = latex_render_document_text_to_file(doc, filename, false);
 
-        if (!ret)
-            throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Inkscape::Extension::Output::save_failed();
     }
 }
 
-
-bool
-CairoPsOutput::textToPath(Inkscape::Extension::Print * ext)
-{
+bool CairoPsOutput::textToPath(Inkscape::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
-bool
-CairoEpsOutput::textToPath(Inkscape::Extension::Print * ext)
-{
+bool CairoEpsOutput::textToPath(Inkscape::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
 #include "clear-n_.h"
 
 /**
-	\brief   A function allocate a copy of this function.
+    \brief   A function allocate a copy of this function.
 
-	This is the definition of Cairo PS out.  This function just
-	calls the extension system with the memory allocated XML that
-	describes the data.
+    This is the definition of Cairo PS out.  This function just
+    calls the extension system with the memory allocated XML that
+    describes the data.
 */
-void
-CairoPsOutput::init ()
-{
+void CairoPsOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -309,15 +288,13 @@ CairoPsOutput::init ()
 }
 
 /**
-	\brief   A function allocate a copy of this function.
+    \brief   A function allocate a copy of this function.
 
-	This is the definition of Cairo EPS out.  This function just
-	calls the extension system with the memory allocated XML that
-	describes the data.
+    This is the definition of Cairo EPS out.  This function just
+    calls the extension system with the memory allocated XML that
+    describes the data.
 */
-void
-CairoEpsOutput::init ()
-{
+void CairoEpsOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -352,6 +329,8 @@ CairoEpsOutput::init ()
     return;
 }
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* HAVE_CAIRO_PDF */

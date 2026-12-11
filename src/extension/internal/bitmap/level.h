@@ -14,16 +14,16 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Level : public ImageMagick
-{
+class Level : public ImageMagick {
 private:
-	double _black_point;
-	double _white_point;
-	double _mid_point;
+    double _black_point;
+    double _white_point;
+    double _mid_point;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

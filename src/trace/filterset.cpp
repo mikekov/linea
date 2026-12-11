@@ -10,9 +10,11 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cstdio>
-#include "imagemap-gdk.h"
 #include "filterset.h"
+
+#include <cstdio>
+
+#include "imagemap-gdk.h"
 #include "quantize.h"
 
 namespace Inkscape {
@@ -22,23 +24,16 @@ namespace Trace {
 ### G A U S S I A N  (smoothing)
 #########################################################################*/
 
-static int gaussMatrix[] =
-{
-    2,  4,  5,  4, 2,
-    4,  9, 12,  9, 4,
-    5, 12, 15, 12, 5,
-    4,  9, 12,  9, 4,
-    2,  4,  5,  4, 2
-};
+static int gaussMatrix[] = {2, 4, 5, 4, 2, 4, 9, 12, 9, 4, 5, 12, 15, 12, 5, 4, 9, 12, 9, 4, 2, 4, 5, 4, 2};
 
-GrayMap grayMapGaussian(GrayMap const &me) // Todo: Make member function, keep implementation here
+GrayMap grayMapGaussian(const GrayMap& me) // Todo: Make member function, keep implementation here
 {
-    int width  = me.width;
+    int width = me.width;
     int height = me.height;
     int firstX = 2;
-    int lastX  = width - 3;
+    int lastX = width - 3;
     int firstY = 2;
-    int lastY  = height - 3;
+    int lastY = height - 3;
 
     auto newGm = GrayMap(width, height);
 
@@ -68,14 +63,13 @@ GrayMap grayMapGaussian(GrayMap const &me) // Todo: Make member function, keep i
     return newGm;
 }
 
-RgbMap rgbMapGaussian(RgbMap const &me)
-{
-    int width  = me.width;
+RgbMap rgbMapGaussian(const RgbMap& me) {
+    int width = me.width;
     int height = me.height;
     int firstX = 2;
-    int lastX  = width-3;
+    int lastX = width - 3;
     int firstY = 2;
-    int lastY  = height-3;
+    int lastY = height - 3;
 
     auto newGm = RgbMap(width, height);
 
@@ -89,9 +83,9 @@ RgbMap rgbMapGaussian(RgbMap const &me)
 
             // all other pixels
             int gaussIndex = 0;
-            int sumR       = 0;
-            int sumG       = 0;
-            int sumB       = 0;
+            int sumR = 0;
+            int sumG = 0;
+            int sumB = 0;
             for (int i = y - 2; i <= y + 2; i++) {
                 for (int j = x - 2; j <= x + 2; j++) {
                     int weight = gaussMatrix[gaussIndex++];
@@ -100,14 +94,14 @@ RgbMap rgbMapGaussian(RgbMap const &me)
                     sumG += weight * rgb.g;
                     sumB += weight * rgb.b;
                 }
-	        }
+            }
             RGB rout;
             rout.r = (sumR / 159) & 0xff;
             rout.g = (sumG / 159) & 0xff;
             rout.b = (sumB / 159) & 0xff;
             newGm.setPixel(x, y, rout);
-	    }
-	}
+        }
+    }
 
     return newGm;
 }
@@ -116,31 +110,20 @@ RgbMap rgbMapGaussian(RgbMap const &me)
 ### C A N N Y    E D G E    D E T E C T I O N
 #########################################################################*/
 
-static int sobelX[] =
-{
-    -1,  0,  1 ,
-    -2,  0,  2 ,
-    -1,  0,  1 
-};
+static int sobelX[] = {-1, 0, 1, -2, 0, 2, -1, 0, 1};
 
-static int sobelY[] =
-{
-     1,  2,  1 ,
-     0,  0,  0 ,
-    -1, -2, -1 
-};
+static int sobelY[] = {1, 2, 1, 0, 0, 0, -1, -2, -1};
 
 /**
  * Perform Sobel convolution on a GrayMap.
  */
-GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThreshold)
-{
-    int width  = gm.width;
+GrayMap grayMapCanny(const GrayMap& gm, double dLowThreshold, double dHighThreshold) {
+    int width = gm.width;
     int height = gm.height;
     int firstX = 1;
-    int lastX  = width - 2;
+    int lastX = width - 2;
     int firstY = 1;
-    int lastY  = height - 2;
+    int lastY = height - 2;
 
     auto map = GrayMap(width, height);
 
@@ -155,18 +138,18 @@ GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThresh
                 long sumX = 0;
                 long sumY = 0;
                 int sobelIndex = 0;
-                for (int i = y-1; i <= y + 1; i++) {
+                for (int i = y - 1; i <= y + 1; i++) {
                     for (int j = x - 1; j <= x + 1; j++) {
                         sumX += gm.getPixel(j, i) * sobelX[sobelIndex++];
                     }
-	            }
+                }
 
                 sobelIndex = 0;
                 for (int i = y - 1; i <= y + 1; i++) {
                     for (int j = x - 1; j <= x + 1; j++) {
                         sumY += gm.getPixel(j, i) * sobelY[sobelIndex++];
                     }
-	            }
+                }
 
                 // GET VALUE
                 unsigned long sum = std::abs(sumX) + std::abs(sumY);
@@ -180,7 +163,7 @@ GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThresh
                     }
                 } else {
                     long slope = sumY * 1024 / sumX;
-                    if (slope > 2472 || slope< -2472) { // tan(67.5) * 1024
+                    if (slope > 2472 || slope < -2472) { // tan(67.5) * 1024
                         edgeDirection = 90;
                     } else if (slope > 414) { // tan(22.5) * 1024
                         edgeDirection = 45;
@@ -195,16 +178,16 @@ GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThresh
                 unsigned long leftPixel;
                 unsigned long rightPixel;
                 if (edgeDirection == 0) {
-                    leftPixel  = gm.getPixel(x - 1, y);
+                    leftPixel = gm.getPixel(x - 1, y);
                     rightPixel = gm.getPixel(x + 1, y);
                 } else if (edgeDirection == 45) {
-                    leftPixel  = gm.getPixel(x - 1, y + 1);
+                    leftPixel = gm.getPixel(x - 1, y + 1);
                     rightPixel = gm.getPixel(x + 1, y - 1);
                 } else if (edgeDirection == 90) {
-                    leftPixel  = gm.getPixel(x, y - 1);
+                    leftPixel = gm.getPixel(x, y - 1);
                     rightPixel = gm.getPixel(x, y + 1);
                 } else { // 135
-                    leftPixel  = gm.getPixel(x - 1, y - 1);
+                    leftPixel = gm.getPixel(x - 1, y - 1);
                     rightPixel = gm.getPixel(x + 1, y + 1);
                 }
 
@@ -213,20 +196,16 @@ GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThresh
                     edge = false;
                 } else {
                     unsigned long highThreshold = dHighThreshold * GrayMap::WHITE;
-                    unsigned long lowThreshold  = dLowThreshold  * GrayMap::WHITE;
+                    unsigned long lowThreshold = dLowThreshold * GrayMap::WHITE;
                     if (sum >= highThreshold) {
                         edge = true;
                     } else if (sum < lowThreshold) {
                         edge = false;
                     } else {
-                        edge = gm.getPixel(x - 1, y - 1) > highThreshold ||
-                               gm.getPixel(x    , y - 1) > highThreshold ||
-                               gm.getPixel(x + 1, y - 1) > highThreshold ||
-                               gm.getPixel(x - 1, y    ) > highThreshold ||
-                               gm.getPixel(x + 1, y    ) > highThreshold ||
-                               gm.getPixel(x - 1, y + 1) > highThreshold ||
-                               gm.getPixel(x    , y + 1) > highThreshold ||
-                               gm.getPixel(x + 1, y + 1) > highThreshold;
+                        edge = gm.getPixel(x - 1, y - 1) > highThreshold || gm.getPixel(x, y - 1) > highThreshold ||
+                               gm.getPixel(x + 1, y - 1) > highThreshold || gm.getPixel(x - 1, y) > highThreshold ||
+                               gm.getPixel(x + 1, y) > highThreshold || gm.getPixel(x - 1, y + 1) > highThreshold ||
+                               gm.getPixel(x, y + 1) > highThreshold || gm.getPixel(x + 1, y + 1) > highThreshold;
                     }
                 }
             }
@@ -244,8 +223,7 @@ GrayMap grayMapCanny(GrayMap const &gm, double dLowThreshold, double dHighThresh
 ### Q U A N T I Z A T I O N
 #########################################################################*/
 
-GrayMap quantizeBand(RgbMap const &rgbMap, int nrColors)
-{
+GrayMap quantizeBand(const RgbMap& rgbMap, int nrColors) {
     auto gaussMap = rgbMapGaussian(rgbMap);
     // gaussMap->writePPM(gaussMap, "rgbgauss.ppm");
 

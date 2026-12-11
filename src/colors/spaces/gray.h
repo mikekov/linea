@@ -15,20 +15,19 @@
 
 namespace Inkscape::Colors::Space {
 
-class Gray : public RGBBase<Gray>
-{
+class Gray : public RGBBase<Gray> {
 public:
     constexpr static int OutputChannels = 1;
     constexpr static int ProfileChannels = 3;
 
-    Gray(): RGBBase(Type::Gray, "Gray", "Gray", "color-selector-gray") {}
+    Gray()
+        : RGBBase(Type::Gray, "Gray", "Gray", "color-selector-gray") {}
 
     /**
      * Convert a single gray channel into an RGB
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         if constexpr (PremultipliedAlpha) {
             o[0] = i[0] / i[1];
             o[1] = i[0] / i[1];
@@ -44,9 +43,8 @@ public:
     /**
      * Convert an RGB into a gray channel using the HSL method
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         double max = std::max(std::max(i[0], i[1]), i[2]);
         double min = std::min(std::min(i[0], i[1]), i[2]);
         o[0] = (max + min) / 2.0; // Based on HSL conversion
@@ -56,7 +54,7 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override { return ""; }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

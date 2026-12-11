@@ -26,16 +26,13 @@ class AnySpace;
 class Color;
 class Parser;
 
-class Manager
-{
+class Manager {
 private:
-    Manager(Manager const &) = delete;
-    void operator=(Manager const &) = delete;
+    Manager(const Manager&) = delete;
+    void operator = (const Manager&) = delete;
 
 public:
-
-    static Manager &get()
-    {
+    static Manager& get() {
         static Manager instance;
         return instance;
     }
@@ -44,21 +41,21 @@ public:
     std::vector<std::shared_ptr<Space::AnySpace>> spaces(Space::Traits traits);
 
     std::shared_ptr<Space::AnySpace> find(Space::Type type) const;
-    std::shared_ptr<Space::AnySpace> find(std::string const &name) const;
-    std::shared_ptr<Space::AnySpace> findSvgColorSpace(std::string const &input) const;
+    std::shared_ptr<Space::AnySpace> find(const std::string& name) const;
+    std::shared_ptr<Space::AnySpace> findSvgColorSpace(const std::string& input) const;
 
 protected:
     Manager();
     ~Manager() = default;
 
-    std::shared_ptr<Space::AnySpace> addSpace(Space::AnySpace *space);
+    std::shared_ptr<Space::AnySpace> addSpace(Space::AnySpace* space);
     bool removeSpace(std::shared_ptr<Space::AnySpace> space);
 
 private:
     std::vector<std::shared_ptr<Space::AnySpace>> _spaces;
 
     struct cmpCaseInsensitive {
-        bool operator()(const std::string& a, const std::string& b) const {
+        bool operator () (const std::string& a, const std::string& b) const {
             return strcasecmp(a.c_str(), b.c_str()) < 0;
         }
     };

@@ -7,11 +7,9 @@
 #ifndef LINEA_UI_FONT_VARIATIONS_H
 #define LINEA_UI_FONT_VARIATIONS_H
 
+#include <QWidget>
 #include <string>
 #include <vector>
-
-#include <QWidget>
-
 #include <glibmm/ustring.h>
 
 #include "ui/operation-blocker.h"

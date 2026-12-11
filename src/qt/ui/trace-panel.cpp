@@ -15,10 +15,10 @@
 #include <QStackedWidget>
 #include <algorithm>
 
+#include "number-edit.h"
 #include "spin-scale.h"
 #include "switch-widget.h"
 #include "tab-strip.h"
-#include "number-edit.h"
 #include "trace/autotrace/inkscape-autotrace.h"
 #include "trace/depixelize/inkscape-depixelize.h"
 #include "trace/potrace/inkscape-potrace.h"
@@ -123,8 +123,8 @@ TracePanel::TracePanel(QWidget* parent)
     onResetClicked();
 
     // Unify NumberEdit widths within each page so fields line up
-    unifyNumberEditWidths({_ui->SS_BC_T, _ui->SS_ED_T, _ui->SS_CQ_T, _ui->SS_AT_FI_T, _ui->SS_AT_ET_T,
-                           _ui->speckles, _ui->smooth, _ui->optimize});
+    unifyNumberEditWidths({_ui->SS_BC_T, _ui->SS_ED_T, _ui->SS_CQ_T, _ui->SS_AT_FI_T, _ui->SS_AT_ET_T, _ui->speckles,
+                           _ui->smooth, _ui->optimize});
     unifyNumberEditWidths({_ui->MS_scans, _ui->speckles_ms, _ui->smooth_ms, _ui->optimize_ms});
     unifyNumberEditWidths({_ui->PA_curves, _ui->PA_islands, _ui->PA_sparse1, _ui->PA_sparse2});
 }

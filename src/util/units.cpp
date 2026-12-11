@@ -17,68 +17,60 @@
 #include <ranges>
 #include <unordered_map>
 #include <utility>
+#include <boost/mpl/assert.hpp>
 #include <glib.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/markup.h>
 #include <glibmm/regex.h>
 #include <glibmm/stringutils.h>
 #include <2geom/coord.h>
-#include <boost/mpl/assert.hpp>
 
 #include "streq.h"
 #include "util-string/ustring-format.h"
 
 using Inkscape::Util::UNIT_TYPE_DIMENSIONLESS;
+using Inkscape::Util::UNIT_TYPE_FONT_HEIGHT;
 using Inkscape::Util::UNIT_TYPE_LINEAR;
 using Inkscape::Util::UNIT_TYPE_RADIAL;
-using Inkscape::Util::UNIT_TYPE_FONT_HEIGHT;
 
-namespace
-{
+namespace {
 
-#define MAKE_UNIT_CODE(a, b) \
-    ((((unsigned)(a) & 0xdf) << 8) | ((unsigned)(b) & 0xdf))
+#define MAKE_UNIT_CODE(a, b) ((((unsigned)(a) & 0xdf) << 8) | ((unsigned)(b) & 0xdf))
 
 enum UnitCode {
-    UNIT_CODE_PX = MAKE_UNIT_CODE('p','x'),
-    UNIT_CODE_PT = MAKE_UNIT_CODE('p','t'),
-    UNIT_CODE_PC = MAKE_UNIT_CODE('p','c'),
-    UNIT_CODE_MM = MAKE_UNIT_CODE('m','m'),
-    UNIT_CODE_CM = MAKE_UNIT_CODE('c','m'),
-    UNIT_CODE_IN = MAKE_UNIT_CODE('i','n'),
-    UNIT_CODE_EM = MAKE_UNIT_CODE('e','m'),
-    UNIT_CODE_EX = MAKE_UNIT_CODE('e','x'),
-    UNIT_CODE_PERCENT = MAKE_UNIT_CODE('%',0)
+    UNIT_CODE_PX = MAKE_UNIT_CODE('p', 'x'),
+    UNIT_CODE_PT = MAKE_UNIT_CODE('p', 't'),
+    UNIT_CODE_PC = MAKE_UNIT_CODE('p', 'c'),
+    UNIT_CODE_MM = MAKE_UNIT_CODE('m', 'm'),
+    UNIT_CODE_CM = MAKE_UNIT_CODE('c', 'm'),
+    UNIT_CODE_IN = MAKE_UNIT_CODE('i', 'n'),
+    UNIT_CODE_EM = MAKE_UNIT_CODE('e', 'm'),
+    UNIT_CODE_EX = MAKE_UNIT_CODE('e', 'x'),
+    UNIT_CODE_PERCENT = MAKE_UNIT_CODE('%', 0)
 };
 
 // TODO: convert to constexpr in C++11, so that the above constants can be eliminated
-inline unsigned make_unit_code(char const *str) {
+inline unsigned make_unit_code(const char* str) {
     if (!str || str[0] == 0) return 0;
     return MAKE_UNIT_CODE(str[0], str[1]);
 }
 
-
 // This must match SVGLength::Unit
-unsigned const svg_length_lookup[] = {
-    0,
-    UNIT_CODE_PX,
-    UNIT_CODE_PT,
-    UNIT_CODE_PC,
-    UNIT_CODE_MM,
-    UNIT_CODE_CM,
-    UNIT_CODE_IN,
-    UNIT_CODE_EM,
-    UNIT_CODE_EX,
-    UNIT_CODE_PERCENT
-};
-
-
+const unsigned svg_length_lookup[] = {0,
+                                      UNIT_CODE_PX,
+                                      UNIT_CODE_PT,
+                                      UNIT_CODE_PC,
+                                      UNIT_CODE_MM,
+                                      UNIT_CODE_CM,
+                                      UNIT_CODE_IN,
+                                      UNIT_CODE_EM,
+                                      UNIT_CODE_EX,
+                                      UNIT_CODE_PERCENT};
 
 // maps unit codes obtained from their abbreviations to their SVGLength unit indexes
 typedef std::unordered_map<unsigned, SVGLength::Unit> UnitCodeLookup;
 
-UnitCodeLookup make_unit_code_lookup()
-{
+UnitCodeLookup make_unit_code_lookup() {
     UnitCodeLookup umap;
     for (unsigned i = 1; i < G_N_ELEMENTS(svg_length_lookup); ++i) {
         umap[svg_length_lookup[i]] = static_cast<SVGLength::Unit>(i);
@@ -86,16 +78,13 @@ UnitCodeLookup make_unit_code_lookup()
     return umap;
 }
 
-UnitCodeLookup const unit_code_lookup = make_unit_code_lookup();
-
-
+const UnitCodeLookup unit_code_lookup = make_unit_code_lookup();
 
 typedef std::unordered_map<Glib::ustring, Inkscape::Util::UnitType> TypeMap;
 
 /** A std::map that gives the data type value for the string version.
  * @todo consider hiding map behind hasFoo() and getFoo() type functions. */
-TypeMap make_type_map()
-{
+TypeMap make_type_map() {
     TypeMap tmap;
     tmap["DIMENSIONLESS"] = UNIT_TYPE_DIMENSIONLESS;
     tmap["LINEAR"] = UNIT_TYPE_LINEAR;
@@ -106,33 +95,33 @@ TypeMap make_type_map()
     return tmap;
 }
 
-TypeMap const type_map = make_type_map();
+const TypeMap type_map = make_type_map();
 
 } // namespace
 
 namespace Inkscape {
 namespace Util {
 
-class UnitParser : public Glib::Markup::Parser
-{
+class UnitParser : public Glib::Markup::Parser {
 public:
     typedef Glib::Markup::Parser::AttributeMap AttrMap;
     typedef Glib::Markup::ParseContext Ctx;
 
-    UnitParser(UnitTable *table);
+    UnitParser(UnitTable* table);
     ~UnitParser() override = default;
 
 protected:
-    void on_start_element(Ctx &ctx, Glib::ustring const &name, AttrMap const &attrs) override;
-    void on_end_element(Ctx &ctx, Glib::ustring const &name) override;
-    void on_text(Ctx &ctx, Glib::ustring const &text) override;
+    void on_start_element(Ctx& ctx, const Glib::ustring& name, const AttrMap& attrs) override;
+    void on_end_element(Ctx& ctx, const Glib::ustring& name) override;
+    void on_text(Ctx& ctx, const Glib::ustring& text) override;
 
-    bool parse_bool(Glib::ustring const &ret) {
+    bool parse_bool(const Glib::ustring& ret) {
         auto b = ret.lowercase();
         return b == "y" || b == "true";
     }
+
 public:
-    UnitTable *tbl;
+    UnitTable* tbl;
     bool primary;
     bool skip;
     std::unique_ptr<Unit> unit;
@@ -140,36 +129,27 @@ public:
     bool is_div;
 };
 
-UnitParser::UnitParser(UnitTable *table) :
-    tbl(table),
-    primary(false),
-    skip(false)
-{
-}
+UnitParser::UnitParser(UnitTable* table)
+    : tbl(table)
+    , primary(false)
+    , skip(false) {}
 
-Unit::Unit(UnitType type,
-           double factor,
-           Glib::ustring name,
-           Glib::ustring name_plural,
-           Glib::ustring abbr,
+Unit::Unit(UnitType type, double factor, Glib::ustring name, Glib::ustring name_plural, Glib::ustring abbr,
            Glib::ustring description)
     : type(type)
     , factor(factor)
     , name(std::move(name))
     , name_plural(std::move(name_plural))
     , abbr(std::move(abbr))
-    , description(std::move(description))
-{
+    , description(std::move(description)) {
     assert(factor > 0);
 }
 
-int Unit::defaultDigits() const
-{
+int Unit::defaultDigits() const {
     return precision;
 }
 
-bool Unit::compatibleWith(Unit const *u) const
-{
+bool Unit::compatibleWith(const Unit* u) const {
     // Percentages
     if (type == UNIT_TYPE_DIMENSIONLESS || u->type == UNIT_TYPE_DIMENSIONLESS) {
         return true;
@@ -183,19 +163,16 @@ bool Unit::compatibleWith(Unit const *u) const
     // Different, incompatible types
     return false;
 }
-bool Unit::compatibleWith(Glib::ustring const &u) const
-{
+bool Unit::compatibleWith(const Glib::ustring& u) const {
     return compatibleWith(UnitTable::get().getUnit(u));
 }
 
-bool Unit::operator==(Unit const &other) const
-{
+bool Unit::operator == (const Unit& other) const {
     return (type == other.type && name.compare(other.name) == 0);
 }
 
-int Unit::svgUnit() const
-{
-    char const *astr = abbr.c_str();
+int Unit::svgUnit() const {
+    const char* astr = abbr.c_str();
     unsigned code = make_unit_code(astr);
 
     UnitCodeLookup::const_iterator u = unit_code_lookup.find(code);
@@ -205,57 +182,48 @@ int Unit::svgUnit() const
     return 0;
 }
 
-double Unit::convert(double from_dist, Unit const *to) const
-{
+double Unit::convert(double from_dist, const Unit* to) const {
     // Percentage
     if (to->type == UNIT_TYPE_DIMENSIONLESS) {
         return from_dist * to->factor;
-    }   
-      
+    }
+
     // Incompatible units
     if (type != to->type) {
-        return -1; 
-    }   
-      
+        return -1;
+    }
+
     // Compatible units
     return from_dist * factor / to->factor;
 }
-double Unit::convert(double from_dist, Glib::ustring const &to) const
-{
+double Unit::convert(double from_dist, const Glib::ustring& to) const {
     return convert(from_dist, UnitTable::get().getUnit(to));
-} 
-double Unit::convert(double from_dist, char const *to) const
-{
+}
+double Unit::convert(double from_dist, const char* to) const {
     return convert(from_dist, UnitTable::get().getUnit(to));
 }
 
-UnitMetric const *Unit::getUnitMetric() const
-{
+const UnitMetric* Unit::getUnitMetric() const {
     return UnitTable::get().getUnitMetric(metric_name);
 }
 
-
 Unit UnitTable::_empty_unit;
 
-UnitTable::UnitTable()
-{
+UnitTable::UnitTable() {
     load(getUnitsFilename());
 }
-UnitTable::UnitTable(std::string const &filename)
-{
+UnitTable::UnitTable(const std::string& filename) {
     load(filename);
 }
 
-void UnitTable::addMetric(UnitMetric const &m, bool primary)
-{
+void UnitTable::addMetric(const UnitMetric& m, bool primary) {
     _metric_map[m.name] = m;
     if (primary) {
         _default_metric = m.name;
     }
 }
 
-UnitMetric const *UnitTable::getUnitMetric(Glib::ustring const &name) const
-{
+const UnitMetric* UnitTable::getUnitMetric(const Glib::ustring& name) const {
     if (auto f = _metric_map.find(name); f != _metric_map.end()) {
         return &(f->second);
     }
@@ -266,8 +234,7 @@ UnitMetric const *UnitTable::getUnitMetric(Glib::ustring const &name) const
     return getUnitMetric(_default_metric);
 }
 
-void UnitTable::addUnit(std::unique_ptr<Unit> unit, bool primary)
-{
+void UnitTable::addUnit(std::unique_ptr<Unit> unit, bool primary) {
     if (primary) {
         _primary_unit[unit->type] = unit->abbr;
     }
@@ -277,8 +244,7 @@ void UnitTable::addUnit(std::unique_ptr<Unit> unit, bool primary)
     _ordered_store.push_back(std::move(unit));
 }
 
-Unit const *UnitTable::getUnit(char const *abbr) const
-{
+const Unit* UnitTable::getUnit(const char* abbr) const {
     UnitCodeMap::const_iterator f = _unit_map.find(make_unit_code(abbr));
     if (f != _unit_map.end()) {
         return f->second;
@@ -286,11 +252,11 @@ Unit const *UnitTable::getUnit(char const *abbr) const
     return &_empty_unit;
 }
 
-Unit const *UnitTable::unit(const std::string& abbr) const {
+const Unit* UnitTable::unit(const std::string& abbr) const {
     return unit(abbr.c_str());
 }
 
-Unit const *UnitTable::unit(const char* abbr) const {
+const Unit* UnitTable::unit(const char* abbr) const {
     auto it = _unit_map.find(make_unit_code(abbr));
     if (it != _unit_map.end()) {
         return it->second;
@@ -299,13 +265,11 @@ Unit const *UnitTable::unit(const char* abbr) const {
     throw std::runtime_error("Unit '" + std::string(abbr) + "' does not exist in unit table.");
 }
 
-Unit const *UnitTable::getUnit(Glib::ustring const &unit_abbr) const
-{
+const Unit* UnitTable::getUnit(const Glib::ustring& unit_abbr) const {
     return getUnit(unit_abbr.c_str());
 }
 
-Unit const *UnitTable::getUnit(SVGLength::Unit u) const
-{
+const Unit* UnitTable::getUnit(SVGLength::Unit u) const {
     if (u == 0 || u > SVGLength::LAST_UNIT) {
         return &_empty_unit;
     }
@@ -317,8 +281,7 @@ Unit const *UnitTable::getUnit(SVGLength::Unit u) const
     return &_empty_unit;
 }
 
-Unit const *UnitTable::findUnit(double factor, UnitType type) const
-{
+const Unit* UnitTable::findUnit(double factor, UnitType type) const {
     const double eps = factor * 0.01; // allow for 1% deviation
 
     UnitCodeMap::const_iterator cit = _unit_map.begin();
@@ -339,8 +302,7 @@ Unit const *UnitTable::findUnit(double factor, UnitType type) const
     }
 }
 
-Quantity UnitTable::parseQuantity(Glib::ustring const &q) const
-{
+Quantity UnitTable::parseQuantity(const Glib::ustring& q) const {
     Glib::MatchInfo match_info;
 
     // Extract value
@@ -366,7 +328,7 @@ Quantity UnitTable::parseQuantity(Glib::ustring const &q) const
     return qty;
 }
 
-/* UNSAFE while passing around pointers to the Unit objects in this table 
+/* UNSAFE while passing around pointers to the Unit objects in this table
 bool UnitTable::deleteUnit(Unit const &u)
 {
     bool deleted = false;
@@ -384,32 +346,28 @@ bool UnitTable::deleteUnit(Unit const &u)
 }
 */
 
-bool UnitTable::hasUnit(Glib::ustring const &unit) const
-{
+bool UnitTable::hasUnit(const Glib::ustring& unit) const {
     UnitCodeMap::const_iterator iter = _unit_map.find(make_unit_code(unit.c_str()));
     return (iter != _unit_map.end());
 }
 
-std::vector<Unit const *> UnitTable::units(UnitType type) const {
-    auto range = _ordered_store
-        | std::views::filter([type](auto& unit){ return unit->type == type; })
-        | std::views::transform([](auto& unit) { return unit.get(); });
-    return std::vector<Unit const *>(range.begin(), range.end());
+std::vector<const Unit*> UnitTable::units(UnitType type) const {
+    auto range = _ordered_store | std::views::filter([type](auto& unit) { return unit->type == type; }) |
+                 std::views::transform([](auto& unit) { return unit.get(); });
+    return std::vector<const Unit*>(range.begin(), range.end());
 }
 
 std::vector<Glib::RefPtr<UnitObject>> UnitTable::get_units(UnitType type) const {
-    auto range = _ordered_store
-        | std::views::filter([type](auto& unit){ return unit->type == type; })
-        | std::views::transform([](auto& unit) { return UnitObject::from_unit(unit.get()); });
+    auto range = _ordered_store | std::views::filter([type](auto& unit) { return unit->type == type; }) |
+                 std::views::transform([](auto& unit) { return UnitObject::from_unit(unit.get()); });
     return std::vector(range.begin(), range.end());
 }
 
-Glib::ustring UnitTable::primary(UnitType type) const
-{
+Glib::ustring UnitTable::primary(UnitType type) const {
     return _primary_unit[type];
 }
 
-bool UnitTable::load(std::string const &filename) {
+bool UnitTable::load(const std::string& filename) {
     UnitParser uparser(this);
     Glib::Markup::ParseContext ctx(uparser);
 
@@ -417,24 +375,22 @@ bool UnitTable::load(std::string const &filename) {
         Glib::ustring unitfile = Glib::file_get_contents(filename);
         ctx.parse(unitfile);
         ctx.end_parse();
-    } catch (Glib::FileError const &e) {
+    } catch (const Glib::FileError& e) {
         g_warning("Units file %s is missing: %s\n", filename.c_str(), e.what());
         return false;
-    } catch (Glib::MarkupError const &e) {
+    } catch (const Glib::MarkupError& e) {
         g_warning("Problem loading units file '%s': %s\n", filename.c_str(), e.what());
         return false;
     }
     return true;
 }
 
-UnitTable &UnitTable::get()
-{
+UnitTable& UnitTable::get() {
     static UnitTable instance;
     return instance;
 }
 
-void UnitParser::on_start_element(Ctx &/*ctx*/, Glib::ustring const &name, AttrMap const &attrs)
-{
+void UnitParser::on_start_element(Ctx& /*ctx*/, const Glib::ustring& name, const AttrMap& attrs) {
     if (name == "metric") {
         metric = std::make_optional<UnitMetric>();
         primary = false;
@@ -474,14 +430,11 @@ void UnitParser::on_start_element(Ctx &/*ctx*/, Glib::ustring const &name, AttrM
         for (auto& [attr, value] : attrs) {
             if (attr == "pri") {
                 primary = parse_bool(value);
-            }
-            else if (attr == "metric") {
+            } else if (attr == "metric") {
                 unit->metric_name = value;
-            }
-            else if (attr == "precision") {
+            } else if (attr == "precision") {
                 unit->precision = std::stoi(value);
-            }
-            else if (attr == "step") {
+            } else if (attr == "step") {
                 unit->step = std::stod(value);
                 step_defined = true;
             }
@@ -494,8 +447,7 @@ void UnitParser::on_start_element(Ctx &/*ctx*/, Glib::ustring const &name, AttrM
     }
 }
 
-void UnitParser::on_text(Ctx &ctx, Glib::ustring const &text)
-{
+void UnitParser::on_text(Ctx& ctx, const Glib::ustring& text) {
     Glib::ustring element = ctx.get_element();
     if (element == "name") {
         unit->name = text;
@@ -516,8 +468,7 @@ void UnitParser::on_text(Ctx &ctx, Glib::ustring const &text)
     }
 }
 
-void UnitParser::on_end_element(Ctx &/*ctx*/, Glib::ustring const &name)
-{
+void UnitParser::on_end_element(Ctx& /*ctx*/, const Glib::ustring& name) {
     if (name == "unit" && !skip) {
         tbl->addUnit(std::move(unit), primary);
         unit.reset();
@@ -529,89 +480,70 @@ void UnitParser::on_end_element(Ctx &/*ctx*/, Glib::ustring const &name)
     }
 }
 
-Quantity::Quantity(double q, Unit const *u)
-  : unit(u)
-  , quantity(q)
-{
-}
-Quantity::Quantity(double q, Glib::ustring const &u)
-  : unit(UnitTable::get().getUnit(u.c_str()))
-  , quantity(q)
-{
-}
-Quantity::Quantity(double q, char const *u)
-  : unit(UnitTable::get().getUnit(u))
-  , quantity(q)
-{
-}
+Quantity::Quantity(double q, const Unit* u)
+    : unit(u)
+    , quantity(q) {}
+Quantity::Quantity(double q, const Glib::ustring& u)
+    : unit(UnitTable::get().getUnit(u.c_str()))
+    , quantity(q) {}
+Quantity::Quantity(double q, const char* u)
+    : unit(UnitTable::get().getUnit(u))
+    , quantity(q) {}
 
-bool Quantity::compatibleWith(Unit const *u) const
-{
+bool Quantity::compatibleWith(const Unit* u) const {
     return unit->compatibleWith(u);
 }
-bool Quantity::compatibleWith(Glib::ustring const &u) const
-{
+bool Quantity::compatibleWith(const Glib::ustring& u) const {
     return compatibleWith(u.c_str());
 }
-bool Quantity::compatibleWith(char const *u) const
-{
+bool Quantity::compatibleWith(const char* u) const {
     return compatibleWith(UnitTable::get().getUnit(u));
 }
 
-double Quantity::value(Unit const *u) const
-{
+double Quantity::value(const Unit* u) const {
     return convert(quantity, unit, u);
 }
-double Quantity::value(Glib::ustring const &u) const
-{
+double Quantity::value(const Glib::ustring& u) const {
     return value(u.c_str());
 }
-double Quantity::value(char const *u) const
-{
+double Quantity::value(const char* u) const {
     return value(UnitTable::get().getUnit(u));
 }
 
-Glib::ustring Quantity::string(Unit const *u) const {
+Glib::ustring Quantity::string(const Unit* u) const {
     return Inkscape::ustring::format_classic(std::fixed, std::setprecision(2), value(u)) + " " + u->abbr;
 }
-Glib::ustring Quantity::string(Glib::ustring const &u) const {
+Glib::ustring Quantity::string(const Glib::ustring& u) const {
     return string(UnitTable::get().getUnit(u.c_str()));
 }
 Glib::ustring Quantity::string() const {
     return string(unit);
 }
 
-double Quantity::convert(double from_dist, Unit const *from, Unit const *to)
-{
+double Quantity::convert(double from_dist, const Unit* from, const Unit* to) {
     return from->convert(from_dist, to);
 }
-double Quantity::convert(double from_dist, Glib::ustring const &from, Unit const *to)
-{
+double Quantity::convert(double from_dist, const Glib::ustring& from, const Unit* to) {
     return convert(from_dist, UnitTable::get().getUnit(from.c_str()), to);
 }
-double Quantity::convert(double from_dist, Unit const *from, Glib::ustring const &to)
-{
+double Quantity::convert(double from_dist, const Unit* from, const Glib::ustring& to) {
     return convert(from_dist, from, UnitTable::get().getUnit(to.c_str()));
 }
-double Quantity::convert(double from_dist, Glib::ustring const &from, Glib::ustring const &to)
-{
+double Quantity::convert(double from_dist, const Glib::ustring& from, const Glib::ustring& to) {
     return convert(from_dist, UnitTable::get().getUnit(from.c_str()), UnitTable::get().getUnit(to.c_str()));
 }
-double Quantity::convert(double from_dist, char const *from, char const *to)
-{
+double Quantity::convert(double from_dist, const char* from, const char* to) {
     return convert(from_dist, UnitTable::get().getUnit(from), UnitTable::get().getUnit(to));
 }
 
-bool Quantity::operator<(Quantity const &rhs) const
-{
+bool Quantity::operator < (const Quantity& rhs) const {
     if (unit->type != rhs.unit->type) {
         g_warning("Incompatible units");
         return false;
     }
     return quantity < rhs.value(unit);
 }
-bool Quantity::operator==(Quantity const &other) const
-{
+bool Quantity::operator == (const Quantity& other) const {
     /** \fixme  This is overly strict. I think we should change this to:
     if (unit->type != other.unit->type) {
         g_warning("Incompatible units");

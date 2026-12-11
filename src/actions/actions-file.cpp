@@ -11,26 +11,21 @@
 #include "actions-file.h"
 
 #include <iostream>
-
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 
 #include "action-meta.h"
 #include "action-registry.h"
-
-#include "actions-helper.h"
 #include "actions-file-window.h"
-#include "document.h"
+#include "actions-helper.h"
 #include "document-undo.h"
-#include "inkscape.h"             // Inkscape::Application
+#include "document.h"
+#include "inkscape.h" // Inkscape::Application
 // #include "inkscape-application.h"
-
 
 // Actions for file handling (should be integrated with file dialog).
 
-void
-file_open(const Glib::VariantBase& value, LineaApplication *app)
-{
+void file_open(const Glib::VariantBase& value, LineaApplication* app) {
 #if 0
     Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring> >(value);
 
@@ -52,9 +47,7 @@ file_open(const Glib::VariantBase& value, LineaApplication *app)
 #endif
 }
 
-void
-file_open_with_window(const Glib::VariantBase& value, LineaApplication *app)
-{
+void file_open_with_window(const Glib::VariantBase& value, LineaApplication* app) {
 #if 0
     auto window = app->get_active_window();
     if (!window) {
@@ -72,10 +65,7 @@ file_open_with_window(const Glib::VariantBase& value, LineaApplication *app)
 #endif
 }
 
-
-void
-file_new(const Glib::VariantBase& value, LineaApplication *app)
-{
+void file_new(const Glib::VariantBase& value, LineaApplication* app) {
 #if 0
     Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring> >(value);
 
@@ -89,9 +79,7 @@ file_new(const Glib::VariantBase& value, LineaApplication *app)
 #endif
 }
 
-void
-file_rebase(const Glib::VariantBase& value, LineaApplication *app)
-{
+void file_rebase(const Glib::VariantBase& value, LineaApplication* app) {
 #if 0
     Glib::Variant<bool> s = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
     SPDocument *document = app->get_active_document();
@@ -110,9 +98,7 @@ file_rebase(const Glib::VariantBase& value, LineaApplication *app)
 // }
 
 // No checks for dataloss are performed. Useful for scripts.
-void
-file_close(LineaApplication *app)
-{
+void file_close(LineaApplication* app) {
 #if 0
     SPDocument *document = app->get_active_document();
     app->document_close(document);
@@ -125,8 +111,7 @@ file_close(LineaApplication *app)
 
 const Glib::ustring SECTION = NC_("Action Section", "File");
 
-std::vector<std::vector<Glib::ustring>> raw_data_file =
-{
+std::vector<std::vector<Glib::ustring>> raw_data_file = {
     // clang-format off
     {"app.file-open",              N_("File Open"),                SECTION,       N_("Open file")                                         },
     {"app.file-new",               N_("File New"),                 SECTION,       N_("Open new document using template")                  },
@@ -136,8 +121,7 @@ std::vector<std::vector<Glib::ustring>> raw_data_file =
     // clang-format on
 };
 
-std::vector<std::vector<Glib::ustring>> hint_data_file =
-{
+std::vector<std::vector<Glib::ustring>> hint_data_file = {
     // clang-format off
     {"app.file-open",               N_("Enter file name")},
     {"app.file-new",                N_("Enter file name")},
@@ -146,10 +130,8 @@ std::vector<std::vector<Glib::ustring>> hint_data_file =
     // clang-format on
 };
 
-void
-add_actions_file(LineaApplication* app)
-{
-    //TODO
+void add_actions_file(LineaApplication* app) {
+    // TODO
 #if 0
     Glib::VariantType Bool(  Glib::VARIANT_TYPE_BOOL);
     Glib::VariantType Int(   Glib::VARIANT_TYPE_INT32);
@@ -177,18 +159,17 @@ add_actions_file(LineaApplication* app)
 #endif
 }
 
-const ActionGroup fileActionGroup = {
-    "file", N_("File"), ActionScope::Window
-};
-
+const ActionGroup fileActionGroup = {"file", N_("File"), ActionScope::Window};
 
 void add_actions_file(LineaWindow* wnd) {
     auto& registry = ActionRegistry::get();
     registry.registerGroup(fileActionGroup);
 
-    // auto new_doc = registry.createAction({"file-new",  "New document",  "Create a new document",      "document-new"},  [wnd]{ document_new(wnd);  });
-    // auto open_doc = registry.createAction({"file-open", "Open document", "Open an existing document",  "document-open"}, [wnd]{ document_open(wnd); });
-    // auto save_doc = registry.createAction({"file-save", "Save document", "Save the current document",  "document-save"}, [wnd]{ document_save(wnd); });
+    // auto new_doc = registry.createAction({"file-new",  "New document",  "Create a new document", "document-new"},
+    // [wnd]{ document_new(wnd);  }); auto open_doc = registry.createAction({"file-open", "Open document", "Open an
+    // existing document",  "document-open"}, [wnd]{ document_open(wnd); }); auto save_doc =
+    // registry.createAction({"file-save", "Save document", "Save the current document",  "document-save"}, [wnd]{
+    // document_save(wnd); });
 
     // wnd->addAction(new_doc);
     // wnd->addAction(open_doc);

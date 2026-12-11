@@ -7,51 +7,49 @@
 #include "desktop.h"
 
 #include <QCursor>
-
 #include <algorithm>
 #include <cstring>
 #include <optional>
 #include <ranges>
 
 #include "desktop-events.h"
+#include "display/control/canvas-item-catchall.h"
+#include "display/control/canvas-item-group.h"
+#include "display/control/canvas-temporary-item-list.h"
+#include "display/control/canvas-temporary-item.h"
 #include "display/control/snap-indicator.h"
 #include "display/translucency-group.h"
 #include "document-undo.h"
 #include "document.h"
+#include "feature-support.h"
 #include "layer-manager.h"
 #include "linea-window.h"
 #include "message-stack.h"
-#include "display/control/canvas-item-catchall.h"
-#include "display/control/canvas-item-group.h"
-#include "object/sp-root.h"      // For SPRoot, invoke_show
-#include "object/sp-namedview.h"
-#include "object/sp-item.h"
 #include "object/sp-item-group.h"
-#include "feature-support.h"
+#include "object/sp-item.h"
+#include "object/sp-namedview.h"
+#include "object/sp-root.h" // For SPRoot, invoke_show
 #include "preferences.h"
-#include "ui/desktop/desktop-widget.h"
 #include "selection.h"
 #include "style-helpers.h"
-
-#include "display/control/canvas-temporary-item.h"
-#include "display/control/canvas-temporary-item-list.h"
+#include "ui/desktop/desktop-widget.h"
 
 // Note: sp-item.h must be included before selection.h because selection.h
 // includes object-set.h which uses SPItem::BBoxType nested type
-#include "ui/tools/select-tool.h"
-#include "ui/tools/node-tool.h"
-#include "ui/tools/text-tool.h"
-#include "ui/tools/tool-base.h"
-#include "ui/widget/events/canvas-event.h"
-#include "ui/widget/canvas.h"
 #include "display/control/canvas-item-drawing.h"
-#include "display/drawing.h"
 #include "display/drawing-item.h"
-#include "page-manager.h"
+#include "display/drawing.h"
 #include "object/sp-page.h"
-#include "ui/widget/canvas/graphics.h"
+#include "page-manager.h"
 #include "props/selection-state-model.h"
 #include "ui/tool-factory.h"
+#include "ui/tools/node-tool.h"
+#include "ui/tools/select-tool.h"
+#include "ui/tools/text-tool.h"
+#include "ui/tools/tool-base.h"
+#include "ui/widget/canvas.h"
+#include "ui/widget/canvas/graphics.h"
+#include "ui/widget/events/canvas-event.h"
 // #include "ui/widget/stroke-options.h"
 #include "util/units.h"
 #include "xml/sp-css-attr.h"
@@ -61,8 +59,7 @@
 
 SPDesktop::SPDesktop(SPNamedView* namedview)
     : _namedview(namedview)
-    , _document(namedview->document)
-{
+    , _document(namedview->document) {
     g_return_if_fail(_namedview != nullptr);
     g_return_if_fail(_document != nullptr);
 
@@ -141,8 +138,8 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
 
     schedule_zoom_from_document();
 
-    //todo if needed
-    // apply_preferences_canvas_transform(this);
+    // todo if needed
+    //  apply_preferences_canvas_transform(this);
 }
 
 SPDesktop::~SPDesktop() {
@@ -153,8 +150,8 @@ SPDesktop::~SPDesktop() {
     // Clean up tools first (they may reference drawing items)
     _currentTool.reset();
 
-    //TODO
-    // delete_then_null(_tool);
+    // TODO
+    //  delete_then_null(_tool);
 
     // Canvas
     _canvas->set_drawing(nullptr); // Ensures deactivation
@@ -199,23 +196,13 @@ void SPDesktop::_attachDocument() {
     }
 
     // Set up reconstruction signals
-    _reconstructionStartConn = _document->connectReconstructionStart(
-        [this]() { reconstruction_start(); }
-    );
-    _reconstructionFinishConn = _document->connectReconstructionFinish(
-        [this]() { reconstruction_finish(); }
-    );
-    _document_modified_conn = _document->connectModified([this](int) {
-        clearNodeCache();
-    });
-    _document_object_bound_conn = _document->connectObjectBound([this]() {
-        clearNodeCache();
-    });
+    _reconstructionStartConn = _document->connectReconstructionStart([this]() { reconstruction_start(); });
+    _reconstructionFinishConn = _document->connectReconstructionFinish([this]() { reconstruction_finish(); });
+    _document_modified_conn = _document->connectModified([this](int) { clearNodeCache(); });
+    _document_object_bound_conn = _document->connectObjectBound([this]() { clearNodeCache(); });
 
     // Connect y-axis flip signal
-    _y_axis_flipped = _document->get_y_axis_flipped().connect(
-        [this](double yshift){ handle_y_axis_flip(yshift); }
-    );
+    _y_axis_flipped = _document->get_y_axis_flipped().connect([this](double yshift) { handle_y_axis_flip(yshift); });
 
     // Show document in drawing
     setupCanvasDrawing();
@@ -229,7 +216,7 @@ void SPDesktop::_attachDocument() {
     // Get namedview and show it (adds page canvas items)
     _namedview = _document->getNamedView();
     _namedview->viewcount++;
-    _namedview->show(this);  // KEY: adds page canvas items
+    _namedview->show(this); // KEY: adds page canvas items
     _namedview->set_desk_color(this);
 
     _view_number = _namedview->viewcount;
@@ -293,17 +280,15 @@ void SPDesktop::setupCanvasDrawing() {
 
     _canvas->set_drawing(_canvasDrawing->get_drawing());
 
-    _layer_changed_connection = _layerManager->connectCurrentLayerChanged([this](SPGroup *group) {
-        updateTranslucencyGroups();
-    });
+    _layer_changed_connection =
+        _layerManager->connectCurrentLayerChanged([this](SPGroup* group) { updateTranslucencyGroups(); });
 
     // Re-evaluate when the effect is toggled while already inside a group.
-    _translucency_pref_observer = Inkscape::Preferences::PreferencesObserver::create("/options",
-        [this](auto &entry) {
-            if (entry.getPath() == "/options/translucency_groups/value") {
-                updateTranslucencyGroups();
-            }
-        });
+    _translucency_pref_observer = Inkscape::Preferences::PreferencesObserver::create("/options", [this](auto& entry) {
+        if (entry.getPath() == "/options/translucency_groups/value") {
+            updateTranslucencyGroups();
+        }
+    });
 
     // Connect drawing events to desktop handler to match GTK behavior
     _canvasDrawing->connect_drawing_event(sigc::mem_fun(*this, &SPDesktop::drawingHandler));
@@ -338,12 +323,8 @@ void SPDesktop::updatePageInfo() {
     auto dkcolor = pm.getDeskColor();
     // dkcolor.setOpacity(nv->desk_checkerboard() ? 0.0 : 1.0);
 
-    auto toRGBA = [](Inkscape::Colors::Color const &c) -> uint32_t {
-        return c.toRGBA();
-    };
-    _canvas->setColours(toRGBA(bgcolor),
-                        toRGBA(dkcolor),
-                        toRGBA(pm.getBorderColor()));
+    auto toRGBA = [](const Inkscape::Colors::Color& c) -> uint32_t { return c.toRGBA(); };
+    _canvas->setColours(toRGBA(bgcolor), toRGBA(dkcolor), toRGBA(pm.getBorderColor()));
 }
 
 // By value: callers may pass a reference to a member of the tool being
@@ -440,9 +421,9 @@ SPRoot* SPDesktop::root() const {
     return _document ? _document->getRoot() : nullptr;
 }
 
-static void _build_flat_item_list(std::deque<SPItem*> &cache, SPGroup *group, unsigned int dkey, bool into_groups, bool active_only)
-{
-    for (auto& o: group->children) {
+static void _build_flat_item_list(std::deque<SPItem*>& cache, SPGroup* group, unsigned int dkey, bool into_groups,
+                                  bool active_only) {
+    for (auto& o : group->children) {
         if (!is<SPItem>(&o)) {
             continue;
         }
@@ -459,7 +440,7 @@ static void _build_flat_item_list(std::deque<SPItem*> &cache, SPGroup *group, un
 }
 
 static bool pick_arenaitem(Inkscape::DrawingItem* di, const Geom::Point& p, double delta,
-                           Geom::OptIntRect const &area_world, bool outline) {
+                           const Geom::OptIntRect& area_world, bool outline) {
     const double scale = di->drawing().canvasScale();
     Geom::OptIntRect scaled_area;
     if (area_world) {
@@ -473,30 +454,29 @@ static bool pick_arenaitem(Inkscape::DrawingItem* di, const Geom::Point& p, doub
 Turn the SVG DOM into a cached flat list of nodes that can be searched from top-down.
 The list can be persisted, which improves "find at multiple points" speed.
 */
-std::deque<SPItem*> const &SPDesktop::get_flat_item_list(bool into_groups, bool active_only) const
-{
+const std::deque<SPItem*>& SPDesktop::get_flat_item_list(bool into_groups, bool active_only) const {
     // Build a caching key from our inputs
     using key_t = decltype(_node_cache)::key_type;
-    auto const key = (key_t{dkey} << 2) | (into_groups << 1) | active_only;
+    const auto key = (key_t{dkey} << 2) | (into_groups << 1) | active_only;
 
-    auto const [it, inserted] = _node_cache.try_emplace(key);
+    const auto [it, inserted] = _node_cache.try_emplace(key);
     if (inserted) {
         _build_flat_item_list(it->second, doc()->getRoot(), dkey, into_groups, active_only);
     }
     return it->second;
 }
 
-SPItem *SPDesktop::_getItemFromListAtPointBottom(SPGroup *group, std::vector<SPItem*> const &list, Geom::Point const &p) const
-{
+SPItem* SPDesktop::_getItemFromListAtPointBottom(SPGroup* group, const std::vector<SPItem*>& list,
+                                                 const Geom::Point& p) const {
     if (!group) {
         return nullptr;
     }
 
     auto area_world = _canvas->get_area_world();
     bool outline = _canvas->canvas_point_in_outline_zone(p - _canvas->get_pos());
-    double const delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+    const double delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
-    for (auto &c: group->children) {
+    for (auto& c : group->children) {
         if (auto item = cast<SPItem>(&c)) {
             if (auto di = item->get_arenaitem(dkey)) {
                 if (pick_arenaitem(di, p, delta, area_world, outline) && item->isVisibleAndUnlocked(dkey)) {
@@ -517,7 +497,7 @@ SPItem *SPDesktop::_getItemFromListAtPointBottom(SPGroup *group, std::vector<SPI
     return nullptr;
 }
 
-SPItem* SPDesktop::getItemFromListAtPointBottom(std::vector<SPItem*> const &list, Geom::Point const &p) const {
+SPItem* SPDesktop::getItemFromListAtPointBottom(const std::vector<SPItem*>& list, const Geom::Point& p) const {
     g_return_val_if_fail(_document != nullptr, nullptr);
     return _getItemFromListAtPointBottom(root(), list, p);
 }
@@ -528,29 +508,27 @@ Geom::Parallelogram SPDesktop::get_display_area() const {
         return Geom::Parallelogram(Geom::Rect(0, 0, 1, 1));
     }
 
-    auto const world = _canvas->get_area_world();
+    const auto world = _canvas->get_area_world();
     Geom::Rect viewbox(Geom::Point(static_cast<double>(world.min().x()), static_cast<double>(world.min().y())),
                        Geom::Point(static_cast<double>(world.max().x()), static_cast<double>(world.max().y())));
     return Geom::Parallelogram(viewbox) * w2d();
 }
 
-bool SPDesktop::isWithinViewport(SPItem const *item) const {
-    auto const bbox = item->desktopVisualBounds();
+bool SPDesktop::isWithinViewport(const SPItem* item) const {
+    const auto bbox = item->desktopVisualBounds();
     if (!bbox) {
         return false;
     }
-    auto const viewport = get_display_area();
+    const auto viewport = get_display_area();
     return viewport.intersects(*bbox);
 }
 
-bool SPDesktop::itemIsHidden(SPItem const *item) const {
+bool SPDesktop::itemIsHidden(const SPItem* item) const {
     return item->isHidden(dkey);
 }
 
-
 /// Called when document is starting to be rebuilt.
-void SPDesktop::reconstruction_start()
-{
+void SPDesktop::reconstruction_start() {
     auto layer = layerManager().currentLayer();
     _reconstruction_old_layer_id = layer->getId() ? layer->getId() : "";
     layerManager().reset();
@@ -559,11 +537,10 @@ void SPDesktop::reconstruction_start()
 }
 
 /// Called when document rebuild is finished.
-void SPDesktop::reconstruction_finish()
-{
+void SPDesktop::reconstruction_finish() {
     g_debug("Desktop, finishing reconstruction\n");
     if (!_reconstruction_old_layer_id.empty()) {
-        if (auto const newLayer = getNamedView()->document->getObjectById(_reconstruction_old_layer_id)) {
+        if (const auto newLayer = getNamedView()->document->getObjectById(_reconstruction_old_layer_id)) {
             layerManager().setCurrentLayer(newLayer);
         }
 
@@ -589,14 +566,12 @@ SPNamedView* SPDesktop::namedView() const {
     return _document ? _document->getNamedView() : nullptr;
 }
 
-Geom::Affine const &SPDesktop::doc2dt() const
-{
+const Geom::Affine& SPDesktop::doc2dt() const {
     assert(_document);
     return _document->doc2dt();
 }
 
-Geom::Affine const &SPDesktop::dt2doc() const
-{
+const Geom::Affine& SPDesktop::dt2doc() const {
     assert(_document);
     return _document->dt2doc();
 }
@@ -661,10 +636,8 @@ Geom::Point SPDesktop::point() const {
             double y = Inkscape::Util::Quantity(dt_pos.y(), "px").value(unit);
             x = std::round(x);
             y = std::round(y);
-            return Geom::Point(
-                Inkscape::Util::Quantity(x, unit).value("px"),
-                Inkscape::Util::Quantity(y, unit).value("px")
-            );
+            return Geom::Point(Inkscape::Util::Quantity(x, unit).value("px"),
+                               Inkscape::Util::Quantity(y, unit).value("px"));
         }
     }
 
@@ -749,7 +722,7 @@ DrawingItem* SPDesktop::drawingItemAtPoint(const Geom::Point& point) const {
     return drawing->pick(point, 2.0, _canvas->get_area_world(), 0);
 }
 
-bool SPDesktop::drawingHandler(CanvasEvent const& event, DrawingItem* drawingItem) {
+bool SPDesktop::drawingHandler(const CanvasEvent& event, DrawingItem* drawingItem) {
     // Route event to current tool
     if (!_currentTool) return false;
 
@@ -774,7 +747,7 @@ void SPDesktop::setDefaultCursor() {
     }
 }
 
-Glib::ustring SPDesktop::get_toolbar_by_name(Glib::ustring const &name) {
+Glib::ustring SPDesktop::get_toolbar_by_name(const Glib::ustring& name) {
     // TODO: Implement toolbar lookup
     (void)name;
     return "";
@@ -802,12 +775,12 @@ void SPDesktop::clearWaitingCursor() {
  */
 void SPDesktop::zoom_absolute(const Geom::Point& center, double zoom, bool keep_point) {
     Geom::Point w = d2w(center); // Must be before zoom changed.
-    if(!keep_point) {
+    if (!keep_point) {
         w = Geom::Rect(_canvas->get_area_world()).midpoint();
     }
-    zoom = CLAMP (zoom, SP_DESKTOP_ZOOM_MIN, SP_DESKTOP_ZOOM_MAX);
-    _current_affine.setScale( Geom::Scale(zoom, yaxisdir() * zoom) );
-    set_display_area( center, w );
+    zoom = CLAMP(zoom, SP_DESKTOP_ZOOM_MIN, SP_DESKTOP_ZOOM_MAX);
+    _current_affine.setScale(Geom::Scale(zoom, yaxisdir() * zoom));
+    set_display_area(center, w);
 }
 
 void SPDesktop::zoom_relative(const Geom::Point& center, double zoom, bool keep_point) {
@@ -823,8 +796,8 @@ void SPDesktop::zoom_relative(const Geom::Point& center, double zoom, bool keep_
  * @param center - Point we want to zoom in on.
  * @param ratio - Absolute physical zoom ratio.
  */
-void SPDesktop::zoom_realworld(Geom::Point const &center, double ratio) {
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void SPDesktop::zoom_realworld(const Geom::Point& center, double ratio) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double correction = prefs->getDouble("/options/zoomcorrection/value", 1.0);
     this->zoom_absolute(center, ratio * correction, false);
 }
@@ -834,8 +807,7 @@ void SPDesktop::zoom_realworld(Geom::Point const &center, double ratio) {
  * _current_affine must already be full updated (including offset).
  * log: if true, save transform in transform stack for reuse.
  */
-void SPDesktop::set_display_area(bool log)
-{
+void SPDesktop::set_display_area(bool log) {
     // Save the transform
     if (log) {
         transforms_past.push_front(_current_affine);
@@ -849,7 +821,7 @@ void SPDesktop::set_display_area(bool log)
 
     // Update perspective lines if we are in the 3D box tool (so that infinite ones are shown correctly).
     // if (auto const boxtool = dynamic_cast<Inkscape::UI::Tools::Box3dTool*>(_tool.get())) {
-        // boxtool->_vpdrag->updateLines();
+    // boxtool->_vpdrag->updateLines();
     // }
 
     // Update GUI (TODO: should be handled by CanvasGrid).
@@ -862,15 +834,14 @@ void SPDesktop::set_display_area(bool log)
     _widget->updateZoom(zoom);
     _widget->updateRotation(rotation);
     //*/
-    signal_zoom_changed.emit(_current_affine.getZoom());  // Observed by path-manipulator to update arrows.
+    signal_zoom_changed.emit(_current_affine.getZoom()); // Observed by path-manipulator to update arrows.
 }
 
 /**
  * Map the drawing to the window so that 'c' lies at 'w' where where 'c'
  * is a point on the canvas and 'w' is position in window in screen pixels.
  */
-void SPDesktop::set_display_area(Geom::Point const &c, Geom::Point const &w, bool log)
-{
+void SPDesktop::set_display_area(const Geom::Point& c, const Geom::Point& w, bool log) {
     // The relative offset needed to keep c at w.
     Geom::Point offset = d2w(c) - w;
     _current_affine.addOffset(offset);
@@ -883,7 +854,7 @@ void SPDesktop::set_display_area(Geom::Point const &c, Geom::Point const &w, boo
  * the edges of 'r' closest to 'w' are 'border' length inside of the window (if
  * there is no rotation). 'r' is in document pixel units, 'border' is in screen pixels.
  */
-void SPDesktop::set_display_area(Geom::Rect const &r, Geom::Coord border, bool log) {
+void SPDesktop::set_display_area(const Geom::Rect& r, Geom::Coord border, bool log) {
     if (!_canvas) return;
 
     // Get window dimensions
@@ -903,29 +874,25 @@ void SPDesktop::set_display_area(Geom::Rect const &r, Geom::Coord border, bool l
 
     // Clamp zoom
     zoom = std::clamp(zoom, SP_DESKTOP_ZOOM_MIN, SP_DESKTOP_ZOOM_MAX);
-    _current_affine.setScale( Geom::Scale(zoom, yaxisdir() * zoom) );
+    _current_affine.setScale(Geom::Scale(zoom, yaxisdir() * zoom));
     // Zero offset, actual offset calculated later.
-    _current_affine.setOffset( Geom::Point( 0, 0 ) );
+    _current_affine.setOffset(Geom::Point(0, 0));
 
-    set_display_area( r.midpoint(), window_rect.midpoint(), log );
+    set_display_area(r.midpoint(), window_rect.midpoint(), log);
 }
 
 /**
  * Tell widget to let zoom widget grab keyboard focus.
  */
-void
-SPDesktop::zoom_grab_focus()
-{
-    //TODO
-    // _widget->letZoomGrabFocus();
+void SPDesktop::zoom_grab_focus() {
+    // TODO
+    //  _widget->letZoomGrabFocus();
 }
 
 /**
  * Tell widget to let rotate widget grab keyboard focus.
  */
-void
-SPDesktop::rotate_grab_focus()
-{
+void SPDesktop::rotate_grab_focus() {
     // TODO
     // _widget->letRotateGrabFocus();
 }
@@ -942,9 +909,8 @@ void SPDesktop::rotate(double angle) {
  * @param c Point in desktop coordinates
  * @param rotate Angle in clockwise direction
  */
-void SPDesktop::rotate_absolute_keep_point(Geom::Point const &c, double rotate)
-{
-    auto const w = d2w(c); // Must be before rotate changed.
+void SPDesktop::rotate_absolute_keep_point(const Geom::Point& c, double rotate) {
+    const auto w = d2w(c); // Must be before rotate changed.
     _current_affine.setRotate(rotate);
     set_display_area(c, w);
 }
@@ -955,9 +921,8 @@ void SPDesktop::rotate_absolute_keep_point(Geom::Point const &c, double rotate)
  * @param c Point in desktop coordinates
  * @param rotate Angle in clockwise direction
  */
-void SPDesktop::rotate_relative_keep_point(Geom::Point const &c, double rotate)
-{
-    auto const w = d2w(c); // Must be before rotate changed.
+void SPDesktop::rotate_relative_keep_point(const Geom::Point& c, double rotate) {
+    const auto w = d2w(c); // Must be before rotate changed.
     _current_affine.addRotate(rotate);
     set_display_area(c, w);
 }
@@ -968,10 +933,9 @@ void SPDesktop::rotate_relative_keep_point(Geom::Point const &c, double rotate)
  * @param c Point in desktop coordinates
  * @param rotate Angle in clockwise direction
  */
-void SPDesktop::rotate_absolute_center_point(Geom::Point const &c, double rotate)
-{
+void SPDesktop::rotate_absolute_center_point(const Geom::Point& c, double rotate) {
     _current_affine.setRotate(rotate);
-    auto const viewbox = _canvas->get_area_world();
+    const auto viewbox = _canvas->get_area_world();
     set_display_area(c, viewbox.midpoint());
 }
 
@@ -981,10 +945,9 @@ void SPDesktop::rotate_absolute_center_point(Geom::Point const &c, double rotate
  * @param c Point in desktop coordinates
  * @param rotate Angle in clockwise direction
  */
-void SPDesktop::rotate_relative_center_point(Geom::Point const &c, double rotate)
-{
+void SPDesktop::rotate_relative_center_point(const Geom::Point& c, double rotate) {
     _current_affine.addRotate(rotate);
-    auto const viewbox = _canvas->get_area_world();
+    const auto viewbox = _canvas->get_area_world();
     set_display_area(c, viewbox.midpoint());
 }
 
@@ -994,9 +957,7 @@ void SPDesktop::rotate_relative_center_point(Geom::Point const &c, double rotate
  * @param c Point in desktop coordinates
  * @param flip Direction the canvas will be set as.
  */
-void
-SPDesktop::flip_absolute_keep_point (Geom::Point const &c, CanvasFlip flip)
-{
+void SPDesktop::flip_absolute_keep_point(const Geom::Point& c, CanvasFlip flip) {
     Geom::Point w = d2w(c); // Must be before flip.
     _current_affine.setFlip(flip);
     set_display_area(c, w);
@@ -1008,9 +969,7 @@ SPDesktop::flip_absolute_keep_point (Geom::Point const &c, CanvasFlip flip)
  * @param c Point in desktop coordinates
  * @param flip Direction to flip canvas
  */
-void
-SPDesktop::flip_relative_keep_point (Geom::Point const &c, CanvasFlip flip)
-{
+void SPDesktop::flip_relative_keep_point(const Geom::Point& c, CanvasFlip flip) {
     Geom::Point w = d2w(c); // Must be before flip.
     _current_affine.addFlip(flip);
     set_display_area(c, w);
@@ -1022,9 +981,7 @@ SPDesktop::flip_relative_keep_point (Geom::Point const &c, CanvasFlip flip)
  * @param c Point in desktop coordinates
  * @param flip Direction the canvas will be set as.
  */
-void
-SPDesktop::flip_absolute_center_point (Geom::Point const &c, CanvasFlip flip)
-{
+void SPDesktop::flip_absolute_center_point(const Geom::Point& c, CanvasFlip flip) {
     _current_affine.setFlip(flip);
     Geom::Rect viewbox = _canvas->get_area_world();
     set_display_area(c, viewbox.midpoint());
@@ -1036,32 +993,26 @@ SPDesktop::flip_absolute_center_point (Geom::Point const &c, CanvasFlip flip)
  * @param c Point in desktop coordinates
  * @param flip Direction to flip canvas
  */
-void
-SPDesktop::flip_relative_center_point (Geom::Point const &c, CanvasFlip flip)
-{
+void SPDesktop::flip_relative_center_point(const Geom::Point& c, CanvasFlip flip) {
     _current_affine.addFlip(flip);
     Geom::Rect viewbox = _canvas->get_area_world();
     set_display_area(c, viewbox.midpoint());
 }
 
-bool
-SPDesktop::is_flipped (CanvasFlip flip)
-{
+bool SPDesktop::is_flipped(CanvasFlip flip) {
     return _current_affine.isFlipped(flip);
 }
 
 /**
  * Scroll canvas by to a particular point (window coordinates).
  */
-void
-SPDesktop::scroll_absolute (Geom::Point const &point)
-{
+void SPDesktop::scroll_absolute(const Geom::Point& point) {
     _canvas->set_pos(point);
-    _current_affine.setOffset( point );
+    _current_affine.setOffset(point);
 
     /*  update perspective lines if we are in the 3D box tool (so that infinite ones are shown correctly) */
     // if (auto const boxtool = dynamic_cast<Inkscape::UI::Tools::Box3dTool*>(_tool.get())) {
-        // boxtool->_vpdrag->updateLines();
+    // boxtool->_vpdrag->updateLines();
     // }
 
     _widget->updateRulers();
@@ -1073,21 +1024,17 @@ SPDesktop::scroll_absolute (Geom::Point const &point)
 /**
  * Scroll canvas by specific coordinate amount (window coordinates).
  */
-void
-SPDesktop::scroll_relative (Geom::Point const &delta)
-{
-    Geom::Rect const viewbox = _canvas->get_area_world();
-    scroll_absolute( viewbox.min() - delta );
+void SPDesktop::scroll_relative(const Geom::Point& delta) {
+    const Geom::Rect viewbox = _canvas->get_area_world();
+    scroll_absolute(viewbox.min() - delta);
 }
 
 /**
  * Scroll canvas by specific coordinate amount in svg coordinates.
  */
-void
-SPDesktop::scroll_relative_in_svg_coords (double dx, double dy)
-{
+void SPDesktop::scroll_relative_in_svg_coords(double dx, double dy) {
     double scale = _current_affine.getZoom();
-    scroll_relative(Geom::Point(dx*scale, dy*scale));
+    scroll_relative(Geom::Point(dx * scale, dy * scale));
 }
 
 /**
@@ -1096,19 +1043,18 @@ SPDesktop::scroll_relative_in_svg_coords (double dx, double dy)
  * 'p': The point in desktop coordinates.
  */
 // Todo: Eliminate second argument and return value.
-bool SPDesktop::scroll_to_point(Geom::Point const &p, double)
-{
+bool SPDesktop::scroll_to_point(const Geom::Point& p, double) {
     auto prefs = Inkscape::Preferences::get();
 
     // autoscrolldistance is in screen pixels.
-    double const autoscrolldistance = prefs->getIntLimited("/options/autoscrolldistance/value", 0, -1000, 10000);
+    const double autoscrolldistance = prefs->getIntLimited("/options/autoscrolldistance/value", 0, -1000, 10000);
 
     auto w = Geom::Rect(_canvas->get_area_world()); // Window in screen coordinates.
-    w.expandBy(-autoscrolldistance);  // Shrink window
+    w.expandBy(-autoscrolldistance);                // Shrink window
 
-    auto const c = d2w(p);  // Point 'p' in screen coordinates.
+    const auto c = d2w(p); // Point 'p' in screen coordinates.
     if (!w.contains(c)) {
-        auto const c2 = w.clamp(c); // Constrain c to window.
+        const auto c2 = w.clamp(c); // Constrain c to window.
         scroll_relative(c2 - c);
         return true;
     }
@@ -1119,19 +1065,16 @@ bool SPDesktop::scroll_to_point(Geom::Point const &p, double)
 /**
  * Set display area in only the width dimension.
  */
-void SPDesktop::set_display_width(Geom::Rect const &rect, Geom::Coord border) {
-    if (rect.width() < 1.0)
-        return;
-    auto const center_y = current_center().y();
-    set_display_area(Geom::Rect(
-        Geom::Point(rect.left(), center_y),
-        Geom::Point(rect.width(), center_y)), border);
+void SPDesktop::set_display_width(const Geom::Rect& rect, Geom::Coord border) {
+    if (rect.width() < 1.0) return;
+    const auto center_y = current_center().y();
+    set_display_area(Geom::Rect(Geom::Point(rect.left(), center_y), Geom::Point(rect.width(), center_y)), border);
 }
 
 /**
  * Centre Rect, without zooming
  */
-void SPDesktop::set_display_center(Geom::Rect const &rect) {
+void SPDesktop::set_display_center(const Geom::Rect& rect) {
     zoom_absolute(rect.midpoint(), this->current_zoom(), false);
 }
 
@@ -1167,7 +1110,8 @@ Inkscape::CanvasItemGroup* SPDesktop::getCanvasSketch() const {
  * It is perfectly safe to ignore the returned pointer: the object is deleted by itself, so don't delete it elsewhere!
  * The *only* valid use of the returned TemporaryItem* is as argument for SPDesktop::remove_temporary_canvasitem,
  * because the object might be deleted already without you knowing it.
- * move_to_bottom = true by default so the item does not interfere with handling of other items on the canvas like nodes.
+ * move_to_bottom = true by default so the item does not interfere with handling of other items on the canvas like
+ * nodes.
  */
 Display::TemporaryItem* SPDesktop::add_temporary_canvasitem(CanvasItem* item, int lifetime_msecs, bool move_to_bottom) {
     if (move_to_bottom) {
@@ -1178,12 +1122,12 @@ Display::TemporaryItem* SPDesktop::add_temporary_canvasitem(CanvasItem* item, in
 }
 
 /** It is perfectly safe to call this function while the object has already been deleted due to a timeout.
-*/
+ */
 // Note: This function may free the wrong temporary item if it is called on a freed pointer that
 // has had another TemporaryItem reallocated in its place.
-void SPDesktop::remove_temporary_canvasitem(Inkscape::Display::TemporaryItem *tempitem)
-{
-    // check for non-null temporary_item_list, because during destruction of desktop, some destructor might try to access this list!
+void SPDesktop::remove_temporary_canvasitem(Inkscape::Display::TemporaryItem* tempitem) {
+    // check for non-null temporary_item_list, because during destruction of desktop, some destructor might try to
+    // access this list!
     if (tempitem && _temporary_item_list) {
         _temporary_item_list->delete_item(tempitem);
     }
@@ -1207,9 +1151,11 @@ upwards in z-order and returns what it has found so far (i.e. the found items ar
 guaranteed to be lower than upto). Requires a list of nodes built by build_flat_item_list.
 If items_count > 0, it'll return the topmost (in z-order) items_count items.
  */
-std::vector<SPItem*> SPDesktop::find_items_at_point(std::deque<SPItem*> const &nodes, Geom::Point const &p, int items_count, SPItem *upto, std::optional<double> distance) const
-{
-    double const delta = distance ? *distance : Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+std::vector<SPItem*> SPDesktop::find_items_at_point(const std::deque<SPItem*>& nodes, const Geom::Point& p,
+                                                    int items_count, SPItem* upto,
+                                                    std::optional<double> distance) const {
+    const double delta =
+        distance ? *distance : Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
     std::vector<SPItem*> result;
 
@@ -1237,8 +1183,7 @@ std::vector<SPItem*> SPDesktop::find_items_at_point(std::deque<SPItem*> const &n
     return result;
 }
 
-SPItem *SPDesktop::find_item_at_point(std::deque<SPItem*> const &nodes, Geom::Point const &p, SPItem *upto) const
-{
+SPItem* SPDesktop::find_item_at_point(const std::deque<SPItem*>& nodes, const Geom::Point& p, SPItem* upto) const {
     auto items = find_items_at_point(nodes, p, 1, upto);
     if (items.empty()) {
         return nullptr;
@@ -1250,14 +1195,13 @@ SPItem *SPDesktop::find_item_at_point(std::deque<SPItem*> const &nodes, Geom::Po
  * Returns the topmost non-layer group from the descendants of group which is at point p,
  * or null if none. Recurses into layers but not into groups.
  */
-SPItem *SPDesktop::find_group_at_point(SPGroup *group, Geom::Point const &p) const
-{
-    double const delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+SPItem* SPDesktop::find_group_at_point(SPGroup* group, const Geom::Point& p) const {
+    const double delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
     auto area_world = _canvas->get_area_world();
     bool outline = _canvas->canvas_point_in_outline_zone(p - _canvas->get_pos());
 
-    for (auto &c : group->children | std::views::reverse) {
+    for (auto& c : group->children | std::views::reverse) {
         if (auto group = cast<SPGroup>(&c)) {
             if (group->effectiveLayerMode(dkey) == SPGroup::LAYER) {
                 if (auto ret = find_group_at_point(group, p)) {
@@ -1274,12 +1218,12 @@ SPItem *SPDesktop::find_group_at_point(SPGroup *group, Geom::Point const &p) con
     return nullptr;
 }
 
-SPItem* SPDesktop::getItemAtPoint(Geom::Point const& p, bool into_groups, SPItem* upto) const {
+SPItem* SPDesktop::getItemAtPoint(const Geom::Point& p, bool into_groups, SPItem* upto) const {
     if (!_document) return nullptr;
     return find_item_at_point(get_flat_item_list(into_groups, true), p, upto);
 }
 
-SPItem* SPDesktop::getGroupAtPoint(Geom::Point const& p) const {
+SPItem* SPDesktop::getGroupAtPoint(const Geom::Point& p) const {
     if (!_document) return nullptr;
     return find_group_at_point(root(), p);
 }
@@ -1291,23 +1235,24 @@ SPItem* SPDesktop::getGroupAtPoint(Geom::Point const& p) const {
  *                 for picking the path, we don't want small objects close together
  *                 (such as hatching strokes) to obscure each other by their deltas
  */
-std::vector<SPItem*> SPDesktop::getItemsAtPoints(std::vector<Geom::Point> points, bool all_layers, bool topmost_only, size_t limit, bool active_only, double distance) const {
+std::vector<SPItem*> SPDesktop::getItemsAtPoints(std::vector<Geom::Point> points, bool all_layers, bool topmost_only,
+                                                 size_t limit, bool active_only, double distance) const {
     if (!_document) return {};
 
     std::vector<SPItem*> result;
 
-    auto &node_cache = get_flat_item_list(true, active_only);
+    auto& node_cache = get_flat_item_list(true, active_only);
 
-    SPObject *current_layer = layerManager().currentLayer();
+    SPObject* current_layer = layerManager().currentLayer();
     size_t item_counter = 0;
     for (auto point : points) {
         std::vector<SPItem*> items = find_items_at_point(node_cache, point, topmost_only, nullptr, distance);
-        for (SPItem *item : items) {
-            if (item && result.end()==find(result.begin(), result.end(), item))
+        for (SPItem* item : items) {
+            if (item && result.end() == find(result.begin(), result.end(), item))
                 if (all_layers || layerManager().layerForObject(item) == current_layer) {
                     result.push_back(item);
                     item_counter++;
-                    //limit 0 = no limit
+                    // limit 0 = no limit
                     if (item_counter == limit) {
                         return result;
                     }
@@ -1325,15 +1270,15 @@ void SPDesktop::set_coordinate_status(const Geom::Point& p) {
 
 // Desktop style methods
 /**
-  * Apply the desktop's current style or the tool style to the object.
-  */
-void SPDesktop::applyCurrentOrToolStyle(SPObject *obj, Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current) const
-{
+ * Apply the desktop's current style or the tool style to the object.
+ */
+void SPDesktop::applyCurrentOrToolStyle(SPObject* obj, const Glib::ustring& tool_path, bool with_text,
+                                        const Glib::ustring& use_current) const {
     applyCurrentOrToolStyle(obj->getRepr(), tool_path, with_text, use_current);
 }
-void SPDesktop::applyCurrentOrToolStyle(Inkscape::XML::Node *repr, Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current) const
-{
-    if (SPCSSAttr *css = getCurrentOrToolStyle(tool_path, with_text, use_current)) {
+void SPDesktop::applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
+                                        const Glib::ustring& use_current) const {
+    if (SPCSSAttr* css = getCurrentOrToolStyle(tool_path, with_text, use_current)) {
         sp_repr_css_set(repr, css, "style");
         sp_repr_css_attr_unref(css);
     }
@@ -1356,37 +1301,34 @@ static void unset_unresolved_var_paints(SPCSSAttr* css, SPDocument* document) {
     }
 }
 
-SPCSSAttr *
-SPDesktop::getCurrentOrToolStyle(Glib::ustring const &tool_path, bool with_text, const Glib::ustring &use_current_arg) const
-{
+SPCSSAttr* SPDesktop::getCurrentOrToolStyle(const Glib::ustring& tool_path, bool with_text,
+                                            const Glib::ustring& use_current_arg) const {
     // use_current = "": Read tool_path/usecurrent preference to decide which style to fetch.
     // Or, force one of the options with a non-empty string (used by 3dbox to specify faces):
     // "0": Use tools/tool_path/style (Tool's own style)
     // "1": Use desktop/style (Last used style)
     // "itemtype": Use desktop/itemtype/style (Last used style of same object type)
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     Glib::ustring use_current_pref;
-    const Glib::ustring *use_current = &use_current_arg;
+    const Glib::ustring* use_current = &use_current_arg;
     if (use_current_arg.empty()) {
         use_current_pref = prefs->getString(tool_path + "/usecurrent");
         use_current = &use_current_pref;
     }
 
     // Start with per-tool style, then apply current style on top if required
-    if (SPCSSAttr *css_tool = prefs->getInheritedStyle(tool_path + "/style")) {
+    if (SPCSSAttr* css_tool = prefs->getInheritedStyle(tool_path + "/style")) {
         sp_repr_css_merge(css, css_tool);
         sp_repr_css_attr_unref(css_tool);
     }
     if (!use_current->empty() && *use_current != "0") { // use_current should never be empty, but treat empty as "0"
         if (*use_current == "1") {
             sp_repr_css_merge(css, _current);
-        }
-        else {
+        } else {
             // Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-            // auto *css_new = prefs->getStyle(Glib::ustring("/desktop/") + *use_current + "/style"); // getStyle never returns nullptr
-            // sp_repr_css_merge(css, css_new);
-            // sp_repr_css_attr_unref(css_new);
+            // auto *css_new = prefs->getStyle(Glib::ustring("/desktop/") + *use_current + "/style"); // getStyle never
+            // returns nullptr sp_repr_css_merge(css, css_new); sp_repr_css_attr_unref(css_new);
         }
     }
     if (css->attributeList().empty()) {
@@ -1406,10 +1348,8 @@ SPDesktop::getCurrentOrToolStyle(Glib::ustring const &tool_path, bool with_text,
     return css; // Caller is responsible for sp_repr_css_attr_unref(css)
 }
 
-Glib::ustring
-SPDesktop::getCurrentOrToolStylePath(Glib::ustring const &tool_path)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+Glib::ustring SPDesktop::getCurrentOrToolStylePath(const Glib::ustring& tool_path) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (auto use_current = prefs->getString(tool_path + "/usecurrent"); !use_current.empty() && use_current != "0") {
         if (use_current == "1") {
             return "/desktop/style";
@@ -1423,11 +1363,13 @@ SPDesktop::getCurrentOrToolStylePath(Glib::ustring const &tool_path)
 }
 
 // dialogs TODO
-void SPDesktop::showInfoDialog(Glib::ustring const &message) {}
+void SPDesktop::showInfoDialog(const Glib::ustring& message) {}
 
-bool SPDesktop::warnDialog(Glib::ustring const &text) { return false; }
+bool SPDesktop::warnDialog(const Glib::ustring& text) {
+    return false;
+}
 
-void SPDesktop::showNotice(Glib::ustring const &msg, int timeout) {
+void SPDesktop::showNotice(const Glib::ustring& msg, int timeout) {
     if (_widget) {
     }
 
@@ -1439,7 +1381,7 @@ Geom::IntPoint SPDesktop::getWindowSize() const {
     return _widget->getWindowSize();
 }
 
-void SPDesktop::setWindowSize(Geom::IntPoint const &size) {
+void SPDesktop::setWindowSize(const Geom::IntPoint& size) {
     // _widget->setWindowSize(size);
 }
 
@@ -1494,9 +1436,9 @@ void SPDesktop::clear_transform_history() {
 
 // Zoom methods
 void SPDesktop::zoom_drawing() {
-    g_return_if_fail (doc() != nullptr);
-    SPItem *docitem = doc()->getRoot();
-    g_return_if_fail (docitem != nullptr);
+    g_return_if_fail(doc() != nullptr);
+    SPItem* docitem = doc()->getRoot();
+    g_return_if_fail(docitem != nullptr);
 
     docitem->bbox_valid = FALSE;
     Geom::OptRect d = docitem->desktopVisualBounds();
@@ -1658,15 +1600,16 @@ void SPDesktop::toggleToolbar(const char* toolbar_name) {
 }
 
 // Signal connection implementations
-sigc::connection SPDesktop::connect_gradient_stop_selected(sigc::slot<void (SPStop *)> const &slot) {
+sigc::connection SPDesktop::connect_gradient_stop_selected(const sigc::slot<void(SPStop*)>& slot) {
     return signal_gradient_stop_selected.connect(slot);
 }
 
-sigc::connection SPDesktop::connect_control_point_selected(sigc::slot<void (Inkscape::UI::ControlPointSelection *)> const &slot) {
+sigc::connection
+SPDesktop::connect_control_point_selected(const sigc::slot<void(Inkscape::UI::ControlPointSelection*)>& slot) {
     return signal_control_point_selected.connect(slot);
 }
 
-sigc::connection SPDesktop::connect_text_cursor_moved(sigc::slot<void (Inkscape::UI::Tools::TextTool *)> const &slot) {
+sigc::connection SPDesktop::connect_text_cursor_moved(const sigc::slot<void(Inkscape::UI::Tools::TextTool*)>& slot) {
     return signal_text_cursor_moved.connect(slot);
 }
 
@@ -1690,17 +1633,14 @@ Inkscape::CanvasItemGroup* SPDesktop::getCanvasPagesFg() const {
 /**
  * Set or unset the translucency group if needed.
  */
-void SPDesktop::updateTranslucencyGroups()
-{
+void SPDesktop::updateTranslucencyGroups() {
     // The isolated group is solid, everything else is translucent.
     // Group state (groupIsolationActive) is the trigger; the preference
     // merely enables/disables the visual effect.
-    const bool enabled =
-        Preferences::get()->getInt("/options/translucency_groups/value", 1) != 0;
-    _translucency_groups->setSolidItem(_translucency_key,
-        enabled && Linea::groupIsolationActive(*_layerManager)
-            ? _layerManager->currentLayer()
-            : nullptr);
+    const bool enabled = Preferences::get()->getInt("/options/translucency_groups/value", 1) != 0;
+    _translucency_groups->setSolidItem(_translucency_key, enabled && Linea::groupIsolationActive(*_layerManager)
+                                                              ? _layerManager->currentLayer()
+                                                              : nullptr);
 }
 
 // } // namespace QtUI

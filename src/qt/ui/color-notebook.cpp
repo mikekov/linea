@@ -111,9 +111,7 @@ void ColorNotebook::initUI() {
     _ui->swatch->setCheckerboardTileSize(4);
     _ui->swatch->setCursor(Qt::PointingHandCursor);
     _ui->swatch->setToolTip(tr("Click for copy/paste options"));
-    connect(_ui->swatch, &ColorPreview::clicked, this, [this] {
-        _swatchMenu->popup(QCursor::pos());
-    });
+    connect(_ui->swatch, &ColorPreview::clicked, this, [this] { _swatchMenu->popup(QCursor::pos()); });
 
     wireColorHolder();
 
@@ -150,9 +148,9 @@ void ColorNotebook::wireColorHolder() {
     updateSwatch();
 
     delete _swatchMenu;
-    _swatchMenu = createColorClipboardMenu(_colors, [this] {
-        return _current_space ? _current_space->getType() : Inkscape::Colors::Space::Type::NONE;
-    }, this, _ui->rgbaEntry);
+    _swatchMenu = createColorClipboardMenu(
+        _colors, [this] { return _current_space ? _current_space->getType() : Inkscape::Colors::Space::Type::NONE; },
+        this, _ui->rgbaEntry);
 }
 
 void ColorNotebook::updateSwatch() {

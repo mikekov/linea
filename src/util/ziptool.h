@@ -39,20 +39,15 @@
  * on ZLib and Info-Zip.  Enjoy.
  */
 
-
-
-#include <vector>
 #include <string>
+#include <vector>
 
+// ########################################################################
+// #  A D L E R  3 2
+// ########################################################################
 
-//########################################################################
-//#  A D L E R  3 2
-//########################################################################
-
-class Adler32
-{
+class Adler32 {
 public:
-
     Adler32();
 
     virtual ~Adler32();
@@ -61,25 +56,20 @@ public:
 
     void update(unsigned char b);
 
-    void update(char *str);
+    void update(char* str);
 
     unsigned long getValue();
 
 private:
-
     unsigned long value;
-
 };
 
+// ########################################################################
+// #  C R C  3 2
+// ########################################################################
 
-//########################################################################
-//#  C R C  3 2
-//########################################################################
-
-class Crc32
-{
+class Crc32 {
 public:
-
     Crc32();
 
     virtual ~Crc32();
@@ -88,31 +78,22 @@ public:
 
     void update(unsigned char b);
 
-    void update(char *str);
+    void update(char* str);
 
-    void update(const std::vector<unsigned char> &buf);
+    void update(const std::vector<unsigned char>& buf);
 
     unsigned long getValue();
 
 private:
-
     unsigned long value;
-
 };
 
+// ########################################################################
+// #  G Z I P    S T R E A M S
+// ########################################################################
 
-
-
-
-
-//########################################################################
-//#  G Z I P    S T R E A M S
-//########################################################################
-
-class GzipFile
-{
+class GzipFile {
 public:
-
     /**
      *
      */
@@ -131,7 +112,7 @@ public:
     /**
      *
      */
-    virtual void setData(const std::vector<unsigned char> &str);
+    virtual void setData(const std::vector<unsigned char>& str);
 
     /**
      *
@@ -141,31 +122,30 @@ public:
     /**
      *
      */
-    virtual std::vector<unsigned char> &getData();
+    virtual std::vector<unsigned char>& getData();
 
     /**
      *
      */
-    virtual std::string &getFileName();
+    virtual std::string& getFileName();
 
     /**
      *
      */
-    virtual void setFileName(const std::string &val);
+    virtual void setFileName(const std::string& val);
 
-
-    //######################
-    //# U T I L I T Y
-    //######################
+    // ######################
+    // # U T I L I T Y
+    // ######################
 
     /**
      *
      */
-    virtual bool readFile(const std::string &fName);
+    virtual bool readFile(const std::string& fName);
 
-    //######################
-    //# W R I T E
-    //######################
+    // ######################
+    // # W R I T E
+    // ######################
 
     /**
      *
@@ -175,18 +155,16 @@ public:
     /**
      *
      */
-    virtual bool writeBuffer(std::vector<unsigned char> &outbuf);
+    virtual bool writeBuffer(std::vector<unsigned char>& outbuf);
 
     /**
      *
      */
-    virtual bool writeFile(const std::string &fileName);
+    virtual bool writeFile(const std::string& fileName);
 
-
-    //######################
-    //# R E A D
-    //######################
-
+    // ######################
+    // # R E A D
+    // ######################
 
     /**
      *
@@ -196,38 +174,35 @@ public:
     /**
      *
      */
-    virtual bool readBuffer(const std::vector<unsigned char> &inbuf);
+    virtual bool readBuffer(const std::vector<unsigned char>& inbuf);
 
     /**
      *
      */
-    virtual bool loadFile(const std::string &fileName);
-
-
+    virtual bool loadFile(const std::string& fileName);
 
 private:
-
     std::vector<unsigned char> data;
     std::string fileName;
 
-    //debug messages
-    void error(char const *fmt, ...)
-    #ifdef G_GNUC_PRINTF
-    G_GNUC_PRINTF(2, 3)
-    #endif
-    ;
+    // debug messages
+    void error(const char* fmt, ...)
+#ifdef G_GNUC_PRINTF
+        G_GNUC_PRINTF(2, 3)
+#endif
+            ;
 
-    void trace(char const *fmt, ...)
-    #ifdef G_GNUC_PRINTF
-    G_GNUC_PRINTF(2, 3)
-    #endif
-    ;
+    void trace(const char* fmt, ...)
+#ifdef G_GNUC_PRINTF
+        G_GNUC_PRINTF(2, 3)
+#endif
+            ;
 
     std::vector<unsigned char> fileBuf;
     unsigned long fileBufPos;
 
-    bool getByte(unsigned char *ch);
-    bool getLong(unsigned long *val);
+    bool getByte(unsigned char* ch);
+    bool getLong(unsigned long* val);
 
     bool putByte(unsigned char ch);
     bool putLong(unsigned long val);
@@ -235,21 +210,15 @@ private:
     int compressionMethod;
 };
 
-
-
-
-//########################################################################
-//#  Z I P    F I L E
-//########################################################################
-
+// ########################################################################
+// #  Z I P    F I L E
+// ########################################################################
 
 /**
  *
  */
-class ZipEntry
-{
+class ZipEntry {
 public:
-
     /**
      *
      */
@@ -258,8 +227,7 @@ public:
     /**
      *
      */
-    ZipEntry(std::string fileName,
-             std::string comment);
+    ZipEntry(std::string fileName, std::string comment);
 
     /**
      *
@@ -274,7 +242,7 @@ public:
     /**
      *
      */
-    virtual void setFileName(const std::string &val);
+    virtual void setFileName(const std::string& val);
 
     /**
      *
@@ -284,7 +252,7 @@ public:
     /**
      *
      */
-    virtual void setComment(const std::string &val);
+    virtual void setComment(const std::string& val);
 
     /**
      *
@@ -304,12 +272,12 @@ public:
     /**
      *
      */
-    virtual std::vector<unsigned char> &getCompressedData();
+    virtual std::vector<unsigned char>& getCompressedData();
 
     /**
      *
      */
-    virtual void setCompressedData(const std::vector<unsigned char> &val);
+    virtual void setCompressedData(const std::vector<unsigned char>& val);
 
     /**
      *
@@ -319,13 +287,13 @@ public:
     /**
      *
      */
-    virtual std::vector<unsigned char> &getUncompressedData();
+    virtual std::vector<unsigned char>& getUncompressedData();
 
     /**
      *
      */
-    virtual void setUncompressedData(const std::vector<unsigned char> &val);
-    virtual void setUncompressedData(const std::string &val);
+    virtual void setUncompressedData(const std::vector<unsigned char>& val);
+    virtual void setUncompressedData(const std::string& val);
 
     /**
      *
@@ -350,8 +318,7 @@ public:
     /**
      *
      */
-    virtual bool readFile(const std::string &fileNameArg,
-                          const std::string &commentArg);
+    virtual bool readFile(const std::string& fileNameArg, const std::string& commentArg);
 
     /**
      *
@@ -364,7 +331,6 @@ public:
     virtual unsigned long getPosition();
 
 private:
-
     unsigned long crc;
 
     std::string fileName;
@@ -378,23 +344,13 @@ private:
     unsigned long position;
 };
 
-
-
-
-
-
-
-
-
 /**
  * This class sits over the zlib and gzip code to
  * implement a PKWare or Info-Zip .zip file reader and
  * writer
  */
-class ZipFile
-{
+class ZipFile {
 public:
-
     /**
      *
      */
@@ -405,14 +361,14 @@ public:
      */
     virtual ~ZipFile();
 
-    //######################
-    //# V A R I A B L E S
-    //######################
+    // ######################
+    // # V A R I A B L E S
+    // ######################
 
     /**
      *
      */
-    virtual void setComment(const std::string &val);
+    virtual void setComment(const std::string& val);
 
     /**
      *
@@ -422,28 +378,25 @@ public:
     /**
      * Return the list of entries currently in this file
      */
-    std::vector<ZipEntry *> &getEntries();
+    std::vector<ZipEntry*>& getEntries();
 
-
-    //######################
-    //# U T I L I T Y
-    //######################
-
-    /**
-     *
-     */
-    virtual ZipEntry *addFile(const std::string &fileNameArg,
-                              const std::string &commentArg);
+    // ######################
+    // # U T I L I T Y
+    // ######################
 
     /**
      *
      */
-    virtual ZipEntry *newEntry(const std::string &fileNameArg,
-                               const std::string &commentArg);
+    virtual ZipEntry* addFile(const std::string& fileNameArg, const std::string& commentArg);
 
-    //######################
-    //# W R I T E
-    //######################
+    /**
+     *
+     */
+    virtual ZipEntry* newEntry(const std::string& fileNameArg, const std::string& commentArg);
+
+    // ######################
+    // # W R I T E
+    // ######################
 
     /**
      *
@@ -453,18 +406,16 @@ public:
     /**
      *
      */
-    virtual bool writeBuffer(std::vector<unsigned char> &outbuf);
+    virtual bool writeBuffer(std::vector<unsigned char>& outbuf);
 
     /**
      *
      */
-    virtual bool writeFile(const std::string &fileName);
+    virtual bool writeFile(const std::string& fileName);
 
-
-    //######################
-    //# R E A D
-    //######################
-
+    // ######################
+    // # R E A D
+    // ######################
 
     /**
      *
@@ -474,29 +425,27 @@ public:
     /**
      *
      */
-    virtual bool readBuffer(const std::vector<unsigned char> &inbuf);
+    virtual bool readBuffer(const std::vector<unsigned char>& inbuf);
 
     /**
      *
      */
-    virtual bool readFile(const std::string &fileName);
-
+    virtual bool readFile(const std::string& fileName);
 
 private:
+    // debug messages
+    void error(const char* fmt, ...)
+#ifdef G_GNUC_PRINTF
+        G_GNUC_PRINTF(2, 3)
+#endif
+            ;
+    void trace(const char* fmt, ...)
+#ifdef G_GNUC_PRINTF
+        G_GNUC_PRINTF(2, 3)
+#endif
+            ;
 
-    //debug messages
-    void error(char const *fmt, ...)
-    #ifdef G_GNUC_PRINTF
-    G_GNUC_PRINTF(2, 3)
-    #endif
-    ;
-    void trace(char const *fmt, ...)
-    #ifdef G_GNUC_PRINTF
-    G_GNUC_PRINTF(2, 3)
-    #endif
-    ;
-
-    //# Private writing methods
+    // # Private writing methods
 
     /**
      *
@@ -507,7 +456,6 @@ private:
      *
      */
     bool putInt(unsigned int val);
-
 
     /**
      *
@@ -524,23 +472,22 @@ private:
      */
     bool writeCentralDirectory();
 
-
-    //# Private reading methods
-
-    /**
-     *
-     */
-    bool getLong(unsigned long *val);
+    // # Private reading methods
 
     /**
      *
      */
-    bool getInt(unsigned int *val);
+    bool getLong(unsigned long* val);
 
     /**
      *
      */
-    bool getByte(unsigned char *val);
+    bool getInt(unsigned int* val);
+
+    /**
+     *
+     */
+    bool getByte(unsigned char* val);
 
     /**
      *
@@ -552,8 +499,7 @@ private:
      */
     bool readCentralDirectory();
 
-
-    std::vector<ZipEntry *> entries;
+    std::vector<ZipEntry*> entries;
 
     std::vector<unsigned char> fileBuf;
     unsigned long fileBufPos;
@@ -561,14 +507,8 @@ private:
     std::string comment;
 };
 
-
-
-
-
-
 #endif // SEEN_ZIPTOOL_H
 
-
-//########################################################################
-//#  E N D    O F    F I L E
-//########################################################################
+// ########################################################################
+// #  E N D    O F    F I L E
+// ########################################################################

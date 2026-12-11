@@ -22,8 +22,7 @@
 
 namespace Inkscape::Extension::Internal {
 
-inline std::span<char const> as_span(librevenge::RVNGString const &str)
-{
+inline std::span<const char> as_span(const librevenge::RVNGString& str) {
     return {str.cstr(), str.size()};
 }
 #if 0
@@ -60,10 +59,8 @@ private:
     Inkscape::UI::View::SVGViewWidget _preview;
 };
 #endif
-std::unique_ptr<SPDocument> rvng_open(
-    char const *uri,
-    bool (*is_supported)(librevenge::RVNGInputStream *),
-    bool (*parse)(librevenge::RVNGInputStream *, librevenge::RVNGDrawingInterface *));
+std::unique_ptr<SPDocument> rvng_open(const char* uri, bool (*is_supported)(librevenge::RVNGInputStream*),
+                                      bool (*parse)(librevenge::RVNGInputStream*, librevenge::RVNGDrawingInterface*));
 
 } // namespace Inkscape::Extension::Internal
 

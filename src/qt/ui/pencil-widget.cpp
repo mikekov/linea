@@ -5,8 +5,8 @@
 
 #include "pencil-widget.h"
 
-#include <QToolButton>
 #include <QSignalBlocker>
+#include <QToolButton>
 
 #include "preferences.h"
 #include "ui_pencil-widget.h"

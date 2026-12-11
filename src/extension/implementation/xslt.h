@@ -16,7 +16,6 @@
 #include <string>
 
 #include "implementation.h"
-
 #include "libxml/tree.h"
 #include "libxslt/xslt.h"
 #include "libxslt/xsltInternals.h"
@@ -36,14 +35,15 @@ private:
 public:
     XSLT() = default;
 
-    bool load(Inkscape::Extension::Extension *module) override;
-    void unload(Inkscape::Extension::Extension *module) override;
-    void effect(Inkscape::Extension::Effect *module, ExecutionEnv *env, SPDocument *document) override;
+    bool load(Inkscape::Extension::Extension* module) override;
+    void unload(Inkscape::Extension::Extension* module) override;
+    void effect(Inkscape::Extension::Effect* module, ExecutionEnv* env, SPDocument* document) override;
 
-    bool check(Inkscape::Extension::Extension *module) override;
+    bool check(Inkscape::Extension::Extension* module) override;
 
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input *module, char const *filename, bool is_importing) override;
-    void save(Inkscape::Extension::Output *module, SPDocument *doc, char const *filename) override;
+    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* module, const char* filename,
+                                     bool is_importing) override;
+    void save(Inkscape::Extension::Output* module, SPDocument* doc, const char* filename) override;
 };
 
 } // namespace Inkscape::Extension::Implementation

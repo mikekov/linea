@@ -12,9 +12,8 @@
 
 #include "util/action-accel.h"
 
-#include <utility>
-
 #include <QString>
+#include <utility>
 
 #include "ui/shortcut-manager.h"
 #include "ui/widget/events/canvas-event.h"
@@ -22,8 +21,7 @@
 namespace Inkscape::Util {
 
 ActionAccel::ActionAccel(std::string action_name)
-    : _action{std::move(action_name)}
-{
+    : _action{std::move(action_name)} {
     _query();
     _prefs_changed = ShortcutManager::instance().shortcutChanged.connect(
         [this](const QString& action_id, const QKeySequence&) { _onShortcutsModified(action_id, {}); });
@@ -38,8 +36,7 @@ void ActionAccel::_onShortcutsModified(const QString& action_id, const QKeySeque
     }
 }
 
-bool ActionAccel::_query()
-{
+bool ActionAccel::_query() {
     const auto seqs = ShortcutManager::instance().shortcuts(QString::fromStdString(_action));
     std::set<QKeySequence> new_keys{seqs.begin(), seqs.end()};
     if (new_keys == _accels) {
@@ -50,10 +47,9 @@ bool ActionAccel::_query()
     return true;
 }
 
-bool ActionAccel::isTriggeredBy(KeyEvent const &key) const
-{
+bool ActionAccel::isTriggeredBy(const KeyEvent& key) const {
     // Build a QKeySequence from the Qt key + modifiers carried by the event.
-    auto const seq = QKeySequence(key.qtKey | key.qtModifiers);
+    const auto seq = QKeySequence(key.qtKey | key.qtModifiers);
     return _accels.find(seq) != _accels.end();
 }
 

@@ -7,34 +7,31 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "adaptiveThreshold.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "adaptiveThreshold.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-AdaptiveThreshold::applyEffect(Magick::Image *image) {
-	image->adaptiveThreshold(_width, _height);
+
+void AdaptiveThreshold::applyEffect(Magick::Image* image) {
+    image->adaptiveThreshold(_width, _height);
 }
 
-void
-AdaptiveThreshold::refreshParameters(Inkscape::Extension::Effect *module) {	
-	_width = module->get_param_int("width");
-	_height = module->get_param_int("height");
-	_offset = module->get_param_int("offset");
+void AdaptiveThreshold::refreshParameters(Inkscape::Extension::Effect* module) {
+    _width = module->get_param_int("width");
+    _height = module->get_param_int("height");
+    _offset = module->get_param_int("offset");
 }
 
 #include "../clear-n_.h"
 
-void
-AdaptiveThreshold::init()
-{
+void AdaptiveThreshold::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

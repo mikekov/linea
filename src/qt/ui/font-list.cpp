@@ -17,6 +17,7 @@
 #include <QPainter>
 #include <QPolygon>
 #include <QTextOption>
+
 #include "libnrtype/font-qt-bridge.h"
 #include "util/font-discovery.h"
 #include "util/font-tags.h"
@@ -40,8 +41,7 @@ bool same_font(const QString& lhs, const QString& rhs) {
 namespace Linea::UI {
 
 FontList::FontList(QWidget* parent)
-    : VirtualTreeList(parent)
-{
+    : VirtualTreeList(parent) {
     setPreviewSize(20);
     setRowGap(1);
     // setShowGap(true);
@@ -50,7 +50,7 @@ FontList::FontList(QWidget* parent)
         drawRow(painter, item, rect, selected);
     });
 
-    setGetRowHeightFunc([this](const ItemIndex& row){
+    setGetRowHeightFunc([this](const ItemIndex& row) {
         auto info = getFontInfo(row);
         if (!info) return 0;
 
@@ -71,7 +71,7 @@ FontList::FontList(QWidget* parent)
         return rowHeight;
     });
 
-    setGetSubitemCountFunc([this](int index){
+    setGetSubitemCountFunc([this](int index) {
         if (_order == Inkscape::FontOrder::ByFamily) {
             int count = size_t(index) < _fontFamilies.size() ? _fontFamilies[index].size() : 0;
             // don't expand single-font families
@@ -81,9 +81,8 @@ FontList::FontList(QWidget* parent)
     });
 
     // Connect alphanumeric input for filtering
-    connect(this, &VirtualTreeList::alphanumericInput, this, [this](const QString& text) {
-        navigateToMatchingFont(text);
-    });
+    connect(this, &VirtualTreeList::alphanumericInput, this,
+            [this](const QString& text) { navigateToMatchingFont(text); });
 
     connect(this, &VirtualTreeList::selectionChanged, this, &FontList::onItemSelected);
     connect(this, &VirtualTreeList::itemActivated, this, &FontList::onItemActivated);
@@ -98,15 +97,13 @@ const Inkscape::FontInfo* FontList::getFontInfo(const ItemIndex& index) const {
         if (size_t(index.itemIndex) >= _displayFonts.size()) return nullptr;
 
         return &_displayFonts[index.itemIndex];
-    }
-    else if (index.isTopLevel()) {
+    } else if (index.isTopLevel()) {
         if (size_t(index.itemIndex) >= _fontFamilies.size()) return nullptr;
 
         const auto& family = _fontFamilies[index.itemIndex];
         auto idx = Inkscape::get_family_font_index(family);
         return &family[idx];
-    }
-    else {
+    } else {
         if (size_t(index.parentIndex) >= _fontFamilies.size()) return nullptr;
 
         const auto& family = _fontFamilies[index.parentIndex];
@@ -216,8 +213,8 @@ void FontList::refresh() {
 }
 
 void FontList::loadFonts() {
-    _fontConnection = Inkscape::FontDiscovery::get().connect_to_fonts(
-        [this](const Inkscape::FontDiscovery::MessageType& msg) {
+    _fontConnection =
+        Inkscape::FontDiscovery::get().connect_to_fonts([this](const Inkscape::FontDiscovery::MessageType& msg) {
             if (auto result = Inkscape::Async::Msg::get_result(msg)) {
                 _sourceFamilies.clear();
                 for (auto& family : **result) {
@@ -234,13 +231,12 @@ void FontList::loadFonts() {
 void FontList::updateDisplayFonts() {
     _displayFonts.clear();
     _displayFontspecs.clear();
-//TODO
+    // TODO
 
     if (_order == Inkscape::FontOrder::ByFamily) {
         setExpanderEnabled(true);
         setItemCount(_fontFamilies.size());
-    }
-    else {
+    } else {
         _displayFonts = _allFonts;
         Inkscape::sort_fonts(_displayFonts, _order, true);
         // _displayItems.resize(_displayFonts.size(), {-1, -1});
@@ -338,7 +334,8 @@ QFontMetrics FontList::makePreviewFont(const QString& familyName, const QString&
     return QFontMetrics(outFont);
 }
 
-void FontList::drawSample(QPainter* painter, const QFont& font, const QFontMetrics& metrics, const QString& sample, int x, int y, int width) const {
+void FontList::drawSample(QPainter* painter, const QFont& font, const QFontMetrics& metrics, const QString& sample,
+                          int x, int y, int width) const {
     painter->setFont(font);
 
     int textWidth = metrics.horizontalAdvance(sample);
@@ -370,7 +367,8 @@ void FontList::drawSample(QPainter* painter, const QFont& font, const QFontMetri
     }
 }
 
-void FontList::drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, DrawMode mode, int count, const QRect& rect, bool selected) {
+void FontList::drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, DrawMode mode, int count,
+                           const QRect& rect, bool selected) {
     auto familyName = QString::fromUtf8(info.ff->get_name().raw());
     auto styleName = info.face ? QString::fromUtf8(info.face->get_name().raw()) : QString();
     auto fontName = mode == DrawFullName ? get_full_name(info) : (mode == DrawFamily ? familyName : styleName);
@@ -423,7 +421,7 @@ void FontList::drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, Dr
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
         painter->setBrush(palette().color(QPalette::Mid));
-        painter->drawRoundedRect(badgeRect, badgeHeight/2, badgeHeight/2);
+        painter->drawRoundedRect(badgeRect, badgeHeight / 2, badgeHeight / 2);
         painter->setRenderHint(QPainter::Antialiasing, false);
         painter->setPen(textPen);
         painter->drawText(badgeRect, Qt::AlignCenter, badge);
@@ -536,8 +534,7 @@ void FontList::navigateToMatchingFont(const QString& text) {
                 }
             }
         }
-    }
-    else {
+    } else {
         for (int i = 0; i < _displayFonts.size(); ++i) {
             if (get_full_name(_displayFonts[i]).startsWith(text, Qt::CaseInsensitive)) {
                 parent = i;

@@ -14,48 +14,46 @@
 
 #include "lpe-pts2ellipse.h"
 
-
+#include <glib/gi18n.h>
 #include <object/sp-item-group.h>
 #include <object/sp-item.h>
 #include <object/sp-path.h>
 #include <object/sp-shape.h>
 #include <svg/svg.h>
-
 #include <2geom/circle.h>
 #include <2geom/ellipse.h>
 #include <2geom/elliptical-arc.h>
 #include <2geom/path.h>
 #include <2geom/pathvector.h>
 
-#include <glib/gi18n.h>
-
 namespace Inkscape {
 namespace LivePathEffect {
 
 static const Util::EnumData<EllipseMethod> EllipseMethodData[] = {
-    { EM_AUTO, N_("Auto ellipse"), "auto" },                       //!< (2..4 points: circle, from 5 points: ellipse)
-    { EM_CIRCLE, N_("Force circle"), "circle" },                   //!< always fit a circle
-    { EM_ISOMETRIC_CIRCLE, N_("Isometric circle"), "iso_circle" }, //!< use first two edges to generate a sheared
-                                                                   //!< ellipse
-    { EM_PERSPECTIVE_CIRCLE, N_("Perspective circle"), "perspective_circle" }, //!< use first three edges to generate an
-                                                                               //!< ellipse representing a distorted
-                                                                               //!< circle in perspective
-    { EM_STEINER_ELLIPSE, N_("Steiner ellipse"), "steiner_ellipse" }, //!< generate a steiner ellipse from the first
-                                                                      //!< three points
-    { EM_STEINER_INELLIPSE, N_("Steiner inellipse"), "steiner_inellipse" } //!< generate a steiner inellipse from the
-                                                                           //!< first three points
+    {EM_AUTO, N_("Auto ellipse"), "auto"},                       //!< (2..4 points: circle, from 5 points: ellipse)
+    {EM_CIRCLE, N_("Force circle"), "circle"},                   //!< always fit a circle
+    {EM_ISOMETRIC_CIRCLE, N_("Isometric circle"), "iso_circle"}, //!< use first two edges to generate a sheared
+                                                                 //!< ellipse
+    {EM_PERSPECTIVE_CIRCLE, N_("Perspective circle"), "perspective_circle"}, //!< use first three edges to generate an
+                                                                             //!< ellipse representing a distorted
+                                                                             //!< circle in perspective
+    {EM_STEINER_ELLIPSE, N_("Steiner ellipse"), "steiner_ellipse"},      //!< generate a steiner ellipse from the first
+                                                                         //!< three points
+    {EM_STEINER_INELLIPSE, N_("Steiner inellipse"), "steiner_inellipse"} //!< generate a steiner inellipse from the
+                                                                         //!< first three points
 };
 static const Util::EnumDataConverter<EllipseMethod> EMConverter(EllipseMethodData, EM_END);
 
-LPEPts2Ellipse::LPEPts2Ellipse(LivePathEffectObject *lpeobject)
+LPEPts2Ellipse::LPEPts2Ellipse(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
-    , method(
-          _("Method:"),
-          _("Methods to generate the ellipse\n- Auto ellipse: fits a circle (2, 3 or 4 nodes in the path) or an ellipse (at least 5 "
-            "nodes)\n- Force circle: (at least 2 nodes) always create a circle\n- Isometric circle: (3 nodes) use "
-            "first two segments as edges\n- Perspective circle: (4 nodes) circle in a square in perspective view\n- Steiner "
-            "ellipse: (3 nodes) ellipse on a triangle\n- Steiner inellipse: (3 nodes) ellipse inside a triangle"),
-          "method", EMConverter, &wr, this, EM_AUTO)
+    , method(_("Method:"),
+             _("Methods to generate the ellipse\n- Auto ellipse: fits a circle (2, 3 or 4 nodes in the path) or an "
+               "ellipse (at least 5 "
+               "nodes)\n- Force circle: (at least 2 nodes) always create a circle\n- Isometric circle: (3 nodes) use "
+               "first two segments as edges\n- Perspective circle: (4 nodes) circle in a square in perspective view\n- "
+               "Steiner "
+               "ellipse: (3 nodes) ellipse on a triangle\n- Steiner inellipse: (3 nodes) ellipse inside a triangle"),
+             "method", EMConverter, &wr, this, EM_AUTO)
     , gen_isometric_frame(_("_Frame (isometric rectangle)"), _("Draw parallelogram around the ellipse"),
                           "gen_isometric_frame", &wr, this, false)
     , gen_perspective_frame(
@@ -73,8 +71,7 @@ LPEPts2Ellipse::LPEPts2Ellipse(LivePathEffectObject *lpeobject)
                             _("Draw the axes in perspective view\n(only in method \"Perspective circle\")"),
                             "draw_perspective_axes", &wr, this, false)
     , rot_axes(_("Axes rotation"), _("Axes rotation angle [deg]"), "rot_axes", &wr, this, 0)
-    , draw_ori_path(_("Source _path"), _("Show the original source path"), "draw_ori_path", &wr, this, false)
-{
+    , draw_ori_path(_("Source _path"), _("Show the original source path"), "draw_ori_path", &wr, this, false) {
     registerParameter(&method);
     registerParameter(&gen_arc);
     registerParameter(&other_arc);
@@ -101,8 +98,7 @@ LPEPts2Ellipse::~LPEPts2Ellipse() {
 }
 
 // helper function, transforms a given value into range [0, 2pi]
-inline double range2pi(double a)
-{
+inline double range2pi(double a) {
     a = fmod(a, 2 * M_PI);
     if (a < 0) {
         a += 2 * M_PI;
@@ -110,15 +106,18 @@ inline double range2pi(double a)
     return a;
 }
 
-inline double deg2rad(double a) { return a * M_PI / 180.0; }
+inline double deg2rad(double a) {
+    return a * M_PI / 180.0;
+}
 
-inline double rad2deg(double a) { return a * 180.0 / M_PI; }
+inline double rad2deg(double a) {
+    return a * 180.0 / M_PI;
+}
 
 // helper function, calculates the angle between a0 and a1 in ccw sense
 // examples: 0..1->1, -1..1->2, pi/4..-pi/4->1.5pi
 // full rotations: 0..2pi->2pi, -pi..pi->2pi, pi..-pi->0, 2pi..0->0
-inline double calc_delta_angle(const double a0, const double a1)
-{
+inline double calc_delta_angle(const double a0, const double a1) {
     double da = range2pi(a1 - a0);
     if ((fabs(da) < 1e-9) && (a0 < a1)) {
         da = 2 * M_PI;
@@ -126,8 +125,7 @@ inline double calc_delta_angle(const double a0, const double a1)
     return da;
 }
 
-int LPEPts2Ellipse::unit_arc_path(Geom::Path &path_in, Geom::Affine &affine, double start, double end, bool slice)
-{
+int LPEPts2Ellipse::unit_arc_path(Geom::Path& path_in, Geom::Affine& affine, double start, double end, bool slice) {
     double arc_angle = calc_delta_angle(start, end);
     if (fabs(arc_angle) < 1e-9) {
         g_warning("angle was 0");
@@ -186,8 +184,7 @@ int LPEPts2Ellipse::unit_arc_path(Geom::Path &path_in, Geom::Affine &affine, dou
     return 0;
 }
 
-void LPEPts2Ellipse::gen_iso_frame_paths(Geom::PathVector &path_out, const Geom::Affine &affine)
-{
+void LPEPts2Ellipse::gen_iso_frame_paths(Geom::PathVector& path_out, const Geom::Affine& affine) {
     Geom::Path rect(Geom::Point(-1, -1));
     rect.setStitching(true);
     rect.appendNew<Geom::LineSegment>(Geom::Point(+1, -1));
@@ -198,15 +195,14 @@ void LPEPts2Ellipse::gen_iso_frame_paths(Geom::PathVector &path_out, const Geom:
     path_out.push_back(rect);
 }
 
-void LPEPts2Ellipse::gen_perspective_frame_paths(Geom::PathVector &path_out, const double rot_angle,
-                                                 double projmatrix[3][3])
-{
-    Geom::Point pts0[4] = { { -1.0, -1.0 }, { +1.0, -1.0 }, { +1.0, +1.0 }, { -1.0, +1.0 } };
+void LPEPts2Ellipse::gen_perspective_frame_paths(Geom::PathVector& path_out, const double rot_angle,
+                                                 double projmatrix[3][3]) {
+    Geom::Point pts0[4] = {{-1.0, -1.0}, {+1.0, -1.0}, {+1.0, +1.0}, {-1.0, +1.0}};
     // five_pts.resize(4);
     Geom::Affine affine2;
     // const double rot_angle = deg2rad(rot_axes); // negative for ccw rotation
     affine2 *= Geom::Rotate(-rot_angle);
-    for (auto &i : pts0) {
+    for (auto& i : pts0) {
         Geom::Point point = i;
         point *= affine2;
         i = projectPoint(point, projmatrix);
@@ -220,8 +216,7 @@ void LPEPts2Ellipse::gen_perspective_frame_paths(Geom::PathVector &path_out, con
     path_out.push_back(rect);
 }
 
-void LPEPts2Ellipse::gen_axes_paths(Geom::PathVector &path_out, const Geom::Affine &affine)
-{
+void LPEPts2Ellipse::gen_axes_paths(Geom::PathVector& path_out, const Geom::Affine& affine) {
     Geom::LineSegment clx(Geom::Point(-1, 0), Geom::Point(1, 0));
     Geom::LineSegment cly(Geom::Point(0, -1), Geom::Point(0, 1));
 
@@ -235,13 +230,12 @@ void LPEPts2Ellipse::gen_axes_paths(Geom::PathVector &path_out, const Geom::Affi
     path_out.push_back(ply);
 }
 
-void LPEPts2Ellipse::gen_perspective_axes_paths(Geom::PathVector &path_out, const double rot_angle,
-                                                double projmatrix[3][3])
-{
+void LPEPts2Ellipse::gen_perspective_axes_paths(Geom::PathVector& path_out, const double rot_angle,
+                                                double projmatrix[3][3]) {
     Geom::Point pts[4];
     int h = 0;
     double dA = 2.0 * M_PI / 4.0; // delta Angle
-    for (auto &i : pts) {
+    for (auto& i : pts) {
         const double angle = rot_angle + dA * h++;
         const Geom::Point circle_point(sin(angle), cos(angle));
         i = projectPoint(circle_point, projmatrix);
@@ -259,8 +253,7 @@ void LPEPts2Ellipse::gen_perspective_axes_paths(Geom::PathVector &path_out, cons
     }
 }
 
-bool LPEPts2Ellipse::is_ccw(const std::vector<Geom::Point> &pts)
-{
+bool LPEPts2Ellipse::is_ccw(const std::vector<Geom::Point>& pts) {
     // method: sum up the angles between edges
     size_t n = pts.size();
     // edges about vertex 0
@@ -286,9 +279,8 @@ bool LPEPts2Ellipse::is_ccw(const std::vector<Geom::Point> &pts)
     }
 }
 
-void endpoints2angles(const bool ccw_wind, const bool use_other_arc, const Geom::Point &p0, const Geom::Point &p1,
-                      Geom::Coord &a0, Geom::Coord &a1)
-{
+void endpoints2angles(const bool ccw_wind, const bool use_other_arc, const Geom::Point& p0, const Geom::Point& p1,
+                      Geom::Coord& a0, Geom::Coord& a1) {
     if (!p0.isZero() && !p1.isZero()) {
         a0 = atan2(p0);
         a1 = atan2(p1);
@@ -306,8 +298,7 @@ void endpoints2angles(const bool ccw_wind, const bool use_other_arc, const Geom:
  * algorithms from 2geom. Depending on the settings made by the user regarding things like arc,
  * slice, circle etc. the final result will be different
  */
-Geom::PathVector LPEPts2Ellipse::doEffect_path(Geom::PathVector const &path_in)
-{
+Geom::PathVector LPEPts2Ellipse::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out;
 
     // 1) draw original path?
@@ -315,15 +306,14 @@ Geom::PathVector LPEPts2Ellipse::doEffect_path(Geom::PathVector const &path_in)
         path_out.insert(path_out.end(), path_in.begin(), path_in.end());
     }
 
-
     // 2) get all points
     // (from: extension/internal/odf.cpp)
     points.resize(0);
-    for (const auto &pit : path_in) {
+    for (const auto& pit : path_in) {
         // extract first point of this path
         points.push_back(pit.initialPoint());
         // iterate over all curves
-        for (const auto &cit : pit) {
+        for (const auto& cit : pit) {
             points.push_back(cit.finalPoint());
         }
     }
@@ -403,8 +393,7 @@ Geom::PathVector LPEPts2Ellipse::doEffect_path(Geom::PathVector const &path_in)
  * slice, circle etc. the final result will be different. We need at least 5 points to fit an
  * ellipse. With 5 points each point is on the ellipse. For less points we get a circle.
  */
-int LPEPts2Ellipse::genFitEllipse(std::vector<Geom::Point> const &pts, Geom::PathVector &path_out)
-{
+int LPEPts2Ellipse::genFitEllipse(const std::vector<Geom::Point>& pts, Geom::PathVector& path_out) {
     // rotation angle based on user provided rot_axes to position the vertices
     const double rot_angle = -deg2rad(rot_axes); // negative for ccw rotation
     Geom::Affine affine;
@@ -483,7 +472,7 @@ int LPEPts2Ellipse::genFitEllipse(std::vector<Geom::Point> const &pts, Geom::Pat
     return 0;
 }
 
-int LPEPts2Ellipse::genIsometricEllipse(std::vector<Geom::Point> const &pts, Geom::PathVector &path_out)
+int LPEPts2Ellipse::genIsometricEllipse(const std::vector<Geom::Point>& pts, Geom::PathVector& path_out)
 
 {
     // take the first 3 vertices for the edges
@@ -546,16 +535,14 @@ int LPEPts2Ellipse::genIsometricEllipse(std::vector<Geom::Point> const &pts, Geo
     return 0;
 }
 
-void evalSteinerEllipse(Geom::Point const &pCenter, Geom::Point const &pCenter_Pt2, Geom::Point const &pPt0_Pt1,
-                        const double &angle, Geom::Point &pRes)
-{
+void evalSteinerEllipse(const Geom::Point& pCenter, const Geom::Point& pCenter_Pt2, const Geom::Point& pPt0_Pt1,
+                        const double& angle, Geom::Point& pRes) {
     // formula for the evaluation of points on the steiner ellipse using parameter angle
     pRes = pCenter + pCenter_Pt2 * cos(angle) + pPt0_Pt1 * sin(angle) / sqrt(3);
 }
 
-int LPEPts2Ellipse::genSteinerEllipse(std::vector<Geom::Point> const &pts, bool gen_inellipse,
-                                      Geom::PathVector &path_out)
-{
+int LPEPts2Ellipse::genSteinerEllipse(const std::vector<Geom::Point>& pts, bool gen_inellipse,
+                                      Geom::PathVector& path_out) {
     // take the first 3 vertices for the edges
     if (pts.size() < 3) {
         return -1;
@@ -626,40 +613,36 @@ int LPEPts2Ellipse::genSteinerEllipse(std::vector<Geom::Point> const &pts, bool 
 }
 
 // identical to lpe-perspective-envelope.cpp
-Geom::Point LPEPts2Ellipse::projectPoint(Geom::Point p, double m[][3])
-{
+Geom::Point LPEPts2Ellipse::projectPoint(Geom::Point p, double m[][3]) {
     Geom::Coord x = p[0];
     Geom::Coord y = p[1];
     return Geom::Point(Geom::Coord((x * m[0][0] + y * m[0][1] + m[0][2]) / (x * m[2][0] + y * m[2][1] + m[2][2])),
                        Geom::Coord((x * m[1][0] + y * m[1][1] + m[1][2]) / (x * m[2][0] + y * m[2][1] + m[2][2])));
 }
 
-int LPEPts2Ellipse::genPerspectiveEllipse(std::vector<Geom::Point> const &pts, Geom::PathVector &path_out)
-{
+int LPEPts2Ellipse::genPerspectiveEllipse(const std::vector<Geom::Point>& pts, Geom::PathVector& path_out) {
     using Geom::X;
     using Geom::Y;
     // we need at least four points!
-    if (pts.size() < 4)
-        return -1;
+    if (pts.size() < 4) return -1;
 
     // 1) check if the first three edges are a valid perspective
     // calc edge
-    Geom::Point e[] = { pts[0] - pts[1], pts[1] - pts[2], pts[2] - pts[3], pts[3] - pts[0] };
+    Geom::Point e[] = {pts[0] - pts[1], pts[1] - pts[2], pts[2] - pts[3], pts[3] - pts[0]};
     // calc directions
-    Geom::Coord c[] = { cross(e[0], e[1]), cross(e[1], e[2]), cross(e[2], e[3]), cross(e[3], e[0]) };
+    Geom::Coord c[] = {cross(e[0], e[1]), cross(e[1], e[2]), cross(e[2], e[3]), cross(e[3], e[0])};
     // is this quad not convex?
-    if (!((c[0] > 0 && c[1] > 0 && c[2] > 0 && c[3] > 0) || (c[0] < 0 && c[1] < 0 && c[2] < 0 && c[3] < 0)))
-        return -1;
+    if (!((c[0] > 0 && c[1] > 0 && c[2] > 0 && c[3] > 0) || (c[0] < 0 && c[1] < 0 && c[2] < 0 && c[3] < 0))) return -1;
 
     // 2) solve the direct linear transformation (see e.g. lpe-perspective-envelope.cpp or
     // https://franklinta.com/2014/09/08/computing-css-matrix3d-transforms/)
 
     // the square points in the initial configuration (about the unit circle):
-    Geom::Point pts0[4] = { { -1.0, -1.0 }, { +1.0, -1.0 }, { +1.0, +1.0 }, { -1.0, +1.0 } };
+    Geom::Point pts0[4] = {{-1.0, -1.0}, {+1.0, -1.0}, {+1.0, +1.0}, {-1.0, +1.0}};
 
     // build equation in matrix form
-    double eqnVec[8] = { 0 };
-    double eqnMat[64] = { 0 };
+    double eqnVec[8] = {0};
+    double eqnMat[64] = {0};
     for (unsigned int i = 0; i < 4; ++i) {
         eqnMat[8 * (i + 0) + 0] = pts0[i][X];
         eqnMat[8 * (i + 0) + 1] = pts0[i][Y];
@@ -683,8 +666,8 @@ int LPEPts2Ellipse::genPerspectiveEllipse(std::vector<Geom::Point> const &pts, G
     // transfer the solution to the projection matrix for further use
     size_t h = 0;
     double projmatrix[3][3];
-    for (auto &matRow : projmatrix) {
-        for (double &matElement : matRow) {
+    for (auto& matRow : projmatrix) {
+        for (double& matElement : matRow) {
             if (h == 8) {
                 projmatrix[2][2] = 1.0;
             } else {
@@ -697,7 +680,7 @@ int LPEPts2Ellipse::genPerspectiveEllipse(std::vector<Geom::Point> const &pts, G
     five_pts.resize(5); // reuse and avoid new/delete
     h = 0;
     double dA = 2.0 * M_PI / 5.0; // delta Angle
-    for (auto &i : five_pts) {
+    for (auto& i : five_pts) {
         const double angle = dA * h++;
         const Geom::Point circle_point(sin(angle), cos(angle));
         i = projectPoint(circle_point, projmatrix);
@@ -725,8 +708,7 @@ int LPEPts2Ellipse::genPerspectiveEllipse(std::vector<Geom::Point> const &pts, G
 
     // 5) frames and axes
     bool ccw_wind = false;
-    if (gen_perspective_frame.get_value() || draw_perspective_axes.get_value())
-        ccw_wind = is_ccw(pts);
+    if (gen_perspective_frame.get_value() || draw_perspective_axes.get_value()) ccw_wind = is_ccw(pts);
     const double ra = ccw_wind ? rot_angle : -rot_angle;
 
     // draw frame?
@@ -751,7 +733,6 @@ int LPEPts2Ellipse::genPerspectiveEllipse(std::vector<Geom::Point> const &pts, G
 
     return 0;
 }
-
 
 /* ######################## */
 

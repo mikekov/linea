@@ -11,41 +11,34 @@
 #include <memory>
 #include <vector>
 
-#include "transform.h"
-
 #include "colors/spaces/enum.h"
+#include "transform.h"
 
 namespace Inkscape::Colors::CMS {
 
 class Profile;
-class TransformColor : public Transform
-{
+class TransformColor : public Transform {
 public:
-    TransformColor(std::shared_ptr<Profile> const &from,
-                   std::shared_ptr<Profile> const &to, RenderingIntent intent);
+    TransformColor(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to, RenderingIntent intent);
 
-    bool do_transform(std::vector<double> &io) const;
+    bool do_transform(std::vector<double>& io) const;
 
     template <typename In, typename Out>
-    bool do_transform(In const &i, Out &o)
-    {
+    bool do_transform(const In& i, Out& o) {
         assert(i.size() >= _channels_in && o.size() >= _channels_out);
         cmsDoTransform(_handle, &i.front(), &o.front(), 1);
         return true;
     }
 
 private:
-
     int _channels_in;
     int _channels_out;
 };
 
-class GamutChecker : public Transform
-{
+class GamutChecker : public Transform {
 public:
-    GamutChecker(std::shared_ptr<Profile> const &from,
-                 std::shared_ptr<Profile> const &to);
-    bool check_gamut(std::vector<double> const &input) const;
+    GamutChecker(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to);
+    bool check_gamut(const std::vector<double>& input) const;
 };
 
 } // namespace Inkscape::Colors::CMS

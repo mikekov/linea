@@ -150,7 +150,7 @@ private:
     double cos_lca; // cos of the limiting cone angle
     double speExp;  // specular exponent;
     NR::Fvector S;  // unit vector from light position in the direction
-                   // the spot point at
+                    // the spot point at
 };
 
 } /* namespace Filters */

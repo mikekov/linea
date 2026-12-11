@@ -15,14 +15,13 @@
 #include "build-drawing.h"
 #include "libnrtype/Layout-TNG.h"
 #include "libnrtype/font-instance.h"
-#include "style.h"
 #include "style-text.h"
+#include "style.h"
 #include "util-string/string-convert.h"
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-static std::string unicodeToUtf8(std::vector<gunichar> const &chars)
-{
+static std::string unicodeToUtf8(const std::vector<gunichar>& chars) {
     std::string text;
     for (auto c : chars) {
         text += unicode_char_to_utf8(c);
@@ -30,16 +29,14 @@ static std::string unicodeToUtf8(std::vector<gunichar> const &chars)
     return text;
 }
 
-TextContext::TextContext(Document &doc, capypdf::DrawContext &ctx, bool soft_mask)
+TextContext::TextContext(Document& doc, capypdf::DrawContext& ctx, bool soft_mask)
     : _doc(doc)
     , _ctx(ctx)
     , _tx(ctx.text_new())
-    , _soft_mask(soft_mask)
-{}
+    , _soft_mask(soft_mask) {}
 
 // Because soft masks negate the use of draw opacities, we must fold them in.
-std::optional<double> TextContext::get_softmask(double opacity) const
-{
+std::optional<double> TextContext::get_softmask(double opacity) const {
     if (_soft_mask) {
         return opacity;
     }
@@ -49,10 +46,9 @@ std::optional<double> TextContext::get_softmask(double opacity) const
 /**
  * Set the text/font style, these are comment between clipping and painting.
  */
-bool TextContext::set_text_style(std::shared_ptr<FontInstance> const &font, SPStyle *style)
-{
+bool TextContext::set_text_style(const std::shared_ptr<FontInstance>& font, SPStyle* style) {
     if (auto ret = _doc.get_font(font, style->font_variation_settings)) {
-        auto &[key, font_id] = *ret;
+        auto& [key, font_id] = *ret;
         if (key != last_font) {
             // Transformation has consumed the font size
             _tx.cmd_Tf(font_id, 1); // style->font_size.computed);
@@ -71,8 +67,7 @@ bool TextContext::set_text_style(std::shared_ptr<FontInstance> const &font, SPSt
 /**
  * Set the painting style, this is not applicable to clipping.
  */
-void TextContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPStyle const *context_style)
-{
+void TextContext::set_paint_style(const StyleMap& map, const SPStyle* style, const SPStyle* context_style) {
     // NOTE: The pattern and gradients applied to tspans are currently not positioned correctly
     // but this bug is left in because it is not trivial to fix and is not possible to make an
     // SVG with the senario using Inkscape at the present time.
@@ -82,7 +77,8 @@ void TextContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPS
         }
     }
     if (map.contains(SPAttr::STROKE)) {
-        if (auto color = _doc.get_paint(style->stroke, context_style, get_softmask(style->stroke_opacity.as_double()))) {
+        if (auto color =
+                _doc.get_paint(style->stroke, context_style, get_softmask(style->stroke_opacity.as_double()))) {
             _tx.set_stroke(*color);
         }
     }
@@ -107,7 +103,8 @@ void TextContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPS
     if (!_soft_mask) {
         auto soft_mask = _doc.style_to_transparency_mask(style, nullptr);
 
-        if (soft_mask || last_ca < 1.0 || last_CA < 1.0 || style->fill_opacity.as_double() < 1.0 || style->stroke_opacity.as_double() < 1.0) {
+        if (soft_mask || last_ca < 1.0 || last_CA < 1.0 || style->fill_opacity.as_double() < 1.0 ||
+            style->stroke_opacity.as_double() < 1.0) {
             auto gstate = capypdf::GraphicsState();
             if (soft_mask) {
                 auto smask = capypdf::SoftMask(CAPY_SOFT_MASK_LUMINOSITY, *soft_mask);
@@ -127,29 +124,26 @@ void TextContext::set_paint_style(StyleMap const &map, SPStyle const *style, SPS
     }
 }
 
-void TextContext::set_text_mode(CapyPDF_Text_Mode mode)
-{
+void TextContext::set_text_mode(CapyPDF_Text_Mode mode) {
     if (last_text_mode != mode) {
         _tx.cmd_Tr(mode);
         last_text_mode = mode;
     }
 }
 
-void TextContext::finalize()
-{
+void TextContext::finalize() {
     _ctx.render_text_obj(_tx);
 }
 
 /**
  * Render the text span into the text context.
  */
-void TextContext::render_text(Text::Layout const &layout, Text::Layout::Span const &span)
-{
+void TextContext::render_text(const Text::Layout& layout, const Text::Layout::Span& span) {
     double prev_advance = 0.0;
     Geom::Affine prev_Tm;
     std::unique_ptr<capypdf::TextSequence> seq;
 
-    for (auto &glyph : layout.glyphs()) {
+    for (auto& glyph : layout.glyphs()) {
         if (glyph.hidden) {
             continue;
         }
@@ -212,8 +206,7 @@ void TextContext::render_text(Text::Layout const &layout, Text::Layout::Span con
 /**
  * Use the text object as a clipping mask in the PDF
  */
-void DrawContext::clip_text_layout(Text::Layout const &layout)
-{
+void DrawContext::clip_text_layout(const Text::Layout& layout) {
     using Inkscape::Text::Layout;
 
     if (!layout.outputExists()) {
@@ -223,9 +216,9 @@ void DrawContext::clip_text_layout(Text::Layout const &layout)
     auto tx = TextContext(_doc, _ctx, _soft_mask);
     tx.set_text_mode(CAPY_TEXT_CLIP);
 
-    auto &input_stream = layout.input_stream();
-    for (Layout::Span const &span : layout.spans()) {
-        auto text_source = static_cast<Layout::InputStreamTextSource const *>(input_stream[span.in_input_stream_item]);
+    auto& input_stream = layout.input_stream();
+    for (const Layout::Span& span : layout.spans()) {
+        auto text_source = static_cast<const Layout::InputStreamTextSource*>(input_stream[span.in_input_stream_item]);
         if (text_source->Type() != Layout::InputStreamItemType::TEXT_SOURCE || span.line(&layout).hidden ||
             !span.font) {
             continue;
@@ -238,7 +231,7 @@ void DrawContext::clip_text_layout(Text::Layout const &layout)
     }
     try {
         tx.finalize();
-    } catch (std::exception const &err) {
+    } catch (const std::exception& err) {
         std::cerr << "Can't output text block:" << err.what() << "\n";
     }
 }
@@ -248,8 +241,7 @@ void DrawContext::clip_text_layout(Text::Layout const &layout)
  *
  * @arg layout - The Inkscape Text::Layout (libnrtype) to add to the PDF.
  */
-void DrawContext::paint_text_layout(Text::Layout const &layout, SPStyle const *context_style)
-{
+void DrawContext::paint_text_layout(const Text::Layout& layout, const SPStyle* context_style) {
     using Inkscape::Text::Layout;
 
     if (!layout.outputExists()) {
@@ -262,9 +254,9 @@ void DrawContext::paint_text_layout(Text::Layout const &layout, SPStyle const *c
     // inherit from what was set just before this call, but may also modify styles in a linear fashion.
     StyleMemory text_paint_memory = _doc.paint_memory();
 
-    auto &input_stream = layout.input_stream();
-    for (Layout::Span const &span : layout.spans()) {
-        auto text_source = static_cast<Layout::InputStreamTextSource const *>(input_stream[span.in_input_stream_item]);
+    auto& input_stream = layout.input_stream();
+    for (const Layout::Span& span : layout.spans()) {
+        auto text_source = static_cast<const Layout::InputStreamTextSource*>(input_stream[span.in_input_stream_item]);
 
         if (text_source->Type() != Layout::InputStreamItemType::TEXT_SOURCE || span.line(&layout).hidden ||
             !span.font) {
@@ -304,7 +296,7 @@ void DrawContext::paint_text_layout(Text::Layout const &layout, SPStyle const *c
 
     try {
         tx.finalize();
-    } catch (std::exception const &err) {
+    } catch (const std::exception& err) {
         std::cerr << "Can't output text block:" << err.what() << "\n";
     }
 }

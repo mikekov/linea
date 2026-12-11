@@ -32,65 +32,53 @@ class KnotHolderEntityAttachEnd;
 template <typename StorageType>
 class ArrayParam : public Parameter {
 public:
-    ArrayParam( const Glib::ustring& label,
-                const Glib::ustring& tip,
-                const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr,
-                Effect* effect,
-                std::size_t n = 0 )
-        : Parameter(label, tip, key, wr, effect), _vector(n), _default_size(n)
-    {
-    }
+    ArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+               Inkscape::UI::Widget::Registry* wr, Effect* effect, std::size_t n = 0)
+        : Parameter(label, tip, key, wr, effect)
+        , _vector(n)
+        , _default_size(n) {}
 
     ArrayParam(const ArrayParam&);
-    ArrayParam& operator=(const ArrayParam&);
+    ArrayParam& operator = (const ArrayParam&);
 
-    std::vector<StorageType> const & data() const {
-        return _vector;
-    }
+    const std::vector<StorageType>& data() const { return _vector; }
 
     QWidget* param_newWidget() override {
         // this param has no UI to use
         return nullptr;
     }
 
-    bool param_readSVGValue(char const * const strvalue) override {
+    bool param_readSVGValue(const char* const strvalue) override {
         _vector.clear();
-        auto const strarray = g_strsplit(strvalue, "|", 0);
+        const auto strarray = g_strsplit(strvalue, "|", 0);
         auto iter = strarray;
-        
+
         while (*iter != nullptr) {
             Glib::ustring fixer = *iter;
             fixer.erase(0, fixer.find_first_not_of(" "));
-            fixer.erase(fixer.find_last_not_of(" ")+1); 
-            _vector.push_back( readsvg(fixer.c_str()) );
+            fixer.erase(fixer.find_last_not_of(" ") + 1);
+            _vector.push_back(readsvg(fixer.c_str()));
             iter++;
         }
-        g_strfreev (strarray);
+        g_strfreev(strarray);
         return true;
     }
 
-    void param_update_default(char const * default_value) override{};
+    void param_update_default(const char* default_value) override {};
 
     Glib::ustring param_getSVGValue() const override {
         Inkscape::SVGOStringStream os;
         writesvg(os, _vector);
         return os.str();
     }
-    
-    Glib::ustring param_getDefaultSVGValue() const override {
-        return "";
-    }
 
-    void param_setValue(std::vector<StorageType> const &new_vector) {
-        _vector = new_vector;
-    }
+    Glib::ustring param_getDefaultSVGValue() const override { return ""; }
 
-    void param_set_default() override {
-        param_setValue( std::vector<StorageType>(_default_size) );
-    }
+    void param_setValue(const std::vector<StorageType>& new_vector) { _vector = new_vector; }
 
-    void param_set_and_write_new_value(std::vector<StorageType> const &new_vector) {
+    void param_set_default() override { param_setValue(std::vector<StorageType>(_default_size)); }
+
+    void param_set_and_write_new_value(const std::vector<StorageType>& new_vector) {
         Inkscape::SVGOStringStream os;
         writesvg(os, new_vector);
         param_write_to_repr(os.str().c_str());
@@ -105,34 +93,25 @@ protected:
     std::vector<StorageType> _vector;
     std::size_t _default_size;
 
-    void writesvg(SVGOStringStream &str, std::vector<StorageType> const &vector) const {
+    void writesvg(SVGOStringStream& str, const std::vector<StorageType>& vector) const {
         for (std::size_t i = 0; i < vector.size(); ++i) {
             if (i != 0) {
                 // separate items with pipe symbol
                 str << " | ";
             }
-            writesvgData(str,vector[i]);
+            writesvgData(str, vector[i]);
         }
     }
-    
-    void writesvgData(SVGOStringStream &str, float const &vector_data) const {
-        str << vector_data;
-    }
 
-    void writesvgData(SVGOStringStream &str, double const &vector_data) const {
-        str << vector_data;
-    }
+    void writesvgData(SVGOStringStream& str, const float& vector_data) const { str << vector_data; }
 
-    void writesvgData(SVGOStringStream &str, Glib::ustring const &vector_data) const {
-        str << vector_data;
-    }
+    void writesvgData(SVGOStringStream& str, const double& vector_data) const { str << vector_data; }
 
-    void writesvgData(SVGOStringStream &str, Geom::Point const &vector_data) const {
-        str << vector_data;
-    }
+    void writesvgData(SVGOStringStream& str, const Glib::ustring& vector_data) const { str << vector_data; }
 
-    void writesvgData(SVGOStringStream &str, std::shared_ptr<SatelliteReference> const &vector_data) const
-    {
+    void writesvgData(SVGOStringStream& str, const Geom::Point& vector_data) const { str << vector_data; }
+
+    void writesvgData(SVGOStringStream& str, const std::shared_ptr<SatelliteReference>& vector_data) const {
         if (vector_data && vector_data->isAttached()) {
             str << vector_data->getURI()->str();
             if (vector_data->getHasActive()) {
@@ -142,8 +121,7 @@ protected:
         }
     }
 
-    void writesvgData(SVGOStringStream &str, std::vector<NodeSatellite> const &vector_data) const
-    {
+    void writesvgData(SVGOStringStream& str, const std::vector<NodeSatellite>& vector_data) const {
         for (std::size_t i = 0; i < vector_data.size(); ++i) {
             if (i != 0) {
                 // separate nodes with @ symbol ( we use | for paths)
@@ -167,7 +145,7 @@ protected:
         }
     }
 
-    StorageType readsvg(char const * str);
+    StorageType readsvg(const char* str);
 };
 
 } // namespace Inkscape::LivePathEffect

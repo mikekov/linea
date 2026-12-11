@@ -331,7 +331,7 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
             update_guides();
             break;
         case SPAttr::CANVAS_THEME:
-            _canvas_theme = value && !strcmp(value, "dark")    ? CanvasTheme::Dark
+            _canvas_theme = value && !strcmp(value, "dark")     ? CanvasTheme::Dark
                             : value && !strcmp(value, "custom") ? CanvasTheme::Custom
                                                                 : CanvasTheme::Light;
             break;

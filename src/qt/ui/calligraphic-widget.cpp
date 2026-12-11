@@ -23,14 +23,14 @@ CalligraphicWidget::CalligraphicWidget(QWidget* parent)
     _ui->setupUi(this);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
-    auto configure = [](NumberEdit* spin, const char* path, double value, double minimum, double maximum, int decimals, double step = 1) {
+    auto configure = [](NumberEdit* spin, const char* path, double value, double minimum, double maximum, int decimals,
+                        double step = 1) {
         spin->setRange(minimum, maximum);
         spin->setDecimals(decimals);
         spin->setValue(Preferences::get()->getDouble(path, value));
         spin->setSingleStep(step);
-        QObject::connect(spin, &NumberEdit::valueChanged, spin, [path](double value) {
-            Preferences::get()->setDouble(path, value);
-        });
+        QObject::connect(spin, &NumberEdit::valueChanged, spin,
+                         [path](double value) { Preferences::get()->setDouble(path, value); });
     };
     configure(_ui->widthSpin, "/tools/calligraphic/width", 15.118, 0.001, 100, 3);
     configure(_ui->thinningSpin, "/tools/calligraphic/thinning", 10, -100, 100, 1);
@@ -43,9 +43,8 @@ CalligraphicWidget::CalligraphicWidget(QWidget* parent)
 
     auto configureCheck = [](QToolButton* check, const char* path, bool value) {
         check->setChecked(Preferences::get()->getBool(path, value));
-        QObject::connect(check, &QPushButton::toggled, check, [path](bool value) {
-            Preferences::get()->setBool(path, value);
-        });
+        QObject::connect(check, &QPushButton::toggled, check,
+                         [path](bool value) { Preferences::get()->setBool(path, value); });
     };
     configureCheck(_ui->pressureCheck, "/tools/calligraphic/usepressure", false);
     configureCheck(_ui->tiltCheck, "/tools/calligraphic/usetilt", true);
@@ -88,17 +87,28 @@ void CalligraphicWidget::applyPreset(int id) {
         const auto name = entry.getEntryName();
         if (name == "id" || name == "name") continue;
 
-        if (name == "width") _ui->widthSpin->setValue(entry.getDouble());
-        else if (name == "thinning") _ui->thinningSpin->setValue(entry.getDouble());
-        else if (name == "mass") _ui->massSpin->setValue(entry.getDouble());
-        else if (name == "angle") _ui->angleSpin->setValue(entry.getDouble());
-        else if (name == "flatness") _ui->flatnessSpin->setValue(entry.getDouble());
-        else if (name == "cap_rounding") _ui->capRoundingSpin->setValue(entry.getDouble());
-        else if (name == "tremor") _ui->tremorSpin->setValue(entry.getDouble());
-        else if (name == "wiggle") _ui->wiggleSpin->setValue(entry.getDouble());
-        else if (name == "usepressure") _ui->pressureCheck->setChecked(entry.getBool());
-        else if (name == "usetilt") _ui->tiltCheck->setChecked(entry.getBool());
-        else if (name == "tracebackground") _ui->traceBackgroundCheck->setChecked(entry.getBool());
+        if (name == "width")
+            _ui->widthSpin->setValue(entry.getDouble());
+        else if (name == "thinning")
+            _ui->thinningSpin->setValue(entry.getDouble());
+        else if (name == "mass")
+            _ui->massSpin->setValue(entry.getDouble());
+        else if (name == "angle")
+            _ui->angleSpin->setValue(entry.getDouble());
+        else if (name == "flatness")
+            _ui->flatnessSpin->setValue(entry.getDouble());
+        else if (name == "cap_rounding")
+            _ui->capRoundingSpin->setValue(entry.getDouble());
+        else if (name == "tremor")
+            _ui->tremorSpin->setValue(entry.getDouble());
+        else if (name == "wiggle")
+            _ui->wiggleSpin->setValue(entry.getDouble());
+        else if (name == "usepressure")
+            _ui->pressureCheck->setChecked(entry.getBool());
+        else if (name == "usetilt")
+            _ui->tiltCheck->setChecked(entry.getBool());
+        else if (name == "tracebackground")
+            _ui->traceBackgroundCheck->setChecked(entry.getBool());
     }
 }
 

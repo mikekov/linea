@@ -15,7 +15,6 @@
 #include <QPointer>
 #include <QVBoxLayout>
 #include <array>
-
 #include <glibmm/i18n.h>
 
 #include "action-meta.h"
@@ -25,21 +24,19 @@
 #include "linea-application.h"
 #include "linea-window.h"
 #include "qt/ui/about-widget.h"
-#include "qt/ui/dialog/scripting-dialog.h"
 #include "qt/ui/dialog-utils.h"
+#include "qt/ui/dialog/scripting-dialog.h"
 #include "qt/ui/filter/filter-editor.h"
 #include "qt/ui/stock-symbol-source.h"
 #include "qt/ui/symbols-widget.h"
 #include "ui/desktop/desktop-widget.h"
 #include "util/filter-utils.h"
 
-#if 0 // GTK action definitions — kept for reference, replaced by Qt table below
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#if 0              // GTK action definitions — kept for reference, replaced by Qt table below
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 
 #include "actions-helper.h"
-
 #include "inkscape-application.h"
-
 #include "ui/dialog/dialog-container.h"
 #include "ui/dialog/dialog-data.h"
 
@@ -186,57 +183,62 @@ void add_actions_dialogs(LineaWindow *win)
 // Qt action definitions
 
 namespace {
-    
+
 const Glib::ustring SECTION = NC_("Action Section", "Dialog");
 
 static void open_filter_gallery(LineaWindow* win) {
-    Linea::UI::openSharedDialog(win, {
-        .prefsPath = "/dialogs/filtergallery",
-        .title = QObject::tr("Filter Gallery"),
-        .defaultSize = {640, 720},
-        .create = [win](QDialog* parent) {
-            auto gallery = new Linea::UI::FilterGallery(parent);
-            auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
-                if (window && window->get_desktop()) {
-                    Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
-                }
-            };
-            QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
-            QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
-            return gallery;
-        },
-    });
+    Linea::UI::openSharedDialog(
+        win, {
+                 .prefsPath = "/dialogs/filtergallery",
+                 .title = QObject::tr("Filter Gallery"),
+                 .defaultSize = {640, 720},
+                 .create =
+                     [win](QDialog* parent) {
+                         auto gallery = new Linea::UI::FilterGallery(parent);
+                         auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
+                             if (window && window->get_desktop()) {
+                                 Linea::apply_filter_effect_to_selection(window->get_desktop(),
+                                                                         id.toUtf8().constData());
+                             }
+                         };
+                         QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
+                         QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
+                         return gallery;
+                     },
+             });
 }
 
 static void open_filter_editor(LineaWindow* win) {
-    Linea::UI::openSharedDialog(win, {
-        .prefsPath = "/dialogs/filtereditor",
-        .title = QObject::tr("Filter Editor"),
-        .defaultSize = {640, 720},
-        .create = [win](QDialog* parent) {
-            auto editor = new Linea::UI::FilterEditor(parent);
-            editor->setDesktop(win->get_desktop());
-            return editor;
-        },
-        .setDesktop = [](QWidget* widget, SPDesktop* dt) {
-            static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt);
-        },
-    });
+    Linea::UI::openSharedDialog(
+        win, {
+                 .prefsPath = "/dialogs/filtereditor",
+                 .title = QObject::tr("Filter Editor"),
+                 .defaultSize = {640, 720},
+                 .create =
+                     [win](QDialog* parent) {
+                         auto editor = new Linea::UI::FilterEditor(parent);
+                         editor->setDesktop(win->get_desktop());
+                         return editor;
+                     },
+                 .setDesktop = [](QWidget* widget,
+                                  SPDesktop* dt) { static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt); },
+             });
 }
 
 static void open_symbols(LineaWindow* win) {
     Linea::UI::openSharedDialog(win, {
-        .prefsPath = "/dialogs/symbols",
-        .title = QObject::tr("Symbols"),
-        .defaultSize = {480, 600},
-        .create = [](QDialog* parent) {
-            auto widget = new Linea::UI::SymbolsWidget(parent);
-            // The source self-loads all stock symbol sets in its constructor;
-            // parent it to the widget so it dies with the dialog.
-            new Linea::UI::StockSymbolsSource(widget, widget);
-            return widget;
-        },
-    });
+                                         .prefsPath = "/dialogs/symbols",
+                                         .title = QObject::tr("Symbols"),
+                                         .defaultSize = {480, 600},
+                                         .create =
+                                             [](QDialog* parent) {
+                                                 auto widget = new Linea::UI::SymbolsWidget(parent);
+                                                 // The source self-loads all stock symbol sets in its constructor;
+                                                 // parent it to the widget so it dies with the dialog.
+                                                 new Linea::UI::StockSymbolsSource(widget, widget);
+                                                 return widget;
+                                             },
+                                     });
 }
 
 static QPointer<Linea::UI::ScriptingDialog> scripting_dialog;
@@ -257,8 +259,12 @@ static void open_scripting(LineaWindow* win) {
 }
 
 static void open_extension_gallery(LineaWindow* /*win*/) {}
-static void toggle_dialogs(LineaWindow* wnd) { wnd->toggleDialogs(); }
-static bool dialogs_floating(LineaWindow* wnd) { return wnd->dialogsFloating(); }
+static void toggle_dialogs(LineaWindow* wnd) {
+    wnd->toggleDialogs();
+}
+static bool dialogs_floating(LineaWindow* wnd) {
+    return wnd->dialogsFloating();
+}
 static void toggle_xml_tree(LineaWindow* wnd) {
     if (auto dtw = wnd ? wnd->getDesktopWidget() : nullptr) dtw->toggleXmlTree();
 }
@@ -266,10 +272,14 @@ static bool xml_tree_shown(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->xmlTreeShown();
 }
-static void toggle_home_page(LineaWindow* wnd) { wnd->toggleHomePage(); }
-static bool is_home_page_visible(LineaWindow* wnd) { return wnd->isHomePageVisible(); }
+static void toggle_home_page(LineaWindow* wnd) {
+    wnd->toggleHomePage();
+}
+static bool is_home_page_visible(LineaWindow* wnd) {
+    return wnd->isHomePageVisible();
+}
 
-Glib::ustring const ABOUT_SECTION = NC_("Action Section", "Help");
+const Glib::ustring ABOUT_SECTION = NC_("Action Section", "Help");
 QPointer<Linea::UI::AboutWidget> about_widget;
 
 static void show_about(LineaWindow* window) {

@@ -15,8 +15,7 @@
 /** Returns \a x wrapped around to between 0 and less than 360,
     or 0 if \a x isn't finite.
 **/
-double mod360(double const x)
-{
+double mod360(const double x) {
     double m = fmod(x, 360.0);
     if (std::isnan(m)) {
         m = 0.0;
@@ -32,11 +31,10 @@ double mod360(double const x)
 /** Returns \a x wrapped around to between -180 and less than 180,
     or 0 if \a x isn't finite.
 **/
-double mod360symm(double const x)
-{
+double mod360symm(const double x) {
     double m = mod360(x);
-    
-    return m < 180.0 ? m : m - 360.0;   
+
+    return m < 180.0 ? m : m - 360.0;
 }
 
 double radians_to_degree_mod360(double rad) {

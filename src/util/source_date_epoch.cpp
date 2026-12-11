@@ -10,20 +10,19 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <exception>
-#include <sstream>
-#include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <exception>
+#include <iostream>
+#include <sstream>
 #include <glibmm/ustring.h>
 
 namespace ReproducibleBuilds {
 
-time_t now()
-{
+time_t now() {
     time_t now = 0;
 
-    char *source_date_epoch = std::getenv("SOURCE_DATE_EPOCH");
+    char* source_date_epoch = std::getenv("SOURCE_DATE_EPOCH");
     if (source_date_epoch) {
         std::istringstream iss(source_date_epoch);
         iss >> now;
@@ -36,13 +35,12 @@ time_t now()
     return now;
 }
 
-Glib::ustring now_iso_8601()
-{
+Glib::ustring now_iso_8601() {
     Glib::ustring now_formatted;
 
     time_t now = ReproducibleBuilds::now();
     if (now) {
-        const tm *now_struct;
+        const tm* now_struct;
         char buffer[25];
 
         now_struct = gmtime(&now);

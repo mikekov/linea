@@ -87,8 +87,8 @@ private:
 
     std::vector<const ActionGroup*> _groups;
     std::unordered_map<std::string, QAction*> _actionMap;
-    std::unordered_map<QAction*, std::function<bool ()>> _stateQueries;
-    std::unordered_map<QAction*, std::function<bool ()>> _enabledQueries;
+    std::unordered_map<QAction*, std::function<bool()>> _stateQueries;
+    std::unordered_map<QAction*, std::function<bool()>> _enabledQueries;
 };
 
 template <typename Meta, typename Callback>

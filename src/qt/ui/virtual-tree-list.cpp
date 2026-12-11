@@ -24,8 +24,8 @@
 
 namespace Linea::UI {
 
-VirtualTreeList::VirtualTreeList(QWidget* parent) : QWidget(parent) {
-
+VirtualTreeList::VirtualTreeList(QWidget* parent)
+    : QWidget(parent) {
     setObjectName("VirtualTreeList");
     setProperty("class", "VirtualTreeList");
     setProperty("frame", true);
@@ -85,7 +85,6 @@ void VirtualTreeList::setItemCount(int count) {
     updateScrollBar();
     _scrollBar->setValue(calcScrollOffset(_firstVisibleItem));
     update();
-
 }
 
 void VirtualTreeList::paintEvent(QPaintEvent* event) {
@@ -113,7 +112,7 @@ void VirtualTreeList::setGetSubitemCountFunc(GetSubitemCountFunc func) {
     invalidateLayout();
 }
 
-int VirtualTreeList::subitemCount(int topLevelItemIndex) const{
+int VirtualTreeList::subitemCount(int topLevelItemIndex) const {
     return _getSubitemCountFunc ? _getSubitemCountFunc(topLevelItemIndex) : 0;
 }
 
@@ -382,8 +381,7 @@ void VirtualTreeList::keyPressEvent(QKeyEvent* event) {
             if (_selectedItem.isSubitem() && isItemExpanded(_selectedItem.parentIndex)) {
                 setItemExpanded(_selectedItem.parentIndex, false);
                 selectItem(ItemIndex(_selectedItem.parentIndex));
-            }
-            else if (_selectedItem.isTopLevel() && isItemExpanded(_selectedItem.itemIndex)) {
+            } else if (_selectedItem.isTopLevel() && isItemExpanded(_selectedItem.itemIndex)) {
                 setItemExpanded(_selectedItem.itemIndex, false);
                 selectItem(ItemIndex(_selectedItem.itemIndex));
             }
@@ -591,7 +589,8 @@ void VirtualTreeList::updateScrollBar() {
     _scrollBar->setPageStep(std::max(1, pageStep));
 }
 
-void VirtualTreeList::drawRow(QPainter* painter, const ItemIndex& index, const QRect& rowRect, bool selected, bool hovered) {
+void VirtualTreeList::drawRow(QPainter* painter, const ItemIndex& index, const QRect& rowRect, bool selected,
+                              bool hovered) {
     // Draw selection background
     if (selected) {
         painter->fillRect(rowRect, palette().highlight());
@@ -673,12 +672,11 @@ VirtualTreeList::ItemIndex VirtualTreeList::getItemAtPosition(int yPos) const {
 }
 
 void VirtualTreeList::selectItem(const ItemIndex& index) {
-    if (index.itemIndex == _selectedItem.itemIndex &&
-        index.isSubitem() == _selectedItem.isSubitem() &&
+    if (index.itemIndex == _selectedItem.itemIndex && index.isSubitem() == _selectedItem.isSubitem() &&
         index.parentIndex == _selectedItem.parentIndex) {
         return;
     }
-// printf("selected: %d, %d\n", index.itemIndex, index.parentIndex);
+    // printf("selected: %d, %d\n", index.itemIndex, index.parentIndex);
     _selectedItem = index;
     update();
     Q_EMIT selectionChanged(index);
@@ -724,12 +722,12 @@ int VirtualTreeList::firstVisibleRow() const {
 void VirtualTreeList::setFirstVisibleItem(const ItemIndex& index) {
     // Scroll up - check if we would overshoot
     auto lastPossible = lastRow();
-// printf("last: %d %d\n", lastPossible.value().itemIndex, lastPossible.value().parentIndex);
-        // _firstVisibleItem = index;
-        // return;
+    // printf("last: %d %d\n", lastPossible.value().itemIndex, lastPossible.value().parentIndex);
+    // _firstVisibleItem = index;
+    // return;
 
     if (lastPossible && index > *lastPossible) {
-// printf("limit hit; attempted: %d %d\n", index.itemIndex, index.parentIndex);
+        // printf("limit hit; attempted: %d %d\n", index.itemIndex, index.parentIndex);
         _firstVisibleItem = *lastPossible;
     } else {
         _firstVisibleItem = index;
@@ -756,19 +754,20 @@ void VirtualTreeList::scrollToItem(const ItemIndex& index) {
     if (index < _firstVisibleItem) {
         // Scroll up
         setFirstVisibleItem(index);
-    }
-    else {
+    } else {
         // Scroll down
         int viewportHeight = height();
         const auto& row = _layout.back();
         // find last fully visible row
-        const auto& last = row.yPosition + row.height <= viewportHeight || _layout.size() <= 1 ? row.index : _layout[_layout.size() - 2].index;
-// printf("last: %d\n", last.itemIndex);
-// printf("back: %d, y %d,  h %d\n", row.index.itemIndex, row.yPosition + row.height, viewportHeight);
+        const auto& last = row.yPosition + row.height <= viewportHeight || _layout.size() <= 1
+                               ? row.index
+                               : _layout[_layout.size() - 2].index;
+        // printf("last: %d\n", last.itemIndex);
+        // printf("back: %d, y %d,  h %d\n", row.index.itemIndex, row.yPosition + row.height, viewportHeight);
 
         if (index <= last) {
             // Item is already visible, no need to scroll
-// printf("visible: %d\n", index.itemIndex);
+            // printf("visible: %d\n", index.itemIndex);
             return;
         }
 
@@ -789,7 +788,7 @@ void VirtualTreeList::scrollToItem(const ItemIndex& index) {
         }
 
         setFirstVisibleItem(current);
-// printf("top: %d\n", _firstVisibleItem.itemIndex);
+        // printf("top: %d\n", _firstVisibleItem.itemIndex);
     }
 
     updateLayout();

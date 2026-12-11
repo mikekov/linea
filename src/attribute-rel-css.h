@@ -20,7 +20,6 @@
 #include <map>
 #include <set>
 #include <string>
-
 #include <glibmm/ustring.h>
 
 // This data structure stores the valid (element -> set of CSS properties) pair
@@ -31,30 +30,25 @@ typedef std::map<Glib::ustring, std::set<Glib::ustring>> hashList;
  * valid or not and whether the value assumed by a CSS property has a default
  * value.
  */
-class SPAttributeRelCSS
-{
+class SPAttributeRelCSS {
 public:
-    static bool findIfValid(Glib::ustring const &property, Glib::ustring const &element);
-    static bool findIfDefault(Glib::ustring const &property, Glib::ustring const &value);
-    static bool findIfInherit(Glib::ustring const &property);
-    static bool findIfProperty(Glib::ustring const &property);
+    static bool findIfValid(const Glib::ustring& property, const Glib::ustring& element);
+    static bool findIfDefault(const Glib::ustring& property, const Glib::ustring& value);
+    static bool findIfInherit(const Glib::ustring& property);
+    static bool findIfProperty(const Glib::ustring& property);
 
 private:
     SPAttributeRelCSS();
-    SPAttributeRelCSS(const SPAttributeRelCSS &) = delete;
-    SPAttributeRelCSS &operator=(const SPAttributeRelCSS &) = delete;
-    static SPAttributeRelCSS &getInstance();
+    SPAttributeRelCSS(const SPAttributeRelCSS&) = delete;
+    SPAttributeRelCSS& operator = (const SPAttributeRelCSS&) = delete;
+    static SPAttributeRelCSS& getInstance();
 
 private:
     /*
      * Allows checking whether data loading is to be done for element -> CSS properties
      * or CSS property -> default value.
      */
-    enum storageType
-    {
-        prop_element_pair,
-        prop_defValue_pair
-    };
+    enum storageType { prop_element_pair, prop_defValue_pair };
     static bool foundFileProp;
     static bool foundFileDefault;
     hashList propertiesOfElements;
@@ -62,7 +56,7 @@ private:
     // Data structure to store CSS property and default value pair
     std::map<Glib::ustring, Glib::ustring> defaultValuesOfProps;
     std::map<Glib::ustring, gboolean> inheritProps;
-    bool readDataFromFileIn(Glib::ustring const &fileName, storageType type);
+    bool readDataFromFileIn(const Glib::ustring& fileName, storageType type);
 };
 
 #endif // SEEN_ATTRIBUTE_REL_CSS_H

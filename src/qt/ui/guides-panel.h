@@ -7,8 +7,8 @@
 #ifndef LINEA_UI_GUIDES_PANEL_H
 #define LINEA_UI_GUIDES_PANEL_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 #include <sigc++/scoped_connection.h>
 
 #include "ui/operation-blocker.h"

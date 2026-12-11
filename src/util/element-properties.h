@@ -9,8 +9,8 @@
 #ifndef LINEA_ELEMENT_PROPERTIES_H
 #define LINEA_ELEMENT_PROPERTIES_H
 
-#include <ranges>
 #include <QString>
+#include <ranges>
 
 #include "mixed-property.h"
 
@@ -96,7 +96,7 @@ inline ElementState query_element_properties(SPItem* item) {
 
 // Query element properties from any range of SPItem*
 // (e.g. ObjectSet::items(), a vector, a span).
-template<std::ranges::input_range Range>
+template <std::ranges::input_range Range>
     requires std::convertible_to<std::ranges::range_value_t<Range>, SPItem*>
 ElementState query_element_properties(Range&& items) {
     ElementState props;

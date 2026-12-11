@@ -15,11 +15,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -28,7 +27,7 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Edge detect filter.
-    
+
     Detect color edges in object.
 
     Filter's parameters:
@@ -38,13 +37,17 @@ namespace Filter {
 */
 class EdgeDetect : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    EdgeDetect ( ) : Filter() { };
-    ~EdgeDetect ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    EdgeDetect()
+        : Filter() {};
+    ~EdgeDetect() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -69,22 +72,19 @@ public:
             "</inkscape-extension>\n", std::make_unique<EdgeDetect>());
         // clang-format on
     };
-
 };
 
-gchar const *
-EdgeDetect::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* EdgeDetect::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream matrix;
     std::ostringstream inverted;
     std::ostringstream level;
-    
-    const gchar *type = ext->get_param_optiongroup("type");
+
+    const gchar* type = ext->get_param_optiongroup("type");
 
     level << 1 / ext->get_param_float("level");
-    
+
     if ((g_ascii_strcasecmp("vertical", type) == 0)) {
         matrix << "0 0 0 1 -2 1 0 0 0";
     } else if ((g_ascii_strcasecmp("horizontal", type) == 0)) {
@@ -92,13 +92,13 @@ EdgeDetect::get_filter_text (Inkscape::Extension::Extension * ext)
     } else {
         matrix << "0 1 0 1 -4 1 0 1 0";
     }
-    
+
     if (ext->get_param_bool("inverted")) {
         inverted << "1";
     } else {
         inverted << "0";
     }
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Edge Detect\">\n"

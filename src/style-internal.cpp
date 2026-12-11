@@ -23,56 +23,50 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "style-internal.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-#include <sigc++/bind.h>
 #include <glibmm/regex.h>
 #include <glibmm/ustring.h>
-
-#include "style-enums.h"
-#include "style-internal.h"
-#include "style.h"
-
-#include "colors/color.h"
-#include "colors/manager.h"
-#include "colors/spaces/base.h"
-#include "colors/document-cms.h"
-
-#include "document.h"
+#include <sigc++/bind.h>
 
 #include "bad-uri-exception.h"
+#include "colors/color.h"
+#include "colors/document-cms.h"
+#include "colors/manager.h"
+#include "colors/spaces/base.h"
+#include "document.h"
+#include "object/object-set.h"
 #include "preferences.h"
 #include "streq.h"
 #include "strneq.h"
-
-#include "object/object-set.h"
-
-#include "svg/svg.h"
+#include "style-enums.h"
+#include "style.h"
 #include "svg/css-ostringstream.h"
-
+#include "svg/svg.h"
+#include "util-string/ustring-format.h"
 #include "util/units.h"
 #include "util/uri.h"
-#include "util-string/ustring-format.h"
 
 // TODO REMOVE OR MAKE MEMBER FUNCTIONS
-void sp_style_fill_paint_server_ref_changed(  SPObject *old_ref, SPObject *ref, SPStyle *style);
-void sp_style_stroke_paint_server_ref_changed(SPObject *old_ref, SPObject *ref, SPStyle *style);
-void sp_style_filter_ref_changed(             SPObject *old_ref, SPObject *ref, SPStyle *style);
-void sp_style_set_ipaint_to_uri(SPStyle *style, SPIPaint *paint, const Inkscape::URI *uri, SPDocument *document);
-void sp_style_set_ipaint_to_uri_string (SPStyle *style, SPIPaint *paint, const gchar *uri);
+void sp_style_fill_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
+void sp_style_stroke_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
+void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
+void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Inkscape::URI* uri, SPDocument* document);
+void sp_style_set_ipaint_to_uri_string(SPStyle* style, SPIPaint* paint, const gchar* uri);
 
 using Inkscape::CSSOStringStream;
 namespace Colors = Inkscape::Colors;
 
 // SPIBase --------------------------------------------------------------
 
-Glib::ustring const &SPIBase::name() const
-{
+const Glib::ustring& SPIBase::name() const {
     static Glib::ustring names[(int)SPAttr::SPAttr_SIZE];
-    auto &name = names[(int)id()];
+    auto& name = names[(int)id()];
     if (name.empty()) {
-        auto const *namecstr = sp_attribute_name(id());
+        const auto* namecstr = sp_attribute_name(id());
         name = namecstr ? namecstr : "anonymous";
     }
     return name;
@@ -88,8 +82,7 @@ Glib::ustring const &SPIBase::name() const
  *
  * @return True if property should be written, false otherwise
  */
-bool SPIBase::shall_write(guint const flags, SPStyleSrc const &style_src_req, SPIBase const *const base) const
-{
+bool SPIBase::shall_write(const guint flags, const SPStyleSrc& style_src_req, const SPIBase* const base) const {
     // flags SP_STYLE_FLAG_IFSET and SP_STYLE_FLAG_IFDIFF are ignored, their
     // information is redundant FIXME remove those flags
 
@@ -127,24 +120,22 @@ bool SPIBase::shall_write(guint const flags, SPStyleSrc const &style_src_req, SP
  *
  * @return completed css string or empty string if conditions not met.
  */
-const Glib::ustring SPIBase::write(guint const flags, SPStyleSrc const &style_src_req, SPIBase const *const base) const
-{
+const Glib::ustring SPIBase::write(const guint flags, const SPStyleSrc& style_src_req,
+                                   const SPIBase* const base) const {
     if (shall_write(flags, style_src_req, base)) {
         auto value = this->get_value();
-        if ( !value.empty() ) {
+        if (!value.empty()) {
             return (name() + ":" + value + important_str() + ";");
         }
     }
     return Glib::ustring("");
 }
 
-
 /**
  * If str.endswith("!important") then assign stripped = str[:-10].rstrip() and return true.
  * Otherwise, leave stripped unmodified and return false.
  */
-static bool strip_important(gchar const *str, std::string &stripped)
-{
+static bool strip_important(const gchar* str, std::string& stripped) {
     assert(str != nullptr);
 
     constexpr size_t N = 10; // strlen("!important")
@@ -165,10 +156,8 @@ static bool strip_important(gchar const *str, std::string &stripped)
     return false;
 }
 
-void SPIBase::readIfUnset(gchar const *str, SPStyleSrc source)
-{
-    if (!str)
-        return;
+void SPIBase::readIfUnset(const gchar* str, SPStyleSrc source) {
+    if (!str) return;
 
     if (source == SPStyleSrc::ATTRIBUTE && id() == SPAttr::D) {
         return;
@@ -197,15 +186,12 @@ void SPIBase::readIfUnset(gchar const *str, SPStyleSrc source)
     }
 }
 
-
 // SPIFloat -------------------------------------------------------------
 
-void
-SPIFloat::read( gchar const *str ) {
+void SPIFloat::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if ( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
     } else {
@@ -218,29 +204,26 @@ SPIFloat::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIFloat::get_value() const
-{
+const Glib::ustring SPIFloat::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     return Inkscape::ustring::format_classic(this->value);
 }
 
-void
-SPIFloat::cascade( const SPIBase* const parent ) {
-    if( const SPIFloat* p = dynamic_cast<const SPIFloat*>(parent) ) {
-        if( (inherits && !set) || inherit ) value = p->value;
+void SPIFloat::cascade(const SPIBase* const parent) {
+    if (const SPIFloat* p = dynamic_cast<const SPIFloat*>(parent)) {
+        if ((inherits && !set) || inherit) value = p->value;
     } else {
         std::cerr << "SPIFloat::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPIFloat::merge( const SPIBase* const parent ) {
-    if( const SPIFloat* p = dynamic_cast<const SPIFloat*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set     = p->set;
+void SPIFloat::merge(const SPIBase* const parent) {
+    if (const SPIFloat* p = dynamic_cast<const SPIFloat*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
                 inherit = p->inherit;
-                value   = p->value;
+                value = p->value;
             }
         }
     } else {
@@ -248,25 +231,20 @@ SPIFloat::merge( const SPIBase* const parent ) {
     }
 }
 
-bool
-SPIFloat::equals(const SPIBase& rhs) const {
-    if( const SPIFloat* r = dynamic_cast<const SPIFloat*>(&rhs) ) {
+bool SPIFloat::equals(const SPIBase& rhs) const {
+    if (const SPIFloat* r = dynamic_cast<const SPIFloat*>(&rhs)) {
         return (value == r->value && SPIBase::equals(rhs));
     } else {
         return false;
     }
 }
 
-
-
 // SPIScale24 -----------------------------------------------------------
 
-void
-SPIScale24::read( gchar const *str ) {
+void SPIScale24::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if ( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
     } else {
@@ -280,42 +258,39 @@ SPIScale24::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIScale24::get_value() const
-{
+const Glib::ustring SPIScale24::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
 
     return Inkscape::ustring::format_classic(as_double());
 }
 
-void
-SPIScale24::cascade( const SPIBase* const parent ) {
-    if( const SPIScale24* p = dynamic_cast<const SPIScale24*>(parent) ) {
-        if( (inherits && !set) || inherit ) value = p->value;
+void SPIScale24::cascade(const SPIBase* const parent) {
+    if (const SPIScale24* p = dynamic_cast<const SPIScale24*>(parent)) {
+        if ((inherits && !set) || inherit) value = p->value;
     } else {
         std::cerr << "SPIScale24::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPIScale24::merge( const SPIBase* const parent ) {
-    if( const SPIScale24* p = dynamic_cast<const SPIScale24*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set     = p->set;
+void SPIScale24::merge(const SPIBase* const parent) {
+    if (const SPIScale24* p = dynamic_cast<const SPIScale24*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
                 inherit = p->inherit;
-                value   = p->value;
+                value = p->value;
             }
         } else {
             // Needed only for 'opacity' and 'stop-opacity' which do not inherit. See comment at bottom of file.
             if (id() != SPAttr::OPACITY && id() != SPAttr::STOP_OPACITY)
                 std::cerr << "SPIScale24::merge: unhandled property: " << name().raw() << std::endl;
-            if( !set || (!inherit && value == SP_SCALE24_MAX) ) {
+            if (!set || (!inherit && value == SP_SCALE24_MAX)) {
                 value = p->value;
                 set = (value != SP_SCALE24_MAX);
             } else {
-                if( inherit ) value = p->value; // Insures child is up-to-date
-                value = SP_SCALE24_MUL( value, p->value );
-                inherit = (inherit && p->inherit && (p->value == 0 || p->value == SP_SCALE24_MAX) );
+                if (inherit) value = p->value; // Insures child is up-to-date
+                value = SP_SCALE24_MUL(value, p->value);
+                inherit = (inherit && p->inherit && (p->value == 0 || p->value == SP_SCALE24_MAX));
                 set = (inherit || value < SP_SCALE24_MAX);
             }
         }
@@ -324,23 +299,18 @@ SPIScale24::merge( const SPIBase* const parent ) {
     }
 }
 
-bool
-SPIScale24::equals(const SPIBase& rhs) const {
-    if( const SPIScale24* r = dynamic_cast<const SPIScale24*>(&rhs) ) {
+bool SPIScale24::equals(const SPIBase& rhs) const {
+    if (const SPIScale24* r = dynamic_cast<const SPIScale24*>(&rhs)) {
         return (value == r->value && SPIBase::equals(rhs));
     } else {
         return false;
     }
 }
 
-
-
 // SPILength ------------------------------------------------------------
 
-void
-SPILength::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPILength::read(const gchar* str) {
+    if (!str) return;
 
     if (!strcmp(str, "inherit")) {
         set = true;
@@ -349,14 +319,13 @@ SPILength::read( gchar const *str ) {
         value = computed = 0.0;
     } else {
         gdouble value_tmp;
-        gchar *e;
+        gchar* e;
         /** \todo fixme: Move this to standard place (Lauris) */
         value_tmp = g_ascii_strtod(str, &e);
-        if ( !std::isfinite(value_tmp) ) { // fix for bug lp:935157
+        if (!std::isfinite(value_tmp)) { // fix for bug lp:935157
             return;
         }
-        if ((gchar const *) e != str) {
-
+        if ((const gchar*)e != str) {
             value = value_tmp;
             if (!*e) {
                 /* Userspace */
@@ -385,7 +354,7 @@ SPILength::read( gchar const *str ) {
             } else if (!strcmp(e, "em")) {
                 /* EM square */
                 unit = SP_CSS_UNIT_EM;
-                if( style ) {
+                if (style) {
                     computed = value * style->font_size.computed;
                 } else {
                     computed = value * SPIFontSize::font_size_default;
@@ -393,7 +362,7 @@ SPILength::read( gchar const *str ) {
             } else if (!strcmp(e, "ex")) {
                 /* ex square */
                 unit = SP_CSS_UNIT_EX;
-                if( style ) {
+                if (style) {
                     computed = value * style->font_size.computed * 0.5; // FIXME
                 } else {
                     computed = value * SPIFontSize::font_size_default * 0.5;
@@ -404,7 +373,7 @@ SPILength::read( gchar const *str ) {
                 value = value * 0.01;
                 if (id() == SPAttr::LINE_HEIGHT) {
                     // See: http://www.w3.org/TR/CSS2/visudet.html#propdef-line-height
-                    if( style ) {
+                    if (style) {
                         computed = value * style->font_size.computed;
                     } else {
                         computed = value * SPIFontSize::font_size_default;
@@ -420,8 +389,7 @@ SPILength::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPILength::get_value() const
-{
+const Glib::ustring SPILength::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     auto value = this->computed;
     auto unit_out = Glib::ustring("");
@@ -455,16 +423,15 @@ const Glib::ustring SPILength::get_value() const
     return Inkscape::ustring::format_classic(value) + unit_out;
 }
 
-void
-SPILength::cascade( const SPIBase* const parent ) {
-    if( const SPILength* p = dynamic_cast<const SPILength*>(parent) ) {
-        if( (inherits && !set) || inherit ) {
-            unit     = p->unit;
-            value    = p->value;
+void SPILength::cascade(const SPIBase* const parent) {
+    if (const SPILength* p = dynamic_cast<const SPILength*>(parent)) {
+        if ((inherits && !set) || inherit) {
+            unit = p->unit;
+            value = p->value;
             computed = p->computed;
         } else {
             // Recalculate based on new font-size, font-family inherited from parent
-            double const em = style->font_size.computed;
+            const double em = style->font_size.computed;
             if (unit == SP_CSS_UNIT_EM) {
                 computed = value * em;
             } else if (unit == SP_CSS_UNIT_EX) {
@@ -480,15 +447,14 @@ SPILength::cascade( const SPIBase* const parent ) {
     }
 }
 
-void
-SPILength::merge( const SPIBase* const parent ) {
-    if( const SPILength* p = dynamic_cast<const SPILength*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set      = p->set;
-                inherit  = p->inherit;
-                unit     = p->unit;
-                value    = p->value;
+void SPILength::merge(const SPIBase* const parent) {
+    if (const SPILength* p = dynamic_cast<const SPILength*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
+                inherit = p->inherit;
+                unit = p->unit;
+                value = p->value;
                 computed = p->computed;
 
                 // Fix up so values are correct
@@ -501,8 +467,8 @@ SPILength::merge( const SPIBase* const parent ) {
                          * Get x height from libnrtype or pango.
                          */
                         if (!std::isfinite(value)) {
-                          value = computed;
-                          unit = SP_CSS_UNIT_NONE;
+                            value = computed;
+                            unit = SP_CSS_UNIT_NONE;
                         }
                         break;
 
@@ -516,8 +482,7 @@ SPILength::merge( const SPIBase* const parent ) {
     }
 }
 
-void SPILength::setDouble(double v)
-{
+void SPILength::setDouble(double v) {
     unit = SP_CSS_UNIT_NONE;
     value = v;
     computed = v;
@@ -525,8 +490,7 @@ void SPILength::setDouble(double v)
 }
 
 // Generate a string and allow emove name for parsing dasharray, etc.
-const Glib::ustring SPILength::toString(bool wname) const
-{
+const Glib::ustring SPILength::toString(bool wname) const {
     CSSOStringStream os;
     if (wname) {
         os << name() << ":";
@@ -539,21 +503,19 @@ const Glib::ustring SPILength::toString(bool wname) const
     return os.str();
 }
 
-bool
-SPILength::equals(const SPIBase& rhs) const {
-    if( const SPILength* r = dynamic_cast<const SPILength*>(&rhs) ) {
-
-        if( unit != r->unit ) return false;
+bool SPILength::equals(const SPIBase& rhs) const {
+    if (const SPILength* r = dynamic_cast<const SPILength*>(&rhs)) {
+        if (unit != r->unit) return false;
 
         // If length depends on external parameter, lengths cannot be equal.
-        if (unit    == SP_CSS_UNIT_EM)      return false;
-        if (unit    == SP_CSS_UNIT_EX)      return false;
-        if (unit    == SP_CSS_UNIT_PERCENT) return false;
-        if (r->unit == SP_CSS_UNIT_EM)      return false;
-        if (r->unit == SP_CSS_UNIT_EX)      return false;
+        if (unit == SP_CSS_UNIT_EM) return false;
+        if (unit == SP_CSS_UNIT_EX) return false;
+        if (unit == SP_CSS_UNIT_PERCENT) return false;
+        if (r->unit == SP_CSS_UNIT_EM) return false;
+        if (r->unit == SP_CSS_UNIT_EX) return false;
         if (r->unit == SP_CSS_UNIT_PERCENT) return false;
 
-        return (computed == r->computed );
+        return (computed == r->computed);
     } else {
         return false;
     }
@@ -561,80 +523,74 @@ SPILength::equals(const SPIBase& rhs) const {
 
 // SPILengthOrNormal ----------------------------------------------------
 
-void
-SPILengthOrNormal::read( gchar const *str ) {
+void SPILengthOrNormal::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if ( !strcmp(str, "normal") ) {
+    if (!strcmp(str, "normal")) {
         set = true;
         inherit = false;
         unit = SP_CSS_UNIT_NONE;
         value = computed = 0.0;
         normal = true;
     } else {
-        SPILength::read( str );
+        SPILength::read(str);
         normal = false;
     }
 };
 
-const Glib::ustring SPILengthOrNormal::get_value() const
-{
+const Glib::ustring SPILengthOrNormal::get_value() const {
     if (this->normal) return Glib::ustring("normal");
     return SPILength::get_value();
 }
 
-void
-SPILengthOrNormal::cascade( const SPIBase* const parent ) {
-    if( const SPILengthOrNormal* p = dynamic_cast<const SPILengthOrNormal*>(parent) ) {
-        if( (inherits && !set) || inherit ) {
-            normal   = p->normal;
+void SPILengthOrNormal::cascade(const SPIBase* const parent) {
+    if (const SPILengthOrNormal* p = dynamic_cast<const SPILengthOrNormal*>(parent)) {
+        if ((inherits && !set) || inherit) {
+            normal = p->normal;
         }
-        SPILength::cascade( parent );
+        SPILength::cascade(parent);
     } else {
         std::cerr << "SPILengthOrNormal::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPILengthOrNormal::merge( const SPIBase* const parent ) {
-    if( const SPILengthOrNormal* p = dynamic_cast<const SPILengthOrNormal*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
+void SPILengthOrNormal::merge(const SPIBase* const parent) {
+    if (const SPILengthOrNormal* p = dynamic_cast<const SPILengthOrNormal*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
                 normal = p->normal;
-                SPILength::merge( parent );
+                SPILength::merge(parent);
             }
         }
     }
 }
 
-bool
-SPILengthOrNormal::equals(const SPIBase& rhs) const {
-    if( const SPILengthOrNormal* r = dynamic_cast<const SPILengthOrNormal*>(&rhs) ) {
-        if( normal && r->normal ) { return true; }
-        if( normal != r->normal ) { return false; }
+bool SPILengthOrNormal::equals(const SPIBase& rhs) const {
+    if (const SPILengthOrNormal* r = dynamic_cast<const SPILengthOrNormal*>(&rhs)) {
+        if (normal && r->normal) {
+            return true;
+        }
+        if (normal != r->normal) {
+            return false;
+        }
         return SPILength::equals(rhs);
     } else {
         return false;
     }
 }
 
-
 // SPIFontVariationSettings ----------------------------------------------------
 
-void
-SPIFontVariationSettings::read( gchar const *str ) {
+void SPIFontVariationSettings::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if ( !strcmp(str, "normal") ) {
+    if (!strcmp(str, "normal")) {
         set = true;
         inherit = false;
         normal = true;
         axes.clear();
         return;
     }
-
 
     std::vector<Glib::ustring> tokens = Glib::Regex::split_simple(",", str);
 
@@ -644,16 +600,15 @@ SPIFontVariationSettings::read( gchar const *str ) {
     // Matching must use a Glib::ustring or matching may produce
     // subtle errors which may be shown by an "Invalid byte sequence
     // in conversion input" error.
-    Glib::RefPtr<Glib::Regex> regex = Glib::Regex::create(
-            "[\"'](\\w{4})[\"']"
-            "\\s+([-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?)");
+    Glib::RefPtr<Glib::Regex> regex = Glib::Regex::create("[\"'](\\w{4})[\"']"
+                                                          "\\s+([-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?)");
     Glib::MatchInfo matchInfo;
 
-    for (auto token: tokens) {
+    for (auto token : tokens) {
         regex->match(token, matchInfo);
         if (matchInfo.matches()) {
             float value = std::stod(matchInfo.fetch(2));
-            axes.insert(std::pair<Glib::ustring,float>(matchInfo.fetch(1), value));
+            axes.insert(std::pair<Glib::ustring, float>(matchInfo.fetch(1), value));
         }
     }
 
@@ -664,48 +619,48 @@ SPIFontVariationSettings::read( gchar const *str ) {
     }
 };
 
-const Glib::ustring SPIFontVariationSettings::get_value() const
-{
+const Glib::ustring SPIFontVariationSettings::get_value() const {
     if (this->normal) return Glib::ustring("normal");
     auto ret = Glib::ustring("");
-    for(auto it: axes) {
+    for (auto it : axes) {
         ret += "'" + it.first + "' " + Inkscape::ustring::format_classic(it.second) + ", ";
     }
     if (!ret.empty()) ret.erase(ret.size() - 2);
     return ret;
 }
 
-void
-SPIFontVariationSettings::cascade( const SPIBase* const parent ) {
-    if( const SPIFontVariationSettings* p = dynamic_cast<const SPIFontVariationSettings*>(parent) ) {
-        if( !set || inherit ) {  // Always inherits
-            normal   = p->normal;
+void SPIFontVariationSettings::cascade(const SPIBase* const parent) {
+    if (const SPIFontVariationSettings* p = dynamic_cast<const SPIFontVariationSettings*>(parent)) {
+        if (!set || inherit) { // Always inherits
+            normal = p->normal;
             axes.clear();
-            axes     = p->axes;
+            axes = p->axes;
         }
     } else {
         std::cerr << "SPIFontVariationSettings::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPIFontVariationSettings::merge( const SPIBase* const parent ) {
-    if( const SPIFontVariationSettings* p = dynamic_cast<const SPIFontVariationSettings*>(parent) ) {
+void SPIFontVariationSettings::merge(const SPIBase* const parent) {
+    if (const SPIFontVariationSettings* p = dynamic_cast<const SPIFontVariationSettings*>(parent)) {
         // if( inherits ) {  'font-variation-settings' always inherits.
-        if( (!set || inherit) && p->set && !(p->inherit) ) {
-            set     = p->set;
+        if ((!set || inherit) && p->set && !(p->inherit)) {
+            set = p->set;
             inherit = p->inherit;
-            normal  = p->normal;
-            axes    = p->axes;
+            normal = p->normal;
+            axes = p->axes;
         }
     }
 }
 
-bool
-SPIFontVariationSettings::equals(const SPIBase& rhs) const {
-    if( const SPIFontVariationSettings* r = dynamic_cast<const SPIFontVariationSettings*>(&rhs) ) {
-        if( normal && r->normal ) { return true; }
-        if( normal != r->normal ) { return false; }
+bool SPIFontVariationSettings::equals(const SPIBase& rhs) const {
+    if (const SPIFontVariationSettings* r = dynamic_cast<const SPIFontVariationSettings*>(&rhs)) {
+        if (normal && r->normal) {
+            return true;
+        }
+        if (normal != r->normal) {
+            return false;
+        }
         return axes == r->axes;
     } else {
         return false;
@@ -713,11 +668,9 @@ SPIFontVariationSettings::equals(const SPIBase& rhs) const {
 }
 
 // Generate a string useful for passing to Pango, etc.
-const Glib::ustring
-SPIFontVariationSettings::toString() const {
-
+const Glib::ustring SPIFontVariationSettings::toString() const {
     Inkscape::CSSOStringStream os;
-    for (const auto & axe : axes){
+    for (const auto& axe : axes) {
         os << axe.first << "=" << axe.second << ",";
     }
 
@@ -732,48 +685,134 @@ SPIFontVariationSettings::toString() const {
 // Helpers for SPIEnum -----------------------------------------------------
 
 // The default exists to satisfy linking of derived classes but must never be called
-template <typename T> static SPStyleEnum const *get_enums() { g_assert_not_reached(); return nullptr; }
+template <typename T>
+static const SPStyleEnum* get_enums() {
+    g_assert_not_reached();
+    return nullptr;
+}
 
-template <> SPStyleEnum const *get_enums<SPBlendMode>() { return enum_blend_mode; }
-template <> SPStyleEnum const *get_enums<SPColorRendering>() { return enum_color_rendering; }
-template <> SPStyleEnum const *get_enums<SPCSSBaseline>() { return enum_baseline; }
-template <> SPStyleEnum const *get_enums<SPCSSDirection>() { return enum_direction; }
-template <> SPStyleEnum const *get_enums<SPCSSDisplay>() { return enum_display; }
-template <> SPStyleEnum const *get_enums<SPCSSFontVariantAlternates>() { return enum_font_variant_alternates; }
-template <> SPStyleEnum const *get_enums<SPCSSTextAlign>() { return enum_text_align; }
-template <> SPStyleEnum const *get_enums<SPCSSTextOrientation>() { return enum_text_orientation; }
-template <> SPStyleEnum const *get_enums<SPCSSTextTransform>() { return enum_text_transform; }
-template <> SPStyleEnum const *get_enums<SPCSSWritingMode>() { return enum_writing_mode; }
-template <> SPStyleEnum const *get_enums<SPEnableBackground>() { return enum_enable_background; }
-template <> SPStyleEnum const *get_enums<SPImageRendering>() { return enum_image_rendering; }
-template <> SPStyleEnum const *get_enums<SPIsolation>() { return enum_isolation; }
-template <> SPStyleEnum const *get_enums<SPOverflow>() { return enum_overflow; }
-template <> SPStyleEnum const *get_enums<SPShapeRendering>() { return enum_shape_rendering; }
-template <> SPStyleEnum const *get_enums<SPStrokeCapType>() { return enum_stroke_linecap; }
-template <> SPStyleEnum const *get_enums<SPStrokeJoinType>() { return enum_stroke_linejoin; }
-template <> SPStyleEnum const *get_enums<SPTextAnchor>() { return enum_text_anchor; }
-template <> SPStyleEnum const *get_enums<SPTextRendering>() { return enum_text_rendering; }
-template <> SPStyleEnum const *get_enums<SPVisibility>() { return enum_visibility; }
-template <> SPStyleEnum const *get_enums<SPWhiteSpace>() { return enum_white_space; }
-template <> SPStyleEnum const *get_enums<SPWindRule>() { return enum_clip_rule; }
-template <> SPStyleEnum const *get_enums<SPCSSFontStyle>() { return enum_font_style; }
-template <> SPStyleEnum const *get_enums<SPCSSFontVariant>() { return enum_font_variant; }
-template <> SPStyleEnum const *get_enums<SPCSSFontWeight>() { return enum_font_weight; }
-template <> SPStyleEnum const *get_enums<SPCSSFontStretch>() { return enum_font_stretch; }
-template <> SPStyleEnum const *get_enums<SPCSSFontVariantPosition>() { return enum_font_variant_position; }
-template <> SPStyleEnum const *get_enums<SPCSSFontVariantCaps>() { return enum_font_variant_caps; }
+template <>
+const SPStyleEnum* get_enums<SPBlendMode>() {
+    return enum_blend_mode;
+}
+template <>
+const SPStyleEnum* get_enums<SPColorRendering>() {
+    return enum_color_rendering;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSBaseline>() {
+    return enum_baseline;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSDirection>() {
+    return enum_direction;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSDisplay>() {
+    return enum_display;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontVariantAlternates>() {
+    return enum_font_variant_alternates;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSTextAlign>() {
+    return enum_text_align;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSTextOrientation>() {
+    return enum_text_orientation;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSTextTransform>() {
+    return enum_text_transform;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSWritingMode>() {
+    return enum_writing_mode;
+}
+template <>
+const SPStyleEnum* get_enums<SPEnableBackground>() {
+    return enum_enable_background;
+}
+template <>
+const SPStyleEnum* get_enums<SPImageRendering>() {
+    return enum_image_rendering;
+}
+template <>
+const SPStyleEnum* get_enums<SPIsolation>() {
+    return enum_isolation;
+}
+template <>
+const SPStyleEnum* get_enums<SPOverflow>() {
+    return enum_overflow;
+}
+template <>
+const SPStyleEnum* get_enums<SPShapeRendering>() {
+    return enum_shape_rendering;
+}
+template <>
+const SPStyleEnum* get_enums<SPStrokeCapType>() {
+    return enum_stroke_linecap;
+}
+template <>
+const SPStyleEnum* get_enums<SPStrokeJoinType>() {
+    return enum_stroke_linejoin;
+}
+template <>
+const SPStyleEnum* get_enums<SPTextAnchor>() {
+    return enum_text_anchor;
+}
+template <>
+const SPStyleEnum* get_enums<SPTextRendering>() {
+    return enum_text_rendering;
+}
+template <>
+const SPStyleEnum* get_enums<SPVisibility>() {
+    return enum_visibility;
+}
+template <>
+const SPStyleEnum* get_enums<SPWhiteSpace>() {
+    return enum_white_space;
+}
+template <>
+const SPStyleEnum* get_enums<SPWindRule>() {
+    return enum_clip_rule;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontStyle>() {
+    return enum_font_style;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontVariant>() {
+    return enum_font_variant;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontWeight>() {
+    return enum_font_weight;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontStretch>() {
+    return enum_font_stretch;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontVariantPosition>() {
+    return enum_font_variant_position;
+}
+template <>
+const SPStyleEnum* get_enums<SPCSSFontVariantCaps>() {
+    return enum_font_variant_caps;
+}
 
 // SPIEnum --------------------------------------------------------------
 
 template <typename T>
-void SPIEnum<T>::update_computed()
-{
+void SPIEnum<T>::update_computed() {
     computed = value;
 }
 
 template <>
-void SPIEnum<SPCSSFontWeight>::update_computed()
-{
+void SPIEnum<SPCSSFontWeight>::update_computed() {
     // The following is defined in CSS 2.1
     if (value == SP_CSS_FONT_WEIGHT_NORMAL) {
         computed = SP_CSS_FONT_WEIGHT_400;
@@ -785,16 +824,14 @@ void SPIEnum<SPCSSFontWeight>::update_computed()
 }
 
 template <typename T>
-void SPIEnum<T>::read(gchar const *str)
-{
+void SPIEnum<T>::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
     } else {
-        auto const *enums = get_enums<T>();
+        const auto* enums = get_enums<T>();
         for (unsigned i = 0; enums[i].key; i++) {
             if (!strcmp(str, enums[i].key)) {
                 set = true;
@@ -813,14 +850,14 @@ void SPIEnum<T>::read(gchar const *str)
 // special read() version for font-weight attribute to handle numerical values,
 // values which Pango supports and some fonts require
 template <>
-void SPIEnum<SPCSSFontWeight>::read(gchar const *str) {
+void SPIEnum<SPCSSFontWeight>::read(const gchar* str) {
     if (!str) return;
 
     if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
     } else {
-        auto const *enums = get_enums<SPCSSFontWeight>();
+        const auto* enums = get_enums<SPCSSFontWeight>();
         bool translated = false;
         for (unsigned i = 0; enums[i].key; i++) {
             if (!strcmp(str, enums[i].key)) {
@@ -851,7 +888,7 @@ void SPIEnum<SPCSSFontWeight>::read(gchar const *str) {
 template <>
 const Glib::ustring SPIEnum<SPCSSFontWeight>::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
-    auto const *enums = get_enums<SPCSSFontWeight>();
+    const auto* enums = get_enums<SPCSSFontWeight>();
     auto val = static_cast<int>(value);
     for (unsigned i = 0; enums[i].key; ++i) {
         if (enums[i].value == val) {
@@ -864,14 +901,12 @@ const Glib::ustring SPIEnum<SPCSSFontWeight>::get_value() const {
     return Glib::ustring("");
 }
 
-
 template <typename T>
-const Glib::ustring SPIEnum<T>::get_value() const
-{
+const Glib::ustring SPIEnum<T>::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
-    auto const *enums = get_enums<T>();
+    const auto* enums = get_enums<T>();
     for (unsigned i = 0; enums[i].key; ++i) {
-        if (enums[i].value == static_cast< gint > (this->value) ) {
+        if (enums[i].value == static_cast<gint>(this->value)) {
             return Glib::ustring(enums[i].key);
         }
     }
@@ -879,8 +914,7 @@ const Glib::ustring SPIEnum<T>::get_value() const
 }
 
 template <>
-void SPIEnum<SPCSSFontWeight>::update_computed_cascade(SPCSSFontWeight const &p_computed)
-{
+void SPIEnum<SPCSSFontWeight>::update_computed_cascade(const SPCSSFontWeight& p_computed) {
     // strictly, 'bolder' and 'lighter' should go to the next weight
     // expressible in the current font family, but that's difficult to
     // find out, so jumping by 3 seems an appropriate approximation
@@ -892,8 +926,7 @@ void SPIEnum<SPCSSFontWeight>::update_computed_cascade(SPCSSFontWeight const &p_
 }
 
 template <>
-void SPIEnum<SPCSSFontStretch>::update_computed_cascade(SPCSSFontStretch const &p_computed)
-{
+void SPIEnum<SPCSSFontStretch>::update_computed_cascade(const SPCSSFontStretch& p_computed) {
     if (value == SP_CSS_FONT_STRETCH_NARROWER) {
         computed =
             static_cast<SPCSSFontStretch>(std::max<int>(SP_CSS_FONT_STRETCH_ULTRA_CONDENSED, int(p_computed) - 1));
@@ -903,10 +936,9 @@ void SPIEnum<SPCSSFontStretch>::update_computed_cascade(SPCSSFontStretch const &
 }
 
 template <typename T>
-void SPIEnum<T>::cascade(const SPIBase *const parent)
-{
-    if (const auto *p = dynamic_cast<const SPIEnum<T> *>(parent)) {
-        if( inherits && (!set || inherit) ) {
+void SPIEnum<T>::cascade(const SPIBase* const parent) {
+    if (const auto* p = dynamic_cast<const SPIEnum<T>*>(parent)) {
+        if (inherits && (!set || inherit)) {
             computed = p->computed;
         } else {
             // type-specialized subroutine
@@ -919,8 +951,7 @@ void SPIEnum<T>::cascade(const SPIBase *const parent)
 
 // FIXME Handle font_stretch and font_weight (relative values) New derived class?
 template <typename T>
-void SPIEnum<T>::update_value_merge(SPIEnum<T> const &p, T smaller, T larger)
-{
+void SPIEnum<T>::update_value_merge(const SPIEnum<T>& p, T smaller, T larger) {
     g_assert(set);
 
     if (value == p.value) {
@@ -936,27 +967,24 @@ void SPIEnum<T>::update_value_merge(SPIEnum<T> const &p, T smaller, T larger)
 }
 
 template <>
-void SPIEnum<SPCSSFontWeight>::update_value_merge(SPIEnum<SPCSSFontWeight> const &p)
-{
+void SPIEnum<SPCSSFontWeight>::update_value_merge(const SPIEnum<SPCSSFontWeight>& p) {
     update_value_merge(p, SP_CSS_FONT_WEIGHT_LIGHTER, SP_CSS_FONT_WEIGHT_BOLDER);
 }
 
 template <>
-void SPIEnum<SPCSSFontStretch>::update_value_merge(SPIEnum<SPCSSFontStretch> const &p)
-{
+void SPIEnum<SPCSSFontStretch>::update_value_merge(const SPIEnum<SPCSSFontStretch>& p) {
     update_value_merge(p, SP_CSS_FONT_STRETCH_NARROWER, SP_CSS_FONT_STRETCH_WIDER);
 }
 
 template <typename T>
-void SPIEnum<T>::merge(const SPIBase *const parent)
-{
-    if (const auto *p = dynamic_cast<const SPIEnum<T> *>(parent)) {
-        if( inherits ) {
-            if( p->set && !p->inherit ) {
-                if( !set || inherit ) {
-                    set      = p->set;
-                    inherit  = p->inherit;
-                    value    = p->value;
+void SPIEnum<T>::merge(const SPIBase* const parent) {
+    if (const auto* p = dynamic_cast<const SPIEnum<T>*>(parent)) {
+        if (inherits) {
+            if (p->set && !p->inherit) {
+                if (!set || inherit) {
+                    set = p->set;
+                    inherit = p->inherit;
+                    value = p->value;
                     computed = p->computed; // Different from value for font-weight and font-stretch
                 } else {
                     // type-specialized subroutine
@@ -968,15 +996,13 @@ void SPIEnum<T>::merge(const SPIBase *const parent)
 }
 
 template <typename T>
-bool SPIEnum<T>::equals(const SPIBase &rhs) const
-{
-    if (auto *r = dynamic_cast<const SPIEnum<T> *>(&rhs)) {
+bool SPIEnum<T>::equals(const SPIBase& rhs) const {
+    if (auto* r = dynamic_cast<const SPIEnum<T>*>(&rhs)) {
         return (computed == r->computed && SPIBase::equals(rhs));
     } else {
         return false;
     }
 }
-
 
 #if 0
 // SPIEnumBits ----------------------------------------------------------
@@ -1018,33 +1044,31 @@ const Glib::ustring SPIEnumBits::get_value() const
 
 // SPILigatures -----------------------------------------------------
 // Used for 'font-variant-ligatures'
-void
-SPILigatures::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPILigatures::read(const gchar* str) {
+    if (!str) return;
 
     value = SP_CSS_FONT_VARIANT_LIGATURES_NORMAL;
-    if( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
-    } else if (!strcmp(str, "normal" )) {
+    } else if (!strcmp(str, "normal")) {
         // Defaults for TrueType
         inherit = false;
         set = true;
-    } else if (!strcmp(str, "none" )) {
+    } else if (!strcmp(str, "none")) {
         value = SP_CSS_FONT_VARIANT_LIGATURES_NONE;
         inherit = false;
         set = true;
     } else {
         // We need to parse in order
-        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str );
-        auto const *enums = enum_font_variant_ligatures;
-        for(auto & token : tokens) {
-            for (unsigned j = 0; enums[j].key; ++j ) {
-                if (token.compare( enums[j].key ) == 0 ) {
+        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str);
+        const auto* enums = enum_font_variant_ligatures;
+        for (auto& token : tokens) {
+            for (unsigned j = 0; enums[j].key; ++j) {
+                if (token.compare(enums[j].key) == 0) {
                     set = true;
                     inherit = false;
-                    if( enums[j].value < SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON ) {
+                    if (enums[j].value < SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON) {
                         // Turn on
                         value |= enums[j].value;
                     } else {
@@ -1060,52 +1084,45 @@ SPILigatures::read( gchar const *str ) {
 
 /* FIXME:: This whole class is bogus and should be an SPIBitEnum TODO */
 
-const Glib::ustring SPILigatures::get_value() const
-{
+const Glib::ustring SPILigatures::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->value == SP_CSS_FONT_VARIANT_LIGATURES_NONE) return Glib::ustring("none");
     if (this->value == SP_CSS_FONT_VARIANT_LIGATURES_NORMAL) return Glib::ustring("normal");
     auto ret = Glib::ustring("");
-    if (!(value & SP_CSS_FONT_VARIANT_LIGATURES_COMMON))
-        ret += "no-common-ligatures ";
-    if (value & SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY)
-        ret += "discretionary-ligatures ";
-    if (value & SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL )
-        ret += "historical-ligatures ";
-    if ( !(value & SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL) )
-        ret += "no-contextual ";
+    if (!(value & SP_CSS_FONT_VARIANT_LIGATURES_COMMON)) ret += "no-common-ligatures ";
+    if (value & SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY) ret += "discretionary-ligatures ";
+    if (value & SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL) ret += "historical-ligatures ";
+    if (!(value & SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL)) ret += "no-contextual ";
     ret.erase(ret.size() - 1);
     return ret;
 }
 
 // SPINumeric -----------------------------------------------------
 // Used for 'font-variant-numeric'
-void
-SPINumeric::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPINumeric::read(const gchar* str) {
+    if (!str) return;
 
     value = SP_CSS_FONT_VARIANT_NUMERIC_NORMAL;
-    if( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
-    } else if (!strcmp(str, "normal" )) {
+    } else if (!strcmp(str, "normal")) {
         // Defaults for TrueType
         inherit = false;
         set = true;
     } else {
         // We need to parse in order
-        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str );
-        auto const *enums = enum_font_variant_numeric;
-        for(auto & token : tokens) {
-            for (unsigned j = 0; enums[j].key; ++j ) {
-                if (token.compare( enums[j].key ) == 0 ) {
+        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str);
+        const auto* enums = enum_font_variant_numeric;
+        for (auto& token : tokens) {
+            for (unsigned j = 0; enums[j].key; ++j) {
+                if (token.compare(enums[j].key) == 0) {
                     set = true;
                     inherit = false;
-                    value |=  enums[j].value;
+                    value |= enums[j].value;
 
                     // Must switch off incompatible value
-                    switch (enums[j].value ) {
+                    switch (enums[j].value) {
                         case SP_CSS_FONT_VARIANT_NUMERIC_LINING_NUMS:
                             value &= ~SP_CSS_FONT_VARIANT_NUMERIC_OLDSTYLE_NUMS;
                             break;
@@ -1145,8 +1162,7 @@ SPINumeric::read( gchar const *str ) {
 }
 
 /* FIXME:: This whole class is bogus and should be an SPIBitEnum TODO */
-const Glib::ustring SPINumeric::get_value() const
-{
+const Glib::ustring SPINumeric::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->value == 0) return Glib::ustring("normal");
     auto ret = Glib::ustring("");
@@ -1163,31 +1179,29 @@ const Glib::ustring SPINumeric::get_value() const
 
 // SPIEastAsian ---------------------------------------------------
 // Used for 'font-variant-east-asian'
-void
-SPIEastAsian::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIEastAsian::read(const gchar* str) {
+    if (!str) return;
 
     value = SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL;
-    if( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
-    } else if (!strcmp(str, "normal" )) {
+    } else if (!strcmp(str, "normal")) {
         // Defaults for TrueType
         inherit = false;
         set = true;
     } else {
         // We need to parse in order
-        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str );
-        auto const *enums = enum_font_variant_east_asian;
-        for(auto & token : tokens) {
-            for (unsigned j = 0; enums[j].key; ++j ) {
-                if (token.compare( enums[j].key ) == 0 ) {
+        std::vector<Glib::ustring> tokens = Glib::Regex::split_simple("\\s+", str);
+        const auto* enums = enum_font_variant_east_asian;
+        for (auto& token : tokens) {
+            for (unsigned j = 0; enums[j].key; ++j) {
+                if (token.compare(enums[j].key) == 0) {
                     set = true;
                     inherit = false;
 
                     // Must switch off incompatible value (turn on correct one below)
-                    switch (enums[j].value ) {
+                    switch (enums[j].value) {
                         case SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS78:
                         case SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS83:
                         case SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS90:
@@ -1219,7 +1233,7 @@ SPIEastAsian::read( gchar const *str ) {
                             break;
                     }
 
-                    value |=  enums[j].value;
+                    value |= enums[j].value;
                 }
             }
         }
@@ -1227,8 +1241,7 @@ SPIEastAsian::read( gchar const *str ) {
     computed = value;
 }
 
-const Glib::ustring SPIEastAsian::get_value() const
-{
+const Glib::ustring SPIEastAsian::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->value == 0) return Glib::ustring("normal");
     auto ret = Glib::ustring("");
@@ -1244,10 +1257,8 @@ const Glib::ustring SPIEastAsian::get_value() const
 
 // SPIString ------------------------------------------------------------
 
-void
-SPIString::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIString::read(const gchar* str) {
+    if (!str) return;
 
     clear();
 
@@ -1263,11 +1274,11 @@ SPIString::read( gchar const *str ) {
         if (id() == SPAttr::FONT_FAMILY) {
             // Family names may be quoted in CSS, internally we use unquoted names.
             str_temp = str;
-            css_font_family_unquote( str_temp );
+            css_font_family_unquote(str_temp);
             str = str_temp.c_str();
         } else if (id() == SPAttr::INKSCAPE_FONT_SPEC) {
             str_temp = str;
-            css_unquote( str_temp );
+            css_unquote(str_temp);
             str = str_temp.c_str();
         }
 
@@ -1276,17 +1287,15 @@ SPIString::read( gchar const *str ) {
     }
 }
 
-
 /**
  * Value as it should be written to CSS representation, including quotes if needed.
  */
-const Glib::ustring SPIString::get_value() const
-{
+const Glib::ustring SPIString::get_value() const {
     Glib::ustring val;
 
     if (set && inherit) {
         val = "inherit";
-    } else if (auto *v = value()) {
+    } else if (auto* v = value()) {
         val = v;
 
         if (id() == SPAttr::FONT_FAMILY) {
@@ -1299,13 +1308,11 @@ const Glib::ustring SPIString::get_value() const
     return val;
 }
 
-char const *SPIString::value() const
-{
+const char* SPIString::value() const {
     return _value ? _value : get_default_value();
 }
 
-char const *SPIString::get_default_value() const
-{
+const char* SPIString::get_default_value() const {
     switch (id()) {
         case SPAttr::FONT_FAMILY:
             return "sans-serif";
@@ -1316,18 +1323,15 @@ char const *SPIString::get_default_value() const
     }
 }
 
-
-void
-SPIString::clear() {
+void SPIString::clear() {
     SPIBase::clear();
     g_free(_value);
     _value = nullptr;
 }
 
-void
-SPIString::cascade( const SPIBase* const parent ) {
-    if( const SPIString* p = dynamic_cast<const SPIString*>(parent) ) {
-        if( inherits && (!set || inherit) ) {
+void SPIString::cascade(const SPIBase* const parent) {
+    if (const SPIString* p = dynamic_cast<const SPIString*>(parent)) {
+        if (inherits && (!set || inherit)) {
             g_free(_value);
             _value = g_strdup(p->_value);
         }
@@ -1336,12 +1340,11 @@ SPIString::cascade( const SPIBase* const parent ) {
     }
 }
 
-void
-SPIString::merge( const SPIBase* const parent ) {
-    if( const SPIString* p = dynamic_cast<const SPIString*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set     = p->set;
+void SPIString::merge(const SPIBase* const parent) {
+    if (const SPIString* p = dynamic_cast<const SPIString*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
                 inherit = p->inherit;
                 g_free(_value);
                 _value = g_strdup(p->_value);
@@ -1350,15 +1353,13 @@ SPIString::merge( const SPIBase* const parent ) {
     }
 }
 
-bool
-SPIString::equals(const SPIBase& rhs) const {
-    if( const SPIString* r = dynamic_cast<const SPIString*>(&rhs) ) {
+bool SPIString::equals(const SPIBase& rhs) const {
+    if (const SPIString* r = dynamic_cast<const SPIString*>(&rhs)) {
         return g_strcmp0(_value, r->_value) == 0 && SPIBase::equals(rhs);
     } else {
         return false;
     }
 }
-
 
 // SPIShapes ------------------------------------------------------------
 
@@ -1367,9 +1368,7 @@ SPIShapes::~SPIShapes() {
 }
 
 SPIShapes::SPIShapes()
-    : SPIString(false)
-{
-}
+    : SPIString(false) {}
 
 /**
  * Check if a Shape object exists in the selection
@@ -1380,7 +1379,7 @@ SPIShapes::SPIShapes()
  * \param the ObjectSet to search
  * \return true if found, else false
  */
-bool SPIShapes::containsAnyShape(Inkscape::ObjectSet *set) {
+bool SPIShapes::containsAnyShape(Inkscape::ObjectSet* set) {
     for (auto ref : hrefs) {
         if (set->includes(ref->getObject())) {
             return true;
@@ -1393,15 +1392,13 @@ bool SPIShapes::containsAnyShape(Inkscape::ObjectSet *set) {
 // Used to add/remove listeners for text wrapped in shapes.
 // Note: this is done differently than for patterns, etc. where presentation attributes can be used.
 // 'shape-inside' and 'shape-subtract' are only properties.
-void
-SPIShapes::read( gchar const *str) {
-
+void SPIShapes::read(const gchar* str) {
     if (!style) {
         std::cerr << "SPIShapes::read: no style!" << std::endl;
         return;
     }
 
-    if( !str ) return;
+    if (!str) return;
 
     SPIString::read(str);
     assert(set);
@@ -1418,14 +1415,14 @@ SPIShapes::read( gchar const *str) {
     // Add new listeners
     std::vector<Glib::ustring> shapes_url = Glib::Regex::split_simple(" ", str);
     for (auto shape_url : shapes_url) {
-        if ( shape_url.compare(0,5,"url(#") != 0 || shape_url.compare(shape_url.size()-1,1,")") != 0 ){
+        if (shape_url.compare(0, 5, "url(#") != 0 || shape_url.compare(shape_url.size() - 1, 1, ")") != 0) {
             std::cerr << "SPIShapes::read: Invalid shape value: " << shape_url.raw() << std::endl;
         } else {
             auto uri = extract_uri(shape_url.c_str()); // Do before we erase "url(#"
 
             // This ups the href count of the shape. This is required so that vacuuming a
             // document does not delete shapes stored in <defs>.
-            SPShapeReference *href = new SPShapeReference(object);
+            SPShapeReference* href = new SPShapeReference(object);
 
             if (href->try_attach(uri.c_str())) {
                 hrefs.emplace_back(href);
@@ -1436,16 +1433,13 @@ SPIShapes::read( gchar const *str) {
     }
 }
 
-void
-SPIShapes::clear() {
-
+void SPIShapes::clear() {
     SPIBase::clear();
 
     hrefs_clear();
 }
 
-void SPIShapes::hrefs_clear()
-{
+void SPIShapes::hrefs_clear() {
     for (auto href : hrefs) {
         delete href;
     }
@@ -1455,67 +1449,59 @@ void SPIShapes::hrefs_clear()
 // SPIColor -------------------------------------------------------------
 
 SPIColor::SPIColor(bool inherits)
-        : SPIBase(inherits)
-{}
+    : SPIBase(inherits) {}
 
-bool SPIColor::canHaveCMS() const
-{
+bool SPIColor::canHaveCMS() const {
     return style && style->document;
 }
 
-Colors::DocumentCMS const &SPIColor::getCMS() const
-{
+const Colors::DocumentCMS& SPIColor::getCMS() const {
     if (!style || !style->document) {
         g_error("Can not get Document CMS manager.");
     }
     return style->document->getDocumentCMS();
 }
 
-SPIColor& SPIColor::operator=(const SPIColor& rhs)
-{
-    SPIBase::operator=(rhs);
+SPIColor& SPIColor::operator = (const SPIColor& rhs) {
+    SPIBase::operator = (rhs);
     currentcolor = rhs.currentcolor;
     _color = rhs._color;
     return *this;
 }
 
-SPIColor& SPIColor::operator=(const Colors::Color &rhs)
-{
+SPIColor& SPIColor::operator = (const Colors::Color& rhs) {
     auto copy = rhs;
     setColor(copy);
     return *this;
 }
 
-void SPIColor::setColor(Colors::Color const &other)
-{
+void SPIColor::setColor(const Colors::Color& other) {
     currentcolor = false;
     _color = other;
     set = true;
 }
 
-Colors::Color const &SPIColor::getColor() const
-{
+const Colors::Color& SPIColor::getColor() const {
     return _color ? *_color : Colors::Color::transparent();
 }
 
 // Used for 'color', 'text-decoration-color', 'flood-color', 'lighting-color', and 'stop-color'.
 // CSS3: 'currentcolor' is allowed value and is equal to inherit for the 'color' property.
 
-void SPIColor::read(gchar const *str)
-{
-    if(!str) return;
+void SPIColor::read(const gchar* str) {
+    if (!str) return;
 
     set = false;
     inherit = false;
     currentcolor = false;
-    if ( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
-    } else if ( !strcmp(str, "currentColor") ) {
+    } else if (!strcmp(str, "currentColor")) {
         set = true;
         currentcolor = true;
         if (id() == SPAttr::COLOR) {
-            inherit = true;  // CSS3
+            inherit = true; // CSS3
         } else if (style) {
             _color = style->color._color;
         } else {
@@ -1536,8 +1522,7 @@ void SPIColor::read(gchar const *str)
     }
 }
 
-const Glib::ustring SPIColor::get_value() const
-{
+const Glib::ustring SPIColor::get_value() const {
     // currentcolor goes first to handle special case for 'color' property
     if (this->currentcolor) return Glib::ustring("currentColor");
     if (this->inherit) return Glib::ustring("inherit");
@@ -1545,12 +1530,10 @@ const Glib::ustring SPIColor::get_value() const
     return _color ? _color->toString() : "";
 }
 
-void
-SPIColor::cascade( const SPIBase* const parent ) {
-    if( const SPIColor* p = dynamic_cast<const SPIColor*>(parent) ) {
-        if( (inherits && !set) || inherit) { // FIXME verify for 'color'
-            if (!(inherit && currentcolor))
-                currentcolor = p->currentcolor;
+void SPIColor::cascade(const SPIBase* const parent) {
+    if (const SPIColor* p = dynamic_cast<const SPIColor*>(parent)) {
+        if ((inherits && !set) || inherit) { // FIXME verify for 'color'
+            if (!(inherit && currentcolor)) currentcolor = p->currentcolor;
             _color = p->_color;
         } else {
             // Add CSS4 Color: Lighter, Darker
@@ -1558,27 +1541,23 @@ SPIColor::cascade( const SPIBase* const parent ) {
     } else {
         std::cerr << "SPIColor::cascade(): Incorrect parent type" << std::endl;
     }
-
 }
 
-void
-SPIColor::merge( const SPIBase* const parent ) {
-    if( const SPIColor* p = dynamic_cast<const SPIColor*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set           = p->set;
-                inherit       = p->inherit;
-                currentcolor  = p->currentcolor;
+void SPIColor::merge(const SPIBase* const parent) {
+    if (const SPIColor* p = dynamic_cast<const SPIColor*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
+                inherit = p->inherit;
+                currentcolor = p->currentcolor;
                 _color = p->_color;
             }
         }
     }
 }
 
-bool
-SPIColor::equals(const SPIBase& rhs) const {
-    if( const SPIColor* r = dynamic_cast<const SPIColor*>(&rhs) ) {
-
+bool SPIColor::equals(const SPIBase& rhs) const {
+    if (const SPIColor* r = dynamic_cast<const SPIColor*>(&rhs)) {
         if (currentcolor != r->currentcolor) {
             return false;
         }
@@ -1597,21 +1576,18 @@ SPIColor::equals(const SPIBase& rhs) const {
 
 // SPIColorInterpolation -------------------------------------------------------------
 
-bool SPIColorInterpolation::canHaveCMS() const
-{
+bool SPIColorInterpolation::canHaveCMS() const {
     return style && style->document;
 }
 
-Colors::DocumentCMS const &SPIColorInterpolation::getCMS() const
-{
+const Colors::DocumentCMS& SPIColorInterpolation::getCMS() const {
     if (!style || !style->document) {
         g_error("Can not get Document CMS manager.");
     }
     return style->document->getDocumentCMS();
 }
 
-void SPIColorInterpolation::read(gchar const *str)
-{
+void SPIColorInterpolation::read(const gchar* str) {
     set = (bool)str;
     if (str) {
         if (canHaveCMS()) {
@@ -1627,31 +1603,28 @@ void SPIColorInterpolation::read(gchar const *str)
     }
 }
 
-const Glib::ustring SPIColorInterpolation::get_value() const
-{
+const Glib::ustring SPIColorInterpolation::get_value() const {
     if (_color_space) {
         return _color_space->getSvgName();
     }
     return _value ? *_value : "";
 }
 
-void SPIColorInterpolation::cascade(const SPIBase* const parent)
-{
-    if(auto p = dynamic_cast<const SPIColorInterpolation*>(parent)) {
-        if(!set || inherit) {
+void SPIColorInterpolation::cascade(const SPIBase* const parent) {
+    if (auto p = dynamic_cast<const SPIColorInterpolation*>(parent)) {
+        if (!set || inherit) {
             _color_space = p->_color_space;
             _value = p->_value;
         }
     }
 }
 
-void SPIColorInterpolation::merge(const SPIBase* const parent)
-{
-    if(auto p = dynamic_cast<const SPIColorInterpolation*>(parent)) {
-        set           = p->set;
-        inherit       = p->inherit;
-        _color_space  = p->_color_space;
-        _value        = p->_value;
+void SPIColorInterpolation::merge(const SPIBase* const parent) {
+    if (auto p = dynamic_cast<const SPIColorInterpolation*>(parent)) {
+        set = p->set;
+        inherit = p->inherit;
+        _color_space = p->_color_space;
+        _value = p->_value;
     }
 }
 
@@ -1663,18 +1636,15 @@ void SPIColorInterpolation::merge(const SPIBase* const parent)
 // find the object for creating an href (this is done through document but should be done
 // directly so document not needed.. FIXME).
 
-SPIPaint::SPIPaint()
-{
+SPIPaint::SPIPaint() {
     clear();
 }
 
-bool SPIPaint::canHaveCMS() const
-{
+bool SPIPaint::canHaveCMS() const {
     return style && style->document;
 }
 
-Colors::DocumentCMS const &SPIPaint::getCMS() const
-{
+const Colors::DocumentCMS& SPIPaint::getCMS() const {
     if (!style || !style->document) {
         g_error("Can not get Document CMS manager.");
     }
@@ -1686,9 +1656,7 @@ Colors::DocumentCMS const &SPIPaint::getCMS() const
  *
  * \pre paint == \&style.fill || paint == \&style.stroke.
  */
-void
-SPIPaint::read( gchar const *str ) {
-
+void SPIPaint::read(const gchar* str) {
     // std::cout << "SPIPaint::read: Entrance: " <<  "  |" << (str?str:"null") << "|" << std::endl;
     // if( style ) {
     //     std::cout << "   document: " << (void*)style->document << std::endl;
@@ -1698,9 +1666,9 @@ SPIPaint::read( gchar const *str ) {
     //                   << " document: " << (style->object->document?"yes":"no") << std::endl;
     // }
 
-    if(!str ) return;
+    if (!str) return;
 
-    reset( false ); // Do not init
+    reset(false); // Do not init
 
     // Is this necessary?
     while (g_ascii_isspace(*str)) {
@@ -1714,25 +1682,23 @@ SPIPaint::read( gchar const *str ) {
     } else {
         // Read any URL first. The other values can be stand-alone or backup to the URL.
 
-        if ( strneq(str, "url", 3) ) {
-
+        if (strneq(str, "url", 3)) {
             // FIXME: THE FOLLOWING CODE SHOULD BE PUT IN A PRIVATE FUNCTION FOR REUSE
             auto uri = extract_uri(str, &str); // std::string
-            if(uri.empty()) {
+            if (uri.empty()) {
                 if (!str) {
                     std::cerr << "SPIPaint::read: url is invalid" << std::endl;
                     return;
                 } else {
                     std::cerr << "SPIPaint::read: url is empty" << std::endl;
                 }
-            } else if (!style ) {
+            } else if (!style) {
                 std::cerr << "SPIPaint::read: url with empty SPStyle pointer" << std::endl;
             } else {
                 set = true;
 
                 // Create href if not done already
                 if (!href) {
-
                     if (style->object) {
                         href = std::make_shared<SPPaintServerReference>(style->object);
                     } else if (style->document) {
@@ -1743,9 +1709,11 @@ SPIPaint::read( gchar const *str ) {
                     }
 
                     if (this == &style->fill) {
-                        style->fill_ps_changed_connection = href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_fill_paint_server_ref_changed), style));
+                        style->fill_ps_changed_connection = href->changedSignal().connect(
+                            sigc::bind(sigc::ptr_fun(sp_style_fill_paint_server_ref_changed), style));
                     } else {
-                        style->stroke_ps_changed_connection = href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_stroke_paint_server_ref_changed), style));
+                        style->stroke_ps_changed_connection = href->changedSignal().connect(
+                            sigc::bind(sigc::ptr_fun(sp_style_stroke_paint_server_ref_changed), style));
                     }
                 }
 
@@ -1755,7 +1723,7 @@ SPIPaint::read( gchar const *str ) {
         }
 
         // Continue to parse after url for fallback colors.
-        while ( g_ascii_isspace(*str) ) {
+        while (g_ascii_isspace(*str)) {
             ++str;
         }
 
@@ -1791,8 +1759,7 @@ SPIPaint::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIPaint::get_value() const
-{
+const Glib::ustring SPIPaint::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->css_var) return *this->css_var;
     if (this->noneSet) return Glib::ustring("none");
@@ -1801,7 +1768,7 @@ const Glib::ustring SPIPaint::get_value() const
     if (this->href && this->href->getURI()) {
         ret += this->href->getURI()->cssStr();
     }
-    switch(this->paintSource) {
+    switch (this->paintSource) {
         case SP_CSS_PAINT_ORIGIN_CURRENT_COLOR:
             if (!ret.empty()) ret += " ";
             ret += "currentColor";
@@ -1824,28 +1791,22 @@ const Glib::ustring SPIPaint::get_value() const
     return ret;
 }
 
-void SPIPaint::setColor(Colors::Color const &other)
-{
+void SPIPaint::setColor(const Colors::Color& other) {
     _color = other;
     set = true;
 }
 
-Colors::Color const &SPIPaint::getColor() const
-{
-    if (_color)
-        return *_color;
+const Colors::Color& SPIPaint::getColor() const {
+    if (_color) return *_color;
     return Colors::Color::transparent();
 }
 
-void
-SPIPaint::clear() {
+void SPIPaint::clear() {
     // std::cout << "SPIPaint::clear(): " << name << std::endl;
-    reset( true ); // Reset and Init
+    reset(true); // Reset and Init
 }
 
-void
-SPIPaint::reset( bool init ) {
-
+void SPIPaint::reset(bool init) {
     // std::cout << "SPIPaint::reset(): " << name << " " << init << std::endl;
     SPIBase::clear();
     inheritSource = inherit;
@@ -1861,41 +1822,39 @@ SPIPaint::reset( bool init ) {
     }
 }
 
-void
-SPIPaint::cascade( const SPIBase* const parent ) {
-
+void SPIPaint::cascade(const SPIBase* const parent) {
     // std::cout << "SPIPaint::cascade" << std::endl;
-    if( const SPIPaint* p = dynamic_cast<const SPIPaint*>(parent) ) {
-        if (!set || inherit) {  // Always inherits
+    if (const SPIPaint* p = dynamic_cast<const SPIPaint*>(parent)) {
+        if (!set || inherit) { // Always inherits
 
             bool inherit_keyword = inherit;
-            reset( false ); // Do not init
+            reset(false); // Do not init
 
             inheritSource = inherit_keyword;
 
-            if( p->isPaintserver() ) {
-                if( p->href) {
+            if (p->isPaintserver()) {
+                if (p->href) {
                     // Why can we use p->document ?
-                    sp_style_set_ipaint_to_uri( style, this, p->href->getURI(), p->href->getOwnerDocument());
+                    sp_style_set_ipaint_to_uri(style, this, p->href->getURI(), p->href->getOwnerDocument());
                 } else {
                     std::cerr << "SPIPaint::cascade: Expected paint server not found." << std::endl;
                 }
-            } else if( p->isColor() ) {
+            } else if (p->isColor()) {
                 _color = p->_color;
-            } else if( p->isNoneSet() ) {
+            } else if (p->isNoneSet()) {
                 noneSet = true;
-            } else if( p->paintOrigin == SP_CSS_PAINT_ORIGIN_CURRENT_COLOR ) {
+            } else if (p->paintOrigin == SP_CSS_PAINT_ORIGIN_CURRENT_COLOR) {
                 paintOrigin = SP_CSS_PAINT_ORIGIN_CURRENT_COLOR;
                 _color = style->color.getColor();
-            } else if( p->paintOrigin != SP_CSS_PAINT_ORIGIN_NORMAL ) {
+            } else if (p->paintOrigin != SP_CSS_PAINT_ORIGIN_NORMAL) {
                 paintOrigin = p->paintOrigin; // context fill/stroke
-            } else if( isNone() ) {
+            } else if (isNone()) {
                 //
             } else {
                 g_assert_not_reached();
             }
         } else {
-            if( paintOrigin == SP_CSS_PAINT_ORIGIN_CURRENT_COLOR ) {
+            if (paintOrigin == SP_CSS_PAINT_ORIGIN_CURRENT_COLOR) {
                 // Update in case color value changed.
                 _color = style->color.getColor();
             }
@@ -1904,36 +1863,28 @@ SPIPaint::cascade( const SPIBase* const parent ) {
     } else {
         std::cerr << "SPIPaint::cascade(): Incorrect parent type" << std::endl;
     }
-
 }
 
-void
-SPIPaint::merge( const SPIBase* const parent ) {
-    if( const SPIPaint* p = dynamic_cast<const SPIPaint*>(parent) ) {
+void SPIPaint::merge(const SPIBase* const parent) {
+    if (const SPIPaint* p = dynamic_cast<const SPIPaint*>(parent)) {
         //    if( inherits ) {  Paint always inherits
-        if( (!set || inherit) && p->set && !(p->inherit) ) {
-            this->cascade( parent );  // Must call before setting 'set'
-            set     = p->set;
+        if ((!set || inherit) && p->set && !(p->inherit)) {
+            this->cascade(parent); // Must call before setting 'set'
+            set = p->set;
             inherit = p->inherit;
         }
     }
 }
 
-bool
-SPIPaint::equals(const SPIBase& rhs) const {
-
-    if( const SPIPaint* r = dynamic_cast<const SPIPaint*>(&rhs) ) {
-
-        if ( (this->isColor()       != r->isColor()       )  ||
-             (this->isPaintserver() != r->isPaintserver() )  ||
-             (this->paintOrigin     != r->paintOrigin     )  ||
-             (this->paintSource     != r->paintSource     )) {
+bool SPIPaint::equals(const SPIBase& rhs) const {
+    if (const SPIPaint* r = dynamic_cast<const SPIPaint*>(&rhs)) {
+        if ((this->isColor() != r->isColor()) || (this->isPaintserver() != r->isPaintserver()) ||
+            (this->paintOrigin != r->paintOrigin) || (this->paintSource != r->paintSource)) {
             return false;
         }
 
-        if ( this->isPaintserver() ) {
-            if( this->href == nullptr || r->href == nullptr ||
-                this->href->getObject() != r->href->getObject() ) {
+        if (this->isPaintserver()) {
+            if (this->href == nullptr || r->href == nullptr || this->href->getObject() != r->href->getObject()) {
                 return false;
             }
         }
@@ -1949,14 +1900,10 @@ SPIPaint::equals(const SPIBase& rhs) const {
     }
 }
 
-
-
 // SPIPaintOrder --------------------------------------------------------
 
-void
-SPIPaintOrder::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIPaintOrder::read(const gchar* str) {
+    if (!str) return;
 
     g_free(value);
     set = false;
@@ -1977,18 +1924,18 @@ SPIPaintOrder::read( gchar const *str ) {
             gchar** c = g_strsplit(value, " ", PAINT_ORDER_LAYERS + 1);
             bool used[3] = {false, false, false};
             unsigned int i = 0;
-            for( ; i < PAINT_ORDER_LAYERS; ++i ) {
-                if( c[i] ) {
+            for (; i < PAINT_ORDER_LAYERS; ++i) {
+                if (c[i]) {
                     layer_set[i] = false;
-                    if( !strcmp( c[i], "fill")) {
+                    if (!strcmp(c[i], "fill")) {
                         layer[i] = SP_CSS_PAINT_ORDER_FILL;
                         layer_set[i] = true;
                         used[0] = true;
-                    } else if( !strcmp( c[i], "stroke")) {
+                    } else if (!strcmp(c[i], "stroke")) {
                         layer[i] = SP_CSS_PAINT_ORDER_STROKE;
                         layer_set[i] = true;
                         used[1] = true;
-                    } else if( !strcmp( c[i], "markers")) {
+                    } else if (!strcmp(c[i], "markers")) {
                         layer[i] = SP_CSS_PAINT_ORDER_MARKER;
                         layer_set[i] = true;
                         used[2] = true;
@@ -2003,17 +1950,17 @@ SPIPaintOrder::read( gchar const *str ) {
             g_strfreev(c);
 
             // Fill out rest of the layers using the default order
-            if( !used[0] && i < PAINT_ORDER_LAYERS ) {
+            if (!used[0] && i < PAINT_ORDER_LAYERS) {
                 layer[i] = SP_CSS_PAINT_ORDER_FILL;
                 layer_set[i] = false;
                 ++i;
             }
-            if( !used[1] && i < PAINT_ORDER_LAYERS ) {
+            if (!used[1] && i < PAINT_ORDER_LAYERS) {
                 layer[i] = SP_CSS_PAINT_ORDER_STROKE;
                 layer_set[i] = false;
                 ++i;
             }
-            if( !used[2] && i < PAINT_ORDER_LAYERS ) {
+            if (!used[2] && i < PAINT_ORDER_LAYERS) {
                 layer[i] = SP_CSS_PAINT_ORDER_MARKER;
                 layer_set[i] = false;
             }
@@ -2024,11 +1971,9 @@ SPIPaintOrder::read( gchar const *str ) {
 /**
  * Return the index of the given paint order.
  */
-unsigned SPIPaintOrder::get_order(SPPaintOrderLayer paint_order) const
-{
-    for( unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i) {
-        if (layer[i] == paint_order)
-            return i;
+unsigned SPIPaintOrder::get_order(SPPaintOrderLayer paint_order) const {
+    for (unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i) {
+        if (layer[i] == paint_order) return i;
     }
     // Default/normal (see SPIPaintOrder::read for expected state)
     return paint_order - 1;
@@ -2037,9 +1982,9 @@ unsigned SPIPaintOrder::get_order(SPPaintOrderLayer paint_order) const
 /**
  * Get the actual layer order, converting "normal" to layers
  */
-std::array<SPPaintOrderLayer, PAINT_ORDER_LAYERS> SPIPaintOrder::get_layers() const
-{
-    std::array<SPPaintOrderLayer, PAINT_ORDER_LAYERS> ret = {SP_CSS_PAINT_ORDER_FILL, SP_CSS_PAINT_ORDER_STROKE, SP_CSS_PAINT_ORDER_MARKER};
+std::array<SPPaintOrderLayer, PAINT_ORDER_LAYERS> SPIPaintOrder::get_layers() const {
+    std::array<SPPaintOrderLayer, PAINT_ORDER_LAYERS> ret = {SP_CSS_PAINT_ORDER_FILL, SP_CSS_PAINT_ORDER_STROKE,
+                                                             SP_CSS_PAINT_ORDER_MARKER};
     for (unsigned i = 0; i < 3; i++) {
         if (layer[i] != SP_CSS_PAINT_ORDER_NORMAL) {
             ret[i] = layer[i];
@@ -2048,17 +1993,16 @@ std::array<SPPaintOrderLayer, PAINT_ORDER_LAYERS> SPIPaintOrder::get_layers() co
     return ret;
 }
 
-const Glib::ustring SPIPaintOrder::get_value() const
-{
+const Glib::ustring SPIPaintOrder::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     auto ret = Glib::ustring("");
-    for( unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i ) {
+    for (unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i) {
         if (layer_set[i]) {
             if (!ret.empty()) ret += " ";
             switch (this->layer[i]) {
                 case SP_CSS_PAINT_ORDER_NORMAL:
                     ret += "normal";
-                    assert( i == 0 );
+                    assert(i == 0);
                     break;
                 case SP_CSS_PAINT_ORDER_FILL:
                     ret += "fill";
@@ -2077,15 +2021,14 @@ const Glib::ustring SPIPaintOrder::get_value() const
     return ret;
 }
 
-void
-SPIPaintOrder::cascade( const SPIBase* const parent ) {
-    if( const SPIPaintOrder* p = dynamic_cast<const SPIPaintOrder*>(parent) ) {
-        if (!set || inherit) {  // Always inherits
-            for( unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i ) {
-                layer[i]     = p->layer[i];
+void SPIPaintOrder::cascade(const SPIBase* const parent) {
+    if (const SPIPaintOrder* p = dynamic_cast<const SPIPaintOrder*>(parent)) {
+        if (!set || inherit) { // Always inherits
+            for (unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i) {
+                layer[i] = p->layer[i];
                 layer_set[i] = p->layer_set[i];
             }
-            g_free( value );
+            g_free(value);
             value = g_strdup(p->value);
         }
     } else {
@@ -2093,25 +2036,23 @@ SPIPaintOrder::cascade( const SPIBase* const parent ) {
     }
 }
 
-void
-SPIPaintOrder::merge( const SPIBase* const parent ) {
-    if( const SPIPaintOrder* p = dynamic_cast<const SPIPaintOrder*>(parent) ) {
+void SPIPaintOrder::merge(const SPIBase* const parent) {
+    if (const SPIPaintOrder* p = dynamic_cast<const SPIPaintOrder*>(parent)) {
         //    if( inherits ) {  PaintOrder always inherits
-        if( (!set || inherit) && p->set && !(p->inherit) ) {
-            this->cascade( parent );  // Must call be setting 'set'
-            set     = p->set;
+        if ((!set || inherit) && p->set && !(p->inherit)) {
+            this->cascade(parent); // Must call be setting 'set'
+            set = p->set;
             inherit = p->inherit;
         }
     }
 }
 
-bool
-SPIPaintOrder::equals(const SPIBase& rhs) const {
-    if( const SPIPaintOrder* r = dynamic_cast<const SPIPaintOrder*>(&rhs) ) {
-        if( layer[0] == SP_CSS_PAINT_ORDER_NORMAL &&
-            r->layer[0] == SP_CSS_PAINT_ORDER_NORMAL ) return SPIBase::equals(rhs);
-        for (unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i ) {
-            if( layer[i] != r->layer[i] ) return false;
+bool SPIPaintOrder::equals(const SPIBase& rhs) const {
+    if (const SPIPaintOrder* r = dynamic_cast<const SPIPaintOrder*>(&rhs)) {
+        if (layer[0] == SP_CSS_PAINT_ORDER_NORMAL && r->layer[0] == SP_CSS_PAINT_ORDER_NORMAL)
+            return SPIBase::equals(rhs);
+        for (unsigned i = 0; i < PAINT_ORDER_LAYERS; ++i) {
+            if (layer[i] != r->layer[i]) return false;
         }
         return SPIBase::equals(rhs);
     } else {
@@ -2119,26 +2060,22 @@ SPIPaintOrder::equals(const SPIBase& rhs) const {
     }
 }
 
-
-
 // SPIFilter ------------------------------------------------------------
 
 SPIFilter::~SPIFilter() {
-    if( href ) {
+    if (href) {
         clear();
         delete href;
         href = nullptr;
     }
 }
 
-void
-SPIFilter::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIFilter::read(const gchar* str) {
+    if (!str) return;
 
     clear();
 
-    if ( streq(str, "inherit") ) {
+    if (streq(str, "inherit")) {
         set = true;
         inherit = true;
     } else if (streq(str, "none")) {
@@ -2160,8 +2097,9 @@ SPIFilter::read( gchar const *str ) {
                 href = new SPFilterReference(style->object);
             }
             // Do we have href now?
-            if ( href ) {
-                style->filter_changed_connection = href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_filter_ref_changed), style));
+            if (href) {
+                style->filter_changed_connection =
+                    href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_filter_ref_changed), style));
             } else {
                 std::cerr << "SPIFilter::read(): Could not allocate 'href'" << std::endl;
                 return;
@@ -2171,7 +2109,7 @@ SPIFilter::read( gchar const *str ) {
         // We have href
         try {
             href->attach(Inkscape::URI(uri.c_str()));
-        } catch (Inkscape::BadURIException &e) {
+        } catch (Inkscape::BadURIException& e) {
             std::cerr << "SPIFilter::read() " << e.what() << std::endl;
             delete href;
             href = nullptr;
@@ -2182,28 +2120,24 @@ SPIFilter::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIFilter::get_value() const
-{
+const Glib::ustring SPIFilter::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->href && this->href->getURI()) return this->href->getURI()->cssStr();
     return Glib::ustring("");
 }
 
-void
-SPIFilter::clear() {
-
+void SPIFilter::clear() {
     SPIBase::clear();
-    if( href ) {
-        if( href->getObject() ) {
+    if (href) {
+        if (href->getObject()) {
             href->detach();
         }
     }
 }
 
-void
-SPIFilter::cascade( const SPIBase* const parent ) {
-    if( const SPIFilter* p = dynamic_cast<const SPIFilter*>(parent) ) {
-        if( inherit ) {  // Only inherits if 'inherit' true/
+void SPIFilter::cascade(const SPIBase* const parent) {
+    if (const SPIFilter* p = dynamic_cast<const SPIFilter*>(parent)) {
+        if (inherit) { // Only inherits if 'inherit' true/
             // FIXME: This is rather unlikely so ignore for now.
             (void)p;
             std::cerr << "SPIFilter::cascade: value 'inherit' not supported." << std::endl;
@@ -2215,18 +2149,17 @@ SPIFilter::cascade( const SPIBase* const parent ) {
     }
 }
 
-void
-SPIFilter::merge( const SPIBase* const parent ) {
-    if( const SPIFilter* p = dynamic_cast<const SPIFilter*>(parent) ) {
+void SPIFilter::merge(const SPIBase* const parent) {
+    if (const SPIFilter* p = dynamic_cast<const SPIFilter*>(parent)) {
         // The "correct" thing to do is to combine the filter primitives.
         // The next best thing is to keep any filter on this object. If there
         // is no filter on this object, then use any filter on the parent.
-        if( (!set || inherit) && p->href && p->href->getObject() ) { // is the getObject()  needed?
-            set     = p->set;
+        if ((!set || inherit) && p->href && p->href->getObject()) { // is the getObject()  needed?
+            set = p->set;
             inherit = p->inherit;
-            if( href ) {
+            if (href) {
                 // If we already have an href, use it (unlikely but heck...)
-                if( href->getObject() ) {
+                if (href->getObject()) {
                     href->detach();
                 }
             } else {
@@ -2235,14 +2168,14 @@ SPIFilter::merge( const SPIBase* const parent ) {
                     href = new SPFilterReference(style->object);
                 } else if (style->document) { // FIXME
                     href = new SPFilterReference(style->document);
-                    //href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_filter_ref_changed), style));
+                    // href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_filter_ref_changed), style));
                 }
             }
-            if( href ) {
+            if (href) {
                 // If we now have an href, try to attach parent filter
                 try {
                     href->attach(*p->href->getURI());
-                } catch (Inkscape::BadURIException &e) {
+                } catch (Inkscape::BadURIException& e) {
                     std::cerr << "SPIFilter::merge: " << e.what() << std::endl;
                     href->detach();
                 }
@@ -2252,9 +2185,8 @@ SPIFilter::merge( const SPIBase* const parent ) {
 }
 
 // FIXME
-bool
-SPIFilter::equals(const SPIBase& rhs) const {
-    if( const SPIFilter* r = dynamic_cast<const SPIFilter*>(&rhs) ) {
+bool SPIFilter::equals(const SPIBase& rhs) const {
+    if (const SPIFilter* r = dynamic_cast<const SPIFilter*>(&rhs)) {
         (void)r;
         return true;
     } else {
@@ -2264,8 +2196,7 @@ SPIFilter::equals(const SPIBase& rhs) const {
 
 // SPIMarker ------------------------------------------------------------
 
-void SPIMarker::read(gchar const *str)
-{
+void SPIMarker::read(const gchar* str) {
     SPIString::read(str);
 
     if (strneq(str, "url", 3)) {
@@ -2287,39 +2218,33 @@ void SPIMarker::read(gchar const *str)
         href = std::make_shared<SPMarkerReference>(target);
         try {
             href->attach(Inkscape::URI(uri.c_str()));
-        } catch (Inkscape::BadURIException &e) {
+        } catch (Inkscape::BadURIException& e) {
             std::cerr << "SPIMarker::read: " << e.what() << std::endl;
             href.reset();
         }
     }
 }
 
-void
-SPIMarker::clear()
-{
+void SPIMarker::clear() {
     SPIBase::clear();
     href.reset();
 }
 
-
-
 // SPIDashArray ---------------------------------------------------------
 
-void
-SPIDashArray::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIDashArray::read(const gchar* str) {
+    if (!str) return;
 
     set = true;
 
-    if( strcmp( str, "inherit") == 0 ) {
+    if (strcmp(str, "inherit") == 0) {
         inherit = true;
         return;
     }
 
     values.clear();
 
-    if( strcmp(str, "none") == 0) {
+    if (strcmp(str, "none") == 0) {
         return;
     }
 
@@ -2330,8 +2255,7 @@ SPIDashArray::read( gchar const *str ) {
     for (auto token : tokens) {
         SPILength spilength;
         spilength.read(token.c_str());
-        if (spilength.value > 0.00000001)
-            LineSolid = false;
+        if (spilength.value > 0.00000001) LineSolid = false;
         values.push_back(spilength);
     }
 
@@ -2341,35 +2265,32 @@ SPIDashArray::read( gchar const *str ) {
     return;
 }
 
-const Glib::ustring SPIDashArray::get_value() const
-{
+const Glib::ustring SPIDashArray::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->values.empty()) return Glib::ustring("none");
     auto ret = Glib::ustring("");
-    for(auto value: this->values) {
+    for (auto value : this->values) {
         if (!ret.empty()) ret += ", ";
         ret += value.toString();
     }
     return ret;
 }
 
-void
-SPIDashArray::cascade( const SPIBase* const parent ) {
-    if( const SPIDashArray* p = dynamic_cast<const SPIDashArray*>(parent) ) {
-        if( !set || inherit ) values = p->values;  // Always inherits
+void SPIDashArray::cascade(const SPIBase* const parent) {
+    if (const SPIDashArray* p = dynamic_cast<const SPIDashArray*>(parent)) {
+        if (!set || inherit) values = p->values; // Always inherits
     } else {
         std::cerr << "SPIDashArray::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPIDashArray::merge( const SPIBase* const parent ) {
-    if( const SPIDashArray* p = dynamic_cast<const SPIDashArray*>(parent) ) {
-        if( inherits ) {
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set     = p->set;
+void SPIDashArray::merge(const SPIBase* const parent) {
+    if (const SPIDashArray* p = dynamic_cast<const SPIDashArray*>(parent)) {
+        if (inherits) {
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
                 inherit = p->inherit;
-                values  = p->values;
+                values = p->values;
             }
         }
     } else {
@@ -2377,9 +2298,8 @@ SPIDashArray::merge( const SPIBase* const parent ) {
     }
 }
 
-bool
-SPIDashArray::equals(const SPIBase& rhs) const {
-    if (const SPIDashArray *r = dynamic_cast<const SPIDashArray *>(&rhs)) {
+bool SPIDashArray::equals(const SPIBase& rhs) const {
+    if (const SPIDashArray* r = dynamic_cast<const SPIDashArray*>(&rhs)) {
         if (values.size() != r->values.size()) {
             return false;
         }
@@ -2396,22 +2316,19 @@ bool SPIDashArray::is_valid() const {
     // If any value in the list is negative, the <dasharray> value is invalid.
     // https://svgwg.org/svg2-draft/painting.html#StrokeDashing
 
-    bool invalid = std::any_of(values.begin(), values.end(), [](const SPILength& len){
-        return len.value < 0 || !std::isfinite(len.value);
-    });
+    bool invalid = std::any_of(values.begin(), values.end(),
+                               [](const SPILength& len) { return len.value < 0 || !std::isfinite(len.value); });
     return !invalid;
 }
 
 // SPIFontSize ----------------------------------------------------------
 
 /** Indexed by SP_CSS_FONT_SIZE_blah.   These seem a bit small */
-double const SPIFontSize::font_size_table[] = {6.0, 8.0, 10.0, 12.0, 14.0, 18.0, 24.0};
-double const SPIFontSize::font_size_default = 12.0;
+const double SPIFontSize::font_size_table[] = {6.0, 8.0, 10.0, 12.0, 14.0, 18.0, 24.0};
+const double SPIFontSize::font_size_default = 12.0;
 
-void
-SPIFontSize::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIFontSize::read(const gchar* str) {
+    if (!str) return;
 
     if (!strcmp(str, "inherit")) {
         set = true;
@@ -2432,19 +2349,21 @@ SPIFontSize::read( gchar const *str ) {
     } else {
         SPILength length;
         length.set = false;
-        length.read( str );
-        if( length.set ) {
-            set      = true;
-            inherit  = length.inherit;
-            unit     = length.unit;
-            value    = length.value;
+        length.read(str);
+        if (length.set) {
+            set = true;
+            inherit = length.inherit;
+            unit = length.unit;
+            value = length.value;
             computed = length.computed;
-            /*  Set a minimum font size to something much smaller than should ever (ever!) be encountered in a real file.
-                If a bad SVG file is encountered and this is zero odd things
-                might happen because the inverse is used in some scaling actions.
+            /*  Set a minimum font size to something much smaller than should ever (ever!) be encountered in a real
+               file. If a bad SVG file is encountered and this is zero odd things might happen because the inverse is
+               used in some scaling actions.
             */
-            if ( computed <= 1.0e-32 ) { computed = 1.0e-32; }
-            if( unit == SP_CSS_UNIT_PERCENT ) {
+            if (computed <= 1.0e-32) {
+                computed = 1.0e-32;
+            }
+            if (unit == SP_CSS_UNIT_PERCENT) {
                 type = SP_FONT_SIZE_PERCENTAGE;
             } else {
                 type = SP_FONT_SIZE_LENGTH;
@@ -2454,16 +2373,15 @@ SPIFontSize::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIFontSize::get_value() const
-{
+const Glib::ustring SPIFontSize::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     int unit = prefs->getInt("/options/font/unitType", SP_CSS_UNIT_PT);
     auto ret = Glib::ustring("");
     switch (this->type) {
         case SP_FONT_SIZE_LITERAL:
             for (unsigned i = 0; enum_font_size[i].key; i++) {
-                if (enum_font_size[i].value == static_cast< gint > (this->literal) ) {
+                if (enum_font_size[i].value == static_cast<gint>(this->literal)) {
                     if (!ret.empty()) ret += " ";
                     ret += enum_font_size[i].key;
                 }
@@ -2484,29 +2402,28 @@ const Glib::ustring SPIFontSize::get_value() const
     return ret;
 }
 
-void
-SPIFontSize::cascade( const SPIBase* const parent ) {
-    if( const SPIFontSize* p = dynamic_cast<const SPIFontSize*>(parent) ) {
-        if( !set || inherit ) { // Always inherits
-            computed = p->computed;value = p->value;
+void SPIFontSize::cascade(const SPIBase* const parent) {
+    if (const SPIFontSize* p = dynamic_cast<const SPIFontSize*>(parent)) {
+        if (!set || inherit) { // Always inherits
+            computed = p->computed;
+            value = p->value;
 
-
-        // Calculate computed based on parent as needed
-        } else if( type == SP_FONT_SIZE_LITERAL ) {
-            if( literal < SP_CSS_FONT_SIZE_SMALLER ) {
-                computed = font_size_table[ literal ];
-            } else if( literal == SP_CSS_FONT_SIZE_SMALLER ) {
+            // Calculate computed based on parent as needed
+        } else if (type == SP_FONT_SIZE_LITERAL) {
+            if (literal < SP_CSS_FONT_SIZE_SMALLER) {
+                computed = font_size_table[literal];
+            } else if (literal == SP_CSS_FONT_SIZE_SMALLER) {
                 computed = p->computed / 1.2;
-            } else if( literal == SP_CSS_FONT_SIZE_LARGER ) {
+            } else if (literal == SP_CSS_FONT_SIZE_LARGER) {
                 computed = p->computed * 1.2;
             } else {
                 std::cerr << "SPIFontSize::cascade: Illegal literal value" << std::endl;
             }
-        } else if( type == SP_FONT_SIZE_PERCENTAGE ) {
+        } else if (type == SP_FONT_SIZE_PERCENTAGE) {
             // Percentage for font size is relative to parent computed (rather than viewport)
             computed = p->computed * value;
-        } else if( type == SP_FONT_SIZE_LENGTH ) {
-            switch ( unit ) {
+        } else if (type == SP_FONT_SIZE_LENGTH) {
+            switch (unit) {
                 case SP_CSS_UNIT_EM:
                     /* Relative to parent font size */
                     computed = p->computed * value;
@@ -2524,15 +2441,15 @@ SPIFontSize::cascade( const SPIBase* const parent ) {
             If a bad SVG file is encountered and this is zero odd things
             might happen because the inverse is used in some scaling actions.
         */
-        if ( computed <= 1.0e-32 ) { computed = 1.0e-32; }
+        if (computed <= 1.0e-32) {
+            computed = 1.0e-32;
+        }
     } else {
         std::cerr << "SPIFontSize::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-double
-SPIFontSize::relative_fraction() const {
-
+double SPIFontSize::relative_fraction() const {
     switch (type) {
         case SP_FONT_SIZE_LITERAL: {
             switch (literal) {
@@ -2551,7 +2468,7 @@ SPIFontSize::relative_fraction() const {
             return value;
 
         case SP_FONT_SIZE_LENGTH: {
-            switch (unit ) {
+            switch (unit) {
                 case SP_CSS_UNIT_EM:
                     return value;
 
@@ -2567,48 +2484,41 @@ SPIFontSize::relative_fraction() const {
     return 1; // Make -Wreturn-type happy
 }
 
-void
-SPIFontSize::merge( const SPIBase* const parent ) {
-    if( const SPIFontSize* p = dynamic_cast<const SPIFontSize*>(parent) ) {
-        if( p->set && !(p->inherit) ) {
+void SPIFontSize::merge(const SPIBase* const parent) {
+    if (const SPIFontSize* p = dynamic_cast<const SPIFontSize*>(parent)) {
+        if (p->set && !(p->inherit)) {
             // Parent has definined font-size
-            if( (!set || inherit) ) {
+            if ((!set || inherit)) {
                 // Computed value same as parent
-                set      = p->set;
-                inherit  = p->inherit;
-                type     = p->type;
-                unit     = p->unit;
-                literal  = p->literal;
-                value    = p->value;
+                set = p->set;
+                inherit = p->inherit;
+                type = p->type;
+                unit = p->unit;
+                literal = p->literal;
+                value = p->value;
                 computed = p->computed; // Just to be sure
-            } else if ( type == SP_FONT_SIZE_LENGTH  &&
-                        unit != SP_CSS_UNIT_EM &&
-                        unit != SP_CSS_UNIT_EX ) {
+            } else if (type == SP_FONT_SIZE_LENGTH && unit != SP_CSS_UNIT_EM && unit != SP_CSS_UNIT_EX) {
                 // Absolute size, computed value already set
-            } else if ( type == SP_FONT_SIZE_LITERAL &&
-                        literal < SP_CSS_FONT_SIZE_SMALLER ) {
+            } else if (type == SP_FONT_SIZE_LITERAL && literal < SP_CSS_FONT_SIZE_SMALLER) {
                 // Absolute size, computed value already set
-                //g_assert( literal < G_N_ELEMENTS(font_size_table) );
-                g_assert( computed == font_size_table[literal] );
+                // g_assert( literal < G_N_ELEMENTS(font_size_table) );
+                g_assert(computed == font_size_table[literal]);
             } else {
                 // Relative size
-                double const child_frac( relative_fraction() );
+                const double child_frac(relative_fraction());
                 set = true;
                 inherit = false;
                 computed = p->computed * child_frac;
 
-                if ( ( p->type == SP_FONT_SIZE_LITERAL &&
-                       p->literal < SP_CSS_FONT_SIZE_SMALLER ) ||
-                     ( p->type == SP_FONT_SIZE_LENGTH &&
-                       p->unit != SP_CSS_UNIT_EM &&
-                       p->unit != SP_CSS_UNIT_EX ) ) {
+                if ((p->type == SP_FONT_SIZE_LITERAL && p->literal < SP_CSS_FONT_SIZE_SMALLER) ||
+                    (p->type == SP_FONT_SIZE_LENGTH && p->unit != SP_CSS_UNIT_EM && p->unit != SP_CSS_UNIT_EX)) {
                     // Parent absolute size
                     type = SP_FONT_SIZE_LENGTH;
 
                 } else {
                     // Parent relative size
-                    double const parent_frac( p->relative_fraction() );
-                    if( type == SP_FONT_SIZE_LENGTH ) {
+                    const double parent_frac(p->relative_fraction());
+                    if (type == SP_FONT_SIZE_LENGTH) {
                         // ex/em
                         value *= parent_frac;
                     } else {
@@ -2617,11 +2527,13 @@ SPIFontSize::merge( const SPIBase* const parent ) {
                     }
                 }
             } // Relative size
-            /*  Set a minimum font size to something much smaller than should ever (ever!) be encountered in a real file.
-                If a bad SVG file is encountered and this is zero odd things
-                might happen because the inverse is used in some scaling actions.
+            /*  Set a minimum font size to something much smaller than should ever (ever!) be encountered in a real
+               file. If a bad SVG file is encountered and this is zero odd things might happen because the inverse is
+               used in some scaling actions.
             */
-            if ( computed <= 1.0e-32 ) { computed = 1.0e-32; }
+            if (computed <= 1.0e-32) {
+                computed = 1.0e-32;
+            }
         } // Parent set and not inherit
     } else {
         std::cerr << "SPIFontSize::merge(): Incorrect parent type" << std::endl;
@@ -2629,16 +2541,23 @@ SPIFontSize::merge( const SPIBase* const parent ) {
 }
 
 // What about different SVG units?
-bool
-SPIFontSize::equals(const SPIBase& rhs) const {
-    if( const SPIFontSize* r = dynamic_cast<const SPIFontSize*>(&rhs) ) {
-        if( type != r->type ) { return false;}
-        if( type == SP_FONT_SIZE_LENGTH ) {
-            if( computed != r->computed ) { return false;}
-        } else if (type == SP_FONT_SIZE_LITERAL ) {
-            if( literal != r->literal ) { return false;}
+bool SPIFontSize::equals(const SPIBase& rhs) const {
+    if (const SPIFontSize* r = dynamic_cast<const SPIFontSize*>(&rhs)) {
+        if (type != r->type) {
+            return false;
+        }
+        if (type == SP_FONT_SIZE_LENGTH) {
+            if (computed != r->computed) {
+                return false;
+            }
+        } else if (type == SP_FONT_SIZE_LITERAL) {
+            if (literal != r->literal) {
+                return false;
+            }
         } else {
-            if( value != r->value ) { return false;}
+            if (value != r->value) {
+                return false;
+            }
         }
         return SPIBase::equals(rhs);
     } else {
@@ -2646,80 +2565,74 @@ SPIFontSize::equals(const SPIBase& rhs) const {
     }
 }
 
-
-
 // SPIFont ----------------------------------------------------------
 
-void
-SPIFont::read( gchar const *str ) {
+void SPIFont::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
-
-    if( !style ) {
+    if (!style) {
         std::cerr << "SPIFont::read(): style is void" << std::endl;
         return;
     }
 
-    if ( !strcmp(str, "inherit") ) {
+    if (!strcmp(str, "inherit")) {
         set = true;
         inherit = true;
     } else {
-
         // Break string into white space separated tokens
-        std::stringstream os( str );
+        std::stringstream os(str);
         os.imbue(std::locale::classic());
         Glib::ustring param;
 
         while (os >> param) {
-
             // CSS is case insensitive but we're comparing against lowercase strings
             Glib::ustring lparam = param.lowercase();
 
-            if (lparam == "/" ) {
+            if (lparam == "/") {
                 // line_height follows... note: font-size already read
 
                 os >> param;
                 lparam = param.lowercase();
-                style->line_height.readIfUnset( lparam.c_str() );
+                style->line_height.readIfUnset(lparam.c_str());
 
             } else {
                 // Try to parse each property in turn
 
                 decltype(style->font_style) test_style;
-                test_style.read( lparam.c_str() );
-                if( test_style.set ) {
+                test_style.read(lparam.c_str());
+                if (test_style.set) {
                     style->font_style = test_style;
                     continue;
                 }
 
                 // font-variant (Note: only CSS2.1 value small-caps is valid in shortcut.)
                 decltype(style->font_variant) test_variant;
-                test_variant.read( lparam.c_str() );
-                if( test_variant.set ) {
+                test_variant.read(lparam.c_str());
+                if (test_variant.set) {
                     style->font_variant = test_variant;
                     continue;
                 }
 
                 // font-weight
                 decltype(style->font_weight) test_weight;
-                test_weight.read( lparam.c_str() );
-                if( test_weight.set ) {
+                test_weight.read(lparam.c_str());
+                if (test_weight.set) {
                     style->font_weight = test_weight;
                     continue;
                 }
 
                 // font-stretch (added in CSS 3 Fonts)
                 decltype(style->font_stretch) test_stretch;
-                test_stretch.read( lparam.c_str() );
-                if( test_stretch.set ) {
+                test_stretch.read(lparam.c_str());
+                if (test_stretch.set) {
                     style->font_stretch = test_stretch;
                     continue;
                 }
 
                 // font-size
                 decltype(style->font_size) test_size;
-                test_size.read( lparam.c_str() );
-                if( test_size.set ) {
+                test_size.read(lparam.c_str());
+                if (test_size.set) {
                     style->font_size = test_size;
                     continue;
                 }
@@ -2731,9 +2644,9 @@ SPIFont::read( gchar const *str ) {
 
         // The rest must be font-family...
         std::string str_s = str; // Why this extra step?
-        std::string family = str_s.substr( str_s.find( param ) );
+        std::string family = str_s.substr(str_s.find(param));
 
-        style->font_family.readIfUnset( family.c_str() );
+        style->font_family.readIfUnset(family.c_str());
 
         // Everything in shorthand is set per CSS rules, this works since
         // properties are read backwards from end to start.
@@ -2750,8 +2663,7 @@ SPIFont::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIFont::get_value() const
-{
+const Glib::ustring SPIFont::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     // At the moment, do nothing. We could add a preference to write out
     // 'font' shorthand rather than longhand properties.
@@ -2775,23 +2687,18 @@ const Glib::ustring SPIFont::get_value() const
 // }
 
 // Does nothing...
-bool
-SPIFont::equals(const SPIBase& rhs) const {
-    if( /* const SPIFont* r = */ dynamic_cast<const SPIFont*>(&rhs) ) {
+bool SPIFont::equals(const SPIBase& rhs) const {
+    if (/* const SPIFont* r = */ dynamic_cast<const SPIFont*>(&rhs)) {
         return SPIBase::equals(rhs);
     } else {
         return false;
     }
 }
 
-
-
 // SPIBaselineShift -----------------------------------------------------
 
-void
-SPIBaselineShift::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIBaselineShift::read(const gchar* str) {
+    if (!str) return;
 
     if (!strcmp(str, "inherit")) {
         set = true;
@@ -2811,13 +2718,13 @@ SPIBaselineShift::read( gchar const *str ) {
         return;
     } else {
         SPILength length;
-        length.read( str );
-        set      = length.set;
-        inherit  = length.inherit;
-        unit     = length.unit;
-        value    = length.value;
+        length.read(str);
+        set = length.set;
+        inherit = length.inherit;
+        unit = length.unit;
+        value = length.value;
         computed = length.computed;
-        if( unit == SP_CSS_UNIT_PERCENT ) {
+        if (unit == SP_CSS_UNIT_PERCENT) {
             type = SP_BASELINE_SHIFT_PERCENTAGE;
         } else {
             type = SP_BASELINE_SHIFT_LENGTH;
@@ -2826,21 +2733,20 @@ SPIBaselineShift::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIBaselineShift::get_value() const
-{
+const Glib::ustring SPIBaselineShift::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     auto ret = Glib::ustring("");
     switch (this->type) {
         case SP_BASELINE_SHIFT_LITERAL:
             for (unsigned i = 0; enum_baseline_shift[i].key; i++) {
-                if (enum_baseline_shift[i].value == static_cast< gint > (this->literal) ) {
+                if (enum_baseline_shift[i].value == static_cast<gint>(this->literal)) {
                     if (!ret.empty()) ret += " ";
                     ret += enum_baseline_shift[i].key;
                 }
             }
             break;
         case SP_BASELINE_SHIFT_LENGTH:
-            if( this->unit == SP_CSS_UNIT_EM || this->unit == SP_CSS_UNIT_EX ) {
+            if (this->unit == SP_CSS_UNIT_EM || this->unit == SP_CSS_UNIT_EX) {
                 ret += Inkscape::ustring::format_classic(this->value);
                 ret += (this->unit == SP_CSS_UNIT_EM ? "em" : "ex");
             } else {
@@ -2854,25 +2760,24 @@ const Glib::ustring SPIBaselineShift::get_value() const
     return ret;
 }
 
-void
-SPIBaselineShift::cascade( const SPIBase* const parent ) {
-    if( const SPIBaselineShift* p = dynamic_cast<const SPIBaselineShift*>(parent) ) {
-        SPIFontSize *pfont_size = &(p->style->font_size);
-        g_assert( pfont_size != nullptr );
+void SPIBaselineShift::cascade(const SPIBase* const parent) {
+    if (const SPIBaselineShift* p = dynamic_cast<const SPIBaselineShift*>(parent)) {
+        SPIFontSize* pfont_size = &(p->style->font_size);
+        g_assert(pfont_size != nullptr);
 
-        if( !set || inherit ) {
-            computed = p->computed;  // Shift relative to parent shift, corrected below
+        if (!set || inherit) {
+            computed = p->computed; // Shift relative to parent shift, corrected below
         } else if (type == SP_BASELINE_SHIFT_LITERAL) {
-            if( literal == SP_CSS_BASELINE_SHIFT_BASELINE ) {
+            if (literal == SP_CSS_BASELINE_SHIFT_BASELINE) {
                 computed = 0; // No change
-            } else if (literal == SP_CSS_BASELINE_SHIFT_SUB ) {
+            } else if (literal == SP_CSS_BASELINE_SHIFT_SUB) {
                 // Should use subscript position from font relative to alphabetic baseline
                 // OpenOffice, Adobe: -0.33, Word -0.14, LaTex about -0.2.
                 computed = -0.2 * pfont_size->computed;
-            } else if (literal == SP_CSS_BASELINE_SHIFT_SUPER ) {
+            } else if (literal == SP_CSS_BASELINE_SHIFT_SUPER) {
                 // Should use superscript position from font relative to alphabetic baseline
                 // OpenOffice, Adobe: 0.33, Word 0.35, LaTex about 0.45.
-                computed =  0.4 * pfont_size->computed;
+                computed = 0.4 * pfont_size->computed;
             } else {
                 /* Illegal value */
             }
@@ -2903,13 +2808,12 @@ SPIBaselineShift::cascade( const SPIBase* const parent ) {
 
 // This was not defined in the legacy C code, it needs some serious thinking (but is low priority).
 // FIX ME
-void
-SPIBaselineShift::merge( const SPIBase* const parent ) {
-    if( const SPIBaselineShift* p = dynamic_cast<const SPIBaselineShift*>(parent) ) {
-        if( (!set || inherit) && p->set && !(p->inherit) ) {
-            set     = p->set;
+void SPIBaselineShift::merge(const SPIBase* const parent) {
+    if (const SPIBaselineShift* p = dynamic_cast<const SPIBaselineShift*>(parent)) {
+        if ((!set || inherit) && p->set && !(p->inherit)) {
+            set = p->set;
             inherit = p->inherit;
-            value   = p->value;
+            value = p->value;
         }
     } else {
         std::cerr << "SPIBaselineShift::merge(): Incorrect parent type" << std::endl;
@@ -2917,16 +2821,15 @@ SPIBaselineShift::merge( const SPIBase* const parent ) {
 }
 
 // This is not used but we have it for completeness, it has not been tested.
-bool
-SPIBaselineShift::equals(const SPIBase& rhs) const {
-    if( const SPIBaselineShift* r = dynamic_cast<const SPIBaselineShift*>(&rhs) ) {
-        if( type != r->type ) return false;
-        if( type == SP_BASELINE_SHIFT_LENGTH ) {
-            if( computed != r->computed ) return false;
-        } else if ( type == SP_BASELINE_SHIFT_LITERAL ) {
-            if( literal != r->literal ) return false;
+bool SPIBaselineShift::equals(const SPIBase& rhs) const {
+    if (const SPIBaselineShift* r = dynamic_cast<const SPIBaselineShift*>(&rhs)) {
+        if (type != r->type) return false;
+        if (type == SP_BASELINE_SHIFT_LENGTH) {
+            if (computed != r->computed) return false;
+        } else if (type == SP_BASELINE_SHIFT_LITERAL) {
+            if (literal != r->literal) return false;
         } else {
-            if( value != r->value ) return false;
+            if (value != r->value) return false;
         }
         return SPIBase::equals(rhs);
     } else {
@@ -2934,108 +2837,121 @@ SPIBaselineShift::equals(const SPIBase& rhs) const {
     }
 }
 
-bool
-SPIBaselineShift::isZero() const {
-    if( type == SP_BASELINE_SHIFT_LITERAL ) {
-        if( literal == SP_CSS_BASELINE_SHIFT_BASELINE ) return true;
+bool SPIBaselineShift::isZero() const {
+    if (type == SP_BASELINE_SHIFT_LITERAL) {
+        if (literal == SP_CSS_BASELINE_SHIFT_BASELINE) return true;
     } else {
-        if( value == 0.0 ) return true;
+        if (value == 0.0) return true;
     }
     return false;
 }
 
-
-
 // SPITextDecorationLine ------------------------------------------------
 
-void
-SPITextDecorationLine::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPITextDecorationLine::read(const gchar* str) {
+    if (!str) return;
 
     if (!strcmp(str, "inherit")) {
-        set          = true;
-        inherit      = true;
+        set = true;
+        inherit = true;
     } else if (!strcmp(str, "none")) {
-        set          = true;
-        inherit      = false;
-        underline    = false;
-        overline     = false;
+        set = true;
+        inherit = false;
+        underline = false;
+        overline = false;
         line_through = false;
-        blink        = false;
+        blink = false;
         spelling_error = false;
         grammar_error = false;
     } else {
-        bool found_one          = false;
-        bool hit_one            = false;
+        bool found_one = false;
+        bool hit_one = false;
 
         // CSS 2 keywords
-        bool found_underline    = false;
-        bool found_overline     = false;
+        bool found_underline = false;
+        bool found_overline = false;
         bool found_line_through = false;
-        bool found_blink        = false;
+        bool found_blink = false;
         bool found_spelling_error = false;
         bool found_grammar_error = false;
 
         // This method ignores inlineid keys and extra delimiters, so " ,,, blink hello" will set
         // blink and ignore hello
-        const gchar *hstr = str;
+        const gchar* hstr = str;
         while (true) {
-            if (*str == ' ' || *str == ',' || *str == '\0'){
+            if (*str == ' ' || *str == ',' || *str == '\0') {
                 int slen = str - hstr;
                 // CSS 2 keywords
-                while(true){ // not really a loop, used to avoid a goto
+                while (true) {      // not really a loop, used to avoid a goto
                     hit_one = true; // most likely we will
-                    if ((slen ==  9) && strneq(hstr, "underline",    slen)){  found_underline    = true; break; }
-                    if ((slen ==  8) && strneq(hstr, "overline",     slen)){  found_overline     = true; break; }
-                    if ((slen == 12) && strneq(hstr, "line-through", slen)){  found_line_through = true; break; }
-                    if ((slen ==  5) && strneq(hstr, "blink",        slen)){  found_blink        = true; break; }
-                    if ((slen == 14) && strneq(hstr, "spelling-error", slen)){ found_spelling_error = true; break; }
-                    if ((slen == 13) && strneq(hstr, "grammar-error",  slen)){ found_grammar_error = true; break; }
-                    if ((slen ==  4) && strneq(hstr, "none",         slen)){                             break; }
+                    if ((slen == 9) && strneq(hstr, "underline", slen)) {
+                        found_underline = true;
+                        break;
+                    }
+                    if ((slen == 8) && strneq(hstr, "overline", slen)) {
+                        found_overline = true;
+                        break;
+                    }
+                    if ((slen == 12) && strneq(hstr, "line-through", slen)) {
+                        found_line_through = true;
+                        break;
+                    }
+                    if ((slen == 5) && strneq(hstr, "blink", slen)) {
+                        found_blink = true;
+                        break;
+                    }
+                    if ((slen == 14) && strneq(hstr, "spelling-error", slen)) {
+                        found_spelling_error = true;
+                        break;
+                    }
+                    if ((slen == 13) && strneq(hstr, "grammar-error", slen)) {
+                        found_grammar_error = true;
+                        break;
+                    }
+                    if ((slen == 4) && strneq(hstr, "none", slen)) {
+                        break;
+                    }
 
                     hit_one = false; // whatever this thing is, we do not recognize it
                     break;
                 }
                 found_one |= hit_one;
-                if(*str == '\0')break;
+                if (*str == '\0') break;
                 hstr = str + 1;
             }
             str++;
         }
         if (found_one) {
-            set          = true;
-            inherit      = false;
-            underline    = found_underline;
-            overline     = found_overline;
+            set = true;
+            inherit = false;
+            underline = found_underline;
+            overline = found_overline;
             line_through = found_line_through;
-            blink        = found_blink;
+            blink = found_blink;
             spelling_error = found_spelling_error;
             grammar_error = found_grammar_error;
 
-            auto const has_css2_line = found_underline || found_overline || found_line_through || found_blink;
+            const auto has_css2_line = found_underline || found_overline || found_line_through || found_blink;
             if ((found_spelling_error || found_grammar_error) && has_css2_line) {
                 /* Note: When using spelling-error and grammar-error values, the browser disregards the other
                    properties in the text-decoration shorthand (such as text-underline-position, color, or stroke). */
 
                 // CSS Text Decoration 3: spelling-error cannot be combined with line keywords.
-                underline    = false;
-                overline     = false;
+                underline = false;
+                overline = false;
                 line_through = false;
-                blink        = false;
+                blink = false;
             }
-        }
-        else {
-            set          = false;
-            inherit      = false;
+        } else {
+            set = false;
+            inherit = false;
             spelling_error = false;
             grammar_error = false;
         }
     }
 }
 
-const Glib::ustring SPITextDecorationLine::get_value() const
-{
+const Glib::ustring SPITextDecorationLine::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     auto ret = Glib::ustring("");
     if (underline) ret += "underline ";
@@ -3053,14 +2969,13 @@ const Glib::ustring SPITextDecorationLine::get_value() const
     return ret;
 }
 
-void
-SPITextDecorationLine::cascade( const SPIBase* const parent ) {
-    if( const SPITextDecorationLine* p = dynamic_cast<const SPITextDecorationLine*>(parent) ) {
-        if( inherits && (!set || inherit) ) {
-            underline    = p->underline;
-            overline     = p->overline;
+void SPITextDecorationLine::cascade(const SPIBase* const parent) {
+    if (const SPITextDecorationLine* p = dynamic_cast<const SPITextDecorationLine*>(parent)) {
+        if (inherits && (!set || inherit)) {
+            underline = p->underline;
+            overline = p->overline;
             line_through = p->line_through;
-            blink        = p->blink;
+            blink = p->blink;
             spelling_error = p->spelling_error;
             grammar_error = p->grammar_error;
         }
@@ -3069,17 +2984,16 @@ SPITextDecorationLine::cascade( const SPIBase* const parent ) {
     }
 }
 
-void
-SPITextDecorationLine::merge( const SPIBase* const parent ) {
-    if( const SPITextDecorationLine* p = dynamic_cast<const SPITextDecorationLine*>(parent) ) {
-        if( inherits ) { // Always inherits... but special rules?
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set      = p->set;
-                inherit  = p->inherit;
-                underline    = p->underline;
-                overline     = p->overline;
+void SPITextDecorationLine::merge(const SPIBase* const parent) {
+    if (const SPITextDecorationLine* p = dynamic_cast<const SPITextDecorationLine*>(parent)) {
+        if (inherits) { // Always inherits... but special rules?
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
+                inherit = p->inherit;
+                underline = p->underline;
+                overline = p->overline;
                 line_through = p->line_through;
-                blink        = p->blink;
+                blink = p->blink;
                 spelling_error = p->spelling_error;
                 grammar_error = p->grammar_error;
             }
@@ -3087,86 +3001,90 @@ SPITextDecorationLine::merge( const SPIBase* const parent ) {
     }
 }
 
-bool
-SPITextDecorationLine::equals(const SPIBase& rhs) const {
-    if( const SPITextDecorationLine* r = dynamic_cast<const SPITextDecorationLine*>(&rhs) ) {
-        return
-            (underline    == r->underline    ) &&
-            (overline     == r->overline     ) &&
-            (line_through == r->line_through ) &&
-            (blink        == r->blink        ) &&
-            (spelling_error == r->spelling_error ) &&
-            (grammar_error  == r->grammar_error  ) &&
-            SPIBase::equals(rhs);
+bool SPITextDecorationLine::equals(const SPIBase& rhs) const {
+    if (const SPITextDecorationLine* r = dynamic_cast<const SPITextDecorationLine*>(&rhs)) {
+        return (underline == r->underline) && (overline == r->overline) && (line_through == r->line_through) &&
+               (blink == r->blink) && (spelling_error == r->spelling_error) && (grammar_error == r->grammar_error) &&
+               SPIBase::equals(rhs);
     } else {
         return false;
     }
 }
 
-
-
 // SPITextDecorationStyle -----------------------------------------------
 
-void
-SPITextDecorationStyle::read( gchar const *str ) {
+void SPITextDecorationStyle::read(const gchar* str) {
+    if (!str) return;
 
-    if( !str ) return;
+    set = false;
+    inherit = false;
 
-    set         = false;
-    inherit     = false;
-
-    solid       = true; // Default
-    isdouble    = false;
-    dotted      = false;
-    dashed      = false;
-    wavy        = false;
+    solid = true; // Default
+    isdouble = false;
+    dotted = false;
+    dashed = false;
+    wavy = false;
 
     if (!strcmp(str, "inherit")) {
-        set         = true;
-        inherit     = true;
-        solid       = false;
+        set = true;
+        inherit = true;
+        solid = false;
     } else {
         // note, these are CSS 3 keywords
-        bool found_solid        = false;
-        bool found_double       = false;
-        bool found_dotted       = false;
-        bool found_dashed       = false;
-        bool found_wavy         = false;
-        bool found_one          = false;
+        bool found_solid = false;
+        bool found_double = false;
+        bool found_dotted = false;
+        bool found_dashed = false;
+        bool found_wavy = false;
+        bool found_one = false;
 
         // this method ignores inlineid keys and extra delimiters, so " ,,, style hello" will set style and ignore hello
         // if more than one style is present, the first is used
-        const gchar *hstr = str;
+        const gchar* hstr = str;
         while (true) {
-            if (*str == ' ' || *str == ',' || *str == '\0'){
+            if (*str == ' ' || *str == ',' || *str == '\0') {
                 int slen = str - hstr;
-                if (     (slen ==  5) && strneq(hstr, "solid",        slen)){  found_solid  = true; found_one = true; break; }
-                else if ((slen ==  6) && strneq(hstr, "double",       slen)){  found_double = true; found_one = true; break; }
-                else if ((slen ==  6) && strneq(hstr, "dotted",       slen)){  found_dotted = true; found_one = true; break; }
-                else if ((slen ==  6) && strneq(hstr, "dashed",       slen)){  found_dashed = true; found_one = true; break; }
-                else if ((slen ==  4) && strneq(hstr, "wavy",         slen)){  found_wavy   = true; found_one = true; break; }
-                if(*str == '\0')break; // nothing more to test
+                if ((slen == 5) && strneq(hstr, "solid", slen)) {
+                    found_solid = true;
+                    found_one = true;
+                    break;
+                } else if ((slen == 6) && strneq(hstr, "double", slen)) {
+                    found_double = true;
+                    found_one = true;
+                    break;
+                } else if ((slen == 6) && strneq(hstr, "dotted", slen)) {
+                    found_dotted = true;
+                    found_one = true;
+                    break;
+                } else if ((slen == 6) && strneq(hstr, "dashed", slen)) {
+                    found_dashed = true;
+                    found_one = true;
+                    break;
+                } else if ((slen == 4) && strneq(hstr, "wavy", slen)) {
+                    found_wavy = true;
+                    found_one = true;
+                    break;
+                }
+                if (*str == '\0') break; // nothing more to test
                 hstr = str + 1;
             }
             str++;
         }
-        if(found_one){
-            set         = true;
-            solid       = found_solid;
-            isdouble    = found_double;
-            dotted      = found_dotted;
-            dashed      = found_dashed;
-            wavy        = found_wavy;
-        }
-        else {
-            set         = false;
-            inherit     = false;
+        if (found_one) {
+            set = true;
+            solid = found_solid;
+            isdouble = found_double;
+            dotted = found_dotted;
+            dashed = found_dashed;
+            wavy = found_wavy;
+        } else {
+            set = false;
+            inherit = false;
         }
     }
 }
 
-const Glib::ustring SPITextDecorationStyle::get_value() const
-{
+const Glib::ustring SPITextDecorationStyle::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->solid) return Glib::ustring("solid");
     if (this->isdouble) return Glib::ustring("double");
@@ -3177,63 +3095,51 @@ const Glib::ustring SPITextDecorationStyle::get_value() const
     return Glib::ustring("");
 }
 
-void
-SPITextDecorationStyle::cascade( const SPIBase* const parent ) {
-    if( const SPITextDecorationStyle* p = dynamic_cast<const SPITextDecorationStyle*>(parent) ) {
-        if( inherits && (!set || inherit) ) {
-            solid     = p->solid;
-            isdouble  = p->isdouble;
-            dotted    = p->dotted;
-            dashed    = p->dashed;
-            wavy      = p->wavy;
+void SPITextDecorationStyle::cascade(const SPIBase* const parent) {
+    if (const SPITextDecorationStyle* p = dynamic_cast<const SPITextDecorationStyle*>(parent)) {
+        if (inherits && (!set || inherit)) {
+            solid = p->solid;
+            isdouble = p->isdouble;
+            dotted = p->dotted;
+            dashed = p->dashed;
+            wavy = p->wavy;
         }
     } else {
         std::cerr << "SPITextDecorationStyle::cascade(): Incorrect parent type" << std::endl;
     }
 }
 
-void
-SPITextDecorationStyle::merge( const SPIBase* const parent ) {
-    if( const SPITextDecorationStyle* p = dynamic_cast<const SPITextDecorationStyle*>(parent) ) {
-        if( inherits ) { // Always inherits... but special rules?
-            if( (!set || inherit) && p->set && !(p->inherit) ) {
-                set      = p->set;
-                inherit  = p->inherit;
-                solid     = p->solid;
-                isdouble  = p->isdouble;
-                dotted    = p->dotted;
-                dashed    = p->dashed;
-                wavy      = p->wavy;
+void SPITextDecorationStyle::merge(const SPIBase* const parent) {
+    if (const SPITextDecorationStyle* p = dynamic_cast<const SPITextDecorationStyle*>(parent)) {
+        if (inherits) { // Always inherits... but special rules?
+            if ((!set || inherit) && p->set && !(p->inherit)) {
+                set = p->set;
+                inherit = p->inherit;
+                solid = p->solid;
+                isdouble = p->isdouble;
+                dotted = p->dotted;
+                dashed = p->dashed;
+                wavy = p->wavy;
             }
         }
     }
 }
 
-bool
-SPITextDecorationStyle::equals(const SPIBase& rhs) const {
-    if( const SPITextDecorationStyle* r = dynamic_cast<const SPITextDecorationStyle*>(&rhs) ) {
-        return
-            (solid    == r->solid    ) &&
-            (isdouble == r->isdouble ) &&
-            (dotted   == r->dotted   ) &&
-            (dashed   == r->dashed   ) &&
-            (wavy     == r->wavy     ) &&
-            SPIBase::equals(rhs);
+bool SPITextDecorationStyle::equals(const SPIBase& rhs) const {
+    if (const SPITextDecorationStyle* r = dynamic_cast<const SPITextDecorationStyle*>(&rhs)) {
+        return (solid == r->solid) && (isdouble == r->isdouble) && (dotted == r->dotted) && (dashed == r->dashed) &&
+               (wavy == r->wavy) && SPIBase::equals(rhs);
     } else {
         return false;
     }
 }
 
-
-
 // TextDecorationColor is handled by SPIPaint (should be SPIColor), default value is "currentColor"
 // FIXME
 
-
 // SPITextDecorationThickness -------------------------------------------
 
-void SPITextDecorationThickness::read(gchar const *str) {
-
+void SPITextDecorationThickness::read(const gchar* str) {
     if (!str) return;
 
     if (!strcmp(str, "auto")) {
@@ -3273,19 +3179,16 @@ bool SPITextDecorationThickness::equals(const SPIBase& rhs) const {
     }
 }
 
-
 // SPITextDecoration ----------------------------------------------------
 
-void
-SPITextDecoration::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPITextDecoration::read(const gchar* str) {
+    if (!str) return;
 
     bool is_css3 = false;
 
     decltype(style->text_decoration_line) test_line;
-    test_line.read( str );
-    if( test_line.set ) {
+    test_line.read(str);
+    if (test_line.set) {
         if (!style->text_decoration_line.set) {
             style->text_decoration_line = test_line;
         }
@@ -3293,8 +3196,8 @@ SPITextDecoration::read( gchar const *str ) {
     }
 
     decltype(style->text_decoration_style) test_style;
-    test_style.read( str );
-    if( test_style.set ) {
+    test_style.read(str);
+    if (test_style.set) {
         style->text_decoration_style = test_style;
         is_css3 = true;
     }
@@ -3304,28 +3207,28 @@ SPITextDecoration::read( gchar const *str ) {
 
     // This could certainly be designed better
     decltype(style->text_decoration_color) test_color;
-    test_color.setStylePointer( style );
-    test_color.read( "currentColor" );  // Default value
+    test_color.setStylePointer(style);
+    test_color.read("currentColor"); // Default value
     test_color.set = false;
-    const gchar *hstr = str;
+    const gchar* hstr = str;
     while (true) {
-        if (*str == ' ' || *str == ',' || *str == '\0'){
+        if (*str == ' ' || *str == ',' || *str == '\0') {
             int slen = str - hstr;
-            gchar *frag = g_strndup(hstr,slen+1); // only send one piece at a time, since keywords may be intermixed
+            gchar* frag = g_strndup(hstr, slen + 1); // only send one piece at a time, since keywords may be intermixed
 
-            if( strcmp( frag, "none" ) != 0 ) { // 'none' not allowed
-                test_color.read( frag );
+            if (strcmp(frag, "none") != 0) { // 'none' not allowed
+                test_color.read(frag);
             }
 
             free(frag);
-            if( test_color.set ) {
+            if (test_color.set) {
                 style->text_decoration_color = test_color;
                 is_css3 = true;
                 break;
             }
-            test_color.read( "currentColor" );  // Default value
+            test_color.read("currentColor"); // Default value
             test_color.set = false;
-            if( *str == '\0' )break;
+            if (*str == '\0') break;
             hstr = str + 1;
         }
         str++;
@@ -3333,7 +3236,7 @@ SPITextDecoration::read( gchar const *str ) {
 
     // If we read a style or color then we have CSS3 which require any non-set values to be
     // set to their default values.
-    if( is_css3 ) {
+    if (is_css3) {
         style->text_decoration_line.set = true;
         style->text_decoration_style.set = true;
         style->text_decoration_color.set = true;
@@ -3341,21 +3244,20 @@ SPITextDecoration::read( gchar const *str ) {
     }
 
     // If we set text_decoration_line, then update style_td (for CSS2 text-decoration)
-    if( style->text_decoration_line.set ) {
+    if (style->text_decoration_line.set) {
         style_td = style;
     }
 }
 
 // Returns CSS2 'text-decoration' (using settings in SPTextDecorationLine)
 // This is required until all SVG renderers support CSS3 'text-decoration'
-const Glib::ustring SPITextDecoration::get_value() const
-{
+const Glib::ustring SPITextDecoration::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     return style->text_decoration_line.get_value();
 }
-const Glib::ustring
-SPITextDecoration::write( guint const flags, SPStyleSrc const &style_src_req, SPIBase const *const base) const {
-    SPITextDecoration const *const my_base = dynamic_cast<const SPITextDecoration*>(base);
+const Glib::ustring SPITextDecoration::write(const guint flags, const SPStyleSrc& style_src_req,
+                                             const SPIBase* const base) const {
+    const SPITextDecoration* const my_base = dynamic_cast<const SPITextDecoration*>(base);
     assert(!base || my_base);
     // proxy for text-decoration-line, but only if set
     if (set && style &&
@@ -3366,36 +3268,30 @@ SPITextDecoration::write( guint const flags, SPStyleSrc const &style_src_req, SP
     return Glib::ustring("");
 }
 
-void
-SPITextDecoration::cascade( const SPIBase* const parent ) {
-    if( const SPITextDecoration* p = dynamic_cast<const SPITextDecoration*>(parent) ) {
-        if( style_td == nullptr ) {
+void SPITextDecoration::cascade(const SPIBase* const parent) {
+    if (const SPITextDecoration* p = dynamic_cast<const SPITextDecoration*>(parent)) {
+        if (style_td == nullptr) {
             style_td = p->style_td;
         }
     } else {
         std::cerr << "SPITextDecoration::cascade(): Incorrect parent type" << std::endl;
     }
-
 }
 
-void
-SPITextDecoration::merge( const SPIBase* const parent ) {
-    if( const SPITextDecoration* p = dynamic_cast<const SPITextDecoration*>(parent) ) {
-        if( style_td == nullptr ) {
+void SPITextDecoration::merge(const SPIBase* const parent) {
+    if (const SPITextDecoration* p = dynamic_cast<const SPITextDecoration*>(parent)) {
+        if (style_td == nullptr) {
             style_td = p->style_td;
         }
     } else {
         std::cerr << "SPITextDecoration::merge(): Incorrect parent type" << std::endl;
     }
-
 }
 
 // Use CSS2 value
-bool
-SPITextDecoration::equals(const SPIBase& rhs) const {
-    if( const SPITextDecoration* r = dynamic_cast<const SPITextDecoration*>(&rhs) ) {
-        return (style->text_decoration_line == r->style->text_decoration_line &&
-                SPIBase::equals(rhs));
+bool SPITextDecoration::equals(const SPIBase& rhs) const {
+    if (const SPITextDecoration* r = dynamic_cast<const SPITextDecoration*>(&rhs)) {
+        return (style->text_decoration_line == r->style->text_decoration_line && SPIBase::equals(rhs));
     } else {
         return false;
     }
@@ -3403,57 +3299,68 @@ SPITextDecoration::equals(const SPIBase& rhs) const {
 
 // SPIVectorEffect ------------------------------------------------
 
-void
-SPIVectorEffect::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIVectorEffect::read(const gchar* str) {
+    if (!str) return;
 
     if (!strcmp(str, "none")) {
-        set          = true;
-        stroke       = false;
-        size         = false;
-        rotate       = false;
-        fixed        = false;
+        set = true;
+        stroke = false;
+        size = false;
+        rotate = false;
+        fixed = false;
     } else {
-        bool found_one          = false;
-        bool hit_one            = false;
+        bool found_one = false;
+        bool hit_one = false;
 
-        bool found_stroke       = false;
-        bool found_size         = false;
-        bool found_rotate       = false;
-        bool found_fixed        = false;
+        bool found_stroke = false;
+        bool found_size = false;
+        bool found_rotate = false;
+        bool found_fixed = false;
 
-        const gchar *hstr = str;
+        const gchar* hstr = str;
         while (true) {
-            if (*str == ' ' || *str == ',' || *str == '\0'){
+            if (*str == ' ' || *str == ',' || *str == '\0') {
                 int slen = str - hstr;
 
-                while(true){ // not really a loop, used to avoid a goto
+                while (true) {      // not really a loop, used to avoid a goto
                     hit_one = true; // most likely we will
-                    if ((slen == 18) && strneq(hstr, "non-scaling-stroke", slen)){  found_stroke = true; break; }
-                    if ((slen == 16) && strneq(hstr, "non-scaling-size",   slen)){  found_size   = true; break; }
-                    if ((slen == 12) && strneq(hstr, "non-rotation",       slen)){  found_rotate = true; break; }
-                    if ((slen == 14) && strneq(hstr, "fixed-position",     slen)){  found_fixed  = true; break; }
-                    if ((slen ==  4) && strneq(hstr, "none",               slen)){                       break; }
+                    if ((slen == 18) && strneq(hstr, "non-scaling-stroke", slen)) {
+                        found_stroke = true;
+                        break;
+                    }
+                    if ((slen == 16) && strneq(hstr, "non-scaling-size", slen)) {
+                        found_size = true;
+                        break;
+                    }
+                    if ((slen == 12) && strneq(hstr, "non-rotation", slen)) {
+                        found_rotate = true;
+                        break;
+                    }
+                    if ((slen == 14) && strneq(hstr, "fixed-position", slen)) {
+                        found_fixed = true;
+                        break;
+                    }
+                    if ((slen == 4) && strneq(hstr, "none", slen)) {
+                        break;
+                    }
 
                     hit_one = false; // whatever this thing is, we do not recognize it
                     break;
                 }
                 found_one |= hit_one;
-                if(*str == '\0')break;
+                if (*str == '\0') break;
                 hstr = str + 1;
             }
             str++;
         }
         if (found_one) {
-            set          = true;
-            stroke       = found_stroke;
-            size         = found_size;
-            rotate       = found_rotate;
-            fixed        = found_fixed;
-        }
-        else {
-            set          = false;
+            set = true;
+            stroke = found_stroke;
+            size = found_size;
+            rotate = found_rotate;
+            fixed = found_fixed;
+        } else {
+            set = false;
         }
     }
 
@@ -3464,14 +3371,13 @@ SPIVectorEffect::read( gchar const *str ) {
     //           << std::endl;
 }
 
-const Glib::ustring SPIVectorEffect::get_value() const
-{
+const Glib::ustring SPIVectorEffect::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     auto ret = Glib::ustring("");
     if (this->stroke) ret += " non-scaling-stroke";
-    if (this->size)   ret += " non-scaling-size";
+    if (this->size) ret += " non-scaling-size";
     if (this->rotate) ret += " non-rotation";
-    if (this->fixed)  ret += " fixed-position";
+    if (this->fixed) ret += " fixed-position";
     if (ret.empty()) {
         ret += "none";
     } else {
@@ -3489,15 +3395,10 @@ const Glib::ustring SPIVectorEffect::get_value() const
 // SPIVectorEffect::merge( const SPIBase* const parent ) {
 // }
 
-bool
-SPIVectorEffect::equals(const SPIBase& rhs) const {
-    if( const SPIVectorEffect* r = dynamic_cast<const SPIVectorEffect*>(&rhs) ) {
-        return
-            (stroke    == r->stroke) &&
-            (size      == r->size  ) &&
-            (rotate    == r->rotate) &&
-            (fixed     == r->fixed ) &&
-            SPIBase::equals(rhs);
+bool SPIVectorEffect::equals(const SPIBase& rhs) const {
+    if (const SPIVectorEffect* r = dynamic_cast<const SPIVectorEffect*>(&rhs)) {
+        return (stroke == r->stroke) && (size == r->size) && (rotate == r->rotate) && (fixed == r->fixed) &&
+               SPIBase::equals(rhs);
     } else {
         return false;
     }
@@ -3505,10 +3406,8 @@ SPIVectorEffect::equals(const SPIBase& rhs) const {
 
 // SPIStrokeExtensions ------------------------------------------------
 
-void
-SPIStrokeExtensions::read( gchar const *str ) {
-
-    if( !str ) return;
+void SPIStrokeExtensions::read(const gchar* str) {
+    if (!str) return;
 
     set = false;
     hairline = false;
@@ -3520,8 +3419,7 @@ SPIStrokeExtensions::read( gchar const *str ) {
     }
 }
 
-const Glib::ustring SPIStrokeExtensions::get_value() const
-{
+const Glib::ustring SPIStrokeExtensions::get_value() const {
     if (this->inherit) return Glib::ustring("inherit");
     if (this->hairline) return Glib::ustring("hairline");
     return Glib::ustring("none");
@@ -3536,12 +3434,9 @@ const Glib::ustring SPIStrokeExtensions::get_value() const
 // SPIStrokeExtensions::merge( const SPIBase* const parent ) {
 // }
 
-bool
-SPIStrokeExtensions::equals(const SPIBase& rhs) const {
-    if( const SPIStrokeExtensions* r = dynamic_cast<const SPIStrokeExtensions*>(&rhs) ) {
-        return
-            (hairline == r->hairline  ) &&
-            SPIBase::equals(rhs);
+bool SPIStrokeExtensions::equals(const SPIBase& rhs) const {
+    if (const SPIStrokeExtensions* r = dynamic_cast<const SPIStrokeExtensions*>(&rhs)) {
+        return (hairline == r->hairline) && SPIBase::equals(rhs);
     } else {
         return false;
     }
@@ -3578,8 +3473,6 @@ template class SPIEnum<SPCSSFontVariantCaps>;
 template class SPIEnum<SPCSSFontWeight>;
 template class SPIEnum<uint_least16_t>;
 template class SPIEnum<uint_least8_t>;
-
-
 
 /* ----------------------------  NOTES  ----------------------------- */
 

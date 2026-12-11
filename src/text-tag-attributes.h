@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 #include <glib.h>
+
 #include "libnrtype/Layout-TNG.h"
 #include "svg/svg-length.h"
 
@@ -25,7 +26,7 @@ namespace Inkscape {
 namespace XML {
 class Node;
 }
-}
+} // namespace Inkscape
 enum class SPAttr;
 
 class TextTagAttributes {
@@ -35,17 +36,17 @@ public:
         : attributes(std::move(attrs)) {}
 
     /// Fill in all the fields of #attributes from the given node.
-    void readFrom(Inkscape::XML::Node const *node);
+    void readFrom(const Inkscape::XML::Node* node);
 
     /** Process the parameters from the set() function of SPObject.
         Returns true if \a key was a recognised attribute. */
-    bool readSingleAttribute(SPAttr key, gchar const *value, SPStyle const *style, Geom::Rect const *viewport);
+    bool readSingleAttribute(SPAttr key, const gchar* value, const SPStyle* style, const Geom::Rect* viewport);
 
     /// Write out all the contents of #attributes to the given node.
-    void writeTo(Inkscape::XML::Node *node) const;
+    void writeTo(Inkscape::XML::Node* node) const;
 
     /// Update relative values
-    void update( double em, double ex, double w, double h );
+    void update(double em, double ex, double w, double h);
 
     /** For tspan role=line elements we should not use the set x,y
     coordinates since that would overrule the values calculated by the
@@ -66,7 +67,9 @@ public:
     be used. Basically, the algorithm is that if a child attribute
     exists that will be used, otherwise the parent attribute will be used,
     otherwise the vector will end. textLength is never merged with parent. */
-    void mergeInto(Inkscape::Text::Layout::OptionalTextTagAttrs *output, Inkscape::Text::Layout::OptionalTextTagAttrs const &parent_attrs, unsigned parent_attrs_offset, bool copy_xy, bool copy_dxdyrotate) const;
+    void mergeInto(Inkscape::Text::Layout::OptionalTextTagAttrs* output,
+                   const Inkscape::Text::Layout::OptionalTextTagAttrs& parent_attrs, unsigned parent_attrs_offset,
+                   bool copy_xy, bool copy_dxdyrotate) const;
 
     /** Deletes all the values from all the vectors beginning at
     \a start_index and extending for \a n fields. This is what you want
@@ -86,12 +89,12 @@ public:
     first section (0..index-1) stay in this object, the second section
     (index..end) go in \a second. This function is generally used when
     line breaking. */
-    void split(unsigned index, TextTagAttributes *second);
+    void split(unsigned index, TextTagAttributes* second);
 
     /** Overwrites all the attributes contained in this object with the
     given parameters by putting \a first at the beginning, then the
     contents of \a second after \a second_index. */
-    void join(TextTagAttributes const &first, TextTagAttributes const &second, unsigned second_index);
+    void join(const TextTagAttributes& first, const TextTagAttributes& second, unsigned second_index);
 
     /** Applies the given transformation to the stored coordinates. Pairs
     of x and y coordinates are multiplied by the matrix and the dx and dy
@@ -99,7 +102,7 @@ public:
     If \a extend_zero_length is true, then if the x or y vectors are empty
     they will be made length 1 in order to store the newly calculated
     position. */
-    void transform(Geom::Affine const &matrix, double scale_x, double scale_y, bool extend_zero_length = false);
+    void transform(const Geom::Affine& matrix, double scale_x, double scale_y, bool extend_zero_length = false);
 
     /** Gets current value of dx vector at \a index. */
     double getDx(unsigned index);
@@ -117,7 +120,7 @@ public:
 
     /** Adds the given values to the dx and dy vectors at the given
     \a index. The vectors are extended if necessary. */
-    void addToDxDy(unsigned index, Geom::Point const &adjust);
+    void addToDxDy(unsigned index, const Geom::Point& adjust);
 
     /** Gets current value of rotate vector at \a index. */
     double getRotate(unsigned index);
@@ -136,7 +139,7 @@ public:
     Geom::Point firstXY() const;
 
     /** Sets the first coordinates in the x and y vectors. */
-    void setFirstXY(Geom::Point &point);
+    void setFirstXY(Geom::Point& point);
 
     /** Gets first value in the x vector as an SVGLength. Not guaranteed to remain valid. */
     SVGLength* getFirstXLength();
@@ -144,7 +147,7 @@ public:
     /** Gets first value in the y vector as an SVGLength. Not guaranteed to remain valid. */
     SVGLength* getFirstYLength();
 
-    SVGLength *getTextLength() { return &(attributes.textLength); }
+    SVGLength* getTextLength() { return &(attributes.textLength); }
     int getLengthAdjust() { return attributes.lengthAdjust; }
 
 private:
@@ -154,29 +157,33 @@ private:
     /** Does the reverse of readSingleAttribute(), converting a vector<> to
     its SVG string representation and writing it in to \a node. Used by
     writeTo(). */
-    static void writeSingleAttributeVector(Inkscape::XML::Node *node, gchar const *key, std::vector<SVGLength> const &attr_vector);
+    static void writeSingleAttributeVector(Inkscape::XML::Node* node, const gchar* key,
+                                           const std::vector<SVGLength>& attr_vector);
 
     /** Writes a single length value to \a node. Used by
     writeTo(). */
-    static void writeSingleAttributeLength(Inkscape::XML::Node *node, gchar const *key, const SVGLength &length);
+    static void writeSingleAttributeLength(Inkscape::XML::Node* node, const gchar* key, const SVGLength& length);
 
     /** Does mergeInto() for one member of #attributes. If \a overlay_list
     is NULL then it does a simple copy of parent elements, starting at
     \a parent_offset. */
-    static void mergeSingleAttribute(std::vector<SVGLength> *output_list, std::vector<SVGLength> const &parent_list, unsigned parent_offset, std::vector<SVGLength> const *overlay_list = nullptr);
+    static void mergeSingleAttribute(std::vector<SVGLength>* output_list, const std::vector<SVGLength>& parent_list,
+                                     unsigned parent_offset, const std::vector<SVGLength>* overlay_list = nullptr);
 
     /// Does the work for erase().
-    static void eraseSingleAttribute(std::vector<SVGLength> *attr_vector, unsigned start_index, unsigned n);
+    static void eraseSingleAttribute(std::vector<SVGLength>* attr_vector, unsigned start_index, unsigned n);
 
     /// Does the work for insert().
-    static void insertSingleAttribute(std::vector<SVGLength> *attr_vector, unsigned start_index, unsigned n, bool is_xy);
+    static void insertSingleAttribute(std::vector<SVGLength>* attr_vector, unsigned start_index, unsigned n,
+                                      bool is_xy);
 
     /// Does the work for split().
-    static void splitSingleAttribute(std::vector<SVGLength> *first_vector, unsigned index, std::vector<SVGLength> *second_vector, bool trimZeros);
+    static void splitSingleAttribute(std::vector<SVGLength>* first_vector, unsigned index,
+                                     std::vector<SVGLength>* second_vector, bool trimZeros);
 
     /// Does the work for join().
-    static void joinSingleAttribute(std::vector<SVGLength> *dest_vector, std::vector<SVGLength> const &first_vector, std::vector<SVGLength> const &second_vector, unsigned second_index);
+    static void joinSingleAttribute(std::vector<SVGLength>* dest_vector, const std::vector<SVGLength>& first_vector,
+                                    const std::vector<SVGLength>& second_vector, unsigned second_index);
 };
-
 
 #endif /* !INKSCAPE_TEXT_TAG_ATTRIBUTES_H */

@@ -14,10 +14,10 @@
 class SPDocument;
 class LineaApplication;
 namespace Inkscape {
-    namespace XML {
-        class Node;
-    }
+namespace XML {
+class Node;
 }
+} // namespace Inkscape
 
 void add_actions_svg_processing(LineaApplication* app);
 
@@ -26,6 +26,7 @@ void add_actions_svg_processing(LineaApplication* app);
 // on the document they are processing. Returns false if the id is unknown.
 bool run_svg_processing_action(SPDocument* doc, const char* name);
 
-void insert_text_fallback(Inkscape::XML::Node *repr, const SPDocument *original_doc, Inkscape::XML::Node *defs = nullptr);
+void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* original_doc,
+                          Inkscape::XML::Node* defs = nullptr);
 
 #endif // INK_ACTIONS_PROCESSING_H

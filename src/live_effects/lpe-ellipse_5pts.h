@@ -23,25 +23,24 @@
 
 namespace Inkscape::LivePathEffect {
 
-class LPEEllipse5Pts final : public Effect
-{
+class LPEEllipse5Pts final : public Effect {
 public:
-    LPEEllipse5Pts(LivePathEffectObject *lpeobject);
+    LPEEllipse5Pts(LivePathEffectObject* lpeobject);
     ~LPEEllipse5Pts() final { _clearWarning(); }
 
-    LPEEllipse5Pts(LPEEllipse5Pts const &) = delete;
-    LPEEllipse5Pts& operator=(LPEEllipse5Pts const &) = delete;
+    LPEEllipse5Pts(const LPEEllipse5Pts&) = delete;
+    LPEEllipse5Pts& operator = (const LPEEllipse5Pts&) = delete;
 
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) final;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) final;
     std::vector<PlanNode> getPlan() override;
 
 private:
-    void _flashWarning(char const *message);
+    void _flashWarning(const char* message);
     void _clearWarning();
 
     MessageParam _info;
     std::optional<MessageId> _error = std::nullopt;
-    Geom::PathVector const _unit_circle;
+    const Geom::PathVector _unit_circle;
 };
 
 } // namespace Inkscape::LivePathEffect

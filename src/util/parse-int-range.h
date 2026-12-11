@@ -24,7 +24,7 @@ namespace Inkscape {
  *
  * @returns a sorted set of unique numbers.
  */
-std::set<unsigned> parseIntRange(std::string const &input, unsigned start = 1, unsigned end = 0);
+std::set<unsigned> parseIntRange(const std::string& input, unsigned start = 1, unsigned end = 0);
 
 } // namespace Inkscape
 

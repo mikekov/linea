@@ -10,59 +10,57 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h>
 #include "message-context.h"
+
+#include <glib.h>
+
 #include "message-stack.h"
 
 namespace Inkscape {
 
-MessageContext::MessageContext(MessageStack &stack)
-    : _stack{&stack}
-{}
+MessageContext::MessageContext(MessageStack& stack)
+    : _stack{&stack} {}
 
-MessageContext::~MessageContext()
-{
+MessageContext::~MessageContext() {
     clear();
 }
 
-void MessageContext::set(MessageType type, gchar const *message) {
+void MessageContext::set(MessageType type, const gchar* message) {
     if (_message_id) {
         _stack->cancel(_message_id);
     }
     _message_id = _stack->push(type, message);
 }
 
-void MessageContext::setF(MessageType type, gchar const *format, ...)
-{
+void MessageContext::setF(MessageType type, const gchar* format, ...) {
     va_list args;
     va_start(args, format);
     setVF(type, format, args);
     va_end(args);
 }
 
-void MessageContext::setVF(MessageType type, gchar const *format, va_list args)
-{
-    gchar *message=g_strdup_vprintf(format, args);
+void MessageContext::setVF(MessageType type, const gchar* format, va_list args) {
+    gchar* message = g_strdup_vprintf(format, args);
     set(type, message);
     g_free(message);
 }
 
-void MessageContext::flash(MessageType type, gchar const *message) {
+void MessageContext::flash(MessageType type, const gchar* message) {
     if (_flash_message_id) {
         _stack->cancel(_flash_message_id);
     }
     _flash_message_id = _stack->flash(type, message);
 }
 
-void MessageContext::flashF(MessageType type, gchar const *format, ...) {
+void MessageContext::flashF(MessageType type, const gchar* format, ...) {
     va_list args;
     va_start(args, format);
     flashVF(type, format, args);
     va_end(args);
 }
 
-void MessageContext::flashVF(MessageType type, gchar const *format, va_list args) {
-    gchar *message=g_strdup_vprintf(format, args);
+void MessageContext::flashVF(MessageType type, const gchar* format, va_list args) {
+    gchar* message = g_strdup_vprintf(format, args);
     flash(type, message);
     g_free(message);
 }

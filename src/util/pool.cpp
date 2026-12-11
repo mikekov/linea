@@ -9,15 +9,13 @@
 namespace Inkscape::Util {
 
 // Round up x to the next multiple of m.
-static std::byte *round_up(std::byte *x, std::size_t m)
-{
+static std::byte* round_up(std::byte* x, std::size_t m) {
     auto y = reinterpret_cast<uintptr_t>(x);
     y = ((y - 1) / m + 1) * m;
     return reinterpret_cast<std::byte*>(y);
 }
 
-std::byte *Pool::allocate(std::size_t size, std::size_t alignment)
-{
+std::byte* Pool::allocate(std::size_t size, std::size_t alignment) {
     auto a = round_up(cur, alignment);
     auto b = a + size;
 
@@ -40,8 +38,7 @@ std::byte *Pool::allocate(std::size_t size, std::size_t alignment)
     return a;
 };
 
-void Pool::free_all() noexcept
-{
+void Pool::free_all() noexcept {
     if (buffers.empty()) return;
     if (buffers.size() > 1) {
         buffers.front() = std::move(buffers.back());
@@ -50,8 +47,7 @@ void Pool::free_all() noexcept
     resetblock();
 }
 
-void Pool::movefrom(Pool &other) noexcept
-{
+void Pool::movefrom(Pool& other) noexcept {
     buffers = std::move(other.buffers);
     cur = other.cur;
     end = other.end;
@@ -65,8 +61,7 @@ void Pool::movefrom(Pool &other) noexcept
     other.nextsize = 2;
 }
 
-void Pool::resetblock() noexcept
-{
+void Pool::resetblock() noexcept {
     assert(!buffers.empty());
     cur = buffers.back().get();
     end = cur + cursize;

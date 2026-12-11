@@ -22,21 +22,22 @@ namespace LivePathEffect {
 
 class LPEExtrude : public Effect {
 public:
-    LPEExtrude(LivePathEffectObject *lpeobject);
+    LPEExtrude(LivePathEffectObject* lpeobject);
     ~LPEExtrude() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
-    void resetDefaults(SPItem const* item) override;
+    void resetDefaults(const SPItem* item) override;
 
 private:
     VectorParam extrude_vector;
 
     LPEExtrude(const LPEExtrude&) = delete;
-    LPEExtrude& operator=(const LPEExtrude&) = delete;
+    LPEExtrude& operator = (const LPEExtrude&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

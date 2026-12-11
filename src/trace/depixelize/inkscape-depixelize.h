@@ -15,33 +15,30 @@
 
 #include "trace/trace.h"
 
-namespace Depixelize { class Options; }
+namespace Depixelize {
+class Options;
+}
 
 namespace Inkscape::Trace::Depixelize {
 
-enum class TraceType
-{
-    VORONOI,
-    BSPLINES
-};
+enum class TraceType { VORONOI, BSPLINES };
 
-class DepixelizeTracingEngine final
-    : public TracingEngine
-{
+class DepixelizeTracingEngine final : public TracingEngine {
 public:
     DepixelizeTracingEngine() = default;
-    DepixelizeTracingEngine(TraceType traceType, double curves, int islands, int sparsePixels, double sparseMultiplier, bool optimize);
+    DepixelizeTracingEngine(TraceType traceType, double curves, int islands, int sparsePixels, double sparseMultiplier,
+                            bool optimize);
     ~DepixelizeTracingEngine() override;
 
     TraceResult trace(const BitmapView& bmp, Async::Progress<double>& progress) override;
     QImage preview(const BitmapView& bmp) override;
-    bool check_image_size(Geom::IntPoint const &size) const override;
+    bool check_image_size(const Geom::IntPoint& size) const override;
 
 private:
     std::unique_ptr<::Depixelize::Options> params;
     TraceType traceType = TraceType::VORONOI;
 };
 
-} // Inkscape::Trace::Depixelize
+} // namespace Inkscape::Trace::Depixelize
 
 #endif // INKSCAPE_TRACE_DEPIXELIZE_H

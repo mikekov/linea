@@ -25,16 +25,14 @@ using Geom::Y;
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-PatternContext::PatternContext(Document &doc, Geom::Rect const &bbox)
+PatternContext::PatternContext(Document& doc, const Geom::Rect& bbox)
     : DrawContext(doc, doc.generator().new_tiling_pattern_context(bbox.left(), bbox.top(), bbox.right(), bbox.bottom()),
-                  false)
-{}
+                  false) {}
 
 /**
  * Return true if the SVG gradient is repeated and reflected, false if it's repeated but not reflected.
  */
-static std::optional<bool> repeat_is_reflection(SPGradientSpread spread)
-{
+static std::optional<bool> repeat_is_reflection(SPGradientSpread spread) {
     switch (spread) {
         case SP_GRADIENT_SPREAD_REFLECT:
             return true;
@@ -49,28 +47,26 @@ static std::optional<bool> repeat_is_reflection(SPGradientSpread spread)
 /**
  * Returns true if the gradient has transparency.
  */
-bool gradient_has_transparency(SPPaintServer const *paint)
-{
-    if (!paint || !paint->isValid())
-        return false;
+bool gradient_has_transparency(const SPPaintServer* paint) {
+    if (!paint || !paint->isValid()) return false;
 
     if (auto linear = cast<SPLinearGradient>(paint)) {
-        for (auto &stop : linear->getGradientVector()->stops) {
+        for (auto& stop : linear->getGradientVector()->stops) {
             if (stop.color->getOpacity() < 1.0) {
                 return true;
             }
         }
     } else if (auto radial = cast<SPRadialGradient>(paint)) {
-        for (auto &stop : radial->getGradientVector()->stops) {
+        for (auto& stop : radial->getGradientVector()->stops) {
             if (stop.color->getOpacity() < 1.0) {
                 return true;
             }
         }
     } else if (auto mesh = cast<SPMeshGradient>(paint)) {
         SPMeshNodeArray array;
-        array.read(const_cast<SPMeshGradient *>(mesh));
-        for (auto &a : array.nodes) {
-            for (auto &b : a) {
+        array.read(const_cast<SPMeshGradient*>(mesh));
+        for (auto& a : array.nodes) {
+            for (auto& b : a) {
                 if (b->color && b->color->getOpacity() < 1.0) {
                     return true;
                 }
@@ -88,10 +84,8 @@ bool gradient_has_transparency(SPPaintServer const *paint)
  * @arg bbox - The bounding box for this pattern
  * @arg opacity - The total paint opacity, used for softmasking. Only used for soft-masking
  */
-std::optional<CapyPDF_PatternId> Document::get_pattern(SPPaintServer const *paint, std::optional<double> opacity)
-{
-    if (!paint || !paint->isValid())
-        return {};
+std::optional<CapyPDF_PatternId> Document::get_pattern(const SPPaintServer* paint, std::optional<double> opacity) {
+    if (!paint || !paint->isValid()) return {};
 
     // Patterns are cached so they can be reused
     std::string cache_key = get_id(paint);
@@ -101,7 +95,7 @@ std::optional<CapyPDF_PatternId> Document::get_pattern(SPPaintServer const *pain
         cache_key += " @" + std::to_string((int)(*opacity * 100)) + "% mask";
     }
 
-    if (auto const it = _pattern_cache.find(cache_key); it != _pattern_cache.end()) {
+    if (const auto it = _pattern_cache.find(cache_key); it != _pattern_cache.end()) {
         return it->second;
     }
 
@@ -114,7 +108,7 @@ std::optional<CapyPDF_PatternId> Document::get_pattern(SPPaintServer const *pain
         pattern_id = get_mesh_pattern(mesh, opacity);
     } else if (auto pattern = cast<SPPattern>(paint)) {
         // WARNING: We don't know why this is needed, it was not documented
-        for (SPPattern const *child_pattern = pattern; child_pattern; child_pattern = child_pattern->ref.getObject()) {
+        for (const SPPattern* child_pattern = pattern; child_pattern; child_pattern = child_pattern->ref.getObject()) {
             // find the first one with item children
             if (child_pattern && child_pattern->hasItemChildren()) {
                 pattern_id = get_tiling_pattern(child_pattern, pattern->get_this_transform());
@@ -136,9 +130,8 @@ std::optional<CapyPDF_PatternId> Document::get_pattern(SPPaintServer const *pain
  *
  * @returns A PDF Id of the new gradient object in the PDF document, if created.
  */
-std::optional<CapyPDF_PatternId> Document::get_linear_pattern(SPLinearGradient const *linear,
-                                                              std::optional<double> opacity)
-{
+std::optional<CapyPDF_PatternId> Document::get_linear_pattern(const SPLinearGradient* linear,
+                                                              std::optional<double> opacity) {
     auto bbox = linear->getAllItemsBox();
     if (!bbox) {
         g_warning("Linear gradient has no paintable area: '%s'", get_id(linear).c_str());
@@ -200,9 +193,8 @@ std::optional<CapyPDF_PatternId> Document::get_linear_pattern(SPLinearGradient c
  *
  * @returns A PDF Id of the new gradient object in the PDF document, if created.
  */
-std::optional<CapyPDF_PatternId> Document::get_radial_pattern(SPRadialGradient const *radial,
-                                                              std::optional<double> opacity)
-{
+std::optional<CapyPDF_PatternId> Document::get_radial_pattern(const SPRadialGradient* radial,
+                                                              std::optional<double> opacity) {
     auto bbox = radial->getAllItemsBox();
     if (!bbox) {
         g_warning("Radial gradient has no paintable area: '%s'", get_id(radial).c_str());
@@ -266,8 +258,7 @@ std::optional<CapyPDF_PatternId> Document::get_radial_pattern(SPRadialGradient c
  *
  * @returns A PDF Id of the new gradient object in the PDF document, if created.
  */
-std::optional<CapyPDF_PatternId> Document::get_mesh_pattern(SPMeshGradient const *mesh, std::optional<double> opacity)
-{
+std::optional<CapyPDF_PatternId> Document::get_mesh_pattern(const SPMeshGradient* mesh, std::optional<double> opacity) {
     auto bbox = mesh->getAllItemsBox();
     if (!bbox) {
         g_warning("Mesh gradient has no paintable area: '%s'", get_id(mesh).c_str());
@@ -280,7 +271,7 @@ std::optional<CapyPDF_PatternId> Document::get_mesh_pattern(SPMeshGradient const
 
     SPMeshNodeArray array;
     // TODO: Find out why array read can't be const.
-    array.read(const_cast<SPMeshGradient *>(mesh));
+    array.read(const_cast<SPMeshGradient*>(mesh));
 
     if (array.nodes.size() == 0 || array.nodes[0].size() == 0) {
         g_warning("Mesh gradient has no paintable nodes.");
@@ -329,8 +320,7 @@ std::optional<CapyPDF_PatternId> Document::get_mesh_pattern(SPMeshGradient const
 /**
  * Render a pattern out to a transparency group context.
  */
-std::optional<CapyPDF_PatternId> Document::get_tiling_pattern(SPPattern const *pat, Geom::Affine const &transform)
-{
+std::optional<CapyPDF_PatternId> Document::get_tiling_pattern(const SPPattern* pat, const Geom::Affine& transform) {
     // This means we don't want to inherit changes from calling group.
     auto style_map = _paint_memory.get_ifset(pat->style);
     auto style_scope = _paint_memory.remember(style_map);
@@ -340,7 +330,7 @@ std::optional<CapyPDF_PatternId> Document::get_tiling_pattern(SPPattern const *p
     pattern.set_matrix(pat->c2p * transform);
     pattern.set_paint_style(style_map, pat->style, nullptr);
 
-    for (auto &obj : pat->children) {
+    for (auto& obj : pat->children) {
         if (auto child_item = cast<SPItem>(&obj)) {
             if (auto item_id = item_to_transparency_group(child_item)) {
                 pattern.paint_group(*item_id, child_item->style);
@@ -356,10 +346,9 @@ std::optional<CapyPDF_PatternId> Document::get_tiling_pattern(SPPattern const *p
  *
  * @returns The FunctionId for the new gradient and sets the pdf_space Color Space if needed.
  */
-std::optional<CapyPDF_FunctionId> Document::get_gradient_function(SPGradientVector const &vector,
+std::optional<CapyPDF_FunctionId> Document::get_gradient_function(const SPGradientVector& vector,
                                                                   std::optional<double> opacity,
-                                                                  CapyPDF_Device_Colorspace *pdf_space)
-{
+                                                                  CapyPDF_Device_Colorspace* pdf_space) {
     static auto domain = std::to_array({0.0, 1.0});
     unsigned int stops = vector.stops.size();
     auto color_space = vector.stops[0].color->getSpace();
@@ -408,8 +397,7 @@ std::optional<CapyPDF_FunctionId> Document::get_gradient_function(SPGradientVect
  * Generate a type3 gradient function which repeats the given gradient for the given ranges.
  */
 std::optional<CapyPDF_FunctionId> Document::get_repeat_function(CapyPDF_FunctionId gradient, bool reflected, int from,
-                                                                int to)
-{
+                                                                int to) {
     auto domain = std::to_array({(double)from, (double)to});
     std::vector<CapyPDF_FunctionId> functs;
     std::vector<double> bounds;

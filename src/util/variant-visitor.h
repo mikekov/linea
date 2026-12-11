@@ -13,11 +13,10 @@
 namespace Inkscape {
 
 template <typename... Fs>
-struct VariantVisitor : Fs...
-{
-    using Fs::operator()...;
+struct VariantVisitor : Fs... {
+    using Fs::operator ()...;
 };
 
-} // namespace
+} // namespace Inkscape
 
 #endif // VARIANT_VISITOR_H_SEEN

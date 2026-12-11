@@ -15,13 +15,12 @@
 #ifndef LINEA_UI_GRID_WIDGET_H
 #define LINEA_UI_GRID_WIDGET_H
 
+#include <QWidget>
 #include <memory>
 #include <vector>
-#include <QWidget>
+#include <sigc++/scoped_connection.h>
 
 #include "ui/operation-blocker.h"
-
-#include <sigc++/scoped_connection.h>
 
 QT_BEGIN_NAMESPACE
 class QLabel;
@@ -30,12 +29,16 @@ class QPushButton;
 namespace Ui {
 class GridWidget;
 class GridOptionsForm;
-}
+} // namespace Ui
 QT_END_NAMESPACE
 
 class SPGrid;
-namespace Inkscape::XML { class Node; }
-namespace Inkscape { enum class PerspectiveGridParameter; }
+namespace Inkscape::XML {
+class Node;
+}
+namespace Inkscape {
+enum class PerspectiveGridParameter;
+}
 
 namespace Linea::UI {
 

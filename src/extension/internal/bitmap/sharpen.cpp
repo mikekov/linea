@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "sharpen.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "sharpen.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Sharpen::applyEffect(Magick::Image* image) {
-	image->sharpen(_radius, _sigma);
+
+void Sharpen::applyEffect(Magick::Image* image) {
+    image->sharpen(_radius, _sigma);
 }
 
-void
-Sharpen::refreshParameters(Inkscape::Extension::Effect* module) {
-	_radius = module->get_param_float("radius");
-	_sigma = module->get_param_float("sigma");
+void Sharpen::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
+    _sigma = module->get_param_float("sigma");
 }
 
 #include "../clear-n_.h"
 
-void
-Sharpen::init()
-{
+void Sharpen::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

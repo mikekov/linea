@@ -14,7 +14,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #include <algorithm>
@@ -47,20 +47,20 @@
 #endif
 #include <cairo.h>
 #ifdef CAIRO_HAS_PDF_SURFACE
-# include "internal/cairo-renderer-pdf-out.h"
+#include "internal/cairo-renderer-pdf-out.h"
 #endif
 #ifdef CAIRO_HAS_PS_SURFACE
-# include "internal/cairo-ps-out.h"
+#include "internal/cairo-ps-out.h"
 #endif
-#include "internal/png-output.h"
-#include "internal/pov-out.h"
-#include "internal/odf.h"
-#include "internal/latex-pstricks-out.h"
-#include "internal/latex-pstricks.h"
-#include "internal/gdkpixbuf-input.h"
 #include "internal/bluredge.h"
+#include "internal/gdkpixbuf-input.h"
 #include "internal/gimpgrad.h"
 #include "internal/grid.h"
+#include "internal/latex-pstricks-out.h"
+#include "internal/latex-pstricks.h"
+#include "internal/odf.h"
+#include "internal/png-output.h"
+#include "internal/pov-out.h"
 #ifdef WITH_LIBWPG
 #include "internal/wpg-input.h"
 #endif
@@ -70,11 +70,12 @@
 #ifdef WITH_LIBCDR
 #include "internal/cdr-input.h"
 #endif
-#include "preferences.h"
 #include "io/resource.h"
+#include "preferences.h"
 
 #ifdef WITH_MAGICK
 #include <Magick++.h>
+
 #include "internal/bitmap/adaptiveThreshold.h"
 #include "internal/bitmap/addNoise.h"
 #include "internal/bitmap/blur.h"
@@ -107,7 +108,7 @@
 #include "internal/bitmap/solarize.h"
 #include "internal/bitmap/spread.h"
 #include "internal/bitmap/swirl.h"
-//#include "internal/bitmap/threshold.h"
+// #include "internal/bitmap/threshold.h"
 #include "internal/bitmap/unsharpmask.h"
 #include "internal/bitmap/wave.h"
 #endif /* WITH_MAGICK */
@@ -123,7 +124,7 @@ namespace Extension {
 
 /** This is the extension that all files are that are pulled from
     the extension directory and parsed */
-#define SP_MODULE_EXTENSION  "inx"
+#define SP_MODULE_EXTENSION "inx"
 
 static void check_extensions();
 
@@ -136,12 +137,9 @@ static void check_extensions();
  * \param     pref_default     Default string to set
  * \param     extension_family List of extensions to search
  */
-static void
-update_pref(Glib::ustring const &pref_path,
-            gchar const *pref_default) 
-{
+static void update_pref(const Glib::ustring& pref_path, const gchar* pref_default) {
     Glib::ustring pref = Inkscape::Preferences::get()->getString(pref_path);
-    if (!Inkscape::Extension::db.get( pref.data() ) /*missing*/) {
+    if (!Inkscape::Extension::db.get(pref.data()) /*missing*/) {
         Inkscape::Preferences::get()->setString(pref_path, pref_default);
     }
 }
@@ -153,19 +151,16 @@ static std::vector<std::string> shared_extensions;
 /**
  * Initalise the smallest number of modules for Inkscape to function
  */
-void shallow_init()
-{
+void shallow_init() {
     Internal::Svg::init();
     Internal::PngOutput::init();
 }
 
 #ifdef WITH_MAGICK
-class MagickInit : public Util::EnableSingleton<MagickInit>
-{
+class MagickInit : public Util::EnableSingleton<MagickInit> {
 public:
     MagickInit() { Magick::InitializeMagick(nullptr); }
-    ~MagickInit()
-    {
+    ~MagickInit() {
 #ifdef WITH_GRAPHICS_MAGICK
         // Need to manually deinitialize GraphicMagick during exit from main
         // Otherwise it will fall back doing cleanup triggered by static variable destructors (MagickCleanup),
@@ -186,9 +181,7 @@ public:
  * This should be a list of all the internal modules that need to initialized.  This is just a
  * convenient place to put them.
  */
-void
-init()
-{
+void init() {
     /* TODO: Change to Internal */
     Internal::Svg::init();
     Internal::Svgz::init();
@@ -274,7 +267,7 @@ init()
     Internal::Bitmap::Solarize::init();
     Internal::Bitmap::Spread::init();
     Internal::Bitmap::Swirl::init();
-    //Internal::Bitmap::Threshold::init();
+    // Internal::Bitmap::Threshold::init();
     Internal::Bitmap::Unsharpmask::init();
     Internal::Bitmap::Wave::init();
 #endif /* WITH_MAGICK */
@@ -285,7 +278,7 @@ init()
     load_user_extensions();
     load_shared_extensions();
 
-    for(auto &filename: get_filenames(SYSTEM, EXTENSIONS, {SP_MODULE_EXTENSION})) {
+    for (auto& filename : get_filenames(SYSTEM, EXTENSIONS, {SP_MODULE_EXTENSION})) {
         build_from_file(filename.c_str());
     }
 
@@ -301,28 +294,23 @@ init()
     /* This is a hack to deal with updating saved outdated module
      * names in the prefs...
      */
-    update_pref("/dialogs/save_as/default",
-                SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE
+    update_pref("/dialogs/save_as/default", SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE
                 // Inkscape::Extension::db.get_output_list()
-        );
+    );
 }
 
 // C++23: Just use std::ranges::contains().
 template <typename Range, typename Value>
-[[nodiscard]] static bool contains(Range &&range, Value const &value)
-{
+[[nodiscard]] static bool contains(Range&& range, const Value& value) {
     using std::begin, std::end;
-    auto const first = begin(range), last = end(range);
+    const auto first = begin(range), last = end(range);
     return std::find(first, last, value) != last;
 }
 
-void
-load_user_extensions()
-{
+void load_user_extensions() {
     // There's no need to ask for SYSTEM extensions, just ask for user extensions.
-    for (auto &&filename: get_filenames(USER, EXTENSIONS, {SP_MODULE_EXTENSION})) {
-        bool const exist = contains(  user_extensions, filename) ||
-                           contains(shared_extensions, filename);
+    for (auto&& filename : get_filenames(USER, EXTENSIONS, {SP_MODULE_EXTENSION})) {
+        const bool exist = contains(user_extensions, filename) || contains(shared_extensions, filename);
         if (!exist) {
             build_from_file(filename.c_str());
             user_extensions.push_back(std::move(filename));
@@ -330,13 +318,10 @@ load_user_extensions()
     }
 }
 
-void
-load_shared_extensions()
-{
+void load_shared_extensions() {
     // There's no need to ask for SYSTEM extensions, just ask for user extensions.
-    for (auto &&filename: get_filenames(SHARED, EXTENSIONS, {SP_MODULE_EXTENSION})) {
-        bool const exist = contains(shared_extensions, filename) ||
-                           contains(  user_extensions, filename);
+    for (auto&& filename : get_filenames(SHARED, EXTENSIONS, {SP_MODULE_EXTENSION})) {
+        const bool exist = contains(shared_extensions, filename) || contains(user_extensions, filename);
         if (!exist) {
             build_from_file(filename.c_str());
             shared_extensions.push_back(std::move(filename));
@@ -348,40 +333,35 @@ load_shared_extensions()
  * Refresh user extensions
  *
  * Remember to call check_extensions() once completed.
- * 
+ *
  * No need to add shared extensions here (extension manager update user ones)
  *
  */
-void
-refresh_user_extensions()
-{
+void refresh_user_extensions() {
     load_user_extensions();
     check_extensions();
 }
 
-
-static void
-check_extensions_internal(Extension *in_plug, gpointer in_data)
-{
-    int *count = (int *)in_data;
+static void check_extensions_internal(Extension* in_plug, gpointer in_data) {
+    int* count = (int*)in_data;
 
     if (in_plug == nullptr) return;
     if (!in_plug->deactivated() && !in_plug->check()) {
-         in_plug->deactivate();
+        in_plug->deactivate();
         (*count)++;
     }
 }
 
-static void check_extensions()
-{
+static void check_extensions() {
     int count = 1;
 
     Inkscape::Extension::Extension::error_file_open();
     while (count != 0) {
         count = 0;
-        db.foreach(check_extensions_internal, (gpointer)&count);
+        db.foreach (check_extensions_internal, (gpointer)&count);
     }
     Inkscape::Extension::Extension::error_file_close();
 }
 
-} } /* namespace Inkscape::Extension */
+} // namespace Extension
+} // namespace Inkscape

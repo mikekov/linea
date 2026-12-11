@@ -58,21 +58,22 @@ QPushButton* create_object_picker_button(std::function<void(SPObject*)> on_picke
             return;
         }
 
-        *picker_conn = tool->signal_object_picked.connect([btn, on_picked, picker_conn, switch_conn, desktop, prev_tool](SPObject* obj) {
-            picker_conn->disconnect();
-            switch_conn->disconnect();
-            // Defer the callback so document modifications happen after tool switch.
-            QTimer::singleShot(0, [on_picked, obj]() {
-                if (on_picked) on_picked(obj);
+        *picker_conn = tool->signal_object_picked.connect(
+            [btn, on_picked, picker_conn, switch_conn, desktop, prev_tool](SPObject* obj) {
+                picker_conn->disconnect();
+                switch_conn->disconnect();
+                // Defer the callback so document modifications happen after tool switch.
+                QTimer::singleShot(0, [on_picked, obj]() {
+                    if (on_picked) on_picked(obj);
+                });
+                // Switch back to the previous tool explicitly.
+                if (desktop->getActiveTool() == "Picker") {
+                    set_active_tool(desktop, prev_tool);
+                }
+                QSignalBlocker blocker(btn);
+                btn->setChecked(false);
+                return false; // stop picking
             });
-            // Switch back to the previous tool explicitly.
-            if (desktop->getActiveTool() == "Picker") {
-                set_active_tool(desktop, prev_tool);
-            }
-            QSignalBlocker blocker(btn);
-            btn->setChecked(false);
-            return false; // stop picking
-        });
 
         *switch_conn = tool->signal_tool_switched.connect([btn, picker_conn, switch_conn]() {
             picker_conn->disconnect();

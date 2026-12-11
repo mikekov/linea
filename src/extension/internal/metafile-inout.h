@@ -13,19 +13,19 @@
 #define SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_INOUT_H
 
 #define PNG_SKIP_SETJMP_CHECK // else any further png.h include blows up in the compiler
-#include <png.h>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <cstdint>
 #include <map>
 #include <stack>
 #include <glibmm/ustring.h>
 #include <libuemf/uemf.h>
+#include <png.h>
 #include <2geom/affine.h>
 #include <2geom/pathvector.h>
 
-#include "extension/implementation/implementation.h"
 #include "colors/utils.h"
+#include "extension/implementation/implementation.h"
 
 // this produces a 0x00RRGGBB value from a U_COLORREF
 constexpr uint32_t U_RGB_COMPOSE(U_COLORREF c) {
@@ -55,34 +55,31 @@ struct pixel_t {
 
 /* A picture. */
 struct bitmap_t {
-    pixel_t *pixels;
+    pixel_t* pixels;
     size_t width;
     size_t height;
 };
-    
+
 /* structure to store PNG image bytes */
 struct MEMPNG {
-      char *buffer;
-      size_t size;
+    char* buffer;
+    size_t size;
 };
-using PMEMPNG = MEMPNG *;
+using PMEMPNG = MEMPNG*;
 
-class Metafile
-    : public Inkscape::Extension::Implementation::Implementation
-{
+class Metafile : public Inkscape::Extension::Implementation::Implementation {
 public:
     Metafile() = default;
     ~Metafile() override;
 
 protected:
-    static uint32_t    sethexcolor(U_COLORREF color);
-    static pixel_t    *pixel_at (bitmap_t * bitmap, int x, int y);
-    static void        my_png_write_data(png_structp png_ptr, png_bytep data, png_size_t length);
-    static void        toPNG(PMEMPNG accum, int width, int height, const char *px);
-    static gchar      *bad_image_png();
-    static void        setViewBoxIfMissing(SPDocument *doc);
-    static int         combine_ops_to_livarot(const int op);
-
+    static uint32_t sethexcolor(U_COLORREF color);
+    static pixel_t* pixel_at(bitmap_t* bitmap, int x, int y);
+    static void my_png_write_data(png_structp png_ptr, png_bytep data, png_size_t length);
+    static void toPNG(PMEMPNG accum, int width, int height, const char* px);
+    static gchar* bad_image_png();
+    static void setViewBoxIfMissing(SPDocument* doc);
+    static int combine_ops_to_livarot(const int op);
 
 private:
 };

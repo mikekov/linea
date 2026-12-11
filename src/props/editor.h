@@ -15,17 +15,19 @@
 
 #include "desktop.h"
 #include "document-undo.h"
-#include "selection.h"
-#include "ui/operation-blocker.h"
 #include "props/edit-target.h"
 #include "props/property-def.h"
+#include "selection.h"
+#include "ui/operation-blocker.h"
 #include "util/paint-item-ops.h"
 
 namespace Linea::Props {
 
 class Editor {
 public:
-    Editor(SPDesktop* desktop, unsigned tag) : _desktop(desktop), _tag(tag) {}
+    Editor(SPDesktop* desktop, unsigned tag)
+        : _desktop(desktop)
+        , _tag(tag) {}
 
     void setDesktop(SPDesktop* desktop) { _desktop = desktop; }
 
@@ -39,8 +41,7 @@ public:
 
         forEachTarget([&](const EditTarget& target) { def.apply(target, value); });
 
-        Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), def.undo_key,
-                                          def.undo_label(), "", _tag);
+        Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), def.undo_key, def.undo_label(), "", _tag);
     }
 
     // Live-preview variant: same write, no undo step. Call commit() when the
@@ -57,8 +58,8 @@ public:
     // Structural paint edits (gradients, patterns, hatches, swatches, ...).
     // Self-contained: applies the op to every target and records undo in one
     // call. The caller passes the context-appropriate undo key and label.
-    SPPaintServer* apply(const Util::PaintEditDelegate::Op& op,
-                         const char* undo_key, Inkscape::Util::Internal::ContextString undo_label);
+    SPPaintServer* apply(const Util::PaintEditDelegate::Op& op, const char* undo_key,
+                         Inkscape::Util::Internal::ContextString undo_label);
 
     // Scope override: by default edits target getSelection()->items().
     // Tools redirect edits (e.g. text tool -> active text range) by installing

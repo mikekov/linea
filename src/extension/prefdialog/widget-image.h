@@ -13,9 +13,9 @@
 #ifndef SEEN_INK_EXTENSION_WIDGET_IMAGE_H
 #define SEEN_INK_EXTENSION_WIDGET_IMAGE_H
 
-#include "widget.h"
-
 #include <string>
+
+#include "widget.h"
 
 class QWidget;
 
@@ -30,9 +30,9 @@ namespace Extension {
 /** \brief  A label widget */
 class WidgetImage : public InxWidget {
 public:
-    WidgetImage(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    WidgetImage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
 private:
     /** \brief  Path to image file (relative paths are relative to the .inx file location). */

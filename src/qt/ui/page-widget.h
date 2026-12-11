@@ -7,7 +7,6 @@
 #define LINEA_UI_PAGE_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 namespace Ui {

@@ -258,9 +258,8 @@ void RecolorPanel::addColorRow(int row, const Inkscape::RecolorEntry& entry) {
 
     // undo is false: apply_recolor records the undo step itself (merged per
     // drag), so the picker must not commit its own per-change step.
-    auto button =
-        new ColorPicker(_desktop, tr("Recolor"), tr("Pick a replacement color"), resolved(entry.current), false, true,
-                        container);
+    auto button = new ColorPicker(_desktop, tr("Recolor"), tr("Pick a replacement color"), resolved(entry.current),
+                                  false, true, container);
     button->setFixedHeight(22);
     button->setCursor(Qt::PointingHandCursor);
     button->showSwatches(true);
@@ -304,8 +303,8 @@ void RecolorPanel::updateResetButton() {
     // applies/resets suppress the binder echo, so the button is refreshed
     // here rather than by a rebuild.
     auto entries = Inkscape::recolor_entries(_colors);
-    _ui->resetButton->setVisible(std::any_of(entries.begin(), entries.end(),
-                                             [](const auto& e) { return !samePaint(e.current, e.original); }));
+    _ui->resetButton->setVisible(
+        std::any_of(entries.begin(), entries.end(), [](const auto& e) { return !samePaint(e.current, e.original); }));
 }
 
 void RecolorPanel::applyColor(const Inkscape::PaintKey& key, const Linea::FlatColor& paint) {

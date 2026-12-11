@@ -19,7 +19,6 @@
 #include <QPainter>
 #include <QWheelEvent>
 #include <QtMath>
-
 #include <algorithm>
 
 namespace Linea::UI {

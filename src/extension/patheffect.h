@@ -19,18 +19,14 @@ namespace Inkscape {
 namespace Extension {
 
 class PathEffect : public Extension {
-
 public:
-    PathEffect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory);
+    PathEffect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~PathEffect() override;
 
-    void         processPath (SPDocument * doc,
-                              Inkscape::XML::Node * path,
-                              Inkscape::XML::Node * def);
-    static void  processPathEffects (SPDocument * doc,
-                                     Inkscape::XML::Node * path);
+    void processPath(SPDocument* doc, Inkscape::XML::Node* path, Inkscape::XML::Node* def);
+    static void processPathEffects(SPDocument* doc, Inkscape::XML::Node* path);
 }; /* PathEffect */
 
-
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape
 #endif /* INKSCAPE_EXTENSION_PATHEFFECT_H__ */

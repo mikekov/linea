@@ -17,12 +17,11 @@ namespace Spiro {
 /**
  * Converts Spiro to 2Geom's Path
  */
-class ConverterPath
-{
+class ConverterPath {
 public:
-    ConverterPath(Geom::Path &path);
-    ConverterPath(ConverterPath const &) = delete;
-    ConverterPath &operator=(ConverterPath const &) = delete;
+    ConverterPath(Geom::Path& path);
+    ConverterPath(const ConverterPath&) = delete;
+    ConverterPath& operator = (const ConverterPath&) = delete;
 
     void moveto(double x, double y);
     void lineto(double x, double y, bool close_last);
@@ -30,7 +29,7 @@ public:
     void curveto(double x1, double y1, double x2, double y2, double x3, double y3, bool close_last);
 
 private:
-    Geom::Path &_path;
+    Geom::Path& _path;
 };
 
 } // namespace Spiro

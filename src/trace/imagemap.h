@@ -10,15 +10,14 @@
 #ifndef INKSCAPE_TRACE_IMAGEMAP_H
 #define INKSCAPE_TRACE_IMAGEMAP_H
 
-#include <vector>
 #include <array>
+#include <vector>
 
 namespace Inkscape {
 namespace Trace {
 
 template <typename T>
-struct MapBase
-{
+struct MapBase {
     int width;
     int height;
     std::vector<T> pixels;
@@ -29,8 +28,8 @@ struct MapBase
         , pixels(width * height) {}
 
     int offset(int x, int y) const { return x + y * width; }
-    T       *row(int y)       { return pixels.data() + y * width; }
-    T const *row(int y) const { return pixels.data() + y * width; }
+    T* row(int y) { return pixels.data() + y * width; }
+    const T* row(int y) const { return pixels.data() + y * width; }
     void setPixel(int x, int y, T val) { pixels[offset(x, y)] = val; }
     T getPixel(int x, int y) const { return pixels[offset(x, y)]; }
 };
@@ -39,47 +38,40 @@ struct MapBase
  * GrayMap
  */
 
-struct GrayMap
-    : MapBase<unsigned long>
-{
+struct GrayMap : MapBase<unsigned long> {
     static unsigned long constexpr BLACK = 0;
     static unsigned long constexpr WHITE = 255 * 3;
 
     GrayMap(int width, int height);
 
-    bool writePPM(char const *fileName);
+    bool writePPM(const char* fileName);
 };
 
 /*
  * RgbMap
  */
 
-struct RGB
-{
+struct RGB {
     unsigned char r;
     unsigned char g;
     unsigned char b;
 };
 
-struct RgbMap
-    : MapBase<RGB>
-{
+struct RgbMap : MapBase<RGB> {
     RgbMap(int width, int height);
 
-    bool writePPM(char const *fileName);
+    bool writePPM(const char* fileName);
 };
 
 /*
  * IndexedMap
  */
 
-struct IndexedMap
-    : MapBase<unsigned>
-{
+struct IndexedMap : MapBase<unsigned> {
     IndexedMap(int width, int height);
 
     RGB getPixelValue(int x, int y) const { return clut[getPixel(x, y) % clut.size()]; }
-    bool writePPM(char const *fileName);
+    bool writePPM(const char* fileName);
 
     int nrColors;
     std::array<RGB, 256> clut; ///< Color look-up table.

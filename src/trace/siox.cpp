@@ -6,22 +6,23 @@
 
    Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cstdarg>
-#include <unordered_map>
-#include <algorithm>
-#include <cstdlib>
-#include <cassert>
-
 #include "siox.h"
-#include "trace/imagemap-gdk.h"
+
+#include <algorithm>
+#include <cassert>
+#include <cstdarg>
+#include <cstdlib>
+#include <unordered_map>
+
 #include "async/progress.h"
+#include "trace/imagemap-gdk.h"
 
 namespace Inkscape {
 namespace Trace {
 
-//########################################################################
-//#  S I O X    I M A G E
-//########################################################################
+// ########################################################################
+// #  S I O X    I M A G E
+// ########################################################################
 
 SioxImage::SioxImage(const BitmapView& bmp) {
     width = bmp.width;
@@ -40,8 +41,7 @@ QImage SioxImage::toQImage() const {
     return argbToQImage(pixdata.data(), width, height);
 }
 
-bool SioxImage::writePPM(char const *filename) const
-{
+bool SioxImage::writePPM(const char* filename) const {
     auto f = std::fopen(filename, "wb");
     if (!f) {
         return false;
@@ -53,8 +53,8 @@ bool SioxImage::writePPM(char const *filename) const
         for (int x = 0; x < width; x++) {
             uint32_t rgb = pixdata[offset(x, y)];
             uint8_t r = (rgb >> 16) & 0xff;
-            uint8_t g = (rgb >>  8) & 0xff;
-            uint8_t b = (rgb      ) & 0xff;
+            uint8_t g = (rgb >> 8) & 0xff;
+            uint8_t b = (rgb) & 0xff;
             std::fputc(r, f);
             std::fputc(g, f);
             std::fputc(b, f);
@@ -66,8 +66,7 @@ bool SioxImage::writePPM(char const *filename) const
     return true;
 }
 
-unsigned SioxImage::hash() const
-{
+unsigned SioxImage::hash() const {
     unsigned result = width * height;
 
     for (int i = 0; i < width * height; i++) {
@@ -77,9 +76,9 @@ unsigned SioxImage::hash() const
     return result;
 }
 
-//########################################################################
-//#  S I O X
-//########################################################################
+// ########################################################################
+// #  S I O X
+// ########################################################################
 
 namespace {
 
@@ -87,8 +86,7 @@ namespace {
  * Apply a function which updates each pixel depending on the value of its neighbours.
  */
 template <typename F>
-void apply_adjacent(float *cm, int xres, int yres, F f)
-{
+void apply_adjacent(float* cm, int xres, int yres, F f) {
     for (int y = 0; y < yres; y++) {
         for (int x = 0; x < xres - 1; x++) {
             int idx = y * xres + x;
@@ -120,9 +118,8 @@ void apply_adjacent(float *cm, int xres, int yres, F f)
  *
  * Can be used to close small holes in the given confidence matrix.
  */
-void dilate(float *cm, int xres, int yres)
-{
-    apply_adjacent(cm, xres, yres, [] (float &a, float b) {
+void dilate(float* cm, int xres, int yres) {
+    apply_adjacent(cm, xres, yres, [](float& a, float b) {
         if (b > a) {
             a = b;
         }
@@ -132,9 +129,8 @@ void dilate(float *cm, int xres, int yres)
 /**
  * Applies the morphological erode operator.
  */
-void erode(float *cm, int xres, int yres)
-{
-    apply_adjacent(cm, xres, yres, [] (float &a, float b) {
+void erode(float* cm, int xres, int yres) {
+    apply_adjacent(cm, xres, yres, [](float& a, float b) {
         if (b < a) {
             a = b;
         }
@@ -144,8 +140,7 @@ void erode(float *cm, int xres, int yres)
 /**
  * Multiplies matrix with the given scalar.
  */
-void premultiplyMatrix(float alpha, float *cm, int cmSize)
-{
+void premultiplyMatrix(float alpha, float* cm, int cmSize) {
     for (int i = 0; i < cmSize; i++) {
         cm[i] *= alpha;
     }
@@ -154,8 +149,7 @@ void premultiplyMatrix(float alpha, float *cm, int cmSize)
 /**
  * Normalizes the matrix to values to [0..1].
  */
-void normalizeMatrix(float *cm, int cmSize)
-{
+void normalizeMatrix(float* cm, int cmSize) {
     float max = 0.0f;
     for (int i = 0; i < cmSize; i++) {
         if (cm[i] > max) {
@@ -177,8 +171,7 @@ void normalizeMatrix(float *cm, int cmSize)
  * In the standard case confidence matrix entries are between 0...1 and
  * the weight factors sum up to 1.
  */
-void smooth(float *cm, int xres, int yres, float f1, float f2, float f3)
-{
+void smooth(float* cm, int xres, int yres, float f1, float f2, float f3) {
     for (int y = 0; y < yres; y++) {
         for (int x = 0; x < xres - 2; x++) {
             int idx = y * xres + x;
@@ -208,8 +201,7 @@ void smooth(float *cm, int xres, int yres, float f1, float f2, float f3)
 /**
  * Squared Euclidean distance of p and q.
  */
-float sqrEuclideanDist(float *p, int pSize, float *q)
-{
+float sqrEuclideanDist(float* p, int pSize, float* q) {
     float sum = 0.0;
     for (int i = 0; i < pSize; i++) {
         float v = p[i] - q[i];
@@ -220,7 +212,7 @@ float sqrEuclideanDist(float *p, int pSize, float *q)
 
 } // namespace
 
-Siox::Siox(Async::Progress<double> &progress)
+Siox::Siox(Async::Progress<double>& progress)
     : progress(&progress)
     , width(0)
     , height(0)
@@ -228,18 +220,15 @@ Siox::Siox(Async::Progress<double> &progress)
     , image(nullptr)
     , cm(nullptr) {}
 
-void Siox::error(std::string const &msg)
-{
-     g_warning("Siox error: %s\n", msg.c_str());
+void Siox::error(const std::string& msg) {
+    g_warning("Siox error: %s\n", msg.c_str());
 }
 
-void Siox::trace(std::string const &msg)
-{
+void Siox::trace(const std::string& msg) {
     g_message("Siox: %s\n", msg.c_str());
 }
 
-SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backgroundFillColor)
-{
+SioxImage Siox::extractForeground(const SioxImage& originalImage, uint32_t backgroundFillColor) {
     trace("### Start");
 
     init();
@@ -247,11 +236,11 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
     SioxImage workImage = originalImage;
 
     // Fetch some info from the image.
-    width      = workImage.getWidth();
-    height     = workImage.getHeight();
+    width = workImage.getWidth();
+    height = workImage.getHeight();
     pixelCount = width * height;
-    image      = workImage.getImageData();
-    cm         = workImage.getConfidenceData();
+    image = workImage.getImageData();
+    cm = workImage.getConfidenceData();
 
     // Create labelField.
     auto labelField_storage = std::make_unique<int[]>(pixelCount);
@@ -316,10 +305,10 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
         } else { // somewhere in between
             auto [it, inserted] = hs.emplace(image[i], false);
             if (inserted) {
-                auto const &lab = imageClab[i];
+                const auto& lab = imageClab[i];
 
                 float minBg = std::numeric_limits<float>::max();
-                for (auto const &s : bgSignature) {
+                for (const auto& s : bgSignature) {
                     minBg = std::min(minBg, CieLab::diffSq(lab, s));
                 }
 
@@ -328,7 +317,7 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
                     minFg = clusterSize;
                 } else {
                     minFg = std::numeric_limits<float>::max();
-                    for (auto const &s : fgSignature) {
+                    for (const auto& s : fgSignature) {
                         minFg = std::min(minFg, CieLab::diffSq(lab, s));
                     }
                 }
@@ -350,7 +339,7 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
     smooth(cm, width, height, 0.333f, 0.333f, 0.333f); // average
     normalizeMatrix(cm, pixelCount);
     erode(cm, width, height);
-    keepOnlyLargeComponents(UNKNOWN_REGION_CONFIDENCE, 1.0/*sizeFactorToKeep*/);
+    keepOnlyLargeComponents(UNKNOWN_REGION_CONFIDENCE, 1.0 /*sizeFactorToKeep*/);
 
     // for (int i = 0; i < 2/*smoothness*/; i++)
     //     smooth(cm, width, height, 0.333f, 0.333f, 0.333f); // average
@@ -358,12 +347,10 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
     normalizeMatrix(cm, pixelCount);
 
     for (int i = 0; i < pixelCount; i++) {
-        cm[i] = cm[i] >= UNKNOWN_REGION_CONFIDENCE
-              ? CERTAIN_FOREGROUND_CONFIDENCE
-              : CERTAIN_BACKGROUND_CONFIDENCE;
+        cm[i] = cm[i] >= UNKNOWN_REGION_CONFIDENCE ? CERTAIN_FOREGROUND_CONFIDENCE : CERTAIN_BACKGROUND_CONFIDENCE;
     }
 
-    keepOnlyLargeComponents(UNKNOWN_REGION_CONFIDENCE, 1.5/*sizeFactorToKeep*/);
+    keepOnlyLargeComponents(UNKNOWN_REGION_CONFIDENCE, 1.5 /*sizeFactorToKeep*/);
     fillColorRegions();
     dilate(cm, width, height);
 
@@ -380,8 +367,7 @@ SioxImage Siox::extractForeground(SioxImage const &originalImage, uint32_t backg
     return workImage;
 }
 
-void Siox::init()
-{
+void Siox::init() {
     limits[0] = 0.64f;
     limits[1] = 1.28f;
     limits[2] = 2.56f;
@@ -394,13 +380,8 @@ void Siox::init()
     clusterSize = sqrEuclideanDist(limits, 3, negLimits);
 }
 
-void Siox::colorSignatureStage1(CieLab *points,
-                                unsigned leftBase,
-                                unsigned rightBase,
-                                unsigned recursionDepth,
-                                unsigned *clusterCount,
-                                unsigned dims)
-{
+void Siox::colorSignatureStage1(CieLab* points, unsigned leftBase, unsigned rightBase, unsigned recursionDepth,
+                                unsigned* clusterCount, unsigned dims) {
     unsigned currentDim = recursionDepth % dims;
     CieLab point = points[leftBase];
     float min = point(currentDim);
@@ -416,7 +397,7 @@ void Siox::colorSignatureStage1(CieLab *points,
     // Do the Rubner-rule split (sounds like a dance)
     if (max - min > limits[currentDim]) {
         float pivotPoint = (min + max) / 2.0; // average
-        unsigned left  = leftBase;
+        unsigned left = leftBase;
         unsigned right = rightBase - 1;
 
         // partition points according to the dimension
@@ -472,20 +453,14 @@ void Siox::colorSignatureStage1(CieLab *points,
     }
 }
 
-void Siox::colorSignatureStage2(CieLab  *points,
-                                unsigned leftBase,
-                                unsigned rightBase,
-                                unsigned recursionDepth,
-                                unsigned *clusterCount,
-                                float threshold,
-                                unsigned dims)
-{
+void Siox::colorSignatureStage2(CieLab* points, unsigned leftBase, unsigned rightBase, unsigned recursionDepth,
+                                unsigned* clusterCount, float threshold, unsigned dims) {
     unsigned currentDim = recursionDepth % dims;
     CieLab point = points[leftBase];
     float min = point(currentDim);
     float max = min;
 
-    for (unsigned i = leftBase+ 1; i < rightBase; i++) {
+    for (unsigned i = leftBase + 1; i < rightBase; i++) {
         point = points[i];
         float curval = point(currentDim);
         if (curval < min) min = curval;
@@ -494,8 +469,8 @@ void Siox::colorSignatureStage2(CieLab  *points,
 
     // Do the Rubner-rule split (sounds like a dance)
     if (max - min > limits[currentDim]) {
-        float pivotPoint = (min + max) / 2.0; //average
-        unsigned left  = leftBase;
+        float pivotPoint = (min + max) / 2.0; // average
+        unsigned left = leftBase;
         unsigned right = rightBase - 1;
 
         // partition points according to the dimension
@@ -527,12 +502,12 @@ void Siox::colorSignatureStage2(CieLab  *points,
             right--;
         }
 
-        //# Recurse and create sub-trees
+        // # Recurse and create sub-trees
         colorSignatureStage2(points, leftBase, left, recursionDepth + 1, clusterCount, threshold, dims);
         colorSignatureStage2(points, left, rightBase, recursionDepth + 1, clusterCount, threshold, dims);
 
     } else {
-        //### Create a leaf
+        // ### Create a leaf
         unsigned sum = 0;
         for (unsigned i = leftBase; i < rightBase; i++) {
             sum += points[i].C;
@@ -555,10 +530,7 @@ void Siox::colorSignatureStage2(CieLab  *points,
     }
 }
 
-void Siox::colorSignature(std::vector<CieLab> const &inputVec,
-                          std::vector<CieLab> &result,
-                          unsigned dims)
-{
+void Siox::colorSignature(const std::vector<CieLab>& inputVec, std::vector<CieLab>& result, unsigned dims) {
     if (inputVec.empty()) { // no error. just don't do anything
         return;
     }
@@ -575,15 +547,14 @@ void Siox::colorSignature(std::vector<CieLab> const &inputVec,
     result.resize(stage2length);
 }
 
-void Siox::keepOnlyLargeComponents(float threshold, double sizeFactorToKeep)
-{
+void Siox::keepOnlyLargeComponents(float threshold, double sizeFactorToKeep) {
     for (int idx = 0; idx < pixelCount; idx++) {
         labelField[idx] = -1;
     }
 
-    int curlabel  = 0;
+    int curlabel = 0;
     int maxregion = 0;
-    int maxblob   = 0;
+    int maxblob = 0;
 
     // slow but easy to understand:
     std::vector<int> labelSizes;
@@ -596,7 +567,7 @@ void Siox::keepOnlyLargeComponents(float threshold, double sizeFactorToKeep)
 
         if (regionCount > maxregion) {
             maxregion = regionCount;
-            maxblob   = curlabel-1;
+            maxblob = curlabel - 1;
         }
     }
 
@@ -615,8 +586,7 @@ void Siox::keepOnlyLargeComponents(float threshold, double sizeFactorToKeep)
     }
 }
 
-int Siox::depthFirstSearch(int startPos, float threshold, int curLabel)
-{
+int Siox::depthFirstSearch(int startPos, float threshold, int curLabel) {
     // stores positions of labeled pixels, where the neighbours
     // should still be checked for processing:
 
@@ -671,8 +641,7 @@ int Siox::depthFirstSearch(int startPos, float threshold, int curLabel)
     return componentSize;
 }
 
-void Siox::fillColorRegions()
-{
+void Siox::fillColorRegions() {
     for (int idx = 0; idx < pixelCount; idx++) {
         labelField[idx] = -1;
     }
@@ -684,9 +653,9 @@ void Siox::fillColorRegions()
         }
 
         uint32_t origColor = image[i];
-        int curLabel       = i+1;
-        labelField[i]      = curLabel;
-        cm[i]              = CERTAIN_FOREGROUND_CONFIDENCE;
+        int curLabel = i + 1;
+        labelField[i] = curLabel;
+        cm[i] = CERTAIN_FOREGROUND_CONFIDENCE;
 
         // int componentSize = 1;
         pixelsToVisit.emplace_back(i);

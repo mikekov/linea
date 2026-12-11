@@ -14,29 +14,28 @@
 
 #include "fill-conversion.h"
 
-#include "document.h"
 #include "desktop-style.h"
-#include "object/sp-lpe-item.h"
-#include "object/sp-shape.h"
+#include "document.h"
 #include "object/sp-defs.h"
+#include "object/sp-lpe-item.h"
 #include "object/sp-paint-server.h"
-#include "svg/css-ostringstream.h"
+#include "object/sp-shape.h"
 #include "style.h"
+#include "svg/css-ostringstream.h"
 #include "util/units.h"
 
-static SPObject *generate_linked_fill(SPShape *source)
-{
+static SPObject* generate_linked_fill(SPShape* source) {
     // Create new fill and effect object
-    SPDocument *doc = source->document;
-    SPObject *defs  = doc->getDefs();
+    SPDocument* doc = source->document;
+    SPObject* defs = doc->getDefs();
 
-    Inkscape::XML::Node *effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
-    SPObject *effectObj             = nullptr;
-    Inkscape::XML::Node *pathRepr   = doc->getReprDoc()->createElement("svg:path");
-    SPObject *pathObj               = nullptr;
+    Inkscape::XML::Node* effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
+    SPObject* effectObj = nullptr;
+    Inkscape::XML::Node* pathRepr = doc->getReprDoc()->createElement("svg:path");
+    SPObject* pathObj = nullptr;
 
-    gchar *effectTarget = nullptr;
-    gchar *pathTarget   = nullptr;
+    gchar* effectTarget = nullptr;
+    gchar* pathTarget = nullptr;
 
     effectTarget = g_strdup_printf("#%s,0,1", source->getId());
     effectRepr->setAttribute("effect", "fill_between_many");
@@ -54,8 +53,8 @@ static SPObject *generate_linked_fill(SPShape *source)
     pathRepr->setAttribute("inkscape:original-d", "M 0,0");
     pathRepr->setAttribute("inkscape:path-effect", pathTarget);
     pathRepr->setAttribute("d", "M 0,0");
-    
-    SPObject *prev = source->getPrev();
+
+    SPObject* prev = source->getPrev();
     source->parent->addChild(pathRepr, prev ? prev->getRepr() : nullptr);
     Inkscape::GC::release(pathRepr);
     pathObj = doc->getObjectByRepr(pathRepr);
@@ -67,11 +66,10 @@ static SPObject *generate_linked_fill(SPShape *source)
     return pathObj;
 }
 
-static SPObject *get_linked_fill(SPObject *source)
-{
-    SPDocument *doc = source->document;
+static SPObject* get_linked_fill(SPObject* source) {
+    SPDocument* doc = source->document;
 
-    char const *linked_fill_id = source->getAttribute("inkscape:linked-fill");
+    const char* linked_fill_id = source->getAttribute("inkscape:linked-fill");
     if (!linked_fill_id) {
         return nullptr;
     }
@@ -79,30 +77,26 @@ static SPObject *get_linked_fill(SPObject *source)
     return doc->getObjectById(linked_fill_id);
 }
 
-static void convert_fill_color(SPCSSAttr *css, SPObject *source)
-{
+static void convert_fill_color(SPCSSAttr* css, SPObject* source) {
     auto color = source->style->fill.getColor();
     color.addOpacity(double(source->style->fill_opacity));
     sp_repr_css_set_property_string(css, "fill", color.toString());
 }
 
-static void convert_stroke_color(SPCSSAttr *css, SPObject *source)
-{
+static void convert_stroke_color(SPCSSAttr* css, SPObject* source) {
     auto color = source->style->stroke.getColor();
     color.addOpacity(double(source->style->stroke_opacity));
     sp_repr_css_set_property_string(css, "fill", color.toString());
 }
 
-static void revert_stroke_color(SPCSSAttr *css, SPObject *source)
-{
+static void revert_stroke_color(SPCSSAttr* css, SPObject* source) {
     auto color = source->style->fill.getColor();
     color.addOpacity(double(source->style->fill_opacity));
     sp_repr_css_set_property_string(css, "stroke", color.toString());
 }
 
-static void convert_fill_server(SPCSSAttr *css, SPObject *source)
-{
-    SPPaintServer *server = source->style->getFillPaintServer();
+static void convert_fill_server(SPCSSAttr* css, SPObject* source) {
+    SPPaintServer* server = source->style->getFillPaintServer();
 
     if (server) {
         Glib::ustring str;
@@ -113,9 +107,8 @@ static void convert_fill_server(SPCSSAttr *css, SPObject *source)
     }
 }
 
-static void convert_stroke_server(SPCSSAttr *css, SPObject *source)
-{
-    SPPaintServer *server = source->style->getStrokePaintServer();
+static void convert_stroke_server(SPCSSAttr* css, SPObject* source) {
+    SPPaintServer* server = source->style->getStrokePaintServer();
 
     if (server) {
         Glib::ustring str;
@@ -126,9 +119,8 @@ static void convert_stroke_server(SPCSSAttr *css, SPObject *source)
     }
 }
 
-static void revert_stroke_server(SPCSSAttr *css, SPObject *source)
-{
-    SPPaintServer *server = source->style->getFillPaintServer();
+static void revert_stroke_server(SPCSSAttr* css, SPObject* source) {
+    SPPaintServer* server = source->style->getFillPaintServer();
 
     if (server) {
         Glib::ustring str;
@@ -139,23 +131,20 @@ static void revert_stroke_server(SPCSSAttr *css, SPObject *source)
     }
 }
 
-static bool has_fill(SPObject *source)
-{
+static bool has_fill(SPObject* source) {
     return source->style->fill.isColor() || source->style->fill.isPaintserver();
 }
 
-static bool has_stroke(SPObject *source)
-{
+static bool has_stroke(SPObject* source) {
     return source->style->stroke.isColor() || source->style->stroke.isPaintserver();
 }
 
 namespace Inkscape::LivePathEffect {
 
-void lpe_shape_convert_stroke_and_fill(SPShape *shape)
-{
+void lpe_shape_convert_stroke_and_fill(SPShape* shape) {
     if (has_fill(shape)) {
-        SPCSSAttr *fill_css = sp_repr_css_attr_new();
-        SPObject *linked = generate_linked_fill(shape);
+        SPCSSAttr* fill_css = sp_repr_css_attr_new();
+        SPObject* linked = generate_linked_fill(shape);
 
         if (shape->style->fill.isColor()) {
             convert_fill_color(fill_css, shape);
@@ -167,7 +156,7 @@ void lpe_shape_convert_stroke_and_fill(SPShape *shape)
         sp_repr_css_attr_unref(fill_css);
     }
 
-    SPCSSAttr *stroke_css = sp_repr_css_attr_new();
+    SPCSSAttr* stroke_css = sp_repr_css_attr_new();
 
     if (has_stroke(shape)) {
         if (shape->style->stroke.isColor()) {
@@ -183,11 +172,10 @@ void lpe_shape_convert_stroke_and_fill(SPShape *shape)
     sp_repr_css_attr_unref(stroke_css);
 }
 
-void lpe_shape_revert_stroke_and_fill(SPShape *shape, double width)
-{
+void lpe_shape_revert_stroke_and_fill(SPShape* shape, double width) {
     // width is in pixels, if use in a LPE with other units convert before use
-    SPObject *linked = get_linked_fill(shape);
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPObject* linked = get_linked_fill(shape);
+    SPCSSAttr* css = sp_repr_css_attr_new();
 
     if (has_fill(shape)) {
         if (shape->style->fill.isColor()) {
@@ -212,10 +200,9 @@ void lpe_shape_revert_stroke_and_fill(SPShape *shape, double width)
     sp_repr_css_set_property(css, "stroke-width", os.str().c_str());
     // Reverse affine by desktop style apply.
     {
-        Geom::Affine const local(shape->i2doc_affine());
-        double const ex(local.descrim());
-        if ( ( ex != 0. )
-                && ( ex != 1. ) ) {
+        const Geom::Affine local(shape->i2doc_affine());
+        const double ex(local.descrim());
+        if ((ex != 0.) && (ex != 1.)) {
             sp_css_attr_scale(css, ex);
         }
     }

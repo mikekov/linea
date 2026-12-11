@@ -11,33 +11,33 @@
  */
 
 #include "live_effects/effect.h"
+#include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/originalpath.h"
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
-#include "live_effects/parameter/originalpath.h"
-#include "live_effects/parameter/vector.h"
-#include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/transformedpoint.h"
+#include "live_effects/parameter/vector.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEAttachPath : public Effect {
 public:
-    LPEAttachPath(LivePathEffectObject *lpeobject);
+    LPEAttachPath(LivePathEffectObject* lpeobject);
     ~LPEAttachPath() override;
 
-    void doEffect(Geom::PathVector &curve) override;
-    void resetDefaults(SPItem const * item) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
+    void doEffect(Geom::PathVector& curve) override;
+    void resetDefaults(const SPItem* item) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
 
 private:
     LPEAttachPath(const LPEAttachPath&) = delete;
-    LPEAttachPath& operator=(const LPEAttachPath&) = delete;
+    LPEAttachPath& operator = (const LPEAttachPath&) = delete;
 
     Geom::Point curve_start_previous_origin;
     Geom::Point curve_end_previous_origin;
-        
+
     OriginalPathParam start_path;
     ScalarParam start_path_position;
     TransformedPointParam start_path_curve_start;
@@ -49,7 +49,7 @@ private:
     VectorParam end_path_curve_end;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

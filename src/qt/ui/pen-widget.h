@@ -7,7 +7,6 @@
 #define LINEA_UI_PEN_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 class QButtonGroup;

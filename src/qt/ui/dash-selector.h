@@ -11,8 +11,8 @@
 #define LINEA_UI_DASH_SELECTOR_H
 
 #include <QWidget>
-#include <vector>
 #include <memory>
+#include <vector>
 
 #include "ui/operation-blocker.h"
 

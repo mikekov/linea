@@ -38,7 +38,7 @@ private Q_SLOTS:
     void onAttrCellChanged(int row, int column);
     void addAttribute();
     void removeAttribute();
-    void onSearchTextChanged(const QString &text);
+    void onSearchTextChanged(const QString& text);
 
 private:
     void buildUi();

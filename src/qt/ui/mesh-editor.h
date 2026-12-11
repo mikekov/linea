@@ -13,7 +13,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
 #include <sigc++/scoped_connection.h>
 
 #include "2geom/int-rect.h"
@@ -24,7 +23,9 @@ class SPGradient;
 class SPMeshGradient;
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class MeshEditorUi; }
+namespace Ui {
+class MeshEditorUi;
+}
 QT_END_NAMESPACE
 
 namespace Linea::UI {

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "bezier-fit.h"
+
 #include <iostream>
 #include <vector>
-#include "bezier-fit.h"
 #include <2geom/bezier-utils.h>
 #include <2geom/point.h>
 
@@ -10,7 +11,6 @@
 #include "splinefont.h"
 
 int bezier_fit(Geom::Point bezier[4], const std::vector<InputPoint>& data) {
-
     if (data.size() <= 2) return 0;
 
     int order2 = false; // not 2nd order, so cubic
@@ -31,11 +31,11 @@ int bezier_fit(Geom::Point bezier[4], const std::vector<InputPoint>& data) {
 
     // transform data into spline set format
 
-	auto input = (SplineSet*)chunkalloc(sizeof(SplineSet));
+    auto input = (SplineSet*)chunkalloc(sizeof(SplineSet));
 
     for (int i = 0; i < len; ++i) {
         auto& d = data[i];
-		auto sp = SplinePointCreate(d.x(), d.y());
+        auto sp = SplinePointCreate(d.x(), d.y());
         if (d.have_slope) {
             sp->nextcp.x = d.front.x();
             sp->nextcp.y = d.front.y();
@@ -46,9 +46,8 @@ int bezier_fit(Geom::Point bezier[4], const std::vector<InputPoint>& data) {
         }
 
         if (i == 0) {
-            input->first = input->last = sp; 
-        }
-        else {
+            input->first = input->last = sp;
+        } else {
             SplineMake(input->last, sp, order2);
             input->last = sp;
         }
@@ -74,9 +73,9 @@ int bezier_fit(Geom::Point bezier[4], const std::vector<InputPoint>& data) {
         // or found solutions are unstable resulting sometime in
         // handles that are too long which causes kinks. Catch that
         // situation and fall back to older, less optimized algorithm.
-        auto a = (bezier[0]-bezier[3]).length();
-        auto b = (bezier[0]-bezier[1]).length();
-        auto c = (bezier[2]-bezier[3]).length();
+        auto a = (bezier[0] - bezier[3]).length();
+        auto b = (bezier[0] - bezier[1]).length();
+        auto c = (bezier[2] - bezier[3]).length();
         if (b > a || c > a) {
             ok = false;
         }
@@ -92,8 +91,8 @@ int bezier_fit(Geom::Point bezier[4], const std::vector<InputPoint>& data) {
     }
 
     SplinePointListFree(input);
-    //TODO: verify that all C structs are freed up
-    // SplineFree(spline);
+    // TODO: verify that all C structs are freed up
+    //  SplineFree(spline);
 
     return ok;
 }

@@ -23,10 +23,10 @@ namespace Inkscape {
 class MessageContext;
 class MessageStack;
 
-bool have_viable_layer(SPDesktop *desktop, MessageContext *message);
-bool have_viable_layer(SPDesktop *desktop, MessageStack *message);
-Geom::Rect snap_rectangular_box(SPDesktop const *desktop, SPItem *item,
-                                Geom::Point const &pt, Geom::Point const &center, int state);
+bool have_viable_layer(SPDesktop* desktop, MessageContext* message);
+bool have_viable_layer(SPDesktop* desktop, MessageStack* message);
+Geom::Rect snap_rectangular_box(const SPDesktop* desktop, SPItem* item, const Geom::Point& pt,
+                                const Geom::Point& center, int state);
 
 } // namespace Inkscape
 

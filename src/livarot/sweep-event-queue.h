@@ -14,15 +14,13 @@
 class SweepEvent;
 class SweepTree;
 
-
 /**
  * The structure to hold the intersections events encountered during the sweep.  It's an array of
  * SweepEvent (not allocated with "new SweepEvent[n]" but with a malloc).  There's a list of
  * indices because it's a binary heap: inds[i] tell that events[inds[i]] has position i in the
  * heap.  Each SweepEvent has a field to store its index in the heap, too.
  */
-class SweepEventQueue
-{
+class SweepEventQueue {
 public:
     SweepEventQueue(int s);
     virtual ~SweepEventQueue();
@@ -44,7 +42,7 @@ public:
      *
      * @return True if an intersection event exists false otherwise.
      */
-    bool peek(SweepTree * &iLeft, SweepTree * &iRight, Geom::Point &oPt, double &itl, double &itr);
+    bool peek(SweepTree*& iLeft, SweepTree*& iRight, Geom::Point& oPt, double& itl, double& itr);
 
     /** Extract the top most intersection from the heap
      *
@@ -56,7 +54,7 @@ public:
      *
      * @return True if an intersection event exists false otherwise.
      */
-    bool extract(SweepTree * &iLeft, SweepTree * &iRight, Geom::Point &oPt, double &itl, double &itr);
+    bool extract(SweepTree*& iLeft, SweepTree*& iRight, Geom::Point& oPt, double& itl, double& itr);
 
     /** Add an intersection in the binary heap
      *
@@ -66,7 +64,7 @@ public:
      * @param itl Time of intersection on the left edge.
      * @param itr Time of intersection on the right edge.
      */
-    SweepEvent *add(SweepTree *iLeft, SweepTree *iRight, Geom::Point &iPt, double itl, double itr);
+    SweepEvent* add(SweepTree* iLeft, SweepTree* iRight, Geom::Point& iPt, double itl, double itr);
 
     /**
      * Remove event from the event queue. Make sure to clear the evt pointers from the nodes
@@ -74,7 +72,7 @@ public:
      *
      * @param e The event to remove.
      */
-    void remove(SweepEvent *e);
+    void remove(SweepEvent* e);
 
     /**
      * Relocate the event `e` to the location to.
@@ -85,13 +83,13 @@ public:
      * @param e The SweepEvent to relocate.
      * @param to The index of the location where we want to relocate `e` to.
      */
-    void relocate(SweepEvent *e, int to);
+    void relocate(SweepEvent* e, int to);
 
 private:
-    int nbEvt;           /*!< Number of events currently in the heap. */
-    int maxEvt;          /*!< Allocated size of the heap. */
-    int *inds;           /*!< Indices. */
-    SweepEvent *events;  /*!< Sweep events. */
+    int nbEvt;          /*!< Number of events currently in the heap. */
+    int maxEvt;         /*!< Allocated size of the heap. */
+    int* inds;          /*!< Indices. */
+    SweepEvent* events; /*!< Sweep events. */
 };
 
 #endif /* !SEEN_LIVAROT_SWEEP_EVENT_QUEUE_H */

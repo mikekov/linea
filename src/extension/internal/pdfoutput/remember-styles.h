@@ -27,8 +27,7 @@ namespace Inkscape::Extension::Internal {
 
 using StyleMap = std::map<SPAttr, std::string>;
 
-class StyleMemory
-{
+class StyleMemory {
 public:
     /**
      * Construct a new style memeory and ask for specific attrs.
@@ -36,8 +35,7 @@ public:
      * @param remember_attrs - A set of SPAttr enums to keep track of.
      */
     explicit StyleMemory(std::set<SPAttr> remember_attrs)
-        : _attrs(std::move(remember_attrs))
-    {
+        : _attrs(std::move(remember_attrs)) {
         _changes.emplace();
     }
 
@@ -48,13 +46,12 @@ public:
      *
      * @returns A delta map containing only elements that have changed.
      */
-    StyleMap get_changes(SPStyle const *style) const;
+    StyleMap get_changes(const SPStyle* style) const;
 
     /**
      * Modify the changes scope without managing the FILO stack.
      */
-    StyleMap get_changes_and_remember(SPStyle const *style)
-    {
+    StyleMap get_changes_and_remember(const SPStyle* style) {
         StyleMap changes = get_changes(style);
         _push(changes);
         return changes;
@@ -63,7 +60,7 @@ public:
     /**
      * Return a StyleMap of all the set styles, filtered in the same way as get_changes.
      */
-    StyleMap get_ifset(SPStyle const *style) const;
+    StyleMap get_ifset(const SPStyle* style) const;
 
     /**
      * Get the current state map, empty if nothing is on the stack or
@@ -71,10 +68,7 @@ public:
      *
      * @returns A full attribute state map.
      */
-    StyleMap const &get_state() const
-    {
-        return _changes.top();
-    };
+    const StyleMap& get_state() const { return _changes.top(); };
 
     /**
      * Add the given map to the stack and return a scoped object. The stack
@@ -84,21 +78,19 @@ public:
      *
      * @returns A scope object for managing the stack.
      */
-    [[nodiscard]] auto remember(StyleMap map)
-    {
+    [[nodiscard]] auto remember(StyleMap map) {
         _push(std::move(map));
         return scope_exit([this] { _changes.pop(); });
     }
 
 private:
     // A list of CSS properties to watch for changes in
-    std::set<SPAttr> const _attrs;
+    const std::set<SPAttr> _attrs;
 
     // A stack of complete StyleMaps strings
     std::stack<StyleMap> _changes;
 
-    void _push(StyleMap changes)
-    {
+    void _push(StyleMap changes) {
         // The incoming map is a delta, but we must store a merge between the previous and the delta.
         auto current = get_state();
         changes.merge(std::move(current));

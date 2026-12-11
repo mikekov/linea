@@ -9,11 +9,12 @@
 #ifndef LINEA_UI_HIGHLIGHT_COLORS_H
 #define LINEA_UI_HIGHLIGHT_COLORS_H
 
-#include <functional>
-#include <vector>
 #include <QColor>
 #include <QIcon>
 #include <QWidget>
+#include <functional>
+#include <vector>
+
 #include "colors/color.h"
 #include "object/sp-item.h"
 
@@ -26,7 +27,7 @@ namespace Linea::UI {
 
 struct HighlightColorEntry {
     ItemHighlight tag;
-    const char* label;   // translated at use site
+    const char* label; // translated at use site
     Inkscape::Colors::Color light;
     Inkscape::Colors::Color dark;
 };
@@ -45,7 +46,7 @@ Inkscape::Colors::Color highlightColor(ItemHighlight tag, bool dark);
 /// The effective highlight color of @item, resolved for the current color
 /// scheme (inherited through SPItem::highlightColor()). Returns @fallback
 /// when the item has no highlight assigned.
-Inkscape::Colors::Color effectiveHighlightColor(SPItem const* item, const Inkscape::Colors::Color& fallback);
+Inkscape::Colors::Color effectiveHighlightColor(const SPItem* item, const Inkscape::Colors::Color& fallback);
 
 /// Finder-style color dot icon for a semantic highlight: a filled circle,
 /// with a checkmark when @current marks the active tag.

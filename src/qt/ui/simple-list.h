@@ -15,8 +15,8 @@
 #ifndef LINEA_UI_SIMPLE_LIST_H
 #define LINEA_UI_SIMPLE_LIST_H
 
-#include <cstdint>
 #include <QAbstractScrollArea>
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -79,11 +79,12 @@ public:
     // anchor is the top of the row when drawing top-down, or the bottom of the
     // row when drawing bottom-up. The function must draw the row and return the
     // height it actually occupied.
-    using DrawFunc = std::function<int (QPainter* painter, std::uint32_t index, int y, int width, bool selected, bool topDown)>;
+    using DrawFunc =
+        std::function<int(QPainter* painter, std::uint32_t index, int y, int width, bool selected, bool topDown)>;
     void setDrawFunc(DrawFunc func);
 
     // register callback to get tooltip text for a row
-    using TooltipFunc = std::function<QString (int index)>;
+    using TooltipFunc = std::function<QString(int index)>;
     void setTooltipFunc(TooltipFunc func);
 
 Q_SIGNALS:

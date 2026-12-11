@@ -14,29 +14,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "png-write.h"
 
+#include <glibmm/convert.h>
+#include <png.h>
 #include <2geom/rect.h>
 #include <2geom/transforms.h>
 
-#include <png.h>
-
 #include "colors/color.h"
-#include "document.h"
-#include "png-write.h"
-#include "rdf.h"
-
 #include "display/cairo-utils.h"
 #include "display/drawing-context.h"
 #include "display/drawing.h"
-
+#include "document.h"
 #include "io/sys.h"
-
 #include "object/sp-defs.h"
 #include "object/sp-item.h"
 #include "object/sp-root.h"
-
+#include "rdf.h"
 #include "ui/interface.h"
-#include <glibmm/convert.h>
 
 /* This is an example of how to use libpng to read and write PNG files.
  * The file libpng.txt is much more verbose then this.  If you have not
@@ -53,16 +48,16 @@
 struct SPEBP {
     unsigned long int width, height, sheight;
     std::optional<Inkscape::Colors::Color> background;
-    Inkscape::Drawing *drawing; // it is assumed that all unneeded items are hidden
-    guchar *px;
-    unsigned (*status)(float, void *);
-    void *data;
+    Inkscape::Drawing* drawing; // it is assumed that all unneeded items are hidden
+    guchar* px;
+    unsigned (*status)(float, void*);
+    void* data;
 };
 
 /* write a png file */
 
 struct SPPNGBD {
-    guchar const *px;
+    const guchar* px;
     int rowstride;
 };
 
@@ -71,12 +66,14 @@ struct SPPNGBD {
  */
 class PngTextList {
 public:
-    PngTextList() : count(0), textItems(nullptr) {}
+    PngTextList()
+        : count(0)
+        , textItems(nullptr) {}
     ~PngTextList();
 
-    void add(gchar const* key, gchar const* text);
-    gint getCount() {return count;}
-    png_text* getPtext() {return textItems;}
+    void add(const gchar* key, const gchar* text);
+    gint getCount() { return count; }
+    png_text* getPtext() { return textItems; }
 
 private:
     gint count;
@@ -94,13 +91,12 @@ PngTextList::~PngTextList() {
     }
 }
 
-void PngTextList::add(gchar const* key, gchar const* text)
-{
+void PngTextList::add(const gchar* key, const gchar* text) {
     if (count < 0) {
         count = 0;
         textItems = nullptr;
     }
-    png_text* tmp = (count > 0) ? g_try_renew(png_text, textItems, count + 1): g_try_new(png_text, 1);
+    png_text* tmp = (count > 0) ? g_try_renew(png_text, textItems, count + 1) : g_try_new(png_text, 1);
     if (tmp) {
         textItems = tmp;
         count++;
@@ -124,20 +120,19 @@ void PngTextList::add(gchar const* key, gchar const* text)
 
 /**
  * Write to PNG.
- * 
+ *
  * @arg filename Filename and path. Value is in UTF8 encoding.
  */
-static bool
-sp_png_write_rgba_striped(SPDocument *doc,
-                          gchar const *filename, unsigned long int width, unsigned long int height, double xdpi, double ydpi,
-                          int (* get_rows)(guchar const **rows, void **to_free, int row, int num_rows, void *data, int color_type, int bit_depth),
-                          void *data, bool interlace, int color_type, int bit_depth, int zlib)
-{
+static bool sp_png_write_rgba_striped(SPDocument* doc, const gchar* filename, unsigned long int width,
+                                      unsigned long int height, double xdpi, double ydpi,
+                                      int (*get_rows)(const guchar** rows, void** to_free, int row, int num_rows,
+                                                      void* data, int color_type, int bit_depth),
+                                      void* data, bool interlace, int color_type, int bit_depth, int zlib) {
     g_return_val_if_fail(filename != nullptr, false);
     g_return_val_if_fail(data != nullptr, false);
 
-    struct SPEBP *ebp = (struct SPEBP *) data;
-    FILE *fp;
+    struct SPEBP* ebp = (struct SPEBP*)data;
+    FILE* fp;
     png_structp png_ptr;
     png_infop info_ptr;
     png_color_8 sig_bit;
@@ -147,7 +142,7 @@ sp_png_write_rgba_striped(SPDocument *doc,
 
     Inkscape::IO::dump_fopen_call(filename, "M");
     fp = Inkscape::IO::fopen_utf8name(filename, "wb");
-    if(fp == nullptr) return false;
+    if (fp == nullptr) return false;
 
     /* Create and initialize the png_struct with the desired error handler
      * functions.  If you want to use the default stderr and longjump method,
@@ -194,23 +189,16 @@ sp_png_write_rgba_striped(SPDocument *doc,
 
     png_set_compression_level(png_ptr, zlib);
 
-    png_set_IHDR(png_ptr, info_ptr,
-                 width,
-                 height,
-                 bit_depth,
-                 color_type,
-                 interlace ? PNG_INTERLACE_ADAM7 : PNG_INTERLACE_NONE,
-                 PNG_COMPRESSION_TYPE_BASE,
-                 PNG_FILTER_TYPE_BASE);
+    png_set_IHDR(png_ptr, info_ptr, width, height, bit_depth, color_type,
+                 interlace ? PNG_INTERLACE_ADAM7 : PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
 
-    if ((color_type&2) && bit_depth == 16) {
+    if ((color_type & 2) && bit_depth == 16) {
         // otherwise, if we are dealing with a color image then
         sig_bit.red = 8;
         sig_bit.green = 8;
         sig_bit.blue = 8;
         // if the image has an alpha channel then
-        if (color_type&4)
-            sig_bit.alpha = 8;
+        if (color_type & 4) sig_bit.alpha = 8;
         png_set_sBIT(png_ptr, info_ptr, &sig_bit);
     }
 
@@ -218,20 +206,19 @@ sp_png_write_rgba_striped(SPDocument *doc,
 
     textList.add("Software", "www.inkscape.org"); // Made by Inkscape comment
     {
-        const gchar* pngToDc[] = {"Title", "title",
-                               "Author", "creator",
-                               "Description", "description",
-                               //"Copyright", "",
-                               "Creation Time", "date",
-                               //"Disclaimer", "",
-                               //"Warning", "",
-                               "Source", "source"
-                               //"Comment", ""
+        const gchar* pngToDc[] = {
+            "Title", "title", "Author", "creator", "Description", "description",
+            //"Copyright", "",
+            "Creation Time", "date",
+            //"Disclaimer", "",
+            //"Warning", "",
+            "Source", "source"
+            //"Comment", ""
         };
         for (size_t i = 0; i < G_N_ELEMENTS(pngToDc); i += 2) {
-            struct rdf_work_entity_t * entity = rdf_find_entity ( pngToDc[i + 1] );
+            struct rdf_work_entity_t* entity = rdf_find_entity(pngToDc[i + 1]);
             if (entity) {
-                gchar const* data = rdf_get_work_entity(doc, entity);
+                const gchar* data = rdf_get_work_entity(doc, entity);
                 if (data && *data) {
                     textList.add(pngToDc[i], data);
                 }
@@ -240,8 +227,7 @@ sp_png_write_rgba_striped(SPDocument *doc,
             }
         }
 
-
-        struct rdf_license_t *license =  rdf_get_license(doc, true);
+        struct rdf_license_t* license = rdf_get_license(doc, true);
         if (license) {
             if (license->name && license->uri) {
                 gchar* tmp = g_strdup_printf("%s %s", license->name, license->uri);
@@ -261,10 +247,10 @@ sp_png_write_rgba_striped(SPDocument *doc,
     /* other optional chunks like cHRM, bKGD, tRNS, tIME, oFFs, pHYs, */
     /* note that if sRGB is present the cHRM chunk must be ignored
      * on read and must be written in accordance with the sRGB profile */
-    if(xdpi < 0.0254 ) xdpi = 0.0255;
-    if(ydpi < 0.0254 ) ydpi = 0.0255;
+    if (xdpi < 0.0254) xdpi = 0.0255;
+    if (ydpi < 0.0254) ydpi = 0.0255;
 
-    png_set_pHYs(png_ptr, info_ptr, unsigned(xdpi / 0.0254 ), unsigned(ydpi / 0.0254 ), PNG_RESOLUTION_METER);
+    png_set_pHYs(png_ptr, info_ptr, unsigned(xdpi / 0.0254), unsigned(ydpi / 0.0254), PNG_RESOLUTION_METER);
 
     /* Write the file header information.  REQUIRED */
     png_write_info(png_ptr, info_ptr);
@@ -289,11 +275,11 @@ sp_png_write_rgba_striped(SPDocument *doc,
     png_bytep* row_pointers = new png_bytep[ebp->sheight];
     int number_of_passes = interlace ? png_set_interlace_handling(png_ptr) : 1;
 
-    for(int i=0;i<number_of_passes; ++i){
+    for (int i = 0; i < number_of_passes; ++i) {
         r = 0;
         while (r < static_cast<png_uint_32>(height)) {
-            void *to_free;
-            int n = get_rows((unsigned char const **) row_pointers, &to_free, r, height-r, data, color_type, bit_depth);
+            void* to_free;
+            int n = get_rows((const unsigned char**)row_pointers, &to_free, r, height - r, data, color_type, bit_depth);
             if (!n) break;
             png_write_rows(png_ptr, row_pointers, n);
             g_free(to_free);
@@ -322,17 +308,15 @@ sp_png_write_rgba_striped(SPDocument *doc,
     return true;
 }
 
-
 /**
  *
  */
-static int
-sp_export_get_rows(guchar const **rows, void **to_free, int row, int num_rows, void *data, int color_type, int bit_depth)
-{
-    struct SPEBP *ebp = (struct SPEBP *) data;
+static int sp_export_get_rows(const guchar** rows, void** to_free, int row, int num_rows, void* data, int color_type,
+                              int bit_depth) {
+    struct SPEBP* ebp = (struct SPEBP*)data;
 
     if (ebp->status) {
-        if (!ebp->status((float) row / ebp->height, ebp->data)) return 0;
+        if (!ebp->status((float)row / ebp->height, ebp->data)) return 0;
     }
     if (!ebp->background) {
         return 0;
@@ -351,10 +335,9 @@ sp_export_get_rows(guchar const **rows, void **to_free, int row, int num_rows, v
     ebp->drawing->update(bbox);
 
     int stride = cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, ebp->width);
-    unsigned char *px = g_new(guchar, num_rows * stride);
+    unsigned char* px = g_new(guchar, num_rows * stride);
 
-    cairo_surface_t *s = cairo_image_surface_create_for_data(
-        px, CAIRO_FORMAT_ARGB32, ebp->width, num_rows, stride);
+    cairo_surface_t* s = cairo_image_surface_create_for_data(px, CAIRO_FORMAT_ARGB32, ebp->width, num_rows, stride);
     Inkscape::DrawingContext dc(s, bbox.min());
     dc.setSource(*ebp->background);
     dc.setOperator(CAIRO_OPERATOR_SOURCE);
@@ -368,25 +351,23 @@ sp_export_get_rows(guchar const **rows, void **to_free, int row, int num_rows, v
     // PNG stores data as unpremultiplied big-endian RGBA, which means
     // it's identical to the GdkPixbuf format.
     convert_pixels_argb32_to_rgba(px, ebp->width, num_rows, stride, ebp->background->toARGB());
-    
+
     // If a custom bit depth or color type is asked, then convert rgb to grayscale, etc.
     const guchar* new_data = pixbuf_to_png(rows, px, num_rows, ebp->width, stride, color_type, bit_depth);
-    *to_free = (void*) new_data;
+    *to_free = (void*)new_data;
     free(px);
 
     return num_rows;
 }
 
-ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
-                                double x0, double y0, double x1, double y1,
+ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, double x0, double y0, double x1, double y1,
                                 unsigned long int width, unsigned long int height, double xdpi, double ydpi,
-                                Inkscape::Colors::Color const &bgcolor,
-                                unsigned int (*status) (float, void *),
-                                void *data, bool force_overwrite,
-                                const std::vector<SPItem const *> &items_only, bool interlace, int color_type, int bit_depth, int zlib, int antialiasing)
-{
-    return sp_export_png_file(doc, filename, Geom::Rect(Geom::Point(x0,y0),Geom::Point(x1,y1)),
-                              width, height, xdpi, ydpi, bgcolor, status, data, force_overwrite, items_only, interlace, color_type, bit_depth, zlib, antialiasing);
+                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                void* data, bool force_overwrite, const std::vector<const SPItem*>& items_only,
+                                bool interlace, int color_type, int bit_depth, int zlib, int antialiasing) {
+    return sp_export_png_file(doc, filename, Geom::Rect(Geom::Point(x0, y0), Geom::Point(x1, y1)), width, height, xdpi,
+                              ydpi, bgcolor, status, data, force_overwrite, items_only, interlace, color_type,
+                              bit_depth, zlib, antialiasing);
 }
 
 /**
@@ -395,14 +376,11 @@ ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
  * @param area Area in document coordinates
  * @param filename Filename and path. Value is UTF8 encoded.
  */
-ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
-                                Geom::Rect const &area,
-                                unsigned long width, unsigned long height, double xdpi, double ydpi,
-                                Inkscape::Colors::Color const &bgcolor,
-                                unsigned (*status)(float, void *),
-                                void *data, bool force_overwrite,
-                                const std::vector<SPItem const *> &items_only, bool interlace, int color_type, int bit_depth, int zlib, int antialiasing)
-{
+ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, const Geom::Rect& area, unsigned long width,
+                                unsigned long height, double xdpi, double ydpi, const Inkscape::Colors::Color& bgcolor,
+                                unsigned (*status)(float, void*), void* data, bool force_overwrite,
+                                const std::vector<const SPItem*>& items_only, bool interlace, int color_type,
+                                int bit_depth, int zlib, int antialiasing) {
     g_return_val_if_fail(doc != nullptr, EXPORT_ERROR);
     g_return_val_if_fail(filename != nullptr, EXPORT_ERROR);
     g_return_val_if_fail(width >= 1, EXPORT_ERROR);
@@ -411,7 +389,7 @@ ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
 
     if (!force_overwrite && !sp_ui_overwrite_file(Glib::filename_from_utf8(filename))) {
         // aborted overwrite
-	return EXPORT_ABORTED;
+        return EXPORT_ABORTED;
     }
 
     doc->ensureUpToDate();
@@ -435,23 +413,22 @@ ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
      * (2) a[5] = -a[3] * y1
      */
 
-    Geom::Affine const affine(Geom::Translate(translation)
-                            * Geom::Scale(width / area.width(),
-                                        height / area.height()));
+    const Geom::Affine affine(Geom::Translate(translation) * Geom::Scale(width / area.width(), height / area.height()));
 
     struct SPEBP ebp;
-    ebp.width  = width;
+    ebp.width = width;
     ebp.height = height;
     ebp.background = bgcolor;
 
     /* Create new drawing */
     Inkscape::Drawing drawing;
-    unsigned const dkey = SPItem::display_key_new(1);
+    const unsigned dkey = SPItem::display_key_new(1);
     drawing.setRoot(doc->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
     drawing.root()->setTransform(affine);
     drawing.setExact(); // export with maximum blur rendering quality
     drawing.setAntialiasingOverride(static_cast<Inkscape::Antialiasing>(antialiasing));
-    drawing.setCacheLimit(Geom::IntRect::from_xywh(0, 0, width, height)); // enable caching for filtered objects to prevent seams at stripe boundaries #878
+    drawing.setCacheLimit(Geom::IntRect::from_xywh(0, 0, width, height)); // enable caching for filtered objects to
+                                                                          // prevent seams at stripe boundaries #878
 
     ebp.drawing = &drawing;
 
@@ -462,15 +439,17 @@ ExportResult sp_export_png_file(SPDocument *doc, gchar const *filename,
     }
 
     ebp.status = status;
-    ebp.data   = data;
+    ebp.data = data;
 
-    bool write_status = false;;
+    bool write_status = false;
+    ;
 
     ebp.sheight = 64;
     ebp.px = g_try_new(guchar, 4 * ebp.sheight * width);
 
     if (ebp.px) {
-        write_status = sp_png_write_rgba_striped(doc, filename, width, height, xdpi, ydpi, sp_export_get_rows, &ebp, interlace, color_type, bit_depth, zlib);
+        write_status = sp_png_write_rgba_striped(doc, filename, width, height, xdpi, ydpi, sp_export_get_rows, &ebp,
+                                                 interlace, color_type, bit_depth, zlib);
         g_free(ebp.px);
     }
 

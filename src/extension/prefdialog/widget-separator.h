@@ -13,15 +13,15 @@
 #ifndef SEEN_INK_EXTENSION_WIDGET_SEPARATOR_H
 #define SEEN_INK_EXTENSION_WIDGET_SEPARATOR_H
 
-#include "widget.h"
-
 #include <glibmm/ustring.h>
+
+#include "widget.h"
 
 class QWidget;
 
 namespace Inkscape {
 namespace Xml {
-	class Node;
+class Node;
 }
 
 namespace Extension {
@@ -29,12 +29,12 @@ namespace Extension {
 /** \brief  A separator widget */
 class WidgetSeparator : public InxWidget {
 public:
-    WidgetSeparator(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    WidgetSeparator(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 };
 
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */
 
 #endif /* SEEN_INK_EXTENSION_WIDGET_SEPARATOR_H */

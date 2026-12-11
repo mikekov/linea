@@ -5,18 +5,18 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "live_effects/lpe-patternalongpath.h"
+
 #include <algorithm>
 #include <cmath>
 #include <vector>
 #include <2geom/bezier-to-sbasis.h>
 
-#include "preferences.h"
-
-#include "live_effects/lpe-patternalongpath.h"
 #include "live_effects/lpeobject.h"
 #include "object/sp-shape.h"
-#include "ui/knot/knot-holder.h"
+#include "preferences.h"
 #include "ui/knot/knot-holder-entity.h"
+#include "ui/knot/knot-holder.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
@@ -50,17 +50,15 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 namespace WPAP {
-    class KnotHolderEntityWidthPatternAlongPath : public LPEKnotHolderEntity<LPEPatternAlongPath> {
-    public:
-        KnotHolderEntityWidthPatternAlongPath(LPEPatternAlongPath * effect) : LPEKnotHolderEntity(effect) {}
-        ~KnotHolderEntityWidthPatternAlongPath() override
-        {
-            _effect->_knotholder = nullptr;
-        }
-        void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) override;
-        Geom::Point knot_get() const override;
-    };
-} // WPAP
+class KnotHolderEntityWidthPatternAlongPath : public LPEKnotHolderEntity<LPEPatternAlongPath> {
+public:
+    KnotHolderEntityWidthPatternAlongPath(LPEPatternAlongPath* effect)
+        : LPEKnotHolderEntity(effect) {}
+    ~KnotHolderEntityWidthPatternAlongPath() override { _effect->_knotholder = nullptr; }
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) override;
+    Geom::Point knot_get() const override;
+};
+} // namespace WPAP
 
 static const Util::EnumData<PAPCopyType> PAPCopyTypeData[PAPCT_END] = {
     // clang-format off
@@ -72,31 +70,30 @@ static const Util::EnumData<PAPCopyType> PAPCopyTypeData[PAPCT_END] = {
 };
 static const Util::EnumDataConverter<PAPCopyType> PAPCopyTypeConverter(PAPCopyTypeData, PAPCT_END);
 
-LPEPatternAlongPath::LPEPatternAlongPath(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    pattern(_("Pattern source:"), _("Path to put along the skeleton path"), "pattern", &wr, this, "M0,0 L1,0"),
-    original_height(0.0),
-    prop_scale(_("_Width:"), _("Width of the pattern"), "prop_scale", &wr, this, 1.0),
-    copytype(_("Pattern copies:"), _("How many pattern copies to place along the skeleton path"),
-        "copytype", PAPCopyTypeConverter, &wr, this, PAPCT_SINGLE_STRETCHED),
-    scale_y_rel(_("Wid_th in units of length"),
-        _("Scale the width of the pattern in units of its length"),
-        "scale_y_rel", &wr, this, false),
-    spacing(_("Spa_cing:"),
-        // xgettext:no-c-format
-        _("Space between copies of the pattern. Negative values allowed, but are limited to -90% of pattern width."),
-        "spacing", &wr, this, 0),
-    normal_offset(_("No_rmal offset:"), "", "normal_offset", &wr, this, 0),
-    tang_offset(_("Tan_gential offset:"), "", "tang_offset", &wr, this, 0),
-    prop_units(_("Offsets in _unit of pattern size"),
-        _("Spacing, tangential and normal offset are expressed as a ratio of width/height"),
-        "prop_units", &wr, this, false),
-    vertical_pattern(_("Pattern is _vertical"), _("Rotate pattern 90 deg before applying"),
-        "vertical_pattern", &wr, this, false),
-    hide_knot(_("Hide width knot"), _("Hide width knot"),"hide_knot", &wr, this, false),
-    fuse_tolerance(_("_Fuse nearby ends:"), _("Fuse ends closer than this number. 0 means don't fuse."),
-        "fuse_tolerance", &wr, this, 0)
-{
+LPEPatternAlongPath::LPEPatternAlongPath(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , pattern(_("Pattern source:"), _("Path to put along the skeleton path"), "pattern", &wr, this, "M0,0 L1,0")
+    , original_height(0.0)
+    , prop_scale(_("_Width:"), _("Width of the pattern"), "prop_scale", &wr, this, 1.0)
+    , copytype(_("Pattern copies:"), _("How many pattern copies to place along the skeleton path"), "copytype",
+               PAPCopyTypeConverter, &wr, this, PAPCT_SINGLE_STRETCHED)
+    , scale_y_rel(_("Wid_th in units of length"), _("Scale the width of the pattern in units of its length"),
+                  "scale_y_rel", &wr, this, false)
+    , spacing(
+          _("Spa_cing:"),
+          // xgettext:no-c-format
+          _("Space between copies of the pattern. Negative values allowed, but are limited to -90% of pattern width."),
+          "spacing", &wr, this, 0)
+    , normal_offset(_("No_rmal offset:"), "", "normal_offset", &wr, this, 0)
+    , tang_offset(_("Tan_gential offset:"), "", "tang_offset", &wr, this, 0)
+    , prop_units(_("Offsets in _unit of pattern size"),
+                 _("Spacing, tangential and normal offset are expressed as a ratio of width/height"), "prop_units", &wr,
+                 this, false)
+    , vertical_pattern(_("Pattern is _vertical"), _("Rotate pattern 90 deg before applying"), "vertical_pattern", &wr,
+                       this, false)
+    , hide_knot(_("Hide width knot"), _("Hide width knot"), "hide_knot", &wr, this, false)
+    , fuse_tolerance(_("_Fuse nearby ends:"), _("Fuse ends closer than this number. 0 means don't fuse."),
+                     "fuse_tolerance", &wr, this, 0) {
     registerParameter(&pattern);
     registerParameter(&copytype);
     registerParameter(&prop_scale);
@@ -117,13 +114,11 @@ LPEPatternAlongPath::LPEPatternAlongPath(LivePathEffectObject *lpeobject) :
 LPEPatternAlongPath::~LPEPatternAlongPath() {
     if (_knotholder) {
         _knotholder->clear();
-        _knotholder =  nullptr;
+        _knotholder = nullptr;
     }
 }
 
-bool 
-LPEPatternAlongPath::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEPatternAlongPath::doOnOpen(const SPLPEItem* lpeitem) {
     if (!is_load || is_applied) {
         return false;
     }
@@ -131,16 +126,13 @@ LPEPatternAlongPath::doOnOpen(SPLPEItem const *lpeitem)
     return false;
 }
 
-void LPEPatternAlongPath::transform_multiply(Geom::Affine const &postmul, bool /*set*/)
-{
+void LPEPatternAlongPath::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
     if (sp_lpe_item && sp_lpe_item->pathEffectsEnabled() && sp_lpe_item->optimizeTransforms()) {
         pattern.param_transform_multiply(postmul, false);
     }
 }
 
-void
-LPEPatternAlongPath::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEPatternAlongPath::doBeforeEffect(const SPLPEItem* lpeitem) {
     // get the pattern bounding box
     Geom::OptRect bbox = pattern.get_pathvector().boundsFast();
     if (bbox) {
@@ -160,108 +152,114 @@ LPEPatternAlongPath::doBeforeEffect (SPLPEItem const* lpeitem)
     }
 }
 
-Geom::Piecewise<Geom::D2<Geom::SBasis> >
-LPEPatternAlongPath::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPEPatternAlongPath::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
     using namespace Geom;
 
     // Don't allow empty path parameter:
-    if ( pattern.get_pathvector().empty() ) {
+    if (pattern.get_pathvector().empty()) {
         return pwd2_in;
     }
 
-/* Much credit should go to jfb and mgsloan of lib2geom development for the code below! */
-    Piecewise<D2<SBasis> > output;
-    std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis> > > pre_output;
+    /* Much credit should go to jfb and mgsloan of lib2geom development for the code below! */
+    Piecewise<D2<SBasis>> output;
+    std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis>>> pre_output;
 
     PAPCopyType type = copytype.get_value();
     Geom::Affine affine = pattern.get_relative_affine();
-    D2<Piecewise<SBasis> > patternd2 = make_cuts_independent(pattern.get_pwd2() * affine);
-    Piecewise<SBasis> x0 = vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[1]) : Piecewise<SBasis>(patternd2[0]);
-    Piecewise<SBasis> y0 = vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[0]) : Piecewise<SBasis>(patternd2[1]);
+    D2<Piecewise<SBasis>> patternd2 = make_cuts_independent(pattern.get_pwd2() * affine);
+    Piecewise<SBasis> x0 =
+        vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[1]) : Piecewise<SBasis>(patternd2[0]);
+    Piecewise<SBasis> y0 =
+        vertical_pattern.get_value() ? Piecewise<SBasis>(patternd2[0]) : Piecewise<SBasis>(patternd2[1]);
     OptInterval pattBndsX = bounds_exact(x0);
     OptInterval pattBndsY = bounds_exact(y0);
     if (pattBndsX && pattBndsY) {
         x0 -= pattBndsX->min();
         y0 -= pattBndsY->middle();
 
-        double xspace  = spacing;
+        double xspace = spacing;
         double noffset = normal_offset;
         double toffset = tang_offset;
-        if (prop_units.get_value()){
-            xspace  *= pattBndsX->extent();
+        if (prop_units.get_value()) {
+            xspace *= pattBndsX->extent();
             noffset *= pattBndsY->extent();
             toffset *= pattBndsX->extent();
         }
 
-        //Prevent more than 90% overlap...
+        // Prevent more than 90% overlap...
         if (xspace < -pattBndsX->extent() * 0.9) {
             xspace = -pattBndsX->extent() * 0.9;
         }
-        //TODO: dynamical update of parameter ranges?
-        //if (prop_units.get_value()){
-        //        spacing.param_set_range(-.9, Geom::infinity());
-        //    }else{
-        //        spacing.param_set_range(-pattBndsX.extent()*.9, Geom::infinity());
-        //    }
+        // TODO: dynamical update of parameter ranges?
+        // if (prop_units.get_value()){
+        //         spacing.param_set_range(-.9, Geom::infinity());
+        //     }else{
+        //         spacing.param_set_range(-pattBndsX.extent()*.9, Geom::infinity());
+        //     }
 
         y0 += noffset;
 
-        std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis> > > paths_in;
+        std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis>>> paths_in;
         paths_in = split_at_discontinuities(pwd2_in);
 
-        for (auto path_i : paths_in){
+        for (auto path_i : paths_in) {
             Piecewise<SBasis> x = x0;
             Piecewise<SBasis> y = y0;
-            Piecewise<D2<SBasis> > uskeleton = arc_length_parametrization(path_i,2, 0.1);
+            Piecewise<D2<SBasis>> uskeleton = arc_length_parametrization(path_i, 2, 0.1);
             uskeleton = remove_short_cuts(uskeleton, 0.01);
-            Piecewise<D2<SBasis> > n = rot90(derivative(uskeleton));
-            if (Geom::are_near(pwd2_in[0].at0(),pwd2_in[pwd2_in.size()-1].at1(), 0.01)) {
+            Piecewise<D2<SBasis>> n = rot90(derivative(uskeleton));
+            if (Geom::are_near(pwd2_in[0].at0(), pwd2_in[pwd2_in.size() - 1].at1(), 0.01)) {
                 n = force_continuity(remove_short_cuts(n, 0.1), 0.01);
             } else {
                 n = force_continuity(remove_short_cuts(n, 0.1));
-            }            
+            }
             int nbCopies = 0;
             double scaling = 1;
-            switch(type) {
+            switch (type) {
                 case PAPCT_REPEATED:
-                    nbCopies = static_cast<int>(floor((uskeleton.domain().extent() - toffset + xspace)/(pattBndsX->extent()+xspace)));
-                    pattBndsX = Interval(pattBndsX->min(),pattBndsX->max()+xspace);
+                    nbCopies = static_cast<int>(
+                        floor((uskeleton.domain().extent() - toffset + xspace) / (pattBndsX->extent() + xspace)));
+                    pattBndsX = Interval(pattBndsX->min(), pattBndsX->max() + xspace);
                     break;
-                    
+
                 case PAPCT_SINGLE:
                     nbCopies = (toffset + pattBndsX->extent() < uskeleton.domain().extent()) ? 1 : 0;
                     break;
-                    
+
                 case PAPCT_SINGLE_STRETCHED:
                     nbCopies = 1;
-                    scaling = (uskeleton.domain().extent() - toffset)/pattBndsX->extent();
+                    scaling = (uskeleton.domain().extent() - toffset) / pattBndsX->extent();
                     break;
-                    
+
                 case PAPCT_REPEATED_STRETCHED:
                     // if uskeleton is closed:
-                    if (are_near(path_i.segs.front().at0(), path_i.segs.back().at1())){
-                        nbCopies = std::max(1, static_cast<int>(std::floor((uskeleton.domain().extent() - toffset)/(pattBndsX->extent()+xspace))));
-                        pattBndsX = Interval(pattBndsX->min(),pattBndsX->max()+xspace);
-                        scaling = (uskeleton.domain().extent() - toffset)/(((double)nbCopies)*pattBndsX->extent());
+                    if (are_near(path_i.segs.front().at0(), path_i.segs.back().at1())) {
+                        nbCopies = std::max(1, static_cast<int>(std::floor((uskeleton.domain().extent() - toffset) /
+                                                                           (pattBndsX->extent() + xspace))));
+                        pattBndsX = Interval(pattBndsX->min(), pattBndsX->max() + xspace);
+                        scaling = (uskeleton.domain().extent() - toffset) / (((double)nbCopies) * pattBndsX->extent());
                         // if not closed: no space at the end
-                    }else{
-                        nbCopies = std::max(1, static_cast<int>(std::floor((uskeleton.domain().extent() - toffset + xspace)/(pattBndsX->extent()+xspace))));
-                        pattBndsX = Interval(pattBndsX->min(),pattBndsX->max()+xspace);
-                        scaling = (uskeleton.domain().extent() - toffset)/(((double)nbCopies)*pattBndsX->extent() - xspace);
+                    } else {
+                        nbCopies =
+                            std::max(1, static_cast<int>(std::floor((uskeleton.domain().extent() - toffset + xspace) /
+                                                                    (pattBndsX->extent() + xspace))));
+                        pattBndsX = Interval(pattBndsX->min(), pattBndsX->max() + xspace);
+                        scaling = (uskeleton.domain().extent() - toffset) /
+                                  (((double)nbCopies) * pattBndsX->extent() - xspace);
                     }
                     break;
-                    
+
                 default:
                     return pwd2_in;
             };
-            
-            //Ceil to 6 decimals
+
+            // Ceil to 6 decimals
             scaling = ceil(scaling * 1000000) / 1000000;
             double pattWidth = pattBndsX->extent() * scaling;
-            
+
             x *= scaling;
-            if ( scale_y_rel.get_value() ) {
+            if (scale_y_rel.get_value()) {
                 y *= prop_scale * scaling;
             } else {
                 y *= prop_scale;
@@ -269,20 +267,22 @@ LPEPatternAlongPath::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > con
             x += toffset;
 
             double offs = 0;
-            for (int i=0; i<nbCopies; i++){
-                if (fuse_tolerance > 0){        
-                    Geom::Piecewise<Geom::D2<Geom::SBasis> > output_piece = compose(uskeleton,x+offs)+y*compose(n,x+offs);
-                    std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis> > > splited_output_piece = split_at_discontinuities(output_piece);
-                    pre_output.insert(pre_output.end(), splited_output_piece.begin(), splited_output_piece.end() );
-                }else{
-                    output.concat(compose(uskeleton,x+offs)+y*compose(n,x+offs));
+            for (int i = 0; i < nbCopies; i++) {
+                if (fuse_tolerance > 0) {
+                    Geom::Piecewise<Geom::D2<Geom::SBasis>> output_piece =
+                        compose(uskeleton, x + offs) + y * compose(n, x + offs);
+                    std::vector<Geom::Piecewise<Geom::D2<Geom::SBasis>>> splited_output_piece =
+                        split_at_discontinuities(output_piece);
+                    pre_output.insert(pre_output.end(), splited_output_piece.begin(), splited_output_piece.end());
+                } else {
+                    output.concat(compose(uskeleton, x + offs) + y * compose(n, x + offs));
                 }
-                offs+=pattWidth;
+                offs += pattWidth;
             }
         }
-        if (fuse_tolerance > 0){
+        if (fuse_tolerance > 0) {
             pre_output = fuse_nearby_ends(pre_output, fuse_tolerance);
-            for (const auto & i : pre_output){
+            for (const auto& i : pre_output) {
                 output.concat(i);
             }
         }
@@ -292,20 +292,15 @@ LPEPatternAlongPath::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > con
     }
 }
 
-void
-LPEPatternAlongPath::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEPatternAlongPath::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     hp_vec.push_back(helper_path);
 }
 
-
-void 
-LPEPatternAlongPath::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
-{
+void LPEPatternAlongPath::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
-    KnotHolderEntity * knot_entity = new WPAP::KnotHolderEntityWidthPatternAlongPath(this);
+    KnotHolderEntity* knot_entity = new WPAP::KnotHolderEntityWidthPatternAlongPath(this);
     knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PatternAlongPath",
-                         _("Change the width"));
+                        _("Change the width"));
     _knotholder->add(knot_entity);
     if (hide_knot) {
         knot_entity->knot->hide();
@@ -315,15 +310,13 @@ LPEPatternAlongPath::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
 
 namespace WPAP {
 
-void 
-KnotHolderEntityWidthPatternAlongPath::knot_set(Geom::Point const &p, Geom::Point const& /*origin*/, guint state)
-{
-    Geom::Point const s = snap_knot_position(p, state);
-    SPShape const *sp_shape = cast<SPShape>(cast<SPLPEItem>(item));
+void KnotHolderEntityWidthPatternAlongPath::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
+    const Geom::Point s = snap_knot_position(p, state);
+    const SPShape* sp_shape = cast<SPShape>(cast<SPLPEItem>(item));
     if (sp_shape && _effect->original_height) {
         if (auto c = sp_shape->curveForEdit()) {
             auto curve_before = *c;
-            Geom::Path const &path_in = curve_before.front();
+            const Geom::Path& path_in = curve_before.front();
             if (path_in.empty()) {
                 // Path::pointAt would have thrown an exception
                 g_warning("PatternAlongPath::knot_set: path is empty!");
@@ -332,8 +325,8 @@ KnotHolderEntityWidthPatternAlongPath::knot_set(Geom::Point const &p, Geom::Poin
 
             Geom::Point ptA = path_in.pointAt(Geom::PathTime(0, 0.0));
             Geom::Point B = path_in.pointAt(Geom::PathTime(1, 0.0));
-            Geom::Curve const *first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
-            Geom::CubicBezier const *cubic = dynamic_cast<Geom::CubicBezier const *>(&*first_curve);
+            const Geom::Curve* first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
+            const Geom::CubicBezier* cubic = dynamic_cast<const Geom::CubicBezier*>(&*first_curve);
             Geom::Ray ray(ptA, B);
             if (cubic) {
                 ray.setPoints(ptA, (*cubic)[1]);
@@ -341,28 +334,26 @@ KnotHolderEntityWidthPatternAlongPath::knot_set(Geom::Point const &p, Geom::Poin
             ray.setAngle(ray.angle() + Geom::rad_from_deg(90));
             Geom::Point knot_pos = this->knot->pos * item->i2dt_affine().inverse();
             Geom::Coord nearest_to_ray = ray.nearestTime(knot_pos);
-            if(nearest_to_ray == 0){
-                _effect->prop_scale.param_set_value(-Geom::distance(s , ptA)/(_effect->original_height/2.0));
+            if (nearest_to_ray == 0) {
+                _effect->prop_scale.param_set_value(-Geom::distance(s, ptA) / (_effect->original_height / 2.0));
             } else {
-                _effect->prop_scale.param_set_value(Geom::distance(s , ptA)/(_effect->original_height/2.0));
+                _effect->prop_scale.param_set_value(Geom::distance(s, ptA) / (_effect->original_height / 2.0));
             }
         }
         if (!_effect->original_height) {
             _effect->prop_scale.param_set_value(0);
         }
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         prefs->setDouble("/live_effects/skeletal/width", _effect->prop_scale);
     }
-    sp_lpe_item_update_patheffect (cast<SPLPEItem>(item), false, true);
+    sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, true);
 }
 
-Geom::Point 
-KnotHolderEntityWidthPatternAlongPath::knot_get() const
-{
-    if (auto const sp_shape = cast<SPShape>(cast<SPLPEItem>(item))) {
+Geom::Point KnotHolderEntityWidthPatternAlongPath::knot_get() const {
+    if (const auto sp_shape = cast<SPShape>(cast<SPLPEItem>(item))) {
         if (auto c = sp_shape->curveForEdit()) {
             auto curve_before = *c;
-            Geom::Path const &path_in = curve_before.front();
+            const Geom::Path& path_in = curve_before.front();
             if (path_in.empty()) {
                 // Path::pointAt would have thrown an exception
                 g_warning("PatternAlongPath::knot_set: path is empty!");
@@ -371,14 +362,15 @@ KnotHolderEntityWidthPatternAlongPath::knot_get() const
 
             Geom::Point ptA = path_in.pointAt(Geom::PathTime(0, 0.0));
             Geom::Point B = path_in.pointAt(Geom::PathTime(1, 0.0));
-            Geom::Curve const *first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
-            Geom::CubicBezier const *cubic = dynamic_cast<Geom::CubicBezier const *>(&*first_curve);
+            const Geom::Curve* first_curve = &path_in.curveAt(Geom::PathTime(0, 0.0));
+            const Geom::CubicBezier* cubic = dynamic_cast<const Geom::CubicBezier*>(&*first_curve);
             Geom::Ray ray(ptA, B);
             if (cubic) {
                 ray.setPoints(ptA, (*cubic)[1]);
             }
             ray.setAngle(ray.angle() + Geom::rad_from_deg(90));
-            Geom::Point result_point = Geom::Point::polar(ray.angle(), (_effect->original_height/2.0) * _effect->prop_scale) + ptA;
+            Geom::Point result_point =
+                Geom::Point::polar(ray.angle(), (_effect->original_height / 2.0) * _effect->prop_scale) + ptA;
             _effect->helper_path.clear();
             if (!_effect->hide_knot) {
                 Geom::Path hp(result_point);

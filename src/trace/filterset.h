@@ -21,16 +21,16 @@ namespace Trace {
 /**
  * Apply gaussian blur to an GrayMap.
  */
-GrayMap grayMapGaussian(GrayMap const &gmap);
+GrayMap grayMapGaussian(const GrayMap& gmap);
 
 /**
  * Apply gaussian blur to an RgbMap.
  */
-RgbMap rgbMapGaussian(RgbMap const &rgbmap);
+RgbMap rgbMapGaussian(const RgbMap& rgbmap);
 
-GrayMap grayMapCanny(GrayMap const &gmap, double lowThreshold, double highThreshold);
+GrayMap grayMapCanny(const GrayMap& gmap, double lowThreshold, double highThreshold);
 
-GrayMap quantizeBand(RgbMap const &rgbmap, int nrColors);
+GrayMap quantizeBand(const RgbMap& rgbmap, int nrColors);
 
 } // namespace Trace
 } // namespace Inkscape

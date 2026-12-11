@@ -22,8 +22,7 @@ namespace Linea::UI {
 /// Collect all visible items in depth-first order. Unlike a "leaves only"
 /// variant, this includes branch nodes — suitable for trees where every
 /// node is selectable (e.g. layers).
-inline void collectVisibleItems(QTreeWidgetItem* parent,
-                                std::vector<QTreeWidgetItem*>& items) {
+inline void collectVisibleItems(QTreeWidgetItem* parent, std::vector<QTreeWidgetItem*>& items) {
     for (int i = 0; i < parent->childCount(); ++i) {
         auto child = parent->child(i);
         if (child->isHidden()) continue;
@@ -35,8 +34,7 @@ inline void collectVisibleItems(QTreeWidgetItem* parent,
 }
 
 /// Collect visible leaf items only (nodes with no children).
-inline void collectVisibleLeaves(QTreeWidgetItem* parent,
-                                 std::vector<QTreeWidgetItem*>& leaves) {
+inline void collectVisibleLeaves(QTreeWidgetItem* parent, std::vector<QTreeWidgetItem*>& leaves) {
     for (int i = 0; i < parent->childCount(); ++i) {
         auto child = parent->child(i);
         if (child->isHidden()) continue;
@@ -78,8 +76,8 @@ inline QTreeWidgetItem* firstVisibleItem(QTreeWidget* tree) {
  *                   navigate among all visible nodes.
  */
 template <typename ActivateFn>
-bool handlePopupTreeKey(QKeyEvent* keyEvent, QTreeWidget* tree, QWidget* popup,
-                        ActivateFn onActivate, bool leavesOnly = true) {
+bool handlePopupTreeKey(QKeyEvent* keyEvent, QTreeWidget* tree, QWidget* popup, ActivateFn onActivate,
+                        bool leavesOnly = true) {
     int key = keyEvent->key();
 
     if (key == Qt::Key_Up || key == Qt::Key_Down) {
@@ -95,7 +93,10 @@ bool handlePopupTreeKey(QKeyEvent* keyEvent, QTreeWidget* tree, QWidget* popup,
         auto current = tree->currentItem();
         int idx = -1;
         for (size_t i = 0; i < items.size(); ++i) {
-            if (items[i] == current) { idx = static_cast<int>(i); break; }
+            if (items[i] == current) {
+                idx = static_cast<int>(i);
+                break;
+            }
         }
         int next = idx + dir;
         if (next < 0) next = 0;

@@ -15,6 +15,7 @@
 
 class LineaWindow;
 
-void activate_any_actions(action_vector_t const &actions, Glib::RefPtr<Gio::Application> app, LineaWindow *win, SPDocument *doc);
+void activate_any_actions(const action_vector_t& actions, Glib::RefPtr<Gio::Application> app, LineaWindow* win,
+                          SPDocument* doc);
 
 #endif // INK_ACTIONS_HELPER_GUI_H

@@ -32,14 +32,12 @@ FontBrowserOptions::FontBrowserOptions(QWidget* parent)
     auto presets = new QMenu(this);
     presets->addAction(tr("Font name"), this, [this] { ui->sampleEdit->clear(); });
     presets->addSeparator();
-    const QStringList samples = {
-        tr("AbcdEfgh1234"),
-        tr("1234567890"),
-        tr("abcdefghijklmnopqrstuvwxyz"),
-        tr("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
-        tr("The quick brown fox jumps over the lazy dog."),
-        tr("Yélløw ťüřtle fröm Áłphårettä íś čōmińġ fôr ďïññęr tòđây.")
-    };
+    const QStringList samples = {tr("AbcdEfgh1234"),
+                                 tr("1234567890"),
+                                 tr("abcdefghijklmnopqrstuvwxyz"),
+                                 tr("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+                                 tr("The quick brown fox jumps over the lazy dog."),
+                                 tr("Yélløw ťüřtle fröm Áłphårettä íś čōmińġ fôr ďïññęr tòđây.")};
     for (auto& text : samples) {
         presets->addAction(text, this, [this, text] { ui->sampleEdit->setText(text); });
     }

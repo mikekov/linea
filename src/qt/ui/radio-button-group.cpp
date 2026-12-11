@@ -2,10 +2,9 @@
 
 #include "radio-button-group.h"
 
-#include <algorithm>
-
 #include <QBoxLayout>
 #include <QIcon>
+#include <algorithm>
 
 namespace Linea::UI {
 

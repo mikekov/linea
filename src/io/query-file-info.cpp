@@ -13,9 +13,9 @@ namespace Inkscape::UI {
 
 static std::unordered_set<QueryFileInfo*> pending_operations;
 
-QueryFileInfo::QueryFileInfo(const std::string& path_to_test, std::function<void (Glib::RefPtr<Gio::FileInfo>)> on_result):
-    _on_result(std::move(on_result)) {
-
+QueryFileInfo::QueryFileInfo(const std::string& path_to_test,
+                             std::function<void(Glib::RefPtr<Gio::FileInfo>)> on_result)
+    : _on_result(std::move(on_result)) {
     _file = Gio::File::create_for_path(path_to_test);
     _operation = Gio::Cancellable::create();
     _file->query_info_async([this](auto& r) { results_callback(this, r); }, _operation);
@@ -38,8 +38,7 @@ void QueryFileInfo::results(Glib::RefPtr<Gio::AsyncResult>& result) const {
     try {
         auto info = _file->query_info_finish(result);
         _on_result(info);
-    }
-    catch (Glib::Error& ex) {
+    } catch (Glib::Error& ex) {
         if (ex.code() == 1) {
             // path points to nonexistent object
             _on_result({});
@@ -49,4 +48,4 @@ void QueryFileInfo::results(Glib::RefPtr<Gio::AsyncResult>& result) const {
     }
 }
 
-} // namespace
+} // namespace Inkscape::UI

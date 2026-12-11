@@ -7,32 +7,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "swirl.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "swirl.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Swirl::applyEffect(Magick::Image* image) {
-	image->swirl(_degrees);
+
+void Swirl::applyEffect(Magick::Image* image) {
+    image->swirl(_degrees);
 }
 
-void
-Swirl::refreshParameters(Inkscape::Extension::Effect* module) {
-	_degrees = module->get_param_int("degrees");
+void Swirl::refreshParameters(Inkscape::Extension::Effect* module) {
+    _degrees = module->get_param_int("degrees");
 }
 
 #include "../clear-n_.h"
 
-void
-Swirl::init()
-{
+void Swirl::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

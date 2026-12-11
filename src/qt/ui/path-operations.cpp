@@ -28,9 +28,8 @@ PathOperations::PathOperations(QWidget* parent)
     for (auto button : findChildren<QPushButton*>()) {
         auto actionName = button->property("actionName").toString();
         if (actionName.isEmpty()) continue;
-        connect(button, &QPushButton::clicked, this, [&registry, actionName] {
-            registry.action(actionName.toUtf8().constData())->trigger();
-        });
+        connect(button, &QPushButton::clicked, this,
+                [&registry, actionName] { registry.action(actionName.toUtf8().constData())->trigger(); });
     }
 }
 

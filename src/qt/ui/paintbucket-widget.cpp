@@ -4,14 +4,13 @@
 #include "paintbucket-widget.h"
 
 #include <QPushButton>
-
 #include <glibmm/i18n.h>
 
 #include "icon-combobox.h"
 #include "number-edit.h"
 #include "preferences.h"
-#include "ui_paintbucket-widget.h"
 #include "ui/tools/flood-tool.h"
+#include "ui_paintbucket-widget.h"
 #include "unit-tracker.h"
 #include "widget-utils.h"
 

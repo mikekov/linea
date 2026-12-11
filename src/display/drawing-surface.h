@@ -36,7 +36,7 @@ public:
 
     Geom::Rect area() const {
         return Geom::Rect::from_xywh(_origin, dimensions());
-    }                                                 ///< Get the logical extents of the surface.
+    } ///< Get the logical extents of the surface.
     Geom::IntPoint pixels() const { return _pixels; } ///< Get the pixel dimensions of the surface
     Geom::Point dimensions() const {
         return _pixels / _scale.vector();

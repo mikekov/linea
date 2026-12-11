@@ -13,7 +13,6 @@
 #define LINEA_UI_ZOOM_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 class SPDesktop;

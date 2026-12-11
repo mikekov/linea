@@ -15,7 +15,9 @@ class QMenu;
 class SPDesktop;
 class SPDocument;
 
-namespace Ui { class ColorNotebook; }
+namespace Ui {
+class ColorNotebook;
+}
 
 namespace Linea::UI {
 

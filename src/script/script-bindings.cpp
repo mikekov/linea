@@ -26,8 +26,8 @@
 #include "object/sp-text.h"
 #include "script-engine.h"
 #include "selection.h"
-#include "text-editing.h"
 #include "svg/css-ostringstream.h"
+#include "text-editing.h"
 #include "util/cast.h"
 #include "xml/repr.h"
 
@@ -541,11 +541,10 @@ void apply_style_table(lua_State* state, SPItem* item, int table_index) {
     }
 }
 
-SPItem* create_document_item(
-    lua_State* state, DocumentHandle* handle, const char* tag, const char* id_base,
-    std::initializer_list<std::pair<const char*, const char*>> attributes,
-    std::initializer_list<std::pair<const char*, double>> numeric_attributes,
-    const std::function<void(SPItem*)>& configure = {}, int style_index = 0) {
+SPItem* create_document_item(lua_State* state, DocumentHandle* handle, const char* tag, const char* id_base,
+                             std::initializer_list<std::pair<const char*, const char*>> attributes,
+                             std::initializer_list<std::pair<const char*, double>> numeric_attributes,
+                             const std::function<void(SPItem*)>& configure = {}, int style_index = 0) {
     auto layer = editable_layer(state, handle);
     auto repr = handle->document->getReprDoc()->createElement(tag);
     auto id = handle->document->generate_unique_id(id_base);
@@ -645,8 +644,7 @@ int document_create_path(lua_State* state) {
     }
     auto handle = static_cast<DocumentHandle*>(luaL_checkudata(state, 1, document_metatable));
     const int style_index = optional_style_table(state, 2);
-    auto created = create_document_item(state, handle, "svg:path", "path", {{"d", ""}}, {},
-                                        {}, style_index);
+    auto created = create_document_item(state, handle, "svg:path", "path", {{"d", ""}}, {}, {}, style_index);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -663,8 +661,7 @@ int document_create_rect(lua_State* state) {
     const double height = luaL_checknumber(state, 5);
     const int style_index = optional_style_table(state, 6);
     auto created = create_document_item(state, handle, "svg:rect", "rect", {},
-                                        {{"x", x}, {"y", y}, {"width", width}, {"height", height}},
-                                        {}, style_index);
+                                        {{"x", x}, {"y", y}, {"width", width}, {"height", height}}, {}, style_index);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -682,14 +679,12 @@ int document_create_ellipse(lua_State* state) {
 
     SPItem* created = nullptr;
     if (!optional.has_number) {
-        created = create_document_item(state, handle, "svg:circle", "circle", {},
-                                       {{"cx", x}, {"cy", y}, {"r", r1}}, {},
+        created = create_document_item(state, handle, "svg:circle", "circle", {}, {{"cx", x}, {"cy", y}, {"r", r1}}, {},
                                        optional.style_index);
     } else {
         const double r2 = luaL_checknumber(state, 5);
         created = create_document_item(state, handle, "svg:ellipse", "ellipse", {},
-                                       {{"cx", x}, {"cy", y}, {"rx", r1}, {"ry", r2}},
-                                       {}, optional.style_index);
+                                       {{"cx", x}, {"cy", y}, {"rx", r1}, {"ry", r2}}, {}, optional.style_index);
     }
     push_object(state, handle->app, handle->document, created);
     return 1;
@@ -724,7 +719,8 @@ int document_create_polygon(lua_State* state) {
             }
             const Geom::Point center = Geom::Point(x, y) * item->transform;
             sp_star_set_regular_polygon(star, sides, center, side_length);
-        }, style_index);
+        },
+        style_index);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -745,8 +741,8 @@ int document_create_star(lua_State* state) {
     const double r1 = luaL_checknumber(state, 5);
     const auto optional = optional_number_and_style(state, 6);
     const double r2 = optional.has_number ? luaL_checknumber(state, 6) : r1 * 0.5;
-    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(r1) || !std::isfinite(r2) ||
-        r1 <= 0 || r2 <= 0 || r2 > r1) {
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(r1) || !std::isfinite(r2) || r1 <= 0 || r2 <= 0 ||
+        r2 > r1) {
         return luaL_error(state, "create_star expects finite coordinates and radii with 0 < r2 <= r1");
     }
 
@@ -760,10 +756,9 @@ int document_create_star(lua_State* state) {
                 return;
             }
             const Geom::Point center = Geom::Point(x, y) * item->transform;
-            sp_star_position_set(star, sides, center, r1, r2,
-                                 arg1, arg1 + std::numbers::pi / sides,
-                                 false, 0.0, 0.0);
-        }, optional.style_index);
+            sp_star_position_set(star, sides, center, r1, r2, arg1, arg1 + std::numbers::pi / sides, false, 0.0, 0.0);
+        },
+        optional.style_index);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -783,8 +778,7 @@ int document_create_text(lua_State* state) {
     }
 
     auto created = create_document_item(
-        state, handle, "svg:text", "text", {{"xml:space", "preserve"}},
-        {{"x", x}, {"y", y}},
+        state, handle, "svg:text", "text", {{"xml:space", "preserve"}}, {{"x", x}, {"y", y}},
         [state, content](SPItem* item) {
             auto text = cast<SPText>(item);
             if (!text) {
@@ -792,7 +786,8 @@ int document_create_text(lua_State* state) {
                 return;
             }
             sp_te_set_repr_text_multiline(text, content.c_str());
-        }, style_index);
+        },
+        style_index);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }

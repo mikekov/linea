@@ -3,13 +3,13 @@
 #include "filter-gallery.h"
 
 #include <QLineEdit>
-#include <QStandardItemModel>
-#include <QSlider>
 #include <QSet>
+#include <QSlider>
+#include <QStandardItemModel>
 #include <algorithm>
 #include <cmath>
-#include <glibmm/i18n.h>
 #include <giomm/file.h>
+#include <glibmm/i18n.h>
 
 #include "document.h"
 #include "extension/db.h"
@@ -21,8 +21,8 @@
 #include "object/sp-item.h"
 #include "ui/svg-renderer.h"
 #include "ui/util.h"
-#include "util/cast.h"
 #include "ui_filter-gallery.h"
+#include "util/cast.h"
 
 namespace Linea::UI {
 
@@ -66,8 +66,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
 
         auto image = renderer.render_qimage(pixelRatio);
         if (!image.isNull()) return image;
-    }
-    catch (...) {
+    } catch (...) {
         return fallback();
     }
 
@@ -82,7 +81,8 @@ FilterGallery::FilterGallery(QWidget* parent)
     _ui->setupUi(this);
 
     // example object to apply filters to
-    auto example = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "resources", "filter-test.svg");
+    auto example = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
+                                                           "resources", "filter-test.svg");
     _document = ink_file_open(Gio::File::create_for_path(example)).first;
 
     auto effects = Inkscape::Extension::db.get_effect_list();
@@ -152,7 +152,8 @@ FilterGallery::FilterGallery(QWidget* parent)
         proxy->setCategory(index.data(CategoryRole).toString());
     });
     _ui->gallery->setCategoryModel(_categories);
-    _ui->gallery->setPreviewProvider([this](auto index, auto size, auto scale){ return render_preview(index, size, scale, _document.get()); });
+    _ui->gallery->setPreviewProvider(
+        [this](auto index, auto size, auto scale) { return render_preview(index, size, scale, _document.get()); });
     _ui->gallery->setShowDescriptions(false);
     auto applyThumbnailSize = [this](int value) {
         auto size = thumbnail_size(value);

@@ -10,6 +10,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QToolButton>
+
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -80,8 +81,9 @@ void Expander::changeEvent(QEvent* event) {
 }
 
 void Expander::updateIcon() {
-    _button->setIcon(QIcon(!isEnabled() ? ":/icons/undetermined"
-                           : _state == Expanded ? ":/icons/expanded" : ":/icons/collapsed"));
+    _button->setIcon(QIcon(!isEnabled()         ? ":/icons/undetermined"
+                           : _state == Expanded ? ":/icons/expanded"
+                                                : ":/icons/collapsed"));
 }
 
 void Expander::syncIconContent() {

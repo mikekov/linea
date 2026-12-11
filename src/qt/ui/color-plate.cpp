@@ -168,8 +168,8 @@ bool ColorPlate::supports(Type source) {
 // rect — in its Components spec; the others are Type::NONE.
 ColorPlateType ColorPlate::plateTypeFor(Type source) {
     const auto& spec = Components::get(source).plate();
-    if (spec.rect  != Type::NONE) return ColorPlateType::Rect;
-    if (spec.ring  != Type::NONE) return ColorPlateType::Ring;
+    if (spec.rect != Type::NONE) return ColorPlateType::Rect;
+    if (spec.ring != Type::NONE) return ColorPlateType::Ring;
     if (spec.polar != Type::NONE) return ColorPlateType::Wheel;
     return ColorPlateType::None;
 }
@@ -265,8 +265,7 @@ void ColorPlate::emitColor() {
         // field wobble or flip across the 0/360 seam. Same for
         // achromatic picks, where the converted hue is meaningless.
         const auto hue_ch = hueChannel();
-        if (hue_ch && (static_cast<unsigned>(_fixed_channel) == *hue_ch || achromatic(_color)) &&
-            sharesHue(_source)) {
+        if (hue_ch && (static_cast<unsigned>(_fixed_channel) == *hue_ch || achromatic(_color)) && sharesHue(_source)) {
             if (const auto src_hue = Components::get(_source).hue_index()) {
                 color->set(*src_hue, _color[*hue_ch]);
             }

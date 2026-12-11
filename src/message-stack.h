@@ -28,9 +28,9 @@
 namespace Inkscape {
 
 /**
- * A class which holds a stack of displayed messages.  
+ * A class which holds a stack of displayed messages.
  *
- * Messages can be pushed onto the top of the stack, and removed 
+ * Messages can be pushed onto the top of the stack, and removed
  * from any point in the stack by their id.
  *
  * Messages may also be "flashed", meaning that they will be
@@ -45,70 +45,64 @@ namespace Inkscape {
  * assuming that the message you pushed is still on top is an
  * invalid and unsafe assumption.
  */
-class MessageStack final
-{
+class MessageStack final {
 public:
     MessageStack();
     ~MessageStack();
 
-    MessageStack(MessageStack const &) = delete; // no copy
-    void operator=(MessageStack const &) = delete; // no assign
+    MessageStack(const MessageStack&) = delete;     // no copy
+    void operator = (const MessageStack&) = delete; // no assign
 
     /** @brief returns the type of message currently at the top of the stack */
-    MessageType currentMessageType() {
-        return _messages ? _messages->type : NORMAL_MESSAGE;
-    }
+    MessageType currentMessageType() { return _messages ? _messages->type : NORMAL_MESSAGE; }
     /** @brief returns the text of the message currently at the top of
-      *        the stack
-      */
-    char const *currentMessage() {
-        return _messages ? _messages->message : nullptr;
-    }
+     *        the stack
+     */
+    const char* currentMessage() { return _messages ? _messages->message : nullptr; }
 
     /** @brief connects to the "changed" signal which is emitted whenever
-      *        the topmost message on the stack changes.
-      */
-    sigc::connection connectChanged(sigc::slot<void (MessageType, char const *)> slot)
-    {
+     *        the topmost message on the stack changes.
+     */
+    sigc::connection connectChanged(sigc::slot<void(MessageType, const char*)> slot) {
         return _changed_signal.connect(slot);
     }
 
     /** @brief pushes a message onto the stack
-      *
-      * @param type the message type
-      * @param message the message text
-      *
-      * @return the id of the pushed message
-      */
-    MessageId push(MessageType type, char const *message);
+     *
+     * @param type the message type
+     * @param message the message text
+     *
+     * @return the id of the pushed message
+     */
+    MessageId push(MessageType type, const char* message);
 
     /** @brief pushes a message onto the stack using printf-like formatting
-      *
-      * @param type the message type
-      * @param format a printf-style format string
-      *
-      * @return the id of the pushed message
-      */
-    MessageId pushF(MessageType type, char const *format, ...) G_GNUC_PRINTF(3,4);
+     *
+     * @param type the message type
+     * @param format a printf-style format string
+     *
+     * @return the id of the pushed message
+     */
+    MessageId pushF(MessageType type, const char* format, ...) G_GNUC_PRINTF(3, 4);
 
     /** @brief pushes a message onto the stack using printf-like formatting,
-      *        using a stdarg argument list
-      *
-      * @param type the message type
-      * @param format a printf-style format string
-      * @param args the subsequent printf-style arguments
-      *
-      * @return the id of the pushed message
-      */
-    MessageId pushVF(MessageType type, char const *format, va_list args);
+     *        using a stdarg argument list
+     *
+     * @param type the message type
+     * @param format a printf-style format string
+     * @param args the subsequent printf-style arguments
+     *
+     * @return the id of the pushed message
+     */
+    MessageId pushVF(MessageType type, const char* format, va_list args);
 
     /** @brief removes a message from the stack, given its id
-      *
-      * This method will remove a message from the stack if it has not
-      * already been removed.  It may be removed from any part of the stack.
-      * 
-      * @param id the message id to remove
-      */
+     *
+     * This method will remove a message from the stack if it has not
+     * already been removed.  It may be removed from any part of the stack.
+     *
+     * @param id the message id to remove
+     */
     void cancel(MessageId id);
 
     /**
@@ -119,7 +113,7 @@ public:
      *
      * @return the id of the pushed message
      */
-    MessageId flash(MessageType type, char const *message);
+    MessageId flash(MessageType type, const char* message);
 
     /**
      * Temporarily pushes a message onto the stack.
@@ -129,52 +123,51 @@ public:
      *
      * @return the id of the pushed message
      */
-    MessageId flash(MessageType type, Glib::ustring const &message);
-
-
-    /** @brief temporarily pushes a message onto the stack using
-      *        printf-like formatting
-      *
-      * @param type the message type
-      * @param format a printf-style format string
-      *
-      * @return the id of the pushed message
-      */
-    MessageId flashF(MessageType type, char const *format, ...) G_GNUC_PRINTF(3,4);
+    MessageId flash(MessageType type, const Glib::ustring& message);
 
     /** @brief temporarily pushes a message onto the stack using
-      *        printf-like formatting, using a stdarg argument list
-      *
-      * @param type the message type
-      * @param format a printf-style format string
-      * @param args the printf-style arguments
-      *
-      * @return the id of the pushed message
-      */
-    MessageId flashVF(MessageType type, char const *format, va_list args);
+     *        printf-like formatting
+     *
+     * @param type the message type
+     * @param format a printf-style format string
+     *
+     * @return the id of the pushed message
+     */
+    MessageId flashF(MessageType type, const char* format, ...) G_GNUC_PRINTF(3, 4);
+
+    /** @brief temporarily pushes a message onto the stack using
+     *        printf-like formatting, using a stdarg argument list
+     *
+     * @param type the message type
+     * @param format a printf-style format string
+     * @param args the printf-style arguments
+     *
+     * @return the id of the pushed message
+     */
+    MessageId flashVF(MessageType type, const char* format, va_list args);
 
 private:
     struct Message {
-        Message *next;
-        MessageStack *stack;
+        Message* next;
+        MessageStack* stack;
         MessageId id;
         MessageType type;
-        gchar *message;
+        gchar* message;
         guint timeout_id;
     };
 
     /// pushes a message onto the stack with an optional timeout
-    MessageId _push(MessageType type, unsigned int lifetime, char const *message);
+    MessageId _push(MessageType type, unsigned int lifetime, const char* message);
 
-    Message *_discard(Message *m); ///< frees a message struct and returns the next such struct in the list
-    void _emitChanged(); ///< emits the "changed" signal
+    Message* _discard(Message* m);   ///< frees a message struct and returns the next such struct in the list
+    void _emitChanged();             ///< emits the "changed" signal
     static int _timeout(void* data); ///< callback to expire flashed messages
 
-    sigc::signal<void (MessageType, char const *)> _changed_signal;
-    Message *_messages; ///< the stack of messages as a linked list
+    sigc::signal<void(MessageType, const char*)> _changed_signal;
+    Message* _messages; ///< the stack of messages as a linked list
     MessageId _next_id; ///< the next message id to assign
 };
 
-}
+} // namespace Inkscape
 
 #endif

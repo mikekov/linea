@@ -29,38 +29,39 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-
-class LPESlice : public Effect, GroupBBoxEffect {
+class LPESlice
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPESlice(LivePathEffectObject *lpeobject);
+    LPESlice(LivePathEffectObject* lpeobject);
     ~LPESlice() override;
-    void doOnApply (SPLPEItem const* lpeitem) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doAfterEffect (SPLPEItem const* lpeitem, Geom::PathVector *curve) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    void doOnRemove(SPLPEItem const* /*lpeitem*/) override;
-    void doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doOnRemove(const SPLPEItem* /*lpeitem*/) override;
+    void doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) override;
     std::vector<PlanNode> getPlan() override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void cloneStyle(SPObject *orig, SPObject *dest);
-    bool split(SPItem *item, Geom::PathVector *curve, std::vector<std::pair<Geom::Line, size_t>> slicer, size_t splitindex,
-               bool &creation);
-    bool splititem(SPItem *item, Geom::PathVector *curve, std::pair<Geom::Line, size_t> slicer, bool toggle,
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void cloneStyle(SPObject* orig, SPObject* dest);
+    bool split(SPItem* item, Geom::PathVector* curve, std::vector<std::pair<Geom::Line, size_t>> slicer,
+               size_t splitindex, bool& creation);
+    bool splititem(SPItem* item, Geom::PathVector* curve, std::pair<Geom::Line, size_t> slicer, bool toggle,
                    bool is_original = false, Geom::Affine tpass = Geom::identity(), bool top = true);
-    bool haschildslice(SPItem *item);
-    std::vector<std::pair<Geom::Line, size_t> > getSplitLines();
-    void cloneD(SPObject *orig, SPObject *dest, bool is_original); 
-    Inkscape::XML::Node *createPathBase(SPObject *elemref);
-    Geom::PathVector cutter(Geom::PathVector const & path_in);
-    void originalDtoD(SPShape const *shape, Geom::PathVector *curve);
-    void originalDtoD(SPItem *item);
+    bool haschildslice(SPItem* item);
+    std::vector<std::pair<Geom::Line, size_t>> getSplitLines();
+    void cloneD(SPObject* orig, SPObject* dest, bool is_original);
+    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    Geom::PathVector cutter(const Geom::PathVector& path_in);
+    void originalDtoD(const SPShape* shape, Geom::PathVector* curve);
+    void originalDtoD(SPItem* item);
     void resetStyles();
     void centerVert();
     void centerHoriz();
-    SPObject *container;
+    SPObject* container;
 
 protected:
-    void addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec) override;
+    void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) override;
 
 private:
     SatelliteArrayParam lpesatellites;
@@ -77,10 +78,10 @@ private:
     size_t objindex = 0;
     bool legacy = false;
     LPESlice(const LPESlice&) = delete;
-    LPESlice& operator=(const LPESlice&) = delete;
+    LPESlice& operator = (const LPESlice&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

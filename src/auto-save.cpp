@@ -10,29 +10,30 @@
  *
  */
 
+#include "auto-save.h"
+
 #include <algorithm>
 #include <ctime>
-#include <giomm/file.h>
 #include <iomanip>
 #include <iostream>
-#include <string>
 #include <sstream>
+#include <string>
 #include <vector>
+#include <giomm/file.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/i18n.h> // Internationalization
 #include <glibmm/main.h>
 #include <glibmm/miscutils.h>
-
-#include "auto-save.h"
-#include "document.h"
-#include "linea-application.h"
-#include "io/recent-files.h"
-#include "preferences.h"
-#include "extension/output.h"
 #include <sigc++/scoped_connection.h>
+
+#include "document.h"
+#include "extension/output.h"
+#include "io/recent-files.h"
 #include "io/sys.h"
-#include "xml/repr.h"
+#include "linea-application.h"
+#include "preferences.h"
 #include "util/trim.h"
+#include "xml/repr.h"
 
 #ifdef _WIN32
 #include <process.h>
@@ -42,17 +43,13 @@ typedef int uid_t;
 
 namespace Inkscape {
 
-void
-AutoSave::init(LineaApplication* app)
-{
+void AutoSave::init(LineaApplication* app) {
     _app = app;
     start();
 }
 
-void
-AutoSave::start()
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void AutoSave::start() {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     static sigc::scoped_connection autosave_connection;
 
     // Turn off any previous timeout.
@@ -70,16 +67,14 @@ AutoSave::start()
     }
 }
 
-bool
-AutoSave::save()
-{
-    std::vector<SPDocument *> documents = _app->get_documents();
+bool AutoSave::save() {
+    std::vector<SPDocument*> documents = _app->get_documents();
     if (documents.empty()) {
         // Nothing to save!
         return true;
     }
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     // Find/create autosave directory
     std::string autosave_dir = prefs->getString("/options/autosave/path"); // Filenames should be std::string
@@ -90,7 +85,8 @@ AutoSave::save()
     Glib::RefPtr<Gio::File> dir_file = Gio::File::create_for_path(autosave_dir);
     if (!dir_file->query_exists()) {
         if (!dir_file->make_directory_with_parents()) {
-            std::cerr << "InkscapeApplication::document_autosave: Failed to create autosave directory: " << autosave_dir << std::endl;
+            std::cerr << "InkscapeApplication::document_autosave: Failed to create autosave directory: " << autosave_dir
+                      << std::endl;
             return true;
         }
     }
@@ -111,15 +107,13 @@ AutoSave::save()
 
     // Remove old files over the max autosave number
     for (auto document : documents) {
-
         ++docnum; // Give each document a unique number.
 
         if (document->isModifiedSinceAutoSave()) {
             // Base name: document filename + user ID
             auto document_filename = document->getDocumentFilename();
             Glib::ustring doc_name =
-                (document_filename ? Glib::path_get_basename(document->getDocumentFilename())
-                                                 : "untitled");
+                (document_filename ? Glib::path_get_basename(document->getDocumentFilename()) : "untitled");
             Util::trim(doc_name, ".svg");
             std::string base_name = doc_name + "-" + std::to_string(uid);
 
@@ -136,15 +130,15 @@ AutoSave::save()
 
             // Delete oldest files.
             int count = 0;
-            for (auto &file_name : file_names) {
+            for (auto& file_name : file_names) {
                 if (file_name.compare(0, preset_name.size(), preset_name) == 0) {
                     ++count;
                     if (count >= autosave_max) {
                         // Delete (making room for one more).
                         std::string path = Glib::build_filename(autosave_dir, file_name);
                         if (unlink(path.c_str()) == -1) {
-                            std::cerr << "LineaApplication::document_autosave: Failed to unlink file: "
-                                      << path << ": " << strerror(errno) << std::endl;
+                            std::cerr << "LineaApplication::document_autosave: Failed to unlink file: " << path << ": "
+                                      << strerror(errno) << std::endl;
                         } else {
                             Linea::IO::removeInkscapeRecent(path);
                         }
@@ -160,22 +154,24 @@ AutoSave::save()
 
             // Try to save the file
             // Following code needs to be reviewed
-            FILE *file = Inkscape::IO::fopen_utf8name(path.c_str(), "w");
-            gchar *errortext = nullptr;
+            FILE* file = Inkscape::IO::fopen_utf8name(path.c_str(), "w");
+            gchar* errortext = nullptr;
             if (file) {
                 try {
-                    Inkscape::XML::Node *repr = document->getReprRoot();
+                    Inkscape::XML::Node* repr = document->getReprRoot();
                     sp_repr_save_stream(repr->document(), file, SP_SVG_NS_URI);
-                    Linea::IO::addInkscapeRecentSvg(path, document->getDocumentName() ? document->getDocumentName() : "unnamed", {"Auto"}, document_filename ? document_filename : "");
-                } catch (Inkscape::Extension::Output::no_extension_found &e) {
+                    Linea::IO::addInkscapeRecentSvg(
+                        path, document->getDocumentName() ? document->getDocumentName() : "unnamed", {"Auto"},
+                        document_filename ? document_filename : "");
+                } catch (Inkscape::Extension::Output::no_extension_found& e) {
                     errortext = g_strdup(_("Autosave failed! Could not find inkscape extension to save document."));
-                } catch (Inkscape::Extension::Output::save_failed &e) {
-                    auto const safeUri = Inkscape::IO::sanitizeString(path.c_str());
+                } catch (Inkscape::Extension::Output::save_failed& e) {
+                    const auto safeUri = Inkscape::IO::sanitizeString(path.c_str());
                     errortext = g_strdup_printf(_("Autosave failed! File %s could not be saved."), safeUri.c_str());
                 }
                 fclose(file);
             } else {
-                auto const safeUri = Inkscape::IO::sanitizeString(path.c_str());
+                const auto safeUri = Inkscape::IO::sanitizeString(path.c_str());
                 errortext = g_strdup_printf(_("Autosave failed! File %s could not be saved."), safeUri.c_str());
             }
 
@@ -191,9 +187,7 @@ AutoSave::save()
     return true;
 }
 
-void
-AutoSave::restart()
-{
+void AutoSave::restart() {
     AutoSave::getInstance().start();
 }
 

@@ -15,16 +15,16 @@ class SPDesktop;
 // offset/inset of a curve
 // takes the fill-rule in consideration
 // offset amount is the stroke-width of the curve
-void sp_selected_path_offset (SPDesktop *desktop);
-void sp_selected_path_offset_screen (SPDesktop *desktop, double pixels);
-void sp_selected_path_inset (SPDesktop *desktop);
-void sp_selected_path_inset_screen (SPDesktop *desktop, double pixels);
-void sp_selected_path_create_offset (SPDesktop *desktop);
-void sp_selected_path_create_inset (SPDesktop *desktop);
-void sp_selected_path_create_updating_offset (SPDesktop *desktop);
-void sp_selected_path_create_updating_inset (SPDesktop *desktop);
+void sp_selected_path_offset(SPDesktop* desktop);
+void sp_selected_path_offset_screen(SPDesktop* desktop, double pixels);
+void sp_selected_path_inset(SPDesktop* desktop);
+void sp_selected_path_inset_screen(SPDesktop* desktop, double pixels);
+void sp_selected_path_create_offset(SPDesktop* desktop);
+void sp_selected_path_create_inset(SPDesktop* desktop);
+void sp_selected_path_create_updating_offset(SPDesktop* desktop);
+void sp_selected_path_create_updating_inset(SPDesktop* desktop);
 
-void sp_selected_path_create_offset_object_zero (SPDesktop *desktop);
-void sp_selected_path_create_updating_offset_object_zero (SPDesktop *desktop);
+void sp_selected_path_create_offset_object_zero(SPDesktop* desktop);
+void sp_selected_path_create_updating_offset_object_zero(SPDesktop* desktop);
 
 #endif // PATH_OFFSET_H

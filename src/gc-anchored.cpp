@@ -10,11 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <typeinfo>
 #include "gc-anchored.h"
+
+#include <typeinfo>
+
+#include "debug/demangle.h"
 #include "debug/event-tracker.h"
 #include "debug/simple-event.h"
-#include "debug/demangle.h"
 #include "util/format.h"
 
 namespace Inkscape {
@@ -27,11 +29,9 @@ typedef Debug::SimpleEvent<Debug::Event::REFCOUNT> RefCountEvent;
 
 class BaseAnchorEvent : public RefCountEvent {
 public:
-    BaseAnchorEvent(Anchored const *object, int bias,
-                    char const *name)
-    : RefCountEvent(name)
-    {
-        _addProperty("base", Util::format("%p", Core::base(const_cast<Anchored *>(object))).pointer());
+    BaseAnchorEvent(const Anchored* object, int bias, const char* name)
+        : RefCountEvent(name) {
+        _addProperty("base", Util::format("%p", Core::base(const_cast<Anchored*>(object))).pointer());
         _addProperty("pointer", Util::format("%p", object).pointer());
         _addProperty("class", Debug::demangle(typeid(*object).name()));
         _addProperty("new-refcount", object->_anchored_refcount() + bias);
@@ -40,25 +40,23 @@ public:
 
 class AnchorEvent : public BaseAnchorEvent {
 public:
-    AnchorEvent(Anchored const *object)
-    : BaseAnchorEvent(object, 1, "gc-anchor")
-    {}
+    AnchorEvent(const Anchored* object)
+        : BaseAnchorEvent(object, 1, "gc-anchor") {}
 };
 
 class ReleaseEvent : public BaseAnchorEvent {
 public:
-    ReleaseEvent(Anchored const *object)
-    : BaseAnchorEvent(object, -1, "gc-release")
-    {}
+    ReleaseEvent(const Anchored* object)
+        : BaseAnchorEvent(object, -1, "gc-release") {}
 };
 
-}
+} // namespace
 
-Anchored::Anchor *Anchored::_new_anchor() const {
+Anchored::Anchor* Anchored::_new_anchor() const {
     return new Anchor(this);
 }
 
-void Anchored::_free_anchor(Anchored::Anchor *anchor) const {
+void Anchored::_free_anchor(Anchored::Anchor* anchor) const {
     delete anchor;
 }
 
@@ -79,6 +77,6 @@ void Anchored::release() const {
     }
 }
 
-}
+} // namespace GC
 
-}
+} // namespace Inkscape

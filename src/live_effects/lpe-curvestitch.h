@@ -16,9 +16,9 @@
  */
 
 #include "live_effects/effect.h"
-#include "live_effects/parameter/path.h"
-#include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/parameter.h"
+#include "live_effects/parameter/path.h"
 #include "live_effects/parameter/random.h"
 
 namespace Inkscape {
@@ -26,12 +26,12 @@ namespace LivePathEffect {
 
 class LPECurveStitch : public Effect {
 public:
-    LPECurveStitch(LivePathEffectObject *lpeobject);
+    LPECurveStitch(LivePathEffectObject* lpeobject);
     ~LPECurveStitch() override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
-    void resetDefaults(SPItem const* item) override;
+    void resetDefaults(const SPItem* item) override;
 
 private:
     PathParam strokepath;
@@ -45,10 +45,10 @@ private:
     bool transformed;
 
     LPECurveStitch(const LPECurveStitch&) = delete;
-    LPECurveStitch& operator=(const LPECurveStitch&) = delete;
+    LPECurveStitch& operator = (const LPECurveStitch&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

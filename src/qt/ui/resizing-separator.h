@@ -13,8 +13,8 @@
 #ifndef LINEA_UI_RESIZING_SEPARATOR_H
 #define LINEA_UI_RESIZING_SEPARATOR_H
 
-#include <QWidget>
 #include <QSize>
+#include <QWidget>
 
 #include "2geom/point.h"
 
@@ -30,11 +30,7 @@ class ResizingSeparator : public QWidget {
 
 public:
     // This is orientation of the resizing (not the widget layout)
-    enum class Orientation {
-        Horizontal,
-        Vertical,
-        Both
-    };
+    enum class Orientation { Horizontal, Vertical, Both };
     Q_ENUM(Orientation)
 
     explicit ResizingSeparator(QWidget* parent = nullptr, Orientation orientation = Orientation::Vertical);

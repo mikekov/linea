@@ -103,9 +103,7 @@ void NodeWidget::bind(Props::Binder& binder) {
     // Node X/Y read from the tool's subselection, but every refresh trigger
     // (selection change, geometry change, page-origin change) is a geometry
     // dirty bit on the model — the field covers them all.
-    binder.bindField(Props::Field::geometry, [this](const Props::SelectionState&) {
-        refreshNodeControls();
-    });
+    binder.bindField(Props::Field::geometry, [this](const Props::SelectionState&) { refreshNodeControls(); });
 }
 
 Inkscape::UI::Tools::NodeTool* NodeWidget::getNodeTool() const {

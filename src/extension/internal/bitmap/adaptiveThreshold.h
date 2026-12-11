@@ -14,16 +14,16 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class AdaptiveThreshold : public ImageMagick
-{
+class AdaptiveThreshold : public ImageMagick {
 private:
-	unsigned int _width;
-	unsigned int _height;
-	unsigned _offset;
+    unsigned int _width;
+    unsigned int _height;
+    unsigned _offset;
+
 public:
-    void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-    static void init ();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

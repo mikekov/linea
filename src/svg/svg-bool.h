@@ -18,9 +18,9 @@ public:
 
     operator bool() const { return _is_set ? _value : _default; }
 
-    bool read(gchar const *str);
+    bool read(const gchar* str);
     void unset();
-    void readOrUnset(gchar const *str);
+    void readOrUnset(const gchar* str);
 
 private:
     bool _is_set = false;

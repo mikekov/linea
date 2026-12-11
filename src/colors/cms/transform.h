@@ -9,8 +9,8 @@
 #define SEEN_COLORS_CMS_TRANSFORM_H
 
 #include <cassert>
-#include <lcms2.h>
 #include <memory>
+#include <lcms2.h>
 
 #include "colors/spaces/enum.h"
 
@@ -23,8 +23,7 @@ enum class Alpha {
 };
 
 class Profile;
-class Transform
-{
+class Transform {
 public:
     explicit Transform(cmsHTRANSFORM handle, bool global = false)
         : _handle(handle)
@@ -32,18 +31,16 @@ public:
         , _format_in(cmsGetTransformInputFormat(handle))
         , _format_out(cmsGetTransformOutputFormat(handle))
         , _channels_in(T_CHANNELS(_format_in))
-        , _channels_out(T_CHANNELS(_format_out))
-    {
-        //assert(_handle);
+        , _channels_out(T_CHANNELS(_format_out)) {
+        // assert(_handle);
     }
-    ~Transform()
-    {
+    ~Transform() {
         if (_handle) {
             cmsDeleteTransform(_handle);
         }
     }
-    Transform(Transform const &) = delete;
-    Transform &operator=(Transform const &) = delete;
+    Transform(const Transform&) = delete;
+    Transform& operator = (const Transform&) = delete;
 
     explicit operator bool() const { return isValid(); }
 
@@ -54,12 +51,11 @@ protected:
     cmsHTRANSFORM _handle;
     cmsContext _context;
 
-    static Alpha alpha_mode(bool premultiplied, bool present)
-    {
+    static Alpha alpha_mode(bool premultiplied, bool present) {
         return !present ? Alpha::NONE : (premultiplied ? Alpha::PREMULTIPLIED : Alpha::PRESENT);
     }
 
-    static int lcms_color_format(std::shared_ptr<Profile> const &profile, int size = 0, bool decimal = true,
+    static int lcms_color_format(const std::shared_ptr<Profile>& profile, int size = 0, bool decimal = true,
                                  Alpha alpha = Alpha::NONE);
     static int lcms_intent(RenderingIntent intent);
     static int lcms_bpc(RenderingIntent intent);

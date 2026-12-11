@@ -8,38 +8,39 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 #include "live_effects/effect.h"
-#include "live_effects/parameter/togglebutton.h"
-#include "live_effects/parameter/bool.h"
 #include "live_effects/lpegroupbbox.h"
+#include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/togglebutton.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-class LPESimplify : public Effect , GroupBBoxEffect {
-
+class LPESimplify
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPESimplify(LivePathEffectObject *lpeobject);
+    LPESimplify(LivePathEffectObject* lpeobject);
     ~LPESimplify() override;
-    LPESimplify(const LPESimplify &) = delete;
-    LPESimplify &operator=(const LPESimplify &) = delete;
+    LPESimplify(const LPESimplify&) = delete;
+    LPESimplify& operator = (const LPESimplify&) = delete;
 
-    void doEffect(Geom::PathVector &curve) override;
+    void doEffect(Geom::PathVector& curve) override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
 
-    virtual void generateHelperPathAndSmooth(Geom::PathVector &result);
-    
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    
+    virtual void generateHelperPathAndSmooth(Geom::PathVector& result);
+
+    void doOnApply(const SPLPEItem* lpeitem) override;
+
     virtual void drawNode(Geom::Point p);
 
     virtual void drawHandle(Geom::Point p);
 
-    virtual void drawHandleLine(Geom::Point p,Geom::Point p2);
+    virtual void drawHandleLine(Geom::Point p, Geom::Point p2);
     ScalarParam threshold;
 
-  protected:
-    void addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) override;
+protected:
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) override;
 
 private:
     void setVersioningData();
@@ -54,6 +55,6 @@ private:
     Geom::OptRect bbox;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 #endif

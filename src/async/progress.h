@@ -19,20 +19,23 @@ class CancelledException {};
  *  - Thread-safety - overrides should provide this if needed using e.g. BackgroundProgress.
  */
 template <typename... T>
-class Progress
-{
+class Progress {
 public:
     /// Report a progress value, returning false if cancelled.
-    bool report(T const &... progress) { return _report(progress...); }
+    bool report(const T&... progress) { return _report(progress...); }
 
     /// Report a progress value, throwing CancelledException if cancelled.
-    void report_or_throw(T const &... progress) { if (!_report(progress...)) throw CancelledException(); }
+    void report_or_throw(const T&... progress) {
+        if (!_report(progress...)) throw CancelledException();
+    }
 
     /// Return whether not cancelled.
     bool keepgoing() const { return _keepgoing(); }
 
     /// Throw CancelledException if cancelled.
-    void throw_if_cancelled() const { if (!_keepgoing()) throw CancelledException(); }
+    void throw_if_cancelled() const {
+        if (!_keepgoing()) throw CancelledException();
+    }
 
     /// Convenience function - same as check().
     operator bool() const { return _keepgoing(); }
@@ -40,20 +43,17 @@ public:
 protected:
     ~Progress() = default;
     virtual bool _keepgoing() const = 0;
-    virtual bool _report(T const &... progress) = 0;
+    virtual bool _report(const T&... progress) = 0;
 };
 
 /**
  * A Progress object representing a sub-task of another Progress.
  */
 template <typename T, typename... S>
-class SubProgress final
-    : public Progress<T, S...>
-{
+class SubProgress final : public Progress<T, S...> {
 public:
     /// Construct a progress object for a sub-task.
-    SubProgress(Progress<T, S...> &parent, T from, T amount)
-    {
+    SubProgress(Progress<T, S...>& parent, T from, T amount) {
         if (auto p = dynamic_cast<SubProgress*>(&parent)) {
             _root = p->_root;
             _from = p->_from + p->_amount * from;
@@ -66,33 +66,33 @@ public:
     }
 
 private:
-    Progress<T, S...> *_root;
+    Progress<T, S...>* _root;
     T _from, _amount;
 
     bool _keepgoing() const override { return _root->keepgoing(); }
-    bool _report(T const &progress, S const &... aux) override { return _root->report(_from + _amount * progress, aux...); }
+    bool _report(const T& progress, const S&... aux) override {
+        return _root->report(_from + _amount * progress, aux...);
+    }
 };
 
 /**
  * A Progress object that throttles reports to a given step size.
  */
 template <typename T, typename... S>
-class ProgressStepThrottler final
-    : public Progress<T, S...>
-{
+class ProgressStepThrottler final : public Progress<T, S...> {
 public:
-    ProgressStepThrottler(Progress<T, S...> &parent, T step)
-        : parent(&parent), step(step) {}
+    ProgressStepThrottler(Progress<T, S...>& parent, T step)
+        : parent(&parent)
+        , step(step) {}
 
 private:
-    Progress<T, S...> *parent;
+    Progress<T, S...>* parent;
     T step;
     T last = 0;
 
     bool _keepgoing() const override { return parent->keepgoing(); }
 
-    bool _report(T const &progress, S const &... aux) override
-    {
+    bool _report(const T& progress, const S&... aux) override {
         if (progress - last < step) {
             return parent->keepgoing();
         } else {
@@ -106,27 +106,25 @@ private:
  * A Progress object that throttles reports to a given time interval.
  */
 template <typename... T>
-class ProgressTimeThrottler final
-    : public Progress<T...>
-{
+class ProgressTimeThrottler final : public Progress<T...> {
     using clock = std::chrono::steady_clock;
     using time_point = clock::time_point;
 
 public:
     using duration = clock::duration;
 
-    ProgressTimeThrottler(Progress<T...> &parent, duration interval)
-        : parent(&parent), interval(interval) {}
+    ProgressTimeThrottler(Progress<T...>& parent, duration interval)
+        : parent(&parent)
+        , interval(interval) {}
 
 private:
-    Progress<T...> *parent;
+    Progress<T...>* parent;
     duration interval;
     time_point last = clock::now();
 
     bool _keepgoing() const override { return parent->keepgoing(); }
 
-    bool _report(T const &... progress) override
-    {
+    bool _report(const T&... progress) override {
         auto now = clock::now();
         if (now - last < interval) {
             return parent->keepgoing();
@@ -141,12 +139,10 @@ private:
  * A dummy Progress object that never reports cancellation.
  */
 template <typename... T>
-class ProgressAlways final
-    : public Progress<T...>
-{
+class ProgressAlways final : public Progress<T...> {
 private:
     bool _keepgoing() const override { return true; }
-    bool _report(T const &...) override { return true; }
+    bool _report(const T&...) override { return true; }
 };
 
 } // namespace Async

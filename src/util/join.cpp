@@ -8,11 +8,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cassert>
-
-#include <glibmm/i18n.h>
-
 #include "join.h"
+
+#include <cassert>
+#include <glibmm/i18n.h>
 
 namespace Inkscape {
 namespace Util {
@@ -36,8 +35,7 @@ namespace Util {
  *
  * @param items strings to join
  */
-Glib::ustring join_with_separator(std::set<Glib::ustring> const &items)
-{
+Glib::ustring join_with_separator(const std::set<Glib::ustring>& items) {
     auto len = items.size();
     auto iter = items.begin();
     if (len == 0) {

@@ -22,19 +22,18 @@ private:
     AutoSave() = default;
 
 public:
-    AutoSave(const AutoSave &) = delete;
-    AutoSave &operator=(const AutoSave &) = delete;
-    AutoSave(AutoSave &&) = delete;
-    AutoSave &operator=(AutoSave &&) = delete;
+    AutoSave(const AutoSave&) = delete;
+    AutoSave& operator = (const AutoSave&) = delete;
+    AutoSave(AutoSave&&) = delete;
+    AutoSave& operator = (AutoSave&&) = delete;
 
-    static AutoSave &getInstance()
-    {
+    static AutoSave& getInstance() {
         static AutoSave theInstance;
         return theInstance;
     }
 
     static void restart();
-    void init(LineaApplication *app);
+    void init(LineaApplication* app);
     void start(); // Includes restarting.
     bool save();
 

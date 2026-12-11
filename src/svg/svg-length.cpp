@@ -13,33 +13,33 @@
 
 #include <cmath>
 #include <cstring>
-#include <string>
-#include <glib.h>
 #include <iostream>
+#include <string>
 #include <vector>
+#include <glib.h>
 
-#include "svg.h"
 #include "stringstream.h"
-#include "util/units.h"
+#include "svg.h"
 #include "util/numeric/converters.h"
+#include "util/units.h"
 
 using std::pow;
 
-bool parse_number_with_unit(char const *ss, SVGLength::Unit &unit, double &value, double &computed, bool abs, char **next);
+bool parse_number_with_unit(const char* ss, SVGLength::Unit& unit, double& value, double& computed, bool abs,
+                            char** next);
 
 #ifndef MAX
-# define MAX(a,b) ((a < b) ? (b) : (a))
+#define MAX(a, b) ((a < b) ? (b) : (a))
 #endif
 
-unsigned int sp_svg_number_read_f(gchar const *str, float *val)
-{
+unsigned int sp_svg_number_read_f(const gchar* str, float* val) {
     if (!str) {
         return 0;
     }
 
-    char *e;
-    float const v = g_ascii_strtod(str, &e);
-    if ((gchar const *) e == str) {
+    char* e;
+    const float v = g_ascii_strtod(str, &e);
+    if ((const gchar*)e == str) {
         return 0;
     }
 
@@ -47,15 +47,14 @@ unsigned int sp_svg_number_read_f(gchar const *str, float *val)
     return 1;
 }
 
-unsigned int sp_svg_number_read_d(gchar const *str, double *val)
-{
+unsigned int sp_svg_number_read_d(const gchar* str, double* val) {
     if (!str) {
         return 0;
     }
 
-    char *e;
-    double const v = g_ascii_strtod(str, &e);
-    if ((gchar const *) e == str) {
+    char* e;
+    const double v = g_ascii_strtod(str, &e);
+    if ((const gchar*)e == str) {
         return 0;
     }
 
@@ -63,9 +62,7 @@ unsigned int sp_svg_number_read_d(gchar const *str, double *val)
     return 1;
 }
 
-static std::string sp_svg_number_write_d( double val, unsigned int tprec, unsigned int fprec)
-{
-
+static std::string sp_svg_number_write_d(double val, unsigned int tprec, unsigned int fprec) {
     std::string buf;
     /* Process sign */
     if (val < 0.0) {
@@ -76,7 +73,7 @@ static std::string sp_svg_number_write_d( double val, unsigned int tprec, unsign
     /* Determine number of integral digits */
     int idigits = 0;
     if (val >= 1.0) {
-        idigits = (int) floor(log10(val)) + 1;
+        idigits = (int)floor(log10(val)) + 1;
     }
 
     /* Determine the actual number of fractional digits */
@@ -88,12 +85,12 @@ static std::string sp_svg_number_write_d( double val, unsigned int tprec, unsign
     double fval = val - dival;
     /* Write integra */
     if (idigits > (int)tprec) {
-        buf.append(std::to_string((unsigned int)floor(dival/pow(10.0, idigits-tprec) + .5)));
-        for(unsigned int j=0; j<(unsigned int)idigits-tprec; j++) {
+        buf.append(std::to_string((unsigned int)floor(dival / pow(10.0, idigits - tprec) + .5)));
+        for (unsigned int j = 0; j < (unsigned int)idigits - tprec; j++) {
             buf.append("0");
         }
     } else {
-       buf.append(std::to_string((unsigned int)dival));
+        buf.append(std::to_string((unsigned int)dival));
     }
 
     if (fprec > 0 && fval > 0.0) {
@@ -102,31 +99,33 @@ static std::string sp_svg_number_write_d( double val, unsigned int tprec, unsign
             fval *= 10.0;
             dival = floor(fval);
             fval -= dival;
-            int const int_dival = (int) dival;
+            const int int_dival = (int)dival;
             s.append(std::to_string(int_dival));
-            if(int_dival != 0){
+            if (int_dival != 0) {
                 buf.append(s);
-                s="";
+                s = "";
             }
             fprec -= 1;
-        } while(fprec > 0 && fval > 0.0);
+        } while (fprec > 0 && fval > 0.0);
     }
     return buf;
 }
 
-std::string sp_svg_number_write_de(double val, unsigned int tprec, int min_exp)
-{
+std::string sp_svg_number_write_de(double val, unsigned int tprec, int min_exp) {
     std::string buf;
     int eval = (int)floor(log10(fabs(val)));
     if (val == 0.0 || eval < min_exp) {
         buf.append("0");
         return buf;
     }
-    unsigned int maxnumdigitsWithoutExp = // This doesn't include the sign because it is included in either representation
-        eval<0?tprec+(unsigned int)-eval+1:
-        eval+1<(int)tprec?tprec+1:
-        (unsigned int)eval+1;
-    unsigned int maxnumdigitsWithExp = tprec + ( eval<0 ? 4 : 3 ); // It's not necessary to take larger exponents into account, because then maxnumdigitsWithoutExp is DEFINITELY larger
+    unsigned int maxnumdigitsWithoutExp = // This doesn't include the sign because it is included in either
+                                          // representation
+        eval < 0                ? tprec + (unsigned int)-eval + 1
+        : eval + 1 < (int)tprec ? tprec + 1
+                                : (unsigned int)eval + 1;
+    unsigned int maxnumdigitsWithExp =
+        tprec + (eval < 0 ? 4 : 3); // It's not necessary to take larger exponents into account, because then
+                                    // maxnumdigitsWithoutExp is DEFINITELY larger
     if (maxnumdigitsWithoutExp <= maxnumdigitsWithExp) {
         buf.append(sp_svg_number_write_d(val, tprec, 0));
     } else {
@@ -136,27 +135,22 @@ std::string sp_svg_number_write_de(double val, unsigned int tprec, int min_exp)
         buf.append(std::to_string(eval));
     }
     return buf;
-
 }
 
 SVGLength::SVGLength()
     : _set(false)
     , unit(NONE)
     , value(0)
-    , computed(0)
-{
-}
+    , computed(0) {}
 
 /* Length */
 
-bool SVGLength::read(gchar const *str)
-{
+bool SVGLength::read(const gchar* str) {
     _set = parse_number_with_unit(str, unit, value, computed, false);
     return _set;
 }
 
-bool SVGLength::readAbsolute(gchar const *str)
-{
+bool SVGLength::readAbsolute(const gchar* str) {
     _set = parse_number_with_unit(str, unit, value, computed, true);
     return _set;
 }
@@ -166,9 +160,8 @@ bool SVGLength::readAbsolute(gchar const *str)
  *
  * @returns unit string
  */
-Inkscape::Util::Unit const *SVGLength::getUnit() const
-{
-    static auto const &unit_table = Inkscape::Util::UnitTable::get();
+const Inkscape::Util::Unit* SVGLength::getUnit() const {
+    static const auto& unit_table = Inkscape::Util::UnitTable::get();
     return unit_table.getUnit(unit);
 }
 
@@ -177,13 +170,11 @@ Inkscape::Util::Unit const *SVGLength::getUnit() const
  *
  * @returns true if unit is not NONE and not a relative unit (percent etc)
  */
-bool SVGLength::isAbsolute()
-{
+bool SVGLength::isAbsolute() {
     return unit && svg_length_absolute_unit(unit);
 }
 
-std::vector<SVGLength> sp_svg_length_list_read(gchar const *str)
-{
+std::vector<SVGLength> sp_svg_length_list_read(const gchar* str) {
     if (!str) {
         return {};
     }
@@ -191,7 +182,7 @@ std::vector<SVGLength> sp_svg_length_list_read(gchar const *str)
     SVGLength::Unit unit;
     double value;
     double computed;
-    char *next = (char *) str;
+    char* next = (char*)str;
     std::vector<SVGLength> list;
 
     while (parse_number_with_unit(next, unit, value, computed, false, &next)) {
@@ -218,12 +209,12 @@ std::vector<SVGLength> sp_svg_length_list_read(gchar const *str)
  *
  * @returns true if a number and unit was parsed correctly and next was advanced.
  */
-bool parse_number_with_unit(char const *str, SVGLength::Unit &unit, double &val, double &computed, bool abs, char **next)
-{
+bool parse_number_with_unit(const char* str, SVGLength::Unit& unit, double& val, double& computed, bool abs,
+                            char** next) {
     if (!str) {
         return false;
     }
-    char *end = nullptr;
+    char* end = nullptr;
     double value = g_ascii_strtod(str, &end);
 
     // Parsing failed.
@@ -241,7 +232,7 @@ bool parse_number_with_unit(char const *str, SVGLength::Unit &unit, double &val,
         end++;
     }
 
-    static auto const &unit_table = Inkscape::Util::UnitTable::get();
+    static const auto& unit_table = Inkscape::Util::UnitTable::get();
     // There might be a few bugs in UunitTable, parsing pxt as px and calling em and ex Absolute units
     if (auto u = unit_table.getUnit(unit_str); unit_str == u->abbr.c_str()) {
         if (abs && !(u->isAbsolute() && u->type != Inkscape::Util::UNIT_TYPE_FONT_HEIGHT) && unit_str.size()) {
@@ -269,9 +260,7 @@ bool parse_number_with_unit(char const *str, SVGLength::Unit &unit, double &val,
     return false;
 }
 
-
-std::string SVGLength::write() const
-{
+std::string SVGLength::write() const {
     return sp_svg_length_write_with_units(*this);
 }
 
@@ -281,8 +270,8 @@ std::string SVGLength::write() const
  * @param out_unit - The unit to convert the computed px into
  * @returns a string containing the value in the given units
  */
-std::string SVGLength::toString(const std::string &out_unit, double doc_scale, std::optional<unsigned int> precision, bool add_unit) const
-{
+std::string SVGLength::toString(const std::string& out_unit, double doc_scale, std::optional<unsigned int> precision,
+                                bool add_unit) const {
     if (unit == SVGLength::PERCENT) {
         return write();
     }
@@ -293,8 +282,7 @@ std::string SVGLength::toString(const std::string &out_unit, double doc_scale, s
     } else {
         os << value;
     }
-    if (add_unit)
-        os << out_unit;
+    if (add_unit) os << out_unit;
     return os.str();
 }
 
@@ -304,8 +292,7 @@ std::string SVGLength::toString(const std::string &out_unit, double doc_scale, s
  * @param out_unit - The unit to convert the computed px into
  * @returns a double of the computed value in this unit
  */
-double SVGLength::toValue(const std::string &out_unit) const
-{
+double SVGLength::toValue(const std::string& out_unit) const {
     return Inkscape::Util::Quantity::convert(computed, "px", out_unit);
 }
 
@@ -316,11 +303,9 @@ double SVGLength::toValue(const std::string &out_unit) const
  * @param default_unit - The unit used by the display. Set to empty string for xml reading.
  * @param doc_scale - The scale values with units should apply to make those units correct for this document.
  */
-bool SVGLength::fromString(const std::string &input, const std::string &default_unit, std::optional<double> doc_scale)
-{
+bool SVGLength::fromString(const std::string& input, const std::string& default_unit, std::optional<double> doc_scale) {
     if (!read((input + default_unit).c_str()))
-        if (!read(input.c_str()))
-            return false;
+        if (!read(input.c_str())) return false;
     // Rescale real units to document, since user input is not scaled
     if (doc_scale && unit != SVGLength::PERCENT && unit != SVGLength::NONE) {
         value = computed;
@@ -330,32 +315,28 @@ bool SVGLength::fromString(const std::string &input, const std::string &default_
     return true;
 }
 
-void SVGLength::set(SVGLength::Unit u, double v)
-{
+void SVGLength::set(SVGLength::Unit u, double v) {
     _set = true;
     unit = u;
     value = v;
     computed = getUnit()->convert(v, "px");
 }
 
-void SVGLength::set(SVGLength::Unit u, double v, double c)
-{
+void SVGLength::set(SVGLength::Unit u, double v, double c) {
     _set = true;
     unit = u;
     value = v;
     computed = c;
 }
 
-void SVGLength::unset(SVGLength::Unit u, double v, double c)
-{
+void SVGLength::unset(SVGLength::Unit u, double v, double c) {
     _set = false;
     unit = u;
     value = v;
     computed = c;
 }
 
-void SVGLength::unset(const SVGLength &l)
-{
+void SVGLength::unset(const SVGLength& l) {
     _set = false;
     _found = l._found;
     unit = l.unit;
@@ -363,14 +344,12 @@ void SVGLength::unset(const SVGLength &l)
     computed = l.computed;
 }
 
-void SVGLength::scale(double scale)
-{
+void SVGLength::scale(double scale) {
     value *= scale;
     computed *= scale;
 }
 
-void SVGLength::update(double em, double ex, double scale)
-{
+void SVGLength::update(double em, double ex, double scale) {
     if (unit == EM) {
         computed = value * em;
     } else if (unit == EX) {
@@ -380,8 +359,7 @@ void SVGLength::update(double em, double ex, double scale)
     }
 }
 
-double sp_svg_read_percentage(char const *str, double def)
-{
+double sp_svg_read_percentage(const char* str, double def) {
     double value;
     double computed;
     SVGLength::Unit unit;
@@ -393,8 +371,7 @@ double sp_svg_read_percentage(char const *str, double def)
     return def;
 }
 
-bool svg_length_absolute_unit(SVGLength::Unit u)
-{
+bool svg_length_absolute_unit(SVGLength::Unit u) {
     return (u != SVGLength::EM && u != SVGLength::EX && u != SVGLength::PERCENT);
 }
 
@@ -402,11 +379,10 @@ bool svg_length_absolute_unit(SVGLength::Unit u)
  * N.B.\ This routine will sometimes return strings with `e' notation, so is unsuitable for CSS
  * lengths (which don't allow scientific `e' notation).
  */
-std::string sp_svg_length_write_with_units(SVGLength const &length)
-{
+std::string sp_svg_length_write_with_units(const SVGLength& length) {
     Inkscape::SVGOStringStream os;
     if (length.unit == SVGLength::PERCENT) {
-        os << 100*length.value << length.getUnit()->abbr.c_str();
+        os << 100 * length.value << length.getUnit()->abbr.c_str();
     } else if (length.unit == SVGLength::PX) {
         os << length.value;
     } else {
@@ -415,17 +391,14 @@ std::string sp_svg_length_write_with_units(SVGLength const &length)
     return os.str();
 }
 
-
-void SVGLength::readOrUnset(gchar const *str, Unit u, double v, double c)
-{
+void SVGLength::readOrUnset(const gchar* str, Unit u, double v, double c) {
     if (!read(str)) {
         unset(u, v, c);
     }
 }
 
 namespace Inkscape {
-char const *refX_named_to_percent(char const *str)
-{
+const char* refX_named_to_percent(const char* str) {
     if (str) {
         if (g_str_equal(str, "left")) {
             return "0%";
@@ -438,8 +411,7 @@ char const *refX_named_to_percent(char const *str)
     return str;
 }
 
-char const *refY_named_to_percent(char const *str)
-{
+const char* refY_named_to_percent(const char* str) {
     if (str) {
         if (g_str_equal(str, "top")) {
             return "0%";

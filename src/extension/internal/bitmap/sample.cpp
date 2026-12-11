@@ -7,34 +7,31 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "sample.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "sample.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Sample::applyEffect(Magick::Image* image) {
-	Magick::Geometry geometry(_width, _height, 0, 0);
-	image->sample(geometry);
+
+void Sample::applyEffect(Magick::Image* image) {
+    Magick::Geometry geometry(_width, _height, 0, 0);
+    image->sample(geometry);
 }
 
-void
-Sample::refreshParameters(Inkscape::Extension::Effect* module) {
-	_width = module->get_param_int("width");
-	_height = module->get_param_int("height");
+void Sample::refreshParameters(Inkscape::Extension::Effect* module) {
+    _width = module->get_param_int("width");
+    _height = module->get_param_int("height");
 }
 
 #include "../clear-n_.h"
 
-void
-Sample::init()
-{
+void Sample::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

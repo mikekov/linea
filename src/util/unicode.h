@@ -6,9 +6,9 @@
 #ifndef UNICODE_H
 #define UNICODE_H
 
-#include <glib.h>
 #include <cstdint>
 #include <vector>
+#include <glib.h>
 #include <glibmm/ustring.h>
 
 namespace Inkscape::Util {
@@ -27,6 +27,6 @@ const std::vector<UnicodeRange>& get_unicode_ranges();
 // Retrieve Unicode character name (read from official NamesList.txt), English names only ATM.
 std::string get_unicode_name(std::uint32_t unicode);
 
-}
+} // namespace Inkscape::Util
 
-#endif //UNICODE_H
+#endif // UNICODE_H

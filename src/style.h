@@ -18,21 +18,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "style-enums.h"
-#include "style-internal.h"
-
-#include <sigc++/connection.h>
 #include <iostream>
 #include <map>
 #include <vector>
+#include <sigc++/connection.h>
 
 #include "3rdparty/libcroco/src/cr-declaration.h"
 #include "3rdparty/libcroco/src/cr-prop-list.h"
+#include "style-enums.h"
+#include "style-internal.h"
 
 enum class SPAttr;
 
 // Define SPIBasePtr, a Pointer to a data member of SPStyle of type SPIBase;
-typedef SPIBase SPStyle::*SPIBasePtr;
+typedef SPIBase SPStyle::* SPIBasePtr;
 
 namespace Inkscape {
 namespace XML {
@@ -41,56 +40,55 @@ class Node;
 namespace Colors {
 class Color;
 }
-}
+} // namespace Inkscape
 
 /// An SVG style object.
-class SPStyle
-{
+class SPStyle {
 public:
-    SPStyle(SPDocument *document = nullptr, SPObject *object = nullptr); // document is ignored if valid object given
+    SPStyle(SPDocument* document = nullptr, SPObject* object = nullptr); // document is ignored if valid object given
     ~SPStyle();
-    std::vector<SPIBase *> const &properties() const { return _properties; }
+    const std::vector<SPIBase*>& properties() const { return _properties; }
     void clear();
     void clear(SPAttr id);
-    void read(SPObject *object, Inkscape::XML::Node *repr);
-    void readFromObject(SPObject *object);
-    void readFromPrefs(Glib::ustring const &path);
+    void read(SPObject* object, Inkscape::XML::Node* repr);
+    void readFromObject(SPObject* object);
+    void readFromPrefs(const Glib::ustring& path);
     bool isSet(SPAttr id);
-    void readIfUnset(SPAttr id, char const *val, SPStyleSrc const &source = SPStyleSrc::STYLE_PROP);
+    void readIfUnset(SPAttr id, const char* val, const SPStyleSrc& source = SPStyleSrc::STYLE_PROP);
 
 private:
-    Glib::ustring write(unsigned flags, SPStyleSrc style_src_req, SPStyle const *base = nullptr) const;
+    Glib::ustring write(unsigned flags, SPStyleSrc style_src_req, const SPStyle* base = nullptr) const;
 
 public:
     Glib::ustring write(unsigned flags = SP_STYLE_FLAG_IFSET) const;
     Glib::ustring write(SPStyleSrc style_src_req) const;
-    Glib::ustring writeIfDiff(SPStyle const *base) const;
+    Glib::ustring writeIfDiff(const SPStyle* base) const;
 
-    void cascade(SPStyle const *parent);
-    void merge(  SPStyle const *parent);
-    void mergeString(char const *p);
-    void mergeCSS(SPCSSAttr *css);
-    void mergeStatement(CRStatement *statement);
-    bool operator==(SPStyle const &rhs) const;
+    void cascade(const SPStyle* parent);
+    void merge(const SPStyle* parent);
+    void mergeString(const char* p);
+    void mergeCSS(SPCSSAttr* css);
+    void mergeStatement(CRStatement* statement);
+    bool operator == (const SPStyle& rhs) const;
 
 private:
-    void _mergeString(char const *p);
-    void _mergeDeclList(CRDeclaration const *decl_list, SPStyleSrc const &source);
-    void _mergeDecl(    CRDeclaration const *decl,      SPStyleSrc const &source);
-    void _mergeProps(CRPropList *props);
-    void _mergeObjectStylesheet(SPObject const *object);
-    void _mergeObjectStylesheet(SPObject const *object, SPDocument *document);
+    void _mergeString(const char* p);
+    void _mergeDeclList(const CRDeclaration* decl_list, const SPStyleSrc& source);
+    void _mergeDecl(const CRDeclaration* decl, const SPStyleSrc& source);
+    void _mergeProps(CRPropList* props);
+    void _mergeObjectStylesheet(const SPObject* object);
+    void _mergeObjectStylesheet(const SPObject* object, SPDocument* document);
 
-// FIXME: Make private
+    // FIXME: Make private
 public:
     /** Object we are attached to */
-    SPObject *object;
+    SPObject* object;
     /** Document we are associated with */
-    SPDocument *document;
+    SPDocument* document;
 
 private:
     /// Pointers to all the properties (for looping through them)
-    std::vector<SPIBase *> _properties;
+    std::vector<SPIBase*> _properties;
 
     // Shorthand for better readability
     template <SPAttr Id, class Base>
@@ -192,7 +190,8 @@ public:
     /** CSS 3 2.1, 2.2, 2.3 */
     /** Not done yet, test_decoration3        = css3 2.4*/
     T<SPAttr::TEXT_DECORATION_LINE, SPITextDecorationLine> text_decoration_line;
-    T<SPAttr::TEXT_DECORATION_STYLE, SPITextDecorationStyle> text_decoration_style;  // SPIEnum? Only one can be set at time.
+    T<SPAttr::TEXT_DECORATION_STYLE, SPITextDecorationStyle> text_decoration_style; // SPIEnum? Only one can be set at
+                                                                                    // time.
     T<SPAttr::TEXT_DECORATION_COLOR, SPIColor> text_decoration_color;
     T<SPAttr::TEXT_DECORATION_THICKNESS, SPITextDecorationThickness> text_decoration_thickness;
     T<SPAttr::TEXT_DECORATION_FILL, SPIPaint> text_decoration_fill;
@@ -323,30 +322,30 @@ public:
      * Note that this is different from the fill_ps_modified signal, which happens
      * when some of its attributes or children have changed.
      */
-    sigc::signal<void (SPObject *, SPObject *)> signal_fill_ps_changed;
+    sigc::signal<void(SPObject*, SPObject*)> signal_fill_ps_changed;
 
     /**
      * Emitted when the stroke paint server changes, meaning it starts pointing
      * to a different object.
      */
-    sigc::signal<void (SPObject *, SPObject *)> signal_stroke_ps_changed;
+    sigc::signal<void(SPObject*, SPObject*)> signal_stroke_ps_changed;
 
     /**
      * Emitted when the filter changes, meaning it starts pointing to a different object.
      */
-    sigc::signal<void (SPObject *, SPObject *)> signal_filter_changed;
+    sigc::signal<void(SPObject*, SPObject*)> signal_filter_changed;
 
-    SPFilter            *getFilter()          { return (filter.href) ? filter.href->getObject() : nullptr; }
-    SPFilter const      *getFilter()    const { return (filter.href) ? filter.href->getObject() : nullptr; }
-    Inkscape::URI const *getFilterURI() const { return (filter.href) ? filter.href->getURI()    : nullptr; }
+    SPFilter* getFilter() { return (filter.href) ? filter.href->getObject() : nullptr; }
+    const SPFilter* getFilter() const { return (filter.href) ? filter.href->getObject() : nullptr; }
+    const Inkscape::URI* getFilterURI() const { return (filter.href) ? filter.href->getURI() : nullptr; }
 
-    SPPaintServer       *getFillPaintServer()         { return (fill.href) ? fill.href->getObject() : nullptr; }
-    SPPaintServer const *getFillPaintServer()   const { return (fill.href) ? fill.href->getObject() : nullptr; }
-    Inkscape::URI const *getFillURI()           const { return (fill.href) ? fill.href->getURI()    : nullptr; }
+    SPPaintServer* getFillPaintServer() { return (fill.href) ? fill.href->getObject() : nullptr; }
+    const SPPaintServer* getFillPaintServer() const { return (fill.href) ? fill.href->getObject() : nullptr; }
+    const Inkscape::URI* getFillURI() const { return (fill.href) ? fill.href->getURI() : nullptr; }
 
-    SPPaintServer       *getStrokePaintServer()       { return (stroke.href) ? stroke.href->getObject() : nullptr; }
-    SPPaintServer const *getStrokePaintServer() const { return (stroke.href) ? stroke.href->getObject() : nullptr; }
-    Inkscape::URI const *getStrokeURI()         const { return (stroke.href) ? stroke.href->getURI()    : nullptr; }
+    SPPaintServer* getStrokePaintServer() { return (stroke.href) ? stroke.href->getObject() : nullptr; }
+    const SPPaintServer* getStrokePaintServer() const { return (stroke.href) ? stroke.href->getObject() : nullptr; }
+    const Inkscape::URI* getStrokeURI() const { return (stroke.href) ? stroke.href->getURI() : nullptr; }
 
     /**
      * Return a font feature string useful for Pango.
@@ -356,56 +355,56 @@ public:
     /**
      * Get either the fill or the stroke property
      */
-    SPIPaint       *getFillOrStroke(bool fill_)       { return fill_ ? fill.upcast() : stroke.upcast(); }
-    SPIPaint const *getFillOrStroke(bool fill_) const { return fill_ ? fill.upcast() : stroke.upcast(); }
+    SPIPaint* getFillOrStroke(bool fill_) { return fill_ ? fill.upcast() : stroke.upcast(); }
+    const SPIPaint* getFillOrStroke(bool fill_) const { return fill_ ? fill.upcast() : stroke.upcast(); }
 
     /* ----------------------- EXTENDED PROPERTIES ------------------------- */
     std::map<std::string, std::string> extended_properties;
 };
 
 // Fill and stroke paints
-struct FillStrokePaints
-{
-    explicit FillStrokePaints(SPStyle const &style);
+struct FillStrokePaints {
+    explicit FillStrokePaints(const SPStyle& style);
 
     SPIPaint fill;
     SPIPaint stroke;
 };
 
 /// A helper for computing resulting paints to handle SVG2's context-fill and context-stroke values.
-FillStrokePaints resolve_effective_paints(SPStyle const &style, FillStrokePaints const &context_paints);
+FillStrokePaints resolve_effective_paints(const SPStyle& style, const FillStrokePaints& context_paints);
 
-void sp_style_set_to_uri(SPStyle *style, bool isfill, Inkscape::URI const *uri); // ?
+void sp_style_set_to_uri(SPStyle* style, bool isfill, const Inkscape::URI* uri); // ?
 
-char const *sp_style_get_css_unit_string(int unit);  // No change?
+const char* sp_style_get_css_unit_string(int unit); // No change?
 
 #define SP_CSS_FONT_SIZE_DEFAULT 12.0
 double sp_style_css_size_px_to_units(double size, int unit, double font_size = SP_CSS_FONT_SIZE_DEFAULT); // No change?
 double sp_style_css_size_units_to_px(double size, int unit, double font_size = SP_CSS_FONT_SIZE_DEFAULT); // No change?
 const std::vector<double>& sp_style_get_default_font_size_list(int unit);
 
-SPCSSAttr *sp_css_attr_from_style (SPStyle const *const style, unsigned int flags);
-SPCSSAttr *sp_css_attr_from_object(SPObject *object, unsigned int flags = SP_STYLE_FLAG_IFSET);
-SPCSSAttr *sp_css_attr_unset_text(SPCSSAttr *css);
-SPCSSAttr *sp_css_attr_unset_blacklist(SPCSSAttr *css);
-SPCSSAttr *sp_css_attr_unset_uris(SPCSSAttr *css);
-SPCSSAttr *sp_css_attr_scale(SPCSSAttr *css, double ex);
+SPCSSAttr* sp_css_attr_from_style(const SPStyle* const style, unsigned int flags);
+SPCSSAttr* sp_css_attr_from_object(SPObject* object, unsigned int flags = SP_STYLE_FLAG_IFSET);
+SPCSSAttr* sp_css_attr_unset_text(SPCSSAttr* css);
+SPCSSAttr* sp_css_attr_unset_blacklist(SPCSSAttr* css);
+SPCSSAttr* sp_css_attr_unset_uris(SPCSSAttr* css);
+SPCSSAttr* sp_css_attr_scale(SPCSSAttr* css, double ex);
 
-void sp_style_unset_property_attrs(SPObject *o);
+void sp_style_unset_property_attrs(SPObject* o);
 
-void sp_style_set_property_url (SPObject *item, char const *property, SPObject *linked, bool recursive);
-void sp_style_set_property_url_on_repr(Inkscape::XML::Node *node, char const *property, SPObject *linked, bool recursive);
+void sp_style_set_property_url(SPObject* item, const char* property, SPObject* linked, bool recursive);
+void sp_style_set_property_url_on_repr(Inkscape::XML::Node* node, const char* property, SPObject* linked,
+                                       bool recursive);
 
 // Serialize a paint color honoring the /options/svgoutput/rgb_hex_colors
 // preference: hex output converts to sRGB so the result is #rrggbb;
 // otherwise the color keeps its own space (oklch(), hsl(), ...).
 std::string sp_color_to_css(Inkscape::Colors::Color color);
 
-void css_quote( Glib::ustring &val );   // Add quotes around CSS values
-void css_unquote( Glib::ustring &val ); // Remove quotes from CSS values (style-internal.cpp, xml/repr-css.cpp)
-void css_font_family_quote( Glib::ustring &val ); // style-internal.cpp, text-toolbar.cpp
-void css_font_family_unquote( Glib::ustring &val ); // style-internal.cpp, text-toolbar.cpp
+void css_quote(Glib::ustring& val);             // Add quotes around CSS values
+void css_unquote(Glib::ustring& val);           // Remove quotes from CSS values (style-internal.cpp, xml/repr-css.cpp)
+void css_font_family_quote(Glib::ustring& val); // style-internal.cpp, text-toolbar.cpp
+void css_font_family_unquote(Glib::ustring& val); // style-internal.cpp, text-toolbar.cpp
 
-Glib::ustring css2_escape_quote(char const *val);
+Glib::ustring css2_escape_quote(const char* val);
 
 #endif // SEEN_SP_STYLE_H

@@ -6,8 +6,8 @@
 #ifndef GLYPH_DRAW_H
 #define GLYPH_DRAW_H
 
-#include <gdkmm/rgba.h>
 #include <cairomm/cairomm.h>
+#include <gdkmm/rgba.h>
 
 #include "2geom/int-rect.h"
 
@@ -39,6 +39,6 @@ struct draw_glyph_params {
 // Draw requested glyph
 void draw_glyph(const draw_glyph_params& params);
 
-} // namespace
+} // namespace Inkscape::Util
 
-#endif //GLYPH_DRAW_H
+#endif // GLYPH_DRAW_H

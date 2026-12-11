@@ -5,7 +5,6 @@
 #define LINEA_UI_STOCK_SYMBOL_SOURCE_H
 
 #include <QObject>
-
 #include <memory>
 #include <vector>
 

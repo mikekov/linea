@@ -10,5 +10,5 @@
 #include "style.h"
 
 // User must free return value.
-PangoFontDescription *ink_font_description_from_style(SPStyle const *style);
-std::shared_ptr<FontInstance> ink_font_from_style(SPStyle const *style);
+PangoFontDescription* ink_font_description_from_style(const SPStyle* style);
+std::shared_ptr<FontInstance> ink_font_from_style(const SPStyle* style);

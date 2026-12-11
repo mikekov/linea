@@ -31,8 +31,7 @@ namespace Inkscape::Colors {
  *
  * @arg paint - The color or none to convert into xml
  */
-std::string paint_to_xml_string(Paint const &paint)
-{
+std::string paint_to_xml_string(const Paint& paint) {
     auto doc = paint_to_xml(paint);
     auto ret = sp_repr_save_buf(doc);
     GC::release(doc);
@@ -45,17 +44,15 @@ std::string paint_to_xml_string(Paint const &paint)
  * @arg xmls - A string of a color xml document
  * @arg doc - An optional document to match icc profiles
  */
-Paint xml_string_to_paint(std::string const &xmls, SPDocument *doc)
-{
+Paint xml_string_to_paint(const std::string& xmls, SPDocument* doc) {
     auto color_doc = sp_repr_read_buf(xmls, nullptr);
     auto ret = xml_to_paint(color_doc, doc);
     GC::release(color_doc);
     return ret;
 }
 
-XML::Document *paint_to_xml(Paint const &paint)
-{
-    auto *document = new XML::SimpleDocument();
+XML::Document* paint_to_xml(const Paint& paint) {
+    auto* document = new XML::SimpleDocument();
     auto root = document->createElement("paint");
     document->appendChild(root);
 
@@ -67,7 +64,7 @@ XML::Document *paint_to_xml(Paint const &paint)
         return document;
     }
 
-    auto &color = std::get<Color>(paint);
+    auto& color = std::get<Color>(paint);
     auto space = color.getSpace();
 
     // This format is entirely inkscape's creation and doesn't work with anything
@@ -99,19 +96,18 @@ XML::Document *paint_to_xml(Paint const &paint)
     return document;
 }
 
-Paint xml_to_paint(XML::Document const *xml, SPDocument *doc)
-{
-    auto get_node = [](XML::Node const *node, std::string const &name) {
+Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
+    auto get_node = [](const XML::Node* node, const std::string& name) {
         XML::NodeConstSiblingIterator iter{node->firstChild()};
         for (; iter; ++iter) {
             if (iter->name() && name == iter->name()) {
                 return &*iter;
             }
         }
-        return (const Inkscape::XML::Node *)(nullptr);
+        return (const Inkscape::XML::Node*)(nullptr);
     };
 
-    if (auto const paint = get_node(xml, "paint")) {
+    if (const auto paint = get_node(xml, "paint")) {
         if (get_node(paint, "nocolor")) {
             return NoColor();
         }
@@ -124,8 +120,7 @@ Paint xml_to_paint(XML::Document const *xml, SPDocument *doc)
 
             auto space = Manager::get().find(space_name);
 
-            if (!space && doc)
-                space = doc->getDocumentCMS().getSpace(space_name);
+            if (!space && doc) space = doc->getDocumentCMS().getSpace(space_name);
 
             if (auto icc_id = color_xml->attribute("icc")) {
                 // Make a temporary space for the icc information, if possible
@@ -150,7 +145,7 @@ Paint xml_to_paint(XML::Document const *xml, SPDocument *doc)
 
             XML::NodeConstSiblingIterator color_iter{color_xml->firstChild()};
             std::vector<double> values;
-            for (auto &comp : space->getComponents()) {
+            for (auto& comp : space->getComponents()) {
                 values.emplace_back(color_xml->getAttributeDouble(comp.id));
             }
             auto color = Color(space, values);

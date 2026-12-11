@@ -15,10 +15,10 @@
 #ifndef SEEN_INKSCAPE_SVG_PATH_STRING_H
 #define SEEN_INKSCAPE_SVG_PATH_STRING_H
 
-#include <2geom/point.h>
 #include <cstdio>
-#include <glibmm/ustring.h>
 #include <string>
+#include <glibmm/ustring.h>
+#include <2geom/point.h>
 
 namespace Inkscape {
 
@@ -26,9 +26,9 @@ namespace SVG {
 
 // Relative vs. absolute coordinates
 enum PATHSTRING_FORMAT {
-    PATHSTRING_ABSOLUTE,  // Use only absolute coordinates
-    PATHSTRING_RELATIVE,  // Use only relative coordinates
-    PATHSTRING_OPTIMIZE,  // Optimize for path string length
+    PATHSTRING_ABSOLUTE, // Use only absolute coordinates
+    PATHSTRING_RELATIVE, // Use only relative coordinates
+    PATHSTRING_OPTIMIZE, // Optimize for path string length
     PATHSTRING_FORMAT_SIZE
 };
 
@@ -43,33 +43,25 @@ public:
     // default copy
     // default assign
 
-    std::string const &string() {
-        std::string const &t = tail();
-        final.reserve(commonbase.size()+t.size());
+    const std::string& string() {
+        const std::string& t = tail();
+        final.reserve(commonbase.size() + t.size());
         final = commonbase;
         final += tail();
         // std::cout << " final: " << final << std::endl;
         return final;
     }
 
-    operator std::string const &() {
-        return string();
-    }
+    operator const std::string&() { return string(); }
 
-    operator Glib::ustring const () const {
-        return commonbase + tail();
-    }
+    operator const Glib::ustring() const { return commonbase + tail(); }
 
-    char const *c_str() {
-        return string().c_str();
-    }
+    const char* c_str() { return string().c_str(); }
 
-    PathString &moveTo(Geom::Coord x, Geom::Coord y) {
-        return moveTo(Geom::Point(x, y));
-    }
+    PathString& moveTo(Geom::Coord x, Geom::Coord y) { return moveTo(Geom::Point(x, y)); }
 
-    PathString &moveTo(Geom::Point p) {
-        _appendOp('M','m');
+    PathString& moveTo(Geom::Point p) {
+        _appendOp('M', 'm');
         _appendPoint(p, true);
         _rel_state.setInitialPoint();
         _abs_state.setInitialPoint();
@@ -77,48 +69,43 @@ public:
         return *this;
     }
 
-    PathString &lineTo(Geom::Coord x, Geom::Coord y) {
-        return lineTo(Geom::Point(x, y));
-    }
+    PathString& lineTo(Geom::Coord x, Geom::Coord y) { return lineTo(Geom::Point(x, y)); }
 
-    PathString &lineTo(Geom::Point p) {
-        _appendOp('L','l');
+    PathString& lineTo(Geom::Point p) {
+        _appendOp('L', 'l');
         _appendPoint(p, true);
         return *this;
     }
 
-    PathString &horizontalLineTo(Geom::Coord x) {
-        _appendOp('H','h');
+    PathString& horizontalLineTo(Geom::Coord x) {
+        _appendOp('H', 'h');
         _appendX(x, true);
         return *this;
     }
 
-    PathString &verticalLineTo(Geom::Coord y) {
-        _appendOp('V','v');
+    PathString& verticalLineTo(Geom::Coord y) {
+        _appendOp('V', 'v');
         _appendY(y, true);
         return *this;
     }
 
-    PathString &quadTo(Geom::Coord cx, Geom::Coord cy, Geom::Coord x, Geom::Coord y) {
+    PathString& quadTo(Geom::Coord cx, Geom::Coord cy, Geom::Coord x, Geom::Coord y) {
         return quadTo(Geom::Point(cx, cy), Geom::Point(x, y));
     }
 
-    PathString &quadTo(Geom::Point c, Geom::Point p) {
-        _appendOp('Q','q');
+    PathString& quadTo(Geom::Point c, Geom::Point p) {
+        _appendOp('Q', 'q');
         _appendPoint(c, false);
         _appendPoint(p, true);
         return *this;
     }
 
-    PathString &curveTo(Geom::Coord x0, Geom::Coord y0,
-                        Geom::Coord x1, Geom::Coord y1,
-                        Geom::Coord x,  Geom::Coord y)
-    {
+    PathString& curveTo(Geom::Coord x0, Geom::Coord y0, Geom::Coord x1, Geom::Coord y1, Geom::Coord x, Geom::Coord y) {
         return curveTo(Geom::Point(x0, y0), Geom::Point(x1, y1), Geom::Point(x, y));
     }
 
-    PathString &curveTo(Geom::Point c0, Geom::Point c1, Geom::Point p) {
-        _appendOp('C','c');
+    PathString& curveTo(Geom::Point c0, Geom::Point c1, Geom::Point p) {
+        _appendOp('C', 'c');
         _appendPoint(c0, false);
         _appendPoint(c1, false);
         _appendPoint(p, true);
@@ -128,12 +115,9 @@ public:
     /**
      *  \param rot the angle in degrees
      */
-    PathString &arcTo(Geom::Coord rx, Geom::Coord ry, Geom::Coord rot,
-                      bool large_arc, bool sweep,
-                      Geom::Point p)
-    {
-        _appendOp('A','a');
-        _appendValue(Geom::Point(rx,ry));
+    PathString& arcTo(Geom::Coord rx, Geom::Coord ry, Geom::Coord rot, bool large_arc, bool sweep, Geom::Point p) {
+        _appendOp('A', 'a');
+        _appendValue(Geom::Point(rx, ry));
         _appendValue(rot);
         _appendFlag(large_arc);
         _appendFlag(sweep);
@@ -141,8 +125,7 @@ public:
         return *this;
     }
 
-    PathString &closePath() {
-
+    PathString& closePath() {
         _abs_state.appendOp('Z');
         _rel_state.appendOp('z');
         _abs_state.closePath();
@@ -152,7 +135,6 @@ public:
     }
 
 private:
-
     void _appendOp(char abs_op, char rel_op);
 
     void _appendFlag(bool flag) {
@@ -197,28 +179,28 @@ private:
         void appendOp(char op) {
             if (prevop != 0) str += ' ';
             str += op;
-            prevop = ( op == 'M' ? 'L' : op == 'm' ? 'l' : op );
+            prevop = (op == 'M' ? 'L' : op == 'm' ? 'l' : op);
         }
 
         void append(bool flag) {
             str += ' ';
-            str += ( flag ? '1' : '0' );
+            str += (flag ? '1' : '0');
         }
 
         void append(Geom::Coord v);
         void append(Geom::Point v);
-        void append(Geom::Coord v, Geom::Coord &rv, Geom::Dim2 dim, bool set_current);
-        void append(Geom::Point p, Geom::Point &rp, bool set_current);
+        void append(Geom::Coord v, Geom::Coord& rv, Geom::Dim2 dim, bool set_current);
+        void append(Geom::Point p, Geom::Point& rp, bool set_current);
         void appendRelative(Geom::Coord v, Geom::Dim2 d, bool set_current);
         void appendRelative(Geom::Point p, bool set_current);
         void closePath();
         void setInitialPoint();
 
-        bool operator<=(const State& s) const {
-            if ( str.size() < s.str.size() ) return true;
-            if ( str.size() > s.str.size() ) return false;
-            if ( switches < s.switches ) return true;
-            if ( switches > s.switches ) return false;
+        bool operator <= (const State& s) const {
+            if (str.size() < s.str.size()) return true;
+            if (str.size() > s.str.size()) return false;
+            if (switches < s.switches) return true;
+            if (switches > s.switches) return false;
             return true;
         }
 
@@ -232,8 +214,8 @@ private:
 
     private:
         void appendNumber(double v, int precision, int minexp);
-        void appendNumber(double v, double &rv);
-        void appendNumber(double v, int precision, int minexp, double &result_out);
+        void appendNumber(double v, double& rv);
+        void appendNumber(double v, int precision, int minexp, double& result_out);
         void appendRelativeCoord(Geom::Coord v, Geom::Dim2 dim, bool set_current);
 
         Geom::Point current_pos;
@@ -245,18 +227,18 @@ private:
     // to cause a quadratic time complexity (in the number of characters/operators)
     std::string commonbase;
     std::string final;
-    std::string const &tail() const {
-        return ( (_format == PATHSTRING_ABSOLUTE) ||
-                 (_format == PATHSTRING_OPTIMIZE && _abs_state <= _rel_state ) ?
-                 _abs_state.str : _rel_state.str );
+    const std::string& tail() const {
+        return ((_format == PATHSTRING_ABSOLUTE) || (_format == PATHSTRING_OPTIMIZE && _abs_state <= _rel_state)
+                    ? _abs_state.str
+                    : _rel_state.str);
     }
 
     PATHSTRING_FORMAT _format;
     bool _force_repeat_commands;
 };
 
-}
+} // namespace SVG
 
-}
+} // namespace Inkscape
 
 #endif

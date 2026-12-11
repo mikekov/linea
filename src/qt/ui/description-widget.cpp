@@ -16,8 +16,8 @@
 #include <QPushButton>
 
 #include "desktop.h"
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "highlight-colors.h"
 #include "id-clash.h"
 #include "object/sp-item.h"
@@ -26,8 +26,8 @@
 #include "props/editor.h"
 #include "selection.h"
 #include "ui_description-widget.h"
-#include "util/cast.h"
 #include "util-string/context-string.h"
+#include "util/cast.h"
 
 namespace Linea::UI {
 
@@ -127,7 +127,7 @@ void DescriptionWidget::setId() {
 
     auto scoped = _update.block();
     _item->setAttribute("id", id);
-    //todo: is this needed?
+    // todo: is this needed?
     _item->requestModified(SP_OBJECT_MODIFIED_FLAG);
     Inkscape::DocumentUndo::done(_document, RC_("Undo", "Set object ID"), "");
 }

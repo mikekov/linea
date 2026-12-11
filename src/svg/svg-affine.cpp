@@ -12,20 +12,19 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
-#include <cstdlib>
-#include <cstdio>
 #include <glib.h>
 #include <2geom/transforms.h>
+
+#include "preferences.h"
 #include "svg.h"
 #include "util/numeric/precision.h"
-#include "preferences.h"
 
-std::string
-sp_svg_transform_write(Geom::Affine const &transform)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+std::string sp_svg_transform_write(const Geom::Affine& transform) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
 
     // this must be a bit grater than EPSILON
     double e = 1e-5 * transform.descrim();
@@ -34,12 +33,10 @@ sp_svg_transform_write(Geom::Affine const &transform)
 
     // Special case: when all fields of the affine are zero,
     // the optimized transformation is scale(0)
-    if (transform[0] == 0 && transform[1] == 0 && transform[2] == 0 &&
-        transform[3] == 0 && transform[4] == 0 && transform[5] == 0)
-    {
+    if (transform[0] == 0 && transform[1] == 0 && transform[2] == 0 && transform[3] == 0 && transform[4] == 0 &&
+        transform[5] == 0) {
         return "scale(0)";
     }
-
 
     std::stringstream c(""); // string buffer
 
@@ -59,7 +56,7 @@ sp_svg_transform_write(Geom::Affine const &transform)
         }
     } else if (transform.isTranslation()) {
         // We are more or less a pure translation
-        c  << "translate(";
+        c << "translate(";
         c << sp_svg_number_write_de(transform[4], prec, min_exp);
         if (Geom::are_near(transform[5], 0.0, e)) {
             c << ")";
@@ -84,13 +81,13 @@ sp_svg_transform_write(Geom::Affine const &transform)
         c << sp_svg_number_write_de(angle, prec, min_exp);
         c << ",";
 
-        Geom::Affine const& m = transform;
-        double tx = (m[2]*m[5]+m[4]-m[4]*m[3]) / (1-m[3]-m[0]+m[0]*m[3]-m[2]*m[1]);
+        const Geom::Affine& m = transform;
+        double tx = (m[2] * m[5] + m[4] - m[4] * m[3]) / (1 - m[3] - m[0] + m[0] * m[3] - m[2] * m[1]);
 
         c << sp_svg_number_write_de(tx, prec, min_exp);
         c << ",";
 
-        double ty = (m[1]*tx + m[5]) / (1 - m[3]);
+        double ty = (m[1] * tx + m[5]) / (1 - m[3]);
         c << sp_svg_number_write_de(ty, prec, min_exp);
         c << ")";
     } else if (transform.isHShear()) {
@@ -124,5 +121,4 @@ sp_svg_transform_write(Geom::Affine const &transform)
 
     assert(c.str().length() <= 256);
     return c.str();
-
 }

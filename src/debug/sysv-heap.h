@@ -21,17 +21,15 @@ namespace Debug {
 class SysVHeap : public Heap {
 public:
     SysVHeap() = default;
-    
+
     int features() const override;
 
-    char const *name() const override {
-        return "standard malloc()";
-    }
+    const char* name() const override { return "standard malloc()"; }
     Stats stats() const override;
     void force_collect() override {}
 };
 
-}
-}
+} // namespace Debug
+} // namespace Inkscape
 
 #endif

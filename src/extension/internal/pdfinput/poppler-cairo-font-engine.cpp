@@ -43,16 +43,15 @@
 
 #include "poppler-cairo-font-engine.h"
 
-#include <config.h>
 #include <cstring>
-#include <fofi/FoFiTrueType.h>
-#include <fofi/FoFiType1C.h>
-
 #include <Error.h>
 #include <Gfx.h>
 #include <GlobalParams.h>
 #include <Page.h>
 #include <XRef.h>
+#include <config.h>
+#include <fofi/FoFiTrueType.h>
+#include <fofi/FoFiType1C.h>
 
 //========================================================================
 //
@@ -68,46 +67,41 @@
 
 #include <cstdio>
 
-FT_Error ft_new_face_from_file(FT_Library library, const char *filename_utf8, FT_Long face_index, FT_Face *aface);
+FT_Error ft_new_face_from_file(FT_Library library, const char* filename_utf8, FT_Long face_index, FT_Face* aface);
 
 #ifdef _WIN32
-static unsigned long ft_stream_read(FT_Stream stream, unsigned long offset, unsigned char *buffer, unsigned long count)
-{
-    FILE *file = (FILE *)stream->descriptor.pointer;
+static unsigned long ft_stream_read(FT_Stream stream, unsigned long offset, unsigned char* buffer,
+                                    unsigned long count) {
+    FILE* file = (FILE*)stream->descriptor.pointer;
     fseek(file, offset, SEEK_SET);
     return fread(buffer, 1, count, file);
 }
 
-static void ft_stream_close(FT_Stream stream)
-{
-    FILE *file = (FILE *)stream->descriptor.pointer;
+static void ft_stream_close(FT_Stream stream) {
+    FILE* file = (FILE*)stream->descriptor.pointer;
     fclose(file);
     delete stream;
 }
 #endif
 
 // Same as FT_New_Face() but handles UTF-8 filenames on Windows
-FT_Error ft_new_face_from_file(FT_Library library, const char *filename_utf8, FT_Long face_index, FT_Face *aface)
-{
+FT_Error ft_new_face_from_file(FT_Library library, const char* filename_utf8, FT_Long face_index, FT_Face* aface) {
 #ifdef _WIN32
-    FILE *file;
+    FILE* file;
     long size;
 
-    if (!filename_utf8)
-        return FT_Err_Invalid_Argument;
+    if (!filename_utf8) return FT_Err_Invalid_Argument;
 
     file = openFile(filename_utf8, "rb");
-    if (!file)
-        return FT_Err_Cannot_Open_Resource;
+    if (!file) return FT_Err_Cannot_Open_Resource;
 
     fseek(file, 0, SEEK_END);
     size = ftell(file);
     rewind(file);
 
-    if (size <= 0)
-        return FT_Err_Cannot_Open_Stream;
+    if (size <= 0) return FT_Err_Cannot_Open_Stream;
 
-    FT_StreamRec *stream = new FT_StreamRec;
+    FT_StreamRec* stream = new FT_StreamRec;
     *stream = {};
     stream->size = size;
     stream->read = ft_stream_read;
@@ -129,33 +123,28 @@ FT_Error ft_new_face_from_file(FT_Library library, const char *filename_utf8, FT
 // CairoFont
 //------------------------------------------------------------------------
 
-CairoFont::CairoFont(Ref refA, cairo_font_face_t *cairo_font_faceA, std::vector<int> &&codeToGIDA, bool substituteA,
+CairoFont::CairoFont(Ref refA, cairo_font_face_t* cairo_font_faceA, std::vector<int>&& codeToGIDA, bool substituteA,
                      bool printingA)
     : ref(refA)
     , cairo_font_face(cairo_font_faceA)
     , substitute(substituteA)
-    , printing(printingA)
-{
+    , printing(printingA) {
     codeToGID = std::move(codeToGIDA);
 }
 
-CairoFont::~CairoFont()
-{
+CairoFont::~CairoFont() {
     cairo_font_face_destroy(cairo_font_face);
 }
 
-bool CairoFont::matches(Ref &other, bool printingA)
-{
+bool CairoFont::matches(Ref& other, bool printingA) {
     return (other == ref);
 }
 
-cairo_font_face_t *CairoFont::getFontFace()
-{
+cairo_font_face_t* CairoFont::getFontFace() {
     return cairo_font_face;
 }
 
-unsigned long CairoFont::getGlyph(CharCode code, const Unicode *u, int uLen)
-{
+unsigned long CairoFont::getGlyph(CharCode code, const Unicode* u, int uLen) {
     FT_UInt gid;
 
     if (code < codeToGID.size()) {
@@ -167,19 +156,19 @@ unsigned long CairoFont::getGlyph(CharCode code, const Unicode *u, int uLen)
 }
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-double CairoFont::getSubstitutionCorrection(const std::shared_ptr<GfxFont> &gfxFont)
+double CairoFont::getSubstitutionCorrection(const std::shared_ptr<GfxFont>& gfxFont)
 #else
-double CairoFont::getSubstitutionCorrection(GfxFont *gfxFont)
+double CairoFont::getSubstitutionCorrection(GfxFont* gfxFont)
 #endif
 {
     double w1, w2, w3;
     CharCode code;
-    const char *name;
+    const char* name;
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
     auto gfx8bit = std::static_pointer_cast<Gfx8BitFont>(gfxFont);
 #else
-    auto gfx8bit = dynamic_cast<Gfx8BitFont *>(gfxFont);
+    auto gfx8bit = dynamic_cast<Gfx8BitFont*>(gfxFont);
 #endif
 
     // for substituted fonts: adjust the font matrix -- compare the
@@ -195,10 +184,10 @@ double CairoFont::getSubstitutionCorrection(GfxFont *gfxFont)
             {
                 cairo_matrix_t m;
                 cairo_matrix_init_identity(&m);
-                cairo_font_options_t *options = cairo_font_options_create();
+                cairo_font_options_t* options = cairo_font_options_create();
                 cairo_font_options_set_hint_style(options, CAIRO_HINT_STYLE_NONE);
                 cairo_font_options_set_hint_metrics(options, CAIRO_HINT_METRICS_OFF);
-                cairo_scaled_font_t *scaled_font = cairo_scaled_font_create(cairo_font_face, &m, &m, options);
+                cairo_scaled_font_t* scaled_font = cairo_scaled_font_create(cairo_font_face, &m, &m, options);
 
                 cairo_text_extents_t extents;
                 cairo_scaled_font_text_extents(scaled_font, "m", &extents);
@@ -228,33 +217,29 @@ double CairoFont::getSubstitutionCorrection(GfxFont *gfxFont)
 static cairo_user_data_key_t ft_cairo_key;
 
 // Font resources to be freed when cairo_font_face_t is destroyed
-struct FreeTypeFontResource
-{
+struct FreeTypeFontResource {
     FT_Face face;
     std::vector<unsigned char> font_data;
 };
 
 // cairo callback for when cairo_font_face_t is destroyed
-static void _ft_done_face(void *closure)
-{
-    FreeTypeFontResource *resource = (FreeTypeFontResource *)closure;
+static void _ft_done_face(void* closure) {
+    FreeTypeFontResource* resource = (FreeTypeFontResource*)closure;
 
     FT_Done_Face(resource->face);
     delete resource;
 }
 
-CairoFreeTypeFont::CairoFreeTypeFont(Ref refA, cairo_font_face_t *cairo_font_faceA, std::vector<int> &&codeToGIDA,
+CairoFreeTypeFont::CairoFreeTypeFont(Ref refA, cairo_font_face_t* cairo_font_faceA, std::vector<int>&& codeToGIDA,
                                      bool substituteA)
-    : CairoFont(refA, cairo_font_faceA, std::move(codeToGIDA), substituteA, true)
-{}
+    : CairoFont(refA, cairo_font_faceA, std::move(codeToGIDA), substituteA, true) {}
 
 CairoFreeTypeFont::~CairoFreeTypeFont() {}
 
 // Create a cairo_font_face_t for the given font filename OR font data.
-static std::optional<FreeTypeFontFace> createFreeTypeFontFace(FT_Library lib, const std::string &filename,
-                                                              std::vector<unsigned char> &&font_data)
-{
-    FreeTypeFontResource *resource = new FreeTypeFontResource;
+static std::optional<FreeTypeFontFace> createFreeTypeFontFace(FT_Library lib, const std::string& filename,
+                                                              std::vector<unsigned char>&& font_data) {
+    FreeTypeFontResource* resource = new FreeTypeFontResource;
     FreeTypeFontFace font_face;
 
     if (font_data.empty()) {
@@ -265,7 +250,7 @@ static std::optional<FreeTypeFontFace> createFreeTypeFontFace(FT_Library lib, co
         }
     } else {
         resource->font_data = std::move(font_data);
-        FT_Error err = FT_New_Memory_Face(lib, (FT_Byte *)resource->font_data.data(), resource->font_data.size(), 0,
+        FT_Error err = FT_New_Memory_Face(lib, (FT_Byte*)resource->font_data.data(), resource->font_data.size(), 0,
                                           &resource->face);
         if (err) {
             delete resource;
@@ -287,10 +272,9 @@ static std::optional<FreeTypeFontFace> createFreeTypeFontFace(FT_Library lib, co
 
 // Create a cairo_font_face_t for the given font filename OR font data. First checks if external font
 // is in the cache.
-std::optional<FreeTypeFontFace> CairoFreeTypeFont::getFreeTypeFontFace(CairoFontEngine *fontEngine, FT_Library lib,
-                                                                       const std::string &filename,
-                                                                       std::vector<unsigned char> &&font_data)
-{
+std::optional<FreeTypeFontFace> CairoFreeTypeFont::getFreeTypeFontFace(CairoFontEngine* fontEngine, FT_Library lib,
+                                                                       const std::string& filename,
+                                                                       std::vector<unsigned char>&& font_data) {
     if (font_data.empty()) {
         return fontEngine->getExternalFontFace(lib, filename);
     }
@@ -299,10 +283,10 @@ std::optional<FreeTypeFontFace> CairoFreeTypeFont::getFreeTypeFontFace(CairoFont
 }
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-CairoFreeTypeFont *CairoFreeTypeFont::create(const std::shared_ptr<GfxFont> &gfxFont, XRef *xref, FT_Library lib,
-                                             CairoFontEngine *fontEngine, bool useCIDs)
+CairoFreeTypeFont* CairoFreeTypeFont::create(const std::shared_ptr<GfxFont>& gfxFont, XRef* xref, FT_Library lib,
+                                             CairoFontEngine* fontEngine, bool useCIDs)
 #else
-CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Library lib, CairoFontEngine *fontEngine,
+CairoFreeTypeFont* CairoFreeTypeFont::create(GfxFont* gfxFont, XRef* xref, FT_Library lib, CairoFontEngine* fontEngine,
                                              bool useCIDs)
 #endif
 {
@@ -312,18 +296,18 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #if POPPLER_CHECK_VERSION(22, 2, 0)
     std::optional<GfxFontLoc> fontLoc;
 #else
-    GfxFontLoc *fontLoc;
+    GfxFontLoc* fontLoc;
 #endif
 #if POPPLER_CHECK_VERSION(26, 5, 0)
-    const char * const *enc;
+    const char* const* enc;
 #else
-    char **enc;
+    char** enc;
 #endif
-    const char *name;
+    const char* name;
 #if POPPLER_CHECK_VERSION(25, 7, 0)
     std::unique_ptr<FoFiType1C> ff1c;
 #else
-    FoFiType1C *ff1c;
+    FoFiType1C* ff1c;
 #endif
     std::optional<FreeTypeFontFace> font_face;
     std::vector<int> codeToGID;
@@ -332,11 +316,11 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #if POPPLER_CHECK_VERSION(22, 4, 0)
     auto gfxcid = std::static_pointer_cast<GfxCIDFont>(gfxFont);
     auto gfx8bit = std::static_pointer_cast<Gfx8BitFont>(gfxFont);
-    typedef unsigned char *fontchar;
+    typedef unsigned char* fontchar;
 #else
-    auto gfxcid = dynamic_cast<GfxCIDFont *>(gfxFont);
-    auto gfx8bit = dynamic_cast<Gfx8BitFont *>(gfxFont);
-    typedef char *fontchar;
+    auto gfxcid = dynamic_cast<GfxCIDFont*>(gfxFont);
+    auto gfx8bit = dynamic_cast<Gfx8BitFont*>(gfxFont);
+    typedef char* fontchar;
 #endif
 
     Ref ref = *gfxFont->getID();
@@ -360,7 +344,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
         font_data = std::move(fd.value());
 #else
         int nSize = 0;
-        char *chars = gfxFont->readEmbFontFile(xref, &nSize);
+        char* chars = gfxFont->readEmbFontFile(xref, &nSize);
         if (!nSize || !chars) {
             goto err2;
         }
@@ -400,7 +384,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
             for (i = 0; i < 256; ++i) {
                 codeToGID[i] = 0;
                 if ((name = enc[i])) {
-                    codeToGID[i] = FT_Get_Name_Index(font_face->face, (char *)name);
+                    codeToGID[i] = FT_Get_Name_Index(font_face->face, (char*)name);
                     if (codeToGID[i] == 0) {
                         Unicode u;
                         u = globalParams->mapNameToUnicodeText(name);
@@ -409,7 +393,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
                     if (codeToGID[i] == 0) {
                         name = GfxFont::getAlternateName(name);
                         if (name) {
-                            codeToGID[i] = FT_Get_Name_Index(font_face->face, (char *)name);
+                            codeToGID[i] = FT_Get_Name_Index(font_face->face, (char*)name);
                         }
                     }
                 }
@@ -417,7 +401,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
             break;
         case fontCIDType2:
         case fontCIDType2OT:
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
             if (!gfxcid->getCIDToGID().empty()) {
                 const auto src = gfxcid->getCIDToGID();
                 codeToGID = std::move(src);
@@ -436,7 +420,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #if POPPLER_CHECK_VERSION(22, 1, 0)
                 std::unique_ptr<FoFiTrueType> ff;
 #else
-                FoFiTrueType *ff;
+                FoFiTrueType* ff;
 #endif
                 if (!font_data.empty()) {
                     ff = _POPPLER_FOFI_TRUETYPE_MAKE(font_data, 0);
@@ -452,7 +436,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
                 auto src = gfxcid->_POPPLER_GET_CODE_TO_GID_MAP(ff, &n);
 #endif
 
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
                 codeToGID = std::move(src);
 #else
                 codeToGID.reserve(n);
@@ -466,7 +450,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #if POPPLER_CHECK_VERSION(22, 1, 0)
             std::unique_ptr<FoFiTrueType> ff;
 #else
-            FoFiTrueType *ff;
+            FoFiTrueType* ff;
 #endif
             if (!font_data.empty()) {
                 ff = _POPPLER_FOFI_TRUETYPE_MAKE(font_data, 0);
@@ -484,7 +468,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #else
                 auto src = gfx8bit->getCodeToGIDMap(ff);
 #endif
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
                 codeToGID = std::move(src);
 #else
                 codeToGID.reserve(256);
@@ -509,7 +493,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
                 }
                 if (ff1c) {
                     auto src = ff1c->_POPPLER_GET_CID_TO_GID_MAP(&n);
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
                     codeToGID = std::move(src);
 #else
                     codeToGID.reserve(n);
@@ -530,7 +514,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
             break;
 
         case fontCIDType0COT:
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
             if (!gfxcid->getCIDToGID().empty()) {
                 const auto src = gfxcid->getCIDToGID();
                 codeToGID = std::move(src);
@@ -551,7 +535,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
 #if POPPLER_CHECK_VERSION(22, 1, 0)
                     std::unique_ptr<FoFiTrueType> ff;
 #else
-                    FoFiTrueType *ff;
+                    FoFiTrueType* ff;
 #endif
                     if (!font_data.empty()) {
                         ff = _POPPLER_FOFI_TRUETYPE_MAKE(font_data, 0);
@@ -561,7 +545,7 @@ CairoFreeTypeFont *CairoFreeTypeFont::create(GfxFont *gfxFont, XRef *xref, FT_Li
                     if (ff) {
                         if (ff->isOpenTypeCFF()) {
                             auto src = ff->_POPPLER_GET_CID_TO_GID_MAP(&n);
-#if POPPLER_CHECK_VERSION(25,2,0)
+#if POPPLER_CHECK_VERSION(25, 2, 0)
                             codeToGID = std::move(src);
 #else
                             codeToGID.reserve(n);
@@ -598,49 +582,44 @@ err2:
 
 static const cairo_user_data_key_t type3_font_key = {0};
 
-typedef struct _type3_font_info
-{
+typedef struct _type3_font_info {
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-    _type3_font_info(const std::shared_ptr<GfxFont> &fontA, PDFDoc *docA, CairoFontEngine *fontEngineA, bool printingA,
-                     XRef *xrefA)
+    _type3_font_info(const std::shared_ptr<GfxFont>& fontA, PDFDoc* docA, CairoFontEngine* fontEngineA, bool printingA,
+                     XRef* xrefA)
         : font(fontA)
         , doc(docA)
         , fontEngine(fontEngineA)
         , printing(printingA)
-        , xref(xrefA)
-    {}
+        , xref(xrefA) {}
 
     std::shared_ptr<GfxFont> font;
 #else
-    _type3_font_info(GfxFont *fontA, PDFDoc *docA, CairoFontEngine *fontEngineA, bool printingA, XRef *xrefA)
+    _type3_font_info(GfxFont* fontA, PDFDoc* docA, CairoFontEngine* fontEngineA, bool printingA, XRef* xrefA)
         : font(fontA)
         , doc(docA)
         , fontEngine(fontEngineA)
         , printing(printingA)
-        , xref(xrefA)
-    {}
+        , xref(xrefA) {}
 
-    GfxFont *font;
+    GfxFont* font;
 #endif
 
-    PDFDoc *doc;
-    CairoFontEngine *fontEngine;
+    PDFDoc* doc;
+    CairoFontEngine* fontEngine;
     bool printing;
-    XRef *xref;
+    XRef* xref;
 } type3_font_info_t;
 
-static void _free_type3_font_info(void *closure)
-{
-    type3_font_info_t *info = (type3_font_info_t *)closure;
+static void _free_type3_font_info(void* closure) {
+    type3_font_info_t* info = (type3_font_info_t*)closure;
     delete info;
 }
 
-static cairo_status_t _init_type3_glyph(cairo_scaled_font_t *scaled_font, cairo_t *cr, cairo_font_extents_t *extents)
-{
-    type3_font_info_t *info;
+static cairo_status_t _init_type3_glyph(cairo_scaled_font_t* scaled_font, cairo_t* cr, cairo_font_extents_t* extents) {
+    type3_font_info_t* info;
 
-    info = (type3_font_info_t *)cairo_font_face_get_user_data(cairo_scaled_font_get_font_face(scaled_font),
-                                                              &type3_font_key);
+    info = (type3_font_info_t*)cairo_font_face_get_user_data(cairo_scaled_font_get_font_face(scaled_font),
+                                                             &type3_font_key);
     const auto& mat = info->font->getFontBBox();
     extents->ascent = mat[3];   /* y2 */
     extents->descent = -mat[3]; /* -y1 */
@@ -651,46 +630,41 @@ static cairo_status_t _init_type3_glyph(cairo_scaled_font_t *scaled_font, cairo_
     return CAIRO_STATUS_SUCCESS;
 }
 
-static cairo_status_t _render_type3_glyph(cairo_scaled_font_t *scaled_font, unsigned long glyph, cairo_t *cr,
-                                          cairo_text_extents_t *metrics, bool color)
-{
+static cairo_status_t _render_type3_glyph(cairo_scaled_font_t* scaled_font, unsigned long glyph, cairo_t* cr,
+                                          cairo_text_extents_t* metrics, bool color) {
     // We have stripped out the type3 glyph support here, because it calls back
     // into CairoOutputDev which is private and would pull in the entire poppler codebase.
     return CAIRO_STATUS_USER_FONT_ERROR;
 }
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 17, 6)
-static cairo_status_t _render_type3_color_glyph(cairo_scaled_font_t *scaled_font, unsigned long glyph, cairo_t *cr,
-                                                cairo_text_extents_t *metrics)
-{
+static cairo_status_t _render_type3_color_glyph(cairo_scaled_font_t* scaled_font, unsigned long glyph, cairo_t* cr,
+                                                cairo_text_extents_t* metrics) {
     return _render_type3_glyph(scaled_font, glyph, cr, metrics, true);
 }
 #endif
 
-static cairo_status_t _render_type3_noncolor_glyph(cairo_scaled_font_t *scaled_font, unsigned long glyph, cairo_t *cr,
-                                                   cairo_text_extents_t *metrics)
-{
+static cairo_status_t _render_type3_noncolor_glyph(cairo_scaled_font_t* scaled_font, unsigned long glyph, cairo_t* cr,
+                                                   cairo_text_extents_t* metrics) {
     return _render_type3_glyph(scaled_font, glyph, cr, metrics, false);
 }
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-CairoType3Font *CairoType3Font::create(const std::shared_ptr<GfxFont> &gfxFont, PDFDoc *doc,
-                                       CairoFontEngine *fontEngine, bool printing, XRef *xref)
-{
+CairoType3Font* CairoType3Font::create(const std::shared_ptr<GfxFont>& gfxFont, PDFDoc* doc,
+                                       CairoFontEngine* fontEngine, bool printing, XRef* xref) {
     auto gfx8bit = std::static_pointer_cast<Gfx8BitFont>(gfxFont);
 #else
-CairoType3Font *CairoType3Font::create(GfxFont *gfxFont, PDFDoc *doc, CairoFontEngine *fontEngine, bool printing,
-                                       XRef *xref)
-{
-    auto gfx8bit = dynamic_cast<Gfx8BitFont *>(gfxFont);
+CairoType3Font* CairoType3Font::create(GfxFont* gfxFont, PDFDoc* doc, CairoFontEngine* fontEngine, bool printing,
+                                       XRef* xref) {
+    auto gfx8bit = dynamic_cast<Gfx8BitFont*>(gfxFont);
 #endif
 
     std::vector<int> codeToGID;
-    const char *name;
+    const char* name;
 
-    Dict *charProcs = gfx8bit->getCharProcs();
+    Dict* charProcs = gfx8bit->getCharProcs();
     Ref ref = *gfxFont->getID();
-    cairo_font_face_t *font_face = cairo_user_font_face_create();
+    cairo_font_face_t* font_face = cairo_user_font_face_create();
     cairo_user_font_face_set_init_func(font_face, _init_type3_glyph);
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 17, 6)
     // When both callbacks are set, Cairo will call the color glyph
@@ -699,14 +673,14 @@ CairoType3Font *CairoType3Font::create(GfxFont *gfxFont, PDFDoc *doc, CairoFontE
     cairo_user_font_face_set_render_color_glyph_func(font_face, _render_type3_color_glyph);
 #endif
     cairo_user_font_face_set_render_glyph_func(font_face, _render_type3_noncolor_glyph);
-    type3_font_info_t *info = new type3_font_info_t(gfxFont, doc, fontEngine, printing, xref);
+    type3_font_info_t* info = new type3_font_info_t(gfxFont, doc, fontEngine, printing, xref);
 
-    cairo_font_face_set_user_data(font_face, &type3_font_key, (void *)info, _free_type3_font_info);
+    cairo_font_face_set_user_data(font_face, &type3_font_key, (void*)info, _free_type3_font_info);
 
 #if POPPLER_CHECK_VERSION(26, 5, 0)
-    const char * const *enc = gfx8bit->getEncoding().data();
+    const char* const* enc = gfx8bit->getEncoding().data();
 #else
-    char **enc = gfx8bit->getEncoding();
+    char** enc = gfx8bit->getEncoding();
 #endif
     codeToGID.resize(256);
     for (int i = 0; i < 256; ++i) {
@@ -723,15 +697,13 @@ CairoType3Font *CairoType3Font::create(GfxFont *gfxFont, PDFDoc *doc, CairoFontE
     return new CairoType3Font(ref, font_face, std::move(codeToGID), printing, xref);
 }
 
-CairoType3Font::CairoType3Font(Ref refA, cairo_font_face_t *cairo_font_faceA, std::vector<int> &&codeToGIDA,
-                               bool printingA, XRef *xref)
-    : CairoFont(refA, cairo_font_faceA, std::move(codeToGIDA), false, printingA)
-{}
+CairoType3Font::CairoType3Font(Ref refA, cairo_font_face_t* cairo_font_faceA, std::vector<int>&& codeToGIDA,
+                               bool printingA, XRef* xref)
+    : CairoFont(refA, cairo_font_faceA, std::move(codeToGIDA), false, printingA) {}
 
 CairoType3Font::~CairoType3Font() {}
 
-bool CairoType3Font::matches(Ref &other, bool printingA)
-{
+bool CairoType3Font::matches(Ref& other, bool printingA) {
     return (other == ref && printing == printingA);
 }
 
@@ -742,8 +714,7 @@ bool CairoType3Font::matches(Ref &other, bool printingA)
 std::unordered_map<std::string, FreeTypeFontFace> CairoFontEngine::fontFileCache;
 std::recursive_mutex CairoFontEngine::fontFileCacheMutex;
 
-CairoFontEngine::CairoFontEngine(FT_Library libA)
-{
+CairoFontEngine::CairoFontEngine(FT_Library libA) {
     lib = libA;
     fontCache.reserve(cairoFontCacheSize);
 
@@ -756,10 +727,10 @@ CairoFontEngine::CairoFontEngine(FT_Library libA)
 CairoFontEngine::~CairoFontEngine() {}
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-std::shared_ptr<CairoFont> CairoFontEngine::getFont(const std::shared_ptr<GfxFont> &gfxFont, PDFDoc *doc, bool printing,
-                                                    XRef *xref)
+std::shared_ptr<CairoFont> CairoFontEngine::getFont(const std::shared_ptr<GfxFont>& gfxFont, PDFDoc* doc, bool printing,
+                                                    XRef* xref)
 #else
-std::shared_ptr<CairoFont> CairoFontEngine::getFont(GfxFont *gfxFont, PDFDoc *doc, bool printing, XRef *xref)
+std::shared_ptr<CairoFont> CairoFontEngine::getFont(GfxFont* gfxFont, PDFDoc* doc, bool printing, XRef* xref)
 #endif
 {
     std::scoped_lock lock(mutex);
@@ -796,8 +767,7 @@ std::shared_ptr<CairoFont> CairoFontEngine::getFont(GfxFont *gfxFont, PDFDoc *do
     return font;
 }
 
-std::optional<FreeTypeFontFace> CairoFontEngine::getExternalFontFace(FT_Library ftlib, const std::string &filename)
-{
+std::optional<FreeTypeFontFace> CairoFontEngine::getExternalFontFace(FT_Library ftlib, const std::string& filename) {
     std::scoped_lock lock(fontFileCacheMutex);
 
     auto it = fontFileCache.find(filename);

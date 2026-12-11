@@ -56,7 +56,8 @@ void MatrixEditorWidget::rebuild() {
     }
 
     const auto raw = _primitive->getRepr()->attribute(_attribute.toUtf8().constData());
-    const auto parts = QString::fromUtf8(raw ?: "").split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
+    const auto parts =
+        QString::fromUtf8(raw ?: "").split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
     const int count = _rows * _columns;
     _edits.reserve(count);
     for (int index = 0; index < count; ++index) {
@@ -73,8 +74,7 @@ void MatrixEditorWidget::rebuild() {
         if (!raw) {
             if (_attribute == QStringLiteral("values") && index / _columns == index % _columns && index / _columns < 4)
                 initial = 1.0;
-            if (_attribute == QStringLiteral("kernelMatrix") && index == count / 2)
-                initial = 1.0;
+            if (_attribute == QStringLiteral("kernelMatrix") && index == count / 2) initial = 1.0;
         }
         edit->setValue(initial);
         _edits.push_back(edit);

@@ -13,10 +13,10 @@
 
 #include <string>
 
-char const *get_inkscape_datadir();
-char const *get_program_name();
-char const *get_program_dir();
-char const *get_user_config_dir();
+const char* get_inkscape_datadir();
+const char* get_program_name();
+const char* get_program_dir();
+const char* get_user_config_dir();
 
 void set_xdg_env();
 

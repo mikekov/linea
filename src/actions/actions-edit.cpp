@@ -16,13 +16,12 @@
 #include <array>
 #include <giomm.h>
 // #include <glibmm/i18n.h>
-#include "i18n/action-strings.h"
-
-#include "actions/action-meta.h"
-#include "actions-helper.h"
 #include "action-registry.h"
+#include "actions-helper.h"
+#include "actions/action-meta.h"
 #include "desktop.h"
 #include "document-undo.h"
+#include "i18n/action-strings.h"
 #include "linea-application.h"
 #include "object/sp-guide.h"
 #include "selection-chemistry.h"
@@ -34,85 +33,71 @@
 namespace ActionsEdit {
 
 void object_to_pattern(Inkscape::Selection* selection) {
-
     //  Objects to Pattern
     selection->tile();
 }
 
 void pattern_to_object(Inkscape::Selection* selection) {
-
     //  Pattern to Objects
     selection->untile();
 }
 
 void object_to_marker(Inkscape::Selection* selection) {
-
     //  Objects to Marker
     selection->toMarker();
 }
 
 void object_to_guides(Inkscape::Selection* selection) {
-
     //  Objects to Guides
     selection->toGuides();
 }
 
 void cut(Inkscape::Selection* selection) {
-
     // Cut
     selection->cut();
 }
 
 void copy(Inkscape::Selection* selection) {
-
     //  Copy
     selection->copy();
 }
 
 void paste_style(Inkscape::Selection* selection) {
-
     //  Paste Style
     selection->pasteStyle();
 }
 
 void paste_size(Inkscape::Selection* selection) {
-
     //  Paste Size
     selection->pasteSize(true, true);
 }
 
 void paste_width(Inkscape::Selection* selection) {
-
     //  Paste Width
     selection->pasteSize(true, false);
 }
 
 void paste_height(Inkscape::Selection* selection) {
-
     //  Paste Height
     selection->pasteSize(false, true);
 }
 
 void paste_size_separately(Inkscape::Selection* selection) {
-
     //  Paste Size Separately
     selection->pasteSizeSeparately(true, true);
 }
 
 void paste_width_separately(Inkscape::Selection* selection) {
-
     //  Paste Width Separately
     selection->pasteSizeSeparately(true, false);
 }
 
 void paste_height_separately(Inkscape::Selection* selection) {
-
     //  Paste Height Separately
     selection->pasteSizeSeparately(false, true);
 }
 
 void duplicate(Inkscape::Selection* selection) {
-
     //  Duplicate
     selection->duplicate();
 }
@@ -125,43 +110,36 @@ void duplicate_transform(Inkscape::Selection* selection) {
 }
 
 void clone(Inkscape::Selection* selection) {
-
     //  Create Clone
     selection->clone();
 }
 
 void clone_unlink(Inkscape::Selection* selection) {
-
     //  Unlink Clone
     selection->unlink();
 }
 
 void clone_unlink_recursively(Inkscape::Selection* selection) {
-
     //  Unlink Clones recursively
     selection->unlinkRecursive(false, true);
 }
 
 void clone_link(Inkscape::Selection* selection) {
-
     //  Relink to Copied
     selection->relink();
 }
 
 void select_original(Inkscape::Selection* selection) {
-
     //  Select Original
     selection->cloneOriginal();
 }
 
 void clone_link_lpe(Inkscape::Selection* selection) {
-
     //  Clone original path (LPE)
     selection->cloneOriginalPathLPE();
 }
 
 void edit_delete(Inkscape::Selection* selection) {
-
     // For text and node too special handling.
     if (auto desktop = selection->desktop()) {
         if (const auto text_tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(desktop->getTool())) {
@@ -186,25 +164,21 @@ void edit_delete_selection(Inkscape::Selection* selection) {
 }
 
 void paste_path_effect(Inkscape::Selection* selection) {
-
     //  Paste Path Effect
     selection->pastePathEffect();
 }
 
 void remove_path_effect(Inkscape::Selection* selection) {
-
     //  Remove Path Effect
     selection->removeLPE();
 }
 
 void swap_fill_and_stroke(Inkscape::Selection* selection) {
-
     // Swap fill and Stroke
     selection->swapFillStroke();
 }
 
 void fit_canvas_to_selection(Inkscape::Selection* selection) {
-
     // Fit Page to Selection
     selection->fitCanvas(true);
 }

@@ -4,7 +4,6 @@
 #define LINEA_UI_EXTENSION_GALLERY_H
 
 #include <QWidget>
-
 #include <memory>
 
 class QSortFilterProxyModel;

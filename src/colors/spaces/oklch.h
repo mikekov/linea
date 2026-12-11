@@ -18,8 +18,7 @@
 
 namespace Inkscape::Colors::Space {
 
-class OkLch : public RGBBase<OkLch>
-{
+class OkLch : public RGBBase<OkLch> {
 public:
     constexpr static int ProfileChannels = 3;
     constexpr static int OutputChannels = 3;
@@ -27,27 +26,27 @@ public:
     constexpr static double HUE_SCALE = 360;
     constexpr static double CHROMA_SCALE = 0.4; // CSS percentage reference: 100% chroma = 0.4
 
-    OkLch(): RGBBase(Type::OKLCH, "OkLch", "OkLch", "color-selector-oklch") {
+    OkLch()
+        : RGBBase(Type::OKLCH, "OkLch", "OkLch", "color-selector-oklch") {
         _svgNames.emplace_back("oklch");
     }
     ~OkLch() override = default;
 
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         // Convert a color from the the OkLch colorspace to the OKLab colorspace.
         // c and h are polar coordinates; convert to Cartesian a, b coords.
         double c, h;
 
         if constexpr (PremultipliedAlpha) {
             o[0] = i[0] / i[3];
-            c    = i[1] / i[3];
-            h    = i[2] / i[3];
+            c = i[1] / i[3];
+            h = i[2] / i[3];
             o[3] = i[3];
         } else {
             o[0] = i[0];
-            c    = i[1];
-            h    = i[2];
+            c = i[1];
+            h = i[2];
         }
         double a, b;
         Geom::sincos(Geom::Angle::from_degrees(h * HUE_SCALE), a, b);
@@ -57,16 +56,15 @@ public:
         OkLab::toLinearRGB(o, o);
         LinearRGB::toRGB(o, o);
     }
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         LinearRGB::fromRGB(i, o);
         OkLab::fromLinearRGB(o, o);
 
         // Convert a, b to polar coordinates c, h.
         double c = std::hypot(o[1], o[2]);
         if (c > ok_color::ACHROMATIC_CHROMA) {
-            Geom::Angle const hue_angle = std::atan2(o[2], o[1]);
+            const Geom::Angle hue_angle = std::atan2(o[2], o[1]);
             o[2] = Geom::deg_from_rad(hue_angle.radians0()) / HUE_SCALE;
         } else {
             o[2] = 0;
@@ -82,24 +80,22 @@ public:
         }
     }
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override;
+    std::string toString(const std::vector<double>& values, bool opacity) const override;
 
 public:
-    class Parser : public Colors::Parser
-    {
+    class Parser : public Colors::Parser {
     public:
         Parser()
-            : Colors::Parser("oklch", Type::OKLCH)
-        {}
-        bool parse(std::istringstream &input, std::vector<double> &output) const override;
+            : Colors::Parser("oklch", Type::OKLCH) {}
+        bool parse(std::istringstream& input, std::vector<double>& output) const override;
     };
 
     static double max_chroma(double l, double h);
 };
 
-uint8_t const *render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024> *map);
-uint8_t const *render_saturation_scale(double h, double l, std::array<uint8_t, 4 * 1024> *map);
-uint8_t const *render_lightness_scale(double h, double s, std::array<uint8_t, 4 * 1024> *map);
+const uint8_t* render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024>* map);
+const uint8_t* render_saturation_scale(double h, double l, std::array<uint8_t, 4 * 1024>* map);
+const uint8_t* render_lightness_scale(double h, double s, std::array<uint8_t, 4 * 1024>* map);
 
 } // namespace Inkscape::Colors::Space
 

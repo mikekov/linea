@@ -12,8 +12,9 @@
  */
 
 #include <memory>
-#include "snapper.h"
+
 #include "snap-candidate.h"
+#include "snapper.h"
 
 class SPDesktop;
 class SPNamedView;
@@ -21,17 +22,14 @@ class SPObject;
 class SPPath;
 class SPDesktop;
 
-namespace Inkscape
-{
+namespace Inkscape {
 
 /**
  * Snapping things to objects.
  */
-class ObjectSnapper : public Snapper
-{
-
+class ObjectSnapper : public Snapper {
 public:
-    ObjectSnapper(SnapManager *sm, Geom::Coord const d);
+    ObjectSnapper(SnapManager* sm, const Geom::Coord d);
     ~ObjectSnapper() override;
 
     /**
@@ -40,82 +38,71 @@ public:
     bool ThisSnapperMightSnap() const override;
 
     /**
-     * @return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen pixels.
+     * @return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen
+     * pixels.
      */
-    Geom::Coord getSnapperTolerance() const override; //returns the tolerance of the snapper in screen pixels (i.e. independent of zoom)
+    Geom::Coord getSnapperTolerance() const override; // returns the tolerance of the snapper in screen pixels (i.e.
+                                                      // independent of zoom)
 
-    bool getSnapperAlwaysSnap(SnapSourceType const &source) const override; //if true, then the snapper will always snap, regardless of its tolerance
+    bool getSnapperAlwaysSnap(const SnapSourceType& source) const override; // if true, then the snapper will always
+                                                                            // snap, regardless of its tolerance
 
-    void freeSnap(IntermSnapResults &isr,
-                  Inkscape::SnapCandidatePoint const &p,
-                  Geom::OptRect const &bbox_to_snap,
-                  std::vector<SPObject const *> const *it,
-                  std::vector<SnapCandidatePoint> *unselected_nodes) const override;
+    void freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
+                  const std::vector<const SPObject*>* it,
+                  std::vector<SnapCandidatePoint>* unselected_nodes) const override;
 
-    void constrainedSnap(IntermSnapResults &isr,
-                  Inkscape::SnapCandidatePoint const &p,
-                  Geom::OptRect const &bbox_to_snap,
-                  SnapConstraint const &c,
-                  std::vector<SPObject const *> const *it,
-                  std::vector<SnapCandidatePoint> *unselected_nodes) const override;
+    void constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+                         const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
+                         const std::vector<const SPObject*>* it,
+                         std::vector<SnapCandidatePoint>* unselected_nodes) const override;
 
 private:
     std::unique_ptr<std::vector<SnapCandidatePoint>> _points_to_snap_to;
-    std::unique_ptr<std::vector<SnapCandidatePath >> _paths_to_snap_to;
+    std::unique_ptr<std::vector<SnapCandidatePath>> _paths_to_snap_to;
 
-    void _snapNodes(IntermSnapResults &isr,
-                      Inkscape::SnapCandidatePoint const &p, // in desktop coordinates
-                      std::vector<SnapCandidatePoint> *unselected_nodes,
-                      SnapConstraint const &c = SnapConstraint(),
-                      Geom::Point const &p_proj_on_constraint = Geom::Point()) const;
+    void _snapNodes(IntermSnapResults& isr,
+                    const Inkscape::SnapCandidatePoint& p, // in desktop coordinates
+                    std::vector<SnapCandidatePoint>* unselected_nodes, const SnapConstraint& c = SnapConstraint(),
+                    const Geom::Point& p_proj_on_constraint = Geom::Point()) const;
 
-    void _snapTranslatingGuide(IntermSnapResults &isr,
-                     Geom::Point const &p,
-                     Geom::Point const &guide_normal) const;
+    void _snapTranslatingGuide(IntermSnapResults& isr, const Geom::Point& p, const Geom::Point& guide_normal) const;
 
-    void _collectNodes(Inkscape::SnapSourceType const &t,
-                  bool const &first_point) const;
+    void _collectNodes(const Inkscape::SnapSourceType& t, const bool& first_point) const;
 
-    void _snapPaths(IntermSnapResults &isr,
-                      Inkscape::SnapCandidatePoint const &p, // in desktop coordinates
-                      std::vector<Inkscape::SnapCandidatePoint> *unselected_nodes, // in desktop coordinates
-                      SPPath const *selected_path) const;
+    void _snapPaths(IntermSnapResults& isr,
+                    const Inkscape::SnapCandidatePoint& p,                       // in desktop coordinates
+                    std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes, // in desktop coordinates
+                    const SPPath* selected_path) const;
 
-    void _snapPathsConstrained(IntermSnapResults &isr,
-                 Inkscape::SnapCandidatePoint const &p, // in desktop coordinates
-                 SnapConstraint const &c,
-                 Geom::Point const &p_proj_on_constraint,
-				 std::vector<SnapCandidatePoint> *unselected_nodes,
-				 SPPath const *selected_path) const;
+    void _snapPathsConstrained(IntermSnapResults& isr,
+                               const Inkscape::SnapCandidatePoint& p, // in desktop coordinates
+                               const SnapConstraint& c, const Geom::Point& p_proj_on_constraint,
+                               std::vector<SnapCandidatePoint>* unselected_nodes, const SPPath* selected_path) const;
 
-    void _snapPathsTangPerp(bool snap_tang,
-                            bool snap_perp,
-                            IntermSnapResults &isr,
-                            SnapCandidatePoint const &p,
-                            Geom::Curve const *curve,
-                            SPDesktop const *dt) const;
+    void _snapPathsTangPerp(bool snap_tang, bool snap_perp, IntermSnapResults& isr, const SnapCandidatePoint& p,
+                            const Geom::Curve* curve, const SPDesktop* dt) const;
 
-    bool isUnselectedNode(Geom::Point const &point, std::vector<Inkscape::SnapCandidatePoint> const *unselected_nodes) const;
+    bool isUnselectedNode(const Geom::Point& point,
+                          const std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes) const;
 
     /**
      * Returns index of first NR_END bpath in array.
      */
-    void _collectPaths(Geom::Point p,
-                      Inkscape::SnapSourceType const source_type,
-                      bool const &first_point) const;
+    void _collectPaths(Geom::Point p, const Inkscape::SnapSourceType source_type, const bool& first_point) const;
 
     void _clear_paths() const;
     Geom::PathVector _getBorderPathv() const;
-    Geom::PathVector _getPathvFromRect(Geom::Rect const rect) const;
+    Geom::PathVector _getPathvFromRect(const Geom::Rect rect) const;
     bool _allowSourceToSnapToTarget(SnapSourceType source, SnapTargetType target, bool strict_snapping) const;
 
 }; // end of ObjectSnapper class
 
-void getBBoxPoints(Geom::OptRect const bbox, std::vector<SnapCandidatePoint> *points, bool const isTarget, bool const corners, bool const edges, bool const midpoint);
-void getBBoxPoints(Geom::OptRect const bbox, std::vector<SnapCandidatePoint> *points, bool const isTarget,
-                   Inkscape::SnapSourceType corners, Inkscape::SnapTargetType cornert,
-                   Inkscape::SnapSourceType edges, Inkscape::SnapTargetType edget,
-                   Inkscape::SnapSourceType midpoints, Inkscape::SnapTargetType midpointt);
+void getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool isTarget,
+                   const bool corners, const bool edges, const bool midpoint);
+void getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool isTarget,
+                   Inkscape::SnapSourceType corners, Inkscape::SnapTargetType cornert, Inkscape::SnapSourceType edges,
+                   Inkscape::SnapTargetType edget, Inkscape::SnapSourceType midpoints,
+                   Inkscape::SnapTargetType midpointt);
 
 } // end of namespace Inkscape
 

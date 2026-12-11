@@ -9,14 +9,13 @@
 
 #include "svg-path-parser.h"
 
-#include <boost/spirit/home/x3.hpp>
 #include <unordered_map>
+#include <boost/spirit/home/x3.hpp>
 
 namespace Inkscape {
 
 /** @brief Reformat a path 'd' attibute for better readability. */
-Glib::ustring SvgPathParser::prettify_svgd(Glib::ustring const &d)
-{
+Glib::ustring SvgPathParser::prettify_svgd(const Glib::ustring& d) {
     if (d.empty()) {
         return {};
     }
@@ -46,7 +45,7 @@ Glib::ustring SvgPathParser::prettify_svgd(Glib::ustring const &d)
     };
 
     // Actions to perform on encountering a number (floating or integer)
-    auto on_number = [&](Glib::ustring const& num) {
+    auto on_number = [&](const Glib::ustring& num) {
         if (args_seen > 0) {
             if (args_seen == args_needed) {
                 out.append("\n  ");
@@ -59,50 +58,26 @@ Glib::ustring SvgPathParser::prettify_svgd(Glib::ustring const &d)
         ++args_seen;
     };
 
-    auto const command =
-        boost::spirit::x3::char_("A-Za-z")[([&](auto& ctx) {
-            on_command(_attr(ctx));
-        })];
+    const auto command = boost::spirit::x3::char_("A-Za-z")[([&](auto& ctx) { on_command(_attr(ctx)); })];
 
-    auto const number =
-        boost::spirit::x3::raw[boost::spirit::x3::double_][([&](auto& ctx) {
-            on_number(Glib::ustring(_attr(ctx).begin(), _attr(ctx).end()));
-        })];
+    const auto number =
+        boost::spirit::x3::raw[boost::spirit::x3::double_]
+                              [([&](auto& ctx) { on_number(Glib::ustring(_attr(ctx).begin(), _attr(ctx).end())); })];
 
     // Characters to skip
     constexpr auto skipper = boost::spirit::x3::space | boost::spirit::x3::char_(',');
 
-    auto const grammar = *(command | number);
+    const auto grammar = *(command | number);
 
     boost::spirit::x3::phrase_parse(d.begin(), d.end(), grammar, skipper);
 
     return out;
 }
 
-int SvgPathParser::get_command_arg_count(char cmd)
-{
-    static const std::unordered_map<char, int> cmd_argument_count_map {
-        {'Z',0},
-        {'z',0},
-        {'H',1},
-        {'h',1},
-        {'V',1},
-        {'v',1},
-        {'M',2},
-        {'m',2},
-        {'L',2},
-        {'l',2},
-        {'T',2},
-        {'t',2},
-        {'Q',4},
-        {'q',4},
-        {'S',4},
-        {'s',4},
-        {'C',6},
-        {'c',6},
-        {'A',7},
-        {'a',7}
-    };
+int SvgPathParser::get_command_arg_count(char cmd) {
+    static const std::unordered_map<char, int> cmd_argument_count_map{
+        {'Z', 0}, {'z', 0}, {'H', 1}, {'h', 1}, {'V', 1}, {'v', 1}, {'M', 2}, {'m', 2}, {'L', 2}, {'l', 2},
+        {'T', 2}, {'t', 2}, {'Q', 4}, {'q', 4}, {'S', 4}, {'s', 4}, {'C', 6}, {'c', 6}, {'A', 7}, {'a', 7}};
 
     auto it = cmd_argument_count_map.find(cmd);
     return it != cmd_argument_count_map.end() ? it->second : 0;

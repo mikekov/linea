@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "blur.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "blur.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Blur::applyEffect(Magick::Image *image) {
-	image->blur(_radius, _sigma);
+
+void Blur::applyEffect(Magick::Image* image) {
+    image->blur(_radius, _sigma);
 }
 
-void
-Blur::refreshParameters(Inkscape::Extension::Effect *module) {	
-	_radius = module->get_param_float("radius");
-	_sigma = module->get_param_float("sigma");
+void Blur::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
+    _sigma = module->get_param_float("sigma");
 }
 
 #include "../clear-n_.h"
 
-void
-Blur::init()
-{
+void Blur::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

@@ -17,20 +17,18 @@
 
 #include "extension.h"
 
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QWidget>
 #include <utility>
 #include <glib/gprintf.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/i18n.h>
 #include <glibmm/miscutils.h>
 
-#include <QVBoxLayout>
-#include <QLabel>
-#include <QWidget>
-
 #include "db.h"
 #include "dependency.h"
 #include "document.h"
-#include "processing-action.h"
 #include "implementation/implementation.h"
 #include "implementation/script.h"
 #include "implementation/xslt.h"
@@ -40,13 +38,14 @@
 #include "prefdialog/parameter.h"
 #include "prefdialog/prefdialog.h"
 #include "prefdialog/widget.h"
+#include "processing-action.h"
 #include "timer.h"
 #include "xml/node.h"
 #include "xml/repr.h"
 
 namespace Inkscape::Extension {
 
-FILE *Extension::error_file = nullptr;
+FILE* Extension::error_file = nullptr;
 
 /**
     \return  none
@@ -60,9 +59,8 @@ FILE *Extension::error_file = nullptr;
     not related to the module directly.  If the Repr does not include
     a name and an ID the module will be left in an errored state.
 */
-Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory)
-    : imp{std::move(implementation)}
-{
+Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+    : imp{std::move(implementation)} {
     if (!imp) {
         throw no_implementation_for_extension();
     }
@@ -76,7 +74,7 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
 
     // get name of the translation catalog ("gettext textdomain") that the extension wants to use for translations
     // and lookup the locale directory for it
-    char const *translationdomain = repr->attribute("translationdomain");
+    const char* translationdomain = repr->attribute("translationdomain");
     if (translationdomain) {
         _translationdomain = translationdomain;
     } else {
@@ -94,9 +92,9 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
     }
 
     // Read XML tree and parse extension
-    Inkscape::XML::Node *child_repr = repr->firstChild();
+    Inkscape::XML::Node* child_repr = repr->firstChild();
     while (child_repr) {
-        char const *chname = child_repr->name();
+        const char* chname = child_repr->name();
         if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
             chname += strlen(INKSCAPE_EXTENSION_NS);
         }
@@ -105,21 +103,21 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
         }
 
         if (!strcmp(chname, "id")) {
-            char const *id = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
+            const char* id = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
             if (id) {
                 _id = id;
             } else {
                 throw extension_no_id();
             }
         } else if (!strcmp(chname, "name")) {
-            char const *name = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
+            const char* name = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
             if (name) {
                 _name = name;
             } else {
                 throw extension_no_name();
             }
         } else if (InxWidget::is_valid_widget_name(chname)) {
-            InxWidget *widget = InxWidget::make(child_repr, this);
+            InxWidget* widget = InxWidget::make(child_repr, this);
             if (widget) {
                 _widgets.emplace_back(widget);
             }
@@ -129,8 +127,9 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
             _deps.push_back(std::make_unique<Dependency>(child_repr, this));
         } else if (!strcmp(chname, "script")) { // TODO: should these be parsed in their respective Implementation?
             for (auto child = child_repr->firstChild(); child != nullptr; child = child->next()) {
-                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP #1372200)
-                    char const *interpreted = child->attribute("interpreter");
+                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
+                                                                              // #1372200)
+                    const char* interpreted = child->attribute("interpreter");
                     Dependency::type_t type = interpreted ? Dependency::TYPE_FILE : Dependency::TYPE_EXECUTABLE;
                     _deps.push_back(std::make_unique<Dependency>(child, this, type));
                     break;
@@ -138,7 +137,8 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
             }
         } else if (!strcmp(chname, "xslt")) { // TODO: should these be parsed in their respective Implementation?
             for (auto child = child_repr->firstChild(); child != nullptr; child = child->next()) {
-                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP #1372200)
+                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
+                                                                              // #1372200)
                     _deps.push_back(std::make_unique<Dependency>(child, this, Dependency::TYPE_FILE));
                     break;
                 }
@@ -167,8 +167,7 @@ Extension::Extension(Inkscape::XML::Node *in_repr, ImplementationHolder implemen
 #endif
 }
 
-Extension::~Extension()
-{
+Extension::~Extension() {
     Inkscape::GC::release(repr);
 }
 
@@ -183,16 +182,13 @@ Extension::~Extension()
     load or unload.  Currently, there is no error checking in this
     function.  There should be.
 */
-void
-Extension::set_state (state_t in_state)
-{
+void Extension::set_state(state_t in_state) {
     if (_state == STATE_DEACTIVATED) return;
     if (in_state != _state) {
         /** \todo Need some more error checking here! */
         switch (in_state) {
             case STATE_LOADED:
-                if (imp->load(this))
-                    _state = STATE_LOADED;
+                if (imp->load(this)) _state = STATE_LOADED;
 
                 timer = std::make_unique<ExpirationTimer>(this);
                 break;
@@ -218,9 +214,7 @@ Extension::set_state (state_t in_state)
     \return   The state the extension is in
     \brief    A getter for the state variable.
 */
-Extension::state_t
-Extension::get_state ()
-{
+Extension::state_t Extension::get_state() {
     return _state;
 }
 
@@ -228,9 +222,7 @@ Extension::get_state ()
     \return  Whether the extension is loaded or not
     \brief   A quick function to test the state of the extension
 */
-bool
-Extension::loaded ()
-{
+bool Extension::loaded() {
     return get_state() == STATE_LOADED;
 }
 
@@ -250,10 +242,8 @@ Extension::loaded ()
     installations, and figure out what they need to get for the full
     functionality of Inkscape to be available.
 */
-bool
-Extension::check ()
-{
-    char const *inx_failure = _("  This is caused by an improper .inx file for this extension."
+bool Extension::check() {
+    const char* inx_failure = _("  This is caused by an improper .inx file for this extension."
                                 "  An improper .inx file could have been caused by a faulty installation of Inkscape.");
 
     if (repr == nullptr) {
@@ -266,7 +256,7 @@ Extension::check ()
     }
 
     bool retval = true;
-    for (auto const &dep : _deps) {
+    for (const auto& dep : _deps) {
         if (dep->check() == false) {
             printFailure(Glib::ustring::compose(_("a dependency was not met. %1"), dep->info_string()));
             retval = false;
@@ -287,9 +277,7 @@ Extension::check ()
 
     Real simple, just put everything into \c error_file.
 */
-void
-Extension::printFailure(Glib::ustring const &reason)
-{
+void Extension::printFailure(const Glib::ustring& reason) {
     _error_reason = Glib::ustring::compose(_("Extension \"%1\" failed to load because %2"), _name, reason);
     error_file_write(_error_reason);
 }
@@ -298,9 +286,7 @@ Extension::printFailure(Glib::ustring const &reason)
     \return  The XML tree that is used to define the extension
     \brief   A getter for the internal Repr, does not add a reference.
 */
-Inkscape::XML::Node *
-Extension::get_repr ()
-{
+Inkscape::XML::Node* Extension::get_repr() {
     return repr;
 }
 
@@ -308,9 +294,7 @@ Extension::get_repr ()
     \return  The textual id of this extension
     \brief   Get the ID of this extension - not a copy don't delete!
 */
-char const *
-Extension::get_id () const
-{
+const char* Extension::get_id() const {
     return _id.c_str();
 }
 
@@ -318,9 +302,7 @@ Extension::get_id () const
     \return  The textual name of this extension
     \brief   Get the name of this extension - not a copy don't delete!
 */
-char const *
-Extension::get_name () const
-{
+const char* Extension::get_name() const {
     return get_translation(_name.c_str(), nullptr);
 }
 
@@ -339,9 +321,7 @@ Extension::get_name () const
     \warning It is important to note that there is no 'activate' function.
     Running this function is irreversible.
 */
-void
-Extension::deactivate ()
-{
+void Extension::deactivate() {
     set_state(STATE_DEACTIVATED);
 }
 
@@ -349,28 +329,25 @@ Extension::deactivate ()
     \return  Whether the extension has been deactivated
     \brief   Find out the status of the extension
 */
-bool
-Extension::deactivated ()
-{
+bool Extension::deactivated() {
     return get_state() == STATE_DEACTIVATED;
 }
 
 /** Gets the location of the dependency file as an absolute path
-  *
-  * Iterates over all dependencies of this extension and finds the one with matching name,
-  * then returns the absolute path to this dependency file as determined previously.
-  *
-  * TODO: This function should not be necessary, but we parse script dependencies twice:
-  *       - Once here in the Extension::Extension() constructor
-  *       - A second time in Script::load() in "script.cpp" when determining the script location
-  *       Theoretically we could return the wrong path if an extension depends on two files with the same name
-  *       in different relative locations. In practice this risk should be close to zero, though.
-  *
-  * @return Absolute path of the dependency file
-  */
-std::string Extension::get_dependency_location(char const *name)
-{
-    for (auto const &dep : _deps) {
+ *
+ * Iterates over all dependencies of this extension and finds the one with matching name,
+ * then returns the absolute path to this dependency file as determined previously.
+ *
+ * TODO: This function should not be necessary, but we parse script dependencies twice:
+ *       - Once here in the Extension::Extension() constructor
+ *       - A second time in Script::load() in "script.cpp" when determining the script location
+ *       Theoretically we could return the wrong path if an extension depends on two files with the same name
+ *       in different relative locations. In practice this risk should be close to zero, though.
+ *
+ * @return Absolute path of the dependency file
+ */
+std::string Extension::get_dependency_location(const char* name) {
+    for (const auto& dep : _deps) {
         if (!strcmp(name, dep->get_name())) {
             return dep->get_path();
         }
@@ -380,7 +357,7 @@ std::string Extension::get_dependency_location(char const *name)
 }
 
 /** recursively searches directory for a file named filename; returns true if found */
-static bool _find_filename_recursive(std::string directory, std::string const &filename) {
+static bool _find_filename_recursive(std::string directory, const std::string& filename) {
     Glib::Dir dir(directory);
 
     std::string name = dir.read_name();
@@ -402,17 +379,17 @@ static bool _find_filename_recursive(std::string directory, std::string const &f
 }
 
 /** Searches for a gettext catalog matching the extension's translationdomain
-  *
-  * This function will attempt to find the correct gettext catalog for the translationdomain
-  * requested by the extension.
-  *
-  * For this the following three locations are recursively searched for "${translationdomain}.mo":
-  *  - the 'locale' directory in the .inx file's folder
-  *  - the 'locale' directory in the "extensions" folder containing the .inx
-  *  - the system location for gettext catalogs, i.e. where Inkscape's own catalog is located
-  *
-  * If one matching file is found, the directory is assumed to be the correct location and registered with gettext
-  */
+ *
+ * This function will attempt to find the correct gettext catalog for the translationdomain
+ * requested by the extension.
+ *
+ * For this the following three locations are recursively searched for "${translationdomain}.mo":
+ *  - the 'locale' directory in the .inx file's folder
+ *  - the 'locale' directory in the "extensions" folder containing the .inx
+ *  - the system location for gettext catalogs, i.e. where Inkscape's own catalog is located
+ *
+ * If one matching file is found, the directory is assumed to be the correct location and registered with gettext
+ */
 void Extension::lookup_translation_catalog() {
     g_assert(!_base_directory.empty());
 
@@ -425,7 +402,7 @@ void Extension::lookup_translation_catalog() {
 
     size_t index = _base_directory.find_last_of("extensions");
     if (index != std::string::npos) {
-        locale_dir_extensions = Glib::build_filename(_base_directory.substr(0, index+1), "locale");
+        locale_dir_extensions = Glib::build_filename(_base_directory.substr(0, index + 1), "locale");
     }
 
     locale_dir_system = bindtextdomain("inkscape", nullptr);
@@ -442,7 +419,7 @@ void Extension::lookup_translation_catalog() {
     std::string search_name;
     search_name += _translationdomain;
     search_name += ".mo";
-    for (auto &&locale_dir : locale_dirs) {
+    for (auto&& locale_dir : locale_dirs) {
         if (!Glib::file_test(locale_dir, Glib::FileTest::IS_DIR)) {
             continue;
         }
@@ -464,7 +441,7 @@ void Extension::lookup_translation_catalog() {
 
     // register catalog with gettext if found, disable translation for this extension otherwise
     if (!_gettext_catalog_dir.empty()) {
-        char const *current_dir = bindtextdomain(_translationdomain, nullptr);
+        const char* current_dir = bindtextdomain(_translationdomain, nullptr);
         if (!current_dir || _gettext_catalog_dir != current_dir) {
             g_info("Binding textdomain '%s' to '%s'.", _translationdomain, _gettext_catalog_dir.c_str());
             bindtextdomain(_translationdomain, _gettext_catalog_dir.c_str());
@@ -478,16 +455,16 @@ void Extension::lookup_translation_catalog() {
 }
 
 /** Gets a translation within the context of the current extension
-  *
-  * Query gettext for the translated version of the input string,
-  * handling the preferred translation domain of the extension internally.
-  *
-  * @param   msgid   String to translate
-  * @param   msgctxt Context for the translation
-  *
-  * @return  Translated string (or original string if extension is not supposed to be translated)
-  */
-char const *Extension::get_translation(char const *msgid, char const *msgctxt) const {
+ *
+ * Query gettext for the translated version of the input string,
+ * handling the preferred translation domain of the extension internally.
+ *
+ * @param   msgid   String to translate
+ * @param   msgctxt Context for the translation
+ *
+ * @return  Translated string (or original string if extension is not supposed to be translated)
+ */
+const char* Extension::get_translation(const char* msgid, const char* msgctxt) const {
     if (!_translation_enabled) {
         return msgid;
     }
@@ -505,13 +482,13 @@ char const *Extension::get_translation(char const *msgid, char const *msgctxt) c
 }
 
 /** Sets environment suitable for executing this Extension
-  *
-  * Currently sets the environment variables INKEX_GETTEXT_DOMAIN and INKEX_GETTEXT_DIRECTORY
-  * to make the "translationdomain" accessible to child processes spawned by this extension's Implementation.
-  *
-  * @param   doc   Optional document, if provided sets the DOCUMENT_PATH from the document's save location.
-  */
-void Extension::set_environment(const SPDocument *doc) {
+ *
+ * Currently sets the environment variables INKEX_GETTEXT_DOMAIN and INKEX_GETTEXT_DIRECTORY
+ * to make the "translationdomain" accessible to child processes spawned by this extension's Implementation.
+ *
+ * @param   doc   Optional document, if provided sets the DOCUMENT_PATH from the document's save location.
+ */
+void Extension::set_environment(const SPDocument* doc) {
     Glib::unsetenv("INKEX_GETTEXT_DOMAIN");
     Glib::unsetenv("INKEX_GETTEXT_DIRECTORY");
 
@@ -525,7 +502,8 @@ void Extension::set_environment(const SPDocument *doc) {
     if (doc) {
         auto path = doc->getDocumentFilename();
         if (!path) {
-            path = ""; // Set to blank string so extensions know the difference between old inkscape and not-saved document.
+            path = ""; // Set to blank string so extensions know the difference between old inkscape and not-saved
+                       // document.
         }
         Glib::setenv("DOCUMENT_PATH", std::string(path));
     }
@@ -539,14 +517,13 @@ void Extension::set_environment(const SPDocument *doc) {
 }
 
 /** Uses the object's type to figure out what the type is.
-  *
-  * @return  Returns the type of extension that this object is.
-  */
-ModuleImpType Extension::get_implementation_type()
-{
-    if (dynamic_cast<Implementation::Script *>(imp.get())) {
+ *
+ * @return  Returns the type of extension that this object is.
+ */
+ModuleImpType Extension::get_implementation_type() {
+    if (dynamic_cast<Implementation::Script*>(imp.get())) {
         return MODULE_EXTENSION;
-    } else if (dynamic_cast<Implementation::XSLT *>(imp.get())) {
+    } else if (dynamic_cast<Implementation::XSLT*>(imp.get())) {
         return MODULE_XSLT;
     }
     // MODULE_UNKNOWN_IMP is not required because it never results in an
@@ -558,20 +535,18 @@ ModuleImpType Extension::get_implementation_type()
     \brief  A function to get the parameters in a string form
     \return An array with all the parameters in it.
 */
-void
-Extension::paramListString(std::list<std::string> &retlist) const
-{
+void Extension::paramListString(std::list<std::string>& retlist) const {
     // first collect all widgets in the current extension
-    std::vector<InxWidget *> widget_list;
-    for (auto const &widget : _widgets) {
+    std::vector<InxWidget*> widget_list;
+    for (const auto& widget : _widgets) {
         widget->get_widgets(widget_list);
     }
 
     // then build a list of parameter strings from parameter names and values, as '--name=value'
     for (auto widget : widget_list) {
-        InxParameter *parameter = dynamic_cast<InxParameter *>(widget); // filter InxParameters from InxWidgets
+        InxParameter* parameter = dynamic_cast<InxParameter*>(widget); // filter InxParameters from InxWidgets
         if (parameter) {
-            char const *name = parameter->name();
+            const char* name = parameter->name();
             std::string value = parameter->value_to_string();
 
             if (name && !value.empty()) { // TODO: Shouldn't empty string values be allowed?
@@ -586,21 +561,20 @@ Extension::paramListString(std::list<std::string> &retlist) const
     }
 }
 
-InxParameter *Extension::get_param(char const *name)
-{
+InxParameter* Extension::get_param(const char* name) {
     if (!name || _widgets.empty()) {
         throw Extension::param_not_exist();
     }
 
     // first collect all widgets in the current extension
-    std::vector<InxWidget *> widget_list;
-    for (auto const &widget : _widgets) {
+    std::vector<InxWidget*> widget_list;
+    for (const auto& widget : _widgets) {
         widget->get_widgets(widget_list);
     }
 
     // then search for a parameter with a matching name
     for (auto widget : widget_list) {
-        InxParameter *parameter = dynamic_cast<InxParameter *>(widget); // filter InxParameters from InxWidgets
+        InxParameter* parameter = dynamic_cast<InxParameter*>(widget); // filter InxParameters from InxWidgets
         if (parameter && !strcmp(parameter->name(), name)) {
             return parameter;
         }
@@ -610,9 +584,8 @@ InxParameter *Extension::get_param(char const *name)
     throw Extension::param_not_exist();
 }
 
-InxParameter const *Extension::get_param(char const *name) const
-{
-    return const_cast<Extension *>(this)->get_param(name);
+const InxParameter* Extension::get_param(const char* name) const {
+    return const_cast<Extension*>(this)->get_param(name);
 }
 
 /**
@@ -622,10 +595,8 @@ InxParameter const *Extension::get_param(char const *name) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-bool
-Extension::get_param_bool(char const *name) const
-{
-    const InxParameter *param;
+bool Extension::get_param_bool(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_bool();
 }
@@ -634,8 +605,7 @@ Extension::get_param_bool(char const *name) const
  * \return   The value of the param or the alternate if the param doesn't exist.
  * \brief    Like get_param_bool but with a default on param_not_exist error.
  */
-bool Extension::get_param_bool(char const *name, bool alt) const
-{
+bool Extension::get_param_bool(const char* name, bool alt) const {
     try {
         return get_param_bool(name);
     } catch (Extension::param_not_exist) {
@@ -650,10 +620,8 @@ bool Extension::get_param_bool(char const *name, bool alt) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-int
-Extension::get_param_int(char const *name) const
-{
-    const InxParameter *param;
+int Extension::get_param_int(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_int();
 }
@@ -662,8 +630,7 @@ Extension::get_param_int(char const *name) const
  * \return   The value of the param or the alternate if the param doesn't exist.
  * \brief    Like get_param_int but with a default on param_not_exist error.
  */
-int Extension::get_param_int(char const *name, int alt) const
-{
+int Extension::get_param_int(const char* name, int alt) const {
     try {
         return get_param_int(name);
     } catch (Extension::param_not_exist) {
@@ -678,10 +645,8 @@ int Extension::get_param_int(char const *name, int alt) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-double
-Extension::get_param_float(char const *name) const
-{
-    const InxParameter *param;
+double Extension::get_param_float(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_float();
 }
@@ -690,8 +655,7 @@ Extension::get_param_float(char const *name) const
  * \return   The value of the param or the alternate if the param doesn't exist.
  * \brief    Like get_param_float but with a default on param_not_exist error.
  */
-double Extension::get_param_float(char const *name, double alt) const
-{
+double Extension::get_param_float(const char* name, double alt) const {
     try {
         return get_param_float(name);
     } catch (Extension::param_not_exist) {
@@ -706,10 +670,8 @@ double Extension::get_param_float(char const *name, double alt) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-char const *
-Extension::get_param_string(char const *name) const
-{
-    const InxParameter *param;
+const char* Extension::get_param_string(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_string();
 }
@@ -718,8 +680,7 @@ Extension::get_param_string(char const *name) const
  * \return   The value of the param or the alternate if the param doesn't exist.
  * \brief    Like get_param_string but with a default on param_not_exist error.
  */
-char const *Extension::get_param_string(char const *name, char const *alt) const
-{
+const char* Extension::get_param_string(const char* name, const char* alt) const {
     try {
         return get_param_string(name);
     } catch (Extension::param_not_exist) {
@@ -734,10 +695,8 @@ char const *Extension::get_param_string(char const *name, char const *alt) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-char const *
-Extension::get_param_optiongroup(char const *name) const
-{
-    const InxParameter *param;
+const char* Extension::get_param_optiongroup(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_optiongroup();
 }
@@ -746,8 +705,7 @@ Extension::get_param_optiongroup(char const *name) const
  * \return   The value of the param or the alternate if the param doesn't exist.
  * \brief    Like get_param_optiongroup but with a default on param_not_exist error.
  */
-char const *Extension::get_param_optiongroup(char const *name, char const *alt) const
-{
+const char* Extension::get_param_optiongroup(const char* name, const char* alt) const {
     try {
         return get_param_optiongroup(name);
     } catch (Extension::param_not_exist) {
@@ -761,10 +719,8 @@ char const *Extension::get_param_optiongroup(char const *name, char const *alt) 
  * @param  name The name of the optiongroup parameter to get.
  * @return true if value exists, false if not
  */
-bool
-Extension::get_param_optiongroup_contains(char const *name, char const *value) const
-{
-    const InxParameter *param;
+bool Extension::get_param_optiongroup_contains(const char* name, const char* value) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_optiongroup_contains(value);
 }
@@ -778,8 +734,7 @@ Extension::get_param_optiongroup_contains(char const *name, char const *value) c
  *
  * @return true if value is set, alt if not set or doesn't exist
  */
-bool Extension::get_param_optiongroup_is(char const *name, std::string_view value, bool alt) const
-{
+bool Extension::get_param_optiongroup_is(const char* name, std::string_view value, bool alt) const {
     try {
         if (auto ret = get_param_optiongroup(name)) {
             return value == ret;
@@ -797,10 +752,8 @@ bool Extension::get_param_optiongroup_is(char const *name, std::string_view valu
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-Colors::Color
-Extension::get_param_color(char const *name) const
-{
-    const InxParameter *param;
+Colors::Color Extension::get_param_color(const char* name) const {
+    const InxParameter* param;
     param = get_param(name);
     return param->get_color();
 }
@@ -813,10 +766,8 @@ Extension::get_param_color(char const *name) const
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-bool
-Extension::set_param_bool(char const *name, const bool value)
-{
-    InxParameter *param;
+bool Extension::set_param_bool(const char* name, const bool value) {
+    InxParameter* param;
     param = get_param(name);
     return param->set_bool(value);
 }
@@ -829,10 +780,8 @@ Extension::set_param_bool(char const *name, const bool value)
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-int
-Extension::set_param_int(char const *name, const int value)
-{
-    InxParameter *param;
+int Extension::set_param_int(const char* name, const int value) {
+    InxParameter* param;
     param = get_param(name);
     return param->set_int(value);
 }
@@ -845,10 +794,8 @@ Extension::set_param_int(char const *name, const int value)
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-double
-Extension::set_param_float(char const *name, const double value)
-{
-    InxParameter *param;
+double Extension::set_param_float(const char* name, const double value) {
+    InxParameter* param;
     param = get_param(name);
     return param->set_float(value);
 }
@@ -861,10 +808,8 @@ Extension::set_param_float(char const *name, const double value)
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-char const *
-Extension::set_param_string(char const *name, char const *value)
-{
-    InxParameter *param;
+const char* Extension::set_param_string(const char* name, const char* value) {
+    InxParameter* param;
     param = get_param(name);
     return param->set_string(value);
 }
@@ -877,10 +822,8 @@ Extension::set_param_string(char const *name, char const *value)
 
     Look up in the parameters list, const then execute the function on that found parameter.
 */
-char const *
-Extension::set_param_optiongroup(char const *name, char const *value)
-{
-    InxParameter *param;
+const char* Extension::set_param_optiongroup(const char* name, const char* value) {
+    InxParameter* param;
     param = get_param(name);
     return param->set_optiongroup(value);
 }
@@ -893,10 +836,8 @@ Extension::set_param_optiongroup(char const *name, char const *value)
 
 Look up in the parameters list, const then execute the function on that found parameter.
 */
-void
-Extension::set_param_color(char const *name, Inkscape::Colors::Color const &color)
-{
-    InxParameter *param;
+void Extension::set_param_color(const char* name, const Inkscape::Colors::Color& color) {
+    InxParameter* param;
     param = get_param(name);
     param->set_color(color);
 }
@@ -906,20 +847,16 @@ Extension::set_param_color(char const *name, Inkscape::Colors::Color const &colo
     \param    name   The name of the parameter to set
     \param    value  The value to set the parameter to
  */
-void Extension::set_param_any(char const *name, std::string const &value)
-{
+void Extension::set_param_any(const char* name, const std::string& value) {
     get_param(name)->set(value);
 }
 
-void Extension::set_param_hidden(char const *name, bool hidden)
-{
+void Extension::set_param_hidden(const char* name, bool hidden) {
     get_param(name)->set_hidden(hidden);
 }
 
 /** \brief A function to open the error log file. */
-void
-Extension::error_file_open ()
-{
+void Extension::error_file_open() {
     auto ext_error_file = Inkscape::IO::Resource::log_path(EXTENSION_ERROR_LOG_FILENAME);
     error_file = Inkscape::IO::fopen_utf8name(ext_error_file.c_str(), "w+");
     if (!error_file) {
@@ -928,9 +865,7 @@ Extension::error_file_open ()
 };
 
 /** \brief A function to close the error log file. */
-void
-Extension::error_file_close ()
-{
+void Extension::error_file_close() {
     if (error_file) {
         fclose(error_file);
         error_file = nullptr;
@@ -938,9 +873,7 @@ Extension::error_file_close ()
 };
 
 /** \brief A function to write to the error log file. */
-void
-Extension::error_file_write(Glib::ustring const &text)
-{
+void Extension::error_file_write(const Glib::ustring& text) {
     if (error_file) {
         g_fprintf(error_file, "%s\n", text.c_str());
     }
@@ -950,7 +883,8 @@ Extension::error_file_write(Glib::ustring const &text)
 class AutoGUI : public QWidget {
 public:
     /** \brief  Create an AutoGUI object */
-    AutoGUI () : QWidget(nullptr) {
+    AutoGUI()
+        : QWidget(nullptr) {
         _layout = new QVBoxLayout(this);
         _layout->setContentsMargins(InxParameter::GUI_BOX_MARGIN, InxParameter::GUI_BOX_MARGIN,
                                     InxParameter::GUI_BOX_MARGIN, InxParameter::GUI_BOX_MARGIN);
@@ -967,7 +901,7 @@ public:
      * @param widg Widget to add.
      * @param tooltip Tooltip for the widget.
      */
-    void addWidget(QWidget* widg, char const* tooltip, int indent) {
+    void addWidget(QWidget* widg, const char* tooltip, int indent) {
         if (widg) {
             widg->setContentsMargins(indent * InxParameter::GUI_INDENTATION, 0, 0, 0);
             _layout->addWidget(widg);
@@ -1028,17 +962,16 @@ void Extension::add_val(Glib::ustring const &labelstr, Glib::ustring const &valu
 */
 
 QWidget* Extension::get_params_widget() {
-    auto const retval = new QWidget();
-    auto const layout = new QVBoxLayout(retval);
-    auto const content = new QLabel(QStringLiteral("Params"));
+    const auto retval = new QWidget();
+    const auto layout = new QVBoxLayout(retval);
+    const auto content = new QLabel(QStringLiteral("Params"));
     layout->addWidget(content, 1);
     return retval;
 }
 
-unsigned int Extension::widget_visible_count() const
-{
+unsigned int Extension::widget_visible_count() const {
     unsigned int _visible_count = 0;
-    for (auto const &widget : _widgets) {
+    for (const auto& widget : _widgets) {
         if (!widget->get_hidden()) {
             _visible_count++;
         }
@@ -1052,16 +985,13 @@ unsigned int Extension::widget_visible_count() const
  *
  * @return True if preferences have been shown or not using GUI, False is canceled.
  */
-bool Extension::prefs()
-{
+bool Extension::prefs() {
     if (!INKSCAPE.use_gui()) {
         return true;
     }
 
-    if (!loaded())
-        set_state(Extension::STATE_LOADED);
-    if (!loaded())
-        return false;
+    if (!loaded()) set_state(Extension::STATE_LOADED);
+    if (!loaded()) return false;
 
     // Implimentation has it's own prefs GUI
     if (imp && imp->custom_gui()) {
@@ -1084,9 +1014,8 @@ bool Extension::prefs()
 /**
  * Runs any pre-processing actions and modifies the document
  */
-void Extension::run_processing_actions(SPDocument *doc)
-{
-    for (auto &process_action : _actions) {
+void Extension::run_processing_actions(SPDocument* doc) {
+    for (auto& process_action : _actions) {
         // Pass in the extensions internal prefs if needed in the future.
         if (process_action.is_enabled()) {
             process_action.run(doc);

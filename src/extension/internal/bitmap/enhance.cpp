@@ -7,30 +7,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "enhance.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "enhance.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Enhance::applyEffect(Magick::Image *image) {
-	image->enhance();
+
+void Enhance::applyEffect(Magick::Image* image) {
+    image->enhance();
 }
 
-void
-Enhance::refreshParameters(Inkscape::Extension::Effect */*module*/) { }
+void Enhance::refreshParameters(Inkscape::Extension::Effect* /*module*/) {}
 
 #include "../clear-n_.h"
 
-void
-Enhance::init()
-{
+void Enhance::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

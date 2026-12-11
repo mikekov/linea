@@ -13,10 +13,9 @@
 #include "live_effects/effect.h"
 #include "object/sp-defs.h"
 
-//#define LIVEPATHEFFECT_VERBOSE
+// #define LIVEPATHEFFECT_VERBOSE
 
-LivePathEffectObject::LivePathEffectObject()
-{
+LivePathEffectObject::LivePathEffectObject() {
 #ifdef LIVEPATHEFFECT_VERBOSE
     g_message("Init livepatheffectobject");
 #endif
@@ -27,8 +26,7 @@ LivePathEffectObject::~LivePathEffectObject() = default;
 /**
  * Virtual build: set livepatheffect attributes from its associated XML node.
  */
-void LivePathEffectObject::build(SPDocument *document, Inkscape::XML::Node *repr)
-{
+void LivePathEffectObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::PATH_EFFECT);
@@ -44,8 +42,7 @@ void LivePathEffectObject::build(SPDocument *document, Inkscape::XML::Node *repr
 /**
  * Virtual release of livepatheffect members before destruction.
  */
-void LivePathEffectObject::release()
-{
+void LivePathEffectObject::release() {
     getRepr()->removeObserver(nodeObserver());
     if (this->lpe) {
         delete this->lpe;
@@ -60,7 +57,7 @@ void LivePathEffectObject::release()
 /**
  * Virtual set: set attribute to value.
  */
-void LivePathEffectObject::set(SPAttr key, gchar const *value) {
+void LivePathEffectObject::set(SPAttr key, const gchar* value) {
 #ifdef LIVEPATHEFFECT_VERBOSE
     g_print("Set livepatheffect");
 #endif
@@ -71,7 +68,7 @@ void LivePathEffectObject::set(SPAttr key, gchar const *value) {
                 delete this->lpe;
                 this->lpe = nullptr;
             }
-            if ( value && Inkscape::LivePathEffect::LPETypeConverter.is_valid_key(value) ) {
+            if (value && Inkscape::LivePathEffect::LPETypeConverter.is_valid_key(value)) {
                 this->effecttype = Inkscape::LivePathEffect::LPETypeConverter.get_id_from_key(value);
                 this->lpe = Inkscape::LivePathEffect::Effect::New(this->effecttype, this);
                 this->effecttype_set = true;
@@ -92,13 +89,15 @@ void LivePathEffectObject::set(SPAttr key, gchar const *value) {
 /**
  * Virtual write: write object attributes to repr.
  */
-Inkscape::XML::Node* LivePathEffectObject::write(Inkscape::XML::Document *xml_doc, Inkscape::XML::Node *repr, guint flags) {
+Inkscape::XML::Node* LivePathEffectObject::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+                                                 guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("inkscape:path-effect");
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->lpe) {
-        repr->setAttributeOrRemoveIfEmpty("effect", Inkscape::LivePathEffect::LPETypeConverter.get_key(this->effecttype));
+        repr->setAttributeOrRemoveIfEmpty("effect",
+                                          Inkscape::LivePathEffect::LPETypeConverter.get_key(this->effecttype));
 
         this->lpe->writeParamsToSVG();
     }
@@ -110,16 +109,15 @@ Inkscape::XML::Node* LivePathEffectObject::write(Inkscape::XML::Document *xml_do
 
 // Caution using this function, just compare id and same type of
 // effect, we use on clipboard to do not fork in same doc on pastepatheffect
-bool LivePathEffectObject::is_similar(LivePathEffectObject *that)
-{
+bool LivePathEffectObject::is_similar(LivePathEffectObject* that) {
     if (that) {
-        const char *thisid = this->getId();
-        const char *thatid = that->getId();
+        const char* thisid = this->getId();
+        const char* thatid = that->getId();
         if (!thisid || !thatid || strcmp(thisid, thatid) != 0) {
             return false;
         }
-        Inkscape::LivePathEffect::Effect *thislpe = this->get_lpe();
-        Inkscape::LivePathEffect::Effect *thatlpe = that->get_lpe();
+        Inkscape::LivePathEffect::Effect* thislpe = this->get_lpe();
+        Inkscape::LivePathEffect::Effect* thatlpe = that->get_lpe();
         if (thatlpe && thislpe && thislpe->getName() != thatlpe->getName()) {
             return false;
         }
@@ -130,16 +128,15 @@ bool LivePathEffectObject::is_similar(LivePathEffectObject *that)
 /**
  * Set lpeobject is on clipboard
  */
-void LivePathEffectObject::setOnClipboard()
-{
+void LivePathEffectObject::setOnClipboard() {
     // when no document we are intermedite state between clipboard
-    if (!document) { 
+    if (!document) {
         _isOnClipboard = true;
         return;
     }
-    
-    Inkscape::XML::Node *root = document->getReprRoot();
-    Inkscape::XML::Node *clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+
+    Inkscape::XML::Node* root = document->getReprRoot();
+    Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
     _isOnClipboard = clipnode != nullptr;
 }
 
@@ -148,12 +145,11 @@ void LivePathEffectObject::setOnClipboard()
  * returns 'this' when no forking was necessary (and therefore no duplicate was made)
  * Check out SPLPEItem::forkPathEffectsIfNecessary !
  */
-LivePathEffectObject *LivePathEffectObject::fork_private_if_necessary(unsigned int nr_of_allowed_users)
-{
+LivePathEffectObject* LivePathEffectObject::fork_private_if_necessary(unsigned int nr_of_allowed_users) {
     if (hrefcount > nr_of_allowed_users) {
-        SPDocument *doc = this->document;
-        Inkscape::XML::Document *xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node *dup_repr = this->getRepr()->duplicate(xml_doc);
+        SPDocument* doc = this->document;
+        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+        Inkscape::XML::Node* dup_repr = this->getRepr()->duplicate(xml_doc);
 
         doc->getDefs()->getRepr()->addChild(dup_repr, nullptr);
         auto lpeobj_new = cast<LivePathEffectObject>(doc->getObjectByRepr(dup_repr));
@@ -169,14 +165,13 @@ LivePathEffectObject *LivePathEffectObject::fork_private_if_necessary(unsigned i
     return this;
 }
 
-void LPENodeObserver::notifyAttributeChanged(Inkscape::XML::Node &, GQuark key_, Inkscape::Util::ptr_shared,
-                                             Inkscape::Util::ptr_shared newval)
-{
+void LPENodeObserver::notifyAttributeChanged(Inkscape::XML::Node&, GQuark key_, Inkscape::Util::ptr_shared,
+                                             Inkscape::Util::ptr_shared newval) {
 #ifdef LIVEPATHEFFECT_VERBOSE
     g_print("LPENodeObserver::notifyAttributeChanged()\n");
 #endif
-    auto lpeobj = static_cast<LivePathEffectObject *>(this);
-    auto const key = g_quark_to_string(key_);
+    auto lpeobj = static_cast<LivePathEffectObject*>(this);
+    const auto key = g_quark_to_string(key_);
     if (!lpeobj->get_lpe()) {
         return;
     }

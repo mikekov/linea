@@ -4,7 +4,7 @@
  *   Copyright (c) 2023
  *
  * Released under GNU GPL v2+, see the file 'COPYING' for more information.
-*/
+ */
 /** @file
  *  @brief
  *  A helper variant type wrapping either an owning pointer (std::unique_ptr) or a non-owning, plain pointer.
@@ -23,11 +23,10 @@ namespace Inkscape::Util {
  * Useful when we need to uniformly handle objects allocated statically by an external dynamically loaded
  * library alongside objects of the same type created and managed directly by Inkscape.
  */
-template<typename T>
-class HybridPointer
-{
+template <typename T>
+class HybridPointer {
     using OwningPtr = std::unique_ptr<T>;
-    using NonOwningPtr = T *;
+    using NonOwningPtr = T*;
 
     std::variant<NonOwningPtr, OwningPtr> _pointer = nullptr;
 
@@ -37,24 +36,30 @@ class HybridPointer
 public:
     HybridPointer() = default;
 
-    template<typename DerivedType, typename... Args> requires std::is_base_of_v<T, DerivedType>
-    static HybridPointer make_owning(Args&& ...args) { return {std::make_unique<DerivedType>(args...)}; }
-    static HybridPointer make_nonowning(T *plain_pointer) { return {plain_pointer}; }
+    template <typename DerivedType, typename... Args>
+        requires std::is_base_of_v<T, DerivedType>
+    static HybridPointer make_owning(Args&&... args) {
+        return {std::make_unique<DerivedType>(args...)};
+    }
+    static HybridPointer make_nonowning(T* plain_pointer) { return {plain_pointer}; }
 
     NonOwningPtr get() const {
-        if (NonOwningPtr const *plain_pointer = std::get_if<NonOwningPtr>(&_pointer)) {
+        if (const NonOwningPtr* plain_pointer = std::get_if<NonOwningPtr>(&_pointer)) {
             return *plain_pointer;
         }
         return std::get<OwningPtr>(_pointer).get();
     }
 
-    NonOwningPtr operator->() const { return get(); }
+    NonOwningPtr operator ->() const { return get(); }
     explicit operator bool() const { return bool(get()); }
 
     /// Adopt an owning pointer.
-    HybridPointer &operator=(OwningPtr &&adopt) { _pointer = std::move(adopt); return *this; }
+    HybridPointer& operator = (OwningPtr&& adopt) {
+        _pointer = std::move(adopt);
+        return *this;
+    }
 };
 
-}  // namespace Inkscape::Util
+} // namespace Inkscape::Util
 
 #endif // SEEN_INKSCAPE_UTIL_HYBRID_POINTER_H

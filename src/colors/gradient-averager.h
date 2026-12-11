@@ -2,8 +2,8 @@
 #ifndef INKSCAPE_COLORS_GRADIENT_AVERAGER_H
 #define INKSCAPE_COLORS_GRADIENT_AVERAGER_H
 
-#include "manager.h"
 #include "color.h"
+#include "manager.h"
 
 namespace Inkscape::Colors {
 
@@ -17,13 +17,11 @@ namespace Inkscape::Colors {
  *
  * For the more general case, see @a NonlinearGradientAverager.
  */
-class LinearGradientAverager
-{
+class LinearGradientAverager {
 public:
     /// @param space The space to perform gradient interpolation in (should be a linear space to make sense).
     explicit LinearGradientAverager(std::shared_ptr<Space::AnySpace> space = Manager::get().find(Space::Type::RGB))
-        : _space{std::move(space)}
-    {}
+        : _space{std::move(space)} {}
 
     /// @param pos The position of the gradient stop, which must be in [0, 1] and at least the previous stop.
     void addStop(double pos, Color col);
@@ -37,9 +35,8 @@ public:
 
 private:
     std::shared_ptr<Space::AnySpace> _space; ///< The interpolation and blending space
-    std::vector<double> _accumulated; ///< Weighted sum of premultiplied values with alpha
-    struct Stop
-    {
+    std::vector<double> _accumulated;        ///< Weighted sum of premultiplied values with alpha
+    struct Stop {
         double pos;
         std::vector<double> values; ///< Premultiplied values with alpha
     };
@@ -50,8 +47,7 @@ private:
  * Accepts a sequence of gradient stops and computes the average colour of a gradient,
  * allowing interpolation and blending in different colour spaces.
  */
-class NonlinearGradientAverager
-{
+class NonlinearGradientAverager {
 public:
     /**
      * @param interp_space The space to interpolate gradient stops in (can be any space).
@@ -59,12 +55,10 @@ public:
      * @param subdivisions How many subdivisions to use for piecewise linear approximation (higher = better).
      */
     explicit NonlinearGradientAverager(std::shared_ptr<Space::AnySpace> interp_space,
-                                       std::shared_ptr<Space::AnySpace> blend_space,
-                                       int subdivisions = 20)
+                                       std::shared_ptr<Space::AnySpace> blend_space, int subdivisions = 20)
         : _interp_space{std::move(interp_space)}
         , _averager{std::move(blend_space)}
-        , _subdivisions{subdivisions}
-    {}
+        , _subdivisions{subdivisions} {}
 
     /// @param pos The position of the gradient stop, which must be in [0, 1] and at least the previous stop.
     void addStop(double pos, Color col);
@@ -80,8 +74,7 @@ private:
     std::shared_ptr<Space::AnySpace> _interp_space;
     LinearGradientAverager _averager;
     int _subdivisions{};
-    struct Stop
-    {
+    struct Stop {
         double pos;
         Colors::Color col; ///< In the interpolation space, with alpha
     };

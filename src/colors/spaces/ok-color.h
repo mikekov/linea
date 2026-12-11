@@ -31,11 +31,30 @@ namespace ok_color {
 // colors keep their saturation and hue.
 constexpr float ACHROMATIC_CHROMA = 0.00001f;
 
-struct Lab { float L; float a; float b; };
-struct RGB { float r; float g; float b; };
-struct HSV { float h; float s; float v; };
-struct HSL { float h; float s; float l; };
-struct LC { float L; float C; };
+struct Lab {
+    float L;
+    float a;
+    float b;
+};
+struct RGB {
+    float r;
+    float g;
+    float b;
+};
+struct HSV {
+    float h;
+    float s;
+    float v;
+};
+struct HSL {
+    float h;
+    float s;
+    float l;
+};
+struct LC {
+    float L;
+    float C;
+};
 
 RGB okhsv_to_srgb(HSV hsv);
 HSV srgb_to_okhsv(RGB rgb);
@@ -43,5 +62,4 @@ RGB okhsl_to_srgb(HSL hsv);
 
 } // namespace ok_color
 
-
-#endif //OK_COLOR_H
+#endif // OK_COLOR_H

@@ -10,7 +10,7 @@
 
 #include "actions-output.h"
 
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 #include <glibmm/variant.h>
 
@@ -23,223 +23,167 @@
 // These actions are currently stateless and result in changes to an instance of the
 // InkFileExportCmd class owned by the application.
 
-void
-export_type(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring> >(value);
+void export_type(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring>>(value);
     app->file_export()->export_type = s.get();
     // std::cout << "export-type: " << s.get() << std::endl;
 }
 
-void
-export_filename(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string> >(value);
+void export_filename(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value);
     app->file_export()->export_filename = s.get();
     // std::cout << "export-filename: " << s.get() << std::endl;
 }
 
-void
-export_page(const Glib::VariantBase& value, InkscapeApplication *app)
-{
+void export_page(const Glib::VariantBase& value, InkscapeApplication* app) {
     Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring>>(value);
     app->file_export()->export_page = s.get();
 }
 
-void
-export_overwrite(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_overwrite(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_overwrite = b.get();
     // std::cout << "export-overwrite: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_area(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string> >(value);
+void export_area(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value);
     app->file_export()->set_export_area(s.get());
 }
 
-void
-export_area_drawing(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_area_drawing(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     if (b.get()) {
         app->file_export()->set_export_area_type(ExportAreaType::Drawing);
     }
 }
 
-void
-export_area_page(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_area_page(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     if (b.get()) {
         app->file_export()->set_export_area_type(ExportAreaType::Page);
     }
 }
 
-void
-export_margin(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_margin(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_margin = i.get();
     // std::cout << "export-margin: " << i.get() << std::endl;
 }
 
-void
-export_area_snap(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_area_snap(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_area_snap = b.get();
     // std::cout << "export-area-snap: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_width(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_width(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_width = i.get();
     // std::cout << "export-width: " << i.get() << std::endl;
 }
 
-void
-export_height(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_height(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_height = i.get();
     // std::cout << "export-height: " << i.get() << std::endl;
 }
 
-void
-export_id(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string> >(value);
+void export_id(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value);
     app->file_export()->export_id = s.get();
     // std::cout << "export-id: " << s.get() << std::endl;
 }
 
-void
-export_id_only(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_id_only(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_id_only = b.get();
     // std::cout << "export-id-only: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_plain_svg(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_plain_svg(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_plain_svg = b.get();
     // std::cout << "export-plain-svg: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_dpi(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<double> d = Glib::VariantBase::cast_dynamic<Glib::Variant<double> >(value);
+void export_dpi(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<double> d = Glib::VariantBase::cast_dynamic<Glib::Variant<double>>(value);
     app->file_export()->export_dpi = d.get();
     // std::cout << "export-dpi: " << d.get() << std::endl;
 }
 
-void
-export_ignore_filters(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_ignore_filters(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_ignore_filters = b.get();
     // std::cout << "export-ignore-filters: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_text_to_path(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_text_to_path(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_text_to_path = b.get();
     // std::cout << "export-text-to-path: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_ps_level(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_ps_level(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_ps_level = i.get();
     // std::cout << "export-ps-level: " << i.get() << std::endl;
 }
 
-void
-export_pdf_level(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring> >(value);
+void export_pdf_level(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring>>(value);
     app->file_export()->export_pdf_level = s.get();
     // std::cout << "export-pdf-level" << s.get() << std::endl;
 }
 
-void
-export_latex(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_latex(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_latex = b.get();
     // std::cout << "export-latex: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_use_hints(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_use_hints(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_use_hints = b.get();
     // std::cout << "export-use-hints: " << std::boolalpha << b.get() << std::endl;
 }
 
-void
-export_background(const Glib::VariantBase& value, InkscapeApplication *app)
-{
-    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string> >(value);
+void export_background(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value);
     app->file_export()->export_background = s.get();
     // std::cout << "export-background: " << s.get() << std::endl;
 }
 
-void
-export_background_opacity(const Glib::VariantBase&  value, InkscapeApplication *app)
-{
-    Glib::Variant<double> d = Glib::VariantBase::cast_dynamic<Glib::Variant<double> >(value);
+void export_background_opacity(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<double> d = Glib::VariantBase::cast_dynamic<Glib::Variant<double>>(value);
     app->file_export()->export_background_opacity = d.get();
     // std::cout << d.get() << std::endl;
 }
 
-void
-export_png_color_mode(const Glib::VariantBase&  value, InkscapeApplication *app)
-{
-    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string> >(value);
+void export_png_color_mode(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<std::string> s = Glib::VariantBase::cast_dynamic<Glib::Variant<std::string>>(value);
     app->file_export()->export_png_color_mode = s.get();
     // std::cout << s.get() << std::endl;
 }
 
-void
-export_png_use_dithering(const Glib::VariantBase&  value, InkscapeApplication *app)
-{
-    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool> >(value);
+void export_png_use_dithering(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<bool> b = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(value);
     app->file_export()->export_png_use_dithering = b.get();
     // std::cout << s.get() << std::endl;
 }
 
-void
-export_png_compression(const Glib::VariantBase&  value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_png_compression(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_png_compression = i.get();
 }
 
-void
-export_png_antialias(const Glib::VariantBase&  value, InkscapeApplication *app)
-{
-    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int> >(value);
+void export_png_antialias(const Glib::VariantBase& value, InkscapeApplication* app) {
+    Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     app->file_export()->export_png_antialias = i.get();
 }
 
-void
-export_do(InkscapeApplication *app)
-{
+void export_do(InkscapeApplication* app) {
     SPDocument* document = app->get_active_document();
     if (!document) {
         show_output("export_do: no documents open!");
@@ -254,8 +198,7 @@ export_do(InkscapeApplication *app)
 
 const Glib::ustring SECTION = NC_("Action Section", "Export");
 
-std::vector<std::vector<Glib::ustring>> raw_data_output =
-{
+std::vector<std::vector<Glib::ustring>> raw_data_output = {
     // clang-format off
     {"app.export-type",               N_("Export Type"),               SECTION, N_("Set export file type")                               },
     {"app.export-filename",           N_("Export File Name"),          SECTION, N_("Set export file name")                               },
@@ -292,8 +235,7 @@ std::vector<std::vector<Glib::ustring>> raw_data_output =
     // clang-format on
 };
 
-std::vector<std::vector<Glib::ustring>> hint_data_output =
-{
+std::vector<std::vector<Glib::ustring>> hint_data_output = {
     // clang-format off
     {"app.export-type",               N_("Enter string for the file type")                               },
     {"app.export-filename",           N_("Enter string for the file name")                               },
@@ -328,19 +270,16 @@ std::vector<std::vector<Glib::ustring>> hint_data_output =
     // clang-format on
 };
 
-
-void
-add_actions_output(InkscapeApplication* app)
-{
-    Glib::VariantType Bool(  Glib::VARIANT_TYPE_BOOL);
-    Glib::VariantType Int(   Glib::VARIANT_TYPE_INT32);
+void add_actions_output(InkscapeApplication* app) {
+    Glib::VariantType Bool(Glib::VARIANT_TYPE_BOOL);
+    Glib::VariantType Int(Glib::VARIANT_TYPE_INT32);
     Glib::VariantType Double(Glib::VARIANT_TYPE_DOUBLE);
     Glib::VariantType String(Glib::VARIANT_TYPE_STRING);
     Glib::VariantType BString(Glib::VARIANT_TYPE_BYTESTRING);
 
     // Debian 9 has 2.50.0
 #if GLIB_CHECK_VERSION(2, 52, 0)
-    auto *gapp = app->gio_app();
+    auto* gapp = app->gio_app();
 
     // Matches command line options
     // clang-format off
@@ -379,7 +318,8 @@ add_actions_output(InkscapeApplication* app)
     gapp->add_action(                "export-do",                        sigc::bind(sigc::ptr_fun(&export_do),           app));
     // clang-format on
 #else
-    show_output("add_actions: Some actions require Glibmm 2.52, compiled with: " << glib_major_version << "." << glib_minor_version);
+    show_output("add_actions: Some actions require Glibmm 2.52, compiled with: " << glib_major_version << "."
+                                                                                 << glib_minor_version);
 #endif
 
     app->get_action_extra_data().add_data(raw_data_output);

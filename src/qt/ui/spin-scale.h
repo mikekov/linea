@@ -8,6 +8,7 @@
 #define LINEA_UI_SPIN_SCALE_H
 
 #include <QWidget>
+
 #include "util/mixed-property.h"
 
 QT_BEGIN_NAMESPACE

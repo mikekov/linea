@@ -14,28 +14,57 @@ namespace Inkscape::Util {
  * A smart pointer that shares ownership of a GObject.
  */
 template <typename T>
-class GObjectPtr
-{
+class GObjectPtr {
 public:
     GObjectPtr() = default;
-    explicit GObjectPtr(T *p, bool add_ref = false) : _p(p) { if (add_ref) _ref(); }
-    GObjectPtr(GObjectPtr const &other) : _p(other._p) { _ref(); }
-    GObjectPtr &operator=(GObjectPtr const &other) { if (&other != this) { _unref(); _p = other._p; _ref(); } return *this; }
-    GObjectPtr(GObjectPtr &&other) noexcept : _p(other._p) { other._p = nullptr; }
-    GObjectPtr &operator=(GObjectPtr &&other) { if (&other != this) { _unref(); _p = other._p; other._p = nullptr; } return *this; }
+    explicit GObjectPtr(T* p, bool add_ref = false)
+        : _p(p) {
+        if (add_ref) _ref();
+    }
+    GObjectPtr(const GObjectPtr& other)
+        : _p(other._p) {
+        _ref();
+    }
+    GObjectPtr& operator = (const GObjectPtr& other) {
+        if (&other != this) {
+            _unref();
+            _p = other._p;
+            _ref();
+        }
+        return *this;
+    }
+    GObjectPtr(GObjectPtr&& other) noexcept
+        : _p(other._p) {
+        other._p = nullptr;
+    }
+    GObjectPtr& operator = (GObjectPtr&& other) {
+        if (&other != this) {
+            _unref();
+            _p = other._p;
+            other._p = nullptr;
+        }
+        return *this;
+    }
     ~GObjectPtr() { _unref(); }
 
-    void reset() { _unref(); _p = nullptr; }
+    void reset() {
+        _unref();
+        _p = nullptr;
+    }
     explicit operator bool() const { return _p; }
-    T *get() const { return _p; }
-    T &operator*() const { return *_p; }
-    T *operator->() const { return _p; }
+    T* get() const { return _p; }
+    T& operator * () const { return *_p; }
+    T* operator ->() const { return _p; }
 
 private:
-    T *_p = nullptr;
+    T* _p = nullptr;
 
-    void _ref() { if (_p) g_object_ref(_p); }
-    void _unref() { if (_p) g_object_unref(_p); }
+    void _ref() {
+        if (_p) g_object_ref(_p);
+    }
+    void _unref() {
+        if (_p) g_object_unref(_p);
+    }
 };
 
 } // namespace Inkscape::Util

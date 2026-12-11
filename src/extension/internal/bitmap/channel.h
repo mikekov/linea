@@ -15,15 +15,14 @@ namespace Internal {
 namespace Bitmap {
 
 class Channel : public ImageMagick {
-
 private:
-	const gchar * _layerName;
+    const gchar* _layerName;
 
 public:
-    void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
 
-    static void init ();
+    static void init();
 };
 
 }; /* namespace Bitmap */

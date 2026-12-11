@@ -23,8 +23,8 @@ inline constexpr auto mimeOSWB_COLOR = "application/x-oswb-color";
 inline constexpr auto mimeX_COLOR = "application/x-color";
 inline constexpr auto mimeTEXT = "text/plain";
 
-std::vector<char> getMIMEData(Paint const &paint, char const *mime_type);
-Paint fromMIMEData(std::span<char const> data, char const *mime_type);
+std::vector<char> getMIMEData(const Paint& paint, const char* mime_type);
+Paint fromMIMEData(std::span<const char> data, const char* mime_type);
 
 } // namespace Inkscape::Colors
 

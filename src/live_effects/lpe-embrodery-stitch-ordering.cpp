@@ -30,15 +30,15 @@ using namespace Geom;
 #define DebugTraceTSP(list)      // list
 
 // Combinations of above
-#define DebugTrace1TSP(list) DebugTraceTSP( DebugTrace1(list) )
-#define DebugTrace2TSP(list) DebugTraceTSP( DebugTrace2(list) )
+#define DebugTrace1TSP(list) DebugTraceTSP(DebugTrace1(list))
+#define DebugTrace2TSP(list) DebugTraceTSP(DebugTrace2(list))
 
 // ==================== Template Utilities ====================
 
 // Delete all objects pointed to by a vector and clear the vector
 
-template< typename T > void delete_and_clear(std::vector<T> &vector)
-{
+template <typename T>
+void delete_and_clear(std::vector<T>& vector) {
     for (typename std::vector<T>::iterator it = vector.begin(); it != vector.end(); ++it) {
         delete *it;
     }
@@ -47,8 +47,8 @@ template< typename T > void delete_and_clear(std::vector<T> &vector)
 
 // Assert that there are no duplicates in a vector
 
-template< typename T > void assert_unique(std::vector<T> &vector)
-{
+template <typename T>
+void assert_unique(std::vector<T>& vector) {
     typename std::vector<T> copy = vector;
     std::sort(copy.begin(), copy.end());
     assert(std::unique(copy.begin(), copy.end()) == copy.end());
@@ -56,8 +56,8 @@ template< typename T > void assert_unique(std::vector<T> &vector)
 
 // remove element(s) by value
 
-template< typename T > void remove_by_value(std::vector<T> *vector, const T &value)
-{
+template <typename T>
+void remove_by_value(std::vector<T>* vector, const T& value) {
     vector->erase(std::remove(vector->begin(), vector->end(), value), vector->end());
 }
 
@@ -65,9 +65,8 @@ template< typename T > void remove_by_value(std::vector<T> *vector, const T &val
 // iota is included in some C++ libraries, not in other (it is always included for C++11)
 // To avoid issues, use our own name (not iota)
 
-template<class OutputIterator, class Counter>
-void fill_increasing(OutputIterator begin, OutputIterator end, Counter counter)
-{
+template <class OutputIterator, class Counter>
+void fill_increasing(OutputIterator begin, OutputIterator end, Counter counter) {
     while (begin != end) {
         *begin++ = counter++;
     }
@@ -75,9 +74,8 @@ void fill_increasing(OutputIterator begin, OutputIterator end, Counter counter)
 
 // check if an iterable sequence contains an element
 
-template<class InputIterator, class Element>
-bool contains(InputIterator begin, InputIterator end, const Element &elem)
-{
+template <class InputIterator, class Element>
+bool contains(InputIterator begin, InputIterator end, const Element& elem) {
     while (begin != end) {
         if (*begin == elem) {
             return true;
@@ -89,9 +87,8 @@ bool contains(InputIterator begin, InputIterator end, const Element &elem)
 
 // Check if a vector contains an element
 
-template<class Element>
-bool contains(std::vector<Element> const &vector, const Element &elem)
-{
+template <class Element>
+bool contains(const std::vector<Element>& vector, const Element& elem) {
     return contains(vector.begin(), vector.end(), elem);
 }
 
@@ -112,13 +109,13 @@ bool contains(std::vector<Element> const &vector, const Element &elem)
 //
 // If the number of elements is less then the number of dimensions, the number of dimensions is reduced automatically.
 //
-// I thought about creating an iterator class for this, but it doesn't match that well, so I used functions on iterator vectors.
+// I thought about creating an iterator class for this, but it doesn't match that well, so I used functions on iterator
+// vectors.
 
 // Initialize a vector of iterators
 
-template<class Iterator>
-void triangleit_begin(std::vector<Iterator> &iterators, Iterator const &begin, Iterator const &end, size_t n)
-{
+template <class Iterator>
+void triangleit_begin(std::vector<Iterator>& iterators, const Iterator& begin, const Iterator& end, size_t n) {
     iterators.clear();
     // limit number of dimensions to number of elements
     size_t n1 = end - begin;
@@ -133,9 +130,8 @@ void triangleit_begin(std::vector<Iterator> &iterators, Iterator const &begin, I
 
 // Increment a vector of iterators
 
-template<class Iterator>
-void triangleit_incr(std::vector<Iterator> &iterators, Iterator const &end)
-{
+template <class Iterator>
+void triangleit_incr(std::vector<Iterator>& iterators, const Iterator& end) {
     size_t n = iterators.size();
 
     for (int i = 0; i < n; i++) {
@@ -153,9 +149,8 @@ void triangleit_incr(std::vector<Iterator> &iterators, Iterator const &end)
 
 // Check if a vector of iterators is at the end
 
-template<class Iterator>
-bool triangleit_test(std::vector<Iterator> &iterators, Iterator const &end)
-{
+template <class Iterator>
+bool triangleit_test(std::vector<Iterator>& iterators, const Iterator& end) {
     if (iterators.empty()) {
         return false;
     } else {
@@ -167,23 +162,19 @@ bool triangleit_test(std::vector<Iterator> &iterators, Iterator const &end)
 
 // Sub-path reordering: do nothing - keep original order
 
-void OrderingOriginal(std::vector<OrderingInfo> &infos)
-{
-}
+void OrderingOriginal(std::vector<OrderingInfo>& infos) {}
 
 // Sub-path reordering: reverse every other sub path
 
-void OrderingZigZag(std::vector<OrderingInfo> &infos, bool revfirst)
-{
-    for (auto & info : infos) {
+void OrderingZigZag(std::vector<OrderingInfo>& infos, bool revfirst) {
+    for (auto& info : infos) {
         info.reverse = (info.index & 1) == (revfirst ? 0 : 1);
     }
 }
 
 // Sub-path reordering: continue with the neartest start or end point of yet unused sub paths
 
-void OrderingClosest(std::vector<OrderingInfo> &infos, bool revfirst)
-{
+void OrderingClosest(std::vector<OrderingInfo>& infos, bool revfirst) {
     std::vector<OrderingInfo> result;
     result.reserve(infos.size());
 
@@ -192,7 +183,6 @@ void OrderingClosest(std::vector<OrderingInfo> &infos, bool revfirst)
     Point p = result.back().GetEndRev();
 
     infos[0].used = true;
-
 
     for (unsigned int iRnd = 1; iRnd < infos.size(); iRnd++) {
         // find closest point to p
@@ -233,25 +223,28 @@ void OrderingClosest(std::vector<OrderingInfo> &infos, bool revfirst)
 // ==================== Traveling Salesman k-opt Ordering Function and Utilities ====================
 
 // A Few notes on this:
-// - This is a relatively simple Lin-type k-opt algorithm, but the grouping optimizations done make it already quite complex.
+// - This is a relatively simple Lin-type k-opt algorithm, but the grouping optimizations done make it already quite
+// complex.
 // - The main Ordering Function is OrderingAdvanced
 // - Lines which start at the end of another line are connected and treated as one (struct OrderingInfoEx)
-// - Groups of zig-zag OrderingInfoEx are grouped (struct OrderingGroup) if both ends of the segment mutually agree with a next neighbor.
+// - Groups of zig-zag OrderingInfoEx are grouped (struct OrderingGroup) if both ends of the segment mutually agree with
+// a next neighbor.
 //   These groups are treated as a unit in the TSP algorithm.
 //   The only option is to reverse the first segment, so that a group has 4 end points, 2 of which are used externally.
 // - Run a k-opt (k=2..5) Lin like Traveling Salesman Problem algorithm on the groups as a unit and the remaining edges.
 //   See https://en.wikipedia.org/wiki/Travelling_salesman_problem#Iterative_improvement
 //   The algorithm uses a greedy nearest neighbor as start configuration and does not use repeated random starts.
-// - The algorithm searches an open tour (rather than a closed one), so the longest segment in the closed path is ignored.
+// - The algorithm searches an open tour (rather than a closed one), so the longest segment in the closed path is
+// ignored.
 // - TODO: it might be faster to use k=3 with a few random starting patterns instead of k=5
 // - TODO: it is surely wiser to implement e.g. Lin-Kenrighan TSP, but the simple k-opt works ok.
-// - TODO(EASY): add a jump distance, above which threads are removed and make the length of this jump distance constant and large,
+// - TODO(EASY): add a jump distance, above which threads are removed and make the length of this jump distance constant
+// and large,
 //   so that mostly the number of jumps is optimized
 
 // Find 2 nearest points to given point
 
-void OrderingPoint::FindNearest2(const std::vector<OrderingInfoEx *> &infos)
-{
+void OrderingPoint::FindNearest2(const std::vector<OrderingInfoEx*>& infos) {
     // This implementation is not terribly elegant (unSTLish).
     // But for the first 2 elements using e.g. partial_sort is not simpler.
 
@@ -295,8 +288,7 @@ void OrderingPoint::FindNearest2(const std::vector<OrderingInfoEx *> &infos)
 
 // Check if "this" is among the nearest of its nearest
 
-void OrderingPoint::EnforceMutual()
-{
+void OrderingPoint::EnforceMutual() {
     if (nearest[0] && !(this == nearest[0]->nearest[0] || this == nearest[0]->nearest[1])) {
         nearest[0] = nullptr;
     }
@@ -313,19 +305,14 @@ void OrderingPoint::EnforceMutual()
 
 // Check if the subpath indices of this and other are the same, otherwise zero both nearest
 
-void OrderingPoint::EnforceSymmetric(const OrderingPoint &other)
-{
-    if (nearest[0] && !(
-                (other.nearest[0] && nearest[0]->infoex == other.nearest[0]->infoex) ||
-                (other.nearest[1] && nearest[0]->infoex == other.nearest[1]->infoex)
-            )) {
+void OrderingPoint::EnforceSymmetric(const OrderingPoint& other) {
+    if (nearest[0] && !((other.nearest[0] && nearest[0]->infoex == other.nearest[0]->infoex) ||
+                        (other.nearest[1] && nearest[0]->infoex == other.nearest[1]->infoex))) {
         nearest[0] = nullptr;
     }
 
-    if (nearest[1] && !(
-                (other.nearest[0] && nearest[1]->infoex == other.nearest[0]->infoex) ||
-                (other.nearest[1] && nearest[1]->infoex == other.nearest[1]->infoex)
-            )) {
+    if (nearest[1] && !((other.nearest[0] && nearest[1]->infoex == other.nearest[0]->infoex) ||
+                        (other.nearest[1] && nearest[1]->infoex == other.nearest[1]->infoex))) {
         nearest[1] = nullptr;
     }
 
@@ -335,21 +322,19 @@ void OrderingPoint::EnforceSymmetric(const OrderingPoint &other)
     }
 }
 
-void OrderingPoint::Dump()
-{
+void OrderingPoint::Dump() {
     // COMMENTED TO SUPPRESS WARNING UNUSED AUTHOR TAKE IT UNCOMMENTED
     // Coord dist0 = nearest[0] ? distance(point, nearest[0]->point) : -1.0;
     // Coord dist1 = nearest[1] ? distance(point, nearest[1]->point) : -1.0;
     // int idx0 = nearest[0] ? nearest[0]->infoex->idx : -1;
     // int idx1 = nearest[1] ? nearest[1]->infoex->idx : -1;
-    DebugTrace2(("I=%d X=%.5lf Y=%.5lf d1=%.3lf d2=%.3lf i1=%d i2=%d", infoex->idx, point.x(), 297.0 - point.y(), dist0, dist1, idx0, idx1));
+    DebugTrace2(("I=%d X=%.5lf Y=%.5lf d1=%.3lf d2=%.3lf i1=%d i2=%d", infoex->idx, point.x(), 297.0 - point.y(), dist0,
+                 dist1, idx0, idx1));
 }
-
 
 // If this element can be grouped (has neighbours) but is not yet grouped, create a new group
 
-void OrderingInfoEx::MakeGroup(std::vector<OrderingInfoEx *> &infos, std::vector<OrderingGroup *> *groups)
-{
+void OrderingInfoEx::MakeGroup(std::vector<OrderingInfoEx*>& infos, std::vector<OrderingGroup*>* groups) {
     if (grouped || !beg.HasNearest() || !end.HasNearest()) {
         return;
     }
@@ -362,8 +347,7 @@ void OrderingInfoEx::MakeGroup(std::vector<OrderingInfoEx *> &infos, std::vector
 
 // Add this and all connected elements to the group
 
-void OrderingInfoEx::AddToGroup(std::vector<OrderingInfoEx *> &infos, OrderingGroup *group)
-{
+void OrderingInfoEx::AddToGroup(std::vector<OrderingInfoEx*>& infos, OrderingGroup* group) {
     if (grouped || !beg.HasNearest() || !end.HasNearest()) {
         return;
     }
@@ -387,30 +371,26 @@ void OrderingInfoEx::AddToGroup(std::vector<OrderingInfoEx *> &infos, OrderingGr
 
 // Constructor
 
-OrderingGroupNeighbor::OrderingGroupNeighbor(OrderingGroupPoint *me, OrderingGroupPoint *other) :
-    point(other),
-    distance(Geom::distance(me->point, other->point))
-{
-}
+OrderingGroupNeighbor::OrderingGroupNeighbor(OrderingGroupPoint* me, OrderingGroupPoint* other)
+    : point(other)
+    , distance(Geom::distance(me->point, other->point)) {}
 
 // Comparison function for sorting by distance
 
-bool OrderingGroupNeighbor::Compare(const OrderingGroupNeighbor &a, const OrderingGroupNeighbor &b)
-{
+bool OrderingGroupNeighbor::Compare(const OrderingGroupNeighbor& a, const OrderingGroupNeighbor& b) {
     return a.distance < b.distance;
 }
 
 // Find the nearest unused neighbor point
 
-OrderingGroupNeighbor *OrderingGroupPoint::FindNearestUnused()
-{
-    for (auto & it : nearest) {
+OrderingGroupNeighbor* OrderingGroupPoint::FindNearestUnused() {
+    for (auto& it : nearest) {
         if (!it.point->used) {
-            DebugTrace1TSP(("Nearest: group %d, size %d, point %d, nghb %d, xFrom %.4lf, yFrom %.4lf, xTo %.4lf, yTo %.4lf, dist %.4lf",
-                            it->point->group->index, it->point->group->items.size(), it->point->indexInGroup, it - nearest.begin(),
-                            point.x(), 297 - point.y(),
-                            it->point->point.x(), 297 - it->point->point.y(),
-                            it->distance));
+            DebugTrace1TSP(("Nearest: group %d, size %d, point %d, nghb %d, xFrom %.4lf, yFrom %.4lf, xTo %.4lf, yTo "
+                            "%.4lf, dist %.4lf",
+                            it->point->group->index, it->point->group->items.size(), it->point->indexInGroup,
+                            it - nearest.begin(), point.x(), 297 - point.y(), it->point->point.x(),
+                            297 - it->point->point.y(), it->distance));
             return &it;
         }
     }
@@ -422,28 +402,24 @@ OrderingGroupNeighbor *OrderingGroupPoint::FindNearestUnused()
 
 // Return the other end in the group of the point
 
-OrderingGroupPoint *OrderingGroupPoint::GetOtherEndGroup()
-{
-    return group->endpoints[ indexInGroup ^ 1 ];
+OrderingGroupPoint* OrderingGroupPoint::GetOtherEndGroup() {
+    return group->endpoints[indexInGroup ^ 1];
 }
 
 // Return the alternate point (if one exists), 0 otherwise
 
-OrderingGroupPoint *OrderingGroupPoint::GetAltPointGroup()
-{
+OrderingGroupPoint* OrderingGroupPoint::GetAltPointGroup() {
     if (group->nEndPoints < 4) {
         return nullptr;
     }
 
-    OrderingGroupPoint *alt = group->endpoints[ indexInGroup ^ 2 ];
+    OrderingGroupPoint* alt = group->endpoints[indexInGroup ^ 2];
     return alt->used ? nullptr : alt;
 }
 
-
 // Sets the rev flags in the group assuming that the group starts with this point
 
-void OrderingGroupPoint::SetRevInGroup()
-{
+void OrderingGroupPoint::SetRevInGroup() {
     // If this is not a front point, the item list needs to be reversed
     group->revItemList = !front;
 
@@ -454,34 +430,29 @@ void OrderingGroupPoint::SetRevInGroup()
 // Mark an end point as used and also mark the two other alternating points as used
 // Returns the used point
 
-void OrderingGroupPoint::UsePoint()
-{
+void OrderingGroupPoint::UsePoint() {
     group->UsePoint(indexInGroup);
 }
 
 // Mark an end point as unused and possibly also mark the two other alternating points as unused
 // Returns the used point
 
-void OrderingGroupPoint::UnusePoint()
-{
+void OrderingGroupPoint::UnusePoint() {
     group->UnusePoint(indexInGroup);
 }
 
 // Return the other end in the connection
-OrderingGroupPoint *OrderingGroupPoint::GetOtherEndConnection()
-{
+OrderingGroupPoint* OrderingGroupPoint::GetOtherEndConnection() {
     assert(connection);
-    assert(connection->points[ indexInConnection ] == this);
-    assert(connection->points[ indexInConnection ^ 1 ]);
+    assert(connection->points[indexInConnection] == this);
+    assert(connection->points[indexInConnection ^ 1]);
 
-    return connection->points[ indexInConnection ^ 1 ];
+    return connection->points[indexInConnection ^ 1];
 }
-
 
 // Set the end points of a group from the items
 
-void OrderingGroup::SetEndpoints()
-{
+void OrderingGroup::SetEndpoints() {
     assert(items.size() >= 1);
 
     if (items.size() == 1) {
@@ -490,7 +461,7 @@ void OrderingGroup::SetEndpoints()
         // b0-front--e1
 
         nEndPoints = 2;
-        endpoints[0] = new OrderingGroupPoint(items.front()->beg.point, this, 0, true,  true);
+        endpoints[0] = new OrderingGroupPoint(items.front()->beg.point, this, 0, true, true);
         endpoints[1] = new OrderingGroupPoint(items.front()->end.point, this, 1, false, true);
     } else {
         // If the number of elements is even, the group is
@@ -532,17 +503,16 @@ void OrderingGroup::SetEndpoints()
         int cross = items.size() & 1 ? 2 : 0;
         nEndPoints = 4;
 
-        endpoints[0      ] = new OrderingGroupPoint(items.front()->beg.point, this, 0,       true,  true);
-        endpoints[1 ^ cross] = new OrderingGroupPoint(items.back() ->beg.point, this, 1 ^ cross, true,  false);
-        endpoints[2      ] = new OrderingGroupPoint(items.front()->end.point, this, 2,       false, true);
-        endpoints[3 ^ cross] = new OrderingGroupPoint(items.back() ->end.point, this, 3 ^ cross, false, false);
+        endpoints[0] = new OrderingGroupPoint(items.front()->beg.point, this, 0, true, true);
+        endpoints[1 ^ cross] = new OrderingGroupPoint(items.back()->beg.point, this, 1 ^ cross, true, false);
+        endpoints[2] = new OrderingGroupPoint(items.front()->end.point, this, 2, false, true);
+        endpoints[3 ^ cross] = new OrderingGroupPoint(items.back()->end.point, this, 3 ^ cross, false, false);
     }
 }
 
 // Add all points from another group as neighbors
 
-void OrderingGroup::AddNeighbors(OrderingGroup *nghb)
-{
+void OrderingGroup::AddNeighbors(OrderingGroup* nghb) {
     for (int iThis = 0; iThis < nEndPoints; iThis++) {
         for (int iNghb = 0; iNghb < nghb->nEndPoints; iNghb++) {
             endpoints[iThis]->nearest.emplace_back(endpoints[iThis], nghb->endpoints[iNghb]);
@@ -553,8 +523,7 @@ void OrderingGroup::AddNeighbors(OrderingGroup *nghb)
 // Mark an end point as used and also mark the two other alternating points as used
 // Returns the used point
 
-OrderingGroupPoint *OrderingGroup::UsePoint(int index)
-{
+OrderingGroupPoint* OrderingGroup::UsePoint(int index) {
     assert(index < nEndPoints);
     assert(!endpoints[index]->used);
     endpoints[index]->used = true;
@@ -570,8 +539,7 @@ OrderingGroupPoint *OrderingGroup::UsePoint(int index)
 // Mark an end point as unused and possibly also mark the two other alternating points as unused
 // Returns the used point
 
-void OrderingGroup::UnusePoint(int index)
-{
+void OrderingGroup::UnusePoint(int index) {
     assert(index < nEndPoints);
     assert(endpoints[index]->used);
     endpoints[index]->used = false;
@@ -584,15 +552,14 @@ void OrderingGroup::UnusePoint(int index)
 }
 
 // Add an end point
-void OrderingSegment::AddPoint(OrderingGroupPoint *point)
-{
+void OrderingSegment::AddPoint(OrderingGroupPoint* point) {
     assert(point);
     assert(nEndPoints < 4);
-    endpoints[ nEndPoints++ ] = point;
+    endpoints[nEndPoints++] = point;
 
     // If both ends of a group are added and the group has 4 points, add the other two as well
     if (nEndPoints == 2 && endpoints[0]->group == endpoints[1]->group) {
-        OrderingGroup *group = endpoints[0]->group;
+        OrderingGroup* group = endpoints[0]->group;
         if (group->nEndPoints == 4) {
             for (int i = 0; i < 4; i++) {
                 endpoints[i] = group->endpoints[i];
@@ -603,26 +570,23 @@ void OrderingSegment::AddPoint(OrderingGroupPoint *point)
 }
 
 // Get begin point (taking swap and end bit into account
-OrderingGroupPoint *OrderingSegment::GetBeginPoint(unsigned int iSwap, unsigned int iEnd)
-{
+OrderingGroupPoint* OrderingSegment::GetBeginPoint(unsigned int iSwap, unsigned int iEnd) {
     int iPoint = ((iEnd >> endbit) & 1) + (((iSwap >> swapbit) & 1) << 1);
     assert(iPoint < nEndPoints);
     return endpoints[iPoint];
 }
 
 // Get end point (taking swap and end bit into account
-OrderingGroupPoint *OrderingSegment::GetEndPoint(unsigned int iSwap, unsigned int iEnd)
-{
+OrderingGroupPoint* OrderingSegment::GetEndPoint(unsigned int iSwap, unsigned int iEnd) {
     int iPoint = (((iEnd >> endbit) & 1) ^ 1) + (((iSwap >> swapbit) & 1) << 1);
     assert(iPoint < nEndPoints);
     return endpoints[iPoint];
 }
 
-
 // Find the next unused point in list
-std::vector<OrderingGroupPoint *>::iterator FindUnusedAndUse(std::vector<OrderingGroupPoint *> *unusedPoints, std::vector<OrderingGroupPoint *>::iterator const from)
-{
-    for (std::vector<OrderingGroupPoint *>::iterator it = from; it != unusedPoints->end(); ++it) {
+std::vector<OrderingGroupPoint*>::iterator FindUnusedAndUse(std::vector<OrderingGroupPoint*>* unusedPoints,
+                                                            const std::vector<OrderingGroupPoint*>::iterator from) {
+    for (std::vector<OrderingGroupPoint*>::iterator it = from; it != unusedPoints->end(); ++it) {
         if (!(*it)->used) {
             (*it)->UsePoint();
             return it;
@@ -633,16 +597,17 @@ std::vector<OrderingGroupPoint *>::iterator FindUnusedAndUse(std::vector<Orderin
 
 // Find the shortest reconnect between the given points
 
-bool FindShortestReconnect(std::vector<OrderingSegment> &segments, std::vector<OrderingGroupConnection *> &connections, std::vector<OrderingGroupConnection *> &allconnections, OrderingGroupConnection **longestConnect, Coord *total, Coord olddist)
-{
+bool FindShortestReconnect(std::vector<OrderingSegment>& segments, std::vector<OrderingGroupConnection*>& connections,
+                           std::vector<OrderingGroupConnection*>& allconnections,
+                           OrderingGroupConnection** longestConnect, Coord* total, Coord olddist) {
     // Find the longest connection outside of the active set
     // The longest segment is then the longest of this longest outside segment and all inside segments
-    OrderingGroupConnection *longestOutside = nullptr;
+    OrderingGroupConnection* longestOutside = nullptr;
 
     if (contains(connections, *longestConnect)) {
         // The longest connection is inside the active set, so we need to search for the longest outside
         Coord length = 0.0;
-        for (auto & allconnection : allconnections) {
+        for (auto& allconnection : allconnections) {
             if (allconnection->Distance() > length) {
                 if (!contains(connections, allconnection)) {
                     longestOutside = allconnection;
@@ -663,7 +628,7 @@ bool FindShortestReconnect(std::vector<OrderingSegment> &segments, std::vector<O
     // Assign a swap bit and end bit to each active connection
     int nEndBits = 0;
     int nSwapBits = 0;
-    for (auto & segment : segments) {
+    for (auto& segment : segments) {
         segment.endbit = nEndBits++;
         if (segment.nEndPoints == 4) {
             segment.swapbit = nSwapBits++;
@@ -702,9 +667,9 @@ bool FindShortestReconnect(std::vector<OrderingSegment> &segments, std::vector<O
                 Coord lengthLongest = longestOutsideLength;
 
                 // Close the loop with the end point of the last segment
-                OrderingGroupPoint *prevend = segments[permutation.back()].GetEndPoint(iSwap, iEnd);
-                for (int & it : permutation) {
-                    OrderingGroupPoint *thisbeg = segments[it].GetBeginPoint(iSwap, iEnd);
+                OrderingGroupPoint* prevend = segments[permutation.back()].GetEndPoint(iSwap, iEnd);
+                for (int& it : permutation) {
+                    OrderingGroupPoint* thisbeg = segments[it].GetBeginPoint(iSwap, iEnd);
                     Coord length = Geom::distance(thisbeg->point, prevend->point);
                     lengthTotal += length;
                     if (length > lengthLongest) {
@@ -723,12 +688,14 @@ bool FindShortestReconnect(std::vector<OrderingSegment> &segments, std::vector<O
                     iEndBest = iEnd;
 
                     // Just debug printing
-                    OrderingGroupPoint *prevend = segments[permutation.back()].GetEndPoint(iSwap, iEnd);
-                    for (int & it : permutation) {
+                    OrderingGroupPoint* prevend = segments[permutation.back()].GetEndPoint(iSwap, iEnd);
+                    for (int& it : permutation) {
                         // COMMENTED TO SUPPRESS WARNING UNUSED AUTHOR TAKE IT UNCOMMENTED
-                        //OrderingGroupPoint *thisbeg = segments[it].GetBeginPoint(iSwap, iEnd);
-                        DebugTrace2TSP(("IMP 0F=%d %d %.6lf", thisbeg->group->index, thisbeg->indexInGroup, Geom::distance(thisbeg->point, prevend->point)));
-                        DebugTrace2TSP(("IMP 0T=%d %d %.6lf", prevend->group->index, prevend->indexInGroup, Geom::distance(thisbeg->point, prevend->point)));
+                        // OrderingGroupPoint *thisbeg = segments[it].GetBeginPoint(iSwap, iEnd);
+                        DebugTrace2TSP(("IMP 0F=%d %d %.6lf", thisbeg->group->index, thisbeg->indexInGroup,
+                                        Geom::distance(thisbeg->point, prevend->point)));
+                        DebugTrace2TSP(("IMP 0T=%d %d %.6lf", prevend->group->index, prevend->indexInGroup,
+                                        Geom::distance(thisbeg->point, prevend->point)));
                         prevend = segments[it].GetEndPoint(iSwap, iEnd);
                     }
                 }
@@ -747,45 +714,52 @@ bool FindShortestReconnect(std::vector<OrderingSegment> &segments, std::vector<O
         DebugTrace2TSP(("Improvement %lf->%lf in %d", olddist, distBest, nTrials));
         // change the connections
 
-        for (std::vector<OrderingGroupConnection *>::iterator it = connections.begin(); it != connections.end(); ++it) {
-            DebugTrace2TSP(("WAS 0F=%d %d %.6lf", (*it)->points[0]->group->index, (*it)->points[0]->indexInGroup, (*it)->Distance()));
-            DebugTrace2TSP(("WAS 0T=%d %d %.6lf", (*it)->points[1]->group->index, (*it)->points[1]->indexInGroup, (*it)->Distance()));
+        for (std::vector<OrderingGroupConnection*>::iterator it = connections.begin(); it != connections.end(); ++it) {
+            DebugTrace2TSP(("WAS 0F=%d %d %.6lf", (*it)->points[0]->group->index, (*it)->points[0]->indexInGroup,
+                            (*it)->Distance()));
+            DebugTrace2TSP(("WAS 0T=%d %d %.6lf", (*it)->points[1]->group->index, (*it)->points[1]->indexInGroup,
+                            (*it)->Distance()));
         }
         DebugTrace2TSP(("OLDDIST %.6lf delta %.6lf", olddist, olddist - (*longestConnect)->Distance()));
-        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[0]->group->index, (*longestConnect)->points[0]->indexInGroup, (*longestConnect)->Distance()));
-        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[1]->group->index, (*longestConnect)->points[1]->indexInGroup, (*longestConnect)->Distance()));
+        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[0]->group->index,
+                        (*longestConnect)->points[0]->indexInGroup, (*longestConnect)->Distance()));
+        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[1]->group->index,
+                        (*longestConnect)->points[1]->indexInGroup, (*longestConnect)->Distance()));
 
         int perm = permutationBest.back();
 
-        for (std::vector<OrderingGroupConnection *>::iterator it = connections.begin(); it != connections.end(); ++it) {
-            (*it)->Connect(1, segments[ perm ].GetEndPoint(iSwapBest, iEndBest));
-            perm = permutationBest[ it - connections.begin() ];
-            (*it)->Connect(0, segments[ perm ].GetBeginPoint(iSwapBest, iEndBest));
-
+        for (std::vector<OrderingGroupConnection*>::iterator it = connections.begin(); it != connections.end(); ++it) {
+            (*it)->Connect(1, segments[perm].GetEndPoint(iSwapBest, iEndBest));
+            perm = permutationBest[it - connections.begin()];
+            (*it)->Connect(0, segments[perm].GetBeginPoint(iSwapBest, iEndBest));
         }
 
-        for (std::vector<OrderingGroupConnection *>::iterator it = connections.begin(); it != connections.end(); ++it) {
-            DebugTrace2TSP(("IS 0F=%d %d %.6lf", (*it)->points[0]->group->index, (*it)->points[0]->indexInGroup, (*it)->Distance()));
-            DebugTrace2TSP(("IS 0T=%d %d %.6lf", (*it)->points[1]->group->index, (*it)->points[1]->indexInGroup, (*it)->Distance()));
+        for (std::vector<OrderingGroupConnection*>::iterator it = connections.begin(); it != connections.end(); ++it) {
+            DebugTrace2TSP(("IS 0F=%d %d %.6lf", (*it)->points[0]->group->index, (*it)->points[0]->indexInGroup,
+                            (*it)->Distance()));
+            DebugTrace2TSP(("IS 0T=%d %d %.6lf", (*it)->points[1]->group->index, (*it)->points[1]->indexInGroup,
+                            (*it)->Distance()));
         }
 
         (*longestConnect) = longestOutside;
-        for (auto & connection : connections) {
+        for (auto& connection : connections) {
             if (connection->Distance() > (*longestConnect)->Distance()) {
                 *longestConnect = connection;
             }
         }
-        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[0]->group->index, (*longestConnect)->points[0]->indexInGroup, (*longestConnect)->Distance()));
-        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[1]->group->index, (*longestConnect)->points[1]->indexInGroup, (*longestConnect)->Distance()));
+        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[0]->group->index,
+                        (*longestConnect)->points[0]->indexInGroup, (*longestConnect)->Distance()));
+        DebugTrace2TSP(("LONG =%d %d %.6lf", (*longestConnect)->points[1]->group->index,
+                        (*longestConnect)->points[1]->indexInGroup, (*longestConnect)->Distance()));
     }
 
     return improved;
 }
 
 // Check if connections form a tour
-void AssertIsTour(std::vector<OrderingGroup *> &groups, std::vector<OrderingGroupConnection *> &connections, OrderingGroupConnection *longestConnection)
-{
-    for (auto & connection : connections) {
+void AssertIsTour(std::vector<OrderingGroup*>& groups, std::vector<OrderingGroupConnection*>& connections,
+                  OrderingGroupConnection* longestConnection) {
+    for (auto& connection : connections) {
         for (auto pnt : connection->points) {
             assert(pnt->connection == connection);
             assert(pnt->connection->points[pnt->indexInConnection] == pnt);
@@ -795,19 +769,29 @@ void AssertIsTour(std::vector<OrderingGroup *> &groups, std::vector<OrderingGrou
 
     Coord length1 = 0;
     Coord longest1 = 0;
-    OrderingGroupPoint *current = connections.front()->points[0];
+    OrderingGroupPoint* current = connections.front()->points[0];
 
     for (unsigned int n = 0; n < connections.size(); n++) {
-        DebugTrace2TSP(("Tour test 1 %p g=%d/%d c=%d/%d %p %p %.6lf %.3lf %.3lf %d %d %d", current, current->group->index, current->indexInGroup, current->connection->index, current->indexInConnection, current->connection->points[0], current->connection->points[1], current->connection->Distance(), current->point.x(), 297 - current->point.y(), current->begin, current->front, current->group->items.size()));
+        DebugTrace2TSP(("Tour test 1 %p g=%d/%d c=%d/%d %p %p %.6lf %.3lf %.3lf %d %d %d", current,
+                        current->group->index, current->indexInGroup, current->connection->index,
+                        current->indexInConnection, current->connection->points[0], current->connection->points[1],
+                        current->connection->Distance(), current->point.x(), 297 - current->point.y(), current->begin,
+                        current->front, current->group->items.size()));
         Coord length = current->connection->Distance();
         length1 += length;
         longest1 = std::max(length, longest1);
         current = current->GetOtherEndConnection();
 
-        DebugTrace2TSP(("Tour test 2 %p g=%d/%d c=%d/%d %p %p %.6lf %.3lf %.3lf %d %d %d", current, current->group->index, current->indexInGroup, current->connection->index, current->indexInConnection, current->connection->points[0], current->connection->points[1], current->connection->Distance(), current->point.x(), 297 - current->point.y(), current->begin, current->front, current->group->items.size()));
+        DebugTrace2TSP(("Tour test 2 %p g=%d/%d c=%d/%d %p %p %.6lf %.3lf %.3lf %d %d %d", current,
+                        current->group->index, current->indexInGroup, current->connection->index,
+                        current->indexInConnection, current->connection->points[0], current->connection->points[1],
+                        current->connection->Distance(), current->point.x(), 297 - current->point.y(), current->begin,
+                        current->front, current->group->items.size()));
         current = current->GetOtherEndGroup();
     }
-    DebugTrace2TSP(("Tour test 3 %p g=%d/%d c=%d/%d %p %p", current, current->group->index, current->indexInGroup, current->connection->index, current->indexInConnection, current->connection->points[0], current->connection->points[1]));
+    DebugTrace2TSP(("Tour test 3 %p g=%d/%d c=%d/%d %p %p", current, current->group->index, current->indexInGroup,
+                    current->connection->index, current->indexInConnection, current->connection->points[0],
+                    current->connection->points[1]));
     assert(current == connections.front()->points[0]);
 
     // The other direction
@@ -823,23 +807,24 @@ void AssertIsTour(std::vector<OrderingGroup *> &groups, std::vector<OrderingGrou
     }
     assert(current == connections.front()->points[0]);
 
-    DebugTrace1TSP(("Tour length %.6lf(%.6lf) longest %.6lf(%.6lf) remaining %.6lf(%.6lf)", length1, length2, longest1, longest2, length1 - longest1, length2 - longest2));
+    DebugTrace1TSP(("Tour length %.6lf(%.6lf) longest %.6lf(%.6lf) remaining %.6lf(%.6lf)", length1, length2, longest1,
+                    longest2, length1 - longest1, length2 - longest2));
 }
 
 // Bring a tour into linear order after a modification
 
 /* I would like to avoid this.
  * It is no problem to travel a tour with changing directions using the GetOtherEnd functions,
- * but it is difficult to know the segments, that is which endpoint of a connection is connected to which by the unmodified pieces of the tour.
- * In the end it is probably better to implement the Lin-Kernighan algorithm which avoids this problem by creating connected changes.  */
+ * but it is difficult to know the segments, that is which endpoint of a connection is connected to which by the
+ * unmodified pieces of the tour. In the end it is probably better to implement the Lin-Kernighan algorithm which avoids
+ * this problem by creating connected changes.  */
 
-void LinearizeTour(std::vector<OrderingGroupConnection *> &connections)
-{
-    OrderingGroupPoint *current = connections.front()->points[0];
+void LinearizeTour(std::vector<OrderingGroupConnection*>& connections) {
+    OrderingGroupPoint* current = connections.front()->points[0];
 
     for (unsigned int iNew = 0; iNew < connections.size(); iNew++) {
         // swap the connection at location n with the current connection
-        OrderingGroupConnection *connection = current->connection;
+        OrderingGroupConnection* connection = current->connection;
         unsigned int iOld = connection->index;
         assert(connections[iOld] == connection);
 
@@ -865,49 +850,49 @@ void LinearizeTour(std::vector<OrderingGroupConnection *> &connections)
 // Use some Traveling Salesman Problem (TSP) like heuristics to bring several groups into a
 // order with as short as possible interconnection paths
 
-void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
-{
+void OrderGroups(std::vector<OrderingGroup*>* groups, const int nDims) {
     // There is no point in ordering just one group
     if (groups->size() <= 1) {
         return;
     }
 
     // Initialize the endpoints for all groups
-    for (auto & group : *groups) {
+    for (auto& group : *groups) {
         group->SetEndpoints();
     }
 
     // Find the neighboring points for all end points of all groups and sort by distance
-    for (std::vector<OrderingGroup *>::iterator itThis = groups->begin(); itThis != groups->end(); ++itThis) {
+    for (std::vector<OrderingGroup*>::iterator itThis = groups->begin(); itThis != groups->end(); ++itThis) {
         for (int i = 0; i < (*itThis)->nEndPoints; i++) {
             // This can be up to 2x too large, but still better than incrementing the size
             (*itThis)->endpoints[i]->nearest.reserve(4 * groups->size());
         }
 
-        for (std::vector<OrderingGroup *>::iterator itNghb = groups->begin(); itNghb != groups->end(); ++itNghb) {
+        for (std::vector<OrderingGroup*>::iterator itNghb = groups->begin(); itNghb != groups->end(); ++itNghb) {
             if (itThis != itNghb) {
                 (*itThis)->AddNeighbors(*itNghb);
             }
         }
 
         for (int i = 0; i < (*itThis)->nEndPoints; i++) {
-            std::sort((*itThis)->endpoints[i]->nearest.begin(), (*itThis)->endpoints[i]->nearest.end(), OrderingGroupNeighbor::Compare);
+            std::sort((*itThis)->endpoints[i]->nearest.begin(), (*itThis)->endpoints[i]->nearest.end(),
+                      OrderingGroupNeighbor::Compare);
         }
     }
 
     // =========== Step 1: Create a simple nearest neighbor chain ===========
 
     // Vector of connection points
-    std::vector<OrderingGroupConnection *> connections;
+    std::vector<OrderingGroupConnection*> connections;
     connections.reserve(groups->size());
     // Total Jump Distance
     Coord total = 0.0;
 
     // Start with the first group and connect always with nearest unused point
-    OrderingGroupPoint *crnt = groups->front()->endpoints[0];
+    OrderingGroupPoint* crnt = groups->front()->endpoints[0];
 
     // The longest connection is ignored (we don't want cycles)
-    OrderingGroupConnection *longestConnect = nullptr;
+    OrderingGroupConnection* longestConnect = nullptr;
 
     for (unsigned int nConnected = 0; nConnected < groups->size(); nConnected++) {
         // Mark both end points of the current segment as used
@@ -922,7 +907,7 @@ void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
         }
 
         // connect to next segment
-        OrderingGroupNeighbor *nghb = crnt->FindNearestUnused();
+        OrderingGroupNeighbor* nghb = crnt->FindNearestUnused();
         connections.push_back(new OrderingGroupConnection(crnt, nghb->point, connections.size()));
         total += nghb->distance;
         crnt = nghb->point;
@@ -946,23 +931,19 @@ void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
 
     do {
         improvement = false;
-        nRuns ++;
-        std::vector< std::vector<OrderingGroupConnection *>::iterator > iterators;
+        nRuns++;
+        std::vector<std::vector<OrderingGroupConnection*>::iterator> iterators;
 
-        for (
-            triangleit_begin(iterators, connections.begin(), connections.end(), nDims);
-            triangleit_test(iterators, connections.end());
-            triangleit_incr(iterators, connections.end())
-        ) {
-            nTrials ++;
+        for (triangleit_begin(iterators, connections.begin(), connections.end(), nDims);
+             triangleit_test(iterators, connections.end()); triangleit_incr(iterators, connections.end())) {
+            nTrials++;
 
             Coord dist = 0;
 
             std::vector<OrderingSegment> segments(iterators.size());
-            std::vector<OrderingGroupConnection *> changedconnections;
+            std::vector<OrderingGroupConnection*> changedconnections;
             changedconnections.reserve(3);
-            OrderingGroupConnection *prev = *iterators.back();
-
+            OrderingGroupConnection* prev = *iterators.back();
 
             for (size_t i = 0; i < iterators.size(); i++) {
                 dist += (*iterators[i])->Distance();
@@ -973,7 +954,7 @@ void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
             }
 
             if (FindShortestReconnect(segments, changedconnections, connections, &longestConnect, &total, dist)) {
-                nImprovements ++;
+                nImprovements++;
 
                 AssertIsTour(*groups, connections, longestConnect);
                 LinearizeTour(connections);
@@ -987,12 +968,12 @@ void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
 
     // =========== Step N: Create vector of groups from vector of connection points ===========
 
-    std::vector<OrderingGroup *> result;
+    std::vector<OrderingGroup*> result;
     result.reserve(groups->size());
 
     // Go through the groups starting with the longest connection (which is this way left out)
     {
-        OrderingGroupPoint *current = longestConnect->points[1];
+        OrderingGroupPoint* current = longestConnect->points[1];
 
         for (unsigned int n = 0; n < connections.size(); n++) {
             result.push_back(current->group);
@@ -1012,14 +993,13 @@ void OrderGroups(std::vector<OrderingGroup *> *groups, const int nDims)
 
 // Global optimization of path length
 
-void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims)
-{
+void OrderingAdvanced(std::vector<OrderingInfo>& infos, int nDims) {
     if (infos.size() < 3) {
         return;
     }
 
     // Create extended ordering info vector and copy data from normal ordering info
-    std::vector<OrderingInfoEx *> infoex;
+    std::vector<OrderingInfoEx*> infoex;
     infoex.reserve(infos.size());
 
     for (std::vector<OrderingInfo>::const_iterator it = infos.begin(); it != infos.end();) {
@@ -1035,50 +1015,45 @@ void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims)
 
     // Find closest 2 points for each point and enforce that 2nd nearest is not further away than 1.8xthe nearest
     // If this is not the case, clear nearest and 2nd nearest point
-    for (std::vector<OrderingInfoEx *>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
+    for (std::vector<OrderingInfoEx*>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
         (*it)->beg.FindNearest2(infoex);
         (*it)->end.FindNearest2(infoex);
     }
 
-    DebugTraceGrouping(
-        DebugTrace2(("STEP1"));
-    for (std::vector<OrderingInfoEx *>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
-    (*it)->beg.Dump();
-        (*it)->end.Dump();
-    }
-    )
+    DebugTraceGrouping(DebugTrace2(("STEP1"));
+                       for (std::vector<OrderingInfoEx*>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
+                           (*it)->beg.Dump();
+                           (*it)->end.Dump();
+                       })
 
-    // Make sure the nearest points are mutual
-    for (auto & it : infoex) {
+        // Make sure the nearest points are mutual
+        for (auto& it : infoex) {
         it->beg.EnforceMutual();
         it->end.EnforceMutual();
     }
 
-    DebugTraceGrouping(
-        DebugTrace2(("STEP2"));
-    for (std::vector<OrderingInfoEx *>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
-    (*it)->beg.Dump();
-        (*it)->end.Dump();
-    }
-    )
+    DebugTraceGrouping(DebugTrace2(("STEP2"));
+                       for (std::vector<OrderingInfoEx*>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
+                           (*it)->beg.Dump();
+                           (*it)->end.Dump();
+                       })
 
-    // Make sure the nearest points for begin and end lead to the same sub-path (same index)
-    for (auto & it : infoex) {
+        // Make sure the nearest points for begin and end lead to the same sub-path (same index)
+        for (auto& it : infoex) {
         it->beg.EnforceSymmetric(it->end);
         it->end.EnforceSymmetric(it->beg);
     }
 
-    DebugTraceGrouping(
-        DebugTrace2(("STEP3"));
-    for (std::vector<OrderingInfoEx *>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
-    (*it)->beg.Dump();
-        (*it)->end.Dump();
-    }
-    )
+    DebugTraceGrouping(DebugTrace2(("STEP3"));
+                       for (std::vector<OrderingInfoEx*>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
+                           (*it)->beg.Dump();
+                           (*it)->end.Dump();
+                       })
 
-    // The remaining nearest neighbors should be 100% non ambiguous, so group them
-    std::vector<OrderingGroup *> groups;
-    for (std::vector<OrderingInfoEx *>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
+        // The remaining nearest neighbors should be 100% non ambiguous, so group them
+        std::vector<OrderingGroup*>
+            groups;
+    for (std::vector<OrderingInfoEx*>::iterator it = infoex.begin(); it != infoex.end(); ++it) {
         (*it)->MakeGroup(infoex, &groups);
     }
 
@@ -1086,7 +1061,7 @@ void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims)
     std::vector<OrderingInfo> result;
     result.reserve(infos.size());
     int nUngrouped = 0;
-    for (auto & it : infoex) {
+    for (auto& it : infoex) {
         if (!it->grouped) {
             groups.push_back(new OrderingGroup(groups.size()));
             groups.back()->items.push_back(it);
@@ -1094,33 +1069,31 @@ void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims)
         }
     }
 
-    DebugTraceGrouping(
-        DebugTrace2(("Ungrouped lines = %d", nUngrouped));
-        DebugTrace2(("%d Groups found", groups.size()));
-    for (std::vector<OrderingGroup *>::iterator it = groups.begin(); it != groups.end(); ++it) {
-    DebugTrace2(("Group size %d", (*it)->items.size()));
-    }
-    )
+    DebugTraceGrouping(DebugTrace2(("Ungrouped lines = %d", nUngrouped));
+                       DebugTrace2(("%d Groups found", groups.size()));
+                       for (std::vector<OrderingGroup*>::iterator it = groups.begin(); it != groups.end();
+                            ++it) { DebugTrace2(("Group size %d", (*it)->items.size())); })
 
-    // Order groups, so that the connection path gets shortest
-    OrderGroups(&groups, nDims);
+        // Order groups, so that the connection path gets shortest
+        OrderGroups(&groups, nDims);
 
     // Copy grouped lines to output
-    for (auto & group : groups) {
+    for (auto& group : groups) {
         for (unsigned int iItem = 0; iItem < group->items.size(); iItem++) {
             unsigned int iItemRev = group->revItemList ? group->items.size() - 1 - iItem : iItem;
-            OrderingInfoEx *item = group->items[iItemRev];
+            OrderingInfoEx* item = group->items[iItemRev];
 
             // If revItems is false, even items shall have reverse=false
             // In this case ( ( iItem & 1 ) == 0 )== true, revItems=false, (true==false) == false
             bool reverse = ((iItem & 1) == 0) == group->revItems;
             if (!reverse) {
-                for (int & origIndice : item->origIndices) {
+                for (int& origIndice : item->origIndices) {
                     result.push_back(infos[origIndice]);
                     result.back().reverse = false;
                 }
             } else {
-                for (std::vector<int>::reverse_iterator itOrig = item->origIndices.rbegin(); itOrig != item->origIndices.rend(); ++itOrig) {
+                for (std::vector<int>::reverse_iterator itOrig = item->origIndices.rbegin();
+                     itOrig != item->origIndices.rend(); ++itOrig) {
                     result.push_back(infos[*itOrig]);
                     result.back().reverse = true;
                 }
@@ -1128,7 +1101,6 @@ void OrderingAdvanced(std::vector<OrderingInfo> &infos, int nDims)
         }
         result.back().connect = true;
     }
-
 
     delete_and_clear(groups);
     delete_and_clear(infoex);

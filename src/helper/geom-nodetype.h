@@ -27,20 +27,18 @@ namespace Geom {
  *  to the second derivative, i.e. has matching endpoints and tangents)
  */
 enum NodeType {
-/**  Discontinuous node, usually either start or endpoint of a path */
+    /**  Discontinuous node, usually either start or endpoint of a path */
     NODE_NONE,
-/**  This node continuously joins two segments, but the unit tangent is discontinuous.*/
+    /**  This node continuously joins two segments, but the unit tangent is discontinuous.*/
     NODE_CUSP,
-/**  This node continuously joins two segments, with continuous *unit* tangent. */
+    /**  This node continuously joins two segments, with continuous *unit* tangent. */
     NODE_SMOOTH,
-/**  This node is symmetric. I.e. continuously joins two segments with continuous derivative */
+    /**  This node is symmetric. I.e. continuously joins two segments with continuous derivative */
     NODE_SYMM
 };
 
-
-NodeType get_nodetype(Curve const &c_incoming, Curve const &c_outgoing);
-
+NodeType get_nodetype(const Curve& c_incoming, const Curve& c_outgoing);
 
 } // namespace Geom
 
-#endif  // INKSCAPE_HELPER_GEOM_NODETYPE_H
+#endif // INKSCAPE_HELPER_GEOM_NODETYPE_H

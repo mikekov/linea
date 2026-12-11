@@ -17,15 +17,16 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-class LPEShowHandles : public Effect , GroupBBoxEffect {
-
+class LPEShowHandles
+    : public Effect
+    , GroupBBoxEffect {
 public:
-    LPEShowHandles(LivePathEffectObject *lpeobject);
+    LPEShowHandles(LivePathEffectObject* lpeobject);
     ~LPEShowHandles() override = default;
 
-    void doOnApply(SPLPEItem const* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
 
     virtual void generateHelperPath(Geom::PathVector result);
 
@@ -33,14 +34,12 @@ public:
 
     virtual void drawHandle(Geom::Point p);
 
-    virtual void drawHandleLine(Geom::Point p,Geom::Point p2);
+    virtual void drawHandleLine(Geom::Point p, Geom::Point p2);
 
 protected:
-
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
 private:
-
     BoolParam nodes;
     BoolParam handles;
     BoolParam original_path;
@@ -51,11 +50,10 @@ private:
 
     Geom::PathVector outline_path;
 
-    LPEShowHandles(const LPEShowHandles &) = delete;
-    LPEShowHandles &operator=(const LPEShowHandles &) = delete;
-
+    LPEShowHandles(const LPEShowHandles&) = delete;
+    LPEShowHandles& operator = (const LPEShowHandles&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 #endif

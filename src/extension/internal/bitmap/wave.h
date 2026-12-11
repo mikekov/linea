@@ -14,15 +14,15 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Wave : public ImageMagick
-{
+class Wave : public ImageMagick {
 private:
-	double _amplitude;
-	double _wavelength;
+    double _amplitude;
+    double _wavelength;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

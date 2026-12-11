@@ -26,84 +26,83 @@ namespace Inkscape {
 class MessageStack;
 
 /** A convenience class for working with MessageStacks.
-  *
-  * In general, a particular piece of code will only want to display
-  * one status message at a time.  This class takes care of tracking
-  * a "current" message id in a particular stack for us, and provides
-  * a convenient means to remove or replace it.
-  *
-  * @see Inkscape::MessageStack
-  */
-class MessageContext
-{
+ *
+ * In general, a particular piece of code will only want to display
+ * one status message at a time.  This class takes care of tracking
+ * a "current" message id in a particular stack for us, and provides
+ * a convenient means to remove or replace it.
+ *
+ * @see Inkscape::MessageStack
+ */
+class MessageContext {
 public:
     /** Constructs an Inkscape::MessageContext referencing a particular
-      * Inkscape::MessageStack, which will be used for our messages
-      *
-      * MessageContexts retain references to the MessageStacks they use.
-      *
-      * @param stack the Inkscape::MessageStack to use for our messages
-      */
-    MessageContext(MessageStack &stack);
+     * Inkscape::MessageStack, which will be used for our messages
+     *
+     * MessageContexts retain references to the MessageStacks they use.
+     *
+     * @param stack the Inkscape::MessageStack to use for our messages
+     */
+    MessageContext(MessageStack& stack);
     ~MessageContext();
 
     /** @brief pushes a message on the stack, replacing our old message
-      *
-      * @param type the message type
-      * @param message the message text
-      */
-    void set(MessageType type, char const *message);
+     *
+     * @param type the message type
+     * @param message the message text
+     */
+    void set(MessageType type, const char* message);
 
     /** @brief pushes a message on the stack using prinf-style formatting,
-      *        and replacing our old message
-      *
-      * @param type the message type
-      * @param format a printf-style formatting string
-      */
-    void setF(MessageType type, char const *format, ...) G_GNUC_PRINTF(3,4);
+     *        and replacing our old message
+     *
+     * @param type the message type
+     * @param format a printf-style formatting string
+     */
+    void setF(MessageType type, const char* format, ...) G_GNUC_PRINTF(3, 4);
 
     /** @brief pushes a message on the stack using printf-style formatting,
-      *        and a stdarg argument list
-      *
-      * @param type the message type
-      * @param format a printf-style formatting string
-      * @param args printf-style arguments
-      */
-    void setVF(MessageType type, char const *format, va_list args);
+     *        and a stdarg argument list
+     *
+     * @param type the message type
+     * @param format a printf-style formatting string
+     * @param args printf-style arguments
+     */
+    void setVF(MessageType type, const char* format, va_list args);
 
     /** @brief pushes a message onto the stack for a brief period of time
-      *        without disturbing our "current" message
-      *
-      * @param type the message type
-      * @param message the message text
-      */
-    void flash(MessageType type, char const *message);
+     *        without disturbing our "current" message
+     *
+     * @param type the message type
+     * @param message the message text
+     */
+    void flash(MessageType type, const char* message);
 
     /** @brief pushes a message onto the stack for a brief period of time
-      *        using printf-style formatting, without disturbing our current
-      *        message
-      *
-      * @param type the message type
-      * @param format a printf-style formatting string
-      */
-    void flashF(MessageType type, char const *format, ...) G_GNUC_PRINTF(3,4);
+     *        using printf-style formatting, without disturbing our current
+     *        message
+     *
+     * @param type the message type
+     * @param format a printf-style formatting string
+     */
+    void flashF(MessageType type, const char* format, ...) G_GNUC_PRINTF(3, 4);
 
     /** @brief pushes a message onto the stack for a brief period of time
-      *        using printf-style formatting and a stdarg argument list;
-      *        it does not disturb our "current" message
-      *
-      * @param type the message type
-      * @param format a printf-style formatting string
-      * @param args printf-style arguments
-      */
-    void flashVF(MessageType type, char const *format, va_list args);
+     *        using printf-style formatting and a stdarg argument list;
+     *        it does not disturb our "current" message
+     *
+     * @param type the message type
+     * @param format a printf-style formatting string
+     * @param args printf-style arguments
+     */
+    void flashVF(MessageType type, const char* format, va_list args);
 
     /** @brief removes our current message from the stack */
     void clear();
 
 private:
-    MessageStack *_stack; ///< the message stack to use
-    MessageId _message_id = 0; ///< our current message id, or 0
+    MessageStack* _stack;            ///< the message stack to use
+    MessageId _message_id = 0;       ///< our current message id, or 0
     MessageId _flash_message_id = 0; ///< current flashed message id, or 0
 };
 

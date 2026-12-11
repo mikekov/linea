@@ -33,20 +33,18 @@ class ParamPathEntry;
 
 class ParamPath : public InxParameter {
 public:
-    enum class Mode {
-        file, folder, file_new, folder_new
-    };
+    enum class Mode { file, folder, file_new, folder_new };
 
-    ParamPath(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
     /** \brief  Returns \c _value, with a \i const to protect it. */
     const std::string& get() const { return _value; }
-    const std::string &set(const std::string &in) override;
+    const std::string& set(const std::string& in) override;
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
 private:
     /** \brief  Internal value. */
@@ -62,7 +60,7 @@ private:
     std::vector<Glib::ustring> _filetypes;
 
     /** pointer to the parameters text entry
-      * keep this around, so we can update the value accordingly in \a on_button_clicked() */
+     * keep this around, so we can update the value accordingly in \a on_button_clicked() */
     QLineEdit* _entry = nullptr;
 
     void on_button_clicked();

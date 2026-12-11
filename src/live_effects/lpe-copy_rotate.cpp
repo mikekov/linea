@@ -18,10 +18,8 @@
 #include <2geom/path-intersection.h>
 #include <2geom/sbasis-to-bezier.h>
 
-#include "inkscape.h"
-#include "style.h"
-#include "path/path-curve.h"
 #include "helper/geom.h"
+#include "inkscape.h"
 #include "live_effects/lpeobject.h"
 #include "live_effects/parameter/satellite-reference.h"
 #include "object/sp-item-group.h"
@@ -30,6 +28,8 @@
 #include "object/sp-shape.h"
 #include "object/sp-text.h"
 #include "path/path-boolop.h"
+#include "path/path-curve.h"
+#include "style.h"
 #include "svg/path-string.h"
 #include "svg/svg.h"
 #include "xml/sp-css-attr.h"
@@ -41,34 +41,37 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 static const Util::EnumData<RotateMethod> RotateMethodData[RM_END] = {
-    { RM_NORMAL, N_("Normal"), "normal" },
-    { RM_KALEIDOSCOPE, N_("Kaleidoscope"), "kaleidoskope" },
-    { RM_FUSE, N_("Fuse paths"), "fuse_paths" }
-};
-static const Util::EnumDataConverter<RotateMethod>
-RMConverter(RotateMethodData, RM_END);
+    {RM_NORMAL, N_("Normal"), "normal"},
+    {RM_KALEIDOSCOPE, N_("Kaleidoscope"), "kaleidoskope"},
+    {RM_FUSE, N_("Fuse paths"), "fuse_paths"}};
+static const Util::EnumDataConverter<RotateMethod> RMConverter(RotateMethodData, RM_END);
 
-LPECopyRotate::LPECopyRotate(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
+LPECopyRotate::LPECopyRotate(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    ,
     // do not change name of this parameter us used in oncommit
-    lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false),
-    method(_("Method:"), _("Rotate methods"), "method", RMConverter, &wr, this, RM_NORMAL),
-    origin(_("Origin"), _("Adjust origin of the rotation"), "origin", &wr, this,  _("Adjust origin of the rotation")),
-    starting_point(_("Start point"), _("Starting point to define start angle"), "starting_point", &wr, this, _("Adjust starting point to define start angle")),
-    starting_angle(_("Starting angle"), _("Angle of the first copy"), "starting_angle", &wr, this, 0.0, "°"),
-    rotation_angle(_("Rotation angle"), _("Angle between two successive copies"), "rotation_angle", &wr, this, 60.0, "°"),
-    num_copies(_("Number of copies"), _("Number of copies of the original path"), "num_copies", &wr, this, 6),
-    gap(_("Gap"), _("Gap space between copies, use small negative gaps to fix some joins"), "gap", &wr, this, -0.01),
-    copies_to_360(_("Distribute evenly"), _("Angle between copies is 360°/number of copies (ignores rotation angle setting)"), "copies_to_360", &wr, this, true),
-    mirror_copies(_("Mirror copies"), _("Mirror between copies"), "mirror_copies", &wr, this, false),
-    split_items(_("Split elements"), _("Split elements, so each can have its own style"), "split_items", &wr, this, false),
-    link_styles(_("Link styles"), _("Link styles on split mode"), "link_styles", &wr, this, false),
-    dist_angle_handle(100.0)
-{
+    lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false)
+    , method(_("Method:"), _("Rotate methods"), "method", RMConverter, &wr, this, RM_NORMAL)
+    , origin(_("Origin"), _("Adjust origin of the rotation"), "origin", &wr, this, _("Adjust origin of the rotation"))
+    , starting_point(_("Start point"), _("Starting point to define start angle"), "starting_point", &wr, this,
+                     _("Adjust starting point to define start angle"))
+    , starting_angle(_("Starting angle"), _("Angle of the first copy"), "starting_angle", &wr, this, 0.0, "°")
+    , rotation_angle(_("Rotation angle"), _("Angle between two successive copies"), "rotation_angle", &wr, this, 60.0,
+                     "°")
+    , num_copies(_("Number of copies"), _("Number of copies of the original path"), "num_copies", &wr, this, 6)
+    , gap(_("Gap"), _("Gap space between copies, use small negative gaps to fix some joins"), "gap", &wr, this, -0.01)
+    , copies_to_360(_("Distribute evenly"),
+                    _("Angle between copies is 360°/number of copies (ignores rotation angle setting)"),
+                    "copies_to_360", &wr, this, true)
+    , mirror_copies(_("Mirror copies"), _("Mirror between copies"), "mirror_copies", &wr, this, false)
+    , split_items(_("Split elements"), _("Split elements, so each can have its own style"), "split_items", &wr, this,
+                  false)
+    , link_styles(_("Link styles"), _("Link styles on split mode"), "link_styles", &wr, this, false)
+    , dist_angle_handle(100.0) {
     show_orig_path = true;
     _provides_knotholder_entities = true;
-    //0.92 compatibility
-    if (this->getRepr()->attribute("fuse_paths") && strcmp(this->getRepr()->attribute("fuse_paths"), "true") == 0){
+    // 0.92 compatibility
+    if (this->getRepr()->attribute("fuse_paths") && strcmp(this->getRepr()->attribute("fuse_paths"), "true") == 0) {
         this->getRepr()->removeAttribute("fuse_paths");
         this->getRepr()->setAttribute("method", "kaleidoskope");
         this->getRepr()->setAttribute("mirror_copies", "true");
@@ -94,16 +97,15 @@ LPECopyRotate::LPECopyRotate(LivePathEffectObject *lpeobject) :
     num_copies.param_make_integer();
     apply_to_clippath_and_mask = true;
     previous_num_copies = num_copies;
-    previous_origin = Geom::Point(0,0);
-    previous_start_point = Geom::Point(0,0);
+    previous_origin = Geom::Point(0, 0);
+    previous_start_point = Geom::Point(0, 0);
     starting_point.param_widget_is_visible(false);
     reset = link_styles;
 }
 
 LPECopyRotate::~LPECopyRotate() = default;
 
-std::vector<PlanNode> LPECopyRotate::getPlan()
-{
+std::vector<PlanNode> LPECopyRotate::getPlan() {
     return {
         p(&lpesatellites, 2),
         p(&method, 2),
@@ -124,8 +126,7 @@ std::vector<PlanNode> LPECopyRotate::getPlan()
     };
 }
 
-bool LPECopyRotate::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPECopyRotate::doOnOpen(const SPLPEItem* lpeitem) {
     bool fixed = false;
     if (!is_load || is_applied) {
         return fixed;
@@ -142,7 +143,7 @@ bool LPECopyRotate::doOnOpen(SPLPEItem const *lpeitem)
             id += std::to_string(i);
             id += "-";
             id += getLPEObj()->getId();
-            SPObject *elemref = getSPDoc()->getObjectById(id.c_str());
+            SPObject* elemref = getSPDoc()->getObjectById(id.c_str());
             if (elemref) {
                 lpesatellites.link(elemref, Glib::ustring::npos);
             }
@@ -160,10 +161,9 @@ bool LPECopyRotate::doOnOpen(SPLPEItem const *lpeitem)
     return fixed;
 }
 
-void LPECopyRotate::doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *)
-{
+void LPECopyRotate::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector*) {
     if (split_items) {
-        SPDocument *document = getSPDoc();
+        SPDocument* document = getSPDoc();
         if (!document) {
             return;
         }
@@ -203,7 +203,7 @@ void LPECopyRotate::doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *)
         Geom::Affine m = Geom::Translate(-origin) * Geom::Rotate(-(Geom::rad_from_deg(starting_angle)));
         for (size_t i = 1; i < num_copies; ++i) {
             Geom::Affine r = Geom::identity();
-            if(mirror_copies && i%2 != 0) {
+            if (mirror_copies && i % 2 != 0) {
                 r *= Geom::Rotate(Geom::Angle(half_dir)).inverse();
                 r *= Geom::Scale(1, -1);
                 r *= Geom::Rotate(Geom::Angle(half_dir));
@@ -212,19 +212,20 @@ void LPECopyRotate::doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *)
             Geom::Rotate rot(-(Geom::rad_from_deg(rotation_angle * i)));
             Geom::Affine t = m * r * rot * Geom::Rotate(Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
             if (method != RM_NORMAL) {
-                if(mirror_copies && i%2 != 0) {
-                    t = m *  r * rot * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
+                if (mirror_copies && i % 2 != 0) {
+                    t = m * r * rot * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
                 }
             } else {
-                if(mirror_copies && i%2 != 0) {
-                    t = m * Geom::Rotate(Geom::rad_from_deg(-rotation_angle)) * r * rot * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
+                if (mirror_copies && i % 2 != 0) {
+                    t = m * Geom::Rotate(Geom::rad_from_deg(-rotation_angle)) * r * rot *
+                        Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
                 }
             }
             t *= sp_lpe_item->transform;
-            toItem(t, i-1, reset, write);
+            toItem(t, i - 1, reset, write);
             forcewrite = forcewrite || write;
         }
-        //we keep satellites connected and active if write needed
+        // we keep satellites connected and active if write needed
         bool connected = lpesatellites.is_connected();
         if (forcewrite || !connected) {
             lpesatellites.write_to_SVG();
@@ -240,8 +241,7 @@ void LPECopyRotate::doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *)
     previous_split = split_items;
 }
 
-void LPECopyRotate::cloneStyle(SPObject *orig, SPObject *dest)
-{
+void LPECopyRotate::cloneStyle(SPObject* orig, SPObject* dest) {
     dest->setAttribute("transform", orig->getAttribute("transform"));
     dest->setAttribute("style", orig->getAttribute("style"));
     dest->setAttribute("mask", orig->getAttribute("mask"));
@@ -251,7 +251,7 @@ void LPECopyRotate::cloneStyle(SPObject *orig, SPObject *dest)
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                const gchar *attr = orig->getAttribute(iter->name().c_str());
+                const gchar* attr = orig->getAttribute(iter->name().c_str());
                 if (attr) {
                     dest->setAttribute(iter->name(), attr);
                 }
@@ -260,95 +260,95 @@ void LPECopyRotate::cloneStyle(SPObject *orig, SPObject *dest)
     }
 }
 
-void LPECopyRotate::cloneD(SPObject *orig, SPObject *dest)
-{
-    SPDocument *document = getSPDoc();
+void LPECopyRotate::cloneD(SPObject* orig, SPObject* dest) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
     dest->setAttribute("transform", orig->getAttribute("transform"));
-    if (is<SPGroup>(orig) && is<SPGroup>(dest) && cast_unsafe<SPGroup>(orig)->getItemCount() == cast_unsafe<SPGroup>(dest)->getItemCount()) {
+    if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+        cast_unsafe<SPGroup>(orig)->getItemCount() == cast_unsafe<SPGroup>(dest)->getItemCount()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
-        std::vector< SPObject * > childs = orig->childList(true);
+        std::vector<SPObject*> childs = orig->childList(true);
         size_t index = 0;
-        for (auto & child : childs) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : childs) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(child, dest_child);
             index++;
         }
         return;
-    } else if( is<SPGroup>(orig) && is<SPGroup>(dest) && cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
+    } else if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+               cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
         split_items.param_setValue(false);
         return;
     }
 
-    if ( is<SPText>(orig) && is<SPText>(dest) && cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
+    if (is<SPText>(orig) && is<SPText>(dest) &&
+        cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
         size_t index = 0;
-        for (auto & child : cast<SPText>(orig)->children) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : cast<SPText>(orig)->children) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(&child, dest_child);
             index++;
         }
     }
-    
+
     auto shape = cast<SPShape>(orig);
     auto path = cast<SPPath>(dest);
     if (shape) {
-        if (auto const *c = shape->curve()) {
+        if (const auto* c = shape->curve()) {
             auto str = sp_svg_write_path(*c);
             if (shape && !path) {
-                const char *id = dest->getAttribute("id");
-                const char *style = dest->getAttribute("style");
-                Inkscape::XML::Document *xml_doc = dest->document->getReprDoc();
-                Inkscape::XML::Node *dest_node = xml_doc->createElement("svg:path");
+                const char* id = dest->getAttribute("id");
+                const char* style = dest->getAttribute("style");
+                Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
+                Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
                 dest_node->setAttribute("style", style);
                 dest->updateRepr(xml_doc, dest_node, SP_OBJECT_WRITE_ALL);
-                path =  cast<SPPath>(dest);
+                path = cast<SPPath>(dest);
             }
             path->setAttribute("d", str);
         } else {
             path->removeAttribute("d");
         }
-        
     }
     if (reset) {
         cloneStyle(orig, dest);
     }
 }
 
-Inkscape::XML::Node *
-LPECopyRotate::createPathBase(SPObject *elemref) {
-    SPDocument *document = getSPDoc();
+Inkscape::XML::Node* LPECopyRotate::createPathBase(SPObject* elemref) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *prev = elemref->getRepr();
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node *container = xml_doc->createElement("svg:g");
+        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform"));
         container->setAttribute("mask", prev->attribute("mask"));
         container->setAttribute("clip-path", prev->attribute("clip-path"));
         container->setAttribute("class", prev->attribute("class"));
         container->setAttribute("style", prev->attribute("style"));
-        std::vector<SPItem*> const item_list = group->item_list();
-        Inkscape::XML::Node *previous = nullptr;
+        const std::vector<SPItem*> item_list = group->item_list();
+        Inkscape::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node *resultnode = createPathBase(sub_item);
+            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
 
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node *resultnode = xml_doc->createElement("svg:path");
+    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform"));
     resultnode->setAttribute("style", prev->attribute("style"));
     resultnode->setAttribute("mask", prev->attribute("mask"));
@@ -357,16 +357,14 @@ LPECopyRotate::createPathBase(SPObject *elemref) {
     return resultnode;
 }
 
-void
-LPECopyRotate::toItem(Geom::Affine transform, size_t i, bool reset, bool &write)
-{
-    SPDocument *document = getSPDoc();
+void LPECopyRotate::toItem(Geom::Affine transform, size_t i, bool reset, bool& write) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
-    //Inkscape::XML::Document *xml_doc = document->getReprDoc();
+    // Inkscape::XML::Document *xml_doc = document->getReprDoc();
 
-    SPObject *elemref = nullptr;
+    SPObject* elemref = nullptr;
     if (container != sp_lpe_item->parent) {
         lpesatellites.read_from_SVG();
         return;
@@ -374,7 +372,7 @@ LPECopyRotate::toItem(Geom::Affine transform, size_t i, bool reset, bool &write)
     if (lpesatellites.data().size() > i && lpesatellites.data()[i]) {
         elemref = lpesatellites.data()[i]->getObject();
     }
-    Inkscape::XML::Node *phantom = nullptr;
+    Inkscape::XML::Node* phantom = nullptr;
     bool creation = false;
     if (elemref) {
         phantom = elemref->getRepr();
@@ -406,10 +404,7 @@ LPECopyRotate::toItem(Geom::Affine transform, size_t i, bool reset, bool &write)
     }
 }
 
-
-void
-LPECopyRotate::doOnApply(SPLPEItem const* lpeitem)
-{
+void LPECopyRotate::doOnApply(const SPLPEItem* lpeitem) {
     using namespace Geom;
     original_bbox(lpeitem, false, true);
 
@@ -422,9 +417,7 @@ LPECopyRotate::doOnApply(SPLPEItem const* lpeitem)
     lpeversion.param_setValue("1.2", true);
 }
 
-void
-LPECopyRotate::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPECopyRotate::doBeforeEffect(const SPLPEItem* lpeitem) {
     using namespace Geom;
     if (!split_items && lpesatellites.data().size()) {
         processObjects(LPE_ERASE);
@@ -440,16 +433,16 @@ LPECopyRotate::doBeforeEffect (SPLPEItem const* lpeitem)
     }
     original_bbox(lpeitem, false, true);
     if (copies_to_360 && num_copies > 2) {
-        rotation_angle.param_set_value(360.0/(double)num_copies);
+        rotation_angle.param_set_value(360.0 / (double)num_copies);
     }
     if (method != RM_NORMAL && rotation_angle * num_copies > 360 && rotation_angle > 0 && copies_to_360) {
-        num_copies.param_set_value(floor(360/rotation_angle));
+        num_copies.param_set_value(floor(360 / rotation_angle));
     }
-    if (method != RM_NORMAL  && mirror_copies && copies_to_360) {
-        num_copies.param_set_increments(2.0,10.0);
-        if ((int)num_copies%2 !=0) {
-            num_copies.param_set_value(num_copies+1);
-            rotation_angle.param_set_value(360.0/(double)num_copies);
+    if (method != RM_NORMAL && mirror_copies && copies_to_360) {
+        num_copies.param_set_increments(2.0, 10.0);
+        if ((int)num_copies % 2 != 0) {
+            num_copies.param_set_value(num_copies + 1);
+            rotation_angle.param_set_value(360.0 / (double)num_copies);
         }
     } else {
         num_copies.param_set_increments(1.0, 10.0);
@@ -469,7 +462,7 @@ LPECopyRotate::doBeforeEffect (SPLPEItem const* lpeitem)
         if (lpeitem->document->isSensitive()) {
             starting_angle.param_set_value(deg_from_rad(-angle_between(dir, starting_point - origin)));
         }
-        //QT TODO
+        // QT TODO
         const bool INK_SHIFT_MASK = 1;
         // FIXME: This will always be true! Did we mean to check if some state contains Shift flag?
         if (INK_SHIFT_MASK) {
@@ -482,7 +475,7 @@ LPECopyRotate::doBeforeEffect (SPLPEItem const* lpeitem)
         dist_angle_handle = 1.0;
     }
     double distance = dist_angle_handle;
-    if (previous_start_point != Geom::Point(0,0) || previous_origin != Geom::Point(0,0)) {
+    if (previous_start_point != Geom::Point(0, 0) || previous_origin != Geom::Point(0, 0)) {
         distance = Geom::distance(previous_origin, starting_point);
     }
     start_pos = origin + dir * Rotate(-rad_from_deg(starting_angle)) * distance;
@@ -494,16 +487,14 @@ LPECopyRotate::doBeforeEffect (SPLPEItem const* lpeitem)
     previous_start_point = (Geom::Point)starting_point;
 }
 
-void
-LPECopyRotate::split(Geom::PathVector &path_on, Geom::Path const &divider)
-{
+void LPECopyRotate::split(Geom::PathVector& path_on, const Geom::Path& divider) {
     Geom::PathVector tmp_path;
     double time_start = 0.0;
     Geom::Path original = path_on[0];
     int position = 0;
-    Geom::Crossings cs = crossings(original,divider);
+    Geom::Crossings cs = crossings(original, divider);
     std::vector<double> crossed;
-    for(auto & c : cs) {
+    for (auto& c : cs) {
         crossed.push_back(c.ta);
     }
     std::sort(crossed.begin(), crossed.end());
@@ -511,12 +502,14 @@ LPECopyRotate::split(Geom::PathVector &path_on, Geom::Path const &divider)
         if (time_start == time_end || time_end - time_start < Geom::EPSILON) {
             continue;
         }
-        Geom::Path portion_original = original.portion(time_start,time_end);
+        Geom::Path portion_original = original.portion(time_start, time_end);
         if (!portion_original.empty()) {
             Geom::Point side_checker = portion_original.pointAt(0.0001);
-            position = Geom::sgn(Geom::cross(divider[1].finalPoint() - divider[0].finalPoint(), side_checker - divider[0].finalPoint()));
+            position = Geom::sgn(
+                Geom::cross(divider[1].finalPoint() - divider[0].finalPoint(), side_checker - divider[0].finalPoint()));
             if (rotation_angle != 180) {
-                position = pointInTriangle(side_checker, divider.initialPoint(), divider[0].finalPoint(), divider[1].finalPoint());
+                position = pointInTriangle(side_checker, divider.initialPoint(), divider[0].finalPoint(),
+                                           divider[1].finalPoint());
             }
             if (position == 1) {
                 tmp_path.push_back(portion_original);
@@ -525,17 +518,19 @@ LPECopyRotate::split(Geom::PathVector &path_on, Geom::Path const &divider)
             time_start = time_end;
         }
     }
-    position = Geom::sgn(Geom::cross(divider[1].finalPoint() - divider[0].finalPoint(), original.finalPoint() - divider[0].finalPoint()));
+    position = Geom::sgn(Geom::cross(divider[1].finalPoint() - divider[0].finalPoint(),
+                                     original.finalPoint() - divider[0].finalPoint()));
     if (rotation_angle != 180) {
-        position = pointInTriangle(original.finalPoint(), divider.initialPoint(), divider[0].finalPoint(), divider[1].finalPoint());
+        position = pointInTriangle(original.finalPoint(), divider.initialPoint(), divider[0].finalPoint(),
+                                   divider[1].finalPoint());
     }
     if (cs.size() > 0 && position == 1) {
         Geom::Path portion_original = original.portion(time_start, original.size());
-        if(!portion_original.empty()){
+        if (!portion_original.empty()) {
             if (!original.closed()) {
                 tmp_path.push_back(portion_original);
             } else {
-                if (tmp_path.size() > 0 && tmp_path[0].size() > 0 ) {
+                if (tmp_path.size() > 0 && tmp_path[0].size() > 0) {
                     portion_original.setFinal(tmp_path[0].initialPoint());
                     portion_original.append(tmp_path[0]);
                     tmp_path[0] = portion_original;
@@ -546,31 +541,29 @@ LPECopyRotate::split(Geom::PathVector &path_on, Geom::Path const &divider)
             portion_original.clear();
         }
     }
-    if (cs.size()==0  && position == 1) {
+    if (cs.size() == 0 && position == 1) {
         tmp_path.push_back(original);
     }
     path_on = tmp_path;
 }
 
-Geom::PathVector
-LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPECopyRotate::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out;
-    double diagonal = Geom::distance(Geom::Point(boundingbox_X.min(),boundingbox_Y.min()),Geom::Point(boundingbox_X.max(),boundingbox_Y.max()));
+    double diagonal = Geom::distance(Geom::Point(boundingbox_X.min(), boundingbox_Y.min()),
+                                     Geom::Point(boundingbox_X.max(), boundingbox_Y.max()));
     Geom::OptRect bbox = sp_lpe_item->geometricBounds();
-    size_divider = Geom::distance(origin,bbox) + (diagonal * 6);
-    Geom::Point line_start  = origin + dir * Geom::Rotate(-(Geom::rad_from_deg(starting_angle))) * size_divider;
-    Geom::Point line_end = origin + dir * Geom::Rotate(-(Geom::rad_from_deg(rotation_angle + starting_angle))) * size_divider;
+    size_divider = Geom::distance(origin, bbox) + (diagonal * 6);
+    Geom::Point line_start = origin + dir * Geom::Rotate(-(Geom::rad_from_deg(starting_angle))) * size_divider;
+    Geom::Point line_end =
+        origin + dir * Geom::Rotate(-(Geom::rad_from_deg(rotation_angle + starting_angle))) * size_divider;
     divider = Geom::Path(line_start);
     divider.appendNew<Geom::LineSegment>((Geom::Point)origin);
     divider.appendNew<Geom::LineSegment>(line_end);
     divider.close();
-    half_dir = unit_vector(Geom::middle_point(line_start,line_end) - (Geom::Point)origin);
+    half_dir = unit_vector(Geom::middle_point(line_start, line_end) - (Geom::Point)origin);
     FillRule fillrule = fill_nonZero;
-    if (current_shape->style && 
-        current_shape->style->fill_rule.set &&
-        current_shape->style->fill_rule.computed == SP_WIND_RULE_EVENODD) 
-    {
+    if (current_shape->style && current_shape->style->fill_rule.set &&
+        current_shape->style->fill_rule.computed == SP_WIND_RULE_EVENODD) {
         fillrule = fill_oddEven;
     }
     if (method != RM_NORMAL) {
@@ -585,7 +578,7 @@ LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
         Geom::PathVector triangle;
         triangle.push_back(divider);
         path_out = sp_pathvector_boolop(path_out, triangle, bool_op_inters, fillrule, fillrule);
-        if ( !split_items ) {
+        if (!split_items) {
             path_out = doEffect_path_post(path_out, fillrule);
         } else {
             path_out *= Geom::Translate(half_dir * gap);
@@ -595,7 +588,7 @@ LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
     }
     if (!split_items && method != RM_NORMAL) {
         Geom::PathVector path_out_tmp;
-        for (const auto & path_it : path_out) {
+        for (const auto& path_it : path_out) {
             if (path_it.empty()) {
                 continue;
             }
@@ -603,8 +596,8 @@ LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
             Geom::Path::const_iterator curve_endit = path_it.end_default();
             Geom::Path res;
             if (path_it.closed()) {
-                const Geom::Curve &closingline = path_it.back_closed(); 
-                // the closing line segment is always of type 
+                const Geom::Curve& closingline = path_it.back_closed();
+                // the closing line segment is always of type
                 // Geom::LineSegment.
                 if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
                     // closingline.isDegenerate() did not work, because it only checks for
@@ -619,7 +612,7 @@ LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
                     if (!res.empty()) {
                         res.setFinal(curve_it1->initialPoint());
                     }
-                    Geom::Curve *c = curve_it1->duplicate();
+                    Geom::Curve* c = curve_it1->duplicate();
                     res.append(c);
                 }
                 ++curve_it1;
@@ -634,9 +627,7 @@ LPECopyRotate::doEffect_path (Geom::PathVector const & path_in)
     return pathv_to_linear_and_cubic_beziers(path_out);
 }
 
-Geom::PathVector
-LPECopyRotate::doEffect_path_post (Geom::PathVector const & path_in, FillRule fillrule)
-{
+Geom::PathVector LPECopyRotate::doEffect_path_post(const Geom::PathVector& path_in, FillRule fillrule) {
     if ((split_items || num_copies == 1) && method == RM_NORMAL) {
         if (split_items) {
             Geom::PathVector path_out = pathv_to_linear_and_cubic_beziers(path_in);
@@ -655,17 +646,17 @@ LPECopyRotate::doEffect_path_post (Geom::PathVector const & path_in, FillRule fi
     for (int i = 0; i < num_copies; ++i) {
         Geom::Rotate rot(-Geom::rad_from_deg(rotation_angle * i));
         Geom::Affine r = Geom::identity();
-        if( i%2 != 0 && mirror_copies) {
+        if (i % 2 != 0 && mirror_copies) {
             r *= Geom::Rotate(Geom::Angle(half_dir)).inverse();
             r *= Geom::Scale(1, -1);
             r *= Geom::Rotate(Geom::Angle(half_dir));
         }
         Geom::Affine t = pre * r * rot * Geom::Rotate(Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
-        if(mirror_copies && i%2 != 0) {
+        if (mirror_copies && i % 2 != 0) {
             t = pre * r * rot * Geom::Rotate(Geom::rad_from_deg(starting_angle)).inverse() * Geom::Translate(origin);
         }
         if (method != RM_NORMAL) {
-            //we use safest way to union
+            // we use safest way to union
             Geom::PathVector join_pv = original_pathv * t;
             join_pv *= Geom::Translate(half_dir * rot * gap);
             if (!output_pv.empty()) {
@@ -674,9 +665,11 @@ LPECopyRotate::doEffect_path_post (Geom::PathVector const & path_in, FillRule fi
                 output_pv = join_pv;
             }
         } else {
-            t = pre * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * r * rot * Geom::Rotate(Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
-            if(mirror_copies && i%2 != 0) {
-                t = pre * Geom::Rotate(Geom::rad_from_deg(-starting_angle-rotation_angle)) * r * rot * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
+            t = pre * Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * r * rot *
+                Geom::Rotate(Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
+            if (mirror_copies && i % 2 != 0) {
+                t = pre * Geom::Rotate(Geom::rad_from_deg(-starting_angle - rotation_angle)) * r * rot *
+                    Geom::Rotate(-Geom::rad_from_deg(starting_angle)) * Geom::Translate(origin);
             }
             output_pv = path_in * t;
             output.insert(output.end(), output_pv.begin(), output_pv.end());
@@ -688,36 +681,29 @@ LPECopyRotate::doEffect_path_post (Geom::PathVector const & path_in, FillRule fi
     return output;
 }
 
-void
-LPECopyRotate::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPECopyRotate::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     using namespace Geom;
     hp_vec.clear();
     Geom::Path hp;
     hp.start(start_pos);
     hp.appendNew<Geom::LineSegment>((Geom::Point)origin);
-    hp.appendNew<Geom::LineSegment>(origin + dir * Rotate(-rad_from_deg(rotation_angle+starting_angle)) * Geom::distance(origin,starting_point));
+    hp.appendNew<Geom::LineSegment>(origin + dir * Rotate(-rad_from_deg(rotation_angle + starting_angle)) *
+                                                 Geom::distance(origin, starting_point));
     Geom::PathVector pathv;
     pathv.push_back(hp);
     hp_vec.push_back(pathv);
 }
 
-void
-LPECopyRotate::resetDefaults(SPItem const* item)
-{
+void LPECopyRotate::resetDefaults(const SPItem* item) {
     Effect::resetDefaults(item);
     original_bbox(cast<SPLPEItem>(item), false, true);
 }
 
-void
-LPECopyRotate::doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/)
-{
+void LPECopyRotate::doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) {
     processObjects(LPE_VISIBILITY);
 }
 
-void 
-LPECopyRotate::doOnRemove (SPLPEItem const* lpeitem)
-{
+void LPECopyRotate::doOnRemove(const SPLPEItem* lpeitem) {
     if (keep_paths) {
         processObjects(LPE_TO_OBJECTS);
         return;
@@ -725,5 +711,5 @@ LPECopyRotate::doOnRemove (SPLPEItem const* lpeitem)
     processObjects(LPE_ERASE);
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

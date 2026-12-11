@@ -11,10 +11,10 @@
 #include "transform.h"
 
 #include <algorithm>
+#include <iostream>
 #include <memory>
 
 #include "profile.h"
-#include <iostream>
 
 namespace Inkscape::Colors::CMS {
 
@@ -32,8 +32,7 @@ static constexpr cmsUInt32Number mask_colorspace = ~COLORSPACE_SH(0b11111);
  *
  * @return The lcms2 transform format for this color profile.
  */
-int Transform::lcms_color_format(std::shared_ptr<Profile> const &profile, int size, bool decimal, Alpha alpha)
-{
+int Transform::lcms_color_format(const std::shared_ptr<Profile>& profile, int size, bool decimal, Alpha alpha) {
     // Format is 64bit floating point (double) or 32bit (float)
     // Note: size of 8 will clobber channel size bit and cause errors, pass zero (see lcms API docs)
     auto format = cmsFormatterForColorspaceOfProfile(profile->getHandle(), std::clamp(size, 0, 4), decimal);
@@ -64,8 +63,7 @@ int Transform::lcms_color_format(std::shared_ptr<Profile> const &profile, int si
  *
  * @returns lcms intent enum, default is INTENT_PERCEPTUAL
  */
-int Transform::lcms_intent(RenderingIntent intent)
-{
+int Transform::lcms_intent(RenderingIntent intent) {
     switch (intent) {
         case RenderingIntent::RELATIVE_COLORIMETRIC:
         case RenderingIntent::RELATIVE_COLORIMETRIC_NOBPC:
@@ -85,8 +83,7 @@ int Transform::lcms_intent(RenderingIntent intent)
 /**
  * Get the black point correction flag, if set in inkscape's itent enum
  */
-int Transform::lcms_bpc(RenderingIntent intent)
-{
+int Transform::lcms_bpc(RenderingIntent intent) {
     // Black point compensation only matters to relative colorimetric
     return intent == RenderingIntent::RELATIVE_COLORIMETRIC ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0;
 }

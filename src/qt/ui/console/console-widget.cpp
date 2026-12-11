@@ -57,10 +57,8 @@ QColor ansiColor(int index) {
 
 // linear blend of fg toward bg by t (0 = fg, 1 = bg)
 QColor blend(const QColor& fg, const QColor& bg, qreal t) {
-    return QColor::fromRgbF(fg.redF() * (1 - t) + bg.redF() * t,
-                            fg.greenF() * (1 - t) + bg.greenF() * t,
-                            fg.blueF() * (1 - t) + bg.blueF() * t,
-                            fg.alphaF() * (1 - t) + bg.alphaF() * t);
+    return QColor::fromRgbF(fg.redF() * (1 - t) + bg.redF() * t, fg.greenF() * (1 - t) + bg.greenF() * t,
+                            fg.blueF() * (1 - t) + bg.blueF() * t, fg.alphaF() * (1 - t) + bg.alphaF() * t);
 }
 
 // ANSI 256-color palette: 0-15 standard, 16-231 color cube, 232-255 grayscale
@@ -676,22 +674,46 @@ void ConsoleWidget::applySgr(const QString& params) {
             continue;
         }
         switch (code) {
-            case 0: resetSgr(); break;
-            case 1: _sgr.bold = true; break;
-            case 2: _sgr.dim = true; break;
-            case 3: _sgr.italic = true; break;
-            case 4: _sgr.underline = true; break;
+            case 0:
+                resetSgr();
+                break;
+            case 1:
+                _sgr.bold = true;
+                break;
+            case 2:
+                _sgr.dim = true;
+                break;
+            case 3:
+                _sgr.italic = true;
+                break;
+            case 4:
+                _sgr.underline = true;
+                break;
             // 5, 6 - slow blink, rapid blink
-            case 7: _sgr.inverse = true; break;
+            case 7:
+                _sgr.inverse = true;
+                break;
             // 8 - concealed
             // 9 - crossed-out
             // 10 - primary (default) font
-            case 22: _sgr.bold = _sgr.dim = false; break;
-            case 23: _sgr.italic = false; break;
-            case 24: _sgr.underline = false; break;
-            case 27: _sgr.inverse = false; break;
-            case 39: _sgr.fg = QColor(); break;
-            case 49: _sgr.bg = QColor(); break;
+            case 22:
+                _sgr.bold = _sgr.dim = false;
+                break;
+            case 23:
+                _sgr.italic = false;
+                break;
+            case 24:
+                _sgr.underline = false;
+                break;
+            case 27:
+                _sgr.inverse = false;
+                break;
+            case 39:
+                _sgr.fg = QColor();
+                break;
+            case 49:
+                _sgr.bg = QColor();
+                break;
             case 38:
             case 48: {
                 // 38/48 ; 5 ; n (256-color) or 38/48 ; 2 ; r ; g ; b (truecolor)

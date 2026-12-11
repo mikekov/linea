@@ -15,15 +15,13 @@
 
 #include <cassert>
 #include <charconv>
-
 #include <glibmm/regex.h>
 
 namespace Inkscape {
 namespace {
 
 /// Extract the string view from a match. Should be in Glib::Regex.
-std::string_view fetch(Glib::MatchInfo &m, int i)
-{
+std::string_view fetch(Glib::MatchInfo& m, int i) {
     int a, b;
     if (!m.fetch_pos(i, a, b)) {
         return {}; // error
@@ -31,14 +29,13 @@ std::string_view fetch(Glib::MatchInfo &m, int i)
     if (a == -1) {
         return {}; // no match
     }
-    auto const str = g_match_info_get_string(m.gobj());
+    const auto str = g_match_info_get_string(m.gobj());
     return {str + a, static_cast<size_t>(b - a)};
 };
 
 /// Parse a string_view as a numeric type T. Should be in the standard library.
 template <typename T>
-T from_chars(std::string_view const &v)
-{
+T from_chars(const std::string_view& v) {
     T result = 0;
     std::from_chars(v.begin(), v.end(), result);
     return result;
@@ -46,18 +43,15 @@ T from_chars(std::string_view const &v)
 
 } // namespace
 
-std::set<unsigned> parseIntRange(std::string const &input, unsigned start, unsigned end)
-{
+std::set<unsigned> parseIntRange(const std::string& input, unsigned start, unsigned end) {
     // Special word based translations go here:
     if (input == "all") {
         return parseIntRange("-", start, end);
     }
 
-    auto valid = [&] (unsigned val) {
-        return start <= val && (!end || val <= end);
-    };
+    auto valid = [&](unsigned val) { return start <= val && (!end || val <= end); };
 
-    auto clamp_to_valid = [&] (unsigned val) {
+    auto clamp_to_valid = [&](unsigned val) {
         val = std::max(val, start);
         if (end) {
             val = std::min(val, end);
@@ -67,31 +61,31 @@ std::set<unsigned> parseIntRange(std::string const &input, unsigned start, unsig
 
     std::set<unsigned> out;
 
-    auto add = [&] (unsigned val) {
-        out.insert(val);
-    };
+    auto add = [&](unsigned val) { out.insert(val); };
 
-    auto add_if_valid = [&] (unsigned val) {
+    auto add_if_valid = [&](unsigned val) {
         if (valid(val)) {
             add(val);
         }
     };
 
-    static auto const regex = Glib::Regex::create("\\s*(((\\d*)\\s*-\\s*(\\d*))|(\\d+))\\s*,?", Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
+    static const auto regex =
+        Glib::Regex::create("\\s*(((\\d*)\\s*-\\s*(\\d*))|(\\d+))\\s*,?",
+                            Glib::Regex::CompileFlags::OPTIMIZE | Glib::Regex::CompileFlags::ANCHORED);
 
     auto pos = input.data();
     Glib::MatchInfo m;
 
     while (regex->match(pos, m)) {
-        if (auto const single = fetch(m, 5); !single.empty()) {
+        if (const auto single = fetch(m, 5); !single.empty()) {
             add_if_valid(from_chars<unsigned>(single));
-        } else if (auto const range = fetch(m, 2); !range.empty()) {
-            auto const first = fetch(m, 3);
-            auto const last = fetch(m, 4);
-            auto const first_num = first.empty() ? start : from_chars<unsigned>(first);
-            auto const last_num = last.empty() ? (end ? end : first_num) : from_chars<unsigned>(last);
-            auto const min = clamp_to_valid(std::min(first_num, last_num));
-            auto const max = clamp_to_valid(std::max(first_num, last_num));
+        } else if (const auto range = fetch(m, 2); !range.empty()) {
+            const auto first = fetch(m, 3);
+            const auto last = fetch(m, 4);
+            const auto first_num = first.empty() ? start : from_chars<unsigned>(first);
+            const auto last_num = last.empty() ? (end ? end : first_num) : from_chars<unsigned>(last);
+            const auto min = clamp_to_valid(std::min(first_num, last_num));
+            const auto max = clamp_to_valid(std::max(first_num, last_num));
             for (auto i = min; i <= max; i++) {
                 add(i);
             }

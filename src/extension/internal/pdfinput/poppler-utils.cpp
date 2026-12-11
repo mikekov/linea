@@ -12,30 +12,27 @@
 
 #include "poppler-utils.h"
 
-#include <UTF.h>
-
-#include <2geom/affine.h>
 #include <GfxFont.h>
 #include <GfxState.h>
 #include <PDFDoc.h>
 #include <PDFDocEncoding.h>
+#include <UTF.h>
+#include <2geom/affine.h>
+
 #include "libnrtype/font-factory.h"
 
 /**
  * Get the default transformation state from the GfxState
  */
-Geom::Affine stateToAffine(GfxState *state)
-{
+Geom::Affine stateToAffine(GfxState* state) {
     return ctmToAffine(state->getCTM());
 }
 
 /**
  * Convert a transformation matrix to a lib2geom affine object.
  */
-Geom::Affine ctmToAffine(const double *ctm)
-{
-    if (!ctm)
-        return Geom::identity();
+Geom::Affine ctmToAffine(const double* ctm) {
+    if (!ctm) return Geom::identity();
     return Geom::Affine(ctm[0], ctm[1], ctm[2], ctm[3], ctm[4], ctm[5]);
 }
 
@@ -43,14 +40,12 @@ Geom::Affine ctmToAffine(const std::array<double, 6>& ctm) {
     return ctmToAffine(ctm.data());
 }
 
-void ctmout(const char *label, const double *ctm)
-{
+void ctmout(const char* label, const double* ctm) {
     std::cout << "C:" << label << ":" << ctm[0] << "," << ctm[1] << "," << ctm[2] << "," << ctm[3] << "," << ctm[4]
               << "," << ctm[5] << "\n";
 }
 
-void affout(const char *label, Geom::Affine ctm)
-{
+void affout(const char* label, Geom::Affine ctm) {
     std::cout << "A:" << label << ":" << ctm[0] << "," << ctm[1] << "," << ctm[2] << "," << ctm[3] << "," << ctm[4]
               << "," << ctm[5] << "\n";
 }
@@ -66,13 +61,12 @@ void affout(const char *label, Geom::Affine ctm)
 // See poppler source code for full list of copyright holders.
 //------------------------------------------------------------------------
 
-InkFontDict::InkFontDict(XRef *xref, Ref *fontDictRef, Dict *fontDict)
-{
+InkFontDict::InkFontDict(XRef* xref, Ref* fontDictRef, Dict* fontDict) {
     Ref r;
 
     fonts.resize(fontDict->getLength());
     for (std::size_t i = 0; i < fonts.size(); ++i) {
-        const Object &obj1 = fontDict->getValNF(i);
+        const Object& obj1 = fontDict->getValNF(i);
         Object obj2 = obj1.fetch(xref);
         if (obj2.isDict()) {
             if (obj1.isRef()) {
@@ -89,7 +83,7 @@ InkFontDict::InkFontDict(XRef *xref, Ref *fontDictRef, Dict *fontDict)
                 r.num = hashFontObject(&obj2);
             }
             // Newer poppler will require some reworking as it gives a shared ptr.
-#if POPPLER_CHECK_VERSION(26,3,0)
+#if POPPLER_CHECK_VERSION(26, 3, 0)
             fonts[i] = GfxFont::makeFont(xref, fontDict->getKey(i), r, *obj2.getDict());
 #else
             fonts[i] = GfxFont::makeFont(xref, fontDict->getKey(i), r, obj2.getDict());
@@ -104,9 +98,8 @@ InkFontDict::InkFontDict(XRef *xref, Ref *fontDictRef, Dict *fontDict)
     }
 }
 
-FontPtr InkFontDict::lookup(const char *tag) const
-{
-    for (const auto &font : fonts) {
+FontPtr InkFontDict::lookup(const char* tag) const {
+    for (const auto& font : fonts) {
         if (font && font->matches(tag)) {
             return font;
         }
@@ -115,19 +108,16 @@ FontPtr InkFontDict::lookup(const char *tag) const
 }
 
 // FNV-1a hash
-class FNVHash
-{
+class FNVHash {
 public:
     FNVHash() { h = 2166136261U; }
 
-    void hash(char c)
-    {
+    void hash(char c) {
         h ^= c & 0xff;
         h *= 16777619;
     }
 
-    void hash(const char *p, int n)
-    {
+    void hash(const char* p, int n) {
         int i;
         for (i = 0; i < n; ++i) {
             hash(p[i]);
@@ -140,17 +130,15 @@ private:
     unsigned int h;
 };
 
-int InkFontDict::hashFontObject(Object *obj)
-{
+int InkFontDict::hashFontObject(Object* obj) {
     FNVHash h;
 
     hashFontObject1(obj, &h);
     return h.get31();
 }
 
-void InkFontDict::hashFontObject1(const Object *obj, FNVHash *h)
-{
-    const char *p;
+void InkFontDict::hashFontObject1(const Object* obj, FNVHash* h) {
+    const char* p;
     double r;
     int n, i;
 
@@ -162,23 +150,23 @@ void InkFontDict::hashFontObject1(const Object *obj, FNVHash *h)
         case objInt:
             h->hash('i');
             n = obj->getInt();
-            h->hash((char *)&n, sizeof(int));
+            h->hash((char*)&n, sizeof(int));
             break;
         case objReal:
             h->hash('r');
             r = obj->getReal();
-            h->hash((char *)&r, sizeof(double));
+            h->hash((char*)&r, sizeof(double));
             break;
         case objString: {
             h->hash('s');
 #if POPPLER_CHECK_VERSION(26, 4, 0)
-            const auto &s = obj->getString();
+            const auto& s = obj->getString();
             h->hash(s.c_str(), s.size());
 #else
             const GooString* s = obj->getString();
             h->hash(s->c_str(), get_goostring_length(*s));
 #endif
-            } break;
+        } break;
         case objName:
             h->hash('n');
             p = obj->getName();
@@ -188,36 +176,36 @@ void InkFontDict::hashFontObject1(const Object *obj, FNVHash *h)
             h->hash('z');
             break;
         case objArray: {
-                h->hash('a');
-                Array * objArray = obj->getArray();
-                n = objArray->getLength();
-                h->hash((char *)&n, sizeof(int));
-                for (i = 0; i < n; ++i) {
-                    const Object &obj2 = objArray->getNF(i);
-                    hashFontObject1(&obj2, h);
-                }
-            } break;
+            h->hash('a');
+            Array* objArray = obj->getArray();
+            n = objArray->getLength();
+            h->hash((char*)&n, sizeof(int));
+            for (i = 0; i < n; ++i) {
+                const Object& obj2 = objArray->getNF(i);
+                hashFontObject1(&obj2, h);
+            }
+        } break;
         case objDict: {
-                h->hash('d');
-                auto objdict = obj->getDict();
-                n = objdict->getLength();
-                h->hash((char *)&n, sizeof(int));
-                for (i = 0; i < n; ++i) {
-                    auto p = std::string(objdict->getKey(i));
-                    h->hash(p.c_str(), p.length());
-                    const Object &obj2 = objdict->getValNF(i);
-                    hashFontObject1(&obj2, h);
-                }
-            } break;
+            h->hash('d');
+            auto objdict = obj->getDict();
+            n = objdict->getLength();
+            h->hash((char*)&n, sizeof(int));
+            for (i = 0; i < n; ++i) {
+                auto p = std::string(objdict->getKey(i));
+                h->hash(p.c_str(), p.length());
+                const Object& obj2 = objdict->getValNF(i);
+                hashFontObject1(&obj2, h);
+            }
+        } break;
         case objStream:
             // this should never happen - streams must be indirect refs
             break;
         case objRef:
             h->hash('f');
             n = obj->getRefNum();
-            h->hash((char *)&n, sizeof(int));
+            h->hash((char*)&n, sizeof(int));
             n = obj->getRefGen();
-            h->hash((char *)&n, sizeof(int));
+            h->hash((char*)&n, sizeof(int));
             break;
         default:
             h->hash('u');
@@ -225,8 +213,7 @@ void InkFontDict::hashFontObject1(const Object *obj, FNVHash *h)
     }
 }
 
-std::string getNameWithoutSubsetTag(std::string name)
-{
+std::string getNameWithoutSubsetTag(std::string name) {
     // there should only be a single tag AAAAAA+FontName, but in edge cases there may
     // be multiple. This also relaxes the uppercase letter specification.
     auto start = name.begin();
@@ -236,9 +223,8 @@ std::string getNameWithoutSubsetTag(std::string name)
         if (*iter == '+' && diff == 6) {
             // found the plus sign, shift the start to the next char
             start = iter + 1;
-        } else if (iter - start > 6 || ((*iter < '0' || *iter > '9') && 
-                                        (*iter < 'A' || *iter > 'Z') && 
-                                        (*iter < 'a' || *iter > 'z'))) {
+        } else if (iter - start > 6 ||
+                   ((*iter < '0' || *iter > '9') && (*iter < 'A' || *iter > 'Z') && (*iter < 'a' || *iter > 'z'))) {
             break; // not a valid postScript Tag
         }
     }
@@ -249,8 +235,7 @@ std::string getNameWithoutSubsetTag(std::string name)
 /**
  * Extract all the useful information from the GfxFont object
  */
-FontData::FontData(FontPtr font)
-{
+FontData::FontData(FontPtr font) {
     // Level one parsing is taking the data from the PDF font, although this
     // information is almost always missing. Perhaps sometimes it's not.
     found = false;
@@ -313,7 +298,7 @@ FontData::FontData(FontPtr font)
         name = "";
     }
 
-    PangoFontDescription *desc = FontFactory::get().parsePostscriptName(name, false);
+    PangoFontDescription* desc = FontFactory::get().parsePostscriptName(name, false);
 
     if (!desc && font->getFamily()) {
         // Level two parsing, we break off the font description part of the name
@@ -326,8 +311,7 @@ FontData::FontData(FontPtr font)
             std::stringstream ret;
             auto str = name.substr(pos + 1, name.size());
             for (char l : str) {
-                if (l >= 'A' && l <= 'Z')
-                    ret << " ";
+                if (l >= 'A' && l <= 'Z') ret << " ";
                 ret << l;
             }
             desc_str = desc_str + ret.str();
@@ -402,7 +386,7 @@ FontData::FontData(FontPtr font)
     std::string source = name;
     transform(source.begin(), source.end(), source.begin(), ::tolower);
     source.erase(std::remove_if(source.begin(), source.end(), ::isspace), source.end());
-    auto contains = [=](const std::string &other) { return source.find(other) != std::string::npos; };
+    auto contains = [=](const std::string& other) { return source.find(other) != std::string::npos; };
 
     if (contains("italic") || contains("slanted")) {
         style = "italic";
@@ -433,8 +417,7 @@ FontData::FontData(FontPtr font)
     };
     // Apply the font weight translations
     for (auto w : weights) {
-        if (contains(w.first))
-            weight = w.second;
+        if (contains(w.first)) weight = w.second;
     }
 
     static std::map<std::string, std::string> stretches{
@@ -451,8 +434,7 @@ FontData::FontData(FontPtr font)
     };
     // Apply the font weight translations
     for (auto s : stretches) {
-        if (contains(s.first))
-            stretch = s.second;
+        if (contains(s.first)) stretch = s.second;
     }
 }
 
@@ -461,10 +443,8 @@ FontData::FontData(FontPtr font)
  *
  * If nothing can be matched, returns an empty string.
  */
-std::string FontData::getSubstitute() const
-{
-    if (found)
-        return "";
+std::string FontData::getSubstitute() const {
+    if (found) return "";
 
     if (auto desc = FontFactory::get().parsePostscriptName(name, true)) {
         auto new_family = pango_font_description_get_family(desc);
@@ -479,20 +459,15 @@ std::string FontData::getSubstitute() const
  * Used to determine if any font property has changed by comparing
  * font specifications.
  */
-std::string FontData::getSpecification() const
-{
+std::string FontData::getSpecification() const {
     if (auto desc = FontFactory::get().parsePostscriptName(name, false)) {
-        char *copyAsString = pango_font_description_to_string(desc);
+        char* copyAsString = pango_font_description_to_string(desc);
         std::string pangoString = copyAsString;
         g_free(copyAsString);
         return pangoString;
     } else {
-        return
-            family +
-            (weight  == "normal" ? "" : " " + weight) +
-            (style.empty()   ? "" : " " + style) +
-            (stretch.empty() ? "" : " " + stretch) +
-            (variation.empty() ? "" : " " + variation);
+        return family + (weight == "normal" ? "" : " " + weight) + (style.empty() ? "" : " " + style) +
+               (stretch.empty() ? "" : " " + stretch) + (variation.empty() ? "" : " " + variation);
     }
 }
 
@@ -500,14 +475,13 @@ std::string FontData::getSpecification() const
 // scanFonts from FontInfo.cc
 //------------------------------------------------------------------------
 
-void _getFontsRecursive(std::shared_ptr<PDFDoc> pdf_doc, Dict *resources, const FontList &fontsList,
-                        std::set<int> &visitedObjects, int page)
-{
+void _getFontsRecursive(std::shared_ptr<PDFDoc> pdf_doc, Dict* resources, const FontList& fontsList,
+                        std::set<int>& visitedObjects, int page) {
     assert(resources);
     auto xref = pdf_doc->getXRef();
 
-    InkFontDict *fontDict = nullptr;
-    const Object &obj1 = resources->lookupNF("Font");
+    InkFontDict* fontDict = nullptr;
+    const Object& obj1 = resources->lookupNF("Font");
     if (obj1.isRef()) {
         Object obj2 = obj1.fetch(xref);
         if (obj2.isDict()) {
@@ -530,25 +504,21 @@ void _getFontsRecursive(std::shared_ptr<PDFDoc> pdf_doc, Dict *resources, const 
     }
 
     // recursively scan any resource dictionaries in objects in this resource dictionary
-    const char *resTypes[] = {"XObject", "Pattern"};
-    for (const char *resType : resTypes) {
+    const char* resTypes[] = {"XObject", "Pattern"};
+    for (const char* resType : resTypes) {
         Object objDict = resources->lookup(resType);
-        if (!objDict.isDict())
-            continue;
+        if (!objDict.isDict()) continue;
 
         for (int i = 0; i < objDict.dictGetLength(); ++i) {
             Ref obj2Ref;
             const Object obj2 = objDict.getDict()->getVal(i, &obj2Ref);
-            if (obj2Ref != Ref::INVALID() && !visitedObjects.insert(obj2Ref.num).second)
-                continue;
+            if (obj2Ref != Ref::INVALID() && !visitedObjects.insert(obj2Ref.num).second) continue;
 
-            if (!obj2.isStream())
-                continue;
+            if (!obj2.isStream()) continue;
 
             Ref resourcesRef;
             const Object resObj = obj2.getStream()->getDict()->lookup("Resources", &resourcesRef);
-            if (resourcesRef != Ref::INVALID() && !visitedObjects.insert(resourcesRef.num).second)
-                continue;
+            if (resourcesRef != Ref::INVALID() && !visitedObjects.insert(resourcesRef.num).second) continue;
 
             if (resObj.isDict() && resObj.getDict() != resources) {
                 _getFontsRecursive(pdf_doc, resObj.getDict(), fontsList, visitedObjects, page);
@@ -557,8 +527,7 @@ void _getFontsRecursive(std::shared_ptr<PDFDoc> pdf_doc, Dict *resources, const 
     }
 }
 
-FontList getPdfFonts(std::shared_ptr<PDFDoc> pdf_doc)
-{
+FontList getPdfFonts(std::shared_ptr<PDFDoc> pdf_doc) {
     auto fontsList = std::make_shared<std::map<FontPtr, FontData>>();
     auto count = pdf_doc->getCatalog()->getNumPages();
     std::set<int> visitedObjects;
@@ -588,8 +557,7 @@ FontList getPdfFonts(std::shared_ptr<PDFDoc> pdf_doc)
  *
  * See also sanitize_id() in id-clash.cpp for a less aggressive version that is, however, not collision-free.
  */
-std::string sanitizeId(std::string const &in)
-{
+std::string sanitizeId(const std::string& in) {
     // XML allows IDs of the form [a-zA-Z_:][a-zA-Z0-9\-_\.:]* plus some UTF8 characters.
     // Here we restrict us to the subset [a-zA-Z_][a-zA-Z0-9_]*,
     // where "_" is used as escape character.
@@ -626,8 +594,7 @@ std::string sanitizeId(std::string const &in)
  * If not, return an empty string.
  * (This could be changed in the future to only remove the problematic characters.)
  */
-std::string validateString(std::string const &in)
-{
+std::string validateString(const std::string& in) {
     if (g_utf8_validate(in.c_str(), -1, nullptr)) {
         return in;
     }
@@ -638,8 +605,7 @@ std::string validateString(std::string const &in)
 /**
  * Get a string from a dictionary. If the string doesn't exist, return empty string.
  */
-std::string getDictString(Dict *dict, const char *key)
-{
+std::string getDictString(Dict* dict, const char* key) {
     Object obj = dict->lookup(key);
 
     if (!obj.isString()) {
@@ -648,26 +614,22 @@ std::string getDictString(Dict *dict, const char *key)
     return getString(obj.getString());
 }
 
-std::string getString(const std::optional<std::string> &value)
-{
+std::string getString(const std::optional<std::string>& value) {
     return value ? getString(*value) : "";
 }
 
-std::string getString(const std::unique_ptr<GooString> &value)
-{
+std::string getString(const std::unique_ptr<GooString>& value) {
     return getString(value.get());
 }
 
-std::string getString(const GooString *value)
-{
+std::string getString(const GooString* value) {
     if (value) {
         return getString(value->toStr());
     }
     return "";
 }
 
-std::string getString(const GooString &value)
-{
+std::string getString(const GooString& value) {
     return getString(value.toStr());
 }
 
@@ -675,24 +637,21 @@ std::string getString(const GooString &value)
  * Convert PDF strings, which can be formatted as UTF8, UTF16BE or UTF16LE into
  * a predictable UTF8 string consistant with svg requirements.
  */
-std::string getString(const std::string &value)
-{
-    char *str = nullptr;
+std::string getString(const std::string& value) {
+    char* str = nullptr;
     int stringLength;
 
     if (_POPPLER_HAS_UNICODE_BOM(value)) {
-        str = g_convert(value.c_str() + 2, value.size() - 2,
-                        "UTF-8", "UTF-16BE", NULL, NULL, NULL);
+        str = g_convert(value.c_str() + 2, value.size() - 2, "UTF-8", "UTF-16BE", NULL, NULL, NULL);
     } else if (_POPPLER_HAS_UNICODE_BOMLE(value)) {
-        str = g_convert(value.c_str() + 2, value.size() - 2,
-                        "UTF-8", "UTF-16LE", NULL, NULL, NULL);
+        str = g_convert(value.c_str() + 2, value.size() - 2, "UTF-8", "UTF-16LE", NULL, NULL, NULL);
     }
-#if POPPLER_CHECK_VERSION(25,02,0)
-    else if (auto utf16 = pdfDocEncodingToUTF16(value); !utf16.empty())  {
+#if POPPLER_CHECK_VERSION(25, 02, 0)
+    else if (auto utf16 = pdfDocEncodingToUTF16(value); !utf16.empty()) {
         str = g_convert(utf16.c_str(), utf16.length(), "UTF-8", "UTF-16", NULL, NULL, NULL);
     }
 #else
-    else if (auto utf16 = pdfDocEncodingToUTF16(value, &stringLength))  {
+    else if (auto utf16 = pdfDocEncodingToUTF16(value, &stringLength)) {
         str = g_convert(utf16, stringLength, "UTF-8", "UTF-16", NULL, NULL, NULL);
         delete[] utf16;
     }
@@ -706,8 +665,7 @@ std::string getString(const std::string &value)
     return "";
 }
 
-void pdf_debug_array(const Array *array, int depth, XRef *xref)
-{
+void pdf_debug_array(const Array* array, int depth, XRef* xref) {
     if (depth > 20) {
         std::cout << "[ ... ]";
         return;
@@ -726,8 +684,7 @@ void pdf_debug_array(const Array *array, int depth, XRef *xref)
     std::cout << "]";
 }
 
-void pdf_debug_dict(const Dict *dict, int depth, XRef *xref)
-{
+void pdf_debug_dict(const Dict* dict, int depth, XRef* xref) {
     if (depth > 20) {
         std::cout << "{ ... }";
         return;
@@ -747,8 +704,7 @@ void pdf_debug_dict(const Dict *dict, int depth, XRef *xref)
     std::cout << "}";
 }
 
-void pdf_debug_object(const Object *obj, int depth, XRef *xref)
-{
+void pdf_debug_object(const Object* obj, int depth, XRef* xref) {
     if (obj->isRef()) {
         std::cout << " > REF(" << obj->getRef().num << "):";
         if (xref) {

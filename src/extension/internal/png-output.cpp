@@ -17,8 +17,8 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
-#include <glibmm.h>
 #include <giomm.h>
+#include <glibmm.h>
 
 #include "clear-n_.h"
 
@@ -26,9 +26,8 @@ namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-void PngOutput::export_raster(Inkscape::Extension::Output * /*module*/,
-        const SPDocument * /*doc*/, std::string const &png_file, gchar const *filename)
-{
+void PngOutput::export_raster(Inkscape::Extension::Output* /*module*/, const SPDocument* /*doc*/,
+                              const std::string& png_file, const gchar* filename) {
     // We want to move the png file to the new location
     Glib::RefPtr<Gio::File> input_fn = Gio::File::create_for_path(png_file);
     Glib::RefPtr<Gio::File> output_fn = Gio::File::create_for_path(filename);
@@ -36,16 +35,12 @@ void PngOutput::export_raster(Inkscape::Extension::Output * /*module*/,
         // This file must be copied because the permissions must be created
         // based on it's target location and not the temp directory.
         input_fn->copy(output_fn, Gio::File::CopyFlags::OVERWRITE | Gio::File::CopyFlags::TARGET_DEFAULT_PERMS);
-    }
-    catch (const Gio::Error& e) {
-        std::cerr << "Moving resource " << png_file
-                  << " to "             << filename
-                  << " failed: "        << e.what() << std::endl;
+    } catch (const Gio::Error& e) {
+        std::cerr << "Moving resource " << png_file << " to " << filename << " failed: " << e.what() << std::endl;
     }
 }
 
-void PngOutput::init()
-{
+void PngOutput::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

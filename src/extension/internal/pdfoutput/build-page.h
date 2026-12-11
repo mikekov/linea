@@ -17,17 +17,16 @@
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-class PageContext : public DrawContext
-{
+class PageContext : public DrawContext {
 public:
-    static Geom::Affine page_transform(SPPage const *page);
+    static Geom::Affine page_transform(const SPPage* page);
 
-    PageContext(Document &doc, SPPage const *page);
+    PageContext(Document& doc, const SPPage* page);
 
-    void set_pagebox(CapyPDF_Page_Box type, Geom::Rect const &size);
-    void paint_drawing(CapyPDF_TransparencyGroupId drawing_id, Geom::Affine const &affine);
+    void set_pagebox(CapyPDF_Page_Box type, const Geom::Rect& size);
+    void paint_drawing(CapyPDF_TransparencyGroupId drawing_id, const Geom::Affine& affine);
 
-    void add_anchors_for_page(SPPage const *page);
+    void add_anchors_for_page(const SPPage* page);
     void annotate(CapyPDF_AnnotationId aid);
 
 protected:

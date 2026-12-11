@@ -12,11 +12,11 @@
 
 #include <memory>
 #include <string>
-#include <sigc++/signal.h>
 #include <sigc++/connection.h>
+#include <sigc++/signal.h>
 
-#include "colors/color.h"
 #include "colors/color-set.h"
+#include "colors/color.h"
 #include "parameter.h"
 
 class QWidget;
@@ -35,22 +35,20 @@ namespace Extension {
 
 class ParamColor : public InxParameter {
 public:
-    enum AppearanceMode {
-        DEFAULT, COLOR_BUTTON
-    };
+    enum AppearanceMode { DEFAULT, COLOR_BUTTON };
 
-    ParamColor(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamColor(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
     ~ParamColor() override;
 
     Colors::Color get() const { return _colors->getAverage(); } // copy
-    void set(Colors::Color const &color) { _colors->set(color); }
+    void set(const Colors::Color& color) { _colors->set(color); }
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
-    std::unique_ptr<sigc::signal<void ()>> _changeSignal;
+    std::unique_ptr<sigc::signal<void()>> _changeSignal;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
 private:
     void _onColorChanged();
@@ -67,8 +65,8 @@ private:
     AppearanceMode _mode = DEFAULT;
 }; // class ParamColor
 
-}  // namespace Extension
+} // namespace Extension
 
-}  // namespace Inkscape
+} // namespace Inkscape
 
 #endif // SEEN_INK_EXTENSION_PARAMCOLOR_H

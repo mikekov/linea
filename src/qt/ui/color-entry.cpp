@@ -45,8 +45,8 @@ void ColorEntry::setColorHolder(std::shared_ptr<ColorHolder> colors) {
     if (_colors == colors) return;
 
     _colors = std::move(colors);
-    _color_changed_connection = _colors ? _colors->signal_changed.connect([this]() { onColorChanged(); })
-                                        : sigc::scoped_connection{};
+    _color_changed_connection =
+        _colors ? _colors->signal_changed.connect([this]() { onColorChanged(); }) : sigc::scoped_connection{};
     onColorChanged();
 }
 

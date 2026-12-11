@@ -19,8 +19,7 @@
 
 namespace Inkscape::Extension::Internal {
 
-void TemplateScreen::init()
-{
+void TemplateScreen::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"

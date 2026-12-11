@@ -15,18 +15,16 @@
 #include "actions/actions-svg-processing.h"
 #include "document.h"
 #include "preferences.h"
-
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
 namespace Inkscape::Extension {
 
-ProcessingAction::ProcessingAction (Inkscape::XML::Node * in_repr)
-{
+ProcessingAction::ProcessingAction(Inkscape::XML::Node* in_repr) {
     if (auto action = in_repr->firstChild()->content()) {
         _action_name = action;
     }
-    for (const auto &iter : in_repr->attributeList()) {
+    for (const auto& iter : in_repr->attributeList()) {
         std::string name = g_quark_to_string(iter.key);
         std::string value = std::string(iter.value);
         if (name == "pref" && !value.empty()) {
@@ -44,11 +42,10 @@ ProcessingAction::ProcessingAction (Inkscape::XML::Node * in_repr)
 /**
  * Check if the action should be run or not (prefs etc)
  */
-bool ProcessingAction::is_enabled()
-{
+bool ProcessingAction::is_enabled() {
     // System preferences
     if (!_pref.empty()) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         return prefs->getBool(_pref, _pref_default);
     }
     return true;
@@ -57,8 +54,7 @@ bool ProcessingAction::is_enabled()
 /**
  * Run the action against the given document.
  */
-void ProcessingAction::run(SPDocument *doc)
-{
+void ProcessingAction::run(SPDocument* doc) {
     if (!run_svg_processing_action(doc, _action_name.c_str())) {
         g_warning("Can't find action 'doc.%s'", _action_name.c_str());
     }

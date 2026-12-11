@@ -18,29 +18,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "live_effects/parameter/enum.h"
 #include "live_effects/effect.h"
-#include "live_effects/parameter/point.h"
 #include "live_effects/lpegroupbbox.h"
+#include "live_effects/parameter/enum.h"
+#include "live_effects/parameter/point.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-class LPELattice : public Effect, GroupBBoxEffect {
+class LPELattice
+    : public Effect
+    , GroupBBoxEffect {
 public:
-
-    LPELattice(LivePathEffectObject *lpeobject);
+    LPELattice(LivePathEffectObject* lpeobject);
     ~LPELattice() override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
-    
-    void resetDefaults(SPItem const* item) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
+
+    void resetDefaults(const SPItem* item) override;
 
 protected:
-    //virtual void addHelperPathsImpl(SPLPEItem *lpeitem, SPDesktop *desktop);
-
+    // virtual void addHelperPathsImpl(SPLPEItem *lpeitem, SPDesktop *desktop);
 
 private:
     PointParam grid_point0;
@@ -60,10 +61,10 @@ private:
     PointParam grid_point14;
     PointParam grid_point15;
     LPELattice(const LPELattice&) = delete;
-    LPELattice& operator=(const LPELattice&) = delete;
+    LPELattice& operator = (const LPELattice&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -48,9 +48,9 @@ public:
     ~EventLog() override;
 
     EventLog(const EventLog&) = delete;
-    EventLog& operator=(const EventLog&) = delete;
+    EventLog& operator = (const EventLog&) = delete;
     EventLog(EventLog&&) = delete;
-    EventLog& operator=(EventLog&&) = delete;
+    EventLog& operator = (EventLog&&) = delete;
 
     void notifyUndoEvent(Event* log) override;
     void notifyRedoEvent(Event* log) override;

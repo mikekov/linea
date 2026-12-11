@@ -24,36 +24,33 @@ namespace LivePathEffect {
 
 class HiddenParam : public Parameter {
 public:
-    HiddenParam( const Glib::ustring& label,
-               const Glib::ustring& tip,
-               const Glib::ustring& key,
-               Inkscape::UI::Widget::Registry* wr,
-               Effect* effect,
-               const Glib::ustring default_value = "",
-               bool widget_is_visible = false);
+    HiddenParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "",
+                bool widget_is_visible = false);
     ~HiddenParam() override = default;
 
     QWidget* param_newWidget() override;
 
-    bool param_readSVGValue(const gchar * strvalue) override;
+    bool param_readSVGValue(const gchar* strvalue) override;
     Glib::ustring param_getSVGValue() const override;
     Glib::ustring param_getDefaultSVGValue() const override;
 
     void param_setValue(Glib::ustring newvalue, bool write = false);
     void param_set_default() override;
-    void param_update_default(const gchar * default_value) override;
+    void param_update_default(const gchar* default_value) override;
 
     const Glib::ustring get_value() const { return value; };
     ParamType paramType() const override { return ParamType::HIDDEN; };
+
 private:
     HiddenParam(const HiddenParam&) = delete;
-    HiddenParam& operator=(const HiddenParam&) = delete;
+    HiddenParam& operator = (const HiddenParam&) = delete;
     Glib::ustring value;
     Glib::ustring defvalue;
 };
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 
-} //namespace Inkscape
+} // namespace Inkscape
 
 #endif

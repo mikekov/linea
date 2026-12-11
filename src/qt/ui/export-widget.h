@@ -19,8 +19,8 @@
 #ifndef LINEA_UI_EXPORT_WIDGET_H
 #define LINEA_UI_EXPORT_WIDGET_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 class SPDesktop;
 

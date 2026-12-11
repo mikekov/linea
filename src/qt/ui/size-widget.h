@@ -14,7 +14,6 @@
 #define LINEA_UI_SIZE_WIDGET_H
 
 #include <QWidget>
-
 #include <memory>
 
 #include "ui/operation-blocker.h"

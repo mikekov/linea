@@ -14,7 +14,7 @@
 #include <cstddef>
 #include <glib/gmacros.h>
 
-template<size_t N>
+template <size_t N>
 int G_GNUC_PRINTF(2, 3) safeprintf(char (&buf)[N], const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);

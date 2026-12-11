@@ -20,19 +20,19 @@
 #include <optional>
 #include <unordered_set>
 #include <boost/functional/hash.hpp>
-#include <2geom/point.h>
 #include <2geom/path-sink.h>
-#include "trace/trace.h"
+#include <2geom/point.h>
+
 #include "trace/imagemap.h"
+#include "trace/trace.h"
 using potrace_param_t = struct potrace_param_s;
-using potrace_path_t  = struct potrace_path_s;
+using potrace_path_t = struct potrace_path_s;
 
 namespace Inkscape {
 namespace Trace {
 namespace Potrace {
 
-enum class TraceType
-{
+enum class TraceType {
     BRIGHTNESS,
     BRIGHTNESS_MULTI,
     CANNY,
@@ -45,27 +45,18 @@ enum class TraceType
     AUTOTRACE_CENTERLINE
 };
 
-class PotraceTracingEngine final
-    : public TracingEngine
-{
+class PotraceTracingEngine final : public TracingEngine {
 public:
     PotraceTracingEngine();
-    PotraceTracingEngine(TraceType traceType,
-                         bool invert,
-                         int quantizationNrColors,
-                         double brightnessThreshold,
-                         double brightnessFloor,
-                         double cannyHighThreshold,
-                         int multiScanNrColors,
-                         bool multiScanStack,
-                         bool multiScanSmooth ,
-                         bool multiScanRemoveBackground);
+    PotraceTracingEngine(TraceType traceType, bool invert, int quantizationNrColors, double brightnessThreshold,
+                         double brightnessFloor, double cannyHighThreshold, int multiScanNrColors, bool multiScanStack,
+                         bool multiScanSmooth, bool multiScanRemoveBackground);
     ~PotraceTracingEngine() override;
 
     TraceResult trace(const BitmapView& bmp, Async::Progress<double>& progress) override;
     QImage preview(const BitmapView& bmp) override;
 
-    TraceResult traceGrayMap(GrayMap const &grayMap, Async::Progress<double> &progress);
+    TraceResult traceGrayMap(const GrayMap& grayMap, Async::Progress<double>& progress);
 
     void setOptiCurve(int);
     void setOptTolerance(double);
@@ -73,7 +64,7 @@ public:
     void setTurdSize(int);
 
 private:
-    potrace_param_t *potraceParams;
+    potrace_param_t* potraceParams;
 
     TraceType traceType = TraceType::BRIGHTNESS;
 
@@ -92,22 +83,23 @@ private:
 
     // Color -> multiscan quantization
     int multiScanNrColors = 8;
-    bool multiScanStack = true; // do we tile or stack?
-    bool multiScanSmooth = false; // do we use gaussian filter?
+    bool multiScanStack = true;             // do we tile or stack?
+    bool multiScanSmooth = false;           // do we use gaussian filter?
     bool multiScanRemoveBackground = false; // do we remove the bottom trace?
 
     void common_init();
 
-    TraceResult traceQuant          (const BitmapView& bmp, Async::Progress<double> &progress);
-    TraceResult traceBrightnessMulti(const BitmapView& bmp, Async::Progress<double> &progress);
-    TraceResult traceSingle         (const BitmapView& bmp, Async::Progress<double> &progress);
+    TraceResult traceQuant(const BitmapView& bmp, Async::Progress<double>& progress);
+    TraceResult traceBrightnessMulti(const BitmapView& bmp, Async::Progress<double>& progress);
+    TraceResult traceSingle(const BitmapView& bmp, Async::Progress<double>& progress);
 
     IndexedMap filterIndexed(const BitmapView& bmp) const;
     std::optional<GrayMap> filter(const BitmapView& bmp) const;
 
-    Geom::PathVector grayMapToPath(GrayMap const &gm, Async::Progress<double> &progress);
+    Geom::PathVector grayMapToPath(const GrayMap& gm, Async::Progress<double>& progress);
 
-    void writePaths(potrace_path_t *paths, Geom::PathBuilder &builder, std::unordered_set<Geom::Point> &points, Async::Progress<double> &progress) const;
+    void writePaths(potrace_path_t* paths, Geom::PathBuilder& builder, std::unordered_set<Geom::Point>& points,
+                    Async::Progress<double>& progress) const;
 };
 
 } // namespace Potrace

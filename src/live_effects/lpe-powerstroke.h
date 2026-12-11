@@ -17,42 +17,43 @@
 #include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/hidden.h"
-#include "live_effects/parameter/powerstrokepointarray.h"
 #include "live_effects/parameter/message.h"
+#include "live_effects/parameter/powerstrokepointarray.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 enum LineCapType { LINECAP_BUTT, LINECAP_SQUARE, LINECAP_ROUND, LINECAP_PEAK, LINECAP_ZERO_WIDTH };
 
-static const Util::EnumData<unsigned> LineCapTypeData[] = { { LINECAP_BUTT, N_("Butt"), "butt" },
-                                                            { LINECAP_SQUARE, N_("Square"), "square" },
-                                                            { LINECAP_ROUND, N_("Round"), "round" },
-                                                            { LINECAP_PEAK, N_("Peak"), "peak" },
-                                                            { LINECAP_ZERO_WIDTH, N_("Zero width"), "zerowidth" } };
+static const Util::EnumData<unsigned> LineCapTypeData[] = {{LINECAP_BUTT, N_("Butt"), "butt"},
+                                                           {LINECAP_SQUARE, N_("Square"), "square"},
+                                                           {LINECAP_ROUND, N_("Round"), "round"},
+                                                           {LINECAP_PEAK, N_("Peak"), "peak"},
+                                                           {LINECAP_ZERO_WIDTH, N_("Zero width"), "zerowidth"}};
 static const Util::EnumDataConverter<unsigned> LineCapTypeConverter(LineCapTypeData,
                                                                     sizeof(LineCapTypeData) / sizeof(*LineCapTypeData));
 
 class LPEPowerStroke : public Effect {
 public:
-    LPEPowerStroke(LivePathEffectObject *lpeobject);
+    LPEPowerStroke(LivePathEffectObject* lpeobject);
     ~LPEPowerStroke() override;
     LPEPowerStroke(const LPEPowerStroke&) = delete;
-    LPEPowerStroke& operator=(const LPEPowerStroke&) = delete;
-    
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    void doBeforeEffect(SPLPEItem const *lpeItem) override;
-    void doOnApply(SPLPEItem const* lpeitem) override;
-    void doOnRemove(SPLPEItem const* lpeitem) override;
-    void doAfterEffect(SPLPEItem const *lpeitem, Geom::PathVector *curve) override;
-    void transform_multiply(Geom::Affine const &postmul, bool set) override;
-    void applyStyle(SPLPEItem *lpeitem);
+    LPEPowerStroke& operator = (const LPEPowerStroke&) = delete;
+
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doBeforeEffect(const SPLPEItem* lpeItem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void doOnRemove(const SPLPEItem* lpeitem) override;
+    void doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) override;
+    void transform_multiply(const Geom::Affine& postmul, bool set) override;
+    void applyStyle(SPLPEItem* lpeitem);
     // methods called by path-manipulator upon edits
     void adjustForNewPath() override;
 
     PowerStrokePointArrayParam offset_points;
     BoolParam not_jump;
     bool knotdragging = false;
+
 private:
     BoolParam sort_points;
     EnumParam<unsigned> interpolator_type;
@@ -68,7 +69,7 @@ private:
     MessageParam message;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

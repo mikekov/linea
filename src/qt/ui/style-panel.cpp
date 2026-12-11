@@ -208,7 +208,8 @@ void StylePanel::PaintButton::setPreview(const Linea::mixed_property<Linea::Pain
 bool StylePanel::PaintButton::event(QEvent* event) {
     if (event->type() == QEvent::ToolTip) {
         auto help = static_cast<QHelpEvent*>(event);
-        auto kind = _paintMode.is_single() ? QString("Paint: ") + get_paint_mode_name(_paintMode.value()) : tr("Multiple paints");
+        auto kind = _paintMode.is_single() ? QString("Paint: ") + get_paint_mode_name(_paintMode.value())
+                                           : tr("Multiple paints");
         QToolTip::showText(help->globalPos(), kind.isEmpty() ? toolTip() : kind, this, rect());
         return true;
     }

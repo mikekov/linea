@@ -15,27 +15,26 @@
 
 #include "xslt.h"
 
-#include <unistd.h>
 #include <clocale>
 #include <cstring>
 #include <glibmm/fileutils.h>
 #include <libxslt/transform.h>
 #include <libxslt/xsltutils.h>
+#include <unistd.h>
 
 #include "document.h"
-#include "file.h"
 #include "extension/extension.h"
-#include "extension/output.h"
 #include "extension/input.h"
+#include "extension/output.h"
+#include "file.h"
 #include "xml/node.h"
 #include "xml/repr.h"
 
-Inkscape::XML::Document *sp_repr_do_read(xmlDocPtr doc, char const *default_ns);
+Inkscape::XML::Document* sp_repr_do_read(xmlDocPtr doc, const char* default_ns);
 
 namespace Inkscape::Extension::Implementation {
 
-bool XSLT::check(Inkscape::Extension::Extension *module)
-{
+bool XSLT::check(Inkscape::Extension::Extension* module) {
     if (load(module)) {
         unload(module);
         return true;
@@ -44,11 +43,12 @@ bool XSLT::check(Inkscape::Extension::Extension *module)
     }
 }
 
-bool XSLT::load(Inkscape::Extension::Extension *module)
-{
-    if (module->loaded()) { return true; }
+bool XSLT::load(Inkscape::Extension::Extension* module) {
+    if (module->loaded()) {
+        return true;
+    }
 
-    Inkscape::XML::Node *child_repr = module->get_repr()->firstChild();
+    Inkscape::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
         if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "xslt")) {
             child_repr = child_repr->firstChild();
@@ -56,7 +56,7 @@ bool XSLT::load(Inkscape::Extension::Extension *module)
                 if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "file")) {
                     // TODO: we already parse xslt files as dependencies in extension.cpp
                     //       can can we optimize this to be less indirect?
-                    char const *filename = child_repr->firstChild()->content();
+                    const char* filename = child_repr->firstChild()->content();
                     _filename = module->get_dependency_location(filename);
                 }
                 child_repr = child_repr->next();
@@ -68,15 +68,16 @@ bool XSLT::load(Inkscape::Extension::Extension *module)
     }
 
     _parsedDoc = xmlParseFile(_filename.c_str());
-    if (_parsedDoc == nullptr) { return false; }
+    if (_parsedDoc == nullptr) {
+        return false;
+    }
 
     _stylesheet = xsltParseStylesheetDoc(_parsedDoc);
 
     return true;
 }
 
-void XSLT::unload(Inkscape::Extension::Extension *module)
-{
+void XSLT::unload(Inkscape::Extension::Extension* module) {
     if (!module->loaded() && !_stylesheet) {
         return;
     }
@@ -84,22 +85,21 @@ void XSLT::unload(Inkscape::Extension::Extension *module)
     // No need to use xmlfreedoc(_parsedDoc), it's handled by xsltFreeStylesheet(_stylesheet);
 }
 
-std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input *, char const *filename, bool)
-{
+std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input*, const char* filename, bool) {
     xmlDocPtr filein = xmlParseFile(filename);
     if (!filein) {
         return nullptr;
     }
 
-    char const *params[1] = {nullptr};
-    std::string const oldlocale = std::setlocale(LC_NUMERIC, nullptr);
+    const char* params[1] = {nullptr};
+    const std::string oldlocale = std::setlocale(LC_NUMERIC, nullptr);
     std::setlocale(LC_NUMERIC, "C");
 
     xmlDocPtr result = xsltApplyStylesheet(_stylesheet, filein, params);
 
     xmlFreeDoc(filein);
 
-    Inkscape::XML::Document * rdoc = sp_repr_do_read(result, SP_SVG_NS_URI);
+    Inkscape::XML::Document* rdoc = sp_repr_do_read(result, SP_SVG_NS_URI);
 
     xmlFreeDoc(result);
     std::setlocale(LC_NUMERIC, oldlocale.c_str());
@@ -112,8 +112,8 @@ std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input *, char const 
         return nullptr;
     }
 
-    char *base = nullptr;
-    char *name = nullptr;
+    char* base = nullptr;
+    char* name = nullptr;
     char *s = nullptr, *p = nullptr;
     s = g_strdup(filename);
     p = strrchr(s, '/');
@@ -135,8 +135,7 @@ std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input *, char const 
     return doc;
 }
 
-void XSLT::effect(Inkscape::Extension::Effect *mod, ExecutionEnv *env, SPDocument *document)
-{
+void XSLT::effect(Inkscape::Extension::Effect* mod, ExecutionEnv* env, SPDocument* document) {
     std::string tempfilename_out;
     int tempfd_out = 0;
     try {
@@ -145,20 +144,17 @@ void XSLT::effect(Inkscape::Extension::Effect *mod, ExecutionEnv *env, SPDocumen
         /// \todo Popup dialog here
         return;
     }
-    XSLT::save((Inkscape::Extension::Output *)mod, document, tempfilename_out.c_str());
+    XSLT::save((Inkscape::Extension::Output*)mod, document, tempfilename_out.c_str());
     close(tempfd_out);
 
-    Inkscape::XML::Document *new_xmldoc = nullptr;
+    Inkscape::XML::Document* new_xmldoc = nullptr;
     new_xmldoc = sp_repr_read_file(tempfilename_out.c_str(), SP_SVG_NS_URI);
     if (new_xmldoc) {
         document->rebase(new_xmldoc);
     }
 }
 
-
-
-void XSLT::save(Inkscape::Extension::Output *module, SPDocument *doc, char const *filename)
-{
+void XSLT::save(Inkscape::Extension::Output* module, SPDocument* doc, const char* filename) {
     /* TODO: Should we assume filename to be in utf8 or to be a raw filename?
      * See JavaFXOutput::save for discussion.
      *
@@ -175,7 +171,7 @@ void XSLT::save(Inkscape::Extension::Output *module, SPDocument *doc, char const
     g_return_if_fail(doc != nullptr);
     g_return_if_fail(filename != nullptr);
 
-    Inkscape::XML::Node *repr = doc->getReprRoot();
+    Inkscape::XML::Node* repr = doc->getReprRoot();
 
     std::string tempfilename_out;
     int tempfd_out = 0;
@@ -186,8 +182,8 @@ void XSLT::save(Inkscape::Extension::Output *module, SPDocument *doc, char const
         return;
     }
 
-    if (!sp_repr_save_rebased_file(repr->document(), tempfilename_out.c_str(), SP_SVG_NS_URI,
-                                   doc->getDocumentBase(), filename)) {
+    if (!sp_repr_save_rebased_file(repr->document(), tempfilename_out.c_str(), SP_SVG_NS_URI, doc->getDocumentBase(),
+                                   filename)) {
         throw Inkscape::Extension::Output::save_failed();
     }
 
@@ -199,20 +195,20 @@ void XSLT::save(Inkscape::Extension::Output *module, SPDocument *doc, char const
 
     std::list<std::string> params;
     module->paramListString(params);
-    std::vector<char const *> xslt_params;
+    std::vector<const char*> xslt_params;
     xslt_params.reserve(params.size() * 2 + 1);
 
-    for (auto const &param : params) {
+    for (const auto& param : params) {
         std::size_t pos = param.find("=");
-        auto const parameter = param.substr(2, pos - 2);
-        auto const value     = param.substr(pos + 1   );
-        xslt_params.push_back(g_strdup       (        parameter.c_str()));
-        xslt_params.push_back(g_strdup_printf("'%s'", value    .c_str()));
+        const auto parameter = param.substr(2, pos - 2);
+        const auto value = param.substr(pos + 1);
+        xslt_params.push_back(g_strdup(parameter.c_str()));
+        xslt_params.push_back(g_strdup_printf("'%s'", value.c_str()));
     }
     xslt_params.push_back(nullptr);
 
     // workaround for inbox#2208
-    std::string const oldlocale = std::setlocale(LC_NUMERIC, nullptr);
+    const std::string oldlocale = std::setlocale(LC_NUMERIC, nullptr);
     std::setlocale(LC_NUMERIC, "C");
 
     xmlDocPtr newdoc = xsltApplyStylesheet(_stylesheet, svgdoc, xslt_params.data());

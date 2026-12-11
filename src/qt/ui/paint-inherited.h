@@ -7,12 +7,12 @@
 #define LINEA_UI_PAINT_INHERITED_H
 
 #include <QWidget>
-#include <optional>
-#include <memory>
 #include <array>
+#include <memory>
+#include <optional>
 
-#include "ui/widget/paint-enums.h"
 #include "ui/operation-blocker.h"
+#include "ui/widget/paint-enums.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

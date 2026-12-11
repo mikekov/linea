@@ -16,7 +16,6 @@
 
 #include "bad-uri-exception.h"
 #include "inkscape.h"
-
 #include "live_effects/effect.h"
 #include "live_effects/lpeobject.h"
 #include "object/sp-item.h"
@@ -27,35 +26,33 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-SatelliteParam::SatelliteParam(const Glib::ustring &label, const Glib::ustring &tip, const Glib::ustring &key,
-                               Inkscape::UI::Widget::Registry *wr, Effect *effect)
+SatelliteParam::SatelliteParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                               Inkscape::UI::Widget::Registry* wr, Effect* effect)
     : Parameter(label, tip, key, wr, effect)
     , lperef(std::make_shared<SatelliteReference>(param_effect->getLPEObj(), false))
-    , last_transform(Geom::identity())
-{}
+    , last_transform(Geom::identity()) {}
 
 SatelliteParam::~SatelliteParam() {
     quit_listening();
 }
 
-std::vector<SPObject *> SatelliteParam::param_get_satellites()
-{
-    std::vector<SPObject *> objs;
+std::vector<SPObject*> SatelliteParam::param_get_satellites() {
+    std::vector<SPObject*> objs;
     // we reload connexions in case are lost for example item recreation on ungroup
     if (!linked_transformed_connection) {
         write_to_SVG();
     }
 
-    SPObject * linked_obj = lperef->getObject();
+    SPObject* linked_obj = lperef->getObject();
     if (linked_obj) {
         objs.push_back(linked_obj);
     }
     return objs;
 }
 
-bool SatelliteParam::param_readSVGValue(char const *strvalue)
-{
-    if (strvalue && strvalue[0] == '#' && lperef->getObject() && std::strcmp(strvalue + 1, lperef->getObject()->getId()) == 0) {
+bool SatelliteParam::param_readSVGValue(const char* strvalue) {
+    if (strvalue && strvalue[0] == '#' && lperef->getObject() &&
+        std::strcmp(strvalue + 1, lperef->getObject()->getId()) == 0) {
         return false;
     }
 
@@ -64,9 +61,9 @@ bool SatelliteParam::param_readSVGValue(char const *strvalue)
         auto lpeitems = param_effect->getCurrrentLPEItems();
         Glib::ustring id_tmp;
         if (lpeitems.empty() && !param_effect->is_applied && !param_effect->getSPDoc()->isSeeking()) {
-            SPObject * old_ref = param_effect->getSPDoc()->getObjectByHref(strvalue);
+            SPObject* old_ref = param_effect->getSPDoc()->getObjectByHref(strvalue);
             if (old_ref) {
-                SPObject * tmpsuccessor = old_ref->_tmpsuccessor;
+                SPObject* tmpsuccessor = old_ref->_tmpsuccessor;
                 // cast to effect is not possible now
                 if (!g_strcmp0("clone_original", param_effect->getLPEObj()->getAttribute("effect"))) {
                     id_tmp = strvalue;
@@ -79,7 +76,7 @@ bool SatelliteParam::param_readSVGValue(char const *strvalue)
                 strvalue = id_tmp.c_str();
             }
         }
-        SPObject *old_ref = lperef->getObject();
+        SPObject* old_ref = lperef->getObject();
         if (old_ref) {
             unlink();
         }
@@ -87,12 +84,12 @@ bool SatelliteParam::param_readSVGValue(char const *strvalue)
             try {
                 lperef->attach(Inkscape::URI(strvalue));
                 // lp:1299948
-                SPObject *new_ref = lperef->getObject();
+                SPObject* new_ref = lperef->getObject();
                 if (new_ref) {
                     linked_changed(old_ref, new_ref);
                     // linked_modified(new_ref, SP_OBJECT_STYLESHEET_MODIFIED_FLAG);
                 } // else: document still processing new events. Repr of the linked object not created yet.
-            } catch (Inkscape::BadURIException &e) {
+            } catch (Inkscape::BadURIException& e) {
                 g_warning("%s", e.what());
                 lperef->detach();
             }
@@ -108,49 +105,42 @@ bool SatelliteParam::param_readSVGValue(char const *strvalue)
     return false;
 }
 
-bool SatelliteParam::linksToItem() const
-{
+bool SatelliteParam::linksToItem() const {
     return lperef->isAttached();
 }
 
-SPObject *SatelliteParam::getObject() const
-{
+SPObject* SatelliteParam::getObject() const {
     return lperef->isAttached() ? lperef->getObject() : nullptr;
 }
 
-Glib::ustring SatelliteParam::param_getSVGValue() const
-{
+Glib::ustring SatelliteParam::param_getSVGValue() const {
     if (lperef->getURI()) {
         return lperef->getURI()->str();
     }
     return "";
 }
 
-Glib::ustring SatelliteParam::param_getDefaultSVGValue() const
-{
+Glib::ustring SatelliteParam::param_getDefaultSVGValue() const {
     return "";
 }
 
-void SatelliteParam::param_set_default()
-{
+void SatelliteParam::param_set_default() {
     param_readSVGValue("");
 }
 
-void SatelliteParam::unlink()
-{
+void SatelliteParam::unlink() {
     quit_listening();
     if (linksToItem()) {
         lperef->detach();
     }
 }
 
-void SatelliteParam::link(Glib::ustring itemid)
-{
+void SatelliteParam::link(Glib::ustring itemid) {
     if (itemid.empty()) {
         return;
     }
-    auto *document = param_effect->getSPDoc();
-    SPObject *object = document->getObjectById(itemid);
+    auto* document = param_effect->getSPDoc();
+    SPObject* object = document->getObjectById(itemid);
     if (object && object != getObject()) {
         itemid.insert(itemid.begin(), '#');
         param_write_to_repr(itemid.c_str());
@@ -162,8 +152,7 @@ void SatelliteParam::link(Glib::ustring itemid)
 
 // SIGNALS
 
-void SatelliteParam::start_listening(SPObject *to)
-{
+void SatelliteParam::start_listening(SPObject* to) {
     if (!to) {
         return;
     }
@@ -181,8 +170,7 @@ void SatelliteParam::start_listening(SPObject *to)
     }
 }
 
-void SatelliteParam::quit_listening()
-{
+void SatelliteParam::quit_listening() {
     if (linked_changed_connection) {
         linked_changed_connection.disconnect();
     }
@@ -197,27 +185,23 @@ void SatelliteParam::quit_listening()
     }
 }
 
-void SatelliteParam::linked_changed(SPObject *old_obj, SPObject *new_obj)
-{
+void SatelliteParam::linked_changed(SPObject* old_obj, SPObject* new_obj) {
     quit_listening();
     if (new_obj) {
         start_listening(new_obj);
     }
 }
 
-void SatelliteParam::linked_released(SPObject *released)
-{
+void SatelliteParam::linked_released(SPObject* released) {
     if (param_effect->getLPEObj()) {
         unlink();
         param_effect->processObjects(LPE_UPDATE);
     }
 }
 
-
-void SatelliteParam::linked_modified(SPObject *linked_obj, guint flags)
-{
-    if (!_updating && flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG |
-                 SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
+void SatelliteParam::linked_modified(SPObject* linked_obj, guint flags) {
+    if (!_updating && flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG |
+                               SP_OBJECT_VIEWPORT_MODIFIED_FLAG)) {
         if (!param_effect->is_load || ownerlocator || (!SP_ACTIVE_DESKTOP && param_effect->isReady())) {
             param_effect->getLPEObj()->requestModified(SP_OBJECT_MODIFIED_FLAG);
         }
@@ -228,8 +212,7 @@ void SatelliteParam::linked_modified(SPObject *linked_obj, guint flags)
     }
 }
 
-void SatelliteParam::linked_transformed(Geom::Affine const *rel_transf, SPItem *moved_item)
-{
+void SatelliteParam::linked_transformed(const Geom::Affine* rel_transf, SPItem* moved_item) {
     if (!_updating) {
         update_satellites();
     }
@@ -237,11 +220,10 @@ void SatelliteParam::linked_transformed(Geom::Affine const *rel_transf, SPItem *
 
 // UI
 
-void SatelliteParam::addCanvasIndicators(SPLPEItem const * /*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) {}
+void SatelliteParam::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {}
 
-void SatelliteParam::on_link_button_click()
-{
-    Inkscape::UI::ClipboardManager *cm = Inkscape::UI::ClipboardManager::get();
+void SatelliteParam::on_link_button_click() {
+    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
     // here prevent item is reseted transform on link
     if (effectType() == CLONE_ORIGINAL) {
         param_effect->is_load = false;
@@ -263,8 +245,7 @@ void SatelliteParam::on_link_button_click()
     link(itemid);
 }
 
-QWidget* SatelliteParam::param_newWidget()
-{
+QWidget* SatelliteParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
 
     auto widget = new QWidget();
@@ -272,11 +253,13 @@ QWidget* SatelliteParam::param_newWidget()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(4);
 
-    auto pickBtn = Linea::UI::create_object_picker_button([this](SPObject* obj) {
-        if (obj && obj->getId()) {
-            link(obj->getId());
-        }
-    }, "Pick item on canvas");
+    auto pickBtn = Linea::UI::create_object_picker_button(
+        [this](SPObject* obj) {
+            if (obj && obj->getId()) {
+                link(obj->getId());
+            }
+        },
+        "Pick item on canvas");
     layout->addWidget(pickBtn);
 
     auto btn = new QPushButton();

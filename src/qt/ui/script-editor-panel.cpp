@@ -32,17 +32,16 @@ public:
         updateWidth(0);
 
         connect(editor, &QPlainTextEdit::blockCountChanged, this, &LineNumberArea::updateWidth);
-        connect(editor, &QPlainTextEdit::updateRequest, this,
-                [this](const QRect& rect, int dy) {
-                    if (dy) {
-                        scroll(0, dy);
-                    } else {
-                        update(rect);
-                    }
-                    if (rect.contains(_editor->viewport()->rect())) {
-                        updateWidth(_editor->blockCount());
-                    }
-                });
+        connect(editor, &QPlainTextEdit::updateRequest, this, [this](const QRect& rect, int dy) {
+            if (dy) {
+                scroll(0, dy);
+            } else {
+                update(rect);
+            }
+            if (rect.contains(_editor->viewport()->rect())) {
+                updateWidth(_editor->blockCount());
+            }
+        });
         connect(editor, &QPlainTextEdit::cursorPositionChanged, this, [this] { update(); });
     }
 
@@ -71,7 +70,7 @@ protected:
                 break;
             }
             if (top >= event->rect().top()) {
-                painter.drawText(0, top+1, width() - 5, fontMetrics().height(), Qt::AlignRight,
+                painter.drawText(0, top + 1, width() - 5, fontMetrics().height(), Qt::AlignRight,
                                  QString::number(block.blockNumber() + 1));
             }
             block = block.next();

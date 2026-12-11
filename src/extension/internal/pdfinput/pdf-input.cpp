@@ -13,10 +13,8 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
-
-#include "pdf-input.h"
 
 #include <Catalog.h>
 #include <ErrorCodes.h>
@@ -28,10 +26,12 @@
 #include <Page.h>
 #include <goo/GooString.h>
 
+#include "pdf-input.h"
+
 #ifdef HAVE_POPPLER_CAIRO
-#include <glib/poppler.h>
 #include <glib/poppler-document.h>
 #include <glib/poppler-page.h>
+#include <glib/poppler.h>
 #include <goo/gmem.h>
 #endif
 
@@ -53,8 +53,8 @@
 #include <gtkmm/notebook.h>
 #include <gtkmm/scale.h>
 #endif
-#include <cairo/cairo-svg.h>
 #include <utility>
+#include <cairo/cairo-svg.h>
 
 #include "async/async.h"
 #include "document-undo.h"
@@ -72,27 +72,24 @@
 #include "ui/pack.h"
 #include "util/gobjectptr.h"
 #endif
+#include "qt/ui/dialog/pdf-import-dialog.h"
 #include "util/parse-int-range.h"
 #include "util/units.h"
-
-#include "qt/ui/dialog/pdf-import-dialog.h"
 
 using namespace Linea::UI;
 // using namespace Inkscape::UI;
 
 namespace {
 
-void sanitize_page_number(int &page_num, const int num_pages) {
+void sanitize_page_number(int& page_num, const int num_pages) {
     if (page_num < 1 || page_num > num_pages) {
-        std::cerr << "Inkscape::Extension::Internal::PdfInput::open: Bad page number "
-                  << page_num
-                  << ". Import first page instead."
-                  << std::endl;
+        std::cerr << "Inkscape::Extension::Internal::PdfInput::open: Bad page number " << page_num
+                  << ". Import first page instead." << std::endl;
         page_num = 1;
     }
 }
 
-}
+} // namespace
 
 namespace Inkscape {
 namespace Extension {
@@ -609,9 +606,7 @@ void PdfImportDialog::_setPreviewPage(int page) {
 
 #ifdef HAVE_POPPLER_CAIRO
 /// helper method
-static cairo_status_t
-        _write_ustring_cb(void *closure, const unsigned char *data, unsigned int length)
-{
+static cairo_status_t _write_ustring_cb(void* closure, const unsigned char* data, unsigned int length) {
     Glib::ustring* stream = static_cast<Glib::ustring*>(closure);
     stream->append(reinterpret_cast<const char*>(data), length);
 
@@ -622,8 +617,7 @@ static cairo_status_t
 /**
  * Parses the selected page of the given PDF document using PdfParser.
  */
-std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
-{
+std::unique_ptr<SPDocument> PdfInput::open(Input* mod, const char* uri, bool) {
     // Initialize the globalParams variable for poppler
     if (!globalParams) {
         globalParams = _POPPLER_NEW_GLOBAL_PARAMS();
@@ -710,12 +704,12 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
         DocumentUndo::setUndoSensitive(doc.get(), false); // No need to undo in this temporary document
 
         // Create builder
-        gchar *docname = g_path_get_basename(uri);
-        gchar *dot = g_strrstr(docname, ".");
+        gchar* docname = g_path_get_basename(uri);
+        gchar* dot = g_strrstr(docname, ".");
         if (dot) {
             *dot = 0;
         }
-        SvgBuilder *builder = new SvgBuilder(doc.get(), docname, pdf_doc->getXRef());
+        SvgBuilder* builder = new SvgBuilder(doc.get(), docname, pdf_doc->getXRef());
         builder->setFontStrategies(font_strats);
         builder->setPageMode(import_pages);
 
@@ -725,7 +719,7 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
         builder->setConvertColors(dlg ? mod->get_param_bool("convertColors", true) : convert_colors);
         builder->setGroupBy(dlg ? mod->get_param_optiongroup("groupBy") : group_by);
         std::string crop_to = mod->get_param_optiongroup("clipTo", "none");
-        
+
         double color_delta = mod->get_param_float("approximationPrecision", 2.0);
 
         for (auto p : pages) {
@@ -741,18 +735,18 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
 
         std::string full_path = uri;
         if (!Glib::path_is_absolute(uri)) {
-            full_path = Glib::build_filename(Glib::get_current_dir(),uri);
+            full_path = Glib::build_filename(Glib::get_current_dir(), uri);
         }
         Glib::ustring full_uri = Glib::filename_to_uri(full_path);
 
-        GError *error = NULL;
+        GError* error = NULL;
         /// @todo handle password
         /// @todo check if win32 unicode needs special attention
         PopplerDocument* document = poppler_document_new_from_file(full_uri.c_str(), NULL, &error);
 
-        if(error != NULL) {
+        if (error != NULL) {
             std::cerr << "PDFInput::open: error opening document: " << full_uri.raw() << std::endl;
-            g_error_free (error);
+            g_error_free(error);
             return nullptr;
         }
 
@@ -762,8 +756,8 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
             poppler_page_get_size(page, &width, &height);
 
             Glib::ustring output;
-            cairo_surface_t* surface = cairo_svg_surface_create_for_stream(Inkscape::Extension::Internal::_write_ustring_cb,
-                                                                           &output, width, height);
+            cairo_surface_t* surface = cairo_svg_surface_create_for_stream(
+                Inkscape::Extension::Internal::_write_ustring_cb, &output, width, height);
 
             // Reset back to PT for cairo 1.17.6 and above which sets to UNIT_USER
             cairo_svg_surface_set_document_unit(surface, CAIRO_SVG_UNIT_PT);
@@ -772,7 +766,7 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
             // gradient won't necessarily result in the whole PDF being rasterized. Of course, SVG
             // 1.2 never made it as a standard, but hey, we'll take what we can get. This trick was
             // found by examining the 'pdftocairo' code.
-            cairo_svg_surface_restrict_to_version( surface, CAIRO_SVG_VERSION_1_2 );
+            cairo_svg_surface_restrict_to_version(surface, CAIRO_SVG_VERSION_1_2);
 
             cairo_t* cr = cairo_create(surface);
 
@@ -786,7 +780,8 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
 
             g_object_unref(G_OBJECT(page));
         } else if (document) {
-            std::cerr << "PDFInput::open: error opening page " << page_num << " of document: " << full_uri.raw() << std::endl;
+            std::cerr << "PDFInput::open: error opening page " << page_num << " of document: " << full_uri.raw()
+                      << std::endl;
         }
         g_object_unref(G_OBJECT(document));
 
@@ -801,7 +796,8 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
 
     // Set viewBox if it doesn't exist
     if (!doc->getRoot()->viewBox_set) {
-        doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()), doc->getHeight().value(doc->getDisplayUnit())));
+        doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()),
+                                              doc->getHeight().value(doc->getDisplayUnit())));
     }
 
     // Restore undo
@@ -813,13 +809,12 @@ std::unique_ptr<SPDocument> PdfInput::open(Input *mod, char const *uri, bool)
 /**
  * Parses the selected page object of the given PDF document using PdfParser.
  */
-void
-PdfInput::add_builder_page(std::shared_ptr<PDFDoc>pdf_doc, SvgBuilder *builder, SPDocument *doc, int page_num, std::string const &crop_to, double color_delta)
-{
+void PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
+                                const std::string& crop_to, double color_delta) {
     // Check page exists
-    Catalog *catalog = pdf_doc->getCatalog();
+    Catalog* catalog = pdf_doc->getCatalog();
     sanitize_page_number(page_num, catalog->getNumPages());
-    Page *page = catalog->getPage(page_num);
+    Page* page = catalog->getPage(page_num);
     if (!page) {
         std::cerr << "PDFInput::open: error opening page " << page_num << std::endl;
         return;
@@ -829,7 +824,7 @@ PdfInput::add_builder_page(std::shared_ptr<PDFDoc>pdf_doc, SvgBuilder *builder, 
 #if POPPLER_CHECK_VERSION(26, 6, 0)
     std::optional<PDFRectangle> clipToBox;
 #else
-    _POPPLER_CONST PDFRectangle *clipToBox = nullptr;
+    _POPPLER_CONST PDFRectangle* clipToBox = nullptr;
 #endif
 
     if (crop_to == "media-box") {
@@ -856,7 +851,7 @@ PdfInput::add_builder_page(std::shared_ptr<PDFDoc>pdf_doc, SvgBuilder *builder, 
     auto pdf_parser = PdfParser(pdf_doc, builder, page, cropBox);
 
     // Set up approximation precision for parser. Used for converting Mesh Gradients into tiles.
-    if ( color_delta <= 0.0 ) {
+    if (color_delta <= 0.0) {
         color_delta = 1.0 / 2.0;
     } else {
         color_delta = 1.0 / color_delta;
@@ -872,7 +867,7 @@ PdfInput::add_builder_page(std::shared_ptr<PDFDoc>pdf_doc, SvgBuilder *builder, 
     // Parse the annotations
     if (auto annots = page->getAnnotsObject(); annots.isArray()) {
         auto* annotsArray = annots.getArray();
-        auto const size = annotsArray->getLength();
+        const auto size = annotsArray->getLength();
         for (int i = 0; i < size; i++) {
             pdf_parser.build_annots(annotsArray->get(i), page_num);
         }
@@ -915,4 +910,6 @@ void PdfInput::init() {
     // clang-format on
 } // init
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape

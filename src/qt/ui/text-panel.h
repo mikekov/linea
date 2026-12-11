@@ -7,10 +7,10 @@
 #ifndef LINEA_UI_TEXT_PANEL_H
 #define LINEA_UI_TEXT_PANEL_H
 
-#include <memory>
-#include <vector>
 #include <QPushButton>
 #include <QWidget>
+#include <memory>
+#include <vector>
 #include <glibmm/ustring.h>
 #include <sigc++/scoped_connection.h>
 
@@ -19,7 +19,9 @@
 
 class FontInstance;
 
-namespace Inkscape { struct FontInfo; }
+namespace Inkscape {
+struct FontInfo;
+}
 
 class SPDesktop;
 class SPDocument;
@@ -30,13 +32,22 @@ class SPCSSAttr;
 class SPIFontVariationSettings;
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class TextPanel; }
+namespace Ui {
+class TextPanel;
+}
 QT_END_NAMESPACE
 
-namespace Inkscape::Util { class Unit; }
-namespace Inkscape::UI::Tools { class TextTool; }
+namespace Inkscape::Util {
+class Unit;
+}
+namespace Inkscape::UI::Tools {
+class TextTool;
+}
 
-namespace Linea::Props { class Binder; struct SelectionState; }
+namespace Linea::Props {
+class Binder;
+struct SelectionState;
+} // namespace Linea::Props
 
 namespace Linea::UI {
 

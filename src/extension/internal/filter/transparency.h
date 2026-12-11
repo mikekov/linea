@@ -19,11 +19,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -32,7 +31,7 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Blend filter.
-    
+
     Blend objects with background images or with themselves
 
     Filter's parameters:
@@ -42,13 +41,17 @@ namespace Filter {
 
 class Blend : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Blend ( ) : Filter() { };
-    ~Blend ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Blend()
+        : Filter() {};
+    ~Blend() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -77,13 +80,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Blend>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Blend::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Blend::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream source;
     std::ostringstream mode;
@@ -103,7 +103,7 @@ Blend::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Channel transparency filter.
-    
+
     Channel transparency filter.
 
     Filter's parameters:
@@ -114,7 +114,7 @@ Blend::get_filter_text (Inkscape::Extension::Extension * ext)
     * Alpha (-10.->10., default 1.) -> colormatrix2 (values)
     * Flood colors (guint, default 16777215) -> flood (flood-opacity, flood-color)
     * Inverted (boolean, default false) -> composite1 (operator, true='in', false='out')
-    
+
     Matrix:
       1  0  0  0  0
       0  1  0  0  0
@@ -123,13 +123,17 @@ Blend::get_filter_text (Inkscape::Extension::Extension * ext)
 */
 class ChannelTransparency : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    ChannelTransparency ( ) : Filter() { };
-    ~ChannelTransparency ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
-    
-    static void init () {
+    ChannelTransparency()
+        : Filter() {};
+    ~ChannelTransparency() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
+
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -154,10 +158,8 @@ public:
     };
 };
 
-gchar const *
-ChannelTransparency::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* ChannelTransparency::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream red;
     std::ostringstream green;
@@ -175,7 +177,7 @@ ChannelTransparency::get_filter_text (Inkscape::Extension::Extension * ext)
     } else {
         invert << "xor";
     }
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" inkscape:label=\"Channel Transparency\" style=\"color-interpolation-filters:sRGB;\" >\n"
@@ -190,7 +192,7 @@ ChannelTransparency::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined LightEraser filter.
-    
+
     Make the lightest parts of the object progressively transparent.
 
     Filter's parameters:
@@ -198,17 +200,21 @@ ChannelTransparency::get_filter_text (Inkscape::Extension::Extension * ext)
     * Erosion (1.->1000., default 100) -> colormatrix (first 3 values, multiplicator)
     * Global opacity (0.->1., default 1.) -> composite (k2)
     * Inverted (boolean, default false) -> colormatrix (values, true: first 3 values positive, 4th negative)
-    
+
 */
 class LightEraser : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    LightEraser ( ) : Filter() { };
-    ~LightEraser ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
-    
-    static void init () {
+    LightEraser()
+        : Filter() {};
+    ~LightEraser() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
+
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -232,10 +238,8 @@ public:
     };
 };
 
-gchar const *
-LightEraser::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* LightEraser::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream expand;
     std::ostringstream erode;
@@ -244,13 +248,11 @@ LightEraser::get_filter_text (Inkscape::Extension::Extension * ext)
     opacity << ext->get_param_float("opacity");
 
     if (ext->get_param_bool("invert")) {
-        expand << (ext->get_param_float("erode") * 0.2125) << " "
-               << (ext->get_param_float("erode") * 0.7154) << " "
+        expand << (ext->get_param_float("erode") * 0.2125) << " " << (ext->get_param_float("erode") * 0.7154) << " "
                << (ext->get_param_float("erode") * 0.0721);
         erode << (-ext->get_param_float("expand"));
     } else {
-        expand << (-ext->get_param_float("erode") * 0.2125) << " "
-               << (-ext->get_param_float("erode") * 0.7154) << " "
+        expand << (-ext->get_param_float("erode") * 0.2125) << " " << (-ext->get_param_float("erode") * 0.7154) << " "
                << (-ext->get_param_float("erode") * 0.0721);
         erode << ext->get_param_float("expand");
     }
@@ -266,27 +268,30 @@ LightEraser::get_filter_text (Inkscape::Extension::Extension * ext)
     return _filter;
 }; /* Light Eraser filter */
 
-
 /**
     \brief    Custom predefined Opacity filter.
-    
+
     Set opacity and strength of opacity boundaries.
 
     Filter's parameters:
     * Expansion (0.->1000., default 5) -> colormatrix (last-1th value)
     * Erosion (0.->1000., default 1) -> colormatrix (last value)
     * Global opacity (0.->1., default 1.) -> composite (k2)
-    
+
 */
 class Opacity : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Opacity ( ) : Filter() { };
-    ~Opacity ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
-    
-    static void init () {
+    Opacity()
+        : Filter() {};
+    ~Opacity() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
+
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -309,18 +314,15 @@ public:
     };
 };
 
-gchar const *
-Opacity::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Opacity::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream matrix;
     std::ostringstream opacity;
 
     opacity << ext->get_param_float("opacity");
 
-    matrix << (ext->get_param_float("expand")) << " "
-           << (-ext->get_param_float("erode"));
+    matrix << (ext->get_param_float("expand")) << " " << (-ext->get_param_float("erode"));
 
     // clang-format off
     _filter = g_strdup_printf(
@@ -335,7 +337,7 @@ Opacity::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Silhouette filter.
-    
+
     Repaint anything visible monochrome
 
     Filter's parameters:
@@ -346,13 +348,17 @@ Opacity::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class Silhouette : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Silhouette ( ) : Filter() { };
-    ~Silhouette ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Silhouette()
+        : Filter() {};
+    ~Silhouette() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -373,13 +379,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Silhouette>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Silhouette::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Silhouette::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream cutout;
     std::ostringstream blur;

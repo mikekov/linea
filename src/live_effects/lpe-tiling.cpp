@@ -12,36 +12,35 @@
  */
 
 #include "live_effects/lpe-tiling.h"
-#include "ui/modifier-masks.h"
 
-#include <algorithm>
-#include <functional>
-#include <limits>
-#include <2geom/intersection-graph.h>
-#include <2geom/path-intersection.h>
-#include <2geom/sbasis-to-bezier.h>
-#include <glibmm/i18n.h>
-#include <glibmm/ustring.h>
 #include <QString>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <algorithm>
+#include <functional>
+#include <limits>
+#include <glibmm/i18n.h>
+#include <glibmm/ustring.h>
+#include <2geom/intersection-graph.h>
+#include <2geom/path-intersection.h>
+#include <2geom/sbasis-to-bezier.h>
 
-#include "inkscape.h"
-#include "live_effects/parameter/plan.h"
-#include "preferences.h"
-#include "style.h"
-
-#include "path/path-curve.h"
 #include "helper/geom.h"
+#include "inkscape.h"
 #include "live_effects/lpeobject.h"
+#include "live_effects/parameter/plan.h"
 #include "object/sp-item-group.h"
 #include "object/sp-object.h"
 #include "object/sp-path.h"
 #include "object/sp-shape.h"
 #include "object/sp-text.h"
+#include "path/path-curve.h"
+#include "preferences.h"
+#include "style.h"
 #include "svg/svg.h"
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
+#include "ui/modifier-masks.h"
 #include "util-string/ustring-format.h"
 #include "util/units.h"
 
@@ -51,10 +50,11 @@ namespace CoS {
 
 class KnotHolderEntityCopyGapX final : public LPEKnotHolderEntity<LPETiling> {
 public:
-    KnotHolderEntityCopyGapX(LPETiling * effect) : LPEKnotHolderEntity(effect) {}
+    KnotHolderEntityCopyGapX(LPETiling* effect)
+        : LPEKnotHolderEntity(effect) {}
     ~KnotHolderEntityCopyGapX() final;
 
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) final;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) final;
     void knot_click(guint state) final;
     Geom::Point knot_get() const final;
 
@@ -63,10 +63,11 @@ public:
 
 class KnotHolderEntityCopyGapY final : public LPEKnotHolderEntity<LPETiling> {
 public:
-    KnotHolderEntityCopyGapY(LPETiling * effect) : LPEKnotHolderEntity(effect) {}
+    KnotHolderEntityCopyGapY(LPETiling* effect)
+        : LPEKnotHolderEntity(effect) {}
     ~KnotHolderEntityCopyGapY() final;
 
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) final;
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) final;
     void knot_click(guint state) final;
     Geom::Point knot_get() const final;
 
@@ -75,38 +76,47 @@ public:
 
 } // namespace CoS
 
-LPETiling::LPETiling(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
+LPETiling::LPETiling(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    ,
     // do not change name of this parameter is used in oncommit
-    unit(_("Unit:"), _("Unit"), "unit", &wr, this, "px"),
-    lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false),
-    num_cols(_("Columns"), _("Number of columns"), "num_cols", &wr, this, 3),
-    num_rows(_("Rows"), _("Number of rows"), "num_rows", &wr, this, 3),
-    gapx(_("Gap X"), _("Horizontal gap between tiles (uses selected unit)"), "gapx", &wr, this, 0.0),
-    gapy(_("Gap Y"), _("Vertical gap between tiles (uses selected unit)"), "gapy", &wr, this, 0.0),
-    scale(_("Scale"), _("Scale tiles by this percentage"), "scale", &wr, this, 0.0, "%"),
-    rotate(_("Rotate"), _("Rotate tiles by this amount of degrees"), "rotate", &wr, this, 0.0, "°"),
-    offset(_("Offset"), _("Offset tiles by this percentage of width/height"), "offset", &wr, this, 0.0, "%"),
-    offset_type(_("Offset type"), _("Choose whether to offset rows or columns"), "offset_type", &wr, this, false),
-    interpolate_scalex(_("Interpolate scale X"), _("Interpolate tile size in each row"), "interpolate_scalex", &wr, this, false),
-    interpolate_scaley(_("Interpolate scale Y"), _("Interpolate tile size in each column"), "interpolate_scaley", &wr, this, true),
-    shrink_interp(_("Minimize gaps"), _("Minimize gaps between scaled objects (does not work with rotation/diagonal mode)"), "shrink_interp", &wr, this, false),
-    interpolate_rotatex(_("Interpolate rotation X"), _("Interpolate tile rotation in row"), "interpolate_rotatex", &wr, this, false),
-    interpolate_rotatey(_("Interpolate rotation Y"), _("Interpolate tile rotation in column"), "interpolate_rotatey", &wr, this, true),
-    split_items(_("Split elements"), _("Split elements, so they can be selected, styled, and moved (if grouped) independently"), "split_items", &wr, this, false),
-    mirrorrowsx(_("Mirror rows in X"), _("Mirror rows horizontally"), "mirrorrowsx", &wr, this, false),
-    mirrorrowsy(_("Mirror rows in Y"), _("Mirror rows vertically"), "mirrorrowsy", &wr, this, false),
-    mirrorcolsx(_("Mirror cols in X"), _("Mirror columns horizontally"), "mirrorcolsx", &wr, this, false),
-    mirrorcolsy(_("Mirror cols in Y"), _("Mirror columns vertically"), "mirrorcolsy", &wr, this, false),
-    mirrortrans(_("Mirror transforms"), _("Mirror transformations"), "mirrortrans", &wr, this, false),
-    link_styles(_("Link styles"), _("Link styles in split mode, can also be used to reset style of copies"), "link_styles", &wr, this, false),
-    random_gap_x(_("Random gaps X"), _("Randomize horizontal gaps"), "random_gap_x", &wr, this, false),
-    random_gap_y(_("Random gaps Y"), _("Randomize vertical gaps"), "random_gap_y", &wr, this, false),
-    random_rotate(_("Random rotation"), _("Randomize tile rotation"), "random_rotate", &wr, this, false),
-    random_scale(_("Random scale"), _("Randomize scale"), "random_scale", &wr, this, false),
-    seed(_("Seed"), _("Randomization seed"), "seed", &wr, this, 1.),
-    transformorigin("transformorigin:", "transformorigin","transformorigin", &wr, this, "", true)    
-{
+    unit(_("Unit:"), _("Unit"), "unit", &wr, this, "px")
+    , lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false)
+    , num_cols(_("Columns"), _("Number of columns"), "num_cols", &wr, this, 3)
+    , num_rows(_("Rows"), _("Number of rows"), "num_rows", &wr, this, 3)
+    , gapx(_("Gap X"), _("Horizontal gap between tiles (uses selected unit)"), "gapx", &wr, this, 0.0)
+    , gapy(_("Gap Y"), _("Vertical gap between tiles (uses selected unit)"), "gapy", &wr, this, 0.0)
+    , scale(_("Scale"), _("Scale tiles by this percentage"), "scale", &wr, this, 0.0, "%")
+    , rotate(_("Rotate"), _("Rotate tiles by this amount of degrees"), "rotate", &wr, this, 0.0, "°")
+    , offset(_("Offset"), _("Offset tiles by this percentage of width/height"), "offset", &wr, this, 0.0, "%")
+    , offset_type(_("Offset type"), _("Choose whether to offset rows or columns"), "offset_type", &wr, this, false)
+    , interpolate_scalex(_("Interpolate scale X"), _("Interpolate tile size in each row"), "interpolate_scalex", &wr,
+                         this, false)
+    , interpolate_scaley(_("Interpolate scale Y"), _("Interpolate tile size in each column"), "interpolate_scaley", &wr,
+                         this, true)
+    , shrink_interp(_("Minimize gaps"),
+                    _("Minimize gaps between scaled objects (does not work with rotation/diagonal mode)"),
+                    "shrink_interp", &wr, this, false)
+    , interpolate_rotatex(_("Interpolate rotation X"), _("Interpolate tile rotation in row"), "interpolate_rotatex",
+                          &wr, this, false)
+    , interpolate_rotatey(_("Interpolate rotation Y"), _("Interpolate tile rotation in column"), "interpolate_rotatey",
+                          &wr, this, true)
+    , split_items(_("Split elements"),
+                  _("Split elements, so they can be selected, styled, and moved (if grouped) independently"),
+                  "split_items", &wr, this, false)
+    , mirrorrowsx(_("Mirror rows in X"), _("Mirror rows horizontally"), "mirrorrowsx", &wr, this, false)
+    , mirrorrowsy(_("Mirror rows in Y"), _("Mirror rows vertically"), "mirrorrowsy", &wr, this, false)
+    , mirrorcolsx(_("Mirror cols in X"), _("Mirror columns horizontally"), "mirrorcolsx", &wr, this, false)
+    , mirrorcolsy(_("Mirror cols in Y"), _("Mirror columns vertically"), "mirrorcolsy", &wr, this, false)
+    , mirrortrans(_("Mirror transforms"), _("Mirror transformations"), "mirrortrans", &wr, this, false)
+    , link_styles(_("Link styles"), _("Link styles in split mode, can also be used to reset style of copies"),
+                  "link_styles", &wr, this, false)
+    , random_gap_x(_("Random gaps X"), _("Randomize horizontal gaps"), "random_gap_x", &wr, this, false)
+    , random_gap_y(_("Random gaps Y"), _("Randomize vertical gaps"), "random_gap_y", &wr, this, false)
+    , random_rotate(_("Random rotation"), _("Randomize tile rotation"), "random_rotate", &wr, this, false)
+    , random_scale(_("Random scale"), _("Randomize scale"), "random_scale", &wr, this, false)
+    , seed(_("Seed"), _("Randomization seed"), "seed", &wr, this, 1.)
+    , transformorigin("transformorigin:", "transformorigin", "transformorigin", &wr, this, "", true) {
     show_orig_path = true;
     _provides_knotholder_entities = true;
 
@@ -140,18 +150,18 @@ LPETiling::LPETiling(LivePathEffectObject *lpeobject) :
     registerParameter(&random_gap_y);
     registerParameter(&random_gap_x);
     registerParameter(&transformorigin);
-    
-    num_cols.param_set_range(1, 9999);// we need the input a bit tiny so this seems enough
+
+    num_cols.param_set_range(1, 9999); // we need the input a bit tiny so this seems enough
     num_cols.param_make_integer();
     num_cols.param_set_increments(1, 10);
     num_rows.param_set_range(1, 9999);
     num_rows.param_make_integer();
     num_rows.param_set_increments(1, 10);
-    scale.param_set_range(-9999.99,9999.99); 
+    scale.param_set_range(-9999.99, 9999.99);
     scale.param_set_increments(1, 10);
-    gapx.param_set_range(-99999,99999); 
+    gapx.param_set_range(-99999, 99999);
     gapx.param_set_increments(1.0, 10.0);
-    gapy.param_set_range(-99999,99999); 
+    gapy.param_set_range(-99999, 99999);
     gapy.param_set_increments(1.0, 10.0);
     rotate.param_set_increments(1.0, 10.0);
     rotate.param_set_range(-900, 900);
@@ -168,16 +178,14 @@ LPETiling::LPETiling(LivePathEffectObject *lpeobject) :
     display_unit = getSPDoc()->getWidth().unit->abbr;
 }
 
-LPETiling::~LPETiling()
-{
+LPETiling::~LPETiling() {
     if (_knotholder) {
         _knotholder->clear();
         _knotholder = nullptr;
     }
 }
 
-bool LPETiling::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPETiling::doOnOpen(const SPLPEItem* lpeitem) {
     bool fixed = false;
     if (!is_load || is_applied) {
         return fixed;
@@ -190,10 +198,9 @@ bool LPETiling::doOnOpen(SPLPEItem const *lpeitem)
     return fixed;
 }
 
-void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
-{
+void LPETiling::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector*) {
     if (split_items) {
-        SPDocument *document = getSPDoc();
+        SPDocument* document = getSPDoc();
         if (!document) {
             return;
         }
@@ -268,60 +275,57 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
         for (int i = 0; i < num_rows; ++i) {
             double fracy = 1;
             if (num_rows != 1) {
-                fracy = i/(double)(num_rows - 1);
+                fracy = i / (double)(num_rows - 1);
             }
             for (int j = 0; j < num_cols; ++j) {
                 double x = 0;
                 double fracx = 1;
                 if (num_cols != 1) {
-                    fracx = j/(double)(num_cols - 1);
+                    fracx = j / (double)(num_cols - 1);
                 }
                 Geom::Affine r = Geom::identity();
-                Geom::Scale mirror = Geom::Scale(1,1);
-                if(mirrorrowsx || mirrorrowsy || mirrorcolsx || mirrorcolsy) {
+                Geom::Scale mirror = Geom::Scale(1, 1);
+                if (mirrorrowsx || mirrorrowsy || mirrorcolsx || mirrorcolsy) {
                     gint mx = 1;
                     gint my = 1;
                     if (mirrorrowsx && mirrorcolsx) {
-                        mx = (j+i)%2 != 0 ? -1 : 1;
+                        mx = (j + i) % 2 != 0 ? -1 : 1;
                     } else {
                         if (mirrorrowsx) {
-                            mx = i%2 != 0 ? -1 : 1;
+                            mx = i % 2 != 0 ? -1 : 1;
                         } else if (mirrorcolsx) {
-                            mx = j%2 != 0 ? -1 : 1;
+                            mx = j % 2 != 0 ? -1 : 1;
                         }
                     }
                     if (mirrorrowsy && mirrorcolsy) {
-                        my = (j+i)%2 != 0 ? -1 : 1;
-                    } else {                     
+                        my = (j + i) % 2 != 0 ? -1 : 1;
+                    } else {
                         if (mirrorrowsy) {
-                            my = i%2 != 0 ? -1 : 1; 
+                            my = i % 2 != 0 ? -1 : 1;
                         } else if (mirrorcolsy) {
-                            my = j%2 != 0 ? -1 : 1;
+                            my = j % 2 != 0 ? -1 : 1;
                         }
                     }
                     mirror = Geom::Scale(mx, my);
                 }
-                if (mirrortrans && interpolate_scalex && i%2 != 0) {
-                    fracx = 1-fracx;
+                if (mirrortrans && interpolate_scalex && i % 2 != 0) {
+                    fracx = 1 - fracx;
                 }
                 double fracyin = fracy;
-                if (mirrortrans && interpolate_scaley && j%2 != 0) {
-                    fracyin = 1-fracyin;
+                if (mirrortrans && interpolate_scaley && j % 2 != 0) {
+                    fracyin = 1 - fracyin;
                 }
                 double rotatein = rotate;
                 if (interpolate_rotatex && interpolate_rotatey) {
                     rotatein = rotatein * (i + j);
                 } else if (interpolate_rotatex) {
-                    rotatein = rotatein  * j;
+                    rotatein = rotatein * j;
                 } else if (interpolate_rotatey) {
                     rotatein = rotatein * i;
                 }
-                if (mirrortrans && 
-                    ((interpolate_rotatex && i%2 != 0) ||
-                    (interpolate_rotatey && j%2 != 0) ||
-                    (interpolate_rotatex && interpolate_rotatey))) 
-                {
-                    rotatein *=-1;
+                if (mirrortrans && ((interpolate_rotatex && i % 2 != 0) || (interpolate_rotatey && j % 2 != 0) ||
+                                    (interpolate_rotatex && interpolate_rotatey))) {
+                    rotatein *= -1;
                 }
                 double scalein = 1;
                 double scalegap = scaleok - scalein;
@@ -339,15 +343,16 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                 }
                 if (random_scale && scaleok != 1.0) {
                     if (random_s.size() == counter) {
-                        double max = std::max(1.0,scaleok);
-                        double min = std::min(1.0,scaleok);
-                        random_s.emplace_back(seed.param_get_random_number()  * (max - min) + min);
+                        double max = std::max(1.0, scaleok);
+                        double min = std::min(1.0, scaleok);
+                        random_s.emplace_back(seed.param_get_random_number() * (max - min) + min);
                     }
                     scalein = random_s[counter];
                 }
                 if (random_rotate && rotate) {
                     if (random_r.size() == counter) {
-                        random_r.emplace_back((seed.param_get_random_number() - seed.param_get_random_number()) * rotate);
+                        random_r.emplace_back((seed.param_get_random_number() - seed.param_get_random_number()) *
+                                              rotate);
                     }
                     rotatein = random_r[counter];
                 }
@@ -377,21 +382,21 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                     shrink_interpove = false;
                 }
                 if (scaleok != 1.0 && (interpolate_scalex || interpolate_scaley)) {
-                    maxheight = std::max(maxheight,(*bbox).height() * scalein);
-                    maxwidth = std::max(maxwidth,(*bbox).width() * scalein);
-                    minheight = std::min(minheight,(*bbox).height() * scalein);
+                    maxheight = std::max(maxheight, (*bbox).height() * scalein);
+                    maxwidth = std::max(maxwidth, (*bbox).width() * scalein);
+                    minheight = std::min(minheight, (*bbox).height() * scalein);
                     widthcols = std::max(original_width * end_scale(scaleok, false), original_width);
                     heightrows = std::max(original_height * end_scale(scaleok, false), original_height);
                     fixed_widthcols = widthcols;
                     fixed_heightrows = heightrows;
                     double cx = (*bbox).width() * scalein;
-                    double cy = (*bbox).height() * scalein; 
+                    double cy = (*bbox).height() * scalein;
                     cx += gapx_unit;
                     cy += gapy_unit;
                     if (shrink_interpove && (!interpolate_scalex || !interpolate_scaley)) {
                         double px = 0;
-                        double py = 0; 
-                        if (prev_bbox) {                    
+                        double py = 0;
+                        if (prev_bbox) {
                             px = (*prev_bbox).width();
                             py = (*prev_bbox).height();
                             px += gapx_unit;
@@ -399,7 +404,7 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                         }
                         if (interpolate_scalex) {
                             if (j) {
-                                x = cx - ((cx-px)/2.0);
+                                x = cx - ((cx - px) / 2.0);
                                 gapscalex += x;
                                 x = gapscalex;
                             } else {
@@ -407,16 +412,16 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                                 gapscalex = 0;
                             }
                             widthcols = 0;
-                        } else if (interpolate_scaley) { 
+                        } else if (interpolate_scaley) {
                             x = 0;
                             if (i == 1) {
-                                ygap[j] = ((cy-y[j])/2.0);
+                                ygap[j] = ((cy - y[j]) / 2.0);
                                 y[j] += ygap[j];
                             }
                             yset = y[j];
                             y[j] += cy + ygap[j];
                             heightrows = 0;
-                        }                        
+                        }
                     }
                     prev_bbox = bbox;
                 } else {
@@ -429,9 +434,9 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                 double xset = x;
                 xset += widthcols * j;
                 if (heightrows) {
-                    yset = heightrows * i; 
+                    yset = heightrows * i;
                 }
-                SPItem * item = toItem(counter - 1, reset, write); 
+                SPItem* item = toItem(counter - 1, reset, write);
                 if (item) {
                     if (!(lpesatellites.data().size() > counter - 1 && lpesatellites.data()[counter - 1])) {
                         item->deleteObject(true);
@@ -442,19 +447,21 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                     double offset_x = 0;
                     double offset_y = 0;
                     if (offset != 0) {
-                        if (offset_type && j%2) {
-                            offset_y = fixed_heightrows/(100.0/(double)offset);
+                        if (offset_type && j % 2) {
+                            offset_y = fixed_heightrows / (100.0 / (double)offset);
                         }
-                        if (!offset_type && i%2) {
-                            offset_x = fixed_widthcols/(100.0/(double)offset);
+                        if (!offset_type && i % 2) {
+                            offset_x = fixed_widthcols / (100.0 / (double)offset);
                         }
                     }
-                    
-                    
+
                     auto p = Geom::Point(xset + offset_x - random_x[counter], yset + offset_y - random_y[counter]);
                     auto translate = p * gap.inverse();
-                    Geom::Affine finalit = (transformoriginal * Geom::Translate(spcenter_base).inverse() * mirror * Geom::Translate(spcenter_base));
-                    finalit *= gapp.inverse() * Geom::Translate(spcenter).inverse() * originatrans.withoutTranslation().inverse() * r * Geom::Translate(translate) * Geom::Translate(spcenter);
+                    Geom::Affine finalit = (transformoriginal * Geom::Translate(spcenter_base).inverse() * mirror *
+                                            Geom::Translate(spcenter_base));
+                    finalit *= gapp.inverse() * Geom::Translate(spcenter).inverse() *
+                               originatrans.withoutTranslation().inverse() * r * Geom::Translate(translate) *
+                               Geom::Translate(spcenter);
                     item->doWriteTransform(finalit);
                     item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
                     forcewrite = forcewrite || write;
@@ -462,7 +469,7 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
                 counter++;
             }
         }
-        //we keep satellites connected and active if write needed
+        // we keep satellites connected and active if write needed
         bool connected = lpesatellites.is_connected();
         if (forcewrite || !connected) {
             lpesatellites.write_to_SVG();
@@ -477,8 +484,7 @@ void LPETiling::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
     }
 }
 
-void LPETiling::cloneStyle(SPObject *orig, SPObject *dest)
-{
+void LPETiling::cloneStyle(SPObject* orig, SPObject* dest) {
     dest->setAttribute("transform", orig->getAttribute("transform"));
     dest->setAttribute("style", orig->getAttribute("style"));
     dest->setAttribute("mask", orig->getAttribute("mask"));
@@ -488,101 +494,102 @@ void LPETiling::cloneStyle(SPObject *orig, SPObject *dest)
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                if (auto const attr = orig->getAttribute(iter->name().c_str())) {
+                if (const auto attr = orig->getAttribute(iter->name().c_str())) {
                     dest->setAttribute(iter->name(), attr);
                 }
             }
         }
-    } 
+    }
 }
 
-void LPETiling::cloneD(SPObject *orig, SPObject *dest)
-{
-    SPDocument *document = getSPDoc();
+void LPETiling::cloneD(SPObject* orig, SPObject* dest) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
-    if ( is<SPGroup>(orig) && is<SPGroup>(dest) && cast<SPGroup>(orig)->getItemCount() == cast<SPGroup>(dest)->getItemCount() ) {
+    if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+        cast<SPGroup>(orig)->getItemCount() == cast<SPGroup>(dest)->getItemCount()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
-        std::vector< SPObject * > childs = orig->childList(true);
+        std::vector<SPObject*> childs = orig->childList(true);
         size_t index = 0;
-        for (auto & child : childs) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : childs) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(child, dest_child);
             index++;
         }
         return;
-    }  else if( is<SPGroup>(orig) && is<SPGroup>(dest) && cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
+    } else if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+               cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
         split_items.param_setValue(false);
         return;
     }
 
-    if ( is<SPText>(orig) && is<SPText>(dest) && cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
+    if (is<SPText>(orig) && is<SPText>(dest) &&
+        cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
         size_t index = 0;
-        for (auto & child : cast<SPText>(orig)->children) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : cast<SPText>(orig)->children) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(&child, dest_child);
             index++;
         }
     }
-    
+
     auto shape = cast<SPShape>(orig);
     auto path = cast<SPPath>(dest);
     if (shape) {
-        if (auto const *c = shape->curve()) {
+        if (const auto* c = shape->curve()) {
             auto str = sp_svg_write_path(*c);
             if (shape && !path) {
-                const char *id = dest->getAttribute("id");
-                const char *style = dest->getAttribute("style");
-                Inkscape::XML::Document *xml_doc = dest->document->getReprDoc();
-                Inkscape::XML::Node *dest_node = xml_doc->createElement("svg:path");
+                const char* id = dest->getAttribute("id");
+                const char* style = dest->getAttribute("style");
+                Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
+                Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
                 dest_node->setAttribute("style", style);
                 dest->updateRepr(xml_doc, dest_node, SP_OBJECT_WRITE_ALL);
-                path =  cast<SPPath>(dest);
+                path = cast<SPPath>(dest);
             }
             path->setAttribute("d", str);
         } else {
             path->removeAttribute("d");
-        }        
+        }
     }
     if (reset) {
         cloneStyle(orig, dest);
-    } 
+    }
 }
 
-Inkscape::XML::Node *
-LPETiling::createPathBase(SPObject *elemref) {
-    SPDocument *document = getSPDoc();
+Inkscape::XML::Node* LPETiling::createPathBase(SPObject* elemref) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *prev = elemref->getRepr();
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node *container = xml_doc->createElement("svg:g");
+        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform"));
         container->setAttribute("mask", prev->attribute("mask"));
         container->setAttribute("clip-path", prev->attribute("clip-path"));
         container->setAttribute("class", prev->attribute("class"));
         container->setAttribute("style", prev->attribute("style"));
-        std::vector<SPItem*> const item_list = group->item_list();
-        Inkscape::XML::Node *previous = nullptr;
+        const std::vector<SPItem*> item_list = group->item_list();
+        Inkscape::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node *resultnode = createPathBase(sub_item);
+            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
 
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node *resultnode = xml_doc->createElement("svg:path");
+    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform"));
     resultnode->setAttribute("style", prev->attribute("style"));
     resultnode->setAttribute("mask", prev->attribute("mask"));
@@ -591,16 +598,13 @@ LPETiling::createPathBase(SPObject *elemref) {
     return resultnode;
 }
 
-
-SPItem *
-LPETiling::toItem(size_t i, bool reset, bool &write)
-{
-    SPDocument *document = getSPDoc();
+SPItem* LPETiling::toItem(size_t i, bool reset, bool& write) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    
-    SPObject *elemref = nullptr;
+
+    SPObject* elemref = nullptr;
     if (container != sp_lpe_item->parent) {
         lpesatellites.read_from_SVG();
         return nullptr;
@@ -608,7 +612,7 @@ LPETiling::toItem(size_t i, bool reset, bool &write)
     if (lpesatellites.data().size() > i && lpesatellites.data()[i]) {
         elemref = lpesatellites.data()[i]->getObject();
     }
-    Inkscape::XML::Node *phantom = nullptr;
+    Inkscape::XML::Node* phantom = nullptr;
     bool creation = false;
     if (elemref) {
         phantom = elemref->getRepr();
@@ -629,8 +633,7 @@ LPETiling::toItem(size_t i, bool reset, bool &write)
     return cast<SPItem>(elemref);
 }
 
-QWidget * LPETiling::newWidget()
-{
+QWidget* LPETiling::newWidget() {
     if (auto w = buildUI()) return w;
     return Effect::newWidget();
 }
@@ -672,8 +675,7 @@ std::vector<PlanNode> LPETiling::getPlan() {
             if (!tooltip.empty()) tooltip.erase(tooltip.size() - 1);
 
             row_items.push_back(chk_btn(
-                {}, [this, position]() { setMirroring(position); },
-                iconname, tooltip, getActiveMirror(position)));
+                {}, [this, position]() { setMirroring(position); }, iconname, tooltip, getActiveMirror(position)));
 
             // show buttons in a 4 - 4 formation
             if (i == 3) {
@@ -695,12 +697,12 @@ std::vector<PlanNode> LPETiling::getPlan() {
     // 6. gapx + gap X radio group (normal/random)
     {
         auto gapx_radio = radiogroup({
-            chk_btn({}, [this]() { setGapXMode(false); },
-                  "interpolate-scale-none", _("All horizontal gaps have the same width"),
-                  !random_gap_x),
-            chk_btn({}, [this]() { setGapXMode(true); },
-                  "gap-random-x", _("Random horizontal gaps (hit Randomize button to shuffle)"),
-                  random_gap_x),
+            chk_btn(
+                {}, [this]() { setGapXMode(false); }, "interpolate-scale-none",
+                _("All horizontal gaps have the same width"), !random_gap_x),
+            chk_btn(
+                {}, [this]() { setGapXMode(true); }, "gap-random-x",
+                _("Random horizontal gaps (hit Randomize button to shuffle)"), random_gap_x),
         });
         nodes.push_back(row({p(&gapx), gapx_radio}));
     }
@@ -708,12 +710,12 @@ std::vector<PlanNode> LPETiling::getPlan() {
     // 7. gapy + gap Y radio group (normal/random)
     {
         auto gapy_radio = radiogroup({
-            chk_btn({}, [this]() { setGapYMode(false); },
-                  "interpolate-scale-none", _("All vertical gaps have the same height"),
-                  !random_gap_y),
-            chk_btn({}, [this]() { setGapYMode(true); },
-                  "gap-random-y", _("Random vertical gaps (hit Randomize button to shuffle)"),
-                  random_gap_y),
+            chk_btn(
+                {}, [this]() { setGapYMode(false); }, "interpolate-scale-none",
+                _("All vertical gaps have the same height"), !random_gap_y),
+            chk_btn(
+                {}, [this]() { setGapYMode(true); }, "gap-random-y",
+                _("Random vertical gaps (hit Randomize button to shuffle)"), random_gap_y),
         });
         nodes.push_back(row({p(&gapy), gapy_radio}));
     }
@@ -721,71 +723,73 @@ std::vector<PlanNode> LPETiling::getPlan() {
     // 8. offset + offset radio group (rows/cols)
     {
         auto offset_radio = radiogroup({
-            chk_btn({}, [this]() { setOffsetRows(); },
-                  "rows", _("Offset alternate rows"), !offset_type),
-            chk_btn({}, [this]() { setOffsetCols(); },
-                  "cols", _("Offset alternate columns"), offset_type),
+            chk_btn(
+                {}, [this]() { setOffsetRows(); }, "rows", _("Offset alternate rows"), !offset_type),
+            chk_btn(
+                {}, [this]() { setOffsetCols(); }, "cols", _("Offset alternate columns"), offset_type),
         });
         nodes.push_back(row({p(&offset), offset_radio}));
     }
 
     // 9. scale + scale interpolation radio group
     {
-        bool const both = interpolate_scalex && interpolate_scaley;
+        const bool both = interpolate_scalex && interpolate_scaley;
         auto scale_radio = radiogroup({
-            chk_btn({}, [this]() { setScaleInterpolate(true, false); },
-                  "interpolate-scale-x",
-                  _("Blend scale from <b>left to right</b> (left column uses original scale, right column uses new scale)"),
-                  interpolate_scalex && !interpolate_scaley),
-            chk_btn({}, [this]() { setScaleInterpolate(false, true); },
-                  "interpolate-scale-y",
-                  _("Blend scale from <b>top to bottom</b> (top row uses original scale, bottom row uses new scale)"),
-                  interpolate_scaley && !interpolate_scalex),
-            chk_btn({}, [this]() { setScaleInterpolate(true, true); },
-                  "interpolate-scale-both",
-                  _("Blend scale <b>diagonally</b> (top left tile uses original scale, bottom right tile uses new scale)"),
-                  both),
-            chk_btn({}, [this]() { setScaleInterpolate(false, false); },
-                  "interpolate-scale-none", _("Uniform scale"),
-                  !interpolate_scalex && !interpolate_scaley && !random_scale),
-            chk_btn({}, [this]() { setScaleRandom(); },
-                  "scale-random",
-                  _("Random scale (hit <b>Randomize</b> button to shuffle)"),
-                  random_scale),
+            chk_btn(
+                {}, [this]() { setScaleInterpolate(true, false); }, "interpolate-scale-x",
+                _("Blend scale from <b>left to right</b> (left column uses original scale, right column uses new "
+                  "scale)"),
+                interpolate_scalex && !interpolate_scaley),
+            chk_btn(
+                {}, [this]() { setScaleInterpolate(false, true); }, "interpolate-scale-y",
+                _("Blend scale from <b>top to bottom</b> (top row uses original scale, bottom row uses new scale)"),
+                interpolate_scaley && !interpolate_scalex),
+            chk_btn(
+                {}, [this]() { setScaleInterpolate(true, true); }, "interpolate-scale-both",
+                _("Blend scale <b>diagonally</b> (top left tile uses original scale, bottom right tile uses new "
+                  "scale)"),
+                both),
+            chk_btn(
+                {}, [this]() { setScaleInterpolate(false, false); }, "interpolate-scale-none", _("Uniform scale"),
+                !interpolate_scalex && !interpolate_scaley && !random_scale),
+            chk_btn(
+                {}, [this]() { setScaleRandom(); }, "scale-random",
+                _("Random scale (hit <b>Randomize</b> button to shuffle)"), random_scale),
         });
         nodes.push_back(row({p(&scale), scale_radio}));
     }
 
     // 10. rotate + rotate interpolation radio group
     {
-        bool const both = interpolate_rotatex && interpolate_rotatey;
+        const bool both = interpolate_rotatex && interpolate_rotatey;
         auto rotate_radio = radiogroup({
-            chk_btn({}, [this]() { setRotateInterpolate(true, false); },
-                  "interpolate-rotate-x",
-                  _("Blend rotation from <b>left to right</b> (left column uses original rotation, right column uses new rotation)"),
-                  interpolate_rotatex && !interpolate_rotatey),
-            chk_btn({}, [this]() { setRotateInterpolate(false, true); },
-                  "interpolate-rotate-y",
-                  _("Blend rotation from <b>top to bottom</b> (top row uses original rotation, bottom row uses new rotation)"),
-                  interpolate_rotatey && !interpolate_rotatex),
-            chk_btn({}, [this]() { setRotateInterpolate(true, true); },
-                  "interpolate-rotate-both",
-                  _("Blend rotation <b>diagonally</b> (top left tile uses original rotation, bottom right tile uses new rotation)"),
-                  both),
-            chk_btn({}, [this]() { setRotateInterpolate(false, false); },
-                  "interpolate-rotate-none", _("Uniform rotation"),
-                  !interpolate_rotatex && !interpolate_rotatey && !random_rotate),
-            chk_btn({}, [this]() { setRotateRandom(); },
-                  "rotate-random",
-                  _("Random rotation (hit <b>Randomize</b> button to shuffle)"),
-                  random_rotate),
+            chk_btn(
+                {}, [this]() { setRotateInterpolate(true, false); }, "interpolate-rotate-x",
+                _("Blend rotation from <b>left to right</b> (left column uses original rotation, right column uses new "
+                  "rotation)"),
+                interpolate_rotatex && !interpolate_rotatey),
+            chk_btn(
+                {}, [this]() { setRotateInterpolate(false, true); }, "interpolate-rotate-y",
+                _("Blend rotation from <b>top to bottom</b> (top row uses original rotation, bottom row uses new "
+                  "rotation)"),
+                interpolate_rotatey && !interpolate_rotatex),
+            chk_btn(
+                {}, [this]() { setRotateInterpolate(true, true); }, "interpolate-rotate-both",
+                _("Blend rotation <b>diagonally</b> (top left tile uses original rotation, bottom right tile uses new "
+                  "rotation)"),
+                both),
+            chk_btn(
+                {}, [this]() { setRotateInterpolate(false, false); }, "interpolate-rotate-none", _("Uniform rotation"),
+                !interpolate_rotatex && !interpolate_rotatey && !random_rotate),
+            chk_btn(
+                {}, [this]() { setRotateRandom(); }, "rotate-random",
+                _("Random rotation (hit <b>Randomize</b> button to shuffle)"), random_rotate),
         });
         nodes.push_back(row({p(&rotate), rotate_radio}));
     }
 
-    nodes.push_back(btn("Randomize", [this]() {
-        seed.randomize();
-    }, "randomize", "Change seed for random mode parameters", 2));
+    nodes.push_back(
+        btn("Randomize", [this]() { seed.randomize(); }, "randomize", "Change seed for random mode parameters", 2));
 
     // 11. mirrortrans + shrink_interp + split_items + link_styles
     nodes.push_back(p(&mirrortrans, 2));
@@ -796,9 +800,7 @@ std::vector<PlanNode> LPETiling::getPlan() {
     return nodes;
 }
 
-Glib::ustring
-LPETiling::getMirrorMap(int const index)
-{
+Glib::ustring LPETiling::getMirrorMap(const int index) {
     Glib::ustring result = "0000";
     if (index == 1) {
         result = "1000";
@@ -834,24 +836,20 @@ LPETiling::getMirrorMap(int const index)
     return result;
 }
 
-bool
-LPETiling::getActiveMirror(int const index)
-{
-    auto const &result = getMirrorMap(index);
+bool LPETiling::getActiveMirror(const int index) {
+    const auto& result = getMirrorMap(index);
     return result[0] == Inkscape::ustring::format_classic(mirrorrowsx)[0] &&
            result[1] == Inkscape::ustring::format_classic(mirrorrowsy)[0] &&
            result[2] == Inkscape::ustring::format_classic(mirrorcolsx)[0] &&
            result[3] == Inkscape::ustring::format_classic(mirrorcolsy)[0];
 }
 
-void 
-LPETiling::setMirroring(int const index)
-{
+void LPETiling::setMirroring(const int index) {
     if (_updating) {
         return;
     }
     _updating = true;
-    auto const &result = getMirrorMap(index);
+    const auto& result = getMirrorMap(index);
     static constexpr int zero = static_cast<gunichar>('0');
     mirrorrowsx.param_setValue(result[0] == zero ? false : true);
     mirrorrowsy.param_setValue(result[1] == zero ? false : true);
@@ -861,64 +859,54 @@ LPETiling::setMirroring(int const index)
     _updating = false;
 }
 
-void
-LPETiling::setOffsetCols(){
+void LPETiling::setOffsetCols() {
     offset_type.param_setValue(true);
     offset_type.write_to_SVG();
 }
-void
-LPETiling::setOffsetRows(){
+void LPETiling::setOffsetRows() {
     offset_type.param_setValue(false);
     offset_type.write_to_SVG();
 }
 
-void
-LPETiling::setRotateInterpolate(bool x, bool y){
+void LPETiling::setRotateInterpolate(bool x, bool y) {
     interpolate_rotatex.param_setValue(x);
     interpolate_rotatey.param_setValue(y);
     random_rotate.param_setValue(false);
     writeParamsToSVG();
 }
 
-void
-LPETiling::setScaleInterpolate(bool x, bool y){
+void LPETiling::setScaleInterpolate(bool x, bool y) {
     interpolate_scalex.param_setValue(x);
     interpolate_scaley.param_setValue(y);
     random_scale.param_setValue(false);
     writeParamsToSVG();
 }
 
-void
-LPETiling::setRotateRandom() {
+void LPETiling::setRotateRandom() {
     interpolate_rotatex.param_setValue(false);
     interpolate_rotatey.param_setValue(false);
     random_rotate.param_setValue(true);
     writeParamsToSVG();
 }
 
-void
-LPETiling::setScaleRandom() {
+void LPETiling::setScaleRandom() {
     interpolate_scalex.param_setValue(false);
     interpolate_scaley.param_setValue(false);
     random_scale.param_setValue(true);
     writeParamsToSVG();
 }
 
-void
-LPETiling::setGapXMode(bool random) {
+void LPETiling::setGapXMode(bool random) {
     random_gap_x.param_setValue(random);
     writeParamsToSVG();
 }
 
-void
-LPETiling::setGapYMode(bool random) {
+void LPETiling::setGapYMode(bool random) {
     random_gap_y.param_setValue(random);
     writeParamsToSVG();
 }
 
-void
-LPETiling::doOnApply(SPLPEItem const* lpeitem)
-{
+void LPETiling::doOnApply(const SPLPEItem* lpeitem) {
     if (lpeitem->getAttribute("transform")) {
         transformorigin.param_setValue(lpeitem->getAttribute("transform"), true);
     } else {
@@ -929,9 +917,7 @@ LPETiling::doOnApply(SPLPEItem const* lpeitem)
     doBeforeEffect(lpeitem);
 }
 
-void
-LPETiling::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPETiling::doBeforeEffect(const SPLPEItem* lpeitem) {
     if (is_load) {
         legacy = lpeversion.param_getSVGValue() < "1.3.1";
         prev_unit = unit.get_abbreviation();
@@ -948,7 +934,7 @@ LPETiling::doBeforeEffect (SPLPEItem const* lpeitem)
         transformorigin.param_setValue("", true);
         transformoriginal = Geom::identity();
     }
-    //transformoriginal = transformoriginal.withoutTranslation();
+    // transformoriginal = transformoriginal.withoutTranslation();
     using namespace Geom;
     seed.resetRandomizer();
     random_x.clear();
@@ -970,13 +956,14 @@ LPETiling::doBeforeEffect (SPLPEItem const* lpeitem)
         affinebase *= Geom::Rotate::from_degrees(seedset * rotate);
     }
     if (random_scale && scaleok != 1) {
-        affinebase *= Geom::Scale(seed.param_get_random_number() * (std::max(scaleok,1.0) - std::min(scaleok,1.0)) + std::min(scaleok,1.0));
+        affinebase *= Geom::Scale(seed.param_get_random_number() * (std::max(scaleok, 1.0) - std::min(scaleok, 1.0)) +
+                                  std::min(scaleok, 1.0));
     }
     if (random_gap_x && gapx_unit) {
         affinebase *= Geom::Translate(seed.param_get_random_number() * gapx_unit * -1, 0);
     }
     if (random_gap_y && gapy_unit) {
-        affinebase *= Geom::Translate(0,seed.param_get_random_number() * gapy_unit * -1);
+        affinebase *= Geom::Translate(0, seed.param_get_random_number() * gapy_unit * -1);
     }
     if (!split_items && lpesatellites.data().size()) {
         processObjects(LPE_ERASE);
@@ -991,48 +978,54 @@ LPETiling::doBeforeEffect (SPLPEItem const* lpeitem)
         }
     }
     if (legacy) {
-        auto const prev_display_unit = std::move(display_unit);
+        const auto prev_display_unit = std::move(display_unit);
         display_unit = getSPDoc()->getDisplayUnit()->abbr;
         if (!display_unit.empty() && display_unit != prev_display_unit) {
             //_document->getDocumentScale().inverse()
-            gapx.param_set_value(Inkscape::Util::Quantity::convert(gapx, display_unit.c_str(), prev_display_unit.c_str()));
-            gapy.param_set_value(Inkscape::Util::Quantity::convert(gapy, display_unit.c_str(), prev_display_unit.c_str()));
+            gapx.param_set_value(
+                Inkscape::Util::Quantity::convert(gapx, display_unit.c_str(), prev_display_unit.c_str()));
+            gapy.param_set_value(
+                Inkscape::Util::Quantity::convert(gapy, display_unit.c_str(), prev_display_unit.c_str()));
             gapx.write_to_SVG();
             gapy.write_to_SVG();
         }
         gapx_unit = Inkscape::Util::Quantity::convert(gapx, unit.get_abbreviation(), display_unit.c_str());
         gapy_unit = Inkscape::Util::Quantity::convert(gapy, unit.get_abbreviation(), display_unit.c_str());
     } else {
-        gapx_unit = Inkscape::Util::Quantity::convert(gapx, unit.get_abbreviation(), "px") / getSPDoc()->getDocumentScale()[Geom::X];
-        gapy_unit = Inkscape::Util::Quantity::convert(gapy, unit.get_abbreviation(), "px") / getSPDoc()->getDocumentScale()[Geom::X];
+        gapx_unit = Inkscape::Util::Quantity::convert(gapx, unit.get_abbreviation(), "px") /
+                    getSPDoc()->getDocumentScale()[Geom::X];
+        gapy_unit = Inkscape::Util::Quantity::convert(gapy, unit.get_abbreviation(), "px") /
+                    getSPDoc()->getDocumentScale()[Geom::X];
     }
     original_bbox(sp_lpe_item, false, true, transformoriginal);
-    originalbbox = Geom::OptRect(boundingbox_X,boundingbox_Y);
+    originalbbox = Geom::OptRect(boundingbox_X, boundingbox_Y);
     Geom::Point A = Point(boundingbox_X.min() - (gapx_unit / 2.0), boundingbox_Y.min() - (gapy_unit / 2.0));
     Geom::Point B = Point(boundingbox_X.max() + (gapx_unit / 2.0), boundingbox_Y.max() + (gapy_unit / 2.0));
-    gap_bbox = Geom::OptRect(A,B);
+    gap_bbox = Geom::OptRect(A, B);
     if (!gap_bbox) {
         return;
     }
-    
+
     double scale_fix = end_scale(scaleok, true);
-    (*originalbbox) *= Geom::Translate((*originalbbox).midpoint()).inverse() * Geom::Scale(scale_fix) * Geom::Translate((*originalbbox).midpoint());
+    (*originalbbox) *= Geom::Translate((*originalbbox).midpoint()).inverse() * Geom::Scale(scale_fix) *
+                       Geom::Translate((*originalbbox).midpoint());
     if (!interpolate_scalex && !interpolate_scaley && !random_scale) {
-        (*gap_bbox) *= Geom::Translate((*gap_bbox).midpoint()).inverse() * Geom::Scale(scaleok,scaleok) * Geom::Translate((*gap_bbox).midpoint());
-        (*originalbbox) *= Geom::Translate((*originalbbox).midpoint()).inverse() * Geom::Scale(scaleok,scaleok) * Geom::Translate((*originalbbox).midpoint());
+        (*gap_bbox) *= Geom::Translate((*gap_bbox).midpoint()).inverse() * Geom::Scale(scaleok, scaleok) *
+                       Geom::Translate((*gap_bbox).midpoint());
+        (*originalbbox) *= Geom::Translate((*originalbbox).midpoint()).inverse() * Geom::Scale(scaleok, scaleok) *
+                           Geom::Translate((*originalbbox).midpoint());
     }
     original_width = (*gap_bbox).width();
     original_height = (*gap_bbox).height();
 }
 
-double
-LPETiling::end_scale(double scale_fix, bool tomax) const {
+double LPETiling::end_scale(double scale_fix, bool tomax) const {
     if (interpolate_scalex && interpolate_scaley) {
-        scale_fix = 1 + ((scale_fix - 1) * (num_rows + num_cols -1)); 
+        scale_fix = 1 + ((scale_fix - 1) * (num_rows + num_cols - 1));
     } else if (interpolate_scalex) {
-        scale_fix = 1 + ((scale_fix - 1) * (num_cols -1)); 
+        scale_fix = 1 + ((scale_fix - 1) * (num_cols - 1));
     } else if (interpolate_scaley) {
-        scale_fix = 1 + ((scale_fix - 1) * (num_rows -1)); 
+        scale_fix = 1 + ((scale_fix - 1) * (num_rows - 1));
     }
     if (tomax && (random_scale || interpolate_scalex || interpolate_scaley)) {
         scale_fix = std::max(scale_fix, 1.0);
@@ -1040,15 +1033,11 @@ LPETiling::end_scale(double scale_fix, bool tomax) const {
     return scale_fix;
 }
 
-Geom::PathVector
-LPETiling::doEffect_path (Geom::PathVector const & path_in)
-{    
+Geom::PathVector LPETiling::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out;
     FillRuleBool fillrule = fill_nonZero;
-    if (current_shape->style && 
-        current_shape->style->fill_rule.set &&
-        current_shape->style->fill_rule.computed == SP_WIND_RULE_EVENODD) 
-    {
+    if (current_shape->style && current_shape->style->fill_rule.set &&
+        current_shape->style->fill_rule.computed == SP_WIND_RULE_EVENODD) {
         fillrule = (FillRuleBool)fill_oddEven;
     }
     path_out = doEffect_path_post(path_in, fillrule);
@@ -1062,9 +1051,7 @@ LPETiling::doEffect_path (Geom::PathVector const & path_in)
     }
 }
 
-Geom::PathVector
-LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fillrule)
-{
+Geom::PathVector LPETiling::doEffect_path_post(const Geom::PathVector& path_in, FillRuleBool fillrule) {
     if (!gap_bbox) {
         return path_in;
     }
@@ -1083,56 +1070,56 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
     (*bbox) *= transformoriginal;
 
     double posx = ((*gap_bbox).left() - (*bbox).left()) / (*gap_bbox).width();
-    double factorx = original_width/(*bbox).width();
-    double factory = original_height/(*bbox).height();
+    double factorx = original_width / (*bbox).width();
+    double factory = original_height / (*bbox).height();
     std::vector<double> y((int)num_cols);
     double yset = 0;
     std::vector<double> gap((int)num_cols);
     for (int i = 0; i < num_rows; ++i) {
         double fracy = 1;
         if (num_rows != 1) {
-            fracy = i/(double)(num_rows - 1);
+            fracy = i / (double)(num_rows - 1);
         }
         for (int j = 0; j < num_cols; ++j) {
             double x = 0;
             double fracx = 1;
             if (num_cols != 1) {
-                fracx = j/(double)(num_cols - 1);
+                fracx = j / (double)(num_cols - 1);
             }
             Geom::Affine r = Geom::identity();
             r = Geom::identity();
-            Geom::Scale mirror = Geom::Scale(1,1);
+            Geom::Scale mirror = Geom::Scale(1, 1);
             bool reverse_pv = false;
-            if(mirrorrowsx || mirrorrowsy || mirrorcolsx || mirrorcolsy) {
+            if (mirrorrowsx || mirrorrowsy || mirrorcolsx || mirrorcolsy) {
                 gint mx = 1;
                 gint my = 1;
                 if (mirrorrowsx && mirrorcolsx) {
-                    mx = (j+i)%2 != 0 ? -1 : 1;
+                    mx = (j + i) % 2 != 0 ? -1 : 1;
                 } else {
                     if (mirrorrowsx) {
-                        mx = i%2 != 0 ? -1 : 1;
+                        mx = i % 2 != 0 ? -1 : 1;
                     } else if (mirrorcolsx) {
-                        mx = j%2 != 0 ? -1 : 1;
+                        mx = j % 2 != 0 ? -1 : 1;
                     }
                 }
                 if (mirrorrowsy && mirrorcolsy) {
-                    my = (j+i)%2 != 0 ? -1 : 1;
-                } else {                     
+                    my = (j + i) % 2 != 0 ? -1 : 1;
+                } else {
                     if (mirrorrowsy) {
-                        my = i%2 != 0 ? -1 : 1; 
+                        my = i % 2 != 0 ? -1 : 1;
                     } else if (mirrorcolsy) {
-                        my = j%2 != 0 ? -1 : 1;
+                        my = j % 2 != 0 ? -1 : 1;
                     }
                 }
                 mirror = Geom::Scale(mx, my);
                 reverse_pv = mx * my == -1;
             }
-            if (mirrortrans && interpolate_scalex && i%2 != 0) {
-                fracx = 1-fracx;
+            if (mirrortrans && interpolate_scalex && i % 2 != 0) {
+                fracx = 1 - fracx;
             }
             double fracyin = fracy;
-            if (mirrortrans && interpolate_scaley && j%2 != 0) {
-                fracyin = 1-fracyin;
+            if (mirrortrans && interpolate_scaley && j % 2 != 0) {
+                fracyin = 1 - fracyin;
             }
             /* if (mirrortrans && interpolate_scaley && interpolate_scalex) {
                 fract = 1-fract;
@@ -1145,12 +1132,9 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
             } else if (interpolate_rotatey) {
                 rotatein = rotatein * i;
             }
-            if (mirrortrans && 
-                ((interpolate_rotatex && i%2 != 0) ||
-                 (interpolate_rotatey && j%2 != 0) ||
-                 (interpolate_rotatex && interpolate_rotatey))) 
-            {
-                rotatein *=-1;
+            if (mirrortrans && ((interpolate_rotatex && i % 2 != 0) || (interpolate_rotatey && j % 2 != 0) ||
+                                (interpolate_rotatex && interpolate_rotatey))) {
+                rotatein *= -1;
             }
             double scalein = 1;
             double scalegap = scaleok - scalein;
@@ -1163,12 +1147,12 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
             } else {
                 scalein = scaleok;
             }
-            
+
             if (random_scale && scaleok != 1.0) {
                 if (random_s.size() == counter) {
-                    double max = std::max(1.0,scaleok);
-                    double min = std::min(1.0,scaleok);
-                    random_s.emplace_back(seed.param_get_random_number()  * (max - min) + min);
+                    double max = std::max(1.0, scaleok);
+                    double min = std::min(1.0, scaleok);
+                    random_s.emplace_back(seed.param_get_random_number() * (max - min) + min);
                 }
                 scalein = random_s[counter];
             }
@@ -1194,12 +1178,12 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
             }
             r *= Geom::Scale(scalein, scalein);
             r *= Geom::Rotate::from_degrees(rotatein);
-            
+
             Geom::PathVector output_pv = pathv_to_linear_and_cubic_beziers(path_in);
             if (reverse_pv) {
                 output_pv.reverse();
             }
-            
+
             output_pv *= Geom::Translate(center).inverse();
             output_pv *= r;
             if (!interpolate_rotatex && !interpolate_rotatey && !random_rotate) {
@@ -1209,7 +1193,7 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
                 output_pv *= Geom::Scale(scaleok, scaleok);
             }
             originatrans = r;
-            output_pv *= Geom::Translate(center); 
+            output_pv *= Geom::Translate(center);
             if (split_items) {
                 return output_pv;
             }
@@ -1224,24 +1208,24 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
                 shrink_interp.write_to_SVG();
                 return path_in;
             }
-            if (scaleok != 1.0 && (interpolate_scalex || interpolate_scaley )) {
+            if (scaleok != 1.0 && (interpolate_scalex || interpolate_scaley)) {
                 Geom::OptRect bbox = output_pv.boundsFast();
                 if (bbox) {
-                    maxheight = std::max(maxheight,(*bbox).height());
-                    maxwidth = std::max(maxwidth,(*bbox).width());
-                    minheight = std::min(minheight,(*bbox).height());
-                    widthcols = std::max(original_width * end_scale(scaleok, false),original_width);
-                    heightrows = std::max(original_height * end_scale(scaleok, false),original_height);
+                    maxheight = std::max(maxheight, (*bbox).height());
+                    maxwidth = std::max(maxwidth, (*bbox).width());
+                    minheight = std::min(minheight, (*bbox).height());
+                    widthcols = std::max(original_width * end_scale(scaleok, false), original_width);
+                    heightrows = std::max(original_height * end_scale(scaleok, false), original_height);
                     fixed_widthcols = widthcols;
                     fixed_heightrows = heightrows;
                     double cx = (*bbox).width();
-                    double cy = (*bbox).height(); 
+                    double cy = (*bbox).height();
                     if (shrink_interp && (!interpolate_scalex || !interpolate_scaley)) {
                         heightrows = 0;
                         widthcols = 0;
                         double px = 0;
-                        double py = 0; 
-                        if (prev_bbox) {                    
+                        double py = 0;
+                        if (prev_bbox) {
                             px = (*prev_bbox).width();
                             py = (*prev_bbox).height();
                         }
@@ -1259,11 +1243,11 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
                         }
                         if (interpolate_scalex && i == 1) {
                             y[j] = maxheight * factory;
-                        } else if(i == 0) {
+                        } else if (i == 0) {
                             y[j] = 0;
                         }
                         if (i == 1 && !interpolate_scalex) {
-                            gap[j] = ((cy * factory) - y[j])/2.0;
+                            gap[j] = ((cy * factory) - y[j]) / 2.0;
                         } else if (i == 0) {
                             gap[j] = 0;
                         }
@@ -1282,22 +1266,22 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
             double xset = x;
             xset += widthcols * j;
             if (heightrows) {
-                yset = heightrows * i; 
+                yset = heightrows * i;
             }
             double offset_x = 0;
             double offset_y = 0;
             if (offset != 0) {
-                if (offset_type && j%2) {
-                    offset_y = fixed_heightrows/(100.0/(double)offset);
+                if (offset_type && j % 2) {
+                    offset_y = fixed_heightrows / (100.0 / (double)offset);
                 }
-                if (!offset_type && i%2) {
-                    offset_x = fixed_widthcols/(100.0/(double)offset);
-                    
+                if (!offset_type && i % 2) {
+                    offset_x = fixed_widthcols / (100.0 / (double)offset);
                 }
             }
             output_pv *= Geom::Translate(center).inverse() * mirror * Geom::Translate(center);
             output_pv *= transformoriginal;
-            output_pv *= Geom::Translate(Geom::Point(xset + offset_x - random_x[counter],yset + offset_y - random_y[counter]));
+            output_pv *=
+                Geom::Translate(Geom::Point(xset + offset_x - random_x[counter], yset + offset_y - random_y[counter]));
             output.insert(output.end(), output_pv.begin(), output_pv.end());
             counter++;
         }
@@ -1305,9 +1289,7 @@ LPETiling::doEffect_path_post (Geom::PathVector const & path_in, FillRuleBool fi
     return output;
 }
 
-void
-LPETiling::addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPETiling::addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) {
     if (!gap_bbox) {
         return;
     }
@@ -1315,23 +1297,20 @@ LPETiling::addCanvasIndicators(SPLPEItem const *lpeitem, std::vector<Geom::PathV
     hp_vec.clear();
     Geom::Path hp = Geom::Path(*gap_bbox);
     double scale_fix = end_scale(scaleok, true);
-    hp *= Geom::Translate((*gap_bbox).midpoint()).inverse() *  Geom::Scale(scale_fix) * Geom::Translate((*gap_bbox).midpoint());
+    hp *= Geom::Translate((*gap_bbox).midpoint()).inverse() * Geom::Scale(scale_fix) *
+          Geom::Translate((*gap_bbox).midpoint());
     hp *= transformoriginal.inverse();
     Geom::PathVector pathv;
     pathv.push_back(hp);
     hp_vec.push_back(pathv);
 }
 
-void
-LPETiling::resetDefaults(SPItem const* item)
-{
+void LPETiling::resetDefaults(const SPItem* item) {
     Effect::resetDefaults(item);
     original_bbox(cast<SPLPEItem>(item), false, true);
 }
 
-void
-LPETiling::doOnVisibilityToggled(SPLPEItem const* lpeitem)
-{   
+void LPETiling::doOnVisibilityToggled(const SPLPEItem* lpeitem) {
     auto transformorigin_str = lpeitem->getAttribute("transform");
     Geom::Affine ontoggle = Geom::identity();
     if (transformorigin_str) {
@@ -1339,7 +1318,7 @@ LPETiling::doOnVisibilityToggled(SPLPEItem const* lpeitem)
     }
     ontoggle = ontoggle;
     if (is_visible) {
-        if ( ontoggle == Geom::identity()) {
+        if (ontoggle == Geom::identity()) {
             transformorigin.param_setValue("", true);
         } else {
             ontoggle = ontoggle * hideaffine.inverse() * transformoriginal;
@@ -1351,10 +1330,7 @@ LPETiling::doOnVisibilityToggled(SPLPEItem const* lpeitem)
     processObjects(LPE_VISIBILITY);
 }
 
-
-void 
-LPETiling::doOnRemove (SPLPEItem const* lpeitem)
-{
+void LPETiling::doOnRemove(const SPLPEItem* lpeitem) {
     if (keep_paths) {
         processObjects(LPE_TO_OBJECTS);
         return;
@@ -1362,15 +1338,14 @@ LPETiling::doOnRemove (SPLPEItem const* lpeitem)
     processObjects(LPE_ERASE);
 }
 
-void LPETiling::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
-{
+void LPETiling::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
-    KnotHolderEntity *e = new CoS::KnotHolderEntityCopyGapX(this);
+    KnotHolderEntity* e = new CoS::KnotHolderEntityCopyGapX(this);
     e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapX",
               _("<b>Horizontal gaps between tiles</b>: drag to adjust, <b>Shift+click</b> to reset"));
     knotholder->add(e);
 
-    KnotHolderEntity *f = new CoS::KnotHolderEntityCopyGapY(this);
+    KnotHolderEntity* f = new CoS::KnotHolderEntityCopyGapY(this);
     f->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapY",
               _("<b>Vertical gaps between tiles</b>: drag to adjust, <b>Shift+click</b> to reset"));
     knotholder->add(f);
@@ -1378,18 +1353,15 @@ void LPETiling::addKnotHolderEntities(KnotHolder *knotholder, SPItem *item)
 
 namespace CoS {
 
-KnotHolderEntityCopyGapX::~KnotHolderEntityCopyGapX()
-{
+KnotHolderEntityCopyGapX::~KnotHolderEntityCopyGapX() {
     _effect->_knotholder = nullptr;
 }
 
-KnotHolderEntityCopyGapY::~KnotHolderEntityCopyGapY()
-{
+KnotHolderEntityCopyGapY::~KnotHolderEntityCopyGapY() {
     _effect->_knotholder = nullptr;
 }
 
-void KnotHolderEntityCopyGapX::knot_click(guint state)
-{
+void KnotHolderEntityCopyGapX::knot_click(guint state) {
     if (!(state & INK_SHIFT_MASK)) {
         return;
     }
@@ -1399,8 +1371,7 @@ void KnotHolderEntityCopyGapX::knot_click(guint state)
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, false);
 }
 
-void KnotHolderEntityCopyGapY::knot_click(guint state)
-{
+void KnotHolderEntityCopyGapY::knot_click(guint state) {
     if (!(state & INK_SHIFT_MASK)) {
         return;
     }
@@ -1410,75 +1381,81 @@ void KnotHolderEntityCopyGapY::knot_click(guint state)
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, false);
 }
 
-void KnotHolderEntityCopyGapX::knot_set(Geom::Point const &p, Geom::Point const&/*origin*/, guint state)
-{
-    Geom::Point const s = snap_knot_position(p, state);
+void KnotHolderEntityCopyGapX::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
+    const Geom::Point s = snap_knot_position(p, state);
     if (_effect->originalbbox) {
         Geom::Point point = _effect->originalbbox->corner(1);
         point *= _effect->transformoriginal.inverse();
         double value = s[Geom::X] - point[Geom::X];
         if (_effect->legacy) {
             Glib::ustring doc_unit = SP_ACTIVE_DOCUMENT->getWidth().unit->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert((value/_effect->end_scale(_effect->scaleok, false)) * 2, doc_unit.c_str(),_effect->unit.get_abbreviation());
+            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
+                                                      doc_unit.c_str(), _effect->unit.get_abbreviation());
         } else {
-            value = Inkscape::Util::Quantity::convert((value/_effect->end_scale(_effect->scaleok, false)) * 2, "px", _effect->unit.get_abbreviation()) * SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
+            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
+                                                      _effect->unit.get_abbreviation()) *
+                    SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         _effect->gapx.param_set_value(value);
         _effect->gapx.write_to_SVG();
     }
 }
 
-void KnotHolderEntityCopyGapY::knot_set(Geom::Point const &p, Geom::Point const& /*origin*/, guint state)
-{
-    Geom::Point const s = snap_knot_position(p, state);
+void KnotHolderEntityCopyGapY::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
+    const Geom::Point s = snap_knot_position(p, state);
     if (_effect->originalbbox) {
         Geom::Point point = _effect->originalbbox->corner(3);
         point *= _effect->transformoriginal.inverse();
         double value = s[Geom::Y] - point[Geom::Y];
         if (_effect->legacy) {
             Glib::ustring doc_unit = SP_ACTIVE_DOCUMENT->getWidth().unit->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert((value/_effect->end_scale(_effect->scaleok, false)) * 2, doc_unit.c_str(),_effect->unit.get_abbreviation());
+            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
+                                                      doc_unit.c_str(), _effect->unit.get_abbreviation());
         } else {
-            value = Inkscape::Util::Quantity::convert((value/_effect->end_scale(_effect->scaleok, false)) * 2, "px", _effect->unit.get_abbreviation()) * SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
+            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
+                                                      _effect->unit.get_abbreviation()) *
+                    SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         _effect->gapy.param_set_value(value);
         _effect->gapy.write_to_SVG();
     }
 }
 
-Geom::Point KnotHolderEntityCopyGapX::knot_get() const
-{
-    Geom::Point ret = Geom::Point(Geom::infinity(),Geom::infinity());
+Geom::Point KnotHolderEntityCopyGapX::knot_get() const {
+    Geom::Point ret = Geom::Point(Geom::infinity(), Geom::infinity());
     if (_effect->originalbbox) {
         auto bbox = *_effect->originalbbox;
         double value;
         if (_effect->legacy) {
             Glib::ustring prev_unit = SP_ACTIVE_DOCUMENT->getDisplayUnit()->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), prev_unit.c_str());
+            value =
+                Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), prev_unit.c_str());
         } else {
-            value = Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), "px") / SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
+            value = Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), "px") /
+                    SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         double scale = _effect->scaleok;
-        ret = bbox.corner(1) + Geom::Point((value * _effect->end_scale(scale, false))/2.0,0);
+        ret = bbox.corner(1) + Geom::Point((value * _effect->end_scale(scale, false)) / 2.0, 0);
         ret *= _effect->transformoriginal.inverse();
     }
     return ret;
 }
 
-Geom::Point KnotHolderEntityCopyGapY::knot_get() const
-{
-    Geom::Point ret = Geom::Point(Geom::infinity(),Geom::infinity());
+Geom::Point KnotHolderEntityCopyGapY::knot_get() const {
+    Geom::Point ret = Geom::Point(Geom::infinity(), Geom::infinity());
     if (_effect->originalbbox) {
         auto bbox = *_effect->originalbbox;
         double value;
         if (_effect->legacy) {
             Glib::ustring prev_unit = SP_ACTIVE_DOCUMENT->getDisplayUnit()->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), prev_unit.c_str());
+            value =
+                Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), prev_unit.c_str());
         } else {
-            value = Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), "px") / SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
+            value = Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), "px") /
+                    SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         double scale = _effect->scaleok;
-        ret = bbox.corner(3) + Geom::Point(0,(value * _effect->end_scale(scale, false))/2.0);
+        ret = bbox.corner(3) + Geom::Point(0, (value * _effect->end_scale(scale, false)) / 2.0);
         ret *= _effect->transformoriginal.inverse();
     }
     return ret;

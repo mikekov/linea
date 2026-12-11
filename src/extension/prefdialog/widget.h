@@ -33,7 +33,7 @@ class Extension;
  */
 class InxWidget {
 public:
-    InxWidget(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *in_ext);
+    InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
 
     virtual ~InxWidget();
 
@@ -49,21 +49,21 @@ public:
      * @param  in_ext  The extension the widget belongs to.
      * @return a pointer to a new Widget if applicable, null otherwise..
      */
-    static InxWidget *make(Inkscape::XML::Node *in_repr, Inkscape::Extension::Extension *in_ext);
+    static InxWidget* make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
 
     /** Checks if name is a valid widget name, i.e. a widget can be constructed from it using make() */
-    static bool is_valid_widget_name(const char *name);
+    static bool is_valid_widget_name(const char* name);
 
     /** Return the instance's GTK::Widget representation for usage in a GUI
-      *
-      * @param changeSignal Can be used to subscribe to parameter changes.
-      *                     Will be emitted whenever a parameter value changes.
-      *
-      * @teturn A QWidget for the \a InxWidget. \c nullptr if the widget is hidden.
-      */
-    virtual QWidget* get_widget(sigc::signal<void ()>* changeSignal);
+     *
+     * @param changeSignal Can be used to subscribe to parameter changes.
+     *                     Will be emitted whenever a parameter value changes.
+     *
+     * @teturn A QWidget for the \a InxWidget. \c nullptr if the widget is hidden.
+     */
+    virtual QWidget* get_widget(sigc::signal<void()>* changeSignal);
 
-    virtual const char *get_tooltip() const { return nullptr; } // tool-tips are exclusive to InxParameters for now
+    virtual const char* get_tooltip() const { return nullptr; } // tool-tips are exclusive to InxParameters for now
 
     /** Indicates if the widget is hidden or not */
     bool get_hidden() const { return _hidden; }
@@ -73,14 +73,12 @@ public:
     /** Indentation level of the widget */
     int get_indent() const { return _indent; }
 
-
     /**
      * Recursively construct a list containing the current widget and all of it's child widgets (if it has any)
      *
      * @param list Reference to a vector of pointers to \a InxWidget that will be appended with the new \a InxWidgets
      */
-    virtual void get_widgets(std::vector<InxWidget *> &list);
-
+    virtual void get_widgets(std::vector<InxWidget*>& list);
 
     /** Recommended margin of boxes containing multiple widgets (in px) */
     static constexpr int GUI_BOX_MARGIN = 10;
@@ -92,15 +90,13 @@ public:
     static constexpr int GUI_MAX_LINE_LENGTH = 60;
 
 protected:
-    enum Translatable {
-        UNSET, YES, NO
-    };
+    enum Translatable { UNSET, YES, NO };
 
     /** Which extension is this Widget attached to. */
-    Inkscape::Extension::Extension *_extension = nullptr;
+    Inkscape::Extension::Extension* _extension = nullptr;
 
     /** Child widgets of this widget (might be empty if there are none) */
-    std::vector<InxWidget *> _children;
+    std::vector<InxWidget*> _children;
 
     /** Whether the widget is visible. */
     bool _hidden = false;
@@ -110,28 +106,27 @@ protected:
     int _indent = 0;
 
     /** Appearance of the widget (not used by all widgets). */
-    char *_appearance = nullptr;
+    char* _appearance = nullptr;
 
     /** Is widget translatable? */
     Translatable _translatable = UNSET;
 
     /** context for translation of translatable strings. */
-    char *_context = nullptr;
-
+    char* _context = nullptr;
 
     /* **** member functions **** */
 
     /** gets the gettext translation for msgid
-      *
-      * Handles translation domain of the extension and message context of the widget internally
-      *
-      * @param msgid String to translate
-      * @return      Translated string
-      */
-    const char *get_translation(const char* msgid);
+     *
+     * Handles translation domain of the extension and message context of the widget internally
+     *
+     * @param msgid String to translate
+     * @return      Translated string
+     */
+    const char* get_translation(const char* msgid);
 };
 
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape
 
 #endif // SEEN_INK_EXTENSION_WIDGET_H

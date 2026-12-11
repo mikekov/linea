@@ -10,27 +10,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
+#include <QtGlobal> // Qt version
 #include <iostream>
 #include <ostream>
 #include <sstream>
 #include <string>
-
-#include <hb.h> // not indirectly included via gtk.h on macOS
+#include <cairo.h>
 #include <glib.h>
 #include <glibmm.h>
-#include <cairo.h>
-#include <pango/pango.h>
-#include <QtGlobal> // Qt version
+#include <hb.h> // not indirectly included via gtk.h on macOS
 #include <libxml2/libxml/xmlversion.h>
 #include <libxslt/xsltconfig.h>
+#include <pango/pango.h>
 
 #ifdef WITH_POPPLER
 #include <poppler-config.h>
 #endif
 
 #include "inkscape-version.h" // Inkscape version
-
 
 namespace Inkscape {
 
@@ -50,8 +47,7 @@ std::string inkscape_version() {
  *
  * @return code revision string
  */
-std::string inkscape_revision()
-{
+std::string inkscape_revision() {
     return std::string("revision_" + std::string(Inkscape::revision_string));
 }
 
@@ -60,12 +56,11 @@ std::string inkscape_revision()
  *
  * If an error occurs, report it to STDERR and return an empty string.
  */
-[[maybe_unused]] static std::string _run(char const *command)
-{
+[[maybe_unused]] static std::string _run(const char* command) {
     std::string out;
     try {
         Glib::spawn_command_line_sync(command, &out);
-    } catch (Glib::Error const &) {
+    } catch (const Glib::Error&) {
         std::cerr << "Failed to execute " << command << std::endl;
     }
     auto pos = out.find_last_not_of(" \n\r\t");
@@ -92,8 +87,8 @@ std::string os_version() {
                         _run("sw_vers -buildVersion") + ") " +   //
                         _run("uname -m");
 #elif GLIB_CHECK_VERSION(2, 64, 0)
-    char *os_name = g_get_os_info(G_OS_INFO_KEY_NAME);
-    char *os_pretty_name = g_get_os_info(G_OS_INFO_KEY_PRETTY_NAME);
+    char* os_name = g_get_os_info(G_OS_INFO_KEY_NAME);
+    char* os_pretty_name = g_get_os_info(G_OS_INFO_KEY_PRETTY_NAME);
     if (os_pretty_name) {
         os_version_string = os_pretty_name;
     } else if (os_name) {
@@ -124,18 +119,20 @@ std::string debug_info() {
     ss << std::endl;
 
     ss << "                      Compile  (Run)" << std::endl;
-    ss << "    Qt version:       " << QT_VERSION_MAJOR << "." << QT_VERSION_MINOR << "." << QT_VERSION_PATCH
-       << " (" << qVersion() << ")" << std::endl;
-    ss << "    GLib version:     " << GLIB_MAJOR_VERSION      << "." << GLIB_MINOR_VERSION      << "." << GLIB_MICRO_VERSION      << std::endl;
-    ss << "    glibmm version:   " << GLIBMM_MAJOR_VERSION    << "." << GLIBMM_MINOR_VERSION    << "." << GLIBMM_MICRO_VERSION    << std::endl;
+    ss << "    Qt version:       " << QT_VERSION_MAJOR << "." << QT_VERSION_MINOR << "." << QT_VERSION_PATCH << " ("
+       << qVersion() << ")" << std::endl;
+    ss << "    GLib version:     " << GLIB_MAJOR_VERSION << "." << GLIB_MINOR_VERSION << "." << GLIB_MICRO_VERSION
+       << std::endl;
+    ss << "    glibmm version:   " << GLIBMM_MAJOR_VERSION << "." << GLIBMM_MINOR_VERSION << "." << GLIBMM_MICRO_VERSION
+       << std::endl;
     ss << "    libxml2 version:  " << LIBXML_DOTTED_VERSION << std::endl;
     ss << "    libxslt version:  " << LIBXSLT_DOTTED_VERSION << std::endl;
-    ss << "    Cairo version:    " << CAIRO_VERSION_MAJOR     << "." << CAIRO_VERSION_MINOR     << "." << CAIRO_VERSION_MICRO
+    ss << "    Cairo version:    " << CAIRO_VERSION_MAJOR << "." << CAIRO_VERSION_MINOR << "." << CAIRO_VERSION_MICRO
        << " (" << cairo_version_string() << ")" << std::endl;
-    ss << "    Pango version:    " << PANGO_VERSION_MAJOR     << "." << PANGO_VERSION_MINOR     << "." << PANGO_VERSION_MICRO
+    ss << "    Pango version:    " << PANGO_VERSION_MAJOR << "." << PANGO_VERSION_MINOR << "." << PANGO_VERSION_MICRO
        << " (" << pango_version_string() << ")" << std::endl;
-    ss << "    HarfBuzz version: " << HB_VERSION_MAJOR        << "." << HB_VERSION_MINOR        << "." << HB_VERSION_MICRO
-       << " (" << hb_version_string() << ")" << std::endl;
+    ss << "    HarfBuzz version: " << HB_VERSION_MAJOR << "." << HB_VERSION_MINOR << "." << HB_VERSION_MICRO << " ("
+       << hb_version_string() << ")" << std::endl;
 #ifdef WITH_POPPLER
     ss << "    Poppler version:  " << POPPLER_VERSION << std::endl;
 #endif
@@ -150,8 +147,7 @@ std::string debug_info() {
  *
  * @return Inkscape build year
  */
-unsigned short int inkscape_build_year()
-{
+unsigned short int inkscape_build_year() {
     return Inkscape::build_year;
 }
 

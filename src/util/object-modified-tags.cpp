@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "object-modified-tags.h"
+
 #include <stdexcept>
+
 #include "object/sp-object.h"
 
 unsigned int get_next_object_modified_tag() {

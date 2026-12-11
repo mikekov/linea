@@ -20,7 +20,7 @@ namespace Trace {
 /**
  * Quantize an RGB image to a reduced number of colors.
  */
-IndexedMap rgbMapQuantize(RgbMap const &rgbmap, int nrColors);
+IndexedMap rgbMapQuantize(const RgbMap& rgbmap, int nrColors);
 
 } // namespace Trace
 } // namespace Inkscape

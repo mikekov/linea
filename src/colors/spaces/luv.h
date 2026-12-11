@@ -22,8 +22,7 @@ constexpr double EPSILON = 0.00885645167903563082;
 double l2y(double l);
 double y2l(double y);
 
-class Luv : public XYZBase<Luv>
-{
+class Luv : public XYZBase<Luv> {
 public:
     constexpr static int OutputChannels = 3;
     constexpr static int ProfileChannels = 3;
@@ -39,15 +38,15 @@ public:
     constexpr static double MIN_V = -200;
     constexpr static double MAX_V = 120;
 
-    Luv(): XYZBase(Type::LUV, "Luv", "Luv", "color-selector-luv") {}
+    Luv()
+        : XYZBase(Type::LUV, "Luv", "Luv", "color-selector-luv") {}
     ~Luv() override = default;
 
     /**
      * Convert a color from the the Luv colorspace to the XYZ colorspace.
      */
-    template<typename T, bool PremultipliedAlpha = false>
-    inline static void spaceToProfile(T const *i, T *o)
-    {
+    template <typename T, bool PremultipliedAlpha = false>
+    inline static void spaceToProfile(const T* i, T* o) {
         if constexpr (PremultipliedAlpha) {
             o[0] = i[0] / i[3];
             o[1] = i[1] / i[3];
@@ -60,9 +59,8 @@ public:
         toXYZ(o, o);
     }
 
-    template<typename T>
-    inline static void toXYZ(T const *i, T *o)
-    {
+    template <typename T>
+    inline static void toXYZ(const T* i, T* o) {
         if (i[0] <= 0.00000001) {
             /* Black would create a divide-by-zero error. */
             o[0] = 0.0;
@@ -85,9 +83,8 @@ public:
     /**
      * Convert a color from the the XYZ colorspace to the Luv colorspace.
      */
-    template<typename T, bool PremultiplyAlpha = false>
-    inline static void profileToSpace(T const *i, T *o)
-    {
+    template <typename T, bool PremultiplyAlpha = false>
+    inline static void profileToSpace(const T* i, T* o) {
         fromXYZ(i, o);
         scaleDown(o, o);
 
@@ -99,10 +96,9 @@ public:
         }
     }
 
-    template<typename T>
-    inline static void fromXYZ(T const *i, T *o)
-    {
-        double const denominator = i[0] + (15.0 * i[1]) + (3.0 * i[2]);
+    template <typename T>
+    inline static void fromXYZ(const T* i, T* o) {
+        const double denominator = i[0] + (15.0 * i[1]) + (3.0 * i[2]);
         double var_u = 4.0 * i[0] / denominator;
         double var_v = 9.0 * i[1] / denominator;
         double l = y2l(i[1]);
@@ -119,26 +115,24 @@ public:
         }
     }
 
-    template<typename T>
-    static void scaleUp(T const *i, T *o)
-    {
+    template <typename T>
+    static void scaleUp(const T* i, T* o) {
         o[0] = SCALE_UP(i[0], 0, LUMA_SCALE);
         o[1] = SCALE_UP(i[1], MIN_U, MAX_U);
         o[2] = SCALE_UP(i[2], MIN_V, MAX_V);
     }
 
-    template<typename T>
-    static void scaleDown(T const *i, T *o)
-    {
+    template <typename T>
+    static void scaleDown(const T* i, T* o) {
         o[0] = SCALE_DOWN(i[0], 0, LUMA_SCALE);
         o[1] = SCALE_DOWN(i[1], MIN_U, MAX_U);
         o[2] = SCALE_DOWN(i[2], MIN_V, MAX_V);
     }
 
-    static std::vector<double> fromCoordinates(std::vector<double> const &in);
-    static std::vector<double> toCoordinates(std::vector<double> const &in);
+    static std::vector<double> fromCoordinates(const std::vector<double>& in);
+    static std::vector<double> toCoordinates(const std::vector<double>& in);
 
-    std::string toString(std::vector<double> const &values, bool opacity) const override { return ""; }
+    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

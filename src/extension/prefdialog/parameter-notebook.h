@@ -16,19 +16,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "parameter.h"
-
 #include <glibmm/ustring.h>
 
+#include "parameter.h"
 
 class QWidget;
-
 
 namespace Inkscape {
 namespace Extension {
 
 class Extension;
-
 
 /** A class to represent a notebook parameter of an extension. */
 class ParamNotebook : public InxParameter {
@@ -41,33 +38,30 @@ private:
      */
     class ParamNotebookPage : public InxParameter {
         friend class ParamNotebook;
-    public:
-        ParamNotebookPage(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
 
-        QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    public:
+        ParamNotebookPage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+
+        QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
         // ParamNotebookPage is not a real parameter (it has no value), so make sure it does not return one
         std::string value_to_string() const override { return ""; };
     }; /* class ParamNotebookPage */
 
 public:
-    ParamNotebook(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamNotebook(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
     const Glib::ustring& get() { return _value; }
     const Glib::ustring& set(const int in);
 
 }; /* class ParamNotebook */
 
-
-
-
-
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* INK_EXTENSION_PARAMNOTEBOOK_H_SEEN */

@@ -19,18 +19,17 @@
  */
 
 #include <cstddef>
-#include <sigc++/sigc++.h>
-#include <vector>
 #include <set>
+#include <vector>
+#include <sigc++/sigc++.h>
 // #include <gdk/gdk.h>
 #include <glib.h>
 #include <glibmm/ustring.h>
-
 #include <2geom/point.h>
 
+#include "display/control/canvas-item-ptr.h"
 #include "object/sp-gradient.h" // TODO refactor enums to external .h file
 #include "object/sp-mesh-array.h"
-#include "display/control/canvas-item-ptr.h"
 #include "ui/operation-blocker.h"
 
 class SPKnot;
@@ -59,20 +58,21 @@ which has the gradient, whether it's fill or stroke, the point type (from the
 GrPointType enum), and the point number (needed if more than 2 stops are present).
 */
 struct GrDraggable {
-    GrDraggable(SPItem *item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke);
+    GrDraggable(SPItem* item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke);
     virtual ~GrDraggable();
 
-    SPItem *item;
+    SPItem* item;
     GrPointType point_type;
-    gint point_i;  // the stop number of this point ( = 0 POINT_LG_BEGIN and POINT_RG_CENTER)
+    gint point_i; // the stop number of this point ( = 0 POINT_LG_BEGIN and POINT_RG_CENTER)
     Inkscape::PaintTarget fill_or_stroke;
 
-    SPObject *getServer();
+    SPObject* getServer();
 
-    bool mayMerge(GrDraggable *da2);
+    bool mayMerge(GrDraggable* da2);
 
-    inline int equals(GrDraggable *other) {
-        return ((item == other->item) && (point_type == other->point_type) && (point_i == other->point_i) && (fill_or_stroke == other->fill_or_stroke));
+    inline int equals(GrDraggable* other) {
+        return ((item == other->item) && (point_type == other->point_type) && (point_i == other->point_i) &&
+                (fill_or_stroke == other->fill_or_stroke));
     }
 };
 
@@ -84,21 +84,21 @@ be moved when the knot moves. Normally there's one draggable in the list, but th
 be more when draggers are snapped together.
 */
 struct GrDragger {
-    GrDragger(GrDrag *parent, Geom::Point p, GrDraggable *draggable);
+    GrDragger(GrDrag* parent, Geom::Point p, GrDraggable* draggable);
     virtual ~GrDragger();
 
-    GrDrag *parent;
+    GrDrag* parent;
 
-    SPKnot *knot;
+    SPKnot* knot;
 
     // position of the knot, desktop coords
     Geom::Point point;
     // position of the knot before it began to drag; updated when released
     Geom::Point point_original;
 
-    std::vector<GrDraggable *> draggables;
+    std::vector<GrDraggable*> draggables;
 
-    void addDraggable(GrDraggable *draggable);
+    void addDraggable(GrDraggable* draggable);
 
     void updateKnotShape();
     void updateTip();
@@ -108,25 +108,27 @@ struct GrDragger {
     bool isSelected();
 
     /* Given one GrDraggable, these all update other draggables belonging to same GrDragger */
-    void moveThisToDraggable(SPItem *item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, bool write_repr);
-    void moveOtherToDraggable(SPItem *item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, bool write_repr);
-    void updateMidstopDependencies(GrDraggable *draggable, bool write_repr);
+    void moveThisToDraggable(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke,
+                             bool write_repr);
+    void moveOtherToDraggable(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke,
+                              bool write_repr);
+    void updateMidstopDependencies(GrDraggable* draggable, bool write_repr);
     void updateDependencies(bool write_repr);
 
     /* Update handles/tensors when mesh corner moved */
-    void moveMeshHandles( Geom::Point pc_old,  MeshNodeOperation op );
+    void moveMeshHandles(Geom::Point pc_old, MeshNodeOperation op);
 
     /* Following are for highlighting mesh handles when corner node is selected. */
-    GrDragger *getMgCorner();
-    void highlightNode(SPMeshNode *node, bool highlight, Geom::Point corner_pos, int index);
+    GrDragger* getMgCorner();
+    void highlightNode(SPMeshNode* node, bool highlight, Geom::Point corner_pos, int index);
     void highlightCorner(bool highlight);
 
-    bool mayMerge(GrDragger *other);
-    bool mayMerge(GrDraggable *da2);
+    bool mayMerge(GrDragger* other);
+    bool mayMerge(GrDraggable* da2);
 
     bool isA(GrPointType point_type);
-    bool isA(SPItem *item, GrPointType point_type, Inkscape::PaintTarget fill_or_stroke);
-    bool isA(SPItem *item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
+    bool isA(SPItem* item, GrPointType point_type, Inkscape::PaintTarget fill_or_stroke);
+    bool isA(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
 
     void fireDraggables(bool write_repr, bool scale_radial = false, bool merging_focus = false);
 
@@ -141,46 +143,44 @@ private:
     sigc::connection _ungrabbed_connection;
 };
 
-
 /**
 This is the root class of the gradient dragging machinery. It holds lists of GrDraggers
 and of lines (simple canvas items). It also remembers one of the draggers as selected.
 */
 class GrDrag {
 public: // FIXME: make more of this private!
-
-    GrDrag(SPDesktop *desktop);
+    GrDrag(SPDesktop* desktop);
     virtual ~GrDrag();
 
-    bool isNonEmpty() {return !draggers.empty();}
-    bool hasSelection() {return !selected.empty();}
-    guint numSelected() {return selected.size();}
-    guint numDraggers() {return draggers.size();}
+    bool isNonEmpty() { return !draggers.empty(); }
+    bool hasSelection() { return !selected.empty(); }
+    guint numSelected() { return selected.size(); }
+    guint numDraggers() { return draggers.size(); }
 
     guint singleSelectedDraggerNumDraggables() {
-        return (selected.empty()? 0 : (*(selected.begin()))->draggables.size() );
+        return (selected.empty() ? 0 : (*(selected.begin()))->draggables.size());
     }
 
     guint singleSelectedDraggerSingleDraggableType() {
-        return (selected.empty() ? 0 : ((*(selected.begin()))->draggables[0]->point_type)); 
+        return (selected.empty() ? 0 : ((*(selected.begin()))->draggables[0]->point_type));
     }
 
     // especially the selection must be private, fix gradient-context to remove direct access to it
-    std::set<GrDragger *> selected; // list of GrDragger*
-    void setSelected(GrDragger *dragger, bool add_to_selection = false, bool override = true);
-    void setDeselected(GrDragger *dragger);
+    std::set<GrDragger*> selected; // list of GrDragger*
+    void setSelected(GrDragger* dragger, bool add_to_selection = false, bool override = true);
+    void setDeselected(GrDragger* dragger);
     void deselectAll();
     void selectAll();
     void selectByCoords(std::vector<Geom::Point> coords);
-    void selectByStop(SPStop *stop,  bool add_to_selection = true, bool override = true);
-    void selectRect(Geom::Rect const &r);
+    void selectByStop(SPStop* stop, bool add_to_selection = true, bool override = true);
+    void selectRect(const Geom::Rect& r);
     static SPStop* getStop(GrDragger* dragger, SPGradient* gradient);
 
-    void addColorToDragger(GrDragger &dragger, const char *color);
-    void dropColorOnCorrespondingRegion(const char *color, Geom::Point p);
-    bool dropColor(SPItem *item, gchar const *c, Geom::Point p);
+    void addColorToDragger(GrDragger& dragger, const char* color);
+    void dropColorOnCorrespondingRegion(const char* color, Geom::Point p);
+    bool dropColor(SPItem* item, const gchar* c, Geom::Point p);
 
-    SPStop *addStopNearPoint(SPItem *item, Geom::Point mouse_p, double tolerance);
+    SPStop* addStopNearPoint(SPItem* item, Geom::Point mouse_p, double tolerance);
 
     void deleteSelected(bool just_one = false);
 
@@ -188,29 +188,29 @@ public: // FIXME: make more of this private!
 
     bool keep_selection;
 
-    GrDragger *getDraggerFor(GrDraggable *d);
-    GrDragger *getDraggerFor(SPItem *item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
+    GrDragger* getDraggerFor(GrDraggable* d);
+    GrDragger* getDraggerFor(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
 
-    void grabKnot(GrDragger *dragger, gint x, gint y, guint32 etime);
-    void grabKnot(SPItem *item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, gint x, gint y, guint32 etime);
+    void grabKnot(GrDragger* dragger, gint x, gint y, guint32 etime);
+    void grabKnot(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, gint x,
+                  gint y, guint32 etime);
 
     bool local_change;
 
-    SPDesktop *desktop;
+    SPDesktop* desktop;
 
     // lists of edges of selection bboxes, to snap draggers to
     std::vector<double> hor_levels;
     std::vector<double> vert_levels;
 
-    std::vector<GrDragger *> draggers;
+    std::vector<GrDragger*> draggers;
 
-    struct ItemCurve
-    {
-        SPItem *item;
+    struct ItemCurve {
+        SPItem* item;
         CanvasItemPtr<Inkscape::CanvasItemCurve> curve;
         bool is_fill = true; // Fill or stroke, used by meshes.
-        int corner0 = -1; // For meshes
-        int corner1 = -1; // For meshes
+        int corner0 = -1;    // For meshes
+        int corner1 = -1;    // For meshes
     };
     std::vector<ItemCurve> item_curves;
 
@@ -225,32 +225,32 @@ public: // FIXME: make more of this private!
     void selected_move(double x, double y, bool write_repr = true, bool scale_radial = false);
     void selected_move_screen(double x, double y);
 
-    bool key_press_handler(Inkscape::KeyPressEvent const &event);
+    bool key_press_handler(const Inkscape::KeyPressEvent& event);
 
-    GrDragger *select_next();
-    GrDragger *select_prev();
+    GrDragger* select_next();
+    GrDragger* select_prev();
 
     void selected_reverse_vector();
 
 private:
     void deselect_all();
 
-    void addLine( SPItem *item, Geom::Point p1, Geom::Point p2, Inkscape::PaintTarget fill_or_stroke);
-    void addCurve(SPItem *item, Geom::Point p0, Geom::Point p1, Geom::Point p2, Geom::Point p3,
-                  int corner0, int corner1, int handle0, int handle1, Inkscape::PaintTarget fill_or_stroke);
+    void addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Inkscape::PaintTarget fill_or_stroke);
+    void addCurve(SPItem* item, Geom::Point p0, Geom::Point p1, Geom::Point p2, Geom::Point p3, int corner0,
+                  int corner1, int handle0, int handle1, Inkscape::PaintTarget fill_or_stroke);
 
-    GrDragger *addDragger(GrDraggable *draggable);
+    GrDragger* addDragger(GrDraggable* draggable);
 
-    void addDraggersRadial(SPRadialGradient *rg, SPItem *item, Inkscape::PaintTarget fill_or_stroke);
-    void addDraggersLinear(SPLinearGradient *lg, SPItem *item, Inkscape::PaintTarget fill_or_stroke);
-    void addDraggersMesh(  SPMeshGradient   *mg, SPItem *item, Inkscape::PaintTarget fill_or_stroke);
-    void refreshDraggersMesh(SPMeshGradient *mg, SPItem *item, Inkscape::PaintTarget fill_or_stroke);
+    void addDraggersRadial(SPRadialGradient* rg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+    void addDraggersLinear(SPLinearGradient* lg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+    void addDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+    void refreshDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
 
-    bool styleSet( const SPCSSAttr *css, bool switch_style);
+    bool styleSet(const SPCSSAttr* css, bool switch_style);
 
-    Glib::ustring makeStopSafeColor( gchar const *str, bool &isNull );
+    Glib::ustring makeStopSafeColor(const gchar* str, bool& isNull);
 
-    Inkscape::Selection *selection;
+    Inkscape::Selection* selection;
     sigc::connection sel_changed_connection;
     sigc::connection sel_modified_connection;
 

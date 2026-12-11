@@ -14,24 +14,26 @@
 #ifndef SEEN_CONN_AVOID_REF
 #define SEEN_CONN_AVOID_REF
 
-#include <2geom/point.h>
 #include <cstddef>
 #include <sigc++/connection.h>
+#include <2geom/point.h>
 
-class  SPDesktop;
+class SPDesktop;
 class SPObject;
-class  SPItem;
-namespace Avoid { class ShapeRef; }
+class SPItem;
+namespace Avoid {
+class ShapeRef;
+}
 
 class SPAvoidRef {
 public:
-    SPAvoidRef(SPItem *spitem);
+    SPAvoidRef(SPItem* spitem);
     virtual ~SPAvoidRef();
 
     // libavoid's internal representation of the item.
-    Avoid::ShapeRef *shapeRef;
+    Avoid::ShapeRef* shapeRef;
 
-    void setAvoid(char const *value);
+    void setAvoid(const char* value);
     void handleSettingChange();
 
     Geom::Point getConnectionPointPos();
@@ -41,11 +43,11 @@ public:
     //     Avoid::runningTo
     //     Avoid::runningFrom
     //     Avoid::runningToAndFrom
-    std::vector<SPItem *> getAttachedShapes(const unsigned int type);
-    std::vector<SPItem *> getAttachedConnectors(const unsigned int type);
+    std::vector<SPItem*> getAttachedShapes(const unsigned int type);
+    std::vector<SPItem*> getAttachedConnectors(const unsigned int type);
 
 private:
-    SPItem *item;
+    SPItem* item;
 
     // true if avoiding, false if not.
     bool setting;
@@ -55,10 +57,9 @@ private:
     sigc::connection _transformed_connection;
 };
 
-extern std::vector<SPItem *> get_avoided_items(SPObject *from,
-        SPDesktop *desktop, bool initialised = true);
-extern void avoid_item_move(Geom::Affine const *mp, SPItem *moved_item);
-extern void init_avoided_shape_geometry(SPDesktop *desktop);
+extern std::vector<SPItem*> get_avoided_items(SPObject* from, SPDesktop* desktop, bool initialised = true);
+extern void avoid_item_move(const Geom::Affine* mp, SPItem* moved_item);
+extern void init_avoided_shape_geometry(SPDesktop* desktop);
 
 static const double defaultConnSpacing = 3.0;
 static const double defaultConnCurvature = 3.0;

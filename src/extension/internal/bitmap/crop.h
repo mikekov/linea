@@ -15,18 +15,18 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Crop : public ImageMagick
-{
+class Crop : public ImageMagick {
 private:
     int _top;
     int _bottom;
     int _left;
     int _right;
+
 public:
-    void applyEffect(Magick::Image *image) override;
-    void postEffect(Magick::Image *image, SPItem *item) override;
-    void refreshParameters(Inkscape::Extension::Effect *module) override;
-    static void init ();
+    void applyEffect(Magick::Image* image) override;
+    void postEffect(Magick::Image* image, SPItem* item) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

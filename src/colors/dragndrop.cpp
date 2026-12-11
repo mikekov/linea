@@ -21,30 +21,27 @@ namespace Inkscape::Colors {
 /**
  * Convert a paint into a draggable object.
  */
-std::vector<char> getMIMEData(Paint const &paint, char const *mime_type)
-{
+std::vector<char> getMIMEData(const Paint& paint, const char* mime_type) {
     // XML Handles all types of paint
     if (std::strcmp(mime_type, mimeOSWB_COLOR) == 0) {
-        auto const xml = paint_to_xml_string(paint);
+        const auto xml = paint_to_xml_string(paint);
         return {xml.begin(), xml.end()};
     }
 
     // Handle NoColor first
     if (std::holds_alternative<NoColor>(paint)) {
-        if (std::strcmp(mime_type, mimeTEXT) == 0)
-            return {'n', 'o', 'n', 'e'};
-        if (std::strcmp(mime_type, mimeX_COLOR) == 0)
-            return std::vector<char>(8); // transparent black
+        if (std::strcmp(mime_type, mimeTEXT) == 0) return {'n', 'o', 'n', 'e'};
+        if (std::strcmp(mime_type, mimeX_COLOR) == 0) return std::vector<char>(8); // transparent black
         return {};
     }
 
-    auto &color = std::get<Color>(paint);
+    auto& color = std::get<Color>(paint);
     if (std::strcmp(mime_type, mimeTEXT) == 0) {
-        auto const str = color.toString();
+        const auto str = color.toString();
         return {str.begin(), str.end()};
     } else if (std::strcmp(mime_type, mimeX_COLOR) == 0) {
         // X-color is only ever in RGBA
-        auto const rgb = color.toRGBA();
+        const auto rgb = color.toRGBA();
         return {
             (char)SP_RGBA32_R_U(rgb), (char)SP_RGBA32_R_U(rgb), (char)SP_RGBA32_G_U(rgb), (char)SP_RGBA32_G_U(rgb),
             (char)SP_RGBA32_B_U(rgb), (char)SP_RGBA32_B_U(rgb), (char)SP_RGBA32_A_U(rgb), (char)SP_RGBA32_A_U(rgb),
@@ -56,15 +53,13 @@ std::vector<char> getMIMEData(Paint const &paint, char const *mime_type)
 /**
  * Convert a dropped object into a color, if possible.
  */
-Paint fromMIMEData(std::span<char const> data, char const *mime_type)
-{
+Paint fromMIMEData(std::span<const char> data, const char* mime_type) {
     if (std::strcmp(mime_type, mimeX_COLOR) == 0) {
-        if (data.size() != 8)
-            throw ColorError("Data is the wrong size for color mime type");
+        if (data.size() != 8) throw ColorError("Data is the wrong size for color mime type");
         return Color::rgba(SP_RGBA32_U_COMPOSE(data[0], data[2], data[4], data[6]));
     }
 
-    auto const str = std::string{data.data(), data.size()};
+    const auto str = std::string{data.data(), data.size()};
     if (std::strcmp(mime_type, mimeTEXT) == 0) {
         if (str == "none") {
             return NoColor();

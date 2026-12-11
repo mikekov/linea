@@ -13,9 +13,9 @@
 #ifndef SEEN_INK_EXTENSION_WIDGET_SPACER_H
 #define SEEN_INK_EXTENSION_WIDGET_SPACER_H
 
-#include "widget.h"
-
 #include <glibmm/ustring.h>
+
+#include "widget.h"
 
 class QWidget;
 
@@ -30,9 +30,9 @@ namespace Extension {
 /** \brief  A separator widget */
 class WidgetSpacer : public InxWidget {
 public:
-    WidgetSpacer(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    WidgetSpacer(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
 private:
     /** size of the spacer in px */

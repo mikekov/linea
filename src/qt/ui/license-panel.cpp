@@ -14,41 +14,38 @@
 
 #include "license-panel.h"
 
-#include <cstring>
-#include <glibmm/i18n.h>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
+#include <QComboBox>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QComboBox>
 #include <QSignalBlocker>
+#include <QVBoxLayout>
+#include <cstring>
+#include <glibmm/i18n.h>
 
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "rdf.h"
 
 namespace Linea::UI {
 
 // Proprietary license (no details = proprietary)
-static const rdf_license_t _proprietary_license =
-  {_("Proprietary"), "", nullptr};
+static const rdf_license_t _proprietary_license = {_("Proprietary"), "", nullptr};
 
 // Other/custom license
-static const rdf_license_t _other_license =
-  {Q_("MetadataLicense|Other"), "", nullptr};
+static const rdf_license_t _other_license = {Q_("MetadataLicense|Other"), "", nullptr};
 
 LicensePanel::LicensePanel(QWidget* parent)
     : QWidget(parent)
-    , _document(nullptr)
-{
+    , _document(nullptr) {
     auto mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(4);
 
-//debug:
-// setProperty("class", "x-panel");
-// setAttribute(Qt::WA_StyledBackground, true);
+    // debug:
+    //  setProperty("class", "x-panel");
+    //  setAttribute(Qt::WA_StyledBackground, true);
 
     // Title
     auto titleLabel = new QLabel(QString::fromUtf8(_("<b>License</b>")));
@@ -102,10 +99,8 @@ LicensePanel::LicensePanel(QWidget* parent)
     _licenseCombo->setCurrentIndex(0);
 
     // Connect signals
-    connect(_licenseCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &LicensePanel::onLicenseChanged);
-    connect(_uriEntry, &QLineEdit::textChanged,
-            this, &LicensePanel::onUriChanged);
+    connect(_licenseCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &LicensePanel::onLicenseChanged);
+    connect(_uriEntry, &QLineEdit::textChanged, this, &LicensePanel::onUriChanged);
 }
 
 void LicensePanel::setDocument(SPDocument* document) {
@@ -144,7 +139,7 @@ void LicensePanel::onLicenseChanged() {
     setUriText(license->uri);
 
     // Also update the license_uri RDF entity
-    rdf_work_entity_t *entity = rdf_find_entity("license_uri");
+    rdf_work_entity_t* entity = rdf_find_entity("license_uri");
     if (!entity) return;
     rdf_set_work_entity(_document, entity, _uriEntry->text().toUtf8().constData());
 }
@@ -152,7 +147,7 @@ void LicensePanel::onLicenseChanged() {
 void LicensePanel::onUriChanged() {
     if (_update.pending() || !_document) return;
 
-    rdf_work_entity_t *entity = rdf_find_entity("license_uri");
+    rdf_work_entity_t* entity = rdf_find_entity("license_uri");
     if (!entity) return;
 
     auto scoped(_update.block());
@@ -174,7 +169,7 @@ void LicensePanel::update(SPDocument* doc) {
     // Find the license in our list
     auto it = std::find(_licenses.begin(), _licenses.end(), license);
     if (it == _licenses.end()) {
-        it = _licenses.begin();  // Default to proprietary
+        it = _licenses.begin(); // Default to proprietary
     }
 
     auto scoped(_update.block());

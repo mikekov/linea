@@ -48,11 +48,11 @@ public:
 
     // Prevent copying
     XmlTreeItem(const XmlTreeItem&) = delete;
-    XmlTreeItem& operator=(const XmlTreeItem&) = delete;
+    XmlTreeItem& operator = (const XmlTreeItem&) = delete;
 
     // Allow moving
     XmlTreeItem(XmlTreeItem&&) = default;
-    XmlTreeItem& operator=(XmlTreeItem&&) = default;
+    XmlTreeItem& operator = (XmlTreeItem&&) = default;
 
     Inkscape::XML::Node* node() const { return _node; }
     XmlTreeItem* parent() const { return _parent; }
@@ -94,7 +94,7 @@ public:
 
     // Prevent copying
     XmlTreeModel(const XmlTreeModel&) = delete;
-    XmlTreeModel& operator=(const XmlTreeModel&) = delete;
+    XmlTreeModel& operator = (const XmlTreeModel&) = delete;
 
     // Build the tree from a document
     void buildTree(SPDocument* document);

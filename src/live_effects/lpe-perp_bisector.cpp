@@ -13,13 +13,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 #include "live_effects/lpe-perp_bisector.h"
-#include "path/path-curve.h"
+
 #include "line-geometry.h"
-
 #include "object/sp-path.h"
-
-#include "ui/knot/knot-holder.h"
+#include "path/path-curve.h"
 #include "ui/knot/knot-holder-entity.h"
+#include "ui/knot/knot-holder.h"
 
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
@@ -28,39 +27,39 @@ namespace Inkscape {
 namespace LivePathEffect {
 namespace PB {
 
-class KnotHolderEntityEnd : public LPEKnotHolderEntity<LPEPerpBisector>{
+class KnotHolderEntityEnd : public LPEKnotHolderEntity<LPEPerpBisector> {
 public:
-    KnotHolderEntityEnd(LPEPerpBisector *effect) : LPEKnotHolderEntity(effect) {}
-    void bisector_end_set(Geom::Point const &p, guint state, bool left = true);
+    KnotHolderEntityEnd(LPEPerpBisector* effect)
+        : LPEKnotHolderEntity(effect) {}
+    void bisector_end_set(const Geom::Point& p, guint state, bool left = true);
 };
 
 class KnotHolderEntityLeftEnd : public KnotHolderEntityEnd {
 public:
-    KnotHolderEntityLeftEnd(LPEPerpBisector *effect) : KnotHolderEntityEnd(effect) {}
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) override;
+    KnotHolderEntityLeftEnd(LPEPerpBisector* effect)
+        : KnotHolderEntityEnd(effect) {}
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) override;
     Geom::Point knot_get() const override;
 };
 
 class KnotHolderEntityRightEnd : public KnotHolderEntityEnd {
 public:
-    KnotHolderEntityRightEnd(LPEPerpBisector *effect) : KnotHolderEntityEnd(effect) {}
-    void knot_set(Geom::Point const &p, Geom::Point const &origin, guint state) override;
+    KnotHolderEntityRightEnd(LPEPerpBisector* effect)
+        : KnotHolderEntityEnd(effect) {}
+    void knot_set(const Geom::Point& p, const Geom::Point& origin, guint state) override;
     Geom::Point knot_get() const override;
 };
 
-Geom::Point
-KnotHolderEntityLeftEnd::knot_get() const {
+Geom::Point KnotHolderEntityLeftEnd::knot_get() const {
     return _effect->C;
 }
 
-Geom::Point
-KnotHolderEntityRightEnd::knot_get() const {
+Geom::Point KnotHolderEntityRightEnd::knot_get() const {
     return _effect->D;
 }
 
-void
-KnotHolderEntityEnd::bisector_end_set(Geom::Point const &p, guint state, bool left) {
-    Geom::Point const s = snap_knot_position(p, state);
+void KnotHolderEntityEnd::bisector_end_set(const Geom::Point& p, guint state, bool left) {
+    const Geom::Point s = snap_knot_position(p, state);
 
     double lambda = Geom::nearest_time(s, _effect->M, _effect->perp_dir);
     if (left) {
@@ -72,27 +71,29 @@ KnotHolderEntityEnd::bisector_end_set(Geom::Point const &p, guint state, bool le
     }
 
     // FIXME: this should not directly ask for updating the item. It should write to SVG, which triggers updating.
-    sp_lpe_item_update_patheffect (cast<SPLPEItem>(item), true, true);
+    sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), true, true);
 }
 
-void
-KnotHolderEntityLeftEnd::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, guint state) {
+void KnotHolderEntityLeftEnd::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
     bisector_end_set(p, state);
 }
 
-void
-KnotHolderEntityRightEnd::knot_set(Geom::Point const &p, Geom::Point const &/*origin*/, guint state) {
+void KnotHolderEntityRightEnd::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, guint state) {
     bisector_end_set(p, state, false);
 }
 
-} //namescape PB
+} // namespace PB
 
-LPEPerpBisector::LPEPerpBisector(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    length_left(_("Length left:"), _("Specifies the left end of the bisector"), "length-left", &wr, this, 200),
-    length_right(_("Length right:"), _("Specifies the right end of the bisector"), "length-right", &wr, this, 200),
-    A(0,0), B(0,0), M(0,0), C(0,0), D(0,0), perp_dir(0,0)
-{
+LPEPerpBisector::LPEPerpBisector(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , length_left(_("Length left:"), _("Specifies the left end of the bisector"), "length-left", &wr, this, 200)
+    , length_right(_("Length right:"), _("Specifies the right end of the bisector"), "length-right", &wr, this, 200)
+    , A(0, 0)
+    , B(0, 0)
+    , M(0, 0)
+    , C(0, 0)
+    , D(0, 0)
+    , perp_dir(0, 0) {
     show_orig_path = true;
     _provides_knotholder_entities = true;
 
@@ -103,9 +104,7 @@ LPEPerpBisector::LPEPerpBisector(LivePathEffectObject *lpeobject) :
 
 LPEPerpBisector::~LPEPerpBisector() = default;
 
-void
-LPEPerpBisector::doOnApply (SPLPEItem const*/*lpeitem*/)
-{
+void LPEPerpBisector::doOnApply(const SPLPEItem* /*lpeitem*/) {
     /* make the path a straight line */
     /**
     SPCurve* curve = sp_path_getCurveForEdit (cast<SPPath>(lpeitem)); // TODO: Should we use sp_shape_get_curve()?
@@ -122,45 +121,41 @@ LPEPerpBisector::doOnApply (SPLPEItem const*/*lpeitem*/)
     **/
 }
 
-
-Geom::Piecewise<Geom::D2<Geom::SBasis> >
-LPEPerpBisector::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in)
-{
+Geom::Piecewise<Geom::D2<Geom::SBasis>>
+LPEPerpBisector::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) {
     using namespace Geom;
 
-    Piecewise<D2<SBasis> > output;
+    Piecewise<D2<SBasis>> output;
 
     A = pwd2_in.firstValue();
     B = pwd2_in.lastValue();
-    M = (A + B)/2;
+    M = (A + B) / 2;
 
     perp_dir = unit_vector((B - A).ccw());
 
     C = M + perp_dir * length_left;
     D = M - perp_dir * length_right;
 
-    output = Piecewise<D2<SBasis> >(D2<SBasis>(SBasis(C[X], D[X]), SBasis(C[Y], D[Y])));
+    output = Piecewise<D2<SBasis>>(D2<SBasis>(SBasis(C[X], D[X]), SBasis(C[Y], D[Y])));
 
     return output;
 }
 
-void
-LPEPerpBisector::addKnotHolderEntities(KnotHolder *knotholder, SPDesktop *desktop, SPItem *item) {
-    {
-        KnotHolderEntity *e = new PB::KnotHolderEntityLeftEnd(this);
-        e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorLeftEnd",
-                  _("Adjust the \"left\" end of the bisector"));
+void LPEPerpBisector::addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop,
+                                            SPItem* item){{KnotHolderEntity* e = new PB::KnotHolderEntityLeftEnd(this);
+e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorLeftEnd",
+          _("Adjust the \"left\" end of the bisector"));
 knotholder->add(e);
-    }
-    {
-        KnotHolderEntity *e = new PB::KnotHolderEntityRightEnd(this);
-        e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorRightEnd",
-                  _("Adjust the \"right\" end of the bisector"));
-        knotholder->add(e);
-    }
-};
+} // namespace LivePathEffect
+{
+    KnotHolderEntity* e = new PB::KnotHolderEntityRightEnd(this);
+    e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorRightEnd",
+              _("Adjust the \"right\" end of the bisector"));
+    knotholder->add(e);
+}
+}; // namespace Inkscape
 
 /* ######################## */
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

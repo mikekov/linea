@@ -524,8 +524,7 @@ SPDocument* LineaApplication::findOpenDocument(const Glib::RefPtr<Gio::File>& fi
 
     // A recovery/autosave file stands in for its original document.
     auto effective = file;
-    if (auto original = Linea::IO::openAsInkscapeRecentOriginalFile(file->get_path());
-        original && !original->empty()) {
+    if (auto original = Linea::IO::openAsInkscapeRecentOriginalFile(file->get_path()); original && !original->empty()) {
         effective = Gio::File::create_for_path(*original);
     }
 

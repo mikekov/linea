@@ -11,12 +11,11 @@
 #ifndef SEEN_COLORS_SPACES_ENUM_H
 #define SEEN_COLORS_SPACES_ENUM_H
 
-#include <string>
 #include <map>
+#include <string>
 
 namespace Inkscape::Colors {
-enum class RenderingIntent
-{
+enum class RenderingIntent {
     UNKNOWN = 0,
     AUTO = 1,
     PERCEPTUAL = 2,
@@ -44,8 +43,7 @@ static std::map<RenderingIntent, std::string> intentIds = {
 namespace Space {
 // The spaces we support are a mixture of ICC profile spaces
 // and internal spaces converted to and from RGB
-enum class Type
-{
+enum class Type {
     NONE,      // An error of some kind, or destroyed object
     Alpha,     // A zero sized profile which forces opacity always on
     Gray,      // Grayscale, typical of some print icc profiles
@@ -59,9 +57,9 @@ enum class Type
     XYZ,       // Color, Luminance and Blueness, with a D65 Whitepoint
     XYZ50,     // Same as XYZ but with a D50 Whitepoint
     YXY,
-    LUV,       // Lightness and chromaticity, aka CIELUV
-    LCH,       // Lunimance, Chroma and Hue, aka HCL
-    LAB,       // Lightness, Green-Magenta and Blue-Yellow, aka CIELAB
+    LUV, // Lightness and chromaticity, aka CIELUV
+    LCH, // Lunimance, Chroma and Hue, aka HCL
+    LAB, // Lightness, Green-Magenta and Blue-Yellow, aka CIELAB
     HSLUV,
     OKHSL,
     OKHSV,

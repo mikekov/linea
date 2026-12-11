@@ -14,6 +14,7 @@
  */
 
 #include "svgz.h"
+
 #include "extension/extension.h"
 #include "extension/system.h"
 
@@ -35,9 +36,7 @@ namespace Internal {
     have is the key function for the operation.  And that is linked at
     the end of each call.
 */
-void
-Svgz::init()
-{
+void Svgz::init() {
     // clang-format off
     /* SVGZ in */
     Inkscape::Extension::build_from_mem(
@@ -85,5 +84,6 @@ Svgz::init()
     return;
 }
 
-
-} } }  // namespace inkscape, module, implementation
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape

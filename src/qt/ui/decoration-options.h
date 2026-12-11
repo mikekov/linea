@@ -11,11 +11,11 @@
 #ifndef LINEA_UI_DECORATION_OPTIONS_H
 #define LINEA_UI_DECORATION_OPTIONS_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 #include "colors/color.h"
-#include "util/text-utils.h"  // DecorationThicknessState
+#include "util/text-utils.h" // DecorationThicknessState
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -23,7 +23,9 @@ class DecorationOptions;
 }
 QT_END_NAMESPACE
 
-namespace Linea::Props { class Binder; }
+namespace Linea::Props {
+class Binder;
+}
 
 namespace Linea::UI {
 

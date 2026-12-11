@@ -11,21 +11,24 @@
 #ifndef INKSCAPE_TRACE_H
 #define INKSCAPE_TRACE_H
 
-#include <memory>
+#include <QImage>
 #include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 #include <2geom/pathvector.h>
-#include <QImage>
 
 #include "async/channel.h"
-#include "object/weakptr.h"
 #include "object/sp-image.h"
+#include "object/weakptr.h"
 
 namespace Inkscape {
 
-namespace Async { template <typename... T> class Progress; }
+namespace Async {
+template <typename... T>
+class Progress;
+}
 
 namespace Trace {
 
@@ -42,8 +45,7 @@ struct BitmapView {
     const unsigned char* pixels;
 };
 
-struct TraceResultItem
-{
+struct TraceResultItem {
     TraceResultItem(std::string style_, Geom::PathVector path_)
         : style(std::move(style_))
         , path(std::move(path_)) {}
@@ -57,8 +59,7 @@ using TraceResult = std::vector<TraceResultItem>;
 /**
  * A generic interface for plugging different autotracers into Inkscape.
  */
-class TracingEngine
-{
+class TracingEngine {
 public:
     TracingEngine() = default;
     virtual ~TracingEngine() = default;
@@ -80,15 +81,19 @@ public:
     /**
      * Return true if the user should be checked with before tracing because the image is too big.
      */
-    virtual bool check_image_size(Geom::IntPoint const &size) const { return false; }
+    virtual bool check_image_size(const Geom::IntPoint& size) const { return false; }
 };
 
-namespace detail { struct TraceFutureCreate; }
+namespace detail {
+struct TraceFutureCreate;
+}
 
-class TraceFuture
-{
+class TraceFuture {
 public:
-    void cancel() { channel.close(); image_watcher.reset(); }
+    void cancel() {
+        channel.close();
+        image_watcher.reset();
+    }
     explicit operator bool() const { return (bool)channel; }
 
 private:
@@ -103,17 +108,13 @@ private:
  * Otherwise, a background task is launched which will call \a onprogress some number of times
  * followed by \a onfinished exactly once. Both callbacks are invoked from the GTK main loop.
  */
-TraceFuture trace(std::unique_ptr<TracingEngine> engine,
-                  bool sioxEnabled,
-                  std::function<void(double)> onprogress,
+TraceFuture trace(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(double)> onprogress,
                   std::function<void()> onfinished);
 
 /**
  * Similar to \a trace(), but computes the preview and passes it to \a onfinished when done.
  */
-TraceFuture preview(std::unique_ptr<TracingEngine> engine,
-                    bool sioxEnabled,
-                    std::function<void(QImage)> onfinished);
+TraceFuture preview(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(QImage)> onfinished);
 
 } // namespace Trace
 } // namespace Inkscape

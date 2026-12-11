@@ -8,12 +8,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "transform-color.h"
+
 #include <numeric>
 
-#include "transform-color.h"
-#include "profile.h"
-
 #include "colors/color.h"
+#include "profile.h"
 
 namespace Inkscape::Colors::CMS {
 
@@ -24,21 +24,17 @@ namespace Inkscape::Colors::CMS {
  * @arg to - The target CMS Profile the color data needs to end up in.
  * @arg intent - The rendering intent to use when changing the gamut and white balance.
  */
-TransformColor::TransformColor(std::shared_ptr<Profile> const &from, std::shared_ptr<Profile> const &to,
+TransformColor::TransformColor(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to,
                                RenderingIntent intent)
-    : Transform(cmsCreateTransform(
-        from->getHandle(),
-        // Colors may have Alpha, but are NEVER premultiplied and we only convert one "pixel"
-        // at a time so there's no need to specify the presence of the alpha which is optional
-        lcms_color_format(from),
-        to->getHandle(),
-        lcms_color_format(to),
-        lcms_intent(intent),
-        lcms_bpc(intent)), true)
+    : Transform(cmsCreateTransform(from->getHandle(),
+                                   // Colors may have Alpha, but are NEVER premultiplied and we only convert one "pixel"
+                                   // at a time so there's no need to specify the presence of the alpha which is
+                                   // optional
+                                   lcms_color_format(from), to->getHandle(), lcms_color_format(to), lcms_intent(intent),
+                                   lcms_bpc(intent)),
+                true)
     , _channels_in(from->getSize())
-    , _channels_out(to->getSize())
-{
-}
+    , _channels_out(to->getSize()) {}
 
 /**
  * Apply the CMS transform to a single Color object's data.
@@ -47,8 +43,7 @@ TransformColor::TransformColor(std::shared_ptr<Profile> const &from, std::shared
  *
  * @returns the modified color in io
  */
-bool TransformColor::do_transform(std::vector<double> &io) const
-{
+bool TransformColor::do_transform(std::vector<double>& io) const {
     bool alpha = (int)io.size() == _channels_in + 1;
 
     // Pad data for output channels
@@ -68,8 +63,7 @@ bool TransformColor::do_transform(std::vector<double> &io) const
 /**
  * Create a unique fingerprint context used for alarm codes in gamut checker.
  */
-static cmsContext get_gamut_context()
-{
+static cmsContext get_gamut_context() {
     static cmsContext check_context = nullptr;
     if (!check_context) {
         // Create an lcms context just for checking out of gamut colors, this can live as long as inkscape.
@@ -83,8 +77,7 @@ static cmsContext get_gamut_context()
 /**
  * Format gamut checker transform to 16bit ints as expected by alarmCodes
  */
-static int lcms_gamut_format(std::shared_ptr<Profile> const &profile)
-{
+static int lcms_gamut_format(const std::shared_ptr<Profile>& profile) {
     return cmsFormatterForColorspaceOfProfile(profile->getHandle(), 2, false);
 }
 
@@ -94,19 +87,12 @@ static int lcms_gamut_format(std::shared_ptr<Profile> const &profile)
  * @arg from - The CMS Profile the color data will start in
  * @arg to - The target CMS Profile the color data needs to end up in.
  */
-GamutChecker::GamutChecker(std::shared_ptr<Profile> const &from,
-                           std::shared_ptr<Profile> const &to)
-    : Transform(cmsCreateProofingTransformTHR(
-        get_gamut_context(),
-        from->getHandle(),
-        lcms_gamut_format(from),
-        from->getHandle(),
-        lcms_gamut_format(from),
-        to->getHandle(),
-        INTENT_RELATIVE_COLORIMETRIC,
-        INTENT_RELATIVE_COLORIMETRIC,
-        cmsFLAGS_GAMUTCHECK | cmsFLAGS_SOFTPROOFING), true)
-{}
+GamutChecker::GamutChecker(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to)
+    : Transform(cmsCreateProofingTransformTHR(get_gamut_context(), from->getHandle(), lcms_gamut_format(from),
+                                              from->getHandle(), lcms_gamut_format(from), to->getHandle(),
+                                              INTENT_RELATIVE_COLORIMETRIC, INTENT_RELATIVE_COLORIMETRIC,
+                                              cmsFLAGS_GAMUTCHECK | cmsFLAGS_SOFTPROOFING),
+                true) {}
 
 /**
  * Return true if the input color is outside of the gamut if it was transformed using
@@ -114,8 +100,7 @@ GamutChecker::GamutChecker(std::shared_ptr<Profile> const &from,
  *
  * @arg input - The input color as a vector of numbers between 0.0 and 1.0
  */
-bool GamutChecker::check_gamut(std::vector<double> const &input) const
-{
+bool GamutChecker::check_gamut(const std::vector<double>& input) const {
     cmsUInt16Number in[cmsMAXCHANNELS];
     cmsUInt16Number out[cmsMAXCHANNELS];
     for (int i = 0; i < cmsMAXCHANNELS; i++) {

@@ -15,32 +15,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
+#include "inkscapestream.h"
 #include "object/uri.h"
 
-#include "inkscapestream.h"
-
-
-namespace Inkscape
-{
+namespace Inkscape {
 
 class URI;
 
-namespace IO
-{
+namespace IO {
 
-//#########################################################################
-//# F I L E    I N P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # F I L E    I N P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for receiving a stream of data from a file
  */
-class FileInputStream : public InputStream
-{
-
+class FileInputStream : public InputStream {
 public:
-    FileInputStream(FILE *source);
+    FileInputStream(FILE* source);
 
     ~FileInputStream() override;
 
@@ -51,26 +44,20 @@ public:
     int get() override;
 
 private:
-    FILE *inf;           //for file: uris
+    FILE* inf; // for file: uris
 
 }; // class FileInputStream
 
-
-
-
-//#########################################################################
-//# F I L E    O U T P U T    S T R E A M
-//#########################################################################
+// #########################################################################
+// # F I L E    O U T P U T    S T R E A M
+// #########################################################################
 
 /**
  * This class is for sending a stream to a destination file
  */
-class FileOutputStream : public OutputStream
-{
-
+class FileOutputStream : public OutputStream {
 public:
-
-    FileOutputStream(FILE *fp);
+    FileOutputStream(FILE* fp);
 
     ~FileOutputStream() override;
 
@@ -81,19 +68,13 @@ public:
     int put(char ch) override;
 
 private:
-
     bool ownsFile;
 
-    FILE *outf;         //for file: uris
+    FILE* outf; // for file: uris
 
 }; // class FileOutputStream
 
-
-
-
-
 } // namespace IO
 } // namespace Inkscape
-
 
 #endif // SEEN_INKSCAPE_IO_URISTREAM_H

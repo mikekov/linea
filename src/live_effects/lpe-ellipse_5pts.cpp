@@ -14,9 +14,9 @@
 #include "live_effects/lpe-ellipse_5pts.h"
 
 #include <vector>
+#include <glibmm/i18n.h>
 #include <2geom/ellipse.h>
 #include <2geom/path-sink.h>
-#include <glibmm/i18n.h>
 
 #include "desktop.h"
 #include "inkscape.h"
@@ -24,36 +24,32 @@
 
 namespace Inkscape::LivePathEffect {
 
-[[nodiscard]] static auto buildUnitCircle()
-{
+[[nodiscard]] static auto buildUnitCircle() {
     Geom::PathBuilder builder;
     builder.moveTo({1, 0});
     builder.arcTo(1, 1, 0, true, true, {-1, 0});
-    builder.arcTo(1, 1, 0, true, true, { 1, 0});
+    builder.arcTo(1, 1, 0, true, true, {1, 0});
     builder.closePath();
     return builder.peek();
 }
 
-LPEEllipse5Pts::LPEEllipse5Pts(LivePathEffectObject *lpeobject)
+LPEEllipse5Pts::LPEEllipse5Pts(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
     , _info("", "", "message", &wr, this,
             _("Constructs an ellipse through the first five nodes of the first subpath. "
               "Use the Node tool to move these nodes and reshape the ellipse. "
               "If the points do not define a unique ellipse, the original path is left unchanged."))
-    , _unit_circle{buildUnitCircle()}
-{
+    , _unit_circle{buildUnitCircle()} {
     registerParameter(&_info);
 }
 
-std::vector<PlanNode> LPEEllipse5Pts::getPlan()
-{
+std::vector<PlanNode> LPEEllipse5Pts::getPlan() {
     return {p(&_info)};
 }
 
 /** Flash a warning message on the status bar. */
-void LPEEllipse5Pts::_flashWarning(char const *message)
-{
-    auto &app = Inkscape::Application::instance();
+void LPEEllipse5Pts::_flashWarning(const char* message) {
+    auto& app = Inkscape::Application::instance();
     if (auto desktop = app.active_desktop()) {
         _clearWarning();
         _error = desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, message);
@@ -61,13 +57,12 @@ void LPEEllipse5Pts::_flashWarning(char const *message)
 }
 
 /** Clear our warning from the status bar. */
-void LPEEllipse5Pts::_clearWarning()
-{
+void LPEEllipse5Pts::_clearWarning() {
     if (!_error) {
         return;
     }
 
-    auto &app = Inkscape::Application::instance();
+    auto& app = Inkscape::Application::instance();
     if (auto desktop = app.active_desktop()) {
         desktop->messageStack()->cancel(*_error);
         _error = std::nullopt;
@@ -75,9 +70,8 @@ void LPEEllipse5Pts::_clearWarning()
 }
 
 /** Fit an ellipse to the first 5 nodes in the given PathVector. */
-Geom::PathVector LPEEllipse5Pts::doEffect_path(Geom::PathVector const &path_in)
-{
-    auto const &source = path_in[0];
+Geom::PathVector LPEEllipse5Pts::doEffect_path(const Geom::PathVector& path_in) {
+    const auto& source = path_in[0];
     if (source.size() < 4 /* For 5 nodes, we need at least 4 segments. */) {
         _flashWarning(_("Five points required for constructing an ellipse"));
         return path_in;
@@ -93,7 +87,7 @@ Geom::PathVector LPEEllipse5Pts::doEffect_path(Geom::PathVector const &path_in)
     bool fitting_fail = false;
     try {
         ellipse.fit(source_points);
-    } catch (Geom::RangeError &e) {
+    } catch (Geom::RangeError& e) {
         fitting_fail = true;
     }
     if (fitting_fail || ellipse.ray(Geom::X) == 0 || ellipse.ray(Geom::Y) == 0) {

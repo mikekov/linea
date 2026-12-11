@@ -20,8 +20,7 @@ namespace Inkscape::Extension::Internal::PdfBuilder {
  * Get the transformation for the given page.
  * 96 to 72 dpi plus flip y axis (for PDF) plus this page's translation in the SVG document.
  */
-Geom::Affine PageContext::page_transform(SPPage const *page)
-{
+Geom::Affine PageContext::page_transform(const SPPage* page) {
     // The position of the page in the svg document
     auto media_box = page->getDocumentBleed();
     return Geom::Translate(-media_box.left(), -media_box.top())
@@ -31,15 +30,13 @@ Geom::Affine PageContext::page_transform(SPPage const *page)
            * px2pt;
 }
 
-PageContext::PageContext(Document &doc, SPPage const *page)
+PageContext::PageContext(Document& doc, const SPPage* page)
     : DrawContext(doc, doc.generator().new_page_context(), false)
-    , page_tr(page_transform(page))
-{
+    , page_tr(page_transform(page)) {
     set_pagebox(CAPY_BOX_MEDIA, page->getDocumentBleed());
 }
 
-void PageContext::set_pagebox(CapyPDF_Page_Box type, Geom::Rect const &size)
-{
+void PageContext::set_pagebox(CapyPDF_Page_Box type, const Geom::Rect& size) {
     // Page boxes are not affected by the cm transformations so must be transformed first
     auto box = size * page_tr;
 
@@ -55,16 +52,14 @@ void PageContext::set_pagebox(CapyPDF_Page_Box type, Geom::Rect const &size)
 /**
  * Paint the entire canvas as a transparency group.
  */
-void PageContext::paint_drawing(CapyPDF_TransparencyGroupId drawing_id, Geom::Affine const &affine)
-{
+void PageContext::paint_drawing(CapyPDF_TransparencyGroupId drawing_id, const Geom::Affine& affine) {
     paint_group(drawing_id, nullptr, affine * page_tr);
 }
 
 /**
  * Finalise the page and add any page properties.
  */
-void PageContext::finalize()
-{
+void PageContext::finalize() {
     _ctx.set_custom_page_properties(page_props);
 }
 
@@ -73,8 +68,7 @@ void PageContext::finalize()
  *
  * @arg page - Limit the anchors to the bounds of just this page.
  */
-void PageContext::add_anchors_for_page(SPPage const *page)
-{
+void PageContext::add_anchors_for_page(const SPPage* page) {
     for (CapyPDF_AnnotationId aid : _doc.get_anchors_for_page(page)) {
         _ctx.annotate(aid);
     }
@@ -83,8 +77,7 @@ void PageContext::add_anchors_for_page(SPPage const *page)
 /**
  * Add the created annotation to the page.
  */
-void PageContext::annotate(CapyPDF_AnnotationId aid)
-{
+void PageContext::annotate(CapyPDF_AnnotationId aid) {
     _ctx.annotate(aid);
 }
 

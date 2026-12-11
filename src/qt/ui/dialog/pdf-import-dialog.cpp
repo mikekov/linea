@@ -344,8 +344,7 @@ void PdfImportDialog::setupCombos() {
 
 void PdfImportDialog::setupConnections() {
     QObject::connect(_ui->pageNumbers, &QLineEdit::textChanged, this, &PdfImportDialog::onPageNumberChanged);
-    QObject::connect(_ui->importType, &QTabWidget::currentChanged, this,
-                     [this](int) { validatePageSelection(); });
+    QObject::connect(_ui->importType, &QTabWidget::currentChanged, this, [this](int) { validatePageSelection(); });
     QObject::connect(_ui->prevPage, &QPushButton::clicked, this, &PdfImportDialog::onPrevPage);
     QObject::connect(_ui->nextPage, &QPushButton::clicked, this, &PdfImportDialog::onNextPage);
     QObject::connect(_ui->meshSlider, &QSlider::valueChanged, this, &PdfImportDialog::onMeshSliderChanged);
@@ -429,8 +428,7 @@ void PdfImportDialog::onImportPagesToggled(bool checked) {
 // Disable OK when the page selection on the internal-import tab is invalid,
 // rather than silently importing the first page.
 void PdfImportDialog::validatePageSelection() {
-    bool valid = !_ui->pageNumbers->isEnabled()
-        || !Inkscape::parseIntRange(_currentPages, 1, _totalPages).empty();
+    bool valid = !_ui->pageNumbers->isEnabled() || !Inkscape::parseIntRange(_currentPages, 1, _totalPages).empty();
 
     _ui->pageNumbers->setProperty("warning", !valid);
     _ui->pageNumbers->style()->unpolish(_ui->pageNumbers);

@@ -24,10 +24,10 @@ struct SharedDialogParams {
     QString title;
     QSize defaultSize;
     /// Builds the content widget; it will be reparented into the dialog.
-    std::function<QWidget* (QDialog*)> create;
+    std::function<QWidget*(QDialog*)> create;
     /// Optional: retarget the content to the current desktop — called at
     /// creation, on re-raise, and whenever the active desktop changes.
-    std::function<void (QWidget*, SPDesktop*)> setDesktop;
+    std::function<void(QWidget*, SPDesktop*)> setDesktop;
 };
 
 /**

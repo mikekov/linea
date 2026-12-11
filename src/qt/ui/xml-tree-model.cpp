@@ -325,8 +325,7 @@ void XmlTreeModel::emitMarkupChanged(XmlTreeItem* item) {
     if (children.empty()) {
         return;
     }
-    Q_EMIT dataChanged(indexForItem(children.front().get()),
-                       indexForItem(children.back().get()),
+    Q_EMIT dataChanged(indexForItem(children.front().get()), indexForItem(children.back().get()),
                        {static_cast<int>(MarkupRole)});
     for (const auto& child : children) {
         emitMarkupChanged(child.get());

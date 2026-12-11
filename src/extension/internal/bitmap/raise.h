@@ -14,16 +14,16 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Raise : public ImageMagick
-{
+class Raise : public ImageMagick {
 private:
-	int _width;
-	int _height;
-	bool _raisedFlag;
+    int _width;
+    int _height;
+    bool _raisedFlag;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

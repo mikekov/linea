@@ -16,7 +16,6 @@
 
 #include <QWidget>
 #include <memory>
-
 #include <sigc++/connection.h>
 
 #include "ui/operation-blocker.h"
@@ -30,7 +29,9 @@ QT_END_NAMESPACE
 class SPObject;
 class SPDesktop;
 
-namespace Inkscape::Extension { class Effect; }
+namespace Inkscape::Extension {
+class Effect;
+}
 
 namespace Linea::Props {
 class Binder;

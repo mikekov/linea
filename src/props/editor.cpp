@@ -13,8 +13,8 @@ void Editor::commit(const char* undo_key, Inkscape::Util::Internal::ContextStrin
     Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), undo_key, label, "", _tag);
 }
 
-SPPaintServer* Editor::apply(const Util::PaintEditDelegate::Op& op,
-                             const char* undo_key, Inkscape::Util::Internal::ContextString undo_label) {
+SPPaintServer* Editor::apply(const Util::PaintEditDelegate::Op& op, const char* undo_key,
+                             Inkscape::Util::Internal::ContextString undo_label) {
     if (!_desktop || _blocker.pending()) return nullptr;
 
     auto scoped = _blocker.block();
@@ -27,9 +27,7 @@ SPPaintServer* Editor::apply(const Util::PaintEditDelegate::Op& op,
     SPPaintServer* server = nullptr;
     if (std::holds_alternative<Util::PaintEditDelegate::CssOp>(op)) {
         const auto& css_op = std::get<Util::PaintEditDelegate::CssOp>(op);
-        forEachTarget([&](const EditTarget& target) {
-            target.applyCss(css_op.css.get());
-        });
+        forEachTarget([&](const EditTarget& target) { target.applyCss(css_op.css.get()); });
     } else {
         forEachTarget([&](const EditTarget& target) {
             auto s = Util::apply_paint_op_to_item(target.item(), op, _desktop, _tag);

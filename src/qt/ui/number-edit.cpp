@@ -165,9 +165,7 @@ constexpr int ARROW_ICON = 16;
 // hover arrow width adapts to the field's width: full at 60px and wider,
 // shrinking one pixel at a time to half width at 40px and narrower
 static int arrowWidth(int fieldW) {
-    return qBound(ARROW_W / 2,
-                  ARROW_W / 2 + (fieldW - 40) * (ARROW_W / 2) / 20,
-                  ARROW_W);
+    return qBound(ARROW_W / 2, ARROW_W / 2 + (fieldW - 40) * (ARROW_W / 2) / 20, ARROW_W);
 }
 
 // crossfade tempo bound to the hover transition, not to a widget's fade
@@ -264,8 +262,8 @@ protected:
             // the line edit anchors its text line at lineRect.top —
             // baseline = top + fm.ascent(); centering the text's bounding
             // box in the line renders caps-only text ~1px too low
-            style()->drawItemText(&p, cr, (alignment() & ~Qt::AlignVertical_Mask) | Qt::AlignTop,
-                                  palette(), isEnabled(), text());
+            style()->drawItemText(&p, cr, (alignment() & ~Qt::AlignVertical_Mask) | Qt::AlignTop, palette(),
+                                  isEnabled(), text());
         }
     }
 
@@ -296,7 +294,10 @@ public:
 
     // a Leave on the overlay can be missed when it hides under the cursor —
     // the field clears this whenever its own hover ends
-    void resetHover() { _hovered = false; update(); }
+    void resetHover() {
+        _hovered = false;
+        update();
+    }
 
 protected:
     void paintEvent(QPaintEvent*) override {
@@ -309,15 +310,17 @@ protected:
         constexpr int R = 3; // frame radius minus its 1px border
         QPainterPath path;
         const QRectF r = rect();
-        path.addRoundedRect(_steps < 0 ? r.adjusted(0, 0, R, 0)
-                                       : r.adjusted(-R, 0, 0, 0), R, R);
+        path.addRoundedRect(_steps < 0 ? r.adjusted(0, 0, R, 0) : r.adjusted(-R, 0, 0, 0), R, R);
         p.fillPath(path, palette().color(_hovered ? QPalette::Midlight : QPalette::Base));
         const int s = ARROW_ICON;
         const QRect iconRect((width() - s) / 2, (height() - s) / 2, s, s);
         (_steps < 0 ? left : right).paint(&p, iconRect, Qt::AlignCenter);
     }
 
-    void enterEvent(QEnterEvent*) override { _hovered = true; update(); }
+    void enterEvent(QEnterEvent*) override {
+        _hovered = true;
+        update();
+    }
 
     void mousePressEvent(QMouseEvent* event) override {
         if (event->button() == Qt::LeftButton) {
@@ -327,7 +330,11 @@ protected:
     }
 
     void mouseReleaseEvent(QMouseEvent*) override { _repeat.stop(); }
-    void leaveEvent(QEvent*) override { _repeat.stop(); _hovered = false; update(); }
+    void leaveEvent(QEvent*) override {
+        _repeat.stop();
+        _hovered = false;
+        update();
+    }
 
 private:
     static constexpr int REPEAT_DELAY_MS = 400;
@@ -388,10 +395,13 @@ protected:
         const QFontMetrics fm(le->fontMetrics());
         while (fm.horizontalAdvance(text) > avail) {
             const int dot = text.indexOf(locale().decimalPoint());
-            if (dot < 0) break;           // even the integer part overflows
-            if (text.endsWith(locale().decimalPoint())) { text.chop(1); break; }
+            if (dot < 0) break; // even the integer part overflows
+            if (text.endsWith(locale().decimalPoint())) {
+                text.chop(1);
+                break;
+            }
             if (!text.back().isDigit()) break; // a suffix — can't trim safely
-            text.chop(1);                 // drop one fraction digit
+            text.chop(1);                      // drop one fraction digit
         }
         return text;
     }
@@ -541,11 +551,11 @@ private:
             // field depending on which margin was current when queried
             int leftZone = ARROW_W;
             if (_parentEdit->_showIndicator) {
-                const int labelRight = 2 // indicator x
-                    + qBound(_parentEdit->_indicator->minimumWidth(),
-                             _parentEdit->_indicator->sizeHint().width(),
-                             _parentEdit->_indicator->maximumWidth())
-                    + 2; // gap after the label, same as updateTextMargins
+                const int labelRight =
+                    2 // indicator x
+                    + qBound(_parentEdit->_indicator->minimumWidth(), _parentEdit->_indicator->sizeHint().width(),
+                             _parentEdit->_indicator->maximumWidth()) +
+                    2; // gap after the label, same as updateTextMargins
                 leftZone = qMax(ARROW_W, labelRight);
             }
             hint.rwidth() += ARROW_W + leftZone;
@@ -602,7 +612,7 @@ NumberEdit::NumberEdit(QWidget* parent)
 
     _spinBox->installEventFilter(this);
     _indicator->installEventFilter(this); // late auto-size on show recenters it
-    installEventFilter(this); // own Resize also repositions the arrows
+    installEventFilter(this);             // own Resize also repositions the arrows
     _arrowDown->installEventFilter(this); // landing on an arrow affirms hover
     _arrowUp->installEventFilter(this);
     if (auto le = static_cast<NumberEdit::SpinBox*>(_spinBox)->getLineEdit()) {
@@ -652,8 +662,7 @@ void NumberEdit::updateIndicatorVisibility() {
     // at the hover tempo, not its own fade direction
     const bool hovered = _spinBox->property("hovered").toBool();
     static_cast<IndicatorLabel*>(_indicator)
-        ->fade(_showIndicator && !hovered,
-               hovered ? HOVER_FADE_IN_MS : LABEL_RETURN_MS);
+        ->fade(_showIndicator && !hovered, hovered ? HOVER_FADE_IN_MS : LABEL_RETURN_MS);
 }
 
 void NumberEdit::updateTextMargins() {
@@ -661,9 +670,9 @@ void NumberEdit::updateTextMargins() {
     int left = 0;
     if (_showIndicator && le) {
         // the label's right edge in the line edit's coordinate space
-        const int labelRight = _indicator->x() - le->x()
-            + qBound(_indicator->minimumWidth(), _indicator->sizeHint().width(),
-                     _indicator->maximumWidth()) + 2;
+        const int labelRight =
+            _indicator->x() - le->x() +
+            qBound(_indicator->minimumWidth(), _indicator->sizeHint().width(), _indicator->maximumWidth()) + 2;
         const int textW = le->fontMetrics().horizontalAdvance(le->displayText());
         if ((le->width() - textW) / 2 >= labelRight) {
             // comfortable: centered text clears the label zone
@@ -849,9 +858,8 @@ void NumberEdit::keyPressEvent(QKeyEvent* event) {
 bool NumberEdit::eventFilter(QObject* watched, QEvent* event) {
     auto le = static_cast<NumberEdit::SpinBox*>(_spinBox)->getLineEdit();
 
-    if (event->type() == QEvent::Enter
-        && (watched == this || watched == _spinBox || watched == le
-            || watched == _arrowDown || watched == _arrowUp)) {
+    if (event->type() == QEvent::Enter &&
+        (watched == this || watched == _spinBox || watched == le || watched == _arrowDown || watched == _arrowUp)) {
         // Qt only delivers Enter to a widget the cursor really entered, and
         // the enter chain walks ancestors — so any Enter anywhere in the
         // subtree, including landing directly on an arrow, proves hover
@@ -869,22 +877,18 @@ bool NumberEdit::eventFilter(QObject* watched, QEvent* event) {
                 setHovered(false);
             }
         });
-    }
-    else if (event->type() == QEvent::EnabledChange
-             && (watched == this || watched == _spinBox)
-             && (!isEnabled() || !_spinBox->isEnabled())) {
+    } else if (event->type() == QEvent::EnabledChange && (watched == this || watched == _spinBox) &&
+               (!isEnabled() || !_spinBox->isEnabled())) {
         // disabled while hovered — retract the arrows
         setHovered(false);
-    }
-    else if (watched == _indicator && event->type() == QEvent::Resize) {
+    } else if (watched == _indicator && event->type() == QEvent::Resize) {
         // the label is never laid out — it auto-sizes to sizeHint on first
         // show, which can land after the spinbox's own Resize; re-center
         // and re-evaluate the text margin once it settles at its real size
         _indicator->move(2, (_spinBox->height() - _indicator->height()) / 2);
         updateTextMargins();
-    }
-    else if ((watched == _spinBox || watched == this) && event->type() == QEvent::Resize
-             || watched == _spinBox && event->type() == QEvent::Move) {
+    } else if ((watched == _spinBox || watched == this) && event->type() == QEvent::Resize ||
+               watched == _spinBox && event->type() == QEvent::Move) {
         // anchor the indicator overlay to the left side of the spinbox
         _indicator->move(2, (_spinBox->height() - _indicator->height()) / 2);
         // inset so the opaque arrow backdrop can't erase the parent's
@@ -893,8 +897,7 @@ bool NumberEdit::eventFilter(QObject* watched, QEvent* event) {
         const int arrowTop = 1 - _spinBox->y();
         const int aw = arrowWidth(width());
         _arrowDown->setGeometry(1, arrowTop, aw, height() - 2);
-        _arrowUp->setGeometry(_spinBox->width() - aw - 1, arrowTop,
-                              aw, height() - 2);
+        _arrowUp->setGeometry(_spinBox->width() - aw - 1, arrowTop, aw, height() - 2);
         updateTextMargins();
         updateIndicatorVisibility();
     }

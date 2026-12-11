@@ -15,18 +15,17 @@
 #include <QToolButton>
 #include <cmath>
 
+#include "desktop.h"
+#include "document.h"
 #include "linked-number-pair.h"
 #include "number-edit.h"
 #include "number-range.h"
-#include "ui_size-widget.h"
-
-#include "desktop.h"
-#include "document.h"
 #include "preferences.h"
 #include "props/binder.h"
 #include "props/editor.h"
 #include "props/selection-state.h"
 #include "selection-chemistry.h"
+#include "ui_size-widget.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -96,77 +95,71 @@ void SizeWidget::bind(Props::Binder& binder) {
         bool use_visual = prefs->getInt("/tools/bounding_box") == 0;
         auto unit = desktop->getDocument()->getDisplayUnit();
         auto rect = Geom::Rect::from_xywh(x, y, w, h);
-        sp_transform_selected_items(desktop, rect, unit, "object-properties-",
-                                    transform_stroke, preserve_transform, use_visual);
+        sp_transform_selected_items(desktop, rect, unit, "object-properties-", transform_stroke, preserve_transform,
+                                    use_visual);
     };
 
-    binder.track(connect(_ui->xEdit, &NumberEdit::valueChanged, this,
-        [this, applyTransform](double x) {
-            applyTransform(x, _ui->yEdit->value(), _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
-        }));
-    binder.track(connect(_ui->yEdit, &NumberEdit::valueChanged, this,
-        [this, applyTransform](double y) {
-            applyTransform(_ui->xEdit->value(), y, _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
-        }));
-    binder.track(connect(_ui->sizePair->first(), &NumberEdit::valueChanged, this,
-        [this, applyTransform](double w) {
-            double h = _ui->sizePair->second()->value();
-            if (_ui->sizePair->isLinked() && _whRatio > 0) {
-                h = w / _whRatio;
-                auto scoped = _update.block();
-                _ui->sizePair->second()->setValue(h);
-            }
-            applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), w, h);
-        }));
-    binder.track(connect(_ui->sizePair->second(), &NumberEdit::valueChanged, this,
-        [this, applyTransform](double h) {
-            double w = _ui->sizePair->first()->value();
-            if (_ui->sizePair->isLinked() && _whRatio > 0) {
-                w = h * _whRatio;
-                auto scoped = _update.block();
-                _ui->sizePair->first()->setValue(w);
-            }
-            applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), w, h);
-        }));
+    binder.track(connect(_ui->xEdit, &NumberEdit::valueChanged, this, [this, applyTransform](double x) {
+        applyTransform(x, _ui->yEdit->value(), _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
+    }));
+    binder.track(connect(_ui->yEdit, &NumberEdit::valueChanged, this, [this, applyTransform](double y) {
+        applyTransform(_ui->xEdit->value(), y, _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
+    }));
+    binder.track(connect(_ui->sizePair->first(), &NumberEdit::valueChanged, this, [this, applyTransform](double w) {
+        double h = _ui->sizePair->second()->value();
+        if (_ui->sizePair->isLinked() && _whRatio > 0) {
+            h = w / _whRatio;
+            auto scoped = _update.block();
+            _ui->sizePair->second()->setValue(h);
+        }
+        applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), w, h);
+    }));
+    binder.track(connect(_ui->sizePair->second(), &NumberEdit::valueChanged, this, [this, applyTransform](double h) {
+        double w = _ui->sizePair->first()->value();
+        if (_ui->sizePair->isLinked() && _whRatio > 0) {
+            w = h * _whRatio;
+            auto scoped = _update.block();
+            _ui->sizePair->first()->setValue(w);
+        }
+        applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), w, h);
+    }));
 
     // Write: toggle persists on the selected elements (inkscape:preserve-aspect-ratio).
     // Capturing the ratio on link makes the first resize preserve it.
-    binder.track(connect(_ui->sizePair, &LinkedNumberPair::linkToggled, this,
-        [this, editor](bool linked) {
-            if (_update.pending()) return;
-            if (linked) {
-                auto h = _ui->sizePair->second()->value();
-                if (h > 0) {
-                    _whRatio = _ui->sizePair->first()->value() / h;
-                }
+    binder.track(connect(_ui->sizePair, &LinkedNumberPair::linkToggled, this, [this, editor](bool linked) {
+        if (_update.pending()) return;
+        if (linked) {
+            auto h = _ui->sizePair->second()->value();
+            if (h > 0) {
+                _whRatio = _ui->sizePair->first()->value() / h;
             }
-            editor->set(Props::preserve_aspect_ratio, linked);
-        }));
+        }
+        editor->set(Props::preserve_aspect_ratio, linked);
+    }));
 
-    binder.track(connect(_ui->roundButton, &QToolButton::clicked, this,
-        [this, applyTransform]() {
-            {
-                auto scoped = _update.block();
-                _ui->xEdit->setValue(std::round(_ui->xEdit->value()));
-                _ui->yEdit->setValue(std::round(_ui->yEdit->value()));
-            }
-            applyTransform(_ui->xEdit->value(), _ui->yEdit->value(),
-                           _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
-        }));
+    binder.track(connect(_ui->roundButton, &QToolButton::clicked, this, [this, applyTransform]() {
+        {
+            auto scoped = _update.block();
+            _ui->xEdit->setValue(std::round(_ui->xEdit->value()));
+            _ui->yEdit->setValue(std::round(_ui->yEdit->value()));
+        }
+        applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), _ui->sizePair->first()->value(),
+                       _ui->sizePair->second()->value());
+    }));
 
-    binder.track(connect(_ui->roundSizeButton, &QToolButton::clicked, this,
-        [this, applyTransform]() {
-            {
-                auto scoped = _update.block();
-                _ui->sizePair->first()->setValue(std::round(_ui->sizePair->first()->value()));
-                _ui->sizePair->second()->setValue(std::round(_ui->sizePair->second()->value()));
-            }
-            applyTransform(_ui->xEdit->value(), _ui->yEdit->value(),
-                           _ui->sizePair->first()->value(), _ui->sizePair->second()->value());
-        }));
+    binder.track(connect(_ui->roundSizeButton, &QToolButton::clicked, this, [this, applyTransform]() {
+        {
+            auto scoped = _update.block();
+            _ui->sizePair->first()->setValue(std::round(_ui->sizePair->first()->value()));
+            _ui->sizePair->second()->setValue(std::round(_ui->sizePair->second()->value()));
+        }
+        applyTransform(_ui->xEdit->value(), _ui->yEdit->value(), _ui->sizePair->first()->value(),
+                       _ui->sizePair->second()->value());
+    }));
 
     // Visible when there's a selection, but not when only a lone <svg> is selected.
-    binder.visibleWhen(this, Props::Cond::hasSelection && !(Props::Cond::singleSelection && Props::Cond::allOf<&Props::Counts::svgs>));
+    binder.visibleWhen(this, Props::Cond::hasSelection &&
+                                 !(Props::Cond::singleSelection && Props::Cond::allOf<&Props::Counts::svgs>));
 }
 
 } // namespace Linea::UI

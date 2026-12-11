@@ -10,26 +10,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <cassert>
-#include <cstddef>                                         // for size_t
-#include <glib.h>                                          // for g_assert
-
 #include "snap-preferences.h"
 
-Inkscape::SnapPreferences::SnapPreferences() :
-    _snap_enabled_globally(true),
-    _snap_postponed_globally(false),
-    _strict_snapping(true)
-{
+#include <cassert>
+#include <cstddef> // for size_t
+#include <glib.h>  // for g_assert
+
+Inkscape::SnapPreferences::SnapPreferences()
+    : _snap_enabled_globally(true)
+    , _snap_postponed_globally(false)
+    , _strict_snapping(true) {
     // Check for powers of two; see the comments in snap-enums.h
     g_assert((SNAPTARGET_BBOX_CATEGORY != 0) && !(SNAPTARGET_BBOX_CATEGORY & (SNAPTARGET_BBOX_CATEGORY - 1)));
-    g_assert((SNAPTARGET_DISTRIBUTION_CATEGORY != 0) && !(SNAPTARGET_DISTRIBUTION_CATEGORY & (SNAPTARGET_DISTRIBUTION_CATEGORY - 1)));
-    g_assert((SNAPTARGET_ALIGNMENT_CATEGORY != 0) && !(SNAPTARGET_ALIGNMENT_CATEGORY & (SNAPTARGET_ALIGNMENT_CATEGORY - 1)));
+    g_assert((SNAPTARGET_DISTRIBUTION_CATEGORY != 0) &&
+             !(SNAPTARGET_DISTRIBUTION_CATEGORY & (SNAPTARGET_DISTRIBUTION_CATEGORY - 1)));
+    g_assert((SNAPTARGET_ALIGNMENT_CATEGORY != 0) &&
+             !(SNAPTARGET_ALIGNMENT_CATEGORY & (SNAPTARGET_ALIGNMENT_CATEGORY - 1)));
     g_assert((SNAPTARGET_NODE_CATEGORY != 0) && !(SNAPTARGET_NODE_CATEGORY & (SNAPTARGET_NODE_CATEGORY - 1)));
     g_assert((SNAPTARGET_DATUMS_CATEGORY != 0) && !(SNAPTARGET_DATUMS_CATEGORY & (SNAPTARGET_DATUMS_CATEGORY - 1)));
     g_assert((SNAPTARGET_OTHERS_CATEGORY != 0) && !(SNAPTARGET_OTHERS_CATEGORY & (SNAPTARGET_OTHERS_CATEGORY - 1)));
 
-    for (int & _active_snap_target : _active_snap_targets) {
+    for (int& _active_snap_target : _active_snap_targets) {
         _active_snap_target = -1;
     }
     clearTargetMask();
@@ -51,25 +52,22 @@ void Inkscape::SnapPreferences::set_simple_snap(Inkscape::SimpleSnap option, boo
     _simple_snapping[index] = enable;
 }
 
-bool Inkscape::SnapPreferences::isAnyDatumSnappable() const
-{
-    return isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER, SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
+bool Inkscape::SnapPreferences::isAnyDatumSnappable() const {
+    return isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER,
+                             SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
 }
 
-bool Inkscape::SnapPreferences::isAnyCategorySnappable() const
-{
-    return isTargetSnappable(SNAPTARGET_NODE_CATEGORY, SNAPTARGET_BBOX_CATEGORY, SNAPTARGET_OTHERS_CATEGORY)
-        || isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER, SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
+bool Inkscape::SnapPreferences::isAnyCategorySnappable() const {
+    return isTargetSnappable(SNAPTARGET_NODE_CATEGORY, SNAPTARGET_BBOX_CATEGORY, SNAPTARGET_OTHERS_CATEGORY) ||
+           isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER,
+                             SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
 }
 
-void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType &target, bool &always_on, bool &group_on) const
-{
-    if (target == SNAPTARGET_BBOX_CATEGORY ||
-            target == SNAPTARGET_NODE_CATEGORY ||
-            target == SNAPTARGET_OTHERS_CATEGORY ||
-            target == SNAPTARGET_DATUMS_CATEGORY ||
-            target == SNAPTARGET_ALIGNMENT_CATEGORY ||
-            target == SNAPTARGET_DISTRIBUTION_CATEGORY) {
+void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType& target, bool& always_on,
+                                                       bool& group_on) const {
+    if (target == SNAPTARGET_BBOX_CATEGORY || target == SNAPTARGET_NODE_CATEGORY ||
+        target == SNAPTARGET_OTHERS_CATEGORY || target == SNAPTARGET_DATUMS_CATEGORY ||
+        target == SNAPTARGET_ALIGNMENT_CATEGORY || target == SNAPTARGET_DISTRIBUTION_CATEGORY) {
         // These main targets should be handled separately, because otherwise we might call isTargetSnappable()
         // for them (to check whether the corresponding group is on) which would lead to an infinite recursive loop
         always_on = (target == SNAPTARGET_DATUMS_CATEGORY);
@@ -78,12 +76,16 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
     }
 
     if (target & SNAPTARGET_BBOX_CATEGORY) {
-        group_on = isTargetSnappable(SNAPTARGET_BBOX_CATEGORY); // Only if the group with bbox sources/targets has been enabled, then we might snap to any of the bbox targets
+        group_on =
+            isTargetSnappable(SNAPTARGET_BBOX_CATEGORY); // Only if the group with bbox sources/targets has been
+                                                         // enabled, then we might snap to any of the bbox targets
         return;
     }
 
     if (target & SNAPTARGET_NODE_CATEGORY) {
-        group_on = isTargetSnappable(SNAPTARGET_NODE_CATEGORY); // Only if the group with path/node sources/targets has been enabled, then we might snap to any of the nodes/paths
+        group_on =
+            isTargetSnappable(SNAPTARGET_NODE_CATEGORY); // Only if the group with path/node sources/targets has been
+                                                         // enabled, then we might snap to any of the nodes/paths
         switch (target) {
             case SNAPTARGET_RECT_CORNER:
                 target = SNAPTARGET_NODE_CUSP;
@@ -94,8 +96,8 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
             case SNAPTARGET_PATH_GUIDE_INTERSECTION:
                 target = SNAPTARGET_PATH_INTERSECTION;
                 break;
-            // case SNAPTARGET_PATH_PERPENDICULAR:
-            // case SNAPTARGET_PATH_TANGENTIAL:
+                // case SNAPTARGET_PATH_PERPENDICULAR:
+                // case SNAPTARGET_PATH_TANGENTIAL:
                 // target = SNAPTARGET_PATH;
                 break;
             default:
@@ -108,8 +110,8 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
     if (target & SNAPTARGET_DATUMS_CATEGORY) {
         group_on = true; // These snap targets cannot be disabled as part of a disabled group;
         switch (target) {
-            // Some snap targets don't have their own toggle. These targets are called "secondary targets". We will re-map
-            // them to their cousin which does have a toggle, and which is called a "primary target"
+            // Some snap targets don't have their own toggle. These targets are called "secondary targets". We will
+            // re-map them to their cousin which does have a toggle, and which is called a "primary target"
             case SNAPTARGET_GRID_INTERSECTION:
             case SNAPTARGET_GRID_PERPENDICULAR:
                 target = SNAPTARGET_GRID;
@@ -132,7 +134,6 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
             case SNAPTARGET_PAGE_BLEED_CORNER:
                 target = SNAPTARGET_PAGE_BLEED_BORDER;
                 break;
-
 
             // Some snap targets cannot be toggled at all, and are therefore always enabled
             case SNAPTARGET_GRID_GUIDE_INTERSECTION:
@@ -166,12 +167,13 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
     }
 
     if (target & SNAPTARGET_OTHERS_CATEGORY) {
-        // Only if the group with "other" snap sources/targets has been enabled, then we might snap to any of those targets
+        // Only if the group with "other" snap sources/targets has been enabled, then we might snap to any of those
+        // targets
         // ... but this doesn't hold for the page border, grids, and guides
         group_on = isTargetSnappable(SNAPTARGET_OTHERS_CATEGORY);
         switch (target) {
-            // Some snap targets don't have their own toggle. These targets are called "secondary targets". We will re-map
-            // them to their cousin which does have a toggle, and which is called a "primary target"
+            // Some snap targets don't have their own toggle. These targets are called "secondary targets". We will
+            // re-map them to their cousin which does have a toggle, and which is called a "primary target"
             case SNAPTARGET_TEXT_ANCHOR:
                 target = SNAPTARGET_TEXT_BASELINE;
                 break;
@@ -199,15 +201,14 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType 
         return;
     }
 
-    if (target == SNAPTARGET_UNDEFINED ) {
+    if (target == SNAPTARGET_UNDEFINED) {
         g_warning("Snap-preferences warning: Undefined snaptarget (#%i)", target);
     } else {
         g_warning("Snap-preferences warning: Snaptarget not handled (#%i)", target);
     }
 }
 
-void Inkscape::SnapPreferences::setTargetSnappable(Inkscape::SnapTargetType const target, bool enabled)
-{
+void Inkscape::SnapPreferences::setTargetSnappable(const Inkscape::SnapTargetType target, bool enabled) {
     bool always_on = false;
     bool group_on = false; // Only needed as a dummy
     Inkscape::SnapTargetType index = target;
@@ -216,12 +217,17 @@ void Inkscape::SnapPreferences::setTargetSnappable(Inkscape::SnapTargetType cons
 
     if (always_on) { // If true, then this snap target is always active and cannot be toggled
         // Catch coding errors
-        g_warning("Snap-preferences warning: Trying to enable/disable a snap target (#%i) that's always on by definition", index);
+        g_warning(
+            "Snap-preferences warning: Trying to enable/disable a snap target (#%i) that's always on by definition",
+            index);
     } else {
         if (index == target) { // I.e. if it has not been re-mapped, then we have a primary target at hand
             _active_snap_targets[index] = enabled;
-        } else { // If it has been re-mapped though, then this target does not have its own toggle button and should therefore not be set
-            g_warning("Snap-preferences warning: Trying to enable/disable a secondary snap target (#%i); only primary targets can be set", index);
+        } else { // If it has been re-mapped though, then this target does not have its own toggle button and should
+                 // therefore not be set
+            g_warning("Snap-preferences warning: Trying to enable/disable a secondary snap target (#%i); only primary "
+                      "targets can be set",
+                      index);
         }
     }
 }
@@ -235,8 +241,7 @@ void Inkscape::SnapPreferences::setTargetSnappable(Inkscape::SnapTargetType cons
  *     0 means mask with disabled,
  *     1 means mask with enabled,
  */
-void Inkscape::SnapPreferences::setTargetMask(Inkscape::SnapTargetType const target, int enabled)
-{
+void Inkscape::SnapPreferences::setTargetMask(const Inkscape::SnapTargetType target, int enabled) {
     bool always_on = false;
     bool group_on = false; // Only needed as a dummy
     Inkscape::SnapTargetType index = target;
@@ -254,15 +259,13 @@ void Inkscape::SnapPreferences::setTargetMask(Inkscape::SnapTargetType const tar
  * snap_manager->freeSnap(...);
  * snap_manager->snaprepfs->clearTargetMask(); // Turns off masking
  */
-void Inkscape::SnapPreferences::clearTargetMask(int enabled)
-{
-    for (int & _active_mask_targets : _active_mask_targets) {
+void Inkscape::SnapPreferences::clearTargetMask(int enabled) {
+    for (int& _active_mask_targets : _active_mask_targets) {
         _active_mask_targets = enabled;
     }
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const target) const
-{
+bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target) const {
     bool always_on = false;
     bool group_on = false;
     Inkscape::SnapTargetType index = target;
@@ -274,15 +277,16 @@ bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const
         return _active_mask_targets[index];
     }
 
-    if (group_on) { // If true, then this snap target is in a snap group that has been enabled (e.g. bbox group, nodes/paths group, or "others" group
+    if (group_on) {      // If true, then this snap target is in a snap group that has been enabled (e.g. bbox group,
+                         // nodes/paths group, or "others" group
         if (always_on) { // If true, then this snap target is always active and cannot be toggled
             return true;
         } else {
             if (_active_snap_targets[index] == -1) {
                 // Catch coding errors
                 g_warning("Snap-preferences warning: Using an uninitialized snap target setting (#%i)", index);
-                // This happens if setTargetSnappable() has not been called for this parameter, e.g. from within sp_namedview_set,
-                // or if this target index doesn't exist at all
+                // This happens if setTargetSnappable() has not been called for this parameter, e.g. from within
+                // sp_namedview_set, or if this target index doesn't exist at all
             }
             return _active_snap_targets[index];
         }
@@ -291,26 +295,37 @@ bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const
     }
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const target1, Inkscape::SnapTargetType const target2) const {
+bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
+                                                  const Inkscape::SnapTargetType target2) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const target1, Inkscape::SnapTargetType const target2, Inkscape::SnapTargetType const target3) const {
+bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
+                                                  const Inkscape::SnapTargetType target2,
+                                                  const Inkscape::SnapTargetType target3) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const target1, Inkscape::SnapTargetType const target2, Inkscape::SnapTargetType const target3, Inkscape::SnapTargetType const target4) const {
-    return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) || isTargetSnappable(target4);
+bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
+                                                  const Inkscape::SnapTargetType target2,
+                                                  const Inkscape::SnapTargetType target3,
+                                                  const Inkscape::SnapTargetType target4) const {
+    return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) ||
+           isTargetSnappable(target4);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(Inkscape::SnapTargetType const target1, Inkscape::SnapTargetType const target2, Inkscape::SnapTargetType const target3, Inkscape::SnapTargetType const target4, Inkscape::SnapTargetType const target5) const {
-    return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) || isTargetSnappable(target4) || isTargetSnappable(target5);
+bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
+                                                  const Inkscape::SnapTargetType target2,
+                                                  const Inkscape::SnapTargetType target3,
+                                                  const Inkscape::SnapTargetType target4,
+                                                  const Inkscape::SnapTargetType target5) const {
+    return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) ||
+           isTargetSnappable(target4) || isTargetSnappable(target5);
 }
 
-bool Inkscape::SnapPreferences::isSnapButtonEnabled(Inkscape::SnapTargetType const target) const
-{
+bool Inkscape::SnapPreferences::isSnapButtonEnabled(const Inkscape::SnapTargetType target) const {
     bool always_on = false; // Only needed as a dummy
-    bool group_on = false; // Only needed as a dummy
+    bool group_on = false;  // Only needed as a dummy
     Inkscape::SnapTargetType index = target;
 
     _mapTargetToArrayIndex(index, always_on, group_on);
@@ -318,23 +333,25 @@ bool Inkscape::SnapPreferences::isSnapButtonEnabled(Inkscape::SnapTargetType con
     if (_active_snap_targets[index] == -1) {
         // Catch coding errors
         g_warning("Snap-preferences warning: Using an uninitialized snap target setting (#%i)", index);
-        // This happens if setTargetSnappable() has not been called for this parameter, e.g. from within sp_namedview_set,
-        // or if this target index doesn't exist at all
+        // This happens if setTargetSnappable() has not been called for this parameter, e.g. from within
+        // sp_namedview_set, or if this target index doesn't exist at all
     } else {
-        if (index == target) { // I.e. if it has not been re-mapped, then we have a primary target at hand, which does have its own toggle button
+        if (index == target) { // I.e. if it has not been re-mapped, then we have a primary target at hand, which does
+                               // have its own toggle button
             return _active_snap_targets[index];
-        } else { // If it has been re-mapped though, then this target does not have its own toggle button and therefore the button status cannot be read
-            g_warning("Snap-preferences warning: Trying to determine the button status of a secondary snap target (#%i); However, only primary targets have a button", index);
+        } else { // If it has been re-mapped though, then this target does not have its own toggle button and therefore
+                 // the button status cannot be read
+            g_warning("Snap-preferences warning: Trying to determine the button status of a secondary snap target "
+                      "(#%i); However, only primary targets have a button",
+                      index);
         }
     }
 
     return false;
 }
 
-Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::SnapSourceType source) const
-{
-    switch (source)
-    {
+Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::SnapSourceType source) const {
+    switch (source) {
         case SNAPSOURCE_UNDEFINED:
             return SNAPTARGET_UNDEFINED;
         case SNAPSOURCE_BBOX_CATEGORY:
@@ -410,7 +427,6 @@ Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::Snap
     }
 }
 
-bool Inkscape::SnapPreferences::isSourceSnappable(Inkscape::SnapSourceType const source) const
-{
+bool Inkscape::SnapPreferences::isSourceSnappable(const Inkscape::SnapSourceType source) const {
     return isTargetSnappable(source2target(source));
 }

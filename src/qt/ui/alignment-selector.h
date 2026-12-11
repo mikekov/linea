@@ -15,8 +15,8 @@
 #ifndef LINEA_UI_ALIGNMENT_SELECTOR_H
 #define LINEA_UI_ALIGNMENT_SELECTOR_H
 
-#include <array>
 #include <QWidget>
+#include <array>
 
 class QToolButton;
 class QGridLayout;

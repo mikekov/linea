@@ -11,12 +11,10 @@
 
 #include "output.h"
 
-#include "document.h"
 #include "document-undo.h"
-
-#include "io/sys.h"
+#include "document.h"
 #include "implementation/implementation.h"
-
+#include "io/sys.h"
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
@@ -39,9 +37,8 @@ namespace Extension {
     Overall, there are many levels of indentation, just to handle the
     levels of indentation in the XML file.
 */
-Output::Output(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory)
-    : Extension(in_repr, std::move(implementation), base_directory)
-{
+Output::Output(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+    : Extension(in_repr, std::move(implementation), base_directory) {
     mimetype = nullptr;
     extension = nullptr;
     filetypename = nullptr;
@@ -50,14 +47,13 @@ Output::Output(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
     savecopyonly = false;
 
     if (repr != nullptr) {
-        Inkscape::XML::Node * child_repr;
+        Inkscape::XML::Node* child_repr;
 
         child_repr = repr->firstChild();
 
         while (child_repr != nullptr) {
             if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "output")) {
-
-                for (const auto &iter : child_repr->attributeList()) {
+                for (const auto& iter : child_repr->attributeList()) {
                     std::string name = g_quark_to_string(iter.key);
                     std::string value = std::string(iter.value);
                     if (name == "raster")
@@ -70,26 +66,26 @@ Output::Output(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
 
                 child_repr = child_repr->firstChild();
                 while (child_repr != nullptr) {
-                    char const * chname = child_repr->name();
-					if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
-						chname += strlen(INKSCAPE_EXTENSION_NS);
-					}
+                    const char* chname = child_repr->name();
+                    if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
+                        chname += strlen(INKSCAPE_EXTENSION_NS);
+                    }
                     if (chname[0] == '_') /* Allow _ for translation of tags */
                         chname++;
                     if (!strcmp(chname, "extension")) {
-                        g_free (extension);
+                        g_free(extension);
                         extension = g_strdup(child_repr->firstChild()->content());
                     }
                     if (!strcmp(chname, "mimetype")) {
-                        g_free (mimetype);
+                        g_free(mimetype);
                         mimetype = g_strdup(child_repr->firstChild()->content());
                     }
                     if (!strcmp(chname, "filetypename")) {
-                        g_free (filetypename);
+                        g_free(filetypename);
                         filetypename = g_strdup(child_repr->firstChild()->content());
                     }
                     if (!strcmp(chname, "filetypetooltip")) {
-                        g_free (filetypetooltip);
+                        g_free(filetypetooltip);
                         filetypetooltip = g_strdup(child_repr->firstChild()->content());
                     }
                     if (!strcmp(chname, "dataloss")) {
@@ -107,15 +103,13 @@ Output::Output(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
 
             child_repr = child_repr->next();
         }
-
     }
 }
 
 /**
     \brief  Destroy an output extension
 */
-Output::~Output ()
-{
+Output::~Output() {
     g_free(mimetype);
     g_free(extension);
     g_free(filetypename);
@@ -125,51 +119,41 @@ Output::~Output ()
 
 /**
     \return  Whether this extension checks out
-	\brief   Validate this extension
+    \brief   Validate this extension
 
-	This function checks to make sure that the output extension has
-	a filename extension and a MIME type.  Then it calls the parent
-	class' check function which also checks out the implementation.
+    This function checks to make sure that the output extension has
+    a filename extension and a MIME type.  Then it calls the parent
+    class' check function which also checks out the implementation.
 */
-bool
-Output::check ()
-{
-	if (extension == nullptr)
-		return FALSE;
-	if (mimetype == nullptr)
-		return FALSE;
+bool Output::check() {
+    if (extension == nullptr) return FALSE;
+    if (mimetype == nullptr) return FALSE;
 
-	return Extension::check();
+    return Extension::check();
 }
 
 /**
     \return  IETF mime-type for the extension
-	\brief   Get the mime-type that describes this extension
+    \brief   Get the mime-type that describes this extension
 */
-gchar const *
-Output::get_mimetype() const
-{
+const gchar* Output::get_mimetype() const {
     return mimetype;
 }
 
 /**
     \return  Filename extension for the extension
-	\brief   Get the filename extension for this extension
+    \brief   Get the filename extension for this extension
 */
-gchar const *
-Output::get_extension() const
-{
+const gchar* Output::get_extension() const {
     return extension;
 }
 
 /**
     \return  The name of the filetype supported
-	\brief   Get the name of the filetype supported
+    \brief   Get the name of the filetype supported
 */
-const char *
-Output::get_filetypename(bool translated) const
-{
-    const char *name;
+const char* Output::get_filetypename(bool translated) const {
+    const char* name;
 
     if (filetypename)
         name = filetypename;
@@ -185,11 +169,9 @@ Output::get_filetypename(bool translated) const
 
 /**
     \return  Tooltip giving more information on the filetype
-	\brief   Get the tooltip for more information on the filetype
+    \brief   Get the tooltip for more information on the filetype
 */
-const char *
-Output::get_filetypetooltip(bool translated) const
-{
+const char* Output::get_filetypetooltip(bool translated) const {
     if (filetypetooltip && translated) {
         return get_translation(filetypetooltip);
     } else {
@@ -210,11 +192,8 @@ Output::get_filetypetooltip(bool translated) const
     The big thing that it does is run extension actions that modify the document as it is saved (<action> elements
     inside <inkscape-extension>).
 */
-void
-Output::save(SPDocument *doc, gchar const *filename, bool detachbase)
-{
-    if (!loaded())
-        set_state(Extension::STATE_LOADED);
+void Output::save(SPDocument* doc, const gchar* filename, bool detachbase) {
+    if (!loaded()) set_state(Extension::STATE_LOADED);
 
     if (loaded()) {
         imp->setDetachBase(detachbase);
@@ -240,11 +219,8 @@ Output::save(SPDocument *doc, gchar const *filename, bool detachbase)
     \param   filename  File to save the raster as
 
 */
-void
-Output::export_raster(const SPDocument *doc, std::string png_filename, gchar const *filename, bool detachbase)
-{
-    if (!loaded())
-        set_state(Extension::STATE_LOADED);
+void Output::export_raster(const SPDocument* doc, std::string png_filename, const gchar* filename, bool detachbase) {
+    if (!loaded()) set_state(Extension::STATE_LOADED);
 
     if (loaded()) {
         imp->setDetachBase(detachbase);
@@ -255,9 +231,7 @@ Output::export_raster(const SPDocument *doc, std::string png_filename, gchar con
 /**
  * Adds a valid extension to the filename if it's missing. Only used by export-single.cpp.
  */
-void
-Output::add_extension(std::string &filename)
-{
+void Output::add_extension(std::string& filename) {
     auto current_ext = Inkscape::IO::get_file_extension(filename);
     if (extension && current_ext != extension) {
         filename = filename + extension;
@@ -268,21 +242,20 @@ Output::add_extension(std::string &filename)
     \return  True if the filename matches
     \brief   Match filename to extension that can open it.
 */
-bool
-Output::can_save_filename(gchar const *filename) const
-{
+bool Output::can_save_filename(const gchar* filename) const {
     // Ignore raster Outputs, because those are only used as part of the "export-as" pipeline,
     // not for the "save/save-as" pipeline. Such output extensions don't override save().
     if (is_raster()) {
         return false;
     }
 
-    gchar *filenamelower = g_utf8_strdown(filename, -1);
-    gchar *extensionlower = g_utf8_strdown(extension, -1);
+    gchar* filenamelower = g_utf8_strdown(filename, -1);
+    gchar* extensionlower = g_utf8_strdown(extension, -1);
     bool result = g_str_has_suffix(filenamelower, extensionlower);
     g_free(filenamelower);
     g_free(extensionlower);
     return result;
 }
 
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape

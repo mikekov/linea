@@ -6,13 +6,8 @@
 #include "lpe-powerclip.h"
 
 #include <glibmm/i18n.h>
-
 #include <2geom/intersection-graph.h>
 #include <2geom/path-intersection.h>
-
-#include "preferences.h"
-#include "selection.h"
-#include "style.h"
 
 #include "inkscape.h"
 #include "live_effects/lpeobject-reference.h"
@@ -23,20 +18,22 @@
 #include "object/sp-item.h"
 #include "object/sp-shape.h"
 #include "object/sp-use.h"
+#include "preferences.h"
+#include "selection.h"
+#include "style.h"
 #include "svg/svg.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPEPowerClip::LPEPowerClip(LivePathEffectObject *lpeobject)
+LPEPowerClip::LPEPowerClip(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
     , hide_clip(_("Hide clip"), _("Hide clip"), "hide_clip", &wr, this, false)
     , inverse(_("Inverse clip"), _("Inverse clip"), "inverse", &wr, this, true)
     , flatten(_("Flatten clip"), _("Flatten clip, see fill rule once convert to paths"), "flatten", &wr, this, false)
-    , message(
-          _("Info Box"), _("Important messages"), "message", &wr, this,
-          _("Use fill-rule evenodd on <b>fill and stroke</b> dialog if no flatten result after convert clip to paths."))
-{
+    , message(_("Info Box"), _("Important messages"), "message", &wr, this,
+              _("Use fill-rule evenodd on <b>fill and stroke</b> dialog if no flatten result after convert clip to "
+                "paths.")) {
     registerParameter(&inverse);
     registerParameter(&flatten);
     registerParameter(&hide_clip);
@@ -54,8 +51,7 @@ LPEPowerClip::LPEPowerClip(LivePathEffectObject *lpeobject)
 
 LPEPowerClip::~LPEPowerClip() = default;
 
-Geom::Path sp_bbox_without_clip(SPLPEItem *lpeitem)
-{
+Geom::Path sp_bbox_without_clip(SPLPEItem* lpeitem) {
     Geom::OptRect bbox = lpeitem->visualBounds(Geom::identity(), true, false, true);
     if (bbox) {
         (*bbox).expandBy(5);
@@ -64,11 +60,10 @@ Geom::Path sp_bbox_without_clip(SPLPEItem *lpeitem)
     return Geom::Path();
 }
 
-Geom::PathVector sp_get_recursive_pathvector(SPLPEItem *item, Geom::PathVector res, bool dir, bool inverse)
-{
+Geom::PathVector sp_get_recursive_pathvector(SPLPEItem* item, Geom::PathVector res, bool dir, bool inverse) {
     auto group = cast<SPGroup>(item);
     if (group) {
-        std::vector<SPItem *> item_list = group->item_list();
+        std::vector<SPItem*> item_list = group->item_list();
         for (auto child : item_list) {
             if (child) {
                 auto childitem = cast<SPLPEItem>(child);
@@ -93,15 +88,14 @@ Geom::PathVector sp_get_recursive_pathvector(SPLPEItem *item, Geom::PathVector r
     return res;
 }
 
-Geom::PathVector LPEPowerClip::getClipPathvector()
-{
+Geom::PathVector LPEPowerClip::getClipPathvector() {
     Geom::PathVector res;
     Geom::PathVector res_hlp;
     if (!sp_lpe_item) {
         return res;
     }
 
-    SPObject *clip_path = sp_lpe_item->getClipObject();
+    SPObject* clip_path = sp_lpe_item->getClipObject();
     if (clip_path) {
         std::vector<SPObject*> clip_path_list = clip_path->childList(true);
         clip_path_list.pop_back();
@@ -139,21 +133,20 @@ Geom::PathVector LPEPowerClip::getClipPathvector()
     return res;
 }
 
-void LPEPowerClip::add()
-{
-    SPDocument *document = getSPDoc();
+void LPEPowerClip::add() {
+    SPDocument* document = getSPDoc();
     if (!document || !sp_lpe_item) {
         return;
     }
-    SPObject *clip_path = sp_lpe_item->getClipObject();
-    SPObject *elemref = NULL;
+    SPObject* clip_path = sp_lpe_item->getClipObject();
+    SPObject* elemref = NULL;
     if (clip_path) {
-        Inkscape::XML::Document *xml_doc = document->getReprDoc();
-        Inkscape::XML::Node *parent = clip_path->getRepr();
+        Inkscape::XML::Document* xml_doc = document->getReprDoc();
+        Inkscape::XML::Node* parent = clip_path->getRepr();
         auto childitems = clip_path->childList(true);
         auto childitem = cast<SPLPEItem>(childitems.empty() ? nullptr : childitems.back());
         if (childitem) {
-           if (const gchar *powerclip = childitem->getRepr()->attribute("class")) {
+            if (const gchar* powerclip = childitem->getRepr()->attribute("class")) {
                 if (!strcmp(powerclip, "powerclip")) {
                     Glib::ustring newclip = Glib::ustring("clipath_") + getId();
                     Glib::ustring uri = Glib::ustring("url(#") + newclip + Glib::ustring(")");
@@ -170,7 +163,7 @@ void LPEPowerClip::add()
                 }
             }
         }
-        Inkscape::XML::Node *clip_path_node = xml_doc->createElement("svg:path");
+        Inkscape::XML::Node* clip_path_node = xml_doc->createElement("svg:path");
         parent->appendChild(clip_path_node);
         Inkscape::GC::release(clip_path_node);
         elemref = document->getObjectByRepr(clip_path_node);
@@ -179,7 +172,7 @@ void LPEPowerClip::add()
                 elemref->setAttribute("style", childitem->getAttribute("style"));
             } else {
                 elemref->setAttribute("style", "fill-rule:evenodd");
-            }        
+            }
             elemref->setAttribute("class", "powerclip");
             elemref->setAttribute("id", getId());
             elemref->setAttribute("d", sp_svg_write_path(getClipPathvector()));
@@ -191,15 +184,16 @@ void LPEPowerClip::add()
     }
 }
 
-Glib::ustring LPEPowerClip::getId() { return Glib::ustring("lpe_") + Glib::ustring(getLPEObj()->getId()); }
+Glib::ustring LPEPowerClip::getId() {
+    return Glib::ustring("lpe_") + Glib::ustring(getLPEObj()->getId());
+}
 
-void LPEPowerClip::upd()
-{
-    SPDocument *document = getSPDoc();
+void LPEPowerClip::upd() {
+    SPDocument* document = getSPDoc();
     if (!document || !sp_lpe_item) {
         return;
     }
-    SPObject *elemref = document->getObjectById(getId().c_str());
+    SPObject* elemref = document->getObjectById(getId().c_str());
     if (elemref && sp_lpe_item) {
         elemref->setAttribute("d", sp_svg_write_path(getClipPathvector()));
         elemref->updateRepr(SP_OBJECT_WRITE_NO_CHILDREN | SP_OBJECT_WRITE_EXT);
@@ -208,24 +202,20 @@ void LPEPowerClip::upd()
     }
 }
 
-
-void LPEPowerClip::doBeforeEffect(SPLPEItem const *lpeitem)
-{
+void LPEPowerClip::doBeforeEffect(const SPLPEItem* lpeitem) {
     if (!_updating) {
         upd();
     }
 }
 
-void 
-LPEPowerClip::doOnRemove (SPLPEItem const* /*lpeitem*/)
-{
-    SPDocument *document = getSPDoc();
+void LPEPowerClip::doOnRemove(const SPLPEItem* /*lpeitem*/) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (keep_paths || prefs->getBool("/options/onungroup", false)) {
-        SPObject *clip_path = sp_lpe_item->getClipObject();
+        SPObject* clip_path = sp_lpe_item->getClipObject();
         if (clip_path) {
             auto childitem = cast<SPLPEItem>(clip_path->childList(true).front());
             childitem->deleteObject();
@@ -233,13 +223,13 @@ LPEPowerClip::doOnRemove (SPLPEItem const* /*lpeitem*/)
         return;
     }
     _updating = true;
-    SPObject *elemref = document->getObjectById(getId().c_str());
+    SPObject* elemref = document->getObjectById(getId().c_str());
     if (elemref) {
         elemref->deleteObject();
     }
-    SPObject *clip_path = sp_lpe_item->getClipObject();
+    SPObject* clip_path = sp_lpe_item->getClipObject();
     if (clip_path) {
-        std::vector<SPObject *> clip_path_list = clip_path->childList(true);
+        std::vector<SPObject*> clip_path_list = clip_path->childList(true);
         for (auto clip : clip_path_list) {
             auto childitem = cast<SPLPEItem>(clip);
             if (childitem) {
@@ -253,8 +243,7 @@ LPEPowerClip::doOnRemove (SPLPEItem const* /*lpeitem*/)
     }
 }
 
-Geom::PathVector
-LPEPowerClip::doEffect_path(Geom::PathVector const & path_in){
+Geom::PathVector LPEPowerClip::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector path_out = path_in;
     if (flatten) {
         Geom::PathVector c_pv = getClipPathvector();
@@ -266,16 +255,17 @@ LPEPowerClip::doEffect_path(Geom::PathVector const & path_in){
     return path_out;
 }
 
-void LPEPowerClip::doOnVisibilityToggled(SPLPEItem const *lpeitem) { upd(); }
+void LPEPowerClip::doOnVisibilityToggled(const SPLPEItem* lpeitem) {
+    upd();
+}
 
-void sp_remove_powerclip(Inkscape::Selection *sel)
-{
+void sp_remove_powerclip(Inkscape::Selection* sel) {
     if (!sel->isEmpty()) {
         for (auto lpeitem : sel->objects_of_type<SPLPEItem>() | std::views::reverse) {
             if (lpeitem->hasPathEffect() && lpeitem->pathEffectsEnabled()) {
                 PathEffectList path_effect_list(*lpeitem->path_effect_list);
-                for (auto &lperef : path_effect_list) {
-                    LivePathEffectObject *lpeobj = lperef->lpeobject;
+                for (auto& lperef : path_effect_list) {
+                    LivePathEffectObject* lpeobj = lperef->lpeobject;
                     if (!lpeobj) {
                         /** \todo Investigate the cause of this.
                          * For example, this happens when copy pasting an object with LPE applied. Probably because
@@ -295,7 +285,7 @@ void sp_remove_powerclip(Inkscape::Selection *sel)
     }
 }
 
-void sp_inverse_powerclip(Inkscape::Selection *sel) {
+void sp_inverse_powerclip(Inkscape::Selection* sel) {
     if (!sel->isEmpty()) {
         for (auto lpeitem : sel->objects_of_type<SPLPEItem>() | std::views::reverse) {
             if (auto clip_path = lpeitem->getClipObject()) {

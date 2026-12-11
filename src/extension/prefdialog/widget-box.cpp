@@ -21,11 +21,10 @@
 namespace Inkscape {
 namespace Extension {
 
-WidgetBox::WidgetBox(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxWidget(xml, ext)
-{
+WidgetBox::WidgetBox(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxWidget(xml, ext) {
     // Decide orientation based on tagname (hbox vs. vbox)
-    const char *tagname = xml->name();
+    const char* tagname = xml->name();
     if (!strncmp(tagname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
         tagname += strlen(INKSCAPE_EXTENSION_NS);
     }
@@ -39,9 +38,9 @@ WidgetBox::WidgetBox(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
 
     // Read XML tree of box and parse child widgets
     if (xml) {
-        Inkscape::XML::Node *child_repr = xml->firstChild();
+        Inkscape::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char *chname = child_repr->name();
+            const char* chname = child_repr->name();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                 chname += strlen(INKSCAPE_EXTENSION_NS);
             }
@@ -50,14 +49,14 @@ WidgetBox::WidgetBox(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
             }
 
             if (InxWidget::is_valid_widget_name(chname)) {
-                InxWidget *widget = InxWidget::make(child_repr, _extension);
+                InxWidget* widget = InxWidget::make(child_repr, _extension);
                 if (widget) {
                     _children.push_back(widget);
                 }
             } else if (child_repr->type() == XML::NodeType::ELEMENT_NODE) {
-                g_warning("Invalid child element ('%s') in box widget in extension '%s'.",
-                          chname, _extension->get_id());
-            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE){
+                g_warning("Invalid child element ('%s') in box widget in extension '%s'.", chname,
+                          _extension->get_id());
+            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE) {
                 g_warning("Invalid child element found in box widget in extension '%s'.", _extension->get_id());
             }
 
@@ -66,13 +65,13 @@ WidgetBox::WidgetBox(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *e
     }
 }
 
-QWidget* WidgetBox::get_widget(sigc::signal<void ()>* changeSignal) {
+QWidget* WidgetBox::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const box = new QWidget();
-    QBoxLayout *layout;
+    const auto box = new QWidget();
+    QBoxLayout* layout;
     if (_orientation == HORIZONTAL) {
         layout = new QHBoxLayout(box);
         box->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -85,14 +84,14 @@ QWidget* WidgetBox::get_widget(sigc::signal<void ()>* changeSignal) {
 
     // add child widgets onto page (if any)
     for (auto child : _children) {
-        QWidget *child_widget = child->get_widget(changeSignal);
+        QWidget* child_widget = child->get_widget(changeSignal);
 
         if (child_widget) {
             int indent = child->get_indent();
             child_widget->setContentsMargins(indent * GUI_INDENTATION, 0, 0, 0);
             layout->addWidget(child_widget);
 
-            const char *tooltip = child->get_tooltip();
+            const char* tooltip = child->get_tooltip();
             if (tooltip) {
                 child_widget->setToolTip(QString::fromUtf8(tooltip));
             }
@@ -102,5 +101,5 @@ QWidget* WidgetBox::get_widget(sigc::signal<void ()>* changeSignal) {
     return box;
 }
 
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */

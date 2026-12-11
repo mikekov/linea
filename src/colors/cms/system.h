@@ -24,26 +24,25 @@ namespace Inkscape::Colors::CMS {
 
 class Profile;
 class TransformSurface;
-class System
-{
+class System {
 private:
-    System(System const &) = delete;
-    void operator=(System const &) = delete;
+    System(const System&) = delete;
+    void operator = (const System&) = delete;
 
 public:
     // Access the singleton CMS::System object.
-    static System &get();
+    static System& get();
 
-    DirPaths const &getDirectoryPaths();
+    const DirPaths& getDirectoryPaths();
     void addDirectoryPath(std::string path, bool is_user);
     void clearDirectoryPaths();
 
     std::vector<std::shared_ptr<Profile>> getProfiles() const;
-    const std::shared_ptr<Profile> &getProfile(std::string const &name) const;
+    const std::shared_ptr<Profile>& getProfile(const std::string& name) const;
 
     std::vector<std::shared_ptr<Profile>> getDisplayProfiles() const;
-    const std::shared_ptr<Profile> &getDisplayProfile(bool &updated);
-    const std::shared_ptr<TransformSurface> &getDisplayTransform();
+    const std::shared_ptr<Profile>& getDisplayProfile(bool& updated);
+    const std::shared_ptr<TransformSurface>& getDisplayTransform();
 
     std::vector<std::shared_ptr<Profile>> getOutputProfiles() const;
 

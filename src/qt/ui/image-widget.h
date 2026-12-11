@@ -7,8 +7,8 @@
 #ifndef LINEA_UI_IMAGE_WIDGET_H
 #define LINEA_UI_IMAGE_WIDGET_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
 
 #include "display/cairo-utils.h"
 #include "trace/trace.h"
@@ -20,7 +20,9 @@ namespace Ui {
 class ImageWidget;
 }
 
-namespace Linea::UI { class TracePanel; }
+namespace Linea::UI {
+class TracePanel;
+}
 
 namespace Linea::Props {
 class Binder;
@@ -68,7 +70,7 @@ private:
     double _imageOpacity = 1.0;
     std::unique_ptr<Ui::ImageWidget> _ui;
     OperationBlocker _update;
-    bool             _hasPreview = false;
+    bool _hasPreview = false;
     TracePanel* _tracePanel = nullptr;
     Inkscape::Trace::TraceFuture _traceFuture;
     Inkscape::Trace::TraceFuture _previewFuture;

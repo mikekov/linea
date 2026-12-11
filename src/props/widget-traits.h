@@ -19,18 +19,17 @@
 #ifndef LINEA_PROPS_WIDGET_TRAITS_H
 #define LINEA_PROPS_WIDGET_TRAITS_H
 
+#include <QComboBox>
+#include <QEvent>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSignalBlocker>
 #include <concepts>
 #include <functional>
 #include <string>
 
-#include <QComboBox>
-#include <QEvent>
-#include <QPushButton>
-#include <QSignalBlocker>
-
-#include <QLineEdit>
-#include <QPlainTextEdit>
-
+#include "props/accessors.h" // UnitValue
 #include "qt/ui/blend-mode-combo.h"
 #include "qt/ui/icon-combobox.h"
 #include "qt/ui/number-edit.h"
@@ -38,7 +37,6 @@
 #include "qt/ui/radio-toggle.h"
 #include "qt/ui/spin-scale.h"
 #include "qt/ui/unit-tracker.h"
-#include "props/accessors.h"      // UnitValue
 #include "util/mixed-property.h"
 #include "util/text-utils.h"
 
@@ -53,7 +51,8 @@ class FocusOutCommitFilter : public QObject {
 public:
     using Callback = std::function<void()>;
     FocusOutCommitFilter(QObject* parent, Callback cb)
-        : QObject(parent), _cb(std::move(cb)) {}
+        : QObject(parent)
+        , _cb(std::move(cb)) {}
 
 protected:
     bool eventFilter(QObject* /*watched*/, QEvent* event) override {
@@ -62,12 +61,13 @@ protected:
         }
         return false;
     }
+
 private:
     Callback _cb;
 };
 
 template <typename W>
-struct WidgetTraits;  // primary template intentionally undefined
+struct WidgetTraits; // primary template intentionally undefined
 
 template <typename W, typename T>
 concept BindableWidget = requires(W* w, const mixed_property<T>& v, std::function<void(T)> f) {
@@ -87,7 +87,7 @@ struct WidgetTraits<UI::NumberEdit> {
             w->setMixedMode(false);
             w->setValue(v.value());
         } else {
-            w->setMixedMode(true);  // mixed or unset -> placeholder
+            w->setMixedMode(true); // mixed or unset -> placeholder
         }
     }
 
@@ -115,8 +115,8 @@ struct WidgetTraits<UI::NumberEdit> {
 //               UnitEdit{_ui->lineHeight, _tracker_lh, UnitStrategy::PreserveUnit});
 
 enum class UnitStrategy {
-    ConvertFromPx,        // model speaks px; convert to/from display unit
-    PreserveUnit,         // model carries its own unit; sync tracker, no conversion
+    ConvertFromPx,          // model speaks px; convert to/from display unit
+    PreserveUnit,           // model carries its own unit; sync tracker, no conversion
     PreserveLineHeightUnit, // line-height maps unitless CSS to the "lines" UI unit
 };
 
@@ -138,8 +138,8 @@ struct WidgetTraits<UnitEdit> {
         auto& prop = v.value();
         if (w.strategy == UnitStrategy::PreserveUnit || w.strategy == UnitStrategy::PreserveLineHeightUnit) {
             auto unit = w.strategy == UnitStrategy::PreserveLineHeightUnit && prop.unit == SP_CSS_UNIT_NONE
-                ? "lines"
-                : sp_style_get_css_unit_string(prop.unit);
+                            ? "lines"
+                            : sp_style_get_css_unit_string(prop.unit);
             w.tracker->setActiveUnitByAbbr(unit, false); // don't notify about the change, we set numeric value too
         }
         double display = prop.value;
@@ -154,16 +154,16 @@ struct WidgetTraits<UnitEdit> {
 
     static QMetaObject::Connection on_changed(const UnitEdit& w, std::function<void(UnitValue)> fn) {
         return QObject::connect(w.widget, &UI::NumberEdit::valueChanged, w.widget,
-            [tracker = w.tracker, strategy = w.strategy, fn = std::move(fn)](double display) {
-                auto u = tracker->getActiveUnit();
-                int css_unit = u ? Linea::unit_to_css_unit(u) : SP_CSS_UNIT_PX;
-                if (strategy == UnitStrategy::ConvertFromPx) {
-                    double px = u ? Inkscape::Util::Quantity::convert(display, u, "px") : display;
-                    fn({px, SP_CSS_UNIT_PX});
-                } else {
-                    fn({display, css_unit});
-                }
-            });
+                                [tracker = w.tracker, strategy = w.strategy, fn = std::move(fn)](double display) {
+                                    auto u = tracker->getActiveUnit();
+                                    int css_unit = u ? Linea::unit_to_css_unit(u) : SP_CSS_UNIT_PX;
+                                    if (strategy == UnitStrategy::ConvertFromPx) {
+                                        double px = u ? Inkscape::Util::Quantity::convert(display, u, "px") : display;
+                                        fn({px, SP_CSS_UNIT_PX});
+                                    } else {
+                                        fn({display, css_unit});
+                                    }
+                                });
     }
 };
 
@@ -239,7 +239,7 @@ struct WidgetTraits<UI::IconComboBox> {
         if (v.is_single()) {
             w->setActiveById(v.value());
         } else {
-            w->setActiveById(-1);  // mixed/unset
+            w->setActiveById(-1); // mixed/unset
         }
     }
 
@@ -259,7 +259,7 @@ struct WidgetTraits<UI::BlendModeCombo> {
         if (v.is_single()) {
             w->setActiveById(v.value());
         } else {
-            w->selectNone();  // mixed/unset
+            w->selectNone(); // mixed/unset
         }
     }
 
@@ -289,9 +289,8 @@ struct WidgetTraits<QLineEdit> {
     }
 
     static QMetaObject::Connection on_changed(QLineEdit* w, std::function<void(std::string)> fn) {
-        return QObject::connect(w, &QLineEdit::editingFinished, w, [w, fn = std::move(fn)]() {
-            fn(w->text().toStdString());
-        });
+        return QObject::connect(w, &QLineEdit::editingFinished, w,
+                                [w, fn = std::move(fn)]() { fn(w->text().toStdString()); });
     }
 };
 
@@ -358,9 +357,7 @@ struct WidgetTraits<QComboBox> {
 
     static QMetaObject::Connection on_changed(QComboBox* w, std::function<void(int)> fn) {
         return QObject::connect(w, QOverload<int>::of(&QComboBox::currentIndexChanged), w,
-            [w, fn = std::move(fn)](int) {
-                fn(w->currentData().toInt());
-            });
+                                [w, fn = std::move(fn)](int) { fn(w->currentData().toInt()); });
     }
 };
 

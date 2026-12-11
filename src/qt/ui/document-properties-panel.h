@@ -10,27 +10,28 @@
 #define LINEA_UI_DOCUMENTPROPERTIESPANEL_H
 
 #include <QWidget>
+#include <memory>
 #include <sigc++/connection.h>
 #include <sigc++/scoped_connection.h>
-#include <memory>
+
 #include "appearance-panel.h"
-#include "dynamic-stacked-widget.h"
+#include "calligraphic-widget.h"
+#include "connector-widget.h"
 #include "display-widget.h"
 #include "document-widget.h"
+#include "dynamic-stacked-widget.h"
+#include "eraser-widget.h"
 #include "export-widget.h"
 #include "image-widget.h"
 #include "node-widget.h"
+#include "paintbucket-widget.h"
 #include "pen-widget.h"
 #include "pencil-widget.h"
-#include "calligraphic-widget.h"
-#include "eraser-widget.h"
-#include "tweak-widget.h"
-#include "spray-widget.h"
-#include "paintbucket-widget.h"
-#include "connector-widget.h"
+#include "qt/util/virtual-node-type.h"
 #include "select-widget.h"
 #include "shape-builder-widget.h"
-#include "qt/util/virtual-node-type.h"
+#include "spray-widget.h"
+#include "tweak-widget.h"
 #include "zoom-widget.h"
 
 namespace Linea::UI {
@@ -56,7 +57,7 @@ namespace Linea {
 namespace Props {
 class Binder;
 class Editor;
-}
+} // namespace Props
 
 namespace UI {
 
@@ -109,7 +110,7 @@ public:
 
     // Prevent copying
     DocumentPropertiesPanel(const DocumentPropertiesPanel&) = delete;
-    DocumentPropertiesPanel& operator=(const DocumentPropertiesPanel&) = delete;
+    DocumentPropertiesPanel& operator = (const DocumentPropertiesPanel&) = delete;
 
 public Q_SLOTS:
     // Selection change handlers
@@ -126,7 +127,7 @@ private:
     DynamicSizeStackedWidget* _stackedWidget = nullptr;
 
     // Those panels are driven by "virtual" nodes in object tree panel
-    QWidget* _aboutPanel = nullptr;      // Combined metadata + license panel
+    QWidget* _aboutPanel = nullptr; // Combined metadata + license panel
     MetadataPanel* _metadataPanel = nullptr;
     LicensePanel* _licensePanel = nullptr;
     // grid definition panel

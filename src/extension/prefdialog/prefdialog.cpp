@@ -10,21 +10,20 @@
 
 #include "prefdialog.h"
 
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QEventLoop>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QTimer>
+#include <QVBoxLayout>
 #include <cassert>
 #include <glibmm/i18n.h>
 
-#include <QDialog>
-#include <QDialogButtonBox>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QCheckBox>
-#include <QFrame>
-#include <QEventLoop>
-#include <QTimer>
-#include <QPushButton>
-
-#include "document.h"
 #include "document-undo.h"
+#include "document.h"
 #include "extension/effect.h"
 #include "extension/execution-env.h"
 #include "extension/implementation/implementation.h"
@@ -42,19 +41,18 @@ namespace Inkscape::Extension {
     in the title.  It adds a few buttons and sets up handlers for
     them.  It also places the passed-in widgets into the dialog.
 */
-PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect) :
-    _name(name),
-    _button_ok(nullptr),
-    _button_cancel(nullptr),
-    _button_preview(nullptr),
-    _checkbox_preview(nullptr),
-    _effect(effect)
-{
+PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect)
+    : _name(name)
+    , _button_ok(nullptr)
+    , _button_cancel(nullptr)
+    , _button_preview(nullptr)
+    , _checkbox_preview(nullptr)
+    , _effect(effect) {
     _popup = new QDialog(nullptr); // no parent for now; callers can re-parent via window()
     _popup->setWindowTitle(QString::fromStdString(_name.raw()));
-    auto const main_layout = new QVBoxLayout(_popup);
-    main_layout->setContentsMargins(InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN,
-                                    InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN);
+    const auto main_layout = new QVBoxLayout(_popup);
+    main_layout->setContentsMargins(InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN,
+                                    InxWidget::GUI_BOX_MARGIN);
     main_layout->setSpacing(InxWidget::GUI_BOX_SPACING);
 
     if (controls == nullptr) {
@@ -71,14 +69,12 @@ PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect) :
     }
 
     // Buttons — use standard buttons for proper sizing and uniform width
-    auto const button_box = new QDialogButtonBox(
-        _effect == nullptr ? (QDialogButtonBox::Ok | QDialogButtonBox::Cancel)
-                           : (QDialogButtonBox::Apply | QDialogButtonBox::Close),
-        Qt::Horizontal, _popup);
-    _button_ok = button_box->button(
-        _effect == nullptr ? QDialogButtonBox::Ok : QDialogButtonBox::Apply);
-    _button_cancel = button_box->button(
-        _effect == nullptr ? QDialogButtonBox::Cancel : QDialogButtonBox::Close);
+    const auto button_box =
+        new QDialogButtonBox(_effect == nullptr ? (QDialogButtonBox::Ok | QDialogButtonBox::Cancel)
+                                                : (QDialogButtonBox::Apply | QDialogButtonBox::Close),
+                             Qt::Horizontal, _popup);
+    _button_ok = button_box->button(_effect == nullptr ? QDialogButtonBox::Ok : QDialogButtonBox::Apply);
+    _button_cancel = button_box->button(_effect == nullptr ? QDialogButtonBox::Cancel : QDialogButtonBox::Close);
     _button_ok->setDefault(true);
     _button_ok->setFocus();
     _button_ok->setMinimumWidth(80);
@@ -108,7 +104,7 @@ PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect) :
             _param_preview.reset(InxParameter::make(doc->root(), _effect));
         }
 
-        auto const sep = new QFrame();
+        const auto sep = new QFrame();
         sep->setFrameShape(QFrame::HLine);
         sep->setFrameShadow(QFrame::Sunken);
         main_layout->addWidget(sep);
@@ -137,14 +133,13 @@ PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect) :
     }
 
     // Set window modality for effects that don't use live preview
-    //QT TODO
+    // QT TODO
     // if (_effect != nullptr && _effect->no_live_preview) {
-        // set_modal(false);
+    // set_modal(false);
     // }
 }
 
-PrefDialog::~PrefDialog ( )
-{
+PrefDialog::~PrefDialog() {
     if (_timer) {
         _timer->stop();
         // _timer is parented to _popup, deleted below.
@@ -162,8 +157,7 @@ PrefDialog::~PrefDialog ( )
     return;
 }
 
-void
-PrefDialog::preview_toggle () {
+void PrefDialog::preview_toggle() {
     // This wrap prevent crashes on fast click
     // We are on 2 mains process so can triger a crash if you check too fast
     if (_button_preview) _button_preview->setEnabled(false);
@@ -171,7 +165,7 @@ PrefDialog::preview_toggle () {
     bool modified = document->isModifiedSinceSave();
 
     assert(_param_preview);
-    if(_param_preview->get_bool()) {
+    if (_param_preview->get_bool()) {
         if (_exEnv == nullptr) {
             _exEnv = std::make_unique<ExecutionEnv>(_effect, SP_ACTIVE_DESKTOP, nullptr, false, false);
             _exEnv->run();
@@ -190,8 +184,7 @@ PrefDialog::preview_toggle () {
     if (_button_preview) _button_preview->setEnabled(true);
 }
 
-void
-PrefDialog::param_change () {
+void PrefDialog::param_change() {
     if (_exEnv != nullptr) {
         if (!_effect->loaded()) {
             _effect->set_state(Extension::STATE_LOADED);
@@ -205,8 +198,7 @@ PrefDialog::param_change () {
     }
 }
 
-bool
-PrefDialog::param_timer_expire () {
+bool PrefDialog::param_timer_expire() {
     if (_exEnv != nullptr) {
         _exEnv->cancel();
         _exEnv->undo();
@@ -217,8 +209,7 @@ PrefDialog::param_timer_expire () {
     return false;
 }
 
-void
-PrefDialog::on_response (int signal) {
+void PrefDialog::on_response(int signal) {
     // Stop any pending param-change timer so it doesn't fire after we've
     // committed/undone the preview or after the dialog is deleted.
     if (_timer) {
@@ -294,8 +285,7 @@ int PrefDialog::run() {
 
 #include "extension/internal/clear-n_.h"
 
-const char* PrefDialog::live_param_xml =
-    R"(<param name="__live_effect__" type="bool" gui-text=")" N_("Live preview")
-    R"(" gui-description=")" N_("Is the effect previewed live on canvas?") R"(">true</param>)";
+const char* PrefDialog::live_param_xml = R"(<param name="__live_effect__" type="bool" gui-text=")" N_(
+    "Live preview") R"(" gui-description=")" N_("Is the effect previewed live on canvas?") R"(">true</param>)";
 
 } // namespace Inkscape::Extension

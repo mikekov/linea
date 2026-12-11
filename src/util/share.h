@@ -14,89 +14,75 @@
 #ifndef SEEN_INKSCAPE_UTIL_SHARE_H
 #define SEEN_INKSCAPE_UTIL_SHARE_H
 
-#include "inkgc/gc-core.h"
-#include <cstring>
 #include <cstddef>
+#include <cstring>
+
+#include "inkgc/gc-core.h"
 
 namespace Inkscape {
 namespace Util {
 
 class ptr_shared {
 public:
+    ptr_shared()
+        : _string(nullptr) {}
+    ptr_shared(const ptr_shared& other) = default;
 
-    ptr_shared() : _string(nullptr) {}
-        ptr_shared(ptr_shared const &other) = default;
-
-    operator char const *() const { return _string; }
+    operator const char*() const { return _string; }
     operator bool() const { return _string; }
 
-    char const *pointer() const { return _string; }
-    char const &operator[](int i) const { return _string[i]; }
+    const char* pointer() const { return _string; }
+    const char& operator [] (int i) const { return _string[i]; }
 
-    ptr_shared operator+(int i) const {
-        return share_unsafe(_string+i);
-    }
-    ptr_shared operator-(int i) const {
-        return share_unsafe(_string-i);
-    }
-    //WARNING: No bounds checking in += and -= functions. Moving the pointer
-    //past the end of the string and then back could probably cause the garbage
-    //collector to deallocate the string inbetween, as there's temporary no
-    //valid reference pointing into the allocated space.
-    ptr_shared &operator+=(int i) {
+    ptr_shared operator + (int i) const { return share_unsafe(_string + i); }
+    ptr_shared operator - (int i) const { return share_unsafe(_string - i); }
+    // WARNING: No bounds checking in += and -= functions. Moving the pointer
+    // past the end of the string and then back could probably cause the garbage
+    // collector to deallocate the string inbetween, as there's temporary no
+    // valid reference pointing into the allocated space.
+    ptr_shared& operator += (int i) {
         _string += i;
         return *this;
     }
-    ptr_shared &operator-=(int i) {
+    ptr_shared& operator -= (int i) {
         _string -= i;
         return *this;
     }
-    std::ptrdiff_t operator-(ptr_shared const &other) {
-        return _string - other._string;
-    }
+    std::ptrdiff_t operator - (const ptr_shared& other) { return _string - other._string; }
 
-    ptr_shared &operator=(ptr_shared const &other) = default;
+    ptr_shared& operator = (const ptr_shared& other) = default;
 
-    bool operator==(ptr_shared const &other) const {
-        return _string == other._string;
-    }
-    bool operator!=(ptr_shared const &other) const {
-        return _string != other._string;
-    }
-    bool operator>(ptr_shared const &other) const {
-        return _string > other._string;
-    }
-    bool operator<(ptr_shared const &other) const {
-        return _string < other._string;
-    }
+    bool operator == (const ptr_shared& other) const { return _string == other._string; }
+    bool operator != (const ptr_shared& other) const { return _string != other._string; }
+    bool operator > (const ptr_shared& other) const { return _string > other._string; }
+    bool operator < (const ptr_shared& other) const { return _string < other._string; }
 
-    friend ptr_shared share_unsafe(char const *string); 
+    friend ptr_shared share_unsafe(const char* string);
 
 private:
-    ptr_shared(char const *string) : _string(string) {}
-    static ptr_shared share_unsafe(char const *string) {
-        return ptr_shared(string);
-    }
+    ptr_shared(const char* string)
+        : _string(string) {}
+    static ptr_shared share_unsafe(const char* string) { return ptr_shared(string); }
 
-    //This class (and code using it) assumes that it never has to free this
-    //pointer, and that the memory it points to will not be freed as long as a
-    //ptr_shared pointing to it exists.
-    char const *_string;
+    // This class (and code using it) assumes that it never has to free this
+    // pointer, and that the memory it points to will not be freed as long as a
+    // ptr_shared pointing to it exists.
+    const char* _string;
 };
 
-ptr_shared share_string(char const *string);
-ptr_shared share_string(char const *string, std::size_t length);
+ptr_shared share_string(const char* string);
+ptr_shared share_string(const char* string, std::size_t length);
 
-inline ptr_shared share_unsafe(char const *string) {
+inline ptr_shared share_unsafe(const char* string) {
     return ptr_shared::share_unsafe(string);
 }
 
-//TODO: Do we need this function?
-inline ptr_shared share_static_string(char const *string) {
+// TODO: Do we need this function?
+inline ptr_shared share_static_string(const char* string) {
     return share_unsafe(string);
 }
 
-}
-}
+} // namespace Util
+} // namespace Inkscape
 
 #endif

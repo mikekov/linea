@@ -14,73 +14,54 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <cstdlib>
 #include <glib.h>
 #include <glib/gprintf.h>
-#include <cstdlib>
 
 #include "svg/stringstream.h"
 
-class NumberOptNumber
-{
+class NumberOptNumber {
 public:
-    NumberOptNumber()
-    {
+    NumberOptNumber() {
         _num = 0.0;
         _set = false;
         _optnum = 0.0;
         _optset = false;
     }
 
-    NumberOptNumber(float num)
-    {
+    NumberOptNumber(float num) {
         _num = num;
         _set = true;
         _optnum = 0.0;
         _optset = false;
     }
 
-    NumberOptNumber(float num, float optnum)
-    {
+    NumberOptNumber(float num, float optnum) {
         _num = num;
         _set = true;
         _optnum = optnum;
         _optset = true;
     }
 
-    float getNumber() const
-    {
-        return _set ? _num : -1;
-    }
+    float getNumber() const { return _set ? _num : -1; }
 
-    float getOptNumber(bool or_num = false) const
-    {
-        return _optset ? _optnum : (or_num ? _num : -1);
-    }
+    float getOptNumber(bool or_num = false) const { return _optset ? _optnum : (or_num ? _num : -1); }
 
-    void setNumber(float num)
-    {
+    void setNumber(float num) {
         _set = true;
         _num = num;
     }
 
-    void setOptNumber(float optnum)
-    {
+    void setOptNumber(float optnum) {
         _optset = optnum != -1;
         _optnum = optnum;
     }
 
-    bool numIsSet() const
-    {
-        return _set;
-    }
+    bool numIsSet() const { return _set; }
 
-    bool optNumIsSet() const
-    {
-        return _optset;
-    }
-    
-    std::string getValueString() const
-    {
+    bool optNumIsSet() const { return _optset; }
+
+    std::string getValueString() const {
         Inkscape::SVGOStringStream os;
 
         if (_set) {
@@ -93,8 +74,7 @@ public:
         return os.str();
     }
 
-    void set(char const *str)
-    {
+    void set(const char* str) {
         if (!str) {
             return;
         }
@@ -102,7 +82,7 @@ public:
         _set = false;
         _optset = false;
 
-        char **values = g_strsplit(str, " ", 2);
+        char** values = g_strsplit(str, " ", 2);
 
         if (values[0]) {
             _num = g_ascii_strtod(values[0], nullptr);

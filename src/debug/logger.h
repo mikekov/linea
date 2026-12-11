@@ -51,15 +51,15 @@ public:
 private:
     static bool _enabled;
 
-    static void _start(Event const &event);
+    static void _start(const Event& event);
     static void _skip();
     static void _finish();
 
     static bool _category_mask[Event::N_CATEGORIES];
 };
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape
 
 #endif

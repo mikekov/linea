@@ -14,20 +14,20 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QPropertyAnimation>
 #include <QListWidgetItem>
 #include <QMenu>
+#include <QPropertyAnimation>
 #include <QVBoxLayout>
 #include <giomm.h>
 
 #include "actions/action-registry.h"
-#include "ui/desktop/document-templates-menu.h"
 #include "io/recent-files.h"
 #include "linea-application.h"
 #include "preferences.h"
 #include "qt/ui/eliding-label.h"
 #include "qt/ui/icon-widget.h"
 #include "qt/util/motion.h"
+#include "ui/desktop/document-templates-menu.h"
 #include "ui_welcome-page.h"
 
 namespace Linea::UI {
@@ -70,12 +70,10 @@ WelcomePage::WelcomePage(QWidget* parent)
 
     connect(_ui->templatesList, &QListWidget::itemClicked, this, &WelcomePage::openTemplate);
     connect(_ui->templatesList, &QListWidget::itemActivated, this, &WelcomePage::openTemplate);
-    connect(_ui->templatesList, &QListWidget::customContextMenuRequested, this,
-            &WelcomePage::showTemplateMenu);
+    connect(_ui->templatesList, &QListWidget::customContextMenuRequested, this, &WelcomePage::showTemplateMenu);
     setTabOrder(_ui->recentFilesList, _ui->recentFilesSearch);
-    connect(_ui->recentFilesSearch, &QLineEdit::textChanged, this, [this] {
-        rebuildRecentFiles(_ui->recentFilesList, false);
-    });
+    connect(_ui->recentFilesSearch, &QLineEdit::textChanged, this,
+            [this] { rebuildRecentFiles(_ui->recentFilesList, false); });
 }
 
 WelcomePage::~WelcomePage() = default;

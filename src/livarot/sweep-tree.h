@@ -10,14 +10,14 @@
 #ifndef INKSCAPE_LIVAROT_SWEEP_TREE_H
 #define INKSCAPE_LIVAROT_SWEEP_TREE_H
 
-#include "livarot/AVL.h"
 #include <2geom/point.h>
+
+#include "livarot/AVL.h"
 
 class Shape;
 class SweepEvent;
 class SweepEventQueue;
 class SweepTreeList;
-
 
 /**
  * One node in the AVL tree of edges.
@@ -38,14 +38,13 @@ class SweepTreeList;
  * intersection point comes), we need to immediately delete that event from our list, cuz the edges
  * are no longer together.
  */
-class SweepTree:public AVLTree
-{
+class SweepTree : public AVLTree {
 public:
-    SweepEvent *evt[2];   /*!< Intersection with the edge on the left and right (if any). */
+    SweepEvent* evt[2]; /*!< Intersection with the edge on the left and right (if any). */
 
-    Shape *src;           /*!< Shape from which the edge comes.  (When doing boolean operation on polygons,
-                               edges can come from 2 different polygons.) */
-    int bord;             /*!< Edge index in the Shape. */
+    Shape* src; /*!< Shape from which the edge comes.  (When doing boolean operation on polygons,
+                     edges can come from 2 different polygons.) */
+    int bord;   /*!< Edge index in the Shape. */
 
     SweepTree();
     ~SweepTree() override;
@@ -62,7 +61,7 @@ public:
      * @param iStartPoint Point index in the *result* Shape associated with the upper end of the
      * edge
      */
-    void MakeNew(Shape *iSrc, int iBord, int iWeight, int iStartPoint);
+    void MakeNew(Shape* iSrc, int iBord, int iWeight, int iStartPoint);
     // changes the edge associated with this node
     // goal: reuse the node when an edge follows another, which is the most common case
 
@@ -80,7 +79,7 @@ public:
      * @param iStartPoint Point index in the *result* Shape associated with the upper end of the
      * edge
      */
-    void ConvertTo(Shape *iSrc, int iBord, int iWeight, int iStartPoint);
+    void ConvertTo(Shape* iSrc, int iBord, int iWeight, int iStartPoint);
 
     // Delete the contents of node.
 
@@ -143,8 +142,8 @@ public:
      * @param sweepSens TODO: Why is this set to true? When it should be false when coming from
      * ConvertToShape?
      */
-    int Find(Geom::Point const &iPt, SweepTree *newOne, SweepTree *&insertL,
-             SweepTree *&insertR, bool sweepSens = true);
+    int Find(const Geom::Point& iPt, SweepTree* newOne, SweepTree*& insertL, SweepTree*& insertR,
+             bool sweepSens = true);
 
     /**
      * Find the place for a point (not an edge) in the sweepline tree.
@@ -207,7 +206,7 @@ public:
      *
      * @return The found_* codes from LivarotDefs.h. See the file to learn about them.
      */
-    int Find(Geom::Point const &iPt, SweepTree *&insertL, SweepTree *&insertR);
+    int Find(const Geom::Point& iPt, SweepTree*& insertL, SweepTree*& insertR);
 
     /// Remove sweepevents attached to this node.
 
@@ -219,7 +218,7 @@ public:
      *
      * @param queue Reference to the event queue.
      */
-    void RemoveEvents(SweepEventQueue &queue);
+    void RemoveEvents(SweepEventQueue& queue);
 
     /**
      * Remove event on the side s if it exists from event queue.
@@ -230,11 +229,11 @@ public:
      * @param queue Reference to the event queue.
      * @param s The side to remove the event from.
      */
-    void RemoveEvent(SweepEventQueue &queue, Side s);
+    void RemoveEvent(SweepEventQueue& queue, Side s);
 
     // overrides of the AVLTree functions, to account for the sorting in the tree
     // and some other stuff
-    int Remove(SweepTreeList &list, SweepEventQueue &queue, bool rebalance = true);
+    int Remove(SweepTreeList& list, SweepEventQueue& queue, bool rebalance = true);
 
     /**
      * Insert this node at it's appropriate position in the sweepline tree.
@@ -251,8 +250,8 @@ public:
      * rebalance or not.
      * @param sweepSens TODO: The same variable as in Find, has to do with sweepline direction.
      */
-    int Insert(SweepTreeList &list, SweepEventQueue &queue, Shape *iDst,
-               int iAtPoint, bool rebalance = true, bool sweepSens = true);
+    int Insert(SweepTreeList& list, SweepEventQueue& queue, Shape* iDst, int iAtPoint, bool rebalance = true,
+               bool sweepSens = true);
 
     /**
      * Insert this node near an existing node.
@@ -279,8 +278,8 @@ public:
      * rebalance or not.
      * @param sweepSens TODO: The same variable as in Find, has to do with sweepline direction.
      */
-    int InsertAt(SweepTreeList &list, SweepEventQueue &queue, Shape *iDst,
-                 SweepTree *insNode, int fromPt, bool rebalance = true, bool sweepSens = true);
+    int InsertAt(SweepTreeList& list, SweepEventQueue& queue, Shape* iDst, SweepTree* insNode, int fromPt,
+                 bool rebalance = true, bool sweepSens = true);
 
     /// Swap nodes, or more exactly, swap the edges in them.
 
@@ -295,13 +294,12 @@ public:
      * @param list Reference to the sweepline tree. Useless parameter.
      * @param queue Reference to the event queue. Useless parameter.
      */
-    void SwapWithRight(SweepTreeList &list, SweepEventQueue &queue);
+    void SwapWithRight(SweepTreeList& list, SweepEventQueue& queue);
 
     /**
      * TODO: Probably has to do with some AVL relocation. Only called once from Node removal code.
      */
-    void Relocate(SweepTree *to);
+    void Relocate(SweepTree* to);
 };
-
 
 #endif /* !INKSCAPE_LIVAROT_SWEEP_TREE_H */

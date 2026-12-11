@@ -6,11 +6,11 @@
 #ifndef LINEA_UI_COLOR_SLIDER_H
 #define LINEA_UI_COLOR_SLIDER_H
 
-#include <memory>
-#include <vector>
-#include <QWidget>
 #include <QElapsedTimer>
 #include <QKeyEvent>
+#include <QWidget>
+#include <memory>
+#include <vector>
 #include <sigc++/scoped_connection.h>
 
 #include "colors/spaces/components.h"
@@ -27,13 +27,12 @@ class ColorHolder;
 class ColorSlider : public QWidget {
     Q_OBJECT
 public:
-    ColorSlider(std::shared_ptr<ColorHolder> colors,
-                Inkscape::Colors::Space::Component component,
+    ColorSlider(std::shared_ptr<ColorHolder> colors, Inkscape::Colors::Space::Component component,
                 QWidget* parent = nullptr);
     ~ColorSlider() override;
 
     double getScaled() const;
-    void   setScaled(double value);
+    void setScaled(double value);
 
     const Inkscape::Colors::Space::Component& getComponent() const { return _component; }
 
@@ -63,13 +62,13 @@ private:
 
     // Gradient pixel cache
     std::vector<uint32_t> _gr_buffer;
-    int _gr_width = 0;          // width for which _gr_buffer was last built
+    int _gr_width = 0; // width for which _gr_buffer was last built
 
     bool _dragging = false;
-    bool _hover    = false;
+    bool _hover = false;
 
     // Animated thumb ring
-    double _ring_size      = 0.0;
+    double _ring_size = 0.0;
     double _ring_thickness = 0.0;
 
     QTimer* _anim_timer = nullptr;

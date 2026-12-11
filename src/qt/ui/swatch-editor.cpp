@@ -14,8 +14,8 @@
 
 #include "color-holder.h"
 #include "color-picker-panel.h"
-#include "color-preview.h"
 #include "color-plate.h"
+#include "color-preview.h"
 #include "colors/color.h"
 #include "colors/manager.h"
 #include "document-undo.h"
@@ -109,13 +109,14 @@ void SwatchEditor::onStyleContentChanged() {
 
 void SwatchEditor::reload() {
     // Preserve the selection across the rebuild by swatch name.
-    const std::string selectedName =
-        _selected >= 0 && _selected < static_cast<int>(_swatches.size()) ? _swatches[_selected].cssName() : std::string();
+    const std::string selectedName = _selected >= 0 && _selected < static_cast<int>(_swatches.size())
+                                         ? _swatches[_selected].cssName()
+                                         : std::string();
 
     _swatches.clear();
     if (_document) {
         _swatches.reserve(_document->swatches().size());
-        for (auto const& swatch : _document->swatches()) {
+        for (const auto& swatch : _document->swatches()) {
             _swatches.push_back(swatch);
         }
     }
@@ -210,7 +211,8 @@ void SwatchEditor::onAdd() {
     std::string name;
     for (int i = 1;; ++i) {
         name = "--swatch-" + std::to_string(i);
-        if (std::none_of(_swatches.begin(), _swatches.end(), [&name](const Swatch& s) { return s.cssName() == name; })) {
+        if (std::none_of(_swatches.begin(), _swatches.end(),
+                         [&name](const Swatch& s) { return s.cssName() == name; })) {
             break;
         }
     }

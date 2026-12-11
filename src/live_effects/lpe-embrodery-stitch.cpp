@@ -8,17 +8,17 @@
  */
 
 // #include "ui/widget/scalar.h"
-#include <glibmm/i18n.h>
-
 #include "live_effects/lpe-embrodery-stitch.h"
-#include "live_effects/lpe-embrodery-stitch-ordering.h"
 
+#include <glibmm/i18n.h>
+#include <2geom/bezier-to-sbasis.h>
 #include <2geom/path.h>
 #include <2geom/piecewise.h>
-#include <2geom/sbasis.h>
 #include <2geom/sbasis-geometric.h>
-#include <2geom/bezier-to-sbasis.h>
 #include <2geom/sbasis-to-bezier.h>
+#include <2geom/sbasis.h>
+
+#include "live_effects/lpe-embrodery-stitch-ordering.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -26,8 +26,9 @@ namespace LivePathEffect {
 using namespace Geom;
 using namespace LPEEmbroderyStitchOrdering;
 
-static const Util::EnumData<LPEEmbroderyStitch::order_method> OrderMethodData[LPEEmbroderyStitch::order_method_count] = {
-    // clang-format off
+static const Util::EnumData<LPEEmbroderyStitch::order_method> OrderMethodData[LPEEmbroderyStitch::order_method_count] =
+    {
+        // clang-format off
     { LPEEmbroderyStitch::order_method_no_reorder, N_("no reordering"),                                "no-reorder" },
     { LPEEmbroderyStitch::order_method_zigzag,            N_("zig-zag"),                               "zig-zag" },
     { LPEEmbroderyStitch::order_method_zigzag_rev_first,  N_("zig-zag, reverse first"),                "zig-zag-rev-first" },
@@ -37,33 +38,41 @@ static const Util::EnumData<LPEEmbroderyStitch::order_method> OrderMethodData[LP
     { LPEEmbroderyStitch::order_method_tsp_kopt_3,        N_("traveling salesman 3-opt (fast, ok)"),   "tsp-3opt" },
     { LPEEmbroderyStitch::order_method_tsp_kopt_4,        N_("traveling salesman 4-opt (seconds)"),    "tsp-4opt" },
     { LPEEmbroderyStitch::order_method_tsp_kopt_5,        N_("traveling salesman 5-opt (minutes)"),    "tsp-5opt" }
-    // clang-format on
+        // clang-format on
 };
 
 static const Util::EnumDataConverter<LPEEmbroderyStitch::order_method>
-OrderMethodConverter(OrderMethodData, sizeof(OrderMethodData) / sizeof(*OrderMethodData));
+    OrderMethodConverter(OrderMethodData, sizeof(OrderMethodData) / sizeof(*OrderMethodData));
 
-static const Util::EnumData<LPEEmbroderyStitch::connect_method> ConnectMethodData[LPEEmbroderyStitch::connect_method_count] = {
-    { LPEEmbroderyStitch::connect_method_line, N_("straight line"), "line" },
-    { LPEEmbroderyStitch::connect_method_move_point_from, N_("move to begin"), "move-begin" },
-    { LPEEmbroderyStitch::connect_method_move_point_mid, N_("move to middle"), "move-middle" },
-    { LPEEmbroderyStitch::connect_method_move_point_to, N_("move to end"), "move-end" }
-};
+static const Util::EnumData<LPEEmbroderyStitch::connect_method>
+    ConnectMethodData[LPEEmbroderyStitch::connect_method_count] = {
+        {LPEEmbroderyStitch::connect_method_line, N_("straight line"), "line"},
+        {LPEEmbroderyStitch::connect_method_move_point_from, N_("move to begin"), "move-begin"},
+        {LPEEmbroderyStitch::connect_method_move_point_mid, N_("move to middle"), "move-middle"},
+        {LPEEmbroderyStitch::connect_method_move_point_to, N_("move to end"), "move-end"}};
 
 static const Util::EnumDataConverter<LPEEmbroderyStitch::connect_method>
-ConnectMethodConverter(ConnectMethodData, sizeof(ConnectMethodData) / sizeof(*ConnectMethodData));
+    ConnectMethodConverter(ConnectMethodData, sizeof(ConnectMethodData) / sizeof(*ConnectMethodData));
 
-LPEEmbroderyStitch::LPEEmbroderyStitch(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    ordering(_("Ordering method"), _("Method used to order sub paths"), "ordering", OrderMethodConverter, &wr, this, order_method_no_reorder),
-    connection(_("Connection method"), _("Method to connect end points of sub paths"), "connection", ConnectMethodConverter, &wr, this, connect_method_line),
-    stitch_length(_("Stitch length"), _("Divide path into straight segments of given length (in user units)"), "stitch-length", &wr, this, 10.0),
-    stitch_min_length(_("Minimum stitch length [%]"), _("Merge stitches that are shorter than this percentage of the stitch length"), "stitch-min-length", &wr, this, 25.0),
-    stitch_pattern(_("Stitch pattern"), _("Select between different stitch patterns"), "stitch_pattern", &wr, this, 0),
-    show_stitches(_("Show stitches"), _("Creates gaps between stitches (use only for preview, deactivate for use with embroidery machines)"), "show-stitches", &wr, this, false),
-    show_stitch_gap(_("Show stitch gap"), _("Length of the gap between stitches when showing stitches"), "show-stitch-gap", &wr, this, 0.5),
-    jump_if_longer(_("Jump if longer"), _("Jump connection if longer than"), "jump-if-longer", &wr, this, 100)
-{
+LPEEmbroderyStitch::LPEEmbroderyStitch(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , ordering(_("Ordering method"), _("Method used to order sub paths"), "ordering", OrderMethodConverter, &wr, this,
+               order_method_no_reorder)
+    , connection(_("Connection method"), _("Method to connect end points of sub paths"), "connection",
+                 ConnectMethodConverter, &wr, this, connect_method_line)
+    , stitch_length(_("Stitch length"), _("Divide path into straight segments of given length (in user units)"),
+                    "stitch-length", &wr, this, 10.0)
+    , stitch_min_length(_("Minimum stitch length [%]"),
+                        _("Merge stitches that are shorter than this percentage of the stitch length"),
+                        "stitch-min-length", &wr, this, 25.0)
+    , stitch_pattern(_("Stitch pattern"), _("Select between different stitch patterns"), "stitch_pattern", &wr, this, 0)
+    , show_stitches(
+          _("Show stitches"),
+          _("Creates gaps between stitches (use only for preview, deactivate for use with embroidery machines)"),
+          "show-stitches", &wr, this, false)
+    , show_stitch_gap(_("Show stitch gap"), _("Length of the gap between stitches when showing stitches"),
+                      "show-stitch-gap", &wr, this, 0.5)
+    , jump_if_longer(_("Jump if longer"), _("Jump connection if longer than"), "jump-if-longer", &wr, this, 100) {
     registerParameter(&ordering);
     registerParameter(&connection);
     registerParameter(&stitch_length);
@@ -85,46 +94,43 @@ LPEEmbroderyStitch::LPEEmbroderyStitch(LivePathEffectObject *lpeobject) :
 
 LPEEmbroderyStitch::~LPEEmbroderyStitch() = default;
 
-double LPEEmbroderyStitch::GetPatternInitialStep(int pattern, int line)
-{
+double LPEEmbroderyStitch::GetPatternInitialStep(int pattern, int line) {
     switch (pattern) {
-    case 0:
-        return 0.0;
-
-    case 1:
-        switch (line % 4) {
         case 0:
             return 0.0;
-        case 1:
-            return 0.25;
-        case 2:
-            return 0.50;
-        case 3:
-            return 0.75;
-        }
-        return 0.0;
 
-    case 2:
-        switch (line % 4) {
-        case 0:
+        case 1:
+            switch (line % 4) {
+                case 0:
+                    return 0.0;
+                case 1:
+                    return 0.25;
+                case 2:
+                    return 0.50;
+                case 3:
+                    return 0.75;
+            }
             return 0.0;
-        case 1:
-            return 0.5;
-        case 2:
-            return 0.75;
-        case 3:
-            return 0.25;
-        }
-        return 0.0;
 
-    default:
-        return 0.0;
+        case 2:
+            switch (line % 4) {
+                case 0:
+                    return 0.0;
+                case 1:
+                    return 0.5;
+                case 2:
+                    return 0.75;
+                case 3:
+                    return 0.25;
+            }
+            return 0.0;
+
+        default:
+            return 0.0;
     }
-
 }
 
-Point LPEEmbroderyStitch::GetStartPointInterpolAfterRev(std::vector<OrderingInfo> const &info, unsigned i)
-{
+Point LPEEmbroderyStitch::GetStartPointInterpolAfterRev(const std::vector<OrderingInfo>& info, unsigned i) {
     Point start_this = info[i].GetBegRev();
 
     if (i == 0) {
@@ -138,20 +144,19 @@ Point LPEEmbroderyStitch::GetStartPointInterpolAfterRev(std::vector<OrderingInfo
     Point end_prev = info[i - 1].GetEndRev();
 
     switch (connection.get_value()) {
-    case connect_method_line:
-        return start_this;
-    case connect_method_move_point_from:
-        return end_prev;
-    case connect_method_move_point_mid:
-        return 0.5 * start_this + 0.5 * end_prev;
-    case connect_method_move_point_to:
-        return start_this;
-    default:
-        return start_this;
+        case connect_method_line:
+            return start_this;
+        case connect_method_move_point_from:
+            return end_prev;
+        case connect_method_move_point_mid:
+            return 0.5 * start_this + 0.5 * end_prev;
+        case connect_method_move_point_to:
+            return start_this;
+        default:
+            return start_this;
     }
 }
-Point LPEEmbroderyStitch::GetEndPointInterpolAfterRev(std::vector<OrderingInfo> const &info, unsigned i)
-{
+Point LPEEmbroderyStitch::GetEndPointInterpolAfterRev(const std::vector<OrderingInfo>& info, unsigned i) {
     Point end_this = info[i].GetEndRev();
 
     if (i + 1 == info.size()) {
@@ -165,21 +170,20 @@ Point LPEEmbroderyStitch::GetEndPointInterpolAfterRev(std::vector<OrderingInfo> 
     Point start_next = info[i + 1].GetBegRev();
 
     switch (connection.get_value()) {
-    case connect_method_line:
-        return end_this;
-    case connect_method_move_point_from:
-        return end_this;
-    case connect_method_move_point_mid:
-        return 0.5 * start_next + 0.5 * end_this;
-    case connect_method_move_point_to:
-        return start_next;
-    default:
-        return end_this;
+        case connect_method_line:
+            return end_this;
+        case connect_method_move_point_from:
+            return end_this;
+        case connect_method_move_point_mid:
+            return 0.5 * start_next + 0.5 * end_this;
+        case connect_method_move_point_to:
+            return start_next;
+        default:
+            return end_this;
     }
 }
 
-Point LPEEmbroderyStitch::GetStartPointInterpolBeforeRev(std::vector<OrderingInfo> const &info, unsigned i)
-{
+Point LPEEmbroderyStitch::GetStartPointInterpolBeforeRev(const std::vector<OrderingInfo>& info, unsigned i) {
     if (info[i].reverse) {
         return GetEndPointInterpolAfterRev(info, i);
     } else {
@@ -187,8 +191,7 @@ Point LPEEmbroderyStitch::GetStartPointInterpolBeforeRev(std::vector<OrderingInf
     }
 }
 
-Point LPEEmbroderyStitch::GetEndPointInterpolBeforeRev(std::vector<OrderingInfo> const &info, unsigned i)
-{
+Point LPEEmbroderyStitch::GetEndPointInterpolBeforeRev(const std::vector<OrderingInfo>& info, unsigned i) {
     if (info[i].reverse) {
         return GetStartPointInterpolAfterRev(info, i);
     } else {
@@ -196,8 +199,7 @@ Point LPEEmbroderyStitch::GetEndPointInterpolBeforeRev(std::vector<OrderingInfo>
     }
 }
 
-PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
-{
+PathVector LPEEmbroderyStitch::doEffect_path(const PathVector& path_in) {
     if (path_in.size() >= 2) {
         PathVector path_out;
 
@@ -207,7 +209,7 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
         bool connect_with_previous = false;
 
         for (PathVector::const_iterator it = path_in.begin(); it != path_in.end(); ++it) {
-            OrderingInfo &info = orderinginfos[ it - path_in.begin() ];
+            OrderingInfo& info = orderinginfos[it - path_in.begin()];
             info.index = it - path_in.begin();
             info.reverse = false;
             info.used = false;
@@ -218,42 +220,41 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
 
         // Compute sub-path ordering
         switch (ordering.get_value()) {
-        case order_method_no_reorder:
-            OrderingOriginal(orderinginfos);
-            break;
+            case order_method_no_reorder:
+                OrderingOriginal(orderinginfos);
+                break;
 
-        case order_method_zigzag:
-            OrderingZigZag(orderinginfos, false);
-            break;
+            case order_method_zigzag:
+                OrderingZigZag(orderinginfos, false);
+                break;
 
-        case order_method_zigzag_rev_first:
-            OrderingZigZag(orderinginfos, true);
-            break;
+            case order_method_zigzag_rev_first:
+                OrderingZigZag(orderinginfos, true);
+                break;
 
-        case order_method_closest:
-            OrderingClosest(orderinginfos, false);
-            break;
+            case order_method_closest:
+                OrderingClosest(orderinginfos, false);
+                break;
 
-        case order_method_closest_rev_first:
-            OrderingClosest(orderinginfos, true);
-            break;
+            case order_method_closest_rev_first:
+                OrderingClosest(orderinginfos, true);
+                break;
 
-        case order_method_tsp_kopt_2:
-            OrderingAdvanced(orderinginfos, 2);
-            break;
+            case order_method_tsp_kopt_2:
+                OrderingAdvanced(orderinginfos, 2);
+                break;
 
-        case order_method_tsp_kopt_3:
-            OrderingAdvanced(orderinginfos, 3);
-            break;
+            case order_method_tsp_kopt_3:
+                OrderingAdvanced(orderinginfos, 3);
+                break;
 
-        case order_method_tsp_kopt_4:
-            OrderingAdvanced(orderinginfos, 4);
-            break;
+            case order_method_tsp_kopt_4:
+                OrderingAdvanced(orderinginfos, 4);
+                break;
 
-        case order_method_tsp_kopt_5:
-            OrderingAdvanced(orderinginfos, 5);
-            break;
-
+            case order_method_tsp_kopt_5:
+                OrderingAdvanced(orderinginfos, 5);
+                break;
         }
 
         // Iterate over sub-paths in order found above
@@ -270,10 +271,10 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
             double stitch_min_length_abs = stitch_min_length * 0.01 * stitch_length;
 
             // convert path to piecewise
-            Piecewise<D2<SBasis> > pwOrig = path_in[iPath].toPwSb();
+            Piecewise<D2<SBasis>> pwOrig = path_in[iPath].toPwSb();
             // make piecewise equidistant in time
-            Piecewise<D2<SBasis> > pwEqdist = arc_length_parametrization(pwOrig);
-            Piecewise<D2<SBasis> > pwStitch;
+            Piecewise<D2<SBasis>> pwEqdist = arc_length_parametrization(pwOrig);
+            Piecewise<D2<SBasis>> pwStitch;
 
             // cut into stitches
             double cutpos = 0.0;
@@ -295,7 +296,7 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
                     p1 = GetStartPointInterpolBeforeRev(orderinginfos, iInfo);
                     first = false;
                 } else {
-                    p1 =  pwEqdist.valueAt(pos);
+                    p1 = pwEqdist.valueAt(pos);
                 }
 
                 // end point of this stitch
@@ -328,21 +329,22 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
                 // connect end and start point
                 if (end != start_next && distance(end, start_next) <= jump_if_longer) {
                     cutpos += 1.0;
-                    pwStitch.push_seg(D2<SBasis>(SBasis(Linear(end[X], start_next[X])), SBasis(Linear(end[Y], start_next[Y]))));
+                    pwStitch.push_seg(
+                        D2<SBasis>(SBasis(Linear(end[X], start_next[X])), SBasis(Linear(end[Y], start_next[Y]))));
                     pwStitch.push_cut(cutpos);
                 }
             }
 
             if (show_stitches) {
-                for (auto & seg : pwStitch.segs) {
+                for (auto& seg : pwStitch.segs) {
                     // Create  anew piecewise with just one segment
-                    Piecewise<D2<SBasis> > pwOne;
+                    Piecewise<D2<SBasis>> pwOne;
                     pwOne.push_cut(0);
                     pwOne.push_seg(seg);
                     pwOne.push_cut(1);
 
                     // make piecewise equidistant in time
-                    Piecewise<D2<SBasis> > pwOneEqdist = arc_length_parametrization(pwOne);
+                    Piecewise<D2<SBasis>> pwOneEqdist = arc_length_parametrization(pwOne);
                     Interval pwdomain = pwOneEqdist.domain();
 
                     // Compute the points of the shortened piece
@@ -350,18 +352,18 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
                     Coord offs = 0.5 * (show_stitch_gap < 0.5 * len ? show_stitch_gap : 0.5 * len);
                     Point p1 = pwOneEqdist.valueAt(pwdomain.min() + offs);
                     Point p2 = pwOneEqdist.valueAt(pwdomain.max() - offs);
-                    Piecewise<D2<SBasis> > pwOneGap;
+                    Piecewise<D2<SBasis>> pwOneGap;
 
                     // Create Linear SBasis
                     D2<SBasis> sbasis = D2<SBasis>(SBasis(Linear(p1[X], p2[X])), SBasis(Linear(p1[Y], p2[Y])));
 
                     // Convert to path and add to path list
-                    Geom::Path path = path_from_sbasis(sbasis , LPE_CONVERSION_TOLERANCE, false);
+                    Geom::Path path = path_from_sbasis(sbasis, LPE_CONVERSION_TOLERANCE, false);
                     path_out.push_back(path);
                 }
             } else {
                 PathVector pathv = path_from_piecewise(pwStitch, LPE_CONVERSION_TOLERANCE);
-                for (const auto & ipv : pathv) {
+                for (const auto& ipv : pathv) {
                     if (connect_with_previous) {
                         path_out.back().append(ipv);
                     } else {
@@ -379,5 +381,5 @@ PathVector LPEEmbroderyStitch::doEffect_path(PathVector const &path_in)
     }
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

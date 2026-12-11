@@ -17,15 +17,11 @@
 
 #include "live_effects/lpe-mirror_symmetry.h"
 
-#include <glibmm/i18n.h>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
-
-#include "path-chemistry.h"
-#include "style.h"
-
+#include <glibmm/i18n.h>
 #include <2geom/affine.h>
 #include <2geom/path-intersection.h>
 #include <2geom/rect.h>
@@ -33,43 +29,54 @@
 #include "helper/geom.h"
 #include "object/sp-item-group.h"
 #include "object/sp-lpe-item.h"
-#include "object/sp-path.h"
 #include "object/sp-page.h"
+#include "object/sp-path.h"
 #include "object/sp-text.h"
-#include "path/path-boolop.h"
-#include "svg/svg.h"
 #include "page-manager.h"
+#include "path-chemistry.h"
+#include "path/path-boolop.h"
+#include "style.h"
+#include "svg/svg.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-static const Util::EnumData<ModeType> ModeTypeData[] = {
-    { MT_V, N_("Vertical page center"), "vertical" },
-    { MT_H, N_("Horizontal page center"), "horizontal" },
-    { MT_FREE, N_("Freely defined mirror line"), "free" },
-    { MT_X, N_("X coordinate of mirror line midpoint"), "X" },
-    { MT_Y, N_("Y coordinate of mirror line midpoint"), "Y" }
-};
-static const Util::EnumDataConverter<ModeType>
-MTConverter(ModeTypeData, MT_END);
+static const Util::EnumData<ModeType> ModeTypeData[] = {{MT_V, N_("Vertical page center"), "vertical"},
+                                                        {MT_H, N_("Horizontal page center"), "horizontal"},
+                                                        {MT_FREE, N_("Freely defined mirror line"), "free"},
+                                                        {MT_X, N_("X coordinate of mirror line midpoint"), "X"},
+                                                        {MT_Y, N_("Y coordinate of mirror line midpoint"), "Y"}};
+static const Util::EnumDataConverter<ModeType> MTConverter(ModeTypeData, MT_END);
 
-
-LPEMirrorSymmetry::LPEMirrorSymmetry(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
+LPEMirrorSymmetry::LPEMirrorSymmetry(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    ,
     // do not change name of this parameter us used in oncommit
-    lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false),
-    mode(_("Mode"), _("Set mode of transformation. Either freely defined by mirror line or constrained to certain symmetry points."), "mode", MTConverter, &wr, this, MT_FREE),
-    discard_orig_path(_("Discard original path"), _("Only keep mirrored part of the path, remove the original."), "discard_orig_path", &wr, this, false),
-    fuse_paths(_("Fuse paths"), _("Fuse original path and mirror image into a single path"), "fuse_paths", &wr, this, false),
-    oposite_fuse(_("Fuse opposite sides"), _("Picks the part on the other side of the mirror line as the original."), "oposite_fuse", &wr, this, false),
-    split_items(_("Split elements"), _("Split original and mirror image into separate paths, so each can have its own style."), "split_items", &wr, this, false),
-    split_open(_("Keep open paths on split"), _("Do not automatically close paths along the split line."), "split_open", &wr, this, false),
-    start_point(_("Mirror line start"), _("Start point of mirror line"), "start_point", &wr, this, _("Adjust start point of mirror line")),
-    end_point(_("Mirror line end"), _("End point of mirror line"), "end_point", &wr, this, _("Adjust end point of mirror line")),
-    center_point(_("Mirror line mid"), _("Center point of mirror line"), "center_point", &wr, this, _("Adjust center point of mirror line")),
-    link_styles(_("Link styles"), _("Link styles on split mode"), "link_styles", &wr, this, false),
-    reverse_mirror(_("Reverse mirrored path"), _("Reverse the direction of the mirrored path."), "reverse_mirror", &wr, this, false)
-{
+    lpesatellites(_("lpesatellites"), _("Items satellites"), "lpesatellites", &wr, this, false)
+    , mode(_("Mode"),
+           _("Set mode of transformation. Either freely defined by mirror line or constrained to certain symmetry "
+             "points."),
+           "mode", MTConverter, &wr, this, MT_FREE)
+    , discard_orig_path(_("Discard original path"), _("Only keep mirrored part of the path, remove the original."),
+                        "discard_orig_path", &wr, this, false)
+    , fuse_paths(_("Fuse paths"), _("Fuse original path and mirror image into a single path"), "fuse_paths", &wr, this,
+                 false)
+    , oposite_fuse(_("Fuse opposite sides"), _("Picks the part on the other side of the mirror line as the original."),
+                   "oposite_fuse", &wr, this, false)
+    , split_items(_("Split elements"),
+                  _("Split original and mirror image into separate paths, so each can have its own style."),
+                  "split_items", &wr, this, false)
+    , split_open(_("Keep open paths on split"), _("Do not automatically close paths along the split line."),
+                 "split_open", &wr, this, false)
+    , start_point(_("Mirror line start"), _("Start point of mirror line"), "start_point", &wr, this,
+                  _("Adjust start point of mirror line"))
+    , end_point(_("Mirror line end"), _("End point of mirror line"), "end_point", &wr, this,
+                _("Adjust end point of mirror line"))
+    , center_point(_("Mirror line mid"), _("Center point of mirror line"), "center_point", &wr, this,
+                   _("Adjust center point of mirror line"))
+    , link_styles(_("Link styles"), _("Link styles on split mode"), "link_styles", &wr, this, false)
+    , reverse_mirror(_("Reverse mirrored path"), _("Reverse the direction of the mirrored path."), "reverse_mirror",
+                     &wr, this, false) {
     registerParameter(&lpesatellites);
     registerParameter(&mode);
     registerParameter(&discard_orig_path);
@@ -84,7 +91,7 @@ LPEMirrorSymmetry::LPEMirrorSymmetry(LivePathEffectObject *lpeobject) :
     registerParameter(&center_point);
     show_orig_path = true;
     apply_to_clippath_and_mask = true;
-    previous_center = Geom::Point(0,0);
+    previous_center = Geom::Point(0, 0);
     center_point.param_widget_is_visible(false);
     reset = link_styles;
     center_horiz = false;
@@ -94,8 +101,7 @@ LPEMirrorSymmetry::LPEMirrorSymmetry(LivePathEffectObject *lpeobject) :
 
 LPEMirrorSymmetry::~LPEMirrorSymmetry() = default;
 
-bool LPEMirrorSymmetry::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEMirrorSymmetry::doOnOpen(const SPLPEItem* lpeitem) {
     bool fixed = false;
     if (!is_load || is_applied || !split_items) {
         return fixed;
@@ -106,7 +112,7 @@ bool LPEMirrorSymmetry::doOnOpen(SPLPEItem const *lpeitem)
         lpesatellites.clear();
         Glib::ustring id = Glib::ustring("mirror-");
         id += getLPEObj()->getId();
-        SPObject *elemref = getSPDoc()->getObjectById(id.c_str());
+        SPObject* elemref = getSPDoc()->getObjectById(id.c_str());
         if (elemref) {
             lpesatellites.link(elemref, 0);
         }
@@ -120,9 +126,8 @@ bool LPEMirrorSymmetry::doOnOpen(SPLPEItem const *lpeitem)
     return fixed;
 }
 
-void LPEMirrorSymmetry::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector *)
-{
-    SPDocument *document = getSPDoc();
+void LPEMirrorSymmetry::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector*) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
@@ -142,7 +147,7 @@ void LPEMirrorSymmetry::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector
             return;
         }
         Geom::Line ls((Geom::Point)start_point, (Geom::Point)end_point);
-        Geom::Affine m = Geom::reflection (ls.vector(), (Geom::Point)start_point);
+        Geom::Affine m = Geom::reflection(ls.vector(), (Geom::Point)start_point);
         m *= sp_lpe_item->transform;
         toMirror(m);
     }
@@ -150,8 +155,7 @@ void LPEMirrorSymmetry::doAfterEffect(SPLPEItem const* lpeitem, Geom::PathVector
     prev_discard_orig_path = discard_orig_path;
 }
 
-std::vector<PlanNode> LPEMirrorSymmetry::getPlan()
-{
+std::vector<PlanNode> LPEMirrorSymmetry::getPlan() {
     // split_open is intentionally omitted — it was skipped in the old GTK UI too.
     return {
         p(&lpesatellites),
@@ -172,23 +176,19 @@ std::vector<PlanNode> LPEMirrorSymmetry::getPlan()
     };
 }
 
-void
-LPEMirrorSymmetry::centerVert(){
+void LPEMirrorSymmetry::centerVert() {
     center_vert = true;
     sp_lpe_item_update_patheffect(sp_lpe_item, false, false, true);
     makeUndoDone(RC_("Undo", "Center Vertical"));
 }
 
-void
-LPEMirrorSymmetry::centerHoriz(){
+void LPEMirrorSymmetry::centerHoriz() {
     center_horiz = true;
     sp_lpe_item_update_patheffect(sp_lpe_item, false, false, true);
     makeUndoDone(RC_("Undo", "Center Horizontal"));
 }
 
-void
-LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEMirrorSymmetry::doBeforeEffect(const SPLPEItem* lpeitem) {
     using namespace Geom;
     if ((!split_items || discard_orig_path) && lpesatellites.data().size()) {
         processObjects(LPE_ERASE);
@@ -208,26 +208,25 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
     Point point_c(boundingbox_X.middle(), boundingbox_Y.middle());
     if (center_vert) {
         center_point.param_setValue(point_c, true);
-        end_point.param_setValue(Geom::Point(boundingbox_X.middle(), boundingbox_Y.min()),true);
-        //force update
-        start_point.param_setValue(Geom::Point(boundingbox_X.middle(), boundingbox_Y.max()),true);
+        end_point.param_setValue(Geom::Point(boundingbox_X.middle(), boundingbox_Y.min()), true);
+        // force update
+        start_point.param_setValue(Geom::Point(boundingbox_X.middle(), boundingbox_Y.max()), true);
         center_vert = false;
     } else if (center_horiz) {
         center_point.param_setValue(point_c, true);
-        end_point.param_setValue(Geom::Point(boundingbox_X.max(), boundingbox_Y.middle()),true);
-        start_point.param_setValue(Geom::Point(boundingbox_X.min(), boundingbox_Y.middle()),true);
-        //force update
+        end_point.param_setValue(Geom::Point(boundingbox_X.max(), boundingbox_Y.middle()), true);
+        start_point.param_setValue(Geom::Point(boundingbox_X.min(), boundingbox_Y.middle()), true);
+        // force update
         center_horiz = false;
     } else {
-
         if (mode == MT_Y) {
-            point_a = Geom::Point(boundingbox_X.min(),center_point[Y]);
-            point_b = Geom::Point(boundingbox_X.max(),center_point[Y]);
+            point_a = Geom::Point(boundingbox_X.min(), center_point[Y]);
+            point_b = Geom::Point(boundingbox_X.max(), center_point[Y]);
             center_point.param_setValue(Geom::middle_point((Geom::Point)point_a, (Geom::Point)point_b), true);
         }
         if (mode == MT_X) {
-            point_a = Geom::Point(center_point[X],boundingbox_Y.min());
-            point_b = Geom::Point(center_point[X],boundingbox_Y.max());
+            point_a = Geom::Point(center_point[X], boundingbox_Y.min());
+            point_b = Geom::Point(center_point[X], boundingbox_Y.max());
             center_point.param_setValue(Geom::middle_point((Geom::Point)point_a, (Geom::Point)point_b), true);
         }
         if ((Geom::Point)start_point == (Geom::Point)end_point) {
@@ -237,20 +236,20 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
             center_point.param_setValue(previous_center, true);
             return;
         }
-        if ( mode == MT_X || mode == MT_Y ) {
+        if (mode == MT_X || mode == MT_Y) {
             if (!are_near(previous_center, (Geom::Point)center_point, 0.01)) {
                 center_point.param_setValue(Geom::middle_point(point_a, point_b), true);
                 end_point.param_setValue(point_b, true);
                 start_point.param_setValue(point_a, true);
             } else {
-                if ( mode == MT_X ) {
+                if (mode == MT_X) {
                     if (!are_near(start_point[X], point_a[X], 0.01)) {
                         start_point.param_setValue(point_a, true);
                     }
                     if (!are_near(end_point[X], point_b[X], 0.01)) {
                         end_point.param_setValue(point_b, true);
                     }
-                } else {  //MT_Y
+                } else { // MT_Y
                     if (!are_near(start_point[Y], point_a[Y], 0.01)) {
                         start_point.param_setValue(point_a, true);
                     }
@@ -259,7 +258,7 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
                     }
                 }
             }
-        } else if ( mode == MT_FREE) {
+        } else if (mode == MT_FREE) {
             if ((Geom::Point)start_point == (Geom::Point)end_point) {
                 start_point.param_setValue(point_a, true);
                 end_point.param_setValue(point_b, true);
@@ -275,10 +274,10 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
             center_point.param_setValue(Geom::middle_point((Geom::Point)start_point, (Geom::Point)end_point), true);
             previous_center = Geom::middle_point((Geom::Point)start_point, (Geom::Point)end_point);
         } else { // MT_V or MT_H (horizontal or vertical page center)
-            SPDocument *document = getSPDoc();
+            SPDocument* document = getSPDoc();
             if (document) {
-                auto &pageManager = document->getPageManager();
-                SPPage *page = pageManager.getPageFor(sp_lpe_item, false);
+                auto& pageManager = document->getPageManager();
+                SPPage* page = pageManager.getPageFor(sp_lpe_item, false);
                 Geom::OptRect pageRect;
 
                 if (page == nullptr) {
@@ -290,9 +289,9 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
                 Geom::Point sp, ep;
                 if (mode == MT_V) { // The mirror line is the vertical page center.
                     sp = Geom::Point(pageRect->midpoint().x(), pageRect->top());
-                    ep = Geom::Point(sp.x(),                   pageRect->bottom());
+                    ep = Geom::Point(sp.x(), pageRect->bottom());
                 } else { // The mirror line is the horizontal page center.
-                    sp = Geom::Point(pageRect->left(),  pageRect->midpoint().y());
+                    sp = Geom::Point(pageRect->left(), pageRect->midpoint().y());
                     ep = Geom::Point(pageRect->right(), sp.y());
                 }
                 Geom::Affine transform = i2anc_affine(lpeitem, nullptr).inverse();
@@ -305,8 +304,7 @@ LPEMirrorSymmetry::doBeforeEffect (SPLPEItem const* lpeitem)
     previous_center = center_point;
 }
 
-void LPEMirrorSymmetry::cloneStyle(SPObject *orig, SPObject *dest)
-{
+void LPEMirrorSymmetry::cloneStyle(SPObject* orig, SPObject* dest) {
     dest->setAttribute("transform", orig->getAttribute("transform"));
     dest->setAttribute("mask", orig->getAttribute("mask"));
     dest->setAttribute("clip-path", orig->getAttribute("clip-path"));
@@ -316,7 +314,7 @@ void LPEMirrorSymmetry::cloneStyle(SPObject *orig, SPObject *dest)
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                const gchar *attr = orig->getAttribute(iter->name().c_str());
+                const gchar* attr = orig->getAttribute(iter->name().c_str());
                 if (attr) {
                     dest->setAttribute(iter->name(), attr);
                 }
@@ -325,36 +323,38 @@ void LPEMirrorSymmetry::cloneStyle(SPObject *orig, SPObject *dest)
     }
 }
 
-void LPEMirrorSymmetry::cloneD(SPObject *orig, SPObject *dest)
-{
-    SPDocument *document = getSPDoc();
+void LPEMirrorSymmetry::cloneD(SPObject* orig, SPObject* dest) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
-    if ( is<SPGroup>(orig) && is<SPGroup>(dest) && cast<SPGroup>(orig)->getItemCount() == cast<SPGroup>(dest)->getItemCount() ) {
+    if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+        cast<SPGroup>(orig)->getItemCount() == cast<SPGroup>(dest)->getItemCount()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
-        std::vector< SPObject * > childs = orig->childList(true);
+        std::vector<SPObject*> childs = orig->childList(true);
         size_t index = 0;
-        for (auto & child : childs) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : childs) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(child, dest_child);
             index++;
         }
         return;
-    } else if( is<SPGroup>(orig) && is<SPGroup>(dest) && cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
+    } else if (is<SPGroup>(orig) && is<SPGroup>(dest) &&
+               cast<SPGroup>(orig)->getItemCount() != cast<SPGroup>(dest)->getItemCount()) {
         split_items.param_setValue(false);
         return;
     }
 
-    if (is<SPText>(orig) && is<SPText>(dest) && cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
+    if (is<SPText>(orig) && is<SPText>(dest) &&
+        cast<SPText>(orig)->children.size() == cast<SPText>(dest)->children.size()) {
         if (reset) {
             cloneStyle(orig, dest);
         }
         size_t index = 0;
-        for (auto &child : cast<SPText>(orig)->children) {
-            SPObject *dest_child = dest->nthChild(index);
+        for (auto& child : cast<SPText>(orig)->children) {
+            SPObject* dest_child = dest->nthChild(index);
             cloneD(&child, dest_child);
             index++;
         }
@@ -363,13 +363,13 @@ void LPEMirrorSymmetry::cloneD(SPObject *orig, SPObject *dest)
     auto shape = cast<SPShape>(orig);
     auto path = cast<SPPath>(dest);
     if (shape) {
-        if (auto const *c = shape->curve()) {
+        if (const auto* c = shape->curve()) {
             auto str = sp_svg_write_path(*c);
             if (shape && !path) {
-                const char *id = dest->getAttribute("id");
-                const char *style = dest->getAttribute("style");
-                Inkscape::XML::Document *xml_doc = dest->document->getReprDoc();
-                Inkscape::XML::Node *dest_node = xml_doc->createElement("svg:path");
+                const char* id = dest->getAttribute("id");
+                const char* style = dest->getAttribute("style");
+                Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
+                Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
                 dest_node->setAttribute("style", style);
                 dest->updateRepr(xml_doc, dest_node, SP_OBJECT_WRITE_ALL);
@@ -385,31 +385,30 @@ void LPEMirrorSymmetry::cloneD(SPObject *orig, SPObject *dest)
     }
 }
 
-Inkscape::XML::Node *
-LPEMirrorSymmetry::createPathBase(SPObject *elemref) {
-    SPDocument *document = getSPDoc();
+Inkscape::XML::Node* LPEMirrorSymmetry::createPathBase(SPObject* elemref) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *prev = elemref->getRepr();
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node *container = xml_doc->createElement("svg:g");
+        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform"));
         container->setAttribute("mask", prev->attribute("mask"));
         container->setAttribute("clip-path", prev->attribute("clip-path"));
         container->setAttribute("class", prev->attribute("class"));
-        std::vector<SPItem*> const item_list = group->item_list();
-        Inkscape::XML::Node *previous = nullptr;
+        const std::vector<SPItem*> item_list = group->item_list();
+        Inkscape::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node *resultnode = createPathBase(sub_item);
+            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node *resultnode = xml_doc->createElement("svg:path");
+    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform"));
     resultnode->setAttribute("mask", prev->attribute("mask"));
     resultnode->setAttribute("clip-path", prev->attribute("clip-path"));
@@ -417,15 +416,13 @@ LPEMirrorSymmetry::createPathBase(SPObject *elemref) {
     return resultnode;
 }
 
-void
-LPEMirrorSymmetry::toMirror(Geom::Affine transform)
-{
-    SPDocument *document = getSPDoc();
+void LPEMirrorSymmetry::toMirror(Geom::Affine transform) {
+    SPDocument* document = getSPDoc();
     if (!document) {
         return;
     }
-    //Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    SPObject *elemref = nullptr;
+    // Inkscape::XML::Document *xml_doc = document->getReprDoc();
+    SPObject* elemref = nullptr;
     if (!is_load && container != sp_lpe_item->parent) {
         lpesatellites.read_from_SVG();
         return;
@@ -433,7 +430,7 @@ LPEMirrorSymmetry::toMirror(Geom::Affine transform)
     if (lpesatellites.data().size() && lpesatellites.data()[0]) {
         elemref = lpesatellites.data()[0]->getObject();
     }
-    Inkscape::XML::Node *phantom = nullptr;
+    Inkscape::XML::Node* phantom = nullptr;
     bool creation = false;
     if (elemref) {
         phantom = elemref->getRepr();
@@ -477,17 +474,12 @@ LPEMirrorSymmetry::toMirror(Geom::Affine transform)
     }
 }
 
-
-//TODO: Migrate the tree next function to effect.cpp/h to avoid duplication
-void
-LPEMirrorSymmetry::doOnVisibilityToggled(SPLPEItem const* /*lpeitem*/)
-{
+// TODO: Migrate the tree next function to effect.cpp/h to avoid duplication
+void LPEMirrorSymmetry::doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) {
     processObjects(LPE_VISIBILITY);
 }
 
-void
-LPEMirrorSymmetry::doOnRemove (SPLPEItem const* /*lpeitem*/)
-{
+void LPEMirrorSymmetry::doOnRemove(const SPLPEItem* /*lpeitem*/) {
     if (keep_paths) {
         processObjects(LPE_TO_OBJECTS);
         return;
@@ -495,9 +487,7 @@ LPEMirrorSymmetry::doOnRemove (SPLPEItem const* /*lpeitem*/)
     processObjects(LPE_ERASE);
 }
 
-void
-LPEMirrorSymmetry::doOnApply (SPLPEItem const* lpeitem)
-{
+void LPEMirrorSymmetry::doOnApply(const SPLPEItem* lpeitem) {
     using namespace Geom;
 
     original_bbox(lpeitem, false, true);
@@ -511,18 +501,16 @@ LPEMirrorSymmetry::doOnApply (SPLPEItem const* lpeitem)
     end_point.param_update_default(point_b);
     center_point.param_setValue(point_c, true);
     previous_center = center_point;
-    //we bump to 1.1 because previous 1.0.2 take no effect because a bug on 1.0.2
+    // we bump to 1.1 because previous 1.0.2 take no effect because a bug on 1.0.2
     lpeversion.param_setValue("1.2", true);
     lpesatellites.update_satellites();
 }
 
-Geom::PathVector
-LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
-{
+Geom::PathVector LPEMirrorSymmetry::doEffect_path(const Geom::PathVector& path_in) {
     if (split_items && !fuse_paths) {
         return path_in;
     }
-    Geom::PathVector const original_pathv = pathv_to_linear_and_cubic_beziers(path_in);
+    const Geom::PathVector original_pathv = pathv_to_linear_and_cubic_beziers(path_in);
     Geom::PathVector path_out;
 
     if (!discard_orig_path && !fuse_paths) {
@@ -530,10 +518,9 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
     }
 
     Geom::Line line_separation((Geom::Point)start_point, (Geom::Point)end_point);
-    Geom::Affine m = Geom::reflection (line_separation.vector(), (Geom::Point)start_point);
+    Geom::Affine m = Geom::reflection(line_separation.vector(), (Geom::Point)start_point);
     if (fuse_paths && !discard_orig_path) {
-        for (const auto & path_it : original_pathv)
-        {
+        for (const auto& path_it : original_pathv) {
             if (path_it.empty()) {
                 continue;
             }
@@ -542,7 +529,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
             int position = 0;
             bool end_open = false;
             if (path_it.closed()) {
-                const Geom::Curve &closingline = path_it.back_closed();
+                const Geom::Curve& closingline = path_it.back_closed();
                 if (!are_near(closingline.initialPoint(), closingline.finalPoint())) {
                     end_open = true;
                 }
@@ -550,22 +537,24 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
             Geom::Path original = path_it;
             if (end_open && path_it.closed()) {
                 original.close(false);
-                original.appendNew<Geom::LineSegment>( original.initialPoint() );
+                original.appendNew<Geom::LineSegment>(original.initialPoint());
                 original.close(true);
             }
             Geom::Point s = start_point;
             Geom::Point e = end_point;
             double dir = line_separation.angle();
-            double diagonal = Geom::distance(Geom::Point(boundingbox_X.min(),boundingbox_Y.min()),Geom::Point(boundingbox_X.max(),boundingbox_Y.max()));
-            Geom::Rect bbox(Geom::Point(boundingbox_X.min(),boundingbox_Y.min()),Geom::Point(boundingbox_X.max(),boundingbox_Y.max()));
+            double diagonal = Geom::distance(Geom::Point(boundingbox_X.min(), boundingbox_Y.min()),
+                                             Geom::Point(boundingbox_X.max(), boundingbox_Y.max()));
+            Geom::Rect bbox(Geom::Point(boundingbox_X.min(), boundingbox_Y.min()),
+                            Geom::Point(boundingbox_X.max(), boundingbox_Y.max()));
             double size_divider = Geom::distance(center_point, bbox) + diagonal;
-            s = Geom::Point::polar(dir,size_divider) + center_point;
-            e = Geom::Point::polar(dir + Geom::rad_from_deg(180),size_divider) + center_point;
+            s = Geom::Point::polar(dir, size_divider) + center_point;
+            e = Geom::Point::polar(dir + Geom::rad_from_deg(180), size_divider) + center_point;
             Geom::Path divider = Geom::Path(s);
             divider.appendNew<Geom::LineSegment>(e);
             Geom::Crossings cs = crossings(original, divider);
             std::vector<double> crossed;
-            for(auto & c : cs) {
+            for (auto& c : cs) {
                 crossed.push_back(c.ta);
             }
             std::sort(crossed.begin(), crossed.end());
@@ -574,7 +563,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
                 if (time_start != time_end && time_end - time_start > Geom::EPSILON) {
                     Geom::Path portion = original.portion(time_start, time_end);
                     if (!portion.empty()) {
-                        Geom::Point middle = portion.pointAt((double)portion.size()/2.0);
+                        Geom::Point middle = portion.pointAt((double)portion.size() / 2.0);
                         position = Geom::sgn(Geom::cross(e - s, middle - s));
                         if (!oposite_fuse) {
                             position *= -1;
@@ -587,7 +576,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
                                 }
                                 mirror.setInitial(portion.finalPoint());
                                 portion.append(mirror);
-                                if(i != 0) {
+                                if (i != 0) {
                                     portion.setFinal(portion.initialPoint());
                                     portion.close();
                                 }
@@ -603,7 +592,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
             if (!oposite_fuse) {
                 position *= -1;
             }
-            if (cs.size()!=0 && (position == 1)) {
+            if (cs.size() != 0 && (position == 1)) {
                 if (time_start != original.size() && original.size() - time_start > Geom::EPSILON) {
                     Geom::Path portion = original.portion(time_start, original.size());
                     if (!portion.empty()) {
@@ -620,7 +609,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
                         if (!original.closed()) {
                             tmp_pathvector.push_back(portion);
                         } else {
-                            if (cs.size() > 1 && tmp_pathvector.size() > 0 && tmp_pathvector[0].size() > 0 ) {
+                            if (cs.size() > 1 && tmp_pathvector.size() > 0 && tmp_pathvector[0].size() > 0) {
                                 if (!split_items) {
                                     portion.setFinal(tmp_pathvector[0].initialPoint());
                                     portion.setInitial(tmp_pathvector[0].finalPoint());
@@ -642,7 +631,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
                 }
             }
             if (!split_open && lpeversion.param_getSVGValue() >= "1.1" && original.closed()) {
-                for (auto &path : tmp_pathvector) {
+                for (auto& path : tmp_pathvector) {
                     if (!path.closed()) {
                         path.close();
                     }
@@ -663,7 +652,7 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
             tmp_pathvector.clear();
         }
     } else if (!fuse_paths || discard_orig_path) {
-        for (const auto & i : original_pathv) {
+        for (const auto& i : original_pathv) {
             Geom::Path mirrored = i * m;
             if (reverse_mirror) {
                 mirrored = mirrored.reversed();
@@ -674,20 +663,18 @@ LPEMirrorSymmetry::doEffect_path (Geom::PathVector const & path_in)
     return path_out;
 }
 
-void
-LPEMirrorSymmetry::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEMirrorSymmetry::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     using namespace Geom;
     hp_vec.clear();
     Geom::Path path;
     Geom::Point s = start_point;
     Geom::Point e = end_point;
-    path.start( s );
-    path.appendNew<Geom::LineSegment>( e );
+    path.start(s);
+    path.appendNew<Geom::LineSegment>(e);
     Geom::PathVector helper;
     helper.push_back(path);
     hp_vec.push_back(helper);
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 } /* namespace Inkscape */

@@ -14,8 +14,8 @@
 #ifndef SEEN_TRIM_H
 #define SEEN_TRIM_H
 
-#include <glibmm/ustring.h>
 #include <glibmm/regex.h>
+#include <glibmm/ustring.h>
 
 namespace Inkscape {
 namespace Util {
@@ -31,10 +31,8 @@ namespace Util {
  *                            therefore may need to be regex-escaped. It is the responsibility of
  *                            the user to pass a string that will work correctly in a regex range.
  */
-inline void trim(Glib::ustring &input, Glib::ustring const &also_remove = "")
-{
-    auto const regex = Glib::Regex::create(Glib::ustring("^[\\s") + also_remove + "]*(.+?)[\\s"
-                                                  + also_remove + "]*$");
+inline void trim(Glib::ustring& input, const Glib::ustring& also_remove = "") {
+    const auto regex = Glib::Regex::create(Glib::ustring("^[\\s") + also_remove + "]*(.+?)[\\s" + also_remove + "]*$");
     Glib::MatchInfo match_info;
     regex->match(input, match_info);
     if (!match_info.matches()) {

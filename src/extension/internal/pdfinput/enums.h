@@ -13,16 +13,14 @@
 
 #include <map>
 
-enum class GroupBy : unsigned char
-{
+enum class GroupBy : unsigned char {
     BY_XOBJECT = 0,
     BY_OCGS,
     // TODO: Consider other group modes
     // BY_PAGE,
     // NECESSARY_ONLY
 };
-enum class FontStrategy : unsigned char
-{
+enum class FontStrategy : unsigned char {
     RENDER_MISSING,
     RENDER_ALL,
     SUBSTITUTE_MISSING,
@@ -30,8 +28,7 @@ enum class FontStrategy : unsigned char
     DELETE_MISSING,
     DELETE_ALL
 };
-enum class FontFallback : unsigned char
-{
+enum class FontFallback : unsigned char {
     DELETE_TEXT = 0,
     AS_SHAPES,
     AS_TEXT,

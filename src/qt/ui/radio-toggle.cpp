@@ -5,19 +5,17 @@
 
 #include "radio-toggle.h"
 
-#include <algorithm>
-
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QPushButton>
 #include <QStyle>
+#include <algorithm>
 
 namespace Linea::UI {
 
 RadioToggle::RadioToggle(QWidget* parent)
     : QWidget(parent)
-    , _value(-1)
-{
+    , _value(-1) {
     setObjectName("RadioToggle");
     setProperty("class", "RadioToggle");
     setAttribute(Qt::WA_StyledBackground, true);

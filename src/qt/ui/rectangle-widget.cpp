@@ -15,15 +15,14 @@
 #include <QMenu>
 #include <QToolButton>
 
-#include "ui_rectangle-widget.h"
-#include "props/binder.h"
-
 #include "document-undo.h"
 #include "live_effects/effect.h"
 #include "object/sp-lpe-item.h"
 #include "object/sp-rect.h"
-#include "util/cast.h"
+#include "props/binder.h"
+#include "ui_rectangle-widget.h"
 #include "util-string/context-string.h"
+#include "util/cast.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -48,8 +47,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
     // Corners menu: sharp removes the Corners LPE and zeroes both radii;
     // independent applies the LPE to every selected rect lacking it.
     auto menu = new QMenu(this);
-    auto sharpAction = menu->addAction(
-        QIcon(":/icons/rectangle-make-corners-sharp"), tr("Make corners sharp"));
+    auto sharpAction = menu->addAction(QIcon(":/icons/rectangle-make-corners-sharp"), tr("Make corners sharp"));
     connect(sharpAction, &QAction::triggered, this, [editor] {
         if (auto desktop = editor->desktop()) {
             for (auto item : desktop->getSelection()->items()) {
@@ -63,8 +61,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
         editor->set(Props::rect_rx, 0.0);
         editor->set(Props::rect_ry, 0.0);
     });
-    auto roundedAction = menu->addAction(
-        QIcon(":/icons/rectangle-make-corners-round"), tr("Make corners independent"));
+    auto roundedAction = menu->addAction(QIcon(":/icons/rectangle-make-corners-round"), tr("Make corners independent"));
     connect(roundedAction, &QAction::triggered, this, [editor] {
         auto desktop = editor->desktop();
         if (!desktop) return;
@@ -87,8 +84,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
                 double ry = rect->ry ? rect->ry.computed : rect->rx.computed;
                 radius = std::min(rx, ry);
             }
-            Inkscape::LivePathEffect::Effect::createAndApply(
-                Inkscape::LivePathEffect::FILLET_CHAMFER, doc, item);
+            Inkscape::LivePathEffect::Effect::createAndApply(Inkscape::LivePathEffect::FILLET_CHAMFER, doc, item);
             if (auto lpe = lpeitem->getCurrentLPE()) {
                 Inkscape::SVGOStringStream os;
                 os << radius;

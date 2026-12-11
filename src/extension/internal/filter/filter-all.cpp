@@ -28,11 +28,8 @@ namespace Extension {
 namespace Internal {
 namespace Filter {
 
-
-void
-Filter::filters_all ( )
-{
-	// Here come the filters which are coded in C++ in order to present a parameters dialog
+void Filter::filters_all() {
+    // Here come the filters which are coded in C++ in order to present a parameters dialog
 
     /* Experimental custom predefined filters */
 
@@ -47,7 +44,7 @@ Filter::filters_all ( )
     CrossBlur::init();
     Feather::init();
     ImageBlur::init();
-    
+
     // Bumps
     Bump::init();
     WaxBump::init();
@@ -105,7 +102,7 @@ Filter::filters_all ( )
 
     // Textures
     InkBlot::init();
-    
+
     // Fill and transparency
     Blend::init();
     ChannelTransparency::init();
@@ -113,13 +110,13 @@ Filter::filters_all ( )
     Opacity::init();
     Silhouette::init();
 
-	// Here come the rest of the filters that are read from SVG files in share/filters and
-	// .config/Inkscape/filters
-	/* This should always be last, don't put stuff below this
-	 * line. */
-	Filter::filters_all_files();
+    // Here come the rest of the filters that are read from SVG files in share/filters and
+    // .config/Inkscape/filters
+    /* This should always be last, don't put stuff below this
+     * line. */
+    Filter::filters_all_files();
 
-	return;
+    return;
 }
 
 }; /* namespace Filter */

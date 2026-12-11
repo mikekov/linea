@@ -27,8 +27,6 @@ enum SPWindRule : std::uint_least8_t {
     SP_WIND_RULE_POSITIVE
 };
 
-
-
 /* stroke-linejoin */
 enum SPStrokeJoinType : std::uint_least8_t {
     SP_STROKE_LINEJOIN_MITER,
@@ -37,12 +35,7 @@ enum SPStrokeJoinType : std::uint_least8_t {
 };
 
 /* stroke-linecap */
-enum SPStrokeCapType : std::uint_least8_t {
-    SP_STROKE_LINECAP_BUTT,
-    SP_STROKE_LINECAP_ROUND,
-    SP_STROKE_LINECAP_SQUARE
-};
-
+enum SPStrokeCapType : std::uint_least8_t { SP_STROKE_LINECAP_BUTT, SP_STROKE_LINECAP_ROUND, SP_STROKE_LINECAP_SQUARE };
 
 /* SPFontStyle */
 enum SPCSSFontSize : std::int_least8_t {
@@ -63,10 +56,7 @@ enum SPCSSFontStyle : std::uint_least8_t {
     SP_CSS_FONT_STYLE_OBLIQUE
 };
 
-enum SPCSSFontVariant : std::uint_least8_t {
-    SP_CSS_FONT_VARIANT_NORMAL,
-    SP_CSS_FONT_VARIANT_SMALL_CAPS
-};
+enum SPCSSFontVariant : std::uint_least8_t { SP_CSS_FONT_VARIANT_NORMAL, SP_CSS_FONT_VARIANT_SMALL_CAPS };
 
 enum SPCSSFontWeight : std::int_least16_t {
     SP_CSS_FONT_WEIGHT_100 = 100,
@@ -100,45 +90,45 @@ enum SPCSSFontStretch : std::int_least8_t {
 
 // Can select more than one
 enum SPCSSFontVariantLigatures : std::uint_least8_t {
-    SP_CSS_FONT_VARIANT_LIGATURES_NONE            = 0,
-    SP_CSS_FONT_VARIANT_LIGATURES_COMMON          = 1,
-    SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY   = 2,
-    SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL      = 4,
-    SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL      = 8,
-    SP_CSS_FONT_VARIANT_LIGATURES_NORMAL          = 9, // Special case
-    SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON        = 16,
+    SP_CSS_FONT_VARIANT_LIGATURES_NONE = 0,
+    SP_CSS_FONT_VARIANT_LIGATURES_COMMON = 1,
+    SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY = 2,
+    SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL = 4,
+    SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL = 8,
+    SP_CSS_FONT_VARIANT_LIGATURES_NORMAL = 9, // Special case
+    SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON = 16,
     SP_CSS_FONT_VARIANT_LIGATURES_NODISCRETIONARY = 32,
-    SP_CSS_FONT_VARIANT_LIGATURES_NOHISTORICAL    = 64,
-    SP_CSS_FONT_VARIANT_LIGATURES_NOCONTEXTUAL    = 128
+    SP_CSS_FONT_VARIANT_LIGATURES_NOHISTORICAL = 64,
+    SP_CSS_FONT_VARIANT_LIGATURES_NOCONTEXTUAL = 128
 };
 
 enum SPCSSFontVariantPosition : std::uint_least8_t {
     SP_CSS_FONT_VARIANT_POSITION_NORMAL = 1,
-    SP_CSS_FONT_VARIANT_POSITION_SUB    = 2,
-    SP_CSS_FONT_VARIANT_POSITION_SUPER  = 4
+    SP_CSS_FONT_VARIANT_POSITION_SUB = 2,
+    SP_CSS_FONT_VARIANT_POSITION_SUPER = 4
 };
 
 enum SPCSSFontVariantCaps : std::uint_least8_t {
-    SP_CSS_FONT_VARIANT_CAPS_NORMAL      = 1,
-    SP_CSS_FONT_VARIANT_CAPS_SMALL       = 2,
-    SP_CSS_FONT_VARIANT_CAPS_ALL_SMALL   = 4,
-    SP_CSS_FONT_VARIANT_CAPS_PETITE      = 8,
-    SP_CSS_FONT_VARIANT_CAPS_ALL_PETITE  = 16,
-    SP_CSS_FONT_VARIANT_CAPS_UNICASE     = 32,
-    SP_CSS_FONT_VARIANT_CAPS_TITLING     = 64
+    SP_CSS_FONT_VARIANT_CAPS_NORMAL = 1,
+    SP_CSS_FONT_VARIANT_CAPS_SMALL = 2,
+    SP_CSS_FONT_VARIANT_CAPS_ALL_SMALL = 4,
+    SP_CSS_FONT_VARIANT_CAPS_PETITE = 8,
+    SP_CSS_FONT_VARIANT_CAPS_ALL_PETITE = 16,
+    SP_CSS_FONT_VARIANT_CAPS_UNICASE = 32,
+    SP_CSS_FONT_VARIANT_CAPS_TITLING = 64
 };
 
 // Can select more than one (see spec)
 enum SPCSSFontVariantNumeric : std::uint_least8_t {
-    SP_CSS_FONT_VARIANT_NUMERIC_NORMAL               = 0,
-    SP_CSS_FONT_VARIANT_NUMERIC_LINING_NUMS          = 1, 
-    SP_CSS_FONT_VARIANT_NUMERIC_OLDSTYLE_NUMS        = 2, 
-    SP_CSS_FONT_VARIANT_NUMERIC_PROPORTIONAL_NUMS    = 4, 
-    SP_CSS_FONT_VARIANT_NUMERIC_TABULAR_NUMS         = 8, 
-    SP_CSS_FONT_VARIANT_NUMERIC_DIAGONAL_FRACTIONS   = 16,
-    SP_CSS_FONT_VARIANT_NUMERIC_STACKED_FRACTIONS    = 32,
-    SP_CSS_FONT_VARIANT_NUMERIC_ORDINAL              = 64,
-    SP_CSS_FONT_VARIANT_NUMERIC_SLASHED_ZERO         = 128
+    SP_CSS_FONT_VARIANT_NUMERIC_NORMAL = 0,
+    SP_CSS_FONT_VARIANT_NUMERIC_LINING_NUMS = 1,
+    SP_CSS_FONT_VARIANT_NUMERIC_OLDSTYLE_NUMS = 2,
+    SP_CSS_FONT_VARIANT_NUMERIC_PROPORTIONAL_NUMS = 4,
+    SP_CSS_FONT_VARIANT_NUMERIC_TABULAR_NUMS = 8,
+    SP_CSS_FONT_VARIANT_NUMERIC_DIAGONAL_FRACTIONS = 16,
+    SP_CSS_FONT_VARIANT_NUMERIC_STACKED_FRACTIONS = 32,
+    SP_CSS_FONT_VARIANT_NUMERIC_ORDINAL = 64,
+    SP_CSS_FONT_VARIANT_NUMERIC_SLASHED_ZERO = 128
 };
 
 // Quite complicated... (see spec)
@@ -155,16 +145,16 @@ enum SPCSSFontVariantAlternates : std::uint_least8_t {
 
 // Can select more than one (see spec)
 enum SPCSSFontVariantEastAsian : std::uint_least16_t {
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL                  = 0,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS78                   = 1,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS83                   = 2,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS90                   = 4,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS04                   = 8,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_SIMPLIFIED              = 16,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_TRADITIONAL             = 32,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_FULL_WIDTH              = 64,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_PROPORTIONAL_WIDTH      = 128,
-    SP_CSS_FONT_VARIANT_EAST_ASIAN_RUBY                    = 256
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL = 0,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS78 = 1,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS83 = 2,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS90 = 4,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS04 = 8,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_SIMPLIFIED = 16,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_TRADITIONAL = 32,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_FULL_WIDTH = 64,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_PROPORTIONAL_WIDTH = 128,
+    SP_CSS_FONT_VARIANT_EAST_ASIAN_RUBY = 256
 };
 
 enum SPCSSTextAlign : std::uint_least8_t {
@@ -184,10 +174,7 @@ enum SPCSSTextTransform : std::uint_least8_t {
     SP_CSS_TEXT_TRANSFORM_NONE
 };
 
-enum SPCSSDirection : std::uint_least8_t {
-    SP_CSS_DIRECTION_LTR,
-    SP_CSS_DIRECTION_RTL
-};
+enum SPCSSDirection : std::uint_least8_t { SP_CSS_DIRECTION_LTR, SP_CSS_DIRECTION_RTL };
 
 enum SPCSSWritingMode : std::uint_least8_t {
     SP_CSS_WRITING_MODE_LR_TB,
@@ -203,11 +190,7 @@ enum SPCSSTextOrientation : std::uint_least8_t {
     SP_CSS_TEXT_ORIENTATION_SIDEWAYS
 };
 
-enum SPTextAnchor : std::uint_least8_t {
-    SP_CSS_TEXT_ANCHOR_START,
-    SP_CSS_TEXT_ANCHOR_MIDDLE,
-    SP_CSS_TEXT_ANCHOR_END
-};
+enum SPTextAnchor : std::uint_least8_t { SP_CSS_TEXT_ANCHOR_START, SP_CSS_TEXT_ANCHOR_MIDDLE, SP_CSS_TEXT_ANCHOR_END };
 
 enum SPWhiteSpace : std::uint_least8_t {
     SP_CSS_WHITE_SPACE_NORMAL,
@@ -228,9 +211,9 @@ enum SPCSSBaseline : std::uint_least8_t {
     SP_CSS_BASELINE_MIDDLE,
     SP_CSS_BASELINE_TEXT_BEFORE_EDGE,
     SP_CSS_BASELINE_TEXT_AFTER_EDGE,
-    SP_CSS_BASELINE_SIZE  // Size of enum, keep last.
+    SP_CSS_BASELINE_SIZE // Size of enum, keep last.
 };
-    
+
 enum SPCSSBaselineShift : std::uint_least8_t {
     SP_CSS_BASELINE_SHIFT_BASELINE,
     SP_CSS_BASELINE_SHIFT_SUB,
@@ -271,10 +254,7 @@ enum SPCSSDisplay : std::uint_least8_t {
     SP_CSS_DISPLAY_TABLE_CAPTION
 };
 
-enum SPIsolation : std::uint_least8_t {
-    SP_CSS_ISOLATION_AUTO,
-    SP_CSS_ISOLATION_ISOLATE
-};
+enum SPIsolation : std::uint_least8_t { SP_CSS_ISOLATION_AUTO, SP_CSS_ISOLATION_ISOLATE };
 
 enum SPBlendMode : std::uint_least8_t {
     SP_CSS_BLEND_NORMAL,
@@ -296,10 +276,7 @@ enum SPBlendMode : std::uint_least8_t {
     SP_CSS_BLEND_ENDMODE
 };
 
-enum SPEnableBackground : std::uint_least8_t {
-    SP_CSS_BACKGROUND_ACCUMULATE,
-    SP_CSS_BACKGROUND_NEW
-};
+enum SPEnableBackground : std::uint_least8_t { SP_CSS_BACKGROUND_ACCUMULATE, SP_CSS_BACKGROUND_NEW };
 
 enum SPColorRendering : std::uint_least8_t {
     SP_CSS_COLOR_RENDERING_AUTO,
@@ -331,17 +308,14 @@ enum SPTextRendering : std::uint_least8_t {
 };
 
 enum SPVectorEffect : std::uint_least8_t {
-    SP_VECTOR_EFFECT_NONE                 = 0,
-    SP_VECTOR_EFFECT_NON_SCALING_STROKE   = 1,
-    SP_VECTOR_EFFECT_NON_SCALING_SIZE     = 2,
-    SP_VECTOR_EFFECT_NON_ROTATION         = 4,
-    SP_VECTOR_EFFECT_FIXED_POSITION       = 8
+    SP_VECTOR_EFFECT_NONE = 0,
+    SP_VECTOR_EFFECT_NON_SCALING_STROKE = 1,
+    SP_VECTOR_EFFECT_NON_SCALING_SIZE = 2,
+    SP_VECTOR_EFFECT_NON_ROTATION = 4,
+    SP_VECTOR_EFFECT_FIXED_POSITION = 8
 };
 
-enum SPStrokeExtensions : std::uint_least8_t {
-    SP_STROKE_EXTENSIONS_NONE,
-    SP_STROKE_EXTENSIONS_HAIRLINE
-};
+enum SPStrokeExtensions : std::uint_least8_t { SP_STROKE_EXTENSIONS_NONE, SP_STROKE_EXTENSIONS_HAIRLINE };
 
 // SVG 2
 enum SPPaintOrigin : std::uint_least8_t {
@@ -358,123 +332,91 @@ enum SPPaintOrderLayer : std::uint_least8_t {
     SP_CSS_PAINT_ORDER_MARKER
 };
 
-
 struct SPStyleEnum {
-    char const *key;
+    const char* key;
     int value;
 };
 
-static SPStyleEnum const enum_fill_rule[] = {
-    {"nonzero", SP_WIND_RULE_NONZERO},
-    {"evenodd", SP_WIND_RULE_EVENODD},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_fill_rule[] = {{"nonzero", SP_WIND_RULE_NONZERO},
+                                             {"evenodd", SP_WIND_RULE_EVENODD},
+                                             {nullptr, -1}};
 
-static SPStyleEnum const enum_stroke_linejoin[] = {
-    {"miter", SP_STROKE_LINEJOIN_MITER},
-    {"round", SP_STROKE_LINEJOIN_ROUND},
-    {"bevel", SP_STROKE_LINEJOIN_BEVEL},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_stroke_linejoin[] = {{"miter", SP_STROKE_LINEJOIN_MITER},
+                                                   {"round", SP_STROKE_LINEJOIN_ROUND},
+                                                   {"bevel", SP_STROKE_LINEJOIN_BEVEL},
+                                                   {nullptr, -1}};
 
-static SPStyleEnum const enum_stroke_linecap[] = {
-    {"butt", SP_STROKE_LINECAP_BUTT},
-    {"round", SP_STROKE_LINECAP_ROUND},
-    {"square", SP_STROKE_LINECAP_SQUARE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_stroke_linecap[] = {{"butt", SP_STROKE_LINECAP_BUTT},
+                                                  {"round", SP_STROKE_LINECAP_ROUND},
+                                                  {"square", SP_STROKE_LINECAP_SQUARE},
+                                                  {nullptr, -1}};
 
-static SPStyleEnum const enum_font_style[] = {
-    {"normal", SP_CSS_FONT_STYLE_NORMAL},
-    {"italic", SP_CSS_FONT_STYLE_ITALIC},
-    {"oblique", SP_CSS_FONT_STYLE_OBLIQUE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_font_style[] = {{"normal", SP_CSS_FONT_STYLE_NORMAL},
+                                              {"italic", SP_CSS_FONT_STYLE_ITALIC},
+                                              {"oblique", SP_CSS_FONT_STYLE_OBLIQUE},
+                                              {nullptr, -1}};
 
-static SPStyleEnum const enum_font_size[] = {
-    {"xx-small", SP_CSS_FONT_SIZE_XX_SMALL},
-    {"x-small", SP_CSS_FONT_SIZE_X_SMALL},
-    {"small", SP_CSS_FONT_SIZE_SMALL},
-    {"medium", SP_CSS_FONT_SIZE_MEDIUM},
-    {"large", SP_CSS_FONT_SIZE_LARGE},
-    {"x-large", SP_CSS_FONT_SIZE_X_LARGE},
-    {"xx-large", SP_CSS_FONT_SIZE_XX_LARGE},
-    {"smaller", SP_CSS_FONT_SIZE_SMALLER},
-    {"larger", SP_CSS_FONT_SIZE_LARGER},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_font_size[] = {
+    {"xx-small", SP_CSS_FONT_SIZE_XX_SMALL}, {"x-small", SP_CSS_FONT_SIZE_X_SMALL},
+    {"small", SP_CSS_FONT_SIZE_SMALL},       {"medium", SP_CSS_FONT_SIZE_MEDIUM},
+    {"large", SP_CSS_FONT_SIZE_LARGE},       {"x-large", SP_CSS_FONT_SIZE_X_LARGE},
+    {"xx-large", SP_CSS_FONT_SIZE_XX_LARGE}, {"smaller", SP_CSS_FONT_SIZE_SMALLER},
+    {"larger", SP_CSS_FONT_SIZE_LARGER},     {nullptr, -1}};
 
-static SPStyleEnum const enum_font_variant[] = {
-    {"normal", SP_CSS_FONT_VARIANT_NORMAL},
-    {"small-caps", SP_CSS_FONT_VARIANT_SMALL_CAPS},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_font_variant[] = {{"normal", SP_CSS_FONT_VARIANT_NORMAL},
+                                                {"small-caps", SP_CSS_FONT_VARIANT_SMALL_CAPS},
+                                                {nullptr, -1}};
 
-static SPStyleEnum const enum_font_weight[] = {
-    {"100", SP_CSS_FONT_WEIGHT_100},
-    {"200", SP_CSS_FONT_WEIGHT_200},
-    {"300", SP_CSS_FONT_WEIGHT_300},
-    {"400", SP_CSS_FONT_WEIGHT_400},
-    {"500", SP_CSS_FONT_WEIGHT_500},
-    {"600", SP_CSS_FONT_WEIGHT_600},
-    {"700", SP_CSS_FONT_WEIGHT_700},
-    {"800", SP_CSS_FONT_WEIGHT_800},
-    {"900", SP_CSS_FONT_WEIGHT_900},
-    {"normal", SP_CSS_FONT_WEIGHT_NORMAL},
-    {"bold", SP_CSS_FONT_WEIGHT_BOLD},
-    {"lighter", SP_CSS_FONT_WEIGHT_LIGHTER},
-    {"bolder", SP_CSS_FONT_WEIGHT_BOLDER},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_font_weight[] = {
+    {"100", SP_CSS_FONT_WEIGHT_100},       {"200", SP_CSS_FONT_WEIGHT_200},
+    {"300", SP_CSS_FONT_WEIGHT_300},       {"400", SP_CSS_FONT_WEIGHT_400},
+    {"500", SP_CSS_FONT_WEIGHT_500},       {"600", SP_CSS_FONT_WEIGHT_600},
+    {"700", SP_CSS_FONT_WEIGHT_700},       {"800", SP_CSS_FONT_WEIGHT_800},
+    {"900", SP_CSS_FONT_WEIGHT_900},       {"normal", SP_CSS_FONT_WEIGHT_NORMAL},
+    {"bold", SP_CSS_FONT_WEIGHT_BOLD},     {"lighter", SP_CSS_FONT_WEIGHT_LIGHTER},
+    {"bolder", SP_CSS_FONT_WEIGHT_BOLDER}, {nullptr, -1}};
 
-static SPStyleEnum const enum_font_stretch[] = {
-    {"ultra-condensed", SP_CSS_FONT_STRETCH_ULTRA_CONDENSED},
-    {"extra-condensed", SP_CSS_FONT_STRETCH_EXTRA_CONDENSED},
-    {"condensed", SP_CSS_FONT_STRETCH_CONDENSED},
-    {"semi-condensed", SP_CSS_FONT_STRETCH_SEMI_CONDENSED},
-    {"normal", SP_CSS_FONT_STRETCH_NORMAL},
-    {"semi-expanded", SP_CSS_FONT_STRETCH_SEMI_EXPANDED},
-    {"expanded", SP_CSS_FONT_STRETCH_EXPANDED},
-    {"extra-expanded", SP_CSS_FONT_STRETCH_EXTRA_EXPANDED},
-    {"ultra-expanded", SP_CSS_FONT_STRETCH_ULTRA_EXPANDED},
-    {"narrower", SP_CSS_FONT_STRETCH_NARROWER},
-    {"wider", SP_CSS_FONT_STRETCH_WIDER},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_font_stretch[] = {{"ultra-condensed", SP_CSS_FONT_STRETCH_ULTRA_CONDENSED},
+                                                {"extra-condensed", SP_CSS_FONT_STRETCH_EXTRA_CONDENSED},
+                                                {"condensed", SP_CSS_FONT_STRETCH_CONDENSED},
+                                                {"semi-condensed", SP_CSS_FONT_STRETCH_SEMI_CONDENSED},
+                                                {"normal", SP_CSS_FONT_STRETCH_NORMAL},
+                                                {"semi-expanded", SP_CSS_FONT_STRETCH_SEMI_EXPANDED},
+                                                {"expanded", SP_CSS_FONT_STRETCH_EXPANDED},
+                                                {"extra-expanded", SP_CSS_FONT_STRETCH_EXTRA_EXPANDED},
+                                                {"ultra-expanded", SP_CSS_FONT_STRETCH_ULTRA_EXPANDED},
+                                                {"narrower", SP_CSS_FONT_STRETCH_NARROWER},
+                                                {"wider", SP_CSS_FONT_STRETCH_WIDER},
+                                                {nullptr, -1}};
 
-static SPStyleEnum const enum_font_variant_ligatures[] = {
-    {"none",                         SP_CSS_FONT_VARIANT_LIGATURES_NONE},
-    {"common-ligatures",             SP_CSS_FONT_VARIANT_LIGATURES_COMMON},
-    {"discretionary-ligatures",      SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY},
-    {"historical-ligatures",         SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL},
-    {"contextual",                   SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL},
-    {"normal",                       SP_CSS_FONT_VARIANT_LIGATURES_NORMAL},
-    {"no-common-ligatures",          SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON},
-    {"no-discretionary-ligatures",   SP_CSS_FONT_VARIANT_LIGATURES_NODISCRETIONARY},
-    {"no-historical-ligatures",      SP_CSS_FONT_VARIANT_LIGATURES_NOHISTORICAL},
-    {"no-contextual",                SP_CSS_FONT_VARIANT_LIGATURES_NOCONTEXTUAL},
-    {nullptr, -1}
-};
-    
-static SPStyleEnum const enum_font_variant_position[] = {
-    {"normal", SP_CSS_FONT_VARIANT_POSITION_NORMAL},
-    {"sub", SP_CSS_FONT_VARIANT_POSITION_SUB},
-    {"super", SP_CSS_FONT_VARIANT_POSITION_SUPER},
-    {nullptr, -1}
-};
-    
-static SPStyleEnum const enum_font_variant_caps[] = {
-    {"normal", SP_CSS_FONT_VARIANT_CAPS_NORMAL},
-    {"small-caps", SP_CSS_FONT_VARIANT_CAPS_SMALL},
-    {"all-small-caps", SP_CSS_FONT_VARIANT_CAPS_ALL_SMALL},
-    {"petite-caps", SP_CSS_FONT_VARIANT_CAPS_PETITE},
-    {"all-petite-caps", SP_CSS_FONT_VARIANT_CAPS_ALL_PETITE},
-    {"unicase", SP_CSS_FONT_VARIANT_CAPS_UNICASE},
-    {"titling-caps", SP_CSS_FONT_VARIANT_CAPS_TITLING},
-    {nullptr, -1}
-};
-    
-static SPStyleEnum const enum_font_variant_numeric[] = {
+static const SPStyleEnum enum_font_variant_ligatures[] = {
+    {"none", SP_CSS_FONT_VARIANT_LIGATURES_NONE},
+    {"common-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_COMMON},
+    {"discretionary-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_DISCRETIONARY},
+    {"historical-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_HISTORICAL},
+    {"contextual", SP_CSS_FONT_VARIANT_LIGATURES_CONTEXTUAL},
+    {"normal", SP_CSS_FONT_VARIANT_LIGATURES_NORMAL},
+    {"no-common-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_NOCOMMON},
+    {"no-discretionary-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_NODISCRETIONARY},
+    {"no-historical-ligatures", SP_CSS_FONT_VARIANT_LIGATURES_NOHISTORICAL},
+    {"no-contextual", SP_CSS_FONT_VARIANT_LIGATURES_NOCONTEXTUAL},
+    {nullptr, -1}};
+
+static const SPStyleEnum enum_font_variant_position[] = {{"normal", SP_CSS_FONT_VARIANT_POSITION_NORMAL},
+                                                         {"sub", SP_CSS_FONT_VARIANT_POSITION_SUB},
+                                                         {"super", SP_CSS_FONT_VARIANT_POSITION_SUPER},
+                                                         {nullptr, -1}};
+
+static const SPStyleEnum enum_font_variant_caps[] = {{"normal", SP_CSS_FONT_VARIANT_CAPS_NORMAL},
+                                                     {"small-caps", SP_CSS_FONT_VARIANT_CAPS_SMALL},
+                                                     {"all-small-caps", SP_CSS_FONT_VARIANT_CAPS_ALL_SMALL},
+                                                     {"petite-caps", SP_CSS_FONT_VARIANT_CAPS_PETITE},
+                                                     {"all-petite-caps", SP_CSS_FONT_VARIANT_CAPS_ALL_PETITE},
+                                                     {"unicase", SP_CSS_FONT_VARIANT_CAPS_UNICASE},
+                                                     {"titling-caps", SP_CSS_FONT_VARIANT_CAPS_TITLING},
+                                                     {nullptr, -1}};
+
+static const SPStyleEnum enum_font_variant_numeric[] = {
     {"normal", SP_CSS_FONT_VARIANT_NUMERIC_NORMAL},
     {"lining-nums", SP_CSS_FONT_VARIANT_NUMERIC_LINING_NUMS},
     {"oldstyle-nums", SP_CSS_FONT_VARIANT_NUMERIC_OLDSTYLE_NUMS},
@@ -484,10 +426,9 @@ static SPStyleEnum const enum_font_variant_numeric[] = {
     {"stacked-fractions", SP_CSS_FONT_VARIANT_NUMERIC_STACKED_FRACTIONS},
     {"ordinal", SP_CSS_FONT_VARIANT_NUMERIC_ORDINAL},
     {"slashed-zero", SP_CSS_FONT_VARIANT_NUMERIC_SLASHED_ZERO},
-    {nullptr, -1}
-};
-    
-static SPStyleEnum const enum_font_variant_alternates[] = {
+    {nullptr, -1}};
+
+static const SPStyleEnum enum_font_variant_alternates[] = {
     {"normal", SP_CSS_FONT_VARIANT_ALTERNATES_NORMAL},
     {"historical-forms", SP_CSS_FONT_VARIANT_ALTERNATES_HISTORICAL_FORMS},
     {"stylistic", SP_CSS_FONT_VARIANT_ALTERNATES_STYLISTIC},
@@ -496,10 +437,9 @@ static SPStyleEnum const enum_font_variant_alternates[] = {
     {"swash", SP_CSS_FONT_VARIANT_ALTERNATES_SWASH},
     {"ornaments", SP_CSS_FONT_VARIANT_ALTERNATES_ORNAMENTS},
     {"annotation", SP_CSS_FONT_VARIANT_ALTERNATES_ANNOTATION},
-    {nullptr, -1}
-};
+    {nullptr, -1}};
 
-static SPStyleEnum const enum_font_variant_east_asian[] = {
+static const SPStyleEnum enum_font_variant_east_asian[] = {
     {"normal", SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL},
     {"jis78", SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS78},
     {"jis83", SP_CSS_FONT_VARIANT_EAST_ASIAN_JIS83},
@@ -510,50 +450,37 @@ static SPStyleEnum const enum_font_variant_east_asian[] = {
     {"full-width", SP_CSS_FONT_VARIANT_EAST_ASIAN_FULL_WIDTH},
     {"proportional-width", SP_CSS_FONT_VARIANT_EAST_ASIAN_PROPORTIONAL_WIDTH},
     {"ruby", SP_CSS_FONT_VARIANT_EAST_ASIAN_RUBY},
-    {nullptr, -1}
-};
+    {nullptr, -1}};
 
-static SPStyleEnum const enum_text_align[] = {
-    {"start", SP_CSS_TEXT_ALIGN_START},
-    {"end", SP_CSS_TEXT_ALIGN_END},
-    {"left", SP_CSS_TEXT_ALIGN_LEFT},
-    {"right", SP_CSS_TEXT_ALIGN_RIGHT},
-    {"center", SP_CSS_TEXT_ALIGN_CENTER},
-    {"justify", SP_CSS_TEXT_ALIGN_JUSTIFY},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_text_align[] = {{"start", SP_CSS_TEXT_ALIGN_START},
+                                              {"end", SP_CSS_TEXT_ALIGN_END},
+                                              {"left", SP_CSS_TEXT_ALIGN_LEFT},
+                                              {"right", SP_CSS_TEXT_ALIGN_RIGHT},
+                                              {"center", SP_CSS_TEXT_ALIGN_CENTER},
+                                              {"justify", SP_CSS_TEXT_ALIGN_JUSTIFY},
+                                              {nullptr, -1}};
 
-static SPStyleEnum const enum_text_transform[] = {
-    {"capitalize", SP_CSS_TEXT_TRANSFORM_CAPITALIZE},
-    {"uppercase", SP_CSS_TEXT_TRANSFORM_UPPERCASE},
-    {"lowercase", SP_CSS_TEXT_TRANSFORM_LOWERCASE},
-    {"none", SP_CSS_TEXT_TRANSFORM_NONE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_text_transform[] = {{"capitalize", SP_CSS_TEXT_TRANSFORM_CAPITALIZE},
+                                                  {"uppercase", SP_CSS_TEXT_TRANSFORM_UPPERCASE},
+                                                  {"lowercase", SP_CSS_TEXT_TRANSFORM_LOWERCASE},
+                                                  {"none", SP_CSS_TEXT_TRANSFORM_NONE},
+                                                  {nullptr, -1}};
 
-static SPStyleEnum const enum_text_anchor[] = {
-    {"start", SP_CSS_TEXT_ANCHOR_START},
-    {"middle", SP_CSS_TEXT_ANCHOR_MIDDLE},
-    {"end", SP_CSS_TEXT_ANCHOR_END},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_text_anchor[] = {{"start", SP_CSS_TEXT_ANCHOR_START},
+                                               {"middle", SP_CSS_TEXT_ANCHOR_MIDDLE},
+                                               {"end", SP_CSS_TEXT_ANCHOR_END},
+                                               {nullptr, -1}};
 
-static SPStyleEnum const enum_white_space[] = {
-    {"normal",   SP_CSS_WHITE_SPACE_NORMAL },
-    {"pre",      SP_CSS_WHITE_SPACE_PRE    },
-    {"nowrap",   SP_CSS_WHITE_SPACE_NOWRAP },
-    {"pre-wrap", SP_CSS_WHITE_SPACE_PREWRAP},
-    {"pre-line", SP_CSS_WHITE_SPACE_PRELINE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_white_space[] = {
+    {"normal", SP_CSS_WHITE_SPACE_NORMAL},    {"pre", SP_CSS_WHITE_SPACE_PRE},
+    {"nowrap", SP_CSS_WHITE_SPACE_NOWRAP},    {"pre-wrap", SP_CSS_WHITE_SPACE_PREWRAP},
+    {"pre-line", SP_CSS_WHITE_SPACE_PRELINE}, {nullptr, -1}};
 
-static SPStyleEnum const enum_direction[] = {
-    {"ltr", SP_CSS_DIRECTION_LTR},
-    {"rtl", SP_CSS_DIRECTION_RTL},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_direction[] = {{"ltr", SP_CSS_DIRECTION_LTR},
+                                             {"rtl", SP_CSS_DIRECTION_RTL},
+                                             {nullptr, -1}};
 
-static SPStyleEnum const enum_writing_mode[] = {
+static const SPStyleEnum enum_writing_mode[] = {
     /* Note that using the same enumerator for lr as lr-tb means we write as lr-tb even if the
      * input file said lr.  We prefer writing lr-tb on the grounds that the spec says the initial
      * value is lr-tb rather than lr.
@@ -572,158 +499,124 @@ static SPStyleEnum const enum_writing_mode[] = {
     {"horizontal-tb", SP_CSS_WRITING_MODE_LR_TB}, // This is correct, 'direction' distinguishes between 'lr' and 'rl'.
     {"vertical-rl", SP_CSS_WRITING_MODE_TB_RL},
     {"vertical-lr", SP_CSS_WRITING_MODE_TB_LR},
-    {nullptr, -1}
-};
+    {nullptr, -1}};
 
 // CSS WRITING MODES 3
-static SPStyleEnum const enum_text_orientation[] = {
-    {"mixed",                 SP_CSS_TEXT_ORIENTATION_MIXED}, // Default
-    {"upright",               SP_CSS_TEXT_ORIENTATION_UPRIGHT},
-    {"sideways",              SP_CSS_TEXT_ORIENTATION_SIDEWAYS},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_text_orientation[] = {{"mixed", SP_CSS_TEXT_ORIENTATION_MIXED}, // Default
+                                                    {"upright", SP_CSS_TEXT_ORIENTATION_UPRIGHT},
+                                                    {"sideways", SP_CSS_TEXT_ORIENTATION_SIDEWAYS},
+                                                    {nullptr, -1}};
 
-static SPStyleEnum const enum_baseline[] = {
-    {"auto",                  SP_CSS_BASELINE_AUTO}, // Default
-    {"alphabetic",            SP_CSS_BASELINE_ALPHABETIC},
-    {"ideographic",           SP_CSS_BASELINE_IDEOGRAPHIC},
-    {"hanging",               SP_CSS_BASELINE_HANGING},
-    {"mathematical",          SP_CSS_BASELINE_MATHEMATICAL},
-    {"central",               SP_CSS_BASELINE_CENTRAL},
-    {"middle",                SP_CSS_BASELINE_MIDDLE},
-    {"text-before-edge",      SP_CSS_BASELINE_TEXT_BEFORE_EDGE},
-    {"text-after-edge",       SP_CSS_BASELINE_TEXT_AFTER_EDGE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_baseline[] = {{"auto", SP_CSS_BASELINE_AUTO}, // Default
+                                            {"alphabetic", SP_CSS_BASELINE_ALPHABETIC},
+                                            {"ideographic", SP_CSS_BASELINE_IDEOGRAPHIC},
+                                            {"hanging", SP_CSS_BASELINE_HANGING},
+                                            {"mathematical", SP_CSS_BASELINE_MATHEMATICAL},
+                                            {"central", SP_CSS_BASELINE_CENTRAL},
+                                            {"middle", SP_CSS_BASELINE_MIDDLE},
+                                            {"text-before-edge", SP_CSS_BASELINE_TEXT_BEFORE_EDGE},
+                                            {"text-after-edge", SP_CSS_BASELINE_TEXT_AFTER_EDGE},
+                                            {nullptr, -1}};
 
-static SPStyleEnum const enum_baseline_shift[] = {
-    {"baseline", SP_CSS_BASELINE_SHIFT_BASELINE},
-    {"sub",      SP_CSS_BASELINE_SHIFT_SUB},
-    {"super",    SP_CSS_BASELINE_SHIFT_SUPER},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_baseline_shift[] = {{"baseline", SP_CSS_BASELINE_SHIFT_BASELINE},
+                                                  {"sub", SP_CSS_BASELINE_SHIFT_SUB},
+                                                  {"super", SP_CSS_BASELINE_SHIFT_SUPER},
+                                                  {nullptr, -1}};
 
-static SPStyleEnum const enum_visibility[] = {
-    {"hidden", SP_CSS_VISIBILITY_HIDDEN},
-    {"collapse", SP_CSS_VISIBILITY_COLLAPSE},
-    {"visible", SP_CSS_VISIBILITY_VISIBLE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_visibility[] = {{"hidden", SP_CSS_VISIBILITY_HIDDEN},
+                                              {"collapse", SP_CSS_VISIBILITY_COLLAPSE},
+                                              {"visible", SP_CSS_VISIBILITY_VISIBLE},
+                                              {nullptr, -1}};
 
-static SPStyleEnum const enum_overflow[] = {
-    {"visible", SP_CSS_OVERFLOW_VISIBLE},
-    {"hidden", SP_CSS_OVERFLOW_HIDDEN},
-    {"scroll", SP_CSS_OVERFLOW_SCROLL},
-    {"auto", SP_CSS_OVERFLOW_AUTO},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_overflow[] = {{"visible", SP_CSS_OVERFLOW_VISIBLE},
+                                            {"hidden", SP_CSS_OVERFLOW_HIDDEN},
+                                            {"scroll", SP_CSS_OVERFLOW_SCROLL},
+                                            {"auto", SP_CSS_OVERFLOW_AUTO},
+                                            {nullptr, -1}};
 
 // CSS Compositing and Blending Level 1
-static SPStyleEnum const enum_isolation[] = {
-    {"auto",             SP_CSS_ISOLATION_AUTO},
-    {"isolate",          SP_CSS_ISOLATION_ISOLATE},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_isolation[] = {{"auto", SP_CSS_ISOLATION_AUTO},
+                                             {"isolate", SP_CSS_ISOLATION_ISOLATE},
+                                             {nullptr, -1}};
 
-static SPStyleEnum const enum_blend_mode[] = {
-    {"normal",           SP_CSS_BLEND_NORMAL},
-    {"multiply",         SP_CSS_BLEND_MULTIPLY},
-    {"screen",           SP_CSS_BLEND_SCREEN},
-    {"darken",           SP_CSS_BLEND_DARKEN},
-    {"lighten",          SP_CSS_BLEND_LIGHTEN},
-    {"overlay",          SP_CSS_BLEND_OVERLAY},
-    {"color-dodge",      SP_CSS_BLEND_COLORDODGE},
-    {"color-burn",       SP_CSS_BLEND_COLORBURN},
-    {"hard-light",       SP_CSS_BLEND_HARDLIGHT},
-    {"soft-light",       SP_CSS_BLEND_SOFTLIGHT},
-    {"difference",       SP_CSS_BLEND_DIFFERENCE},
-    {"exclusion",        SP_CSS_BLEND_EXCLUSION},
-    {"hue",              SP_CSS_BLEND_HUE},
-    {"saturation",       SP_CSS_BLEND_SATURATION},
-    {"color",            SP_CSS_BLEND_COLOR},
-    {"luminosity",       SP_CSS_BLEND_LUMINOSITY},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_blend_mode[] = {{"normal", SP_CSS_BLEND_NORMAL},
+                                              {"multiply", SP_CSS_BLEND_MULTIPLY},
+                                              {"screen", SP_CSS_BLEND_SCREEN},
+                                              {"darken", SP_CSS_BLEND_DARKEN},
+                                              {"lighten", SP_CSS_BLEND_LIGHTEN},
+                                              {"overlay", SP_CSS_BLEND_OVERLAY},
+                                              {"color-dodge", SP_CSS_BLEND_COLORDODGE},
+                                              {"color-burn", SP_CSS_BLEND_COLORBURN},
+                                              {"hard-light", SP_CSS_BLEND_HARDLIGHT},
+                                              {"soft-light", SP_CSS_BLEND_SOFTLIGHT},
+                                              {"difference", SP_CSS_BLEND_DIFFERENCE},
+                                              {"exclusion", SP_CSS_BLEND_EXCLUSION},
+                                              {"hue", SP_CSS_BLEND_HUE},
+                                              {"saturation", SP_CSS_BLEND_SATURATION},
+                                              {"color", SP_CSS_BLEND_COLOR},
+                                              {"luminosity", SP_CSS_BLEND_LUMINOSITY},
+                                              {nullptr, -1}};
 
-static SPStyleEnum const enum_display[] = {
-    {"none",      SP_CSS_DISPLAY_NONE},
-    {"inline",    SP_CSS_DISPLAY_INLINE},
-    {"block",     SP_CSS_DISPLAY_BLOCK},
-    {"list-item", SP_CSS_DISPLAY_LIST_ITEM},
-    {"run-in",    SP_CSS_DISPLAY_RUN_IN},
-    {"compact",   SP_CSS_DISPLAY_COMPACT},
-    {"marker",    SP_CSS_DISPLAY_MARKER},
-    {"table",     SP_CSS_DISPLAY_TABLE},
-    {"inline-table",  SP_CSS_DISPLAY_INLINE_TABLE},
-    {"table-row-group",    SP_CSS_DISPLAY_TABLE_ROW_GROUP},
-    {"table-header-group", SP_CSS_DISPLAY_TABLE_HEADER_GROUP},
-    {"table-footer-group", SP_CSS_DISPLAY_TABLE_FOOTER_GROUP},
-    {"table-row",     SP_CSS_DISPLAY_TABLE_ROW},
-    {"table-column-group", SP_CSS_DISPLAY_TABLE_COLUMN_GROUP},
-    {"table-column",  SP_CSS_DISPLAY_TABLE_COLUMN},
-    {"table-cell",    SP_CSS_DISPLAY_TABLE_CELL},
-    {"table-caption", SP_CSS_DISPLAY_TABLE_CAPTION},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_display[] = {{"none", SP_CSS_DISPLAY_NONE},
+                                           {"inline", SP_CSS_DISPLAY_INLINE},
+                                           {"block", SP_CSS_DISPLAY_BLOCK},
+                                           {"list-item", SP_CSS_DISPLAY_LIST_ITEM},
+                                           {"run-in", SP_CSS_DISPLAY_RUN_IN},
+                                           {"compact", SP_CSS_DISPLAY_COMPACT},
+                                           {"marker", SP_CSS_DISPLAY_MARKER},
+                                           {"table", SP_CSS_DISPLAY_TABLE},
+                                           {"inline-table", SP_CSS_DISPLAY_INLINE_TABLE},
+                                           {"table-row-group", SP_CSS_DISPLAY_TABLE_ROW_GROUP},
+                                           {"table-header-group", SP_CSS_DISPLAY_TABLE_HEADER_GROUP},
+                                           {"table-footer-group", SP_CSS_DISPLAY_TABLE_FOOTER_GROUP},
+                                           {"table-row", SP_CSS_DISPLAY_TABLE_ROW},
+                                           {"table-column-group", SP_CSS_DISPLAY_TABLE_COLUMN_GROUP},
+                                           {"table-column", SP_CSS_DISPLAY_TABLE_COLUMN},
+                                           {"table-cell", SP_CSS_DISPLAY_TABLE_CELL},
+                                           {"table-caption", SP_CSS_DISPLAY_TABLE_CAPTION},
+                                           {nullptr, -1}};
 
-static SPStyleEnum const enum_shape_rendering[] = {
-    {"auto",                SP_CSS_SHAPE_RENDERING_AUTO},
-    {"optimizeSpeed",       SP_CSS_SHAPE_RENDERING_OPTIMIZESPEED},
-    {"crispEdges",          SP_CSS_SHAPE_RENDERING_CRISPEDGES},
-    {"geometricPrecision",  SP_CSS_SHAPE_RENDERING_GEOMETRICPRECISION},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_shape_rendering[] = {{"auto", SP_CSS_SHAPE_RENDERING_AUTO},
+                                                   {"optimizeSpeed", SP_CSS_SHAPE_RENDERING_OPTIMIZESPEED},
+                                                   {"crispEdges", SP_CSS_SHAPE_RENDERING_CRISPEDGES},
+                                                   {"geometricPrecision", SP_CSS_SHAPE_RENDERING_GEOMETRICPRECISION},
+                                                   {nullptr, -1}};
 
-static SPStyleEnum const enum_color_rendering[] = {
-    {"auto",            SP_CSS_COLOR_RENDERING_AUTO},
-    {"optimizeSpeed",   SP_CSS_COLOR_RENDERING_OPTIMIZESPEED},
-    {"optimizeQuality", SP_CSS_COLOR_RENDERING_OPTIMIZEQUALITY},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_color_rendering[] = {{"auto", SP_CSS_COLOR_RENDERING_AUTO},
+                                                   {"optimizeSpeed", SP_CSS_COLOR_RENDERING_OPTIMIZESPEED},
+                                                   {"optimizeQuality", SP_CSS_COLOR_RENDERING_OPTIMIZEQUALITY},
+                                                   {nullptr, -1}};
 
-static SPStyleEnum const enum_image_rendering[] = {
-    {"auto",                  SP_CSS_IMAGE_RENDERING_AUTO},
-    {"optimizeSpeed",         SP_CSS_IMAGE_RENDERING_OPTIMIZESPEED},
-    {"optimizeQuality",       SP_CSS_IMAGE_RENDERING_OPTIMIZEQUALITY},
-    {"crisp-edges",           SP_CSS_IMAGE_RENDERING_CRISPEDGES},
-    {"pixelated",             SP_CSS_IMAGE_RENDERING_PIXELATED},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_image_rendering[] = {{"auto", SP_CSS_IMAGE_RENDERING_AUTO},
+                                                   {"optimizeSpeed", SP_CSS_IMAGE_RENDERING_OPTIMIZESPEED},
+                                                   {"optimizeQuality", SP_CSS_IMAGE_RENDERING_OPTIMIZEQUALITY},
+                                                   {"crisp-edges", SP_CSS_IMAGE_RENDERING_CRISPEDGES},
+                                                   {"pixelated", SP_CSS_IMAGE_RENDERING_PIXELATED},
+                                                   {nullptr, -1}};
 
-static SPStyleEnum const enum_text_rendering[] = {
-    {"auto",               SP_CSS_TEXT_RENDERING_AUTO},
-    {"optimizeSpeed",      SP_CSS_TEXT_RENDERING_OPTIMIZESPEED},
-    {"optimizeLegibility", SP_CSS_TEXT_RENDERING_OPTIMIZELEGIBILITY},
-    {"geometricPrecision", SP_CSS_TEXT_RENDERING_GEOMETRICPRECISION},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_text_rendering[] = {{"auto", SP_CSS_TEXT_RENDERING_AUTO},
+                                                  {"optimizeSpeed", SP_CSS_TEXT_RENDERING_OPTIMIZESPEED},
+                                                  {"optimizeLegibility", SP_CSS_TEXT_RENDERING_OPTIMIZELEGIBILITY},
+                                                  {"geometricPrecision", SP_CSS_TEXT_RENDERING_GEOMETRICPRECISION},
+                                                  {nullptr, -1}};
 
-static SPStyleEnum const enum_enable_background[] = {
-    {"accumulate", SP_CSS_BACKGROUND_ACCUMULATE},
-    {"new", SP_CSS_BACKGROUND_NEW},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_enable_background[] = {{"accumulate", SP_CSS_BACKGROUND_ACCUMULATE},
+                                                     {"new", SP_CSS_BACKGROUND_NEW},
+                                                     {nullptr, -1}};
 
-static SPStyleEnum const enum_clip_rule[] = {
-    {"nonzero", SP_WIND_RULE_NONZERO},
-    {"evenodd", SP_WIND_RULE_EVENODD},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_clip_rule[] = {{"nonzero", SP_WIND_RULE_NONZERO},
+                                             {"evenodd", SP_WIND_RULE_EVENODD},
+                                             {nullptr, -1}};
 
-static SPStyleEnum const enum_vector_effect[] = {
-    {"none",               SP_VECTOR_EFFECT_NONE},
-    {"non-scaling-stroke", SP_VECTOR_EFFECT_NON_SCALING_STROKE},
-    {"non-scaling-size",   SP_VECTOR_EFFECT_NON_SCALING_SIZE},
-    {"non-rotation",       SP_VECTOR_EFFECT_NON_ROTATION},
-    {"fixed-position",     SP_VECTOR_EFFECT_FIXED_POSITION},
-    {nullptr, -1}
-};
+static const SPStyleEnum enum_vector_effect[] = {{"none", SP_VECTOR_EFFECT_NONE},
+                                                 {"non-scaling-stroke", SP_VECTOR_EFFECT_NON_SCALING_STROKE},
+                                                 {"non-scaling-size", SP_VECTOR_EFFECT_NON_SCALING_SIZE},
+                                                 {"non-rotation", SP_VECTOR_EFFECT_NON_ROTATION},
+                                                 {"fixed-position", SP_VECTOR_EFFECT_FIXED_POSITION},
+                                                 {nullptr, -1}};
 
-static SPStyleEnum const enum_stroke_extensions[] = {
-    {"none",     SP_STROKE_EXTENSIONS_NONE},
-    {"hairline", SP_STROKE_EXTENSIONS_HAIRLINE},
-    {nullptr, -1}
-};
-
+static const SPStyleEnum enum_stroke_extensions[] = {{"none", SP_STROKE_EXTENSIONS_NONE},
+                                                     {"hairline", SP_STROKE_EXTENSIONS_HAIRLINE},
+                                                     {nullptr, -1}};
 
 #endif // SEEN_SP_STYLE_ENUMS_H

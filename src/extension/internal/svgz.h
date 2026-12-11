@@ -24,8 +24,10 @@ namespace Internal {
 
 class Svgz : public Svg {
 public:
-    static void init( );
+    static void init();
 };
 
-} } }  // namespace Inkscape, Extension, Implementation
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 #endif // SEEN_SVGZ_H

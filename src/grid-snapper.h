@@ -23,23 +23,30 @@ namespace Inkscape {
  */
 class GridSnapper : public LineSnapper {
 public:
-    GridSnapper(SPGrid const *grid, SnapManager *sm, Geom::Coord const d);
+    GridSnapper(const SPGrid* grid, SnapManager* sm, const Geom::Coord d);
     bool ThisSnapperMightSnap() const override;
 
-    Geom::Coord getSnapperTolerance() const override; //returns the tolerance of the snapper in screen pixels (i.e. independent of zoom)
-    bool getSnapperAlwaysSnap(SnapSourceType const &source) const override; //if true, then the snapper will always snap, regardless of its tolerance
+    Geom::Coord getSnapperTolerance() const override; // returns the tolerance of the snapper in screen pixels (i.e.
+                                                      // independent of zoom)
+    bool getSnapperAlwaysSnap(const SnapSourceType& source) const override; // if true, then the snapper will always
+                                                                            // snap, regardless of its tolerance
 
 protected:
-    LineList _getSnapLines(Geom::Point const &p) const override;
-    SnappedLine &_addSnappedLine(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, Geom::Point const &normal_to_line, const Geom::Point &point_on_line) const override;
-    void _addSnappedPoint(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, bool constrained_snap) const override;
-    void _addSnappedLinePerpendicularly(IntermSnapResults &isr, Geom::Point const &snapped_point, Geom::Coord const &snapped_distance, SnapSourceType const &source, long source_num, bool constrained_snap) const override;
+    LineList _getSnapLines(const Geom::Point& p) const override;
+    SnappedLine& _addSnappedLine(IntermSnapResults& isr, const Geom::Point& snapped_point,
+                                 const Geom::Coord& snapped_distance, const SnapSourceType& source, long source_num,
+                                 const Geom::Point& normal_to_line, const Geom::Point& point_on_line) const override;
+    void _addSnappedPoint(IntermSnapResults& isr, const Geom::Point& snapped_point, const Geom::Coord& snapped_distance,
+                          const SnapSourceType& source, long source_num, bool constrained_snap) const override;
+    void _addSnappedLinePerpendicularly(IntermSnapResults& isr, const Geom::Point& snapped_point,
+                                        const Geom::Coord& snapped_distance, const SnapSourceType& source,
+                                        long source_num, bool constrained_snap) const override;
 
 private:
-    SPGrid const *_grid;
+    const SPGrid* _grid;
 
-    LineList getSnapLinesAxonom(Geom::Point const &p) const;
-    LineList getSnapLinesPerspective(Geom::Point const &p) const;
+    LineList getSnapLinesAxonom(const Geom::Point& p) const;
+    LineList getSnapLinesPerspective(const Geom::Point& p) const;
 
     LineList get_snap_lines(const Geom::Point& p, int limit) const;
 };

@@ -18,17 +18,17 @@ namespace LivePathEffect {
 
 class LPEFillBetweenStrokes : public Effect {
 public:
-    LPEFillBetweenStrokes(LivePathEffectObject *lpeobject);
+    LPEFillBetweenStrokes(LivePathEffectObject* lpeobject);
     ~LPEFillBetweenStrokes() override;
-    void doEffect(Geom::PathVector &curve) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    void doOnApply (SPLPEItem const* lpeitem) override;
-    void transform_multiply_nested(Geom::Affine const &postmul);
+    void doEffect(Geom::PathVector& curve) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
+    void transform_multiply_nested(const Geom::Affine& postmul);
 
 private:
-    OriginalPathParam  linked_path;
-    OriginalPathParam  second_path;
+    OriginalPathParam linked_path;
+    OriginalPathParam second_path;
     BoolParam reverse_second;
     BoolParam join;
     BoolParam close;
@@ -37,10 +37,10 @@ private:
 
 private:
     LPEFillBetweenStrokes(const LPEFillBetweenStrokes&) = delete;
-    LPEFillBetweenStrokes& operator=(const LPEFillBetweenStrokes&) = delete;
+    LPEFillBetweenStrokes& operator = (const LPEFillBetweenStrokes&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

@@ -38,8 +38,7 @@
 
 namespace Inkscape::Colors {
 
-Manager::Manager()
-{
+Manager::Manager() {
     // Regular SVG 1.1 Colors
     addSpace(new Space::RGB());
     addSpace(new Space::NamedColor());
@@ -70,17 +69,17 @@ Manager::Manager()
  * Add the given space and assume ownership over it.
  *
  * @arg space - A pointer to the new Color Space object.
- * @arg svg_matches - A list of matching strings for looking up this space as an attribute, first item is used in output.
+ * @arg svg_matches - A list of matching strings for looking up this space as an attribute, first item is used in
+ * output.
  *
  * @returns The shared ptr which is now a global that can be used everywhere.
  */
-std::shared_ptr<Space::AnySpace> Manager::addSpace(Space::AnySpace *space)
-{
+std::shared_ptr<Space::AnySpace> Manager::addSpace(Space::AnySpace* space) {
     if (find(space->getType())) {
         throw ColorError("Can not add the same color space twice.");
     }
     _spaces.emplace_back(space);
-    for (auto &match : space->getSvgNames()) {
+    for (auto& match : space->getSvgNames()) {
         if (_svg_names_lookup.find(match) != _svg_names_lookup.end()) {
             throw ColorError("Can not add the same svg attribute name twice.");
         }
@@ -92,12 +91,8 @@ std::shared_ptr<Space::AnySpace> Manager::addSpace(Space::AnySpace *space)
 /**
  * Removes the given space from the list of available spaces.
  */
-bool Manager::removeSpace(std::shared_ptr<Space::AnySpace> space)
-{
-    std::erase_if(_svg_names_lookup, [space](const auto& item)
-    {
-        return item.second == space;
-    });
+bool Manager::removeSpace(std::shared_ptr<Space::AnySpace> space) {
+    std::erase_if(_svg_names_lookup, [space](const auto& item) { return item.second == space; });
     return std::erase(_spaces, space);
 }
 
@@ -114,9 +109,8 @@ std::vector<std::shared_ptr<Space::AnySpace>> Manager::spaces(Space::Traits trai
  *
  * @arg type - The type enum to match
  */
-std::shared_ptr<Space::AnySpace> Manager::find(Space::Type type) const
-{
-    auto it = std::find_if(_spaces.begin(), _spaces.end(), [type](auto &v) { return v->getType() == type; });
+std::shared_ptr<Space::AnySpace> Manager::find(Space::Type type) const {
+    auto it = std::find_if(_spaces.begin(), _spaces.end(), [type](auto& v) { return v->getType() == type; });
     return it != _spaces.end() ? *it : nullptr;
 }
 
@@ -125,9 +119,8 @@ std::shared_ptr<Space::AnySpace> Manager::find(Space::Type type) const
  *
  * @arg name - The name of the space as given by getName
  */
-std::shared_ptr<Space::AnySpace> Manager::find(std::string const &name) const
-{
-    auto it = std::find_if(_spaces.begin(), _spaces.end(), [name](auto &v) { return v->getName() == name; });
+std::shared_ptr<Space::AnySpace> Manager::find(const std::string& name) const {
+    auto it = std::find_if(_spaces.begin(), _spaces.end(), [name](auto& v) { return v->getName() == name; });
     return it != _spaces.end() ? *it : nullptr;
 }
 
@@ -138,8 +131,7 @@ std::shared_ptr<Space::AnySpace> Manager::find(std::string const &name) const
  *
  * @arg input - The color space string to find/match, case insensitive
  */
-std::shared_ptr<Space::AnySpace> Manager::findSvgColorSpace(std::string const &input) const
-{
+std::shared_ptr<Space::AnySpace> Manager::findSvgColorSpace(const std::string& input) const {
     auto it = _svg_names_lookup.find(input);
     if (it != _svg_names_lookup.end()) {
         return it->second;

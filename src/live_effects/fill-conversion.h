@@ -25,7 +25,7 @@ namespace Inkscape::LivePathEffect {
  * existing fill properties into a new linked fill item which follows the
  * old shape.
  */
-void lpe_shape_convert_stroke_and_fill(SPShape *shape);
+void lpe_shape_convert_stroke_and_fill(SPShape* shape);
 
 /**
  * Applies the fill of the SPShape to its stroke, sets the stroke width to the
@@ -33,7 +33,7 @@ void lpe_shape_convert_stroke_and_fill(SPShape *shape);
  * properties to the fill of the shape. Essentially undoes the result of the
  * above function.
  */
-void lpe_shape_revert_stroke_and_fill(SPShape *shape, double width);
+void lpe_shape_revert_stroke_and_fill(SPShape* shape, double width);
 
 } // namespace Inkscape::LivePathEffect
 

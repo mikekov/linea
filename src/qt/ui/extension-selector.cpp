@@ -15,8 +15,7 @@
 namespace Linea::UI {
 
 ExtensionSelector::ExtensionSelector(QWidget* parent)
-    : IconComboBox(parent)
-{
+    : IconComboBox(parent) {
     setHeaderType(IconComboBox::LabelOnly);
     populate();
 }
@@ -39,22 +38,18 @@ void ExtensionSelector::populate() {
         if (extension->deactivated()) continue;
 
         if (!extension->is_exported() && !extension->is_raster()) continue;
-    // printf("ext: %s\n", extension->get_id());
+        // printf("ext: %s\n", extension->get_id());
 
         QString label;
         if (strcmp(extension->get_id(), "org.inkscape.output.pdf.cairorenderer") == 0) {
             label = "PDF";
-        }
-        else if (strcmp(extension->get_id(), "org.inkscape.output.svg.plain") == 0) {
+        } else if (strcmp(extension->get_id(), "org.inkscape.output.svg.plain") == 0) {
             label = "SVG";
-        }
-        else if (strcmp(extension->get_id(), "org.inkscape.output.svg.inkscape") == 0) {
+        } else if (strcmp(extension->get_id(), "org.inkscape.output.svg.inkscape") == 0) {
             continue;
-        }
-        else if (strcmp(extension->get_id(), "org.inkscape.raster.tiff_output") == 0) {
+        } else if (strcmp(extension->get_id(), "org.inkscape.raster.tiff_output") == 0) {
             continue;
-        }
-        else {
+        } else {
             label = QString::fromUtf8(extension->get_filetypename(true));
             label.remove(QRegularExpression(QStringLiteral(R"(\s+\(\*\.\w+\)$)")));
         }

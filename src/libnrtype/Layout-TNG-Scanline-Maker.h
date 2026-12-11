@@ -12,8 +12,9 @@
 #ifndef LAYOUT_TNG_SCANLINE_MAKER_H
 #define LAYOUT_TNG_SCANLINE_MAKER_H
 
-#include <vector>
 #include <cmath>
+#include <vector>
+
 #include "libnrtype/Layout-TNG.h"
 
 class Shape;
@@ -30,17 +31,15 @@ turns off wrapping by simulating an infinite shape. In due course there will
 be a further specialisation to optimise for the common case where the shape
 is a rectangle.
 */
-class Layout::ScanlineMaker
-{
+class Layout::ScanlineMaker {
 public:
     virtual ~ScanlineMaker() = default;
 
-    struct ScanRun
-    {
-        double y;  /// that's the top of the scan run, not the baseline
-        double x_start;    // these are not flipped according to the text direction
+    struct ScanRun {
+        double y;       /// that's the top of the scan run, not the baseline
+        double x_start; // these are not flipped according to the text direction
         double x_end;
-        inline double width() const {return std::abs(x_start - x_end);}
+        inline double width() const { return std::abs(x_start - x_end); }
     };
 
     /** Returns a list of chunks on the current line which can fit text with
@@ -49,7 +48,7 @@ public:
     between calls if the new height too big to fit in the space remaining in
     this shape. Returns an empty vector if there is no space left in the
     current shape. */
-    virtual std::vector<ScanRun> makeScanline(Layout::FontMetrics const &line_height) = 0;
+    virtual std::vector<ScanRun> makeScanline(const Layout::FontMetrics& line_height) = 0;
 
     /** Indicates that the caller has successfully filled the current line
     and hence that the next call to makeScanline() should return lines on
@@ -60,7 +59,7 @@ public:
     /** Returns the y coordinate of the top of the scanline that will be
     returned by the next call to makeScanline(). */
     virtual double yCoordinate() = 0;
-    
+
     /** Forces an arbitrary change in the stored y coordinate of the object.
     The next call to makeScanline() will return runs whose top is at
     the new coordinate. */
@@ -73,12 +72,12 @@ public:
     The metrics given here are considered to be the ones that are being
     used now, and hence is the line advance height used by completeLine().
     */
-    virtual bool canExtendCurrentScanline(Layout::FontMetrics const &line_height) = 0;
+    virtual bool canExtendCurrentScanline(const Layout::FontMetrics& line_height) = 0;
 
     /** Sets current line block height. Call before completeLine() to correct for
     actually used line height (in case some chunks with larger font-size rolled back).
     */
-    virtual void setLineHeight(Layout::FontMetrics const &line_height) = 0;
+    virtual void setLineHeight(const Layout::FontMetrics& line_height) = 0;
 };
 
 /** \brief private to Layout. Generates infinite scanlines for when you don't want wrapping
@@ -90,14 +89,13 @@ It does have the curious property, however, that the input coordinates are
 'real' x and y, but the outputs are rotated according to the
 \a block_progression.
 */
-class Layout::InfiniteScanlineMaker : public Layout::ScanlineMaker
-{
+class Layout::InfiniteScanlineMaker : public Layout::ScanlineMaker {
 public:
     InfiniteScanlineMaker(double initial_x, double initial_y, Layout::Direction block_progression);
     ~InfiniteScanlineMaker() override;
 
     /** Returns a single infinite run at the current location */
-    std::vector<ScanRun> makeScanline(Layout::FontMetrics const &line_height) override;
+    std::vector<ScanRun> makeScanline(const Layout::FontMetrics& line_height) override;
 
     /** Increments the current y by the current line height */
     void completeLine() override;
@@ -108,17 +106,18 @@ public:
     void setNewYCoordinate(double new_y) override;
 
     /** Always true, but has to save the new height */
-    bool canExtendCurrentScanline(Layout::FontMetrics const &line_height) override;
+    bool canExtendCurrentScanline(const Layout::FontMetrics& line_height) override;
 
     /** Sets current line block height. Call before completeLine() to correct for
     actually used line height (in case some chunks with larger font-size rolled back).
     */
-    void setLineHeight(Layout::FontMetrics const &line_height) override;
+    void setLineHeight(const Layout::FontMetrics& line_height) override;
 
 private:
     double _x, _y;
     Layout::FontMetrics _current_line_height;
-    bool _negative_block_progression;     /// if true, indicates that completeLine() should decrement rather than increment, ie block-progression is either rl or bt
+    bool _negative_block_progression; /// if true, indicates that completeLine() should decrement rather than increment,
+                                      /// ie block-progression is either rl or bt
 };
 
 /** \brief private to Layout. Generates scanlines inside an arbitrary shape
@@ -127,13 +126,12 @@ This is the 'perfect', and hence slowest, implementation of a
 Layout::ScanlineMaker, which will return exact bounds for any given
 input shape.
 */
-class Layout::ShapeScanlineMaker : public Layout::ScanlineMaker
-{
+class Layout::ShapeScanlineMaker : public Layout::ScanlineMaker {
 public:
-    ShapeScanlineMaker(Shape const *shape, Layout::Direction block_progression);
+    ShapeScanlineMaker(const Shape* shape, Layout::Direction block_progression);
     ~ShapeScanlineMaker() override;
 
-    std::vector<ScanRun> makeScanline(Layout::FontMetrics const &line_height) override;
+    std::vector<ScanRun> makeScanline(const Layout::FontMetrics& line_height) override;
 
     void completeLine() override;
 
@@ -142,19 +140,19 @@ public:
     void setNewYCoordinate(double new_y) override;
 
     /** never true */
-    bool canExtendCurrentScanline(Layout::FontMetrics const &line_height) override;
+    bool canExtendCurrentScanline(const Layout::FontMetrics& line_height) override;
 
     /** Sets current line block height. Call before completeLine() to correct for
     actually used line height (in case some chunks with larger font-size rolled back).
     */
-    void setLineHeight(Layout::FontMetrics const &line_height) override;
+    void setLineHeight(const Layout::FontMetrics& line_height) override;
 
 private:
     /** To generate scanlines for top-to-bottom text it is easiest if we
     simply rotate the given shape by a multiple of 90 degrees. This stores
     that. If no rotation was needed we can simply store the pointer we were
     given and set shape_needs_freeing appropriately. */
-    Shape *_rotated_shape;
+    Shape* _rotated_shape;
 
     /// see #rotated_shape;
     bool _shape_needs_freeing;
@@ -166,7 +164,8 @@ private:
     int _current_rasterization_point;
     float _current_line_height;
 
-    bool _negative_block_progression;     /// if true, indicates that completeLine() should decrement rather than increment, ie block-progression is either rl or bt
+    bool _negative_block_progression; /// if true, indicates that completeLine() should decrement rather than increment,
+                                      /// ie block-progression is either rl or bt
 };
 
 } // namespace Text

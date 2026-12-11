@@ -24,25 +24,25 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEInterpolate : public Effect {
-  public:
-    LPEInterpolate(LivePathEffectObject *lpeobject);
+public:
+    LPEInterpolate(LivePathEffectObject* lpeobject);
     ~LPEInterpolate() override;
 
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
-    void transform_multiply(Geom::Affine const &postmul, bool set) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void transform_multiply(const Geom::Affine& postmul, bool set) override;
 
-    void resetDefaults(SPItem const *item) override;
+    void resetDefaults(const SPItem* item) override;
 
-  private:
+private:
     PathParam trajectory_path;
     ScalarParam number_of_steps;
     BoolParam equidistant_spacing;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > calculate_trajectory(Geom::OptRect bounds_A, Geom::OptRect bounds_B);
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> calculate_trajectory(Geom::OptRect bounds_A, Geom::OptRect bounds_B);
 
-    LPEInterpolate(const LPEInterpolate &) = delete;
-    LPEInterpolate &operator=(const LPEInterpolate &) = delete;
+    LPEInterpolate(const LPEInterpolate&) = delete;
+    LPEInterpolate& operator = (const LPEInterpolate&) = delete;
 };
 
 } // namespace LivePathEffect

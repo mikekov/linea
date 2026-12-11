@@ -7,8 +7,8 @@
 #ifndef LINEA_UI_DRAWING_AREA_H
 #define LINEA_UI_DRAWING_AREA_H
 
-#include <QWidget>
 #include <QPaintEvent>
+#include <QWidget>
 #include <functional>
 
 namespace Linea::UI {

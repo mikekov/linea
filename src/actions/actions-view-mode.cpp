@@ -12,30 +12,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "actions-view-mode.h"
+
 #include <giomm.h>
 #include <glibmm/i18n.h>
 
 #include "action-meta.h"
 #include "action-registry.h"
-#include "actions-view-mode.h"
 #include "actions-helper.h"
-
 #include "desktop.h"
 #include "linea-application.h"
 #include "linea-window.h"
-
 #include "object/sp-namedview.h"
-
-#include "ui/monitor.h"   // Monitor aspect ratio
+#include "preferences.h"
+#include "ui/desktop/desktop-widget.h"
+#include "ui/monitor.h" // Monitor aspect ratio
 #include "ui/widget/canvas.h"
 
-#include "ui/desktop/desktop-widget.h"
-#include "preferences.h"
-
 // Helper function to set state.
-void
-canvas_set_state(LineaWindow *win, Glib::ustring action_name, bool state)
-{
+void canvas_set_state(LineaWindow* win, Glib::ustring action_name, bool state) {
     // Get Action
     auto action = win->lookup_action(action_name);
     if (!action) {
@@ -54,9 +49,7 @@ canvas_set_state(LineaWindow *win, Glib::ustring action_name, bool state)
 }
 
 // Helper function to toggle state.
-bool
-canvas_toggle_state(LineaWindow *win, Glib::ustring action_name)
-{
+bool canvas_toggle_state(LineaWindow* win, Glib::ustring action_name) {
     // Get Action
     auto action = win->lookup_action(action_name);
     if (!action) {
@@ -79,9 +72,7 @@ canvas_toggle_state(LineaWindow *win, Glib::ustring action_name)
     return state;
 }
 
-void
-canvas_commands_bar_toggle(LineaWindow *win)
-{
+void canvas_commands_bar_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-commands-bar");
 
@@ -90,9 +81,7 @@ canvas_commands_bar_toggle(LineaWindow *win)
     dt->toggleToolbar("commands");
 }
 
-void
-canvas_snap_controls_bar_toggle(LineaWindow *win)
-{
+void canvas_snap_controls_bar_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-snap-controls-bar");
 
@@ -101,9 +90,7 @@ canvas_snap_controls_bar_toggle(LineaWindow *win)
     dt->toggleToolbar("snaptoolbox");
 }
 
-void
-canvas_tool_control_bar_toggle(LineaWindow *win)
-{
+void canvas_tool_control_bar_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-tool-control-bar");
 
@@ -112,9 +99,7 @@ canvas_tool_control_bar_toggle(LineaWindow *win)
     dt->toggleToolbar("toppanel");
 }
 
-void
-canvas_toolbox_toggle(LineaWindow *win)
-{
+void canvas_toolbox_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-toolbox");
 
@@ -123,9 +108,7 @@ canvas_toolbox_toggle(LineaWindow *win)
     dt->toggleToolbar("toolbox");
 }
 
-void
-canvas_rulers_toggle(LineaWindow *win)
-{
+void canvas_rulers_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-rulers");
 
@@ -134,9 +117,7 @@ canvas_rulers_toggle(LineaWindow *win)
     dt->toggleToolbar("rulers");
 }
 
-void
-canvas_scroll_bars(LineaWindow *win)
-{
+void canvas_scroll_bars(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-scroll-bars");
 
@@ -145,9 +126,7 @@ canvas_scroll_bars(LineaWindow *win)
     dt->toggleToolbar("scrollbars");
 }
 
-void
-canvas_palette_toggle(LineaWindow *win)
-{
+void canvas_palette_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-palette");
 
@@ -156,9 +135,7 @@ canvas_palette_toggle(LineaWindow *win)
     dt->toggleToolbar("panels");
 }
 
-void
-canvas_statusbar_toggle(LineaWindow *win)
-{
+void canvas_statusbar_toggle(LineaWindow* win) {
     // Toggle State
     canvas_toggle_state(win, "canvas-statusbar");
 
@@ -167,9 +144,7 @@ canvas_statusbar_toggle(LineaWindow *win)
     dt->toggleToolbar("statusbar");
 }
 
-void
-canvas_interface_mode(LineaWindow *win)
-{
+void canvas_interface_mode(LineaWindow* win) {
     // Toggle State
     bool state = canvas_toggle_state(win, "canvas-interface-mode");
 
@@ -189,7 +164,7 @@ canvas_interface_mode(LineaWindow *win)
     // desktop_widget->layoutWidgets();
 }
 
-void view_fullscreen(LineaWindow *win) {
+void view_fullscreen(LineaWindow* win) {
     win->toggleFullscreen();
 }
 
@@ -226,9 +201,7 @@ void view_full_screen_focus(LineaWindow* win) {
     win->get_desktop()->focusMode(!win->isFullscreen());
 }
 
-void
-view_focus_toggle(LineaWindow *win)
-{
+void view_focus_toggle(LineaWindow* win) {
     SPDesktop* dt = win->get_desktop();
     dt->focusMode(!dt->is_focusMode());
 }
@@ -252,9 +225,7 @@ bool get_command_palette_visible(LineaWindow* wnd) {
  * Sets state of actions (and thus toggle buttons).
  * Needed when changing window mode (fullscreen, normal, focus).
  */
-void
-view_set_gui(LineaWindow* win)
-{
+void view_set_gui(LineaWindow* win) {
     auto prefs = Inkscape::Preferences::get();
     SPDesktop* desktop = win->get_desktop();
 

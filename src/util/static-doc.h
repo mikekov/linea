@@ -25,15 +25,12 @@ namespace Inkscape::Util {
  *
  */
 template <typename F, auto = [] {}>
-SPDocument *cache_static_doc(F &&f)
-{
-    struct DocHolder : EnableSingleton<DocHolder, Depends<FontFactory>>
-    {
+SPDocument* cache_static_doc(F&& f) {
+    struct DocHolder : EnableSingleton<DocHolder, Depends<FontFactory>> {
         std::unique_ptr<SPDocument> doc;
 
-        DocHolder(F &&f)
-            : doc{std::forward<F>(f)()}
-        {}
+        DocHolder(F&& f)
+            : doc{std::forward<F>(f)()} {}
     };
 
     return DocHolder::get(std::forward<F>(f)).doc.get();

@@ -7,21 +7,18 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <glibmm/i18n.h>
-
 #include "context-fns.h"
 
+#include <glibmm/i18n.h>
+
 #include "desktop.h"
+#include "display/control/snap-indicator.h"
 #include "layer-manager.h"
 #include "message-context.h"
 #include "message-stack.h"
-#include "snap.h"
-
-#include "display/control/snap-indicator.h"
-
-#include "object/sp-namedview.h"
 #include "object/sp-item-group.h"
-
+#include "object/sp-namedview.h"
+#include "snap.h"
 #include "ui/modifiers.h"
 #include "ui/tools/tool-base.h"
 
@@ -39,25 +36,23 @@ static const double midpt_goldenratio_2 = (goldenratio + 2) / 2;
  *  \return true if the current layer is both unhidden and unlocked, otherwise false.
  */
 
-bool Inkscape::have_viable_layer(SPDesktop *desktop, MessageContext *message)
-{
+bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageContext* message) {
     auto layer = desktop->layerManager().currentLayer();
 
-    if ( !layer || desktop->itemIsHidden(layer) ) {
-            message->flash(Inkscape::ERROR_MESSAGE,
-                         _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
-            return false;
+    if (!layer || desktop->itemIsHidden(layer)) {
+        message->flash(Inkscape::ERROR_MESSAGE,
+                       _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
+        return false;
     }
 
-    if ( layer->isLocked() ) {
-            message->flash(Inkscape::ERROR_MESSAGE,
-                         _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
-            return false;
+    if (layer->isLocked()) {
+        message->flash(Inkscape::ERROR_MESSAGE,
+                       _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
+        return false;
     }
 
     return true;
 }
-
 
 /**
  *  Check to see if the current layer is both unhidden and unlocked.  If not,
@@ -68,29 +63,26 @@ bool Inkscape::have_viable_layer(SPDesktop *desktop, MessageContext *message)
  *  \return true if the current layer is both unhidden and unlocked, otherwise false.
  */
 
-bool Inkscape::have_viable_layer(SPDesktop *desktop, MessageStack *message)
-{
+bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageStack* message) {
     auto layer = desktop->layerManager().currentLayer();
 
-    if ( !layer || desktop->itemIsHidden(layer) ) {
-            message->flash(Inkscape::WARNING_MESSAGE,
-                         _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
-            return false;
+    if (!layer || desktop->itemIsHidden(layer)) {
+        message->flash(Inkscape::WARNING_MESSAGE,
+                       _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
+        return false;
     }
 
-    if ( layer->isLocked() ) {
-            message->flash(Inkscape::WARNING_MESSAGE,
-                         _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
-            return false;
+    if (layer->isLocked()) {
+        message->flash(Inkscape::WARNING_MESSAGE,
+                       _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
+        return false;
     }
 
     return true;
 }
 
-
-Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item,
-                                        Geom::Point const &pt, Geom::Point const &center, int state)
-{
+Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item, const Geom::Point& pt,
+                                          const Geom::Point& center, int state) {
     desktop->getSnapIndicator()->remove_snaptarget();
     Geom::Point p[2];
 
@@ -99,7 +91,7 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
     /* Check if Alt key is pressed */
     auto rect_edge = Modifiers::Modifier::get(Modifiers::Type::TRANS_INCREMENT)->active(state);
 
-    auto &m = desktop->getNamedView()->snap_manager;
+    auto& m = desktop->getNamedView()->snap_manager;
     m.setup(desktop, false, item);
     Inkscape::SnappedPoint snappoint;
 
@@ -113,7 +105,7 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
             /* Round it so that we have an integer-ratio (or golden ratio) box */
             if (fabs(delta[Geom::X]) > fabs(delta[Geom::Y]) && (delta[Geom::Y] != 0.0)) {
                 double ratio = delta[Geom::X] / delta[Geom::Y];
-                double ratioabs = fabs (ratio);
+                double ratioabs = fabs(ratio);
                 double sign = (ratio < 0 ? -1 : 1);
                 if (midpt_1_goldenratio < ratioabs && ratioabs < midpt_goldenratio_2) {
                     delta[Geom::X] = sign * goldenratio * delta[Geom::Y];
@@ -145,7 +137,6 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
         p[1] = center + delta;
 
         if (off_center) {
-
             // Our origin is the centre point rather than the corner point;
             // this means that corner-point movements are bound to each other.
 
@@ -177,7 +168,6 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
                 }
             }
         } else {
-
             /* Our origin is the opposite corner.  Snap the drag point along the constraint vector */
             p[0] = center;
             snappoint = m.constrainedSnap(Inkscape::SnapCandidatePoint(p[1], Inkscape::SNAPSOURCE_NODE_HANDLE),
@@ -214,7 +204,6 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
         }
 
     } else {
-
         /* There's no constraint on the corner point, so just snap it to anything */
         p[0] = center;
         p[1] = pt;
@@ -234,5 +223,5 @@ Geom::Rect Inkscape::snap_rectangular_box(SPDesktop const *desktop, SPItem *item
     m.unSetup();
 
     return Geom::Rect(Geom::Point(MIN(p[0][Geom::X], p[1][Geom::X]), MIN(p[0][Geom::Y], p[1][Geom::Y])),
-                    Geom::Point(MAX(p[0][Geom::X], p[1][Geom::X]), MAX(p[0][Geom::Y], p[1][Geom::Y])));
+                      Geom::Point(MAX(p[0][Geom::X], p[1][Geom::X]), MAX(p[0][Geom::Y], p[1][Geom::Y])));
 }

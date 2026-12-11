@@ -34,8 +34,7 @@ namespace Inkscape::Extension::Internal::PdfBuilder {
 /**
  * Attempt to get an object's id, even if it's a clone.
  */
-std::string get_id(SPObject const *obj)
-{
+std::string get_id(const SPObject* obj) {
     if (auto id = obj->getId()) {
         return id;
     }
@@ -45,8 +44,7 @@ std::string get_id(SPObject const *obj)
     g_error("Object doesn't have any sort of id.");
 }
 
-std::string get_document_id(SPDocument const *doc)
-{
+std::string get_document_id(const SPDocument* doc) {
     if (!doc) {
         return "";
     }
@@ -62,31 +60,28 @@ std::string get_document_id(SPDocument const *doc)
     return "unkown"; // Failure, not empty string
 }
 
-void Document::set_label(uint32_t page, std::string const &label)
-{
+void Document::set_label(uint32_t page, const std::string& label) {
     _gen.add_page_labeling(page, {}, label, {});
 }
 
-void Document::add_page(PageContext &page)
-{
+void Document::add_page(PageContext& page) {
     page.finalize();
     _gen.add_page(page._ctx);
 }
 
-std::optional<CapyPDF_TransparencyGroupId> Document::add_group(ItemContext &group_ctx)
-{
+std::optional<CapyPDF_TransparencyGroupId> Document::add_group(ItemContext& group_ctx) {
     if (!group_ctx.is_valid()) {
         return {};
     }
-    auto const cache_key = group_ctx.cache_key();
+    const auto cache_key = group_ctx.cache_key();
 
-    if (auto const it = _item_cache.find(cache_key); it != _item_cache.end()) {
+    if (const auto it = _item_cache.find(cache_key); it != _item_cache.end()) {
         return it->second;
     }
 
     group_ctx.paint();
 
-    auto const item_id = _gen.add_transparency_group(group_ctx._ctx);
+    const auto item_id = _gen.add_transparency_group(group_ctx._ctx);
     _item_cache[cache_key] = item_id;
 
     return item_id;
@@ -100,8 +95,7 @@ std::optional<CapyPDF_TransparencyGroupId> Document::add_group(ItemContext &grou
  * @arg is_soft_mask - Used to indicate that this transparency group is a soft mask use
  */
 std::optional<CapyPDF_TransparencyGroupId>
-Document::item_to_transparency_group(SPItem const *item, SPStyle const *context_style, bool is_soft_mask)
-{
+Document::item_to_transparency_group(const SPItem* item, const SPStyle* context_style, bool is_soft_mask) {
     if (item->isHidden()) {
         return {};
     }
@@ -119,21 +113,23 @@ Document::item_to_transparency_group(SPItem const *item, SPStyle const *context_
             if (is_soft_mask) {
                 opacity = context_style->fill_opacity.as_double();
             }
-            cache_key = {std::get<0>(cache_key), std::get<1>(cache_key), paint_to_cache_key(context_style->fill, opacity), std::get<3>(cache_key)};
+            cache_key = {std::get<0>(cache_key), std::get<1>(cache_key),
+                         paint_to_cache_key(context_style->fill, opacity), std::get<3>(cache_key)};
         }
         if (stroke_used) {
             std::optional<double> opacity;
             if (is_soft_mask) {
                 opacity = context_style->stroke_opacity.as_double();
             }
-            cache_key = {std::get<0>(cache_key), std::get<1>(cache_key), std::get<2>(cache_key), paint_to_cache_key(context_style->stroke, opacity)};
+            cache_key = {std::get<0>(cache_key), std::get<1>(cache_key), std::get<2>(cache_key),
+                         paint_to_cache_key(context_style->stroke, opacity)};
         }
     }
     if (auto marker = cast<SPMarker>(item)) {
         tr = marker->c2p * tr;
     }
 
-    if (auto const it = _item_cache.find(cache_key); it != _item_cache.end()) {
+    if (const auto it = _item_cache.find(cache_key); it != _item_cache.end()) {
         return it->second;
     }
 
@@ -154,7 +150,7 @@ Document::item_to_transparency_group(SPItem const *item, SPStyle const *context_
     group_ctx.paint_item(item, Geom::identity(), context_style);
 
     // We save the group_ctx id so it can be painted in any other contexts (symbols, clones, markers, etc)
-    auto const item_id = _gen.add_transparency_group(group_ctx._ctx);
+    const auto item_id = _gen.add_transparency_group(group_ctx._ctx);
     _item_cache[cache_key] = item_id;
     return item_id;
 }
@@ -162,15 +158,14 @@ Document::item_to_transparency_group(SPItem const *item, SPStyle const *context_
 /**
  * Render a mask out to a transparency group context.
  */
-std::optional<CapyPDF_TransparencyGroupId> Document::mask_to_transparency_group(SPMask const *mask,
-                                                                                Geom::Affine const &transform)
-{
+std::optional<CapyPDF_TransparencyGroupId> Document::mask_to_transparency_group(const SPMask* mask,
+                                                                                const Geom::Affine& transform) {
     // Note: This would normally run through item_to_transparency_group, but SPMask isn't an SPItem
 
     // Items are cached so they can be reused
     std::string cache_key = get_id(mask);
 
-    if (auto const it = _mask_cache.find(cache_key); it != _mask_cache.end()) {
+    if (const auto it = _mask_cache.find(cache_key); it != _mask_cache.end()) {
         return it->second;
     }
 
@@ -182,7 +177,7 @@ std::optional<CapyPDF_TransparencyGroupId> Document::mask_to_transparency_group(
     auto group_ctx = PdfBuilder::GroupContext(*this, *bbox);
     group_ctx.transform(transform);
 
-    for (auto &obj : mask->children) {
+    for (auto& obj : mask->children) {
         if (auto child_item = cast<SPItem>(&obj)) {
             if (auto item_id = item_to_transparency_group(child_item)) {
                 group_ctx.paint_group(*item_id, child_item->style);
@@ -190,7 +185,7 @@ std::optional<CapyPDF_TransparencyGroupId> Document::mask_to_transparency_group(
         }
     }
 
-    auto const item_id = _gen.add_transparency_group(group_ctx._ctx);
+    const auto item_id = _gen.add_transparency_group(group_ctx._ctx);
     _mask_cache[cache_key] = item_id;
     return item_id;
 }
@@ -198,11 +193,10 @@ std::optional<CapyPDF_TransparencyGroupId> Document::mask_to_transparency_group(
 /**
  * Render gradient transparencies into a transparency mask
  */
-std::optional<CapyPDF_TransparencyGroupId> Document::style_to_transparency_mask(SPStyle const *style,
-                                                                                SPStyle const *context_style)
-{
+std::optional<CapyPDF_TransparencyGroupId> Document::style_to_transparency_mask(const SPStyle* style,
+                                                                                const SPStyle* context_style) {
     Geom::OptRect bbox;
-    std::vector<SPObject *> objects;
+    std::vector<SPObject*> objects;
     if (style->fill.set && style->fill.href) {
         if (auto gradient = cast<SPGradient>(style->fill.href->getObject())) {
             if (gradient_has_transparency(gradient)) {
@@ -244,8 +238,7 @@ std::optional<CapyPDF_TransparencyGroupId> Document::style_to_transparency_mask(
  * @arg page - Limit the anchors to just this page.
  * @arg page_tr - The transformation in the PDF used to place the anchor's box.
  */
-std::vector<CapyPDF_AnnotationId> Document::get_anchors_for_page(SPPage const *page)
-{
+std::vector<CapyPDF_AnnotationId> Document::get_anchors_for_page(const SPPage* page) {
     auto page_tr = PageContext::page_transform(page);
     std::vector<CapyPDF_AnnotationId> result;
     for (auto a : _anchors) {
@@ -284,9 +277,8 @@ std::vector<CapyPDF_AnnotationId> Document::get_anchors_for_page(SPPage const *p
     return result;
 }
 
-std::optional<CapyPDF_ImageId> Document::get_image(std::string const &filename, capypdf::ImagePdfProperties &props)
-{
-    if (auto const it = _raster_cache.find(filename); it != _raster_cache.end()) {
+std::optional<CapyPDF_ImageId> Document::get_image(const std::string& filename, capypdf::ImagePdfProperties& props) {
+    if (const auto it = _raster_cache.find(filename); it != _raster_cache.end()) {
         return it->second;
     }
     auto image = _gen.load_image(filename.c_str());

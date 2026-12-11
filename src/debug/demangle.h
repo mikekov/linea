@@ -20,10 +20,10 @@ namespace Inkscape {
 
 namespace Debug {
 
-std::shared_ptr<std::string> demangle(char const *name);
+std::shared_ptr<std::string> demangle(const char* name);
 
 }
 
-}
+} // namespace Inkscape
 
 #endif

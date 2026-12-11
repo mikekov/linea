@@ -14,5 +14,4 @@
 
 std::string strip_trailing_zeros(std::string str);
 
-
 #endif /* !SVG_STRIP_TRAILING_ZEROS_H_SEEN */

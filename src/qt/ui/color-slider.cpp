@@ -5,35 +5,34 @@
 
 #include "color-slider.h"
 
-#include <algorithm>
-#include <cmath>
-
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
-#include <QKeyEvent>
 #include <QTimer>
+#include <algorithm>
+#include <cmath>
 
+#include "../util/drawing-utils.h"
 #include "color-holder.h"
 #include "colors/manager.h"
 #include "colors/spaces/enum.h"
 #include "colors/spaces/gamut.h"
-#include "../util/drawing-utils.h"
 
 using namespace Linea::UI;
 
 // ---------------------------------------------------------------------------
 // Layout constants
 // ---------------------------------------------------------------------------
-static constexpr int    THUMB_SPACE      = 16;
-static constexpr int    TRACK_HEIGHT     = 6;
-static constexpr int    THUMB_SIZE       = TRACK_HEIGHT + 2;
-static constexpr int    RING_THICKNESS   = 2;
-static constexpr int    CHECKERBOARD_TILE = TRACK_HEIGHT / 2;
-static constexpr int    ANIMATION_INTERVAL_MS = 16; // ~60 fps
+static constexpr int THUMB_SPACE = 16;
+static constexpr int TRACK_HEIGHT = 6;
+static constexpr int THUMB_SIZE = TRACK_HEIGHT + 2;
+static constexpr int RING_THICKNESS = 2;
+static constexpr int CHECKERBOARD_TILE = TRACK_HEIGHT / 2;
+static constexpr int ANIMATION_INTERVAL_MS = 16; // ~60 fps
 
 // Error colors for empty color-set (ARGB)
-static constexpr uint32_t ERR_DARK  = 0xFF00FF00u; // green  (ARGB)
+static constexpr uint32_t ERR_DARK = 0xFF00FF00u;  // green  (ARGB)
 static constexpr uint32_t ERR_LIGHT = 0xFFFF00FFu; // magenta
 
 namespace Linea::UI {
@@ -66,27 +65,23 @@ double ColorSlider::valueAtX(double x) const {
 // Construction
 // ---------------------------------------------------------------------------
 
-ColorSlider::ColorSlider(std::shared_ptr<ColorHolder> colors,
-                         Inkscape::Colors::Space::Component component,
+ColorSlider::ColorSlider(std::shared_ptr<ColorHolder> colors, Inkscape::Colors::Space::Component component,
                          QWidget* parent)
     : QWidget(parent)
     , _colors(std::move(colors))
-    , _component(std::move(component))
-{
+    , _component(std::move(component)) {
     setObjectName("ColorSlider");
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus); // Allow keyboard focus
 
-    _ring_size      = THUMB_SIZE;
+    _ring_size = THUMB_SIZE;
     _ring_thickness = RING_THICKNESS;
 
     _anim_timer = new QTimer(this);
     _anim_timer->setInterval(ANIMATION_INTERVAL_MS);
     connect(_anim_timer, &QTimer::timeout, this, &ColorSlider::onAnimationTick);
 
-    _changed_connection = _colors->signal_changed.connect([this]() {
-        update();
-    });
+    _changed_connection = _colors->signal_changed.connect([this]() { update(); });
 }
 
 ColorSlider::~ColorSlider() = default;
@@ -167,7 +162,7 @@ void ColorSlider::leaveEvent(QEvent* event) {
 }
 
 void ColorSlider::keyPressEvent(QKeyEvent* event) {
-    double const step = _component.range * _component.scale / 100.0; // 1% of the slider range
+    const double step = _component.range * _component.scale / 100.0; // 1% of the slider range
     if (event->key() == ::Qt::Key_Left) {
         double current = getScaled();
         setScaled(std::max(0.0, current - step));
@@ -206,10 +201,10 @@ void ColorSlider::onAnimationTick() {
     // grow ring on hover, shrink it on leave (mirrors GTK tick callback)
     double change = dt * (_hover ? 12.0 : 6.0);
 
-    double newSize      = std::clamp(_ring_size      + (_hover ? -change :  change),
-                                     THUMB_SIZE - 1.0, static_cast<double>(THUMB_SIZE));
-    double newThickness = std::clamp(_ring_thickness + (_hover ?  change : -change),
-                                     static_cast<double>(RING_THICKNESS), RING_THICKNESS + 1.0);
+    double newSize =
+        std::clamp(_ring_size + (_hover ? -change : change), THUMB_SIZE - 1.0, static_cast<double>(THUMB_SIZE));
+    double newThickness = std::clamp(_ring_thickness + (_hover ? change : -change), static_cast<double>(RING_THICKNESS),
+                                     RING_THICKNESS + 1.0);
 
     update();
 
@@ -217,7 +212,7 @@ void ColorSlider::onAnimationTick() {
         _anim_timer->stop();
         _last_tick_ms = 0;
     } else {
-        _ring_size      = newSize;
+        _ring_size = newSize;
         _ring_thickness = newThickness;
     }
 }
@@ -230,8 +225,7 @@ void ColorSlider::onAnimationTick() {
  * Fill @p buf (row of @p w pixels, ARGB32) with a 2×2 repeating checkerboard.
  * @p dark / @p light are ARGB uint32 values.
  */
-static void fillCheckerRow(uint32_t* buf, int w, int y,
-                            uint32_t dark, uint32_t light) {
+static void fillCheckerRow(uint32_t* buf, int w, int y, uint32_t dark, uint32_t light) {
     for (int x = 0; x < w; ++x) {
         bool darkCell = ((x / CHECKERBOARD_TILE) ^ (y / CHECKERBOARD_TILE)) & 1;
         buf[x] = darkCell ? dark : light;
@@ -263,7 +257,7 @@ void ColorSlider::paintEvent(QPaintEvent* /*event*/) {
     p.save();
     p.setClipPath(trackPath);
 
-    bool const isAlpha = (_component.id == "alpha");
+    const bool isAlpha = (_component.id == "alpha");
 
     // --- Error state: empty color set ---
     if (_colors->isEmpty()) {
@@ -313,19 +307,15 @@ void ColorSlider::paintEvent(QPaintEvent* /*event*/) {
         uint32_t abgr = c.toABGR();
         uint8_t a = (abgr >> 24) & 0xFF;
         uint8_t b = (abgr >> 16) & 0xFF;
-        uint8_t g = (abgr >>  8) & 0xFF;
-        uint8_t r = (abgr      ) & 0xFF;
-        _gr_buffer[x] = (static_cast<uint32_t>(a) << 24)
-                      | (static_cast<uint32_t>(r) << 16)
-                      | (static_cast<uint32_t>(g) <<  8)
-                      | static_cast<uint32_t>(b);
+        uint8_t g = (abgr >> 8) & 0xFF;
+        uint8_t r = (abgr) & 0xFF;
+        _gr_buffer[x] = (static_cast<uint32_t>(a) << 24) | (static_cast<uint32_t>(r) << 16) |
+                        (static_cast<uint32_t>(g) << 8) | static_cast<uint32_t>(b);
     }
 
-    QImage gradImg(reinterpret_cast<uchar*>(_gr_buffer.data()),
-                   gradW, 1, QImage::Format_ARGB32);
+    QImage gradImg(reinterpret_cast<uchar*>(_gr_buffer.data()), gradW, 1, QImage::Format_ARGB32);
     // Scale the single-row image to the full track height
-    p.drawImage(track, gradImg.scaled(gradW, track.height(), ::Qt::IgnoreAspectRatio,
-                                      ::Qt::FastTransformation));
+    p.drawImage(track, gradImg.scaled(gradW, track.height(), ::Qt::IgnoreAspectRatio, ::Qt::FastTransformation));
     p.restore(); // end clip
 
     // --- Track border (using standard border function) ---

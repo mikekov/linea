@@ -19,21 +19,21 @@ namespace Extension {
 namespace Internal {
 
 class LatexOutput : public Inkscape::Extension::Implementation::Implementation {
-    
 public:
     LatexOutput(); // Empty constructor
 
-    ~LatexOutput() override;//Destructor
+    ~LatexOutput() override; // Destructor
 
-    bool check(Inkscape::Extension::Extension *module) override; //Can this module load (always yes for now)
+    bool check(Inkscape::Extension::Extension* module) override; // Can this module load (always yes for now)
 
-    void save(Inkscape::Extension::Output *mod, // Save the given document to the given filename
-              SPDocument *doc,
-              gchar const *filename) override;
+    void save(Inkscape::Extension::Output* mod, // Save the given document to the given filename
+              SPDocument* doc, const gchar* filename) override;
 
-    static void init();//Initialize the class
+    static void init(); // Initialize the class
 };
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* EXTENSION_INTERNAL_LATEX_OUT_H */

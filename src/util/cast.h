@@ -17,13 +17,16 @@
  *
  *     int tag() const override { return tag_of<decltype(*this)>; }
  */
-template <typename T> inline constexpr int first_tag = std::enable_if<!sizeof(T), void>::value;
-template <typename T> inline constexpr int last_tag  = std::enable_if<!sizeof(T), void>::value;
+template <typename T>
+inline constexpr int first_tag = std::enable_if<!sizeof(T), void>::value;
+template <typename T>
+inline constexpr int last_tag = std::enable_if<!sizeof(T), void>::value;
 
 /**
  * Convenience function to retrieve the tag (class id) of a given type.
  */
-template <typename T> inline constexpr int tag_of = first_tag<std::remove_cv_t<std::remove_reference_t<T>>>;
+template <typename T>
+inline constexpr int tag_of = first_tag<std::remove_cv_t<std::remove_reference_t<T>>>;
 
 /**
  * Equivalent to the boolean value of dynamic_cast<T const *>(...).
@@ -37,14 +40,13 @@ template <typename T> inline constexpr int tag_of = first_tag<std::remove_cv_t<s
  * a compile error. Please feel free to remove these static_asserts if they become unhelpful.
  */
 template <typename T>
-inline constexpr auto is = [] <typename P> (P const &p)
-{
-    auto object_is = [] <typename S> (S const &s) {
+inline constexpr auto is = []<typename P>(const P& p) {
+    auto object_is = []<typename S>(const S& s) {
         if constexpr (std::is_base_of_v<T, S>) {
             static_assert(!sizeof(T), "check is always true");
             return true;
         } else if constexpr (std::is_base_of_v<S, T>) {
-            auto const s_tag = s.tag();
+            const auto s_tag = s.tag();
             return first_tag<T> <= s_tag && s_tag <= last_tag<T>;
         } else {
             static_assert(!sizeof(T), "check is always false");
@@ -63,12 +65,11 @@ inline constexpr auto is = [] <typename P> (P const &p)
  * Equivalent to static_cast<T [const] *>(...) where the const is deduced.
  */
 template <typename T>
-inline constexpr auto cast_unsafe = [] <typename S> (S *s)
-{
+inline constexpr auto cast_unsafe = []<typename S>(S* s) {
     if constexpr (std::is_const_v<S>) {
-        return static_cast<T const *>(s);
+        return static_cast<const T*>(s);
     } else {
-        return static_cast<T *>(s);
+        return static_cast<T*>(s);
     }
 };
 
@@ -81,8 +82,7 @@ inline constexpr auto cast_unsafe = [] <typename S> (S *s)
  * a compile error. Please feel free to remove these static_asserts if they become unhelpful.
  */
 template <typename T>
-inline constexpr auto cast = [] <typename S> (S *s)
-{
+inline constexpr auto cast = []<typename S>(S* s) {
     if constexpr (std::is_base_of_v<T, S>) {
         // Removed static assert; it complicates template "collect_items"
         // static_assert(!sizeof(T), "cast is unnecessary");

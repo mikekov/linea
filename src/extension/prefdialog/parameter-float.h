@@ -24,24 +24,22 @@ namespace Extension {
 
 class ParamFloat : public InxParameter {
 public:
-    enum AppearanceMode {
-        DEFAULT, FULL
-    };
+    enum AppearanceMode { DEFAULT, FULL };
 
-    ParamFloat(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamFloat(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
     /** Returns \c _value. */
     double get() const { return _value; }
     double set(double in);
 
-    double max () { return _max; }
-    double min () { return _min; }
-    double precision () { return _precision; }
+    double max() { return _max; }
+    double min() { return _min; }
+    double precision() { return _precision; }
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
 private:
     /** Internal value. */

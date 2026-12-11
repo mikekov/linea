@@ -16,11 +16,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -29,7 +28,7 @@ namespace Filter {
 
 /**
     \brief    Custom predefined Bump filter.
-    
+
     All purpose bump filter
 
     Filter's parameters:
@@ -40,11 +39,12 @@ namespace Filter {
       * Red (-50.->50., default 0.) -> colormatrix1 (values)
       * Green (-50.->50., default 0.) -> colormatrix1 (values)
       * Blue (-50.->50., default 0.) -> colormatrix1 (values)
-      * Bump from background (boolean, default false) -> colormatrix1 (false: in="SourceGraphic", true: in="BackgroundImage")
-    Lighting
+      * Bump from background (boolean, default false) -> colormatrix1 (false: in="SourceGraphic", true:
+   in="BackgroundImage") Lighting
       * Lighting type (enum, default specular) -> lighting block
       * Height (0.->50., default 5.) -> lighting (surfaceScale)
-      * Lightness (0.->5., default 1.) -> lighting [diffuselighting (diffuseConstant)|specularlighting (specularConstant)]
+      * Lightness (0.->5., default 1.) -> lighting [diffuselighting (diffuseConstant)|specularlighting
+   (specularConstant)]
       * Precision (1->128, default 15) -> lighting (specularExponent)
       * Color (guint, default -1 (RGB:255,255,255))-> lighting (lighting-color)
     Light source
@@ -69,13 +69,17 @@ namespace Filter {
 
 class Bump : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Bump ( ) : Filter() { };
-    ~Bump ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Bump()
+        : Filter() {};
+    ~Bump() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -149,13 +153,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<Bump>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Bump::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* Bump::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simplifyImage;
     std::ostringstream simplifyBump;
@@ -165,12 +166,12 @@ Bump::get_filter_text (Inkscape::Extension::Extension * ext)
     std::ostringstream crop;
     std::ostringstream bumpSource;
     std::ostringstream blend;
-    
+
     std::ostringstream lightStart;
     std::ostringstream lightOptions;
     std::ostringstream lightEnd;
     std::ostringstream colorize;
-    
+
     simplifyImage << ext->get_param_float("simplifyImage");
     simplifyBump << ext->get_param_float("simplifyBump");
     red << ext->get_param_float("red");
@@ -178,56 +179,56 @@ Bump::get_filter_text (Inkscape::Extension::Extension * ext)
     blue << ext->get_param_float("blue");
     crop << ext->get_param_float("crop");
     blend << ext->get_param_optiongroup("blend");
-    
+
     auto lightingColor = ext->get_param_color("lightingColor");
     auto imageColor = ext->get_param_color("imageColor");
-    
+
     if (ext->get_param_bool("background")) {
-        bumpSource << "BackgroundImage" ;
+        bumpSource << "BackgroundImage";
     } else {
-        bumpSource << "blur1" ;
+        bumpSource << "blur1";
     }
 
-    const gchar *lightType = ext->get_param_optiongroup("lightType");
+    const gchar* lightType = ext->get_param_optiongroup("lightType");
     if ((g_ascii_strcasecmp("specular", lightType) == 0)) {
-    // Specular
-        lightStart << "<feSpecularLighting lighting-color=\"" << lightingColor.toString(false).c_str() << "\" surfaceScale=\""
-                   << ext->get_param_float("height") << "\" specularConstant=\"" << ext->get_param_float("lightness")
-                   << "\" specularExponent=\"" << ext->get_param_int("precision") << "\" result=\"lighting\">";
+        // Specular
+        lightStart << "<feSpecularLighting lighting-color=\"" << lightingColor.toString(false).c_str()
+                   << "\" surfaceScale=\"" << ext->get_param_float("height") << "\" specularConstant=\""
+                   << ext->get_param_float("lightness") << "\" specularExponent=\"" << ext->get_param_int("precision")
+                   << "\" result=\"lighting\">";
         lightEnd << "</feSpecularLighting>";
     } else {
-    // Diffuse
-        lightStart << "<feDiffuseLighting lighting-color=\"" << lightingColor.toString(false).c_str() << "\" surfaceScale=\""
-                   << ext->get_param_float("height") << "\" diffuseConstant=\"" << ext->get_param_float("lightness")
-                   << "\" result=\"lighting\">";
+        // Diffuse
+        lightStart << "<feDiffuseLighting lighting-color=\"" << lightingColor.toString(false).c_str()
+                   << "\" surfaceScale=\"" << ext->get_param_float("height") << "\" diffuseConstant=\""
+                   << ext->get_param_float("lightness") << "\" result=\"lighting\">";
         lightEnd << "</feDiffuseLighting>";
     }
 
-    const gchar *lightSource = ext->get_param_optiongroup("lightSource");
+    const gchar* lightSource = ext->get_param_optiongroup("lightSource");
     if ((g_ascii_strcasecmp("distant", lightSource) == 0)) {
-    // Distant
+        // Distant
         lightOptions << "<feDistantLight azimuth=\"" << ext->get_param_int("distantAzimuth") << "\" elevation=\""
                      << ext->get_param_int("distantElevation") << "\" />";
     } else if ((g_ascii_strcasecmp("point", lightSource) == 0)) {
-    // Point
-    lightOptions << "<fePointLight z=\"" << ext->get_param_int("pointX") << "\" y=\"" << ext->get_param_int("pointY")
-                 << "\" x=\"" << ext->get_param_int("pointZ") << "\" />";
+        // Point
+        lightOptions << "<fePointLight z=\"" << ext->get_param_int("pointX") << "\" y=\""
+                     << ext->get_param_int("pointY") << "\" x=\"" << ext->get_param_int("pointZ") << "\" />";
     } else {
-    // Spot
-    lightOptions << "<feSpotLight x=\"" << ext->get_param_int("pointX") << "\" y=\"" << ext->get_param_int("pointY")
-                 << "\" z=\"" << ext->get_param_int("pointZ") << "\" pointsAtX=\"" << ext->get_param_int("spotAtX")
-                 << "\" pointsAtY=\"" << ext->get_param_int("spotAtY") << "\" pointsAtZ=\"" << ext->get_param_int("spotAtZ")
-                 << "\" specularExponent=\"" << ext->get_param_int("spotExponent")
-                 << "\" limitingConeAngle=\"" << ext->get_param_int("spotConeAngle")
-                 << "\" />";
+        // Spot
+        lightOptions << "<feSpotLight x=\"" << ext->get_param_int("pointX") << "\" y=\"" << ext->get_param_int("pointY")
+                     << "\" z=\"" << ext->get_param_int("pointZ") << "\" pointsAtX=\"" << ext->get_param_int("spotAtX")
+                     << "\" pointsAtY=\"" << ext->get_param_int("spotAtY") << "\" pointsAtZ=\""
+                     << ext->get_param_int("spotAtZ") << "\" specularExponent=\"" << ext->get_param_int("spotExponent")
+                     << "\" limitingConeAngle=\"" << ext->get_param_int("spotConeAngle") << "\" />";
     }
 
     if (ext->get_param_bool("colorize")) {
-        colorize << "flood" ;
+        colorize << "flood";
     } else {
-        colorize << "blur1" ;
+        colorize << "blur1";
     }
-    
+
     // clang-format off
     _filter = g_strdup_printf(
         "<filter xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" style=\"color-interpolation-filters:sRGB;\" inkscape:label=\"Bump\">\n"
@@ -256,9 +257,9 @@ Bump::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Wax Bump filter.
-    
+
     Turns an image to jelly
-    
+
     Filter's parameters:
     Options
       * Image simplification (0.01->10., default 1.5) -> blur1 (stdDeviation)
@@ -275,7 +276,8 @@ Bump::get_filter_text (Inkscape::Extension::Extension * ext)
     Lighting (specular, distant light)
       * Color (guint, default -1 (RGB:255,255,255))-> lighting (lighting-color)
       * Height (-50.->50., default 5.) -> lighting (surfaceScale)
-      * Lightness (0.->10., default 1.4) -> lighting [diffuselighting (diffuseConstant)|specularlighting (specularConstant)]
+      * Lightness (0.->10., default 1.4) -> lighting [diffuselighting (diffuseConstant)|specularlighting
+   (specularConstant)]
       * Precision (0->50, default 35) -> lighting (specularExponent)
       * Azimuth (0->360, default 225) -> lightsOptions (distantAzimuth)
       * Elevation (0->180, default 60) -> lightsOptions (distantElevation)
@@ -289,13 +291,17 @@ Bump::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class WaxBump : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    WaxBump ( ) : Filter() { };
-    ~WaxBump ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    WaxBump()
+        : Filter() {};
+    ~WaxBump() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -360,13 +366,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<WaxBump>());
         // clang-format on
     };
-
 };
 
-gchar const *
-WaxBump::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
+const gchar* WaxBump::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simplifyImage;
     std::ostringstream simplifyBump;
@@ -378,7 +381,7 @@ WaxBump::get_filter_text (Inkscape::Extension::Extension * ext)
 
     std::ostringstream background;
     std::ostringstream bgopacity;
-    
+
     std::ostringstream height;
     std::ostringstream lightness;
     std::ostringstream precision;
@@ -408,11 +411,11 @@ WaxBump::get_filter_text (Inkscape::Extension::Extension * ext)
 
     auto lightingColor = ext->get_param_color("lightingColor");
     auto imageColor = ext->get_param_color("imageColor");
-    
+
     if (ext->get_param_bool("revert")) {
-        revert << "in" ;
+        revert << "in";
     } else {
-        revert << "out" ;
+        revert << "out";
     }
 
     lightingblend << ext->get_param_optiongroup("lightingblend");

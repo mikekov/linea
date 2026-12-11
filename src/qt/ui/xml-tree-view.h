@@ -54,7 +54,7 @@ public:
 
     // Prevent copying
     XmlTreeView(const XmlTreeView&) = delete;
-    XmlTreeView& operator=(const XmlTreeView&) = delete;
+    XmlTreeView& operator = (const XmlTreeView&) = delete;
 
     // For context menu
     void setDesktop(SPDesktop* desktop);

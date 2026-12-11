@@ -22,23 +22,22 @@ namespace Extension {
 namespace Internal {
 
 class CairoRendererPdfOutput : public Inkscape::Extension::Implementation::Implementation {
-
 public:
-    bool check(Inkscape::Extension::Extension *module) override;
-    void save(Inkscape::Extension::Output *mod,
-              SPDocument *doc,
-              gchar const *filename) override;
+    bool check(Inkscape::Extension::Extension* module) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
     static void init();
 };
 
 struct PDFOptions {
-    bool text_to_path      : 1; ///< Convert text to paths?
-    bool text_to_latex     : 1; ///< Put text in a LaTeX document?
+    bool text_to_path : 1;      ///< Convert text to paths?
+    bool text_to_latex : 1;     ///< Put text in a LaTeX document?
     bool rasterize_filters : 1; ///< Rasterize filter effects?
-    bool drawing_only      : 1; ///< Set page size to drawing + margin instead of document page.
-    bool stretch_to_fit    : 1; ///< Compensate for Cairo's page size rounding to integers (in pt)?
+    bool drawing_only : 1;      ///< Set page size to drawing + margin instead of document page.
+    bool stretch_to_fit : 1;    ///< Compensate for Cairo's page size rounding to integers (in pt)?
 };
 
-} } }  /* namespace Inkscape, Extension, Internal */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape
 
 #endif /* !EXTENSION_INTERNAL_CAIRO_RENDERER_PDF_OUT_H */

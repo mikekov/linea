@@ -23,24 +23,28 @@ namespace Inkscape::Util {
  * The only difference from std::pmr::monotonic_buffer_resource is the second point.
  * Like std::pmr::monotonic_buffer_resource, it is also not thread-safe.
  */
-class Pool final
-{
+class Pool final {
 public:
     Pool() = default;
-    Pool(Pool const &) = delete;
-    Pool &operator=(Pool const &) = delete;
-    Pool(Pool &&other) noexcept { movefrom(other); }
-    Pool &operator=(Pool &&other) noexcept { movefrom(other); return *this; }
+    Pool(const Pool&) = delete;
+    Pool& operator = (const Pool&) = delete;
+    Pool(Pool&& other) noexcept { movefrom(other); }
+    Pool& operator = (Pool&& other) noexcept {
+        movefrom(other);
+        return *this;
+    }
 
     /// Ensure that the next buffer requested has at least the specified size.
     void reserve(std::size_t size) { nextsize = std::max(nextsize, size); }
 
     /// Allocate a block of the given size and alignment.
-    std::byte *allocate(std::size_t size, std::size_t alignment);
+    std::byte* allocate(std::size_t size, std::size_t alignment);
 
     /// Convenience function: allocate a block of size and aligment for T.
-    template<typename T>
-    T *allocate() { return reinterpret_cast<T*>(allocate(sizeof(T), alignof(T))); }
+    template <typename T>
+    T* allocate() {
+        return reinterpret_cast<T*>(allocate(sizeof(T), alignof(T)));
+    }
 
     /// Free all previous allocations, retaining the largest existing buffer for re-use.
     void free_all() noexcept;
@@ -50,7 +54,7 @@ private:
     std::byte *cur = nullptr, *end = nullptr;
     std::size_t cursize = 0, nextsize = 2;
 
-    void movefrom(Pool &other) noexcept;
+    void movefrom(Pool& other) noexcept;
     void resetblock() noexcept;
 };
 

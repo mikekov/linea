@@ -12,6 +12,7 @@
 #include <QIcon>
 #include <QString>
 #include <QWidget>
+
 #include "eliding-label.h"
 #include "icon-widget.h"
 

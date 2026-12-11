@@ -9,31 +9,33 @@
  */
 
 #include "font-discovery.h"
-#include "async/progress.h"
-#include <sigc++/scoped_connection.h>
-// #include "linea-application.h"
-#include "io/resource.h"
 
+#include <sigc++/scoped_connection.h>
+
+#include "async/progress.h"
+// #include "linea-application.h"
+#include <QtCore/QCoreApplication>
 #include <algorithm>
 #include <filesystem>
-#include <cairo-ft.h>
-#include <cairomm/surface.h>
-#include <glibmm/ustring.h>
 #include <iostream>
 #include <limits>
-#include <libnrtype/font-factory.h>
-#include <libnrtype/font-instance.h>
+#include <memory>
+#include <set>
+#include <unordered_map>
+#include <vector>
+#include <cairo-ft.h>
+#include <cairomm/surface.h>
 #include <glibmm/keyfile.h>
 #include <glibmm/miscutils.h>
-#include <memory>
+#include <glibmm/ustring.h>
+#include <libnrtype/font-factory.h>
+#include <libnrtype/font-instance.h>
 #include <pango/pango-fontmap.h>
 #include <pangomm/fontdescription.h>
 #include <pangomm/fontmap.h>
-#include <set>
 #include <sigc++/connection.h>
-#include <unordered_map>
-#include <vector>
-#include <QtCore/QCoreApplication>
+
+#include "io/resource.h"
 
 namespace filesystem = std::filesystem;
 
@@ -100,14 +102,10 @@ Glib::ustring get_full_font_name(Glib::RefPtr<Pango::FontFamily> ff, Glib::RefPt
     return name;
 }
 
-
 // calculate value to order font's styles
 int get_font_style_order(const Pango::FontDescription& desc) {
-    return
-        static_cast<int>(desc.get_weight())  * 1'000'000 +
-        static_cast<int>(desc.get_style())   * 10'000 +
-        static_cast<int>(desc.get_stretch()) * 100 +
-        static_cast<int>(desc.get_variant());
+    return static_cast<int>(desc.get_weight()) * 1'000'000 + static_cast<int>(desc.get_style()) * 10'000 +
+           static_cast<int>(desc.get_stretch()) * 100 + static_cast<int>(desc.get_variant());
 }
 
 // sort fonts in-place by name using lexicographical order; if 'sans_first' is true place "Sans" font first
@@ -127,7 +125,7 @@ void sort_fonts_by_name(std::vector<FontInfo>& fonts, bool sans_first) {
             // lexicographical order:
             return na < nb;
             // alphabetical order:
-            //return na.raw() < nb.raw();
+            // return na.raw() < nb.raw();
         }
         return get_font_style_order(a.face->describe()) < get_font_style_order(b.face->describe());
     });
@@ -144,12 +142,14 @@ void sort_fonts(std::vector<FontInfo>& fonts, FontOrder order, bool sans_first) 
         case FontOrder::ByWeight:
             // there are many repetitions for weight, due to font substitutions, so sort by name first
             sort_fonts_by_name(fonts, sans_first);
-            std::stable_sort(begin(fonts), end(fonts), [](const FontInfo& a, const FontInfo& b) { return a.weight < b.weight; });
+            std::stable_sort(begin(fonts), end(fonts),
+                             [](const FontInfo& a, const FontInfo& b) { return a.weight < b.weight; });
             break;
 
         case FontOrder::ByWidth:
             sort_fonts_by_name(fonts, sans_first);
-            std::stable_sort(begin(fonts), end(fonts), [](const FontInfo& a, const FontInfo& b) { return a.width < b.width; });
+            std::stable_sort(begin(fonts), end(fonts),
+                             [](const FontInfo& a, const FontInfo& b) { return a.width < b.width; });
             break;
 
         default:
@@ -161,9 +161,8 @@ void sort_fonts(std::vector<FontInfo>& fonts, FontOrder order, bool sans_first) 
 int get_family_font_index(const std::vector<FontInfo>& family) {
     assert(!family.empty());
     auto it = std::ranges::find_if(family, [](auto& fam) {
-        return fam.face &&
-            (fam.face->get_name().raw().find("Regular") != std::string::npos ||
-             fam.face->get_name().raw().find("Normal")  != std::string::npos);
+        return fam.face && (fam.face->get_name().raw().find("Regular") != std::string::npos ||
+                            fam.face->get_name().raw().find("Normal") != std::string::npos);
     });
     if (it != end(family)) {
         return std::distance(begin(family), it);
@@ -190,7 +189,8 @@ FontInfo& get_family_font(std::vector<FontInfo>& family) {
     return const_cast<FontInfo&>(get_family_font(const_cast<const std::vector<FontInfo>&>(family)));
 }
 
-const std::vector<FontInfo>* find_font_family(const std::vector<std::vector<FontInfo>>& fonts, const Glib::ustring& family_name) {
+const std::vector<FontInfo>* find_font_family(const std::vector<std::vector<FontInfo>>& fonts,
+                                              const Glib::ustring& family_name) {
     auto lower = family_name.lowercase();
     for (auto& family : fonts) {
         if (!family.empty() && family.front().ff && family.front().ff->get_name().lowercase() == lower) {
@@ -202,8 +202,7 @@ const std::vector<FontInfo>* find_font_family(const std::vector<std::vector<Font
 
 const FontInfo* find_font_face(const std::vector<FontInfo>& family, const Glib::ustring& style_name) {
     for (auto& font : family) {
-        if (font.face &&
-            (font.face->get_name() == style_name || get_face_style(font.face->describe()) == style_name)) {
+        if (font.face && (font.face->get_name() == style_name || get_face_style(font.face->describe()) == style_name)) {
             return &font;
         }
     }
@@ -218,9 +217,9 @@ const FontInfo* find_closest_face(const std::vector<FontInfo>& family, const Pan
         auto desc = font.face->describe();
         // weight dominates (100..1000 scale); style and stretch mismatches
         // are penalized so exact-trait faces win over near-weight ones
-        int score = std::abs(static_cast<int>(desc.get_weight()) - static_cast<int>(target.get_weight()))
-                  + (desc.get_style() == target.get_style() ? 0 : 2000)
-                  + std::abs(static_cast<int>(desc.get_stretch()) - static_cast<int>(target.get_stretch())) * 200;
+        int score = std::abs(static_cast<int>(desc.get_weight()) - static_cast<int>(target.get_weight())) +
+                    (desc.get_style() == target.get_style() ? 0 : 2000) +
+                    std::abs(static_cast<int>(desc.get_stretch()) - static_cast<int>(target.get_stretch())) * 200;
         if (score < best_score) {
             best_score = score;
             best = &font;
@@ -249,15 +248,14 @@ void sort_font_families(std::vector<std::vector<FontInfo>>& fonts, bool sans_fir
         // lexicographical order:
         return na < nb;
         // alphabetical order:
-        //return na.raw() < nb.raw();
+        // return na.raw() < nb.raw();
     });
 }
 
 Glib::ustring get_fontspec(const Glib::ustring& family, const Glib::ustring& face, const Glib::ustring& variations) {
     if (variations.empty()) {
         return face.empty() ? family : family + ", " + face;
-    }
-    else {
+    } else {
         auto desc = (face.empty() ? family : family + ", " + face) + " " + variations;
         return desc;
     }
@@ -275,13 +273,15 @@ Glib::ustring get_face_style(const Pango::FontDescription& desc) {
     return str;
 }
 
-Glib::ustring get_inkscape_fontspec(const Glib::RefPtr<Pango::FontFamily>& ff, const Glib::RefPtr<Pango::FontFace>& face, const Glib::ustring& variations) {
+Glib::ustring get_inkscape_fontspec(const Glib::RefPtr<Pango::FontFamily>& ff,
+                                    const Glib::RefPtr<Pango::FontFace>& face, const Glib::ustring& variations) {
     if (!ff) return Glib::ustring();
 
     return get_fontspec(ff->get_name(), face ? get_face_style(face->describe()) : Glib::ustring(), variations);
 }
 
-Pango::FontDescription get_font_description(const Glib::RefPtr<Pango::FontFamily>& ff, const Glib::RefPtr<Pango::FontFace>& face) {
+Pango::FontDescription get_font_description(const Glib::RefPtr<Pango::FontFamily>& ff,
+                                            const Glib::RefPtr<Pango::FontFace>& face) {
     if (!face) return Pango::FontDescription("sans serif");
 
     auto desc = face->describe();
@@ -297,13 +297,14 @@ constexpr auto cache_version = 1.2;
 enum FontCacheFlags : int {
     Normal = 0,
     Monospace = 0x01,
-    Oblique   = 0x02,
-    Variable  = 0x04,
+    Oblique = 0x02,
+    Variable = 0x04,
     Synthetic = 0x08,
     ColorFlags = 0xf0 // svg, png, layers, paint
 };
 
-void save_font_cache_entry(const Glib::RefPtr<Glib::KeyFile>& keyfile, const Glib::ustring& group, const FontInfo& font) {
+void save_font_cache_entry(const Glib::RefPtr<Glib::KeyFile>& keyfile, const Glib::ustring& group,
+                           const FontInfo& font) {
     int flags = FontCacheFlags::Normal;
     if (font.monospaced) {
         flags |= FontCacheFlags::Monospace;
@@ -375,7 +376,6 @@ std::unordered_map<std::string, FontInfo> load_cached_font_info() {
 #endif
 
         if (exists && keyfile->load_from_file(filename)) {
-
             auto ver = keyfile->get_double(cache_header, "version");
             if (std::abs(ver - cache_version) > 0.0001) return info;
 
@@ -415,8 +415,7 @@ std::unordered_map<std::string, FontInfo> load_cached_font_info() {
                 info[group.raw()] = font;
             }
         }
-    }
-    catch (Glib::Error &error) {
+    } catch (Glib::Error& error) {
         std::cerr << G_STRFUNC << ": font cache not loaded - " << error.what() << std::endl;
     }
 
@@ -428,7 +427,8 @@ std::vector<FontInfo> get_all_fonts() {
     return fonts;
 }
 
-std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::Progress<double, Glib::ustring, std::vector<FontInfo>>& progress) {
+std::shared_ptr<const std::vector<std::vector<FontInfo>>>
+get_all_fonts(Async::Progress<double, Glib::ustring, std::vector<FontInfo>>& progress) {
     auto result = std::make_shared<std::vector<std::vector<FontInfo>>>();
     auto& fonts = *result;
     auto cache = load_cached_font_info();
@@ -445,7 +445,7 @@ std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::P
     double counter = 0.0;
     for (auto ff : families) {
         bool synthetic_font = false;
-#if PANGO_VERSION_CHECK(1,46,0)
+#if PANGO_VERSION_CHECK(1, 46, 0)
         auto default_face = ff->get_face();
         if (default_face && default_face->is_synthesized()) {
             synthetic_font = true;
@@ -469,7 +469,7 @@ std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::P
 
             styles.insert(key);
 
-            FontInfo info = { ff, face };
+            FontInfo info = {ff, face};
             info.synthetic = synthetic_font;
             bool valid = false;
 
@@ -488,8 +488,7 @@ std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::P
                     auto font = FontFactory::get().create_face(desc.gobj());
                     if (!font) {
                         g_warning("Cannot load font %s", key.c_str());
-                    }
-                    else {
+                    } else {
                         valid = true;
                         info.monospaced = font->is_fixed_width();
                         info.oblique = font->is_oblique();
@@ -516,13 +515,10 @@ std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::P
                             caps_height = glyph->bbox_exact.height();
                         }
                         // color font flags
-                        info.color_flags = (font->FontHasSVG() ? 1 : 0) |
-                                           (font->FontHasPNG() ? 2 : 0) |
-                                           (font->FontHasLayers() ? 4 : 0) |
-                                           (font->FontHasPaint() ? 8 : 0);
+                        info.color_flags = (font->FontHasSVG() ? 1 : 0) | (font->FontHasPNG() ? 2 : 0) |
+                                           (font->FontHasLayers() ? 4 : 0) | (font->FontHasPaint() ? 8 : 0);
                     }
-                }
-                catch (...) {
+                } catch (...) {
                     g_warning("Error loading font %s", key.c_str());
                 }
                 desc = get_font_description(ff, face);
@@ -541,8 +537,7 @@ std::shared_ptr<const std::vector<std::vector<FontInfo>>> get_all_fonts(Async::P
                         pending_cache_entries = 0;
                     }
                 }
-            }
-            else {
+            } else {
                 // font in a cache already
                 info = it->second;
                 valid = true;
@@ -573,7 +568,8 @@ Glib::ustring get_fontspec_without_variants(const Glib::ustring& fontspec) {
     auto at = fontspec.rfind('@');
     if (at != Glib::ustring::npos && at > 0) {
         // remove variations
-        while (at > 0 && fontspec[at - 1] == ' ') at--; // trim spaces
+        while (at > 0 && fontspec[at - 1] == ' ')
+            at--; // trim spaces
 
         return fontspec.substr(0, at);
     }
@@ -581,9 +577,7 @@ Glib::ustring get_fontspec_without_variants(const Glib::ustring& fontspec) {
 }
 
 FontDiscovery::FontDiscovery() {
-    QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, [this](){
-        _loading.cancel();
-    });
+    QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, [this]() { _loading.cancel(); });
     // if (auto i = InkscapeApplication::instance()) {
     //     i->gio_app()->signal_shutdown().connect([this](){
     //         _loading.cancel();
@@ -600,17 +594,14 @@ FontDiscovery::FontDiscovery() {
     });
 }
 
-sigc::scoped_connection FontDiscovery::connect_to_fonts(std::function<void (const MessageType&)> fn) {
-
+sigc::scoped_connection FontDiscovery::connect_to_fonts(std::function<void(const MessageType&)> fn) {
     sigc::scoped_connection con = static_cast<sigc::connection>(_events.connect(fn));
 
     if (!_fonts && !_loading.is_running()) {
         // load fonts async
         _loading.start(
-            [=](Async::Progress<double, Glib::ustring, std::vector<FontInfo>>& p) { return get_all_fonts(p); }
-        );
-    }
-    else if (_fonts) {
+            [=](Async::Progress<double, Glib::ustring, std::vector<FontInfo>>& p) { return get_all_fonts(p); });
+    } else if (_fonts) {
         // fonts already loaded
         _events.emit(Async::Msg::OperationResult<FontsPayload>{_fonts});
         _events.emit(Async::Msg::OperationFinished());
@@ -619,4 +610,4 @@ sigc::scoped_connection FontDiscovery::connect_to_fonts(std::function<void (cons
     return con;
 }
 
-} // namespace
+} // namespace Inkscape

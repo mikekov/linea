@@ -17,11 +17,10 @@
 #include "svg-builder.h"
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #include <string>
-
 #include <Function.h>
 #include <GfxFont.h>
 #include <GfxState.h>
@@ -34,12 +33,7 @@
 #undef DOUBLE_CLICK
 #endif
 
-#include "document.h"
-#include "pdf-parser.h"
-#include "pdf-utils.h"
 #include <png.h>
-#include "poppler-cairo-font-engine.h"
-#include "rdf.h"
 
 #include "colors/cms/profile.h"
 #include "colors/document-cms.h"
@@ -47,43 +41,46 @@
 #include "colors/spaces/cms.h"
 #include "display/cairo-utils.h"
 #include "display/nr-filter-utils.h"
+#include "document.h"
+#include "helper/geom.h"
 #include "object/color-profile.h"
 #include "object/sp-defs.h"
 #include "object/sp-namedview.h"
 #include "object/sp-text.h"
+#include "pdf-parser.h"
+#include "pdf-utils.h"
+#include "poppler-cairo-font-engine.h"
+#include "rdf.h"
 #include "svg/css-ostringstream.h"
 #include "svg/path-string.h"
 #include "svg/svg.h"
+#include "util-string/string-convert.h"
 #include "util/units.h"
 #include "util/uri.h"
 #include "xml/document.h"
 #include "xml/node.h"
 #include "xml/repr.h"
 #include "xml/sp-css-attr.h"
-#include "helper/geom.h"
-#include "util-string/string-convert.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 
-//#define IFTRACE(_code)  _code
+// #define IFTRACE(_code)  _code
 #define IFTRACE(_code)
 
 #define TRACE(_args) IFTRACE(g_print _args)
 
-
-static Colors::RenderingIntent _getIntent(GfxState *state)
-{
+static Colors::RenderingIntent _getIntent(GfxState* state) {
     if (auto c = state->getRenderingIntent()) {
         auto intent = std::string(c);
         if (intent == "AbsoluteColorimetric") {
             return Colors::RenderingIntent::ABSOLUTE_COLORIMETRIC;
-        } else if(intent == "RelativeColorimetric") {
+        } else if (intent == "RelativeColorimetric") {
             return Colors::RenderingIntent::RELATIVE_COLORIMETRIC;
-        } else if(intent == "Saturation") {
+        } else if (intent == "Saturation") {
             return Colors::RenderingIntent::SATURATION;
-        } else if(intent == "Perceptual") {
+        } else if (intent == "Perceptual") {
             return Colors::RenderingIntent::PERCEPTUAL;
         }
     }
@@ -95,8 +92,7 @@ static Colors::RenderingIntent _getIntent(GfxState *state)
  *
  */
 
-SvgBuilder::SvgBuilder(SPDocument *document, gchar *docname, XRef *xref)
-{
+SvgBuilder::SvgBuilder(SPDocument* document, gchar* docname, XRef* xref) {
     _is_top_level = true;
     _doc = document;
     _docname = docname;
@@ -106,7 +102,7 @@ SvgBuilder::SvgBuilder(SPDocument *document, gchar *docname, XRef *xref)
     _init();
 }
 
-SvgBuilder::SvgBuilder(SvgBuilder *parent, Inkscape::XML::Node *root) {
+SvgBuilder::SvgBuilder(SvgBuilder* parent, Inkscape::XML::Node* root) {
     _is_top_level = false;
     _doc = parent->_doc;
     _docname = parent->_docname;
@@ -116,8 +112,7 @@ SvgBuilder::SvgBuilder(SvgBuilder *parent, Inkscape::XML::Node *root) {
     _init();
 }
 
-SvgBuilder::~SvgBuilder()
-{
+SvgBuilder::~SvgBuilder() {
     if (_clip_history) {
         delete _clip_history;
         _clip_history = nullptr;
@@ -138,8 +133,7 @@ void SvgBuilder::_init() {
 /**
  * We're creating a multi-page document, push page number.
  */
-void SvgBuilder::pushPage(const std::string &label, GfxState *state)
-{
+void SvgBuilder::pushPage(const std::string& label, GfxState* state) {
     // Move page over by the last page width
     if (_page_offset && this->_width) {
         int gap = 20;
@@ -211,8 +205,7 @@ void SvgBuilder::setDocumentSize(double width, double height) {
 /**
  * Crop to this bounding box, do this before setMargins() but after setDocumentSize
  */
-void SvgBuilder::cropPage(const Geom::Rect &bbox)
-{   
+void SvgBuilder::cropPage(const Geom::Rect& bbox) {
     if (_container == _root) {
         // We're not going to crop when there's PDF Layers
         return;
@@ -223,7 +216,7 @@ void SvgBuilder::cropPage(const Geom::Rect &bbox)
     // add to the clip history
     _clip_history->setClip(Geom::PathVector(box), FillRule::fill_nonZero);
     auto clip_path = _createClip(sp_svg_write_path(box), false);
-    gchar *urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
+    gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
     _container->setAttribute("clip-path", urltext);
     g_free(urltext);
 }
@@ -231,8 +224,7 @@ void SvgBuilder::cropPage(const Geom::Rect &bbox)
 /**
  * Calculate the page margin size based on the pdf settings.
  */
-void SvgBuilder::setMargins(const Geom::Rect &page, const Geom::Rect &margins, const Geom::Rect &bleed)
-{
+void SvgBuilder::setMargins(const Geom::Rect& page, const Geom::Rect& margins, const Geom::Rect& bleed) {
     if (page.width() != _width || page.height() != _height) {
         // We need to re-set the page size and change the page_affine.
         _page_affine *= Geom::Translate(-page.left(), -page.top());
@@ -245,10 +237,8 @@ void SvgBuilder::setMargins(const Geom::Rect &page, const Geom::Rect &margins, c
         }
         // Calculate the margins from the pdf art box.
         Inkscape::CSSOStringStream val;
-        val << margins.top() - page.top() << " "
-            << page.right() - margins.right() << " "
-            << page.bottom() - margins.bottom() << " "
-            << margins.left() - page.left();
+        val << margins.top() - page.top() << " " << page.right() - margins.right() << " "
+            << page.bottom() - margins.bottom() << " " << margins.left() - page.left();
         _page->setAttribute("inkscape:margin", val.str());
     }
     if (_as_pages && page != bleed) {
@@ -257,16 +247,13 @@ void SvgBuilder::setMargins(const Geom::Rect &page, const Geom::Rect &margins, c
             return;
         }
         Inkscape::CSSOStringStream val;
-        val << page.top() - bleed.top() << " "
-            << bleed.right() - page.right() << " "
-            << bleed.bottom() - page.bottom() << " "
-            << page.left() - bleed.left();
+        val << page.top() - bleed.top() << " " << bleed.right() - page.right() << " " << bleed.bottom() - page.bottom()
+            << " " << page.left() - bleed.left();
         _page->setAttribute("inkscape:bleed", val.str());
     }
 }
 
-void SvgBuilder::setMetadata(char const *name, const std::string &content)
-{
+void SvgBuilder::setMetadata(const char* name, const std::string& content) {
     if (name && !content.empty()) {
         rdf_set_work_entity(_doc, rdf_find_entity(name), validateString(content).c_str());
     }
@@ -275,14 +262,13 @@ void SvgBuilder::setMetadata(char const *name, const std::string &content)
 /**
  * \brief Sets groupmode of the current container to 'layer' and sets its label if given
  */
-void SvgBuilder::setAsLayer(const char *layer_name, bool visible)
-{
+void SvgBuilder::setAsLayer(const char* layer_name, bool visible) {
     _container->setAttribute("inkscape:groupmode", "layer");
     if (layer_name) {
         _container->setAttribute("inkscape:label", validateString(layer_name));
     }
     if (!visible) {
-        SPCSSAttr *css = sp_repr_css_attr_new();
+        SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, "display", "none");
         sp_repr_css_change(_container, css, "style");
     }
@@ -299,16 +285,15 @@ void SvgBuilder::setGroupOpacity(double opacity) {
     }
 }
 
-void SvgBuilder::saveState(GfxState *state)
-{
+void SvgBuilder::saveState(GfxState* state) {
     _clip_history = _clip_history->save();
 }
 
-void SvgBuilder::restoreState(GfxState *state) {
+void SvgBuilder::restoreState(GfxState* state) {
     _clip_history = _clip_history->restore();
 
     if (!_mask_groups.empty()) {
-        GfxState *mask_state = _mask_groups.back();
+        GfxState* mask_state = _mask_groups.back();
         if (state == mask_state) {
             popGroup(state);
             _mask_groups.pop_back();
@@ -323,25 +308,22 @@ void SvgBuilder::restoreState(GfxState *state) {
     }
 }
 
-Inkscape::XML::Node *SvgBuilder::_pushContainer(const char *name)
-{
+Inkscape::XML::Node* SvgBuilder::_pushContainer(const char* name) {
     return _pushContainer(_xml_doc->createElement(name));
 }
 
-Inkscape::XML::Node *SvgBuilder::_pushContainer(Inkscape::XML::Node *node)
-{
+Inkscape::XML::Node* SvgBuilder::_pushContainer(Inkscape::XML::Node* node) {
     _node_stack.push_back(node);
     _container = node;
     return node;
 }
 
-Inkscape::XML::Node *SvgBuilder::_popContainer()
-{
-    Inkscape::XML::Node *node = nullptr;
-    if ( _node_stack.size() > 1 ) {
+Inkscape::XML::Node* SvgBuilder::_popContainer() {
+    Inkscape::XML::Node* node = nullptr;
+    if (_node_stack.size() > 1) {
         node = _node_stack.back();
         _node_stack.pop_back();
-        _container = _node_stack.back();    // Re-set container
+        _container = _node_stack.back(); // Re-set container
     } else {
         TRACE(("_popContainer() called when stack is empty\n"));
         node = _root;
@@ -352,9 +334,8 @@ Inkscape::XML::Node *SvgBuilder::_popContainer()
 /**
  * Create an svg element and append it to the current container object.
  */
-Inkscape::XML::Node *SvgBuilder::_addToContainer(const char *name)
-{
-    Inkscape::XML::Node *node = _xml_doc->createElement(name);
+Inkscape::XML::Node* SvgBuilder::_addToContainer(const char* name) {
+    Inkscape::XML::Node* node = _xml_doc->createElement(name);
     _addToContainer(node);
     return node;
 }
@@ -364,8 +345,7 @@ Inkscape::XML::Node *SvgBuilder::_addToContainer(const char *name)
  *
  * if release is true (default), the XML node will be GC released too.
  */
-void SvgBuilder::_addToContainer(Inkscape::XML::Node *node, bool release)
-{
+void SvgBuilder::_addToContainer(Inkscape::XML::Node* node, bool release) {
     if (!node->parent()) {
         _container->appendChild(node);
     }
@@ -377,35 +357,32 @@ void SvgBuilder::_addToContainer(Inkscape::XML::Node *node, bool release)
     }
 }
 
-void SvgBuilder::_setClipPath(Inkscape::XML::Node *node)
-{
+void SvgBuilder::_setClipPath(Inkscape::XML::Node* node) {
     if (_clip_history->hasClipPath() || _clip_text) {
         if (auto clip_path = _getClip(node)) {
-            gchar *urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
+            gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
             node->setAttribute("clip-path", urltext);
             g_free(urltext);
         }
     }
 }
 
-Inkscape::XML::Node *SvgBuilder::_pushGroup()
-{
-    Inkscape::XML::Node *saved_container = _container;
-    Inkscape::XML::Node *node = _pushContainer("svg:g");
+Inkscape::XML::Node* SvgBuilder::_pushGroup() {
+    Inkscape::XML::Node* saved_container = _container;
+    Inkscape::XML::Node* node = _pushContainer("svg:g");
     saved_container->appendChild(node);
     Inkscape::GC::release(node);
     return _container;
 }
 
-Inkscape::XML::Node *SvgBuilder::_popGroup()
-{
+Inkscape::XML::Node* SvgBuilder::_popGroup() {
     if (_container != _root) { // Pop if the current container isn't root
         _popContainer();
     }
     return _container;
 }
 
-void SvgBuilder::setGroupBy(const std::string &group_by) {
+void SvgBuilder::setGroupBy(const std::string& group_by) {
     if (group_by == "by-xobject") {
         _group_by = GroupBy::BY_XOBJECT;
     } else if (group_by == "by-layer") {
@@ -417,18 +394,17 @@ void SvgBuilder::setGroupBy(const std::string &group_by) {
 }
 
 // for poppler < 26.06.0
-std::string SvgBuilder::convertGfxColor(const GfxColor *color, GfxColorSpace *space, Colors::RenderingIntent intent) {
+std::string SvgBuilder::convertGfxColor(const GfxColor* color, GfxColorSpace* space, Colors::RenderingIntent intent) {
     if (!color) {
         return "";
     }
     return convertGfxColor(*color, space, intent);
 }
 
-std::string SvgBuilder::convertGfxColor(const GfxColor &color, GfxColorSpace *space, Colors::RenderingIntent intent)
-{
+std::string SvgBuilder::convertGfxColor(const GfxColor& color, GfxColorSpace* space, Colors::RenderingIntent intent) {
     using Colors::Space::Type;
     auto icc_space = _icc_profile ? _icc_profile->getColorSpace() : cmsSigXYZData;
-    auto &cm = Colors::Manager::get();
+    auto& cm = Colors::Manager::get();
 
     // Each space can either be an icc profile applies to the whole PDF or
     // if there's no icc profile, we use the inkscape CSS color spaces.
@@ -448,15 +424,17 @@ std::string SvgBuilder::convertGfxColor(const GfxColor &color, GfxColorSpace *sp
             case csCalRGB:
                 GfxRGB rgb;
                 space->_POPPLER_GET_RGB(color, &rgb);
-                return Colors::Color(get_space(cmsSigRgbData, Type::RGB), 
-                    {colToDbl(rgb.r), colToDbl(rgb.g), colToDbl(rgb.b)}).toString();
+                return Colors::Color(get_space(cmsSigRgbData, Type::RGB),
+                                     {colToDbl(rgb.r), colToDbl(rgb.g), colToDbl(rgb.b)})
+                    .toString();
             case csDeviceN:
                 g_warning("DeviceN color unsupported, falling back to CMYK");
             case csDeviceCMYK:
                 GfxCMYK cmyk;
                 space->_POPPLER_GET_CMYK(color, &cmyk);
                 return Colors::Color(get_space(cmsSigCmykData, Type::CMYK),
-                    {colToDbl(cmyk.c), colToDbl(cmyk.m), colToDbl(cmyk.y), colToDbl(cmyk.k)}).toString();
+                                     {colToDbl(cmyk.c), colToDbl(cmyk.m), colToDbl(cmyk.y), colToDbl(cmyk.k)})
+                    .toString();
             case csLab:
                 g_warning("Lab color unsupported, falling back to sRGB");
                 break;
@@ -471,7 +449,7 @@ std::string SvgBuilder::convertGfxColor(const GfxColor &color, GfxColorSpace *sp
                 break;
             case csICCBased:
 #if POPPLER_CHECK_VERSION(0, 90, 0)
-                if (auto gfx_space = dynamic_cast<GfxICCBasedColorSpace *>(space)) {
+                if (auto gfx_space = dynamic_cast<GfxICCBasedColorSpace*>(space)) {
                     if (auto profile = Colors::CMS::Profile::create_from_copy(gfx_space->getProfile().get())) {
                         if (auto space = _getColorSpace(profile, intent)) {
                             // Then the rest of the components after sRGB backup (see above)
@@ -492,11 +470,11 @@ std::string SvgBuilder::convertGfxColor(const GfxColor &color, GfxColorSpace *sp
     // sRGB is the default and poppler will generate one for us
     GfxRGB rgb;
     space->_POPPLER_GET_RGB(color, &rgb);
-    return Colors::Color(cm.find(Colors::Space::Type::RGB),
-         {colToDbl(rgb.r), colToDbl(rgb.g), colToDbl(rgb.b)}).toString();
+    return Colors::Color(cm.find(Colors::Space::Type::RGB), {colToDbl(rgb.r), colToDbl(rgb.g), colToDbl(rgb.b)})
+        .toString();
 }
 
-static void svgSetTransform(Inkscape::XML::Node *node, Geom::Affine matrix) {
+static void svgSetTransform(Inkscape::XML::Node* node, Geom::Affine matrix) {
     if (node->attribute("clip-path")) {
         g_error("Adding transform AFTER clipping path.");
     }
@@ -506,18 +484,17 @@ static void svgSetTransform(Inkscape::XML::Node *node, Geom::Affine matrix) {
 /**
  * \brief Generates a SVG path string from poppler's data structure
  */
-static gchar *svgInterpretPath(_POPPLER_CONST_83 GfxPath *path) {
+static gchar* svgInterpretPath(_POPPLER_CONST_83 GfxPath* path) {
     Inkscape::SVG::PathString pathString;
-    for (int i = 0 ; i < path->getNumSubpaths() ; ++i ) {
-        _POPPLER_CONST_83 GfxSubpath *subpath = path->getSubpath(i);
+    for (int i = 0; i < path->getNumSubpaths(); ++i) {
+        _POPPLER_CONST_83 GfxSubpath* subpath = path->getSubpath(i);
         if (subpath->getNumPoints() > 0) {
             pathString.moveTo(subpath->getX(0), subpath->getY(0));
             int j = 1;
             while (j < subpath->getNumPoints()) {
                 if (subpath->getCurve(j)) {
-                    pathString.curveTo(subpath->getX(j), subpath->getY(j),
-                                       subpath->getX(j+1), subpath->getY(j+1),
-                                       subpath->getX(j+2), subpath->getY(j+2));
+                    pathString.curveTo(subpath->getX(j), subpath->getY(j), subpath->getX(j + 1), subpath->getY(j + 1),
+                                       subpath->getX(j + 2), subpath->getY(j + 2));
 
                     j += 3;
                 } else {
@@ -538,18 +515,18 @@ static gchar *svgInterpretPath(_POPPLER_CONST_83 GfxPath *path) {
  * \brief Sets stroke style from poppler's GfxState data structure
  * Uses the given SPCSSAttr for storing the style properties
  */
-void SvgBuilder::_setStrokeStyle(SPCSSAttr *css, GfxState *state) {
+void SvgBuilder::_setStrokeStyle(SPCSSAttr* css, GfxState* state) {
     // Stroke color/pattern
     auto space = state->getStrokeColorSpace();
     if (space->getMode() == csPattern) {
-        gchar *urltext = _createPattern(state->getStrokePattern(), state, true);
+        gchar* urltext = _createPattern(state->getStrokePattern(), state, true);
         sp_repr_css_set_property(css, "stroke", urltext);
         if (urltext) {
             g_free(urltext);
         }
     } else {
-        sp_repr_css_set_property(css, "stroke", convertGfxColor(state->getStrokeColor(), space,
-                                                                _getIntent(state)).c_str());
+        sp_repr_css_set_property(css, "stroke",
+                                 convertGfxColor(state->getStrokeColor(), space, _getIntent(state)).c_str());
     }
 
     // Opacity
@@ -599,17 +576,17 @@ void SvgBuilder::_setStrokeStyle(SPCSSAttr *css, GfxState *state) {
     int dash_length;
     double dash_start;
 #if POPPLER_CHECK_VERSION(22, 9, 0)
-    const double *dash_pattern;
-    const std::vector<double> &dash = state->getLineDash(&dash_start);
+    const double* dash_pattern;
+    const std::vector<double>& dash = state->getLineDash(&dash_start);
     dash_pattern = dash.data();
     dash_length = dash.size();
 #else
-    double *dash_pattern;
+    double* dash_pattern;
     state->getLineDash(&dash_pattern, &dash_length, &dash_start);
 #endif
-    if ( dash_length > 0 ) {
+    if (dash_length > 0) {
         Inkscape::CSSOStringStream os_array;
-        for ( int i = 0 ; i < dash_length ; i++ ) {
+        for (int i = 0; i < dash_length; i++) {
             os_array << dash_pattern[i];
             if (i < (dash_length - 1)) {
                 os_array << ",";
@@ -630,12 +607,11 @@ void SvgBuilder::_setStrokeStyle(SPCSSAttr *css, GfxState *state) {
  * \brief Sets fill style from poppler's GfxState data structure
  * Uses the given SPCSSAttr for storing the style properties.
  */
-void SvgBuilder::_setFillStyle(SPCSSAttr *css, GfxState *state, bool even_odd) {
-
+void SvgBuilder::_setFillStyle(SPCSSAttr* css, GfxState* state, bool even_odd) {
     // Fill color/pattern
     auto space = state->getFillColorSpace();
     if (space->getMode() == csPattern) {
-        gchar *urltext = _createPattern(state->getFillPattern(), state);
+        gchar* urltext = _createPattern(state->getFillPattern(), state);
         sp_repr_css_set_property(css, "fill", urltext);
         if (urltext) {
             g_free(urltext);
@@ -657,9 +633,8 @@ void SvgBuilder::_setFillStyle(SPCSSAttr *css, GfxState *state, bool even_odd) {
  * \brief Sets blend style properties from poppler's GfxState data structure
  * \update a SPCSSAttr with all mix-blend-mode set
  */
-void SvgBuilder::_setBlendMode(Inkscape::XML::Node *node, GfxState *state)
-{
-    SPCSSAttr *css = sp_repr_css_attr(node, "style");
+void SvgBuilder::_setBlendMode(Inkscape::XML::Node* node, GfxState* state) {
+    SPCSSAttr* css = sp_repr_css_attr(node, "style");
     GfxBlendMode blendmode = state->getBlendMode();
     if (blendmode) {
         sp_repr_css_set_property(css, "mix-blend-mode", enum_blend_mode[blendmode].key);
@@ -670,8 +645,7 @@ void SvgBuilder::_setBlendMode(Inkscape::XML::Node *node, GfxState *state)
     sp_repr_css_attr_unref(css);
 }
 
-void SvgBuilder::_setTransform(Inkscape::XML::Node *node, GfxState *state, Geom::Affine extra)
-{
+void SvgBuilder::_setTransform(Inkscape::XML::Node* node, GfxState* state, Geom::Affine extra) {
     svgSetTransform(node, extra * stateToAffine(state) * _page_affine);
 }
 
@@ -679,8 +653,8 @@ void SvgBuilder::_setTransform(Inkscape::XML::Node *node, GfxState *state, Geom:
  * \brief Sets style properties from poppler's GfxState data structure
  * \return SPCSSAttr with all the relevant properties set
  */
-SPCSSAttr *SvgBuilder::_setStyle(GfxState *state, bool fill, bool stroke, bool even_odd) {
-    SPCSSAttr *css = sp_repr_css_attr_new();
+SPCSSAttr* SvgBuilder::_setStyle(GfxState* state, bool fill, bool stroke, bool even_odd) {
+    SPCSSAttr* css = sp_repr_css_attr_new();
     if (fill) {
         _setFillStyle(css, state, even_odd);
     } else {
@@ -700,18 +674,14 @@ SPCSSAttr *SvgBuilder::_setStyle(GfxState *state, bool fill, bool stroke, bool e
  * Returns the CSSAttr of the previously added path if it's exactly
  * the same path AND is missing the fill or stroke that is now being painted.
  */
-bool SvgBuilder::shouldMergePath(bool is_fill, const std::string &path)
-{
+bool SvgBuilder::shouldMergePath(bool is_fill, const std::string& path) {
     auto prev = _container->lastChild();
-    if (!prev || prev->attribute("mask"))
-        return false;
+    if (!prev || prev->attribute("mask")) return false;
 
     auto prev_d = prev->attribute("d");
-    if (!prev_d)
-        return false;
+    if (!prev_d) return false;
 
-    if (path != prev_d && path != std::string(prev_d) + " Z")
-        return false;
+    if (path != prev_d && path != std::string(prev_d) + " Z") return false;
 
     auto prev_css = sp_repr_css_attr(prev, "style");
     std::string prev_val = sp_repr_css_property(prev_css, is_fill ? "fill" : "stroke", "");
@@ -725,11 +695,10 @@ bool SvgBuilder::shouldMergePath(bool is_fill, const std::string &path)
  *
  * This effectively merges the two objects and is an 'interpretation' step.
  */
-bool SvgBuilder::mergePath(GfxState *state, bool is_fill, const std::string &path, bool even_odd)
-{
+bool SvgBuilder::mergePath(GfxState* state, bool is_fill, const std::string& path, bool even_odd) {
     if (shouldMergePath(is_fill, path)) {
         auto prev = _container->lastChild();
-        SPCSSAttr *css = sp_repr_css_attr_new();
+        SPCSSAttr* css = sp_repr_css_attr_new();
         if (is_fill) {
             _setFillStyle(css, state, even_odd);
             // Fill after stroke indicates a different paint order.
@@ -752,23 +721,22 @@ bool SvgBuilder::mergePath(GfxState *state, bool is_fill, const std::string &pat
  * \param stroke whether the path should be stroked
  * \param even_odd whether the even-odd rule should be used when filling the path
  */
-void SvgBuilder::addPath(GfxState *state, bool fill, bool stroke, bool even_odd) {
-    gchar *pathtext = svgInterpretPath(state->getPath());
+void SvgBuilder::addPath(GfxState* state, bool fill, bool stroke, bool even_odd) {
+    gchar* pathtext = svgInterpretPath(state->getPath());
 
-    if (!pathtext)
-        return;
+    if (!pathtext) return;
 
     if (!strlen(pathtext) || (fill != stroke && mergePath(state, fill, pathtext, even_odd))) {
         g_free(pathtext);
         return;
     }
 
-    Inkscape::XML::Node *path = _addToContainer("svg:path");
+    Inkscape::XML::Node* path = _addToContainer("svg:path");
     path->setAttribute("d", pathtext);
     g_free(pathtext);
 
     // Set style
-    SPCSSAttr *css = _setStyle(state, fill, stroke, even_odd);
+    SPCSSAttr* css = _setStyle(state, fill, stroke, even_odd);
     sp_repr_css_change(path, css, "style");
     sp_repr_css_attr_unref(css);
     _setBlendMode(path, state);
@@ -780,8 +748,7 @@ void SvgBuilder::addPath(GfxState *state, bool fill, bool stroke, bool even_odd)
  * \brief Emits the current path in poppler's GfxState data structure
  * The path is set to be filled with the given shading.
  */
-void SvgBuilder::addShadedFill(GfxState *state, GfxShading *shading, const Geom::Affine shading_tr)
-{
+void SvgBuilder::addShadedFill(GfxState* state, GfxShading* shading, const Geom::Affine shading_tr) {
     auto path = _clip_history->getClipPath();
     if (_group_by == GroupBy::BY_OCGS) {
         path = _clip_history->getFlattenedClipPath();
@@ -793,14 +760,14 @@ void SvgBuilder::addShadedFill(GfxState *state, GfxShading *shading, const Geom:
         return;
     }
 
-    auto prev = _container->lastChild();   
+    auto prev = _container->lastChild();
     auto pathtext = sp_svg_write_path(path);
     // Create a new gradient object before comitting to creating a path for it
     // And package it into a css bundle which can be applied
-    SPCSSAttr *css = sp_repr_css_attr_new();
-    gchar *id = _createGradient(state, shading, shading_tr);
+    SPCSSAttr* css = sp_repr_css_attr_new();
+    gchar* id = _createGradient(state, shading, shading_tr);
     if (id) {
-        gchar *urltext = g_strdup_printf ("url(#%s)", id);
+        gchar* urltext = g_strdup_printf("url(#%s)", id);
         sp_repr_css_set_property(css, "fill", urltext);
         g_free(urltext);
         g_free(id);
@@ -819,7 +786,7 @@ void SvgBuilder::addShadedFill(GfxState *state, GfxShading *shading, const Geom:
         return;
     }
 
-    Inkscape::XML::Node *path_node = _addToContainer("svg:path");
+    Inkscape::XML::Node* path_node = _addToContainer("svg:path");
     path_node->setAttribute("d", pathtext);
 
     // Don't add transforms to mask children.
@@ -838,23 +805,21 @@ void SvgBuilder::addShadedFill(GfxState *state, GfxShading *shading, const Geom:
  * \param state poppler's data structure
  * \param even_odd whether the even-odd rule should be applied
  */
-void SvgBuilder::setClip(GfxState *state, GfxClipType clip, bool is_bbox)
-{
+void SvgBuilder::setClip(GfxState* state, GfxClipType clip, bool is_bbox) {
     // When there's already a clip path, we add clipping groups to handle them.
     if (!is_bbox && _clip_history->hasClipPath() && _group_by == GroupBy::BY_XOBJECT) {
         _pushContainer("svg:g");
         _clip_groups++;
         _clip_history = _clip_history->save();
     }
-    
+
     _clip_history->setClip(state, clip);
 }
 
 /**
  * Return the active clip as a new xml node.
  */
-Inkscape::XML::Node *SvgBuilder::_getClip(const Inkscape::XML::Node *node)
-{
+Inkscape::XML::Node* SvgBuilder::_getClip(const Inkscape::XML::Node* node) {
     // In SVG the path-clip transforms are compounded, so we have to do extra work to
     // pull transforms back out of the clipping object and set them. Otherwise this
     // would all be a lot simpler.
@@ -893,8 +858,7 @@ Inkscape::XML::Node *SvgBuilder::_getClip(const Inkscape::XML::Node *node)
     return nullptr;
 }
 
-Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node *node, const Geom::Affine &node_tr) const
-{
+Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node* node, const Geom::Affine& node_tr) const {
     Geom::PathVector current_clip;
     if (node->attribute("clip-path")) {
         // If the node already has a clip path, compound it
@@ -928,7 +892,7 @@ Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node *node, const G
         // Non-path node (text, image, etc)
         // Create a PathVector of the bounding box instead
         _doc->ensureUpToDate();
-        auto item = cast<SPItem>(_doc->getObjectByRepr(const_cast<Inkscape::XML::Node *>(node)));
+        auto item = cast<SPItem>(_doc->getObjectByRepr(const_cast<Inkscape::XML::Node*>(node)));
         // transform will be applied later, so default identity is good
         Geom::OptRect bounds;
         bounds = item ? item->visualBounds() : bounds;
@@ -952,8 +916,7 @@ Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node *node, const G
     }
 }
 
-Inkscape::XML::Node *SvgBuilder::_createClip(const std::string &d, bool even_odd)
-{
+Inkscape::XML::Node* SvgBuilder::_createClip(const std::string& d, bool even_odd) {
     if (_prev_clip) {
         // Check if the previous clipping path would be identical to the new one.
         auto prev_path = _prev_clip->firstChild();
@@ -967,11 +930,11 @@ Inkscape::XML::Node *SvgBuilder::_createClip(const std::string &d, bool even_odd
         }
     }
 
-    Inkscape::XML::Node *clip_path = _xml_doc->createElement("svg:clipPath");
+    Inkscape::XML::Node* clip_path = _xml_doc->createElement("svg:clipPath");
     clip_path->setAttribute("clipPathUnits", "userSpaceOnUse");
 
     // Create the path
-    Inkscape::XML::Node *path = _xml_doc->createElement("svg:path");
+    Inkscape::XML::Node* path = _xml_doc->createElement("svg:path");
     path->setAttribute("d", d);
 
     if (even_odd) {
@@ -990,8 +953,7 @@ Inkscape::XML::Node *SvgBuilder::_createClip(const std::string &d, bool even_odd
     return clip_path;
 }
 
-void SvgBuilder::beginMarkedContent(const char *name, const char *group)
-{
+void SvgBuilder::beginMarkedContent(const char* name, const char* group) {
     if (name && group && std::string(name) == "OC") {
         auto layer_id = std::string("layer-") + sanitizeId(group);
         if (auto existing = _doc->getObjectById(layer_id)) {
@@ -1022,13 +984,11 @@ void SvgBuilder::beginMarkedContent(const char *name, const char *group)
     }
 }
 
-void SvgBuilder::addOptionalGroup(const std::string &oc, const std::string &label, bool visible)
-{
+void SvgBuilder::addOptionalGroup(const std::string& oc, const std::string& label, bool visible) {
     _ocgs[oc] = {label, visible};
 }
 
-void SvgBuilder::beginXObjectLayer(const std::string &label)
-{
+void SvgBuilder::beginXObjectLayer(const std::string& label) {
     // find the group key for the label (reverse map search)
     auto group = label;
     for (const auto& [key, value] : _ocgs) {
@@ -1042,17 +1002,15 @@ void SvgBuilder::beginXObjectLayer(const std::string &label)
     while (_container != _root) {
         _popGroup();
     }
-    
+
     beginMarkedContent("OC", group.c_str());
 }
 
-void SvgBuilder::endMarkedContent()
-{
+void SvgBuilder::endMarkedContent() {
     _popGroup();
 }
 
-void SvgBuilder::addColorProfile(unsigned char *profBuf, int length)
-{
+void SvgBuilder::addColorProfile(unsigned char* profBuf, int length) {
     cmsHPROFILE hp = cmsOpenProfileFromMem(profBuf, length);
     if (!hp) {
         g_warning("Failed to read ICCBased color space profile from PDF file.");
@@ -1064,12 +1022,11 @@ void SvgBuilder::addColorProfile(unsigned char *profBuf, int length)
 /**
  * Return the color profile as an Inkscape color space or none if it can't be constructed.
  */
-std::shared_ptr<Colors::Space::AnySpace> SvgBuilder::_getColorSpace(std::shared_ptr<Colors::CMS::Profile> const &profile, Colors::RenderingIntent intent)
-{
-    if (!profile)
-        return {};
+std::shared_ptr<Colors::Space::AnySpace>
+SvgBuilder::_getColorSpace(const std::shared_ptr<Colors::CMS::Profile>& profile, Colors::RenderingIntent intent) {
+    if (!profile) return {};
 
-    auto &cms = _doc->getDocumentCMS();
+    auto& cms = _doc->getDocumentCMS();
     // Attempts to attach the profile to the document, if it already exists returns the name
     auto name = cms.attachProfileToDoc(*profile, ColorProfileStorage::HREF_DATA, intent);
     return cms.getSpace(name);
@@ -1079,17 +1036,17 @@ std::shared_ptr<Colors::Space::AnySpace> SvgBuilder::_getColorSpace(std::shared_
  * \brief Checks whether the given pattern type can be represented in SVG
  * Used by PdfParser to decide when to do fallback operations.
  */
-bool SvgBuilder::isPatternTypeSupported(GfxPattern *pattern) {
-    if ( pattern != nullptr ) {
-        if ( pattern->getType() == 2 ) {    // shading pattern
-            GfxShading *shading = (static_cast<GfxShadingPattern *>(pattern))->getShading();
+bool SvgBuilder::isPatternTypeSupported(GfxPattern* pattern) {
+    if (pattern != nullptr) {
+        if (pattern->getType() == 2) { // shading pattern
+            GfxShading* shading = (static_cast<GfxShadingPattern*>(pattern))->getShading();
             int shadingType = shading->getType();
-            if ( shadingType == 2 || // axial shading
-                 shadingType == 3 ) {   // radial shading
+            if (shadingType == 2 || // axial shading
+                shadingType == 3) { // radial shading
                 return true;
             }
             return false;
-        } else if ( pattern->getType() == 1 ) {   // tiling pattern
+        } else if (pattern->getType() == 1) { // tiling pattern
             return true;
         }
     }
@@ -1103,11 +1060,11 @@ bool SvgBuilder::isPatternTypeSupported(GfxPattern *pattern) {
  * build a tiling pattern.
  * \return a url pointing to the created pattern
  */
-gchar *SvgBuilder::_createPattern(GfxPattern *pattern, GfxState *state, bool is_stroke) {
-    gchar *id = nullptr;
-    if ( pattern != nullptr ) {
-        if ( pattern->getType() == 2 ) {  // Shading pattern
-            GfxShadingPattern *shading_pattern = static_cast<GfxShadingPattern *>(pattern);
+gchar* SvgBuilder::_createPattern(GfxPattern* pattern, GfxState* state, bool is_stroke) {
+    gchar* id = nullptr;
+    if (pattern != nullptr) {
+        if (pattern->getType() == 2) { // Shading pattern
+            GfxShadingPattern* shading_pattern = static_cast<GfxShadingPattern*>(pattern);
             // construct a (pattern space) -> (current space) transform matrix
             auto flip = Geom::Affine(1.0, 0.0, 0.0, -1.0, 0.0, _height);
             auto pt = Geom::Scale(Inkscape::Util::Quantity::convert(1.0, "pt", "px"));
@@ -1117,13 +1074,13 @@ gchar *SvgBuilder::_createPattern(GfxPattern *pattern, GfxState *state, bool is_
             // So we must remove the object affine to move it back into place.
             auto affine = (grad_affine * pt * flip) * obj_affine.inverse();
             id = _createGradient(state, shading_pattern->getShading(), affine);
-        } else if ( pattern->getType() == 1 ) {   // Tiling pattern
+        } else if (pattern->getType() == 1) { // Tiling pattern
             id = _createTilingPattern(static_cast<GfxTilingPattern*>(pattern), state, is_stroke);
         }
     } else {
         return nullptr;
     }
-    gchar *urltext = g_strdup_printf ("url(#%s)", id);
+    gchar* urltext = g_strdup_printf("url(#%s)", id);
     g_free(id);
     return urltext;
 }
@@ -1133,10 +1090,8 @@ gchar *SvgBuilder::_createPattern(GfxPattern *pattern, GfxState *state, bool is_
  * Creates a sub-page PdfParser and uses it to parse the pattern's content stream.
  * \return id of the created pattern
  */
-gchar *SvgBuilder::_createTilingPattern(GfxTilingPattern *tiling_pattern,
-                                        GfxState *state, bool is_stroke) {
-
-    Inkscape::XML::Node *pattern_node = _xml_doc->createElement("svg:pattern");
+gchar* SvgBuilder::_createTilingPattern(GfxTilingPattern* tiling_pattern, GfxState* state, bool is_stroke) {
+    Inkscape::XML::Node* pattern_node = _xml_doc->createElement("svg:pattern");
     // Set pattern transform matrix
     auto pat_matrix = ctmToAffine(tiling_pattern->getMatrix());
     pattern_node->setAttributeOrRemoveIfEmpty("patternTransform", sp_svg_transform_write(pat_matrix));
@@ -1156,16 +1111,15 @@ gchar *SvgBuilder::_createTilingPattern(GfxTilingPattern *tiling_pattern,
     box.x2 = bbox[2];
     box.y2 = bbox[3];
     // Create new SvgBuilder and sub-page PdfParser
-    SvgBuilder *pattern_builder = new SvgBuilder(this, pattern_node);
-    PdfParser *pdf_parser = new PdfParser(_xref, pattern_builder, tiling_pattern->getResDict(),
-                                          &box);
+    SvgBuilder* pattern_builder = new SvgBuilder(this, pattern_node);
+    PdfParser* pdf_parser = new PdfParser(_xref, pattern_builder, tiling_pattern->getResDict(), &box);
     // Get pattern color space
-    GfxPatternColorSpace *pat_cs = (GfxPatternColorSpace *)( is_stroke ? state->getStrokeColorSpace()
-                                                            : state->getFillColorSpace() );
+    GfxPatternColorSpace* pat_cs =
+        (GfxPatternColorSpace*)(is_stroke ? state->getStrokeColorSpace() : state->getFillColorSpace());
     // Set fill/stroke colors if this is an uncolored tiling pattern
-    GfxColorSpace *cs = nullptr;
-    if ( tiling_pattern->getPaintType() == 2 && ( cs = pat_cs->getUnder() ) ) {
-        GfxState *pattern_state = pdf_parser->getState();
+    GfxColorSpace* cs = nullptr;
+    if (tiling_pattern->getPaintType() == 2 && (cs = pat_cs->getUnder())) {
+        GfxState* pattern_state = pdf_parser->getState();
         pattern_state->setFillColorSpace(cs->copy());
         pattern_state->setFillColor(state->getFillColor());
         pattern_state->setStrokeColorSpace(cs->copy());
@@ -1181,7 +1135,7 @@ gchar *SvgBuilder::_createTilingPattern(GfxTilingPattern *tiling_pattern,
 
     // Append the pattern to defs
     _doc->getDefs()->getRepr()->appendChild(pattern_node);
-    gchar *id = g_strdup(pattern_node->attribute("id"));
+    gchar* id = g_strdup(pattern_node->attribute("id"));
     Inkscape::GC::release(pattern_node);
 
     return id;
@@ -1193,16 +1147,15 @@ gchar *SvgBuilder::_createTilingPattern(GfxTilingPattern *tiling_pattern,
  * \param matrix gradient transformation, can be null
  * \return id of the created object
  */
-gchar *SvgBuilder::_createGradient(GfxState *state, GfxShading *shading, const Geom::Affine pat_matrix)
-{
-    Inkscape::XML::Node *gradient;
-    _POPPLER_CONST Function *func;
+gchar* SvgBuilder::_createGradient(GfxState* state, GfxShading* shading, const Geom::Affine pat_matrix) {
+    Inkscape::XML::Node* gradient;
+    _POPPLER_CONST Function* func;
     int num_funcs;
     bool extend0, extend1;
 
-    if ( shading->getType() == 2 ) {  // Axial shading
+    if (shading->getType() == 2) { // Axial shading
         gradient = _xml_doc->createElement("svg:linearGradient");
-        GfxAxialShading *axial_shading = static_cast<GfxAxialShading*>(shading);
+        GfxAxialShading* axial_shading = static_cast<GfxAxialShading*>(shading);
         double x1, y1, x2, y2;
         axial_shading->getCoords(&x1, &y1, &x2, &y2);
         gradient->setAttributeSvgDouble("x1", x1);
@@ -1213,9 +1166,9 @@ gchar *SvgBuilder::_createGradient(GfxState *state, GfxShading *shading, const G
         extend1 = axial_shading->getExtend1();
         num_funcs = axial_shading->getNFuncs();
         func = axial_shading->getFunc(0);
-    } else if (shading->getType() == 3) {   // Radial shading
+    } else if (shading->getType() == 3) { // Radial shading
         gradient = _xml_doc->createElement("svg:radialGradient");
-        GfxRadialShading *radial_shading = static_cast<GfxRadialShading*>(shading);
+        GfxRadialShading* radial_shading = static_cast<GfxRadialShading*>(shading);
         double x1, y1, r1, x2, y2, r2;
         radial_shading->getCoords(&x1, &y1, &r1, &x2, &y2, &r2);
         // FIXME: the inner circle's radius is ignored here
@@ -1228,7 +1181,7 @@ gchar *SvgBuilder::_createGradient(GfxState *state, GfxShading *shading, const G
         extend1 = radial_shading->getExtend1();
         num_funcs = radial_shading->getNFuncs();
         func = radial_shading->getFunc(0);
-    } else {    // Unsupported shading type
+    } else { // Unsupported shading type
         return nullptr;
     }
     gradient->setAttribute("gradientUnits", "userSpaceOnUse");
@@ -1237,17 +1190,17 @@ gchar *SvgBuilder::_createGradient(GfxState *state, GfxShading *shading, const G
         gradient->setAttributeOrRemoveIfEmpty("gradientTransform", sp_svg_transform_write(pat_matrix));
     }
 
-    if ( extend0 && extend1 ) {
+    if (extend0 && extend1) {
         gradient->setAttribute("spreadMethod", "pad");
     }
 
-    if ( num_funcs > 1 || !_addGradientStops(gradient, state, shading, func) ) {
+    if (num_funcs > 1 || !_addGradientStops(gradient, state, shading, func)) {
         Inkscape::GC::release(gradient);
         return nullptr;
     }
 
     _doc->getDefs()->getRepr()->appendChild(gradient);
-    gchar *id = g_strdup(gradient->attribute("id"));
+    gchar* id = g_strdup(gradient->attribute("id"));
     Inkscape::GC::release(gradient);
 
     return id;
@@ -1257,11 +1210,10 @@ gchar *SvgBuilder::_createGradient(GfxState *state, GfxShading *shading, const G
 /**
  * \brief Adds a stop with the given properties to the gradient's representation
  */
-void SvgBuilder::_addStopToGradient(Inkscape::XML::Node *gradient, double offset, GfxColor &color, GfxColorSpace *space,
-                                    Colors::RenderingIntent intent, double opacity)
-{
-    Inkscape::XML::Node *stop = _xml_doc->createElement("svg:stop");
-    SPCSSAttr *css = sp_repr_css_attr_new();
+void SvgBuilder::_addStopToGradient(Inkscape::XML::Node* gradient, double offset, GfxColor& color, GfxColorSpace* space,
+                                    Colors::RenderingIntent intent, double opacity) {
+    Inkscape::XML::Node* stop = _xml_doc->createElement("svg:stop");
+    SPCSSAttr* css = sp_repr_css_attr_new();
     Inkscape::CSSOStringStream os_opacity;
     std::string color_text = "#ffffff";
     if (space->getMode() == csDeviceGray) {
@@ -1286,22 +1238,20 @@ void SvgBuilder::_addStopToGradient(Inkscape::XML::Node *gradient, double offset
     Inkscape::GC::release(stop);
 }
 
-static bool svgGetShadingColor(GfxShading *shading, double offset, GfxColor *result)
-{
-    if ( shading->getType() == 2 ) {  // Axial shading
-        (static_cast<GfxAxialShading *>(shading))->getColor(offset, result);
-    } else if ( shading->getType() == 3 ) { // Radial shading
-        (static_cast<GfxRadialShading *>(shading))->getColor(offset, result);
+static bool svgGetShadingColor(GfxShading* shading, double offset, GfxColor* result) {
+    if (shading->getType() == 2) { // Axial shading
+        (static_cast<GfxAxialShading*>(shading))->getColor(offset, result);
+    } else if (shading->getType() == 3) { // Radial shading
+        (static_cast<GfxRadialShading*>(shading))->getColor(offset, result);
     } else {
         return false;
     }
     return true;
 }
 
-
 #define INT_EPSILON 8
-bool SvgBuilder::_addGradientStops(Inkscape::XML::Node *gradient, GfxState *state, GfxShading *shading,
-                                   _POPPLER_CONST Function *func) {
+bool SvgBuilder::_addGradientStops(Inkscape::XML::Node* gradient, GfxState* state, GfxShading* shading,
+                                   _POPPLER_CONST Function* func) {
     auto type = func->getType();
     auto space = shading->getColorSpace();
     auto intent = _getIntent(state);
@@ -1315,8 +1265,8 @@ bool SvgBuilder::_addGradientStops(Inkscape::XML::Node *gradient, GfxState *stat
         }
     } else if (type == _POPPLER_FUNCTION_TYPE_STITCHING) {
         auto stitchingFunc = static_cast<_POPPLER_CONST StitchingFunction*>(func);
-        const double *bounds = stitchingFunc->getBounds();
-        const double *encode = stitchingFunc->getEncode();
+        const double* bounds = stitchingFunc->getBounds();
+        const double* encode = stitchingFunc->getEncode();
         int num_funcs = stitchingFunc->getNumFuncs();
         // Adjust gradient so it's always between 0.0 - 1.0
         double max_bound = std::max({1.0, bounds[num_funcs]});
@@ -1325,17 +1275,18 @@ bool SvgBuilder::_addGradientStops(Inkscape::XML::Node *gradient, GfxState *stat
         GfxColor prev_color, color;
         svgGetShadingColor(shading, bounds[0], &prev_color);
         _addStopToGradient(gradient, bounds[0], prev_color, space, intent, 1.0);
-        for ( int i = 0 ; i < num_funcs ; i++ ) {
+        for (int i = 0; i < num_funcs; i++) {
             svgGetShadingColor(shading, bounds[i + 1], &color);
             // Add stops
             if (stitchingFunc->getFunc(i)->getType() == _POPPLER_FUNCTION_TYPE_EXPONENTIAL) {
                 double expE = (static_cast<_POPPLER_CONST ExponentialFunction*>(stitchingFunc->getFunc(i)))->getE();
                 if (expE > 1.0) {
-                    expE = (bounds[i + 1] - bounds[i])/expE;    // approximate exponential as a single straight line at x=1
-                    if (encode[2*i] == 0) {    // normal sequence
+                    expE =
+                        (bounds[i + 1] - bounds[i]) / expE; // approximate exponential as a single straight line at x=1
+                    if (encode[2 * i] == 0) {               // normal sequence
                         auto offset = (bounds[i + 1] - expE) / max_bound;
                         _addStopToGradient(gradient, offset, prev_color, space, intent, 1.0);
-                    } else {                   // reflected sequence
+                    } else { // reflected sequence
                         auto offset = (bounds[i] + expE) / max_bound;
                         _addStopToGradient(gradient, offset, color, space, intent, 1.0);
                     }
@@ -1355,7 +1306,7 @@ bool SvgBuilder::_addGradientStops(Inkscape::XML::Node *gradient, GfxState *stat
  * \brief Sets _invalidated_style to true to indicate that styles have to be updated
  * Used for text output when glyphs are buffered till a font change
  */
-void SvgBuilder::updateStyle(GfxState *state) {
+void SvgBuilder::updateStyle(GfxState* state) {
     if (_in_text_object) {
         _invalidated_style = true;
     }
@@ -1364,14 +1315,13 @@ void SvgBuilder::updateStyle(GfxState *state) {
 /**
  * \brief Updates _css_font according to the font set in parameter state
  */
-void SvgBuilder::updateFont(GfxState *state, std::shared_ptr<CairoFont> cairo_font, bool flip)
-{
+void SvgBuilder::updateFont(GfxState* state, std::shared_ptr<CairoFont> cairo_font, bool flip) {
     TRACE(("updateFont()\n"));
     // If the font size is negative, don't flip
     auto new_font_size = state->getFontSize();
-    updateTextMatrix(state, flip && new_font_size > 0);    // Ensure that we have a text matrix built
+    updateTextMatrix(state, flip && new_font_size > 0); // Ensure that we have a text matrix built
 
-    auto font = state->getFont();  // GfxFont
+    auto font = state->getFont(); // GfxFont
     auto font_id = font->getID()->num;
 
     if (font->getType() == fontType3) {
@@ -1420,7 +1370,7 @@ void SvgBuilder::updateFont(GfxState *state, std::shared_ptr<CairoFont> cairo_fo
         _font_specification = new_font_specification;
         _invalidated_strategy = false; // We don't need to flush text which creates a <text> element,
                                        // we will just create new <tspan>.
-        _invalidated_style = true; // Changed style
+        _invalidated_style = true;     // Changed style
     }
 
     // Font family
@@ -1442,7 +1392,7 @@ void SvgBuilder::updateFont(GfxState *state, std::shared_ptr<CairoFont> cairo_fo
     sp_repr_css_set_property(_css_font, "font-variant", "normal");
 
     // Writing mode
-    if ( font->getWMode() == _POPPLER_WMODE_HORIZONTAL ) {
+    if (font->getWMode() == _POPPLER_WMODE_HORIZONTAL) {
         sp_repr_css_set_property(_css_font, "writing-mode", "lr");
     } else {
         sp_repr_css_set_property(_css_font, "writing-mode", "tb");
@@ -1452,7 +1402,7 @@ void SvgBuilder::updateFont(GfxState *state, std::shared_ptr<CairoFont> cairo_fo
 /**
  * \brief Shifts the current text position by the given amount (specified in text space)
  */
-void SvgBuilder::updateTextShift(GfxState *state, double shift) {
+void SvgBuilder::updateTextShift(GfxState* state, double shift) {
     double shift_value = -shift * 0.001 * fabs(state->getFontSize());
     if (state->getFont()->getWMode() != _POPPLER_WMODE_HORIZONTAL) {
         _text_position[1] += shift_value;
@@ -1471,7 +1421,7 @@ void SvgBuilder::updateTextPosition(double tx, double ty) {
 /**
  * \brief Flushes the buffered characters
  */
-void SvgBuilder::updateTextMatrix(GfxState *state, bool flip) {
+void SvgBuilder::updateTextMatrix(GfxState* state, bool flip) {
     // Update text matrix, it contains an extra flip which we must undo.
     auto new_matrix = Geom::Scale(1, flip ? -1 : 1) * ctmToAffine(state->getTextMat());
     // TODO: Detect if the text matrix is actually just a rotational kern
@@ -1488,8 +1438,8 @@ void SvgBuilder::updateTextMatrix(GfxState *state, bool flip) {
  * Used to flushText if we are in text object.
  * This is necessary as the state stored in glyphs is only a pointer to the current state,
  * thus changing the state changes a glyphs every glyph style. This needs fixing!
-*/
-void SvgBuilder::beforeStateChange(GfxState *old_state) {
+ */
+void SvgBuilder::beforeStateChange(GfxState* old_state) {
     if (_in_text_object) {
         _flushText(old_state);
     }
@@ -1498,10 +1448,10 @@ void SvgBuilder::beforeStateChange(GfxState *old_state) {
 /**
  * Create text node for text.
  */
-Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_scale, const Geom::Affine& text_transform)
-{
+Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState* state, double text_scale,
+                                                const Geom::Affine& text_transform) {
     auto text_node = _addToContainer("svg:text");
-    assert (text_node);
+    assert(text_node);
 
     // We preserve spaces in the text objects we create, this applies to any descendant.
     text_node->setAttribute("xml:space", "preserve");
@@ -1527,19 +1477,18 @@ Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_sca
     std::string dy_coords;
 
     auto first_glyph = _glyphs.front();
-    auto prev_glyph  = _glyphs.front();
-    for (auto it = _glyphs.begin(); it != _glyphs.end();  ++it ) {
-
+    auto prev_glyph = _glyphs.front();
+    for (auto it = _glyphs.begin(); it != _glyphs.end(); ++it) {
         // Add glyph
         auto glyph = *it;
 
         // Absolute position (used to position tspan, only on first character).
         if (glyphs_in_tspan == 0) {
-            //first_glyph = glyph;
+            // first_glyph = glyph;
             prev_glyph = glyph; // So dx and dy for first glyph in tspan are both zero.
             Geom::Point delta_pos(glyph.text_position - first_glyph.text_position);
             delta_pos[1] += glyph.rise;
-            delta_pos[1] *= -1.0;   // flip it
+            delta_pos[1] *= -1.0; // flip it
             delta_pos *= Geom::Scale(text_scale);
             delta_pos += glyph.origin; // Corrects vertical text position.
 
@@ -1568,10 +1517,9 @@ Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_sca
         }
 
         delta_dpos[1] += glyph.rise;
-        delta_dpos[1] *= -1.0;   // flip it
+        delta_dpos[1] *= -1.0; // flip it
 
         delta_dpos *= Geom::Scale(text_scale);
-
 
         Inkscape::CSSOStringStream os_dx;
         os_dx << delta_dpos[0] << " ";
@@ -1599,21 +1547,20 @@ Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_sca
 
         auto writing_mode = state->getFont()->getWMode(); // Horizontal or vertical text.
         auto next_it = it + 1;
-        bool output_tspan =
-            next_it == _glyphs.end() ||
-            next_it->style_changed   ||
-            (writing_mode == _POPPLER_WMODE_HORIZONTAL && std::abs(glyph.text_position[1] - next_it->text_position[1]) > 0.1) ||
-            (writing_mode == _POPPLER_WMODE_VERTICAL   && std::abs(glyph.text_position[0] - next_it->text_position[0]) > 0.1);
+        bool output_tspan = next_it == _glyphs.end() || next_it->style_changed ||
+                            (writing_mode == _POPPLER_WMODE_HORIZONTAL &&
+                             std::abs(glyph.text_position[1] - next_it->text_position[1]) > 0.1) ||
+                            (writing_mode == _POPPLER_WMODE_VERTICAL &&
+                             std::abs(glyph.text_position[0] - next_it->text_position[0]) > 0.1);
 
         if (output_tspan) {
-
             // Create and add new <tspan> to <text>.
             auto tspan_node = _xml_doc->createElement("svg:tspan");
             text_node->appendChild(tspan_node);
             Inkscape::GC::release(tspan_node);
 
             // Create and add text content node to <tspan>.
-            Inkscape::XML::Node *text_content = _xml_doc->createTextNode(text_buffer.c_str());
+            Inkscape::XML::Node* text_content = _xml_doc->createTextNode(text_buffer.c_str());
             tspan_node->appendChild(text_content);
             Inkscape::GC::release(text_content);
 
@@ -1625,8 +1572,7 @@ Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_sca
             // Unref SPCSSAttr if it won't be needed.
             // TODO: Remove 'if' wraper once we don't use <tspans> for new lines.
             // (Style is the same for all glyphs in a tspan.)
-            if (next_it == _glyphs.end() ||
-                next_it->style_changed  ) {
+            if (next_it == _glyphs.end() || next_it->style_changed) {
                 sp_repr_css_attr_unref(glyph.css_font);
             }
 
@@ -1684,24 +1630,23 @@ Inkscape::XML::Node* SvgBuilder::_flushTextText(GfxState *state, double text_sca
 /**
  * Create path node(s) for text.
  */
-Inkscape::XML::Node* SvgBuilder::_flushTextPath(GfxState *state, double text_scale, const Geom::Affine& text_transform)
-{
-    auto cairo_glyphs = (cairo_glyph_t *)gmallocn(_glyphs.size(), sizeof(cairo_glyph_t));
+Inkscape::XML::Node* SvgBuilder::_flushTextPath(GfxState* state, double text_scale,
+                                                const Geom::Affine& text_transform) {
+    auto cairo_glyphs = (cairo_glyph_t*)gmallocn(_glyphs.size(), sizeof(cairo_glyph_t));
     unsigned int cairo_glyph_count = 0;
 
-    Inkscape::XML::Node *node = nullptr;
-    Inkscape::XML::Node *text_group = nullptr;  // Used to wrap paths if more that one path needed due
-                                                // to style changes.
+    Inkscape::XML::Node* node = nullptr;
+    Inkscape::XML::Node* text_group = nullptr; // Used to wrap paths if more that one path needed due
+                                               // to style changes.
 
     auto first_glyph = _glyphs.front();
-    for (auto it = _glyphs.begin(); it != _glyphs.end();  ++it ) {
-
+    for (auto it = _glyphs.begin(); it != _glyphs.end(); ++it) {
         auto glyph = *it;
 
         // Append the coordinates to their respective strings
         Geom::Point delta_pos(glyph.text_position - first_glyph.text_position);
         delta_pos[1] += glyph.rise;
-        delta_pos[1] *= -1.0;   // flip it
+        delta_pos[1] *= -1.0; // flip it
         delta_pos *= Geom::Scale(text_scale);
 
         // Push the data into the cairo glyph list for later rendering.
@@ -1711,7 +1656,7 @@ Inkscape::XML::Node* SvgBuilder::_flushTextPath(GfxState *state, double text_sca
         cairo_glyph_count++;
 
         bool is_last_glyph = (it + 1) == _glyphs.end();
-        bool flush_text = is_last_glyph ? true : (it+1)->style_changed;
+        bool flush_text = is_last_glyph ? true : (it + 1)->style_changed;
 
         if (flush_text) {
             if (!is_last_glyph && !text_group) {
@@ -1764,8 +1709,7 @@ Inkscape::XML::Node* SvgBuilder::_flushTextPath(GfxState *state, double text_sca
  * This is a dual path function that can produce either a text element
  * or a group of path elements depending on the font handling mode.
  */
-void SvgBuilder::_flushText(GfxState *state)
-{
+void SvgBuilder::_flushText(GfxState* state) {
     // Ignore empty strings
     if (_glyphs.empty()) {
         return;
@@ -1805,7 +1749,7 @@ void SvgBuilder::_flushText(GfxState *state)
         svgSetTransform(_clip_text_group, text_transform);
     }
 
-    Inkscape::XML::Node *text_node = nullptr; // The text node or the path node.
+    Inkscape::XML::Node* text_node = nullptr; // The text node or the path node.
     if (first_glyph.cairo_font) {
         text_node = _flushTextPath(state, text_scale, text_transform);
     } else {
@@ -1826,11 +1770,10 @@ void SvgBuilder::_flushText(GfxState *state)
  * Sets the style for the text, rendered or un-rendered, preserving the text_transform for any
  * gradients or other patterns. These values were promised to us when the font was updated.
  */
-void SvgBuilder::_setTextStyle(Inkscape::XML::Node *node, GfxState *state, SPCSSAttr *font_style, Geom::Affine ta)
-{
+void SvgBuilder::_setTextStyle(Inkscape::XML::Node* node, GfxState* state, SPCSSAttr* font_style, Geom::Affine ta) {
     int render_mode = state->getRender();
     bool has_fill = !(render_mode & 1);
-    bool has_stroke = ( render_mode & 3 ) == 1 || ( render_mode & 3 ) == 2;
+    bool has_stroke = (render_mode & 3) == 1 || (render_mode & 3) == 2;
 
     state = state->save();
     state->setCTM(ta[0], ta[1], ta[2], ta[3], ta[4], ta[5]);
@@ -1858,11 +1801,10 @@ void SvgBuilder::_setTextStyle(Inkscape::XML::Node *node, GfxState *state, SPCSS
  * cairo_glyphs - A pointer to a list of glyphs to render.
  * count        - A count of the number of glyphs to render.
  */
-Inkscape::XML::Node *SvgBuilder::_renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
-                                             const Geom::Affine &transform,
-                                             cairo_glyph_t *cairo_glyphs, unsigned int count)
-{
-    Inkscape::XML::Node *path = _addToContainer("svg:path");
+Inkscape::XML::Node* SvgBuilder::_renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
+                                             const Geom::Affine& transform, cairo_glyph_t* cairo_glyphs,
+                                             unsigned int count) {
+    Inkscape::XML::Node* path = _addToContainer("svg:path");
     path->setAttribute("d", "");
 
     if (!cairo_glyphs || !cairo_font || _aria_label.empty()) {
@@ -1871,8 +1813,8 @@ Inkscape::XML::Node *SvgBuilder::_renderText(std::shared_ptr<CairoFont> cairo_fo
     }
 
     // The surface isn't actually used, no rendering in cairo takes place.
-    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, _width, _height);
-    cairo_t *cairo = cairo_create(surface);
+    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, _width, _height);
+    cairo_t* cairo = cairo_create(surface);
     cairo_set_font_face(cairo, cairo_font->getFontFace());
     cairo_set_font_size(cairo, font_size);
     ink_cairo_transform(cairo, transform);
@@ -1901,8 +1843,7 @@ Inkscape::XML::Node *SvgBuilder::_renderText(std::shared_ptr<CairoFont> cairo_fo
  * Begin and end string is the inner most text processing step
  * which tells us we're about to have a certain number of chars.
  */
-void SvgBuilder::beginString(GfxState *state, int len)
-{
+void SvgBuilder::beginString(GfxState* state, int len) {
     if (!_glyphs.empty()) {
         // What to do about unflushed text in the buffer.
         if (_invalidated_strategy) {
@@ -1913,14 +1854,12 @@ void SvgBuilder::beginString(GfxState *state, int len)
             _aria_space = true;
         }
     }
-    IFTRACE(double *m = state->getTextMat());
-    TRACE(("tm: %f %f %f %f %f %f\n",m[0], m[1],m[2], m[3], m[4], m[5]));
+    IFTRACE(double* m = state->getTextMat());
+    TRACE(("tm: %f %f %f %f %f %f\n", m[0], m[1], m[2], m[3], m[4], m[5]));
     IFTRACE(m = state->getCTM());
-    TRACE(("ctm: %f %f %f %f %f %f\n",m[0], m[1],m[2], m[3], m[4], m[5]));
+    TRACE(("ctm: %f %f %f %f %f %f\n", m[0], m[1], m[2], m[3], m[4], m[5]));
 }
-void SvgBuilder::endString(GfxState *state)
-{
-}
+void SvgBuilder::endString(GfxState* state) {}
 
 /**
  * \brief Adds the specified character to the text buffer
@@ -1933,14 +1872,9 @@ void SvgBuilder::endString(GfxState *state)
  * code: 8-bit char code, 16 bit CID, or Unicode of glyph.
  * u: Unicode mapping of character. "Unicode" is an unsigned int.
  */
-void SvgBuilder::addChar(GfxState *state,
-                         double x, double y,
-                         double dx, double dy,
-                         double ax, double ay,
-                         double originX, double originY,
-                         CharCode code, int nBytes, Unicode const *u, int uLen)
-{
-    assert (state);
+void SvgBuilder::addChar(GfxState* state, double x, double y, double dx, double dy, double ax, double ay,
+                         double originX, double originY, CharCode code, int nBytes, const Unicode* u, int uLen) {
+    assert(state);
 
     if (_aria_space && !_glyphs.empty()) {
         const SvgGlyph& prev_glyph = _glyphs.back();
@@ -1974,14 +1908,14 @@ void SvgBuilder::addChar(GfxState *state,
     Geom::Point delta(dx, dy);
     Geom::Point advance(ax, ay);
 
-    bool is_space = ( uLen == 1 && u[0] == 32 );
+    bool is_space = (uLen == 1 && u[0] == 32);
 
     SvgGlyph new_glyph;
     new_glyph.code = utf8_code;
     new_glyph.is_space = is_space;
     new_glyph.delta = delta;
     new_glyph.advance = advance;
-    new_glyph.position = Geom::Point( x - originX, y - originY );
+    new_glyph.position = Geom::Point(x - originX, y - originY);
     new_glyph.origin = Geom::Point(originX, -originY);
     new_glyph.text_position = _text_position;
     new_glyph.text_size = _css_font_size;
@@ -2014,19 +1948,12 @@ void SvgBuilder::addChar(GfxState *state,
     new_glyph.horiz_scaling = state->getHorizScaling() / 100.0;
     _glyphs.push_back(new_glyph);
 
-    IFTRACE(
-    std::cout << "SVGBuilder::addChar:  " << new_glyph.code
-              << "  style changed: " << std::boolalpha << new_glyph.style_changed
-              << std::setprecision(4)
-              << "  position: " << new_glyph.position
-              << "  delta: "    << new_glyph.delta
-              << "  x,y: (" << x << ", " << y << ") "
-              << "  origin: ("   << originX << ", " << originY << ") "
-              << "  rise: "          << new_glyph.rise
-              << "  text_position: " << new_glyph.text_position
-              << "  state: " << (void*)new_glyph.state
-              << std::endl;
-        );
+    IFTRACE(std::cout << "SVGBuilder::addChar:  " << new_glyph.code << "  style changed: " << std::boolalpha
+                      << new_glyph.style_changed << std::setprecision(4) << "  position: " << new_glyph.position
+                      << "  delta: " << new_glyph.delta << "  x,y: (" << x << ", " << y << ") "
+                      << "  origin: (" << originX << ", " << originY << ") "
+                      << "  rise: " << new_glyph.rise << "  text_position: " << new_glyph.text_position
+                      << "  state: " << (void*)new_glyph.state << std::endl;);
 
     // ligatures without unicode mapping (e.g. "ti" in Calibri) may be represented in PDF as multiple characters.
     // Cairo handles this when drawing glyphs, but we need to append the characters individually otherwise.
@@ -2039,13 +1966,12 @@ void SvgBuilder::addChar(GfxState *state,
  * These text object functions are the outer most calls for begining and
  * ending text. No text functions should be called outside of these two calls
  */
-void SvgBuilder::beginTextObject(GfxState *state) {
+void SvgBuilder::beginTextObject(GfxState* state) {
     _in_text_object = true;
-    _invalidated_style = true;  // Force copying of current state
+    _invalidated_style = true; // Force copying of current state
 }
 
-void SvgBuilder::endTextObject(GfxState *state)
-{
+void SvgBuilder::endTextObject(GfxState* state) {
     _in_text_object = false;
     _flushText(state);
 
@@ -2059,10 +1985,9 @@ void SvgBuilder::endTextObject(GfxState *state)
 /**
  * Helper functions for supporting direct PNG output into a base64 encoded stream
  */
-void png_write_vector(png_structp png_ptr, png_bytep data, png_size_t length)
-{
-    auto *v_ptr = reinterpret_cast<std::vector<guchar> *>(png_get_io_ptr(png_ptr)); // Get pointer to stream
-    for ( unsigned i = 0 ; i < length ; i++ ) {
+void png_write_vector(png_structp png_ptr, png_bytep data, png_size_t length) {
+    auto* v_ptr = reinterpret_cast<std::vector<guchar>*>(png_get_io_ptr(png_ptr)); // Get pointer to stream
+    for (unsigned i = 0; i < length; i++) {
         v_ptr->push_back(data[i]);
     }
 }
@@ -2071,19 +1996,16 @@ void png_write_vector(png_structp png_ptr, png_bytep data, png_size_t length)
  * \brief Creates an <image> element containing the given ImageStream as a PNG
  *
  */
-Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height,
-                                              GfxImageColorMap *color_map, bool interpolate,
-                                              int *mask_colors, bool alpha_only,
-                                              bool invert_alpha) {
-
+Inkscape::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, GfxImageColorMap* color_map,
+                                              bool interpolate, int* mask_colors, bool alpha_only, bool invert_alpha) {
     // Create PNG write struct
     png_structp png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
-    if ( png_ptr == nullptr ) {
+    if (png_ptr == nullptr) {
         return nullptr;
     }
     // Create PNG info struct
     png_infop info_ptr = png_create_info_struct(png_ptr);
-    if ( info_ptr == nullptr ) {
+    if (info_ptr == nullptr) {
         png_destroy_write_struct(&png_ptr, nullptr);
         return nullptr;
     }
@@ -2095,15 +2017,15 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
 
     // Set read/write functions
     std::vector<guchar> png_buffer;
-    FILE *fp = nullptr;
-    gchar *file_name = nullptr;
+    FILE* fp = nullptr;
+    gchar* file_name = nullptr;
     if (_embed_images) {
         png_set_write_fn(png_ptr, &png_buffer, png_write_vector, nullptr);
     } else {
         static int counter = 0;
         file_name = g_strdup_printf("%s_img%d.png", _docname, counter++);
         fp = fopen(file_name, "wb");
-        if ( fp == nullptr ) {
+        if (fp == nullptr) {
             png_destroy_write_struct(&png_ptr, &info_ptr);
             g_free(file_name);
             return nullptr;
@@ -2112,33 +2034,21 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
     }
 
     // Set header data
-    if ( !invert_alpha && !alpha_only ) {
+    if (!invert_alpha && !alpha_only) {
         png_set_invert_alpha(png_ptr);
     }
     png_color_8 sig_bit;
     if (alpha_only) {
-        png_set_IHDR(png_ptr, info_ptr,
-                     width,
-                     height,
-                     8, /* bit_depth */
-                     PNG_COLOR_TYPE_GRAY,
-                     PNG_INTERLACE_NONE,
-                     PNG_COMPRESSION_TYPE_BASE,
-                     PNG_FILTER_TYPE_BASE);
+        png_set_IHDR(png_ptr, info_ptr, width, height, 8, /* bit_depth */
+                     PNG_COLOR_TYPE_GRAY, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
         sig_bit.red = 0;
         sig_bit.green = 0;
         sig_bit.blue = 0;
         sig_bit.gray = 8;
         sig_bit.alpha = 0;
     } else {
-        png_set_IHDR(png_ptr, info_ptr,
-                     width,
-                     height,
-                     8, /* bit_depth */
-                     PNG_COLOR_TYPE_RGB_ALPHA,
-                     PNG_INTERLACE_NONE,
-                     PNG_COMPRESSION_TYPE_BASE,
-                     PNG_FILTER_TYPE_BASE);
+        png_set_IHDR(png_ptr, info_ptr, width, height, 8, /* bit_depth */
+                     PNG_COLOR_TYPE_RGB_ALPHA, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
         sig_bit.red = 8;
         sig_bit.green = 8;
         sig_bit.blue = 8;
@@ -2150,17 +2060,15 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
     png_write_info(png_ptr, info_ptr);
 
     // Convert pixels
-    ImageStream *image_stream;
+    ImageStream* image_stream;
     if (alpha_only) {
         if (color_map) {
-            image_stream = new ImageStream(str, width, color_map->getNumPixelComps(),
-                                           color_map->getBits());
+            image_stream = new ImageStream(str, width, color_map->getNumPixelComps(), color_map->getBits());
         } else {
             image_stream = new ImageStream(str, width, 1, 1);
         }
 #if POPPLER_CHECK_VERSION(26, 0, 0)
-        if(!image_stream->rewind())
-        {
+        if (!image_stream->rewind()) {
             g_warning("ImageStream: Failed to rewind image stream");
             png_destroy_write_struct(&png_ptr, &info_ptr);
             if (!_embed_images) {
@@ -2175,16 +2083,16 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
 #endif
 
         // Convert grayscale values
-        unsigned char *buffer = new unsigned char[width];
+        unsigned char* buffer = new unsigned char[width];
         int invert_bit = invert_alpha ? 1 : 0;
-        for ( int y = 0 ; y < height ; y++ ) {
-            unsigned char *row = image_stream->getLine();
+        for (int y = 0; y < height; y++) {
+            unsigned char* row = image_stream->getLine();
             if (color_map) {
                 color_map->getGrayLine(row, buffer, width);
             } else {
-                unsigned char *buf_ptr = buffer;
-                for ( int x = 0 ; x < width ; x++ ) {
-                    if ( row[x] ^ invert_bit ) {
+                unsigned char* buf_ptr = buffer;
+                for (int x = 0; x < width; x++) {
+                    if (row[x] ^ invert_bit) {
                         *buf_ptr++ = 0;
                     } else {
                         *buf_ptr++ = 255;
@@ -2193,14 +2101,11 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
             }
             png_write_row(png_ptr, (png_bytep)buffer);
         }
-        delete [] buffer;
+        delete[] buffer;
     } else if (color_map) {
-        image_stream = new ImageStream(str, width,
-                                       color_map->getNumPixelComps(),
-                                       color_map->getBits());
+        image_stream = new ImageStream(str, width, color_map->getNumPixelComps(), color_map->getBits());
 #if POPPLER_CHECK_VERSION(26, 0, 0)
-        if(!image_stream->rewind())
-        {
+        if (!image_stream->rewind()) {
             g_warning("ImageStream: Failed to rewind image stream");
             png_destroy_write_struct(&png_ptr, &info_ptr);
             if (!_embed_images) {
@@ -2215,18 +2120,17 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
 #endif
 
         // Convert RGB values
-        unsigned int *buffer = new unsigned int[width];
+        unsigned int* buffer = new unsigned int[width];
         if (mask_colors) {
-            for ( int y = 0 ; y < height ; y++ ) {
-                unsigned char *row = image_stream->getLine();
+            for (int y = 0; y < height; y++) {
+                unsigned char* row = image_stream->getLine();
                 color_map->getRGBLine(row, buffer, width);
 
-                unsigned int *dest = buffer;
-                for ( int x = 0 ; x < width ; x++ ) {
+                unsigned int* dest = buffer;
+                for (int x = 0; x < width; x++) {
                     // Check each color component against the mask
-                    for ( int i = 0; i < color_map->getNumPixelComps() ; i++) {
-                        if ( row[i] < mask_colors[2*i] * 255 ||
-                             row[i] > mask_colors[2*i + 1] * 255 ) {
+                    for (int i = 0; i < color_map->getNumPixelComps(); i++) {
+                        if (row[i] < mask_colors[2 * i] * 255 || row[i] > mask_colors[2 * i + 1] * 255) {
                             *dest = *dest | 0xff000000;
                             break;
                         }
@@ -2239,16 +2143,16 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
                 png_write_row(png_ptr, (png_bytep)buffer);
             }
         } else {
-            for ( int i = 0 ; i < height ; i++ ) {
-                unsigned char *row = image_stream->getLine();
+            for (int i = 0; i < height; i++) {
+                unsigned char* row = image_stream->getLine();
                 memset((void*)buffer, 0xff, sizeof(int) * width);
                 color_map->getRGBLine(row, buffer, width);
                 png_write_row(png_ptr, (png_bytep)buffer);
             }
         }
-        delete [] buffer;
+        delete[] buffer;
 
-    } else {    // A colormap must be provided, so quit
+    } else { // A colormap must be provided, so quit
         png_destroy_write_struct(&png_ptr, &info_ptr);
         if (!_embed_images) {
             fclose(fp);
@@ -2263,11 +2167,11 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
     png_destroy_write_struct(&png_ptr, &info_ptr);
 
     // Create repr
-    Inkscape::XML::Node *image_node = _xml_doc->createElement("svg:image");
+    Inkscape::XML::Node* image_node = _xml_doc->createElement("svg:image");
     image_node->setAttributeSvgDouble("width", 1);
     image_node->setAttributeSvgDouble("height", 1);
-    if( !interpolate ) {
-        SPCSSAttr *css = sp_repr_css_attr_new();
+    if (!interpolate) {
+        SPCSSAttr* css = sp_repr_css_attr_new();
         // This should be changed after CSS4 Images widely supported.
         sp_repr_css_set_property(css, "image-rendering", "optimizeSpeed");
         sp_repr_css_change(image_node, css, "style");
@@ -2280,7 +2184,7 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
     // Create href
     if (_embed_images) {
         // Append format specification to the URI
-        auto *base64String = g_base64_encode(png_buffer.data(), png_buffer.size());
+        auto* base64String = g_base64_encode(png_buffer.data(), png_buffer.size());
         auto png_data = std::string("data:image/png;base64,") + base64String;
         g_free(base64String);
         image_node->setAttributeOrRemoveIfEmpty("xlink:href", png_data);
@@ -2298,8 +2202,8 @@ Inkscape::XML::Node *SvgBuilder::_createImage(Stream *str, int width, int height
  *  If we're not the top-level SvgBuilder, creates a <defs> too and adds the mask to it.
  * \return the created XML node
  */
-Inkscape::XML::Node *SvgBuilder::_createMask(double width, double height) {
-    Inkscape::XML::Node *mask_node = _xml_doc->createElement("svg:mask");
+Inkscape::XML::Node* SvgBuilder::_createMask(double width, double height) {
+    Inkscape::XML::Node* mask_node = _xml_doc->createElement("svg:mask");
     mask_node->setAttribute("maskUnits", "userSpaceOnUse");
     mask_node->setAttributeSvgDouble("x", 0.0);
     mask_node->setAttributeSvgDouble("y", 0.0);
@@ -2310,9 +2214,9 @@ Inkscape::XML::Node *SvgBuilder::_createMask(double width, double height) {
         _doc->getDefs()->getRepr()->appendChild(mask_node);
         Inkscape::GC::release(mask_node);
         return _doc->getDefs()->getRepr()->lastChild();
-    } else {    // Work around for renderer bug when mask isn't defined in pattern
+    } else { // Work around for renderer bug when mask isn't defined in pattern
         static int mask_count = 0;
-        gchar *mask_id = g_strdup_printf("_mask%d", mask_count++);
+        gchar* mask_id = g_strdup_printf("_mask%d", mask_count++);
         mask_node->setAttribute("id", mask_id);
         g_free(mask_id);
         _doc->getDefs()->getRepr()->appendChild(mask_node);
@@ -2321,10 +2225,9 @@ Inkscape::XML::Node *SvgBuilder::_createMask(double width, double height) {
     }
 }
 
-void SvgBuilder::addImage(GfxState *state, Stream *str, int width, int height, GfxImageColorMap *color_map,
-                          bool interpolate, int *mask_colors)
-{
-    Inkscape::XML::Node *image_node = _createImage(str, width, height, color_map, interpolate, mask_colors);
+void SvgBuilder::addImage(GfxState* state, Stream* str, int width, int height, GfxImageColorMap* color_map,
+                          bool interpolate, int* mask_colors) {
+    Inkscape::XML::Node* image_node = _createImage(str, width, height, color_map, interpolate, mask_colors);
     if (image_node) {
         _setBlendMode(image_node, state);
         _setTransform(image_node, state, Geom::Affine(1.0, 0.0, 0.0, -1.0, 0.0, 1.0));
@@ -2333,18 +2236,16 @@ void SvgBuilder::addImage(GfxState *state, Stream *str, int width, int height, G
     }
 }
 
-void SvgBuilder::addImageMask(GfxState *state, Stream *str, int width, int height,
-                              bool invert, bool interpolate) {
-
+void SvgBuilder::addImageMask(GfxState* state, Stream* str, int width, int height, bool invert, bool interpolate) {
     // Create a rectangle
-    Inkscape::XML::Node *rect = _addToContainer("svg:rect");
+    Inkscape::XML::Node* rect = _addToContainer("svg:rect");
     rect->setAttributeSvgDouble("x", 0.0);
     rect->setAttributeSvgDouble("y", 0.0);
     rect->setAttributeSvgDouble("width", 1.0);
     rect->setAttributeSvgDouble("height", 1.0);
 
     // Get current fill style and set it on the rectangle
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     _setFillStyle(css, state, false);
     sp_repr_css_change(rect, css, "style");
     sp_repr_css_attr_unref(css);
@@ -2353,33 +2254,32 @@ void SvgBuilder::addImageMask(GfxState *state, Stream *str, int width, int heigh
     _setClipPath(rect);
 
     // Scaling 1x1 surfaces might not work so skip setting a mask with this size
-    if ( width > 1 || height > 1 ) {
-        Inkscape::XML::Node *mask_image_node =
+    if (width > 1 || height > 1) {
+        Inkscape::XML::Node* mask_image_node =
             _createImage(str, width, height, nullptr, interpolate, nullptr, true, invert);
         if (mask_image_node) {
             // Create the mask
-            Inkscape::XML::Node *mask_node = _createMask(1.0, 1.0);
+            Inkscape::XML::Node* mask_node = _createMask(1.0, 1.0);
             // Remove unnecessary transformation from the mask image
             mask_image_node->removeAttribute("transform");
             mask_node->appendChild(mask_image_node);
             Inkscape::GC::release(mask_image_node);
-            gchar *mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+            gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
             rect->setAttribute("mask", mask_url);
             g_free(mask_url);
         }
     }
 }
 
-void SvgBuilder::addMaskedImage(GfxState *state, Stream *str, int width, int height, GfxImageColorMap *color_map,
-                                bool interpolate, Stream *mask_str, int mask_width, int mask_height, bool invert_mask,
-                                bool mask_interpolate)
-{
-    Inkscape::XML::Node *mask_image_node = _createImage(mask_str, mask_width, mask_height,
-                                          nullptr, mask_interpolate, nullptr, true, invert_mask);
-    Inkscape::XML::Node *image_node = _createImage(str, width, height, color_map, interpolate, nullptr);
-    if ( mask_image_node && image_node ) {
+void SvgBuilder::addMaskedImage(GfxState* state, Stream* str, int width, int height, GfxImageColorMap* color_map,
+                                bool interpolate, Stream* mask_str, int mask_width, int mask_height, bool invert_mask,
+                                bool mask_interpolate) {
+    Inkscape::XML::Node* mask_image_node =
+        _createImage(mask_str, mask_width, mask_height, nullptr, mask_interpolate, nullptr, true, invert_mask);
+    Inkscape::XML::Node* image_node = _createImage(str, width, height, color_map, interpolate, nullptr);
+    if (mask_image_node && image_node) {
         // Create mask for the image
-        Inkscape::XML::Node *mask_node = _createMask(1.0, 1.0);
+        Inkscape::XML::Node* mask_node = _createMask(1.0, 1.0);
         // Remove unnecessary transformation from the mask image
         mask_image_node->removeAttribute("transform");
         mask_node->appendChild(mask_image_node);
@@ -2387,7 +2287,7 @@ void SvgBuilder::addMaskedImage(GfxState *state, Stream *str, int width, int hei
         Geom::Affine mask_transform((double)width, 0.0, 0.0, (double)height, 0.0, 0.0);
         mask_node->setAttributeOrRemoveIfEmpty("maskTransform", sp_svg_transform_write(mask_transform));
         // Set mask and add image
-        gchar *mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
         image_node->setAttribute("mask", mask_url);
         g_free(mask_url);
         _setBlendMode(image_node, state);
@@ -2402,21 +2302,20 @@ void SvgBuilder::addMaskedImage(GfxState *state, Stream *str, int width, int hei
     }
 }
 
-void SvgBuilder::addSoftMaskedImage(GfxState *state, Stream *str, int width, int height, GfxImageColorMap *color_map,
-                                    bool interpolate, Stream *mask_str, int mask_width, int mask_height,
-                                    GfxImageColorMap *mask_color_map, bool mask_interpolate)
-{
-    Inkscape::XML::Node *mask_image_node = _createImage(mask_str, mask_width, mask_height,
-                                                        mask_color_map, mask_interpolate, nullptr, true);
-    Inkscape::XML::Node *image_node = _createImage(str, width, height, color_map, interpolate, nullptr);
-    if ( mask_image_node && image_node ) {
+void SvgBuilder::addSoftMaskedImage(GfxState* state, Stream* str, int width, int height, GfxImageColorMap* color_map,
+                                    bool interpolate, Stream* mask_str, int mask_width, int mask_height,
+                                    GfxImageColorMap* mask_color_map, bool mask_interpolate) {
+    Inkscape::XML::Node* mask_image_node =
+        _createImage(mask_str, mask_width, mask_height, mask_color_map, mask_interpolate, nullptr, true);
+    Inkscape::XML::Node* image_node = _createImage(str, width, height, color_map, interpolate, nullptr);
+    if (mask_image_node && image_node) {
         // Create mask for the image
-        Inkscape::XML::Node *mask_node = _createMask(1.0, 1.0);
+        Inkscape::XML::Node* mask_node = _createMask(1.0, 1.0);
         // Remove unnecessary transformation from the mask image
         mask_image_node->removeAttribute("transform");
         mask_node->appendChild(mask_image_node);
         // Set mask and add image
-        gchar *mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
         image_node->setAttribute("mask", mask_url);
         g_free(mask_url);
         _addToContainer(image_node);
@@ -2434,8 +2333,7 @@ void SvgBuilder::addSoftMaskedImage(GfxState *state, Stream *str, int width, int
 /**
  * Find the fill or stroke gradient we previously set on this node.
  */
-Inkscape::XML::Node *SvgBuilder::_getGradientNode(Inkscape::XML::Node *node, bool is_fill)
-{
+Inkscape::XML::Node* SvgBuilder::_getGradientNode(Inkscape::XML::Node* node, bool is_fill) {
     auto css = sp_repr_css_attr(node, "style");
     if (auto id = try_extract_uri_id(css->attribute(is_fill ? "fill" : "stroke"))) {
         if (auto obj = _doc->getObjectById(*id)) {
@@ -2445,16 +2343,14 @@ Inkscape::XML::Node *SvgBuilder::_getGradientNode(Inkscape::XML::Node *node, boo
     return nullptr;
 }
 
-bool SvgBuilder::_attrEqual(Inkscape::XML::Node *a, Inkscape::XML::Node *b, char const *attr)
-{
+bool SvgBuilder::_attrEqual(Inkscape::XML::Node* a, Inkscape::XML::Node* b, const char* attr) {
     return (!a->attribute(attr) && !b->attribute(attr)) || std::string(a->attribute(attr)) == b->attribute(attr);
 }
 
 /**
  * Take a constructed mask and decide how to apply it to the target.
  */
-void SvgBuilder::applyOptionalMask(Inkscape::XML::Node *mask, Inkscape::XML::Node *target)
-{
+void SvgBuilder::applyOptionalMask(Inkscape::XML::Node* mask, Inkscape::XML::Node* target) {
     // Merge transparency gradient back into real gradient if possible
     if (mask->childCount() == 1) {
         auto source = mask->firstChild();
@@ -2462,8 +2358,8 @@ void SvgBuilder::applyOptionalMask(Inkscape::XML::Node *mask, Inkscape::XML::Nod
         auto target_gr = _getGradientNode(target, true);
         // Both objects have a gradient, try and merge them
         if (source_gr && target_gr && source_gr->childCount() == target_gr->childCount()) {
-            bool same_pos = _attrEqual(source_gr, target_gr, "x1") && _attrEqual(source_gr, target_gr, "x2")
-                         && _attrEqual(source_gr, target_gr, "y1") && _attrEqual(source_gr, target_gr, "y2");
+            bool same_pos = _attrEqual(source_gr, target_gr, "x1") && _attrEqual(source_gr, target_gr, "x2") &&
+                            _attrEqual(source_gr, target_gr, "y1") && _attrEqual(source_gr, target_gr, "y2");
 
             bool white_mask = false;
             for (auto source_st = source_gr->firstChild(); source_st != nullptr; source_st = source_st->next()) {
@@ -2492,18 +2388,16 @@ void SvgBuilder::applyOptionalMask(Inkscape::XML::Node *mask, Inkscape::XML::Nod
             }
         }
     }
-    gchar *mask_url = g_strdup_printf("url(#%s)", mask->attribute("id"));
+    gchar* mask_url = g_strdup_printf("url(#%s)", mask->attribute("id"));
     target->setAttribute("mask", mask_url);
     g_free(mask_url);
 }
 
-
 /**
  * \brief Starts building a new transparency group
  */
-void SvgBuilder::startGroup(GfxState *state, double *bbox, GfxColorSpace * /*blending_color_space*/, bool isolated,
-                           bool knockout, bool for_softmask)
-{
+void SvgBuilder::startGroup(GfxState* state, double* bbox, GfxColorSpace* /*blending_color_space*/, bool isolated,
+                            bool knockout, bool for_softmask) {
     if (_group_by == GroupBy::BY_XOBJECT || for_softmask) {
         // Push group node, but don't attach to previous container yet
         _pushContainer("svg:g");
@@ -2520,9 +2414,7 @@ void SvgBuilder::startGroup(GfxState *state, double *bbox, GfxColorSpace * /*ble
     // to reduce the transformational duplication.
 }
 
-void SvgBuilder::finishGroup(GfxState *state, bool for_softmask)
-{
-
+void SvgBuilder::finishGroup(GfxState* state, bool for_softmask) {
     if (for_softmask) {
         // Create mask
         auto mask_node = _popContainer();
@@ -2540,8 +2432,7 @@ void SvgBuilder::finishGroup(GfxState *state, bool for_softmask)
     }
 }
 
-void SvgBuilder::popGroup(GfxState *state)
-{
+void SvgBuilder::popGroup(GfxState* state) {
     // Restore node stack
     auto parent = _popContainer();
 
@@ -2605,8 +2496,7 @@ void SvgBuilder::popGroup(GfxState *state)
 /**
  * Decide what to do for each font in the font list, with the given strategy.
  */
-FontStrategies SvgBuilder::autoFontStrategies(FontStrategy s, FontList fonts)
-{
+FontStrategies SvgBuilder::autoFontStrategies(FontStrategy s, FontList fonts) {
     FontStrategies ret;
     for (auto font : *fonts.get()) {
         int id = font.first->getID()->num;
@@ -2634,4 +2524,6 @@ FontStrategies SvgBuilder::autoFontStrategies(FontStrategy s, FontList fonts)
     }
     return ret;
 }
-} } } /* namespace Inkscape, Extension, Internal */
+} // namespace Internal
+} // namespace Extension
+} // namespace Inkscape

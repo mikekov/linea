@@ -12,29 +12,26 @@
 #ifndef INKSCAPE_UTIL_DOCUMENT_FONTS_H
 #define INKSCAPE_UTIL_DOCUMENT_FONTS_H
 
-#include <vector>
 #include <map>
 #include <set>
+#include <vector>
 #include <glibmm/ustring.h>
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
 
 namespace Inkscape {
 
-class DocumentFonts
-{
+class DocumentFonts {
 public:
-    static DocumentFonts *get();
+    static DocumentFonts* get();
 
     void clear();
     // void print_document_fonts();
-    void update_document_fonts(std::map<Glib::ustring, std::set<Glib::ustring>> const &font_data);
-    std::set<Glib::ustring> const &get_fonts() const;
+    void update_document_fonts(const std::map<Glib::ustring, std::set<Glib::ustring>>& font_data);
+    const std::set<Glib::ustring>& get_fonts() const;
 
     // Signals
-    sigc::connection connectUpdate(sigc::slot<void ()> slot) {
-        return update_signal.connect(slot);
-    }
+    sigc::connection connectUpdate(sigc::slot<void()> slot) { return update_signal.connect(slot); }
 
 private:
     DocumentFonts() = default;
@@ -42,7 +39,7 @@ private:
     std::set<Glib::ustring> _document_fonts;
 
     // Signals
-    sigc::signal<void ()> update_signal;
+    sigc::signal<void()> update_signal;
 };
 
 } // namespace Inkscape

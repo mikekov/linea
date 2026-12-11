@@ -8,21 +8,20 @@
 
 #include "pattern-editor.h"
 
-#include <algorithm>
-
 #include <QCheckBox>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
 #include <QPainter>
 #include <QPen>
+#include <QPushButton>
+#include <QScreen>
 #include <QShowEvent>
 #include <QSlider>
-#include <QGuiApplication>
-#include <QScreen>
 #include <QSplitter>
-#include <QPushButton>
 #include <QVBoxLayout>
+#include <algorithm>
 
 #include "colors/color.h"
 #include "document.h"
@@ -31,15 +30,13 @@
 #include "object/sp-pattern.h"
 #include "pattern-manipulation.h"
 #include "preferences.h"
-#include "util-string/string-compare.h"
-
 #include "qt/ui/linked-number-pair.h"
 #include "qt/ui/number-edit.h"
 #include "qt/ui/popup-menu.h"
 #include "qt/ui/resizing-separator.h"
 #include "qt/ui/simple-grid.h"
-
 #include "ui_pattern-edit.h"
+#include "util-string/string-compare.h"
 
 namespace Linea::UI {
 
@@ -48,9 +45,12 @@ namespace {
 constexpr int ITEM_WIDTH = 45;
 
 // slider position ↔ tile pixel size
-int sliderToTile(int sliderValue) { return 30 + sliderValue * 5; }
-int tileToSlider(int tileSize)    { return (tileSize - 30) / 5; }
-
+int sliderToTile(int sliderValue) {
+    return 30 + sliderValue * 5;
+}
+int tileToSlider(int tileSize) {
+    return (tileSize - 30) / 5;
+}
 
 void sortPatterns(std::vector<std::shared_ptr<Inkscape::UI::Widget::PatternItem>>& list) {
     std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) {
@@ -68,13 +68,12 @@ PatternEditor::PatternEditor(const char* prefs, Inkscape::PatternManager& manage
     : QWidget(parent)
     , _ui(std::make_unique<Ui::PatternEditor>())
     , _prefs(prefs)
-    , _manager(manager)
-{
+    , _manager(manager) {
     _ui->setupUi(this);
 
     auto p = Inkscape::Preferences::get();
-    _tileSize  = p->getIntLimited((_prefs + "/tileSize").c_str(),   ITEM_WIDTH, 30, 1000);
-    _showNames = p->getBool      ((_prefs + "/showLabels").c_str(), false);
+    _tileSize = p->getIntLimited((_prefs + "/tileSize").c_str(), ITEM_WIDTH, 30, 1000);
+    _showNames = p->getBool((_prefs + "/showLabels").c_str(), false);
 
     setupCustomWidgets();
     connectSignals();
@@ -99,7 +98,7 @@ void PatternEditor::setupCustomWidgets() {
     _ui->stockGallery->setHasFrame(false);
     _ui->stockGallery->setSelectable(true);
 
-    _ui->preview->setDrawCallback([this](QPainter* p, const QRect& r){ drawPreview(p, r); });
+    _ui->preview->setDrawCallback([this](QPainter* p, const QRect& r) { drawPreview(p, r); });
 
     _ui->colorPicker->setTitle(tr("Pattern color"));
     _ui->colorPicker->setUseTransparency(false);
@@ -153,15 +152,12 @@ void PatternEditor::setupCustomWidgets() {
 
     _ui->patternCombo->setProperty("class", "flat-combobox");
 
-    const int screenH = QGuiApplication::primaryScreen()
-                            ? QGuiApplication::primaryScreen()->geometry().height()
-                            : 1080;
+    const int screenH = QGuiApplication::primaryScreen() ? QGuiApplication::primaryScreen()->geometry().height() : 1080;
     const int maxListH = std::max(500, screenH - 400);
     _ui->separator->setOrientation(ResizingSeparator::Orientation::Vertical);
     _ui->separator->resize(_ui->splitter, QSize(-1, 120), QSize(-1, maxListH));
     // Restore splitter position
-    const int listH = Inkscape::Preferences::get()->getIntLimited(
-        (_prefs + "/listHeight").c_str(), 200, 100, maxListH);
+    const int listH = Inkscape::Preferences::get()->getIntLimited((_prefs + "/listHeight").c_str(), 200, 100, maxListH);
     _ui->splitter->setProperty("class", "active-frame");
     _ui->splitter->setMaximumHeight(listH); // the two lists in a "spliiter" panel
 
@@ -169,8 +165,7 @@ void PatternEditor::setupCustomWidgets() {
         Inkscape::Preferences::get()->setInt((_prefs + "/listHeight").c_str(), static_cast<int>(size.y()));
     });
 
-    const int pos = Inkscape::Preferences::get()->getIntLimited(
-        (_prefs + "/handlePos").c_str(), 120, 40, 9999);
+    const int pos = Inkscape::Preferences::get()->getIntLimited((_prefs + "/handlePos").c_str(), 120, 40, 9999);
     _ui->splitter->setSizes({pos, 200});
 }
 
@@ -186,8 +181,7 @@ void PatternEditor::connectSignals() {
     });
 
     // Category combo
-    connect(_ui->patternCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](int index) {
+    connect(_ui->patternCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (_update.pending()) return;
         const auto& categories = _manager.get_categories();
         if (index >= 0 && index < (int)categories.size()) {
@@ -267,7 +261,7 @@ void PatternEditor::connectSignals() {
     connect(_ui->docGallery, &SimpleGrid::cellSelected, this, [this](int index) {
         if (_update.pending()) return;
         auto scoped(_update.block());
-        _docSelected   = index;
+        _docSelected = index;
         _stockSelected = -1;
         _ui->stockGallery->invalidate();
         if (index >= 0 && index < (int)_docItems.size()) {
@@ -279,7 +273,7 @@ void PatternEditor::connectSignals() {
         if (_update.pending()) return;
         auto scoped(_update.block());
         _stockSelected = index;
-        _docSelected   = -1;
+        _docSelected = -1;
         _ui->docGallery->invalidate();
         if (index >= 0 && index < (int)_stockItemsFiltered.size()) {
             updateWidgetsFromPattern(_stockItemsFiltered[index]);
@@ -288,9 +282,8 @@ void PatternEditor::connectSignals() {
     });
 
     // Save splitter position
-    connect(_ui->splitter, &QSplitter::splitterMoved, this, [this](int pos, int) {
-        Inkscape::Preferences::get()->setInt((_prefs + "/handlePos").c_str(), pos);
-    });
+    connect(_ui->splitter, &QSplitter::splitterMoved, this,
+            [this](int pos, int) { Inkscape::Preferences::get()->setInt((_prefs + "/handlePos").c_str(), pos); });
 }
 
 // ─── Lazy initialization ─────────────────────────────────────────────────────
@@ -316,8 +309,8 @@ void PatternEditor::initialSelect() {
         }
     }
 
-    const int saved = Inkscape::Preferences::get()->getIntLimited(
-        (_prefs + "/currentSet").c_str(), 0, 0, std::max(0, catCount - 1));
+    const int saved =
+        Inkscape::Preferences::get()->getIntLimited((_prefs + "/currentSet").c_str(), 0, 0, std::max(0, catCount - 1));
     _ui->patternCombo->setCurrentIndex(saved);
     // Trigger population of stock patterns for this index
     if (saved >= 0 && saved < catCount) {
@@ -329,11 +322,8 @@ void PatternEditor::initialSelect() {
 
 // ─── Gallery draw callbacks ───────────────────────────────────────────────────
 
-void PatternEditor::drawGalleryCell(QPainter* painter,
-                                    const std::vector<PatternItemPtr>& items,
-                                    uint32_t index,
-                                    const Geom::IntRect& rect,
-                                    bool selected) {
+void PatternEditor::drawGalleryCell(QPainter* painter, const std::vector<PatternItemPtr>& items, uint32_t index,
+                                    const Geom::IntRect& rect, bool selected) {
     if (index >= items.size()) return;
     const auto& item = items[index];
     ensureTileImage(item);
@@ -354,8 +344,7 @@ void PatternEditor::drawGalleryCell(QPainter* painter,
         painter->save();
         painter->setFont(f);
         const QString label = QString::fromStdString(item->label);
-        const QString elided = painter->fontMetrics().elidedText(
-            label, Qt::ElideRight, textRect.width());
+        const QString elided = painter->fontMetrics().elidedText(label, Qt::ElideRight, textRect.width());
         painter->drawText(textRect, Qt::AlignCenter | Qt::TextSingleLine, elided);
         painter->restore();
     }
@@ -393,9 +382,8 @@ void PatternEditor::rebuildGalleryCallbacks() {
 // ─── Gallery content management ───────────────────────────────────────────────
 
 // Populate the doc-gallery from the document, reusing cached tile images.
-std::vector<PatternEditor::PatternItemPtr>
-PatternEditor::updateDocPatternList(SPDocument* document) {
-    auto psList   = sp_get_pattern_list(document);
+std::vector<PatternEditor::PatternItemPtr> PatternEditor::updateDocPatternList(SPDocument* document) {
+    auto psList = sp_get_pattern_list(document);
     auto hatchList = sp_get_hatch_list(document);
     psList.insert(psList.begin(), hatchList.begin(), hatchList.end());
 
@@ -505,9 +493,7 @@ void PatternEditor::setSelected(SPHatch* hatch) {
     setSelectedInternal(hatch, hatch ? hatch->rootHatch() : nullptr, Geom::Point());
 }
 
-void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint,
-                                        SPPaintServer* rootPaint,
-                                        Geom::Point    offset) {
+void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint, SPPaintServer* rootPaint, Geom::Point offset) {
     auto scoped(_update.block());
 
     // Clear any stock-gallery selection
@@ -515,7 +501,7 @@ void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint,
     _ui->stockGallery->invalidate();
 
     if (rootPaint && rootPaint != linkPaint) {
-        _currentPattern.id     = rootPaint->getId();
+        _currentPattern.id = rootPaint->getId();
         _currentPattern.linkId = linkPaint->getId();
         _currentPattern.offset = offset;
     } else {
@@ -548,11 +534,12 @@ void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint,
 
 // Select the saved pattern in the galleries, used after set_document.
 void PatternEditor::setInitialSelection() {
-    auto [id, doc] = _initialSelectionDone ? getSelected() : std::pair<std::string, SPDocument*>{getSelectedDocPattern(), nullptr};
+    auto [id, doc] =
+        _initialSelectionDone ? getSelected() : std::pair<std::string, SPDocument*>{getSelectedDocPattern(), nullptr};
     if (id.empty()) return;
 
     auto scoped(_update.block());
-    auto d       = doc ? doc : _currentDocument;
+    auto d = doc ? doc : _currentDocument;
     auto element = d ? d->getObjectById(id) : nullptr;
     if (auto ps = cast<SPPaintServer>(element)) {
         auto item = _manager.get_item(ps);
@@ -599,8 +586,7 @@ void PatternEditor::setActiveStockItem(const PatternItemPtr& item) {
     _stockSelected = -1;
     if (item) {
         for (int i = 0; i < (int)_stockItemsFiltered.size(); ++i) {
-            if (_stockItemsFiltered[i]->id == item->id &&
-                _stockItemsFiltered[i]->collection == item->collection) {
+            if (_stockItemsFiltered[i]->id == item->id && _stockItemsFiltered[i]->collection == item->collection) {
                 _stockSelected = i;
                 break;
             }
@@ -631,7 +617,7 @@ void PatternEditor::updateWidgetsFromPattern(const PatternItemPtr& pattern) {
     _ui->scalePair->first()->setValue(sx);
     _ui->scalePair->second()->setValue(sy);
 
-    _scaleLinked      = item.uniform_scale.value_or(Geom::are_near(sx, sy));
+    _scaleLinked = item.uniform_scale.value_or(Geom::are_near(sx, sy));
     _uniformSupported = item.uniform_scale.has_value();
     updateScaleLinkIcon();
 
@@ -640,9 +626,7 @@ void PatternEditor::updateWidgetsFromPattern(const PatternItemPtr& pattern) {
     _ui->offsetY->setValue(item.offset.y());
 
     // Rotation (in degrees)
-    const double deg = item.rotation.has_value()
-        ? *item.rotation
-        : 180.0 / M_PI * Geom::atan2(item.transform.xAxis());
+    const double deg = item.rotation.has_value() ? *item.rotation : 180.0 / M_PI * Geom::atan2(item.transform.xAxis());
     _ui->angleSpin->setValue(deg);
 
     // Gap or pitch (mutually exclusive)
@@ -653,16 +637,16 @@ void PatternEditor::updateWidgetsFromPattern(const PatternItemPtr& pattern) {
         _ui->gapXSpin->setValue(item.gap[Geom::X]);
         _ui->gapYSpin->setValue(item.gap[Geom::Y]);
     }
-    _ui->pitchSpin->setVisible( hasPitch);
+    _ui->pitchSpin->setVisible(hasPitch);
     _ui->pitchLabel->setVisible(hasPitch);
-    _ui->gapXSpin->setVisible(  !hasPitch);
-    _ui->gapYSpin->setVisible(  !hasPitch);
-    _ui->gapLabel->setVisible(  !hasPitch);
+    _ui->gapXSpin->setVisible(!hasPitch);
+    _ui->gapYSpin->setVisible(!hasPitch);
+    _ui->gapLabel->setVisible(!hasPitch);
 
     // Stroke
     const bool hasStroke = item.stroke.has_value();
     _ui->strokeSpin->setValue(item.stroke.value_or(0.0));
-    _ui->strokeSpin->setVisible( hasStroke);
+    _ui->strokeSpin->setVisible(hasStroke);
     _ui->strokeLabel->setVisible(hasStroke);
 
     // Color picker
@@ -688,8 +672,7 @@ void PatternEditor::updateScaleLinkIcon() {
 void PatternEditor::drawPreview(QPainter* painter, const QRect& rect) {
     if (_currentPattern.linkId.empty() || !_currentDocument) return;
 
-    auto linkPattern = cast<SPPaintServer>(
-        _currentDocument->getObjectById(_currentPattern.linkId));
+    auto linkPattern = cast<SPPaintServer>(_currentDocument->getObjectById(_currentPattern.linkId));
     if (!linkPattern) return;
 
     const double ds = devicePixelRatioF();
@@ -755,14 +738,22 @@ Geom::Scale PatternEditor::getSelectedGap() const {
     return Geom::Scale(_ui->gapXSpin->value(), _ui->gapYSpin->value());
 }
 
-bool PatternEditor::isSelectedScaleUniform() const { return _scaleLinked; }
+bool PatternEditor::isSelectedScaleUniform() const {
+    return _scaleLinked;
+}
 
 std::string PatternEditor::getLabel() const {
     return _ui->patternName->text().toStdString();
 }
 
-double PatternEditor::getSelectedRotation()  const { return _ui->angleSpin->value();  }
-double PatternEditor::getSelectedPitch()     const { return _ui->pitchSpin->value();  }
-double PatternEditor::getSelectedThickness() const { return _ui->strokeSpin->value(); }
+double PatternEditor::getSelectedRotation() const {
+    return _ui->angleSpin->value();
+}
+double PatternEditor::getSelectedPitch() const {
+    return _ui->pitchSpin->value();
+}
+double PatternEditor::getSelectedThickness() const {
+    return _ui->strokeSpin->value();
+}
 
 } // namespace Linea::UI

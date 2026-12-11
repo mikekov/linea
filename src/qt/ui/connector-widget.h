@@ -18,7 +18,9 @@ class ConnectorWidget;
 
 namespace Linea::UI {
 
-class ConnectorWidget : public QWidget, private Inkscape::XML::NodeObserver {
+class ConnectorWidget
+    : public QWidget
+    , private Inkscape::XML::NodeObserver {
     Q_OBJECT
 public:
     explicit ConnectorWidget(QWidget* parent = nullptr);

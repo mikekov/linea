@@ -22,29 +22,21 @@
 namespace Inkscape::Extension::Internal {
 
 class CairoPsOutput : public Inkscape::Extension::Implementation::Implementation {
-
 public:
-    bool check(Inkscape::Extension::Extension *module) override;
-    void save(Inkscape::Extension::Output *mod,
-              SPDocument *doc,
-              gchar const *filename) override;
+    bool check(Inkscape::Extension::Extension* module) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
     static void init();
-    bool textToPath(Inkscape::Extension::Print *ext) override;
-
+    bool textToPath(Inkscape::Extension::Print* ext) override;
 };
 
 class CairoEpsOutput : public Inkscape::Extension::Implementation::Implementation {
-
 public:
-    bool check(Inkscape::Extension::Extension *module) override;
-    void save(Inkscape::Extension::Output *mod,
-              SPDocument *doc,
-              gchar const *uri) override;
+    bool check(Inkscape::Extension::Extension* module) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* uri) override;
     static void init();
-    bool textToPath(Inkscape::Extension::Print *ext) override;
-
+    bool textToPath(Inkscape::Extension::Print* ext) override;
 };
 
-}  // namespace Inkscape::Extension::Internal
+} // namespace Inkscape::Extension::Internal
 
 #endif /* !EXTENSION_INTERNAL_CAIRO_PS_OUT_H */

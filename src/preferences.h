@@ -14,25 +14,27 @@
 #ifndef INKSCAPE_PREFSTORE_H
 #define INKSCAPE_PREFSTORE_H
 
-#include <climits>
 #include <cfloat>
+#include <climits>
 #include <functional>
-#include <glibmm/ustring.h>
 #include <map>
 #include <memory>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#include <glibmm/ustring.h>
 #include <2geom/point.h>
 
-#include "xml/repr.h"
 #include "util/scope_exit.h"
+#include "xml/repr.h"
 
 class SPCSSAttr;
 
 namespace Inkscape {
 
-namespace Colors { class Color; }
+namespace Colors {
+class Color;
+}
 class ErrorReporter;
 
 /**
@@ -81,7 +83,6 @@ public:
         friend class Preferences;
 
     public:
-
         /**
          * Constructor.
          *
@@ -109,19 +110,21 @@ public:
          * @param new_val  Entry object containing information about
          *                 the modified preference.
          */
-        virtual void notify(Preferences::Entry const &new_val) = 0;
+        virtual void notify(const Preferences::Entry& new_val) = 0;
 
-        Glib::ustring const observed_path; ///< Path which the observer watches
+        const Glib::ustring observed_path; ///< Path which the observer watches
     private:
-        std::unique_ptr<_ObserverData> _data; ///< additional data used by the implementation while the observer is active
+        std::unique_ptr<_ObserverData> _data; ///< additional data used by the implementation while the observer is
+                                              ///< active
     };
 
     /**
      * Callback-based preferences observer
-    */
+     */
     class PreferencesObserver : Observer {
     public:
-        static std::unique_ptr<PreferencesObserver> create(Glib::ustring path, std::function<void (const Preferences::Entry& new_value)> callback);
+        static std::unique_ptr<PreferencesObserver>
+        create(Glib::ustring path, std::function<void(const Preferences::Entry& new_value)> callback);
         ~PreferencesObserver() override = default;
 
         /**
@@ -129,12 +132,13 @@ public:
          * This is useful for initialisation functions.
          */
         void call();
-    private:
-        void call_recursive(Glib::ustring const &path);
 
-        PreferencesObserver(Glib::ustring path, std::function<void (const Preferences::Entry& new_value)> callback);
-        void notify(Preferences::Entry const& new_val) override;
-        std::function<void (const Preferences::Entry&)> _callback;
+    private:
+        void call_recursive(const Glib::ustring& path);
+
+        PreferencesObserver(Glib::ustring path, std::function<void(const Preferences::Entry& new_value)> callback);
+        void notify(const Preferences::Entry& new_val) override;
+        std::function<void(const Preferences::Entry&)> _callback;
     };
 
     /**
@@ -148,8 +152,7 @@ public:
      * write to @c Preferences . The only exception is @c Preferences itself, which uses @c Entry for caching but takes
      * care to remove all outdated entries.
      */
-    class Entry
-    {
+    class Entry {
     public:
         /**
          * Construct new Entry
@@ -159,12 +162,11 @@ public:
          */
         Entry(Glib::ustring path, std::optional<Glib::ustring> value)
             : _pref_path(std::move(path))
-            , _value(std::move(value))
-        {}
+            , _value(std::move(value)) {}
 
         ~Entry() = default;
         Entry() {} // needed to enable use in maps
-        Entry(Entry const &other) = default;
+        Entry(const Entry& other) = default;
 
         /**
          * Check whether the received entry is set.
@@ -202,7 +204,7 @@ public:
          * Check if the preference value can be converted to a particular unit.
          */
 
-        bool isConvertibleTo(Glib::ustring const &unit) const;
+        bool isConvertibleTo(const Glib::ustring& unit) const;
 
         /**
          * Check if the preference value can be interpreted as a color.
@@ -253,9 +255,10 @@ public:
          * Interpret the preference as a floating point value.
          *
          * @param def  Default value if the preference is not set.
-         * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference has no unit set, the default unit will be assumed.
+         * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference
+         * has no unit set, the default unit will be assumed.
          */
-        double getDouble(double def = 0.0, Glib::ustring const &unit = "") const;
+        double getDouble(double def = 0.0, const Glib::ustring& unit = "") const;
 
         /**
          * Interpret the preference as a limited floating point value.
@@ -266,10 +269,11 @@ public:
          * @param def Default value if the preference is not set.
          * @param min Minimum value allowed to return.
          * @param max Maximum value allowed to return.
-         * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference has no unit set, the default unit will be assumed.
+         * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference
+         * has no unit set, the default unit will be assumed.
          */
         double getDoubleLimited(double def = 0.0, double min = DBL_MIN, double max = DBL_MAX,
-                                Glib::ustring const &unit = "") const;
+                                const Glib::ustring& unit = "") const;
 
         /**
          * Interpret the preference as an UTF-8 string.
@@ -278,7 +282,7 @@ public:
          *
          * To store a filename, convert it using Glib::filename_to_utf8().
          */
-        Glib::ustring getString(Glib::ustring const &def = "") const;
+        Glib::ustring getString(const Glib::ustring& def = "") const;
 
         /**
          * Interpret the preference as a number followed by a unit (without space), and return this unit string.
@@ -289,14 +293,14 @@ public:
         /**
          * Interpret the preference as a css color value.
          */
-        Colors::Color getColor(std::string const &def) const;
+        Colors::Color getColor(const std::string& def) const;
 
         /**
          * Interpret the preference as a CSS style.
          *
          * @return A CSS style that has to be unrefed when no longer necessary. Never NULL.
          */
-        SPCSSAttr *getStyle() const;
+        SPCSSAttr* getStyle() const;
 
         /**
          * Interpret the preference as a CSS style with directory-based
@@ -307,12 +311,12 @@ public:
          *
          * @return Inherited CSS style that has to be unrefed after use. Never NULL.
          */
-        SPCSSAttr *getInheritedStyle() const;
+        SPCSSAttr* getInheritedStyle() const;
 
         /**
          * Get the full path of the preference described by this Entry.
          */
-        Glib::ustring const &getPath() const { return _pref_path; }
+        const Glib::ustring& getPath() const { return _pref_path; }
 
         /**
          * Get the last component of the preference's path.
@@ -320,6 +324,7 @@ public:
          * E.g. For "/options/some_group/some_option" it will return "some_option".
          */
         Glib::ustring getEntryName() const;
+
     private:
         double _getDoubleAssumeExisting() const;
 
@@ -341,8 +346,8 @@ public:
     };
 
     // disable copying
-    Preferences(Preferences const &) = delete;
-    Preferences operator=(Preferences const &) = delete;
+    Preferences(const Preferences&) = delete;
+    Preferences operator = (const Preferences&) = delete;
 
     // utility methods
 
@@ -377,7 +382,7 @@ public:
      *
      * @return True if an error has occurred since last checking, false otherwise.
      */
-    bool getLastError( Glib::ustring& primary, Glib::ustring& secondary );
+    bool getLastError(Glib::ustring& primary, Glib::ustring& secondary);
 
     /**
      * @name Iterate over directories and entries.
@@ -390,7 +395,7 @@ public:
      * This method will return a vector populated with preference entries
      * from the specified directory. Subdirectories will not be represented.
      */
-    std::vector<Entry> getAllEntries(Glib::ustring const &path);
+    std::vector<Entry> getAllEntries(const Glib::ustring& path);
 
     /**
      * Get all subdirectories of the specified directory.
@@ -398,13 +403,13 @@ public:
      * This will return a vector populated with full paths to the subdirectories
      * present in the specified @c path.
      */
-    std::vector<Glib::ustring> getAllDirs(Glib::ustring const &path);
+    std::vector<Glib::ustring> getAllDirs(const Glib::ustring& path);
     /*@}*/
 
     /**
      * Test the path if it is a directory
      */
-    bool isDir(Glib::ustring const &path);
+    bool isDir(const Glib::ustring& path);
 
     /**
      * @name Retrieve data from the preference storage.
@@ -416,9 +421,7 @@ public:
      *
      * @param pref_path Path to preference to check.
      */
-    bool hasPref(Glib::ustring const &pref_path) {
-        return getEntry(pref_path).isSet();
-    }
+    bool hasPref(const Glib::ustring& pref_path) { return getEntry(pref_path).isSet(); }
 
     /**
      * Retrieve a Boolean value.
@@ -426,16 +429,14 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @param def The default value to return if the preference is not set.
      */
-    bool getBool(Glib::ustring const &pref_path, bool def=false) {
-        return getEntry(pref_path).getBool(def);
-    }
+    bool getBool(const Glib::ustring& pref_path, bool def = false) { return getEntry(pref_path).getBool(def); }
 
     /**
      * Retrieve a Boolean value, if it exists.
      *
      * @param pref_path Path to the retrieved preference.
      */
-    std::optional<bool> getOptionalBool(Glib::ustring const &pref_path) {
+    std::optional<bool> getOptionalBool(const Glib::ustring& pref_path) {
         if (hasPref(pref_path)) {
             return getBool(pref_path);
         }
@@ -448,11 +449,9 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @param def The default value to return if the preference is not set.
      */
-    Geom::Point getPoint(Glib::ustring const &pref_path, Geom::Point def=Geom::Point()) {
-        return Geom::Point(
-            getEntry(pref_path + "/x").getDouble(def[Geom::X]),
-            getEntry(pref_path + "/y").getDouble(def[Geom::Y])
-        );
+    Geom::Point getPoint(const Glib::ustring& pref_path, Geom::Point def = Geom::Point()) {
+        return Geom::Point(getEntry(pref_path + "/x").getDouble(def[Geom::X]),
+                           getEntry(pref_path + "/y").getDouble(def[Geom::Y]));
     }
 
     /**
@@ -461,9 +460,7 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @param def The default value to return if the preference is not set.
      */
-    int getInt(Glib::ustring const &pref_path, int def=0) {
-        return getEntry(pref_path).getInt(def);
-    }
+    int getInt(const Glib::ustring& pref_path, int def = 0) { return getEntry(pref_path).getInt(def); }
 
     /**
      * Retrieve a limited integer.
@@ -476,7 +473,7 @@ public:
      * @param min Minimum value to return.
      * @param max Maximum value to return.
      */
-    int getIntLimited(Glib::ustring const &pref_path, int def=0, int min=INT_MIN, int max=INT_MAX) {
+    int getIntLimited(const Glib::ustring& pref_path, int def = 0, int min = INT_MIN, int max = INT_MAX) {
         return getEntry(pref_path).getIntLimited(def, min, max);
     }
 
@@ -486,7 +483,7 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @param def The default value to return if the preference is not set.
      */
-    unsigned int getUInt(Glib::ustring const &pref_path, unsigned int def=0) {
+    unsigned int getUInt(const Glib::ustring& pref_path, unsigned int def = 0) {
         return getEntry(pref_path).getUInt(def);
     }
 
@@ -498,7 +495,7 @@ public:
      * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference has no
      * unit set, the default unit will be assumed.
      */
-    double getDouble(Glib::ustring const &pref_path, double def=0.0, Glib::ustring const &unit = "") {
+    double getDouble(const Glib::ustring& pref_path, double def = 0.0, const Glib::ustring& unit = "") {
         return getEntry(pref_path).getDouble(def, unit);
     }
 
@@ -512,9 +509,11 @@ public:
      * @param def The default value to return if the preference is not set.
      * @param min Minimum value to return.
      * @param max Maximum value to return.
-     * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference has no unit set, the default unit will be assumed.
+     * @param unit Specifies the unit of the returned result. Will be ignored when equal to "". If the preference has no
+     * unit set, the default unit will be assumed.
      */
-    double getDoubleLimited(Glib::ustring const &pref_path, double def=0.0, double min=DBL_MIN, double max=DBL_MAX, Glib::ustring const &unit = "") {
+    double getDoubleLimited(const Glib::ustring& pref_path, double def = 0.0, double min = DBL_MIN,
+                            double max = DBL_MAX, const Glib::ustring& unit = "") {
         return getEntry(pref_path).getDoubleLimited(def, min, max, unit);
     }
 
@@ -523,21 +522,18 @@ public:
      *
      * @param pref_path Path to the retrieved preference.
      */
-    Glib::ustring getString(Glib::ustring const &pref_path, Glib::ustring const &def = "") {
+    Glib::ustring getString(const Glib::ustring& pref_path, const Glib::ustring& def = "") {
         return getEntry(pref_path).getString(def);
     }
-
 
     /**
      * Retrieve the unit string.
      *
      * @param pref_path Path to the retrieved preference.
      */
-    Glib::ustring getUnit(Glib::ustring const &pref_path) {
-        return getEntry(pref_path).getUnit();
-    }
+    Glib::ustring getUnit(const Glib::ustring& pref_path) { return getEntry(pref_path).getUnit(); }
 
-    Colors::Color getColor(Glib::ustring const &pref_path, std::string const &def = "black");
+    Colors::Color getColor(const Glib::ustring& pref_path, const std::string& def = "black");
 
     /**
      * Retrieve a CSS style.
@@ -545,9 +541,7 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @return A CSS style that has to be unrefed after use.
      */
-    SPCSSAttr *getStyle(Glib::ustring const &pref_path) {
-        return getEntry(pref_path).getStyle();
-    }
+    SPCSSAttr* getStyle(const Glib::ustring& pref_path) { return getEntry(pref_path).getStyle(); }
 
     /**
      * Retrieve an inherited CSS style.
@@ -559,16 +553,13 @@ public:
      * @param pref_path Path to the retrieved preference.
      * @return An inherited CSS style that has to be unrefed after use.
      */
-    SPCSSAttr *getInheritedStyle(Glib::ustring const &pref_path) {
-        return getEntry(pref_path).getInheritedStyle();
-    }
+    SPCSSAttr* getInheritedStyle(const Glib::ustring& pref_path) { return getEntry(pref_path).getInheritedStyle(); }
 
     /**
      * Retrieve a preference entry without specifying its type.
      */
-    Entry const getEntry(Glib::ustring const &pref_path);
+    const Entry getEntry(const Glib::ustring& pref_path);
     /*@}*/
-
 
     /**
      * Get the preferences file name in UTF-8.
@@ -583,47 +574,47 @@ public:
     /**
      * Set a Boolean value.
      */
-    void setBool(Glib::ustring const &pref_path, bool value);
+    void setBool(const Glib::ustring& pref_path, bool value);
 
     /**
      * Set a point value.
      */
-    void setPoint(Glib::ustring const &pref_path, Geom::Point value);
+    void setPoint(const Glib::ustring& pref_path, Geom::Point value);
 
     /**
      * Set an integer value.
      */
-    void setInt(Glib::ustring const &pref_path, int value);
+    void setInt(const Glib::ustring& pref_path, int value);
 
     /**
      * Set an unsigned integer value.
      */
-    void setUInt(Glib::ustring const &pref_path, unsigned int value);
+    void setUInt(const Glib::ustring& pref_path, unsigned int value);
 
     /**
      * Set a floating point value.
      */
-    void setDouble(Glib::ustring const &pref_path, double value);
+    void setDouble(const Glib::ustring& pref_path, double value);
 
     /**
      * Set a floating point value with unit.
      */
-    void setDoubleUnit(Glib::ustring const &pref_path, double value, Glib::ustring const &unit_abbr);
+    void setDoubleUnit(const Glib::ustring& pref_path, double value, const Glib::ustring& unit_abbr);
 
     /**
      * Set an UTF-8 string value.
      */
-    void setString(Glib::ustring const &pref_path, Glib::ustring const &value);
+    void setString(const Glib::ustring& pref_path, const Glib::ustring& value);
 
     /**
      * Set an RGBA color value.
      */
-    void setColor(Glib::ustring const &pref_path, Colors::Color const &color);
+    void setColor(const Glib::ustring& pref_path, const Colors::Color& color);
 
     /**
      * Set a CSS style.
      */
-    void setStyle(Glib::ustring const &pref_path, SPCSSAttr *style);
+    void setStyle(const Glib::ustring& pref_path, SPCSSAttr* style);
 
     /**
      * Merge a CSS style with the current preference value.
@@ -633,7 +624,7 @@ public:
      * a property set, it is left unchanged in the style stored in
      * the preferences.
      */
-    void mergeStyle(Glib::ustring const &pref_path, SPCSSAttr *style);
+    void mergeStyle(const Glib::ustring& pref_path, SPCSSAttr* style);
     /*@}*/
 
     /**
@@ -647,12 +638,12 @@ public:
      * Limitations: If the observed preferences path does not exist or is removed,
      * then the observer may stop working, even if the path is re-added later.
      */
-    void addObserver(Observer &);
+    void addObserver(Observer&);
 
     /**
      * Remove an observer an prevent further notifications to it.
      */
-    void removeObserver(Observer &);
+    void removeObserver(Observer&);
     /*@}*/
 
     /**
@@ -663,21 +654,21 @@ public:
      */
 
     // observer callback with new preference value
-    std::unique_ptr<PreferencesObserver> createObserver(Glib::ustring path, std::function<void (const Preferences::Entry& new_value)> callback);
+    std::unique_ptr<PreferencesObserver>
+    createObserver(Glib::ustring path, std::function<void(const Preferences::Entry& new_value)> callback);
 
     // observer callback without new preference value (read it with preferences->getXxx)
-    std::unique_ptr<PreferencesObserver> createObserver(Glib::ustring path, std::function<void ()> callback);
+    std::unique_ptr<PreferencesObserver> createObserver(Glib::ustring path, std::function<void()> callback);
 
     /**
      * @name Access and manipulate the Preferences object.
      * @{
      */
 
-
     /**
      * Access the singleton Preferences object.
      */
-    static Preferences *get() {
+    static Preferences* get() {
         if (!_instance) {
             _instance = new Preferences();
         }
@@ -701,7 +692,7 @@ public:
      * @param pref_path　Path to entry
      *
      */
-    void remove(Glib::ustring const &pref_path);
+    void remove(const Glib::ustring& pref_path);
 
     /**
      * Create a temporary transaction which will be rolled back when the returned scope guard is destroyed.
@@ -710,9 +701,8 @@ public:
      */
     [[nodiscard]] auto temporaryPreferences() {
         bool new_transaction = !_prefs_doc->inTransaction();
-        if (new_transaction)
-            _prefs_doc->beginTransaction();
-        return scope_exit([this,new_transaction] {
+        if (new_transaction) _prefs_doc->beginTransaction();
+        return scope_exit([this, new_transaction] {
             if (new_transaction) {
                 cachedEntry.clear();
                 _prefs_doc->rollback();
@@ -731,28 +721,29 @@ protected:
      *
      * @return Inherited CSS style that has to be unrefed after use. Never NULL.
      */
-    SPCSSAttr *_getInheritedStyleForPath(Glib::ustring const &prefPath);
+    SPCSSAttr* _getInheritedStyleForPath(const Glib::ustring& prefPath);
 
 private:
     Preferences();
     ~Preferences();
     void _loadDefaults();
     void _load();
-    std::optional<Glib::ustring> _getRawValue(Glib::ustring const &path);
-    void _setRawValue(Glib::ustring const &path, Glib::ustring const &value);
-    void _reportError(Glib::ustring const &, Glib::ustring const &);
-    void _keySplit(Glib::ustring const &pref_path, Glib::ustring &node_key, Glib::ustring &attr_key);
-    XML::Node *_getNode(Glib::ustring const &pref_path, bool create=false);
-    XML::Node *_findObserverNode(Glib::ustring const &pref_path, Glib::ustring &node_key, Glib::ustring &attr_key, bool create);
+    std::optional<Glib::ustring> _getRawValue(const Glib::ustring& path);
+    void _setRawValue(const Glib::ustring& path, const Glib::ustring& value);
+    void _reportError(const Glib::ustring&, const Glib::ustring&);
+    void _keySplit(const Glib::ustring& pref_path, Glib::ustring& node_key, Glib::ustring& attr_key);
+    XML::Node* _getNode(const Glib::ustring& pref_path, bool create = false);
+    XML::Node* _findObserverNode(const Glib::ustring& pref_path, Glib::ustring& node_key, Glib::ustring& attr_key,
+                                 bool create);
 
-    std::string _prefs_filename; ///< Full filename (with directory) of the prefs file
-    Glib::ustring _lastErrPrimary; ///< Last primary error message, if any.
-    Glib::ustring _lastErrSecondary; ///< Last secondary error message, if any.
-    XML::Document *_prefs_doc = nullptr; ///< XML document storing all the preferences
-    ErrorReporter *_errorHandler = nullptr; ///< Pointer to object reporting errors.
-    bool _writable = false; ///< Will the preferences be saved at exit?
-    bool _hasError = false; ///< Indication that some error has occurred;
-    bool _initialized = false; ///< Is this instance fully initialized? Caching should be avoided before.
+    std::string _prefs_filename;            ///< Full filename (with directory) of the prefs file
+    Glib::ustring _lastErrPrimary;          ///< Last primary error message, if any.
+    Glib::ustring _lastErrSecondary;        ///< Last secondary error message, if any.
+    XML::Document* _prefs_doc = nullptr;    ///< XML document storing all the preferences
+    ErrorReporter* _errorHandler = nullptr; ///< Pointer to object reporting errors.
+    bool _writable = false;                 ///< Will the preferences be saved at exit?
+    bool _hasError = false;                 ///< Indication that some error has occurred;
+    bool _initialized = false;              ///< Is this instance fully initialized? Caching should be avoided before.
     /// Cache for getEntry()
     // cache key has type std::string because Glib::ustring is slower for equality checks
     std::unordered_map<std::string, Entry> cachedEntry;
@@ -760,17 +751,17 @@ private:
     /// Wrapper class for XML node observers
     class PrefNodeObserver;
 
-    typedef std::map<Observer *, std::unique_ptr<PrefNodeObserver>> _ObsMap;
+    typedef std::map<Observer*, std::unique_ptr<PrefNodeObserver>> _ObsMap;
     /// Map that keeps track of wrappers assigned to PrefObservers
     _ObsMap _observer_map;
 
     // privilege escalation methods for PrefNodeObserver
-    static _ObserverData *_get_pref_observer_data(Observer &o) { return o._data.get(); }
+    static _ObserverData* _get_pref_observer_data(Observer& o) { return o._data.get(); }
 
-    static Preferences *_instance;
+    static Preferences* _instance;
 
-friend class PrefNodeObserver;
-friend class Entry;
+    friend class PrefNodeObserver;
+    friend class Entry;
 };
 
 typedef std::unique_ptr<Preferences::PreferencesObserver> PrefObserver;
@@ -789,9 +780,9 @@ typedef std::unique_ptr<Preferences::PreferencesObserver> PrefObserver;
  *
  * will cause the new value to be printed after each subsequent change. Pref<T> can be temporarily
  * disabled with a call to
- * 
+ *
  *     mybool.set_enabled(false);
- * 
+ *
  * during which time it will revert to its default value and ignore further updates until
  * re-enabled again.
  *
@@ -802,12 +793,11 @@ typedef std::unique_ptr<Preferences::PreferencesObserver> PrefObserver;
  *
  */
 
-template<typename T>
+template <typename T>
 struct Pref {};
 
-template<typename T>
-class PrefBase : public Preferences::Observer
-{
+template <typename T>
+class PrefBase : public Preferences::Observer {
 public:
     /// The default value.
     T def;
@@ -824,84 +814,118 @@ public:
 protected:
     T val;
 
-    PrefBase(Glib::ustring path, T def) : Observer(std::move(path)), def(std::move(def)) {}
-    PrefBase(PrefBase const &) = delete;
-    PrefBase &operator=(PrefBase const &) = delete;
+    PrefBase(Glib::ustring path, T def)
+        : Observer(std::move(path))
+        , def(std::move(def)) {}
+    PrefBase(const PrefBase&) = delete;
+    PrefBase& operator = (const PrefBase&) = delete;
 
-    void init() { val = static_cast<Pref<T>*>(this)->read(); Inkscape::Preferences::get()->addObserver(*this); }
-    void act() { if (action) action(); }
-    void assign(T const &val2) { if (val != val2) { val = val2; act(); } }
-    void enable() { assign(static_cast<Pref<T>*>(this)->read()); Inkscape::Preferences::get()->addObserver(*this); }
-    void disable() { assign(def); Inkscape::Preferences::get()->removeObserver(*this); }
-    void notify(Preferences::Entry const &e) override { assign(static_cast<Pref<T>*>(this)->changed(e)); }
+    void init() {
+        val = static_cast<Pref<T>*>(this)->read();
+        Inkscape::Preferences::get()->addObserver(*this);
+    }
+    void act() {
+        if (action) action();
+    }
+    void assign(const T& val2) {
+        if (val != val2) {
+            val = val2;
+            act();
+        }
+    }
+    void enable() {
+        assign(static_cast<Pref<T>*>(this)->read());
+        Inkscape::Preferences::get()->addObserver(*this);
+    }
+    void disable() {
+        assign(def);
+        Inkscape::Preferences::get()->removeObserver(*this);
+    }
+    void notify(const Preferences::Entry& e) override { assign(static_cast<Pref<T>*>(this)->changed(e)); }
 };
 
-template<>
-class Pref<bool> : public PrefBase<bool>
-{
+template <>
+class Pref<bool> : public PrefBase<bool> {
 public:
-    Pref(Glib::ustring path, bool def = false) : PrefBase(std::move(path), def) { init(); }
+    Pref(Glib::ustring path, bool def = false)
+        : PrefBase(std::move(path), def) {
+        init();
+    }
+
 private:
     friend PrefBase;
     auto read() const { return Inkscape::Preferences::get()->getBool(observed_path, def); }
-    auto changed(Preferences::Entry const &e) const { return e.getBool(def); }
+    auto changed(const Preferences::Entry& e) const { return e.getBool(def); }
 };
 
-template<>
-class Pref<int> : public PrefBase<int>
-{
+template <>
+class Pref<int> : public PrefBase<int> {
 public:
     int min, max;
-    Pref(Glib::ustring path, int def = 0, int min = INT_MIN, int max = INT_MAX) : PrefBase(std::move(path), def), min(min), max(max) { init(); }
+    Pref(Glib::ustring path, int def = 0, int min = INT_MIN, int max = INT_MAX)
+        : PrefBase(std::move(path), def)
+        , min(min)
+        , max(max) {
+        init();
+    }
+
 private:
     friend PrefBase;
     auto read() const { return Inkscape::Preferences::get()->getIntLimited(observed_path, def, min, max); }
-    auto changed(Preferences::Entry const &e) const { return e.getIntLimited(def, min, max); }
+    auto changed(const Preferences::Entry& e) const { return e.getIntLimited(def, min, max); }
 };
 
-template<>
-class Pref<double> : public PrefBase<double>
-{
+template <>
+class Pref<double> : public PrefBase<double> {
 public:
     double min, max;
-    Pref(Glib::ustring path, double def = 0.0, double min = DBL_MIN, double max = DBL_MAX) : PrefBase(std::move(path), def), min(min), max(max) { init(); }
+    Pref(Glib::ustring path, double def = 0.0, double min = DBL_MIN, double max = DBL_MAX)
+        : PrefBase(std::move(path), def)
+        , min(min)
+        , max(max) {
+        init();
+    }
+
 private:
     friend PrefBase;
     auto read() const { return Inkscape::Preferences::get()->getDoubleLimited(observed_path, def, min, max); }
-    auto changed(Preferences::Entry const &e) const { return e.getDoubleLimited(def, min, max); }
+    auto changed(const Preferences::Entry& e) const { return e.getDoubleLimited(def, min, max); }
 };
 
-template<>
-class Pref<Glib::ustring> : public PrefBase<Glib::ustring>
-{
+template <>
+class Pref<Glib::ustring> : public PrefBase<Glib::ustring> {
 public:
     Pref(Glib::ustring path, Glib::ustring def = "")
-        : PrefBase(std::move(path), def)
-    {
+        : PrefBase(std::move(path), def) {
         init();
     }
+
 private:
     friend PrefBase;
     auto read() const { return Preferences::get()->getString(observed_path, def); }
-    auto changed(Preferences::Entry const &e) const { return e.getString(def); }
+    auto changed(const Preferences::Entry& e) const { return e.getString(def); }
 };
 
-template<>
-class Pref<void> : public Preferences::Observer
-{
+template <>
+class Pref<void> : public Preferences::Observer {
 public:
     std::function<void()> action;
 
-    Pref(Glib::ustring path) : Observer(std::move(path)) { enable(); }
-    Pref(Pref const &) = delete;
-    Pref &operator=(Pref const &) = delete;
+    Pref(Glib::ustring path)
+        : Observer(std::move(path)) {
+        enable();
+    }
+    Pref(const Pref&) = delete;
+    Pref& operator = (const Pref&) = delete;
 
     void set_enabled(bool enabled) { enabled ? enable() : disable(); }
 
 private:
     void enable() { Inkscape::Preferences::get()->addObserver(*this); }
     void disable() { Inkscape::Preferences::get()->removeObserver(*this); }
-    void notify(Preferences::Entry const &e) override { if (action) action(); }
+    void notify(const Preferences::Entry& e) override {
+        if (action) action();
+    }
 };
 
 } // namespace Inkscape

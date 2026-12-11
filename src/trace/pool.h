@@ -53,63 +53,57 @@
 #ifndef INKSCAPE_TRACE_POOL_H
 #define INKSCAPE_TRACE_POOL_H
 
+#include <algorithm>
 #include <cstdlib>
 #include <exception>
-#include <algorithm>
 
 template <typename T>
-class Pool
-{
+class Pool {
 public:
-    Pool()
-    {
+    Pool() {
         cblock = 0;
-        size = std::max(sizeof(T), sizeof(void *));
+        size = std::max(sizeof(T), sizeof(void*));
         next = nullptr;
-        for (auto &k : block) {
+        for (auto& k : block) {
             k = nullptr;
         }
     }
 
-    ~Pool()
-    {
+    ~Pool() {
         for (int k = 0; k < cblock; k++) {
             std::free(block[k]);
         }
     }
 
-    T *draw()
-    {
+    T* draw() {
         if (!next) addblock();
-        void *p = next;
-        next = *(void **)p;
-        return (T *)p;
+        void* p = next;
+        next = *(void**)p;
+        return (T*)p;
     }
 
-    void drop(T *p)
-    {
-        *(void **)p = next;
-        next = (void *)p;
+    void drop(T* p) {
+        *(void**)p = next;
+        next = (void*)p;
     }
 
 private:
     int size;
     int cblock;
-    void *block[64]; // enough to store unlimited number of objects, if 64 is changed: see constructor too
-    void *next;
+    void* block[64]; // enough to store unlimited number of objects, if 64 is changed: see constructor too
+    void* next;
 
-    void addblock()
-    {
+    void addblock() {
         int i = cblock++;
         int blocksize = 1 << (6 + (i / 2));
-        block[i] = (void *)std::malloc(blocksize * size);
+        block[i] = (void*)std::malloc(blocksize * size);
         if (!block[i]) throw std::bad_alloc();
-        char *p = (char *)block[i];
+        char* p = (char*)block[i];
         for (int k = 0; k < blocksize - 1; k++) {
-            *(void**)p = (void *)(p + size);
+            *(void**)p = (void*)(p + size);
             p += size;
         }
-        *(void **)p = next;
+        *(void**)p = next;
         next = block[i];
     }
 };

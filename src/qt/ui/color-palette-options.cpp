@@ -81,8 +81,8 @@ public:
 
         // Draw palette name
         painter->setPen(textCol);
-        painter->drawText(rect.left(), rect.top(), textW, textHeight,
-             Qt::AlignLeft | Qt::AlignVCenter, index.data(Qt::DisplayRole).toString());
+        painter->drawText(rect.left(), rect.top(), textW, textHeight, Qt::AlignLeft | Qt::AlignVCenter,
+                          index.data(Qt::DisplayRole).toString());
 
         // Draw color preview strip
         // Colors are looked up from GlobalPalettes by index stored in UserRole.

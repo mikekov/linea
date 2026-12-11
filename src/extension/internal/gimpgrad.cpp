@@ -13,34 +13,31 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "io/sys.h"
-#include "extension/system.h"
-#include "svg/css-ostringstream.h"
+#include "gimpgrad.h"
 
 #include "colors/color.h"
 #include "colors/manager.h"
-#include "gimpgrad.h"
-#include "streq.h"
-#include "strneq.h"
 #include "document.h"
 #include "extension/extension.h"
+#include "extension/system.h"
+#include "io/sys.h"
+#include "streq.h"
+#include "strneq.h"
+#include "svg/css-ostringstream.h"
 
 using namespace Inkscape::Colors;
 
 namespace Inkscape::Extension::Internal {
 
-bool GimpGrad::load(Inkscape::Extension::Extension *)
-{
+bool GimpGrad::load(Inkscape::Extension::Extension*) {
     return true;
 }
 
-void GimpGrad::unload(Inkscape::Extension::Extension *)
-{
+void GimpGrad::unload(Inkscape::Extension::Extension*) {
     return;
 }
 
-static void append_css_num(Glib::ustring &str, double const num)
-{
+static void append_css_num(Glib::ustring& str, const double num) {
     CSSOStringStream stream;
     stream << num;
     str += stream.str();
@@ -58,8 +55,7 @@ static void append_css_num(Glib::ustring &str, double const num)
     hex values from 0 to 255 for color.  Otherwise mostly this is just
     turning the values into strings and returning it.
 */
-static Glib::ustring stop_svg(Color const &in_color, double const location)
-{
+static Glib::ustring stop_svg(const Color& in_color, const double location) {
     Glib::ustring ret("<stop stop-color=\"");
 
     ret += in_color.converted(Space::Type::RGB)->toString(false);
@@ -111,10 +107,9 @@ static Glib::ustring stop_svg(Color const &in_color, double const location)
     document using the \c sp_document_from_mem.  That is then returned
     to Inkscape.
 */
-std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input *, char const *filename, bool)
-{
+std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input*, const char* filename, bool) {
     Inkscape::IO::dump_fopen_call(filename, "I");
-    FILE *gradient = Inkscape::IO::fopen_utf8name(filename, "r");
+    FILE* gradient = Inkscape::IO::fopen_utf8name(filename, "r");
     if (gradient == nullptr) {
         return nullptr;
     }
@@ -150,10 +145,9 @@ std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input *, char co
             // std::cout << "Seems that the third read failed" << std::endl;
             goto error;
         }
-        char *endptr = nullptr;
-        long const n_segs = strtol(tempstr, &endptr, 10);
-        if ((*endptr != '\n')
-            || n_segs < 1) {
+        char* endptr = nullptr;
+        const long n_segs = strtol(tempstr, &endptr, 10);
+        if ((*endptr != '\n') || n_segs < 1) {
             /* SVG gradients are allowed to have zero stops (treated as `none'), but gimp 2.2
              * requires at least one segment (i.e. at least two stops) (see gimp_gradient_load in
              * gimpgradient-load.c).  We try to use the same error handling as gimp, so that
@@ -167,10 +161,10 @@ std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input *, char co
         double prev_right = 0.0;
         while (fgets(tempstr, 1024, gradient) != nullptr) {
             double dbls[3 + 4 + 4];
-            gchar *p = tempstr;
-            for (double & dbl : dbls) {
-                gchar *end = nullptr;
-                double const xi = g_ascii_strtod(p, &end);
+            gchar* p = tempstr;
+            for (double& dbl : dbls) {
+                gchar* end = nullptr;
+                const double xi = g_ascii_strtod(p, &end);
                 if (!end || end == p || !g_ascii_isspace(*end)) {
                     goto error;
                 }
@@ -181,15 +175,15 @@ std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input *, char co
                 p = end + 1;
             }
 
-            double const left = dbls[0];
+            const double left = dbls[0];
             if (left != prev_right) {
                 goto error;
             }
-            double const middle = dbls[1];
+            const double middle = dbls[1];
             if (!(left <= middle)) {
                 goto error;
             }
-            double const right = dbls[2];
+            const double right = dbls[2];
             if (!(middle <= right)) {
                 goto error;
             }
@@ -204,7 +198,7 @@ std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input *, char co
                  * sRGB space (or whatever the default in SVG is).  See gimp/app/core/gimpgradient.c
                  * for how gimp uses these.  We could use gimp functions to sample at a few points, and
                  * add some intermediate stops to convert to the linear/sRGB interpolation */
-                int type; /* enum: linear, curved, sine, sphere increasing, sphere decreasing. */
+                int type;                /* enum: linear, curved, sine, sphere increasing, sphere decreasing. */
                 int color_interpolation; /* enum: rgb, hsv anticlockwise, hsv clockwise. */
                 if (sscanf(p, "%8d %8d", &type, &color_interpolation) != 2) {
                     continue;
@@ -247,8 +241,7 @@ error:
 
 #include "clear-n_.h"
 
-void GimpGrad::init()
-{
+void GimpGrad::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

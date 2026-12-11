@@ -14,13 +14,12 @@
 
 namespace Inkscape::Extension::Internal {
 
-class GdkpixbufInput : public Inkscape::Extension::Implementation::Implementation
-{
+class GdkpixbufInput : public Inkscape::Extension::Implementation::Implementation {
 public:
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input *mod, char const *uri, bool is_importing) override;
+    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 };
 
-}  // namespace Inkscape::Extension::Internal
+} // namespace Inkscape::Extension::Internal
 
 #endif /* INKSCAPE_EXTENSION_INTERNAL_GDKPIXBUF_INPUT_H */

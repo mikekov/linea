@@ -11,13 +11,12 @@
 #include <QSlider>
 #include <QStyleHints>
 
-#include "ui_settings-dialog.h"
-
 #include "linea-application.h"
 #include "preferences.h"
 #include "qt/ui/handle-preview.h"
 #include "qt/ui/theme.h"
 #include "ui/util.h"
+#include "ui_settings-dialog.h"
 
 namespace Linea::UI {
 
@@ -43,14 +42,20 @@ SettingsDialog::SettingsDialog(QWidget* parent)
 
     auto& settings = LINEA_APP.settings();
     switch (static_cast<ThemeMode>(settings.value("dark-theme", 0).toInt())) {
-        case ThemeMode::Dark:  _ui->darkRadio->setChecked(true);   break;
-        case ThemeMode::Light: _ui->lightRadio->setChecked(true);  break;
-        default:               _ui->systemRadio->setChecked(true); break;
+        case ThemeMode::Dark:
+            _ui->darkRadio->setChecked(true);
+            break;
+        case ThemeMode::Light:
+            _ui->lightRadio->setChecked(true);
+            break;
+        default:
+            _ui->systemRadio->setChecked(true);
+            break;
     }
 
     connect(_ui->systemRadio, &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::System, settings); });
-    connect(_ui->darkRadio,   &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Dark,   settings); });
-    connect(_ui->lightRadio,  &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Light,  settings); });
+    connect(_ui->darkRadio, &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Dark, settings); });
+    connect(_ui->lightRadio, &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Light, settings); });
 
     auto prefs = Inkscape::Preferences::get();
     constexpr auto opengl_pref = "/options/rendering/request_opengl";
@@ -59,16 +64,14 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     } else {
         _ui->softwareRadio->setChecked(true);
     }
-    connect(_ui->gpuRadio,      &QRadioButton::clicked, this, [prefs] { prefs->setBool(opengl_pref, true); });
+    connect(_ui->gpuRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(opengl_pref, true); });
     connect(_ui->softwareRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(opengl_pref, false); });
 
     constexpr auto grabsize_pref = "/options/grabsize/value";
     auto grabsize = prefs->getIntLimited(grabsize_pref, 7, 3, 15);
     _ui->handleSizeSlider->setValue(grabsize);
     _ui->handleSizeValue->setText(QString::number(grabsize));
-    auto updatePreview = [this] {
-        _ui->handlePreview->setPixmap(draw_handles_preview(devicePixelRatioF()));
-    };
+    auto updatePreview = [this] { _ui->handlePreview->setPixmap(draw_handles_preview(devicePixelRatioF())); };
     updatePreview();
     connect(_ui->handleSizeSlider, &QSlider::valueChanged, this, [this, prefs, updatePreview](int value) {
         prefs->setInt(grabsize_pref, value);
@@ -78,17 +81,18 @@ SettingsDialog::SettingsDialog(QWidget* parent)
 
     constexpr auto mono_font_pref = "/dialogs/xml/mono-font";
     _ui->monoFontCheck->setChecked(prefs->getBool(mono_font_pref, true));
-    connect(_ui->monoFontCheck, &QCheckBox::toggled, this, [prefs](bool checked) {
-        prefs->setBool(mono_font_pref, checked);
-    });
+    connect(_ui->monoFontCheck, &QCheckBox::toggled, this,
+            [prefs](bool checked) { prefs->setBool(mono_font_pref, checked); });
 
     if (prefs->getBool(Inkscape::UI::PANEL_BORDER_PREF, false)) {
         _ui->panelBorderRadio->setChecked(true);
     } else {
         _ui->panelShadowRadio->setChecked(true);
     }
-    connect(_ui->panelBorderRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, true); });
-    connect(_ui->panelShadowRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, false); });
+    connect(_ui->panelBorderRadio, &QRadioButton::clicked, this,
+            [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, true); });
+    connect(_ui->panelShadowRadio, &QRadioButton::clicked, this,
+            [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, false); });
 
     constexpr auto rgb_hex_pref = "/options/svgoutput/rgb_hex_colors";
     if (prefs->getBool(rgb_hex_pref, true)) {
@@ -96,7 +100,7 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     } else {
         _ui->verbatimColorsRadio->setChecked(true);
     }
-    connect(_ui->hexColorsRadio,      &QRadioButton::clicked, this, [prefs] { prefs->setBool(rgb_hex_pref, true); });
+    connect(_ui->hexColorsRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(rgb_hex_pref, true); });
     connect(_ui->verbatimColorsRadio, &QRadioButton::clicked, this, [prefs] { prefs->setBool(rgb_hex_pref, false); });
 
 #ifdef __APPLE__
@@ -109,7 +113,7 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     } else {
         _ui->srgbSurfaceRadio->setChecked(true);
     }
-    connect(_ui->p3SurfaceRadio,   &QRadioButton::clicked, this, [prefs] { prefs->setString(cs_pref, "p3"); });
+    connect(_ui->p3SurfaceRadio, &QRadioButton::clicked, this, [prefs] { prefs->setString(cs_pref, "p3"); });
     connect(_ui->srgbSurfaceRadio, &QRadioButton::clicked, this, [prefs] { prefs->setString(cs_pref, "srgb"); });
 #else
     _ui->displayLabel->hide();

@@ -32,14 +32,12 @@ void CommandCompleter::setKeywords(const QStringList& keywords) {
 
 int CommandCompleter::updateCompletionModel(const QString& commandText) {
     // complete the last whitespace-delimited token before the cursor
-    const int tokenStart =
-        std::max(commandText.lastIndexOf(u' '), commandText.lastIndexOf(u'\t')) + 1;
+    const int tokenStart = std::max(commandText.lastIndexOf(u' '), commandText.lastIndexOf(u'\t')) + 1;
     const QString token = commandText.mid(tokenStart);
     _insertPos = tokenStart;
 
     const bool isCommandToken = (tokenStart == 0);
-    const bool looksLikePath =
-        token.contains(u'/') || token.startsWith(u'~') || token.startsWith(u'.');
+    const bool looksLikePath = token.contains(u'/') || token.startsWith(u'~') || token.startsWith(u'.');
 
     QStringList candidates;
     if (isCommandToken && !looksLikePath) {
@@ -95,8 +93,8 @@ QStringList CommandCompleter::fileCompletions(const QString& token) const {
     return result;
 }
 
-InterpreterCompleter::InterpreterCompleter(Linea::CommandInterpreter* interpreter,
-                                           LineaApplication* app, QObject* parent)
+InterpreterCompleter::InterpreterCompleter(Linea::CommandInterpreter* interpreter, LineaApplication* app,
+                                           QObject* parent)
     : ConsoleCompleter(parent)
     , _interpreter(interpreter)
     , _app(app) {

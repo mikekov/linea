@@ -16,8 +16,8 @@
  */
 
 #include "live_effects/effect.h"
-#include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/bool.h"
+#include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/random.h"
 #include "live_effects/parameter/vector.h"
 
@@ -26,55 +26,53 @@ namespace LivePathEffect {
 
 class LPERoughHatches : public Effect {
 public:
-    LPERoughHatches(LivePathEffectObject *lpeobject);
+    LPERoughHatches(LivePathEffectObject* lpeobject);
     ~LPERoughHatches() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> >
-    doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
-    void doOnApply(SPLPEItem const *lpeitem) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
 
-    void resetDefaults(SPItem const* item) override;
+    void resetDefaults(const SPItem* item) override;
 
-    void doBeforeEffect(SPLPEItem const* item) override;
+    void doBeforeEffect(const SPLPEItem* item) override;
     std::vector<PlanNode> getPlan() override;
 
-  std::vector<double>
-    generateLevels(Geom::Interval const &domain, double x_org);
+    std::vector<double> generateLevels(const Geom::Interval& domain, double x_org);
 
-  std::vector<std::vector<Geom::Point> >
-    linearSnake(Geom::Piecewise<Geom::D2<Geom::SBasis> > const &f, Geom::Point const &org);
+    std::vector<std::vector<Geom::Point>> linearSnake(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& f,
+                                                      const Geom::Point& org);
 
-  Geom::Piecewise<Geom::D2<Geom::SBasis> > 
-  smoothSnake(std::vector<std::vector<Geom::Point> > const &linearSnake);
-    
+    Geom::Piecewise<Geom::D2<Geom::SBasis>> smoothSnake(const std::vector<std::vector<Geom::Point>>& linearSnake);
+
 private:
-  double hatch_dist;
-  RandomParam dist_rdm;
-  ScalarParam growth;
-  //topfront,topback,bottomfront,bottomback handle scales.
-  ScalarParam scale_tf, scale_tb, scale_bf, scale_bb;
+    double hatch_dist;
+    RandomParam dist_rdm;
+    ScalarParam growth;
+    // topfront,topback,bottomfront,bottomback handle scales.
+    ScalarParam scale_tf, scale_tb, scale_bf, scale_bb;
 
-  RandomParam top_edge_variation;
-  RandomParam bot_edge_variation;
-  RandomParam top_tgt_variation;
-  RandomParam bot_tgt_variation;
-  RandomParam top_smth_variation;
-  RandomParam bot_smth_variation;
+    RandomParam top_edge_variation;
+    RandomParam bot_edge_variation;
+    RandomParam top_tgt_variation;
+    RandomParam bot_tgt_variation;
+    RandomParam top_smth_variation;
+    RandomParam bot_smth_variation;
 
-  BoolParam fat_output, do_bend;
-  ScalarParam stroke_width_top;
-  ScalarParam stroke_width_bot;
-  ScalarParam front_thickness, back_thickness;
+    BoolParam fat_output, do_bend;
+    ScalarParam stroke_width_top;
+    ScalarParam stroke_width_bot;
+    ScalarParam front_thickness, back_thickness;
 
-  VectorParam direction;
-  VectorParam bender;
+    VectorParam direction;
+    VectorParam bender;
 
-  LPERoughHatches(const LPERoughHatches&) = delete;
-  LPERoughHatches& operator=(const LPERoughHatches&) = delete;
+    LPERoughHatches(const LPERoughHatches&) = delete;
+    LPERoughHatches& operator = (const LPERoughHatches&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

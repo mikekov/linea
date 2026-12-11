@@ -6,7 +6,6 @@
 #include <QImage>
 #include <QSize>
 #include <QStyledItemDelegate>
-
 #include <functional>
 
 class QModelIndex;
@@ -24,13 +23,12 @@ enum GalleryItemRole {
 
 class GalleryItemDelegate : public QStyledItemDelegate {
 public:
-    using PreviewProvider = std::function<QImage (const QModelIndex&, const QSize&, qreal)>;
+    using PreviewProvider = std::function<QImage(const QModelIndex&, const QSize&, qreal)>;
 
     explicit GalleryItemDelegate(QObject* parent = nullptr);
 
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
-    void paint(QPainter* painter, const QStyleOptionViewItem& option,
-               const QModelIndex& index) const override;
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
     void setPreviewProvider(PreviewProvider provider);
     void setThumbnailSize(const QSize& size);

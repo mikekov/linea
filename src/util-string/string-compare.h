@@ -47,6 +47,6 @@ bool natural_compare(const std::string& s1, const std::string& s2) {
     return s1.length() < s2.length();
 }
 
-}
+} // namespace Inkscape
 
-#endif //INKSCAPE_STRING_COMPARE_H
+#endif // INKSCAPE_STRING_COMPARE_H

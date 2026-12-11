@@ -11,9 +11,9 @@
 #define SEEN_MOD360_H
 
 // degree modulo 360; output from 0 to 360 inclusive
-double mod360(double const x);
+double mod360(const double x);
 // degree module 360; output from -180 to 180
-double mod360symm (double const x);
+double mod360symm(const double x);
 
 // radians -> degree modulo 360
 double radians_to_degree_mod360(double rad);

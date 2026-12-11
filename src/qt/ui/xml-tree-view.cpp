@@ -22,12 +22,12 @@
 #include <QStyledItemDelegate>
 #include <QTextDocument>
 
-#include "ui/contextmenu.h"
-#include "document.h"
 #include "desktop.h"
+#include "document.h"
 #include "object/sp-item.h"
 #include "selection.h"
 #include "syntax.h"
+#include "ui/contextmenu.h"
 #include "xml-tree-model.h"
 #include "xml/node.h"
 

@@ -22,8 +22,7 @@ namespace Space {
 class AnySpace;
 } // namespace Space
 
-class Color final
-{
+class Color final {
 public:
     Color(std::shared_ptr<Space::AnySpace> space, std::vector<double> colors);
     Color(Space::Type space_type, std::vector<double> values);
@@ -57,27 +56,27 @@ public:
      */
     static const Color& transparent();
 
-    static std::optional<Color> parse(char const *value);
-    static std::optional<Color> parse(std::string const &value);
+    static std::optional<Color> parse(const char* value);
+    static std::optional<Color> parse(const std::string& value);
     static std::optional<Color> ifValid(Space::Type space_type, std::vector<double> values);
 
-    bool operator==(Color const &other) const;
+    bool operator == (const Color& other) const;
     /// Same space type and every shared channel within epsilon; a trailing
     /// alpha channel present on only one side is ignored. Deliberately
     /// coarser than operator== — meant to absorb serialization round-trip
     /// error (CSS prints ~3 decimals, hex quantizes to 8 bit).
-    bool isNear(Color const &other, double epsilon = 0.001) const;
-    double operator[](unsigned int index) const { return get(index); }
+    bool isNear(const Color& other, double epsilon = 0.001) const;
+    double operator [] (unsigned int index) const { return get(index); }
 
-    std::shared_ptr<Space::AnySpace> const &getSpace() const { return _space; }
-    const std::vector<double> &getValues() const { return _values; }
+    const std::shared_ptr<Space::AnySpace>& getSpace() const { return _space; }
+    const std::vector<double>& getValues() const { return _values; }
     void setValues(std::vector<double> values);
     size_t size() const { return _values.size(); }
 
     double get(unsigned int index) const;
     bool set(unsigned int index, double value);
-    bool set(Color const &other, bool keep_space = true);
-    bool set(std::string const &parsable, bool keep_space = true);
+    bool set(const Color& other, bool keep_space = true);
+    bool set(const std::string& parsable, bool keep_space = true);
 
     bool hasOpacity() const;
     void enableOpacity(bool enabled);
@@ -92,14 +91,14 @@ public:
 
     static constexpr double EPSILON = 1e-4;
 
-    double difference(Color const &other) const;
-    bool isClose(Color const &other, double epsilon = EPSILON) const;
-    bool isSimilar(Color const &other, double epsilon = EPSILON) const;
+    double difference(const Color& other) const;
+    bool isClose(const Color& other, double epsilon = EPSILON) const;
+    bool isSimilar(const Color& other, double epsilon = EPSILON) const;
 
-    bool convert(Color const &other);
+    bool convert(const Color& other);
     bool convert(std::shared_ptr<Space::AnySpace> space);
     bool convert(Space::Type type);
-    std::optional<Color> converted(Color const &other) const;
+    std::optional<Color> converted(const Color& other) const;
     std::optional<Color> converted(std::shared_ptr<Space::AnySpace> to_space) const;
     std::optional<Color> converted(Space::Type type) const;
 
@@ -117,11 +116,11 @@ public:
     void normalize();
     Color normalized() const;
 
-    void compose(Color const &other);
-    Color composed(Color const &other) const;
+    void compose(const Color& other);
+    Color composed(const Color& other) const;
 
-    void average(Color const &other, double pos = 0.5, unsigned int pin = 0);
-    Color averaged(Color const &other, double pos = 0.5) const;
+    void average(const Color& other, double pos = 0.5, unsigned int pin = 0);
+    Color averaged(const Color& other, double pos = 0.5) const;
 
     void invert(unsigned int pin);
     void invert() { invert(getPin(getOpacityChannel())); }
@@ -133,18 +132,16 @@ private:
     std::shared_ptr<Space::AnySpace> _space;
 
     template <typename Func>
-    void _color_mutate_inplace(Color const &other, unsigned int pin, Func avgFunc);
+    void _color_mutate_inplace(const Color& other, unsigned int pin, Func avgFunc);
 
-    bool _isnear(std::vector<double> const &other, double epsilon = 0.001) const;
+    bool _isnear(const std::vector<double>& other, double epsilon = 0.001) const;
 };
 
-class ColorError : public std::exception
-{
+class ColorError : public std::exception {
 public:
-    ColorError(std::string &&msg)
-        : _msg(msg)
-    {}
-    char const *what() const noexcept override { return _msg.c_str(); }
+    ColorError(std::string&& msg)
+        : _msg(msg) {}
+    const char* what() const noexcept override { return _msg.c_str(); }
 
 private:
     std::string _msg;

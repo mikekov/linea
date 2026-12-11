@@ -45,35 +45,33 @@ class TemplatePreset;
 typedef std::map<std::string, std::string> TemplatePrefs;
 typedef std::vector<std::shared_ptr<TemplatePreset>> TemplatePresets;
 
-class TemplatePreset
-{
+class TemplatePreset {
 public:
-    TemplatePreset(Template *mod, const Inkscape::XML::Node *repr, TemplatePrefs prefs = {}, int priority = 0);
+    TemplatePreset(Template* mod, const Inkscape::XML::Node* repr, TemplatePrefs prefs = {}, int priority = 0);
     ~TemplatePreset() {};
 
-    std::string const &get_key() const { return _key; }
-    std::string const &get_icon() const { return _icon; }
-    std::string const &get_category() const { return _category; }
-    std::string const &get_name() const { return _name; }
-    std::string const &get_label() const { return _label; }
-    std::string const &get_description() const { return _desc; }
+    const std::string& get_key() const { return _key; }
+    const std::string& get_icon() const { return _icon; }
+    const std::string& get_category() const { return _category; }
+    const std::string& get_name() const { return _name; }
+    const std::string& get_label() const { return _label; }
+    const std::string& get_description() const { return _desc; }
     int get_sort_priority() const { return _priority; }
     int get_visibility() const { return _visibility; }
 
     bool is_visible(TemplateShow mode) {
         // Not hidden and contains the requested mode.
-        return _visibility && (mode == TEMPLATE_ANY
-            || ((_visibility & (int)mode) == (int)mode));
+        return _visibility && (mode == TEMPLATE_ANY || ((_visibility & (int)mode) == (int)mode));
     }
 
-    std::unique_ptr<SPDocument> new_from_template(TemplatePrefs const &others = {});
-    void resize_to_template(SPDocument *doc, SPPage *page, const TemplatePrefs &others = {});
-    bool match_size(double width, double height, const TemplatePrefs &others = {});
+    std::unique_ptr<SPDocument> new_from_template(const TemplatePrefs& others = {});
+    void resize_to_template(SPDocument* doc, SPPage* page, const TemplatePrefs& others = {});
+    bool match_size(double width, double height, const TemplatePrefs& others = {});
 
     std::string get_icon_path() const;
 
 private:
-    Template *_mod;
+    Template* _mod;
 
 protected:
     std::string _key;
@@ -88,27 +86,25 @@ protected:
     // This is a set of preferences given to the extension
     TemplatePrefs _prefs;
 
-    std::string _get_icon_path(std::string const &name) const;
-    bool setup_prefs(const TemplatePrefs &others = {});
-    void _add_prefs(const TemplatePrefs &prefs);
+    std::string _get_icon_path(const std::string& name) const;
+    bool setup_prefs(const TemplatePrefs& others = {});
+    void _add_prefs(const TemplatePrefs& prefs);
 };
 
-class Template : public Extension
-{
+class Template : public Extension {
 public:
-    struct create_cancelled : public std::exception
-    {
+    struct create_cancelled : public std::exception {
         ~create_cancelled() noexcept override = default;
-        const char *what() const noexcept override { return "Create was cancelled"; }
+        const char* what() const noexcept override { return "Create was cancelled"; }
     };
 
-    Template(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory);
+    Template(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~Template() override = default;
 
     bool check() override;
 
     std::unique_ptr<SPDocument> new_from_template();
-    void resize_to_template(SPDocument *doc, SPPage *page);
+    void resize_to_template(SPDocument* doc, SPPage* page);
 
     std::string get_icon() const { return _icon; }
     std::string get_description() const { return _desc; }
@@ -119,9 +115,9 @@ public:
 
     TemplatePresets get_presets(TemplateShow visibility = TEMPLATE_ANY) const;
 
-    std::shared_ptr<TemplatePreset> get_preset(const std::string &key);
+    std::shared_ptr<TemplatePreset> get_preset(const std::string& key);
     std::shared_ptr<TemplatePreset> get_preset(double width, double height);
-    static std::shared_ptr<TemplatePreset> get_any_preset(const std::string &key);
+    static std::shared_ptr<TemplatePreset> get_any_preset(const std::string& key);
     static std::shared_ptr<TemplatePreset> get_any_preset(double width, double height);
 
     Glib::RefPtr<Gio::File> get_template_filename() const;
@@ -130,7 +126,8 @@ public:
 protected:
     friend class TemplatePreset;
 
-    static int parse_visibility(const std::string &value);
+    static int parse_visibility(const std::string& value);
+
 private:
     std::string _source;
     std::string _icon;

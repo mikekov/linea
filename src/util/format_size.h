@@ -20,5 +20,6 @@ Glib::ustring format_size(std::size_t value);
 
 Glib::ustring format_file_size(std::size_t value);
 
-}}
+} // namespace Util
+} // namespace Inkscape
 #endif

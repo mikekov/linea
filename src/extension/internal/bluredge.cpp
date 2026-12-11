@@ -16,32 +16,27 @@
 #include "bluredge.h"
 
 #include <vector>
+
 #include "desktop.h"
 #include "document.h"
-#include "selection.h"
-
-#include "preferences.h"
-#include "path-chemistry.h"
-#include "object/sp-item.h"
-
 #include "extension/effect.h"
 #include "extension/system.h"
-
+#include "object/sp-item.h"
+#include "path-chemistry.h"
 #include "path/path-offset.h"
+#include "preferences.h"
+#include "selection.h"
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
-
 
 /**
     \brief  A function to allocated anything -- just an example here
     \param  module  Unused
     \return Whether the load was successful
 */
-bool
-BlurEdge::load (Inkscape::Extension::Extension */*module*/)
-{
+bool BlurEdge::load(Inkscape::Extension::Extension* /*module*/) {
     // std::cout << "Hey, I'm Blur Edge, I'm loading!" << std::endl;
     return TRUE;
 }
@@ -51,38 +46,36 @@ BlurEdge::load (Inkscape::Extension::Extension */*module*/)
     \param  module   The effect that was called (unused)
     \param  desktop What should be edited.
 */
-void BlurEdge::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*executionEnv*/, SPDesktop *desktop,
-                      Inkscape::Extension::Implementation::ImplementationDocumentCache * /*docCache*/)
-{
-    Inkscape::Selection * selection     = desktop->getSelection();
+void BlurEdge::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
+                      Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+    Inkscape::Selection* selection = desktop->getSelection();
 
     double width = module->get_param_float("blur-width");
-    int    steps = module->get_param_int("num-steps");
+    int steps = module->get_param_int("num-steps");
 
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     double old_offset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     // TODO need to properly refcount the items, at least
     auto items = selection->items_vector();
     selection->clear();
 
-    for(auto spitem : items) {
-        std::vector<Inkscape::XML::Node *> new_items(steps);
-        Inkscape::XML::Document *xml_doc = desktop->doc()->getReprDoc();
-        Inkscape::XML::Node * new_group = xml_doc->createElement("svg:g");
+    for (auto spitem : items) {
+        std::vector<Inkscape::XML::Node*> new_items(steps);
+        Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+        Inkscape::XML::Node* new_group = xml_doc->createElement("svg:g");
         spitem->getRepr()->parent()->appendChild(new_group);
 
         double orig_opacity = sp_repr_css_double_property(sp_repr_css_attr(spitem->getRepr(), "style"), "opacity", 1.0);
         char opacity_string[64];
-        g_ascii_formatd(opacity_string, sizeof(opacity_string), "%f",
-                        orig_opacity / (steps));
+        g_ascii_formatd(opacity_string, sizeof(opacity_string), "%f", orig_opacity / (steps));
 
         for (int i = 0; i < steps; i++) {
             double offset = (width / (float)(steps - 1) * (float)i) - (width / 2.0);
 
             new_items[i] = spitem->getRepr()->duplicate(xml_doc);
 
-            SPCSSAttr * css = sp_repr_css_attr(new_items[i], "style");
+            SPCSSAttr* css = sp_repr_css_attr(new_items[i], "style");
             sp_repr_css_set_property(css, "opacity", opacity_string);
             sp_repr_css_change(new_items[i], css, "style");
 
@@ -116,17 +109,15 @@ void BlurEdge::effect(Inkscape::Extension::Effect *module, ExecutionEnv * /*exec
     return;
 }
 
-QWidget*
-BlurEdge::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* /*desktop*/, sigc::signal<void ()>* changeSignal, Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/)
-{
+QWidget* BlurEdge::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* /*desktop*/,
+                                sigc::signal<void()>* changeSignal,
+                                Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
     return module->autogui(nullptr, nullptr, changeSignal);
 }
 
 #include "clear-n_.h"
 
-void
-BlurEdge::init ()
-{
+void BlurEdge::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

@@ -13,10 +13,9 @@
 #include <glibmm/ustring.h>
 
 namespace Inkscape {
-class SvgPathParser
-{
+class SvgPathParser {
 public:
-    static Glib::ustring prettify_svgd(Glib::ustring const &d);
+    static Glib::ustring prettify_svgd(const Glib::ustring& d);
 
 private:
     // Returns the number of arguments a path command expects

@@ -3,9 +3,12 @@
 #ifndef INKSCAPE_PATTERN_MANIPULATION_H
 #define INKSCAPE_PATTERN_MANIPULATION_H
 
+#include <optional>
+#include <string>
 #include <vector>
-#include <2geom/transforms.h>
+#include <glibmm/ustring.h>
 #include <2geom/2geom.h>
+#include <2geom/transforms.h>
 
 #include "fill-or-stroke.h"
 
@@ -21,9 +24,9 @@ class Color;
 
 // Find and load stock patterns if not yet loaded and return them.
 // Their lifetime is bound to StockPaintDocuments.
-std::vector<SPDocument *> sp_get_stock_patterns();
+std::vector<SPDocument*> sp_get_stock_patterns();
 // Ditto for hatches
-std::vector<SPDocument *> sp_get_stock_hatches();
+std::vector<SPDocument*> sp_get_stock_hatches();
 
 // Returns a list of "root" patterns in the defs of the given source document
 // Note: root pattern is the one with elements that are rendered; other patterns
@@ -36,7 +39,7 @@ std::vector<SPPaintServer*> sp_get_hatch_list(SPDocument* source);
 // Set fill color for a pattern.
 // If elements comprising pattern have no fill, they will inherit it.
 // Some patterns may not be affected at all if not designed to support color change.
-void sp_pattern_set_color(SPPattern* pattern, Inkscape::Colors::Color const &color);
+void sp_pattern_set_color(SPPattern* pattern, const Inkscape::Colors::Color& color);
 
 // Set 'patternTransform' attribute
 void sp_pattern_set_transform(SPPattern* pattern, const Geom::Affine& transform);
@@ -63,16 +66,20 @@ void sp_hatch_set_pitch(SPHatch* hatch, double pitch);
 void sp_hatch_set_rotation(SPHatch* hatch, double angle);
 
 // apply pattern to item; returns the link pattern assigned to the item
-SPPattern* sp_item_apply_pattern(SPItem* item, SPPattern* pattern, FillOrStroke kind, std::optional<Inkscape::Colors::Color> color, const Glib::ustring& label,
-    const Geom::Affine& transform, const Geom::Point& offset, bool uniform_scale, const Geom::Scale& gap);
+SPPattern* sp_item_apply_pattern(SPItem* item, SPPattern* pattern, FillOrStroke kind,
+                                 std::optional<Inkscape::Colors::Color> color, const Glib::ustring& label,
+                                 const Geom::Affine& transform, const Geom::Point& offset, bool uniform_scale,
+                                 const Geom::Scale& gap);
 
 // apply hatch to item; returns the link hatch assigned to the item
-SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind, std::optional<Inkscape::Colors::Color> color, const Glib::ustring& label,
-    const Geom::Affine& transform, const Geom::Point& offset, double pitch, double rotation, double thickness);
+SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind,
+                             std::optional<Inkscape::Colors::Color> color, const Glib::ustring& label,
+                             const Geom::Affine& transform, const Geom::Point& offset, double pitch, double rotation,
+                             double thickness);
 
 void sp_hatch_set_transform(SPHatch* hatch, const Geom::Affine& transform);
 void sp_hatch_set_offset(SPHatch* hatch, const Geom::Point& offset);
-void sp_hatch_set_color(SPHatch* hatch, Inkscape::Colors::Color const &c);
+void sp_hatch_set_color(SPHatch* hatch, const Inkscape::Colors::Color& c);
 void sp_hatch_set_stroke_width(SPHatch* hatch, double thickness);
 
 #endif

@@ -11,10 +11,10 @@
 #define INKSCAPE_LPE_EMBRODERY_STITCH_H
 
 #include "live_effects/effect.h"
-#include "live_effects/parameter/parameter.h"
+#include "live_effects/lpe-embrodery-stitch-ordering.h"
 #include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/enum.h"
-#include "live_effects/lpe-embrodery-stitch-ordering.h"
+#include "live_effects/parameter/parameter.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -23,11 +23,10 @@ using namespace LPEEmbroderyStitchOrdering;
 
 class LPEEmbroderyStitch : public Effect {
 public:
-
-    LPEEmbroderyStitch(LivePathEffectObject *lpeobject);
+    LPEEmbroderyStitch(LivePathEffectObject* lpeobject);
     ~LPEEmbroderyStitch() override;
 
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
     enum order_method {
         order_method_no_reorder,
@@ -59,17 +58,17 @@ private:
     ScalarParam show_stitch_gap;
     ScalarParam jump_if_longer;
 
-    LPEEmbroderyStitch(const LPEEmbroderyStitch &) = delete;
-    LPEEmbroderyStitch &operator=(const LPEEmbroderyStitch &) = delete;
+    LPEEmbroderyStitch(const LPEEmbroderyStitch&) = delete;
+    LPEEmbroderyStitch& operator = (const LPEEmbroderyStitch&) = delete;
 
     double GetPatternInitialStep(int pattern, int line);
-    Geom::Point GetStartPointInterpolAfterRev(std::vector<OrderingInfo> const &info, unsigned i);
-    Geom::Point GetEndPointInterpolAfterRev(std::vector<OrderingInfo> const &info, unsigned i);
-    Geom::Point GetStartPointInterpolBeforeRev(std::vector<OrderingInfo> const &info, unsigned i);
-    Geom::Point GetEndPointInterpolBeforeRev(std::vector<OrderingInfo> const &info, unsigned i);
+    Geom::Point GetStartPointInterpolAfterRev(const std::vector<OrderingInfo>& info, unsigned i);
+    Geom::Point GetEndPointInterpolAfterRev(const std::vector<OrderingInfo>& info, unsigned i);
+    Geom::Point GetStartPointInterpolBeforeRev(const std::vector<OrderingInfo>& info, unsigned i);
+    Geom::Point GetEndPointInterpolBeforeRev(const std::vector<OrderingInfo>& info, unsigned i);
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

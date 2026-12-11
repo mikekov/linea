@@ -20,7 +20,6 @@
 #include <QPoint>
 #include <QRect>
 #include <QWidget>
-
 #include <variant>
 
 class QMouseEvent;
@@ -78,7 +77,9 @@ private:
     struct None {};
     struct Indeterminate {};
     struct Inherited {};
-    struct SwatchColor { QColor color; };
+    struct SwatchColor {
+        QColor color;
+    };
     using Paint = std::variant<None, QColor, SwatchColor, QLinearGradient, QPixmap, Indeterminate, Inherited>;
 
     void drawSquare(QPainter& p, const QRect& square, const Paint& paint, bool isStroke, bool hideCorner) const;

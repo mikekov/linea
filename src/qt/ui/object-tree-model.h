@@ -51,9 +51,9 @@ public:
 
     // Prevent copying/moving; the tree is built from unique_ptrs
     ObjectTreeItem(const ObjectTreeItem&) = delete;
-    ObjectTreeItem& operator=(const ObjectTreeItem&) = delete;
+    ObjectTreeItem& operator = (const ObjectTreeItem&) = delete;
     ObjectTreeItem(ObjectTreeItem&&) = delete;
-    ObjectTreeItem& operator=(ObjectTreeItem&&) = delete;
+    ObjectTreeItem& operator = (ObjectTreeItem&&) = delete;
 
     // Item properties
     Inkscape::XML::Node* node() const { return _node; }
@@ -132,7 +132,7 @@ public:
 
     // Prevent copying
     ObjectTreeModel(const ObjectTreeModel&) = delete;
-    ObjectTreeModel& operator=(const ObjectTreeModel&) = delete;
+    ObjectTreeModel& operator = (const ObjectTreeModel&) = delete;
 
     // Build the tree from a document
     void buildTree(SPDocument* document);

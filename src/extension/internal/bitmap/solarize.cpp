@@ -7,34 +7,31 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "solarize.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "solarize.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Solarize::applyEffect(Magick::Image* image) {
+
+void Solarize::applyEffect(Magick::Image* image) {
     // Image Magick Quantum depth = 16
     // 655.35 = (2^16 - 1) / 100
-	image->solarize(_factor * 655.35);
+    image->solarize(_factor * 655.35);
 }
 
-void
-Solarize::refreshParameters(Inkscape::Extension::Effect* module) {
-	_factor = module->get_param_float("factor");
+void Solarize::refreshParameters(Inkscape::Extension::Effect* module) {
+    _factor = module->get_param_float("factor");
 }
 
 #include "../clear-n_.h"
 
-void
-Solarize::init()
-{
+void Solarize::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

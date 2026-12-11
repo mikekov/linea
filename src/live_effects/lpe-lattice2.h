@@ -23,40 +23,42 @@
 #include <2geom/path-sink.h>
 
 #include "live_effects/effect.h"
-#include "live_effects/parameter/point.h"
 #include "live_effects/lpegroupbbox.h"
+#include "live_effects/parameter/point.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-class LPELattice2 : public Effect, GroupBBoxEffect {
+class LPELattice2
+    : public Effect
+    , GroupBBoxEffect {
 public:
-
-    LPELattice2(LivePathEffectObject *lpeobject);
+    LPELattice2(LivePathEffectObject* lpeobject);
     ~LPELattice2() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
-    void resetDefaults(SPItem const* item) override;
+    void resetDefaults(const SPItem* item) override;
 
-    void doBeforeEffect(SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
 
     std::vector<PlanNode> getPlan() override;
 
-    void calculateCurve(Geom::Point a,Geom::Point b, Geom::PathBuilder &c, bool horizontal, bool move);
+    void calculateCurve(Geom::Point a, Geom::Point b, Geom::PathBuilder& c, bool horizontal, bool move);
 
-    void vertical(PointParam &paramA,PointParam &paramB, Geom::Line vert);
+    void vertical(PointParam& paramA, PointParam& paramB, Geom::Line vert);
 
-    void horizontal(PointParam &paramA,PointParam &paramB,Geom::Line horiz);
+    void horizontal(PointParam& paramA, PointParam& paramB, Geom::Line horiz);
 
     void setDefaults();
 
     void resetGrid();
 
 protected:
-    void addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) override;
-private:
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) override;
 
+private:
     BoolParam horizontal_mirror;
     BoolParam vertical_mirror;
     BoolParam perimetral;
@@ -90,10 +92,10 @@ private:
     bool expanded;
 
     LPELattice2(const LPELattice2&) = delete;
-    LPELattice2& operator=(const LPELattice2&) = delete;
+    LPELattice2& operator = (const LPELattice2&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

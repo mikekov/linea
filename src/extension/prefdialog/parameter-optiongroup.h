@@ -18,11 +18,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "parameter.h"
-
 #include <vector>
-
 #include <glibmm/ustring.h>
+
+#include "parameter.h"
 
 class QWidget;
 
@@ -31,27 +30,23 @@ namespace Extension {
 
 class Extension;
 
-
-
 // \brief  A class to represent an optiongroup (option with multiple predefined value choices) parameter of an extension
 class ParamOptionGroup : public InxParameter {
 public:
-    enum AppearanceMode {
-        RADIOBUTTON, COMBOBOX
-    };
+    enum AppearanceMode { RADIOBUTTON, COMBOBOX };
 
-    ParamOptionGroup(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamOptionGroup(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
     ~ParamOptionGroup() override;
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
     Glib::ustring value_from_label(const Glib::ustring label);
 
     const Glib::ustring& get() const { return _value; }
-    const Glib::ustring &set(const Glib::ustring &in);
+    const Glib::ustring& set(const Glib::ustring& in);
 
     /**
      * @returns    true if text is a valid choice for this option group
@@ -69,23 +64,21 @@ private:
     /* For internal use only. */
     class ParamOptionGroupOption : public InxParameter {
         friend class ParamOptionGroup;
+
     public:
-        ParamOptionGroupOption(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext,
-                               const Inkscape::Extension::ParamOptionGroup *parent);
+        ParamOptionGroupOption(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext,
+                               const Inkscape::Extension::ParamOptionGroup* parent);
+
     private:
         Glib::ustring _value;
         Glib::ustring _text;
         bool _is_default = false;
     };
 
-    std::vector<ParamOptionGroupOption *> choices; /**< List of available options for the option group */
+    std::vector<ParamOptionGroupOption*> choices; /**< List of available options for the option group */
 }; /* class ParamOptionGroup */
 
-
-
-
-
-}  /* namespace Extension */
-}  /* namespace Inkscape */
+} /* namespace Extension */
+} /* namespace Inkscape */
 
 #endif /*INK_EXTENSION_PARAMOPTIONGROUP_H_SEEN */

@@ -15,9 +15,9 @@
 #ifndef LINEA_UI_SIMPLE_GRID_H
 #define LINEA_UI_SIMPLE_GRID_H
 
-#include <cstdint>
-#include <QWidget>
 #include <QScrollArea>
+#include <QWidget>
+#include <cstdint>
 #include <functional>
 
 #include "2geom/int-point.h"
@@ -90,7 +90,8 @@ public:
     Flow flow() const;
 
     // register callback to draw cells, one at a time, given painter, cell index, area and selected status
-    using DrawFunc = std::function<void (QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool selected)>;
+    using DrawFunc =
+        std::function<void(QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool selected)>;
     void setDrawFunc(DrawFunc func);
 
     // register callback to get tooltip text for a cell
@@ -150,19 +151,19 @@ private:
     SimpleGridViewport* _viewport;
     ScrollBarAutoHide* _scrollBarAutoHide;
     using Size = Geom::IntPoint;
-    Size _cellSize;  // requested cell size
-    Size _gap;        // requested gap
+    Size _cellSize; // requested cell size
+    Size _gap;      // requested gap
     bool _paintGaps = true;
     bool _hasFrame = false;
     std::size_t _cellCount = 0; // requested number of cells in a grid
     int _selectedCell = -1;
     int _hoveredCell = -1;
-    int _pendingScroll = -1;    // cell index to scroll to once layout is valid
+    int _pendingScroll = -1; // cell index to scroll to once layout is valid
     // layout
-    Size _colsRows;    // size of grid in columns and rows
-    Size _cellPitch;   // calculated cell pitch
-    int _viewportRows = 0;  // number of visible rows
-    int _viewportWholeRows = 0;  // number of whole rows
+    Size _colsRows;             // size of grid in columns and rows
+    Size _cellPitch;            // calculated cell pitch
+    int _viewportRows = 0;      // number of visible rows
+    int _viewportWholeRows = 0; // number of whole rows
     bool _layoutValid = false;
     bool _stretchCells = true;
     bool _selectable = true;

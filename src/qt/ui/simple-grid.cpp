@@ -14,20 +14,19 @@
 
 #include "simple-grid.h"
 
-#include <QPaintEvent>
-#include <QResizeEvent>
-#include <QShowEvent>
-#include <QMouseEvent>
-#include <QKeyEvent>
 #include <QEvent>
 #include <QHelpEvent>
-#include <QToolTip>
-#include <QScrollBar>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPaintEvent>
 #include <QPainter>
-#include <QVBoxLayout>
+#include <QResizeEvent>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QShowEvent>
 #include <QStyle>
-
+#include <QToolTip>
+#include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
 
@@ -36,8 +35,7 @@
 namespace Linea::UI {
 
 SimpleGrid::SimpleGrid(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     construct();
 }
 
@@ -73,9 +71,7 @@ void SimpleGrid::construct() {
     _scrollBarAutoHide = new ScrollBarAutoHide(_scrollArea);
 
     // Connect scroll bar value changed to trigger repaint
-    connect(_scrollArea->verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() {
-        _viewport->update();
-    });
+    connect(_scrollArea->verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() { _viewport->update(); });
 }
 
 void SimpleGrid::setActiveBackground(bool active) {
@@ -100,7 +96,8 @@ void SimpleGrid::setSizeToContents(bool autoSize) {
 }
 
 void SimpleGrid::updateScrollBarPolicy() {
-    _scrollArea->setVerticalScrollBarPolicy((_sizeToContents || _scrollBarSuppressed) ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAlwaysOn);
+    _scrollArea->setVerticalScrollBarPolicy((_sizeToContents || _scrollBarSuppressed) ? Qt::ScrollBarAlwaysOff
+                                                                                      : Qt::ScrollBarAlwaysOn);
 }
 
 void SimpleGrid::setScrollBarSuppressed(bool suppressed) {
@@ -141,8 +138,7 @@ SimpleGrid::Flow SimpleGrid::flow() const {
 
 SimpleGrid::SimpleGridViewport::SimpleGridViewport(SimpleGrid* parent)
     : QWidget(parent)
-    , _grid(parent)
-{
+    , _grid(parent) {
     setMouseTracking(true);
 }
 
@@ -284,13 +280,13 @@ void SimpleGrid::showEvent(QShowEvent* event) {
 
 void SimpleGrid::mousePressEvent(QMouseEvent* event) {
     // if (event->button() == Qt::LeftButton) {
-        // Map coordinates from SimpleGrid to viewport (like GTK does)
-        auto viewportPos = _scrollArea->mapFromParent(event->position().toPoint());
-        _clickedCell = getCellIndex(viewportPos.x(), viewportPos.y());
-        if (_clickedCell >= 0) {
-            Q_EMIT cellPress(_clickedCell, event->modifiers(), event->buttons());
-        }
-        setFocus();
+    // Map coordinates from SimpleGrid to viewport (like GTK does)
+    auto viewportPos = _scrollArea->mapFromParent(event->position().toPoint());
+    _clickedCell = getCellIndex(viewportPos.x(), viewportPos.y());
+    if (_clickedCell >= 0) {
+        Q_EMIT cellPress(_clickedCell, event->modifiers(), event->buttons());
+    }
+    setFocus();
     // }
     QWidget::mousePressEvent(event);
 }
@@ -340,9 +336,8 @@ int SimpleGrid::getCellIndex(double x, double y) const {
         auto row = std::floor((y + getVScrollPosition()) / _cellPitch.y());
         if (col < 0 || col >= columns || row < 0 || row >= rows) return -1;
 
-        int index = (_flow == Flow::Horizontal)
-            ? static_cast<int>(row * columns + col)
-            : static_cast<int>(col * rows + row);
+        int index =
+            (_flow == Flow::Horizontal) ? static_cast<int>(row * columns + col) : static_cast<int>(col * rows + row);
         if (index >= 0 && index < static_cast<int>(_cellCount)) return index;
     }
 
@@ -360,39 +355,39 @@ void SimpleGrid::keyPressEvent(QKeyEvent* event) {
         return;
     }
     switch (event->key()) {
-    case Qt::Key_Left:
-        moveSel(0, -1);
-        break;
-    case Qt::Key_Right:
-        moveSel(0, 1);
-        break;
-    case Qt::Key_Down:
-        moveSel(1, 0);
-        break;
-    case Qt::Key_Up:
-        moveSel(-1, 0);
-        break;
-    case Qt::Key_PageUp:
-        moveSel(-std::max(1, _viewportWholeRows - 1), 0);
-        break;
-    case Qt::Key_PageDown:
-        moveSel(std::max(1, _viewportWholeRows - 1), 0);
-        break;
-    case Qt::Key_Home:
-        moveSelTo(0);
-        break;
-    case Qt::Key_End:
-        moveSelTo(_cellCount - 1);
-        break;
-    case Qt::Key_Return:
-    case Qt::Key_Enter:
-        if (_selectedCell >= 0) {
-            openCell(_selectedCell);
-        }
-        break;
-    default:
-        QWidget::keyPressEvent(event);
-        return;
+        case Qt::Key_Left:
+            moveSel(0, -1);
+            break;
+        case Qt::Key_Right:
+            moveSel(0, 1);
+            break;
+        case Qt::Key_Down:
+            moveSel(1, 0);
+            break;
+        case Qt::Key_Up:
+            moveSel(-1, 0);
+            break;
+        case Qt::Key_PageUp:
+            moveSel(-std::max(1, _viewportWholeRows - 1), 0);
+            break;
+        case Qt::Key_PageDown:
+            moveSel(std::max(1, _viewportWholeRows - 1), 0);
+            break;
+        case Qt::Key_Home:
+            moveSelTo(0);
+            break;
+        case Qt::Key_End:
+            moveSelTo(_cellCount - 1);
+            break;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            if (_selectedCell >= 0) {
+                openCell(_selectedCell);
+            }
+            break;
+        default:
+            QWidget::keyPressEvent(event);
+            return;
     }
     event->accept();
 }
@@ -409,17 +404,14 @@ void SimpleGrid::moveSel(int deltaRows, int deltaCols) {
         int col = cell / rows;
         int row = cell % rows;
 
-        auto cells_in_col = [max, rows](int c) {
-            return c < max / rows ? rows : (max % rows);
-        };
+        auto cells_in_col = [max, rows](int c) { return c < max / rows ? rows : (max % rows); };
 
         if (deltaRows != 0) {
             // move up/down within the same column
             int c = col;
             int r = std::clamp(row + deltaRows, 0, std::max(0, cells_in_col(c) - 1));
             cell = c * rows + r;
-        }
-        else if (deltaCols != 0) {
+        } else if (deltaCols != 0) {
             // move left/right, clamp to the last column that has a cell in this row
             int maxCol = (max - row - 1) / rows;
             int c = std::clamp(col + deltaCols, 0, std::max(0, maxCol));
@@ -433,18 +425,15 @@ void SimpleGrid::moveSel(int deltaRows, int deltaCols) {
 
     if (deltaRows && deltaCols) {
         cell += deltaRows * _colsRows.x() + deltaCols;
-    }
-    else if (deltaRows == 0) {
+    } else if (deltaRows == 0) {
         cell += deltaCols;
-    }
-    else {
+    } else {
         int delta = deltaRows * columns;
         if (delta > 0) {
             // going down
             if (cell + delta < _cellCount) {
                 cell += delta;
-            }
-            else {
+            } else {
                 // stop in the last row accessible from the current column
                 int max = static_cast<int>(_cellCount);
                 int lastRowIndex = _colsRows.y() - 1;
@@ -452,18 +441,15 @@ void SimpleGrid::moveSel(int deltaRows, int deltaCols) {
                 int currentCol = cell % columns;
                 if (currentCol < lastRowCols || lastRowCols == 0) {
                     cell = lastRowIndex * columns + currentCol;
-                }
-                else if (lastRowIndex > 0) {
+                } else if (lastRowIndex > 0) {
                     cell = (lastRowIndex - 1) * columns + currentCol;
                 }
             }
-        }
-        else {
+        } else {
             // going up
             if (cell + delta >= 0) {
                 cell += delta;
-            }
-            else {
+            } else {
                 // stop in the first row
                 cell = cell % columns;
             }
@@ -485,8 +471,7 @@ void SimpleGrid::moveSelTo(int cell) {
 void SimpleGrid::setSelectedCell(int index) {
     if (index < 0 || index >= static_cast<int>(_cellCount)) {
         _selectedCell = -1;
-    }
-    else {
+    } else {
         _selectedCell = index;
         scrollTo(index);
     }
@@ -539,17 +524,14 @@ void SimpleGrid::scrollTo(int cell) {
     auto vertScroll = getVScrollPosition();
     auto columns = _colsRows.x();
     auto rows = _colsRows.y();
-    auto row = (_flow == Flow::Horizontal)
-        ? static_cast<int>(std::floor(cell / columns))
-        : (cell % rows);
+    auto row = (_flow == Flow::Horizontal) ? static_cast<int>(std::floor(cell / columns)) : (cell % rows);
     auto firstRow = vertScroll / _cellPitch.y();
     auto lastRow = firstRow + _viewportWholeRows;
     auto scroll = vertScroll;
     if (row <= firstRow) {
         // scroll up
         scroll = row * _cellPitch.y();
-    }
-    else if (row >= lastRow) {
+    } else if (row >= lastRow) {
         // scroll down
         scroll = (std::min(row + 1, rows) - _viewportWholeRows) * _cellPitch.y();
         auto max = std::max(0, _areaSize.y() - _scrollArea->height());
@@ -596,8 +578,7 @@ void SimpleGrid::drawContent(QPainter* painter, int width, int height) {
             x = column * width / columns;
             auto next = (column + 1) * width / columns;
             pitch = next - x;
-        }
-        else {
+        } else {
             // cells from left to right with a possible gap at right
             x = column * _cellPitch.x();
         }
@@ -637,8 +618,8 @@ void SimpleGrid::drawContent(QPainter* painter, int width, int height) {
         auto center = Geom::IntPoint(_gap.x() + 1, _gap.y() + 1) / 2;
 
         auto lastRowCols = (_flow == Flow::Horizontal)
-            ? static_cast<int>(_cellCount) % columns
-            : (_colsRows.y() > 0 ? static_cast<int>(_cellCount) / _colsRows.y() : 0);
+                               ? static_cast<int>(_cellCount) % columns
+                               : (_colsRows.y() > 0 ? static_cast<int>(_cellCount) / _colsRows.y() : 0);
         auto limit = lastRowCols != 0 ? std::min(maxDrawnRow + 1, _colsRows.y() - 1) : maxDrawnRow + 1;
 
         // horizontal lines
@@ -703,14 +684,13 @@ bool SimpleGrid::calcLayout(int width, int height) {
         return false;
     }
 
-    auto columns = _singleLine
-        ? (_flow == Flow::Horizontal ? static_cast<int>(_cellCount) : 1)
-        : std::max(1, (width + _gap.x()) / (_cellSize.x() + _gap.x()));
+    auto columns = _singleLine ? (_flow == Flow::Horizontal ? static_cast<int>(_cellCount) : 1)
+                               : std::max(1, (width + _gap.x()) / (_cellSize.x() + _gap.x()));
     _cellPitch.x() = _stretchCells ? width / columns : _cellSize.x() + _gap.x();
     auto rows = static_cast<int>((_cellCount + columns - 1) / columns); // round up
     _cellPitch.y() = _cellSize.y() + _gap.y();
     _colsRows = {columns, rows};
-    _areaSize = { std::max(_cellSize.x(), width), rows * _cellPitch.y() - _gap.y() };
+    _areaSize = {std::max(_cellSize.x(), width), rows * _cellPitch.y() - _gap.y()};
     _viewportRows = std::min(rows, (height + _cellPitch.y() - _gap.y()) / _cellPitch.y());
     _viewportWholeRows = std::clamp((height + _gap.y()) / _cellPitch.y(), 1, rows);
 

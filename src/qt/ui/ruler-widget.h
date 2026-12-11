@@ -103,9 +103,9 @@ private:
     int _ruler_size = 20;
 
     // Left-button press tracking for drag-vs-click discrimination.
-    bool _pressed = false;       ///< True between left press and release.
-    bool _dragged = false;       ///< True once movement exceeded drag tolerance.
-    QPointF _press_pos;          ///< Widget-local position of the press.
+    bool _pressed = false; ///< True between left press and release.
+    bool _dragged = false; ///< True once movement exceeded drag tolerance.
+    QPointF _press_pos;    ///< Widget-local position of the press.
 };
 
 } // namespace Linea::UI

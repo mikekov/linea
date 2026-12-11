@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "charcoal.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "charcoal.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Charcoal::applyEffect(Magick::Image* image) {
-	image->charcoal(_radius, _sigma);
+
+void Charcoal::applyEffect(Magick::Image* image) {
+    image->charcoal(_radius, _sigma);
 }
 
-void
-Charcoal::refreshParameters(Inkscape::Extension::Effect* module) {
-	_radius = module->get_param_float("radius");
-	_sigma = module->get_param_float("sigma");
+void Charcoal::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
+    _sigma = module->get_param_float("sigma");
 }
 
 #include "../clear-n_.h"
 
-void
-Charcoal::init()
-{
+void Charcoal::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

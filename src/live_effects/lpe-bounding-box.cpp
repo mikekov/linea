@@ -14,23 +14,20 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPEBoundingBox::LPEBoundingBox(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    linked_path(_("Linked path:"), _("Path from which to take the original path data"), "linkedpath", &wr, this),
-    visual_bounds(_("Visual Bounds"), _("Uses the visual bounding box"), "visualbounds", &wr, this)
-{
+LPEBoundingBox::LPEBoundingBox(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , linked_path(_("Linked path:"), _("Path from which to take the original path data"), "linkedpath", &wr, this)
+    , visual_bounds(_("Visual Bounds"), _("Uses the visual bounding box"), "visualbounds", &wr, this) {
     registerParameter(&linked_path);
     registerParameter(&visual_bounds);
-    //perceived_path = true;
+    // perceived_path = true;
     linked_path.setUpdating(true);
     linked_path.lookup = true;
 }
 
 LPEBoundingBox::~LPEBoundingBox() = default;
 
-bool 
-LPEBoundingBox::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEBoundingBox::doOnOpen(const SPLPEItem* lpeitem) {
     if (!is_load || is_applied) {
         return false;
     }
@@ -40,29 +37,24 @@ LPEBoundingBox::doOnOpen(SPLPEItem const *lpeitem)
     return false;
 }
 
-void 
-LPEBoundingBox::doOnApply(SPLPEItem const *lpeitem)
-{
+void LPEBoundingBox::doOnApply(const SPLPEItem* lpeitem) {
     lpeversion.param_setValue("1.3", true);
 }
 
-void 
-LPEBoundingBox::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEBoundingBox::doBeforeEffect(const SPLPEItem* lpeitem) {
     if (is_load) {
         linked_path.setUpdating(false);
         linked_path.start_listening(linked_path.getObject());
         linked_path.connect_selection_changed();
-        SPItem * item = nullptr;
-        if (( item = cast<SPItem>(linked_path.getObject()) )) {
+        SPItem* item = nullptr;
+        if ((item = cast<SPItem>(linked_path.getObject()))) {
             item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         }
     }
 }
 
-void LPEBoundingBox::doEffect(Geom::PathVector &curve)
-{    
-    if ( linked_path.linksToItem() && linked_path.getObject() ) {
+void LPEBoundingBox::doEffect(Geom::PathVector& curve) {
+    if (linked_path.linksToItem() && linked_path.getObject()) {
         auto item = cast<SPItem>(linked_path.getObject());
         Glib::ustring version = lpeversion.param_getSVGValue();
         Geom::OptRect bbox;

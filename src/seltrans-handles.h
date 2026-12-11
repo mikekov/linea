@@ -14,15 +14,14 @@
  */
 
 #include <vector>
-
 #include <glibmm/ustring.h>
 
-#include "enums.h"  // SPAnchorType
+#include "enums.h" // SPAnchorType
 
 typedef unsigned int guint32;
 
 namespace Inkscape {
-    class SelTrans;
+class SelTrans;
 }
 
 enum SPSelTransType {
@@ -78,7 +77,7 @@ struct SPSelTransHandle {
     gdouble x, y;
 };
 // These are 4 * each handle type + 1 for center
-int const NUMHANDS = 26;
-extern SPSelTransHandle const hands[NUMHANDS];
+const int NUMHANDS = 26;
+extern const SPSelTransHandle hands[NUMHANDS];
 
 #endif // SEEN_SP_SELTRANS_HANDLES_H

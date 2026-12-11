@@ -19,10 +19,10 @@
 #include <gtkmm/entry.h>
 #include <gtkmm/enums.h>
 #include <gtkmm/grid.h>
+#include <gtkmm/label.h>
 #include <gtkmm/object.h>
 #include <gtkmm/scrolledwindow.h>
 #include <gtkmm/textview.h>
-#include <gtkmm/label.h>
 #include <sigc++/adaptors/bind.h>
 
 #include "document-undo.h"
@@ -37,26 +37,24 @@ using Inkscape::UI::Syntax::SyntaxMode;
 void SPAttributeTable::EntryWidget::set_text(const Glib::ustring& text) {
     if (_entry) {
         _entry->set_text(text);
-    }
-    else {
+    } else {
         _text_view->get_buffer()->set_text(text);
     }
 }
 
 Glib::ustring SPAttributeTable::EntryWidget::get_text() const {
-    return _entry ?  _entry->get_text() : _text_view->get_buffer()->get_text();
+    return _entry ? _entry->get_text() : _text_view->get_buffer()->get_text();
 }
 
 const Gtk::Widget* SPAttributeTable::EntryWidget::get_widget() const {
-    return _entry ?  static_cast<Gtk::Widget*>(_entry) : static_cast<Gtk::Widget*>(_text_view);
+    return _entry ? static_cast<Gtk::Widget*>(_entry) : static_cast<Gtk::Widget*>(_text_view);
 }
 
 static constexpr int XPAD = 4;
 static constexpr int YPAD = 2;
 
-SPAttributeTable::SPAttributeTable(std::vector<Glib::ustring> const &labels,
-                                   std::vector<Glib::ustring> const &attributes)
-{
+SPAttributeTable::SPAttributeTable(const std::vector<Glib::ustring>& labels,
+                                   const std::vector<Glib::ustring>& attributes) {
     create(labels, attributes);
 }
 
@@ -72,7 +70,7 @@ void SPAttributeTable::create(const std::vector<Glib::ustring>& labels, const st
     auto theme = Inkscape::Preferences::get()->getString("/theme/syntax-color-theme", "-none-");
 
     for (std::size_t i = 0; i < attributes.size(); ++i) {
-        auto const ll = Gtk::make_managed<Gtk::Label>(_(labels[i].c_str()));
+        const auto ll = Gtk::make_managed<Gtk::Label>(_(labels[i].c_str()));
         ll->set_halign(Gtk::Align::START);
         ll->set_valign(Gtk::Align::CENTER);
         ll->set_vexpand(false);
@@ -99,13 +97,10 @@ void SPAttributeTable::create(const std::vector<Glib::ustring>& labels, const st
             wnd->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
             _table.attach(*wnd, 1, i, 1, 1);
 
-            tv.get_buffer()->signal_end_user_action().connect([i, this](){
-                attribute_table_entry_changed(i);
-            });
+            tv.get_buffer()->signal_end_user_action().connect([i, this]() { attribute_table_entry_changed(i); });
             _textviews.push_back(std::move(edit));
-        }
-        else {
-            auto const ee = Gtk::make_managed<Gtk::Entry>();
+        } else {
+            const auto ee = Gtk::make_managed<Gtk::Entry>();
             entry._entry = ee;
             ee->set_hexpand();
             ee->set_vexpand(false);
@@ -114,17 +109,14 @@ void SPAttributeTable::create(const std::vector<Glib::ustring>& labels, const st
             ee->set_margin_bottom(YPAD);
             _table.attach(*ee, 1, i, 1, 1);
 
-            ee->signal_changed().connect([i, this](){
-                attribute_table_entry_changed(i);
-            });
+            ee->signal_changed().connect([i, this]() { attribute_table_entry_changed(i); });
         }
 
         _entries.push_back(std::move(entry));
     }
 }
 
-void SPAttributeTable::change_object(SPObject *object)
-{
+void SPAttributeTable::change_object(SPObject* object) {
     if (_object == object) return;
 
     if (_object) {
@@ -139,29 +131,26 @@ void SPAttributeTable::change_object(SPObject *object)
 
     if (object) {
         // Set up object
-        modified_connection = object->connectModified([this](SPObject* object, unsigned int flags){
-            attribute_table_object_modified(object, flags);
-        });
-        release_connection  = object->connectRelease([this](SPObject* object){
-            attribute_table_object_release(object);
-        });
+        modified_connection = object->connectModified(
+            [this](SPObject* object, unsigned int flags) { attribute_table_object_modified(object, flags); });
+        release_connection =
+            object->connectRelease([this](SPObject* object) { attribute_table_object_release(object); });
     }
 
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
-        auto const val = object ? object->getRepr()->attribute(_attributes[i].c_str()) : nullptr;
+        const auto val = object ? object->getRepr()->attribute(_attributes[i].c_str()) : nullptr;
         _entries[i].set_text(val ? val : "");
     }
 
     blocked = false;
 }
 
-void SPAttributeTable::reread_properties()
-{
+void SPAttributeTable::reread_properties() {
     if (blocked) return;
 
     blocked = true;
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
-        auto const val = _object->getRepr()->attribute(_attributes[i].c_str());
+        const auto val = _object->getRepr()->attribute(_attributes[i].c_str());
         _entries.at(i).set_text(val ? val : "");
     }
     blocked = false;
@@ -178,13 +167,13 @@ void SPAttributeTable::set_modified_tag(unsigned int tag) {
  * and shows the values in the entry boxes. It is a callback from a
  * connection of the SPObject.
  */
-void SPAttributeTable::attribute_table_object_modified(SPObject */*object*/, unsigned const flags) {
+void SPAttributeTable::attribute_table_object_modified(SPObject* /*object*/, const unsigned flags) {
     if (!(flags & SP_OBJECT_MODIFIED_FLAG)) return;
 
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
         auto& e = _entries.at(i);
-        auto const val = _object->getRepr()->attribute(_attributes[i].c_str());
-        auto const new_text = Glib::ustring{val ? val : ""};
+        const auto val = _object->getRepr()->attribute(_attributes[i].c_str());
+        const auto new_text = Glib::ustring{val ? val : ""};
         if (e.get_text() != new_text) {
             // We are different
             blocked = true;
@@ -228,9 +217,9 @@ void SPAttributeTable::attribute_table_entry_changed(size_t index) {
 /**
  * Callback for the deletion of the selected object.
  *
- * attribute_table_object_release invalidates all data of 
+ * attribute_table_object_release invalidates all data of
  * SPAttributeTable and clears the widget.
  */
-void SPAttributeTable::attribute_table_object_release(SPObject */*object*/) {
+void SPAttributeTable::attribute_table_object_release(SPObject* /*object*/) {
     change_object(nullptr);
 }

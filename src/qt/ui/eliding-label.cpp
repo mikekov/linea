@@ -76,8 +76,7 @@ void ElidingLabel::paintEvent(QPaintEvent* event) {
     // Draw the full text left-aligned and clipped to the label rect,
     // with a horizontal alpha gradient fading out the right edge.
     QPainter p(this);
-    paintFadedText(p, rect(), _fullText, palette().color(QPalette::WindowText),
-                   flags);
+    paintFadedText(p, rect(), _fullText, palette().color(QPalette::WindowText), flags);
 }
 
 void ElidingLabel::updateElidedText() {

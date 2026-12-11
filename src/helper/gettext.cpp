@@ -11,18 +11,18 @@
  */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
-#include "path-prefix.h"
-
 #include <string>
 #include <glibmm.h>
 #include <glibmm/i18n.h>
+
+#include "path-prefix.h"
 
 namespace Inkscape {
 
@@ -74,4 +74,4 @@ void bind_textdomain_codeset_console() {
 #endif
 }
 
-}
+} // namespace Inkscape

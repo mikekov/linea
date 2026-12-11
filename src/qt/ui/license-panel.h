@@ -15,8 +15,8 @@
 #ifndef LINEA_UI_LICENSE_PANEL_H
 #define LINEA_UI_LICENSE_PANEL_H
 
-#include <vector>
 #include <QWidget>
+#include <vector>
 
 QT_BEGIN_NAMESPACE
 class QComboBox;

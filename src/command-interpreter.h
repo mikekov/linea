@@ -46,9 +46,7 @@ public:
      * the application (active selection, document, ...). Called only on
      * explicit user request (Tab), never per keystroke.
      */
-    virtual CompletionResult completions(std::string_view input, LineaApplication* app) const {
-        return {};
-    }
+    virtual CompletionResult completions(std::string_view input, LineaApplication* app) const { return {}; }
 
     /**
      * Evaluate a command line in the context of the application.

@@ -16,9 +16,8 @@
 namespace Inkscape {
 
 // Pass fontspec to and back from Pango to get a the fontspec in canonical form.
-Glib::ustring canonize_fontspec(Glib::ustring const &fontspec)
-{
-    PangoFontDescription *descr = pango_font_description_from_string(fontspec.c_str());
+Glib::ustring canonize_fontspec(const Glib::ustring& fontspec) {
+    PangoFontDescription* descr = pango_font_description_from_string(fontspec.c_str());
 
     // CSS Font Module Level 4 dictates that "font-weight", "font-width' ("font-stretch"),
     // "font-style", and "font-optical-sizing" shoud be used rather than the
@@ -54,7 +53,7 @@ Glib::ustring canonize_fontspec(Glib::ustring const &fontspec)
         pango_font_description_set_variations(descr, variations.c_str());
     }
 
-    gchar *canonized = pango_font_description_to_string(descr);
+    gchar* canonized = pango_font_description_to_string(descr);
     Glib::ustring Canonized = canonized;
     g_free(canonized);
     pango_font_description_free(descr);
@@ -62,7 +61,7 @@ Glib::ustring canonize_fontspec(Glib::ustring const &fontspec)
     // Pango canonized strings remove space after comma between family names. Put it back.
     // But don't add a space inside a 'font-variation-settings' declaration (this breaks Pango).
     size_t i = 0;
-    while ((i = Canonized.find_first_of(",@", i)) != std::string::npos ) {
+    while ((i = Canonized.find_first_of(",@", i)) != std::string::npos) {
         if (Canonized[i] == '@') // Found start of 'font-variation-settings'.
             break;
         Canonized.replace(i, 1, ", ");
@@ -72,20 +71,18 @@ Glib::ustring canonize_fontspec(Glib::ustring const &fontspec)
     return Canonized;
 }
 
-
 // Returns a map of 'tag' => 'value' from a variations string.
-std::map<std::string, std::string> parse_variations(const char* variations)
-{
+std::map<std::string, std::string> parse_variations(const char* variations) {
     std::map<std::string, std::string> variations_map;
 
     auto regex = Glib::Regex::create("(\\w{4})=([-+]?\\d*\\.?\\d+([eE][-+]?\\d+)?)");
     Glib::MatchInfo matchInfo;
 
     std::vector<Glib::ustring> tokens = Glib::Regex::split_simple(",", variations);
-    for (auto const &token : tokens) {
+    for (const auto& token : tokens) {
         regex->match(token, matchInfo);
         if (matchInfo.matches()) {
-            auto tag   = matchInfo.fetch(1).raw();
+            auto tag = matchInfo.fetch(1).raw();
             auto value = matchInfo.fetch(2).raw();
             variations_map[tag] = value; // This will alphabetize axes based on tag.
         }

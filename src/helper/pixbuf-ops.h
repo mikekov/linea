@@ -13,21 +13,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <vector>
 #include <cstdint>
+#include <vector>
 #include <2geom/forward.h>
+
 #include "display/drawing-item.h"
 
 class SPDocument;
 class SPItem;
-namespace Inkscape { class Pixbuf; }
+namespace Inkscape {
+class Pixbuf;
+}
 
-Inkscape::Pixbuf *sp_generate_internal_bitmap(SPDocument *document,
-                                              Geom::Rect const &area,
-                                              double dpi,
-                                              std::vector<SPItem const *> items = {},
-                                              bool set_opaque = false,
-                                              uint32_t const *checkerboard_color = nullptr,
-                                              double device_scale = 1.0,
+Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
+                                              std::vector<const SPItem*> items = {}, bool set_opaque = false,
+                                              const uint32_t* checkerboard_color = nullptr, double device_scale = 1.0,
                                               std::optional<Inkscape::Antialiasing> antialias = {});
 #endif // INKSCAPE_HELPER_PIXBUF_OPS_H

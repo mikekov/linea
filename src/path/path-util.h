@@ -13,7 +13,6 @@
 
 #include <memory>
 #include <optional>
-
 #include <2geom/forward.h>
 #include <2geom/path.h>
 
@@ -28,7 +27,7 @@ class SPItem;
  *
  * @return A pointer to the livarot Path object.
  */
-std::unique_ptr<Path> Path_for_pathvector(Geom::PathVector const &pathv);
+std::unique_ptr<Path> Path_for_pathvector(const Geom::PathVector& pathv);
 
 /**
  * Creates a Livarot Path object from an SPItem. The Geom::PathVector extracted from
@@ -40,7 +39,7 @@ std::unique_ptr<Path> Path_for_pathvector(Geom::PathVector const &pathv);
  *
  * @return A pointer to the livarot Path object.
  */
-std::unique_ptr<Path> Path_for_item(SPItem *item, bool doTransformation, bool transformFull = true);
+std::unique_ptr<Path> Path_for_item(SPItem* item, bool doTransformation, bool transformFull = true);
 
 /**
  * Creates a Livarot Path object from the SPItem. This function ensures that the Geom::PathVector
@@ -52,7 +51,7 @@ std::unique_ptr<Path> Path_for_item(SPItem *item, bool doTransformation, bool tr
  *
  * @return A pointer to the livarot Path object.
  */
-std::unique_ptr<Path> Path_for_item_before_LPE(SPItem *item, bool doTransformation, bool transformFull = true);
+std::unique_ptr<Path> Path_for_item_before_LPE(SPItem* item, bool doTransformation, bool transformFull = true);
 
 /**
  * Gets a Geom::PathVector from the SPCurve object.
@@ -70,7 +69,8 @@ std::unique_ptr<Path> Path_for_item_before_LPE(SPItem *item, bool doTransformati
  *
  * @return The Geom::PathVector.
  */
-Geom::PathVector pathvector_for_curve(SPItem *item, Geom::PathVector const &curve, bool doTransformation, bool transformFull);
+Geom::PathVector pathvector_for_curve(SPItem* item, const Geom::PathVector& curve, bool doTransformation,
+                                      bool transformFull);
 
 /**
  * Gets an SPCurve from the SPItem.
@@ -90,7 +90,7 @@ Geom::PathVector pathvector_for_curve(SPItem *item, Geom::PathVector const &curv
  *
  * @returns The extracted SPCurve
  */
-std::optional<Geom::PathVector> curve_for_item(SPItem *item);
+std::optional<Geom::PathVector> curve_for_item(SPItem* item);
 
 /**
  * Gets an SPCurve from the SPItem before any LPE.
@@ -109,7 +109,7 @@ std::optional<Geom::PathVector> curve_for_item(SPItem *item);
  *
  * @returns The extracted SPCurve
  */
-std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem *item);
+std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem* item);
 
 /**
  * Get the nearest position given a Livarot Path and a point.
@@ -127,7 +127,7 @@ std::optional<Geom::PathVector> curve_for_item_before_LPE(SPItem *item);
  *
  * @return The point at time t.
  */
-std::optional<Path::cut_position> get_nearest_position_on_Path(Path *path, Geom::Point p, unsigned seg = 0);
+std::optional<Path::cut_position> get_nearest_position_on_Path(Path* path, Geom::Point p, unsigned seg = 0);
 
 /**
  * Gets the point at a particular time in a particular piece in a path description.
@@ -140,11 +140,12 @@ std::optional<Path::cut_position> get_nearest_position_on_Path(Path *path, Geom:
  * @return The cut position. This structure has both the piece index and the time for the nearest
  * point.
  */
-Geom::Point get_point_on_Path(Path *path, int piece, double t);
+Geom::Point get_point_on_Path(Path* path, int piece, double t);
 
 /**
  * Intersect two clips, treating empty optionals as no clip.
  */
-std::optional<Geom::PathVector> intersect_clips(std::optional<Geom::PathVector> &&a, std::optional<Geom::PathVector> &&b);
+std::optional<Geom::PathVector> intersect_clips(std::optional<Geom::PathVector>&& a,
+                                                std::optional<Geom::PathVector>&& b);
 
 #endif // PATH_UTIL_H

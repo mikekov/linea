@@ -11,8 +11,8 @@
 
 #include "dependency.h"
 
-#include <glibmm/i18n.h>
 #include <glibmm/fileutils.h>
+#include <glibmm/i18n.h>
 #include <glibmm/miscutils.h>
 
 #include "db.h"
@@ -25,7 +25,7 @@ namespace Extension {
 
 // These strings are for XML attribute comparisons and should not be translated;
 // make sure to keep in sync with enum defined in dependency.h
-gchar const * Dependency::_type_str[] = {
+const gchar* Dependency::_type_str[] = {
     "executable",
     "file",
     "extension",
@@ -33,7 +33,7 @@ gchar const * Dependency::_type_str[] = {
 
 // These strings are for XML attribute comparisons and should not be translated
 // make sure to keep in sync with enum defined in dependency.h
-gchar const * Dependency::_location_str[] = {
+const gchar* Dependency::_location_str[] = {
     "path",
     "extensions",
     "inx",
@@ -51,21 +51,20 @@ gchar const * Dependency::_location_str[] = {
     a little bit easier to use later.  Also, a pointer to the core
     content is pulled out -- also to make things easier.
 */
-Dependency::Dependency (Inkscape::XML::Node * in_repr, const Extension *extension, type_t default_type)
+Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension, type_t default_type)
     : _repr(in_repr)
     , _extension(extension)
-    , _type(default_type)
-{
+    , _type(default_type) {
     Inkscape::GC::anchor(_repr);
 
-    if (const gchar * location = _repr->attribute("location")) {
+    if (const gchar* location = _repr->attribute("location")) {
         for (int i = 0; i < LOCATION_CNT && location != nullptr; i++) {
             if (!strcmp(location, _location_str[i])) {
                 _location = (location_t)i;
                 break;
             }
         }
-    } else if (const gchar * location = _repr->attribute("reldir")) { // backwards-compatibility
+    } else if (const gchar* location = _repr->attribute("reldir")) { // backwards-compatibility
         for (int i = 0; i < LOCATION_CNT && location != nullptr; i++) {
             if (!strcmp(location, _location_str[i])) {
                 _location = (location_t)i;
@@ -74,7 +73,7 @@ Dependency::Dependency (Inkscape::XML::Node * in_repr, const Extension *extensio
         }
     }
 
-    const gchar * type = _repr->attribute("type");
+    const gchar* type = _repr->attribute("type");
     for (int i = 0; i < TYPE_CNT && type != nullptr; i++) {
         if (!strcmp(type, _type_str[i])) {
             _type = (type_t)i;
@@ -85,8 +84,7 @@ Dependency::Dependency (Inkscape::XML::Node * in_repr, const Extension *extensio
     _string = _repr->firstChild()->content();
 
     _description = _repr->attribute("description");
-    if (_description == nullptr)
-        _description = _repr->attribute("_description");
+    if (_description == nullptr) _description = _repr->attribute("_description");
 
     return;
 }
@@ -96,8 +94,7 @@ Dependency::Dependency (Inkscape::XML::Node * in_repr, const Extension *extensio
 
     Unreference the XML structure.
 */
-Dependency::~Dependency ()
-{
+Dependency::~Dependency() {
     Inkscape::GC::release(_repr);
 }
 
@@ -131,8 +128,7 @@ Dependency::~Dependency ()
     found then a TRUE is returned.  If we get all the way through the
     path then a FALSE is returned, the command could not be found.
 */
-bool Dependency::check()
-{
+bool Dependency::check() {
     if (_string == nullptr) {
         return false;
     }
@@ -141,7 +137,7 @@ bool Dependency::check()
 
     switch (_type) {
         case TYPE_EXTENSION: {
-            Extension * myext = db.get(_string);
+            Extension* myext = db.get(_string);
             if (myext == nullptr) return false;
             if (myext->deactivated()) return false;
             break;
@@ -162,8 +158,7 @@ bool Dependency::check()
             // check interpreted scripts as "file" for backwards-compatibility, even if "executable" was requested
             static const std::vector<std::string> interpreted = {".py", ".pl", ".rb"};
             if (!extension.empty() &&
-                    std::find(interpreted.begin(), interpreted.end(), extension) != interpreted.end())
-            {
+                std::find(interpreted.begin(), interpreted.end(), extension) != interpreted.end()) {
                 _type = TYPE_FILE;
             }
 
@@ -177,12 +172,12 @@ bool Dependency::check()
 #endif
 
             switch (_location) {
-                 // backwards-compatibility: location="extensions" will be deprecated as of Inkscape 1.1,
-                 //                          use location="inx" instead
+                    // backwards-compatibility: location="extensions" will be deprecated as of Inkscape 1.1,
+                    //                          use location="inx" instead
                 case LOCATION_EXTENSIONS: {
                     // get_filename will warn if the resource isn't found, while returning an empty string.
-                    std::string temploc =
-                        Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::EXTENSIONS, location.c_str(), false, true);
+                    std::string temploc = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::EXTENSIONS,
+                                                                               location.c_str(), false, true);
                     if (!temploc.empty()) {
                         location = temploc;
                         _absolute_location = temploc;
@@ -198,15 +193,16 @@ bool Dependency::check()
                         _absolute_location = tempdepr;
                         break;
                     }
-                // PASS THROUGH!!! - also check inx location for backwards-compatibility,
-                //                   notably to make extension manager work
-                //                   (installs into subfolders of "extensions" directory)
+                    // PASS THROUGH!!! - also check inx location for backwards-compatibility,
+                    //                   notably to make extension manager work
+                    //                   (installs into subfolders of "extensions" directory)
                 }
                 case LOCATION_INX: {
                     std::string base_directory = _extension->get_base_directory();
                     if (base_directory.empty()) {
                         g_warning("Dependency '%s' requests location relative to .inx file, "
-                                  "which is unknown for extension '%s'", _string, _extension->get_id());
+                                  "which is unknown for extension '%s'",
+                                  _string, _extension->get_id());
                     }
                     std::string absolute_location = Glib::build_filename(base_directory, location);
                     if (!Glib::file_test(absolute_location, filetest)) {
@@ -228,7 +224,7 @@ bool Dependency::check()
                 default: {
                     // TODO: we can likely use g_find_program_in_path (or its glibmm equivalent) for executable types
 
-                    gchar * path = g_strdup(g_getenv("PATH"));
+                    gchar* path = g_strdup(g_getenv("PATH"));
 
                     if (path == nullptr) {
                         /* There is no `PATH' in the environment.
@@ -236,10 +232,10 @@ bool Dependency::check()
                         path = g_strdup(G_SEARCHPATH_SEPARATOR_S);
                     }
 
-                    gchar * orig_path = path;
+                    gchar* orig_path = path;
 
                     for (; path != nullptr;) {
-                        gchar * local_path; // to have the path after detection of the separator
+                        gchar* local_path; // to have the path after detection of the separator
                         std::string final_name;
 
                         local_path = path;
@@ -272,8 +268,7 @@ bool Dependency::check()
                         if (_type == TYPE_EXECUTABLE) {
                             static const std::vector<std::string> extensions = {".exe", ".cmd", ".bat", ".com"};
                             if (extension.empty() ||
-                                    std::find(extensions.begin(), extensions.end(), extension) == extensions.end())
-                            {
+                                std::find(extensions.begin(), extensions.end(), extension) == extensions.end()) {
                                 for (auto extension : extensions) {
                                     if (Glib::file_test(final_name + extension, filetest)) {
                                         g_free(orig_path);
@@ -306,8 +301,7 @@ bool Dependency::check()
     Returns the name of the dependency as found in the configuration file.
 
 */
-const gchar* Dependency::get_name()
-{
+const gchar* Dependency::get_name() {
     return _string;
 }
 
@@ -319,8 +313,7 @@ const gchar* Dependency::get_name()
     Returns the verified absolute path of the dependency file.
     This value is only available after checking the Dependency by calling Dependency::check().
 */
-std::string Dependency::get_path()
-{
+std::string Dependency::get_path() {
     if (_type == TYPE_EXTENSION) {
         g_warning("Requested absolute path of dependency '%s' which is of 'extension' type.", _string);
         return "";
@@ -336,13 +329,10 @@ std::string Dependency::get_path()
 /**
     \brief   Print out a dependency to a string.
 */
-Glib::ustring Dependency::info_string()
-{
-    Glib::ustring str = Glib::ustring::compose("%1:\n\t%2: %3\n\t%4: %5\n\t%6: %7",
-                                               _("Dependency"),
-                                               _("type"),     _(_type_str[_type]),
-                                               _("location"), _(_location_str[_location]),
-                                               _("string"),     _string);
+Glib::ustring Dependency::info_string() {
+    Glib::ustring str =
+        Glib::ustring::compose("%1:\n\t%2: %3\n\t%4: %5\n\t%6: %7", _("Dependency"), _("type"), _(_type_str[_type]),
+                               _("location"), _(_location_str[_location]), _("string"), _string);
 
     if (_description) {
         str += Glib::ustring::compose("\n\t%1: %2\n", _("  description: "), _(_description));
@@ -351,4 +341,5 @@ Glib::ustring Dependency::info_string()
     return str;
 }
 
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape

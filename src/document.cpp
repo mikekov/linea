@@ -58,16 +58,16 @@
 #include "event-log.h"
 #include "file.h"
 #include "id-clash.h"
-#include "linea-window.h"
 #include "inkscape.h"
 #include "io/dir-util.h"
 #include "layer-manager.h"
+#include "linea-window.h"
 #include "live_effects/lpeobject.h"
 #include "object/persp3d.h"
 #include "object/sp-defs.h"
 #include "object/sp-factory.h"
-#include "object/sp-item.h"
 #include "object/sp-item-group.h"
+#include "object/sp-item.h"
 #include "object/sp-lpe-item.h"
 #include "object/sp-namedview.h"
 #include "object/sp-page.h"
@@ -77,8 +77,8 @@
 #include "rdf.h"
 #include "recent-colors.h"
 #include "selection.h"
-#include "style.h"
 #include "style-helpers.h"
+#include "style.h"
 #include "swatch-type.h"
 #include "util/units.h"
 #include "xml/croco-node-iface.h"
@@ -117,8 +117,7 @@ SPDocument::SPDocument()
     , _router(std::make_unique<Avoid::Router>(Avoid::PolyLineRouting | Avoid::OrthogonalRouting))
     , current_persp3d(nullptr)
     , current_persp3d_impl(nullptr)
-    , _activexmltree(nullptr)
-{
+    , _activexmltree(nullptr) {
     // This is kept here so that members are not accessed before they are initialized
 
     _event_log = std::make_unique<Inkscape::EventLog>(this);
@@ -142,7 +141,7 @@ SPDocument::SPDocument()
 
     // Actions
     // action_group = Gio::SimpleActionGroup::create();
-    //TODO: remove all
+    // TODO: remove all
     // add_actions_edit_document(this);
     // add_actions_undo_document(this);
     // add_document_actions_effect(this);
@@ -198,22 +197,19 @@ SPDocument::~SPDocument() {
     modified_connection.reset();
     rerouting_connection_scheduled = false;
 
-    if (this->current_persp3d_impl)
-        delete this->current_persp3d_impl;
+    if (this->current_persp3d_impl) delete this->current_persp3d_impl;
     this->current_persp3d_impl = nullptr;
 
     // This is at the end of the destructor, because preceding code adds new orphans to the queue
     collectOrphans();
 }
 
-int SPDocument::get_new_doc_number()
-{
+int SPDocument::get_new_doc_number() {
     return ++doc_count;
 }
 
-Inkscape::XML::Node *SPDocument::getReprNamedView()
-{
-    return sp_repr_lookup_name (rroot, "sodipodi:namedview");
+Inkscape::XML::Node* SPDocument::getReprNamedView() {
+    return sp_repr_lookup_name(rroot, "sodipodi:namedview");
 }
 
 Linea::RecentColors& SPDocument::getRecentColors() {
@@ -228,8 +224,7 @@ Linea::RecentColors& SPDocument::getRecentColors() {
  *
  * @returns SPNamedView object, existing or created.
  */
-SPNamedView *SPDocument::getNamedView()
-{
+SPNamedView* SPDocument::getNamedView() {
     auto xml = getReprNamedView();
     if (!xml) {
         xml = rdoc->createElement("sodipodi:namedview");
@@ -240,37 +235,34 @@ SPNamedView *SPDocument::getNamedView()
     return cast<SPNamedView>(nv);
 }
 
-SPDefs *SPDocument::getDefs()
-{
+SPDefs* SPDocument::getDefs() {
     if (!root) {
         return nullptr;
     }
     return root->defs;
 }
 
-Persp3D *SPDocument::getCurrentPersp3D() {
+Persp3D* SPDocument::getCurrentPersp3D() {
     // Check if current_persp3d is still valid
     std::vector<Persp3D*> plist;
     getPerspectivesInDefs(plist);
-    for (auto & i : plist) {
-        if (current_persp3d == i)
-            return current_persp3d;
+    for (auto& i : plist) {
+        if (current_persp3d == i) return current_persp3d;
     }
 
     // If not, return the first perspective in defs (which may be NULL of none exists)
-    current_persp3d = Persp3D::document_first_persp (this);
+    current_persp3d = Persp3D::document_first_persp(this);
 
     return current_persp3d;
 }
 
-void SPDocument::setCurrentPersp3D(Persp3D * const persp) {
+void SPDocument::setCurrentPersp3D(Persp3D* const persp) {
     current_persp3d = persp;
-    //current_persp3d_impl = persp->perspective_impl;
+    // current_persp3d_impl = persp->perspective_impl;
 }
 
-void SPDocument::getPerspectivesInDefs(std::vector<Persp3D*> &list) const
-{
-    for (auto &c : root->defs->children) {
+void SPDocument::getPerspectivesInDefs(std::vector<Persp3D*>& list) const {
+    for (auto& c : root->defs->children) {
         if (auto p = cast<Persp3D>(&c)) {
             list.emplace_back(p);
         }
@@ -290,8 +282,7 @@ void SPDocument::initialize_current_persp3d()
 /**
  * Enables or disables document pages, usually used in import code.
  */
-void SPDocument::setPages(bool enabled)
-{
+void SPDocument::setPages(bool enabled) {
     if (enabled) {
         _page_manager->enablePages();
     } else {
@@ -305,8 +296,7 @@ void SPDocument::setPages(bool enabled)
  * @param page_nums - A string containing a range of page numbers
  * @param invert - Keep the pages and remove the rest.
  */
-void SPDocument::prunePages(const std::string &page_nums, bool invert)
-{
+void SPDocument::prunePages(const std::string& page_nums, bool invert) {
     auto pages = _page_manager->getPages(page_nums, invert);
     for (auto page : pages) {
         if (page->getId()) {
@@ -316,7 +306,7 @@ void SPDocument::prunePages(const std::string &page_nums, bool invert)
     }
 }
 
-void SPDocument::queueForOrphanCollection(SPObject *object) {
+void SPDocument::queueForOrphanCollection(SPObject* object) {
     g_return_if_fail(object != nullptr);
     g_return_if_fail(object->document == this);
 
@@ -326,7 +316,7 @@ void SPDocument::queueForOrphanCollection(SPObject *object) {
 
 void SPDocument::collectOrphans() {
     while (!_collection_queue.empty()) {
-        std::vector<SPObject *> objects(_collection_queue);
+        std::vector<SPObject*> objects(_collection_queue);
         _collection_queue.clear();
         for (auto object : objects) {
             object->collectOrphan();
@@ -335,16 +325,12 @@ void SPDocument::collectOrphans() {
     }
 }
 
-std::unique_ptr<SPDocument> SPDocument::createDoc(
-    Inkscape::XML::Document *rdoc,
-    char const *filename,
-    char const *document_base,
-    char const *document_name,
-    SPDocument *parent)
-{
+std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document* rdoc, const char* filename,
+                                                  const char* document_base, const char* document_name,
+                                                  SPDocument* parent) {
     auto document = std::make_unique<SPDocument>();
 
-    Inkscape::XML::Node *rroot = rdoc->root();
+    Inkscape::XML::Node* rroot = rdoc->root();
 
     document->rdoc = rdoc;
     document->rroot = rroot;
@@ -354,15 +340,15 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     // that the repr root exists.
     document->_style_sheet->setDocument(document.get());
 
-    if (document->document_filename){
+    if (document->document_filename) {
         g_free(document->document_filename);
         document->document_filename = nullptr;
     }
-    if (document->document_base){
+    if (document->document_base) {
         g_free(document->document_base);
         document->document_base = nullptr;
     }
-    if (document->document_name){
+    if (document->document_name) {
         g_free(document->document_name);
         document->document_name = nullptr;
     }
@@ -370,12 +356,12 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     document->document_filename = prepend_current_dir_if_relative(filename);
 #else
     // FIXME: it may be that prepend_current_dir_if_relative works OK on windows too, test!
-    document->document_filename = filename? g_strdup(filename) : NULL;
+    document->document_filename = filename ? g_strdup(filename) : NULL;
 #endif
 
     // base is simply the part of the path before filename; e.g. when running "inkscape ../file.svg" the base is "../"
     // which is why we use g_get_current_dir() in calculating the abs path above
-    //This is NULL for a new document
+    // This is NULL for a new document
     if (document_base) {
         document->document_base = g_strdup(document_base);
     } else {
@@ -389,11 +375,11 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     document->root = cast<SPRoot>(rootObj);
 
     if (document->root == nullptr) {
-    	// Node is not a valid root element
-    	delete rootObj;
+        // Node is not a valid root element
+        delete rootObj;
 
-    	// fixme: what to do here?
-    	throw;
+        // fixme: what to do here?
+        throw;
     }
 
     // Recursively build object tree
@@ -409,12 +395,12 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     auto nv = document->getNamedView();
 
     // Set each of the defaults in new or existing namedview (allows for per-attr overriding)
-    nv->setDefaultAttribute("pagecolor",                 "/template/base/pagecolor", "#ffffff");
-    nv->setDefaultAttribute("bordercolor",               "/template/base/bordercolor", "");
-    nv->setDefaultAttribute("borderopacity",             "/template/base/borderopacity", "");
-    nv->setDefaultAttribute("inkscape:showpageshadow",   "/template/base/pageshadow", "2");
+    nv->setDefaultAttribute("pagecolor", "/template/base/pagecolor", "#ffffff");
+    nv->setDefaultAttribute("bordercolor", "/template/base/bordercolor", "");
+    nv->setDefaultAttribute("borderopacity", "/template/base/borderopacity", "");
+    nv->setDefaultAttribute("inkscape:showpageshadow", "/template/base/pageshadow", "2");
     nv->setDefaultAttribute("inkscape:pagecheckerboard", "/template/base/pagecheckerboard", "0");
-    nv->setDefaultAttribute("inkscape:deskcolor",        "/template/base/deskcolor", "#e1e1e1");
+    nv->setDefaultAttribute("inkscape:deskcolor", "/template/base/deskcolor", "#e1e1e1");
 
     // If no units are set in the document, try and guess them from the width/height
     // XXX Replace these calls with nv->setDocumentUnit(document->root->width.getUnit());
@@ -426,7 +412,7 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
 
     // Defs
     if (!document->root->defs) {
-        Inkscape::XML::Node *r = rdoc->createElement("svg:defs");
+        Inkscape::XML::Node* r = rdoc->createElement("svg:defs");
         rroot->addChild(r, nullptr);
         Inkscape::GC::release(r);
         g_assert(document->root->defs);
@@ -439,8 +425,8 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     // document). If not, create a new one and set it as the current perspective.
     document->setCurrentPersp3D(Persp3D::document_first_persp(document.get()));
     if (!document->getCurrentPersp3D()) {
-        //document->setCurrentPersp3D(Persp3D::create_xml_element (document));
-        Persp3DImpl *persp_impl = new Persp3DImpl();
+        // document->setCurrentPersp3D(Persp3D::create_xml_element (document));
+        Persp3DImpl* persp_impl = new Persp3DImpl();
         document->setCurrentPersp3DImpl(persp_impl);
     }
 
@@ -450,10 +436,9 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
     // Move to separate function?
 
     /** Fix baseline spacing (pre-92 files) **/
-    Inkscape::Version const lowest_version{0, 1};
-    Inkscape::Version &docver = document->root->inkscape_version;
-    if (!sp_no_convert_text_baseline_spacing &&
-        docver.isInsideRangeExclusive(lowest_version, {0, 92})) {
+    const Inkscape::Version lowest_version{0, 1};
+    Inkscape::Version& docver = document->root->inkscape_version;
+    if (!sp_no_convert_text_baseline_spacing && docver.isInsideRangeExclusive(lowest_version, {0, 92})) {
         sp_file_convert_text_baseline_spacing(document.get());
     }
 
@@ -510,9 +495,8 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(
 /**
  * Create a copy of the document, useful for modifying during save & export.
  */
-std::unique_ptr<SPDocument> SPDocument::copy() const
-{
-    auto *new_rdoc = rdoc->duplicate(nullptr);
+std::unique_ptr<SPDocument> SPDocument::copy() const {
+    auto* new_rdoc = rdoc->duplicate(nullptr);
     auto doc = createDoc(new_rdoc, document_filename, document_base, document_name);
     return doc;
 }
@@ -528,11 +512,10 @@ std::unique_ptr<SPDocument> SPDocument::copy() const
  * \param rootMode how to handle imported object root
  * \param layerMode
  */
-void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inkscape::XML::Node *after_node,
-                        Geom::Affine transform, std::vector<Inkscape::XML::Node *> *pasted_objects_result,
-                        ImportRoot rootMode, ImportLayersMode layerMode)
-{
-    auto &output_doc = *this;
+void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inkscape::XML::Node* after_node,
+                        Geom::Affine transform, std::vector<Inkscape::XML::Node*>* pasted_objects_result,
+                        ImportRoot rootMode, ImportLayersMode layerMode) {
+    auto& output_doc = *this;
     prevent_id_clashes(&input_doc, &output_doc);
     Inkscape::XML::rebase_hrefs(&input_doc, output_doc.getDocumentBase(), false);
     sp_file_fix_lpe(&input_doc);
@@ -543,7 +526,7 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
         after_node = nullptr;
     }
     auto place_to_add = parent;
-    Inkscape::XML::Node *newgroup = nullptr;
+    Inkscape::XML::Node* newgroup = nullptr;
     if (rootMode != ImportRoot::None) {
         newgroup = output_doc.getReprDoc()->createElement("svg:g");
         if (after_node) {
@@ -558,8 +541,8 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
     auto root = input_doc.getReprRoot();
 
     bool has_group_attributes = false;
-    if (SPCSSAttr *style = sp_css_attr_from_object(input_doc.getRoot())) {
-        auto &al = style->attributeList();
+    if (SPCSSAttr* style = sp_css_attr_from_object(input_doc.getRoot())) {
+        auto& al = style->attributeList();
         if (!al.empty() && newgroup) {
             sp_repr_css_set(newgroup, style, "style");
             has_group_attributes = true;
@@ -567,8 +550,8 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
         sp_repr_css_attr_unref(style);
     }
 
-    std::vector<Inkscape::XML::Node *> pasted_objects;
-    for (Inkscape::XML::Node *obj = root->firstChild(); obj; obj = obj->next()) {
+    std::vector<Inkscape::XML::Node*> pasted_objects;
+    for (Inkscape::XML::Node* obj = root->firstChild(); obj; obj = obj->next()) {
         // Don't copy metadata, defs, named views and internal clipboard contents to the document
         auto tag = obj->name();
         if (!strcmp(tag, "svg:defs") || // imported by import_defs
@@ -584,7 +567,7 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
             continue;
         }
 
-        Inkscape::XML::Node *obj_copy = obj->duplicate(output_doc.getReprDoc());
+        Inkscape::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
         if (after_node) {
             place_to_add->addChild(obj_copy, after_node);
             after_node = obj_copy;
@@ -593,7 +576,7 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
         }
         Inkscape::GC::release(obj_copy);
 
-        sp_repr_visit_descendants(obj_copy, [&layerMode, &output_doc](Inkscape::XML::Node *node) {
+        sp_repr_visit_descendants(obj_copy, [&layerMode, &output_doc](Inkscape::XML::Node* node) {
             auto tag = node->name();
             if (layerMode == ImportLayersMode::ToGroup && !strcmp(tag, "svg:g")) {
                 // convert layers to groups, and make sure they are unlocked
@@ -616,12 +599,11 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
 
     // Fixup objects referencing objects that didn't get copied, for example copying <use> without original.
     // When the original gets erased, clones get properly unlinked and replaced by the content of original.
-    std::vector<Inkscape::XML::Node *> pasted_objects_not;
+    std::vector<Inkscape::XML::Node*> pasted_objects_not;
     if (auto clipboard = sp_repr_lookup_name(root, "inkscape:clipboard", 1)) {
-        for (Inkscape::XML::Node *obj = clipboard->firstChild(); obj; obj = obj->next()) {
-            if (output_doc.getObjectById(obj->attribute("id")))
-                continue;
-            Inkscape::XML::Node *obj_copy = obj->duplicate(output_doc.getReprDoc());
+        for (Inkscape::XML::Node* obj = clipboard->firstChild(); obj; obj = obj->next()) {
+            if (output_doc.getObjectById(obj->attribute("id"))) continue;
+            Inkscape::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
             place_to_add->appendChild(obj_copy);
             Inkscape::GC::release(obj_copy);
             pasted_objects_not.push_back(obj_copy);
@@ -635,8 +617,8 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
     if (newgroup && !has_group_attributes && rootMode != ImportRoot::AlwaysGroup &&
         (newgroup->childCount() == 1 || rootMode == ImportRoot::WhenNeeded)) {
         // remove unnecessary group
-        SPObject *group_root = output_doc.getObjectByRepr(newgroup);
-        std::vector<SPItem *> group_children;
+        SPObject* group_root = output_doc.getObjectByRepr(newgroup);
+        std::vector<SPItem*> group_children;
         sp_item_group_ungroup(cast<SPGroup>(group_root), group_children);
         newgroup = nullptr;
         // further ungroup, mainly needed only for imported images
@@ -700,14 +682,12 @@ void SPDocument::import(SPDocument &input_doc, Inkscape::XML::Node *parent, Inks
     Rebase the document with a new XMLDoc.
     passing the same file is like revert but keep history
 */
-void SPDocument::rebase(const gchar * file, bool keep_namedview)
-{
-    if (file == nullptr)
-    {
+void SPDocument::rebase(const gchar* file, bool keep_namedview) {
+    if (file == nullptr) {
         g_warning("Error on rebase_doc: no file.");
         return;
     }
-    Inkscape::XML::Document *new_xmldoc = sp_repr_read_file(file, SP_SVG_NS_URI);
+    Inkscape::XML::Document* new_xmldoc = sp_repr_read_file(file, SP_SVG_NS_URI);
 
     if (new_xmldoc) {
         rebase(new_xmldoc, keep_namedview);
@@ -729,38 +709,34 @@ void SPDocument::rebase(const gchar * file, bool keep_namedview)
     Then, it copies all the element in the new XML::Document into the root of document.
     keep a diferent approach for namedview to not erase it and merge new value
 */
-void SPDocument::rebase(Inkscape::XML::Document * new_xmldoc, bool keep_namedview)
-{
-    if (new_xmldoc == nullptr)
-    {
+void SPDocument::rebase(Inkscape::XML::Document* new_xmldoc, bool keep_namedview) {
+    if (new_xmldoc == nullptr) {
         g_warning("Error on rebase_doc: NULL pointer input.");
         return;
     }
     emitReconstructionStart();
-    Inkscape::XML::Document * origin_xmldoc = getReprDoc();
-    Inkscape::XML::Node *namedview = nullptr;
-    for ( Inkscape::XML::Node *child = origin_xmldoc->root()->lastChild() ; child != nullptr ;)
-    {
-        Inkscape::XML::Node *prevchild = child->prev();
-        if (!g_strcmp0(child->name(),"sodipodi:namedview") && keep_namedview) {
+    Inkscape::XML::Document* origin_xmldoc = getReprDoc();
+    Inkscape::XML::Node* namedview = nullptr;
+    for (Inkscape::XML::Node* child = origin_xmldoc->root()->lastChild(); child != nullptr;) {
+        Inkscape::XML::Node* prevchild = child->prev();
+        if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
             namedview = child;
         } else {
             origin_xmldoc->root()->removeChild(child);
         }
         child = prevchild;
     }
-    for ( Inkscape::XML::Node *child = new_xmldoc->root()->firstChild() ; child != nullptr ; child = child->next() )
-    {
-        if (!g_strcmp0(child->name(),"sodipodi:namedview") && keep_namedview) {
+    for (Inkscape::XML::Node* child = new_xmldoc->root()->firstChild(); child != nullptr; child = child->next()) {
+        if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
             namedview->mergeFrom(child, "id", true, true);
         } else {
-            Inkscape::XML::Node *new_child = child->duplicate(origin_xmldoc);
+            Inkscape::XML::Node* new_child = child->duplicate(origin_xmldoc);
             origin_xmldoc->root()->appendChild(new_child);
             Inkscape::GC::release(new_child);
         }
     }
     // Copy svg root attributes
-    for (const auto & iter : new_xmldoc->root()->attributeList()) {
+    for (const auto& iter : new_xmldoc->root()->attributeList()) {
         origin_xmldoc->root()->setAttribute(g_quark_to_string(iter.key), iter.value);
     }
     emitReconstructionFinish();
@@ -770,10 +746,8 @@ void SPDocument::rebase(Inkscape::XML::Document * new_xmldoc, bool keep_namedvie
 /*
     Rebase the document from data in disk
 */
-void SPDocument::rebase(bool keep_namedview)
-{
-    if (document_filename == nullptr)
-    {
+void SPDocument::rebase(bool keep_namedview) {
+    if (document_filename == nullptr) {
         g_warning("Error on rebase_doc: NULL file");
         return;
     }
@@ -783,9 +757,8 @@ void SPDocument::rebase(bool keep_namedview)
 /**
  * Fetches a document and attaches it to the current document as a child href
  */
-SPDocument *SPDocument::createChildDoc(std::string const &filename)
-{
-    SPDocument *avoid = nullptr;
+SPDocument* SPDocument::createChildDoc(const std::string& filename) {
+    SPDocument* avoid = nullptr;
     // Walk up the parent chain, starting from this document.
     for (auto doc = this; doc; doc = doc->_parent_document) {
         // Check doc and its children for matching filename, avoiding previously searched child.
@@ -796,16 +769,13 @@ SPDocument *SPDocument::createChildDoc(std::string const &filename)
     }
 
     // Load a fresh document from the svg source.
-    auto const path = Glib::path_is_absolute(filename)
-                    ? filename
-                    : document_base + filename;
+    const auto path = Glib::path_is_absolute(filename) ? filename : document_base + filename;
 
     auto doc = createNewDoc(path.c_str(), false, this);
     return _child_documents.emplace_back(std::move(doc)).get();
 }
 
-SPDocument *SPDocument::_searchForChild(std::string const &filename, SPDocument const *avoid)
-{
+SPDocument* SPDocument::_searchForChild(const std::string& filename, const SPDocument* avoid) {
     if (this == avoid) {
         return nullptr;
     }
@@ -814,7 +784,7 @@ SPDocument *SPDocument::_searchForChild(std::string const &filename, SPDocument 
         return this;
     }
 
-    for (auto &c : _child_documents) {
+    for (auto& c : _child_documents) {
         if (auto ret = c->_searchForChild(filename, avoid)) {
             return ret;
         }
@@ -846,14 +816,13 @@ void SPDocument::update_lpobjs() {
  * Fetches document from filename, or creates new, if NULL; public document
  * appears in document list.
  */
-std::unique_ptr<SPDocument> SPDocument::createNewDoc(char const *filename, bool make_new, SPDocument *parent)
-{
-    Inkscape::XML::Document *rdoc = nullptr;
-    gchar *document_base = nullptr;
-    gchar *document_name = nullptr;
+std::unique_ptr<SPDocument> SPDocument::createNewDoc(const char* filename, bool make_new, SPDocument* parent) {
+    Inkscape::XML::Document* rdoc = nullptr;
+    gchar* document_base = nullptr;
+    gchar* document_name = nullptr;
 
     if (filename) {
-        Inkscape::XML::Node *rroot;
+        Inkscape::XML::Node* rroot;
         /* Try to fetch repr from file */
         rdoc = sp_repr_read_file(filename, SP_SVG_NS_URI);
         /* If file cannot be loaded, return NULL without warning */
@@ -885,7 +854,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDoc(char const *filename, bool 
         rdoc = sp_repr_document_new("svg:svg");
     }
 
-    //# These should be set by now
+    // # These should be set by now
     g_assert(document_name);
 
     auto doc = createDoc(rdoc, filename, document_base, document_name, parent);
@@ -896,8 +865,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDoc(char const *filename, bool 
     return doc;
 }
 
-std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<char const> buffer, std::string const &filename)
-{
+std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<const char> buffer, const std::string& filename) {
     auto rdoc = sp_repr_read_mem(buffer.data(), buffer.size(), SP_SVG_NS_URI);
     if (!rdoc) {
         return {};
@@ -919,8 +887,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<char const
 }
 
 /// guaranteed not to return nullptr
-Inkscape::Util::Unit const* SPDocument::getDisplayUnit()
-{
+const Inkscape::Util::Unit* SPDocument::getDisplayUnit() {
     if (auto nv = getNamedView()) {
         return nv->getDisplayUnit();
     }
@@ -935,11 +902,8 @@ void SPDocument::setDocumentScale(double scaleX, double scaleY) {
     }
 
     // since scale is doc size / viewbox size, then it follows that viewbox size is doc size / scale
-    root->viewBox = Geom::Rect::from_xywh(
-        root->viewBox.left(),
-        root->viewBox.top(),
-        root->width.computed  / scaleX,
-        root->height.computed / scaleY);
+    root->viewBox = Geom::Rect::from_xywh(root->viewBox.left(), root->viewBox.top(), root->width.computed / scaleX,
+                                          root->height.computed / scaleY);
     root->viewBox_set = true;
     root->updateRepr();
 }
@@ -951,16 +915,15 @@ void SPDocument::setDocumentScale(double scale) {
 
 /// Returns document scale as defined by width/height (in pixels) and viewBox (real world to
 /// user-units).
-Geom::Scale SPDocument::getDocumentScale(bool computed) const
-{
+Geom::Scale SPDocument::getDocumentScale(bool computed) const {
     Geom::Scale scale;
-    if( root->viewBox_set ) {
+    if (root->viewBox_set) {
         double scale_x = 1.0;
         double scale_y = 1.0;
-        if( root->viewBox.width() > 0.0 ) {
+        if (root->viewBox.width() > 0.0) {
             scale_x = (computed ? root->width.computed : root->width.value) / root->viewBox.width();
         }
-        if( root->viewBox.height() > 0.0 ) {
+        if (root->viewBox.height() > 0.0) {
             scale_y = (computed ? root->height.computed : root->height.value) / root->viewBox.height();
         }
         scale = Geom::Scale(scale_x, scale_y);
@@ -973,9 +936,8 @@ Geom::Scale SPDocument::getDocumentScale(bool computed) const
  * Scale the content, used by file-update and document properties when modifying the
  * the document's viewBox while retaining the content's physical size.
  */
-void SPDocument::scaleContentBy(Geom::Scale const &delta)
-{
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+void SPDocument::scaleContentBy(const Geom::Scale& delta) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
     bool transform_rectcorners = prefs->getBool("/options/transform/rectcorners", true);
     bool transform_pattern = prefs->getBool("/options/transform/pattern", true);
@@ -997,13 +959,12 @@ void SPDocument::scaleContentBy(Geom::Scale const &delta)
 
 // Avoid calling root->updateRepr() twice by combining setting width and height.
 // (As done on every delete as clipboard calls this via fitToRect())
-void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity &width, const Inkscape::Util::Quantity &height, bool changeSize)
-{
-    auto const &unit_table = UnitTable::get();
-    Inkscape::Util::Unit const *old_width_units = unit_table.getUnit("px");
-    if (root->width.unit)
-        old_width_units = unit_table.getUnit(root->width.unit);
-    gdouble old_width_converted;  // old width converted to new units
+void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity& width, const Inkscape::Util::Quantity& height,
+                                   bool changeSize) {
+    const auto& unit_table = UnitTable::get();
+    const Inkscape::Util::Unit* old_width_units = unit_table.getUnit("px");
+    if (root->width.unit) old_width_units = unit_table.getUnit(root->width.unit);
+    gdouble old_width_converted; // old width converted to new units
     if (root->width.unit == SVGLength::PERCENT)
         old_width_converted = Inkscape::Util::Quantity::convert(root->width.computed, "px", width.unit);
     else
@@ -1011,12 +972,11 @@ void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity &width, const 
 
     root->width.computed = width.value("px");
     root->width.value = width.quantity;
-    root->width.unit = (SVGLength::Unit) width.unit->svgUnit();
+    root->width.unit = (SVGLength::Unit)width.unit->svgUnit();
 
-    Inkscape::Util::Unit const *old_height_units = unit_table.getUnit("px");
-    if (root->height.unit)
-        old_height_units = unit_table.getUnit(root->height.unit);
-    gdouble old_height_converted;  // old height converted to new units
+    const Inkscape::Util::Unit* old_height_units = unit_table.getUnit("px");
+    if (root->height.unit) old_height_units = unit_table.getUnit(root->height.unit);
+    gdouble old_height_converted; // old height converted to new units
     if (root->height.unit == SVGLength::PERCENT)
         old_height_converted = Inkscape::Util::Quantity::convert(root->height.computed, "px", height.unit);
     else
@@ -1024,20 +984,19 @@ void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity &width, const 
 
     root->height.computed = height.value("px");
     root->height.value = height.quantity;
-    root->height.unit = (SVGLength::Unit) height.unit->svgUnit();
+    root->height.unit = (SVGLength::Unit)height.unit->svgUnit();
 
     // viewBox scaled by relative change in page size (maintains document scale).
     if (root->viewBox_set && changeSize) {
-        root->viewBox.setMax(Geom::Point(
-        root->viewBox.left() + (root->width.value /  old_width_converted ) * root->viewBox.width(),
-        root->viewBox.top()  + (root->height.value / old_height_converted) * root->viewBox.height()));
+        root->viewBox.setMax(
+            Geom::Point(root->viewBox.left() + (root->width.value / old_width_converted) * root->viewBox.width(),
+                        root->viewBox.top() + (root->height.value / old_height_converted) * root->viewBox.height()));
     }
     root->updateRepr();
 }
 
-Inkscape::Util::Quantity SPDocument::getWidth() const
-{
-    auto const &unit_table = UnitTable::get();
+Inkscape::Util::Quantity SPDocument::getWidth() const {
+    const auto& unit_table = UnitTable::get();
     g_return_val_if_fail(this->root != nullptr, Inkscape::Util::Quantity(0.0, unit_table.getUnit("")));
 
     gdouble result = root->width.value;
@@ -1052,13 +1011,11 @@ Inkscape::Util::Quantity SPDocument::getWidth() const
     return Inkscape::Util::Quantity(result, unit_table.getUnit(u));
 }
 
-void SPDocument::setWidth(const Inkscape::Util::Quantity &width, bool changeSize)
-{
-    auto const &unit_table = UnitTable::get();
-    Inkscape::Util::Unit const *old_width_units = unit_table.getUnit("px");
-    if (root->width.unit)
-        old_width_units = unit_table.getUnit(root->width.unit);
-    gdouble old_width_converted;  // old width converted to new units
+void SPDocument::setWidth(const Inkscape::Util::Quantity& width, bool changeSize) {
+    const auto& unit_table = UnitTable::get();
+    const Inkscape::Util::Unit* old_width_units = unit_table.getUnit("px");
+    if (root->width.unit) old_width_units = unit_table.getUnit(root->width.unit);
+    gdouble old_width_converted; // old width converted to new units
     if (root->width.unit == SVGLength::PERCENT)
         old_width_converted = Inkscape::Util::Quantity::convert(root->width.computed, "px", width.unit);
     else
@@ -1066,17 +1023,18 @@ void SPDocument::setWidth(const Inkscape::Util::Quantity &width, bool changeSize
 
     root->width.computed = width.value("px");
     root->width.value = width.quantity;
-    root->width.unit = (SVGLength::Unit) width.unit->svgUnit();
+    root->width.unit = (SVGLength::Unit)width.unit->svgUnit();
 
     if (root->viewBox_set && changeSize)
-        root->viewBox.setMax(Geom::Point(root->viewBox.left() + (root->width.value / old_width_converted) * root->viewBox.width(), root->viewBox.bottom()));
+        root->viewBox.setMax(
+            Geom::Point(root->viewBox.left() + (root->width.value / old_width_converted) * root->viewBox.width(),
+                        root->viewBox.bottom()));
 
     root->updateRepr();
 }
 
-Inkscape::Util::Quantity SPDocument::getHeight() const
-{
-    auto const &unit_table = UnitTable::get();
+Inkscape::Util::Quantity SPDocument::getHeight() const {
+    const auto& unit_table = UnitTable::get();
     g_return_val_if_fail(this->root != nullptr, Inkscape::Util::Quantity(0.0, unit_table.getUnit("")));
 
     gdouble result = root->height.value;
@@ -1091,13 +1049,11 @@ Inkscape::Util::Quantity SPDocument::getHeight() const
     return Inkscape::Util::Quantity(result, unit_table.getUnit(u));
 }
 
-void SPDocument::setHeight(const Inkscape::Util::Quantity &height, bool changeSize)
-{
-    auto const &unit_table = UnitTable::get();
-    Inkscape::Util::Unit const *old_height_units = unit_table.getUnit("px");
-    if (root->height.unit)
-        old_height_units = unit_table.getUnit(root->height.unit);
-    gdouble old_height_converted;  // old height converted to new units
+void SPDocument::setHeight(const Inkscape::Util::Quantity& height, bool changeSize) {
+    const auto& unit_table = UnitTable::get();
+    const Inkscape::Util::Unit* old_height_units = unit_table.getUnit("px");
+    if (root->height.unit) old_height_units = unit_table.getUnit(root->height.unit);
+    gdouble old_height_converted; // old height converted to new units
     if (root->height.unit == SVGLength::PERCENT)
         old_height_converted = Inkscape::Util::Quantity::convert(root->height.computed, "px", height.unit);
     else
@@ -1105,16 +1061,17 @@ void SPDocument::setHeight(const Inkscape::Util::Quantity &height, bool changeSi
 
     root->height.computed = height.value("px");
     root->height.value = height.quantity;
-    root->height.unit = (SVGLength::Unit) height.unit->svgUnit();
+    root->height.unit = (SVGLength::Unit)height.unit->svgUnit();
 
     if (root->viewBox_set && changeSize)
-        root->viewBox.setMax(Geom::Point(root->viewBox.right(), root->viewBox.top() + (root->height.value / old_height_converted) * root->viewBox.height()));
+        root->viewBox.setMax(
+            Geom::Point(root->viewBox.right(),
+                        root->viewBox.top() + (root->height.value / old_height_converted) * root->viewBox.height()));
 
     root->updateRepr();
 }
 
-const Geom::Affine &SPDocument::doc2dt() const
-{
+const Geom::Affine& SPDocument::doc2dt() const {
     if (root && !yaxisdown()) {
         _doc2dt[5] = root->height.computed;
     }
@@ -1122,8 +1079,7 @@ const Geom::Affine &SPDocument::doc2dt() const
     return _doc2dt;
 }
 
-Geom::Rect SPDocument::getViewBox() const
-{
+Geom::Rect SPDocument::getViewBox() const {
     Geom::Rect viewBox;
     if (root->viewBox_set) {
         viewBox = root->viewBox;
@@ -1136,36 +1092,28 @@ Geom::Rect SPDocument::getViewBox() const
 /**
  * Set default viewbox calculated from document properties.
  */
-void SPDocument::setViewBox()
-{
-    setViewBox(Geom::Rect(0,
-                          0,
-                          getWidth().value(getDisplayUnit()),
-                          getHeight().value(getDisplayUnit())));
+void SPDocument::setViewBox() {
+    setViewBox(Geom::Rect(0, 0, getWidth().value(getDisplayUnit()), getHeight().value(getDisplayUnit())));
 }
 
-void SPDocument::setViewBox(const Geom::Rect &viewBox)
-{
+void SPDocument::setViewBox(const Geom::Rect& viewBox) {
     root->viewBox_set = true;
     root->viewBox = viewBox;
     root->updateRepr();
 }
 
-Geom::Point SPDocument::getDimensions() const
-{
+Geom::Point SPDocument::getDimensions() const {
     return Geom::Point(getWidth().value("px"), getHeight().value("px"));
 }
 
-Geom::OptRect SPDocument::preferredBounds() const
-{
-    return Geom::OptRect( Geom::Point(0, 0), getDimensions() );
+Geom::OptRect SPDocument::preferredBounds() const {
+    return Geom::OptRect(Geom::Point(0, 0), getDimensions());
 }
 
 /**
  * Returns the position of the selected page or the preferredBounds()
  */
-Geom::OptRect SPDocument::pageBounds()
-{
+Geom::OptRect SPDocument::pageBounds() {
     if (auto page = _page_manager->getSelected()) {
         return page->getDesktopRect();
     }
@@ -1179,12 +1127,11 @@ Geom::OptRect SPDocument::pageBounds()
  * \param rect fit document size to this, in document coordinates
  * \param (unused)
  */
-void SPDocument::fitToRect(Geom::Rect const &rect, bool)
-{
+void SPDocument::fitToRect(const Geom::Rect& rect, bool) {
     using namespace Inkscape::Util;
 
-    auto const &unit_table = UnitTable::get();
-    Unit const *nv_units = unit_table.getUnit("px");
+    const auto& unit_table = UnitTable::get();
+    const Unit* nv_units = unit_table.getUnit("px");
 
     if (root->height.unit && (root->height.unit != SVGLength::PERCENT)) {
         nv_units = unit_table.getUnit(root->height.unit);
@@ -1193,18 +1140,18 @@ void SPDocument::fitToRect(Geom::Rect const &rect, bool)
     // 1. Calculate geometric transformations that must be applied to the drawing,
     //    pages, grids and guidelines to compensate for the changed origin.
     bool y_down = yaxisdown();
-    double const old_height = root->height.computed;
-    double const tr_x = -rect[Geom::X].min();
-    double const tr_y_items = -rect[Geom::Y].min() * yaxisdir();
-    double const tr_y_gadgets = y_down ? -rect[Geom::Y].min() : rect[Geom::Y].max() - old_height;
+    const double old_height = root->height.computed;
+    const double tr_x = -rect[Geom::X].min();
+    const double tr_y_items = -rect[Geom::Y].min() * yaxisdir();
+    const double tr_y_gadgets = y_down ? -rect[Geom::Y].min() : rect[Geom::Y].max() - old_height;
 
     // Item translation (in desktop coordinates)
-    auto const item_translation = Geom::Translate(tr_x, tr_y_items);
+    const auto item_translation = Geom::Translate(tr_x, tr_y_items);
     // Translation of grids and guides (in document coordinates)
-    auto const gadget_translation = Geom::Translate(tr_x, tr_y_gadgets);
+    const auto gadget_translation = Geom::Translate(tr_x, tr_y_gadgets);
 
     // 2. Translate the guides.
-    auto *nv = getNamedView();
+    auto* nv = getNamedView();
     if (nv) {
         // It's important to do it BEFORE the document is resized, in order to ensure
         // the correct undo sequence. During undo, the document height will be restored
@@ -1214,7 +1161,7 @@ void SPDocument::fitToRect(Geom::Rect const &rect, bool)
     }
 
     // 3. Resize the document. This changes the SVG origin relative to the drawing.
-    setWidthAndHeight(Quantity(Quantity::convert(rect.width(),  "px", nv_units), nv_units),
+    setWidthAndHeight(Quantity(Quantity::convert(rect.width(), "px", nv_units), nv_units),
                       Quantity(Quantity::convert(rect.height(), "px", nv_units), nv_units));
 
     // 4. Translate everything to cancel out the change in the origin position.
@@ -1228,8 +1175,7 @@ void SPDocument::fitToRect(Geom::Rect const &rect, bool)
     }
 }
 
-void SPDocument::setDocumentBase( gchar const* document_base )
-{
+void SPDocument::setDocumentBase(const gchar* document_base) {
     if (this->document_base) {
         g_free(this->document_base);
         this->document_base = nullptr;
@@ -1239,13 +1185,11 @@ void SPDocument::setDocumentBase( gchar const* document_base )
     }
 }
 
-void SPDocument::do_change_filename(gchar const *const filename, bool const rebase)
-{
-    gchar *new_document_base = nullptr;
-    gchar *new_document_name = nullptr;
-    gchar *new_document_filename = nullptr;
+void SPDocument::do_change_filename(const gchar* const filename, const bool rebase) {
+    gchar* new_document_base = nullptr;
+    gchar* new_document_name = nullptr;
+    gchar* new_document_filename = nullptr;
     if (filename) {
-
 #ifndef _WIN32
         new_document_filename = prepend_current_dir_if_relative(filename);
 #else
@@ -1262,19 +1206,19 @@ void SPDocument::do_change_filename(gchar const *const filename, bool const reba
     }
 
     // Update saveable repr attributes.
-    Inkscape::XML::Node *repr = getReprRoot();
+    Inkscape::XML::Node* repr = getReprRoot();
 
     // Changing filename in the document repr must not be not undoable.
     {
         DocumentUndo::ScopedInsensitive _no_undo(this);
 
         if (rebase) {
-            Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
             bool use_sodipodi_absref = prefs->getBool("/options/svgoutput/usesodipodiabsref", false);
             Inkscape::XML::rebase_hrefs(this, new_document_base, use_sodipodi_absref);
         }
 
-        if (strncmp(new_document_name, "ink_ext_XXXXXX", 14))	// do not use temporary filenames
+        if (strncmp(new_document_name, "ink_ext_XXXXXX", 14)) // do not use temporary filenames
             repr->setAttribute("sodipodi:docname", new_document_name);
     }
 
@@ -1286,7 +1230,7 @@ void SPDocument::do_change_filename(gchar const *const filename, bool const reba
     this->document_filename = new_document_filename;
 
     // In case of new document the filename is nullptr
-    gchar *new_filename = this->document_filename ? this->document_filename : this->document_name;
+    gchar* new_filename = this->document_filename ? this->document_filename : this->document_name;
     this->filename_set_signal.emit(new_filename);
 }
 
@@ -1297,8 +1241,7 @@ void SPDocument::do_change_filename(gchar const *const filename, bool const reba
  *
  * \see SPDocument::changeFilenameAndHrefs
  */
-void SPDocument::setDocumentFilename(gchar const *filename)
-{
+void SPDocument::setDocumentFilename(const gchar* filename) {
     do_change_filename(filename, false);
 }
 
@@ -1306,17 +1249,15 @@ void SPDocument::setDocumentFilename(gchar const *filename)
  * Changes the base, name and filename members of \a document, and updates any
  * relative hrefs in the document to be relative to the new base.
  */
-void SPDocument::changeFilenameAndHrefs(gchar const *filename)
-{
+void SPDocument::changeFilenameAndHrefs(const gchar* filename) {
     do_change_filename(filename, true);
 }
 
-void SPDocument::bindObjectToId(char const *id, SPObject *object)
-{
+void SPDocument::bindObjectToId(const char* id, SPObject* object) {
     GQuark idq = g_quark_from_string(id);
 
     if (object) {
-        if(object->getId()) {
+        if (object->getId()) {
             iddef.erase(object->getId());
         }
         auto ret = iddef.emplace(id, object);
@@ -1337,8 +1278,7 @@ void SPDocument::bindObjectToId(char const *id, SPObject *object)
     }
 }
 
-SPObject *SPDocument::getObjectById(std::string const &id) const
-{
+SPObject* SPDocument::getObjectById(const std::string& id) const {
     if (iddef.empty()) return nullptr;
 
     if (auto rv = iddef.find(id); rv != iddef.end()) {
@@ -1352,8 +1292,7 @@ SPObject *SPDocument::getObjectById(std::string const &id) const
     return nullptr;
 }
 
-SPObject *SPDocument::getObjectById(char const *id) const
-{
+SPObject* SPDocument::getObjectById(const char* id) const {
     if (!id || iddef.empty()) return nullptr;
 
     if (auto rv = iddef.find(id); rv != iddef.end()) {
@@ -1367,25 +1306,22 @@ SPObject *SPDocument::getObjectById(char const *id) const
     return nullptr;
 }
 
-SPObject *SPDocument::getObjectByHref(std::string const &href) const
-{
+SPObject* SPDocument::getObjectByHref(const std::string& href) const {
     if (iddef.empty()) return nullptr;
     auto id = href.substr(1);
     return getObjectById(id);
 }
 
-SPObject *SPDocument::getObjectByHref(char const *href) const
-{
+SPObject* SPDocument::getObjectByHref(const char* href) const {
     if (!href || href[0] == '\0') return nullptr;
     auto id = href + 1;
     return getObjectById(id);
 }
 
-static void _getObjectsByClassRecursive(Glib::ustring const &klass, SPObject *parent, std::vector<SPObject*> &objects)
-{
+static void _getObjectsByClassRecursive(const Glib::ustring& klass, SPObject* parent, std::vector<SPObject*>& objects) {
     if (!parent) return;
 
-    if (auto const temp = parent->getAttribute("class")) {
+    if (const auto temp = parent->getAttribute("class")) {
         std::istringstream classes(temp);
         Glib::ustring token;
         while (classes >> token) {
@@ -1402,24 +1338,20 @@ static void _getObjectsByClassRecursive(Glib::ustring const &klass, SPObject *pa
     }
 
     // Check children
-    for (auto &child : parent->children) {
+    for (auto& child : parent->children) {
         _getObjectsByClassRecursive(klass, &child, objects);
     }
 }
 
-std::vector<SPObject*> SPDocument::getObjectsByClass(Glib::ustring const &klass) const
-{
+std::vector<SPObject*> SPDocument::getObjectsByClass(const Glib::ustring& klass) const {
     if (klass.empty()) return {};
     std::vector<SPObject*> objects;
     _getObjectsByClassRecursive(klass, root, objects);
     return objects;
 }
 
-static void _getObjectsByElementRecursive(Glib::ustring const &element,
-                                          SPObject *parent,
-                                          std::vector<SPObject*> &objects,
-                                          bool custom)
-{
+static void _getObjectsByElementRecursive(const Glib::ustring& element, SPObject* parent,
+                                          std::vector<SPObject*>& objects, bool custom) {
     if (!parent) return;
 
     Glib::ustring prefixed = custom ? "inkscape:" : "svg:";
@@ -1429,23 +1361,20 @@ static void _getObjectsByElementRecursive(Glib::ustring const &element,
     }
 
     // Check children
-    for (auto &child : parent->children) {
+    for (auto& child : parent->children) {
         _getObjectsByElementRecursive(element, &child, objects, custom);
     }
 }
 
-std::vector<SPObject*> SPDocument::getObjectsByElement(Glib::ustring const &element, bool custom) const
-{
+std::vector<SPObject*> SPDocument::getObjectsByElement(const Glib::ustring& element, bool custom) const {
     if (element.empty()) return {};
     std::vector<SPObject*> objects;
     _getObjectsByElementRecursive(element, root, objects, custom);
     return objects;
 }
 
-static void _getObjectsBySelectorRecursive(SPObject *parent,
-                                           CRSelEng *sel_eng, CRSimpleSel *simple_sel,
-                                           std::vector<SPObject*> &objects)
-{
+static void _getObjectsBySelectorRecursive(SPObject* parent, CRSelEng* sel_eng, CRSimpleSel* simple_sel,
+                                           std::vector<SPObject*>& objects) {
     if (parent) {
         gboolean result = false;
         cr_sel_eng_matches_node(sel_eng, simple_sel, parent->getRepr(), &result);
@@ -1454,22 +1383,21 @@ static void _getObjectsBySelectorRecursive(SPObject *parent,
         }
 
         // Check children
-        for (auto &child : parent->children) {
+        for (auto& child : parent->children) {
             _getObjectsBySelectorRecursive(&child, sel_eng, simple_sel, objects);
         }
     }
 }
 
-std::vector<SPObject*> SPDocument::getObjectsBySelector(Glib::ustring const &selector) const
-{
+std::vector<SPObject*> SPDocument::getObjectsBySelector(const Glib::ustring& selector) const {
     if (selector.empty()) return {};
 
-    static CRSelEng *sel_eng = nullptr;
+    static CRSelEng* sel_eng = nullptr;
     if (!sel_eng) {
         sel_eng = cr_sel_eng_new(&Inkscape::XML::croco_node_iface);
     }
 
-    auto cr_selector = cr_selector_parse_from_buf(reinterpret_cast<guchar const*>(selector.c_str()), CR_UTF_8);
+    auto cr_selector = cr_selector_parse_from_buf(reinterpret_cast<const guchar*>(selector.c_str()), CR_UTF_8);
 
     std::vector<SPObject*> objects;
     for (auto cur = cr_selector; cur; cur = cur->next) {
@@ -1482,10 +1410,9 @@ std::vector<SPObject*> SPDocument::getObjectsBySelector(Glib::ustring const &sel
 }
 
 // Note: Despite appearances, this implementation is allocation-free thanks to SSO.
-std::string SPDocument::generate_unique_id(char const *prefix)
-{
+std::string SPDocument::generate_unique_id(const char* prefix) {
     auto result = std::string(prefix);
-    auto const prefix_len = result.size();
+    const auto prefix_len = result.size();
 
     while (true) {
         result.replace(prefix_len, std::string::npos, std::to_string(object_id_counter));
@@ -1500,8 +1427,7 @@ std::string SPDocument::generate_unique_id(char const *prefix)
     return result;
 }
 
-void SPDocument::bindObjectToRepr(Inkscape::XML::Node *repr, SPObject *object)
-{
+void SPDocument::bindObjectToRepr(Inkscape::XML::Node* repr, SPObject* object) {
     if (object) {
         auto ret = reprdef.emplace(repr, object);
         g_assert(ret.second);
@@ -1513,8 +1439,7 @@ void SPDocument::bindObjectToRepr(Inkscape::XML::Node *repr, SPObject *object)
     object_bound_signal.emit();
 }
 
-SPObject *SPDocument::getObjectByRepr(Inkscape::XML::Node *repr) const
-{
+SPObject* SPDocument::getObjectByRepr(Inkscape::XML::Node* repr) const {
     if (!repr) return nullptr;
     auto it = reprdef.find(repr);
     return it == reprdef.end() ? nullptr : it->second;
@@ -1526,14 +1451,13 @@ SPObject *SPDocument::getObjectByRepr(Inkscape::XML::Node *repr) const
  * - language set in RDF metadata
  * - languages suitable for system locale (influenced by Inkscape GUI locale preference)
  */
-std::vector<Glib::ustring> SPDocument::getLanguages() const
-{
+std::vector<Glib::ustring> SPDocument::getLanguages() const {
     std::vector<Glib::ustring> document_languages;
 
     // get language from RDF
-    gchar const *rdf_language = rdf_get_work_entity(this, rdf_find_entity("language"));
+    const gchar* rdf_language = rdf_get_work_entity(this, rdf_find_entity("language"));
     if (rdf_language) {
-        gchar *rdf_language_stripped = g_strstrip(g_strdup(rdf_language));
+        gchar* rdf_language_stripped = g_strstrip(g_strdup(rdf_language));
         if (strcmp(rdf_language_stripped, "") != 0) {
             document_languages.emplace_back(rdf_language_stripped);
         }
@@ -1550,8 +1474,7 @@ std::vector<Glib::ustring> SPDocument::getLanguages() const
         }
 
         // otherwise append parent's languages to what we already have
-        std::move(parent_languages.begin(), parent_languages.end(),
-                  std::back_insert_iterator(document_languages));
+        std::move(parent_languages.begin(), parent_languages.end(), std::back_insert_iterator(document_languages));
 
         // don't add languages from locale; parent already did that
         return document_languages;
@@ -1560,8 +1483,8 @@ std::vector<Glib::ustring> SPDocument::getLanguages() const
     // get language from system locale (will also match the interface language preference as we set LANG accordingly)
     // TODO: This includes locales with encodings like "de_DE.UTF-8" - is this useful or should we skip these?
     // TODO: This includes the default "C" locale - is this useful or should we skip it?
-    const gchar * const * names = g_get_language_names();
-    for (int i=0; names[i]; i++) {
+    const gchar* const* names = g_get_language_names();
+    for (int i = 0; names[i]; i++) {
         document_languages.emplace_back(names[i]);
     }
 
@@ -1591,11 +1514,11 @@ std::string SPDocument::styleSheetText() const {
     return _style_sheet->text();
 }
 
-void SPDocument::setStyleSheetText(std::string const& text) {
+void SPDocument::setStyleSheetText(const std::string& text) {
     _style_sheet->setText(text);
 }
 
-sigc::connection SPDocument::connectStyleSheetChanged(sigc::slot<void ()>&& slot) {
+sigc::connection SPDocument::connectStyleSheetChanged(sigc::slot<void()>&& slot) {
     return _stylesheet_changed_signal.connect(std::move(slot));
 }
 
@@ -1710,15 +1633,15 @@ void SPDocument::requestModified() {
     }
 }
 
-void SPDocument::setupViewport(SPItemCtx *ctx)
-{
+void SPDocument::setupViewport(SPItemCtx* ctx) {
     ctx->flags = 0;
     ctx->i2doc = Geom::identity();
     // Set up viewport in case svg has it defined as percentages
     if (root->viewBox_set) { // if set, take from viewBox
         ctx->viewport = root->viewBox;
     } else { // as a last resort, set size to A4
-        ctx->viewport = Geom::Rect::from_xywh(0, 0, Inkscape::Util::Quantity::convert(210, "mm", "px"), Inkscape::Util::Quantity::convert(297, "mm", "px"));
+        ctx->viewport = Geom::Rect::from_xywh(0, 0, Inkscape::Util::Quantity::convert(210, "mm", "px"),
+                                              Inkscape::Util::Quantity::convert(297, "mm", "px"));
     }
     ctx->i2vp = Geom::identity();
 }
@@ -1742,8 +1665,7 @@ double SPDocument::update_desktop_affine() {
     if (nv->is_y_axis_down()) {
         _doc2dt[3] = 1;
         _doc2dt[5] = 0;
-    }
-    else {
+    } else {
         _doc2dt[3] = -1;
         _doc2dt[5] = root->height.computed;
     }
@@ -1756,8 +1678,7 @@ double SPDocument::update_desktop_affine() {
  * "update required" flags, and return true if the document has
  * been brought fully up to date.
  */
-bool SPDocument::_updateDocument(int update_flags, unsigned int object_modified_tag)
-{
+bool SPDocument::_updateDocument(int update_flags, unsigned int object_modified_tag) {
     if (has_yaxis_orientation_changed()) {
         auto shift = update_desktop_affine();
 
@@ -1802,8 +1723,7 @@ bool SPDocument::_updateDocument(int update_flags, unsigned int object_modified_
  * Optional 'object_modified_tag' (see sp-object.h) can be passed to
  * report along with modification flags.
  */
-gint SPDocument::ensureUpToDate(unsigned int object_modified_tag)
-{
+gint SPDocument::ensureUpToDate(unsigned int object_modified_tag) {
     // Bring the document up-to-date, specifically via the following:
     //   1a) Process all document updates.
     //   1b) When completed, process connector routing changes.
@@ -1818,14 +1738,13 @@ gint SPDocument::ensureUpToDate(unsigned int object_modified_tag)
             }
             counter--;
         }
-        if (counter == 0)
-        {
+        if (counter == 0) {
             break;
         }
 
         // After updates on the first pass we get libavoid to process all the
         // changed objects and provide new routings.  This may cause some objects
-            // to be modified, hence the second update pass.
+        // to be modified, hence the second update pass.
         if (pass == 1) {
             _router->processTransaction();
         }
@@ -1842,9 +1761,7 @@ gint SPDocument::ensureUpToDate(unsigned int object_modified_tag)
  * An idle handler to update the document.  Returns true if
  * the document needs further updates.
  */
-bool
-SPDocument::idle_handler()
-{
+bool SPDocument::idle_handler() {
     bool status = !_updateDocument(0); // method TRUE if it does NOT need further modification, so invert
     return status;
 }
@@ -1852,9 +1769,7 @@ SPDocument::idle_handler()
 /**
  * An idle handler to reroute connectors in the document.
  */
-bool
-SPDocument::rerouting_handler()
-{
+bool SPDocument::rerouting_handler() {
     // Process any queued movement actions and determine new routings for
     // object-avoiding connectors.  Callbacks will be used to update and
     // redraw affected connectors.
@@ -1865,13 +1780,11 @@ SPDocument::rerouting_handler()
     return false;
 }
 
-static bool is_within(Geom::Rect const &area, Geom::Rect const &box)
-{
+static bool is_within(const Geom::Rect& area, const Geom::Rect& box) {
     return area.contains(box);
 }
 
-static bool overlaps(Geom::Rect const &area, Geom::Rect const &box)
-{
+static bool overlaps(const Geom::Rect& area, const Geom::Rect& box) {
     return area.intersects(box);
 }
 
@@ -1889,19 +1802,15 @@ static bool overlaps(Geom::Rect const &area, Geom::Rect const &box)
  * @param enter_groups (false) traverse into regular groups
  * @param enter_layers (true) traverse into layer groups
  */
-static std::vector<SPItem*> &find_items_in_area(std::vector<SPItem*> &s,
-                                                SPGroup *group, unsigned int dkey,
-                                                Geom::Rect const &area,
-                                                bool (*test)(Geom::Rect const &, Geom::Rect const &),
-                                                bool take_hidden = false,
-                                                bool take_insensitive = false,
-                                                bool take_groups = true,
-                                                bool enter_groups = false,
-                                                bool enter_layers = true)
-{
+static std::vector<SPItem*>& find_items_in_area(std::vector<SPItem*>& s, SPGroup* group, unsigned int dkey,
+                                                const Geom::Rect& area,
+                                                bool (*test)(const Geom::Rect&, const Geom::Rect&),
+                                                bool take_hidden = false, bool take_insensitive = false,
+                                                bool take_groups = true, bool enter_groups = false,
+                                                bool enter_layers = true) {
     g_return_val_if_fail(group, s);
 
-    for (auto& o: group->children) {
+    for (auto& o : group->children) {
         if (auto item = cast<SPItem>(&o)) {
             if (!take_insensitive && item->isLocked()) {
                 continue;
@@ -1914,7 +1823,8 @@ static std::vector<SPItem*> &find_items_in_area(std::vector<SPItem*> &s,
             if (auto childgroup = cast<SPGroup>(item)) {
                 bool is_layer = childgroup->effectiveLayerMode(dkey) == SPGroup::LAYER;
                 if ((enter_layers && is_layer) || (enter_groups)) {
-                    s = find_items_in_area(s, childgroup, dkey, area, test, take_hidden, take_insensitive, take_groups, enter_groups, enter_layers);
+                    s = find_items_in_area(s, childgroup, dkey, area, test, take_hidden, take_insensitive, take_groups,
+                                           enter_groups, enter_layers);
                 }
                 if (!take_groups || (enter_layers && is_layer)) {
                     continue;
@@ -1935,10 +1845,12 @@ static std::vector<SPItem*> &find_items_in_area(std::vector<SPItem*> &s,
  * @param box area to find items, in document coordinates
  */
 
-std::vector<SPItem*> SPDocument::getItemsInBox(unsigned int dkey, Geom::Rect const &box, bool take_hidden, bool take_insensitive, bool take_groups, bool enter_groups, bool enter_layers) const
-{
+std::vector<SPItem*> SPDocument::getItemsInBox(unsigned int dkey, const Geom::Rect& box, bool take_hidden,
+                                               bool take_insensitive, bool take_groups, bool enter_groups,
+                                               bool enter_layers) const {
     std::vector<SPItem*> x;
-    return find_items_in_area(x, this->root, dkey, box, is_within, take_hidden, take_insensitive, take_groups, enter_groups, enter_layers);
+    return find_items_in_area(x, this->root, dkey, box, is_within, take_hidden, take_insensitive, take_groups,
+                              enter_groups, enter_layers);
 }
 
 /**
@@ -1952,23 +1864,24 @@ std::vector<SPItem*> SPDocument::getItemsInBox(unsigned int dkey, Geom::Rect con
  * @return Return list of items, that the parts of the item contained in box
  */
 
-std::vector<SPItem*> SPDocument::getItemsPartiallyInBox(unsigned int dkey, Geom::Rect const &box, bool take_hidden, bool take_insensitive, bool take_groups, bool enter_groups, bool enter_layers) const
-{
+std::vector<SPItem*> SPDocument::getItemsPartiallyInBox(unsigned int dkey, const Geom::Rect& box, bool take_hidden,
+                                                        bool take_insensitive, bool take_groups, bool enter_groups,
+                                                        bool enter_layers) const {
     std::vector<SPItem*> x;
-    return find_items_in_area(x, this->root, dkey, box, overlaps, take_hidden, take_insensitive, take_groups, enter_groups, enter_layers);
+    return find_items_in_area(x, this->root, dkey, box, overlaps, take_hidden, take_insensitive, take_groups,
+                              enter_groups, enter_layers);
 }
 
 // Resource management
 
-bool SPDocument::addResource(gchar const *key, SPObject *object)
-{
+bool SPDocument::addResource(const gchar* key, SPObject* object) {
     g_return_val_if_fail(key != nullptr, false);
     g_return_val_if_fail(*key != '\0', false);
     g_return_val_if_fail(object != nullptr, false);
 
     bool result = false;
 
-    if ( !object->cloned ) {
+    if (!object->cloned) {
         auto& rlist = resources[key];
         // return if 'object' is already on a list of resources
         g_return_val_if_fail(std::find(rlist.begin(), rlist.end(), object) == rlist.end(), false);
@@ -1995,15 +1908,14 @@ bool SPDocument::addResource(gchar const *key, SPObject *object)
     return result;
 }
 
-bool SPDocument::removeResource(gchar const *key, SPObject *object)
-{
+bool SPDocument::removeResource(const gchar* key, SPObject* object) {
     g_return_val_if_fail(key != nullptr, false);
     g_return_val_if_fail(*key != '\0', false);
     g_return_val_if_fail(object != nullptr, false);
 
     bool result = false;
 
-    if ( !object->cloned ) {
+    if (!object->cloned) {
         auto& rlist = resources[key];
         g_return_val_if_fail(!rlist.empty(), false);
         std::vector<SPObject*>::iterator it = std::find(rlist.begin(), rlist.end(), object);
@@ -2019,8 +1931,7 @@ bool SPDocument::removeResource(gchar const *key, SPObject *object)
     return result;
 }
 
-const std::vector<SPObject*>& SPDocument::getResourceList(const char* key)
-{
+const std::vector<SPObject*>& SPDocument::getResourceList(const char* key) {
     if (!key || !*key) {
         throw std::runtime_error("Missing key in getResourceList.");
     }
@@ -2028,8 +1939,7 @@ const std::vector<SPObject*>& SPDocument::getResourceList(const char* key)
     return resources[key];
 }
 
-void SPDocument::process_pending_resource_changes()
-{
+void SPDocument::process_pending_resource_changes() {
     while (!pending_resource_changes.empty()) {
         auto q = pending_resource_changes.front();
         pending_resource_changes.pop();
@@ -2039,11 +1949,10 @@ void SPDocument::process_pending_resource_changes()
 
 /* Helpers */
 
-static unsigned int count_objects_recursive(SPObject *obj, unsigned int count)
-{
+static unsigned int count_objects_recursive(SPObject* obj, unsigned int count) {
     count++; // obj itself
 
-    for (auto& i: obj->children) {
+    for (auto& i : obj->children) {
         count = count_objects_recursive(&i, count);
     }
 
@@ -2056,8 +1965,7 @@ static unsigned int count_objects_recursive(SPObject *obj, unsigned int count)
  * @param[in] document Pointer to the document for counting objects
  * @return Number of objects in the document
  */
-static unsigned int objects_in_document(SPDocument *document)
-{
+static unsigned int objects_in_document(SPDocument* document) {
     return count_objects_recursive(document->getRoot(), 0);
 }
 
@@ -2066,15 +1974,14 @@ static unsigned int objects_in_document(SPDocument *document)
  *
  * @param[inout] obj Object which shall be "cleaned"
  */
-static void vacuum_document_recursive(SPObject *obj)
-{
+static void vacuum_document_recursive(SPObject* obj) {
     if (is<SPDefs>(obj)) {
-        for (auto& def: obj->children) {
+        for (auto& def : obj->children) {
             // fixme: some inkscape-internal nodes in the future might not be collectable
             def.requestOrphanCollection();
         }
     } else {
-        for (auto& i: obj->children) {
+        for (auto& i : obj->children) {
             vacuum_document_recursive(&i);
         }
     }
@@ -2085,8 +1992,7 @@ static void vacuum_document_recursive(SPObject *obj)
  *
  * @return Number of removed objects
  */
-unsigned int SPDocument::vacuumDocument()
-{
+unsigned int SPDocument::vacuumDocument() {
     unsigned int start = objects_in_document(this);
     unsigned int end;
     unsigned int newend = start;
@@ -2103,18 +2009,19 @@ unsigned int SPDocument::vacuumDocument()
         newend = objects_in_document(this);
 
     } while (iterations < 100 && newend < end);
-    // We stop if vacuum_document_recursive doesn't remove any more objects or after 100 iterations, whichever occurs first.
+    // We stop if vacuum_document_recursive doesn't remove any more objects or after 100 iterations, whichever occurs
+    // first.
 
     return start - newend;
 }
 
 /**
- * Indicate to the user if the document has been modified since the last save by displaying a "*" in front of the name of the file in the window title.
+ * Indicate to the user if the document has been modified since the last save by displaying a "*" in front of the name
+ * of the file in the window title.
  *
  * @param[in] modified True if the document has been modified.
  */
-void SPDocument::setModifiedSinceSave(bool modified)
-{
+void SPDocument::setModifiedSinceSave(bool modified) {
     modified_since_save = modified;
     modified_since_autosave = modified;
     _saved_or_modified_signal.emit();
@@ -2125,22 +2032,20 @@ void SPDocument::setModifiedSinceSave(bool modified)
  * @param clipdoc The document to paste.
  * @pre @c clipdoc != NULL and pasting into the active document is possible.
  */
-void SPDocument::importDefs(SPDocument *source)
-{
-    Inkscape::XML::Node *root = source->getReprRoot();
-    Inkscape::XML::Node *target_defs = this->getDefs()->getRepr();
-    std::vector<Inkscape::XML::Node const *> defsNodes = sp_repr_lookup_name_many(root, "svg:defs");
+void SPDocument::importDefs(SPDocument* source) {
+    Inkscape::XML::Node* root = source->getReprRoot();
+    Inkscape::XML::Node* target_defs = this->getDefs()->getRepr();
+    std::vector<const Inkscape::XML::Node*> defsNodes = sp_repr_lookup_name_many(root, "svg:defs");
 
     prevent_id_clashes(source, this);
 
-    for (auto & defsNode : defsNodes) {
-       _importDefsNode(source, const_cast<Inkscape::XML::Node *>(defsNode), target_defs);
+    for (auto& defsNode : defsNodes) {
+        _importDefsNode(source, const_cast<Inkscape::XML::Node*>(defsNode), target_defs);
     }
 }
 
-void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, Inkscape::XML::Node *target_defs)
-{
-    int stagger=0;
+void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, Inkscape::XML::Node* target_defs) {
+    int stagger = 0;
 
     /*  Note, "clipboard" throughout the comments means "the document that is either the clipboard
         or an imported document", as importDefs is called in both contexts.
@@ -2181,21 +2086,21 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
     std::string DuplicateDefString = "RESERVED_FOR_INKSCAPE_DUPLICATE_DEF";
 
     /* First pass: remove duplicates in clipboard of definitions in document */
-    for (Inkscape::XML::Node *def = defs->firstChild() ; def ; def = def->next()) {
-        if(def->type() != Inkscape::XML::NodeType::ELEMENT_NODE)continue;
+    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
         /* If this  clipboard has been pasted into one document, and is now being pasted into another,
         or pasted again into the same, it will already have been processed.  If we detect that then
         skip the rest of this pass. */
         Glib::ustring defid = def->attribute("id");
-        if( defid.find( DuplicateDefString ) != Glib::ustring::npos )break;
+        if (defid.find(DuplicateDefString) != Glib::ustring::npos) break;
 
-        SPObject *src = source->getObjectByRepr(def);
+        SPObject* src = source->getObjectByRepr(def);
 
         // Prevent duplicates of solid swatches by checking if equivalent swatch already exists
         auto s_gr = cast<SPGradient>(src);
         auto s_lpeobj = cast<LivePathEffectObject>(src);
         if (src && (s_gr || s_lpeobj)) {
-            for (auto& trg: getDefs()->children) {
+            for (auto& trg : getDefs()->children) {
                 auto t_gr = cast<SPGradient>(&trg);
                 if (src != &trg && s_gr && t_gr) {
                     if (s_gr->isEquivalent(t_gr)) {
@@ -2204,7 +2109,7 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
                         if (newid != defid) { // id could be the same if it is a second paste into the same document
                             change_def_references(src, &trg);
                         }
-                        gchar *longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
+                        gchar* longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
                         def->setAttribute("id", longid);
                         g_free(longid);
                         // do NOT break here, there could be more than 1 duplicate!
@@ -2218,7 +2123,7 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
                         if (newid != defid) { // id could be the same if it is a second paste into the same document
                             change_def_references(src, &trg);
                         }
-                        gchar *longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
+                        gchar* longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
                         def->setAttribute("id", longid);
                         g_free(longid);
                         // do NOT break here, there could be more than 1 duplicate!
@@ -2229,26 +2134,25 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
     }
 
     /* Second pass: remove duplicates in clipboard of earlier definitions in clipboard */
-    for (Inkscape::XML::Node *def = defs->firstChild() ; def ; def = def->next()) {
-        if(def->type() != Inkscape::XML::NodeType::ELEMENT_NODE)continue;
+    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
         Glib::ustring defid = def->attribute("id");
-        if( defid.find( DuplicateDefString ) != Glib::ustring::npos )continue; // this one already handled
-        SPObject *src = source->getObjectByRepr(def);
+        if (defid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
+        SPObject* src = source->getObjectByRepr(def);
         auto s_lpeobj = cast<LivePathEffectObject>(src);
         auto s_gr = cast<SPGradient>(src);
         if (src && (s_gr || s_lpeobj)) {
-            for (Inkscape::XML::Node *laterDef = def->next() ; laterDef ; laterDef = laterDef->next()) {
-                SPObject *trg = source->getObjectByRepr(laterDef);
+            for (Inkscape::XML::Node* laterDef = def->next(); laterDef; laterDef = laterDef->next()) {
+                SPObject* trg = source->getObjectByRepr(laterDef);
                 auto t_gr = cast<SPGradient>(trg);
                 if (trg && (src != trg) && s_gr && t_gr) {
                     Glib::ustring newid = trg->getId();
-                    if (newid.find(DuplicateDefString) != Glib::ustring::npos)
-                        continue; // this one already handled
+                    if (newid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
                     if (t_gr && s_gr->isEquivalent(t_gr)) {
                         // Change object references to the existing equivalent gradient
                         // two id's in the clipboard should never be the same, so always change references
                         change_def_references(trg, src);
-                        gchar *longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
+                        gchar* longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
                         laterDef->setAttribute("id", longid);
                         g_free(longid);
                         // do NOT break here, there could be more than 1 duplicate!
@@ -2257,13 +2161,12 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
                 auto t_lpeobj = cast<LivePathEffectObject>(trg);
                 if (trg && (src != trg) && s_lpeobj && t_lpeobj) {
                     Glib::ustring newid = trg->getId();
-                    if (newid.find(DuplicateDefString) != Glib::ustring::npos)
-                        continue; // this one already handled
+                    if (newid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
                     if (t_lpeobj->is_similar(s_lpeobj)) {
                         // Change object references to the existing equivalent gradient
                         // two id's in the clipboard should never be the same, so always change references
                         change_def_references(trg, src);
-                        gchar *longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
+                        gchar* longid = g_strdup_printf("%s_%9.9d", DuplicateDefString.c_str(), stagger++);
                         laterDef->setAttribute("id", longid);
                         g_free(longid);
                         // do NOT break here, there could be more than 1 duplicate!
@@ -2274,47 +2177,45 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
     }
 
     /* Final pass: copy over those parts which are not duplicates  */
-    for (Inkscape::XML::Node *def = defs->firstChild() ; def ; def = def->next()) {
-        if(def->type() != Inkscape::XML::NodeType::ELEMENT_NODE)continue;
+    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
 
         /* Ignore duplicate defs marked in the first pass */
         Glib::ustring defid = def->attribute("id");
-        if( defid.find( DuplicateDefString ) != Glib::ustring::npos )continue;
+        if (defid.find(DuplicateDefString) != Glib::ustring::npos) continue;
 
         bool duplicate = false;
-        SPObject *src = source->getObjectByRepr(def);
+        SPObject* src = source->getObjectByRepr(def);
 
         // Prevent duplication of symbols... could be more clever.
         // The tag "_inkscape_duplicate" is added to "id" by ClipboardManagerImpl::copySymbol().
         // We assume that symbols are in defs section (not required by SVG spec).
         if (src && is<SPSymbol>(src)) {
-
             Glib::ustring id = src->getRepr()->attribute("id");
-            size_t pos = id.find( "_inkscape_duplicate" );
-            if( pos != Glib::ustring::npos ) {
-
+            size_t pos = id.find("_inkscape_duplicate");
+            if (pos != Glib::ustring::npos) {
                 // This is our symbol, now get rid of tag
-                id.erase( pos );
+                id.erase(pos);
 
                 // Check that it really is a duplicate
-                for (auto& trg: getDefs()->children) {
+                for (auto& trg : getDefs()->children) {
                     if (is<SPSymbol>(&trg) && src != &trg) {
                         Glib::ustring id2 = trg.getRepr()->attribute("id");
 
-                        if( !id.compare( id2 ) ) {
+                        if (!id.compare(id2)) {
                             duplicate = true;
                             break;
                         }
                     }
                 }
-                if ( !duplicate ) {
+                if (!duplicate) {
                     src->setAttribute("id", id);
                 }
             }
         }
 
         if (!duplicate) {
-            Inkscape::XML::Node * dup = def->duplicate(this->getReprDoc());
+            Inkscape::XML::Node* dup = def->duplicate(this->getReprDoc());
             target_defs->appendChild(dup);
             Inkscape::GC::release(dup);
         }
@@ -2323,105 +2224,83 @@ void SPDocument::_importDefsNode(SPDocument *source, Inkscape::XML::Node *defs, 
 
 // Signals ------------------------------
 
-void
-SPDocument::addUndoObserver(Inkscape::UndoStackObserver& observer)
-{
+void SPDocument::addUndoObserver(Inkscape::UndoStackObserver& observer) {
     this->undoStackObservers.add(observer);
 }
 
-void
-SPDocument::removeUndoObserver(Inkscape::UndoStackObserver& observer)
-{
+void SPDocument::removeUndoObserver(Inkscape::UndoStackObserver& observer) {
     this->undoStackObservers.remove(observer);
 }
 
-sigc::connection SPDocument::connectDestroy(sigc::signal<void ()>::slot_type slot)
-{
+sigc::connection SPDocument::connectDestroy(sigc::signal<void()>::slot_type slot) {
     return destroySignal.connect(slot);
 }
 
-sigc::connection SPDocument::connectModified(SPDocument::ModifiedSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectModified(SPDocument::ModifiedSignal::slot_type slot) {
     return modified_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectObjectBound(SPDocument::ObjectBoundSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectObjectBound(SPDocument::ObjectBoundSignal::slot_type slot) {
     return object_bound_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectFilenameSet(SPDocument::FilenameSetSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectFilenameSet(SPDocument::FilenameSetSignal::slot_type slot) {
     return filename_set_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectCommit(SPDocument::CommitSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectCommit(SPDocument::CommitSignal::slot_type slot) {
     return commit_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectBeforeCommit(SPDocument::BeforeCommitSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectBeforeCommit(SPDocument::BeforeCommitSignal::slot_type slot) {
     return before_commit_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectIdChanged(gchar const *id,
-                                              SPDocument::IDChangedSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectIdChanged(const gchar* id, SPDocument::IDChangedSignal::slot_type slot) {
     return id_changed_signals[g_quark_from_string(id)].connect(slot);
 }
 
-sigc::connection SPDocument::connectResourcesChanged(gchar const *key,
-                                                     SPDocument::ResourcesChangedSignal::slot_type slot)
-{
+sigc::connection SPDocument::connectResourcesChanged(const gchar* key,
+                                                     SPDocument::ResourcesChangedSignal::slot_type slot) {
     GQuark q = g_quark_from_string(key);
     return resources_changed_signals[q].connect(slot);
 }
 
-sigc::connection SPDocument::connectReconstructionStart(SPDocument::ReconstructionStart::slot_type slot, bool first)
-{
-    if (first)
-        return _reconstruction_start_signal.connect_first(slot);
+sigc::connection SPDocument::connectReconstructionStart(SPDocument::ReconstructionStart::slot_type slot, bool first) {
+    if (first) return _reconstruction_start_signal.connect_first(slot);
     return _reconstruction_start_signal.connect(slot);
 }
 
-sigc::connection
-SPDocument::connectReconstructionFinish(SPDocument::ReconstructionFinish::slot_type  slot)
-{
+sigc::connection SPDocument::connectReconstructionFinish(SPDocument::ReconstructionFinish::slot_type slot) {
     return _reconstruction_finish_signal.connect(slot);
 }
 
-sigc::connection SPDocument::connectSavedOrModified(sigc::slot<void ()> &&slot)
-{
+sigc::connection SPDocument::connectSavedOrModified(sigc::slot<void()>&& slot) {
     return _saved_or_modified_signal.connect(std::move(slot));
 }
 
 void SPDocument::_emitModified(unsigned int object_modified_tag) {
-    static guint const flags = SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_PARENT_MODIFIED_FLAG;
+    static const guint flags = SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG | SP_OBJECT_PARENT_MODIFIED_FLAG;
     root->emitModified(object_modified_tag);
     modified_signal.emit(flags);
 }
 
-void
-SPDocument::emitReconstructionStart()
-{
+void SPDocument::emitReconstructionStart() {
     // printf("Starting Reconstruction\n");
     _reconstruction_start_signal.emit();
 }
 
-void
-SPDocument::emitReconstructionFinish()
-{
+void SPDocument::emitReconstructionFinish() {
     // printf("Finishing Reconstruction\n");
     _reconstruction_finish_signal.emit();
     // indicates that gradients are reloaded (to rebuild the Auto palette)
     resources_changed_signals[g_quark_from_string("gradient")].emit();
     resources_changed_signals[g_quark_from_string("filter")].emit();
 
-/**
-    // Reference to the old persp3d object is invalid after reconstruction.
-    initialize_current_persp3d();
-**/
+    /**
+        // Reference to the old persp3d object is invalid after reconstruction.
+        initialize_current_persp3d();
+    **/
 }
 
 void SPDocument::set_reference_document(SPDocument* document) {

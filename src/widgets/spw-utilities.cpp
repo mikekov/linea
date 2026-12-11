@@ -20,11 +20,9 @@
 Glib::ustring sp_get_action_target(Gtk::Widget* widget) {
     Glib::ustring target;
 
-    if (auto const actionable = dynamic_cast<Gtk::Actionable *>(widget)) {
-        if (auto const variant = actionable->get_action_target_value();
-            variant && variant.get_type_string() == "s")
-        {
-            target = static_cast<Glib::Variant<Glib::ustring> const &>(variant).get();
+    if (const auto actionable = dynamic_cast<Gtk::Actionable*>(widget)) {
+        if (const auto variant = actionable->get_action_target_value(); variant && variant.get_type_string() == "s") {
+            target = static_cast<const Glib::Variant<Glib::ustring>&>(variant).get();
         }
     }
 

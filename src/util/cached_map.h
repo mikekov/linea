@@ -13,10 +13,10 @@
 #ifndef INKSCAPE_UTIL_CACHED_MAP_H
 #define INKSCAPE_UTIL_CACHED_MAP_H
 
-#include <unordered_map>
+#include <algorithm>
 #include <deque>
 #include <memory>
-#include <algorithm>
+#include <unordered_map>
 
 namespace Inkscape {
 namespace Util {
@@ -46,8 +46,7 @@ namespace Util {
  * unloaded, as the objects should no longer be in use at that point anyway.
  */
 template <typename Tk, typename Tv, typename Hash = std::hash<Tk>, typename Compare = std::equal_to<Tk>>
-class cached_map
-{
+class cached_map {
 public:
     /**
      * Construct an empty cached_map.
@@ -55,7 +54,8 @@ public:
      * The optional max_cache_size argument specifies the maximum number of unused elements which
      * will be kept in memory.
      */
-    cached_map(std::size_t max_cache_size = 32) : max_cache_size(max_cache_size) {}
+    cached_map(std::size_t max_cache_size = 32)
+        : max_cache_size(max_cache_size) {}
 
     /**
      * Given a key and a unique_ptr to a value, inserts them into the map, or discards them if the
@@ -63,8 +63,7 @@ public:
      *
      * Returns a non-null shared_ptr to the new value in the map corresponding to key.
      */
-    auto add(Tk key, std::unique_ptr<Tv> value)
-    {
+    auto add(Tk key, std::unique_ptr<Tv> value) {
         auto ret = map.emplace(std::move(key), std::move(value));
         return get_view(ret.first->second);
     }
@@ -74,8 +73,7 @@ public:
      *
      * Returns a shared pointer to the corresponding value, or null if the key is not present.
      */
-    auto lookup(Tk const &key) -> std::shared_ptr<Tv>
-    {
+    auto lookup(const Tk& key) -> std::shared_ptr<Tv> {
         if (auto it = map.find(key); it != map.end()) {
             return get_view(it->second);
         } else {
@@ -83,60 +81,52 @@ public:
         }
     }
 
-    void clear()
-    {
+    void clear() {
         unused.clear();
         map.clear();
     }
 
 private:
-    struct Item
-    {
+    struct Item {
         std::unique_ptr<Tv> value; // The unique_ptr owning the actual value.
-        std::weak_ptr<Tv> view; // A non-owning shared_ptr view that is in use by the outside world.
-        Item(decltype(value) value) : value(std::move(value)) {}
+        std::weak_ptr<Tv> view;    // A non-owning shared_ptr view that is in use by the outside world.
+        Item(decltype(value) value)
+            : value(std::move(value)) {}
     };
 
-    std::size_t const max_cache_size;
+    const std::size_t max_cache_size;
     std::unordered_map<Tk, Item, Hash, Compare> map;
     std::deque<Tv*> unused;
 
-    auto get_view(Item &item)
-    {
+    auto get_view(Item& item) {
         if (auto view = item.view.lock()) {
             return view;
         } else {
             remove_unused(item.value.get());
-            auto new_view = std::shared_ptr<Tv>(item.value.get(), [this] (Tv *value) {
-                push_unused(value);
-            });
+            auto new_view = std::shared_ptr<Tv>(item.value.get(), [this](Tv* value) { push_unused(value); });
             item.view = new_view;
             return new_view;
         }
     }
 
-    void remove_unused(Tv *value)
-    {
+    void remove_unused(Tv* value) {
         auto it = std::find(unused.begin(), unused.end(), value);
         if (it != unused.end()) {
             unused.erase(it);
         }
     }
 
-    void push_unused(Tv *value)
-    {
+    void push_unused(Tv* value) {
         unused.emplace_back(value);
         if (unused.size() > max_cache_size) {
             pop_unused();
         }
     }
 
-    void pop_unused()
-    {
+    void pop_unused() {
         auto value = unused.front();
-        map.erase(std::find_if(map.begin(), map.end(), [value] (auto const &it) {
-            return it.second.value.get() == value;
-        }));
+        map.erase(
+            std::find_if(map.begin(), map.end(), [value](const auto& it) { return it.second.value.get() == value; }));
         unused.pop_front();
     }
 };

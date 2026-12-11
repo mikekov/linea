@@ -27,10 +27,10 @@
 #ifndef INKSCAPE_TEXT_STYLEATTACHMENTS_H
 #define INKSCAPE_TEXT_STYLEATTACHMENTS_H
 
-#include <vector>
 #include <unordered_map>
-#include <2geom/rect.h>
+#include <vector>
 #include <sigc++/connection.h>
+#include <2geom/rect.h>
 
 class SPFilter;
 class SPPaintServer;
@@ -41,46 +41,43 @@ class DrawingPattern;
 
 namespace Text {
 
-class StyleAttachments
-{
+class StyleAttachments {
 public:
-    void attachFilter(DrawingText *item, SPFilter *filter);
-    void attachFill(DrawingText *item, SPPaintServer *paintserver, Geom::OptRect const &bbox);
-    void attachStroke(DrawingText *item, SPPaintServer *paintserver, Geom::OptRect const &bbox);
+    void attachFilter(DrawingText* item, SPFilter* filter);
+    void attachFill(DrawingText* item, SPPaintServer* paintserver, const Geom::OptRect& bbox);
+    void attachStroke(DrawingText* item, SPPaintServer* paintserver, const Geom::OptRect& bbox);
     void unattachAll();
 
 private:
-    class FilterEntry
-    {
+    class FilterEntry {
     public:
-        FilterEntry(SPFilter *filter);
-        FilterEntry(FilterEntry const &) = delete;
-        FilterEntry const &operator=(FilterEntry const &) = delete;
+        FilterEntry(SPFilter* filter);
+        FilterEntry(const FilterEntry&) = delete;
+        const FilterEntry& operator = (const FilterEntry&) = delete;
         ~FilterEntry();
 
-        void addItem(Inkscape::DrawingText *item);
+        void addItem(Inkscape::DrawingText* item);
 
     private:
-        SPFilter *_filter;
+        SPFilter* _filter;
         sigc::connection _conn;
         std::vector<Inkscape::DrawingText*> _items;
 
         void _removeAllItems();
     };
 
-    class PatternEntry
-    {
+    class PatternEntry {
     public:
-        PatternEntry(SPPaintServer *paintserver);
-        PatternEntry(PatternEntry const &) = delete;
-        PatternEntry const &operator=(PatternEntry const &) = delete;
+        PatternEntry(SPPaintServer* paintserver);
+        PatternEntry(const PatternEntry&) = delete;
+        const PatternEntry& operator = (const PatternEntry&) = delete;
         ~PatternEntry();
 
-        void addFill(Inkscape::DrawingText *item, Geom::OptRect const &bbox);
-        void addStroke(Inkscape::DrawingText *item, Geom::OptRect const &bbox);
+        void addFill(Inkscape::DrawingText* item, const Geom::OptRect& bbox);
+        void addStroke(Inkscape::DrawingText* item, const Geom::OptRect& bbox);
 
     private:
-        SPPaintServer *_paintserver;
+        SPPaintServer* _paintserver;
         sigc::connection _conn;
         std::vector<unsigned> _keys;
 

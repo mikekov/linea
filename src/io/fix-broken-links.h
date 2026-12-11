@@ -14,7 +14,7 @@ class SPDocument;
 
 namespace Inkscape {
 
-std::string optimizePath(std::string const &path, std::string const &base, unsigned int parents = 2);
-bool fixBrokenLinks(SPDocument *doc);
+std::string optimizePath(const std::string& path, const std::string& base, unsigned int parents = 2);
+bool fixBrokenLinks(SPDocument* doc);
 
-}
+} // namespace Inkscape

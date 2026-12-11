@@ -14,9 +14,9 @@
 #define SEEN_GETTEXT_HELPER_H
 
 namespace Inkscape {
-     void initialize_gettext();
-     void bind_textdomain_codeset_utf8();
-     void bind_textdomain_codeset_console();
-}
+void initialize_gettext();
+void bind_textdomain_codeset_utf8();
+void bind_textdomain_codeset_console();
+} // namespace Inkscape
 
 #endif // SEEN_GETTEXT_HELPER_H

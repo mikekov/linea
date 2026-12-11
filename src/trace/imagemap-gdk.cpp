@@ -7,8 +7,9 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <cassert>
 #include "imagemap-gdk.h"
+
+#include <cassert>
 
 namespace Inkscape {
 namespace Trace {
@@ -36,8 +37,7 @@ GrayMap bitmapToGrayMap(const BitmapView& bmp) {
     return map;
 }
 
-QImage grayMapToQImage(const GrayMap& map)
-{
+QImage grayMapToQImage(const GrayMap& map) {
     QImage img(map.width, map.height, QImage::Format_ARGB32_Premultiplied);
 
     for (int y = 0; y < map.height; y++) {
@@ -64,11 +64,9 @@ RgbMap bitmapToRgbMap(const BitmapView& bmp) {
             int a = p[3];
             // Composite premultiplied color over white
             int white = 255 - a;
-            map.setPixel(x, y, {
-                static_cast<unsigned char>(r + white),
-                static_cast<unsigned char>(g + white),
-                static_cast<unsigned char>(b + white)
-            });
+            map.setPixel(x, y,
+                         {static_cast<unsigned char>(r + white), static_cast<unsigned char>(g + white),
+                          static_cast<unsigned char>(b + white)});
             p += 4;
         }
     }
@@ -122,8 +120,8 @@ QImage argbToQImage(const uint32_t* argb, int width, int height) {
             uint32_t px = argb[y * width + x];
             int a = (px >> 24) & 0xff;
             int r = (px >> 16) & 0xff;
-            int g = (px >>  8) & 0xff;
-            int b =  px        & 0xff;
+            int g = (px >> 8) & 0xff;
+            int b = px & 0xff;
             line[x] = qPremultiply(qRgba(r, g, b, a));
         }
     }
@@ -184,8 +182,8 @@ std::vector<unsigned char> bitmapToRgba(const BitmapView& bmp) {
     for (int i = 0; i < bmp.width * bmp.height; i++) {
         uint32_t px = argb[i];
         rgba[4 * i + 0] = (px >> 16) & 0xff; // r
-        rgba[4 * i + 1] = (px >>  8) & 0xff; // g
-        rgba[4 * i + 2] =  px        & 0xff; // b
+        rgba[4 * i + 1] = (px >> 8) & 0xff;  // g
+        rgba[4 * i + 2] = px & 0xff;         // b
         rgba[4 * i + 3] = (px >> 24) & 0xff; // a
     }
 

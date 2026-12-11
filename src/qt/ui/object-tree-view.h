@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+
 #include "object/object-set.h"
 #include "ui/operation-blocker.h"
 
@@ -99,8 +100,7 @@ public:
     void collapseAllExcept(SPObject* layer);
 
 Q_SIGNALS:
-    void objectsSelected(std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers,
-                         bool reselected);
+    void objectsSelected(std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers, bool reselected);
     void virtualNodeSelected(Linea::UI::VirtualNodeType type);
 
     // Visibility/lock toggles are requested by the user; the client handles the
@@ -134,8 +134,7 @@ protected:
 private:
     void onExpanded(const QModelIndex& index);
     void onCollapsed(const QModelIndex& index);
-    void emitSelectionSignals(Qt::KeyboardModifiers modifiers = Qt::NoModifier,
-                              bool reselected = false);
+    void emitSelectionSignals(Qt::KeyboardModifiers modifiers = Qt::NoModifier, bool reselected = false);
     // Deselects virtual nodes when the selection holds more than one row.
     // Returns true if anything was deselected.
     bool pruneVirtualSelection();

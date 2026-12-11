@@ -5,7 +5,6 @@
  */
 
 #include "styles-panel.h"
-#include "ui_styles-panel.h"
 
 #include <QPlainTextEdit>
 #include <QShowEvent>
@@ -20,6 +19,7 @@
 #include "preferences.h"
 #include "style-helpers.h"
 #include "swatch-editor.h"
+#include "ui_styles-panel.h"
 #include "util-string/context-string.h"
 
 namespace Linea::UI {
@@ -38,11 +38,10 @@ StylesPanel::StylesPanel(QWidget* parent)
 
     connect(&_editor->getEditor(), &QPlainTextEdit::textChanged, this, &StylesPanel::onEditorTextChanged);
 
-    _savedPanePosition = Inkscape::Preferences::get()->getIntLimited(
-        "/dialogs/stylePanel/stylesHandlePos", 400, 40, 9999);
-    connect(_ui->splitter, &QSplitter::splitterMoved, this, [](int pos, int) {
-        Inkscape::Preferences::get()->setInt("/dialogs/stylePanel/stylesHandlePos", pos);
-    });
+    _savedPanePosition =
+        Inkscape::Preferences::get()->getIntLimited("/dialogs/stylePanel/stylesHandlePos", 400, 40, 9999);
+    connect(_ui->splitter, &QSplitter::splitterMoved, this,
+            [](int pos, int) { Inkscape::Preferences::get()->setInt("/dialogs/stylePanel/stylesHandlePos", pos); });
 }
 
 // setSizes distributes space proportionally, so the saved handle position

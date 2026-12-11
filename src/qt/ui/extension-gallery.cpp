@@ -22,12 +22,10 @@
 #include "io/resource.h"
 #include "object/sp-item.h"
 #include "ui/svg-renderer.h"
-#include "util/cast.h"
 #include "ui_extension-gallery.h"
+#include "util/cast.h"
 
-enum ExtensionGalleryRole {
-    IconRole = Qt::UserRole + 20
-};
+enum ExtensionGalleryRole { IconRole = Qt::UserRole + 20 };
 
 namespace Linea::UI {
 
@@ -76,8 +74,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
 
         auto image = renderer.render_qimage(pixelRatio);
         if (!image.isNull()) return image;
-    }
-    catch (...) {
+    } catch (...) {
         return fallback();
     }
 
@@ -118,12 +115,12 @@ ExtensionGallery::ExtensionGallery(QWidget* parent)
         access += item->text();
 
         auto description = effect->get_menu_tip();
-        auto icon = effect->find_icon_file(Inkscape::IO::Resource::get_path_string(
-            Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::EXTENSIONS));
+        auto icon = effect->find_icon_file(Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM,
+                                                                                   Inkscape::IO::Resource::EXTENSIONS));
 
         if (icon.empty()) {
-            icon = Inkscape::IO::Resource::get_path_string(
-                Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "resources", "missing-icon.svg");
+            icon = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
+                                                           "resources", "missing-icon.svg");
         }
 
         auto id = effect->get_id();

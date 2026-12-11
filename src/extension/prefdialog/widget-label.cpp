@@ -14,10 +14,9 @@
 
 #include "widget-label.h"
 
-#include <QLabel>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QString>
-
 #include <glibmm/regex.h>
 
 #include "extension/extension.h"
@@ -25,12 +24,11 @@
 
 namespace Inkscape::Extension {
 
-WidgetLabel::WidgetLabel(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxWidget(xml, ext)
-{
+WidgetLabel::WidgetLabel(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxWidget(xml, ext) {
     // construct the text content by concatenating all (non-empty) text nodes,
     // removing all other nodes (e.g. comment nodes) and replacing <extension:br> elements with "<br/>"
-    Inkscape::XML::Node * cur_child = xml->firstChild();
+    Inkscape::XML::Node* cur_child = xml->firstChild();
     while (cur_child != nullptr) {
         if (cur_child->type() == XML::NodeType::TEXT_NODE && cur_child->content() != nullptr) {
             _value += cur_child->content();
@@ -67,21 +65,21 @@ WidgetLabel::WidgetLabel(Inkscape::XML::Node *xml, Inkscape::Extension::Extensio
         } else if (!strcmp(_appearance, "url")) {
             _mode = URL;
         } else {
-            g_warning("Invalid value ('%s') for appearance of label widget in extension '%s'",
-                      _appearance, _extension->get_id());
+            g_warning("Invalid value ('%s') for appearance of label widget in extension '%s'", _appearance,
+                      _extension->get_id());
         }
     }
 }
 
 /** \brief  Create a label for the description */
-QWidget* WidgetLabel::get_widget(sigc::signal<void ()>* /*changeSignal*/) {
+QWidget* WidgetLabel::get_widget(sigc::signal<void()>* /*changeSignal*/) {
     if (_hidden) {
         return nullptr;
     }
 
     QString newtext = QString::fromStdString(_value);
 
-    auto const label = new QLabel();
+    const auto label = new QLabel();
     label->setWordWrap(true);
     label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
@@ -106,8 +104,8 @@ QWidget* WidgetLabel::get_widget(sigc::signal<void ()>* /*changeSignal*/) {
         label->setMaximumWidth(GUI_MAX_LINE_LENGTH * 8); // approximate char width
     }
 
-    auto const hbox = new QWidget();
-    auto const layout = new QHBoxLayout(hbox);
+    const auto hbox = new QWidget();
+    const auto layout = new QHBoxLayout(hbox);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(label);
     return hbox;

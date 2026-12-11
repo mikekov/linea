@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "format_size.h"
-#include <glibmm/ustring.h>
+
 #include <sstream>
+#include <glibmm/ustring.h>
 
 namespace Inkscape {
 namespace Util {
@@ -13,19 +14,19 @@ Glib::ustring format_size(std::size_t value) {
     }
 
     typedef std::vector<char> Digits;
-    typedef std::vector<Digits *> Groups;
+    typedef std::vector<Digits*> Groups;
 
     Groups groups;
 
-    Digits *digits;
+    Digits* digits;
 
     while (value) {
-        unsigned places=3;
+        unsigned places = 3;
         digits = new Digits();
         digits->reserve(places);
 
-        while ( value && places ) {
-            digits->push_back('0' + (char)( value % 10 ));
+        while (value && places) {
+            digits->push_back('0' + (char)(value % 10));
             value /= 10;
             --places;
         }
@@ -58,8 +59,7 @@ Glib::ustring format_file_size(std::size_t value) {
     std::ostringstream ost;
     if (value < 1024) {
         ost << value << " B";
-    }
-    else {
+    } else {
         double size = value;
         int index = 0;
         do {
@@ -74,4 +74,5 @@ Glib::ustring format_file_size(std::size_t value) {
     return ost.str();
 }
 
-}} // namespace
+} // namespace Util
+} // namespace Inkscape

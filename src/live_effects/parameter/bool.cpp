@@ -7,16 +7,14 @@
 
 #include "bool.h"
 
-#include <glibmm/i18n.h>
-
 #include <QCheckBox>
 #include <QHBoxLayout>
 #include <QMouseEvent>
+#include <glibmm/i18n.h>
 
 #include "live_effects/effect.h"
 #include "qt/ui/eliding-label.h"
 #include "util/numeric/converters.h"
-
 
 namespace Inkscape {
 
@@ -26,7 +24,8 @@ namespace {
 
 class BoolParamLabel : public Linea::UI::ElidingLabel {
 public:
-    explicit BoolParamLabel(QCheckBox* checkbox) : _checkbox(checkbox) {}
+    explicit BoolParamLabel(QCheckBox* checkbox)
+        : _checkbox(checkbox) {}
 
 protected:
     void mousePressEvent(QMouseEvent* event) override {
@@ -55,57 +54,42 @@ private:
     bool _pressed = false;
 };
 
-}
+} // namespace
 
-BoolParam::BoolParam( const Glib::ustring& label, const Glib::ustring& tip,
-                      const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
-                      Effect* effect, bool default_value)
-    : Parameter(label, tip, key, wr, effect), value(default_value), defvalue(default_value)
-{
-}
+BoolParam::BoolParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+                     Inkscape::UI::Widget::Registry* wr, Effect* effect, bool default_value)
+    : Parameter(label, tip, key, wr, effect)
+    , value(default_value)
+    , defvalue(default_value) {}
 
 BoolParam::~BoolParam() = default;
 
-void
-BoolParam::param_set_default()
-{
+void BoolParam::param_set_default() {
     param_setValue(defvalue);
 }
 
-void 
-BoolParam::param_update_default(bool const default_value)
-{
+void BoolParam::param_update_default(const bool default_value) {
     defvalue = default_value;
 }
 
-void 
-BoolParam::param_update_default(const gchar * default_value)
-{
+void BoolParam::param_update_default(const gchar* default_value) {
     param_update_default(Inkscape::Util::read_bool(default_value, defvalue));
 }
 
-bool
-BoolParam::param_readSVGValue(const gchar * strvalue)
-{
+bool BoolParam::param_readSVGValue(const gchar* strvalue) {
     param_setValue(Inkscape::Util::read_bool(strvalue, defvalue));
     return true; // not correct: if value is unacceptable, should return false!
 }
 
-Glib::ustring
-BoolParam::param_getSVGValue() const
-{
+Glib::ustring BoolParam::param_getSVGValue() const {
     return value ? "true" : "false";
 }
 
-Glib::ustring
-BoolParam::param_getDefaultSVGValue() const
-{
+Glib::ustring BoolParam::param_getDefaultSVGValue() const {
     return defvalue ? "true" : "false";
 }
 
-QWidget*
-BoolParam::param_newWidget()
-{
+QWidget* BoolParam::param_newWidget() {
     if (!widget_is_visible) return nullptr;
 
     auto container = new QWidget();
@@ -133,9 +117,7 @@ BoolParam::param_newWidget()
     return container;
 }
 
-void
-BoolParam::param_setValue(bool newvalue)
-{
+void BoolParam::param_setValue(bool newvalue) {
     if (value != newvalue) {
         param_effect->refresh_widgets = true;
     }

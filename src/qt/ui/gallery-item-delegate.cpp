@@ -7,7 +7,6 @@
 #include <QPainter>
 #include <QStyle>
 #include <QStyleOptionViewItem>
-
 #include <algorithm>
 
 #include "qt/util/drawing-utils.h"
@@ -19,7 +18,7 @@ constexpr int Margin = 8;
 constexpr int PreviewSpacing = 6;
 constexpr int DescriptionSpacing = 3;
 constexpr int PageMargin = 6;
-}
+} // namespace
 
 GalleryItemDelegate::GalleryItemDelegate(QObject* parent)
     : QStyledItemDelegate(parent) {}
@@ -146,8 +145,7 @@ QImage GalleryItemDelegate::preview(const QModelIndex& index, qreal devicePixelR
     return image;
 }
 
-void GalleryItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option,
-                                const QModelIndex& index) const {
+void GalleryItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const {
     if (!painter || !index.isValid()) return;
 
     painter->save();
@@ -176,13 +174,12 @@ void GalleryItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
         painter->drawImage(imageRect, image);
     }
 
-    auto textRect = QRect(rect.left(), previewRect.bottom() + PreviewSpacing,
-                          rect.width(), rect.bottom() - previewRect.bottom() - PreviewSpacing);
+    auto textRect = QRect(rect.left(), previewRect.bottom() + PreviewSpacing, rect.width(),
+                          rect.bottom() - previewRect.bottom() - PreviewSpacing);
     auto title = index.data(Qt::DisplayRole).toString();
     auto description = _showDescriptions ? index.data(DescriptionRole).toString() : QString();
-    auto textColor = (option.state & QStyle::State_Selected)
-        ? option.palette.color(QPalette::HighlightedText)
-        : option.palette.color(QPalette::WindowText);
+    auto textColor = (option.state & QStyle::State_Selected) ? option.palette.color(QPalette::HighlightedText)
+                                                             : option.palette.color(QPalette::WindowText);
 
     painter->setPen(textColor);
     auto titleHeight = textHeight(option.font, title, textRect.width());

@@ -21,16 +21,20 @@ namespace Debug {
 
 #ifdef NDEBUG
 // Make event tracking a no-op for non-debug builds
-template <typename = void> struct EventTracker {
-    template <typename... Args> EventTracker(Args &&...) {}
-    template <typename, typename... Args> void set(Args &&...) {}
+template <typename = void>
+struct EventTracker {
+    template <typename... Args>
+    EventTracker(Args&&...) {}
+    template <typename, typename... Args>
+    void set(Args&&...) {}
     void clear() {}
 };
 #else
 
 struct NoInitialEvent {};
 
-template <typename Event=NoInitialEvent> class EventTracker;
+template <typename Event = NoInitialEvent>
+class EventTracker;
 
 class EventTrackerBase {
 public:
@@ -57,31 +61,36 @@ public:
     }
 
 protected:
-    EventTrackerBase(bool active) : _active(active) {}
+    EventTrackerBase(bool active)
+        : _active(active) {}
 
 private:
-    EventTrackerBase(EventTrackerBase const &) = delete; // no copy
-    void operator=(EventTrackerBase const &) = delete; // no assign
+    EventTrackerBase(const EventTrackerBase&) = delete; // no copy
+    void operator = (const EventTrackerBase&) = delete; // no assign
     bool _active;
 };
 
-template <typename EventType> class EventTracker : public EventTrackerBase {
+template <typename EventType>
+class EventTracker : public EventTrackerBase {
 public:
     template <typename... Args>
-    EventTracker(Args&&... args) : EventTrackerBase(true) {
+    EventTracker(Args&&... args)
+        : EventTrackerBase(true) {
         Logger::start<EventType>(std::forward<Args>(args)...);
     }
 };
 
-template <> class EventTracker<NoInitialEvent> : public EventTrackerBase {
+template <>
+class EventTracker<NoInitialEvent> : public EventTrackerBase {
 public:
-    EventTracker() : EventTrackerBase(false) {}
+    EventTracker()
+        : EventTrackerBase(false) {}
 };
 
 #endif
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape
 
 #endif

@@ -15,8 +15,8 @@
 
 #include "actions/action-registry.h"
 #include "number-edit.h"
-#include "ui_star-widget.h"
 #include "props/binder.h"
+#include "ui_star-widget.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -72,13 +72,11 @@ void StarWidget::bind(Props::Binder& binder) {
     });
 
     // Shown when the selection consists solely of stars or polygons.
-    binder.visibleWhen(this,
-        Props::Cond::allOfSum<&Props::Counts::stars, &Props::Counts::polygon_paths>);
+    binder.visibleWhen(this, Props::Cond::allOfSum<&Props::Counts::stars, &Props::Counts::polygon_paths>);
 
     // Reset button visible only when rounded or randomized is non-zero.
-    binder.visibleWhen(_ui->resetButton,
-        Props::Cond::differsFrom(Props::star_rounded, 0.0) ||
-        Props::Cond::differsFrom(Props::star_randomized, 0.0));
+    binder.visibleWhen(_ui->resetButton, Props::Cond::differsFrom(Props::star_rounded, 0.0) ||
+                                             Props::Cond::differsFrom(Props::star_randomized, 0.0));
 }
 
 } // namespace Linea::UI

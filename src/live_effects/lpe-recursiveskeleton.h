@@ -19,22 +19,22 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-
 class LPERecursiveSkeleton : public Effect {
 public:
-    LPERecursiveSkeleton(LivePathEffectObject *lpeobject);
+    LPERecursiveSkeleton(LivePathEffectObject* lpeobject);
     ~LPERecursiveSkeleton() override;
 
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
 private:
     ScalarParam iterations;
 
     LPERecursiveSkeleton(const LPERecursiveSkeleton&) = delete;
-    LPERecursiveSkeleton& operator=(const LPERecursiveSkeleton&) = delete;
+    LPERecursiveSkeleton& operator = (const LPERecursiveSkeleton&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

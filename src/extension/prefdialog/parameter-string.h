@@ -10,9 +10,9 @@
 #ifndef INK_EXTENSION_PARAMSTRING_H_SEEN
 #define INK_EXTENSION_PARAMSTRING_H_SEEN
 
-#include "parameter.h"
-
 #include <glibmm/ustring.h>
+
+#include "parameter.h"
 
 class QWidget;
 
@@ -20,20 +20,18 @@ namespace Inkscape::Extension {
 
 class ParamString : public InxParameter {
 public:
-    enum AppearanceMode {
-        DEFAULT, MULTILINE
-    };
+    enum AppearanceMode { DEFAULT, MULTILINE };
 
-    ParamString(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext);
+    ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
 
     /** \brief  Returns \c _value, with a \i const to protect it. */
     const Glib::ustring& get() const { return _value; }
     const Glib::ustring& set(Glib::ustring in);
 
-    QWidget* get_widget(sigc::signal<void ()>* changeSignal) override;
+    QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
     std::string value_to_string() const override;
-    void string_to_value(const std::string &in) override;
+    void string_to_value(const std::string& in) override;
 
     void setMaxLength(int maxLength) { _max_length = maxLength; }
     int getMaxLength() { return _max_length; }

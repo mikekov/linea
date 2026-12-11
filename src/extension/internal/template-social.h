@@ -17,12 +17,11 @@
 
 namespace Inkscape::Extension::Internal {
 
-class TemplateSocial : public TemplateBase
-{
+class TemplateSocial : public TemplateBase {
 public:
     static void init();
 };
 
-} // namespace Inkscape::Extension::Internal {
+} // namespace Inkscape::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_TEMPLATE_SOCIAL_H */

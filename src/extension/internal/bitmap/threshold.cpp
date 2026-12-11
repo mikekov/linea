@@ -7,32 +7,29 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "threshold.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "threshold.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Threshold::applyEffect(Magick::Image* image) {
-	image->threshold(_threshold);
+
+void Threshold::applyEffect(Magick::Image* image) {
+    image->threshold(_threshold);
 }
 
-void
-Threshold::refreshParameters(Inkscape::Extension::Effect* module) {
-	_threshold = module->get_param_float("threshold");
+void Threshold::refreshParameters(Inkscape::Extension::Effect* module) {
+    _threshold = module->get_param_float("threshold");
 }
 
 #include "../clear-n_.h"
 
-void
-Threshold::init()
-{
+void Threshold::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

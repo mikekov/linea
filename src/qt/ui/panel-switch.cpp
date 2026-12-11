@@ -30,8 +30,7 @@ int PanelSwitch::addButton(const QString& iconName, const QString& label, const 
     button->setIcon(QIcon(":/icons/" + iconName));
     if (!label.isEmpty()) {
         button->setText(label);
-    }
-    else {
+    } else {
         // button->setMinimumWidth(50);
     }
     if (!tooltip.isEmpty()) {

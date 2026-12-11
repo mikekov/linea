@@ -6,7 +6,6 @@
 #include <QSize>
 #include <QString>
 #include <QWidget>
-
 #include <memory>
 
 #include "gallery-item-delegate.h"

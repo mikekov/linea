@@ -9,7 +9,6 @@
 
 #include "hsv.h"
 
-
 #include "colors/printer.h"
 
 namespace Inkscape::Colors::Space {
@@ -20,8 +19,7 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the HSV space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string HSV::toString(std::vector<double> const &values, bool opacity) const
-{
+std::string HSV::toString(const std::vector<double>& values, bool opacity) const {
     static constexpr double CSS_WB_SCALE = 100.0;
     auto oo = CssFuncPrinter(3, "hwb");
 
@@ -30,8 +28,7 @@ std::string HSV::toString(std::vector<double> const &values, bool opacity) const
        << ((1.0 - values[1]) * values[2]) * CSS_WB_SCALE // White,        0..100
        << (1.0 - values[2]) * CSS_WB_SCALE;              // Black,        0..100
 
-    if (opacity && values.size() == 4)
-      oo << values[3]; // Optional opacity
+    if (opacity && values.size() == 4) oo << values[3]; // Optional opacity
 
     return oo;
 }

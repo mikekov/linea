@@ -14,16 +14,16 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class Modulate : public ImageMagick
-{
+class Modulate : public ImageMagick {
 private:
-	double _brightness;
-	double _saturation;
-	double _hue;
+    double _brightness;
+    double _saturation;
+    double _hue;
+
 public:
-  void applyEffect(Magick::Image *image) override;
-  void refreshParameters(Inkscape::Extension::Effect *module) override;
-  static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

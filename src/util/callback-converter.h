@@ -16,16 +16,14 @@ namespace Inkscape::Util {
 namespace detail {
 
 template <auto Fp>
-struct CallbackConverter
-{
+struct CallbackConverter {
     template <typename T>
     struct Helper;
 
     template <typename Ret, typename Obj, typename... Args>
-    struct Helper<Ret(Obj::*)(Args...)>
-    {
+    struct Helper<Ret (Obj::*)(Args...)> {
         // Unary plus converts lambda to function pointer.
-        static constexpr auto result = +[] (Args... args, void *data) -> Ret {
+        static constexpr auto result = +[](Args... args, void* data) -> Ret {
             return (reinterpret_cast<Obj*>(data)->*Fp)(std::forward<Args>(args)...);
         };
     };
@@ -62,7 +60,8 @@ constexpr auto make_c_callback = detail::CallbackConverter<Fp>::result;
  * Commonly needed to interface with Glib and GTK. (See make_c_callback for more details.)
  */
 template <auto Fp>
-inline auto make_g_callback = reinterpret_cast<void(*)()>(make_c_callback<Fp>); // inline instead of constexpr due to reinterpret_cast
+inline auto make_g_callback =
+    reinterpret_cast<void (*)()>(make_c_callback<Fp>); // inline instead of constexpr due to reinterpret_cast
 
 } // namespace Inkscape::Util
 

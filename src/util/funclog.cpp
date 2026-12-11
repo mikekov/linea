@@ -4,8 +4,7 @@
 namespace Inkscape {
 namespace Util {
 
-void FuncLog::exec()
-{
+void FuncLog::exec() {
     for (auto h = first; h; destroy_and_advance(h)) {
         try {
             (*h)();
@@ -18,22 +17,19 @@ void FuncLog::exec()
     reset();
 }
 
-void FuncLog::destroy_and_advance(Header *&h) noexcept
-{
+void FuncLog::destroy_and_advance(Header*& h) noexcept {
     auto next = h->next;
     h->~Header();
     h = next;
 }
 
-void FuncLog::reset() noexcept
-{
+void FuncLog::reset() noexcept {
     pool.free_all();
     first = nullptr;
     lastnext = &first;
 }
 
-void FuncLog::movefrom(FuncLog &other) noexcept
-{
+void FuncLog::movefrom(FuncLog& other) noexcept {
     pool = std::move(other.pool);
     first = other.first;
     lastnext = first ? other.lastnext : &first;

@@ -12,27 +12,27 @@ namespace {
 
 // Blend modes grouped by category (matching GTK order)
 const BlendModeEntry blendModes[] = {
-    { SP_CSS_BLEND_NORMAL,     "Normal" },
+    {SP_CSS_BLEND_NORMAL, "Normal"},
     // Darken group
-    { SP_CSS_BLEND_DARKEN,     "Darken",       true },
-    { SP_CSS_BLEND_MULTIPLY,   "Multiply" },
-    { SP_CSS_BLEND_COLORBURN,  "Color Burn" },
+    {SP_CSS_BLEND_DARKEN, "Darken", true},
+    {SP_CSS_BLEND_MULTIPLY, "Multiply"},
+    {SP_CSS_BLEND_COLORBURN, "Color Burn"},
     // Lighten group
-    { SP_CSS_BLEND_LIGHTEN,    "Lighten",      true },
-    { SP_CSS_BLEND_SCREEN,     "Screen" },
-    { SP_CSS_BLEND_COLORDODGE, "Color Dodge" },
+    {SP_CSS_BLEND_LIGHTEN, "Lighten", true},
+    {SP_CSS_BLEND_SCREEN, "Screen"},
+    {SP_CSS_BLEND_COLORDODGE, "Color Dodge"},
     // Contrast group
-    { SP_CSS_BLEND_OVERLAY,    "Overlay",      true },
-    { SP_CSS_BLEND_SOFTLIGHT,  "Soft Light" },
-    { SP_CSS_BLEND_HARDLIGHT,  "Hard Light" },
+    {SP_CSS_BLEND_OVERLAY, "Overlay", true},
+    {SP_CSS_BLEND_SOFTLIGHT, "Soft Light"},
+    {SP_CSS_BLEND_HARDLIGHT, "Hard Light"},
     // Difference group
-    { SP_CSS_BLEND_DIFFERENCE, "Difference",   true },
-    { SP_CSS_BLEND_EXCLUSION,  "Exclusion" },
+    {SP_CSS_BLEND_DIFFERENCE, "Difference", true},
+    {SP_CSS_BLEND_EXCLUSION, "Exclusion"},
     // Color group
-    { SP_CSS_BLEND_HUE,        "Hue",          true },
-    { SP_CSS_BLEND_SATURATION, "Saturation" },
-    { SP_CSS_BLEND_COLOR,      "Color" },
-    { SP_CSS_BLEND_LUMINOSITY, "Luminosity" },
+    {SP_CSS_BLEND_HUE, "Hue", true},
+    {SP_CSS_BLEND_SATURATION, "Saturation"},
+    {SP_CSS_BLEND_COLOR, "Color"},
+    {SP_CSS_BLEND_LUMINOSITY, "Luminosity"},
 };
 
 } // namespace
@@ -42,8 +42,7 @@ std::span<const BlendModeEntry> blendModeEntries() {
 }
 
 BlendModeCombo::BlendModeCombo(QWidget* parent)
-    : QWidget(parent)
-{
+    : QWidget(parent) {
     _combo = new IconComboBox(this);
     _combo->setHeaderType(IconComboBox::LabelOnly);
 
@@ -53,9 +52,8 @@ BlendModeCombo::BlendModeCombo(QWidget* parent)
 
     populate();
 
-    connect(_combo, &IconComboBox::currentChanged, this, [this](int id) {
-        Q_EMIT modeChanged(static_cast<SPBlendMode>(id));
-    });
+    connect(_combo, &IconComboBox::currentChanged, this,
+            [this](int id) { Q_EMIT modeChanged(static_cast<SPBlendMode>(id)); });
 }
 
 void BlendModeCombo::populate() {

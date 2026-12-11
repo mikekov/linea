@@ -16,106 +16,94 @@
 
 namespace Inkscape::Colors {
 
-class Parser
-{
+class Parser {
 public:
     Parser(std::string prefix, Space::Type type)
         : _prefix(std::move(prefix))
-        , _type(type)
-    {}
+        , _type(type) {}
     virtual ~Parser() = default;
 
     Space::Type getType() const { return _type; }
-    std::string const getPrefix() const { return _prefix; }
+    const std::string getPrefix() const { return _prefix; }
     // The CSS function this parser handles, or empty if it is not a function syntax.
     virtual std::string getCssFunctionName() const { return _prefix; }
-    static std::string getCssPrefix(std::istringstream &ss);
-    static bool css_number(std::istringstream &ss, double &value, std::string &unit, bool &end, char const sep = 0x0);
-    static bool append_css_value(std::istringstream &ss, std::vector<double> &output, bool &end, char const sep = 0x0,
+    static std::string getCssPrefix(std::istringstream& ss);
+    static bool css_number(std::istringstream& ss, double& value, std::string& unit, bool& end, const char sep = 0x0);
+    static bool append_css_value(std::istringstream& ss, std::vector<double>& output, bool& end, const char sep = 0x0,
                                  double scale = 1.0, double pc_scale = 100.0);
 
     // TODO message: return reason for parsing failure. Otherwise we cannot tell the user why we reject certain colors.
-    virtual bool parse(std::istringstream &ss, std::vector<double> &output) const { return false; };
-    virtual bool parse(std::istringstream &ss, std::vector<double> &output, bool &more) const
-    {
+    virtual bool parse(std::istringstream& ss, std::vector<double>& output) const { return false; };
+    virtual bool parse(std::istringstream& ss, std::vector<double>& output, bool& more) const {
         return parse(ss, output);
     };
-    virtual std::string parseColor(std::istringstream &ss, std::vector<double> &output, bool &more) const;
+    virtual std::string parseColor(std::istringstream& ss, std::vector<double>& output, bool& more) const;
 
 private:
     std::string _prefix;
     Space::Type _type;
 };
 
-class LegacyParser : public Parser
-{
+class LegacyParser : public Parser {
 public:
-    LegacyParser(std::string const &prefix, Space::Type type, bool alpha)
+    LegacyParser(const std::string& prefix, Space::Type type, bool alpha)
         : Parser(alpha ? prefix + "a" : prefix, type)
-        , _alpha(alpha)
-    {}
+        , _alpha(alpha) {}
 
 protected:
     bool _alpha = false;
 };
 
-class HueParser : public LegacyParser
-{
+class HueParser : public LegacyParser {
 public:
-    HueParser(std::string const &prefix, Space::Type type, bool alpha, double scale = 1.0)
+    HueParser(const std::string& prefix, Space::Type type, bool alpha, double scale = 1.0)
         : LegacyParser(prefix, type, alpha)
-	, _scale(scale)
-    {}
-    bool parse(std::istringstream &ss, std::vector<double> &output) const override;
+        , _scale(scale) {}
+    bool parse(std::istringstream& ss, std::vector<double>& output) const override;
+
 protected:
     double _scale = 1.0;
 };
 
-class HexParser : public Parser
-{
+class HexParser : public Parser {
 public:
     HexParser()
-        : Parser("#", Space::Type::RGB)
-    {}
+        : Parser("#", Space::Type::RGB) {}
     // Hex is a literal, not a function syntax.
     std::string getCssFunctionName() const override { return ""; }
-    bool parse(std::istringstream &input, std::vector<double> &output, bool &more) const override;
+    bool parse(std::istringstream& input, std::vector<double>& output, bool& more) const override;
 };
 
-class CssParser : public Parser
-{
+class CssParser : public Parser {
 public:
     CssParser(std::string prefix, Space::Type type, unsigned int channels)
         : Parser(prefix, type)
-        , _channels(channels)
-    {}
+        , _channels(channels) {}
     // These parsers handle the space argument of the CSS color() function.
     std::string getCssFunctionName() const override { return "color"; }
 
 private:
-    bool parse(std::istringstream &ss, std::vector<double> &output) const override;
+    bool parse(std::istringstream& ss, std::vector<double>& output) const override;
 
     unsigned int _channels;
 };
 
-class Parsers
-{
+class Parsers {
 private:
-    Parsers(Parsers const &) = delete;
-    void operator=(Parsers const &) = delete;
+    Parsers(const Parsers&) = delete;
+    void operator = (const Parsers&) = delete;
 
 public:
     Parsers();
     ~Parsers() = default;
 
-    static Parsers &get()
-    {
+    static Parsers& get() {
         static Parsers instance;
         return instance;
     }
 
-    bool parse(std::string const &input, Space::Type &type, std::string &cms, std::vector<double> &values,
-               std::vector<double> &fallback) const;
+    bool parse(const std::string& input, Space::Type& type, std::string& cms, std::vector<double>& values,
+               std::vector<double>& fallback) const;
 
     /**
      * Return the list of CSS color function names the registered parsers handle.
@@ -125,11 +113,11 @@ public:
 protected:
     friend class Manager;
 
-    void addParser(Parser *parser);
+    void addParser(Parser* parser);
 
 private:
-    bool _parse(std::istringstream &ss, Space::Type &type, std::string &cms, std::vector<double> &values,
-                std::vector<double> &fallback) const;
+    bool _parse(std::istringstream& ss, Space::Type& type, std::string& cms, std::vector<double>& values,
+                std::vector<double>& fallback) const;
 
     std::map<std::string, std::vector<std::shared_ptr<Parser>>> _parsers;
 };

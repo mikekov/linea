@@ -12,14 +12,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/transforms.h>
+#include "helper/pixbuf-ops.h"
 
-#include "document.h"
+#include <2geom/transforms.h>
 
 #include "display/cairo-utils.h"
 #include "display/drawing-context.h"
 #include "display/drawing.h"
-#include "helper/pixbuf-ops.h"
+#include "document.h"
 #include "object/sp-root.h"
 #include "util/scope_exit.h"
 #include "util/units.h"
@@ -33,15 +33,10 @@
     @param opaque   Set items opacity to 1 (used by Cairo renderer for filtered objects rendered as bitmaps).
     @return The created GdkPixbuf structure or nullptr if rendering failed.
 */
-Inkscape::Pixbuf *sp_generate_internal_bitmap(SPDocument *document,
-                                              Geom::Rect const &area,
-                                              double dpi,
-                                              std::vector<SPItem const *> items,
-                                              bool opaque,
-                                              uint32_t const *checkerboard_color,
-                                              double device_scale,
-                                              std::optional<Inkscape::Antialiasing> antialias)
-{
+Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
+                                              std::vector<const SPItem*> items, bool opaque,
+                                              const uint32_t* checkerboard_color, double device_scale,
+                                              std::optional<Inkscape::Antialiasing> antialias) {
     // Geometry
     if (area.hasZeroArea()) {
         return nullptr;
@@ -49,9 +44,9 @@ Inkscape::Pixbuf *sp_generate_internal_bitmap(SPDocument *document,
 
     Geom::Point origin = area.min();
     double scale_factor = Inkscape::Util::Quantity::convert(dpi, "px", "in");
-    Geom::Affine affine = Geom::Translate(-origin) * Geom::Scale (scale_factor, scale_factor);
+    Geom::Affine affine = Geom::Translate(-origin) * Geom::Scale(scale_factor, scale_factor);
 
-    int width  = std::ceil(scale_factor * area.width());
+    int width = std::ceil(scale_factor * area.width());
     int height = std::ceil(scale_factor * area.height());
 
     // Document
@@ -85,7 +80,7 @@ Inkscape::Pixbuf *sp_generate_internal_bitmap(SPDocument *document,
     }
 
     // Rendering
-    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
 
     if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
         long long size = (long long)height * (long long)cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, width);

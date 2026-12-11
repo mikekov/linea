@@ -12,8 +12,8 @@
 #define LINEA_UI_DOCUMENT_WIDGET_H
 
 #include <QWidget>
-#include "page-properties.h"
 
+#include "page-properties.h"
 
 class SPDocument;
 class SPDesktop;
@@ -40,16 +40,15 @@ public:
 
 private:
     void onCheckToggled(bool checked, PageProperties::Check element);
-    void onDimensionChanged(double x, double y, const Inkscape::Util::Unit* unit,
-                            PageProperties::Dimension element);
+    void onDimensionChanged(double x, double y, const Inkscape::Util::Unit* unit, PageProperties::Dimension element);
     void onResizeToFit();
 
     void updateViewboxUi(SPDocument* document);
     void updateScaleUi(SPDocument* document);
 
-    PageProperties*           _page     = nullptr;
-    SPDocument*               _document = nullptr;
-    SPDesktop*                _desktop  = nullptr;
+    PageProperties* _page = nullptr;
+    SPDocument* _document = nullptr;
+    SPDesktop* _desktop = nullptr;
     OperationBlocker _update;
 };
 

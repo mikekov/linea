@@ -15,40 +15,35 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "live_effects/parameter/enum.h"
 #include "live_effects/effect.h"
+#include "live_effects/parameter/enum.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum EndType {
-    END_CLOSED,
-    END_OPEN_INITIAL,
-    END_OPEN_FINAL,
-    END_OPEN_BOTH
-};
+enum EndType { END_CLOSED, END_OPEN_INITIAL, END_OPEN_FINAL, END_OPEN_BOTH };
 
 class LPELineSegment : public Effect {
 public:
-    LPELineSegment(LivePathEffectObject *lpeobject);
+    LPELineSegment(LivePathEffectObject* lpeobject);
     ~LPELineSegment() override;
 
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
 
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
 
-//private:
+    // private:
     EnumParam<EndType> end_type;
 
 private:
-    Geom::Point A, B; // intersections of the line segment with the limiting bounding box
+    Geom::Point A, B;         // intersections of the line segment with the limiting bounding box
     Geom::Point bboxA, bboxB; // upper left and lower right corner of limiting bounding box
 
     LPELineSegment(const LPELineSegment&) = delete;
-    LPELineSegment& operator=(const LPELineSegment&) = delete;
+    LPELineSegment& operator = (const LPELineSegment&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

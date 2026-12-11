@@ -23,9 +23,7 @@ ZoomWidget::ZoomWidget(QWidget* parent)
 
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
-    auto trigger = [](const char* id) {
-        ActionRegistry::get().action(id)->trigger();
-    };
+    auto trigger = [](const char* id) { ActionRegistry::get().action(id)->trigger(); };
 
     connect(_ui->zoom_in_btn, &QPushButton::clicked, this, [trigger] { trigger("canvas-zoom-in"); });
     connect(_ui->zoom_out_btn, &QPushButton::clicked, this, [trigger] { trigger("canvas-zoom-out"); });

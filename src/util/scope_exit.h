@@ -11,12 +11,12 @@
 
 // Todo: (C++23?) Replace with now-standardised version.
 template <typename F>
-class scope_exit
-{
+class scope_exit {
 public:
-    scope_exit(F &&f) : f(std::forward<F>(f)) {}
-    scope_exit(scope_exit const &) = delete;
-    scope_exit &operator=(scope_exit const &) = delete;
+    scope_exit(F&& f)
+        : f(std::forward<F>(f)) {}
+    scope_exit(const scope_exit&) = delete;
+    scope_exit& operator = (const scope_exit&) = delete;
     ~scope_exit() { f(); }
 
 private:

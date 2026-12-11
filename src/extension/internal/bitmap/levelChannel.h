@@ -14,17 +14,17 @@ namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
-class LevelChannel : public ImageMagick
-{
+class LevelChannel : public ImageMagick {
 private:
-	double _black_point;
-	double _white_point;
-	double _mid_point;
-	const gchar * _channelName;
+    double _black_point;
+    double _white_point;
+    double _mid_point;
+    const gchar* _channelName;
+
 public:
-	void applyEffect(Magick::Image *image) override;
-	void refreshParameters(Inkscape::Extension::Effect *module) override;
-	static void init();
+    void applyEffect(Magick::Image* image) override;
+    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    static void init();
 };
 
 }; /* namespace Bitmap */

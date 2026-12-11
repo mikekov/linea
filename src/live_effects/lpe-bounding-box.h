@@ -18,23 +18,23 @@ namespace LivePathEffect {
 
 class LPEBoundingBox : public Effect {
 public:
-    LPEBoundingBox(LivePathEffectObject *lpeobject);
+    LPEBoundingBox(LivePathEffectObject* lpeobject);
     ~LPEBoundingBox() override;
-    void doBeforeEffect (SPLPEItem const* lpeitem) override;
-    bool doOnOpen(SPLPEItem const *lpeitem) override;
-    void doEffect(Geom::PathVector &curve) override;
-    void doOnApply(SPLPEItem const *lpeitem) override;
+    void doBeforeEffect(const SPLPEItem* lpeitem) override;
+    bool doOnOpen(const SPLPEItem* lpeitem) override;
+    void doEffect(Geom::PathVector& curve) override;
+    void doOnApply(const SPLPEItem* lpeitem) override;
 
 private:
-    OriginalSatelliteParam  linked_path;
+    OriginalSatelliteParam linked_path;
     BoolParam visual_bounds;
 
 private:
     LPEBoundingBox(const LPEBoundingBox&) = delete;
-    LPEBoundingBox& operator=(const LPEBoundingBox&) = delete;
+    LPEBoundingBox& operator = (const LPEBoundingBox&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

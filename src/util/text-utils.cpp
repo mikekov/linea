@@ -9,12 +9,11 @@
 #include "text-utils.h"
 
 #include <cstring>
-#include <glibmm/regex.h>
 #include <iterator>
 #include <vector>
+#include <glibmm/regex.h>
+
 #include "desktop-style.h"
-#include "svg/css-ostringstream.h"
-#include "util/units.h"
 #include "font-discovery.h"
 #include "libnrtype/font-utils.h"
 #include "object/sp-flowdiv.h"
@@ -25,10 +24,12 @@
 #include "object/sp-tref.h"
 #include "object/sp-tspan.h"
 #include "selection.h"
-#include "style.h"
 #include "style-internal.h"
+#include "style.h"
+#include "svg/css-ostringstream.h"
 #include "text-editing.h"
 #include "ui/tools/text-tool.h"
+#include "util/units.h"
 #include "xml/repr.h"
 
 namespace Linea {
@@ -54,7 +55,7 @@ std::vector<SPItem*> get_text_spans(SPItem* text) {
     ::Inkscape::Text::Layout::iterator end_it = layout->end();
 
     for (auto it = begin_it; it < end_it; it.nextStartOfSpan()) {
-        SPObject *pos_obj = nullptr;
+        SPObject* pos_obj = nullptr;
         layout->getSourceOfCharacter(it, &pos_obj);
         if (!pos_obj) {
             continue;
@@ -64,7 +65,7 @@ std::vector<SPItem*> get_text_spans(SPItem* text) {
         }
 
         if (is<SPString>(pos_obj)) {
-           pos_obj = pos_obj->parent;   // SPStrings don't have style
+            pos_obj = pos_obj->parent; // SPStrings don't have style
         }
         styles_list.emplace_back(cast_unsafe<SPItem>(pos_obj));
     }
@@ -75,14 +76,8 @@ std::vector<SPItem*> get_text_spans(SPItem* text) {
 } // anonymous namespace
 
 bool is_textual_item(const SPObject* obj) {
-    return is<SPText>(obj)
-        || is<SPFlowtext>(obj)
-        || is<SPTSpan>(obj)
-        || is<SPTRef>(obj)
-        || is<SPTextPath>(obj)
-        || is<SPFlowdiv>(obj)
-        || is<SPFlowpara>(obj)
-        || is<SPFlowtspan>(obj);
+    return is<SPText>(obj) || is<SPFlowtext>(obj) || is<SPTSpan>(obj) || is<SPTRef>(obj) || is<SPTextPath>(obj) ||
+           is<SPFlowdiv>(obj) || is<SPFlowpara>(obj) || is<SPFlowtspan>(obj);
 }
 
 TypographyState query_text_properties(const std::vector<SPItem*>& items) {
@@ -104,9 +99,8 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
         if (family.size()) desc.set_family(family.raw());
         // CSS and Pango swap italic/oblique enum values:
         // CSS: NORMAL=0, ITALIC=1, OBLIQUE=2; Pango: NORMAL=0, OBLIQUE=1, ITALIC=2
-        static const Pango::Style css_to_pango_style[] = {
-            Pango::Style::NORMAL, Pango::Style::ITALIC, Pango::Style::OBLIQUE
-        };
+        static const Pango::Style css_to_pango_style[] = {Pango::Style::NORMAL, Pango::Style::ITALIC,
+                                                          Pango::Style::OBLIQUE};
         auto fs = style->font_style.computed;
         desc.set_style(fs < 3 ? css_to_pango_style[fs] : Pango::Style::NORMAL);
         desc.set_weight(static_cast<Pango::Weight>(style->font_weight.computed));
@@ -125,10 +119,8 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
         int lh_unit = style->line_height.unit;
         if (style->line_height.normal) {
             lh = -1; // sentinel for "normal"
-        } else if (style->line_height.unit == SP_CSS_UNIT_NONE ||
-                   style->line_height.unit == SP_CSS_UNIT_PERCENT ||
-                   style->line_height.unit == SP_CSS_UNIT_EM ||
-                   style->line_height.unit == SP_CSS_UNIT_EX) {
+        } else if (style->line_height.unit == SP_CSS_UNIT_NONE || style->line_height.unit == SP_CSS_UNIT_PERCENT ||
+                   style->line_height.unit == SP_CSS_UNIT_EM || style->line_height.unit == SP_CSS_UNIT_EX) {
             lh = style->line_height.value;
         }
         props.line_height.merge(lh);
@@ -158,9 +150,9 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
 
         // --- baseline shift (superscript / subscript) ---
         bool is_super = style->baseline_shift.set && style->baseline_shift.type == SP_BASELINE_SHIFT_LITERAL &&
-            style->baseline_shift.literal == SP_CSS_BASELINE_SHIFT_SUPER;
+                        style->baseline_shift.literal == SP_CSS_BASELINE_SHIFT_SUPER;
         bool is_sub = style->baseline_shift.set && style->baseline_shift.type == SP_BASELINE_SHIFT_LITERAL &&
-            style->baseline_shift.literal == SP_CSS_BASELINE_SHIFT_SUB;
+                      style->baseline_shift.literal == SP_CSS_BASELINE_SHIFT_SUB;
         props.superscript.merge(is_super);
         props.subscript.merge(is_sub);
 
@@ -177,10 +169,14 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
 
         // --- decoration style ---
         int ds = 0; // solid by default
-        if (style->text_decoration_style.isdouble) ds = 1;
-        else if (style->text_decoration_style.dotted) ds = 2;
-        else if (style->text_decoration_style.dashed) ds = 3;
-        else if (style->text_decoration_style.wavy) ds = 4;
+        if (style->text_decoration_style.isdouble)
+            ds = 1;
+        else if (style->text_decoration_style.dotted)
+            ds = 2;
+        else if (style->text_decoration_style.dashed)
+            ds = 3;
+        else if (style->text_decoration_style.wavy)
+            ds = 4;
         props.decoration_style.merge(ds);
 
         // --- decoration color (not inherited — check parent if unset) ---
@@ -204,9 +200,7 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
             }
             auto& tdt = *tdt_ptr;
             if (tdt.set) {
-                props.decoration_thickness.merge(DecorationThicknessState{
-                    tdt.computed, tdt.auto_val, tdt.from_font
-                });
+                props.decoration_thickness.merge(DecorationThicknessState{tdt.computed, tdt.auto_val, tdt.from_font});
             }
         }
     }
@@ -215,18 +209,16 @@ TypographyState query_text_properties(const std::vector<SPItem*>& items) {
 }
 
 int get_text_align_button_index(bool rtl, SPCSSTextAlign text_align) {
-    int activeButton = -1; //prefs->getInt("/tools/text/align_mode", 0);
+    int activeButton = -1; // prefs->getInt("/tools/text/align_mode", 0);
     // bool rtl = (query.direction.computed == SP_CSS_DIRECTION_RTL);
 
-    if ((text_align == SP_CSS_TEXT_ALIGN_START && !rtl) ||
-        (text_align == SP_CSS_TEXT_ALIGN_END   &&  rtl) ||
-         text_align == SP_CSS_TEXT_ALIGN_LEFT) {
+    if ((text_align == SP_CSS_TEXT_ALIGN_START && !rtl) || (text_align == SP_CSS_TEXT_ALIGN_END && rtl) ||
+        text_align == SP_CSS_TEXT_ALIGN_LEFT) {
         activeButton = 0;
     } else if (text_align == SP_CSS_TEXT_ALIGN_CENTER) {
         activeButton = 1;
-    } else if ((text_align == SP_CSS_TEXT_ALIGN_START &&  rtl) ||
-               (text_align == SP_CSS_TEXT_ALIGN_END   && !rtl) ||
-                text_align == SP_CSS_TEXT_ALIGN_RIGHT) {
+    } else if ((text_align == SP_CSS_TEXT_ALIGN_START && rtl) || (text_align == SP_CSS_TEXT_ALIGN_END && !rtl) ||
+               text_align == SP_CSS_TEXT_ALIGN_RIGHT) {
         activeButton = 2;
     } else if (text_align == SP_CSS_TEXT_ALIGN_JUSTIFY) {
         activeButton = 3;
@@ -236,11 +228,11 @@ int get_text_align_button_index(bool rtl, SPCSSTextAlign text_align) {
 
 SPCSSTextAlign text_align_to_side(SPCSSTextAlign align, SPCSSDirection direction) {
     if ((align == SP_CSS_TEXT_ALIGN_START && direction == SP_CSS_DIRECTION_LTR) ||
-        (align == SP_CSS_TEXT_ALIGN_END   && direction == SP_CSS_DIRECTION_RTL)) {
+        (align == SP_CSS_TEXT_ALIGN_END && direction == SP_CSS_DIRECTION_RTL)) {
         return SP_CSS_TEXT_ALIGN_LEFT;
     }
     if ((align == SP_CSS_TEXT_ALIGN_START && direction == SP_CSS_DIRECTION_RTL) ||
-        (align == SP_CSS_TEXT_ALIGN_END   && direction == SP_CSS_DIRECTION_LTR)) {
+        (align == SP_CSS_TEXT_ALIGN_END && direction == SP_CSS_DIRECTION_LTR)) {
         return SP_CSS_TEXT_ALIGN_RIGHT;
     }
     return align;
@@ -274,23 +266,38 @@ bool apply_text_alignment(SPText* text, int align_mode) {
     switch (old_side) {
         case SP_CSS_TEXT_ALIGN_LEFT:
             switch (align_mode) {
-                case 1: move =  width / 2; break;
-                case 2: move =  width;     break;
-                default: break;
+                case 1:
+                    move = width / 2;
+                    break;
+                case 2:
+                    move = width;
+                    break;
+                default:
+                    break;
             }
             break;
         case SP_CSS_TEXT_ALIGN_CENTER:
             switch (align_mode) {
-                case 0: move = -width / 2; break;
-                case 2: move =  width / 2; break;
-                default: break;
+                case 0:
+                    move = -width / 2;
+                    break;
+                case 2:
+                    move = width / 2;
+                    break;
+                default:
+                    break;
             }
             break;
         case SP_CSS_TEXT_ALIGN_RIGHT:
             switch (align_mode) {
-                case 0: move = -width;     break;
-                case 1: move = -width / 2; break;
-                default: break;
+                case 0:
+                    move = -width;
+                    break;
+                case 1:
+                    move = -width / 2;
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -302,20 +309,20 @@ bool apply_text_alignment(SPText* text, int align_mode) {
     if ((align_mode == 0 && direction == SP_CSS_DIRECTION_LTR) ||
         (align_mode == 2 && direction == SP_CSS_DIRECTION_RTL)) {
         sp_repr_css_set_property(css.get(), "text-anchor", "start");
-        sp_repr_css_set_property(css.get(), "text-align",  "start");
+        sp_repr_css_set_property(css.get(), "text-align", "start");
     }
     if ((align_mode == 0 && direction == SP_CSS_DIRECTION_RTL) ||
         (align_mode == 2 && direction == SP_CSS_DIRECTION_LTR)) {
         sp_repr_css_set_property(css.get(), "text-anchor", "end");
-        sp_repr_css_set_property(css.get(), "text-align",  "end");
+        sp_repr_css_set_property(css.get(), "text-align", "end");
     }
     if (align_mode == 1) {
         sp_repr_css_set_property(css.get(), "text-anchor", "middle");
-        sp_repr_css_set_property(css.get(), "text-align",  "center");
+        sp_repr_css_set_property(css.get(), "text-align", "center");
     }
     if (align_mode == 3) {
         sp_repr_css_set_property(css.get(), "text-anchor", "start");
-        sp_repr_css_set_property(css.get(), "text-align",  "justify");
+        sp_repr_css_set_property(css.get(), "text-align", "justify");
     }
     text->changeCSS(css.get(), "style");
 
@@ -349,8 +356,8 @@ CssPtr apply_text_script(bool setSuper, bool setSub) {
     return css;
 }
 
-void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
-                                     const Pango::FontDescription& desc, const Glib::ustring& fontspec) {
+void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family, const Pango::FontDescription& desc,
+                                    const Glib::ustring& fontspec) {
     if (!css) return;
 
     // font-family — properly quoted for CSS
@@ -361,18 +368,42 @@ void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
     // font-weight — full Pango weight mapping (matches FontLister::fill_css)
     auto weight = static_cast<int>(desc.get_weight());
     switch (weight) {
-        case PANGO_WEIGHT_THIN:       sp_repr_css_set_property(css, "font-weight", "100"); break;
-        case PANGO_WEIGHT_ULTRALIGHT: sp_repr_css_set_property(css, "font-weight", "200"); break;
-        case PANGO_WEIGHT_LIGHT:      sp_repr_css_set_property(css, "font-weight", "300"); break;
-        case PANGO_WEIGHT_SEMILIGHT:  sp_repr_css_set_property(css, "font-weight", "350"); break;
-        case PANGO_WEIGHT_BOOK:       sp_repr_css_set_property(css, "font-weight", "380"); break;
-        case PANGO_WEIGHT_NORMAL:     sp_repr_css_set_property(css, "font-weight", "normal"); break;
-        case PANGO_WEIGHT_MEDIUM:     sp_repr_css_set_property(css, "font-weight", "500"); break;
-        case PANGO_WEIGHT_SEMIBOLD:   sp_repr_css_set_property(css, "font-weight", "600"); break;
-        case PANGO_WEIGHT_BOLD:       sp_repr_css_set_property(css, "font-weight", "bold"); break;
-        case PANGO_WEIGHT_ULTRABOLD:  sp_repr_css_set_property(css, "font-weight", "800"); break;
-        case PANGO_WEIGHT_HEAVY:      sp_repr_css_set_property(css, "font-weight", "900"); break;
-        case PANGO_WEIGHT_ULTRAHEAVY: sp_repr_css_set_property(css, "font-weight", "1000"); break;
+        case PANGO_WEIGHT_THIN:
+            sp_repr_css_set_property(css, "font-weight", "100");
+            break;
+        case PANGO_WEIGHT_ULTRALIGHT:
+            sp_repr_css_set_property(css, "font-weight", "200");
+            break;
+        case PANGO_WEIGHT_LIGHT:
+            sp_repr_css_set_property(css, "font-weight", "300");
+            break;
+        case PANGO_WEIGHT_SEMILIGHT:
+            sp_repr_css_set_property(css, "font-weight", "350");
+            break;
+        case PANGO_WEIGHT_BOOK:
+            sp_repr_css_set_property(css, "font-weight", "380");
+            break;
+        case PANGO_WEIGHT_NORMAL:
+            sp_repr_css_set_property(css, "font-weight", "normal");
+            break;
+        case PANGO_WEIGHT_MEDIUM:
+            sp_repr_css_set_property(css, "font-weight", "500");
+            break;
+        case PANGO_WEIGHT_SEMIBOLD:
+            sp_repr_css_set_property(css, "font-weight", "600");
+            break;
+        case PANGO_WEIGHT_BOLD:
+            sp_repr_css_set_property(css, "font-weight", "bold");
+            break;
+        case PANGO_WEIGHT_ULTRABOLD:
+            sp_repr_css_set_property(css, "font-weight", "800");
+            break;
+        case PANGO_WEIGHT_HEAVY:
+            sp_repr_css_set_property(css, "font-weight", "900");
+            break;
+        case PANGO_WEIGHT_ULTRAHEAVY:
+            sp_repr_css_set_property(css, "font-weight", "1000");
+            break;
         default:
             if (weight > 0 && weight < 1000) {
                 sp_repr_css_set_property(css, "font-weight", std::to_string(weight).c_str());
@@ -382,28 +413,56 @@ void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
 
     // font-style
     switch (desc.get_style()) {
-        case Pango::Style::NORMAL:  sp_repr_css_set_property(css, "font-style", "normal"); break;
-        case Pango::Style::OBLIQUE: sp_repr_css_set_property(css, "font-style", "oblique"); break;
-        case Pango::Style::ITALIC:  sp_repr_css_set_property(css, "font-style", "italic"); break;
+        case Pango::Style::NORMAL:
+            sp_repr_css_set_property(css, "font-style", "normal");
+            break;
+        case Pango::Style::OBLIQUE:
+            sp_repr_css_set_property(css, "font-style", "oblique");
+            break;
+        case Pango::Style::ITALIC:
+            sp_repr_css_set_property(css, "font-style", "italic");
+            break;
     }
 
     // font-stretch
     switch (desc.get_stretch()) {
-        case Pango::Stretch::ULTRA_CONDENSED: sp_repr_css_set_property(css, "font-stretch", "ultra-condensed"); break;
-        case Pango::Stretch::EXTRA_CONDENSED: sp_repr_css_set_property(css, "font-stretch", "extra-condensed"); break;
-        case Pango::Stretch::CONDENSED:       sp_repr_css_set_property(css, "font-stretch", "condensed"); break;
-        case Pango::Stretch::SEMI_CONDENSED:  sp_repr_css_set_property(css, "font-stretch", "semi-condensed"); break;
-        case Pango::Stretch::NORMAL:          sp_repr_css_set_property(css, "font-stretch", "normal"); break;
-        case Pango::Stretch::SEMI_EXPANDED:   sp_repr_css_set_property(css, "font-stretch", "semi-expanded"); break;
-        case Pango::Stretch::EXPANDED:        sp_repr_css_set_property(css, "font-stretch", "expanded"); break;
-        case Pango::Stretch::EXTRA_EXPANDED:  sp_repr_css_set_property(css, "font-stretch", "extra-expanded"); break;
-        case Pango::Stretch::ULTRA_EXPANDED:  sp_repr_css_set_property(css, "font-stretch", "ultra-expanded"); break;
+        case Pango::Stretch::ULTRA_CONDENSED:
+            sp_repr_css_set_property(css, "font-stretch", "ultra-condensed");
+            break;
+        case Pango::Stretch::EXTRA_CONDENSED:
+            sp_repr_css_set_property(css, "font-stretch", "extra-condensed");
+            break;
+        case Pango::Stretch::CONDENSED:
+            sp_repr_css_set_property(css, "font-stretch", "condensed");
+            break;
+        case Pango::Stretch::SEMI_CONDENSED:
+            sp_repr_css_set_property(css, "font-stretch", "semi-condensed");
+            break;
+        case Pango::Stretch::NORMAL:
+            sp_repr_css_set_property(css, "font-stretch", "normal");
+            break;
+        case Pango::Stretch::SEMI_EXPANDED:
+            sp_repr_css_set_property(css, "font-stretch", "semi-expanded");
+            break;
+        case Pango::Stretch::EXPANDED:
+            sp_repr_css_set_property(css, "font-stretch", "expanded");
+            break;
+        case Pango::Stretch::EXTRA_EXPANDED:
+            sp_repr_css_set_property(css, "font-stretch", "extra-expanded");
+            break;
+        case Pango::Stretch::ULTRA_EXPANDED:
+            sp_repr_css_set_property(css, "font-stretch", "ultra-expanded");
+            break;
     }
 
     // font-variant
     switch (desc.get_variant()) {
-        case Pango::Variant::NORMAL:     sp_repr_css_set_property(css, "font-variant", "normal"); break;
-        case Pango::Variant::SMALL_CAPS: sp_repr_css_set_property(css, "font-variant", "small-caps"); break;
+        case Pango::Variant::NORMAL:
+            sp_repr_css_set_property(css, "font-variant", "normal");
+            break;
+        case Pango::Variant::SMALL_CAPS:
+            sp_repr_css_set_property(css, "font-variant", "small-caps");
+            break;
     }
 
     // font-variation-settings — convert Pango format "axis=value,..." to CSS "'axis' value, ..."
@@ -437,8 +496,7 @@ void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
 
     if (fontspec.empty()) {
         sp_repr_css_unset_property(css, "-inkscape-font-specification");
-    }
-    else {
+    } else {
         // -inkscape-font-specification is FontLister-specific (single-quoted fontspec)
         Glib::ustring fontspec_quoted(fontspec);
         css_quote(fontspec_quoted);
@@ -462,8 +520,8 @@ void fill_css_from_fontspec(SPCSSAttr* css, const Glib::ustring& fontspec) {
     // Extract the family portion from the fontspec, mirroring
     // FontLister::ui_from_fontspec's family extraction (Pango bug workaround
     // for trailing weight numbers and re-adding spaces after commas).
-    PangoFontDescription *descr = pango_font_description_from_string(spec.c_str());
-    const gchar *family = pango_font_description_get_family(descr);
+    PangoFontDescription* descr = pango_font_description_from_string(spec.c_str());
+    const gchar* family = pango_font_description_get_family(descr);
     if (!family) {
         family = "sans-serif";
     }
@@ -491,8 +549,8 @@ bool apply_text_dx(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, doub
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return false;
 
     double delta = new_dx - attributes->getDx(char_index);
@@ -504,8 +562,8 @@ bool apply_text_dy(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, doub
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return false;
 
     double delta = new_dy - attributes->getDy(char_index);
@@ -517,8 +575,8 @@ std::optional<double> query_text_dx(Inkscape::UI::Tools::TextTool* tool) {
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return std::nullopt;
 
     return attributes->getDx(char_index);
@@ -528,8 +586,8 @@ std::optional<double> query_text_dy(Inkscape::UI::Tools::TextTool* tool) {
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return std::nullopt;
 
     return attributes->getDy(char_index);
@@ -539,8 +597,8 @@ bool apply_text_char_rotation(Inkscape::UI::Tools::TextTool* tool, SPDesktop* de
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return false;
 
     double old_degrees = attributes->getRotate(char_index);
@@ -553,8 +611,8 @@ std::optional<double> query_text_char_rotation(Inkscape::UI::Tools::TextTool* to
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
-    auto attributes = text_tag_attributes_at_position(
-        tool->textItem(), std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
+    auto attributes = text_tag_attributes_at_position(tool->textItem(),
+                                                      std::min(tool->text_sel_start, tool->text_sel_end), &char_index);
     if (!attributes) return std::nullopt;
 
     double rotation = attributes->getRotate(char_index);
@@ -575,8 +633,7 @@ void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCS
             sptext->rebuildLayout();
             sptext->updateRepr();
         }
-    }
-    else {
+    } else {
         // Apply CSS to the entire text using sp_te_apply_style so it operates at the
         // character/span level and does not touch properties on the root element itself
         // (e.g. font-size set by the user). sp_desktop_apply_css_recursive is too broad
@@ -592,16 +649,16 @@ void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCS
 
 // --- Unit helpers for font-size / line-height ---
 
-bool is_relative_unit(Util::Unit const *unit) {
+bool is_relative_unit(const Util::Unit* unit) {
     return unit->abbr == "" || unit->abbr == "lines" || unit->abbr == "em" || unit->abbr == "ex" || unit->abbr == "%";
 }
 
 bool is_relative_unit(int css_unit) {
-    return css_unit == SP_CSS_UNIT_NONE || css_unit == SP_CSS_UNIT_EM ||
-           css_unit == SP_CSS_UNIT_EX   || css_unit == SP_CSS_UNIT_PERCENT;
+    return css_unit == SP_CSS_UNIT_NONE || css_unit == SP_CSS_UNIT_EM || css_unit == SP_CSS_UNIT_EX ||
+           css_unit == SP_CSS_UNIT_PERCENT;
 }
 
-int unit_to_css_unit(Util::Unit const *unit) {
+int unit_to_css_unit(const Util::Unit* unit) {
     if (unit->abbr == "" || unit->abbr == "lines") return SP_CSS_UNIT_NONE;
     SPILength temp;
     CSSOStringStream s;
@@ -610,12 +667,10 @@ int unit_to_css_unit(Util::Unit const *unit) {
     return temp.unit;
 }
 
-double convert_lineheight_between_units(double value, int old_unit,
-                                        Util::Unit const *new_unit, double avg_font_size)
-{
-    auto const &abbr = new_unit->abbr;
+double convert_lineheight_between_units(double value, int old_unit, const Util::Unit* new_unit, double avg_font_size) {
+    const auto& abbr = new_unit->abbr;
 
-    bool const new_is_lines = (abbr == "" || abbr == "lines" || abbr == "em");
+    const bool new_is_lines = (abbr == "" || abbr == "lines" || abbr == "em");
 
     if (new_is_lines && (old_unit == SP_CSS_UNIT_NONE || old_unit == SP_CSS_UNIT_EM)) {
         // no conversion needed
@@ -637,12 +692,16 @@ double convert_lineheight_between_units(double value, int old_unit,
         if (ou == SP_CSS_UNIT_NONE) ou = SP_CSS_UNIT_EM;
         value = Util::Quantity::convert(value, sp_style_get_css_unit_string(ou), "px");
         if (avg_font_size > 0) value /= avg_font_size;
-        if (abbr == "%") value *= 100;
-        else if (abbr == "ex") value *= 2;
+        if (abbr == "%")
+            value *= 100;
+        else if (abbr == "ex")
+            value *= 2;
     } else if (is_relative_unit(old_unit)) {
         // relative → absolute
-        if (old_unit == SP_CSS_UNIT_PERCENT) value /= 100.0;
-        else if (old_unit == SP_CSS_UNIT_EX) value /= 2.0;
+        if (old_unit == SP_CSS_UNIT_PERCENT)
+            value /= 100.0;
+        else if (old_unit == SP_CSS_UNIT_EX)
+            value /= 2.0;
         value *= avg_font_size;
         value = Util::Quantity::convert(value, "px", new_unit);
     } else {
@@ -652,7 +711,7 @@ double convert_lineheight_between_units(double value, int old_unit,
     return value;
 }
 
-std::string format_line_height_css(double value, Util::Unit const *unit) {
+std::string format_line_height_css(double value, const Util::Unit* unit) {
     CSSOStringStream osfs;
     if (unit->abbr == "" || unit->abbr == "lines") {
         osfs << value;
@@ -682,4 +741,4 @@ std::vector<SPItem*> get_all_text_spans(Inkscape::Selection* selection) {
     return items;
 }
 
-} // namespace
+} // namespace Linea

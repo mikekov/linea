@@ -20,8 +20,7 @@ class DocumentCMS;
 namespace Inkscape::Colors::Space {
 
 // A class for containing the icc profile and the machinery for converting colors
-class CMS : public ProfileSpace<true>
-{
+class CMS : public ProfileSpace<true> {
 public:
     CMS(std::shared_ptr<Colors::CMS::Profile> profile, std::string name = {});
     CMS(std::string profile_name, unsigned profile_size, Type profile_type = Type::NONE);
@@ -29,7 +28,7 @@ public:
 
     Type getComponentType() const override { return _profile_type; }
 
-    std::shared_ptr<Colors::CMS::Profile> const getProfile() const override;
+    const std::shared_ptr<Colors::CMS::Profile> getProfile() const override;
     void setIntent(RenderingIntent intent) { _intent = intent; }
 
     /** Returns false if this icc profile is not connected to any actual profile */
@@ -39,11 +38,11 @@ protected:
     friend class Colors::Color;
     friend class Colors::DocumentCMS;
 
-    bool spaceToProfile(std::vector<double> &io) const override;
+    bool spaceToProfile(std::vector<double>& io) const override;
 
-    std::string toString(std::vector<double> const &values, bool opacity = true) const override;
+    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
 
-    bool overInk(std::vector<double> const &input) const override;
+    bool overInk(const std::vector<double>& input) const override;
 
 private:
     unsigned _profile_size;
@@ -51,13 +50,11 @@ private:
     std::shared_ptr<Colors::CMS::Profile> _profile;
 
 public:
-    class CmsParser : public Parser
-    {
+    class CmsParser : public Parser {
     public:
         CmsParser()
-            : Parser("icc-color", Type::CMS)
-        {}
-        std::string parseColor(std::istringstream &input, std::vector<double> &output, bool &more) const override;
+            : Parser("icc-color", Type::CMS) {}
+        std::string parseColor(std::istringstream& input, std::vector<double>& output, bool& more) const override;
     };
 };
 

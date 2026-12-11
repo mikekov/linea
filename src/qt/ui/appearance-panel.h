@@ -7,8 +7,9 @@
 #ifndef LINEA_UI_APPEARANCE_PANEL_H
 #define LINEA_UI_APPEARANCE_PANEL_H
 
-#include <memory>
 #include <QWidget>
+#include <memory>
+
 #include "desktop.h"
 #include "filter-widget.h"
 #include "lpe-widget.h"
@@ -36,7 +37,7 @@ class TypographyState;
 namespace Props {
 class Binder;
 class Editor;
-}
+} // namespace Props
 
 namespace UI {
 

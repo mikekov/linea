@@ -15,8 +15,9 @@
 #ifndef LINEA_UI_NUMBER_EDIT_H
 #define LINEA_UI_NUMBER_EDIT_H
 
-#include <functional>
 #include <QWidget>
+#include <functional>
+
 #include "util/mixed-property.h"
 
 class QDoubleSpinBox;

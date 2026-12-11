@@ -20,33 +20,28 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "layer-manager.h"
+
 #include <set>
-
-#include <sigc++/functors/mem_fun.h>
 #include <sigc++/adaptors/hide.h>
-
+#include <sigc++/functors/mem_fun.h>
 
 #include "desktop.h"
 #include "document.h"
-#include "layer-manager.h"
-#include "preferences.h"
-#include "selection.h"
-
 #include "object-hierarchy.h"
 #include "object/sp-defs.h"
-#include "object/sp-root.h"
 #include "object/sp-item-group.h"
-
+#include "object/sp-root.h"
+#include "preferences.h"
+#include "selection.h"
 #include "util-string/ustring-format.h"
-
 #include "xml/node-observer.h"
 
 namespace Inkscape {
 
-LayerManager::LayerManager(SPDesktop *desktop)
+LayerManager::LayerManager(SPDesktop* desktop)
     : _desktop(desktop)
-    , _document(nullptr)
-{
+    , _document(nullptr) {
     _layer_hierarchy = std::make_unique<Inkscape::ObjectHierarchy>(nullptr);
     _activate_connection = _layer_hierarchy->connectAdded(sigc::mem_fun(*this, &LayerManager::_layer_activated));
     _deactivate_connection = _layer_hierarchy->connectRemoved(sigc::mem_fun(*this, &LayerManager::_layer_deactivated));
@@ -55,8 +50,7 @@ LayerManager::LayerManager(SPDesktop *desktop)
     _setDocument(desktop, desktop->doc());
 }
 
-LayerManager::~LayerManager()
-{
+LayerManager::~LayerManager() {
     _layer_connection.disconnect();
     _activate_connection.disconnect();
     _deactivate_connection.disconnect();
@@ -64,26 +58,25 @@ LayerManager::~LayerManager()
     _resource_connection.disconnect();
 }
 
-void LayerManager::_setDocument(SPDesktop *, SPDocument *document) {
+void LayerManager::_setDocument(SPDesktop*, SPDocument* document) {
     _layer_hierarchy->clear();
     _resource_connection.disconnect();
     _document = document;
     if (document) {
-        _resource_connection = document->connectResourcesChanged("layer", sigc::mem_fun(*this, &LayerManager::_rebuild));
+        _resource_connection =
+            document->connectResourcesChanged("layer", sigc::mem_fun(*this, &LayerManager::_rebuild));
         _layer_hierarchy->setTop(document->getRoot());
     }
     _rebuild();
 }
 
-void LayerManager::_layer_activated(SPObject *layer)
-{
+void LayerManager::_layer_activated(SPObject* layer) {
     if (auto group = cast<SPGroup>(layer)) {
         group->setLayerDisplayMode(_desktop->dkey, SPGroup::LAYER);
     }
 }
 
-void LayerManager::_layer_deactivated(SPObject *layer)
-{
+void LayerManager::_layer_deactivated(SPObject* layer) {
     if (auto group = cast<SPGroup>(layer)) {
         group->setLayerDisplayMode(_desktop->dkey, SPGroup::GROUP);
     }
@@ -92,24 +85,21 @@ void LayerManager::_layer_deactivated(SPObject *layer)
 /**
  * Returns current root (=bottom) layer.
  */
-SPGroup *LayerManager::currentRoot() const
-{
+SPGroup* LayerManager::currentRoot() const {
     return cast<SPGroup>(_layer_hierarchy->top());
 }
 
 /**
  * Returns current top layer.
  */
-SPGroup *LayerManager::currentLayer() const
-{
+SPGroup* LayerManager::currentLayer() const {
     return cast<SPGroup>(_layer_hierarchy->bottom());
 }
 
 /**
  * Resets the bottom layer to the current root
  */
-void LayerManager::reset()
-{
+void LayerManager::reset() {
     _layer_hierarchy->setBottom(currentRoot());
 }
 
@@ -118,25 +108,24 @@ void LayerManager::reset()
  * A unique name is made by substituting or appending the label's number suffix with
  * the next unique larger number suffix not already used for any layer name
  */
-Glib::ustring LayerManager::getNextLayerName( SPObject* obj, gchar const *label)
-{
-    Glib::ustring incoming( label ? label : "Layer 1" );
+Glib::ustring LayerManager::getNextLayerName(SPObject* obj, const gchar* label) {
+    Glib::ustring incoming(label ? label : "Layer 1");
     Glib::ustring result(incoming);
     Glib::ustring base(incoming);
     Glib::ustring split(" ");
     guint startNum = 1;
 
-    gint pos = base.length()-1;
+    gint pos = base.length() - 1;
     while (pos >= 0 && g_ascii_isdigit(base[pos])) {
-        pos-- ;
+        pos--;
     }
 
-    gchar* numpart = g_strdup(base.substr(pos+1).c_str());
-    if ( numpart ) {
+    gchar* numpart = g_strdup(base.substr(pos + 1).c_str());
+    if (numpart) {
         gchar* endPtr = nullptr;
-        guint64 val = g_ascii_strtoull( numpart, &endPtr, 10);
-        if ( ((val > 0) || (endPtr != numpart)) && (val < 65536) ) {
-            base.erase( pos+1);
+        guint64 val = g_ascii_strtoull(numpart, &endPtr, 10);
+        if (((val > 0) || (endPtr != numpart)) && (val < 65536)) {
+            base.erase(pos + 1);
             result = incoming;
             startNum = static_cast<int>(val);
             split = "";
@@ -145,34 +134,32 @@ Glib::ustring LayerManager::getNextLayerName( SPObject* obj, gchar const *label)
     }
 
     std::set<Glib::ustring> currentNames;
-    std::vector<SPObject *> layers = _document->getResourceList("layer");
+    std::vector<SPObject*> layers = _document->getResourceList("layer");
     if (currentRoot()) {
         for (auto layer : layers) {
-            if (layer != obj)
-                currentNames.insert(layer->label() ? Glib::ustring(layer->label()) : Glib::ustring());
+            if (layer != obj) currentNames.insert(layer->label() ? Glib::ustring(layer->label()) : Glib::ustring());
         }
     }
 
     // Not sure if we need to cap it, but we'll just be paranoid for the moment
     // Intentionally unsigned
     guint endNum = startNum + 3000;
-    for ( guint i = startNum; (i < endNum) && (currentNames.find(result) != currentNames.end()); i++ ) {
+    for (guint i = startNum; (i < endNum) && (currentNames.find(result) != currentNames.end()); i++) {
         result = Inkscape::ustring::format_classic(base, split, i);
     }
 
     return result;
 }
 
-void LayerManager::renameLayer( SPObject* obj, gchar const *label, bool uniquify )
-{
-    Glib::ustring incoming( label ? label : "" );
+void LayerManager::renameLayer(SPObject* obj, const gchar* label, bool uniquify) {
+    Glib::ustring incoming(label ? label : "");
     Glib::ustring result(incoming);
 
     if (uniquify) {
         result = getNextLayerName(obj, label);
     }
 
-    obj->setLabel( result.c_str() );
+    obj->setLabel(result.c_str());
 }
 
 /**
@@ -180,27 +167,25 @@ void LayerManager::renameLayer( SPObject* obj, gchar const *label, bool uniquify
  *
  * Make \a object the top layer.
  */
-void LayerManager::setCurrentLayer(SPObject *object, bool clear) {
+void LayerManager::setCurrentLayer(SPObject* object, bool clear) {
     if (auto root = currentRoot()) {
-        if (root != object && !root->isAncestorOf(object))
-            return;
+        if (root != object && !root->isAncestorOf(object)) return;
         g_return_if_fail(is<SPGroup>(object));
         _layer_hierarchy->setBottom(object);
 
         // Reset cache in document for collections of layers
         _desktop->clearNodeCache();
 
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         if (clear && prefs->getBool("/options/selection/layerdeselect", true)) {
             _desktop->getSelection()->clear();
         }
     }
 }
 
-std::list<SPItem *> LayerManager::getAllLayers()
-{
-    std::list<SPItem *> layers;
-    for (SPObject *obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
+std::list<SPItem*> LayerManager::getAllLayers() {
+    std::list<SPItem*> layers;
+    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
          obj = Inkscape::previous_layer(currentRoot(), obj)) {
         auto item = cast<SPItem>(obj);
         layers.push_back(item);
@@ -209,34 +194,34 @@ std::list<SPItem *> LayerManager::getAllLayers()
 }
 
 void LayerManager::toggleHideAllLayers(bool hide) {
-    for ( SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj; obj = Inkscape::previous_layer(currentRoot(), obj) ) {
+    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
+         obj = Inkscape::previous_layer(currentRoot(), obj)) {
         cast<SPItem>(obj)->setHidden(hide);
     }
 }
 void LayerManager::toggleLockAllLayers(bool lock) {
-    for ( SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj; obj = Inkscape::previous_layer(currentRoot(), obj) ) {
+    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
+         obj = Inkscape::previous_layer(currentRoot(), obj)) {
         cast<SPItem>(obj)->setLocked(lock);
     }
 }
 
-
 void LayerManager::_rebuild() {
-//     Debug::EventTracker<DebugLayerRebuild> tracker1();
+    //     Debug::EventTracker<DebugLayerRebuild> tracker1();
 
     _clear();
 
-    if (!_document || !_desktop)
-        return;
+    if (!_document || !_desktop) return;
 
-    std::vector<SPObject *> layers = _document->getResourceList("layer");
+    std::vector<SPObject*> layers = _document->getResourceList("layer");
 
     if (auto root = currentRoot()) {
         _addOne(root);
-        std::set<SPGroup *> layersToAdd;
+        std::set<SPGroup*> layersToAdd;
 
-        for (auto &layer : layers) {
+        for (auto& layer : layers) {
             bool needsAdd = false;
-            std::set<SPGroup *> additional;
+            std::set<SPGroup*> additional;
 
             if (root->isAncestorOf(layer)) {
                 needsAdd = true;
@@ -244,16 +229,16 @@ void LayerManager::_rebuild() {
                     if (auto group = cast<SPGroup>(curr)) {
                         if (group->isLayer()) {
                             // If we have a layer-group as the one or a parent, ensure it is listed as a valid layer.
-                            needsAdd &= ( std::find(layers.begin(),layers.end(),curr) != layers.end() );
-			    // XML Tree being used here directly while it shouldn't be...
-                            if ( (!(group->getRepr())) || (!(group->getRepr()->parent())) ) {
+                            needsAdd &= (std::find(layers.begin(), layers.end(), curr) != layers.end());
+                            // XML Tree being used here directly while it shouldn't be...
+                            if ((!(group->getRepr())) || (!(group->getRepr()->parent()))) {
                                 needsAdd = false;
                             }
                         } else {
                             // If a non-layer group is a parent of layer groups, then show it also as a layer.
                             // TODO add the magic Inkscape group mode?
                             // XML Tree being used directly while it shouldn't be...
-                            if ( group->getRepr() && group->getRepr()->parent() ) {
+                            if (group->getRepr() && group->getRepr()->parent()) {
                                 additional.insert(group);
                             } else {
                                 needsAdd = false;
@@ -280,25 +265,23 @@ void LayerManager::_rebuild() {
             // Such may have been the cause of bug 1339397.
             // See http://sourceforge.net/tracker/index.php?func=detail&aid=1339397&group_id=93438&atid=604306
 
-            SPObject const *higher = layer;
-            while ( higher && (higher->parent != root) ) {
+            const SPObject* higher = layer;
+            while (higher && (higher->parent != root)) {
                 higher = higher->parent;
             }
-            Inkscape::XML::Node const* node = higher ? higher->getRepr() : nullptr;
-            if ( node && node->parent() ) {
+            const Inkscape::XML::Node* node = higher ? higher->getRepr() : nullptr;
+            if (node && node->parent()) {
                 _addOne(layer);
             }
         }
     }
 }
 
-static bool is_layer(SPObject &object) {
-    return is<SPGroup>(&object) &&
-           cast<SPGroup>(&object)->layerMode() == SPGroup::LAYER;
+static bool is_layer(SPObject& object) {
+    return is<SPGroup>(&object) && cast<SPGroup>(&object)->layerMode() == SPGroup::LAYER;
 }
 
-void LayerManager::_selectedLayerChanged(SPObject *top, SPObject *bottom)
-{
+void LayerManager::_selectedLayerChanged(SPObject* top, SPObject* bottom) {
     if (auto group = cast<SPGroup>(bottom)) {
         _layer_changed_signal.emit(group);
     }
@@ -308,11 +291,11 @@ void LayerManager::_selectedLayerChanged(SPObject *top, SPObject *bottom)
  *
  *  @returns NULL if there are no further layers under a parent
  */
-static SPObject *next_sibling_layer(SPObject *layer) {
+static SPObject* next_sibling_layer(SPObject* layer) {
     if (layer->parent == nullptr) {
-      return nullptr;
+        return nullptr;
     }
-    SPObject::ChildrenList &list = layer->parent->children;
+    SPObject::ChildrenList& list = layer->parent->children;
     auto l = std::find_if(++list.iterator_to(*layer), list.end(), &is_layer);
     return l != list.end() ? &*l : nullptr;
 }
@@ -321,8 +304,8 @@ static SPObject *next_sibling_layer(SPObject *layer) {
  *
  *  @returns NULL if there are no further layers under a parent
  */
-static SPObject *previous_sibling_layer(SPObject *layer) {
-    SPObject::ChildrenList &list = layer->parent->children;
+static SPObject* previous_sibling_layer(SPObject* layer) {
+    SPObject::ChildrenList& list = layer->parent->children;
     auto start = SPObject::ChildrenList::reverse_iterator(list.iterator_to(*layer));
     auto l = std::find_if(start, list.rend(), &is_layer);
     return l != list.rend() ? &*l : nullptr;
@@ -332,7 +315,7 @@ static SPObject *previous_sibling_layer(SPObject *layer) {
  *
  *  @returns the layer itself if layer has no sublayers
  */
-static SPObject *first_descendant_layer(SPObject *layer) {
+static SPObject* first_descendant_layer(SPObject* layer) {
     while (true) {
         auto first_descendant = std::find_if(layer->children.begin(), layer->children.end(), &is_layer);
         if (first_descendant == layer->children.end()) {
@@ -348,17 +331,17 @@ static SPObject *first_descendant_layer(SPObject *layer) {
  *
  *  @returns NULL if layer has no sublayers
  */
-static SPObject *last_child_layer(SPObject *layer) {
+static SPObject* last_child_layer(SPObject* layer) {
     auto& list = layer->children;
     auto l = std::find_if(list.rbegin(), list.rend(), &is_layer);
     return l != list.rend() ? &*l : nullptr;
 }
 
-static SPObject *last_elder_layer(SPObject *root, SPObject *layer) {
-    SPObject *result = nullptr;
+static SPObject* last_elder_layer(SPObject* root, SPObject* layer) {
+    SPObject* result = nullptr;
 
-    while ( layer != root ) {
-        SPObject *sibling(previous_sibling_layer(layer));
+    while (layer != root) {
+        SPObject* sibling(previous_sibling_layer(layer));
         if (sibling) {
             result = sibling;
             break;
@@ -374,35 +357,34 @@ static SPObject *last_elder_layer(SPObject *root, SPObject *layer) {
  *
  *  @returns NULL if there are no further layers under \a root
  */
-SPObject *next_layer(SPObject *root, SPObject *layer) {
+SPObject* next_layer(SPObject* root, SPObject* layer) {
     g_return_val_if_fail(layer != nullptr, NULL);
-    SPObject *result = nullptr;
+    SPObject* result = nullptr;
 
-    SPObject *sibling = next_sibling_layer(layer);
+    SPObject* sibling = next_sibling_layer(layer);
     if (sibling) {
         result = first_descendant_layer(sibling);
-    } else if ( layer->parent != root ) {
+    } else if (layer->parent != root) {
         result = layer->parent;
     }
 
     return result;
 }
 
-
 /** Finds the previous layer under \a root, relative to \a layer in
  *  depth-first order.
  *
  *  @returns NULL if there are no prior layers under \a root.
  */
-SPObject *previous_layer(SPObject *root, SPObject *layer) {
+SPObject* previous_layer(SPObject* root, SPObject* layer) {
     g_return_val_if_fail(layer != nullptr, NULL);
-    SPObject *result = nullptr;
+    SPObject* result = nullptr;
 
-    SPObject *child = last_child_layer(layer);
+    SPObject* child = last_child_layer(layer);
     if (child) {
         result = child;
-    } else if ( layer != root ) {
-        SPObject *sibling = previous_sibling_layer(layer);
+    } else if (layer != root) {
+        SPObject* sibling = previous_sibling_layer(layer);
         if (sibling) {
             result = sibling;
         } else {
@@ -414,44 +396,44 @@ SPObject *previous_layer(SPObject *root, SPObject *layer) {
 }
 
 /**
-*  Creates a new layer.  Advances to the next layer id indicated
+ *  Creates a new layer.  Advances to the next layer id indicated
  *  by the string "layerNN", then creates a new group object of
  *  that id with attribute inkscape:groupmode='layer', and finally
  *  appends the new group object to \a root after object \a layer.
  *
  *  \pre \a root should be either \a layer or an ancestor of it
  */
-SPObject *create_layer(SPObject *root, SPObject *layer, LayerRelativePosition position) {
-    SPDocument *document = root->document;
+SPObject* create_layer(SPObject* root, SPObject* layer, LayerRelativePosition position) {
+    SPDocument* document = root->document;
 
-    static int layer_suffix=1;
-    gchar *id=nullptr;
+    static int layer_suffix = 1;
+    gchar* id = nullptr;
     do {
         g_free(id);
         id = g_strdup_printf("layer%d", layer_suffix++);
     } while (document->getObjectById(id));
 
-    Inkscape::XML::Document *xml_doc = document->getReprDoc();
-    Inkscape::XML::Node *repr = xml_doc->createElement("svg:g");
+    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Inkscape::XML::Node* repr = xml_doc->createElement("svg:g");
     repr->setAttribute("inkscape:groupmode", "layer");
     repr->setAttribute("id", id);
     g_free(id);
 
-    if ( LPOS_CHILD == position ) {
+    if (LPOS_CHILD == position) {
         root = layer;
-        SPObject *child_layer = Inkscape::last_child_layer(layer);
-        if ( nullptr != child_layer ) {
+        SPObject* child_layer = Inkscape::last_child_layer(layer);
+        if (nullptr != child_layer) {
             layer = child_layer;
         }
     }
 
-    if ( root == layer ) {
+    if (root == layer) {
         root->getRepr()->appendChild(repr);
     } else {
-        Inkscape::XML::Node *layer_repr = layer->getRepr();
+        Inkscape::XML::Node* layer_repr = layer->getRepr();
         layer_repr->parent()->addChild(repr, layer_repr);
 
-        if ( LPOS_BELOW == position ) {
+        if (LPOS_BELOW == position) {
             cast<SPItem>(document->getObjectByRepr(repr))->lowerOne();
         }
     }
@@ -461,14 +443,13 @@ SPObject *create_layer(SPObject *root, SPObject *layer, LayerRelativePosition po
 
 std::vector<SPItem*> get_layers_to_toggle(SPObject* layer, SPObject* current_root) {
     std::vector<SPItem*> layers;
-    if (!is<SPGroup>(layer) ||
-        !(current_root == layer || (current_root && current_root->isAncestorOf(layer)))) {
+    if (!is<SPGroup>(layer) || !(current_root == layer || (current_root && current_root->isAncestorOf(layer)))) {
         g_warning("Bogus input to get_layers_to_toggle_toggle");
         return layers;
     }
 
     for (; layer->parent; layer = layer->parent) {
-        for (auto &sibling : layer->parent->children) {
+        for (auto& sibling : layer->parent->children) {
             auto sibling_group = cast<SPGroup>(&sibling);
             if (sibling_group && sibling_group != layer && sibling_group->isLayer()) {
                 layers.push_back(sibling_group);
@@ -482,11 +463,12 @@ std::vector<SPItem*> get_layers_to_toggle(SPObject* layer, SPObject* current_roo
 /**
  * Toggle the sensitivity of every layer except the given layer.
  */
-void LayerManager::toggleLockOtherLayers(SPObject *object, bool force_lock) {
+void LayerManager::toggleLockOtherLayers(SPObject* object, bool force_lock) {
     auto layers = get_layers_to_toggle(object, currentRoot());
     if (layers.empty()) return;
 
-    bool othersLocked = force_lock ? true : std::any_of(layers.begin(), layers.end(), [](SPItem* l){ return !l->isLocked(); });
+    bool othersLocked =
+        force_lock ? true : std::any_of(layers.begin(), layers.end(), [](SPItem* l) { return !l->isLocked(); });
 
     if (auto item = cast<SPItem>(object)) {
         if (item->isLocked()) {
@@ -504,11 +486,12 @@ void LayerManager::toggleLockOtherLayers(SPObject *object, bool force_lock) {
 /**
  * Toggle the visibility of every layer except the given layer.
  */
-void LayerManager::toggleLayerSolo(SPObject *object, bool force_hide) {
+void LayerManager::toggleLayerSolo(SPObject* object, bool force_hide) {
     auto layers = get_layers_to_toggle(object, currentRoot());
     if (layers.empty()) return;
 
-    bool othersShowing = force_hide ? true : std::any_of(layers.begin(), layers.end(), [](SPItem* l){ return !l->isHidden(); });
+    bool othersShowing =
+        force_hide ? true : std::any_of(layers.begin(), layers.end(), [](SPItem* l) { return !l->isHidden(); });
 
     if (auto item = cast<SPItem>(object)) {
         if (item->isHidden()) {
@@ -516,7 +499,7 @@ void LayerManager::toggleLayerSolo(SPObject *object, bool force_hide) {
         }
     }
 
-    for (auto & layer : layers) {
+    for (auto& layer : layers) {
         if (layer->isHidden() != othersShowing) {
             layer->setHidden(othersShowing);
         }
@@ -549,8 +532,7 @@ SPObject* LayerManager::layerForObject(SPObject* object) const {
 /**
  * True if object is a layer.
  */
-bool LayerManager::isLayer(SPObject *object) const
-{
+bool LayerManager::isLayer(SPObject* object) const {
     if (auto group = cast<SPGroup>(object)) {
         return group->effectiveLayerMode(_desktop->dkey) == SPGroup::LAYER;
     }
@@ -560,8 +542,7 @@ bool LayerManager::isLayer(SPObject *object) const
 /**
  * Return the SPGroup if we have a layer object.
  */
-SPGroup *LayerManager::asLayer(SPObject *object)
-{
+SPGroup* LayerManager::asLayer(SPObject* object) {
     if (auto group = cast<SPGroup>(object)) {
         return group->isLayer() ? group : nullptr;
     }

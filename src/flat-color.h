@@ -6,8 +6,9 @@
 #ifndef LINEA_FLAT_COLOR_H
 #define LINEA_FLAT_COLOR_H
 
-#include "colors/color.h"
 #include <variant>
+
+#include "colors/color.h"
 #include "swatch-type.h"
 
 namespace Linea {

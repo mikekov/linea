@@ -33,8 +33,7 @@ class SyntacticDecomposition;
  *
  *  has selectors == "rect, .myClass1" and rules == "fill: yellow; stroke: none".
  */
-struct RuleStatement
-{
+struct RuleStatement {
     std::string selectors; ///< Selectors for a rule set statement
     std::string rules;     ///< Semicolon-separated rules
 };
@@ -50,8 +49,7 @@ struct RuleStatement
  *
  *  has at_statement == "@media print" and *block_content containing RuleStatement("circle", "fill: none").
  */
-struct BlockAtStatement
-{
+struct BlockAtStatement {
     std::string at_statement;
     std::unique_ptr<SyntacticDecomposition> block_content;
 };
@@ -69,7 +67,7 @@ using SyntacticElement = std::variant<RuleStatement, BlockAtStatement, OtherStat
 /// assuming that they are passed by const &.
 template <class F>
 concept SyntacticElementHandler =
-    requires(RuleStatement const &rule, BlockAtStatement const &block, OtherStatement const &other, F f) {
+    requires(const RuleStatement& rule, const BlockAtStatement& block, const OtherStatement& other, F f) {
         f(rule);
         f(block);
         f(other);
@@ -78,25 +76,22 @@ concept SyntacticElementHandler =
 /**
  * A partial syntactic decomposition of a CSS stylesheet into syntactic elements.
  */
-class SyntacticDecomposition
-{
+class SyntacticDecomposition {
 public:
     /// Build a syntactic decomposition from a CSS string.
-    explicit SyntacticDecomposition(std::string const &css);
+    explicit SyntacticDecomposition(const std::string& css);
 
     /// Construct from a collection of syntactic elements.
     explicit SyntacticDecomposition(std::vector<SyntacticElement> elements)
-        : _elements{std::move(elements)}
-    {}
+        : _elements{std::move(elements)} {}
 
     /// Returns true when there are no elements.
     [[nodiscard]] bool empty() const { return _elements.empty(); }
 
     /// Execute an operation for each syntactic element, in the order of their occurrence.
-    void for_each(SyntacticElementHandler auto &&handler) const
-    {
+    void for_each(SyntacticElementHandler auto&& handler) const {
         std::for_each(_elements.begin(), _elements.end(),
-                      [&handler, this](auto const &element) { std::visit(handler, element); });
+                      [&handler, this](const auto& element) { std::visit(handler, element); });
     }
 
 private:
@@ -110,7 +105,7 @@ private:
  * the function fixes it up by converting to a class selector. For example the CSS " p { color: red; } " has
  * a selector "p" which is not a valid SVG element, so we convert it to a class and return ".p".
  */
-std::string selector_to_validated_string(CRSelector const &croco_selector);
+std::string selector_to_validated_string(const CRSelector& croco_selector);
 
 } // namespace Inkscape::CSS
 

@@ -17,11 +17,10 @@
 
 namespace Inkscape::Extension::Internal {
 
-class PdfOutput : public Inkscape::Extension::Implementation::Implementation
-{
+class PdfOutput : public Inkscape::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension *module) override;
-    void save(Inkscape::Extension::Output *mod, SPDocument *doc, char const *filename) override;
+    bool check(Inkscape::Extension::Extension* module) override;
+    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) override;
     static void init();
 };
 

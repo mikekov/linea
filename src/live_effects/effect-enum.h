@@ -10,8 +10,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include "util/enums.h"
 #include <map>
+
+#include "util/enums.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
@@ -140,176 +141,144 @@ const Glib::ustring empty_string("");
  */
 template <typename E>
 class EnumEffectDataConverter {
-  public:
+public:
     typedef EnumEffectData<E> Data;
 
-    EnumEffectDataConverter(const EnumEffectData<E> *cd, const unsigned int length)
+    EnumEffectDataConverter(const EnumEffectData<E>* cd, const unsigned int length)
         : _length(length)
-        , _data(cd)
-    {
-    }
+        , _data(cd) {}
 
-    E get_id_from_label(const Glib::ustring &label) const
-    {
+    E get_id_from_label(const Glib::ustring& label) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].label == label)
-                return _data[i].id;
+            if (_data[i].label == label) return _data[i].id;
         }
 
         return (E)0;
     }
 
-    E get_id_from_key(const Glib::ustring &key) const
-    {
+    E get_id_from_key(const Glib::ustring& key) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].key == key)
-                return _data[i].id;
+            if (_data[i].key == key) return _data[i].id;
         }
 
         return (E)0;
     }
 
-    bool is_valid_key(const Glib::ustring &key) const
-    {
+    bool is_valid_key(const Glib::ustring& key) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].key == key)
-                return true;
+            if (_data[i].key == key) return true;
         }
 
         return false;
     }
 
-    bool is_valid_id(const E id) const
-    {
+    bool is_valid_id(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return true;
+            if (_data[i].id == id) return true;
         }
         return false;
     }
 
-    const Glib::ustring &get_label(const E id) const
-    {
+    const Glib::ustring& get_label(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].label;
+            if (_data[i].id == id) return _data[i].label;
         }
 
         return empty_string;
     }
 
-    const Glib::ustring &get_key(const E id) const
-    {
+    const Glib::ustring& get_key(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].key;
+            if (_data[i].id == id) return _data[i].key;
         }
 
         return empty_string;
     }
 
-    const Glib::ustring &get_icon(const E id) const
-    {
+    const Glib::ustring& get_icon(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].icon;
+            if (_data[i].id == id) return _data[i].icon;
         }
 
         return empty_string;
     }
 
-    const Glib::ustring &get_description(const E id) const
-    {
+    const Glib::ustring& get_description(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].description;
+            if (_data[i].id == id) return _data[i].description;
         }
 
         return empty_string;
     }
 
-    LPECategory get_category(const E id) const
-    {
+    LPECategory get_category(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].category;
+            if (_data[i].id == id) return _data[i].category;
         }
 
         return LPECategory::Undefined;
     }
 
-    bool get_on_path(const E id) const
-    {
+    bool get_on_path(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].on_path;
+            if (_data[i].id == id) return _data[i].on_path;
         }
 
         return false;
     }
 
-    bool get_on_shape(const E id) const
-    {
+    bool get_on_shape(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].on_shape;
+            if (_data[i].id == id) return _data[i].on_shape;
         }
 
         return false;
     }
 
-    bool get_on_group(const E id) const
-    {
+    bool get_on_group(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].on_group;
+            if (_data[i].id == id) return _data[i].on_group;
         }
 
         return false;
     }
 
-    bool get_on_image(const E id) const
-    {
+    bool get_on_image(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].on_image;
+            if (_data[i].id == id) return _data[i].on_image;
         }
 
         return false;
     }
 
-    bool get_on_text(const E id) const
-    {
+    bool get_on_text(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].on_text;
+            if (_data[i].id == id) return _data[i].on_text;
         }
 
         return false;
     }
 
-    bool get_experimental(const E id) const
-    {
+    bool get_experimental(const E id) const {
         for (unsigned int i = 0; i < _length; ++i) {
-            if (_data[i].id == id)
-                return _data[i].experimental;
+            if (_data[i].id == id) return _data[i].experimental;
         }
 
         return false;
     }
 
-    const EnumEffectData<E> &data(const unsigned int i) const { return _data[i]; }
+    const EnumEffectData<E>& data(const unsigned int i) const { return _data[i]; }
 
     const unsigned int _length;
 
-  private:
-    const EnumEffectData<E> *_data;
+private:
+    const EnumEffectData<E>* _data;
 };
 
 extern const EnumEffectData<EffectType> LPETypeData[];             /// defined in effect.cpp
 extern const EnumEffectDataConverter<EffectType> LPETypeConverter; /// defined in effect.cpp
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

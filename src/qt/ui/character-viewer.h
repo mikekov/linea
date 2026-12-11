@@ -13,13 +13,13 @@
 #ifndef LINEA_UI_CHARACTER_VIEWER_H
 #define LINEA_UI_CHARACTER_VIEWER_H
 
-#include <QWidget>
-#include <QVBoxLayout>
 #include <QHBoxLayout>
-#include <QLineEdit>
-#include <QSlider>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
+#include <QSlider>
+#include <QVBoxLayout>
+#include <QWidget>
 
 #include "libnrtype/font-instance.h"
 #include "popup-menu.h"

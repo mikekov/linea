@@ -14,23 +14,20 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-#include "ui/modifier-masks.h"
-
 #include "vanishing-point.h"
 
+#include <glibmm/i18n.h>
+
 #include "desktop.h"
+#include "display/control/canvas-item-curve.h"
 #include "document-undo.h"
+#include "object/box3d.h"
+#include "object/sp-namedview.h"
 #include "perspective-line.h"
 #include "snap.h"
-
-#include "display/control/canvas-item-curve.h"
-
-#include "object/sp-namedview.h"
-#include "object/box3d.h"
-
 #include "ui/icon-names.h"
 #include "ui/knot/knot.h"
+#include "ui/modifier-masks.h"
 #include "ui/shape-editor.h"
 #include "ui/tools/tool-base.h"
 
@@ -44,26 +41,23 @@ namespace Box3D {
 // absolute distance between gradient points for them to become a single dragger when the drag is created:
 #define MERGE_DIST 0.1
 
-static void vp_drag_sel_changed(Inkscape::Selection * /*selection*/, gpointer data)
-{
-    VPDrag *drag = (VPDrag *)data;
+static void vp_drag_sel_changed(Inkscape::Selection* /*selection*/, gpointer data) {
+    VPDrag* drag = (VPDrag*)data;
     drag->updateDraggers();
     drag->updateLines();
     drag->updateBoxReprs();
 }
 
-static void vp_drag_sel_modified(Inkscape::Selection * /*selection*/, guint /*flags*/, gpointer data)
-{
-    VPDrag *drag = (VPDrag *)data;
+static void vp_drag_sel_modified(Inkscape::Selection* /*selection*/, guint /*flags*/, gpointer data) {
+    VPDrag* drag = (VPDrag*)data;
     drag->updateLines();
     // drag->updateBoxReprs();
     drag->updateBoxHandles(); // FIXME: Only update the handles of boxes on this dragger (not on all)
     drag->updateDraggers();
 }
 
-static bool have_VPs_of_same_perspective(VPDragger *dr1, VPDragger *dr2)
-{
-    for (auto & vp : dr1->vps) {
+static bool have_VPs_of_same_perspective(VPDragger* dr1, VPDragger* dr2) {
+    for (auto& vp : dr1->vps) {
         if (dr2->hasPerspective(vp.get_perspective())) {
             return true;
         }
@@ -71,10 +65,9 @@ static bool have_VPs_of_same_perspective(VPDragger *dr1, VPDragger *dr2)
     return false;
 }
 
-static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, guint state, gpointer data)
-{
-    VPDragger *dragger = (VPDragger *)data;
-    VPDrag *drag = dragger->parent;
+static void vp_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, guint state, gpointer data) {
+    VPDragger* dragger = (VPDragger*)data;
+    VPDrag* drag = dragger->parent;
 
     Geom::Point p = ppointer;
 
@@ -89,19 +82,19 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
         /* with Shift; if there is more than one box linked to this VP
            we need to split it and create a new perspective */
         if (dragger->numberOfBoxes() > 1) { // FIXME: Don't do anything if *all* boxes of a VP are selected
-            std::set<VanishingPoint *> sel_vps = dragger->VPsOfSelectedBoxes();
+            std::set<VanishingPoint*> sel_vps = dragger->VPsOfSelectedBoxes();
 
             for (auto sel_vp : sel_vps) {
                 // for each VP that has selected boxes:
-                Persp3D *old_persp = sel_vp->get_perspective();
+                Persp3D* old_persp = sel_vp->get_perspective();
                 auto sel_boxes = sel_vp->selectedBoxes(SP_ACTIVE_DESKTOP->getSelection());
 
                 // create a copy of the existing perspective
-                Persp3D *new_persp = Persp3D::create_copy(*old_persp);
+                Persp3D* new_persp = Persp3D::create_copy(*old_persp);
 
                 /* ... unlink unselected boxes of each VP so that
                           the selected boxes are kept with the VP being moved */
-                for (auto *box : old_persp->list_of_boxes()) {
+                for (auto* box : old_persp->list_of_boxes()) {
                     if (!sel_boxes.contains(box)) {
                         /* if a box in the VP is unselected, move it to the
                            newly created perspective so that it doesn't get dragged */
@@ -111,16 +104,17 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
             }
             // FIXME: Do we need to create a new dragger as well?
             dragger->updateZOrders();
-            DocumentUndo::done(SP_ACTIVE_DESKTOP->getDocument(), RC_("Undo", "Split vanishing points"), INKSCAPE_ICON("draw-cuboid"));
+            DocumentUndo::done(SP_ACTIVE_DESKTOP->getDocument(), RC_("Undo", "Split vanishing points"),
+                               INKSCAPE_ICON("draw-cuboid"));
             return;
         }
     }
 
     if (!(state & INK_SHIFT_MASK)) {
         // without Shift; see if we need to snap to another dragger
-        for (std::vector<VPDragger *>::const_iterator di = dragger->parent->draggers.begin();
+        for (std::vector<VPDragger*>::const_iterator di = dragger->parent->draggers.begin();
              di != dragger->parent->draggers.end(); ++di) {
-            VPDragger *d_new = *di;
+            VPDragger* d_new = *di;
             if ((d_new != dragger) && (Geom::L2(d_new->point - p) < snap_dist)) {
                 if (have_VPs_of_same_perspective(dragger, d_new)) {
                     // this would result in degenerate boxes, which we disallow for the time being
@@ -129,7 +123,7 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
 
                 // update positions ... (this is needed so that the perspectives are detected as identical)
                 // FIXME: This is called a bit too often, isn't it?
-                for (auto & vp : dragger->vps) {
+                for (auto& vp : dragger->vps) {
                     vp.set_pos(d_new->point);
                 }
 
@@ -157,7 +151,8 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
                 //       deleted according to changes in the svg representation, not based on any user input
                 //       as is currently the case.
 
-                DocumentUndo::done(SP_ACTIVE_DESKTOP->getDocument(), RC_("Undo", "Merge vanishing points"), INKSCAPE_ICON("draw-cuboid"));
+                DocumentUndo::done(SP_ACTIVE_DESKTOP->getDocument(), RC_("Undo", "Merge vanishing points"),
+                                   INKSCAPE_ICON("draw-cuboid"));
 
                 return;
             }
@@ -169,8 +164,8 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
     // Regardless of the status of the SHIFT key, we will try to snap; Here SHIFT does not disable snapping, as the
     // shift key
     // has a different purpose in this context (see above)
-    SPDesktop *desktop = SP_ACTIVE_DESKTOP;
-    auto &m = desktop->getNamedView()->snap_manager;
+    SPDesktop* desktop = SP_ACTIVE_DESKTOP;
+    auto& m = desktop->getNamedView()->snap_manager;
     m.setup(desktop);
     Inkscape::SnappedPoint s = m.freeSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
     m.unSetup();
@@ -191,23 +186,21 @@ static void vp_knot_moved_handler(SPKnot *knot, Geom::Point const &ppointer, gui
     dragger->dragging_started = true;
 }
 
-static void vp_knot_grabbed_handler(SPKnot * /*knot*/, unsigned int /*state*/, gpointer data)
-{
-    VPDragger *dragger = (VPDragger *)data;
-    VPDrag *drag = dragger->parent;
+static void vp_knot_grabbed_handler(SPKnot* /*knot*/, unsigned int /*state*/, gpointer data) {
+    VPDragger* dragger = (VPDragger*)data;
+    VPDrag* drag = dragger->parent;
 
     drag->dragging = true;
 }
 
-static void vp_knot_ungrabbed_handler(SPKnot *knot, guint /*state*/, gpointer data)
-{
-    VPDragger *dragger = (VPDragger *)data;
+static void vp_knot_ungrabbed_handler(SPKnot* knot, guint /*state*/, gpointer data) {
+    VPDragger* dragger = (VPDragger*)data;
 
     dragger->point_original = dragger->point = knot->pos;
 
     dragger->dragging_started = false;
 
-    for (auto & vp : dragger->vps) {
+    for (auto& vp : dragger->vps) {
         vp.set_pos(knot->pos);
         vp.updateBoxReprs();
         vp.updatePerspRepr();
@@ -224,24 +217,23 @@ static void vp_knot_ungrabbed_handler(SPKnot *knot, guint /*state*/, gpointer da
     // TODO: Undo machinery!!
     g_return_if_fail(dragger->parent);
     g_return_if_fail(dragger->parent->document);
-    DocumentUndo::done(dragger->parent->document, RC_("Undo", "3D box: Move vanishing point"), INKSCAPE_ICON("draw-cuboid"));
+    DocumentUndo::done(dragger->parent->document, RC_("Undo", "3D box: Move vanishing point"),
+                       INKSCAPE_ICON("draw-cuboid"));
 }
 
 unsigned int VanishingPoint::global_counter = 0;
 
 // FIXME: Rename to something more meaningful!
-void VanishingPoint::set_pos(Proj::Pt2 const &pt)
-{
+void VanishingPoint::set_pos(const Proj::Pt2& pt) {
     g_return_if_fail(_persp);
     _persp->perspective_impl->tmat.set_image_pt(_axis, pt);
 }
 
-std::unordered_set<SPBox3D *> VanishingPoint::selectedBoxes(Inkscape::Selection *sel)
-{
-    std::unordered_set<SPBox3D *> sel_boxes;
+std::unordered_set<SPBox3D*> VanishingPoint::selectedBoxes(Inkscape::Selection* sel) {
+    std::unordered_set<SPBox3D*> sel_boxes;
     auto itemlist = sel->items();
     for (auto item : itemlist) {
-        auto *box = cast<SPBox3D>(item);
+        auto* box = cast<SPBox3D>(item);
         if (box && this->hasBox(box)) {
             sel_boxes.emplace(box);
         }
@@ -249,14 +241,13 @@ std::unordered_set<SPBox3D *> VanishingPoint::selectedBoxes(Inkscape::Selection 
     return sel_boxes;
 }
 
-VPDragger::VPDragger(VPDrag *parent, Geom::Point p, VanishingPoint &vp)
+VPDragger::VPDragger(VPDrag* parent, Geom::Point p, VanishingPoint& vp)
     : parent(parent)
     , knot(nullptr)
     , point(p)
     , point_original(p)
     , dragging_started(false)
-    , vps()
-{
+    , vps() {
     if (vp.is_finite()) {
         // create the knot
         this->knot = new SPKnot(SP_ACTIVE_DESKTOP, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_VP, "CanvasItemCtrl:VPDragger");
@@ -279,8 +270,7 @@ VPDragger::VPDragger(VPDrag *parent, Geom::Point p, VanishingPoint &vp)
     }
 }
 
-VPDragger::~VPDragger()
-{
+VPDragger::~VPDragger() {
     // disconnect signals
     this->_moved_connection.disconnect();
     this->_grabbed_connection.disconnect();
@@ -293,9 +283,8 @@ VPDragger::~VPDragger()
 /**
 Updates the statusbar tip of the dragger knot, based on its draggables
  */
-void VPDragger::updateTip()
-{
-    char *tip = nullptr;
+void VPDragger::updateTip() {
+    char* tip = nullptr;
 
     guint num = this->numberOfBoxes();
     if (this->vps.size() == 1) {
@@ -305,8 +294,7 @@ void VPDragger::updateTip()
                                            "with <b>Shift</b> to separate selected box(es)",
                                            num),
                                   num);
-        }
-        else {
+        } else {
             // This won't make sense any more when infinite VPs are not shown on the canvas,
             // but currently we update the status message anyway
             tip = g_strdup_printf(ngettext("<b>Infinite</b> vanishing point shared by the box",
@@ -315,10 +303,9 @@ void VPDragger::updateTip()
                                            num),
                                   num);
         }
-    }
-    else {
+    } else {
         int length = this->vps.size();
-        char const *tmpl = ngettext("Collection of <b>%d</b> vanishing points shared by the box; "
+        const char* tmpl = ngettext("Collection of <b>%d</b> vanishing points shared by the box; "
                                     "drag with <b>Shift</b> to separate",
                                     "Collection of <b>%d</b> vanishing points shared by <b>%d</b> boxes; "
                                     "drag with <b>Shift</b> to separate",
@@ -334,8 +321,7 @@ void VPDragger::updateTip()
  * Adds a vanishing point to the dragger (also updates the position if necessary);
  * the perspective is stored separately, too, for efficiency in updating boxes.
  */
-void VPDragger::addVP(VanishingPoint &vp, bool update_pos)
-{
+void VPDragger::addVP(VanishingPoint& vp, bool update_pos) {
     if (!vp.is_finite() || std::find(vps.begin(), vps.end(), vp) != vps.end()) {
         // don't add infinite VPs; don't add the same VP twice
         return;
@@ -349,8 +335,7 @@ void VPDragger::addVP(VanishingPoint &vp, bool update_pos)
     this->updateTip();
 }
 
-void VPDragger::removeVP(VanishingPoint const &vp)
-{
+void VPDragger::removeVP(const VanishingPoint& vp) {
     std::list<VanishingPoint>::iterator i = std::find(this->vps.begin(), this->vps.end(), vp);
     if (i != this->vps.end()) {
         this->vps.erase(i);
@@ -358,9 +343,8 @@ void VPDragger::removeVP(VanishingPoint const &vp)
     this->updateTip();
 }
 
-VanishingPoint *VPDragger::findVPWithBox(SPBox3D *box)
-{
-    for (auto & vp : vps) {
+VanishingPoint* VPDragger::findVPWithBox(SPBox3D* box) {
+    for (auto& vp : vps) {
         if (vp.hasBox(box)) {
             return &vp;
         }
@@ -368,12 +352,11 @@ VanishingPoint *VPDragger::findVPWithBox(SPBox3D *box)
     return nullptr;
 }
 
-std::set<VanishingPoint *> VPDragger::VPsOfSelectedBoxes()
-{
-    std::set<VanishingPoint *> sel_vps;
-    VanishingPoint *vp;
+std::set<VanishingPoint*> VPDragger::VPsOfSelectedBoxes() {
+    std::set<VanishingPoint*> sel_vps;
+    VanishingPoint* vp;
     // FIXME: Should we take the selection from the parent VPDrag? I guess it shouldn't make a difference.
-    Inkscape::Selection *sel = SP_ACTIVE_DESKTOP->getSelection();
+    Inkscape::Selection* sel = SP_ACTIVE_DESKTOP->getSelection();
     auto itemlist = sel->items();
     for (auto item : itemlist) {
         auto box = cast<SPBox3D>(item);
@@ -387,18 +370,16 @@ std::set<VanishingPoint *> VPDragger::VPsOfSelectedBoxes()
     return sel_vps;
 }
 
-guint VPDragger::numberOfBoxes()
-{
+guint VPDragger::numberOfBoxes() {
     guint num = 0;
-    for (auto & vp : vps) {
+    for (auto& vp : vps) {
         num += vp.numberOfBoxes();
     }
     return num;
 }
 
-bool VPDragger::hasPerspective(const Persp3D *persp)
-{
-    for (auto & vp : vps) {
+bool VPDragger::hasPerspective(const Persp3D* persp) {
+    for (auto& vp : vps) {
         if (persp->perspectives_coincide(vp.get_perspective())) {
             return true;
         }
@@ -406,8 +387,7 @@ bool VPDragger::hasPerspective(const Persp3D *persp)
     return false;
 }
 
-void VPDragger::mergePerspectives()
-{
+void VPDragger::mergePerspectives() {
     Persp3D *persp1, *persp2;
     for (std::list<VanishingPoint>::iterator i = vps.begin(); i != vps.end(); ++i) {
         persp1 = (*i).get_perspective();
@@ -429,37 +409,32 @@ void VPDragger::mergePerspectives()
     }
 }
 
-void VPDragger::updateBoxDisplays()
-{
-    for (auto & vp : this->vps) {
+void VPDragger::updateBoxDisplays() {
+    for (auto& vp : this->vps) {
         vp.updateBoxDisplays();
     }
 }
 
-void VPDragger::updateVPs(Geom::Point const &pt)
-{
-    for (auto & vp : this->vps) {
+void VPDragger::updateVPs(const Geom::Point& pt) {
+    for (auto& vp : this->vps) {
         vp.set_pos(pt);
     }
 }
 
-void VPDragger::updateZOrders()
-{
-    for (auto & vp : this->vps) {
+void VPDragger::updateZOrders() {
+    for (auto& vp : this->vps) {
         vp.get_perspective()->update_z_orders();
     }
 }
 
-void VPDragger::printVPs()
-{
+void VPDragger::printVPs() {
     g_print("VPDragger at position (%f, %f):\n", point[Geom::X], point[Geom::Y]);
-    for (auto & vp : this->vps) {
+    for (auto& vp : this->vps) {
         g_print("    VP %s\n", vp.axisString());
     }
 }
 
-VPDrag::VPDrag(SPDocument *document)
-{
+VPDrag::VPDrag(SPDocument* document) {
     this->document = document;
     this->selection = SP_ACTIVE_DESKTOP->getSelection();
 
@@ -469,18 +444,17 @@ VPDrag::VPDrag(SPDocument *document)
     this->dragging = false;
 
     this->sel_changed_connection =
-        this->selection->connectChanged(sigc::bind(sigc::ptr_fun(&vp_drag_sel_changed), (gpointer) this)
+        this->selection->connectChanged(sigc::bind(sigc::ptr_fun(&vp_drag_sel_changed), (gpointer)this)
 
-                                            );
+        );
     this->sel_modified_connection =
-        this->selection->connectModified(sigc::bind(sigc::ptr_fun(&vp_drag_sel_modified), (gpointer) this));
+        this->selection->connectModified(sigc::bind(sigc::ptr_fun(&vp_drag_sel_modified), (gpointer)this));
 
     this->updateDraggers();
     this->updateLines();
 }
 
-VPDrag::~VPDrag()
-{
+VPDrag::~VPDrag() {
     this->sel_changed_connection.disconnect();
     this->sel_modified_connection.disconnect();
 
@@ -495,8 +469,7 @@ VPDrag::~VPDrag()
 /**
  * Select the dragger that has the given VP.
  */
-VPDragger *VPDrag::getDraggerFor(VanishingPoint const &vp)
-{
+VPDragger* VPDrag::getDraggerFor(const VanishingPoint& vp) {
     for (auto dragger : this->draggers) {
         for (std::list<VanishingPoint>::iterator j = dragger->vps.begin(); j != dragger->vps.end(); ++j) {
             // TODO: Should we compare the pointers or the VPs themselves!?!?!?!
@@ -508,8 +481,7 @@ VPDragger *VPDrag::getDraggerFor(VanishingPoint const &vp)
     return nullptr;
 }
 
-void VPDrag::printDraggers()
-{
+void VPDrag::printDraggers() {
     g_print("=== VPDrag info: =================================\n");
     for (auto dragger : this->draggers) {
         dragger->printVPs();
@@ -521,10 +493,8 @@ void VPDrag::printDraggers()
 /**
  * Regenerates the draggers list from the current selection; is called when selection is changed or modified
  */
-void VPDrag::updateDraggers()
-{
-    if (this->dragging)
-        return;
+void VPDrag::updateDraggers() {
+    if (this->dragging) return;
     // delete old draggers
     for (auto dragger : this->draggers) {
         delete dragger;
@@ -550,14 +520,12 @@ void VPDrag::updateDraggers()
 Regenerates the lines list from the current selection; is called on each move
 of a dragger, so that lines are always in sync with the actual perspective
 */
-void VPDrag::updateLines()
-{
+void VPDrag::updateLines() {
     // Delete old lines
     item_curves.clear();
 
     // do nothing if perspective lines are currently disabled
-    if (this->show_lines == 0)
-        return;
+    if (this->show_lines == 0) return;
 
     g_return_if_fail(this->selection != nullptr);
 
@@ -572,50 +540,45 @@ void VPDrag::updateLines()
     }
 }
 
-void VPDrag::updateBoxHandles()
-{
+void VPDrag::updateBoxHandles() {
     // FIXME: Is there a way to update the knots without accessing the
     //        (previously) statically linked function KnotHolder::update_knots?
 
     auto sel = selection->items();
-    if (sel.empty())
-        return; // no selection
+    if (sel.empty()) return; // no selection
 
     if (std::ranges::distance(sel) > 1) {
         // Currently we only show handles if a single box is selected
         return;
     }
 
-    auto const tool = SP_ACTIVE_DESKTOP->getTool();
+    const auto tool = SP_ACTIVE_DESKTOP->getTool();
     g_assert(tool);
     if (tool->shape_editor) {
         tool->shape_editor->update_knotholder();
     }
 }
 
-void VPDrag::updateBoxReprs()
-{
+void VPDrag::updateBoxReprs() {
     for (auto dragger : this->draggers) {
-        for (auto & vp : dragger->vps) {
+        for (auto& vp : dragger->vps) {
             vp.updateBoxReprs();
         }
     }
 }
 
-void VPDrag::updateBoxDisplays()
-{
+void VPDrag::updateBoxDisplays() {
     for (auto dragger : this->draggers) {
-        for (auto & vp : dragger->vps) {
+        for (auto& vp : dragger->vps) {
             vp.updateBoxDisplays();
         }
     }
 }
 
-
 /**
  * Depending on the value of all_lines, draw the front and/or rear perspective lines starting from the given corners.
  */
-void VPDrag::drawLinesForFace(const SPBox3D *box,
+void VPDrag::drawLinesForFace(const SPBox3D* box,
                               Proj::Axis axis) //, guint corner1, guint corner2, guint corner3, guint corner4)
 {
     Inkscape::CanvasItemColor type = Inkscape::CANVAS_ITEM_PRIMARY;
@@ -628,7 +591,8 @@ void VPDrag::drawLinesForFace(const SPBox3D *box,
             type = Inkscape::CANVAS_ITEM_PRIMARY;
             break;
         case Proj::Z:
-            type = Inkscape::CANVAS_ITEM_TERTIARY;;
+            type = Inkscape::CANVAS_ITEM_TERTIARY;
+            ;
             break;
         default:
             g_assert_not_reached();
@@ -653,12 +617,11 @@ void VPDrag::drawLinesForFace(const SPBox3D *box,
             this->addCurve(corners[2], pt, type);
             this->addCurve(corners[3], pt, type);
         }
-    }
-    else {
+    } else {
         // draw perspective lines for infinite VPs
         std::optional<Geom::Point> pts[NUM_CORNERS];
-        Persp3D *persp = box->get_perspective();
-        SPDesktop *desktop = SP_ACTIVE_DESKTOP; // FIXME: Store the desktop in VPDrag
+        Persp3D* persp = box->get_perspective();
+        SPDesktop* desktop = SP_ACTIVE_DESKTOP; // FIXME: Store the desktop in VPDrag
 
         for (size_t i = 0; i < NUM_CORNERS; i++) {
             Box3D::PerspectiveLine pl(corners[i], axis, persp);
@@ -685,8 +648,7 @@ void VPDrag::drawLinesForFace(const SPBox3D *box,
  * otherwise create new dragger and add it to draggers list
  * We also store the corresponding perspective in case it is not already present.
  */
-void VPDrag::addDragger(VanishingPoint &vp)
-{
+void VPDrag::addDragger(VanishingPoint& vp) {
     if (!vp.is_finite()) {
         // don't create draggers for infinite vanishing points
         return;
@@ -701,16 +663,15 @@ void VPDrag::addDragger(VanishingPoint &vp)
         }
     }
 
-    VPDragger *new_dragger = new VPDragger(this, p, vp);
+    VPDragger* new_dragger = new VPDragger(this, p, vp);
     // fixme: draggers should be added AFTER the last one: this way tabbing through them will be from begin to end.
     this->draggers.push_back(new_dragger);
 }
 
-void VPDrag::swap_perspectives_of_VPs(Persp3D *persp2, Persp3D *persp1)
-{
+void VPDrag::swap_perspectives_of_VPs(Persp3D* persp2, Persp3D* persp1) {
     // iterate over all VP in all draggers and replace persp2 with persp1
     for (auto dragger : this->draggers) {
-        for (auto & vp : dragger->vps) {
+        for (auto& vp : dragger->vps) {
             if (vp.get_perspective() == persp2) {
                 vp.set_perspective(persp1);
             }
@@ -718,8 +679,7 @@ void VPDrag::swap_perspectives_of_VPs(Persp3D *persp2, Persp3D *persp1)
     }
 }
 
-void VPDrag::addCurve(Geom::Point const &p1, Geom::Point const &p2, Inkscape::CanvasItemColor color)
-{
+void VPDrag::addCurve(const Geom::Point& p1, const Geom::Point& p2, Inkscape::CanvasItemColor color) {
     auto item_curve = new Inkscape::CanvasItemCurve(SP_ACTIVE_DESKTOP->getCanvasControls(), p1, p2);
     item_curve->set_name("3DBoxCurve");
     item_curve->set_stroke(color);

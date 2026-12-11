@@ -12,6 +12,6 @@
 
 class SPItem;
 
-bool sp_item_evaluate(SPItem const *item);
+bool sp_item_evaluate(const SPItem* item);
 
 #endif /*CONDITIONS_H_*/

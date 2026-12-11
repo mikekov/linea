@@ -23,51 +23,50 @@
 
 namespace Inkscape::Colors::Space {
 
-#define CASE(name, func) case Type::name:\
-    return &func<T, PremultipliedAlpha>
+#define CASE(name, func) \
+    case Type::name:     \
+        return &func<T, PremultipliedAlpha>
 
-template<typename T>
-void blank(T const *i, T *o) {
+template <typename T>
+void blank(const T* i, T* o) {
     // noop
 }
 
-template<typename T, bool PremultipliedAlpha>
-auto spaceToProfile(std::shared_ptr<Space::ProfileSpace<false>> const &space)
-{
+template <typename T, bool PremultipliedAlpha>
+auto spaceToProfile(const std::shared_ptr<Space::ProfileSpace<false>>& space) {
     switch (space->getType()) {
-        CASE(CMYK,  DeviceCMYK::spaceToProfile);
-        CASE(Gray,        Gray::spaceToProfile);
-        CASE(HSL,          HSL::spaceToProfile);
-        CASE(HSLUV,      HSLuv::spaceToProfile);
-        CASE(HSV,          HSV::spaceToProfile);
-        CASE(HWB,          HWB::spaceToProfile);
-        CASE(LCH,          Lch::spaceToProfile);
-        CASE(LUV,          Luv::spaceToProfile);
-        CASE(OKHSL,      OkHsl::spaceToProfile);
-        CASE(OKHSV,      OkHsv::spaceToProfile);
-        CASE(OKLAB,      OkLab::spaceToProfile);
-        CASE(OKLCH,      OkLch::spaceToProfile);
+        CASE(CMYK, DeviceCMYK::spaceToProfile);
+        CASE(Gray, Gray::spaceToProfile);
+        CASE(HSL, HSL::spaceToProfile);
+        CASE(HSLUV, HSLuv::spaceToProfile);
+        CASE(HSV, HSV::spaceToProfile);
+        CASE(HWB, HWB::spaceToProfile);
+        CASE(LCH, Lch::spaceToProfile);
+        CASE(LUV, Luv::spaceToProfile);
+        CASE(OKHSL, OkHsl::spaceToProfile);
+        CASE(OKHSV, OkHsv::spaceToProfile);
+        CASE(OKLAB, OkLab::spaceToProfile);
+        CASE(OKLCH, OkLch::spaceToProfile);
         default:
             return &blank<T>;
     }
 }
 
-template<typename T, bool PremultipliedAlpha>
-auto profileToSpace(std::shared_ptr<Space::ProfileSpace<false>> const &space)
-{
+template <typename T, bool PremultipliedAlpha>
+auto profileToSpace(const std::shared_ptr<Space::ProfileSpace<false>>& space) {
     switch (space->getType()) {
-        CASE(CMYK,  DeviceCMYK::profileToSpace);
-        CASE(Gray,        Gray::profileToSpace);
-        CASE(HSL,          HSL::profileToSpace);
-        CASE(HSLUV,      HSLuv::profileToSpace);
-        CASE(HSV,          HSV::profileToSpace);
-        CASE(HWB,          HWB::profileToSpace);
-        CASE(LCH,          Lch::profileToSpace);
-        CASE(LUV,          Luv::profileToSpace);
-        CASE(OKHSL,      OkHsl::profileToSpace);
-        CASE(OKHSV,      OkHsv::profileToSpace);
-        CASE(OKLAB,      OkLab::profileToSpace);
-        CASE(OKLCH,      OkLch::profileToSpace);
+        CASE(CMYK, DeviceCMYK::profileToSpace);
+        CASE(Gray, Gray::profileToSpace);
+        CASE(HSL, HSL::profileToSpace);
+        CASE(HSLUV, HSLuv::profileToSpace);
+        CASE(HSV, HSV::profileToSpace);
+        CASE(HWB, HWB::profileToSpace);
+        CASE(LCH, Lch::profileToSpace);
+        CASE(LUV, Luv::profileToSpace);
+        CASE(OKHSL, OkHsl::profileToSpace);
+        CASE(OKHSV, OkHsv::profileToSpace);
+        CASE(OKLAB, OkLab::profileToSpace);
+        CASE(OKLCH, OkLch::profileToSpace);
         default:
             return &blank<T>;
     }

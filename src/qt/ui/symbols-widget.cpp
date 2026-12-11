@@ -6,21 +6,14 @@
 
 #include "symbols-widget.h"
 
-#include <algorithm>
-#include <cmath>
-#include <functional>
-#include <memory>
-#include <vector>
-
-#include <glibmm/i18n.h>
 #include <QAbstractItemModel>
 #include <QAbstractItemView>
 #include <QComboBox>
 #include <QDataStream>
 #include <QDrag>
 #include <QFontMetrics>
-#include <QHash>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
@@ -33,12 +26,18 @@
 #include <QTextDocument>
 #include <QTextOption>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <memory>
+#include <vector>
+#include <glibmm/i18n.h>
 
 #include "document.h"
 #include "object/sp-symbol.h"
 #include "ui/clipboard.h"
-#include "util/object-renderer.h"
 #include "ui_symbols-widget.h"
+#include "util/object-renderer.h"
 
 namespace Linea::UI {
 namespace {
@@ -82,7 +81,7 @@ public:
             return {};
         }
 
-        auto const& symbol = *_symbols[index.row()];
+        const auto& symbol = *_symbols[index.row()];
         switch (role) {
             case Qt::DisplayRole:
                 return symbol.title;
@@ -184,8 +183,7 @@ public:
         _order.clear();
     }
 
-    static void configureLabelDocument(QTextDocument& document, const QFont& font,
-                                       int width, const QString& text) {
+    static void configureLabelDocument(QTextDocument& document, const QFont& font, int width, const QString& text) {
         document.setDocumentMargin(0);
         document.setDefaultFont(font);
         document.setTextWidth(width);
@@ -207,8 +205,8 @@ public:
     }
 
     QImage image(const QModelIndex& index, qreal deviceScale) const {
-        auto key = index.data(SymbolsModel::UniqueKeyRole).toString() + ':' +
-                   QString::number(_tileSize) + ':' + QString::number(deviceScale);
+        auto key = index.data(SymbolsModel::UniqueKeyRole).toString() + ':' + QString::number(_tileSize) + ':' +
+                   QString::number(deviceScale);
         if (auto found = _cache.constFind(key); found != _cache.constEnd()) {
             _order.removeAll(key);
             _order.append(key);
@@ -225,8 +223,8 @@ public:
         try {
             Inkscape::object_renderer renderer;
             auto options = Inkscape::object_renderer::options().symbol_allow_upscale();
-            rendered = renderer.render(static_cast<SPObject&>(*symbol->object), _tileSize, _tileSize,
-                                       deviceScale, options);
+            rendered =
+                renderer.render(static_cast<SPObject&>(*symbol->object), _tileSize, _tileSize, deviceScale, options);
             if (!rendered.isNull()) {
                 rendered.setDevicePixelRatio(deviceScale);
             }
@@ -265,8 +263,7 @@ public:
         return {width, _tileSize + 10 + std::max(16, textHeight)};
     }
 
-    void paint(QPainter* painter, const QStyleOptionViewItem& option,
-               const QModelIndex& index) const override {
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override {
         if (!painter || !index.isValid()) {
             return;
         }
@@ -275,13 +272,12 @@ public:
         auto itemOption = option;
         itemOption.text.clear();
         if (itemOption.widget) {
-            itemOption.widget->style()->drawControl(QStyle::CE_ItemViewItem, &itemOption, painter,
-                                                    itemOption.widget);
+            itemOption.widget->style()->drawControl(QStyle::CE_ItemViewItem, &itemOption, painter, itemOption.widget);
         }
 
         auto tileBottom = _showNames ? option.rect.bottom() - 6 - labelHeight(option, index) : option.rect.bottom() - 6;
-        auto tile = QRect(option.rect.left() + 8, option.rect.top() + 6,
-                          option.rect.width() - 16, tileBottom - option.rect.top() - 5);
+        auto tile = QRect(option.rect.left() + 8, option.rect.top() + 6, option.rect.width() - 16,
+                          tileBottom - option.rect.top() - 5);
         painter->setBrush(Qt::white);
         painter->setPen(Qt::NoPen);
         painter->drawRoundedRect(tile, 3, 3);
@@ -296,11 +292,10 @@ public:
 
         if (_showNames) {
             auto labelTop = tile.bottom() + 5;
-            auto labelRect = QRect(option.rect.left() + 3, labelTop,
-                                   option.rect.width() - 6, option.rect.bottom() - labelTop - 2);
+            auto labelRect =
+                QRect(option.rect.left() + 3, labelTop, option.rect.width() - 6, option.rect.bottom() - labelTop - 2);
             QTextDocument document;
-            configureLabelDocument(document, option.font, labelRect.width(),
-                                   index.data(Qt::DisplayRole).toString());
+            configureLabelDocument(document, option.font, labelRect.width(), index.data(Qt::DisplayRole).toString());
             painter->save();
             painter->setClipRect(labelRect);
             painter->translate(labelRect.topLeft());
@@ -390,14 +385,11 @@ SymbolsWidget::SymbolsWidget(QWidget* parent)
             auto bbox = Geom::Rect(-0.5 * symbol->dimensions, 0.5 * symbol->dimensions);
             auto sourceName = symbol->document->getDocumentFilename();
             auto style = symbol->document->getReprRoot()->attribute("style");
-            Inkscape::UI::ClipboardManager::get()->copySymbol(
-                symbol->object->getRepr(), style, symbol->document, sourceName, bbox, false);
+            Inkscape::UI::ClipboardManager::get()->copySymbol(symbol->object->getRepr(), style, symbol->document,
+                                                              sourceName, bbox, false);
             return true;
         },
-        [delegate](const QModelIndex& index, qreal scale) {
-            return delegate->image(index, scale);
-        },
-        this);
+        [delegate](const QModelIndex& index, qreal scale) { return delegate->image(index, scale); }, this);
     view->setModel(filter);
     view->setItemDelegate(delegate);
     view->setObjectName(QStringLiteral("symbols-view"));

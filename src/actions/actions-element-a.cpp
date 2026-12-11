@@ -9,19 +9,17 @@
  */
 
 #include "actions-element-a.h"
-#include "actions-helper.h"
 
 #include <iostream>
-
-#include <giomm.h>  // Not <gtkmm.h>! To eventually allow a headless version!
+#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
 #include <glibmm/i18n.h>
 
+#include "actions-helper.h"
 #include "inkscape-application.h"
 #include "linea-window.h"
-#include "preferences.h"
-
-#include "selection.h"            // Selection
 #include "object/sp-anchor.h"
+#include "preferences.h"
+#include "selection.h" // Selection
 #include "ui/dialog/dialog-container.h"
 
 // void anchor_add(InkscapeApplication *app)
@@ -36,8 +34,7 @@
 // }
 
 // XML not modified. Requires GUI.
-void anchor_open_link(InkscapeApplication* app)
-{
+void anchor_open_link(InkscapeApplication* app) {
     auto selection = app->get_active_selection();
     for (auto item : selection->items()) {
         auto anchor = cast<SPAnchor>(item);
@@ -46,7 +43,7 @@ void anchor_open_link(InkscapeApplication* app)
             if (href) {
                 try {
                     Gio::AppInfo::launch_default_for_uri(href);
-                } catch (const Glib::Error &e) {
+                } catch (const Glib::Error& e) {
                     show_output(Glib::ustring("anchor_open_link: cannot open ") + href + " " + e.what());
                 }
             }
@@ -54,17 +51,14 @@ void anchor_open_link(InkscapeApplication* app)
     }
 }
 
-std::vector<std::vector<Glib::ustring>> raw_data_element_a =
-{
+std::vector<std::vector<Glib::ustring>> raw_data_element_a = {
     // clang-format off
     {"app.element-a-open-link",          N_("Open link"),   NC_("Action Section", "Anchor"),    N_("Add an anchor to an object.") },
     // clang-format on
 };
 
-void
-add_actions_element_a(InkscapeApplication* app)
-{
-    auto *gapp = app->gio_app();
+void add_actions_element_a(InkscapeApplication* app) {
+    auto* gapp = app->gio_app();
 
     // clang-format off
     gapp->add_action(                "element-a-open-link",          sigc::bind(sigc::ptr_fun(&anchor_open_link),      app));

@@ -16,8 +16,8 @@
 
 #include <glib.h>
 
-#include "live_effects/parameter/parameter.h"
 #include "display/control/canvas-item-ptr.h"
+#include "live_effects/parameter/parameter.h"
 
 class QLineEdit;
 class QPushButton;
@@ -30,28 +30,24 @@ namespace LivePathEffect {
 
 class TextParam : public Parameter {
 public:
-    TextParam( const Glib::ustring& label,
-               const Glib::ustring& tip,
-               const Glib::ustring& key,
-               Inkscape::UI::Widget::Registry* wr,
-               Effect* effect,
-               const Glib::ustring default_value = "");
+    TextParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
+              Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "");
     ~TextParam() override;
 
     QWidget* param_newWidget() override;
 
-    bool param_readSVGValue(const gchar * strvalue) override;
+    bool param_readSVGValue(const gchar* strvalue) override;
     Glib::ustring param_getSVGValue() const override;
     Glib::ustring param_getDefaultSVGValue() const override;
 
     void param_setValue(Glib::ustring newvalue);
     void param_hide_canvas_text();
-    void setTextParam(QLineEdit *rsu);
+    void setTextParam(QLineEdit* rsu);
     void param_set_default() override;
-    void param_update_default(const gchar * default_value) override;
+    void param_update_default(const gchar* default_value) override;
     void setPos(Geom::Point pos);
-    void setPosAndAnchor(const Geom::Piecewise<Geom::D2<Geom::SBasis> > &pwd2,
-			 const double t, const double length, bool use_curvature = false);
+    void setPosAndAnchor(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2, const double t, const double length,
+                         bool use_curvature = false);
     void setAnchor(double x_value, double y_value);
 
     const Glib::ustring get_value() const { return value; };
@@ -59,7 +55,7 @@ public:
 
 private:
     TextParam(const TextParam&) = delete;
-    TextParam& operator=(const TextParam&) = delete;
+    TextParam& operator = (const TextParam&) = delete;
     double anchor_x;
     double anchor_y;
     Glib::ustring value;
@@ -75,14 +71,14 @@ private:
  */
 class TextParamInternal : public TextParam {
 public:
-    TextParamInternal(Effect* effect) :
-        TextParam("", "", "", nullptr, effect) {}
+    TextParamInternal(Effect* effect)
+        : TextParam("", "", "", nullptr, effect) {}
 
     QWidget* param_newWidget() override { return nullptr; }
 };
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 
-} //namespace Inkscape
+} // namespace Inkscape
 
 #endif

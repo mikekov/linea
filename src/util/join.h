@@ -12,13 +12,12 @@
 #define INKSCAPE_UTIL_JOIN_H
 
 #include <set>
-
 #include <glibmm/ustring.h>
 
 namespace Inkscape {
 namespace Util {
 
-Glib::ustring join_with_separator(std::set<Glib::ustring> const &items);
+Glib::ustring join_with_separator(const std::set<Glib::ustring>& items);
 
 } // namespace Util
 } // namespace Inkscape

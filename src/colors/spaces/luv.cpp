@@ -14,8 +14,8 @@
 
 #include "luv.h"
 
-#include <array>
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace Inkscape::Colors::Space {
@@ -27,8 +27,7 @@ namespace Inkscape::Colors::Space {
  * @param y Y component of the XYZ color.
  * @return Luminance component of Luv color.
  */
-double y2l(double y)
-{
+double y2l(double y) {
     if (y <= EPSILON)
         return y * KAPPA;
     else
@@ -41,8 +40,7 @@ double y2l(double y)
  * @param l Luminance component of Luv color.
  * @return Y component of the XYZ color.
  */
-double l2y(double l)
-{
+double l2y(double l) {
     if (l <= 8.0) {
         return l / KAPPA;
     } else {
@@ -51,15 +49,13 @@ double l2y(double l)
     }
 }
 
-std::vector<double> Luv::fromCoordinates(std::vector<double> const &in)
-{
+std::vector<double> Luv::fromCoordinates(const std::vector<double>& in) {
     auto out = in;
     scaleDown(in.data(), out.data());
     return out;
 }
 
-std::vector<double> Luv::toCoordinates(std::vector<double> const &in)
-{
+std::vector<double> Luv::toCoordinates(const std::vector<double>& in) {
     auto out = in;
     scaleUp(in.data(), out.data());
     return out;

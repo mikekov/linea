@@ -2,23 +2,23 @@
 #ifndef SEEN_OBJECT_RENDERER_H
 #define SEEN_OBJECT_RENDERER_H
 
+#include <QColor>
+#include <QImage>
+#include <memory>
+#include <optional>
 #include <cairomm/context.h>
 #include <cairomm/refptr.h>
 #include <cairomm/surface.h>
-#include <cairomm/context.h>
 #include <glibmm/ustring.h>
-#include <memory>
-#include <optional>
-#include <QColor>
-#include <QImage>
+
 #include "display/drawing.h"
-#include "object/sp-object.h"
 #include "document.h"
+#include "object/sp-object.h"
 
 namespace Inkscape {
-    namespace Colors {
-        class Color;
-    };
+namespace Colors {
+class Color;
+};
 
 class object_renderer {
 public:
@@ -85,14 +85,17 @@ public:
     QImage render(SPObject& object, double width, double height, double device_scale, options options = {});
 
 private:
-    Cairo::RefPtr<Cairo::Surface> render_object(SPObject& object, double width, double height, double device_scale, options options = {});
+    Cairo::RefPtr<Cairo::Surface> render_object(SPObject& object, double width, double height, double device_scale,
+                                                options options = {});
     std::unique_ptr<SPDocument> _symbol_document;
     std::unique_ptr<SPDocument> _sandbox;
 };
 
 // Place 'image' on a solid background with a given color optionally adding border.
 // If no image is provided, only a background surface will be created.
-Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surface> image, uint32_t rgb, double margin, double radius, int device_scale, std::optional<uint32_t> border = std::optional<uint32_t>());
+Cairo::RefPtr<Cairo::Surface> add_background_to_image(Cairo::RefPtr<Cairo::Surface> image, uint32_t rgb, double margin,
+                                                      double radius, int device_scale,
+                                                      std::optional<uint32_t> border = std::optional<uint32_t>());
 
 /**
  * Returns a new document containing default start, mid, and end markers.
@@ -107,28 +110,21 @@ std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_i
  * area in the bounding box, and then renders it. This allows us to fill in
  * preview images of each marker in the marker combobox.
  */
-Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(
-    const Glib::ustring& group_id,
-    SPDocument* _sandbox,
-    QColor marker_color,
-    Geom::IntPoint pixel_size,
-    const char* mname,
-    SPDocument* source,
-    Inkscape::Drawing& drawing,
-    std::optional<guint32> checkerboard,
-    bool no_clip,
-    double scale,
-    double device_scale,
-    bool add_cross);
+Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& group_id, SPDocument* _sandbox,
+                                                       QColor marker_color, Geom::IntPoint pixel_size,
+                                                       const char* mname, SPDocument* source,
+                                                       Inkscape::Drawing& drawing, std::optional<guint32> checkerboard,
+                                                       bool no_clip, double scale, double device_scale, bool add_cross);
 
 /**
  * Renders a preview of a gradient into the passed context.
  */
-void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient, int x, int width, int checkerboard_tile_size = 6);
+void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient, int x, int width,
+                   int checkerboard_tile_size = 6);
 
+} // namespace Inkscape
 
-} // namespace
-
-void set_source_inkscape_color(Cairo::RefPtr<Cairo::Context> context, Inkscape::Colors::Color const &color, double opacity);
+void set_source_inkscape_color(Cairo::RefPtr<Cairo::Context> context, const Inkscape::Colors::Color& color,
+                               double opacity);
 
 #endif // SEEN_OBJECT_RENDERER_H

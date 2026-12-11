@@ -13,12 +13,11 @@
 
 #include <bitset>
 #include <cstdint>
-
 #include <2geom/rect.h>
 
-#include "util/mixed-property.h"
 #include "props/accessors.h" // IWYU pragma: keep (readers used via LINEA_PROP macro expansion)
 #include "ui/tools/tool-data.h"
+#include "util/mixed-property.h"
 
 class SPItem;
 
@@ -34,9 +33,9 @@ enum class Field : uint16_t {
 #define LINEA_PROP(type, name, ...) name,
 #define LINEA_PROP_RO(type, name, ...) name,
 #include "props/element-props.def"
+#include "props/object-props.def"
 #include "props/presentation-props.def"
 #include "props/typography-props.def"
-#include "props/object-props.def"
 #undef LINEA_PROP
 #undef LINEA_PROP_RO
     counts,   // selection composition changed (drives panel visibility)
@@ -64,9 +63,9 @@ struct Counts {
     int rectangles = 0;
     int ellipses = 0;
     int stars = 0;
-    int polygon_paths = 0;  // our own editable polygon object (similar to star)
-    int polylines = 0; // svg:polyline
-    int polygons = 0;  // svg:polygon
+    int polygon_paths = 0; // our own editable polygon object (similar to star)
+    int polylines = 0;     // svg:polyline
+    int polygons = 0;      // svg:polygon
     int paths = 0;
     int lines = 0;
     int groups = 0;
@@ -78,9 +77,9 @@ struct Counts {
     int flowtext = 0;
     int shape_inside = 0; // text flowed into a shape (shape-inside): kerning unsupported
     ToolEnum activeTool = ToolEnum::Invalid;
-    bool text_tool_active = false;       // text tool is the current tool
-    bool text_editing = false;           // text tool has a placed caret (an editable text)
-    bool has_text_subselection = false;  // text tool has an active span subselection
+    bool text_tool_active = false;      // text tool is the current tool
+    bool text_editing = false;          // text tool has a placed caret (an editable text)
+    bool has_text_subselection = false; // text tool has an active span subselection
     bool operator == (const Counts&) const = default;
 };
 
@@ -133,15 +132,14 @@ struct SelectionState {
     bool pageSelection() const {
         const auto& count = element.count;
         // Note: currently it is not possible to select more than one page
-        return count.objects == 1 && count.pages == 1 ||
-               count.items == 1   && count.svgs == 1;
+        return count.objects == 1 && count.pages == 1 || count.items == 1 && count.svgs == 1;
     }
     ElementState element;
     PresentationState style;
     TypographyState typography;
     ObjectState object;
-    Geom::OptRect bbox;  // selection bounding box in px (visual or geometric per preference)
-    Geom::Point origin;  // page origin applied to displayed geometry (from PageManager)
+    Geom::OptRect bbox; // selection bounding box in px (visual or geometric per preference)
+    Geom::Point origin; // page origin applied to displayed geometry (from PageManager)
     uint64_t revision = 0;
 };
 

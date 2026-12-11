@@ -43,23 +43,19 @@ namespace Filter {
     * Color (guint, default 0,0,0,127) -> flood (flood-opacity, flood-color)
     * Use object's color (boolean, default false) -> composite1 (in1, in2)
 */
-class ColorizableDropShadow : public Inkscape::Extension::Internal::Filter::Filter
-{
+class ColorizableDropShadow : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const *get_filter_text(Inkscape::Extension::Extension *ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
     ColorizableDropShadow()
-        : Filter(){};
-    ~ColorizableDropShadow() override
-    {
-        if (_filter != nullptr)
-            g_free((void *)_filter);
+        : Filter() {};
+    ~ColorizableDropShadow() override {
+        if (_filter != nullptr) g_free((void*)_filter);
         return;
     }
 
-    static void init()
-    {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -97,10 +93,8 @@ public:
     };
 };
 
-gchar const *ColorizableDropShadow::get_filter_text(Inkscape::Extension::Extension *ext)
-{
-    if (_filter != nullptr)
-        g_free((void *)_filter);
+const gchar* ColorizableDropShadow::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     // Style parameters
 
@@ -111,15 +105,15 @@ gchar const *ColorizableDropShadow::get_filter_text(Inkscape::Extension::Extensi
 
     // Handle mode parameter
 
-    const char *comp1op;
-    const char *comp1in1;
-    const char *comp1in2;
-    const char *comp2in1;
-    const char *comp2in2;
-    const char *comp2op;
+    const char* comp1op;
+    const char* comp1in1;
+    const char* comp1in2;
+    const char* comp2in1;
+    const char* comp2in2;
+    const char* comp2op;
 
     bool objcolor = ext->get_param_bool("objcolor");
-    const gchar *mode = ext->get_param_optiongroup("type");
+    const gchar* mode = ext->get_param_optiongroup("type");
 
     comp1in1 = "flood";
     comp1in2 = "offset";

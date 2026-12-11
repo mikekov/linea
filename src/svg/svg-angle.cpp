@@ -13,28 +13,25 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "svg/svg-angle.h"
+
 #include <cstring>
 #include <string>
 #include <glib.h>
 
-#include "svg/svg-angle.h"
 #include "util/units.h"
 
-
-static bool sp_svg_angle_read_lff(gchar const *str, SVGAngle::Unit &unit, double &val, double &computed);
+static bool sp_svg_angle_read_lff(const gchar* str, SVGAngle::Unit& unit, double& val, double& computed);
 
 SVGAngle::SVGAngle()
     : _set(false)
     , unit(Unit::NONE)
     , value(0)
-    , computed(0)
-{
-}
+    , computed(0) {}
 
 /* Angle */
 
-bool SVGAngle::read(gchar const *str)
-{
+bool SVGAngle::read(const gchar* str) {
     if (!str) {
         return false;
     }
@@ -61,20 +58,19 @@ void SVGAngle::unset(SVGAngle::Unit u, double v, double c) {
     computed = c;
 }
 
-void SVGAngle::readOrUnset(gchar const *str, Unit u, double v, double c) {
+void SVGAngle::readOrUnset(const gchar* str, Unit u, double v, double c) {
     if (!read(str)) {
         unset(u, v, c);
     }
 }
 
-static bool sp_svg_angle_read_lff(gchar const *str, SVGAngle::Unit &unit, double &val, double &computed)
-{
+static bool sp_svg_angle_read_lff(const gchar* str, SVGAngle::Unit& unit, double& val, double& computed) {
     if (!str) {
         return false;
     }
 
-    gchar const *e;
-    double const v = g_ascii_strtod(str, (char **) &e);
+    const gchar* e;
+    const double v = g_ascii_strtod(str, (char**)&e);
     if (e == str) {
         return false;
     }

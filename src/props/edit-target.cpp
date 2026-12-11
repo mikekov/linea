@@ -4,18 +4,25 @@
 
 #include "object/sp-item.h"
 #include "object/sp-root.h"
-#include "text-editing.h"     // sp_te_apply_style
+#include "text-editing.h" // sp_te_apply_style
 #include "util/cast.h"
-#include "util/paint-item-ops.h"  // set_item_style
+#include "util/paint-item-ops.h" // set_item_style
 
 namespace Linea::Props {
 
 EditTarget::EditTarget(SPItem* item)
-    : _item(item), _object(item), _isTextRange(false) { assert(item); }
+    : _item(item)
+    , _object(item)
+    , _isTextRange(false) {
+    assert(item);
+}
 
-EditTarget::EditTarget(SPItem* text, Inkscape::Text::Layout::iterator start,
-                       Inkscape::Text::Layout::iterator end)
-    : _item(text), _object(text), _isTextRange(true), _start(start), _end(end) {
+EditTarget::EditTarget(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end)
+    : _item(text)
+    , _object(text)
+    , _isTextRange(true)
+    , _start(start)
+    , _end(end) {
     assert(text);
 }
 

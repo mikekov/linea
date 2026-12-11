@@ -10,53 +10,46 @@
 #include <QIcon>
 #include <QLabel>
 #include <QMenu>
-#include <QToolButton>
 #include <QSpacerItem>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <glibmm/ustring.h>
-
-#include "ui_color-picker-panel.h"
 
 #include "color-clipboard-menu.h"
 #include "color-entry.h"
 #include "color-page.h"
 #include "color-plate.h"
 #include "color-preview.h"
-#include "preferences.h"
-#include "recent-colors.h"
-#include "recent-colors-widget.h"
-
 #include "colors/color.h"
 #include "colors/manager.h"
 #include "colors/spaces/base.h"
 #include "desktop.h"
 #include "document.h"
 #include "inkscape.h"
+#include "preferences.h"
 #include "qt/util/surface-format.h"
+#include "recent-colors-widget.h"
+#include "recent-colors.h"
 #include "ui/cursor-utils.h"
 #include "ui/tools/dropper-tool.h"
 #include "ui/tools/tool-base.h"
+#include "ui_color-picker-panel.h"
 
 namespace Linea::UI {
 
 using namespace Inkscape::Colors;
 
-std::unique_ptr<ColorPickerPanel> ColorPickerPanel::create(
-    Space::Type space, bool show_plate,
-    std::shared_ptr<ColorHolder> color, QWidget* parent)
-{
-    return std::unique_ptr<ColorPickerPanel>(
-        new ColorPickerPanel(space, show_plate, std::move(color), parent));
+std::unique_ptr<ColorPickerPanel> ColorPickerPanel::create(Space::Type space, bool show_plate,
+                                                           std::shared_ptr<ColorHolder> color, QWidget* parent) {
+    return std::unique_ptr<ColorPickerPanel>(new ColorPickerPanel(space, show_plate, std::move(color), parent));
 }
 
-ColorPickerPanel::ColorPickerPanel(
-    Space::Type space, bool show_plate,
-    std::shared_ptr<ColorHolder> color, QWidget* parent)
+ColorPickerPanel::ColorPickerPanel(Space::Type space, bool show_plate, std::shared_ptr<ColorHolder> color,
+                                   QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::ColorPickerPanel>())
     , _spaceType(space)
-    , _colorSet(std::move(color))
-{
+    , _colorSet(std::move(color)) {
     _ui->setupUi(this);
 
     buildBottomBar();
@@ -74,13 +67,13 @@ ColorPickerPanel::ColorPickerPanel(
     // as a var() reference — the holder cannot carry one
     for (auto strip : {_ui->recentColors, _ui->swatchColors}) {
         connect(strip, &RecentColorsWidget::cellClicked, this,
-                [this](const FlatColor& entry, Qt::KeyboardModifiers, Qt::MouseButtons) {
-                    onFlatColorClicked(entry);
-                });
+                [this](const FlatColor& entry, Qt::KeyboardModifiers, Qt::MouseButtons) { onFlatColorClicked(entry); });
     }
 }
 
-ColorPickerPanel::~ColorPickerPanel() { cancelPick(); }
+ColorPickerPanel::~ColorPickerPanel() {
+    cancelPick();
+}
 
 void ColorPickerPanel::buildBottomBar() {
     // eye dropper button
@@ -96,9 +89,7 @@ void ColorPickerPanel::buildBottomBar() {
     _ui->swatch->setCursor(Qt::PointingHandCursor);
     // _ui->swatch->setToolTip(tr("Click for copy/paste options"));
     _ui->swatch->setShowPipette(true);
-    connect(_ui->swatch, &ColorPreview::clicked, this, [this] {
-        pickColor();
-    });
+    connect(_ui->swatch, &ColorPreview::clicked, this, [this] { pickColor(); });
 
     _swatchMenu = createColorClipboardMenu(_colorSet, [this] { return _spaceType; }, this, _ui->hexEdit);
     connect(_ui->optionsBtn, &QToolButton::clicked, this, [this] {
@@ -276,8 +267,7 @@ void ColorPickerPanel::showSwatches(bool show) {
 void ColorPickerPanel::bindStrips() {
     _docReplaced.disconnect();
     if (_desktop) {
-        _docReplaced = _desktop->connectDocumentReplaced(
-            [this](SPDesktop*, SPDocument*) { bindStrips(); });
+        _docReplaced = _desktop->connectDocumentReplaced([this](SPDesktop*, SPDocument*) { bindStrips(); });
     }
     if (_showRecent) {
         bindRecentColors();
@@ -332,7 +322,7 @@ void ColorPickerPanel::updateSwatches() {
 
     std::vector<FlatColor> entries;
     entries.reserve(document->swatches().size());
-    for (auto const& swatch : document->swatches()) {
+    for (const auto& swatch : document->swatches()) {
         entries.emplace_back(swatch);
     }
     _ui->swatchColors->setEntries(std::move(entries));
@@ -423,8 +413,7 @@ void ColorPickerPanel::pickColor() {
 
     // pick cursor app-wide while the pick is active; the tool's own canvas
     // cursor is the same fixed dropper icon in pickOnly mode, so nothing is lost
-    QApplication::setOverrideCursor(
-        Inkscape::load_svg_cursor_qt("dropper-tool.svg", devicePixelRatioF()));
+    QApplication::setOverrideCursor(Inkscape::load_svg_cursor_qt("dropper-tool.svg", devicePixelRatioF()));
 }
 
 void ColorPickerPanel::endPick() {

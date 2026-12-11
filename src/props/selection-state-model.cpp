@@ -18,7 +18,6 @@ SelectionStateModel::SelectionStateModel(SPDesktop* desktop)
     : _selection(desktop->getSelection())
     , _desktop(desktop)
     , _timerGuard(std::make_unique<QObject>()) {
-
     _changedConn = _selection->connectChanged([this](auto) { scheduleRebuild(0); });
     _modifiedConn = _selection->connectModified([this](auto, unsigned flags) { scheduleRebuild(flags); });
 
@@ -48,8 +47,8 @@ SelectionStateModel::SelectionStateModel(SPDesktop* desktop)
 
     // Page-origin changes don't touch the selection but shift displayed
     // geometry — rebuild so diff() marks Field::geometry.
-    _originConn = desktop->getDocument()->getPageManager().connectSelectedPageOriginChanged(
-        [this] { scheduleRebuild(0); });
+    _originConn =
+        desktop->getDocument()->getPageManager().connectSelectedPageOriginChanged([this] { scheduleRebuild(0); });
 }
 
 SelectionStateModel::~SelectionStateModel() = default;
@@ -110,7 +109,7 @@ void SelectionStateModel::rebuildNow() {
     _signal_changed.emit(_current, delta, origin);
 }
 
-bool SelectionStateModel::forEachLeafItem(const std::function<void (SPObject*)>& fn) {
+bool SelectionStateModel::forEachLeafItem(const std::function<void(SPObject*)>& fn) {
     if (!_selection) return false;
 
     // Text-span scope replaces the selected text objects entirely: when the

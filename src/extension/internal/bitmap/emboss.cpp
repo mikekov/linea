@@ -7,33 +7,30 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "emboss.h"
+
+#include <Magick++.h>
+
 #include "extension/effect.h"
 #include "extension/system.h"
-
-#include "emboss.h"
-#include <Magick++.h>
 
 namespace Inkscape {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
-	
-void
-Emboss::applyEffect(Magick::Image *image) {
-	image->emboss(_radius, _sigma);
+
+void Emboss::applyEffect(Magick::Image* image) {
+    image->emboss(_radius, _sigma);
 }
 
-void
-Emboss::refreshParameters(Inkscape::Extension::Effect *module) {	
-	_radius = module->get_param_float("radius");
-	_sigma = module->get_param_float("sigma");
+void Emboss::refreshParameters(Inkscape::Extension::Effect* module) {
+    _radius = module->get_param_float("radius");
+    _sigma = module->get_param_float("sigma");
 }
 
 #include "../clear-n_.h"
 
-void
-Emboss::init()
-{
+void Emboss::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"

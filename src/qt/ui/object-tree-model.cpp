@@ -19,6 +19,7 @@
 #include <optional>
 
 #include "document.h"
+#include "highlight-colors.h"
 #include "object/sp-defs.h"
 #include "object/sp-ellipse.h"
 #include "object/sp-flowtext.h"
@@ -40,7 +41,6 @@
 #include "object/sp-text.h"
 #include "object/sp-title.h"
 #include "object/sp-use.h"
-#include "highlight-colors.h"
 #include "preferences.h"
 #include "theme.h"
 #include "ui/util.h"
@@ -563,8 +563,7 @@ void ObjectNodeWatcher::notifyAttributeChanged(Inkscape::XML::Node& node, GQuark
     static const GQuark q_grpmode = g_quark_from_static_string("inkscape:groupmode");
     static const GQuark q_highlight = g_quark_from_static_string("inkscape:highlight-color");
 
-    if (key == q_id || key == q_label || key == q_style || key == q_display || key == q_insens ||
-        key == q_highlight) {
+    if (key == q_id || key == q_label || key == q_style || key == q_display || key == q_insens || key == q_highlight) {
         updateRow();
     }
     if (key == q_grpmode) {
@@ -601,7 +600,7 @@ public:
 private:
     void emitVirtualDataChanged(VirtualNodeType type);
 
-    static bool isGridRepr(Inkscape::XML::Node const& node);
+    static bool isGridRepr(const Inkscape::XML::Node& node);
 
     void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override;
     void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override;
@@ -622,7 +621,7 @@ NamedViewWatcher::~NamedViewWatcher() {
     if (_node) _node->removeSubtreeObserver(*this);
 }
 
-bool NamedViewWatcher::isGridRepr(Inkscape::XML::Node const& node) {
+bool NamedViewWatcher::isGridRepr(const Inkscape::XML::Node& node) {
     return node.type() == Inkscape::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "inkscape:grid");
 }
 
@@ -635,15 +634,13 @@ void NamedViewWatcher::emitVirtualDataChanged(VirtualNodeType type) {
                                 static_cast<int>(ObjectTreeModel::IsLockedRole)});
 }
 
-void NamedViewWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child,
-                                        Inkscape::XML::Node*) {
+void NamedViewWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
     if (isGridRepr(child)) {
         emitVirtualDataChanged(VirtualNodeType::Grids);
     }
 }
 
-void NamedViewWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child,
-                                          Inkscape::XML::Node*) {
+void NamedViewWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
     if (isGridRepr(child)) {
         emitVirtualDataChanged(VirtualNodeType::Grids);
     }
@@ -748,9 +745,9 @@ bool ObjectTreeModel::isContainerObject(SPObject* object) {
 int ObjectTreeModel::visibleChildCount(SPObject* parentObject) const {
     if (!parentObject || !isContainerObject(parentObject)) return 0;
 
-    return static_cast<int>(std::count_if(parentObject->children.begin(), parentObject->children.end(), [this](auto& child) {
-        return shouldShowObject(&child) && passesFiltersRecursive(&child);
-    }));
+    return static_cast<int>(
+        std::count_if(parentObject->children.begin(), parentObject->children.end(),
+                      [this](auto& child) { return shouldShowObject(&child) && passesFiltersRecursive(&child); }));
 }
 
 void ObjectTreeModel::addVisibleChildren(ObjectTreeItem* parentItem, SPObject* parentObject, bool useDummy) {

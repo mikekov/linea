@@ -12,14 +12,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-
 #include "actions-effect-data.h"
 
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 #include <string>
 #include <tuple>
-
 #include <glibmm/i18n.h>
 
 const std::vector<InkActionEffectData::datum>& InkActionEffectData::give_all_data() const {
@@ -44,17 +42,13 @@ bool InkActionEffectData::datum::operator < (const datum& b) const {
         a_it++;
         b_it++;
     }
-    if (a_it != a_list.end()) return a_it->raw() < b.effect_name.raw();  // Compare menu name with effect name.
-    if (b_it != b_list.end()) return b_it->raw() > a.effect_name.raw();  // Compare menu name with effect name.
-    return a.effect_name.raw() < b.effect_name.raw(); // Same menu, order by effect name.
+    if (a_it != a_list.end()) return a_it->raw() < b.effect_name.raw(); // Compare menu name with effect name.
+    if (b_it != b_list.end()) return b_it->raw() > a.effect_name.raw(); // Compare menu name with effect name.
+    return a.effect_name.raw() < b.effect_name.raw();                   // Same menu, order by effect name.
 }
 
-void InkActionEffectData::add_data(
-    std::string effect_id,
-    bool is_filter,
-    std::list<Glib::ustring> effect_submenu,
-    Glib::ustring const &effect_name)
-{
+void InkActionEffectData::add_data(std::string effect_id, bool is_filter, std::list<Glib::ustring> effect_submenu,
+                                   const Glib::ustring& effect_name) {
     auto el = datum{effect_id, effect_submenu, effect_name, is_filter};
     data.insert(std::upper_bound(data.begin(), data.end(), el), el);
 }

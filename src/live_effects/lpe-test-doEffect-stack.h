@@ -16,20 +16,21 @@
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
-#include "live_effects/parameter/point.h"
 #include "live_effects/parameter/path.h"
+#include "live_effects/parameter/point.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
 class LPEdoEffectStackTest : public Effect {
 public:
-    LPEdoEffectStackTest(LivePathEffectObject *lpeobject);
+    LPEdoEffectStackTest(LivePathEffectObject* lpeobject);
     ~LPEdoEffectStackTest() override;
 
-    void doEffect(Geom::PathVector &curve) override;
-    Geom::PathVector doEffect_path (Geom::PathVector const & path_in) override;
-    Geom::Piecewise<Geom::D2<Geom::SBasis> > doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    void doEffect(Geom::PathVector& curve) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
 private:
     ScalarParam step;
@@ -37,10 +38,10 @@ private:
     PathParam path;
 
     LPEdoEffectStackTest(const LPEdoEffectStackTest&) = delete;
-    LPEdoEffectStackTest& operator=(const LPEdoEffectStackTest&) = delete;
+    LPEdoEffectStackTest& operator = (const LPEdoEffectStackTest&) = delete;
 };
 
-}; //namespace LivePathEffect
-}; //namespace Inkscape
+}; // namespace LivePathEffect
+}; // namespace Inkscape
 
 #endif

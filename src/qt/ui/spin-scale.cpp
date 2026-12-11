@@ -18,7 +18,7 @@ SpinScale::SpinScale(QWidget* parent)
     : QWidget(parent) {
     construct();
     setRange(0.0, 100.0); // defaults
-    setValue(0.0); // Initialize value to ensure synchronization
+    setValue(0.0);        // Initialize value to ensure synchronization
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setMinimumHeight(22); // Ensure minimum height for the widget
 }
@@ -74,19 +74,25 @@ void SpinScale::setRange(double min, double max) {
     _scaleBar->setRange(min, max);
 }
 
-double SpinScale::minimum() const { return _numberEdit->minimum(); }
+double SpinScale::minimum() const {
+    return _numberEdit->minimum();
+}
 void SpinScale::setMinimum(double min) {
     _numberEdit->setMinimum(min);
     _scaleBar->setMinimum(min);
 }
 
-double SpinScale::maximum() const { return _numberEdit->maximum(); }
+double SpinScale::maximum() const {
+    return _numberEdit->maximum();
+}
 void SpinScale::setMaximum(double max) {
     _numberEdit->setMaximum(max);
     _scaleBar->setMaximum(max);
 }
 
-QString SpinScale::suffix() const { return _numberEdit->suffix(); }
+QString SpinScale::suffix() const {
+    return _numberEdit->suffix();
+}
 void SpinScale::setSuffix(const QString& suffix) {
     _numberEdit->setSuffix(suffix);
 }
@@ -95,19 +101,25 @@ void SpinScale::setPrefix(const QString& prefix) {
     _numberEdit->setPrefix(prefix);
 }
 
-int SpinScale::decimals() const { return _numberEdit->decimals(); }
+int SpinScale::decimals() const {
+    return _numberEdit->decimals();
+}
 void SpinScale::setDecimals(int digits) {
     _numberEdit->setDecimals(digits);
     _numberEdit->setKeptFractionDigits(digits);
 }
 
-double SpinScale::singleStep() const { return _numberEdit->singleStep(); }
+double SpinScale::singleStep() const {
+    return _numberEdit->singleStep();
+}
 void SpinScale::setSingleStep(double step) {
     _numberEdit->setSingleStep(step);
     _scaleBar->setSingleStep(step);
 }
 
-double SpinScale::factor() const { return _numberEdit->factor(); }
+double SpinScale::factor() const {
+    return _numberEdit->factor();
+}
 void SpinScale::setFactor(double factor) {
     _numberEdit->setFactor(factor);
 }
@@ -121,7 +133,9 @@ void SpinScale::setBlockHeight(int height) {
     _scaleBar->setBlockHeight(height);
 }
 
-bool SpinScale::logarithmic() const { return _scaleBar->logarithmic(); }
+bool SpinScale::logarithmic() const {
+    return _scaleBar->logarithmic();
+}
 void SpinScale::setLogarithmic(bool logarithmic) {
     _scaleBar->setLogarithmic(logarithmic);
 }

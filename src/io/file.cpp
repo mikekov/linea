@@ -12,18 +12,18 @@
 
 #include <iostream>
 #include <memory>
-#include <unistd.h>
+#include <giomm/file.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/miscutils.h>
-#include <giomm/file.h>
+#include <unistd.h>
 
-#include "document.h"
 #include "document-undo.h"
-#include "extension/system.h"     // Extension::open()
-#include "extension/extension.h"
+#include "document.h"
 #include "extension/db.h"
-#include "extension/output.h"
+#include "extension/extension.h"
 #include "extension/input.h"
+#include "extension/output.h"
+#include "extension/system.h" // Extension::open()
 #include "object/sp-root.h"
 #include "xml/repr.h"
 
@@ -31,8 +31,7 @@
  * Create a blank document, remove any template data.
  * Input: Empty string or template file name.
  */
-std::unique_ptr<SPDocument> ink_file_new(std::string const &Template)
-{
+std::unique_ptr<SPDocument> ink_file_new(const std::string& Template) {
     auto doc = SPDocument::createNewDoc(Template.empty() ? nullptr : Template.c_str(), true);
 
     if (!doc) {
@@ -41,9 +40,8 @@ std::unique_ptr<SPDocument> ink_file_new(std::string const &Template)
     }
 
     // Remove all the template info from xml tree
-    Inkscape::XML::Node *myRoot = doc->getReprRoot();
-    for (auto const name: {"inkscape:templateinfo",
-                           "inkscape:_templateinfo"}) // backwards-compatibility
+    Inkscape::XML::Node* myRoot = doc->getReprRoot();
+    for (const auto name : {"inkscape:templateinfo", "inkscape:_templateinfo"}) // backwards-compatibility
     {
         if (auto node = std::unique_ptr<Inkscape::XML::Node>{sp_repr_lookup_name(myRoot, name)}) {
             Inkscape::DocumentUndo::ScopedInsensitive no_undo(doc.get());
@@ -57,8 +55,7 @@ std::unique_ptr<SPDocument> ink_file_new(std::string const &Template)
 /**
  * Open a document from memory.
  */
-std::unique_ptr<SPDocument> ink_file_open(std::span<char const> buffer)
-{
+std::unique_ptr<SPDocument> ink_file_open(std::span<const char> buffer) {
     auto doc = SPDocument::createNewDocFromMem(buffer);
 
     if (!doc) {
@@ -71,8 +68,7 @@ std::unique_ptr<SPDocument> ink_file_open(std::span<char const> buffer)
 /**
  * Open a document.
  */
-std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(Glib::RefPtr<Gio::File> const &file)
-{
+std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const Glib::RefPtr<Gio::File>& file) {
     std::unique_ptr<SPDocument> doc;
     std::string path = file->get_path();
 
@@ -80,11 +76,11 @@ std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(Glib:
     //       If we can't properly handle them (e.g. by showing a user-visible message) don't catch them!
     try {
         doc = Inkscape::Extension::open(nullptr, path.c_str());
-    } catch (Inkscape::Extension::Input::no_extension_found const &) {
+    } catch (const Inkscape::Extension::Input::no_extension_found&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::ExtensionNotFound)};
-    } catch (Inkscape::Extension::Input::open_failed const &) {
+    } catch (const Inkscape::Extension::Input::open_failed&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::OpenError)};
-    } catch (Inkscape::Extension::Input::open_cancelled const &) {
+    } catch (const Inkscape::Extension::Input::open_cancelled&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::Cancelled)};
     }
 
@@ -93,11 +89,11 @@ std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(Glib:
     if (!doc) {
         try {
             doc = Inkscape::Extension::open(Inkscape::Extension::db.get(SP_MODULE_KEY_INPUT_SVG), path.c_str());
-        } catch (Inkscape::Extension::Input::no_extension_found const &) {
+        } catch (const Inkscape::Extension::Input::no_extension_found&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::ExtensionNotFound)};
-        } catch (Inkscape::Extension::Input::open_failed const &) {
+        } catch (const Inkscape::Extension::Input::open_failed&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::OpenError)};
-        } catch (Inkscape::Extension::Input::open_cancelled const &) {
+        } catch (const Inkscape::Extension::Input::open_cancelled&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::Cancelled)};
         }
     }
@@ -115,17 +111,15 @@ namespace Inkscape::IO {
 /**
  * Create a temporary filename, which is closed and deleted when deconstructed.
  */
-TempFilename::TempFilename(const std::string &pattern)
-{
+TempFilename::TempFilename(const std::string& pattern) {
     try {
         _tempfd = Glib::file_open_tmp(_filename, pattern.c_str());
     } catch (...) {
         /// \todo Popup dialog here
     }
 }
-  
-TempFilename::~TempFilename()
-{
+
+TempFilename::~TempFilename() {
     close(_tempfd);
     unlink(_filename.c_str());
 }
@@ -142,7 +136,7 @@ std::string find_original_file(const std::string& filepath, const std::string& n
     if (Glib::file_test(filename, Glib::FileTest::IS_REGULAR)) {
         return filename;
     }
-    return ""; 
+    return "";
 }
 
 } // namespace Inkscape::IO

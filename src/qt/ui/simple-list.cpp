@@ -14,25 +14,23 @@
 
 #include "simple-list.h"
 
-#include <QPaintEvent>
-#include <QResizeEvent>
-#include <QShowEvent>
-#include <QMouseEvent>
-#include <QKeyEvent>
 #include <QEvent>
 #include <QHelpEvent>
-#include <QToolTip>
-#include <QScrollBar>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPaintEvent>
 #include <QPainter>
+#include <QResizeEvent>
+#include <QScrollBar>
+#include <QShowEvent>
 #include <QStyle>
-
+#include <QToolTip>
 #include <algorithm>
 
 namespace Linea::UI {
 
 SimpleList::SimpleList(QWidget* parent)
-    : QAbstractScrollArea(parent)
-{
+    : QAbstractScrollArea(parent) {
     construct();
 }
 
@@ -56,15 +54,12 @@ void SimpleList::construct() {
 
     setFocusPolicy(Qt::StrongFocus);
 
-    connect(verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() {
-        _viewport->update();
-    });
+    connect(verticalScrollBar(), &QScrollBar::valueChanged, this, [this]() { _viewport->update(); });
 }
 
 SimpleList::SimpleListViewport::SimpleListViewport(SimpleList* parent)
     : QWidget(parent)
-    , _list(parent)
-{
+    , _list(parent) {
     setMouseTracking(true);
 }
 
@@ -245,33 +240,33 @@ int SimpleList::getVScrollPosition() const {
 
 void SimpleList::keyPressEvent(QKeyEvent* event) {
     switch (event->key()) {
-    case Qt::Key_Up:
-        moveSel(-1);
-        break;
-    case Qt::Key_Down:
-        moveSel(1);
-        break;
-    case Qt::Key_PageUp:
-        moveSel(-std::max(1, pageStepRows() - 1));
-        break;
-    case Qt::Key_PageDown:
-        moveSel(std::max(1, pageStepRows() - 1));
-        break;
-    case Qt::Key_Home:
-        moveSelTo(0);
-        break;
-    case Qt::Key_End:
-        moveSelTo(_rowCount - 1);
-        break;
-    case Qt::Key_Return:
-    case Qt::Key_Enter:
-        if (_selectedRow >= 0) {
-            openRow(_selectedRow);
-        }
-        break;
-    default:
-        QAbstractScrollArea::keyPressEvent(event);
-        return;
+        case Qt::Key_Up:
+            moveSel(-1);
+            break;
+        case Qt::Key_Down:
+            moveSel(1);
+            break;
+        case Qt::Key_PageUp:
+            moveSel(-std::max(1, pageStepRows() - 1));
+            break;
+        case Qt::Key_PageDown:
+            moveSel(std::max(1, pageStepRows() - 1));
+            break;
+        case Qt::Key_Home:
+            moveSelTo(0);
+            break;
+        case Qt::Key_End:
+            moveSelTo(_rowCount - 1);
+            break;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            if (_selectedRow >= 0) {
+                openRow(_selectedRow);
+            }
+            break;
+        default:
+            QAbstractScrollArea::keyPressEvent(event);
+            return;
     }
     event->accept();
 }
@@ -296,8 +291,7 @@ void SimpleList::moveSelTo(int row) {
 void SimpleList::setSelectedRow(int index) {
     if (index < 0 || index >= static_cast<int>(_rowCount)) {
         _selectedRow = -1;
-    }
-    else {
+    } else {
         _selectedRow = index;
         scrollTo(index);
     }
@@ -376,8 +370,7 @@ void SimpleList::drawContent(QPainter* painter, int width, int height) {
             }
             y += h + _gap;
         }
-    }
-    else {
+    } else {
         int bottom = height;
         for (int index = pivotRow; index >= 0 && bottom > 0; --index) {
             int h = drawRow(painter, index, bottom, width, false);
@@ -396,7 +389,7 @@ void SimpleList::drawContent(QPainter* painter, int width, int height) {
     }
 
     std::sort(_visibleRows.begin(), _visibleRows.end(),
-        [](const VisibleRow& a, const VisibleRow& b) { return a.index < b.index; });
+              [](const VisibleRow& a, const VisibleRow& b) { return a.index < b.index; });
 
     _pageStepRows = std::max(1, static_cast<int>(_visibleRows.size()));
     verticalScrollBar()->setPageStep(_pageStepRows);

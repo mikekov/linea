@@ -3,16 +3,17 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glibmm/i18n.h>
-#include <glibmm/ustring.h>
+#include "live_effects/lpe-bspline.h"
+
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
+#include <glibmm/i18n.h>
+#include <glibmm/ustring.h>
 
-#include "path/path-curve.h"
-#include "live_effects/lpe-bspline.h"
 #include "object/sp-path.h"
+#include "path/path-curve.h"
 #include "preferences.h"
 #include "svg/svg.h"
 
@@ -29,16 +30,18 @@ static Geom::Translate handle_cubic_gap(0.001, 0.001);
 
 Geom::Path sp_bspline_drawHandle(Geom::Point p, double helper_size);
 
-LPEBSpline::LPEBSpline(LivePathEffectObject *lpeobject)
-    : Effect(lpeobject),
-      steps(_("Steps with CTRL:"), _("Change number of steps with CTRL pressed"), "steps", &wr, this, 2),
-      helper_size(_("Helper size:"), _("Helper size"), "helper_size", &wr, this, 0),
-      apply_no_weight(_("Apply changes if weight = 0%"), _("Apply changes if weight = 0%"), "apply_no_weight", &wr, this, true),
-      apply_with_weight(_("Apply changes if weight > 0%"), _("Apply changes if weight > 0%"), "apply_with_weight", &wr, this, true),
-      only_selected(_("Change only selected nodes"), _("Change only selected nodes"), "only_selected", &wr, this, false),
-      uniform(_("Uniform BSpline"), _("Uniform bspline"), "uniform", &wr, this, false),
-      weight(_("Change weight"), _("Change weight percent of the effect"), "weight", &wr, this, DEFAULT_START_POWER * 100, "%")
-{
+LPEBSpline::LPEBSpline(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , steps(_("Steps with CTRL:"), _("Change number of steps with CTRL pressed"), "steps", &wr, this, 2)
+    , helper_size(_("Helper size:"), _("Helper size"), "helper_size", &wr, this, 0)
+    , apply_no_weight(_("Apply changes if weight = 0%"), _("Apply changes if weight = 0%"), "apply_no_weight", &wr,
+                      this, true)
+    , apply_with_weight(_("Apply changes if weight > 0%"), _("Apply changes if weight > 0%"), "apply_with_weight", &wr,
+                        this, true)
+    , only_selected(_("Change only selected nodes"), _("Change only selected nodes"), "only_selected", &wr, this, false)
+    , uniform(_("Uniform BSpline"), _("Uniform bspline"), "uniform", &wr, this, false)
+    , weight(_("Change weight"), _("Change weight percent of the effect"), "weight", &wr, this,
+             DEFAULT_START_POWER * 100, "%") {
     registerParameter(&weight);
     registerParameter(&steps);
     registerParameter(&helper_size);
@@ -62,26 +65,22 @@ LPEBSpline::LPEBSpline(LivePathEffectObject *lpeobject)
 
 LPEBSpline::~LPEBSpline() = default;
 
-void LPEBSpline::doBeforeEffect (SPLPEItem const* /*lpeitem*/)
-{
-    if(!hp.empty()) {
+void LPEBSpline::doBeforeEffect(const SPLPEItem* /*lpeitem*/) {
+    if (!hp.empty()) {
         hp.clear();
     }
 }
 
-void LPEBSpline::doOnApply(SPLPEItem const* lpeitem)
-{
+void LPEBSpline::doOnApply(const SPLPEItem* lpeitem) {
     if (!is<SPShape>(lpeitem)) {
         g_warning("LPE BSpline can only be applied to shapes (not groups).");
-        SPLPEItem * item = const_cast<SPLPEItem*>(lpeitem);
+        SPLPEItem* item = const_cast<SPLPEItem*>(lpeitem);
         item->removeCurrentPathEffect(false);
     }
     lpeversion.param_setValue("1.3", true);
 }
 
-void
-LPEBSpline::addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec)
-{
+void LPEBSpline::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {
     hp_vec.push_back(hp);
 }
 
@@ -101,29 +100,25 @@ std::vector<PlanNode> LPEBSpline::getPlan() {
     };
 }
 
-void LPEBSpline::toDefaultWeight()
-{
+void LPEBSpline::toDefaultWeight() {
     changeWeight(DEFAULT_START_POWER * 100);
     sp_lpe_item_update_patheffect(sp_lpe_item, false, true);
     makeUndoDone(RC_("Undo", "Change to default weight"));
 }
 
-void LPEBSpline::toMakeCusp()
-{
+void LPEBSpline::toMakeCusp() {
     changeWeight(NO_POWER);
     sp_lpe_item_update_patheffect(sp_lpe_item, false, true);
     makeUndoDone(RC_("Undo", "Change to 0 weight"));
 }
 
-void LPEBSpline::toWeight()
-{
+void LPEBSpline::toWeight() {
     changeWeight(weight);
     sp_lpe_item_update_patheffect(sp_lpe_item, false, true);
     makeUndoDone(RC_("Undo", "Change scalar parameter"));
 }
 
-void LPEBSpline::changeWeight(double weight_ammount)
-{
+void LPEBSpline::changeWeight(double weight_ammount) {
     auto path = cast<SPPath>(sp_lpe_item);
     if (path) {
         auto curve = *path->curveForEdit();
@@ -132,41 +127,41 @@ void LPEBSpline::changeWeight(double weight_ammount)
     }
 }
 
-void LPEBSpline::doEffect(Geom::PathVector &curve)
-{
+void LPEBSpline::doEffect(Geom::PathVector& curve) {
     sp_bspline_do_effect(curve, helper_size, hp, uniform);
 }
 
-void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::PathVector &hp, bool uniform)
-{
+void sp_bspline_do_effect(Geom::PathVector& curve, double helper_size, Geom::PathVector& hp, bool uniform) {
     if (curve.curveCount() < 1) {
         return;
     }
     Geom::PathVector original_pathv = curve;
     curve.clear();
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
-    for (auto & path_it : original_pathv) {
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    for (auto& path_it : original_pathv) {
         if (path_it.empty()) {
             continue;
         }
-        if (!prefs->getBool("/tools/nodes/show_outline", true)){
+        if (!prefs->getBool("/tools/nodes/show_outline", true)) {
             hp.push_back(path_it);
         }
-        Geom::CubicBezier const *cubic = nullptr;
+        const Geom::CubicBezier* cubic = nullptr;
         // BSplines has special tratment for start/end on uniform cubic bsplines
         // we need to change power from 1/3 to 1/2 and apply the factor of current power
         if (uniform && !path_it.closed() && path_it.size_open() > 1) {
-            cubic = dynamic_cast<Geom::CubicBezier const *>(&path_it.front());
+            cubic = dynamic_cast<const Geom::CubicBezier*>(&path_it.front());
             if (cubic) {
                 double factor = Geom::nearest_time((*cubic)[2], path_it.front()) / DEFAULT_END_POWER;
                 Geom::Path newp((*cubic)[0]);
-                newp.appendNew<Geom::CubicBezier>((*cubic)[0], path_it.front().pointAt(0.5 + (factor - 1)), (*cubic)[3]);
+                newp.appendNew<Geom::CubicBezier>((*cubic)[0], path_it.front().pointAt(0.5 + (factor - 1)),
+                                                  (*cubic)[3]);
                 path_it.erase(path_it.begin());
-                cubic = dynamic_cast<Geom::CubicBezier const *>(&path_it.front());
+                cubic = dynamic_cast<const Geom::CubicBezier*>(&path_it.front());
                 if (cubic) {
                     double factor = Geom::nearest_time((*cubic)[2], path_it.front()) / DEFAULT_END_POWER;
                     Geom::Path newp2((*cubic)[0]);
-                    newp2.appendNew<Geom::CubicBezier>((*cubic)[1], path_it.front().pointAt(0.5 + (factor - 1)), (*cubic)[3]);
+                    newp2.appendNew<Geom::CubicBezier>((*cubic)[1], path_it.front().pointAt(0.5 + (factor - 1)),
+                                                       (*cubic)[3]);
                     path_it.erase(path_it.begin());
                     newp.setFinal(newp2.back_open().initialPoint());
                     newp.append(newp2);
@@ -175,13 +170,13 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
                 newp.append(path_it);
                 path_it = newp;
             }
-            cubic = dynamic_cast<Geom::CubicBezier const *>(&path_it.back_open());
+            cubic = dynamic_cast<const Geom::CubicBezier*>(&path_it.back_open());
             if (cubic && path_it.size_open() > 2) {
                 double factor = (Geom::nearest_time((*cubic)[1], path_it.back_open()) * 0.5) / DEFAULT_START_POWER;
                 Geom::Path newp((*cubic)[0]);
                 newp.appendNew<Geom::CubicBezier>(path_it.back_open().pointAt(factor), (*cubic)[3], (*cubic)[3]);
                 path_it.erase_last();
-                cubic = dynamic_cast<Geom::CubicBezier const *>(&path_it.back_open());
+                cubic = dynamic_cast<const Geom::CubicBezier*>(&path_it.back_open());
                 if (cubic && path_it.size_open() > 3) {
                     double factor = (Geom::nearest_time((*cubic)[1], path_it.back_open()) * 0.5) / DEFAULT_START_POWER;
                     Geom::Path newp2((*cubic)[0]);
@@ -205,20 +200,20 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
         Geom::Point next_point_at1(0, 0);
         auto curve_n = Geom::Path{curve_it1->initialPoint()};
         if (path_it.closed()) {
-          const Geom::Curve &closingline = path_it.back_closed(); 
-          // the closing line segment is always of type 
-          // Geom::LineSegment.
-          if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
-            // closingline.isDegenerate() did not work, because it only checks for
-            // *exact* zero length, which goes wrong for relative coordinates and
-            // rounding errors...
-            // the closing line segment has zero-length. So stop before that one!
-            curve_endit = path_it.end_open();
-          }
+            const Geom::Curve& closingline = path_it.back_closed();
+            // the closing line segment is always of type
+            // Geom::LineSegment.
+            if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
+                // closingline.isDegenerate() did not work, because it only checks for
+                // *exact* zero length, which goes wrong for relative coordinates and
+                // rounding errors...
+                // the closing line segment has zero-length. So stop before that one!
+                curve_endit = path_it.end_open();
+            }
         }
         while (curve_it1 != curve_endit) {
-            auto const in = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
-            cubic = dynamic_cast<Geom::CubicBezier const *>(&*curve_it1);
+            const auto in = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
+            cubic = dynamic_cast<const Geom::CubicBezier*>(&*curve_it1);
             if (cubic) {
                 if (are_near((*cubic)[1], (*cubic)[0]) && !are_near((*cubic)[2], (*cubic)[3])) {
                     point_at1 = in.pointAt(DEFAULT_START_POWER);
@@ -238,8 +233,8 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
                 point_at2 = in.finalPoint();
             }
             if (curve_it2 != curve_endit) {
-                auto const out = Geom::LineSegment{curve_it2->initialPoint(), curve_it2->finalPoint()};
-                cubic = dynamic_cast<Geom::CubicBezier const *>(&*curve_it2);
+                const auto out = Geom::LineSegment{curve_it2->initialPoint(), curve_it2->finalPoint()};
+                cubic = dynamic_cast<const Geom::CubicBezier*>(&*curve_it2);
                 if (cubic) {
                     if (are_near((*cubic)[1], (*cubic)[0]) && !are_near((*cubic)[2], (*cubic)[3])) {
                         next_point_at1 = in.pointAt(DEFAULT_START_POWER);
@@ -251,17 +246,17 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
                 }
             }
             if (path_it.closed() && curve_it2 == curve_endit) {
-                auto const start = Geom::LineSegment{path_it.begin()->initialPoint(), path_it.begin()->finalPoint()};
+                const auto start = Geom::LineSegment{path_it.begin()->initialPoint(), path_it.begin()->finalPoint()};
                 Geom::LineSegment line_helper;
-                cubic = dynamic_cast<Geom::CubicBezier const *>(&*path_it.begin());
+                cubic = dynamic_cast<const Geom::CubicBezier*>(&*path_it.begin());
                 if (cubic) {
                     line_helper.setInitial(start.pointAt(Geom::nearest_time((*cubic)[1], start)));
                 } else {
                     line_helper.setInitial(start.initialPoint());
                 }
 
-                auto const end = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
-                cubic = dynamic_cast<Geom::CubicBezier const *>(&*curve_it1);
+                const auto end = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
+                cubic = dynamic_cast<const Geom::CubicBezier*>(&*curve_it1);
                 if (cubic) {
                     line_helper.setFinal(end.pointAt(Geom::nearest_time((*cubic)[2], end)));
                 } else {
@@ -278,16 +273,16 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
                 }
                 move_endpoints(curve_n, path_it.begin()->initialPoint(), curve_it1->finalPoint());
             } else {
-                auto const line = Geom::LineSegment{point_at2, next_point_at1};
+                const auto line = Geom::LineSegment{point_at2, next_point_at1};
                 previousNode = node;
                 node = line.pointAt(0.5);
-                auto cubic2 = dynamic_cast<Geom::CubicBezier const *>(&*curve_it1);
+                auto cubic2 = dynamic_cast<const Geom::CubicBezier*>(&*curve_it1);
                 if ((cubic && are_near((*cubic)[0], (*cubic)[1])) || (cubic2 && are_near((*cubic2)[2], (*cubic2)[3]))) {
                     node = curve_it1->finalPoint();
                 }
                 curve_n.appendNew<Geom::CubicBezier>(point_at1, point_at2, node);
             }
-            if(!are_near(node,curve_it1->finalPoint()) && helper_size > 0.0) {
+            if (!are_near(node, curve_it1->finalPoint()) && helper_size > 0.0) {
                 hp.push_back(sp_bspline_drawHandle(node, helper_size));
             }
             ++curve_it1;
@@ -303,29 +298,26 @@ void sp_bspline_do_effect(Geom::PathVector &curve, double helper_size, Geom::Pat
     }
 }
 
-Geom::Path sp_bspline_drawHandle(Geom::Point p, double helper_size)
-{
-    char const * svgd = "M 1,0.5 A 0.5,0.5 0 0 1 0.5,1 0.5,0.5 0 0 1 0,0.5 0.5,0.5 0 0 1 0.5,0 0.5,0.5 0 0 1 1,0.5 Z";
+Geom::Path sp_bspline_drawHandle(Geom::Point p, double helper_size) {
+    const char* svgd = "M 1,0.5 A 0.5,0.5 0 0 1 0.5,1 0.5,0.5 0 0 1 0,0.5 0.5,0.5 0 0 1 0.5,0 0.5,0.5 0 0 1 1,0.5 Z";
     Geom::PathVector pathv = sp_svg_read_pathv(svgd);
     Geom::Affine aff = Geom::Affine();
     aff *= Geom::Scale(helper_size);
     pathv *= aff;
-    pathv *= Geom::Translate(p - Geom::Point(0.5*helper_size, 0.5*helper_size));
+    pathv *= Geom::Translate(p - Geom::Point(0.5 * helper_size, 0.5 * helper_size));
     return pathv[0];
 }
 
-void LPEBSpline::doBSplineFromWidget(Geom::PathVector &curve, double weight_amount)
-{
+void LPEBSpline::doBSplineFromWidget(Geom::PathVector& curve, double weight_amount) {
     using Geom::X;
     using Geom::Y;
 
-    if (curve.curveCount() < 1)
-        return;
+    if (curve.curveCount() < 1) return;
     // Make copy of old path as it is changed during processing
-    Geom::PathVector const original_pathv = curve;
+    const Geom::PathVector original_pathv = curve;
     curve.clear();
 
-    for (const auto & path_it : original_pathv) {
+    for (const auto& path_it : original_pathv) {
         if (path_it.empty()) {
             continue;
         }
@@ -338,31 +330,30 @@ void LPEBSpline::doBSplineFromWidget(Geom::PathVector &curve, double weight_amou
         Geom::Point point_at2(0, 0);
         Geom::Point point_at3(0, 0);
         Geom::D2<Geom::SBasis> sbasis_out;
-        Geom::CubicBezier const *cubic = nullptr;
+        const Geom::CubicBezier* cubic = nullptr;
         auto curve_n = Geom::Path{curve_it1->initialPoint()};
         if (path_it.closed()) {
-          const Geom::Curve &closingline = path_it.back_closed(); 
-          // the closing line segment is always of type 
-          // Geom::LineSegment.
-          if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
-            // closingline.isDegenerate() did not work, because it only checks for
-            // *exact* zero length, which goes wrong for relative coordinates and
-            // rounding errors...
-            // the closing line segment has zero-length. So stop before that one!
-            curve_endit = path_it.end_open();
-          }
+            const Geom::Curve& closingline = path_it.back_closed();
+            // the closing line segment is always of type
+            // Geom::LineSegment.
+            if (are_near(closingline.initialPoint(), closingline.finalPoint())) {
+                // closingline.isDegenerate() did not work, because it only checks for
+                // *exact* zero length, which goes wrong for relative coordinates and
+                // rounding errors...
+                // the closing line segment has zero-length. So stop before that one!
+                curve_endit = path_it.end_open();
+            }
         }
         while (curve_it1 != curve_endit) {
-            auto const in = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
-            cubic = dynamic_cast<Geom::CubicBezier const *>(&*curve_it1);
+            const auto in = Geom::LineSegment{curve_it1->initialPoint(), curve_it1->finalPoint()};
+            cubic = dynamic_cast<const Geom::CubicBezier*>(&*curve_it1);
             point_at0 = in.initialPoint();
             point_at3 = in.finalPoint();
-            auto const sbasis_in = in.toSBasis();
+            const auto sbasis_in = in.toSBasis();
             if (cubic) {
                 if ((apply_no_weight && apply_with_weight) ||
                     (apply_no_weight && Geom::are_near((*cubic)[1], point_at0)) ||
-                    (apply_with_weight && !Geom::are_near((*cubic)[1], point_at0)))
-                {
+                    (apply_with_weight && !Geom::are_near((*cubic)[1], point_at0))) {
                     if (isNodePointSelected(point_at0) || !only_selected) {
                         point_at1 = sbasis_in.valueAt(weight_amount);
                         if (!Geom::are_near(weight_amount, NO_POWER, BSPLINE_TOL)) {
@@ -376,8 +367,7 @@ void LPEBSpline::doBSplineFromWidget(Geom::PathVector &curve, double weight_amou
                 }
                 if ((apply_no_weight && apply_with_weight) ||
                     (apply_no_weight && Geom::are_near((*cubic)[2], point_at3)) ||
-                    (apply_with_weight && !Geom::are_near((*cubic)[2], point_at3)))
-                {
+                    (apply_with_weight && !Geom::are_near((*cubic)[2], point_at3))) {
                     if (isNodePointSelected(point_at3) || !only_selected) {
                         point_at2 = in.pointAt(1 - weight_amount);
                         if (!Geom::are_near(weight_amount, NO_POWER, BSPLINE_TOL)) {
@@ -390,10 +380,9 @@ void LPEBSpline::doBSplineFromWidget(Geom::PathVector &curve, double weight_amou
                     point_at2 = (*cubic)[2];
                 }
             } else {
-                if ((apply_no_weight && apply_with_weight) || 
+                if ((apply_no_weight && apply_with_weight) ||
                     (apply_no_weight && Geom::are_near(weight_amount, NO_POWER, BSPLINE_TOL)) ||
-                    (apply_with_weight && !Geom::are_near(weight_amount, NO_POWER, BSPLINE_TOL)))
-                {
+                    (apply_with_weight && !Geom::are_near(weight_amount, NO_POWER, BSPLINE_TOL))) {
                     if (isNodePointSelected(point_at0) || !only_selected) {
                         point_at1 = in.pointAt(weight_amount) * handle_cubic_gap;
                     } else {
@@ -414,13 +403,9 @@ void LPEBSpline::doBSplineFromWidget(Geom::PathVector &curve, double weight_amou
             ++curve_it2;
         }
         if (path_it.closed()) {
-            move_endpoints(curve_n,
-                           path_it.initialPoint(),
-                           path_it.initialPoint());
+            move_endpoints(curve_n, path_it.initialPoint(), path_it.initialPoint());
         } else {
-            move_endpoints(curve_n,
-                           path_it.initialPoint(),
-                           point_at3);
+            move_endpoints(curve_n, path_it.initialPoint(), point_at3);
         }
         if (path_it.closed()) {
             closepath_current(curve_n);

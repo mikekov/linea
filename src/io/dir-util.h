@@ -32,8 +32,8 @@
  *
  * @see inkscape_abs2rel for a more sophisticated version.
  * @see prepend_current_dir_if_relative.
-*/
-std::string sp_relative_path_from_path(std::string const &path, std::string const &base);
+ */
+std::string sp_relative_path_from_path(const std::string& path, const std::string& base);
 
 /**
  * Convert a relative path name into absolute. If path is already absolute, does nothing except copying path to result.
@@ -52,11 +52,10 @@ std::string sp_relative_path_from_path(std::string const &path, std::string cons
  * (now it returns it unchanged in this case)
  *
  */
-char *inkscape_rel2abs(char const *path, char const *base, char *result, size_t const size);
+char* inkscape_rel2abs(const char* path, const char* base, char* result, const size_t size);
 
-char *inkscape_abs2rel(char const *path, char const *base, char *result, size_t const size);
+char* inkscape_abs2rel(const char* path, const char* base, char* result, const size_t size);
 
-char *prepend_current_dir_if_relative(char const *filename);
-
+char* prepend_current_dir_if_relative(const char* filename);
 
 #endif // !SEEN_DIR_UTIL_H

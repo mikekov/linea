@@ -11,18 +11,19 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "timer.h"
+
 #include <glibmm/main.h>
 
 #include "extension.h"
-#include "timer.h"
 
 namespace Inkscape {
 namespace Extension {
 
-#define TIMER_SCALE_VALUE  20
+#define TIMER_SCALE_VALUE 20
 
-ExpirationTimer * ExpirationTimer::timer_list = nullptr;
-ExpirationTimer * ExpirationTimer::idle_start = nullptr;
+ExpirationTimer* ExpirationTimer::timer_list = nullptr;
+ExpirationTimer* ExpirationTimer::idle_start = nullptr;
 long ExpirationTimer::timeout = 240;
 bool ExpirationTimer::timer_started = false;
 
@@ -34,10 +35,9 @@ bool ExpirationTimer::timer_started = false;
     the first timer extension, the timer is kicked off.  This function
     also sets up the circularly linked list of all the timers.
 */
-ExpirationTimer::ExpirationTimer (Extension * in_extension):
-    locked(0),
-    extension(in_extension)
-{
+ExpirationTimer::ExpirationTimer(Extension* in_extension)
+    : locked(0)
+    , extension(in_extension) {
     /* Fix Me! */
     if (timer_list == nullptr) {
         next = this;
@@ -48,7 +48,7 @@ ExpirationTimer::ExpirationTimer (Extension * in_extension):
     }
 
     expiration = Glib::DateTime::create_now_utc().add_seconds(timeout);
-    
+
     if (!timer_started) {
         Glib::signal_timeout().connect(sigc::ptr_fun(&timer_func), timeout * 1000 / TIMER_SCALE_VALUE);
         timer_started = true;
@@ -58,31 +58,27 @@ ExpirationTimer::ExpirationTimer (Extension * in_extension):
 }
 
 /** \brief  Deletes a \c ExpirationTimer
-    
+
     The most complex thing that this function does is remove the timer
     from the circularly linked list.  If this is the only entry in the
     list that is easy, otherwise all the entries must be found, and this
     one removed from the list.
 */
-ExpirationTimer::~ExpirationTimer()
-{
+ExpirationTimer::~ExpirationTimer() {
     if (this != next) {
         /* This will remove this entry from the circularly linked
            list. */
-        ExpirationTimer * prev;
-        for (prev = timer_list;
-                prev->next != this;
-                prev = prev->next){};
+        ExpirationTimer* prev;
+        for (prev = timer_list; prev->next != this; prev = prev->next) {
+        };
         prev->next = next;
 
-        if (idle_start == this)
-            idle_start = next;
+        if (idle_start == this) idle_start = next;
 
         /* This may occur more than you think, just because the guy
            doing most of the deletions is the idle function, who tracks
            where it is looking using the \c timer_list variable. */
-        if (timer_list == this)
-            timer_list = next;
+        if (timer_list == this) timer_list = next;
     } else {
         /* If we're the only entry in the list, the list needs to go
            to NULL */
@@ -102,10 +98,8 @@ ExpirationTimer::~ExpirationTimer()
     Extensions that are only used once will expire at a standard rate
     set by \c timeout.
 */
-void
-ExpirationTimer::touch ()
-{
-    auto const current = Glib::DateTime::create_now_utc();
+void ExpirationTimer::touch() {
+    const auto current = Glib::DateTime::create_now_utc();
 
     auto time_left = expiration.difference(current);
     if (time_left < 0) time_left = 0;
@@ -119,12 +113,10 @@ ExpirationTimer::touch ()
 
     Checks the time against the current time.
 */
-bool
-ExpirationTimer::expired () const
-{
+bool ExpirationTimer::expired() const {
     if (locked > 0) return false;
 
-    auto const current = Glib::DateTime::create_now_utc();
+    const auto current = Glib::DateTime::create_now_utc();
     return expiration.difference(current) < 0;
 }
 
@@ -142,10 +134,8 @@ ExpirationTimer::expired () const
     a timer is added.  If there is entries left, but the next one is
     where this function started, then the timer is set up.  The timer
     will then re-add the idle loop function when it runs.
-*/ 
-bool
-ExpirationTimer::idle_func ()
-{
+*/
+bool ExpirationTimer::idle_func() {
     // std::cout << "Idle func pass: " << idle_cnt++ << "  timer list: " << timer_list << std::endl;
 
     /* see if this is the last */
@@ -187,9 +177,7 @@ ExpirationTimer::idle_func ()
     This function sets up the idle loop when it runs.  The idle loop is
     the one that unloads all the extensions.
 */
-bool
-ExpirationTimer::timer_func ()
-{
+bool ExpirationTimer::timer_func() {
     // std::cout << "Timer func" << std::endl;
     idle_start = timer_list;
     // idle_cnt = 0;
@@ -197,4 +185,5 @@ ExpirationTimer::timer_func ()
     return false;
 }
 
-}; }; /* namespace Inkscape, Extension */
+}; // namespace Extension
+}; // namespace Inkscape

@@ -16,7 +16,6 @@
 
 #include "extension.h"
 
-
 namespace Inkscape {
 
 namespace XML {
@@ -26,25 +25,22 @@ class Document;
 namespace Extension {
 
 /** This class contains the mechanism to load c++ plugins dynamically.
-*/
+ */
 class Loader {
-
 public:
     /**
      * Sets a base directory where to look for the actual plugin to load.
      *
      * @param dir is the path where the plugin should be loaded from.
      */
-    void set_base_directory(std::string const &dir) {
-        _baseDirectory = dir;
-    }
+    void set_base_directory(const std::string& dir) { _baseDirectory = dir; }
 
     /**
      * Loads plugin dependencies which are needed for the plugin to load.
      *
      * @param dep
      */
-    bool load_dependency(Dependency *dep);
+    bool load_dependency(Dependency* dep);
 
     /**
      * Load the actual implementation of a plugin supplied by the plugin.
@@ -52,12 +48,10 @@ public:
      * @param doc The xml representation of the INX extension configuration.
      * @return The implementation of the extension loaded from the plugin.
      */
-    Implementation::Implementation *load_implementation(Inkscape::XML::Document *doc);
+    Implementation::Implementation* load_implementation(Inkscape::XML::Document* doc);
 
 private:
     std::string _baseDirectory; /**< The base directory to load a plugin from */
-
-
 };
 
 } // namespace Extension

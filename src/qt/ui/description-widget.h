@@ -26,7 +26,7 @@ namespace Linea {
 namespace Props {
 class Binder;
 class Editor;
-}
+} // namespace Props
 
 namespace UI {
 

@@ -8,24 +8,22 @@
 
 #include "mesh-editor.h"
 
-#include <QTimer>
-#include <QPainter>
-#include <QImage>
-#include <QTimerEvent>
 #include <QGuiApplication>
+#include <QImage>
+#include <QPainter>
 #include <QScreen>
-
-#include "document.h"
-#include "object/sp-defs.h"
-#include "object/sp-object.h"
-#include "object/sp-mesh-gradient.h"
-#include "util/object-renderer.h"
-#include "util/cast.h"
-#include "ui/util.h"
+#include <QTimer>
+#include <QTimerEvent>
 
 #include "2geom/int-rect.h"
-
+#include "document.h"
+#include "object/sp-defs.h"
+#include "object/sp-mesh-gradient.h"
+#include "object/sp-object.h"
+#include "ui/util.h"
 #include "ui_mesh-editor.h"
+#include "util/cast.h"
+#include "util/object-renderer.h"
 
 namespace Linea::UI {
 
@@ -38,9 +36,7 @@ auto get_id = [](const SPObject* object) {
 };
 
 // Helper to format label
-auto label_fmt = [](const char* label, const std::string& id) {
-    return label && *label ? label : '#' + id;
-};
+auto label_fmt = [](const char* label, const std::string& id) { return label && *label ? label : '#' + id; };
 
 } // namespace
 
@@ -48,8 +44,7 @@ auto label_fmt = [](const char* label, const std::string& id) {
 
 MeshEditor::MeshEditor(QWidget* parent)
     : QWidget(parent)
-    , _ui(std::make_unique<Ui::MeshEditorUi>())
-{
+    , _ui(std::make_unique<Ui::MeshEditorUi>()) {
     _ui->setupUi(this);
 
     setupCustomWidgets();
@@ -79,9 +74,7 @@ void MeshEditor::setupCustomWidgets() {
     });
 
     // Set tooltip callback
-    _ui->meshGrid->setTooltipFunc([this](int index) {
-        return getMeshTooltip(index);
-    });
+    _ui->meshGrid->setTooltipFunc([this](int index) { return getMeshTooltip(index); });
 
     // Connect grid selection signal
     connect(_ui->meshGrid, &SimpleGrid::cellSelected, [this](int index) {
@@ -99,9 +92,7 @@ void MeshEditor::setupCustomWidgets() {
     });
 
     // Connect edit button
-    connect(_ui->editButton, &QPushButton::clicked, [this] {
-        Q_EMIT editRequested();
-    });
+    connect(_ui->editButton, &QPushButton::clicked, [this] { Q_EMIT editRequested(); });
 }
 
 void MeshEditor::connectSignals() {
@@ -216,8 +207,7 @@ void MeshEditor::rebuildMeshGrid(const std::vector<SPMeshGradient*>& list) {
     // Mesh preview size
     const int width = 30;
     const int height = 30;
-    auto device_scale = QGuiApplication::primaryScreen() ?
-                        QGuiApplication::primaryScreen()->devicePixelRatio() : 1.0;
+    auto device_scale = QGuiApplication::primaryScreen() ? QGuiApplication::primaryScreen()->devicePixelRatio() : 1.0;
     object_renderer::options opt = {};
 
     for (auto mesh : list) {

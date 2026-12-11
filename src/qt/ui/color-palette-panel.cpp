@@ -12,8 +12,8 @@
 
 #include "color-palette-panel.h"
 
-#include <QToolButton>
 #include <QHBoxLayout>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include "color-palette-options.h"

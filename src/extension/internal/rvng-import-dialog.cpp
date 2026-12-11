@@ -3,8 +3,8 @@
 
 #include <glibmm/i18n.h>
 
-#include "inkscape.h"
 #include "extension/input.h"
+#include "inkscape.h"
 #include "object/sp-root.h"
 // #include "ui/controller.h"
 // #include "ui/dialog-events.h"
@@ -140,11 +140,8 @@ void RvngImportDialog::_setPreviewPage()
 }
 #endif
 
-std::unique_ptr<SPDocument> rvng_open(
-    char const *uri,
-    bool (*is_supported)(RVNGInputStream *),
-    bool (*parse)(RVNGInputStream *, RVNGDrawingInterface *))
-{
+std::unique_ptr<SPDocument> rvng_open(const char* uri, bool (*is_supported)(RVNGInputStream*),
+                                      bool (*parse)(RVNGInputStream*, RVNGDrawingInterface*)) {
 #ifdef _WIN32
     // RVNGFileStream uses fopen() internally which unfortunately only uses ANSI encoding on Windows
     // therefore attempt to convert uri to the system codepage
@@ -172,8 +169,9 @@ std::unique_ptr<SPDocument> rvng_open(
     }
 
     std::vector<RVNGString> tmpSVGOutput;
-    for (unsigned i=0; i<output.size(); ++i) {
-        RVNGString tmpString("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n");
+    for (unsigned i = 0; i < output.size(); ++i) {
+        RVNGString tmpString("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC "
+                             "\"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n");
         tmpString.append(output[i]);
         tmpSVGOutput.push_back(tmpString);
     }
@@ -182,11 +180,11 @@ std::unique_ptr<SPDocument> rvng_open(
 
     // If only one page is present, import that one without bothering user
     if (tmpSVGOutput.size() > 1 && INKSCAPE.use_gui()) {
-        //QT TODO
-        // auto dlg = RvngImportDialog(tmpSVGOutput);
-        // if (!dlg.showDialog()) {
-        //     throw Input::open_cancelled();
-        // }
+        // QT TODO
+        //  auto dlg = RvngImportDialog(tmpSVGOutput);
+        //  if (!dlg.showDialog()) {
+        //      throw Input::open_cancelled();
+        //  }
 
         // // Get needed page
         // page_num = std::clamp<int>(dlg.getSelectedPage(), 1, tmpSVGOutput.size());

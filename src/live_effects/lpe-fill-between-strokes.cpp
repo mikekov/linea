@@ -9,23 +9,21 @@
 #include <glibmm/i18n.h>
 
 #include "inkscape.h"
-#include "selection.h"
-
-#include "path/path-curve.h"
 #include "object/sp-root.h"
-
+#include "path/path-curve.h"
+#include "selection.h"
 
 namespace Inkscape {
 namespace LivePathEffect {
 
-LPEFillBetweenStrokes::LPEFillBetweenStrokes(LivePathEffectObject *lpeobject) :
-    Effect(lpeobject),
-    linked_path(_("Linked path:"), _("Path from which to take the original path data"), "linkedpath", &wr, this),
-    second_path(_("Second path:"), _("Second path from which to take the original path data"), "secondpath", &wr, this),
-    reverse_second(_("Reverse Second"), _("Reverses the second path order"), "reversesecond", &wr, this),
-    join(_("Join subpaths"), _("Join subpaths"), "join", &wr, this, true),
-    close(_("Close"), _("Close path"), "close", &wr, this, true)
-{
+LPEFillBetweenStrokes::LPEFillBetweenStrokes(LivePathEffectObject* lpeobject)
+    : Effect(lpeobject)
+    , linked_path(_("Linked path:"), _("Path from which to take the original path data"), "linkedpath", &wr, this)
+    , second_path(_("Second path:"), _("Second path from which to take the original path data"), "secondpath", &wr,
+                  this)
+    , reverse_second(_("Reverse Second"), _("Reverses the second path order"), "reversesecond", &wr, this)
+    , join(_("Join subpaths"), _("Join subpaths"), "join", &wr, this, true)
+    , close(_("Close"), _("Close path"), "close", &wr, this, true) {
     registerParameter(&linked_path);
     registerParameter(&second_path);
     registerParameter(&reverse_second);
@@ -37,15 +35,11 @@ LPEFillBetweenStrokes::LPEFillBetweenStrokes(LivePathEffectObject *lpeobject) :
 
 LPEFillBetweenStrokes::~LPEFillBetweenStrokes() = default;
 
-void
-LPEFillBetweenStrokes::doOnApply(SPLPEItem const* lpeitem)
-{
+void LPEFillBetweenStrokes::doOnApply(const SPLPEItem* lpeitem) {
     lpeversion.param_setValue("1.2", true);
 }
 
-bool 
-LPEFillBetweenStrokes::doOnOpen(SPLPEItem const *lpeitem)
-{
+bool LPEFillBetweenStrokes::doOnOpen(const SPLPEItem* lpeitem) {
     if (!is_load || is_applied) {
         return false;
     }
@@ -55,7 +49,7 @@ LPEFillBetweenStrokes::doOnOpen(SPLPEItem const *lpeitem)
     linked_path.connect_selection_changed();
     second_path.start_listening(second_path.getObject());
     second_path.connect_selection_changed();
-    std::vector<SPLPEItem *> lpeitems = getCurrrentLPEItems();
+    std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
     if (lpeitems.size() == 1) {
         sp_lpe_item = lpeitems[0];
         prevaffine = i2anc_affine(sp_lpe_item, sp_lpe_item->document->getRoot());
@@ -69,11 +63,9 @@ LPEFillBetweenStrokes::doOnOpen(SPLPEItem const *lpeitem)
     return false;
 }
 
-void 
-LPEFillBetweenStrokes::doBeforeEffect (SPLPEItem const* lpeitem)
-{
+void LPEFillBetweenStrokes::doBeforeEffect(const SPLPEItem* lpeitem) {
     legacytest = false;
-    std::vector<SPLPEItem *> lpeitems = getCurrrentLPEItems();
+    std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
     if (lpeitems.size() == 1) {
         sp_lpe_item = lpeitems[0];
     }
@@ -99,50 +91,48 @@ LPEFillBetweenStrokes::doBeforeEffect (SPLPEItem const* lpeitem)
         legacytest = true;
     }
 }
-void 
-LPEFillBetweenStrokes::transform_multiply_nested(Geom::Affine const &postmul)
-{
+void LPEFillBetweenStrokes::transform_multiply_nested(const Geom::Affine& postmul) {
     if (is_visible && sp_lpe_item->pathEffectsEnabled() && !isOnClipboard() && !postmul.isIdentity()) {
-        SPDesktop *desktop = SP_ACTIVE_DESKTOP;
-        Inkscape::Selection *selection = nullptr;
+        SPDesktop* desktop = SP_ACTIVE_DESKTOP;
+        Inkscape::Selection* selection = nullptr;
         if (desktop) {
             selection = desktop->getSelection();
         }
-        std::vector<SPLPEItem *> lpeitems = getCurrrentLPEItems();
+        std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
         if (lpeitems.size() == 1) {
             sp_lpe_item = lpeitems[0];
         }
         if (auto item = linked_path.getObject()) {
-            if (item->document->isSensitive() && selection && !selection->includes(item, true) && selection->includes(sp_lpe_item, true)) {
+            if (item->document->isSensitive() && selection && !selection->includes(item, true) &&
+                selection->includes(sp_lpe_item, true)) {
                 item->transform *= i2anc_affine(item->parent, item->document->getRoot());
-                item->transform *=  postmul.inverse();
+                item->transform *= postmul.inverse();
                 item->transform *= i2anc_affine(item->parent, item->document->getRoot()).inverse();
                 item->doWriteTransform(item->transform, nullptr, false);
                 item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
         }
         if (auto item2 = second_path.getObject()) {
-            if (item2->document->isSensitive() && selection && !selection->includes(item2, true) && selection->includes(sp_lpe_item, true)) {
+            if (item2->document->isSensitive() && selection && !selection->includes(item2, true) &&
+                selection->includes(sp_lpe_item, true)) {
                 item2->transform *= i2anc_affine(item2->parent, item2->document->getRoot());
-                item2->transform *=  postmul.inverse();
+                item2->transform *= postmul.inverse();
                 item2->transform *= i2anc_affine(item2->parent, item2->document->getRoot()).inverse();
                 item2->doWriteTransform(item2->transform, nullptr, false);
                 item2->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             }
         }
-
     }
 }
 
-void LPEFillBetweenStrokes::doEffect(Geom::PathVector &curve)
-{
-    if ( linked_path.linksToPath() && second_path.linksToPath() && linked_path.getObject() && second_path.getObject() ) {
-        SPItem * linked1 = linked_path.getObject();
+void LPEFillBetweenStrokes::doEffect(Geom::PathVector& curve) {
+    if (linked_path.linksToPath() && second_path.linksToPath() && linked_path.getObject() && second_path.getObject()) {
+        SPItem* linked1 = linked_path.getObject();
         if (is_load) {
             linked1->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         }
         Geom::PathVector linked_pathv = linked_path.get_pathvector();
-        SPItem * linked2 = second_path.getObject();
+        SPItem* linked2 = second_path.getObject();
         if (is_load) {
             linked2->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         }
@@ -151,22 +141,20 @@ void LPEFillBetweenStrokes::doEffect(Geom::PathVector &curve)
         Geom::PathVector result_second_pathv;
         linked_pathv *= linked1->getRelativeTransform(sp_lpe_item);
         second_pathv *= linked2->getRelativeTransform(sp_lpe_item);
-        for (auto & iter : linked_pathv)
-        {
+        for (auto& iter : linked_pathv) {
             result_linked_pathv.push_back(iter);
         }
 
-        for (auto & iter : second_pathv)
-        {
+        for (auto& iter : second_pathv) {
             result_second_pathv.push_back(iter);
         }
 
-        if ( !result_linked_pathv.empty() && !result_second_pathv.empty() && !result_linked_pathv.front().closed() ) {
+        if (!result_linked_pathv.empty() && !result_second_pathv.empty() && !result_linked_pathv.front().closed()) {
             if (reverse_second.get_value()) {
                 result_second_pathv.front() = result_second_pathv.front().reversed();
             }
             if (join) {
-                if (!are_near(result_linked_pathv.front().finalPoint(), result_second_pathv.initialPoint(),0.1)) {
+                if (!are_near(result_linked_pathv.front().finalPoint(), result_second_pathv.initialPoint(), 0.1)) {
                     result_linked_pathv.front().appendNew<Geom::LineSegment>(result_second_pathv.initialPoint());
                 } else {
                     result_second_pathv.front().setInitial(result_linked_pathv.front().finalPoint());
@@ -188,39 +176,35 @@ void LPEFillBetweenStrokes::doEffect(Geom::PathVector &curve)
         } else if (!result_second_pathv.empty()) {
             curve = std::move(result_second_pathv);
         }
-    }
-    else if ( linked_path.linksToPath() && linked_path.getObject() ) {
-        SPItem *linked1 = linked_path.getObject();
+    } else if (linked_path.linksToPath() && linked_path.getObject()) {
+        SPItem* linked1 = linked_path.getObject();
         if (is_load) {
             linked1->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         }
         Geom::PathVector linked_pathv = linked_path.get_pathvector();
         linked_pathv *= linked1->getRelativeTransform(sp_lpe_item);
         Geom::PathVector result_pathv;
-        for (auto & iter : linked_pathv)
-        {
+        for (auto& iter : linked_pathv) {
             result_pathv.push_back(iter);
         }
-        if ( !result_pathv.empty() ) {
+        if (!result_pathv.empty()) {
             if (close) {
                 result_pathv.front().close();
             }
             curve = std::move(result_pathv);
         }
-    }
-    else if ( second_path.linksToPath() && second_path.getObject() ) {
-        SPItem *linked2 = second_path.getObject();
+    } else if (second_path.linksToPath() && second_path.getObject()) {
+        SPItem* linked2 = second_path.getObject();
         if (is_load) {
             linked2->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
         }
         Geom::PathVector second_pathv = second_path.get_pathvector();
         second_pathv *= linked2->getRelativeTransform(sp_lpe_item);
         Geom::PathVector result_pathv;
-        for (auto & iter : second_pathv)
-        {
+        for (auto& iter : second_pathv) {
             result_pathv.push_back(iter);
         }
-        if ( !result_pathv.empty() ) {
+        if (!result_pathv.empty()) {
             if (close) {
                 result_pathv.front().close();
                 result_pathv.front().snapEnds(0.1);

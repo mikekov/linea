@@ -3,10 +3,9 @@
 
 #include "connector-widget.h"
 
-#include <string>
-
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <string>
 
 #include "actions/action-registry.h"
 #include "conn-avoid-ref.h"
@@ -14,13 +13,13 @@
 #include "layer-manager.h"
 #include "number-edit.h"
 #include "object/sp-namedview.h"
-#include "preferences.h"
-#include "xml/node.h"
-#include "ui/icon-names.h"
-#include "selection.h"
-#include "ui_connector-widget.h"
-#include "ui/tools/connector-tool.h"
 #include "object/sp-path.h"
+#include "preferences.h"
+#include "selection.h"
+#include "ui/icon-names.h"
+#include "ui/tools/connector-tool.h"
+#include "ui_connector-widget.h"
+#include "xml/node.h"
 
 namespace Linea::UI {
 
@@ -42,9 +41,8 @@ ConnectorWidget::ConnectorWidget(QWidget* parent)
         spin->setDecimals(decimals);
         spin->setSingleStep(step);
         spin->setValue(Preferences::get()->getDouble(path, value));
-        connect(spin, &NumberEdit::valueChanged, spin, [path](double newValue) {
-            Preferences::get()->setDouble(path, newValue);
-        });
+        connect(spin, &NumberEdit::valueChanged, spin,
+                [path](double newValue) { Preferences::get()->setDouble(path, newValue); });
     };
     configure(_ui->curvatureSpin, "/tools/connector/curvature", defaultConnCurvature, 0, 100, 2, 0.1);
     configure(_ui->spacingSpin, "/tools/connector/spacing", defaultConnSpacing, 0, 100, 2, 0.1);
@@ -55,12 +53,10 @@ ConnectorWidget::ConnectorWidget(QWidget* parent)
     _ui->overlapButton->setChecked(Preferences::get()->getBool("/tools/connector/avoidoverlaplayout", false));
 
     connect(_ui->orthogonalButton, &QPushButton::toggled, this, &ConnectorWidget::orthogonalToggled);
-    connect(_ui->directedButton, &QPushButton::toggled, this, [](bool value) {
-        Preferences::get()->setBool("/tools/connector/directedlayout", value);
-    });
-    connect(_ui->overlapButton, &QPushButton::toggled, this, [](bool value) {
-        Preferences::get()->setBool("/tools/connector/avoidoverlaplayout", value);
-    });
+    connect(_ui->directedButton, &QPushButton::toggled, this,
+            [](bool value) { Preferences::get()->setBool("/tools/connector/directedlayout", value); });
+    connect(_ui->overlapButton, &QPushButton::toggled, this,
+            [](bool value) { Preferences::get()->setBool("/tools/connector/avoidoverlaplayout", value); });
     connect(_ui->curvatureSpin, &NumberEdit::valueChanged, this, &ConnectorWidget::curvatureChanged);
     connect(_ui->spacingSpin, &NumberEdit::valueChanged, this, &ConnectorWidget::spacingChanged);
 
@@ -121,8 +117,9 @@ void ConnectorWidget::orthogonalToggled(bool orthogonal) {
     if (!modified) {
         Preferences::get()->setBool("/tools/connector/orthogonal", orthogonal);
     } else {
-        Inkscape::DocumentUndo::done(doc, orthogonal ? RC_("Undo", "Set connector type: orthogonal")
-                                                     : RC_("Undo", "Set connector type: polyline"),
+        Inkscape::DocumentUndo::done(doc,
+                                     orthogonal ? RC_("Undo", "Set connector type: orthogonal")
+                                                : RC_("Undo", "Set connector type: polyline"),
                                      INKSCAPE_ICON("draw-connector"));
     }
 }
@@ -189,7 +186,7 @@ void ConnectorWidget::selectionChanged() {
 }
 
 void ConnectorWidget::notifyAttributeChanged(Inkscape::XML::Node&, GQuark name, Inkscape::Util::ptr_shared,
-                                              Inkscape::Util::ptr_shared) {
+                                             Inkscape::Util::ptr_shared) {
     static const auto spacingQuark = g_quark_from_static_string("inkscape:connector-spacing");
     if (name != spacingQuark || !_desktop || _updating) return;
 

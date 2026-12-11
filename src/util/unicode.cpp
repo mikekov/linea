@@ -6,10 +6,10 @@
 #include "unicode.h"
 
 #include <charconv>
-#include <unicode/uchar.h>
 #include <giomm/file.h>
 #include <glibmm/i18n.h>
 #include <glibmm/regex.h>
+#include <unicode/uchar.h>
 
 #include "io/resource.h"
 
@@ -200,4 +200,4 @@ std::string get_unicode_name(std::uint32_t unicode) {
     return {};
 }
 
-}
+} // namespace Inkscape::Util

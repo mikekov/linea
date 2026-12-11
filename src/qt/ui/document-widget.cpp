@@ -6,9 +6,9 @@
 
 #include "document-widget.h"
 
+#include <QVBoxLayout>
 #include <cmath>
 #include <optional>
-#include <QVBoxLayout>
 #include <2geom/rect.h>
 #include <2geom/transforms.h>
 
@@ -108,8 +108,7 @@ std::optional<Geom::Scale> get_document_scale_helper(SPDocument& doc) {
 
 DocumentWidget::DocumentWidget(QWidget* parent)
     : QWidget(parent)
-    , _page(new PageProperties())
-{
+    , _page(new PageProperties()) {
     auto layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(_page->leftGrid());

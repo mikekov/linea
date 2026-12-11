@@ -16,11 +16,10 @@
  */
 /* ^^^ Change the copyright to be you and your e-mail address ^^^ */
 
-#include "filter.h"
-
+#include "extension/extension.h"
 #include "extension/internal/clear-n_.h"
 #include "extension/system.h"
-#include "extension/extension.h"
+#include "filter.h"
 
 namespace Inkscape {
 namespace Extension {
@@ -29,9 +28,9 @@ namespace Filter {
 
 /**
     \brief    Custom predefined FeltFeather filter.
-    
+
     Blur and displace edges of shapes and pictures
-    
+
     Filter's parameters:
     * Type (enum, default "In") ->
         in = map (in="composite3")
@@ -45,7 +44,7 @@ namespace Filter {
         Wide = composite4 (operator="over")
         Narrow = composite4 (operator="in")
         No fill = composite4 (operator="xor")
-    * Roughness (group)  
+    * Roughness (group)
     * Turbulence type (enum, default fractalNoise else turbulence) -> turbulence (type)
     * Horizontal frequency (0.001->1., default 0.05) -> turbulence (baseFrequency [/100])
     * Vertical frequency (0.001->1., default 0.05) -> turbulence (baseFrequency [/100])
@@ -56,13 +55,17 @@ namespace Filter {
 
 class FeltFeather : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    FeltFeather ( ) : Filter() { };
-    ~FeltFeather ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    FeltFeather()
+        : Filter() {};
+    ~FeltFeather() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -103,14 +106,10 @@ public:
             "</inkscape-extension>\n", std::make_unique<FeltFeather>());
         // clang-format on
     };
-
 };
 
-gchar const *
-FeltFeather::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
-
+const gchar* FeltFeather::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream hblur;
     std::ostringstream vblur;
@@ -126,12 +125,12 @@ FeltFeather::get_filter_text (Inkscape::Extension::Extension * ext)
 
     std::ostringstream map;
     std::ostringstream stroke;
-    
+
     hblur << ext->get_param_float("hblur");
     vblur << ext->get_param_float("vblur");
     dilat << ext->get_param_float("dilat");
     erosion << -ext->get_param_float("erosion");
-    
+
     turbulence << ext->get_param_optiongroup("turbulence");
     hfreq << ext->get_param_float("hfreq") / 100;
     vfreq << ext->get_param_float("vfreq") / 100;
@@ -140,8 +139,8 @@ FeltFeather::get_filter_text (Inkscape::Extension::Extension * ext)
     intensity << ext->get_param_float("intensity");
 
     stroke << ext->get_param_optiongroup("stroke");
-    
-    const gchar *maptype = ext->get_param_optiongroup("type");
+
+    const gchar* maptype = ext->get_param_optiongroup("type");
     if (g_ascii_strcasecmp("in", maptype) == 0) {
         map << "composite3";
     } else {
@@ -169,7 +168,7 @@ FeltFeather::get_filter_text (Inkscape::Extension::Extension * ext)
 
 /**
     \brief    Custom predefined Roughen filter.
-    
+
     Small-scale roughening to edges and content
 
     Filter's parameters:
@@ -183,13 +182,17 @@ FeltFeather::get_filter_text (Inkscape::Extension::Extension * ext)
 
 class Roughen : public Inkscape::Extension::Internal::Filter::Filter {
 protected:
-    gchar const * get_filter_text (Inkscape::Extension::Extension * ext) override;
+    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
 
 public:
-    Roughen ( ) : Filter() { };
-    ~Roughen ( ) override { if (_filter != nullptr) g_free((void *)_filter); return; }
+    Roughen()
+        : Filter() {};
+    ~Roughen() override {
+        if (_filter != nullptr) g_free((void*)_filter);
+        return;
+    }
 
-    static void init () {
+    static void init() {
         // clang-format off
         Inkscape::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
@@ -216,21 +219,18 @@ public:
             "</inkscape-extension>\n", std::make_unique<Roughen>());
         // clang-format on
     };
-
 };
 
-gchar const *
-Roughen::get_filter_text (Inkscape::Extension::Extension * ext)
-{
-    if (_filter != nullptr) g_free((void *)_filter);
-  
+const gchar* Roughen::get_filter_text(Inkscape::Extension::Extension* ext) {
+    if (_filter != nullptr) g_free((void*)_filter);
+
     std::ostringstream type;
     std::ostringstream hfreq;
     std::ostringstream vfreq;
     std::ostringstream complexity;
     std::ostringstream variation;
     std::ostringstream intensity;
-    
+
     type << ext->get_param_optiongroup("type");
     hfreq << ext->get_param_float("hfreq") / 100;
     vfreq << ext->get_param_float("vfreq") / 100;

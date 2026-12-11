@@ -19,7 +19,7 @@ namespace Inkscape {
 namespace XML {
 class Node;
 }
-}
+} // namespace Inkscape
 
 class LivePathEffectObject;
 
@@ -29,32 +29,31 @@ namespace LivePathEffect {
 
 class LPEObjectReference : public Inkscape::URIReference {
 public:
-    LPEObjectReference(SPObject *owner);
+    LPEObjectReference(SPObject* owner);
     ~LPEObjectReference() override;
 
-    SPObject       *owner;
+    SPObject* owner;
 
     // concerning the LPEObject that is referred to:
-    char                 *lpeobject_href;
-    Inkscape::XML::Node  *lpeobject_repr;
-    LivePathEffectObject *lpeobject;
+    char* lpeobject_href;
+    Inkscape::XML::Node* lpeobject_repr;
+    LivePathEffectObject* lpeobject;
 
     sigc::scoped_connection _release_connection;
     sigc::scoped_connection _changed_connection;
     sigc::scoped_connection _owner_release_connection;
 
-    void            link(const char* to);
-    void            unlink();
-    void            start_listening(LivePathEffectObject* to);
-    void            quit_listening();
+    void link(const char* to);
+    void unlink();
+    void start_listening(LivePathEffectObject* to);
+    void quit_listening();
 
 protected:
-    bool _acceptObject(SPObject * const obj) const override;
-
+    bool _acceptObject(SPObject* const obj) const override;
 };
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 
-} // namespace inkscape
+} // namespace Inkscape
 
 #endif /* !SEEN_LPEOBJECT_REFERENCE_H */

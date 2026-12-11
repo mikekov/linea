@@ -4,6 +4,6 @@
 
 #include "splinefont.h"
 
-extern void SplineRefigure3(Spline *spline);
+extern void SplineRefigure3(Spline* spline);
 
 #endif /* FONTFORGE_SPLINEREFIGURE_H */

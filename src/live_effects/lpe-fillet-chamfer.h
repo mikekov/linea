@@ -24,27 +24,23 @@
 namespace Inkscape {
 namespace LivePathEffect {
 
-enum Filletmethod {
-    FM_AUTO,
-    FM_ARC,
-    FM_BEZIER,
-    FM_END
-};
+enum Filletmethod { FM_AUTO, FM_ARC, FM_BEZIER, FM_END };
 
 class LPEFilletChamfer : public Effect {
 public:
-    LPEFilletChamfer(LivePathEffectObject *lpeobject);
-    void doBeforeEffect(SPLPEItem const *lpeItem) override;
-    Geom::PathVector doEffect_path(Geom::PathVector const &path_in) override;
-    void doOnApply(SPLPEItem const *lpeItem) override;
+    LPEFilletChamfer(LivePathEffectObject* lpeobject);
+    void doBeforeEffect(const SPLPEItem* lpeItem) override;
+    Geom::PathVector doEffect_path(const Geom::PathVector& path_in) override;
+    void doOnApply(const SPLPEItem* lpeItem) override;
     std::vector<PlanNode> getPlan() override;
     void adjustForNewPath() override;
-    Geom::Ray getRay(Geom::Point start, Geom::Point end, Geom::Curve *curve, bool reverse);
-    void addChamferSteps(Geom::Path &tmp_path, Geom::Path path_chamfer, Geom::Point end_arc_point, size_t steps, double scale);
-    void addCanvasIndicators(SPLPEItem const */*lpeitem*/, std::vector<Geom::PathVector> &hp_vec) override;
+    Geom::Ray getRay(Geom::Point start, Geom::Point end, Geom::Curve* curve, bool reverse);
+    void addChamferSteps(Geom::Path& tmp_path, Geom::Path path_chamfer, Geom::Point end_arc_point, size_t steps,
+                         double scale);
+    void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) override;
     void updateNodeSatelliteType(NodeSatelliteType nodesatellitetype);
-    void setSelected(PathVectorNodeSatellites *_pathvector_nodesatellites);
-    //void convertUnit();
+    void setSelected(PathVectorNodeSatellites* _pathvector_nodesatellites);
+    // void convertUnit();
     void updateChamferSteps();
     void updateChamferScale();
     void updateAmount();
@@ -65,14 +61,14 @@ private:
     BoolParam hide_knots;
     BoolParam apply_no_radius;
     BoolParam apply_with_radius;
-    PathVectorNodeSatellites *_pathvector_nodesatellites;
+    PathVectorNodeSatellites* _pathvector_nodesatellites;
     Geom::PathVector _hp;
     Glib::ustring previous_unit;
-    LPEFilletChamfer(const LPEFilletChamfer &);
-    LPEFilletChamfer &operator=(const LPEFilletChamfer &);
+    LPEFilletChamfer(const LPEFilletChamfer&);
+    LPEFilletChamfer& operator = (const LPEFilletChamfer&);
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

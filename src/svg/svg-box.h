@@ -10,42 +10,39 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <glib.h>
 #include <optional>
-#include "svg/svg-length.h"
-#include <2geom/transforms.h>
+#include <glib.h>
 #include <2geom/rect.h>
+#include <2geom/transforms.h>
 
-enum BoxSide {
-    BOX_TOP,
-    BOX_RIGHT,
-    BOX_BOTTOM,
-    BOX_LEFT
-};
+#include "svg/svg-length.h"
+
+enum BoxSide { BOX_TOP, BOX_RIGHT, BOX_BOTTOM, BOX_LEFT };
 
 class SVGBox {
 public:
     SVGBox();
     SVGBox(Geom::OptRect box) { set(box); }
 
-    bool read(const std::string &value, const Geom::Scale &doc_scale);
+    bool read(const std::string& value, const Geom::Scale& doc_scale);
     void unset();
-    void readOrUnset(gchar const *str, const Geom::Scale &doc_scale);
+    void readOrUnset(const gchar* str, const Geom::Scale& doc_scale);
     void update(double em, double ex, double width, double height);
 
     operator bool() const { return _is_set; }
 
     std::string write() const;
-    std::string toString(const std::string &unit, const Geom::Scale &doc_scale, std::optional<unsigned int> precision = {}, bool add_unit = true) const;
-    bool fromString(const std::string &value, const std::string &unit, const Geom::Scale &doc_scale);
-    bool fromString(BoxSide side, const std::string &value, const std::string &unit, const Geom::Scale &doc_scale);
+    std::string toString(const std::string& unit, const Geom::Scale& doc_scale,
+                         std::optional<unsigned int> precision = {}, bool add_unit = true) const;
+    bool fromString(const std::string& value, const std::string& unit, const Geom::Scale& doc_scale);
+    bool fromString(BoxSide side, const std::string& value, const std::string& unit, const Geom::Scale& doc_scale);
     bool isZero() const;
 
     void set(BoxSide side, double value, bool confine = false);
     void set(double top, double right, double bottom, double left);
     void set(double top, double horz, double bottom) { set(top, horz, bottom, horz); }
-    void set(double vert, double horz)               { set(vert, horz, vert, horz);  }
-    void set(double size)                            { set(size, size, size, size);  }
+    void set(double vert, double horz) { set(vert, horz, vert, horz); }
+    void set(double size) { set(size, size, size, size); }
 
     void set(Geom::Rect box) { set(box.top(), box.right(), box.bottom(), box.left()); }
     void set(Geom::OptRect box) {
@@ -62,9 +59,10 @@ public:
     SVGLength left() const { return _value[BOX_LEFT] ? _value[BOX_LEFT] : right(); }
 
     static Geom::Dim2 get_scale_axis(BoxSide side) { return (side & 1) ? Geom::X : Geom::Y; }
+
 private:
     bool _is_set = false;
-    
+
     SVGLength _value[4];
 };
 

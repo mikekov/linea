@@ -39,30 +39,26 @@ class Print;
 } // namespace Inkscape
 
 struct SPPrintContext {
-    Inkscape::Extension::Print *module;
-    SPItem *context_item = nullptr;
+    Inkscape::Extension::Print* module;
+    SPItem* context_item = nullptr;
 
-    unsigned int bind(Geom::Affine const &transform, float opacity);
+    unsigned int bind(const Geom::Affine& transform, float opacity);
     unsigned int release();
-    unsigned int fill(Geom::PathVector const &pathv, Geom::Affine const &ctm, SPStyle const *style,
-                      Geom::OptRect const &pbox, Geom::OptRect const &dbox, Geom::OptRect const &bbox);
-    unsigned int stroke(Geom::PathVector const &pathv, Geom::Affine const &ctm, SPStyle const *style,
-                        Geom::OptRect const &pbox, Geom::OptRect const &dbox, Geom::OptRect const &bbox);
+    unsigned int fill(const Geom::PathVector& pathv, const Geom::Affine& ctm, const SPStyle* style,
+                      const Geom::OptRect& pbox, const Geom::OptRect& dbox, const Geom::OptRect& bbox);
+    unsigned int stroke(const Geom::PathVector& pathv, const Geom::Affine& ctm, const SPStyle* style,
+                        const Geom::OptRect& pbox, const Geom::OptRect& dbox, const Geom::OptRect& bbox);
 
-    unsigned int image_R8G8B8A8_N(unsigned char *px, unsigned int w, unsigned int h, unsigned int rs,
-                                  Geom::Affine const &transform, SPStyle const *style);
+    unsigned int image_R8G8B8A8_N(unsigned char* px, unsigned int w, unsigned int h, unsigned int rs,
+                                  const Geom::Affine& transform, const SPStyle* style);
 
-    unsigned int text(char const *text, Geom::Point p,
-                               SPStyle const *style);
+    unsigned int text(const char* text, Geom::Point p, const SPStyle* style);
 
-    void get_param(char *name, bool *value);
-
+    void get_param(char* name, bool* value);
 };
 
-
 /* UI */
-void sp_print_document(Gtk::Window& parentWindow, SPDocument *doc);
-void sp_print_document_to_file(SPDocument *doc, char const *filename);
-
+void sp_print_document(Gtk::Window& parentWindow, SPDocument* doc);
+void sp_print_document_to_file(SPDocument* doc, const char* filename);
 
 #endif /* !PRINT_H_INKSCAPE */

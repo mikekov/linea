@@ -13,7 +13,7 @@
 #include "font-instance.h"
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"  // only include where actually required!
+#include "config.h" // only include where actually required!
 #endif
 
 #include <iomanip>
@@ -31,136 +31,119 @@
 #include FT_TRUETYPE_TABLES_H
 #include FT_GLYPH_H
 
-#include <pango/pangoft2.h>
 #include <harfbuzz/hb.h>
+#include <pango/pangoft2.h>
 #ifdef WITH_HARFBUZZ_CAIRO
 #include <harfbuzz/hb-cairo.h> // Color fonts
 #endif
-#include <harfbuzz/hb-ft.h>
-#include <harfbuzz/hb-ot.h> // Color fonts
-
 #include <glibmm/regex.h>
 #include <glibmm/stringutils.h>
 #include <harfbuzz/hb-ft.h>
+#include <harfbuzz/hb-ot.h> // Color fonts
 #include <harfbuzz/hb-ot.h>
 #include <harfbuzz/hb.h>
-#include <pango/pangoft2.h>
 #include <pango/pango-types.h>
+#include <pango/pangoft2.h>
 #include <pangomm/fontdescription.h>
 #include <2geom/path-sink.h>
 #include <2geom/pathvector.h>
-#include <2geom/path-sink.h>
 
 /*
  * Outline extraction
  */
 
-struct HBGeomData
-{
-    HBGeomData(Geom::PathBuilder &b, double s)
+struct HBGeomData {
+    HBGeomData(Geom::PathBuilder& b, double s)
         : builder(b)
-        , scale(s)
-    {
-    }
+        , scale(s) {}
 
-    Geom::PathBuilder &builder;
+    Geom::PathBuilder& builder;
     double scale;
 };
 
-static void hb_draw_move_to(hb_draw_funcs_t *dfuncs, // Unused
-                            void *draw_data,
-                            hb_draw_state_t *st, // Unused
-                            float to_x,
-                            float to_y,
-                            void *user_data) // Unused
+static void hb_draw_move_to(hb_draw_funcs_t* dfuncs, // Unused
+                            void* draw_data,
+                            hb_draw_state_t* st, // Unused
+                            float to_x, float to_y,
+                            void* user_data) // Unused
 {
-    HBGeomData *draw = (HBGeomData*)draw_data;
+    HBGeomData* draw = (HBGeomData*)draw_data;
     Geom::Point p(to_x, to_y);
     draw->builder.moveTo(p * draw->scale);
 }
 
-static void hb_draw_line_to(hb_draw_funcs_t *dfuncs, // Unused
-                            void *draw_data,
-                            hb_draw_state_t *st, // Unused
-                            float to_x,
-                            float to_y,
-                            void *user_data) // Unused
+static void hb_draw_line_to(hb_draw_funcs_t* dfuncs, // Unused
+                            void* draw_data,
+                            hb_draw_state_t* st, // Unused
+                            float to_x, float to_y,
+                            void* user_data) // Unused
 {
-    HBGeomData *draw = (HBGeomData*)draw_data;
+    HBGeomData* draw = (HBGeomData*)draw_data;
     Geom::Point p(to_x, to_y);
     draw->builder.lineTo(p * draw->scale);
 }
 
-static void hb_draw_quadratic_to(hb_draw_funcs_t *dfuncs, // Unused
-                                 void *draw_data,
-                                 hb_draw_state_t *st, // Unused
-                                 float control_x,
-                                 float control_y,
-                                 float to_x,
-                                 float to_y,
-                                 void *user_data) // Unused
+static void hb_draw_quadratic_to(hb_draw_funcs_t* dfuncs, // Unused
+                                 void* draw_data,
+                                 hb_draw_state_t* st, // Unused
+                                 float control_x, float control_y, float to_x, float to_y,
+                                 void* user_data) // Unused
 {
-    HBGeomData *draw = (HBGeomData*)draw_data;
+    HBGeomData* draw = (HBGeomData*)draw_data;
     Geom::Point p(to_x, to_y);
     Geom::Point c(control_x, control_y);
     draw->builder.quadTo(c * draw->scale, p * draw->scale);
 }
 
-static void hb_draw_cubic_to(hb_draw_funcs_t *dfuncs, // Unused
-                             void *draw_data,
-                             hb_draw_state_t *st, // Unused
-                             float control1_x,
-                             float control1_y,
-                             float control2_x,
-                             float control2_y,
-                             float to_x,
+static void hb_draw_cubic_to(hb_draw_funcs_t* dfuncs, // Unused
+                             void* draw_data,
+                             hb_draw_state_t* st, // Unused
+                             float control1_x, float control1_y, float control2_x, float control2_y, float to_x,
                              float to_y,
-                             void *user_data) // Unused
+                             void* user_data) // Unused
 {
-    HBGeomData *draw = (HBGeomData*)draw_data;
+    HBGeomData* draw = (HBGeomData*)draw_data;
     Geom::Point p(to_x, to_y);
     Geom::Point c1(control1_x, control1_y);
     Geom::Point c2(control2_x, control2_y);
     draw->builder.curveTo(c1 * draw->scale, c2 * draw->scale, p * draw->scale);
 }
 
-static void hb_draw_close_path(hb_draw_funcs_t *dfuncs, // Unused
-                               void *draw_data,
-                               hb_draw_state_t *st, // Unused
-                               void *user_data) // Unused
+static void hb_draw_close_path(hb_draw_funcs_t* dfuncs, // Unused
+                               void* draw_data,
+                               hb_draw_state_t* st, // Unused
+                               void* user_data)     // Unused
 {
-    HBGeomData *draw = (HBGeomData*)draw_data;
+    HBGeomData* draw = (HBGeomData*)draw_data;
     draw->builder.closePath();
 }
 
-FontInstance::FontInstance(PangoFont *p_font, PangoFontDescription *descr)
-{
+FontInstance::FontInstance(PangoFont* p_font, PangoFontDescription* descr) {
     data = std::make_shared<Data>();
 
     acquire(p_font, descr);
 
-    _ascent  = _ascent_max  = 0.8;
+    _ascent = _ascent_max = 0.8;
     _descent = _descent_max = 0.2;
     _xheight = 0.5;
 
     // Default baseline values, alphabetic is reference
-    _baselines[ SP_CSS_BASELINE_AUTO             ] =  0.0;
-    _baselines[ SP_CSS_BASELINE_ALPHABETIC       ] =  0.0;
-    _baselines[ SP_CSS_BASELINE_IDEOGRAPHIC      ] = -_descent;
-    _baselines[ SP_CSS_BASELINE_HANGING          ] =  0.8 * _ascent;
-    _baselines[ SP_CSS_BASELINE_MATHEMATICAL     ] =  0.8 * _xheight;
-    _baselines[ SP_CSS_BASELINE_CENTRAL          ] =  0.5 - _descent;
-    _baselines[ SP_CSS_BASELINE_MIDDLE           ] =  0.5 * _xheight;
-    _baselines[ SP_CSS_BASELINE_TEXT_BEFORE_EDGE ] = _ascent;
-    _baselines[ SP_CSS_BASELINE_TEXT_AFTER_EDGE  ] = -_descent;
+    _baselines[SP_CSS_BASELINE_AUTO] = 0.0;
+    _baselines[SP_CSS_BASELINE_ALPHABETIC] = 0.0;
+    _baselines[SP_CSS_BASELINE_IDEOGRAPHIC] = -_descent;
+    _baselines[SP_CSS_BASELINE_HANGING] = 0.8 * _ascent;
+    _baselines[SP_CSS_BASELINE_MATHEMATICAL] = 0.8 * _xheight;
+    _baselines[SP_CSS_BASELINE_CENTRAL] = 0.5 - _descent;
+    _baselines[SP_CSS_BASELINE_MIDDLE] = 0.5 * _xheight;
+    _baselines[SP_CSS_BASELINE_TEXT_BEFORE_EDGE] = _ascent;
+    _baselines[SP_CSS_BASELINE_TEXT_AFTER_EDGE] = -_descent;
 
     init_face();
 
     find_font_metrics();
 }
 
-FontInstance::~FontInstance()
-{
+FontInstance::~FontInstance() {
     release();
 }
 
@@ -169,8 +152,7 @@ FontInstance::~FontInstance()
  */
 
 // Either acquires all the necessary pointers to resources, or acquires nothing and throws CtorException.
-void FontInstance::acquire(PangoFont *p_font_, PangoFontDescription *descr_)
-{
+void FontInstance::acquire(PangoFont* p_font_, PangoFontDescription* descr_) {
     p_font = p_font_;
     descr = descr_;
     descr_hash = pango_font_description_hash(descr);
@@ -206,8 +188,7 @@ void FontInstance::acquire(PangoFont *p_font_, PangoFontDescription *descr_)
 }
 
 // Release the resources acquired by acquire().
-void FontInstance::release()
-{
+void FontInstance::release() {
     if (hb_font_copy) {
         if (face) {
             hb_ft_font_unlock_face(hb_font_copy);
@@ -225,13 +206,12 @@ void FontInstance::release()
     g_object_unref(p_font);
 }
 
-void FontInstance::init_face()
-{
+void FontInstance::init_face() {
     if (debug_color_fonts) {
-      std::cout << "FontInstance::init_face: " << pango_font_description_to_string(descr) << ":" << std::endl;
+        std::cout << "FontInstance::init_face: " << pango_font_description_to_string(descr) << ":" << std::endl;
     }
     auto hb_font = pango_font_get_hb_font(p_font); // Pango owns hb_font.
-    assert(hb_font); // Guaranteed since already tested in acquire().
+    assert(hb_font);                               // Guaranteed since already tested in acquire().
 
     if (debug_color_fonts) {
         readOpenTypeTableList(hb_font, openTypeTableList);
@@ -242,18 +222,16 @@ void FontInstance::init_face()
         std::cout << std::endl;
     }
 
-    has_svg    = hb_ot_color_has_svg(hb_face);    // SVG glyphs         HB 2.1.0
-    has_png    = hb_ot_color_has_png(hb_face);    // Color png glyphs   HB 2.1.0
+    has_svg = hb_ot_color_has_svg(hb_face);       // SVG glyphs         HB 2.1.0
+    has_png = hb_ot_color_has_png(hb_face);       // Color png glyphs   HB 2.1.0
     has_layers = hb_ot_color_has_layers(hb_face); // Has COLRv0 table.  HB 2.1.0
-    has_paint  = hb_ot_color_has_paint(hb_face);  // Has COLRv1 table.  HB 7.0.0
+    has_paint = hb_ot_color_has_paint(hb_face);   // Has COLRv1 table.  HB 7.0.0
 
     if (debug_color_fonts) {
-        std::cout << "  " << pango_font_description_to_string(descr)
-                  << "  Has SVG: "    << std::setw(5) << std::boolalpha << has_svg
-                  << "  Has PNG: "    << std::setw(5) << std::boolalpha << has_png
+        std::cout << "  " << pango_font_description_to_string(descr) << "  Has SVG: " << std::setw(5) << std::boolalpha
+                  << has_svg << "  Has PNG: " << std::setw(5) << std::boolalpha << has_png
                   << "  Has COLRv0: " << std::setw(5) << std::boolalpha << has_layers
-                  << "  Has COLRv1: " << std::setw(5) << std::boolalpha << has_paint
-                  << std::endl;
+                  << "  Has COLRv1: " << std::setw(5) << std::boolalpha << has_paint << std::endl;
     }
 
     readOpenTypeTableList(hb_font, openTypeTableList);
@@ -275,20 +253,20 @@ void FontInstance::init_face()
     readOpenTypeFvarNamedInstances(hb_font, data->openTypeVarNamedInstances);
 }
 
-inline double FTFixedToDouble (FT_Fixed value) {
+inline double FTFixedToDouble(FT_Fixed value) {
     return static_cast<FT_Int32>(value) / 65536.0;
 }
 
 // Internal function to find baselines
-void FontInstance::find_font_metrics()
-{
-    // CSS2 recommends using the OS/2 values sTypoAscender and sTypoDescender for the Typographic ascender and descender values:
+void FontInstance::find_font_metrics() {
+    // CSS2 recommends using the OS/2 values sTypoAscender and sTypoDescender for the Typographic ascender and descender
+    // values:
     //   http://www.w3.org/TR/CSS2/visudet.html#sTypoAscender
     // On Windows, the typographic ascender and descender are taken from the otmMacAscent and
     // otmMacDescent values:
     //   http://microsoft.public.win32.programmer.gdi.narkive.com/LV6k4BDh/msdn-documentation-outlinetextmetrics-clarification
     // The otmAscent and otmDescent values are the maximum ascent and maximum descent of all the glyphs in a font.
-    if (face->units_per_EM != 0) {  // If zero then it's a bitmap font.
+    if (face->units_per_EM != 0) { // If zero then it's a bitmap font.
 
         auto os2 = (TT_OS2*)FT_Get_Sfnt_Table(face, ft_sfnt_os2);
 
@@ -301,15 +279,15 @@ void FontInstance::find_font_metrics()
 
         if (os2) {
             _family_class = os2->sFamilyClass;
-            _ascent  = std::fabs((double)os2->sTypoAscender / face->units_per_EM);
-            _descent = std::fabs((double)os2->sTypoDescender/ face->units_per_EM);
+            _ascent = std::fabs((double)os2->sTypoAscender / face->units_per_EM);
+            _descent = std::fabs((double)os2->sTypoDescender / face->units_per_EM);
         } else {
-            _ascent  = std::fabs((double)face->ascender  / face->units_per_EM);
+            _ascent = std::fabs((double)face->ascender / face->units_per_EM);
             _descent = std::fabs((double)face->descender / face->units_per_EM);
         }
-        _ascent_max  = std::fabs((double)face->ascender  / face->units_per_EM);
+        _ascent_max = std::fabs((double)face->ascender / face->units_per_EM);
         _descent_max = std::fabs((double)face->descender / face->units_per_EM);
-        _underline_position  = std::fabs((double)face->underline_position  / face->units_per_EM);
+        _underline_position = std::fabs((double)face->underline_position / face->units_per_EM);
         _underline_thickness = std::fabs((double)face->underline_thickness / face->units_per_EM);
         _design_units = face->units_per_EM;
 
@@ -337,13 +315,13 @@ void FontInstance::find_font_metrics()
         }
 
         // Baselines defined relative to  alphabetic.
-        _baselines[ SP_CSS_BASELINE_IDEOGRAPHIC      ] = -_descent;      // Recommendation
-        _baselines[ SP_CSS_BASELINE_HANGING          ] = 0.8 * _ascent;  // Guess
-        _baselines[ SP_CSS_BASELINE_MATHEMATICAL     ] = 0.8 * _xheight; // Guess
-        _baselines[ SP_CSS_BASELINE_CENTRAL          ] = 0.5 - _descent; // Definition
-        _baselines[ SP_CSS_BASELINE_MIDDLE           ] = 0.5 * _xheight; // Definition
-        _baselines[ SP_CSS_BASELINE_TEXT_BEFORE_EDGE ] = _ascent;        // Definition
-        _baselines[ SP_CSS_BASELINE_TEXT_AFTER_EDGE  ] = -_descent;      // Definition
+        _baselines[SP_CSS_BASELINE_IDEOGRAPHIC] = -_descent;       // Recommendation
+        _baselines[SP_CSS_BASELINE_HANGING] = 0.8 * _ascent;       // Guess
+        _baselines[SP_CSS_BASELINE_MATHEMATICAL] = 0.8 * _xheight; // Guess
+        _baselines[SP_CSS_BASELINE_CENTRAL] = 0.5 - _descent;      // Definition
+        _baselines[SP_CSS_BASELINE_MIDDLE] = 0.5 * _xheight;       // Definition
+        _baselines[SP_CSS_BASELINE_TEXT_BEFORE_EDGE] = _ascent;    // Definition
+        _baselines[SP_CSS_BASELINE_TEXT_AFTER_EDGE] = -_descent;   // Definition
 
         // Better math baseline:
         // Try center of minus sign
@@ -360,7 +338,7 @@ void FontInstance::find_font_metrics()
             FT_BBox acbox;
             FT_Glyph_Get_CBox(aglyph, FT_GLYPH_BBOX_UNSCALED, &acbox);
             double math = (double)(acbox.yMin + acbox.yMax) / 2.0 / face->units_per_EM;
-            _baselines[ SP_CSS_BASELINE_MATHEMATICAL ] = math;
+            _baselines[SP_CSS_BASELINE_MATHEMATICAL] = math;
             // std::cout << "Math baseline: - bbox: y_min: " << acbox.yMin
             //           << "  y_max: " << acbox.yMax
             //           << "  math: " << math << std::endl;
@@ -376,7 +354,7 @@ void FontInstance::find_font_metrics()
             FT_BBox acbox;
             FT_Glyph_Get_CBox(aglyph, FT_GLYPH_BBOX_UNSCALED, &acbox);
             double hanging = (double)acbox.yMax / face->units_per_EM;
-            _baselines[ SP_CSS_BASELINE_HANGING ] = hanging;
+            _baselines[SP_CSS_BASELINE_HANGING] = hanging;
             // std::cout << "Hanging baseline:  प: " << hanging << std::endl;
             FT_Done_Glyph(aglyph);
         }
@@ -417,13 +395,11 @@ std::vector<FontInstance::CharInfo> FontInstance::find_all_characters(uint32_t f
     return characters;
 }
 
-unsigned int FontInstance::MapUnicodeChar(gunichar c) const
-{
+unsigned int FontInstance::MapUnicodeChar(gunichar c) const {
     unsigned int res = 0;
     if (c > 0x10ffff) {
         // >= 0xf0000 is out of range for assigned codepoints, above is for private use.
-        std::cerr << "FontInstance::MapUnicodeChar: Unicode codepoint out of range: "
-                  << std::hex << c << std::dec
+        std::cerr << "FontInstance::MapUnicodeChar: Unicode codepoint out of range: " << std::hex << c << std::dec
                   << std::endl;
     } else {
         res = FT_Get_Char_Index(face, c);
@@ -434,8 +410,7 @@ unsigned int FontInstance::MapUnicodeChar(gunichar c) const
 // The purpose of this function is to extract and cache:
 // * glyph metrics (for text layout and selection ),
 // * glyph paths (for non-color fonts to allow for pattern fills, etc.).
-FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
-{
+const FontGlyph* FontInstance::LoadGlyph(unsigned int glyph_id) {
     if (glyph_id == 0xfffffff || (glyph_id & PANGO_GLYPH_UNKNOWN_FLAG)) {
         // Pango value for zero-width empty glyph that we can ignore (e.g. 0xFE0F, Emoji variant selector).
         return nullptr;
@@ -446,18 +421,17 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
     }
 
     auto n_g = std::make_unique<FontGlyph>();
-    
+
     if (debug_color_fonts) {
         // For debugging
         const unsigned int MAX_CHAR = 65; // Maximum length + 1 per OpenType spec.
         char name[MAX_CHAR] = {};
-        hb_font_glyph_to_string (hb_font, glyph_id, name, MAX_CHAR);
+        hb_font_glyph_to_string(hb_font, glyph_id, name, MAX_CHAR);
         n_g->unicode_name = name;
 
-        std::cout << "\nFontInstance::LoadGlyph: new: " << std::setw(6) << glyph_id
-                  << "  (" << std::setw(12) << name << ")"
-                  << "  " << pango_font_description_to_string(descr)
-                  << std::endl;
+        std::cout << "\nFontInstance::LoadGlyph: new: " << std::setw(6) << glyph_id << "  (" << std::setw(12) << name
+                  << ")"
+                  << "  " << pango_font_description_to_string(descr) << std::endl;
     }
 
     // Note: Bitmap only fonts (i.e. some color fonts) ignore FT_LOAD_NO_BITMAP.
@@ -478,9 +452,9 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
 
     // Find metrics ----------------------------------
 
-    n_g->h_advance = hb_font_get_glyph_h_advance (hb_font, glyph_id) / (double)x_scale; // Since HB 0.9.2
+    n_g->h_advance = hb_font_get_glyph_h_advance(hb_font, glyph_id) / (double)x_scale; // Since HB 0.9.2
     if (openTypeTableList.contains("vmtx")) {
-        n_g->v_advance = -hb_font_get_glyph_v_advance (hb_font, glyph_id) / (double)y_scale;
+        n_g->v_advance = -hb_font_get_glyph_v_advance(hb_font, glyph_id) / (double)y_scale;
     } else {
         // Don't use harfbuzz synthisized vertical metrics, it's wrong (includes line gap?)!
         // CSS3 Writing modes dictates that if vertical font metrics are missing we must
@@ -495,14 +469,12 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
     hb_glyph_extents_t extents;
     bool success = hb_font_get_glyph_extents(hb_font, glyph_id, &extents); // Since HB 0.9.2
     if (success) {
-        n_g->bbox_exact = Geom::Rect(extents.x_bearing / (double)x_scale,
-                                     extents.y_bearing / (double)y_scale,
-                                    (extents.x_bearing + extents.width) / (double)x_scale,
-                                    (extents.y_bearing + extents.height) / (double)y_scale);
+        n_g->bbox_exact = Geom::Rect(extents.x_bearing / (double)x_scale, extents.y_bearing / (double)y_scale,
+                                     (extents.x_bearing + extents.width) / (double)x_scale,
+                                     (extents.y_bearing + extents.height) / (double)y_scale);
     } else {
         std::cerr << "FontInstance::LoadGlyph: Failed to get glyph extents for glyph: glyph_id!"
-                  << "  (" << pango_font_description_to_string(descr) << ")"
-                  << std::endl;
+                  << "  (" << pango_font_description_to_string(descr) << ")" << std::endl;
     }
 
     // Pick box: same as exact bbox but subject to a minimum size (advance width x half em-box height).
@@ -516,28 +488,27 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
     // which sits at ascender - underline_position + thickness, and wavy amplitude
     // (vextent/20 ≈ 0.05 em). Add a small margin for safety.
     double deco_margin = 0.1; // extra margin for wavy amplitude, clamped thickness, etc.
-    double deco_bottom = std::max(_ascent_max * 1.1,
-                                  _ascent_max + _underline_position + _underline_thickness + deco_margin);
-    double deco_top    = std::min(-_descent_max * 1.1,
-                                  -(_underline_position + _underline_thickness + deco_margin));
-    n_g->bbox_draw.setRight(n_g->h_advance);       // Advance
-    n_g->bbox_draw.setBottom(deco_bottom);         // Expand to allow for text decoration (overline)
-    n_g->bbox_draw.setTop(deco_top);               // Expand to allow for text decoration (underline)
-    n_g->bbox_draw.unionWith(n_g->bbox_exact);     // Extend if glyph leaks outside of design space.
+    double deco_bottom =
+        std::max(_ascent_max * 1.1, _ascent_max + _underline_position + _underline_thickness + deco_margin);
+    double deco_top = std::min(-_descent_max * 1.1, -(_underline_position + _underline_thickness + deco_margin));
+    n_g->bbox_draw.setRight(n_g->h_advance);   // Advance
+    n_g->bbox_draw.setBottom(deco_bottom);     // Expand to allow for text decoration (overline)
+    n_g->bbox_draw.setTop(deco_top);           // Expand to allow for text decoration (underline)
+    n_g->bbox_draw.unionWith(n_g->bbox_exact); // Extend if glyph leaks outside of design space.
 
     // Find path vector ------------------------------
 
     // Move this out of loop?
     auto dfuncs = hb_draw_funcs_create();
-    hb_draw_funcs_set_move_to_func     (dfuncs, (hb_draw_move_to_func_t)     hb_draw_move_to,      NULL, NULL);
-    hb_draw_funcs_set_line_to_func     (dfuncs, (hb_draw_line_to_func_t)     hb_draw_line_to,      NULL, NULL);
+    hb_draw_funcs_set_move_to_func(dfuncs, (hb_draw_move_to_func_t)hb_draw_move_to, NULL, NULL);
+    hb_draw_funcs_set_line_to_func(dfuncs, (hb_draw_line_to_func_t)hb_draw_line_to, NULL, NULL);
     hb_draw_funcs_set_quadratic_to_func(dfuncs, (hb_draw_quadratic_to_func_t)hb_draw_quadratic_to, NULL, NULL);
-    hb_draw_funcs_set_cubic_to_func    (dfuncs, (hb_draw_cubic_to_func_t)    hb_draw_cubic_to,     NULL, NULL);
-    hb_draw_funcs_set_close_path_func  (dfuncs, (hb_draw_close_path_func_t)  hb_draw_close_path,   NULL, NULL);
-    hb_draw_funcs_make_immutable (dfuncs);
+    hb_draw_funcs_set_cubic_to_func(dfuncs, (hb_draw_cubic_to_func_t)hb_draw_cubic_to, NULL, NULL);
+    hb_draw_funcs_set_close_path_func(dfuncs, (hb_draw_close_path_func_t)hb_draw_close_path, NULL, NULL);
+    hb_draw_funcs_make_immutable(dfuncs);
 
     Geom::PathBuilder path_builder_hb;
-    HBGeomData draw_data(path_builder_hb, 1.0/x_scale);
+    HBGeomData draw_data(path_builder_hb, 1.0 / x_scale);
     hb_font_draw_glyph(hb_font, glyph_id, dfuncs, &draw_data);
     hb_draw_funcs_destroy(dfuncs);
 
@@ -550,7 +521,7 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
 
     // From pango shape.c
     if (hb_ot_color_has_svg(hb_face)) {
-        auto blob = hb_ot_color_glyph_reference_svg (hb_face, glyph_id); // Note face!
+        auto blob = hb_ot_color_glyph_reference_svg(hb_face, glyph_id); // Note face!
         if (blob) {
             auto length = hb_blob_get_length(blob);
             hb_blob_destroy(blob);
@@ -561,7 +532,7 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
     };
 
     if (hb_ot_color_has_png(hb_face)) {
-        auto blob = hb_ot_color_glyph_reference_png (hb_font, glyph_id); // Note face!
+        auto blob = hb_ot_color_glyph_reference_png(hb_font, glyph_id); // Note face!
         if (blob) {
             auto length = hb_blob_get_length(blob);
             hb_blob_destroy(blob);
@@ -572,7 +543,7 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
     };
 
     n_g->has_layers = hb_ot_color_glyph_get_layers(hb_face, glyph_id, 0, NULL, NULL) > 0;
-    n_g->has_paint  = hb_ot_color_glyph_has_paint(hb_face, glyph_id);
+    n_g->has_paint = hb_ot_color_glyph_has_paint(hb_face, glyph_id);
 
     auto ret = data->glyphs.emplace(glyph_id, std::move(n_g));
 
@@ -582,12 +553,11 @@ FontGlyph const *FontInstance::LoadGlyph(unsigned int glyph_id)
 /**
  * Attempt to get the ttf filename for this font instance. If this is a memory font, then blank will be returned.
  */
-Glib::ustring FontInstance::GetFilename() const
-{
+Glib::ustring FontInstance::GetFilename() const {
     if (p_font) {
-        if (PangoFcFont *fc_font = PANGO_FC_FONT(p_font)) {
-            char *fn;
-            if (FcPatternGetString(fc_font->font_pattern, FC_FILE, 0, (FcChar8 **)&fn)== FcResultMatch) {
+        if (PangoFcFont* fc_font = PANGO_FC_FONT(p_font)) {
+            char* fn;
+            if (FcPatternGetString(fc_font->font_pattern, FC_FILE, 0, (FcChar8**)&fn) == FcResultMatch) {
                 Glib::ustring out(fn);
 #ifdef _WIN32
                 // Filenames from fontconfig something have backslashes on windows instead of forward slashes.
@@ -602,8 +572,7 @@ Glib::ustring FontInstance::GetFilename() const
     return "";
 }
 
-bool FontInstance::FontMetrics(double &ascent, double &descent, double &xheight) const
-{
+bool FontInstance::FontMetrics(double& ascent, double& descent, double& xheight) const {
     ascent = _ascent;
     descent = _descent;
     xheight = _xheight;
@@ -611,21 +580,20 @@ bool FontInstance::FontMetrics(double &ascent, double &descent, double &xheight)
     return true;
 }
 
-bool FontInstance::FontDecoration(double &underline_position, double &underline_thickness, double &linethrough_position, double &linethrough_thickness) const
-{
+bool FontInstance::FontDecoration(double& underline_position, double& underline_thickness, double& linethrough_position,
+                                  double& linethrough_thickness) const {
     if (face->units_per_EM == 0) {
         return false; // bitmap font
     }
-    underline_position    = _underline_position;
-    underline_thickness   = _underline_thickness;
+    underline_position = _underline_position;
+    underline_thickness = _underline_thickness;
     // there is no specific linethrough information, mock it up from other font fields
-    linethrough_position  = std::fabs((double)face->ascender / 3.0      / face->units_per_EM);
+    linethrough_position = std::fabs((double)face->ascender / 3.0 / face->units_per_EM);
     linethrough_thickness = std::fabs((double)face->underline_thickness / face->units_per_EM);
     return true;
 }
 
-bool FontInstance::FontSlope(double &run, double &rise) const
-{
+bool FontInstance::FontSlope(double& run, double& rise) const {
     run = 0.0;
     rise = 1.0;
 
@@ -643,8 +611,7 @@ bool FontInstance::FontSlope(double &run, double &rise) const
     return true;
 }
 
-Geom::Rect FontInstance::BBoxExact(unsigned int glyph_id)
-{
+Geom::Rect FontInstance::BBoxExact(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return {};
@@ -653,8 +620,7 @@ Geom::Rect FontInstance::BBoxExact(unsigned int glyph_id)
     return g->bbox_exact;
 }
 
-Geom::Rect FontInstance::BBoxPick(unsigned int glyph_id)
-{
+Geom::Rect FontInstance::BBoxPick(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return {0, 0, 1, 1}; // em box
@@ -663,8 +629,7 @@ Geom::Rect FontInstance::BBoxPick(unsigned int glyph_id)
     return g->bbox_pick;
 }
 
-Geom::Rect FontInstance::BBoxDraw(unsigned int glyph_id)
-{
+Geom::Rect FontInstance::BBoxDraw(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return {};
@@ -673,8 +638,7 @@ Geom::Rect FontInstance::BBoxDraw(unsigned int glyph_id)
     return g->bbox_draw;
 }
 
-bool FontInstance::GlyphHasSVG(unsigned int glyph_id)
-{
+bool FontInstance::GlyphHasSVG(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return false;
@@ -683,8 +647,7 @@ bool FontInstance::GlyphHasSVG(unsigned int glyph_id)
     return g->has_svg;
 }
 
-bool FontInstance::GlyphHasPNG(unsigned int glyph_id)
-{
+bool FontInstance::GlyphHasPNG(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return false;
@@ -693,8 +656,7 @@ bool FontInstance::GlyphHasPNG(unsigned int glyph_id)
     return g->has_png;
 }
 
-bool FontInstance::GlyphHasLayers(unsigned int glyph_id)
-{
+bool FontInstance::GlyphHasLayers(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return false;
@@ -703,8 +665,7 @@ bool FontInstance::GlyphHasLayers(unsigned int glyph_id)
     return g->has_layers;
 }
 
-bool FontInstance::GlyphHasPaint(unsigned int glyph_id)
-{
+bool FontInstance::GlyphHasPaint(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return false;
@@ -714,8 +675,7 @@ bool FontInstance::GlyphHasPaint(unsigned int glyph_id)
 }
 
 // Only used for debugging
-std::string FontInstance::UnicodeName(unsigned int glyph_id)
-{
+std::string FontInstance::UnicodeName(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return std::string("Glyph missing");
@@ -724,8 +684,7 @@ std::string FontInstance::UnicodeName(unsigned int glyph_id)
     return g->unicode_name;
 }
 
-Geom::PathVector const *FontInstance::PathVector(unsigned int glyph_id)
-{
+const Geom::PathVector* FontInstance::PathVector(unsigned int glyph_id) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return nullptr;
@@ -734,8 +693,7 @@ Geom::PathVector const *FontInstance::PathVector(unsigned int glyph_id)
     return &g->pathvector;
 }
 
-Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
-{
+Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id) {
     auto glyph_iter = data->openTypeSVGGlyphs.find(glyph_id);
     if (glyph_iter == data->openTypeSVGGlyphs.end()) {
         return Glib::ustring(); // out of range
@@ -762,17 +720,17 @@ Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
     Glib::ustring viewbox = svg_stream.str();
 
     // Search for existing viewbox
-    static auto regex = Glib::Regex::create("viewBox=\"\\s*(\\d*\\.?\\d+)\\s*,?\\s*(\\d*\\.?\\d+)\\s*,?\\s*(\\d+\\.?\\d+)\\s*,?\\s*(\\d+\\.?\\d+)\\s*\"", Glib::Regex::CompileFlags::OPTIMIZE);
+    static auto regex = Glib::Regex::create(
+        "viewBox=\"\\s*(\\d*\\.?\\d+)\\s*,?\\s*(\\d*\\.?\\d+)\\s*,?\\s*(\\d+\\.?\\d+)\\s*,?\\s*(\\d+\\.?\\d+)\\s*\"",
+        Glib::Regex::CompileFlags::OPTIMIZE);
     Glib::MatchInfo matchInfo;
     regex->match(svg, matchInfo);
 
     if (matchInfo.matches() && matchInfo.get_match_count() != 5) { // Number of matches plus original string.
         std::cerr << "FontInstance::SVGDocument: Found viewBox but didn't find four numbers! glyph: " << glyph_id
-                  << "  count: " << matchInfo.get_match_count()
-                  << "  svg: " << svg << std::endl;
+                  << "  count: " << matchInfo.get_match_count() << "  svg: " << svg << std::endl;
     }
     if (matchInfo.matches() && matchInfo.get_match_count() == 5) {
-
         // We have viewBox! We must transform so viewBox corresponds to design units.
         // Get box before we change svg string.
         double x = Glib::Ascii::strtod(matchInfo.fetch(1));
@@ -792,11 +750,10 @@ Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
         if (w <= 0.0 || h <= 0.0) {
             std::cerr << "FontInstance::PixBuf: Invalid glyph width or height!" << std::endl;
         } else {
-
-            double xscale = _design_units/w;
-            double yscale = _design_units/h;
-            double xtrans = _design_units/w * x;
-            double ytrans = _design_units/h * y;
+            double xscale = _design_units / w;
+            double yscale = _design_units / h;
+            double xtrans = _design_units / w * x;
+            double ytrans = _design_units / h * y;
 
             if (xscale != 1.0 || yscale != 1.0 || xtrans != 0 || ytrans != 0) {
                 svg_stream.str("");
@@ -810,7 +767,7 @@ Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
                 regex->match(svg, matchInfo);
                 if (matchInfo.matches()) {
                     int start = -1;
-                    int end   = -1;
+                    int end = -1;
                     matchInfo.fetch_pos(0, start, end);
                     svg.insert(end, group);
                 } else {
@@ -822,7 +779,7 @@ Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
                 regex->match(svg, matchInfo);
                 if (matchInfo.matches()) {
                     int start = -1;
-                    int end   = -1;
+                    int end = -1;
                     matchInfo.fetch_pos(0, start, end);
                     svg.insert(start, "</g>");
                 } else {
@@ -844,8 +801,7 @@ Glib::ustring FontInstance::SvgDocument(unsigned int glyph_id)
     return regex2->replace(svg, 0, "\\1", static_cast<Glib::Regex::MatchFlags>(0));
 }
 
-std::string FontInstance::GlyphSvg(unsigned int glyph_id)
-{
+std::string FontInstance::GlyphSvg(unsigned int glyph_id) {
     auto glyph_iter = data->openTypeSVGGlyphs.find(glyph_id);
     if (glyph_iter == data->openTypeSVGGlyphs.end()) {
         return "";
@@ -853,8 +809,7 @@ std::string FontInstance::GlyphSvg(unsigned int glyph_id)
     return data->openTypeSVGData[glyph_iter->second.entry_index];
 }
 
-double FontInstance::Advance(unsigned int glyph_id, bool vertical)
-{
+double FontInstance::Advance(unsigned int glyph_id, bool vertical) {
     auto g = LoadGlyph(glyph_id);
     if (!g) {
         return 0;
@@ -863,8 +818,7 @@ double FontInstance::Advance(unsigned int glyph_id, bool vertical)
     return vertical ? g->v_advance : g->h_advance;
 }
 
-std::map<Glib::ustring, OTSubstitution> const &FontInstance::get_opentype_tables()
-{
+const std::map<Glib::ustring, OTSubstitution>& FontInstance::get_opentype_tables() {
     if (!data->openTypeTables) {
         auto hb_font = pango_font_get_hb_font(p_font);
         assert(hb_font);

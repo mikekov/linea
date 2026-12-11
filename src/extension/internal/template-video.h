@@ -17,8 +17,7 @@
 
 namespace Inkscape::Extension::Internal {
 
-class TemplateVideo : public TemplateBase
-{
+class TemplateVideo : public TemplateBase {
 public:
     static void init();
 };

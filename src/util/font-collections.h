@@ -24,7 +24,6 @@
 #include <set>
 #include <string>
 #include <vector>
-
 #include <glib/gi18n.h>
 #include <glibmm/ustring.h>
 #include <sigc++/connection.h>
@@ -37,30 +36,28 @@ inline const std::string DOCUMENT_FONTS = _("Document Fonts");
 
 struct FontCollection {
     Glib::ustring name;
-    std::set <Glib::ustring> fonts;
+    std::set<Glib::ustring> fonts;
     bool is_system;
 
-    bool operator == (const FontCollection& ft) const { return name == ft.name;}
-    bool operator < (const FontCollection& ft) const { return name < ft.name;}
+    bool operator == (const FontCollection& ft) const { return name == ft.name; }
+    bool operator < (const FontCollection& ft) const { return name < ft.name; }
 
-    FontCollection(const Glib::ustring name, bool is_system): name(name), is_system(is_system) {}
+    FontCollection(const Glib::ustring name, bool is_system)
+        : name(name)
+        , is_system(is_system) {}
 
-    FontCollection(const Glib::ustring name, const std::set <Glib::ustring> fonts, bool is_system): name(name), fonts(fonts), is_system(is_system) {}
+    FontCollection(const Glib::ustring name, const std::set<Glib::ustring> fonts, bool is_system)
+        : name(name)
+        , fonts(fonts)
+        , is_system(is_system) {}
 
-    void insert_font(const Glib::ustring &font_name)
-    {
-        fonts.insert(font_name);
-    }
+    void insert_font(const Glib::ustring& font_name) { fonts.insert(font_name); }
 };
 
 // The FontCollections class is a singleton class.
 class FontCollections {
 public:
-    enum What {
-        All,
-        System,
-        User
-    };
+    enum What { All, System, User };
 
     static FontCollections* get();
     ~FontCollections() = default;
@@ -69,8 +66,9 @@ public:
     void clear();
     // void print_collection_font_map();
 
-    void read(std::vector<std::string> const &files, bool is_system = false);
-    void write_collection(const Glib::ustring& collection_name, const std::set <Glib::ustring>& fonts, bool is_system = false);
+    void read(const std::vector<std::string>& files, bool is_system = false);
+    void write_collection(const Glib::ustring& collection_name, const std::set<Glib::ustring>& fonts,
+                          bool is_system = false);
 
     // System collections.
     // We just store the names of system collections here.
@@ -81,7 +79,8 @@ public:
     void add_collection(const Glib::ustring& collection_name, bool is_system = false);
     void remove_collection(const Glib::ustring& collection_name);
     void rename_collection(const Glib::ustring& old_name, const Glib::ustring& new_name);
-    void rename_font(const Glib::ustring& collection_name, const Glib::ustring& old_name, const Glib::ustring& new_name);
+    void rename_font(const Glib::ustring& collection_name, const Glib::ustring& old_name,
+                     const Glib::ustring& new_name);
     void add_font(const Glib::ustring& collection_name, const Glib::ustring& font_name);
     void remove_font(const Glib::ustring& collection_name, const Glib::ustring& font_name);
     void update_selected_collections(const Glib::ustring& collection_name);
@@ -91,39 +90,35 @@ public:
     // Utility
     std::string& trim_left_and_right(std::string& s, const char* t = " \t\n\r\f\v");
     int get_user_collection_location(const Glib::ustring& collection_name);
-    std::string generate_filename_from_collection(const Glib::ustring &collection_name, bool is_system);
+    std::string generate_filename_from_collection(const Glib::ustring& collection_name, bool is_system);
     int get_collections_count(bool is_system = false) const;
     int get_selected_collections_count() const;
-    bool find_collection(Glib::ustring const &collection_name, bool is_system = false) const;
+    bool find_collection(const Glib::ustring& collection_name, bool is_system = false) const;
     bool is_font_in_collection(const Glib::ustring& collection_name, const Glib::ustring& font_name) const;
     std::vector<Glib::ustring> get_collections(bool is_system = false) const;
     std::vector<Glib::ustring> get_all_collections() const;
-    std::set<Glib::ustring> const &get_fonts(Glib::ustring const &name, bool is_system = false) const;
+    const std::set<Glib::ustring>& get_fonts(const Glib::ustring& name, bool is_system = false) const;
     const std::set<Glib::ustring>& get_selected_collections() const;
 
     // This signal will be emitted whenever there's a change in the font collections
     // This includes: Creating/deleting collection, and adding/deleting fonts.
-    sigc::connection connect_update(sigc::slot <void ()> slot) {
-        return update_signal.connect(slot);
-    }
+    sigc::connection connect_update(sigc::slot<void()> slot) { return update_signal.connect(slot); }
 
     // This signal will be emitted whenever the user selects or
     // un-selects a font collection.
-    sigc::connection connect_selection_update(sigc::slot <void ()> slot) {
-        return selection_update_signal.connect(slot);
-    }
+    sigc::connection connect_selection_update(sigc::slot<void()> slot) { return selection_update_signal.connect(slot); }
 
 private:
     FontCollections();
 
-    std::set <FontCollection> _system_collections;
-    std::set <FontCollection> _user_collections;
-    std::set <Glib::ustring> _selected_collections;
+    std::set<FontCollection> _system_collections;
+    std::set<FontCollection> _user_collections;
+    std::set<Glib::ustring> _selected_collections;
 
-    void _read(std::string const &file, bool is_system = false);
+    void _read(const std::string& file, bool is_system = false);
 
-    sigc::signal <void ()> update_signal;
-    sigc::signal <void ()> selection_update_signal;
+    sigc::signal<void()> update_signal;
+    sigc::signal<void()> selection_update_signal;
 };
 
 } // Namespace Inkscape

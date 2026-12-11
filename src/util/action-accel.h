@@ -15,16 +15,16 @@
 #ifndef ACTION_ACCEL_H_SEEN
 #define ACTION_ACCEL_H_SEEN
 
-#include <set>
-#include <vector>
-#include <string>
-
 #include <QKeySequence>
-
-#include <sigc++/signal.h>
+#include <set>
+#include <string>
+#include <vector>
 #include <sigc++/scoped_connection.h>
+#include <sigc++/signal.h>
 
-namespace Inkscape { struct KeyEvent; }
+namespace Inkscape {
+struct KeyEvent;
+}
 
 namespace Inkscape::Util {
 
@@ -51,13 +51,12 @@ namespace Inkscape::Util {
                                 } );
    \endcode
  */
-class ActionAccel
-{
+class ActionAccel {
 private:
-    sigc::signal<void ()> _we_changed; ///< Emitted when the keybindings for the action are changed
-    sigc::scoped_connection _prefs_changed;    ///< To listen to changes to the keyboard shortcuts
-    std::string _action;             ///< Name of the action
-    std::set<QKeySequence> _accels;  ///< Stores the accelerator keys for the action
+    sigc::signal<void()> _we_changed;       ///< Emitted when the keybindings for the action are changed
+    sigc::scoped_connection _prefs_changed; ///< To listen to changes to the keyboard shortcuts
+    std::string _action;                    ///< Name of the action
+    std::set<QKeySequence> _accels;         ///< Stores the accelerator keys for the action
 
     /** Queries and updates the stored shortcuts, returning true if they have changed. */
     bool _query();
@@ -76,10 +75,7 @@ public:
      * @brief Returns all keyboard shortcuts for the action.
      * @return a vector containing a QKeySequence for each of the keybindings present for the action.
      */
-    std::vector<QKeySequence> getKeys() const
-    {
-        return std::vector<QKeySequence>(_accels.begin(), _accels.end());
-    }
+    std::vector<QKeySequence> getKeys() const { return std::vector<QKeySequence>(_accels.begin(), _accels.end()); }
 
     /**
      * @brief Connects a void callback which will run whenever the keybindings for the action change.
@@ -96,12 +92,12 @@ public:
      * @return true if one of the keyboard shortcuts for the action is triggered by the passed event,
      *         false otherwise.
      */
-    bool isTriggeredBy(KeyEvent const &key) const;
+    bool isTriggeredBy(const KeyEvent& key) const;
 
     /**
-    * @brief Returns all keyboard shortcuts for the action in the form of text.
-    * @return a vector containing a string for each of the keybindings present for the action.
-    */
+     * @brief Returns all keyboard shortcuts for the action in the form of text.
+     * @return a vector containing a string for each of the keybindings present for the action.
+     */
     std::vector<std::string> getShortcutText() const;
 };
 

@@ -14,8 +14,8 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#include <glibmm/value.h>
 #include <vector>
+#include <glibmm/value.h>
 
 /*
  * Do not change order of attributes and properties. Attribute and
@@ -25,7 +25,7 @@
  * properties must be before others (e.g. 'font' before 'font-family').
  */
 enum class SPAttr {
-    INVALID,  ///< Must have value 0.
+    INVALID, ///< Must have value 0.
     /* SPObject */
     ID,
     STYLE,
@@ -265,20 +265,20 @@ enum class SPAttr {
     TYPE,
     VALUES,
     /*feComponentTransfer*/
-    //TYPE,
+    // TYPE,
     TABLEVALUES,
     SLOPE,
     INTERCEPT,
     AMPLITUDE,
     EXPONENT,
-    //OFFSET,
+    // OFFSET,
     /*feComposite*/
     OPERATOR,
     K1,
     K2,
     K3,
     K4,
-    //IN2,
+    // IN2,
     /*feConvolveMatrix*/
     ORDER,
     KERNELMATRIX,
@@ -292,12 +292,12 @@ enum class SPAttr {
     /*feDiffuseLighting*/
     SURFACESCALE,
     DIFFUSECONSTANT,
-    //KERNELUNITLENGTH,
+    // KERNELUNITLENGTH,
     /*feDisplacementMap*/
     SCALE,
     XCHANNELSELECTOR,
     YCHANNELSELECTOR,
-    //IN2,
+    // IN2,
     /*feDistantLight*/
     AZIMUTH,
     ELEVATION,
@@ -313,13 +313,13 @@ enum class SPAttr {
     /*feImage*/
     /*feMerge*/
     /*feMorphology*/
-    //OPERATOR,
+    // OPERATOR,
     RADIUS,
     /*feOffset*/
-    //DX,
-    //DY,
+    // DX,
+    // DY,
     /*feSpecularLighting*/
-    //SURFACESCALE,
+    // SURFACESCALE,
     SPECULARCONSTANT,
     SPECULAREXPONENT,
     /*feTile*/
@@ -328,7 +328,7 @@ enum class SPAttr {
     NUMOCTAVES,
     SEED,
     STITCHTILES,
-    //TYPE,
+    // TYPE,
     /* SPGradient */
     GRADIENTUNITS,
     GRADIENTTRANSFORM,
@@ -341,7 +341,7 @@ enum class SPAttr {
     FR,
     /* SPMeshPatch */
     TENSOR,
-    //TYPE,
+    // TYPE,
     /* SPPattern */
     PATTERNUNITS,
     PATTERNCONTENTUNITS,
@@ -364,7 +364,7 @@ enum class SPAttr {
     MARKERHEIGHT,
     ORIENT,
     /* SPStyleElem */
-    //TYPE,
+    // TYPE,
     /* Animations */
     ATTRIBUTENAME,
     ATTRIBUTETYPE,
@@ -379,7 +379,7 @@ enum class SPAttr {
 
     /* Interpolating animations */
     CALCMODE,
-    //VALUES,
+    // VALUES,
     KEYTIMES,
     KEYSPLINES,
     FROM,
@@ -399,7 +399,7 @@ enum class SPAttr {
 
     UNICODE,
     GLYPH_NAME,
-    //ORIENTATION,
+    // ORIENTATION,
     ARABIC_FORM,
     LANG,
 
@@ -411,18 +411,18 @@ enum class SPAttr {
     K,
 
     /*<font-face>*/
-//    FONT_FAMILY,
-//    FONT_STYLE,
-//    FONT_VARIANT,
-//    FONT_WEIGHT,
-//    FONT_STRETCH,
-//    FONT_SIZE,
+    //    FONT_FAMILY,
+    //    FONT_STYLE,
+    //    FONT_VARIANT,
+    //    FONT_WEIGHT,
+    //    FONT_STRETCH,
+    //    FONT_SIZE,
     UNICODE_RANGE,
     UNITS_PER_EM,
     PANOSE_1,
     STEMV,
     STEMH,
-    //SLOPE,
+    // SLOPE,
     CAP_HEIGHT,
     X_HEIGHT,
     ACCENT_HEIGHT,
@@ -508,7 +508,7 @@ enum class SPAttr {
     /* Font: Order is important! */
     FONT,
     FONT_FAMILY,
-    INKSCAPE_FONT_SPEC,  // Remove me
+    INKSCAPE_FONT_SPEC, // Remove me
     FONT_SIZE,
     FONT_SIZE_ADJUST,
     FONT_STRETCH,
@@ -558,7 +558,7 @@ enum class SPAttr {
     INLINE_SIZE,
 
     /* Text Decoration */
-    TEXT_DECORATION,  // CSS 2/CSS3-Shorthand
+    TEXT_DECORATION, // CSS 2/CSS3-Shorthand
     TEXT_DECORATION_LINE,
     TEXT_DECORATION_STYLE,
     TEXT_DECORATION_COLOR,
@@ -623,12 +623,12 @@ bool SP_ATTRIBUTE_IS_CSS(SPAttr k);
 /**
  * Get attribute id by name. Return INVALID for invalid names.
  */
-SPAttr sp_attribute_lookup(gchar const *key);
+SPAttr sp_attribute_lookup(const gchar* key);
 
 /**
  * Get attribute name by id. Return NULL for invalid ids.
  */
-gchar const *sp_attribute_name(SPAttr id);
+const gchar* sp_attribute_name(SPAttr id);
 
 /**
  * Get sorted attribute name list.

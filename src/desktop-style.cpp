@@ -13,32 +13,27 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include "desktop-style.h"
+
+#include <cstring>
 #include <optional>
 #include <string>
-#include <cstring>
 #include <unordered_set>
 #include <utility>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-
 #include <glibmm.h>
 
-#include "desktop-style.h"
-
-#include "colors/color.h"
 #include "colors/color-set.h"
+#include "colors/color.h"
 #include "desktop.h"
 #include "document-undo.h"
 #include "document.h"
-#include "recent-colors.h"
 #include "filter-chemistry.h"
 #include "inkscape.h"
-#include "selection.h"
 #include "message-context.h"
 #include "message-stack.h"
-
-
-#include "object/box3d.h"
 #include "object/box3d-side.h"
+#include "object/box3d.h"
 #include "object/filters/blend.h"
 #include "object/filters/gaussian-blur.h"
 #include "object/sp-flowdiv.h"
@@ -53,41 +48,31 @@
 #include "object/sp-tref.h"
 #include "object/sp-tspan.h"
 #include "object/sp-use.h"
+#include "recent-colors.h"
+#include "selection.h"
 #include "style.h"
+#include "svg/css-ostringstream.h"
+#include "svg/svg.h"
+#include "ui/tools/tool-base.h"
 #include "ui/tools/tool-data.h"
 #include "util/style-utils.h"
 
-#include "svg/css-ostringstream.h"
-#include "svg/svg.h"
-
-#include "ui/tools/tool-base.h"
-
-
-static bool isTextualItem(SPObject const *obj)
-{
-    return is<SPText>(obj)
-        || is<SPFlowtext>(obj)
-        || is<SPTSpan>(obj)
-        || is<SPTRef>(obj)
-        || is<SPTextPath>(obj)
-        || is<SPFlowdiv>(obj)
-        || is<SPFlowpara>(obj)
-        || is<SPFlowtspan>(obj);
+static bool isTextualItem(const SPObject* obj) {
+    return is<SPText>(obj) || is<SPFlowtext>(obj) || is<SPTSpan>(obj) || is<SPTRef>(obj) || is<SPTextPath>(obj) ||
+           is<SPFlowdiv>(obj) || is<SPFlowpara>(obj) || is<SPFlowtspan>(obj);
 }
 
 /**
  * Set color on selection on desktop.
  */
-void
-sp_desktop_set_color(SPDesktop *desktop, Color const &color, bool is_relative, bool fill)
-{
+void sp_desktop_set_color(SPDesktop* desktop, const Color& color, bool is_relative, bool fill) {
     /// \todo relative color setting
     if (is_relative) {
         g_warning("FIXME: relative color setting not yet implemented");
         return;
     }
 
-    SPCSSAttr *css = sp_repr_css_attr_new();
+    SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_set_property_string(css, fill ? "fill" : "stroke", sp_color_to_css(color));
     sp_repr_css_set_property_double(css, fill ? "fill-opacity" : "stroke-opacity", color.getOpacity());
     sp_desktop_set_style(desktop, css);
@@ -98,9 +83,7 @@ sp_desktop_set_color(SPDesktop *desktop, Color const &color, bool is_relative, b
 /**
  * Apply style on object and children, recursively.
  */
-void
-sp_desktop_apply_css_recursive(SPObject *o, SPCSSAttr *css, bool skip_lines)
-{
+void sp_desktop_apply_css_recursive(SPObject* o, SPCSSAttr* css, bool skip_lines) {
     // non-items should not have style
     auto item = cast<SPItem>(o);
     if (!item) {
@@ -117,38 +100,25 @@ sp_desktop_apply_css_recursive(SPObject *o, SPCSSAttr *css, bool skip_lines)
 
     auto tspan = cast<SPTSpan>(o);
 
-    if (!(skip_lines
-          && ((tspan && tspan->role == SP_TSPAN_ROLE_LINE)
-              || is<SPFlowdiv>(o)
-              || is<SPFlowpara>(o)
-              || is<SPTextPath>(o))
-          &&  !o->getAttribute("style"))
-        &&
-        !(is<SPFlowregionbreak>(o) ||
-          is<SPFlowregionExclude>(o) ||
-          (is<SPUse>(o) &&
-           o->parent &&
-           (is<SPFlowregion>(o->parent) ||
-            is<SPFlowregionExclude>(o->parent)
-               )
-              )
-            )
-        ) {
-
-        SPCSSAttr *css_set = sp_repr_css_attr_new();
+    if (!(skip_lines &&
+          ((tspan && tspan->role == SP_TSPAN_ROLE_LINE) || is<SPFlowdiv>(o) || is<SPFlowpara>(o) ||
+           is<SPTextPath>(o)) &&
+          !o->getAttribute("style")) &&
+        !(is<SPFlowregionbreak>(o) || is<SPFlowregionExclude>(o) ||
+          (is<SPUse>(o) && o->parent && (is<SPFlowregion>(o->parent) || is<SPFlowregionExclude>(o->parent))))) {
+        SPCSSAttr* css_set = sp_repr_css_attr_new();
         sp_repr_css_merge(css_set, css);
 
         // Scale the style by the inverse of the accumulated parent transform in the paste context.
         {
-            Geom::Affine const local(item->i2doc_affine());
-            double const ex(local.descrim());
-            if ( ( ex != 0. )
-                 && ( ex != 1. ) ) {
-                sp_css_attr_scale(css_set, 1/ex);
+            const Geom::Affine local(item->i2doc_affine());
+            const double ex(local.descrim());
+            if ((ex != 0.) && (ex != 1.)) {
+                sp_css_attr_scale(css_set, 1 / ex);
             }
         }
 
-        o->changeCSS(css_set,"style");
+        o->changeCSS(css_set, "style");
 
         sp_repr_css_attr_unref(css_set);
     }
@@ -158,11 +128,12 @@ sp_desktop_apply_css_recursive(SPObject *o, SPCSSAttr *css, bool skip_lines)
         return;
     }
 
-    for (auto& child: o->children) {
+    for (auto& child : o->children) {
         if (sp_repr_css_property(css, "opacity", nullptr) != nullptr) {
             // Unset properties which are accumulating and thus should not be set recursively.
-            // For example, setting opacity 0.5 on a group recursively would result in the visible opacity of 0.25 for an item in the group.
-            SPCSSAttr *css_recurse = sp_repr_css_attr_new();
+            // For example, setting opacity 0.5 on a group recursively would result in the visible opacity of 0.25 for
+            // an item in the group.
+            SPCSSAttr* css_recurse = sp_repr_css_attr_new();
             sp_repr_css_merge(css_recurse, css);
             sp_repr_css_set_property(css_recurse, "opacity", nullptr);
             sp_desktop_apply_css_recursive(&child, css_recurse, skip_lines);
@@ -177,55 +148,51 @@ sp_desktop_apply_css_recursive(SPObject *o, SPCSSAttr *css, bool skip_lines)
  * Apply style on selection on desktop.
  */
 
-void sp_desktop_set_style(SPDesktop *desktop, SPCSSAttr *css, bool change, bool write_current, bool switch_style)
-{
+void sp_desktop_set_style(SPDesktop* desktop, SPCSSAttr* css, bool change, bool write_current, bool switch_style) {
     return sp_desktop_set_style(desktop->getSelection(), desktop, css, change, write_current, switch_style);
 }
 
-void
-sp_desktop_set_style(Inkscape::ObjectSet *set, SPDesktop *desktop, SPCSSAttr *css, bool change, bool write_current, bool switch_style)
-{
+void sp_desktop_set_style(Inkscape::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* css, bool change, bool write_current,
+                          bool switch_style) {
     if (write_current) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         // 1. Set internal value
         sp_repr_css_merge(desktop->_current, css);
 
         // 1a. Write to prefs; make a copy and unset any URIs first
-        SPCSSAttr *css_write = sp_repr_css_attr_new();
+        SPCSSAttr* css_write = sp_repr_css_attr_new();
         sp_repr_css_merge(css_write, css);
         sp_css_attr_unset_uris(css_write);
         prefs->mergeStyle("/desktop/style", css_write);
 
-        // Avoid string comparisons by assuming most strings are const char* literals where strings with the same content tend to have the same pointer value.
-        // Find the set of selected item types that need its per-object-type current style updated
+        // Avoid string comparisons by assuming most strings are const char* literals where strings with the same
+        // content tend to have the same pointer value. Find the set of selected item types that need its
+        // per-object-type current style updated
         std::unordered_set<const char*> selected_item_types;
         auto itemlist = set->items();
         for (auto obj : itemlist) {
-            if (auto *side = cast<Box3DSide>(obj)) {
+            if (auto* side = cast<Box3DSide>(obj)) {
                 selected_item_types.emplace(side->axes_string().data());
-            } else if (auto *box = cast<SPBox3D>(obj)) {
+            } else if (auto* box = cast<SPBox3D>(obj)) {
                 // Applied a style to an entire box. Update the box and all faces of the box.
-                for (auto *maybe_side : box->item_list()) {
-                    if (auto *side = cast<Box3DSide>(maybe_side)) {
+                for (auto* maybe_side : box->item_list()) {
+                    if (auto* side = cast<Box3DSide>(maybe_side)) {
                         selected_item_types.emplace(side->axes_string().data());
                     }
                 }
-            }
-            else {
+            } else {
                 selected_item_types.emplace(obj->typeName());
             }
         }
 
         // Update item type's current style for all seleted item types
         // Remap some item type names (for tools that can create more than one item type)
-        static const std::unordered_map<std::string, const char*> item_type_map = {
-            {"circle", "arc"},
-            {"polygon", "star"},
-            {"text-flow", "text"},
-            {"group", nullptr}
-        };
+        static const std::unordered_map<std::string, const char*> item_type_map = {{"circle", "arc"},
+                                                                                   {"polygon", "star"},
+                                                                                   {"text-flow", "text"},
+                                                                                   {"group", nullptr}};
         for (const char* item_type : selected_item_types) {
-            if (auto i = item_type_map.find(item_type) ; i != item_type_map.end()) {
+            if (auto i = item_type_map.find(item_type); i != item_type_map.end()) {
                 item_type = i->second;
             }
             if (item_type) {
@@ -238,28 +205,28 @@ sp_desktop_set_style(Inkscape::ObjectSet *set, SPDesktop *desktop, SPCSSAttr *cs
         desktop->fireDesktopStyleChanged();
     }
 
-    if (!change)
-        return;
+    if (!change) return;
 
-// 2. Emit signal... See desktop->connectSetStyle in text-tool, tweak-tool, and gradient-drag.
+    // 2. Emit signal... See desktop->connectSetStyle in text-tool, tweak-tool, and gradient-drag.
     bool intercepted = desktop->_set_style_signal.emit(css, switch_style);
 
-/** \todo
- * FIXME: in set_style, compensate pattern and gradient fills, stroke width,
- * rect corners, font size for the object's own transform so that pasting
- * fills does not depend on preserve/optimize.
- */
+    /** \todo
+     * FIXME: in set_style, compensate pattern and gradient fills, stroke width,
+     * rect corners, font size for the object's own transform so that pasting
+     * fills does not depend on preserve/optimize.
+     */
 
-// 3. If nobody has intercepted the signal, apply the style to the selection
+    // 3. If nobody has intercepted the signal, apply the style to the selection
     if (!intercepted) {
-        // If we have an event context, update its cursor (TODO: it could be neater to do this with the signal sent above, but what if the signal gets intercepted?)
-        if (auto const tool = desktop->getTool()) {
+        // If we have an event context, update its cursor (TODO: it could be neater to do this with the signal sent
+        // above, but what if the signal gets intercepted?)
+        if (const auto tool = desktop->getTool()) {
             tool->use_tool_cursor();
         }
 
         // Remove text attributes if not text...
         // Do this once in case a zillion objects are selected.
-        SPCSSAttr *css_no_text = sp_repr_css_attr_new();
+        SPCSSAttr* css_no_text = sp_repr_css_attr_new();
         sp_repr_css_merge(css_no_text, css);
         css_no_text = sp_css_attr_unset_text(css_no_text);
 
@@ -284,21 +251,18 @@ sp_desktop_set_style(Inkscape::ObjectSet *set, SPDesktop *desktop, SPCSSAttr *cs
 /**
  * Return the desktop's current color.
  */
-std::optional<Color>
-sp_desktop_get_color(SPDesktop *desktop, bool is_fill)
-{
+std::optional<Color> sp_desktop_get_color(SPDesktop* desktop, bool is_fill) {
     if (!desktop || !desktop->_current) return std::nullopt;
 
-    gchar const *property = sp_repr_css_property(desktop->_current,
-                                                 is_fill ? "fill" : "stroke",
-                                                 "#000");
+    const gchar* property = sp_repr_css_property(desktop->_current, is_fill ? "fill" : "stroke", "#000");
     return Color::parse(property);
 }
 
 /**
  * Classify the desktop's current style fill and stroke.
  */
-std::tuple<Linea::PaintProp, Linea::PaintProp, SPIPaintOrder> sp_desktop_get_current_style_paints(SPDesktop* desktop, UI::Tools::ToolBase* tool) {
+std::tuple<Linea::PaintProp, Linea::PaintProp, SPIPaintOrder>
+sp_desktop_get_current_style_paints(SPDesktop* desktop, UI::Tools::ToolBase* tool) {
     Linea::PaintProp fill;
     Linea::PaintProp stroke;
 
@@ -318,24 +282,20 @@ std::tuple<Linea::PaintProp, Linea::PaintProp, SPIPaintOrder> sp_desktop_get_cur
     SPStyle style(desktop->getDocument());
     style.mergeCSS(css ? css : desktop->_current);
 
-    fill  = Linea::classify_paint(style.fill,  style.fill_opacity.as_double());
+    fill = Linea::classify_paint(style.fill, style.fill_opacity.as_double());
     stroke = Linea::classify_paint(style.stroke, style.stroke_opacity.as_double());
 
     return {fill, stroke, style.paint_order};
 }
 
-double
-sp_desktop_get_master_opacity_tool(SPDesktop *desktop, Glib::ustring const &tool, bool *has_opacity)
-{
+double sp_desktop_get_master_opacity_tool(SPDesktop* desktop, const Glib::ustring& tool, bool* has_opacity) {
     gfloat value = 1.0; // default if nothing else found
-    if (has_opacity)
-        *has_opacity = false;
+    if (has_opacity) *has_opacity = false;
 
-    if (SPCSSAttr *css = desktop->getCurrentOrToolStyle(tool, true)) {
-        if (gchar const *property = sp_repr_css_property(css, "opacity", "1.000")) {
-            if ( sp_svg_number_read_f(property, &value) ) {
-                if (has_opacity)
-                   *has_opacity = true;
+    if (SPCSSAttr* css = desktop->getCurrentOrToolStyle(tool, true)) {
+        if (const gchar* property = sp_repr_css_property(css, "opacity", "1.000")) {
+            if (sp_svg_number_read_f(property, &value)) {
+                if (has_opacity) *has_opacity = true;
             }
         }
         sp_repr_css_attr_unref(css);
@@ -343,13 +303,11 @@ sp_desktop_get_master_opacity_tool(SPDesktop *desktop, Glib::ustring const &tool
 
     return value;
 }
-double
-sp_desktop_get_opacity_tool(SPDesktop *desktop, Glib::ustring const &tool, bool is_fill)
-{
+double sp_desktop_get_opacity_tool(SPDesktop* desktop, const Glib::ustring& tool, bool is_fill) {
     gfloat value = 1.0; // default if nothing else found
 
-    if (SPCSSAttr *css = desktop->getCurrentOrToolStyle(tool, true)) {
-        if (gchar const *property = sp_repr_css_property(css, is_fill ? "fill-opacity": "stroke-opacity", "1.000")) {
+    if (SPCSSAttr* css = desktop->getCurrentOrToolStyle(tool, true)) {
+        if (const gchar* property = sp_repr_css_property(css, is_fill ? "fill-opacity" : "stroke-opacity", "1.000")) {
             sp_svg_number_read_f(property, &value); // Does not modify value if failed.
         }
         sp_repr_css_attr_unref(css);
@@ -358,13 +316,11 @@ sp_desktop_get_opacity_tool(SPDesktop *desktop, Glib::ustring const &tool, bool 
     return value;
 }
 
-std::optional<Color>
-sp_desktop_get_color_tool(SPDesktop *desktop, Glib::ustring const &tool, bool is_fill)
-{
+std::optional<Color> sp_desktop_get_color_tool(SPDesktop* desktop, const Glib::ustring& tool, bool is_fill) {
     std::optional<Color> ret;
 
-    if (SPCSSAttr *css = desktop->getCurrentOrToolStyle(tool, true)) {
-        gchar const *property = sp_repr_css_property(css, is_fill ? "fill" : "stroke", "#000");
+    if (SPCSSAttr* css = desktop->getCurrentOrToolStyle(tool, true)) {
+        const gchar* property = sp_repr_css_property(css, is_fill ? "fill" : "stroke", "#000");
         // if there is style and the property in it,
         ret = Color::parse(property); // parse handles property=nullptr.
         sp_repr_css_attr_unref(css);
@@ -375,12 +331,10 @@ sp_desktop_get_color_tool(SPDesktop *desktop, Glib::ustring const &tool, bool is
 /**
  * Returns the font size (in SVG pixels) of the text tool style (if text
  * tool uses its own style) or desktop style (otherwise).
-*/
-double
-sp_desktop_get_font_size_tool(SPDesktop *desktop)
-{
+ */
+double sp_desktop_get_font_size_tool(SPDesktop* desktop) {
     double ret = 12;
-    if (SPCSSAttr *css = desktop->getCurrentOrToolStyle("/tools/text", true)) {
+    if (SPCSSAttr* css = desktop->getCurrentOrToolStyle("/tools/text", true)) {
         SPStyle style(SP_ACTIVE_DOCUMENT);
         style.mergeCSS(css);
         ret = style.font_size.computed;
@@ -389,11 +343,8 @@ sp_desktop_get_font_size_tool(SPDesktop *desktop)
 }
 
 /** Determine average stroke width, simple method */
-gdouble
-stroke_average_width (const std::vector<SPItem*> &objects)
-{
-    if (objects.empty())
-        return Geom::infinity();
+gdouble stroke_average_width(const std::vector<SPItem*>& objects) {
+    if (objects.empty()) return Geom::infinity();
 
     gdouble avgwidth = 0.0;
     bool notstroked = true;
@@ -409,7 +360,7 @@ stroke_average_width (const std::vector<SPItem*> &objects)
 
         // Width becomes NaN when scaling a diagonal line to a horizontal line (lp:825840)
         if (item->style->stroke.isNone() || std::isnan(width)) {
-            ++n_notstroked;   // do not count nonstroked objects
+            ++n_notstroked; // do not count nonstroked objects
             continue;
         } else {
             notstroked = false;
@@ -418,8 +369,7 @@ stroke_average_width (const std::vector<SPItem*> &objects)
         avgwidth += width;
     }
 
-    if (notstroked)
-        return Geom::infinity();
+    if (notstroked) return Geom::infinity();
 
     return avgwidth / (objects.size() - n_notstroked);
 }
@@ -427,15 +377,13 @@ stroke_average_width (const std::vector<SPItem*> &objects)
 /**
  * Write to style_res the average fill or stroke of list of objects, if applicable.
  */
-int
-objects_query_fillstroke (const std::vector<SPItem*> &objects, SPStyle *style_res, bool const isfill)
-{
+int objects_query_fillstroke(const std::vector<SPItem*>& objects, SPStyle* style_res, const bool isfill) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
     }
 
-    SPIPaint *paint_res = style_res->getFillOrStroke(isfill);
+    SPIPaint* paint_res = style_res->getFillOrStroke(isfill);
     paint_res->set = true;
 
     bool paintImpossible = true;
@@ -445,74 +393,72 @@ objects_query_fillstroke (const std::vector<SPItem*> &objects, SPStyle *style_re
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        SPIPaint *paint = style->getFillOrStroke(isfill);
+        SPIPaint* paint = style->getFillOrStroke(isfill);
         if (!paint) {
             continue;
         }
 
         // We consider paint "effectively set" for anything within text hierarchy
-        SPObject *parent = obj->parent;
-        bool paint_effectively_set =
-            paint->set || is<SPText>(parent) || is<SPTextPath>(parent) || is<SPTSpan>(parent)
-            || is<SPFlowtext>(parent) || is<SPFlowdiv>(parent) || is<SPFlowpara>(parent)
-            || is<SPFlowtspan>(parent) || is<SPFlowline>(parent);
+        SPObject* parent = obj->parent;
+        bool paint_effectively_set = paint->set || is<SPText>(parent) || is<SPTextPath>(parent) ||
+                                     is<SPTSpan>(parent) || is<SPFlowtext>(parent) || is<SPFlowdiv>(parent) ||
+                                     is<SPFlowpara>(parent) || is<SPFlowtspan>(parent) || is<SPFlowline>(parent);
 
         // 1. Bail out with QUERY_STYLE_MULTIPLE_DIFFERENT if necessary
 
         // cppcheck-suppress comparisonOfBoolWithInt
         if ((!paintImpossible) && (!paint->isSameType(*paint_res) || (paint_res->set != paint_effectively_set))) {
-            return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different types of paint
+            return QUERY_STYLE_MULTIPLE_DIFFERENT; // different types of paint
         }
 
         if (paint_res->set && paint->set && paint_res->isPaintserver()) {
             // both previous paint and this paint were a server, see if the servers are compatible
 
-            SPPaintServer *server_res = isfill ? style_res->getFillPaintServer() : style_res->getStrokePaintServer();
-            SPPaintServer *server = isfill ? style->getFillPaintServer() : style->getStrokePaintServer();
+            SPPaintServer* server_res = isfill ? style_res->getFillPaintServer() : style_res->getStrokePaintServer();
+            SPPaintServer* server = isfill ? style->getFillPaintServer() : style->getStrokePaintServer();
 
             auto linear_res = cast<SPLinearGradient>(server_res);
-            SPRadialGradient *radial_res = linear_res ? nullptr : cast<SPRadialGradient>(server_res);
-            SPPattern *pattern_res = (linear_res || radial_res) ? nullptr : cast<SPPattern>(server_res);
-            SPHatch *hatch_res =
-                (linear_res || radial_res || pattern_res) ? nullptr : cast<SPHatch>(server_res);
+            SPRadialGradient* radial_res = linear_res ? nullptr : cast<SPRadialGradient>(server_res);
+            SPPattern* pattern_res = (linear_res || radial_res) ? nullptr : cast<SPPattern>(server_res);
+            SPHatch* hatch_res = (linear_res || radial_res || pattern_res) ? nullptr : cast<SPHatch>(server_res);
 
             if (linear_res) {
                 auto linear = cast<SPLinearGradient>(server);
                 if (!linear) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different kind of server
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different kind of server
                 }
 
-                SPGradient *vector = linear->getVector();
-                SPGradient *vector_res = linear_res->getVector();
+                SPGradient* vector = linear->getVector();
+                SPGradient* vector_res = linear_res->getVector();
                 if (vector_res != vector) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different gradient vectors
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different gradient vectors
                 }
             } else if (radial_res) {
                 auto radial = cast<SPRadialGradient>(server);
                 if (!radial) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different kind of server
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different kind of server
                 }
 
-                SPGradient *vector = radial->getVector();
-                SPGradient *vector_res = radial_res->getVector();
+                SPGradient* vector = radial->getVector();
+                SPGradient* vector_res = radial_res->getVector();
                 if (vector_res != vector) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different gradient vectors
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different gradient vectors
                 }
             } else if (pattern_res) {
                 auto pattern = cast<SPPattern>(server);
                 if (!pattern) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different kind of server
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different kind of server
                 }
 
                 auto pat = cast<SPPattern>(server)->rootPattern();
                 auto pat_res = cast<SPPattern>(server_res)->rootPattern();
                 if (pat_res != pat) {
-                   return QUERY_STYLE_MULTIPLE_DIFFERENT;  // different pattern roots
+                    return QUERY_STYLE_MULTIPLE_DIFFERENT; // different pattern roots
                 }
             } else if (hatch_res) {
                 auto hatch = cast<SPHatch>(server);
@@ -542,18 +488,18 @@ objects_query_fillstroke (const std::vector<SPItem*> &objects, SPStyle *style_re
             }
         }
 
-       paintImpossible = false;
-       paint_res->paintOrigin = paint->paintOrigin;
-       paint_res->paintSource = paint->paintSource;
-       if (paint_res->set && paint_effectively_set && paint->isPaintserver()) { // copy the server
-           if (isfill) {
-               sp_style_set_to_uri(style_res, true, style->getFillURI());
-           } else {
-               sp_style_set_to_uri(style_res, false, style->getStrokeURI());
-           }
-       }
-       paint_res->set = paint_effectively_set;
-       style_res->fill_rule.computed = style->fill_rule.computed; // no averaging on this, just use the last one
+        paintImpossible = false;
+        paint_res->paintOrigin = paint->paintOrigin;
+        paint_res->paintSource = paint->paintSource;
+        if (paint_res->set && paint_effectively_set && paint->isPaintserver()) { // copy the server
+            if (isfill) {
+                sp_style_set_to_uri(style_res, true, style->getFillURI());
+            } else {
+                sp_style_set_to_uri(style_res, false, style->getStrokeURI());
+            }
+        }
+        paint_res->set = paint_effectively_set;
+        style_res->fill_rule.computed = style->fill_rule.computed; // no averaging on this, just use the last one
     }
 
     if (paint_res->set && paint_res->isColor() && !colors.isEmpty()) {
@@ -586,9 +532,7 @@ objects_query_fillstroke (const std::vector<SPItem*> &objects, SPStyle *style_re
 /**
  * Write to style_res the average opacity of a list of objects.
  */
-int
-objects_query_opacity (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_opacity(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -599,12 +543,11 @@ objects_query_opacity (const std::vector<SPItem*> &objects, SPStyle *style_res)
     bool same_opacity = true;
     guint opacity_items = 0;
 
-
     for (auto obj : objects) {
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
@@ -615,7 +558,7 @@ objects_query_opacity (const std::vector<SPItem*> &objects, SPStyle *style_res)
             same_opacity = false;
         }
         opacity_prev = opacity;
-        opacity_items ++;
+        opacity_items++;
     }
     if (opacity_items > 1) {
         opacity_sum /= opacity_items;
@@ -639,9 +582,7 @@ objects_query_opacity (const std::vector<SPItem*> &objects, SPStyle *style_res)
 /**
  * Write to style_res the average stroke width of a list of objects.
  */
-int
-objects_query_strokewidth (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_strokewidth(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -664,7 +605,7 @@ objects_query_strokewidth (const std::vector<SPItem*> &objects, SPStyle *style_r
         if (!item) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
@@ -685,19 +626,17 @@ objects_query_strokewidth (const std::vector<SPItem*> &objects, SPStyle *style_r
         double sw = style->stroke_width.computed * i2d.descrim();
 
         if (!std::isnan(sw)) {
-            if (prev_sw != -1 && fabs(sw - prev_sw) > Linea::StrokeWidthProp::same_value_tolerance)
-                same_sw = false;
+            if (prev_sw != -1 && fabs(sw - prev_sw) > Linea::StrokeWidthProp::same_value_tolerance) same_sw = false;
             prev_sw = sw;
 
             avgwidth += sw;
-            n_stroked ++;
+            n_stroked++;
         } else if (style->stroke_extensions.hairline) {
-            n_stroked ++;
+            n_stroked++;
         }
     }
 
-    if (n_stroked > 1)
-        avgwidth /= (n_stroked);
+    if (n_stroked > 1) avgwidth /= (n_stroked);
 
     style_res->stroke_width.computed = avgwidth;
     style_res->stroke_width.set = true;
@@ -718,9 +657,7 @@ objects_query_strokewidth (const std::vector<SPItem*> &objects, SPStyle *style_r
 /**
  * Write to style_res the average miter limit of a list of objects.
  */
-int
-objects_query_miterlimit (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_miterlimit(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -736,16 +673,16 @@ objects_query_miterlimit (const std::vector<SPItem*> &objects, SPStyle *style_re
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        if ( style->stroke.isNone() ) {
+        if (style->stroke.isNone()) {
             continue;
         }
 
-        n_stroked ++;
+        n_stroked++;
 
         if (prev_ml != -1 && fabs(style->stroke_miterlimit.value - prev_ml) > 1e-3) {
             same_ml = false;
@@ -777,9 +714,7 @@ objects_query_miterlimit (const std::vector<SPItem*> &objects, SPStyle *style_re
 /**
  * Write to style_res the stroke cap of a list of objects.
  */
-int
-objects_query_strokecap (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_strokecap(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -793,19 +728,18 @@ objects_query_strokecap (const std::vector<SPItem*> &objects, SPStyle *style_res
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        if ( style->stroke.isNone() ) {
+        if (style->stroke.isNone()) {
             continue;
         }
 
-        n_stroked ++;
+        n_stroked++;
 
-        if (n_stroked > 1 && style->stroke_linecap.value != prev_cap)
-            same_cap = false;
+        if (n_stroked > 1 && style->stroke_linecap.value != prev_cap) same_cap = false;
         prev_cap = style->stroke_linecap.value;
     }
 
@@ -827,9 +761,7 @@ objects_query_strokecap (const std::vector<SPItem*> &objects, SPStyle *style_res
 /**
  * Write to style_res the stroke join of a list of objects.
  */
-int
-objects_query_strokejoin (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_strokejoin(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -843,16 +775,16 @@ objects_query_strokejoin (const std::vector<SPItem*> &objects, SPStyle *style_re
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        if ( style->stroke.isNone() ) {
+        if (style->stroke.isNone()) {
             continue;
         }
 
-        n_stroked ++;
+        n_stroked++;
 
         if (n_stroked > 1 && style->stroke_linejoin.value != prev_join) {
             same_join = false;
@@ -878,9 +810,7 @@ objects_query_strokejoin (const std::vector<SPItem*> &objects, SPStyle *style_re
 /**
  * Write to style_res the paint order of a list of objects.
  */
-int
-objects_query_paintorder (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_paintorder(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
@@ -894,28 +824,27 @@ objects_query_paintorder (const std::vector<SPItem*> &objects, SPStyle *style_re
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        if ( style->stroke.isNone() ) {
+        if (style->stroke.isNone()) {
             continue;
         }
 
-        n_order ++;
+        n_order++;
 
         if (style->paint_order.set) {
-            if (!prev_order.empty() && prev_order.compare( style->paint_order.value ) != 0) {
+            if (!prev_order.empty() && prev_order.compare(style->paint_order.value) != 0) {
                 same_order = false;
             }
             prev_order = style->paint_order.value;
         }
     }
 
-
-    g_free( style_res->paint_order.value );
-    style_res->paint_order.value= g_strdup( prev_order.c_str() );
+    g_free(style_res->paint_order.value);
+    style_res->paint_order.value = g_strdup(prev_order.c_str());
     style_res->paint_order.set = true;
 
     if (n_order == 0) {
@@ -933,9 +862,7 @@ objects_query_paintorder (const std::vector<SPItem*> &objects, SPStyle *style_re
 /**
  * Write to style_res the average font size and spacing of objects.
  */
-int
-objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_fontnumbers(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     bool different_lineheight = false;
     bool different_lineheight_unit = false;
@@ -955,7 +882,7 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
     double letterspacing_prev = 0;
     double wordspacing_prev = 0;
     double lineheight_prev = 0;
-    int  lineheight_unit_prev = -1;
+    int lineheight_unit_prev = -1;
 
     int texts = 0;
     int no_size = 0;
@@ -965,12 +892,12 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
         auto item = obj;
         g_assert(item != nullptr);
 
@@ -990,7 +917,8 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
                 letterspacing_normal = true;
             }
         } else {
-            letterspacing += style->letter_spacing.computed * doc_scale;; /// \todo FIXME: we assume non-% units here
+            letterspacing += style->letter_spacing.computed * doc_scale;
+            ; /// \todo FIXME: we assume non-% units here
             letterspacing_normal = false;
         }
 
@@ -1008,17 +936,14 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
         // Else if all line spacings proportional, use % (average line spacing).
         // Else use default.
         double lineheight_current;
-        int    lineheight_unit_current;
+        int lineheight_unit_current;
         if (style->line_height.normal) {
             lineheight_current = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
             lineheight_unit_current = SP_CSS_UNIT_NONE;
-            if (!different_lineheight &&
-                (lineheight_prev == 0 || lineheight_prev == lineheight_current))
+            if (!different_lineheight && (lineheight_prev == 0 || lineheight_prev == lineheight_current))
                 lineheight_normal = true;
-        } else if (style->line_height.unit == SP_CSS_UNIT_NONE ||
-                   style->line_height.unit == SP_CSS_UNIT_PERCENT ||
-                   style->line_height.unit == SP_CSS_UNIT_EM ||
-                   style->line_height.unit == SP_CSS_UNIT_EX ||
+        } else if (style->line_height.unit == SP_CSS_UNIT_NONE || style->line_height.unit == SP_CSS_UNIT_PERCENT ||
+                   style->line_height.unit == SP_CSS_UNIT_EM || style->line_height.unit == SP_CSS_UNIT_EX ||
                    style->font_size.computed == 0) {
             lineheight_current = style->line_height.value;
             lineheight_unit_current = style->line_height.unit;
@@ -1061,8 +986,7 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
         style_res->text_anchor.computed = style->text_anchor.computed;
     }
 
-    if (texts == 0)
-        return QUERY_STYLE_NOTHING;
+    if (texts == 0) return QUERY_STYLE_NOTHING;
 
     if (texts > 1) {
         if (texts - no_size > 0) {
@@ -1096,7 +1020,7 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
         if (lineheight_unit_absolute && lineheight_unit_proportional) {
             // Mixed types of units, fallback to default
             style_res->line_height.computed = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
-            style_res->line_height.value    = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
+            style_res->line_height.value = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
         }
     } else {
         // Same units.
@@ -1106,7 +1030,7 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
             // No text object... use default.
             style_res->line_height.unit = SP_CSS_UNIT_NONE;
             style_res->line_height.computed = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
-            style_res->line_height.value    = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
+            style_res->line_height.value = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
         }
     }
 
@@ -1127,9 +1051,7 @@ objects_query_fontnumbers (const std::vector<SPItem*> &objects, SPStyle *style_r
 /**
  * Write to style_res the average font style of objects.
  */
-int
-objects_query_fontstyle (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_fontstyle(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     bool set = false;
 
@@ -1140,20 +1062,19 @@ objects_query_fontstyle (const std::vector<SPItem*> &objects, SPStyle *style_res
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
-        if (set &&
-            ( ( style_res->font_weight.computed    != style->font_weight.computed  ) ||
-              ( style_res->font_style.computed     != style->font_style.computed   ) ||
-              ( style_res->font_stretch.computed   != style->font_stretch.computed ) ||
-              ( style_res->font_variant.computed   != style->font_variant.computed ) ||
-              ( style_res->font_variation_settings != style->font_variation_settings ) ) ) {
-            different = true;  // different styles
+        if (set && ((style_res->font_weight.computed != style->font_weight.computed) ||
+                    (style_res->font_style.computed != style->font_style.computed) ||
+                    (style_res->font_stretch.computed != style->font_stretch.computed) ||
+                    (style_res->font_variant.computed != style->font_variant.computed) ||
+                    (style_res->font_variation_settings != style->font_variation_settings))) {
+            different = true; // different styles
         }
 
         set = true;
@@ -1167,8 +1088,7 @@ objects_query_fontstyle (const std::vector<SPItem*> &objects, SPStyle *style_res
         style_res->font_size.unit = style->font_size.unit;
     }
 
-    if (texts == 0 || !set)
-        return QUERY_STYLE_NOTHING;
+    if (texts == 0 || !set) return QUERY_STYLE_NOTHING;
 
     if (texts > 1) {
         if (different) {
@@ -1181,54 +1101,52 @@ objects_query_fontstyle (const std::vector<SPItem*> &objects, SPStyle *style_res
     }
 }
 
-int
-objects_query_fontvariants (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_fontvariants(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool set = false;
 
     int texts = 0;
 
     SPILigatures* ligatures_res = &(style_res->font_variant_ligatures);
-    SPINumeric* numeric_res     = &(style_res->font_variant_numeric);
-    SPIEastAsian* asian_res     = &(style_res->font_variant_east_asian);
+    SPINumeric* numeric_res = &(style_res->font_variant_numeric);
+    SPIEastAsian* asian_res = &(style_res->font_variant_east_asian);
 
     // Stores 'and' of all values
     ligatures_res->computed = SP_CSS_FONT_VARIANT_LIGATURES_NORMAL;
-    int position_computed   = SP_CSS_FONT_VARIANT_POSITION_NORMAL;
-    int caps_computed       = SP_CSS_FONT_VARIANT_CAPS_NORMAL;
-    numeric_res->computed   = SP_CSS_FONT_VARIANT_NUMERIC_NORMAL;
-    asian_res->computed     = SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL;
+    int position_computed = SP_CSS_FONT_VARIANT_POSITION_NORMAL;
+    int caps_computed = SP_CSS_FONT_VARIANT_CAPS_NORMAL;
+    numeric_res->computed = SP_CSS_FONT_VARIANT_NUMERIC_NORMAL;
+    asian_res->computed = SP_CSS_FONT_VARIANT_EAST_ASIAN_NORMAL;
 
     // Stores only differences
     ligatures_res->value = 0;
-    int position_value   = 0;
-    int caps_value       = 0;
-    numeric_res->value   = 0;
-    asian_res->value     = 0;
+    int position_value = 0;
+    int caps_value = 0;
+    numeric_res->value = 0;
+    asian_res->value = 0;
 
     for (auto obj : objects) {
         if (!isTextualItem(obj)) {
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
         SPILigatures* ligatures_in = &(style->font_variant_ligatures);
-        auto          position_in  = &(style->font_variant_position);
-        auto          caps_in      = &(style->font_variant_caps);
-        SPINumeric*   numeric_in   = &(style->font_variant_numeric);
-        SPIEastAsian* asian_in     = &(style->font_variant_east_asian);
+        auto position_in = &(style->font_variant_position);
+        auto caps_in = &(style->font_variant_caps);
+        SPINumeric* numeric_in = &(style->font_variant_numeric);
+        SPIEastAsian* asian_in = &(style->font_variant_east_asian);
 
         // computed stores which bits are on/off, only valid if same between all selected objects.
         // value stores which bits are different between objects. This is a bit of an abuse of
         // the values but then we don't need to add new variables to class.
         if (set) {
-            ligatures_res->value  |= (ligatures_res->computed ^ ligatures_in->computed );
+            ligatures_res->value |= (ligatures_res->computed ^ ligatures_in->computed);
             ligatures_res->computed &= ligatures_in->computed;
 
             position_value |= (position_computed ^ position_in->computed);
@@ -1237,18 +1155,18 @@ objects_query_fontvariants (const std::vector<SPItem*> &objects, SPStyle *style_
             caps_value |= (caps_computed ^ caps_in->computed);
             caps_computed &= caps_in->computed;
 
-            numeric_res->value  |= (numeric_res->computed ^ numeric_in->computed );
+            numeric_res->value |= (numeric_res->computed ^ numeric_in->computed);
             numeric_res->computed &= numeric_in->computed;
 
-            asian_res->value  |= (asian_res->computed ^ asian_in->computed );
+            asian_res->value |= (asian_res->computed ^ asian_in->computed);
             asian_res->computed &= asian_in->computed;
 
         } else {
-            ligatures_res->computed  = ligatures_in->computed;
-            position_computed        = position_in->computed;
-            caps_computed            = caps_in->computed;
-            numeric_res->computed    = numeric_in->computed;
-            asian_res->computed      = asian_in->computed;
+            ligatures_res->computed = ligatures_in->computed;
+            position_computed = position_in->computed;
+            caps_computed = caps_in->computed;
+            numeric_res->computed = numeric_in->computed;
+            asian_res->computed = asian_in->computed;
         }
 
         set = true;
@@ -1260,14 +1178,10 @@ objects_query_fontvariants (const std::vector<SPItem*> &objects, SPStyle *style_
     style_res->font_variant_caps.value = static_cast<SPCSSFontVariantCaps>(caps_value);
     style_res->font_variant_caps.computed = static_cast<SPCSSFontVariantCaps>(caps_computed);
 
-    bool different = (style_res->font_variant_ligatures.value  != 0 ||
-                      position_value                           != 0 ||
-                      caps_value                               != 0 ||
-                      style_res->font_variant_numeric.value    != 0 ||
-                      style_res->font_variant_east_asian.value != 0);
+    bool different = (style_res->font_variant_ligatures.value != 0 || position_value != 0 || caps_value != 0 ||
+                      style_res->font_variant_numeric.value != 0 || style_res->font_variant_east_asian.value != 0);
 
-    if (texts == 0 || !set)
-        return QUERY_STYLE_NOTHING;
+    if (texts == 0 || !set) return QUERY_STYLE_NOTHING;
 
     if (texts > 1) {
         if (different) {
@@ -1280,13 +1194,10 @@ objects_query_fontvariants (const std::vector<SPItem*> &objects, SPStyle *style_
     }
 }
 
-
 /**
  * Write to style_res the average writing modes style of objects.
  */
-int
-objects_query_writing_modes (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_writing_modes(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     bool set = false;
 
@@ -1297,18 +1208,17 @@ objects_query_writing_modes (const std::vector<SPItem*> &objects, SPStyle *style
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
-        if (set &&
-            ( ( style_res->writing_mode.computed     != style->writing_mode.computed     ) ||
-              ( style_res->direction.computed        != style->direction.computed        ) ||
-              ( style_res->text_orientation.computed != style->text_orientation.computed ) ) ) {
-            different = true;  // different styles
+        if (set && ((style_res->writing_mode.computed != style->writing_mode.computed) ||
+                    (style_res->direction.computed != style->direction.computed) ||
+                    (style_res->text_orientation.computed != style->text_orientation.computed))) {
+            different = true; // different styles
         }
 
         set = true;
@@ -1317,8 +1227,7 @@ objects_query_writing_modes (const std::vector<SPItem*> &objects, SPStyle *style
         style_res->text_orientation.computed = style->text_orientation.computed;
     }
 
-    if (texts == 0 || !set)
-        return QUERY_STYLE_NOTHING;
+    if (texts == 0 || !set) return QUERY_STYLE_NOTHING;
 
     if (texts > 1) {
         if (different) {
@@ -1331,9 +1240,7 @@ objects_query_writing_modes (const std::vector<SPItem*> &objects, SPStyle *style
     }
 }
 
-int
-objects_query_fontfeaturesettings (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_fontfeaturesettings(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     int texts = 0;
 
@@ -1345,17 +1252,16 @@ objects_query_fontfeaturesettings (const std::vector<SPItem*> &objects, SPStyle 
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
         if (style_res->font_feature_settings.set && //
-            strcmp(style_res->font_feature_settings.value(),
-                   style->font_feature_settings.value())) {
-            different = true;  // different fonts
+            strcmp(style_res->font_feature_settings.value(), style->font_feature_settings.value())) {
+            different = true; // different fonts
         }
 
         style_res->font_feature_settings = style->font_feature_settings;
@@ -1377,13 +1283,10 @@ objects_query_fontfeaturesettings (const std::vector<SPItem*> &objects, SPStyle 
     }
 }
 
-
 /**
  * Write to style_res the baseline numbers.
  */
-static int
-objects_query_baselines (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+static int objects_query_baselines(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
 
     // Only baseline-shift at the moment
@@ -1406,30 +1309,25 @@ objects_query_baselines (const std::vector<SPItem*> &objects, SPStyle *style_res
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
         SPIBaselineShift current;
-        if(style->baseline_shift.set) {
-
-            current.set      = style->baseline_shift.set;
-            current.inherit  = style->baseline_shift.inherit;
-            current.type     = style->baseline_shift.type;
-            current.literal  = style->baseline_shift.literal;
-            current.value    = style->baseline_shift.value;
+        if (style->baseline_shift.set) {
+            current.set = style->baseline_shift.set;
+            current.inherit = style->baseline_shift.inherit;
+            current.type = style->baseline_shift.type;
+            current.literal = style->baseline_shift.literal;
+            current.value = style->baseline_shift.value;
             current.computed = style->baseline_shift.computed;
 
-            if( set ) {
-                if( current.set      != old.set ||
-                    current.inherit  != old.inherit ||
-                    current.type     != old.type ||
-                    current.literal  != old.literal ||
-                    current.value    != old.value ||
-                    current.computed != old.computed ) {
+            if (set) {
+                if (current.set != old.set || current.inherit != old.inherit || current.type != old.type ||
+                    current.literal != old.literal || current.value != old.value || current.computed != old.computed) {
                     // Maybe this needs to be better thought out.
                     different = true;
                 }
@@ -1437,29 +1335,28 @@ objects_query_baselines (const std::vector<SPItem*> &objects, SPStyle *style_res
 
             set = true;
 
-            old.set      = current.set;
-            old.inherit  = current.inherit;
-            old.type     = current.type;
-            old.literal  = current.literal;
-            old.value    = current.value;
+            old.set = current.set;
+            old.inherit = current.inherit;
+            old.type = current.type;
+            old.literal = current.literal;
+            old.value = current.value;
             old.computed = current.computed;
         }
     }
 
-    if (different || !set ) {
+    if (different || !set) {
         style_res->baseline_shift.set = false;
         style_res->baseline_shift.computed = 0.0;
     } else {
-        style_res->baseline_shift.set      = old.set;
-        style_res->baseline_shift.inherit  = old.inherit;
-        style_res->baseline_shift.type     = old.type;
-        style_res->baseline_shift.literal  = old.literal;
-        style_res->baseline_shift.value    = old.value;
+        style_res->baseline_shift.set = old.set;
+        style_res->baseline_shift.inherit = old.inherit;
+        style_res->baseline_shift.type = old.type;
+        style_res->baseline_shift.literal = old.literal;
+        style_res->baseline_shift.value = old.value;
         style_res->baseline_shift.computed = old.computed;
     }
 
-    if (texts == 0 || !set)
-        return QUERY_STYLE_NOTHING;
+    if (texts == 0 || !set) return QUERY_STYLE_NOTHING;
 
     if (texts > 1) {
         if (different) {
@@ -1475,9 +1372,7 @@ objects_query_baselines (const std::vector<SPItem*> &objects, SPStyle *style_res
 /**
  * Write to style_res the average font family of objects.
  */
-int
-objects_query_fontfamily (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_fontfamily(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     int texts = 0;
 
@@ -1489,16 +1384,16 @@ objects_query_fontfamily (const std::vector<SPItem*> &objects, SPStyle *style_re
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
         if (style_res->font_family.set && //
             strcmp(style_res->font_family.value(), style->font_family.value())) {
-            different = true;  // different fonts
+            different = true; // different fonts
         }
 
         style_res->font_family = style->font_family;
@@ -1520,9 +1415,7 @@ objects_query_fontfamily (const std::vector<SPItem*> &objects, SPStyle *style_re
     }
 }
 
-static int
-objects_query_fontspecification (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+static int objects_query_fontspecification(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     bool different = false;
     int texts = 0;
 
@@ -1534,16 +1427,16 @@ objects_query_fontspecification (const std::vector<SPItem*> &objects, SPStyle *s
             continue;
         }
 
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
 
-        texts ++;
+        texts++;
 
         if (style_res->font_specification.set &&
             g_strcmp0(style_res->font_specification.value(), style->font_specification.value())) {
-            different = true;  // different fonts
+            different = true; // different fonts
         }
 
         if (style->font_specification.set) {
@@ -1567,9 +1460,7 @@ objects_query_fontspecification (const std::vector<SPItem*> &objects, SPStyle *s
     }
 }
 
-int
-objects_query_blend (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
+int objects_query_blend(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     auto blend = SP_CSS_BLEND_NORMAL;
     auto blend_prev = blend;
     bool same_blend = true;
@@ -1579,7 +1470,7 @@ objects_query_blend (const std::vector<SPItem*> &objects, SPStyle *style_res)
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style || !obj) {
             continue;
         }
@@ -1598,8 +1489,7 @@ objects_query_blend (const std::vector<SPItem*> &objects, SPStyle *style_res)
             }
         }
 
-        if (items > 1 && blend_prev != blend)
-            same_blend = false;
+        if (items > 1 && blend_prev != blend) same_blend = false;
         blend_prev = blend;
     }
 
@@ -1612,15 +1502,14 @@ objects_query_blend (const std::vector<SPItem*> &objects, SPStyle *style_res)
     } else if (items == 1) {
         return QUERY_STYLE_SINGLE;
     } else {
-        if(same_blend)
+        if (same_blend)
             return QUERY_STYLE_MULTIPLE_SAME;
         else
             return QUERY_STYLE_MULTIPLE_DIFFERENT;
     }
 }
 
-int objects_query_isolation(const std::vector<SPItem *> &objects, SPStyle *style_res)
-{
+int objects_query_isolation(const std::vector<SPItem*>& objects, SPStyle* style_res) {
     auto isolation = SP_CSS_ISOLATION_AUTO;
     auto isolation_prev = isolation;
     bool same_isolation = true;
@@ -1630,7 +1519,7 @@ int objects_query_isolation(const std::vector<SPItem *> &objects, SPStyle *style
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style || !obj) {
             continue;
         }
@@ -1639,13 +1528,11 @@ int objects_query_isolation(const std::vector<SPItem *> &objects, SPStyle *style
 
         if (style->isolation.set) {
             isolation = style->isolation.value;
-        }
-        else {
+        } else {
             isolation = SP_CSS_ISOLATION_AUTO;
         }
 
-        if (items > 1 && isolation_prev != isolation)
-            same_isolation = false;
+        if (items > 1 && isolation_prev != isolation) same_isolation = false;
         isolation_prev = isolation;
     }
 
@@ -1668,10 +1555,8 @@ int objects_query_isolation(const std::vector<SPItem *> &objects, SPStyle *style
 /**
  * Write to style_res the average blurring of a list of objects.
  */
-int
-objects_query_blur (const std::vector<SPItem*> &objects, SPStyle *style_res)
-{
-   if (objects.empty()) {
+int objects_query_blur(const std::vector<SPItem*>& objects, SPStyle* style_res) {
+    if (objects.empty()) {
         /* No objects, set empty */
         return QUERY_STYLE_NOTHING;
     }
@@ -1686,7 +1571,7 @@ objects_query_blur (const std::vector<SPItem*> &objects, SPStyle *style_res)
         if (!obj) {
             continue;
         }
-        SPStyle *style = obj->style;
+        SPStyle* style = obj->style;
         if (!style) {
             continue;
         }
@@ -1697,27 +1582,28 @@ objects_query_blur (const std::vector<SPItem*> &objects, SPStyle *style_res)
 
         Geom::Affine i2d = item->i2dt_affine();
 
-        items ++;
+        items++;
 
-        //if object has a filter
+        // if object has a filter
         if (style->filter.set && style->getFilter()) {
-            //cycle through filter primitives
-            for(auto& primitive_obj: style->getFilter()->children) {
+            // cycle through filter primitives
+            for (auto& primitive_obj : style->getFilter()->children) {
                 auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
                 if (primitive) {
-
-                    //if primitive is gaussianblur
+                    // if primitive is gaussianblur
                     auto spblur = cast<SPGaussianBlur>(primitive);
                     if (spblur) {
                         float num = spblur->get_std_deviation().getNumber();
                         float dummy = num * i2d.descrim();
                         if (!std::isnan(dummy)) {
                             blur_sum += dummy;
-                            if (blur_prev != -1 && fabs (num - blur_prev) > 1e-2) // rather low tolerance because difference in blur radii is much harder to notice than e.g. difference in sizes
+                            if (blur_prev != -1 &&
+                                fabs(num - blur_prev) > 1e-2) // rather low tolerance because difference in blur radii
+                                                              // is much harder to notice than e.g. difference in sizes
                                 same_blur = false;
                             blur_prev = num;
-                            //TODO: deal with opt number, for the moment it's not necessary to the ui.
-                            blur_items ++;
+                            // TODO: deal with opt number, for the moment it's not necessary to the ui.
+                            blur_items++;
                         }
                     }
                 }
@@ -1726,8 +1612,7 @@ objects_query_blur (const std::vector<SPItem*> &objects, SPStyle *style_res)
     }
 
     if (items > 0) {
-        if (blur_items > 0)
-            blur_sum /= blur_items;
+        if (blur_items > 0) blur_sum /= blur_items;
         style_res->filter_gaussianBlur_deviation.value = blur_sum;
     }
 
@@ -1747,63 +1632,58 @@ objects_query_blur (const std::vector<SPItem*> &objects, SPStyle *style_res)
  * Query the given list of objects for the given property, write
  * the result to style, return appropriate flag.
  */
-int
-sp_desktop_query_style_from_list (const std::vector<SPItem*> &list, SPStyle *style, int property)
-{
+int sp_desktop_query_style_from_list(const std::vector<SPItem*>& list, SPStyle* style, int property) {
     if (property == QUERY_STYLE_PROPERTY_FILL) {
-        return objects_query_fillstroke (list, style, true);
+        return objects_query_fillstroke(list, style, true);
     } else if (property == QUERY_STYLE_PROPERTY_STROKE) {
-        return objects_query_fillstroke (list, style, false);
+        return objects_query_fillstroke(list, style, false);
 
     } else if (property == QUERY_STYLE_PROPERTY_STROKEWIDTH) {
-        return objects_query_strokewidth (list, style);
+        return objects_query_strokewidth(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_STROKEMITERLIMIT) {
-        return objects_query_miterlimit (list, style);
+        return objects_query_miterlimit(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_STROKECAP) {
-        return objects_query_strokecap (list, style);
+        return objects_query_strokecap(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_STROKEJOIN) {
-        return objects_query_strokejoin (list, style);
+        return objects_query_strokejoin(list, style);
 
     } else if (property == QUERY_STYLE_PROPERTY_PAINTORDER) {
-        return objects_query_paintorder (list, style);
+        return objects_query_paintorder(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_MASTEROPACITY) {
-        return objects_query_opacity (list, style);
+        return objects_query_opacity(list, style);
 
     } else if (property == QUERY_STYLE_PROPERTY_FONT_SPECIFICATION) {
-        return objects_query_fontspecification (list, style);
+        return objects_query_fontspecification(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_FONTFAMILY) {
-        return objects_query_fontfamily (list, style);
+        return objects_query_fontfamily(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_FONTSTYLE) {
-        return objects_query_fontstyle (list, style);
+        return objects_query_fontstyle(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_FONTVARIANTS) {
-        return objects_query_fontvariants (list, style);
+        return objects_query_fontvariants(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_FONTFEATURESETTINGS) {
-        return objects_query_fontfeaturesettings (list, style);
+        return objects_query_fontfeaturesettings(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_FONTNUMBERS) {
-        return objects_query_fontnumbers (list, style);
+        return objects_query_fontnumbers(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_WRITINGMODES) {
-        return objects_query_writing_modes (list, style);
+        return objects_query_writing_modes(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_BASELINES) {
-        return objects_query_baselines (list, style);
+        return objects_query_baselines(list, style);
 
     } else if (property == QUERY_STYLE_PROPERTY_BLEND) {
-        return objects_query_blend (list, style);
+        return objects_query_blend(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_ISOLATION) {
         return objects_query_isolation(list, style);
     } else if (property == QUERY_STYLE_PROPERTY_BLUR) {
-        return objects_query_blur (list, style);
+        return objects_query_blur(list, style);
     }
     return QUERY_STYLE_NOTHING;
 }
-
 
 /**
  * Query the subselection (if any) or selection on the given desktop for the given property, write
  * the result to style, return appropriate flag.
  */
-int
-sp_desktop_query_style(SPDesktop *desktop, SPStyle *style, int property)
-{
+int sp_desktop_query_style(SPDesktop* desktop, SPStyle* style, int property) {
     auto selection = desktop->getSelection();
     if (!selection || selection->isEmpty()) {
         return QUERY_STYLE_NOTHING;
@@ -1835,13 +1715,11 @@ void sp_desktop_apply_color(SPDesktop* desktop, const Linea::FlatColor& paint, b
     if (const auto color = std::get_if<Inkscape::Colors::Color>(&paint)) {
         sp_repr_css_set_property_string(css.get(), attr_name, color->toString());
         description = stroke ? RC_("Undo", "Set stroke color from swatch") : RC_("Undo", "Set fill color from swatch");
-    }
-    else if (const auto swatch = std::get_if<Linea::Swatch>(&paint)) {
+    } else if (const auto swatch = std::get_if<Linea::Swatch>(&paint)) {
         // Document swatch: retain the custom property as a var() reference.
         sp_repr_css_set_property_string(css.get(), attr_name, swatch->cssVar());
         description = stroke ? RC_("Undo", "Set stroke color from swatch") : RC_("Undo", "Set fill color from swatch");
-    }
-    else {
+    } else {
         sp_repr_css_set_property(css.get(), attr_name, "none");
         description = stroke ? RC_("Undo", "Set stroke color to none") : RC_("Undo", "Set fill color to none");
     }
@@ -1854,12 +1732,12 @@ void sp_desktop_apply_color(SPDesktop* desktop, const Linea::FlatColor& paint, b
     } */
 
     if (tool) {
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         // Save the color to the style source this tool actually reads
         // (which may be the tool's own style, the desktop current style,
         // or a per-object-type style depending on usecurrent).
         prefs->mergeStyle(desktop->getCurrentOrToolStylePath(tool->getPrefsPath()), css.get());
-        //TODO: this should happen automatically
+        // TODO: this should happen automatically
         tool->use_tool_cursor();
     }
 

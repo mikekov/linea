@@ -13,22 +13,20 @@
 #include "effect.h"
 
 #include <string>
-
 #include <glibmm/fileutils.h>
 #include <glibmm/miscutils.h>
 
 #include "execution-env.h"
 #include "extension/output.h"
 // #include "inkscape-application.h"
-#include "inkscape.h"
-#include "streq.h"
-#include "timer.h"
-
 #include "actions/actions-effect.h"
-#include "extension/internal/filter/filter.h"  // for Filter
+#include "extension/internal/filter/filter.h" // for Filter
 #include "implementation/implementation.h"
+#include "inkscape.h"
 #include "io/sys.h"
 #include "prefdialog/prefdialog.h"
+#include "streq.h"
+#include "timer.h"
 #include "xml/node.h"
 
 /* Inkscape::Extension::Effect */
@@ -36,13 +34,13 @@
 namespace Inkscape {
 namespace Extension {
 
-Effect * Effect::_last_effect = nullptr;
+Effect* Effect::_last_effect = nullptr;
 
-Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation, std::string *base_directory, std::string* file_name)
+Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
+               std::string* file_name)
     : Extension(in_repr, std::move(implementation), base_directory)
     , _menu_node(nullptr)
-    , _prefDialog(nullptr)
-{
+    , _prefDialog(nullptr) {
     // can't use document level because it is not defined
     // static auto app = InkscapeApplication::instance();
 
@@ -56,8 +54,7 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
     // }
 
     // This is a weird hack
-    if (!strcmp(this->get_id(), "org.inkscape.filter.dropshadow"))
-        return;
+    if (!strcmp(this->get_id(), "org.inkscape.filter.dropshadow")) return;
 
     if (file_name) {
         _file_name = *file_name;
@@ -67,7 +64,7 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
     no_live_preview = false;
 
     if (repr != nullptr) {
-        for (Inkscape::XML::Node *child = repr->firstChild(); child != nullptr; child = child->next()) {
+        for (Inkscape::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
             // look for "effect"
             if (strcmp(child->name(), INKSCAPE_EXTENSION_NS "effect")) continue;
 
@@ -77,7 +74,8 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
             if (child->attribute("needs-live-preview") && !strcmp(child->attribute("needs-live-preview"), "false")) {
                 no_live_preview = true;
             }
-            if (child->attribute("implements-custom-gui") && !strcmp(child->attribute("implements-custom-gui"), "true")) {
+            if (child->attribute("implements-custom-gui") &&
+                !strcmp(child->attribute("implements-custom-gui"), "true")) {
                 _workingDialog = false;
                 if (!(child->attribute("show-stderr") && !strcmp(child->attribute("show-stderr"), "true"))) {
                     ignore_stderr = true;
@@ -86,7 +84,8 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
                     pipe_diffs = true;
                 }
             }
-            for (auto effect_child = child->firstChild(); effect_child != nullptr; effect_child = effect_child->next()) {
+            for (auto effect_child = child->firstChild(); effect_child != nullptr;
+                 effect_child = effect_child->next()) {
                 if (!strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "effects-menu")) {
                     _local_effects_menu = effect_child->firstChild();
                     if (effect_child->attribute("hidden") && !strcmp(effect_child->attribute("hidden"), "true")) {
@@ -94,7 +93,7 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
                     }
                 }
                 if (!strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "menu-tip") ||
-                        !strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "_menu-tip")) {
+                    !strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "_menu-tip")) {
                     _menu_tip = get_translation(effect_child->firstChild()->content());
                 }
                 if (streq(effect_child->name(), INKSCAPE_EXTENSION_NS "icon")) {
@@ -105,16 +104,15 @@ Effect::Effect(Inkscape::XML::Node *in_repr, ImplementationHolder implementation
         } // children of "inkscape-extension"
     } // if we have an XML file
 
-    _filter_effect = dynamic_cast<Internal::Filter::Filter *>(imp.get()) != nullptr;
+    _filter_effect = dynamic_cast<Internal::Filter::Filter*>(imp.get()) != nullptr;
 }
 
 /** Sanitizes the id and returns. If an invalid character is found in the ID, a warning
  *  is printed to stderr. All invalid characters are replaced with an 'X'.
  */
-std::string Effect::get_sanitized_id() const
-{
+std::string Effect::get_sanitized_id() const {
     std::string id = get_id();
-    auto allowed = [] (char ch) {
+    auto allowed = [](char ch) {
         // Note: std::isalnum() is locale-dependent
         if ('A' <= ch && ch <= 'Z') return true;
         if ('a' <= ch && ch <= 'z') return true;
@@ -128,7 +126,7 @@ std::string Effect::get_sanitized_id() const
 
     // Detect remaining invalid characters and print a warning if found
     bool errored = false;
-    for (auto &ch : id) {
+    for (auto& ch : id) {
         if (!allowed(ch)) {
             if (!errored) {
                 auto message = std::string{"Invalid extension action ID found: \""} + id + "\".";
@@ -141,16 +139,14 @@ std::string Effect::get_sanitized_id() const
     return id;
 }
 
-
-void Effect::get_menu(Inkscape::XML::Node * pattern, std::list<Glib::ustring>& sub_menu_list) const
-{
+void Effect::get_menu(Inkscape::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const {
     if (!pattern) {
         return;
     }
 
     Glib::ustring merge_name;
 
-    gchar const *menu_name = pattern->attribute("name");
+    const gchar* menu_name = pattern->attribute("name");
     if (!menu_name) {
         menu_name = pattern->attribute("_name");
     }
@@ -170,16 +166,12 @@ void Effect::get_menu(Inkscape::XML::Node * pattern, std::list<Glib::ustring>& s
     get_menu(pattern->firstChild(), sub_menu_list);
 }
 
-void
-Effect::deactivate()
-{
+void Effect::deactivate() {
     Extension::deactivate();
 }
 
-Effect::~Effect ()
-{
-    if (get_last_effect() == this)
-        set_last_effect(nullptr);
+Effect::~Effect() {
+    if (get_last_effect() == this) set_last_effect(nullptr);
     if (_menu_node) {
         if (_menu_node->parent()) {
             _menu_node->parent()->removeChild(_menu_node);
@@ -189,9 +181,7 @@ Effect::~Effect ()
     return;
 }
 
-bool
-Effect::prefs (SPDesktop * desktop)
-{
+bool Effect::prefs(SPDesktop* desktop) {
     if (_prefDialog != nullptr) {
         _prefDialog->present();
         return true;
@@ -202,8 +192,7 @@ Effect::prefs (SPDesktop * desktop)
         return true;
     }
 
-    if (!loaded())
-        set_state(Extension::STATE_LOADED);
+    if (!loaded()) set_state(Extension::STATE_LOADED);
     if (!loaded()) return false;
 
     Glib::ustring name = this->get_name();
@@ -223,15 +212,12 @@ Effect::prefs (SPDesktop * desktop)
     executes a \c SPDocumentUndo::done to commit the changes to the undo
     stack.
 */
-void Effect::effect(SPDesktop *desktop, SPDocument *document)
-{
-    //printf("Execute effect\n");
-    if (!loaded())
-        set_state(Extension::STATE_LOADED);
+void Effect::effect(SPDesktop* desktop, SPDocument* document) {
+    // printf("Execute effect\n");
+    if (!loaded()) set_state(Extension::STATE_LOADED);
     if (!loaded()) return;
     ExecutionEnv executionEnv(this, desktop, nullptr, _workingDialog, true);
-    if (document)
-        executionEnv.document = document;
+    if (document) executionEnv.document = document;
 
     if (auto evdoc = executionEnv.document) {
         // This may mutate the document before the execution of the effect
@@ -256,29 +242,23 @@ void Effect::effect(SPDesktop *desktop, SPDocument *document)
 
     This function sets the static variable \c _last_effect
 */
-void
-Effect::set_last_effect (Effect * in_effect)
-{
+void Effect::set_last_effect(Effect* in_effect) {
     _last_effect = in_effect;
     if (in_effect) {
-        //TODO
-        // enable_effect_actions(InkscapeApplication::instance(), true);
+        // TODO
+        //  enable_effect_actions(InkscapeApplication::instance(), true);
     }
 }
 
-Inkscape::XML::Node *
-Effect::find_menu (Inkscape::XML::Node * menustruct, const gchar *name)
-{
+Inkscape::XML::Node* Effect::find_menu(Inkscape::XML::Node* menustruct, const gchar* name) {
     if (menustruct == nullptr) return nullptr;
-    for (Inkscape::XML::Node * child = menustruct;
-            child != nullptr;
-            child = child->next()) {
+    for (Inkscape::XML::Node* child = menustruct; child != nullptr; child = child->next()) {
         if (!strcmp(child->name(), name)) {
             return child;
         }
-        Inkscape::XML::Node * firstchild = child->firstChild();
+        Inkscape::XML::Node* firstchild = child->firstChild();
         if (firstchild != nullptr) {
-            Inkscape::XML::Node *found = find_menu (firstchild, name);
+            Inkscape::XML::Node* found = find_menu(firstchild, name);
             if (found) {
                 return found;
             }
@@ -287,16 +267,11 @@ Effect::find_menu (Inkscape::XML::Node * menustruct, const gchar *name)
     return nullptr;
 }
 
-
-PrefDialog *
-Effect::get_pref_dialog ()
-{
+PrefDialog* Effect::get_pref_dialog() {
     return _prefDialog;
 }
 
-void
-Effect::set_pref_dialog (PrefDialog * prefdialog)
-{
+void Effect::set_pref_dialog(PrefDialog* prefdialog) {
     _prefDialog = prefdialog;
     return;
 }
@@ -315,8 +290,7 @@ std::string Effect::find_icon_file(const std::string& default_dir) const {
             if (Glib::file_test(path, Glib::FileTest::IS_REGULAR)) {
                 return path;
             }
-        }
-        else {
+        } else {
             // fallback 1: try the same name as extension file, but with ".svg" instead of ".inx"
             if (!_file_name.empty()) {
                 auto ext = Inkscape::IO::get_file_extension(_file_name);
@@ -369,4 +343,5 @@ bool Effect::apply_filter(SPItem* item) {
     return get_imp()->apply_filter(this, item);
 }
 
-} }  /* namespace Inkscape, Extension */
+} // namespace Extension
+} // namespace Inkscape

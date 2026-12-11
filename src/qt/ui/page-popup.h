@@ -8,7 +8,6 @@
 #define LINEA_UI_PAGE_POPUP_H
 
 #include <QWidget>
-
 #include <memory>
 
 namespace Ui {

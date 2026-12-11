@@ -14,10 +14,10 @@
 
 #include "parameter-notebook.h"
 
-#include <unordered_set>
 #include <QTabWidget>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <unordered_set>
 
 #include "extension/extension.h"
 #include "preferences.h"
@@ -26,14 +26,13 @@
 namespace Inkscape {
 namespace Extension {
 
-ParamNotebook::ParamNotebookPage::ParamNotebookPage(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamNotebook::ParamNotebookPage::ParamNotebookPage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // Read XML tree of page and parse parameters
     if (xml) {
-        Inkscape::XML::Node *child_repr = xml->firstChild();
+        Inkscape::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char *chname = child_repr->name();
+            const char* chname = child_repr->name();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                 chname += strlen(INKSCAPE_EXTENSION_NS);
             }
@@ -42,14 +41,14 @@ ParamNotebook::ParamNotebookPage::ParamNotebookPage(Inkscape::XML::Node *xml, In
             }
 
             if (InxWidget::is_valid_widget_name(chname)) {
-                InxWidget *widget = InxWidget::make(child_repr, _extension);
+                InxWidget* widget = InxWidget::make(child_repr, _extension);
                 if (widget) {
                     _children.push_back(widget);
                 }
             } else if (child_repr->type() == XML::NodeType::ELEMENT_NODE) {
-                g_warning("Invalid child element ('%s') in notebook page in extension '%s'.",
-                          chname, _extension->get_id());
-            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE){
+                g_warning("Invalid child element ('%s') in notebook page in extension '%s'.", chname,
+                          _extension->get_id());
+            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE) {
                 g_warning("Invalid child element found in notebook page in extension '%s'.", _extension->get_id());
             }
 
@@ -58,20 +57,18 @@ ParamNotebook::ParamNotebookPage::ParamNotebookPage(Inkscape::XML::Node *xml, In
     }
 }
 
-
 /**
  * Creates a notebookpage widget for a notebook.
  *
  * Builds a notebook page (a vbox) and puts parameters on it.
  */
-QWidget* ParamNotebook::ParamNotebookPage::get_widget(sigc::signal<void ()>* changeSignal)
-{
+QWidget* ParamNotebook::ParamNotebookPage::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const vbox = new QWidget();
-    auto const layout = new QVBoxLayout(vbox);
+    const auto vbox = new QWidget();
+    const auto layout = new QVBoxLayout(vbox);
     layout->setContentsMargins(GUI_BOX_MARGIN, GUI_BOX_MARGIN, GUI_BOX_MARGIN, GUI_BOX_MARGIN);
     layout->setSpacing(GUI_BOX_SPACING);
 
@@ -95,32 +92,29 @@ QWidget* ParamNotebook::ParamNotebookPage::get_widget(sigc::signal<void ()>* cha
 
 /** End ParamNotebookPage **/
 
-
-
 /** ParamNotebook **/
 
-ParamNotebook::ParamNotebook(Inkscape::XML::Node *xml, Inkscape::Extension::Extension *ext)
-    : InxParameter(xml, ext)
-{
+ParamNotebook::ParamNotebook(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    : InxParameter(xml, ext) {
     // Read XML tree to add pages (allow _page for backwards compatibility)
     if (xml) {
-        Inkscape::XML::Node *child_repr = xml->firstChild();
+        Inkscape::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char *chname = child_repr->name();
-            if (chname && (!strcmp(chname, INKSCAPE_EXTENSION_NS "page") ||
-                           !strcmp(chname, INKSCAPE_EXTENSION_NS "_page") )) {
-                ParamNotebookPage *page;
+            const char* chname = child_repr->name();
+            if (chname &&
+                (!strcmp(chname, INKSCAPE_EXTENSION_NS "page") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_page"))) {
+                ParamNotebookPage* page;
                 page = new ParamNotebookPage(child_repr, ext);
 
                 if (page) {
                     _children.push_back(page);
                 }
             } else if (child_repr->type() == XML::NodeType::ELEMENT_NODE) {
-                g_warning("Invalid child element ('%s') for parameter '%s' in extension '%s'. Expected 'page'.",
-                          chname, _name, _extension->get_id());
-            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE){
-                g_warning("Invalid child element found in parameter '%s' in extension '%s'. Expected 'page'.",
+                g_warning("Invalid child element ('%s') for parameter '%s' in extension '%s'. Expected 'page'.", chname,
                           _name, _extension->get_id());
+            } else if (child_repr->type() != XML::NodeType::COMMENT_NODE) {
+                g_warning("Invalid child element found in parameter '%s' in extension '%s'. Expected 'page'.", _name,
+                          _extension->get_id());
             }
             child_repr = child_repr->next();
         }
@@ -132,26 +126,25 @@ ParamNotebook::ParamNotebook(Inkscape::XML::Node *xml, Inkscape::Extension::Exte
     // check for duplicate page names
     std::unordered_set<std::string> names;
     for (auto child : _children) {
-        ParamNotebookPage *page = static_cast<ParamNotebookPage *>(child);
+        ParamNotebookPage* page = static_cast<ParamNotebookPage*>(child);
         auto ret = names.emplace(page->_name);
         if (!ret.second) {
-            g_warning("Duplicate page name ('%s') for parameter '%s' in extension '%s'.",
-                      page->_name, _name, _extension->get_id());
+            g_warning("Duplicate page name ('%s') for parameter '%s' in extension '%s'.", page->_name, _name,
+                      _extension->get_id());
         }
     }
 
     // get value (initialize with value of first page if pref is empty)
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     _value = prefs->getString(pref_name());
 
     if (_value.empty()) {
         if (!_children.empty()) {
-            ParamNotebookPage *first_page = dynamic_cast<ParamNotebookPage *>(_children[0]);
+            ParamNotebookPage* first_page = dynamic_cast<ParamNotebookPage*>(_children[0]);
             _value = first_page->_name;
         }
     }
 }
-
 
 /**
  * A function to set the \c _value.
@@ -161,28 +154,25 @@ ParamNotebook::ParamNotebook(Inkscape::XML::Node *xml, Inkscape::Extension::Exte
  *
  * @param  in   The number of the page to set as new value.
  */
-const Glib::ustring& ParamNotebook::set(const int in)
-{
-    int i = in < _children.size() ? in : _children.size()-1;
-    ParamNotebookPage *page = dynamic_cast<ParamNotebookPage *>(_children[i]);
+const Glib::ustring& ParamNotebook::set(const int in) {
+    int i = in < _children.size() ? in : _children.size() - 1;
+    ParamNotebookPage* page = dynamic_cast<ParamNotebookPage*>(_children[i]);
 
     if (page) {
         _value = page->_name;
 
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         prefs->setString(pref_name(), _value);
     }
 
     return _value;
 }
 
-std::string ParamNotebook::value_to_string() const
-{
+std::string ParamNotebook::value_to_string() const {
     return _value.raw();
 }
 
-void ParamNotebook::string_to_value(const std::string &in)
-{
+void ParamNotebook::string_to_value(const std::string& in) {
     _value = in;
 }
 
@@ -191,13 +181,12 @@ void ParamNotebook::string_to_value(const std::string &in)
  *
  * Builds a notebook and puts pages in it.
  */
-QWidget* ParamNotebook::get_widget(sigc::signal<void ()>* changeSignal)
-{
+QWidget* ParamNotebook::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
 
-    auto const notebook = new QTabWidget();
+    const auto notebook = new QTabWidget();
 
     // add pages (if any) and switch to previously selected page
     int current_page = -1;
@@ -234,6 +223,5 @@ QWidget* ParamNotebook::get_widget(sigc::signal<void ()>* changeSignal)
     return notebook;
 }
 
-
-}  // namespace Extension
-}  // namespace Inkscape
+} // namespace Extension
+} // namespace Inkscape

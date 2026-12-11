@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#include <2geom/sbasis-to-bezier.h>
 #include <object/sp-rect.h>
+#include <2geom/sbasis-to-bezier.h>
 
 #include "build-drawing.h"
 
@@ -20,8 +20,7 @@ using Geom::Y;
 
 namespace Inkscape::Extension::Internal::PdfBuilder {
 
-bool DrawContext::set_shape(SPShape const *shape)
-{
+bool DrawContext::set_shape(const SPShape* shape) {
     if (auto rect = cast<SPRect>(shape)) {
         if (!rect->rx && !rect->ry && rect->type == SP_GENERIC_RECT) {
             return set_shape_rectangle(
@@ -31,21 +30,19 @@ bool DrawContext::set_shape(SPShape const *shape)
     return set_shape_pathvector(*shape->curve());
 }
 
-bool DrawContext::set_shape_rectangle(Geom::Rect const &rect)
-{
+bool DrawContext::set_shape_rectangle(const Geom::Rect& rect) {
     _ctx.cmd_re(rect.left(), rect.top(), rect.width(), rect.height());
     return true;
 }
 
-bool DrawContext::set_shape_pathvector(Geom::PathVector const &pathv)
-{
+bool DrawContext::set_shape_pathvector(const Geom::PathVector& pathv) {
     if (pathv.empty()) {
         return false;
     }
 
     bool closed = true;
 
-    for (auto const &path : pathv) {
+    for (const auto& path : pathv) {
         if (path.empty()) {
             continue;
         }
@@ -64,11 +61,10 @@ bool DrawContext::set_shape_pathvector(Geom::PathVector const &pathv)
     return closed;
 }
 
-void DrawContext::set_shape_path(Geom::Path const &path)
-{
-    for (Geom::Curve const &iter : path) {
-        if (auto const bezier = dynamic_cast<Geom::BezierCurve const *>(&iter)) {
-            auto const order = bezier->order();
+void DrawContext::set_shape_path(const Geom::Path& path) {
+    for (const Geom::Curve& iter : path) {
+        if (const auto bezier = dynamic_cast<const Geom::BezierCurve*>(&iter)) {
+            const auto order = bezier->order();
             switch (order) {
                 case 1: // Line
                     _ctx.cmd_l(bezier->finalPoint()[0], bezier->finalPoint()[1]);
@@ -92,7 +88,7 @@ void DrawContext::set_shape_path(Geom::Path const &path)
                     set_shape_path(Geom::cubicbezierpath_from_sbasis(bezier->toSBasis(), 0.1));
                     break;
             }
-        } else if (auto const arc = dynamic_cast<Geom::EllipticalArc const *>(&iter)) {
+        } else if (const auto arc = dynamic_cast<const Geom::EllipticalArc*>(&iter)) {
             set_shape_path(Geom::cubicbezierpath_from_sbasis(arc->toSBasis(), 0.1));
         }
     }

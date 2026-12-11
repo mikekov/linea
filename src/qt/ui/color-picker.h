@@ -13,8 +13,8 @@
 #include <sigc++/signal.h>
 
 #include "colors/color.h"
-#include "ui/operation-blocker.h"
 #include "popup-menu.h"
+#include "ui/operation-blocker.h"
 
 class SPDesktop;
 
@@ -37,8 +37,8 @@ class ColorPicker : public QPushButton {
 public:
     explicit ColorPicker(QWidget* parent = nullptr);
 
-    ColorPicker(SPDesktop* desktop, QString title, QString tip, const Inkscape::Colors::Color& initial,
-                bool undo, bool use_transparency = true, QWidget* parent = nullptr);
+    ColorPicker(SPDesktop* desktop, QString title, QString tip, const Inkscape::Colors::Color& initial, bool undo,
+                bool use_transparency = true, QWidget* parent = nullptr);
     ~ColorPicker() override;
 
     void setColor(const Inkscape::Colors::Color& color);

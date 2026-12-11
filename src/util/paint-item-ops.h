@@ -35,29 +35,70 @@ namespace Linea::Util {
 // The delegate owns/knows the target items.
 class PaintEditDelegate {
 public:
-    struct CssOp       { boost::intrusive_ptr<SPCSSAttr> css; };
-    struct GradientOp  { SPGradient* vector; SPGradientType type; bool fill; };
-    struct PatternOp   { SPPattern* pattern; bool fill;
-                         std::optional<Colors::Color> color; Glib::ustring label;
-                         Geom::Affine transform; Geom::Point offset;
-                         bool uniform_scale; Geom::Scale gap; };
-    struct HatchOp     { SPHatch* hatch; bool fill;
-                         std::optional<Colors::Color> color; Glib::ustring label;
-                         Geom::Affine transform; Geom::Point offset;
-                         double pitch; double rotation; double thickness; };
-    struct MeshOp      { SPGradient* mesh; bool fill; };
-    struct SwatchOp    { SPGradient* vector; Inkscape::UI::EditOperation op;
-                         SPGradient* replacement; std::optional<Colors::Color> color;
-                         Glib::ustring label; bool fill; };
-    struct StrokeWidthOp { double width; bool hairline; const Inkscape::Util::Unit* unit; };
-    struct DashOp        { std::vector<double> dash; double offset; };
-    struct OpacityOp     { double opacity; bool clear; };
-    struct BlendModeOp   { SPBlendMode mode; bool clear; };
-    struct VisibilityOp  { bool hidden; };
+    struct CssOp {
+        boost::intrusive_ptr<SPCSSAttr> css;
+    };
+    struct GradientOp {
+        SPGradient* vector;
+        SPGradientType type;
+        bool fill;
+    };
+    struct PatternOp {
+        SPPattern* pattern;
+        bool fill;
+        std::optional<Colors::Color> color;
+        Glib::ustring label;
+        Geom::Affine transform;
+        Geom::Point offset;
+        bool uniform_scale;
+        Geom::Scale gap;
+    };
+    struct HatchOp {
+        SPHatch* hatch;
+        bool fill;
+        std::optional<Colors::Color> color;
+        Glib::ustring label;
+        Geom::Affine transform;
+        Geom::Point offset;
+        double pitch;
+        double rotation;
+        double thickness;
+    };
+    struct MeshOp {
+        SPGradient* mesh;
+        bool fill;
+    };
+    struct SwatchOp {
+        SPGradient* vector;
+        Inkscape::UI::EditOperation op;
+        SPGradient* replacement;
+        std::optional<Colors::Color> color;
+        Glib::ustring label;
+        bool fill;
+    };
+    struct StrokeWidthOp {
+        double width;
+        bool hairline;
+        const Inkscape::Util::Unit* unit;
+    };
+    struct DashOp {
+        std::vector<double> dash;
+        double offset;
+    };
+    struct OpacityOp {
+        double opacity;
+        bool clear;
+    };
+    struct BlendModeOp {
+        SPBlendMode mode;
+        bool clear;
+    };
+    struct VisibilityOp {
+        bool hidden;
+    };
 
-    using Op = std::variant<
-        CssOp, GradientOp, PatternOp, HatchOp, MeshOp, SwatchOp,
-        StrokeWidthOp, DashOp, OpacityOp, BlendModeOp, VisibilityOp>;
+    using Op = std::variant<CssOp, GradientOp, PatternOp, HatchOp, MeshOp, SwatchOp, StrokeWidthOp, DashOp, OpacityOp,
+                            BlendModeOp, VisibilityOp>;
 
     virtual ~PaintEditDelegate() = default;
     virtual void set_desktop(SPDesktop*) {}
@@ -76,14 +117,13 @@ void set_stroke_width(SPItem* item, double width, bool hairline, const ::Inkscap
 // Apply a swatch editing operation (new / change / delete / rename) to item.
 // Returns the swatch gradient assigned to the item after the operation.
 SPGradient* swatch_operation(SPItem* item, SPGradient* vector, SPDesktop* desktop, bool fill,
-                              Inkscape::UI::EditOperation op, SPGradient* replacement,
-                              std::optional<Colors::Color> color, Glib::ustring label,
-                              unsigned int tag);
+                             Inkscape::UI::EditOperation op, SPGradient* replacement,
+                             std::optional<Colors::Color> color, Glib::ustring label, unsigned int tag);
 
 // Apply a single paint edit operation to one item.
 // Returns the paint server created or applied (gradient, swatch, pattern, hatch, mesh),
 // or nullptr for operations that don't produce a server.
-SPPaintServer* apply_paint_op_to_item(SPItem* item, const PaintEditDelegate::Op& op,
-                                       SPDesktop* desktop, unsigned int tag);
+SPPaintServer* apply_paint_op_to_item(SPItem* item, const PaintEditDelegate::Op& op, SPDesktop* desktop,
+                                      unsigned int tag);
 
 } // namespace Linea::Util

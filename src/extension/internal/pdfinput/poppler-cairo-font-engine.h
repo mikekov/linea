@@ -32,43 +32,42 @@
 #ifndef CAIROFONTENGINE_H
 #define CAIROFONTENGINE_H
 
-#include <cairo-ft.h>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <unordered_map>
 #include <vector>
-
 #include <GfxFont.h>
 #include <PDFDoc.h>
+#include <cairo-ft.h>
+
 #include "poppler-config.h"
 #include "poppler-transition-api.h"
 
 class CairoFontEngine;
 
-class CairoFont
-{
+class CairoFont {
 public:
-    CairoFont(Ref refA, cairo_font_face_t *cairo_font_faceA, std::vector<int> &&codeToGIDA, bool substituteA,
+    CairoFont(Ref refA, cairo_font_face_t* cairo_font_faceA, std::vector<int>&& codeToGIDA, bool substituteA,
               bool printingA);
     virtual ~CairoFont();
-    CairoFont(const CairoFont &) = delete;
-    CairoFont &operator=(const CairoFont &other) = delete;
+    CairoFont(const CairoFont&) = delete;
+    CairoFont& operator = (const CairoFont& other) = delete;
 
-    virtual bool matches(Ref &other, bool printing);
-    cairo_font_face_t *getFontFace();
-    unsigned long getGlyph(CharCode code, const Unicode *u, int uLen);
+    virtual bool matches(Ref& other, bool printing);
+    cairo_font_face_t* getFontFace();
+    unsigned long getGlyph(CharCode code, const Unicode* u, int uLen);
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-    double getSubstitutionCorrection(const std::shared_ptr<GfxFont> &gfxFont);
+    double getSubstitutionCorrection(const std::shared_ptr<GfxFont>& gfxFont);
 #else
-    double getSubstitutionCorrection(GfxFont *gfxFont);
+    double getSubstitutionCorrection(GfxFont* gfxFont);
 #endif
 
     bool isSubstitute() { return substitute; }
 
 protected:
     Ref ref;
-    cairo_font_face_t *cairo_font_face;
+    cairo_font_face_t* cairo_font_face;
 
     std::vector<int> codeToGID;
 
@@ -78,51 +77,48 @@ protected:
 
 //------------------------------------------------------------------------
 
-struct FreeTypeFontFace
-{
+struct FreeTypeFontFace {
     FT_Face face;
-    cairo_font_face_t *cairo_font_face;
+    cairo_font_face_t* cairo_font_face;
 };
 
-class CairoFreeTypeFont : public CairoFont
-{
+class CairoFreeTypeFont : public CairoFont {
 public:
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-    static CairoFreeTypeFont *create(const std::shared_ptr<GfxFont> &gfxFont, XRef *xref, FT_Library lib,
-                                     CairoFontEngine *fontEngine, bool useCIDs);
+    static CairoFreeTypeFont* create(const std::shared_ptr<GfxFont>& gfxFont, XRef* xref, FT_Library lib,
+                                     CairoFontEngine* fontEngine, bool useCIDs);
 #else
-    static CairoFreeTypeFont *create(GfxFont *gfxFont, XRef *xref, FT_Library lib, CairoFontEngine *fontEngine,
+    static CairoFreeTypeFont* create(GfxFont* gfxFont, XRef* xref, FT_Library lib, CairoFontEngine* fontEngine,
                                      bool useCIDs);
 #endif
     ~CairoFreeTypeFont() override;
 
 private:
-    CairoFreeTypeFont(Ref ref, cairo_font_face_t *cairo_font_face, std::vector<int> &&codeToGID, bool substitute);
+    CairoFreeTypeFont(Ref ref, cairo_font_face_t* cairo_font_face, std::vector<int>&& codeToGID, bool substitute);
 
-    static std::optional<FreeTypeFontFace> getFreeTypeFontFace(CairoFontEngine *fontEngine, FT_Library lib,
-                                                               const std::string &filename,
-                                                               std::vector<unsigned char> &&data);
+    static std::optional<FreeTypeFontFace> getFreeTypeFontFace(CairoFontEngine* fontEngine, FT_Library lib,
+                                                               const std::string& filename,
+                                                               std::vector<unsigned char>&& data);
 };
 
 //------------------------------------------------------------------------
 
-class CairoType3Font : public CairoFont
-{
+class CairoType3Font : public CairoFont {
 public:
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-    static CairoType3Font *create(const std::shared_ptr<GfxFont> &gfxFont, PDFDoc *doc, CairoFontEngine *fontEngine,
-                                  bool printing, XRef *xref);
+    static CairoType3Font* create(const std::shared_ptr<GfxFont>& gfxFont, PDFDoc* doc, CairoFontEngine* fontEngine,
+                                  bool printing, XRef* xref);
 #else
-    static CairoType3Font *create(GfxFont *gfxFont, PDFDoc *doc, CairoFontEngine *fontEngine, bool printing,
-                                  XRef *xref);
+    static CairoType3Font* create(GfxFont* gfxFont, PDFDoc* doc, CairoFontEngine* fontEngine, bool printing,
+                                  XRef* xref);
 #endif
     ~CairoType3Font() override;
 
-    bool matches(Ref &other, bool printing) override;
+    bool matches(Ref& other, bool printing) override;
 
 private:
-    CairoType3Font(Ref ref, cairo_font_face_t *cairo_font_face, std::vector<int> &&codeToGIDA, bool printing,
-                   XRef *xref);
+    CairoType3Font(Ref ref, cairo_font_face_t* cairo_font_face, std::vector<int>&& codeToGIDA, bool printing,
+                   XRef* xref);
 };
 
 //------------------------------------------------------------------------
@@ -131,22 +127,21 @@ private:
 // CairoFontEngine
 //------------------------------------------------------------------------
 
-class CairoFontEngine
-{
+class CairoFontEngine {
 public:
     // Create a font engine.
     explicit CairoFontEngine(FT_Library libA);
     ~CairoFontEngine();
-    CairoFontEngine(const CairoFontEngine &) = delete;
-    CairoFontEngine &operator=(const CairoFontEngine &other) = delete;
+    CairoFontEngine(const CairoFontEngine&) = delete;
+    CairoFontEngine& operator = (const CairoFontEngine& other) = delete;
 
 #if POPPLER_CHECK_VERSION(22, 4, 0)
-    std::shared_ptr<CairoFont> getFont(const std::shared_ptr<GfxFont> &gfxFont, PDFDoc *doc, bool printing, XRef *xref);
+    std::shared_ptr<CairoFont> getFont(const std::shared_ptr<GfxFont>& gfxFont, PDFDoc* doc, bool printing, XRef* xref);
 #else
-    std::shared_ptr<CairoFont> getFont(GfxFont *gfxFont, PDFDoc *doc, bool printing, XRef *xref);
+    std::shared_ptr<CairoFont> getFont(GfxFont* gfxFont, PDFDoc* doc, bool printing, XRef* xref);
 #endif
 
-    static std::optional<FreeTypeFontFace> getExternalFontFace(FT_Library ftlib, const std::string &filename);
+    static std::optional<FreeTypeFontFace> getExternalFontFace(FT_Library ftlib, const std::string& filename);
 
 private:
     FT_Library lib;

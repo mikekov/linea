@@ -15,13 +15,11 @@
 
 namespace Inkscape::Colors {
 
-class CssPrinter : public std::ostringstream
-{
+class CssPrinter : public std::ostringstream {
 public:
     CssPrinter(unsigned channels, std::string prefix, std::string ident = "", std::string sep = " ")
         : _channels(channels)
-        , _sep(std::move(sep))
-    {
+        , _sep(std::move(sep)) {
         imbue(std::locale("C"));
         precision(3);
         *this << prefix << "(";
@@ -32,13 +30,15 @@ public:
         }
     }
 
-    CssPrinter &operator<<(double);
-    CssPrinter &operator<<(int);
-    CssPrinter &operator<<(std::vector<double> const &);
-    CssPrinter &operator<<(const char *value) {*(std::ostringstream*)this << value; return *this;}
+    CssPrinter& operator << (double);
+    CssPrinter& operator << (int);
+    CssPrinter& operator << (const std::vector<double>&);
+    CssPrinter& operator << (const char* value) {
+        *(std::ostringstream*)this << value;
+        return *this;
+    }
 
-    operator std::string()
-    {
+    operator std::string() {
         if (!_done) {
             _done = true;
             *this << ")";
@@ -58,38 +58,30 @@ protected:
     std::string _sep;
 };
 
-class IccColorPrinter : public CssPrinter
-{
+class IccColorPrinter : public CssPrinter {
 public:
     IccColorPrinter(unsigned channels, std::string ident)
-        : CssPrinter(channels, "icc-color", std::move(ident), ", ")
-    {}
+        : CssPrinter(channels, "icc-color", std::move(ident), ", ") {}
 };
 
-class CssLegacyPrinter : public CssPrinter
-{
+class CssLegacyPrinter : public CssPrinter {
 public:
     CssLegacyPrinter(unsigned channels, std::string prefix, bool opacity)
-        : CssPrinter(channels + (int)opacity, prefix + (opacity ? "a" : ""), "", ", ")
-    {}
+        : CssPrinter(channels + (int)opacity, prefix + (opacity ? "a" : ""), "", ", ") {}
 };
 
-class CssFuncPrinter : public CssPrinter
-{
+class CssFuncPrinter : public CssPrinter {
 public:
     CssFuncPrinter(unsigned channels, std::string prefix)
-        : CssPrinter(channels, std::move(prefix))
-    {
+        : CssPrinter(channels, std::move(prefix)) {
         _slash_opacity = true;
     }
 };
 
-class CssColorPrinter : public CssPrinter
-{
+class CssColorPrinter : public CssPrinter {
 public:
     CssColorPrinter(unsigned channels, std::string ident)
-        : CssPrinter(channels, "color", std::move(ident))
-    {
+        : CssPrinter(channels, "color", std::move(ident)) {
         _slash_opacity = true;
     }
 };

@@ -25,24 +25,24 @@ namespace Inkscape {
 namespace LivePathEffect {
 
 namespace TtC {
-  // we need a separate namespace to avoid clashes with LPEPerpBisector
-  class KnotHolderEntityLeftEnd;
-  class KnotHolderEntityRightEnd;
-  class KnotHolderEntityAttachPt;
-}
+// we need a separate namespace to avoid clashes with LPEPerpBisector
+class KnotHolderEntityLeftEnd;
+class KnotHolderEntityRightEnd;
+class KnotHolderEntityAttachPt;
+} // namespace TtC
 
 class LPETangentToCurve : public Effect {
 public:
-    LPETangentToCurve(LivePathEffectObject *lpeobject);
+    LPETangentToCurve(LivePathEffectObject* lpeobject);
     ~LPETangentToCurve() override;
-    Geom::Piecewise<Geom::D2<Geom::SBasis> >
-      doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > const & pwd2_in) override;
+    Geom::Piecewise<Geom::D2<Geom::SBasis>>
+    doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) override;
 
     /* the knotholder entity classes must be declared friends */
     friend class TtC::KnotHolderEntityLeftEnd;
     friend class TtC::KnotHolderEntityRightEnd;
     friend class TtC::KnotHolderEntityAttachPt;
-    void addKnotHolderEntities(KnotHolder * knotholder, SPItem * item) override;
+    void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) override;
 
 private:
     ScalarParam angle;
@@ -58,10 +58,10 @@ private:
     Geom::Point D; // right end of tangent
 
     LPETangentToCurve(const LPETangentToCurve&) = delete;
-    LPETangentToCurve& operator=(const LPETangentToCurve&) = delete;
+    LPETangentToCurve& operator = (const LPETangentToCurve&) = delete;
 };
 
-} //namespace LivePathEffect
-} //namespace Inkscape
+} // namespace LivePathEffect
+} // namespace Inkscape
 
 #endif

@@ -1879,16 +1879,16 @@ void TextTool::_updateCursor(bool scroll_to_see) {
         frame->set_visible(false);
         show = false;
         if (!nascent_object) {
-            message_context->set(
-                NORMAL_MESSAGE,
-                _("<b>Click</b> to select or create text, <b>drag</b> to create flowed text; then type.")); // FIXME:
-                                                                                                            // this is a
-                                                                                                            // copy of
-                                                                                                            // string
-                                                                                                            // from
-                                                                                                            // tools-switch,
-                                                                                                            // do not
-                                                                                                            // desync
+            message_context->set(NORMAL_MESSAGE,
+                                 _("<b>Click</b> to select or create text, <b>drag</b> to create flowed text; then "
+                                   "type.")); // FIXME:
+                                              // this is a
+                                              // copy of
+                                              // string
+                                              // from
+                                              // tools-switch,
+                                              // do not
+                                              // desync
         }
     }
 

@@ -26,7 +26,7 @@ public:
     virtual ~Event() = default;
 
     enum Category {
-        CORE=0,
+        CORE = 0,
         XML,
         SPOBJECT,
         DOCUMENT,
@@ -37,18 +37,19 @@ public:
         CONFIGURATION,
         OTHER
     };
-    enum { N_CATEGORIES=OTHER+1 };
+    enum { N_CATEGORIES = OTHER + 1 };
 
     struct PropertyPair {
     public:
         PropertyPair() = default;
-        PropertyPair(char const *n, std::shared_ptr<std::string>&& v)
-        : name(n), value(std::move(v)) {}
-        PropertyPair(char const *n, char const *v)
-        : name(n),
-          value(std::make_shared<std::string>(v)) {}
+        PropertyPair(const char* n, std::shared_ptr<std::string>&& v)
+            : name(n)
+            , value(std::move(v)) {}
+        PropertyPair(const char* n, const char* v)
+            : name(n)
+            , value(std::make_shared<std::string>(v)) {}
 
-        char const *name;
+        const char* name;
         std::shared_ptr<std::string> value;
     };
 
@@ -57,15 +58,15 @@ public:
     // To reduce allocations, we assume the name here is always allocated statically and will never
     // need to be deallocated.  It would be nice to be able to assert that during the creation of
     // the Event though.
-    virtual char const *name() const=0;
-    virtual unsigned propertyCount() const=0;
-    virtual PropertyPair property(unsigned property) const=0;
+    virtual const char* name() const = 0;
+    virtual unsigned propertyCount() const = 0;
+    virtual PropertyPair property(unsigned property) const = 0;
 
-    virtual void generateChildEvents() const=0;
+    virtual void generateChildEvents() const = 0;
 };
 
-}
+} // namespace Debug
 
-}
+} // namespace Inkscape
 
 #endif

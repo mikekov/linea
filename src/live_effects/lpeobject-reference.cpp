@@ -14,37 +14,36 @@
 #include "bad-uri-exception.h"
 #include "live_effects/effect.h"
 #include "live_effects/lpeobject.h"
+#include "object/sp-lpe-item.h" // sp_lpe_item_update_patheffect
 #include "object/uri.h"
-#include "object/sp-lpe-item.h"  // sp_lpe_item_update_patheffect
 
 namespace Inkscape {
 
 namespace LivePathEffect {
 
-static void lpeobjectreference_href_changed(SPObject *old_ref, SPObject *ref, LPEObjectReference *lpeobjref);
-static void lpeobjectreference_release_self(SPObject *release, LPEObjectReference *lpeobjref);
-static void lpeobjectreference_release_owner(SPObject *release, LPEObjectReference *lpeobjref);
+static void lpeobjectreference_href_changed(SPObject* old_ref, SPObject* ref, LPEObjectReference* lpeobjref);
+static void lpeobjectreference_release_self(SPObject* release, LPEObjectReference* lpeobjref);
+static void lpeobjectreference_release_owner(SPObject* release, LPEObjectReference* lpeobjref);
 
-LPEObjectReference::LPEObjectReference(SPObject* i_owner) : URIReference(i_owner)
-{
-    owner=i_owner;
+LPEObjectReference::LPEObjectReference(SPObject* i_owner)
+    : URIReference(i_owner) {
+    owner = i_owner;
     lpeobject_href = nullptr;
     lpeobject_repr = nullptr;
     lpeobject = nullptr;
-    _changed_connection = changedSignal().connect(sigc::bind(sigc::ptr_fun(lpeobjectreference_href_changed), this)); // listening to myself, this should be virtual instead
-    _owner_release_connection = owner->connectRelease(sigc::bind(sigc::ptr_fun(&lpeobjectreference_release_owner), this));
-
+    _changed_connection = changedSignal().connect(sigc::bind(
+        sigc::ptr_fun(lpeobjectreference_href_changed), this)); // listening to myself, this should be virtual instead
+    _owner_release_connection =
+        owner->connectRelease(sigc::bind(sigc::ptr_fun(&lpeobjectreference_release_owner), this));
 }
 
-LPEObjectReference::~LPEObjectReference()
-{
+LPEObjectReference::~LPEObjectReference() {
     _owner_release_connection.disconnect(); // to do before unlinking
-    _changed_connection.disconnect(); // to do before unlinking
+    _changed_connection.disconnect();       // to do before unlinking
     unlink();
 }
 
-bool LPEObjectReference::_acceptObject(SPObject * const obj) const
-{
+bool LPEObjectReference::_acceptObject(SPObject* const obj) const {
     auto lpobj = cast<LivePathEffectObject>(obj);
     if (lpobj) {
         return URIReference::_acceptObject(obj);
@@ -53,20 +52,18 @@ bool LPEObjectReference::_acceptObject(SPObject * const obj) const
     }
 }
 
-void
-LPEObjectReference::link(const char *to)
-{
+void LPEObjectReference::link(const char* to) {
     if (!to || !to[0]) {
         unlink();
     } else {
-        if ( !lpeobject_href || ( strcmp(to, lpeobject_href) != 0 ) ) {
+        if (!lpeobject_href || (strcmp(to, lpeobject_href) != 0)) {
             if (lpeobject_href) {
                 g_free(lpeobject_href);
             }
             lpeobject_href = g_strdup(to);
             try {
                 attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException &e) {
+            } catch (Inkscape::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */
@@ -77,9 +74,7 @@ LPEObjectReference::link(const char *to)
     }
 }
 
-void
-LPEObjectReference::unlink()
-{
+void LPEObjectReference::unlink() {
     /* if (lpeobject && lpeobject->isOnClipboard()) {
         return;
     } */
@@ -92,10 +87,8 @@ LPEObjectReference::unlink()
     detach();
 }
 
-void
-LPEObjectReference::start_listening(LivePathEffectObject* to)
-{
-    if ( to == nullptr ) {
+void LPEObjectReference::start_listening(LivePathEffectObject* to) {
+    if (to == nullptr) {
         return;
     }
     lpeobject = to;
@@ -103,11 +96,9 @@ LPEObjectReference::start_listening(LivePathEffectObject* to)
     _release_connection = to->connectRelease(sigc::bind(sigc::ptr_fun(&lpeobjectreference_release_self), this));
 }
 
-static void
-lpeobjectreference_href_changed(SPObject */*old_ref*/, SPObject */*ref*/, LPEObjectReference *lpeobjref)
-{
-    auto refobj = cast<LivePathEffectObject>( lpeobjref->getObject() );
-    if ( refobj ) {
+static void lpeobjectreference_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, LPEObjectReference* lpeobjref) {
+    auto refobj = cast<LivePathEffectObject>(lpeobjref->getObject());
+    if (refobj) {
         lpeobjref->start_listening(refobj);
     }
     if (lpeobjref->owner) {
@@ -115,19 +106,15 @@ lpeobjectreference_href_changed(SPObject */*old_ref*/, SPObject */*ref*/, LPEObj
     }
 }
 
-static void
-lpeobjectreference_release_self(SPObject */*release*/, LPEObjectReference *lpeobjref)
-{
+static void lpeobjectreference_release_self(SPObject* /*release*/, LPEObjectReference* lpeobjref) {
     lpeobjref->unlink();
 }
 
-static void
-lpeobjectreference_release_owner(SPObject */*release*/, LPEObjectReference *lpeobjref)
-{
+static void lpeobjectreference_release_owner(SPObject* /*release*/, LPEObjectReference* lpeobjref) {
     lpeobjref->unlink();
     lpeobjref->owner = nullptr;
 }
 
-} //namespace LivePathEffect
+} // namespace LivePathEffect
 
-} // namespace inkscape
+} // namespace Inkscape

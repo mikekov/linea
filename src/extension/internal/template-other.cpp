@@ -22,14 +22,12 @@ namespace Inkscape::Extension::Internal {
 /**
  * Return the width and height of the new page, the default is a fixed orientation.
  */
-Geom::Point TemplateOther::get_template_size(Inkscape::Extension::Template *tmod) const
-{
+Geom::Point TemplateOther::get_template_size(Inkscape::Extension::Template* tmod) const {
     auto size = tmod->get_param_float("size");
     return Geom::Point(size, size);
 }
 
-void TemplateOther::init()
-{
+void TemplateOther::init() {
     // clang-format off
     Inkscape::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"

@@ -25,8 +25,8 @@
 #include "desktop.h"
 #include "document-undo.h"
 #include "document.h"
-#include "linea-application.h"
 #include "layer-manager.h"
+#include "linea-application.h"
 #include "message-stack.h"
 #include "object/sp-root.h"
 #include "selection.h"
@@ -82,9 +82,15 @@ void layer_new_child(SPDesktop* desktop, LayerRelativePosition pos) {
     add_new_layer(desktop, Inkscape::LPOS_CHILD);
 }
 
-void layer_new_above_action(SPDesktop* desktop) { layer_new_above(desktop, Inkscape::LPOS_ABOVE); }
-void layer_new_below_action(SPDesktop* desktop) { layer_new_below(desktop, Inkscape::LPOS_BELOW); }
-void layer_new_child_action(SPDesktop* desktop) { layer_new_child(desktop, Inkscape::LPOS_CHILD); }
+void layer_new_above_action(SPDesktop* desktop) {
+    layer_new_above(desktop, Inkscape::LPOS_ABOVE);
+}
+void layer_new_below_action(SPDesktop* desktop) {
+    layer_new_below(desktop, Inkscape::LPOS_BELOW);
+}
+void layer_new_child_action(SPDesktop* desktop) {
+    layer_new_child(desktop, Inkscape::LPOS_CHILD);
+}
 
 void layer_duplicate(SPDesktop* desktop) {
     if (!desktop) return;
@@ -135,7 +141,8 @@ void layer_delete(SPDesktop* desktop) {
             desktop->layerManager().setCurrentLayer(survivor);
         }
 
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Delete layer"), INKSCAPE_ICON("layer-delete"));
+        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Delete layer"),
+                                     INKSCAPE_ICON("layer-delete"));
         desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Deleted layer."));
 
     } else {
@@ -222,7 +229,8 @@ void layer_lock_toggle_others(SPDesktop* desktop) {
 void layer_previous(SPDesktop* desktop) {
     if (!desktop) return;
 
-    SPObject* next = Inkscape::next_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
+    SPObject* next =
+        Inkscape::next_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
     if (next) {
         desktop->layerManager().setCurrentLayer(next);
         Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to next layer"),
@@ -236,7 +244,8 @@ void layer_previous(SPDesktop* desktop) {
 void layer_next(SPDesktop* desktop) {
     if (!desktop) return;
 
-    SPObject* prev = Inkscape::previous_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
+    SPObject* prev =
+        Inkscape::previous_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
     if (prev) {
         desktop->layerManager().setCurrentLayer(prev);
         Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to previous layer"),
@@ -359,7 +368,8 @@ void layer_bottom(SPDesktop* desktop) {
 
     if (layer->getNext() != old_pos) {
         const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel());
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to bottom"), INKSCAPE_ICON("layer-bottom"));
+        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to bottom"),
+                                     INKSCAPE_ICON("layer-bottom"));
         desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
         g_free((void*)message);
 
@@ -380,7 +390,8 @@ void layer_to_group(SPDesktop* desktop) {
     layer->setLayerMode(SPGroup::GROUP);
     layer->updateRepr(SP_OBJECT_WRITE_NO_CHILDREN | SP_OBJECT_WRITE_EXT);
     desktop->getSelection()->set(layer);
-    Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to group"), INKSCAPE_ICON("dialog-objects"));
+    Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to group"),
+                                 INKSCAPE_ICON("dialog-objects"));
 }
 
 void layer_from_group(SPDesktop* desktop) {
