@@ -100,6 +100,7 @@ struct Style {
     Property<float> scale{2.0};
     Property<float> size_extra{1.0};
     Property<float> stroke_scale{0.125};
+    Property<float> radius{0.0};
 
     // CSS custom properties (--name) collected during parsing, used to
     // resolve var(--name) references in other properties.

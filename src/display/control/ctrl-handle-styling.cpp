@@ -332,6 +332,7 @@ const std::unordered_map<std::string, void (*)(CRDocHandler*, const CRTerm*, boo
     {"scale", setter<parse_scale, &Style::scale>},
     {"size-extra", setter<parse_width, &Style::size_extra>},
     {"stroke-scale", setter<parse_scale, &Style::stroke_scale>},
+    {"border-radius", setter<parse_width, &Style::radius>},
 };
 
 /**

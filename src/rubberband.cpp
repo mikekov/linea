@@ -130,16 +130,19 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
     // the initial values are for Operation::ADD
     auto fill_color = style.getFill();
     auto stroke_color = style.getStroke();
+    auto radius = style.radius();
 
     // operation to add or remove objects
     switch (_operation) {
         case Inkscape::Rubberband::Operation::INVERT:
             fill_color = invert_style.getFill();
             stroke_color = invert_style.getStroke();
+            radius = invert_style.radius();
             break;
         case Inkscape::Rubberband::Operation::REMOVE:
             fill_color = deselect_style.getFill();
             stroke_color = deselect_style.getStroke();
+            radius = deselect_style.radius();
             break;
         default:
             break;
@@ -157,6 +160,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
             _rect->set_rect(Geom::Rect(_start, _end));
             _rect->set_fill(fill_color);
             _rect->set_stroke(stroke_color);
+            _rect->set_radius(radius);
             _rect->set_visible(true);
             break;
         case Inkscape::Rubberband::Mode::TOUCHRECT:
@@ -170,6 +174,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
             _rect->set_rect(Geom::Rect(_start, _end));
             _rect->set_fill_pattern(get_cached_pattern(fill_color));
             _rect->set_stroke(stroke_color);
+            _rect->set_radius(radius);
             _rect->set_visible(true);
             break;
         case Inkscape::Rubberband::Mode::TOUCHPATH:

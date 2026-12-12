@@ -18,6 +18,9 @@
 
 #include <cairo/cairo.h>
 #include <cairomm/pattern.h>
+#include <algorithm>
+#include <limits>
+#include <2geom/elliptical-arc.h>
 
 #include "display/cairo-utils.h"
 #include "helper/geom.h"
@@ -25,6 +28,62 @@
 #include "ui/widget/canvas.h"
 
 namespace Inkscape {
+
+namespace {
+
+/**
+ * Trace a rectangle outline into the current Cairo path. corners are four
+ * consecutive corners in window coordinates. When rx > 0 the corners are
+ * rounded with the given radius (clamped to fit the shortest edge).
+ */
+void trace_rect_path(const Cairo::RefPtr<Cairo::Context>& cr, const Geom::Point (&corners)[4], double rx) {
+    const auto emit_straight = [&] {
+        for (int i = 0; i < 4; ++i) {
+            cr->line_to(corners[i].x(), corners[i].y());
+        }
+        cr->close_path();
+    };
+
+    if (rx <= 0) {
+        emit_straight();
+        return;
+    }
+
+    Geom::Point dir[4];
+    double max_rx = std::numeric_limits<double>::max();
+    for (int i = 0; i < 4; i++) {
+        dir[i] = corners[(i + 1) % 4] - corners[i];
+        max_rx = std::min(max_rx, Geom::L2(dir[i]) * 0.5);
+    }
+    rx = std::min(rx, max_rx);
+    if (rx <= 0) { // degenerate rect, nothing to round
+        emit_straight();
+        return;
+    }
+
+    // Signed area gives the winding; arcs must sweep the same way the polygon
+    // turns (+Y is downwards, so a positive area means clockwise on screen).
+    double area = 0;
+    for (int i = 0; i < 4; i++) {
+        area += Geom::cross(corners[i], corners[(i + 1) % 4]);
+    }
+    const bool sweep = area > 0;
+
+    for (auto& d : dir) d /= Geom::L2(d);
+
+    Geom::Path path(corners[0] + rx * dir[0]);
+    for (int i = 0; i < 4; i++) {
+        const auto& corner = corners[(i + 1) % 4];
+        const auto& dir_out = dir[(i + 1) % 4];
+        path.appendNew<Geom::LineSegment>(corner - rx * dir[i]);
+        path.appendNew<Geom::EllipticalArc>(rx, rx, 0, false, sweep, corner + rx * dir_out);
+    }
+    path.close();
+
+    feed_pathvector_to_cairo(cr->cobj(), Geom::PathVector{path});
+}
+
+} // namespace
 
 /**
  * Create an null control rect.
@@ -180,10 +239,7 @@ void CanvasItemRect::_render(Inkscape::CanvasItemBuffer& buf) const {
 
     // Get the points we need transformed into window coordinates.
     buf.cr->begin_new_path();
-    for (int i = 0; i < 4; ++i) {
-        buf.cr->line_to(corners[i].x(), corners[i].y());
-    }
-    buf.cr->close_path();
+    trace_rect_path(buf.cr, corners, _radius);
 
     // Draw border.
     static const std::valarray<double> dashes = {4.0, 4.0};
@@ -220,11 +276,13 @@ void CanvasItemRect::_render(Inkscape::CanvasItemBuffer& buf) const {
         // semi transparent stroke.
         auto shift = expansion_dir * total_thickness * 0.5;
         buf.cr->begin_new_path();
+        Geom::Point infill_corners[4];
         for (int i = 0; i < 4; i++) {
             corners[i] += shift;
-            buf.cr->line_to(corners[i].x(), corners[i].y());
+            infill_corners[i] = corners[i];
             shift = shift.cw();
         }
+        trace_rect_path(buf.cr, infill_corners, _radius);
     }
 
     // Draw fill pattern
@@ -317,6 +375,16 @@ void CanvasItemRect::set_infill_shift(bool shift) {
             return;
         }
         _shift_infill = shift;
+        request_redraw();
+    });
+}
+
+void CanvasItemRect::set_radius(double radius) {
+    defer([=, this] {
+        if (_radius == radius) {
+            return;
+        }
+        _radius = radius;
         request_redraw();
     });
 }

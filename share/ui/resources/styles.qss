@@ -651,7 +651,10 @@ QToolButton[popupMode="InstantPopup"] {
     padding-right: 16px;   /* 16px indicator + breathing room */
 }
 
-QToolButton[popupMode="InstantPopup"][class="tool-group-arrow"],
+QToolButton[popupMode="InstantPopup"][class="tool-group-arrow"] {
+    padding: 0;
+}
+
 QToolButton[popupMode="InstantPopup"][class="popup-button"],
 QToolButton[popupMode="InstantPopup"].no-menu-arrow {
     padding-right: 2px;

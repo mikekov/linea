@@ -16,6 +16,7 @@ All available properties:
     scale: factor; -> scaling factor applied to requested "handle size" preference setting
     size-extra: 1px; -> extra space to fine-tune handle size with relation to other handles
     stroke-scale: 0.10; -> factor for scaling stroke with handle size or 0 to disable scaling
+    border-radius: X px; -> corner radius for rectangle controls (selection rubberband)
 
 Where 'shape' is one of:
     'square'
@@ -385,6 +386,7 @@ Notes:
    stroke-width: 1px;
    outline-width: 1px;
    outline-opacity: var(--selection-outline-opacity);
+   border-radius: 3px;
 }
 
 /* select tool while holding "Alt" key */

@@ -46,6 +46,7 @@ public:
     void set_shadow(uint32_t color, int width, bool inside = false);
     void set_pixel_alignment(RectLineAlignment alignment);
     void set_infill_shift(bool shift);
+    void set_radius(double radius);
 
 protected:
     ~CanvasItemRect() override = default;
@@ -65,6 +66,7 @@ protected:
     uint32_t _shadow_color = 0x0;
     bool _shadow_inside = false; // whether shadow is around fill or border
     bool _shift_infill = false;
+    double _radius = 0; // corner radius in screen pixels
     RectLineAlignment _pixel_alignment = RectLineAlignment::CenterInside;
 };
 
