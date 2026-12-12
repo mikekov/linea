@@ -215,6 +215,28 @@ void DrawingItem::setTransform(const Geom::Affine& transform) {
     });
 }
 
+void DrawingItem::setStrokeTransform(std::optional<Geom::Affine> transform) {
+    defer([=, this] {
+        if (bool(transform) == bool(_stroke_transform) &&
+            (!transform || Geom::are_near(*transform, *_stroke_transform, 1e-18))) {
+            return;
+        }
+        _markForRendering();
+        _pending_dirty.unionWith(_drawbox);
+        _stroke_transform = transform ? std::make_unique<Geom::Affine>(*transform) : nullptr;
+        _markForUpdate(STATE_ALL, true);
+    });
+}
+
+void DrawingItem::_restoreStrokeTransform(DrawingContext& dc, bool non_scaling) const {
+    if (!non_scaling && !_stroke_ctm) return;
+    dc.restore();
+    dc.save();
+    if (!non_scaling) {
+        dc.transform(strokeCtm());
+    }
+}
+
 void DrawingItem::setOpacity(float opacity) {
     defer([=, this] {
         if (opacity == _opacity) return;
@@ -514,28 +536,46 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
     if (_transform) {
         child_ctx.ctm = *_transform * ctx.ctm;
     }
+    if (_stroke_transform || ctx.stroke_ctm) {
+        const auto local = _stroke_transform ? *_stroke_transform : transform();
+        child_ctx.stroke_ctm = local * ctx.stroke_ctm.value_or(ctx.ctm);
+    }
 
     // Vector effects
-    if (style_vector_effect_fixed) {
-        child_ctx.ctm.setTranslation(Geom::Point(0, 0));
-    }
-
-    if (style_vector_effect_size) {
-        double value = child_ctx.ctm.descrim();
-        if (value > 0.0) {
-            child_ctx.ctm[0] /= value;
-            child_ctx.ctm[1] /= value;
-            child_ctx.ctm[2] /= value;
-            child_ctx.ctm[3] /= value;
+    const auto apply_vector_effects = [this](Geom::Affine& matrix) {
+        if (style_vector_effect_fixed) {
+            matrix.setTranslation(Geom::Point(0, 0));
+        }
+        if (style_vector_effect_size) {
+            const double value = matrix.descrim();
+            if (value > 0.0) {
+                for (unsigned i = 0; i < 4; ++i) {
+                    matrix[i] /= value;
+                }
+            }
+        }
+        if (style_vector_effect_rotate) {
+            const double value = matrix.descrim();
+            matrix[0] = value;
+            matrix[1] = 0.0;
+            matrix[2] = 0.0;
+            matrix[3] = value;
+        }
+    };
+    apply_vector_effects(child_ctx.ctm);
+    if (child_ctx.stroke_ctm) {
+        apply_vector_effects(*child_ctx.stroke_ctm);
+        if (Geom::are_near(*child_ctx.stroke_ctm, child_ctx.ctm, 1e-18)) {
+            child_ctx.stroke_ctm.reset();
         }
     }
-
-    if (style_vector_effect_rotate) {
-        double value = child_ctx.ctm.descrim();
-        child_ctx.ctm[0] = value;
-        child_ctx.ctm[1] = 0.0;
-        child_ctx.ctm[2] = 0.0;
-        child_ctx.ctm[3] = value;
+    if (child_ctx.stroke_ctm) {
+        if (!_stroke_ctm) {
+            _stroke_ctm = std::make_unique<Geom::Affine>();
+        }
+        *_stroke_ctm = *child_ctx.stroke_ctm;
+    } else {
+        _stroke_ctm.reset();
     }
 
     // Remember the transformation matrix.

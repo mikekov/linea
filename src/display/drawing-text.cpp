@@ -142,7 +142,7 @@ unsigned DrawingGlyphs::_updateItem(const Geom::IntRect& /*area*/, const UpdateC
 
     if (ggroup->_nrstyle.data.stroke.type != NRStyleData::PaintType::NONE) {
         // this expands the selection box for cases where the stroke is "thick"
-        float scale = ctx.ctm.descrim();
+        float scale = ctx.stroke_ctm.value_or(ctx.ctm).descrim();
         if (_transform) {
             scale /= _transform->descrim(); // FIXME temporary hack
         }
@@ -704,7 +704,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
         {
             Inkscape::DrawingContext::Save save(dc);
             if (!style_vector_effect_stroke) {
-                dc.transform(_ctm);
+                dc.transform(strokeCtm());
             }
             if (has_stroke) {
                 _nrstyle.applyStroke(dc, has_stroke);

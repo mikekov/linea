@@ -63,6 +63,7 @@ struct RenderContext {
 
 struct UpdateContext {
     Geom::Affine ctm;
+    std::optional<Geom::Affine> stroke_ctm;
 };
 
 struct CacheData;
@@ -124,6 +125,7 @@ public:
     const Geom::OptIntRect& drawbox() const { return _drawbox; }
     const Geom::OptRect& itemBounds() const { return _item_bbox; }
     const Geom::Affine& ctm() const { return _ctm; }
+    const Geom::Affine& strokeCtm() const { return _stroke_ctm ? *_stroke_ctm : _ctm; }
     Geom::Affine transform() const { return _transform ? *_transform : Geom::identity(); }
     Drawing& drawing() const { return _drawing; }
     DrawingItem* parent() const { return _parent; }
@@ -151,6 +153,7 @@ public:
     void setIsolation(bool isolation); // CSS Compositing and Blending
     void setBlendMode(SPBlendMode blend_mode);
     void setTransform(const Geom::Affine& trans);
+    void setStrokeTransform(std::optional<Geom::Affine> trans);
     void setClip(DrawingItem* item);
     void setMask(DrawingItem* item);
     void setFillPattern(DrawingPattern* pattern);
@@ -196,6 +199,7 @@ protected:
     enum RenderResult { RENDER_OK = 0, RENDER_STOP = 1 };
     virtual ~DrawingItem(); // Private to prevent deletion of items that are still in use by a snapshot.
     void _renderOutline(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags) const;
+    void _restoreStrokeTransform(DrawingContext& dc, bool non_scaling) const;
     void _markForUpdate(unsigned state, bool propagate);
     void _markForRendering();
     void _invalidateFilterBackground(const Geom::IntRect& area);
@@ -249,6 +253,8 @@ protected:
     std::optional<double> _opacity_override;
     std::unique_ptr<Geom::Affine> _transform; ///< Incremental transform from parent to this item's coords
     Geom::Affine _ctm;                        ///< Total transform from item coords to display coords
+    std::unique_ptr<Geom::Affine> _stroke_transform;
+    std::unique_ptr<Geom::Affine> _stroke_ctm;
     Geom::OptIntRect _bbox;                   ///< Bounding box in display (pixel) coords including stroke
     Geom::OptIntRect _drawbox; ///< Full visual bounding box - enlarged by filters, shrunk by clips and masks
     // Bounding box as of the last time it was invalidated for rendering (e.g. before a transform

@@ -107,7 +107,7 @@ unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContex
 
             // Scale by view transformation, unless vector effect stroke.
             if (!style_vector_effect_stroke) {
-                stroke_max *= max_expansion(ctx.ctm);
+                stroke_max *= max_expansion(strokeCtm());
             }
 
             // Cap minimum line width if asked.
@@ -174,10 +174,7 @@ void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Ge
     if (has_stroke) {
         // TODO: remove segments outside of bbox when no dashes present
         dc.path(*_curve);
-        if (style_vector_effect_stroke) {
-            dc.restore();
-            dc.save();
-        }
+        _restoreStrokeTransform(dc, style_vector_effect_stroke);
         _nrstyle.applyStroke(dc, has_stroke);
 
         // If the stroke is a hairline, set it to exactly 1px on screen.
@@ -257,10 +254,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
                     _nrstyle.applyFill(dc, has_fill);
                     dc.fillPreserve();
                 }
-                if (style_vector_effect_stroke) {
-                    dc.restore();
-                    dc.save();
-                }
+                _restoreStrokeTransform(dc, style_vector_effect_stroke);
                 if (has_stroke) {
                     _nrstyle.applyStroke(dc, has_stroke);
 
@@ -348,7 +342,7 @@ DrawingItem* DrawingShape::_pickItem(const Geom::Point& p, double delta, const G
                (_nrstyle.data.stroke.opacity > 1e-3 || _drawing.selectZeroOpacity())) {
         auto stroke_width = _nrstyle.data.hairline ? 1 : _nrstyle.data.stroke_width;
         // for normal picking calculate the distance corresponding top the stroke width
-        float scale = max_expansion(_ctm);
+        float scale = style_vector_effect_stroke ? 1.0f : max_expansion(strokeCtm());
         width = std::max(0.125f, stroke_width * scale) / 2;
     } else {
         width = 0;
