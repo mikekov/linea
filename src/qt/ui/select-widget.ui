@@ -50,7 +50,7 @@
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/settings-vert</normaloff>
+              <normaloff>:/icons/extra-settings</normaloff>
             </iconset>
           </property>
           <property name="popupMode">

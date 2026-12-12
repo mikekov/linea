@@ -49,14 +49,14 @@
       <item row="12" column="5">
         <widget class="QToolButton" name="appearanceOptionsBtn">
           <property name="toolTip">
-            <string>Appearance options</string>
+            <string>Paint order</string>
           </property>
           <property name="class" stdset="0">
             <string>popup-button</string>
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/extra-settings</normaloff>
+              <normaloff>:/icons/order</normaloff>
             </iconset>
           </property>
         </widget>
