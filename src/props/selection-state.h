@@ -73,6 +73,7 @@ struct Counts {
     int svgs = 0;
     int pages = 0;
     int images = 0;
+    int uses = 0; // svg:use clones
     int textual = 0;
     int flowtext = 0;
     int shape_inside = 0; // text flowed into a shape (shape-inside): kerning unsupported

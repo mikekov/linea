@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>CloneWidget</class>
+  <widget class="QWidget" name="CloneWidget">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>300</width>
+        <height>200</height>
+      </rect>
+    </property>
+    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <property name="horizontalSpacing">
+        <number>0</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>4</number>
+      </property>
+
+      <item row="0" column="1" colspan="3">
+        <widget class="QLabel" name="headerLabel">
+          <property name="text">
+            <string>Clone</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-heading</string>
+          </property>
+        </widget>
+      </item>
+      <item row="0" column="5">
+        <widget class="QToolButton" name="moreOptionsBtn">
+          <property name="class" stdset="0">
+            <string>popup-button</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/extra-settings</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+      <item row="1" column="1">
+        <widget class="QLabel" name="goToLabel">
+          <property name="text">
+            <string>Go to</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="2" column="1" colspan="1">
+        <widget class="QPushButton" name="goToSourceBtn">
+          <property name="toolTip">
+            <string>Select the element this clone points to</string>
+          </property>
+          <property name="text">
+            <string>Source</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/go-to</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+      <item row="2" column="3" colspan="1">
+        <widget class="QPushButton" name="goToOriginalBtn">
+          <property name="toolTip">
+            <string>Select the original element at the end of the clone chain</string>
+          </property>
+          <property name="text">
+            <string>Original</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/go-to-end</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>

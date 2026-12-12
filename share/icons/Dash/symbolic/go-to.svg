@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" version="2.0" id="svg1" inkscape:version="1.5-dev-linea (83d868f, 2026-12-11, custom)" standalone="no" sodipodi:docname="go-to.svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <defs id="defs1" />
+  <sodipodi:namedview id="namedview1" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.1" inkscape:showpageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" inkscape:zoom="49.9991434" inkscape:cx="6.530111874" inkscape:cy="7.280124723" inkscape:window-width="1512" inkscape:window-height="916" inkscape:window-maximized="0" inkscape:current-layer="svg1">
+    <inkscape:grid type="xygrid" id="grid1" units="px" originx="0" originy="0" spacingx="1" spacingy="1" empcolor="#6aabcb" empopacity="0.3607843137" color="#6aabcb" opacity="0.1803921569" empspacing="5" enabled="true" visible="true" />
+  </sodipodi:namedview>
+  <path id="Union" d="M 12.707032,7.50310999 9.171880013,11.03827 8.464840015,10.33123 10.79297001,8.003109989 H 3 V 7.003109991 h 7.79297001 L 8.464840015,4.675009998 9.171880013,3.96791 Z" fill="black" sodipodi:nodetypes="cccccccccc" />
+</svg>

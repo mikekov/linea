@@ -32,7 +32,10 @@ GroupWidget::GroupWidget(QWidget* parent)
 GroupWidget::~GroupWidget() = default;
 
 void GroupWidget::bind(Props::Binder& binder) {
-    binder.visibleWhen(this, Props::Cond::allOf<&Props::Counts::groups>);
+    using namespace Props;
+    binder.visibleWhen(this, Cond::allOf<&Counts::groups>);
+    // Entering a group only makes sense for a single group.
+    binder.enableWhen(_ui->enterGroupButton, Cond::singleSelection);
 }
 
 } // namespace Linea::UI

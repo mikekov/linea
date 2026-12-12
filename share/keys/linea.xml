@@ -82,7 +82,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="duplicate"                     keys="Cmd+D" />
   <bind action="clone"                         keys="Alt+D" />
   <bind action="clone-unlink"                  keys="Alt+Shift+D" />
-  <bind action="select-original"               keys="Shift+D" />
+  <bind action="select-source"                 keys="Shift+D" />
   <bind action="select-all"                    keys="Cmd+A" />
   <bind action="select-same-object-type"       keys="Cmd+Shift+A" />
   <!-- <bind action="select-none"            keys="esc" /> -->

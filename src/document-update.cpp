@@ -276,7 +276,7 @@ int gui_request_dpi_fix_method(SPDocument* doc) {
 #if 0 // QT TODO
     Inkscape::Preferences *prefs = Inkscape::Preferences::get();
     Gtk::Dialog scale_dialog(_("Convert legacy Inkscape file"));
-    // scale_dialog.set_transient_for(*INKSCAPE.active_desktop()->getLineaWindow());
+    // scale_dialog.set_transient_for(*SP_ACTIVE_DESKTOP->getLineaWindow());
     scale_dialog.set_margin(10);
     scale_dialog.set_resizable(false);
     Gtk::Label explanation;

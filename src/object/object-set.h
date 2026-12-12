@@ -386,7 +386,13 @@ public:
     bool unlinkRecursive(const bool skip_undo = false, const bool force = false, const bool silent = false);
     void removeLPESRecursive(bool keep_paths);
     void relink();
-    void cloneOriginal();
+    /**
+     * @brief Repoint every clone in the selection at the given target object.
+     * Same compensation behavior as relink(); the target is supplied by the
+     * caller (e.g. object picked on canvas) instead of the clipboard.
+     */
+    void relinkTo(SPItem* target);
+    void cloneOriginal(bool at_chain_end = false);
     void cloneOriginalPathLPE(bool allow_transforms = false, bool sync = false, bool skip_undo = false);
     Inkscape::XML::Node* group(bool is_anchor = false);
     void popFromGroup();

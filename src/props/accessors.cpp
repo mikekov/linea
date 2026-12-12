@@ -23,6 +23,7 @@
 #include "object/sp-root.h"
 #include "object/sp-star.h"
 #include "object/sp-text.h"
+#include "object/sp-use.h"
 #include "page-manager.h"
 #include "props/selection-state.h"
 #include "svg/css-ostringstream.h"
@@ -438,6 +439,8 @@ void merge_counts(Counts& counts, SPObject* item) {
         }
     } else if (is<SPImage>(item)) {
         counts.images++;
+    } else if (is<SPUse>(item)) {
+        counts.uses++;
     } else if (is<SPPath>(item)) {
         counts.paths++;
     } else if (is<SPPolyLine>(item)) {

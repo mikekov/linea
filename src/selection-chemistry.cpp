@@ -2462,7 +2462,21 @@ void ObjectSet::relink() {
                                              _("Copy an <b>object</b> to clipboard to relink clones to."));
         return;
     }
-    auto newrefAttribute = "#" + newid;
+    auto target = cast<SPItem>(document()->getObjectById(newid.c_str()));
+    relinkTo(target);
+}
+
+void ObjectSet::relinkTo(SPItem* target) {
+    if (isEmpty()) {
+        if (desktop())
+            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>clones</b> to relink."));
+        return;
+    }
+
+    if (!target) {
+        return;
+    }
+    auto newrefAttribute = "#" + std::string(target->getId());
 
     // Get a copy of current selection.
     bool relinked = false;
@@ -2684,7 +2698,7 @@ void ObjectSet::removeLPESRecursive(bool keep_paths) {
     setList(items_done);
 }
 
-void ObjectSet::cloneOriginal() {
+void ObjectSet::cloneOriginal(bool at_chain_end) {
     SPItem* item = singleItem();
 
     const gchar* error =
@@ -2704,6 +2718,15 @@ void ObjectSet::cloneOriginal() {
     auto use = cast<SPUse>(item);
     if (use) {
         original = use->get_original();
+        // Follow the href chain to its end: a clone of a clone resolves to
+        // the original (non-<use>) element when at_chain_end is requested.
+        while (at_chain_end) {
+            auto next_use = cast<SPUse>(original);
+            if (!next_use) break;
+            auto next = next_use->get_original();
+            if (!next) break;
+            original = next;
+        }
     } else if (auto offset = cast<SPOffset>(item)) {
         original = sp_offset_get_source(offset);
     } else if (auto text = cast<SPText>(item)) {

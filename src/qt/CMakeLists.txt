@@ -200,6 +200,9 @@ target_sources(linea_base PRIVATE
     ui/lpe-widget.cpp
     ui/lpe-widget.h
     ui/lpe-widget.ui
+    ui/clone-widget.cpp
+    ui/clone-widget.h
+    ui/clone-widget.ui
     ui/filter-widget.cpp
     ui/filter-widget.h
     ui/filter-widget.ui

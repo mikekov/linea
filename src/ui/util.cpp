@@ -123,7 +123,7 @@ void set_icon_sizes(GtkWidget* parent, int pixel_size)
 void gui_warning(const std::string& msg, QWidget* parent_window) {
     g_warning("%s", msg.c_str());
     if (!parent_window) {
-        if (auto desktop = INKSCAPE.active_desktop()) {
+        if (auto desktop = SP_ACTIVE_DESKTOP) {
             parent_window = desktop->getLineaWindow();
         }
     }

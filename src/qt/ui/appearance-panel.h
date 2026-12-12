@@ -52,6 +52,7 @@ class StarWidget;
 class TextPanel;
 class ImageWidget;
 class LpeWidget;
+class CloneWidget;
 class Separator;
 class PageWidget;
 class PathWidget;
@@ -102,6 +103,7 @@ private:
     TextPanel* _textPanel = nullptr;
     ImageWidget* _imageWidget = nullptr;
     LpeWidget* _lpeWidget = nullptr;
+    CloneWidget* _cloneWidget = nullptr;
     PathWidget* _pathWidget = nullptr;
     GroupWidget* _groupWidget = nullptr;
     RecolorPanel* _recolorPanel = nullptr;

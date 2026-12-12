@@ -23,7 +23,9 @@
 #include "document-undo.h"
 #include "i18n/action-strings.h"
 #include "linea-application.h"
+#include "object-picker-button.h"
 #include "object/sp-guide.h"
+#include "object/sp-item.h"
 #include "selection-chemistry.h"
 #include "selection.h"
 #include "ui/icon-names.h"
@@ -129,9 +131,23 @@ void clone_link(Inkscape::Selection* selection) {
     selection->relink();
 }
 
+void clone_relink_pick(Inkscape::Selection* selection) {
+    //  Relink to Picked Object: pick the new clone source on canvas
+    Linea::UI::start_object_pick(selection->desktop(), [selection](SPObject* obj) {
+        if (auto target = cast<SPItem>(obj)) {
+            selection->relinkTo(target);
+        }
+    });
+}
+
 void select_original(Inkscape::Selection* selection) {
-    //  Select Original
-    selection->cloneOriginal();
+    //  Select original
+    selection->cloneOriginal(true);
+}
+
+void select_source(Inkscape::Selection* selection) {
+    //  Select source
+    selection->cloneOriginal(false);
 }
 
 void clone_link_lpe(Inkscape::Selection* selection) {
@@ -209,9 +225,11 @@ static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
     {"duplicate-transform",      N_("Duplicate and Transform"),   SECTION, N_("Duplicate selected objects and reapply last transformation"), nullptr, duplicate_transform},
     {"clone",                    N_("Create Clone"),              SECTION, N_("Create a clone (a copy linked to the original) of selected object"), nullptr, clone},
     {"clone-unlink",             N_("Unlink Clone"),              SECTION, N_("Cut the selected clones' links to the originals, turning them into standalone objects"), nullptr, clone_unlink},
-    {"clone-unlink-recursively", N_("Unlink Clones recursively"), SECTION, N_("Unlink all clones in the selection, even if they are in groups."), nullptr, clone_unlink_recursively},
-    {"clone-link",               N_("Relink to Copied"),          SECTION, N_("Relink the selected clones to the object currently on the clipboard"), nullptr, clone_link},
-    {"select-original",          N_("Select Original"),           SECTION, N_("Select the object to which the selected clone is linked"), nullptr, select_original},
+    {"clone-unlink-recursively", N_("Unlink Clones Recursively"), SECTION, N_("Unlink all clones in the selection, even if they are in groups."), nullptr, clone_unlink_recursively},
+    {"clone-link",               N_("Relink to Copied on Clipboard"), SECTION, N_("Relink the selected clones to the object currently on the clipboard"), nullptr, clone_link},
+    {"clone-relink-pick",        N_("Relink to Picked Object"),   SECTION, N_("Pick an object on canvas; the selected clones will point at it"), nullptr, clone_relink_pick},
+    {"select-original",          N_("Select Original"),           SECTION, N_("Select the original object to which the selected clone is linked"), nullptr, select_original},
+    {"select-source",          N_("Select Source"),           SECTION, N_("Select the object to which the selected clone is linked"), nullptr, select_source},
     {"clone-link-lpe",           N_("Clone original path (LPE)"), SECTION, N_("Creates a new path, applies the Clone original LPE, and refers it to the selected path"), nullptr, clone_link_lpe},
     {"delete",                   N_("Delete"),                    SECTION, N_("Delete selected items, nodes or text."), nullptr, edit_delete},
     {"delete-selection",         N_("Delete Items"),              SECTION, N_("Delete selected items"), nullptr, edit_delete_selection},

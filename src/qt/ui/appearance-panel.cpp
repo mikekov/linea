@@ -16,6 +16,7 @@
 #include <utility>
 
 #include "blend-mode-combo.h"
+#include "clone-widget.h"
 #include "desktop.h"
 #include "ellipse-widget.h"
 #include "feature-support.h"
@@ -142,6 +143,9 @@ void AppearancePanel::setupUi() {
 
     _groupWidget = new GroupWidget();
     layout->addWidget(_groupWidget);
+
+    _cloneWidget = new CloneWidget();
+    layout->addWidget(_cloneWidget);
 
     _recolorPanel = new RecolorPanel();
     layout->addWidget(_recolorPanel);
@@ -277,6 +281,7 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     _textPanel->bind(*_binder);
     _filterWidget->bind(*_binder);
     _lpeWidget->bind(*_binder);
+    _cloneWidget->bind(*_binder);
     _pathWidget->bind(*_binder);
     _groupWidget->bind(*_binder);
     _recolorPanel->bind(*_binder);

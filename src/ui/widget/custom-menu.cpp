@@ -114,6 +114,12 @@ public:
             } else if (onTrigger) {
                 onTrigger();
             }
+            // The menu closes while the cursor is over this frame, so no
+            // HoverLeave arrives; clear the highlight or it reappears next time.
+            if (auto widget = qobject_cast<QWidget*>(obj); widget && widget->property("hovered").toBool()) {
+                widget->setProperty("hovered", false);
+                repolishWithChildren(widget);
+            }
             rootMenu->close();
             return true;
         }
