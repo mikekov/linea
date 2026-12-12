@@ -364,28 +364,28 @@ void SPText::show_shape_inside() {
     }
 }
 
-Geom::Affine SPText::set_transform(const Geom::Affine& xform) {
+ItemTransformPlan SPText::planTransformEmbedding(const Geom::Affine& xform) {
+    auto retained = ItemTransformPlan::retained(xform);
     // See if 'shape-inside' has rectangle
     Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     if (prefs->getBool("/tools/text/use_svg2", true)) {
         if (style->shape_inside.set) {
-            return xform;
+            return retained;
         }
     }
     // we cannot optimize textpath because changing its fontsize will break its match to the path
 
     if (SP_IS_TEXT_TEXTPATH(this)) {
         if (!this->_optimizeTextpathText) {
-            return xform;
-        } else {
-            this->_optimizeTextpathText = false;
+            return retained;
         }
+        retained.consume_optimization = true;
     }
 
     // we cannot optimize text with textLength because it may show different size than specified
-    if (this->attributes.getTextLength()->_set) return xform;
+    if (this->attributes.getTextLength()->_set) return retained;
 
-    if (this->style && this->style->inline_size.set) return xform;
+    if (this->style && this->style->inline_size.set) return retained;
 
     /* This function takes care of scaling & translation only, we return whatever parts we can't
        handle. */
@@ -398,17 +398,23 @@ Geom::Affine SPText::set_transform(const Geom::Affine& xform) {
     // dialog. This needs to be investigated further.
     const double ex = xform.descrim();
     if (ex == 0) {
-        return xform;
+        return retained;
     }
+    auto plan = ItemTransformPlan::uniformlyScaled(xform, ex, false, 0);
+    plan.consume_optimization = retained.consume_optimization;
+    return plan;
+}
 
-    Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    ret[0] /= ex;
-    ret[1] /= ex;
-    ret[2] /= ex;
-    ret[3] /= ex;
+Geom::Affine SPText::applyTransformPlan(const ItemTransformPlan& plan) {
+    if (plan.consume_optimization) {
+        _optimizeTextpathText = false;
+    }
+    if (!plan.embeds()) return plan.residual;
+    const auto& ret = plan.residual;
+    const double ex = plan.scale[Geom::X];
 
     // Adjust x/y, dx/dy
-    this->_adjustCoordsRecursive(this, xform * ret.inverse(), ex);
+    this->_adjustCoordsRecursive(this, plan.paint_transform, ex);
 
     // Adjust font size
     this->_adjustFontsizeRecursive(this, ex);
@@ -417,10 +423,10 @@ Geom::Affine SPText::set_transform(const Geom::Affine& xform) {
     this->adjust_stroke_width_recursive(ex);
 
     // Adjust pattern fill
-    this->adjust_pattern(xform * ret.inverse());
+    this->adjust_pattern(plan.paint_transform);
 
     // Adjust gradient fill
-    this->adjust_gradient(xform * ret.inverse());
+    this->adjust_gradient(plan.paint_transform);
 
     return ret;
 }
@@ -658,7 +664,7 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
 std::unique_ptr<Shape> SPText::getExclusionShape() const {
     auto result = std::make_unique<Shape>(); // Union of all exclusion shapes
 
-    for (auto* href : style->shape_subtract.hrefs) {
+    for (auto href : style->shape_subtract.hrefs) {
         auto shape = href->getObject();
         if (!shape) {
             continue;
@@ -666,7 +672,7 @@ std::unique_ptr<Shape> SPText::getExclusionShape() const {
         if (!shape->curve()) {
             shape->set_shape();
         }
-        const auto* curve = shape->curve();
+        const auto curve = shape->curve();
         if (!curve) {
             continue;
         }
@@ -767,7 +773,7 @@ std::vector<std::unique_ptr<Shape>> SPText::makeEffectiveShapes() const {
 
     std::vector<std::unique_ptr<Shape>> result;
     // Find inside shape curves
-    for (auto* href : style->shape_inside.hrefs) {
+    for (auto href : style->shape_inside.hrefs) {
         auto obj = href->getObject();
         if (auto textarea_shape = getInclusionShape(obj)) {
             if (has_exclusion) {
@@ -1092,10 +1098,10 @@ Geom::OptRect SPText::get_frame() {
 // Find the node of the first rectangle (if it exists) in 'shape-inside'.
 Inkscape::XML::Node* SPText::get_first_rectangle() {
     if (style->shape_inside.set) {
-        for (auto* href : style->shape_inside.hrefs) {
-            auto* shape = href->getObject();
+        for (auto href : style->shape_inside.hrefs) {
+            auto shape = href->getObject();
             if (is<SPRect>(shape)) {
-                auto* item = shape->getRepr();
+                auto item = shape->getRepr();
                 g_return_val_if_fail(item, nullptr);
                 assert(strncmp("svg:rect", item->name(), 8) == 0);
                 return item;
@@ -1130,7 +1136,7 @@ SPItem* SPText::get_first_shape_dependency() {
 const std::vector<SPItem*> SPText::get_all_shape_dependencies() const {
     std::vector<SPItem*> ret;
     if (style->shape_inside.set) {
-        for (auto* href : style->shape_inside.hrefs) {
+        for (auto href : style->shape_inside.hrefs) {
             // If the link is set but the object doesn't exist, skip it
             if (auto obj = href->getObject()) {
                 ret.push_back(obj);

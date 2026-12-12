@@ -984,7 +984,7 @@ Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, 
                    : transform;
     };
 
-    auto apply_clip_or_mask_bbox = [&](const auto* obj, bool contentunits) {
+    auto apply_clip_or_mask_bbox = [&](const auto obj, bool contentunits) {
         bbox.intersectWith(obj->visualBounds(transform_with_units(contentunits)));
     };
 
@@ -1375,7 +1375,7 @@ SPPattern* SPItem::adjust_pattern(const Geom::Affine& postmul, bool set, PaintSe
 
     if ((pt == TRANSFORM_STROKE || pt == TRANSFORM_BOTH) && style && style->stroke.isPaintserver()) {
         if (auto serverPatt = cast<SPPattern>(style->getStrokePaintServer())) {
-            auto* stroke_link = serverPatt->clone_if_necessary(this, "stroke");
+            auto stroke_link = serverPatt->clone_if_necessary(this, "stroke");
             stroke_link->transform_multiply(postmul, set);
             if (pt == TRANSFORM_STROKE) result = stroke_link;
         }
@@ -1396,7 +1396,7 @@ SPHatch* SPItem::adjust_hatch(const Geom::Affine& postmul, bool set, PaintServer
 
     if ((pt == TRANSFORM_STROKE || pt == TRANSFORM_BOTH) && style && style->stroke.isPaintserver()) {
         if (auto serverHatch = cast<SPHatch>(style->getStrokePaintServer())) {
-            auto* stroke_link = serverHatch->clone_if_necessary(this, "stroke");
+            auto stroke_link = serverHatch->clone_if_necessary(this, "stroke");
             stroke_link->transform_multiply(postmul, set);
             if (pt == TRANSFORM_STROKE) result = stroke_link;
         }
@@ -1590,8 +1590,53 @@ bool SPItem::collidesWith(const SPItem& other) const {
 // CPPIFY:: make pure virtual?
 // Not all SPItems must necessarily have a set transform method!
 Geom::Affine SPItem::set_transform(const Geom::Affine& transform) {
+    const auto plan = canEmbedTransform() ? planTransformEmbedding(transform) : ItemTransformPlan::retained(transform);
+    return plan.embeds() || plan.consume_optimization ? applyTransformPlan(plan) : plan.residual;
+}
+
+bool SPItem::canEmbedTransform() {
+    return true;
+}
+
+ItemTransformPlan SPItem::planTransformEmbedding(const Geom::Affine& transform) {
+    return ItemTransformPlan::retained(transform);
+}
+
+Geom::Affine SPItem::applyTransformPlan(const ItemTransformPlan& plan) {
     //	throw;
-    return transform;
+    return plan.residual;
+}
+
+ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform) {
+    auto prefs = Inkscape::Preferences::get();
+    const bool preserve = prefs->getBool("/options/preservetransform/value", false);
+    auto plan = ItemTransformPlan::retained(transform);
+    plan.invoke = false;
+    const bool unoptimiced = unoptimized();
+    if ( // run the object's set_transform (i.e. embed transform) only if:
+        (cast<SPText>(this) && firstChild() && cast<SPTextPath>(firstChild())) ||
+        (!preserve &&        // user did not chose to preserve all transforms
+         !getClipObject() && // the object does not have a clippath
+         !getMaskObject() && // the object does not have a mask
+         !(!transform.isTranslation() && style && style->getFilter()) && !unoptimiced)
+        // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
+    ) {
+        if (canEmbedTransform()) {
+            plan = planTransformEmbedding(transform);
+        }
+    }
+    if (style) {
+        const bool painted = !style->stroke.isNone();
+        if (painted && style->stroke_extensions.hairline) {
+            plan.stroke = ItemTransformPlan::Stroke::Hairline;
+        } else if (painted && style->stroke_width.computed > 0) {
+            plan.stroke = ItemTransformPlan::Stroke::Painted;
+        } else if (painted || style->stroke_width.set || !style->stroke_dasharray.values.empty() ||
+                   style->stroke_dashoffset.set) {
+            plan.stroke = ItemTransformPlan::Stroke::Dormant;
+        }
+    }
+    return plan;
 }
 
 void SPItem::removeTransformsRecursively(const SPObject* root) {
@@ -1627,6 +1672,11 @@ bool SPItem::unoptimized() {
 }
 
 void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine* adv, bool compensate) {
+    doWriteTransform(planTransform(transform), adv, compensate);
+}
+
+void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine* adv, bool compensate) {
+    const auto& transform = plan.transform;
     // Transform delta between the transform currently in the repr and the new transform.
     // This must be used for compensation (stroke, patterns, etc.), otherwise passing an
     // absolute transform via `adv` can cause repeated compensation on pure translations.
@@ -1681,9 +1731,6 @@ void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine*
 
     } // endif(compensate)
 
-    gint preserve = prefs->getBool("/options/preservetransform/value", false);
-    Geom::Affine transform_attr(transform);
-
     // CPPIFY: check this code.
     // If onSetTransform is not overridden, CItem::onSetTransform will return the transform it was given as a parameter.
     // onSetTransform cannot be pure due to the fact that not all visible Items are transformable.
@@ -1691,16 +1738,8 @@ void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine*
     if (lpeitem) {
         lpeitem->notifyTransform(transform);
     }
-    bool unoptimiced = unoptimized();
-    if ( // run the object's set_transform (i.e. embed transform) only if:
-        (cast<SPText>(this) && firstChild() && cast<SPTextPath>(firstChild())) ||
-        (!preserve &&        // user did not chose to preserve all transforms
-         !getClipObject() && // the object does not have a clippath
-         !getMaskObject() && // the object does not have a mask
-         !(!transform.isTranslation() && style && style->getFilter()) && !unoptimiced)
-        // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
-    ) {
-        transform_attr = this->set_transform(transform);
+    if (plan.invoke && (plan.embeds() || plan.consume_optimization)) {
+        applyTransformPlan(plan);
     }
     if (freeze_stroke_width) {
         freeze_stroke_width_recursive(false);
@@ -1714,13 +1753,7 @@ void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine*
             }
         }
     }
-    // this avoid temporary scaling issues on display when near identity
-    // this must be a bit grater than EPSILON * transform.descrim()
-    double e = 1e-5 * transform.descrim();
-    if (transform_attr.isIdentity(e)) {
-        transform_attr = Geom::Affine();
-    }
-    set_item_transform(transform_attr);
+    set_item_transform(plan.storedTransform());
 
     // Note: updateRepr comes before emitting the transformed signal since
     // it causes clone SPUse's copy of the original object to be brought up to

@@ -275,12 +275,14 @@ void SPPath::update(SPCtx* ctx, guint flags) {
     this->connEndPair.update();
 }
 
-Geom::Affine SPPath::set_transform(const Geom::Affine& transform) {
+ItemTransformPlan SPPath::planTransformEmbedding(const Geom::Affine& transform) {
+    return ItemTransformPlan::transformed(transform);
+}
+
+Geom::Affine SPPath::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& transform = plan.transform;
     if (!_curve) { // 0 nodes, nothing to transform
         return Geom::identity();
-    }
-    if (pathEffectsEnabled() && !optimizeTransforms()) {
-        return transform;
     }
     if (hasPathEffectRecursive() && pathEffectsEnabled()) {
         if (!_curve_before_lpe) {

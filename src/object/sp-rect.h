@@ -69,7 +69,8 @@ public:
     const char* displayName() const override;
     void update_patheffect(bool write) override;
     void set_shape() override;
-    Geom::Affine set_transform(const Geom::Affine& xform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
 
     void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                     const Inkscape::SnapPreferences* snapprefs) const override;

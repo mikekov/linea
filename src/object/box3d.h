@@ -61,7 +61,8 @@ public:
                                unsigned int flags) override;
 
     virtual const char* display_name();
-    Geom::Affine set_transform(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void convert_to_guides() const override;
     const char* displayName() const override;
     char* description() const override;

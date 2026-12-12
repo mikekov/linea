@@ -255,14 +255,19 @@ static void set_transform_box3d_child_item(SPItem* childitem, const Geom::Affine
     childitem->adjust_gradient(xform);
 }
 
-Geom::Affine SPBox3D::set_transform(const Geom::Affine& xform) {
+ItemTransformPlan SPBox3D::planTransformEmbedding(const Geom::Affine& transform) {
+    auto plan = ItemTransformPlan::transformed(transform);
+    plan.scale = Geom::Point(std::hypot(transform[0], transform[1]), std::hypot(transform[2], transform[3]));
+    plan.geometry = ItemTransformPlan::Geometry::External;
+    return plan;
+}
+
+Geom::Affine SPBox3D::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& xform = plan.transform;
     // We don't apply the transform to the box directly but instead to its perspective (which is
     // done in sp_selection_apply_affine). Here we only adjust strokes, patterns, etc.
 
-    Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    const gdouble sw = hypot(ret[0], ret[1]);
-    const gdouble sh = hypot(ret[2], ret[3]);
-    const gdouble scale = sqrt(fabs(sw * sh));
+    const double scale = std::sqrt(std::fabs(plan.scale[Geom::X] * plan.scale[Geom::Y]));
 
     for (auto& child : children) {
         auto childitem = cast<SPItem>(&child);

@@ -51,7 +51,8 @@ public:
 
     /* Lowlevel interface */
     void setPosition(double cx, double cy, double exp, double revo, double rad, double arg, double t0);
-    Geom::Affine set_transform(const Geom::Affine& xform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
 
     Geom::Point getXY(double t) const;
 

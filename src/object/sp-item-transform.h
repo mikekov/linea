@@ -10,9 +10,36 @@
 #ifndef SEEN_SP_ITEM_TRANSFORM_H
 #define SEEN_SP_ITEM_TRANSFORM_H
 
+#include <optional>
+#include <2geom/affine.h>
 #include <2geom/forward.h>
+#include <2geom/point.h>
 
 class SPItem;
+
+struct ItemTransformPlan {
+    enum class Geometry { Retain, Transform, Rebuild, External };
+    enum class Stroke { None, Dormant, Painted, Hairline };
+
+    Geom::Affine transform;
+    Geom::Affine residual;
+    Geom::Affine paint_transform;
+    Geom::Point scale{1, 1};
+    Geometry geometry = Geometry::Retain;
+    Stroke stroke = Stroke::None;
+    bool invoke = true;
+    bool consume_optimization = false;
+
+    bool embeds() const { return geometry != Geometry::Retain; }
+    Geom::Affine storedTransform() const;
+    std::optional<Geom::Affine> absorbedTransform() const;
+
+    static ItemTransformPlan retained(const Geom::Affine& transform);
+    static ItemTransformPlan transformed(const Geom::Affine& transform);
+    static ItemTransformPlan axisScaled(const Geom::Affine& transform);
+    static ItemTransformPlan uniformlyScaled(const Geom::Affine& transform, double scale,
+                                            bool keep_translation = false, double normalization_floor = 1e-9);
+};
 
 Geom::Affine get_scale_transform_for_uniform_stroke(const Geom::Rect& bbox_visual, double stroke_x, double stroke_y,
                                                     bool transform_stroke, bool preserve, double x0, double y0,

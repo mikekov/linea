@@ -368,34 +368,20 @@ void SPRect::update_patheffect(bool write) {
     SPShape::update_patheffect(write);
 }
 
-Geom::Affine SPRect::set_transform(const Geom::Affine& xform) {
-    if (pathEffectsEnabled() && !optimizeTransforms()) {
-        return xform;
-    }
+ItemTransformPlan SPRect::planTransformEmbedding(const Geom::Affine& transform) {
+    return ItemTransformPlan::axisScaled(transform);
+}
+
+Geom::Affine SPRect::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& xform = plan.transform;
     /* Calculate rect start in parent coords. */
     Geom::Point pos(Geom::Point(this->x.computed, this->y.computed) * xform);
 
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
-    Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    const gdouble sw = hypot(ret[0], ret[1]);
-    const gdouble sh = hypot(ret[2], ret[3]);
-
-    if (sw > 1e-9) {
-        ret[0] /= sw;
-        ret[1] /= sw;
-    } else {
-        ret[0] = 1.0;
-        ret[1] = 0.0;
-    }
-
-    if (sh > 1e-9) {
-        ret[2] /= sh;
-        ret[3] /= sh;
-    } else {
-        ret[2] = 0.0;
-        ret[3] = 1.0;
-    }
+    const auto& ret = plan.residual;
+    const double sw = plan.scale[Geom::X];
+    const double sh = plan.scale[Geom::Y];
 
     /* Preserve units */
     this->width.scale(sw);
@@ -420,10 +406,10 @@ Geom::Affine SPRect::set_transform(const Geom::Affine& xform) {
     this->adjust_stroke(sqrt(fabs(sw * sh)));
 
     // Adjust pattern fill
-    this->adjust_pattern(xform * ret.inverse());
+    this->adjust_pattern(plan.paint_transform);
 
     // Adjust gradient fill
-    this->adjust_gradient(xform * ret.inverse());
+    this->adjust_gradient(plan.paint_transform);
 
     return ret;
 }

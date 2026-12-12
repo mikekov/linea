@@ -17,10 +17,73 @@
 
 #include "sp-item-transform.h"
 
+#include <cmath>
 #include <glib.h>
 #include <2geom/transforms.h>
 
 #include "sp-item.h"
+
+Geom::Affine ItemTransformPlan::storedTransform() const {
+    // this avoid temporary scaling issues on display when near identity
+    // this must be a bit grater than EPSILON * transform.descrim()
+    const double e = 1e-5 * transform.descrim();
+    return residual.isIdentity(e) ? Geom::identity() : residual;
+}
+
+std::optional<Geom::Affine> ItemTransformPlan::absorbedTransform() const {
+    if (!embeds()) return Geom::identity();
+    if (residual.isSingular()) return std::nullopt;
+    return transform * residual.inverse();
+}
+
+ItemTransformPlan ItemTransformPlan::retained(const Geom::Affine& transform) {
+    ItemTransformPlan plan;
+    plan.transform = transform;
+    plan.residual = transform;
+    return plan;
+}
+
+ItemTransformPlan ItemTransformPlan::transformed(const Geom::Affine& transform) {
+    auto plan = retained(transform);
+    plan.residual = Geom::identity();
+    plan.paint_transform = transform;
+    const double scale = transform.descrim();
+    plan.scale = Geom::Point(scale, scale);
+    plan.geometry = Geometry::Transform;
+    return plan;
+}
+
+static ItemTransformPlan scaled_transform_plan(const Geom::Affine& transform, const Geom::Point& scale,
+                                              bool keep_translation, double normalization_floor) {
+    auto plan = ItemTransformPlan::retained(transform);
+    plan.residual = keep_translation ? transform : transform.withoutTranslation();
+    for (unsigned axis = 0; axis < 2; ++axis) {
+        const unsigned column = axis * 2;
+        if (scale[axis] > normalization_floor) {
+            plan.residual[column] /= scale[axis];
+            plan.residual[column + 1] /= scale[axis];
+        } else {
+            plan.residual[column] = axis == 0 ? 1.0 : 0.0;
+            plan.residual[column + 1] = axis == 0 ? 0.0 : 1.0;
+        }
+    }
+    if (plan.residual.isSingular()) return ItemTransformPlan::retained(transform);
+    plan.scale = scale;
+    plan.geometry = ItemTransformPlan::Geometry::Rebuild;
+    plan.paint_transform = transform * plan.residual.inverse();
+    return plan;
+}
+
+ItemTransformPlan ItemTransformPlan::axisScaled(const Geom::Affine& transform) {
+    return scaled_transform_plan(transform,
+                                 Geom::Point(std::hypot(transform[0], transform[1]),
+                                             std::hypot(transform[2], transform[3])), false, 1e-9);
+}
+
+ItemTransformPlan ItemTransformPlan::uniformlyScaled(const Geom::Affine& transform, double scale,
+                                                   bool keep_translation, double normalization_floor) {
+    return scaled_transform_plan(transform, Geom::Point(scale, scale), keep_translation, normalization_floor);
+}
 
 /**
  * Calculate the affine transformation required to transform one visual bounding box into another, accounting for a

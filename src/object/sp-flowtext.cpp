@@ -684,20 +684,31 @@ void SPFlowtext::fix_overflow_flowregion(bool inverse) {
     }
 }
 
-Geom::Affine SPFlowtext::set_transform(const Geom::Affine& xform) {
+ItemTransformPlan SPFlowtext::planTransformEmbedding(const Geom::Affine& xform) {
+    auto plan = ItemTransformPlan::retained(xform);
+    plan.consume_optimization = true;
     if ((this->_optimizeScaledText && !xform.withoutTranslation().isNonzeroUniformScale()) ||
         (!this->_optimizeScaledText && !xform.isNonzeroUniformScale())) {
-        this->_optimizeScaledText = false;
-        return xform;
+        return plan;
     }
-    this->_optimizeScaledText = false;
-
-    SPText* text = reinterpret_cast<SPText*>(this);
-
     const double ex = xform.descrim();
     if (ex == 0) {
-        return xform;
+        return plan;
     }
+    plan = ItemTransformPlan::uniformlyScaled(xform, ex, true, 0);
+    plan.residual = Geom::identity();
+    plan.consume_optimization = true;
+    return plan;
+}
+
+Geom::Affine SPFlowtext::applyTransformPlan(const ItemTransformPlan& plan) {
+    if (plan.consume_optimization) {
+        _optimizeScaledText = false;
+    }
+    if (!plan.embeds()) return plan.residual;
+    const auto& xform = plan.transform;
+    const double ex = plan.scale[Geom::X];
+    SPText* text = reinterpret_cast<SPText*>(this);
 
     SPObject* region = nullptr;
     for (auto& o : children) {
@@ -714,12 +725,6 @@ Geom::Affine SPFlowtext::set_transform(const Geom::Affine& xform) {
         }
     }
 
-    Geom::Affine ret(xform);
-    ret[0] /= ex;
-    ret[1] /= ex;
-    ret[2] /= ex;
-    ret[3] /= ex;
-
     // Adjust font size
     text->_adjustFontsizeRecursive(this, ex);
 
@@ -727,10 +732,10 @@ Geom::Affine SPFlowtext::set_transform(const Geom::Affine& xform) {
     this->adjust_stroke_width_recursive(ex);
 
     // Adjust pattern fill
-    this->adjust_pattern(xform * ret.inverse());
+    this->adjust_pattern(plan.paint_transform);
 
     // Adjust gradient fill
-    this->adjust_gradient(xform * ret.inverse());
+    this->adjust_gradient(plan.paint_transform);
 
     return Geom::Affine();
 }

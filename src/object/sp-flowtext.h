@@ -84,7 +84,8 @@ public:
     void remove_child(Inkscape::XML::Node* child) override;
 
     void set(SPAttr key, const char* value) override;
-    Geom::Affine set_transform(const Geom::Affine& xform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
 
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;

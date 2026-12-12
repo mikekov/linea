@@ -127,7 +127,12 @@ void SPLine::convert_to_guides() const {
     SPGuide::createSPGuide(this->document, points[0], points[1]);
 }
 
-Geom::Affine SPLine::set_transform(const Geom::Affine& transform) {
+ItemTransformPlan SPLine::planTransformEmbedding(const Geom::Affine& transform) {
+    return ItemTransformPlan::transformed(transform);
+}
+
+Geom::Affine SPLine::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& transform = plan.transform;
     Geom::Point points[2];
 
     points[0] = Geom::Point(this->x1.computed, this->y1.computed);

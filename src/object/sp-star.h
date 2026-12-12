@@ -48,7 +48,8 @@ public:
                     const Inkscape::SnapPreferences* snapprefs) const override;
     void update_patheffect(bool write) override;
     void set_shape() override;
-    Geom::Affine set_transform(const Geom::Affine& xform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     double getSideLength() const;
     void setSideLength(double length);
     void turn_upright();

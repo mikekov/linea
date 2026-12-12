@@ -31,6 +31,7 @@
 #include "colors/color.h"
 #include "display/drawing-item-ptr.h"
 #include "sp-marker-loc.h"
+#include "sp-item-transform.h"
 #include "sp-object.h"
 #include "xml/repr.h"
 
@@ -392,6 +393,7 @@ public:
      * the repr is updated with the new transform.
      */
     void doWriteTransform(const Geom::Affine& transform, const Geom::Affine* adv = nullptr, bool compensate = true);
+    void doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine* adv = nullptr, bool compensate = true);
 
     /**
      * Sets item private transform (not propagated to repr), without compensating stroke widths,
@@ -461,10 +463,16 @@ public:
     virtual void hide(unsigned int key);
     virtual void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                             const Inkscape::SnapPreferences* snapprefs) const;
-    virtual Geom::Affine set_transform(const Geom::Affine& transform);
+    ItemTransformPlan planTransform(const Geom::Affine& transform);
+    Geom::Affine set_transform(const Geom::Affine& transform);
     virtual void removeTransformsRecursively(const SPObject* root);
 
     virtual void convert_to_guides() const;
+
+protected:
+    virtual bool canEmbedTransform();
+    virtual ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform);
+    virtual Geom::Affine applyTransformPlan(const ItemTransformPlan& plan);
 };
 
 // Utility

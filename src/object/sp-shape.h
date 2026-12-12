@@ -67,6 +67,7 @@ public:
     mutable Geom::OptRect bbox_vis_cache;
 
 protected:
+    bool canEmbedTransform() override { return !pathEffectsEnabled() || optimizeTransforms(); }
     std::optional<Geom::PathVector> _curve_before_lpe;
     std::shared_ptr<const Geom::PathVector> _curve;
 

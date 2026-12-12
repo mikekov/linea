@@ -450,34 +450,24 @@ void SPStar::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
     }
 }
 
-Geom::Affine SPStar::set_transform(const Geom::Affine& xform) {
-    bool opt_trans = (randomized == 0);
-    if (pathEffectsEnabled() && !optimizeTransforms()) {
-        return xform;
-    }
+ItemTransformPlan SPStar::planTransformEmbedding(const Geom::Affine& transform) {
     // Only set transform with proportional scaling
-    if (!xform.withoutTranslation().isUniformScale()) {
-        return xform;
+    if (!transform.withoutTranslation().isUniformScale()) {
+        return ItemTransformPlan::retained(transform);
     }
+    return ItemTransformPlan::uniformlyScaled(transform, std::hypot(transform[0], transform[1]), randomized != 0);
+}
+
+Geom::Affine SPStar::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& xform = plan.transform;
 
     /* Calculate star start in parent coords. */
     Geom::Point pos(this->center * xform);
 
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
-    Geom::Affine ret(opt_trans ? xform.withoutTranslation() : xform);
-    const gdouble s = hypot(ret[0], ret[1]);
-    if (s > 1e-9) {
-        ret[0] /= s;
-        ret[1] /= s;
-        ret[2] /= s;
-        ret[3] /= s;
-    } else {
-        ret[0] = 1.0;
-        ret[1] = 0.0;
-        ret[2] = 0.0;
-        ret[3] = 1.0;
-    }
+    const auto& ret = plan.residual;
+    const double s = plan.scale[Geom::X];
 
     this->r[0] *= s;
     this->r[1] *= s;
@@ -492,10 +482,10 @@ Geom::Affine SPStar::set_transform(const Geom::Affine& xform) {
     this->adjust_stroke(s);
 
     // Adjust pattern fill
-    this->adjust_pattern(xform * ret.inverse());
+    this->adjust_pattern(plan.paint_transform);
 
     // Adjust gradient fill
-    this->adjust_gradient(xform * ret.inverse());
+    this->adjust_gradient(plan.paint_transform);
 
     return ret;
 }

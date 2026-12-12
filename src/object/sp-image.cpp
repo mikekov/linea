@@ -630,30 +630,19 @@ void SPImage::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
  * Transform x, y, set x, y, clear translation
  */
 
-Geom::Affine SPImage::set_transform(const Geom::Affine& xform) {
+ItemTransformPlan SPImage::planTransformEmbedding(const Geom::Affine& transform) {
+    return ItemTransformPlan::axisScaled(transform);
+}
+
+Geom::Affine SPImage::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& xform = plan.transform;
     /* Calculate position in parent coords. */
     Geom::Point pos(Geom::Point(this->x.computed, this->y.computed) * xform);
 
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
-    Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    const Geom::Point scale(hypot(ret[0], ret[1]), hypot(ret[2], ret[3]));
-
-    if (scale[Geom::X] > MAGIC_EPSILON) {
-        ret[0] /= scale[Geom::X];
-        ret[1] /= scale[Geom::X];
-    } else {
-        ret[0] = 1.0;
-        ret[1] = 0.0;
-    }
-
-    if (scale[Geom::Y] > MAGIC_EPSILON) {
-        ret[2] /= scale[Geom::Y];
-        ret[3] /= scale[Geom::Y];
-    } else {
-        ret[2] = 0.0;
-        ret[3] = 1.0;
-    }
+    const auto& ret = plan.residual;
+    const auto& scale = plan.scale;
 
     this->width = this->width.computed * scale[Geom::X];
     this->height = this->height.computed * scale[Geom::Y];

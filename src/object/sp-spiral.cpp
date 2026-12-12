@@ -355,32 +355,23 @@ void SPSpiral::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 /**
  * Set spiral transform
  */
-Geom::Affine SPSpiral::set_transform(const Geom::Affine& xform) {
-    if (pathEffectsEnabled() && !optimizeTransforms()) {
-        return xform;
-    }
+ItemTransformPlan SPSpiral::planTransformEmbedding(const Geom::Affine& transform) {
     // Only set transform with proportional scaling
-    if (!xform.withoutTranslation().isUniformScale()) {
-        return xform;
+    if (!transform.withoutTranslation().isUniformScale()) {
+        return ItemTransformPlan::retained(transform);
     }
+    return ItemTransformPlan::uniformlyScaled(transform, std::hypot(transform[0], transform[1]));
+}
+
+Geom::Affine SPSpiral::applyTransformPlan(const ItemTransformPlan& plan) {
+    const auto& xform = plan.transform;
     /* Calculate spiral start in parent coords. */
     Geom::Point pos(Geom::Point(this->cx, this->cy) * xform);
 
     /* This function takes care of translation and scaling, we return whatever parts we can't
        handle. */
-    Geom::Affine ret(Geom::Affine(xform).withoutTranslation());
-    const gdouble s = hypot(ret[0], ret[1]);
-    if (s > 1e-9) {
-        ret[0] /= s;
-        ret[1] /= s;
-        ret[2] /= s;
-        ret[3] /= s;
-    } else {
-        ret[0] = 1.0;
-        ret[1] = 0.0;
-        ret[2] = 0.0;
-        ret[3] = 1.0;
-    }
+    const auto& ret = plan.residual;
+    const double s = plan.scale[Geom::X];
 
     this->rad *= s;
 
@@ -395,10 +386,10 @@ Geom::Affine SPSpiral::set_transform(const Geom::Affine& xform) {
     this->adjust_stroke(s);
 
     // Adjust pattern fill
-    this->adjust_pattern(xform * ret.inverse());
+    this->adjust_pattern(plan.paint_transform);
 
     // Adjust gradient fill
-    this->adjust_gradient(xform * ret.inverse());
+    this->adjust_gradient(plan.paint_transform);
 
     return ret;
 }
