@@ -54,11 +54,14 @@ void syncVisibility(QWidget* follower, QWidget* leader);
 void syncVisibilityAny(QWidget* follower, std::vector<QWidget*> leaders);
 
 /**
- * Fix the size of every direct `QToolButton` child sitting in `column` of the
- * widget's `mainGrid` to `size` (default 24x24). Stylesheet size constraints
- * can't do this under the macOS style — it treats them as contents-box sizes
- * — so the panels apply it in code after setupUi(). Call from each widget's
- * ctor; finds `mainGrid` anywhere in the child tree.
+ * Fix the size of `QToolButton`s to `size` (default 24x24) throughout the
+ * widget's own layout tree: every tool button sitting in `column` of any
+ * `QGridLayout`, plus every tool button placed directly in a `QBoxLayout`.
+ * Traversal descends into plain QWidget/QFrame containers declared in the
+ * same .ui (e.g. a subGrid inside a container) but not into custom child
+ * widgets, which call this on themselves. Stylesheet size constraints can't
+ * do this under the macOS style — it treats them as contents-box sizes — so
+ * the panels apply it in code after setupUi().
  */
 void fixColumnToolButtons(QWidget* widget, int column = 5, QSize size = defaultButtonSize);
 

@@ -8,10 +8,12 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QBoxLayout>
 #include <QCoreApplication>
 #include <QCursor>
 #include <QEasingCurve>
 #include <QEvent>
+#include <QFrame>
 #include <QGridLayout>
 #include <QGuiApplication>
 #include <QIcon>
@@ -476,21 +478,51 @@ void syncVisibilityAny(QWidget* follower, std::vector<QWidget*> leaders) {
     new VisibilitySyncFilter(follower, std::move(leaders));
 }
 
-void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
-    if (!widget) return;
+namespace {
 
-    if (auto grid = widget->findChild<QGridLayout*>(QStringLiteral("mainGrid"))) {
+// Plain QWidget/QFrame containers are declared in the same .ui and share its
+// column scheme; custom child widgets (Expander, SpinScale, ...) manage their
+// own buttons.
+bool isPlainContainer(QObject* obj) {
+    auto mo = obj ? obj->metaObject() : nullptr;
+    return mo == &QWidget::staticMetaObject || mo == &QFrame::staticMetaObject;
+}
+
+void fixToolButtonsInLayout(QLayout* layout, int column, QSize size) {
+    if (auto grid = qobject_cast<QGridLayout*>(layout)) {
         for (int i = 0; i < grid->count(); ++i) {
             int row, col, rowspan, colspan;
             grid->getItemPosition(i, &row, &col, &rowspan, &colspan);
             if (col != column) continue;
             if (auto btn = qobject_cast<QToolButton*>(grid->itemAt(i)->widget())) btn->setFixedSize(size);
         }
-    } else if (auto box = widget->findChild<QBoxLayout*>()) {
-        for (int i = 0; i < box->count(); ++i) {
-            if (auto btn = qobject_cast<QToolButton*>(box->itemAt(i)->widget())) btn->setFixedSize(size);
+    } else if (qobject_cast<QBoxLayout*>(layout)) {
+        for (int i = 0; i < layout->count(); ++i) {
+            auto btn = qobject_cast<QToolButton*>(layout->itemAt(i)->widget());
+            // A button with text is a wide push-style button, not a square icon button.
+            if (btn && btn->text().isEmpty()) btn->setFixedSize(size);
         }
     }
+    for (int i = 0; i < layout->count(); ++i) {
+        if (auto sub = layout->itemAt(i)->layout()) fixToolButtonsInLayout(sub, column, size);
+    }
+}
+
+void fixToolButtonsInWidget(QWidget* widget, int column, QSize size) {
+    for (auto child : widget->children()) {
+        if (auto layout = qobject_cast<QLayout*>(child)) {
+            fixToolButtonsInLayout(layout, column, size);
+        } else if (isPlainContainer(child)) {
+            fixToolButtonsInWidget(static_cast<QWidget*>(child), column, size);
+        }
+    }
+}
+
+} // namespace
+
+void fixColumnToolButtons(QWidget* widget, int column, QSize size) {
+    if (!widget) return;
+    fixToolButtonsInWidget(widget, column, size);
 }
 
 void highlightEmbeddedIconsOnHover(QLineEdit* edit) {

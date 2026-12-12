@@ -56,6 +56,7 @@ x math expressions for number edit widget
 - windows build and win-specific workarounds
 - number edit spin box - smaller step with ctrl key
 - color items by layer, layer color in obj tree
+- measure tool needs its own panel with just a header at least
 
 ## UI Panels & Dialogs, widgets
 

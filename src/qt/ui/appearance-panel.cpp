@@ -196,6 +196,8 @@ void AppearancePanel::setupUi() {
 
     // Prevent horizontal stretching
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+
+    fixColumnToolButtons(this);
 }
 
 void AppearancePanel::bind(Props::Binder& binder) {
