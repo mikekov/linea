@@ -40,6 +40,7 @@
 #include "object/sp-flowtext.h"
 #include "object/sp-grid.h"
 #include "object/sp-guide.h"
+#include "object/sp-item-transform.h"
 #include "object/sp-item.h"
 #include "object/sp-namedview.h"
 #include "object/sp-object.h"
@@ -495,26 +496,15 @@ void sp_file_convert_dpi(SPDocument* doc) {
             }
 
             if (!root->viewBox_set) {
-                // Save preferences
-                bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
-                bool transform_rectcorners = prefs->getBool("/options/transform/rectcorners", true);
-                bool transform_pattern = prefs->getBool("/options/transform/pattern", true);
-                bool transform_gradient = prefs->getBool("/options/transform/gradient", true);
-
-                prefs->setBool("/options/transform/stroke", true);
-                prefs->setBool("/options/transform/rectcorners", true);
-                prefs->setBool("/options/transform/pattern", true);
-                prefs->setBool("/options/transform/gradient", true);
+                auto options = TransformOptions::fromPreferences();
+                options.scale_stroke = true;
+                options.scale_rect_corners = true;
+                options.transform_pattern = true;
+                options.transform_gradient = true;
 
                 Inkscape::UI::ShapeEditor::blockSetItem(true);
-                doc->getRoot()->scaleChildItemsRec(Geom::Scale(1 / ratio), Geom::Point(0, 0), false);
+                doc->getRoot()->scaleChildItemsRec(Geom::Scale(1 / ratio), Geom::Point(0, 0), false, options);
                 Inkscape::UI::ShapeEditor::blockSetItem(false);
-
-                // Restore preferences
-                prefs->setBool("/options/transform/stroke", transform_stroke);
-                prefs->setBool("/options/transform/rectcorners", transform_rectcorners);
-                prefs->setBool("/options/transform/pattern", transform_pattern);
-                prefs->setBool("/options/transform/gradient", transform_gradient);
 
                 did_scaling = true;
             }

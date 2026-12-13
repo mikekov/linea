@@ -68,8 +68,10 @@ public:
 
     void set_shape() override;
     void update_patheffect(bool write) override;
-    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
+    bool evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
+                              Geom::PathVector& replacement) const override;
 
     void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                     const Inkscape::SnapPreferences* snapprefs) const override;

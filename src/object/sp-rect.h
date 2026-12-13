@@ -55,6 +55,9 @@ public:
     void setVisibleHeight(double ry);
 
     void compensateRxRy(Geom::Affine xform);
+    std::pair<double, double> compensatedRadii(const Geom::Affine& xform) const;
+    bool previewCompensatedCorners(const Geom::Affine& xform, Geom::PathVector& replacement) const;
+    void applyCompensationPreview(const Geom::Affine& relative, const TransformOptions& options) override;
 
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
 
@@ -69,8 +72,10 @@ public:
     const char* displayName() const override;
     void update_patheffect(bool write) override;
     void set_shape() override;
-    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
+    bool evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
+                              Geom::PathVector& replacement) const override;
 
     void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                     const Inkscape::SnapPreferences* snapprefs) const override;

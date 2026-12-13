@@ -21,6 +21,7 @@
 #include "extension/print.h"
 #include "inkscape.h"
 #include "livarot/LivarotDefs.h"
+#include "object/sp-item-transform.h"
 #include "object/sp-namedview.h"
 #include "object/sp-root.h"
 #include "path-prefix.h"
@@ -190,25 +191,15 @@ void Metafile::setViewBoxIfMissing(SPDocument* doc) {
             dh = doc->getHeight().value("px");
         }
 
-        // These should not affect input, but they do, so set them to a neutral state
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-        bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
-        bool transform_rectcorners = prefs->getBool("/options/transform/rectcorners", true);
-        bool transform_pattern = prefs->getBool("/options/transform/pattern", true);
-        bool transform_gradient = prefs->getBool("/options/transform/gradient", true);
-        prefs->setBool("/options/transform/stroke", true);
-        prefs->setBool("/options/transform/rectcorners", true);
-        prefs->setBool("/options/transform/pattern", true);
-        prefs->setBool("/options/transform/gradient", true);
+        // These should not affect input, so use a neutral transform policy
+        auto options = TransformOptions::fromPreferences();
+        options.scale_stroke = true;
+        options.scale_rect_corners = true;
+        options.transform_pattern = true;
+        options.transform_gradient = true;
 
-        doc->getRoot()->scaleChildItemsRec(Geom::Scale(scale), Geom::Point(0, dh), true);
+        doc->getRoot()->scaleChildItemsRec(Geom::Scale(scale), Geom::Point(0, dh), true, options);
         Inkscape::UI::ShapeEditor::blockSetItem(false);
-
-        // restore options
-        prefs->setBool("/options/transform/stroke", transform_stroke);
-        prefs->setBool("/options/transform/rectcorners", transform_rectcorners);
-        prefs->setBool("/options/transform/pattern", transform_pattern);
-        prefs->setBool("/options/transform/gradient", transform_gradient);
     }
 }
 

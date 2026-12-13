@@ -22,6 +22,31 @@
 #include <2geom/transforms.h>
 
 #include "sp-item.h"
+#include "preferences.h"
+
+static constexpr double minimum_resize_size = 0.01;
+
+Geom::Scale clamp_resize_scale(Geom::Scale scale, const Geom::Point& size) {
+    for (unsigned axis = 0; axis < 2; ++axis) {
+        if (size[axis] > 0 && std::abs(scale[axis]) * size[axis] < minimum_resize_size) {
+            scale[axis] = std::copysign(minimum_resize_size / size[axis], scale[axis]);
+        }
+    }
+    return scale;
+}
+
+TransformOptions TransformOptions::fromPreferences() {
+    const auto prefs = Inkscape::Preferences::get();
+    TransformOptions options;
+    options.preserve_transform = prefs->getBool("/options/preservetransform/value", false);
+    options.scale_stroke = prefs->getBool("/options/transform/stroke", true);
+    options.scale_rect_corners = prefs->getBool("/options/transform/rectcorners", true);
+    options.transform_gradient = prefs->getBool("/options/transform/gradient", true);
+    options.transform_pattern = prefs->getBool("/options/transform/pattern", true);
+    options.transform_hatch = prefs->getBool("/options/transform/hatch", true);
+    options.svg2_text = prefs->getBool("/tools/text/use_svg2", true);
+    return options;
+}
 
 Geom::Affine ItemTransformPlan::storedTransform() const {
     // this avoid temporary scaling issues on display when near identity
@@ -141,6 +166,10 @@ Geom::Affine get_scale_transform_for_uniform_stroke(const Geom::Rect& bbox_visua
     // The new visual bounding box will have a stroke r1
 
     // Here starts the calculation you've been waiting for; first do some preparation
+    if ((std::abs(w1) < minimum_resize_size || std::abs(h1) < minimum_resize_size) && w0 > 0 && h0 > 0) {
+        return p2o * clamp_resize_scale(Geom::Scale(w1 / w0, h1 / h0), bbox_visual.dimensions()) * o2n;
+    }
+
     int flip_x = (w1 > 0) ? 1 : -1;
     int flip_y = (h1 > 0) ? 1 : -1;
 
@@ -308,6 +337,10 @@ Geom::Affine get_scale_transform_for_variable_stroke(const Geom::Rect& bbox_visu
         h0 - bbox_geom.height(); // r0h is the average strokewidth of the top and bottom edges, i.e. 0.5*(r0t + r0b)
     if ((r0w == Geom::infinity()) || (fabs(r0w) < 1e-6)) r0w = 0;
     if ((r0h == Geom::infinity()) || (fabs(r0h) < 1e-6)) r0h = 0;
+
+    if ((std::abs(w1) < minimum_resize_size || std::abs(h1) < minimum_resize_size) && w0 > 0 && h0 > 0) {
+        return p2o * clamp_resize_scale(Geom::Scale(w1 / w0, h1 / h0), bbox_visual.dimensions()) * o2n;
+    }
 
     int flip_x = (w1 > 0) ? 1 : -1;
     int flip_y = (h1 > 0) ? 1 : -1;

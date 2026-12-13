@@ -450,7 +450,7 @@ void SPStar::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
     }
 }
 
-ItemTransformPlan SPStar::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPStar::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     // Only set transform with proportional scaling
     if (!transform.withoutTranslation().isUniformScale()) {
         return ItemTransformPlan::retained(transform);

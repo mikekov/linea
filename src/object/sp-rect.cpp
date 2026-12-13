@@ -17,6 +17,7 @@
 #include <glibmm/i18n.h>
 
 #include "attributes.h"
+#include "display/drawing-shape.h"
 #include "document.h"
 #include "path/path-curve.h"
 #include "preferences.h"
@@ -241,28 +242,14 @@ const char* SPRect::displayName() const {
 
 #define C1 0.554
 
-void SPRect::set_shape() {
-    if (checkBrokenPathEffect()) {
-        return;
-    }
-    if ((this->height.computed < 1e-18) || (this->width.computed < 1e-18)) {
-        this->setCurveInsync(nullptr);
-        this->setCurveBeforeLPE(nullptr);
-        return;
-    }
-
-    Geom::Path c;
-
-    const double x = this->x.computed;
-    const double y = this->y.computed;
-    const double w = this->width.computed;
-    const double h = this->height.computed;
+/**
+ * Build the rectangle's curve from resolved, clamped radii.
+ */
+static Geom::Path sp_rect_curve(double x, double y, double w, double h, double rx, double ry) {
     const double w2 = w / 2;
     const double h2 = h / 2;
-    const double rx = std::min((this->rx._set ? this->rx.computed : (this->ry._set ? this->ry.computed : 0.0)),
-                               .5 * this->width.computed);
-    const double ry = std::min((this->ry._set ? this->ry.computed : (this->rx._set ? this->rx.computed : 0.0)),
-                               .5 * this->height.computed);
+    rx = std::min(rx, w2);
+    ry = std::min(ry, h2);
     /* TODO: Handle negative rx or ry as per
      * http://www.w3.org/TR/SVG11/shapes.html#RectElementRXAttribute once Inkscape has proper error
      * handling (see http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing).
@@ -271,6 +258,7 @@ void SPRect::set_shape() {
     /* We don't use proper circular/elliptical arcs, but bezier curves can approximate a 90-degree
      * arc fairly well.
      */
+    Geom::Path c;
     if (rx > 1e-18 && ry > 1e-18) {
         c.start({x + rx, y});
 
@@ -305,7 +293,24 @@ void SPRect::set_shape() {
     } else {
         c = Geom::Path{Geom::Rect::from_xywh(x, y, w, h)};
     }
+    return c;
+}
 
+void SPRect::set_shape() {
+    if (checkBrokenPathEffect()) {
+        return;
+    }
+    if ((this->height.computed < 1e-18) || (this->width.computed < 1e-18)) {
+        this->setCurveInsync(nullptr);
+        this->setCurveBeforeLPE(nullptr);
+        return;
+    }
+
+    const double rx = this->rx._set ? this->rx.computed : (this->ry._set ? this->ry.computed : 0.0);
+    const double ry = this->ry._set ? this->ry.computed : (this->rx._set ? this->rx.computed : 0.0);
+
+    auto c = sp_rect_curve(this->x.computed, this->y.computed, this->width.computed,
+                           this->height.computed, rx, ry);
     prepareShapeForLPE(std::move(c));
 }
 
@@ -368,7 +373,7 @@ void SPRect::update_patheffect(bool write) {
     SPShape::update_patheffect(write);
 }
 
-ItemTransformPlan SPRect::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPRect::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     return ItemTransformPlan::axisScaled(transform);
 }
 
@@ -412,6 +417,48 @@ Geom::Affine SPRect::applyTransformPlan(const ItemTransformPlan& plan) {
     this->adjust_gradient(plan.paint_transform);
 
     return ret;
+}
+
+bool SPRect::evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
+                                  Geom::PathVector& replacement) const {
+    // The affine path already reproduces scaled radii exactly; a replacement is
+    // only needed when the corners must keep their document-space radii.
+    if (!plan.embeds() || (!rx._set && !ry._set) || options.scale_rect_corners) {
+        return false;
+    }
+
+    const auto& ret = plan.residual;
+    const double sw = plan.scale[Geom::X];
+    const double sh = plan.scale[Geom::Y];
+    const double w = this->width.computed * sw;
+    const double h = this->height.computed * sh;
+    if (w < 1e-18 || h < 1e-18) {
+        replacement = Geom::PathVector();
+        return true;
+    }
+
+    // Radii are compensated like compensateRxRy() and then scaled like
+    // applyTransformPlan(), matching the committed result.
+    const auto relative = sp_item_transform_repr(const_cast<SPRect*>(this)).inverse() * plan.transform;
+    const Geom::Point c(this->x.computed, this->y.computed);
+    const double eX = SPRect::vectorStretch((c + Geom::Point(1, 0)) * this->transform,
+                                            c * this->transform, relative);
+    const double eY = SPRect::vectorStretch((c + Geom::Point(0, 1)) * this->transform,
+                                            c * this->transform, relative);
+
+    double nrx, nry;
+    if (rx._set != ry._set) {
+        const double r = std::max(rx.computed, ry.computed);
+        nrx = r / eX * sw;
+        nry = r / eY * sh;
+    } else {
+        nrx = rx.computed / eX * sw;
+        nry = ry.computed / eY * sh;
+    }
+
+    const auto pos = Geom::Point(this->x.computed, this->y.computed) * plan.transform * ret.inverse();
+    replacement = Geom::PathVector(sp_rect_curve(pos[Geom::X], pos[Geom::Y], w, h, nrx, nry));
+    return true;
 }
 
 /**
@@ -474,9 +521,9 @@ Geom::Rect SPRect::getRect() const {
     return Geom::Rect(p0, p2);
 }
 
-void SPRect::compensateRxRy(Geom::Affine xform) {
+std::pair<double, double> SPRect::compensatedRadii(const Geom::Affine& xform) const {
     if (this->rx.computed == 0 && this->ry.computed == 0) {
-        return; // nothing to compensate
+        return {this->rx.computed, this->ry.computed}; // nothing to compensate
     }
 
     // test unit vectors to find out compensation:
@@ -490,23 +537,54 @@ void SPRect::compensateRxRy(Geom::Affine xform) {
     cy *= this->transform;
 
     // find out stretches that we need to compensate
-    gdouble eX = SPRect::vectorStretch(cx, c, xform);
-    gdouble eY = SPRect::vectorStretch(cy, c, xform);
+    const double eX = SPRect::vectorStretch(cx, c, xform);
+    const double eY = SPRect::vectorStretch(cy, c, xform);
 
     // If only one of the radii is set, set both radii so they have the same visible length
     // This is needed because if we just set them the same length in SVG, they might end up unequal because of transform
-    if ((this->rx._set && !this->ry._set) || (this->ry._set && !this->rx._set)) {
-        gdouble r = MAX(this->rx.computed, this->ry.computed);
-        this->rx = r / eX;
-        this->ry = r / eY;
-    } else {
-        this->rx = this->rx.computed / eX;
-        this->ry = this->ry.computed / eY;
+    if (this->rx._set != this->ry._set) {
+        const double r = std::max(this->rx.computed, this->ry.computed);
+        return {r / eX, r / eY};
     }
+    return {this->rx.computed / eX, this->ry.computed / eY};
+}
+
+void SPRect::compensateRxRy(Geom::Affine xform) {
+    const auto [nrx, nry] = compensatedRadii(xform);
+    this->rx = nrx;
+    this->ry = nry;
 
     // Note that a radius may end up larger than half-side if the rect is scaled down;
     // that's ok because this preserves the intended radii in case the rect is enlarged again,
     // and set_shape will take care of trimming too large radii when generating d=
+}
+
+void SPRect::applyCompensationPreview(const Geom::Affine& relative, const TransformOptions& options) {
+    SPShape::applyCompensationPreview(relative, options);
+    if (options.scale_rect_corners) return;
+    Geom::PathVector replacement;
+    if (previewCompensatedCorners(relative, replacement)) {
+        auto curve = std::make_shared<const Geom::PathVector>(std::move(replacement));
+        for (auto& v : views) {
+            if (auto shape_view = cast<Inkscape::DrawingShape>(v.drawingitem.get())) {
+                shape_view->setPath(curve);
+            }
+        }
+    }
+}
+
+bool SPRect::previewCompensatedCorners(const Geom::Affine& xform, Geom::PathVector& replacement) const {
+    if ((!this->rx._set && !this->ry._set) || this->width.computed < 1e-18 ||
+        this->height.computed < 1e-18) {
+        return false;
+    }
+    const auto [nrx, nry] = compensatedRadii(xform);
+    if (Geom::are_near(nrx, this->rx.computed) && Geom::are_near(nry, this->ry.computed)) {
+        return false;
+    }
+    replacement = Geom::PathVector(sp_rect_curve(this->x.computed, this->y.computed,
+                                               this->width.computed, this->height.computed, nrx, nry));
+    return true;
 }
 
 void SPRect::setVisibleWidth(gdouble width) {

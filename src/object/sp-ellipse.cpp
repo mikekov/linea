@@ -477,7 +477,7 @@ void SPGenericEllipse::set_shape() {
     prepareShapeForLPE(std::move(c));
 }
 
-ItemTransformPlan SPGenericEllipse::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPGenericEllipse::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     return ItemTransformPlan::axisScaled(transform);
 }
 
@@ -508,8 +508,7 @@ Geom::Affine SPGenericEllipse::applyTransformPlan(const ItemTransformPlan& plan)
 
     this->set_shape();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    bool should_scale_stroke = prefs->getBool("/options/transform/stroke", true);
+    bool should_scale_stroke = plan.options.scale_stroke;
 
     // Adjust stroke width
     if (should_scale_stroke && (!g_strcmp0(getAttribute("sodipodi:arc-type"), "slice") ||
@@ -527,6 +526,21 @@ Geom::Affine SPGenericEllipse::applyTransformPlan(const ItemTransformPlan& plan)
     this->adjust_gradient(plan.paint_transform);
 
     return ret;
+}
+
+bool SPGenericEllipse::evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions&,
+                                            Geom::PathVector& replacement) const {
+    // The affine path reproduces the scaled ellipse exactly; only the
+    // degenerate empty curve needs a replacement.
+    if (!plan.embeds()) {
+        return false;
+    }
+    if (this->rx.computed * std::fabs(plan.scale[Geom::X]) <= Geom::EPSILON ||
+        this->ry.computed * std::fabs(plan.scale[Geom::Y]) <= Geom::EPSILON) {
+        replacement = Geom::PathVector();
+        return true;
+    }
+    return false;
 }
 
 void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,

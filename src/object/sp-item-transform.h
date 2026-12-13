@@ -17,6 +17,18 @@
 
 class SPItem;
 
+struct TransformOptions {
+    bool preserve_transform : 1 = false;
+    bool scale_stroke : 1 = true;
+    bool scale_rect_corners : 1 = true;
+    bool transform_gradient : 1 = true;
+    bool transform_pattern : 1 = true;
+    bool transform_hatch : 1 = true;
+    bool svg2_text : 1 = true;
+
+    static TransformOptions fromPreferences();
+};
+
 struct ItemTransformPlan {
     enum class Geometry { Retain, Transform, Rebuild, External };
     enum class Stroke { None, Dormant, Painted, Hairline };
@@ -29,6 +41,7 @@ struct ItemTransformPlan {
     Stroke stroke = Stroke::None;
     bool invoke = true;
     bool consume_optimization = false;
+    TransformOptions options;
 
     bool embeds() const { return geometry != Geometry::Retain; }
     Geom::Affine storedTransform() const;
@@ -40,6 +53,8 @@ struct ItemTransformPlan {
     static ItemTransformPlan uniformlyScaled(const Geom::Affine& transform, double scale,
                                             bool keep_translation = false, double normalization_floor = 1e-9);
 };
+
+Geom::Scale clamp_resize_scale(Geom::Scale scale, const Geom::Point& size);
 
 Geom::Affine get_scale_transform_for_uniform_stroke(const Geom::Rect& bbox_visual, double stroke_x, double stroke_y,
                                                     bool transform_stroke, bool preserve, double x0, double y0,

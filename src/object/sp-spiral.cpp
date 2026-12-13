@@ -355,7 +355,7 @@ void SPSpiral::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 /**
  * Set spiral transform
  */
-ItemTransformPlan SPSpiral::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPSpiral::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     // Only set transform with proportional scaling
     if (!transform.withoutTranslation().isUniformScale()) {
         return ItemTransformPlan::retained(transform);

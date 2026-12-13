@@ -123,7 +123,7 @@ public:
     void hide(unsigned int key) override;
     void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                     const Inkscape::SnapPreferences* snapprefs) const override;
-    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void getLinked(std::vector<SPObject*>& objects,
                    LinkedObjectNature direction = LinkedObjectNature::ANY) const override;

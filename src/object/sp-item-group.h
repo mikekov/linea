@@ -56,7 +56,8 @@ public:
     LayerMode layerDisplayMode(unsigned int display_key) const;
     void setLayerDisplayMode(unsigned int display_key, LayerMode mode);
     void translateChildItems(const Geom::Translate& tr);
-    void scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bool noRecurse);
+    void scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bool noRecurse,
+                            const TransformOptions& options);
 
     int getItemCount() const;
     virtual void _showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* ai, unsigned int key,

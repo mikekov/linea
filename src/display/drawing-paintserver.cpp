@@ -39,6 +39,10 @@ cairo_pattern_t* DrawingSolidColor::create_pattern(cairo_t*, const Geom::OptRect
     return ink_cairo_pattern_create(color.withOpacity(opacity));
 }
 
+void DrawingGradient::setPreviewDelta(const Geom::Affine* delta) {
+    preview_delta = delta ? std::optional(*delta) : std::nullopt;
+}
+
 void DrawingGradient::common_setup(cairo_pattern_t* pat, const Geom::OptRect& bbox, double opacity) const {
     // set spread type
     switch (spread) {
@@ -55,7 +59,7 @@ void DrawingGradient::common_setup(cairo_pattern_t* pat, const Geom::OptRect& bb
     }
 
     // set pattern transform matrix
-    auto gs2user = transform;
+    auto gs2user = effectiveTransform();
     if (units == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX && bbox) {
         auto bbox2user = Geom::Affine(bbox->width(), 0, 0, bbox->height(), bbox->left(), bbox->top());
         gs2user *= bbox2user;
@@ -88,7 +92,7 @@ cairo_pattern_t* DrawingRadialGradient::create_pattern(cairo_t* ct, const Geom::
     double scale = 1.0;
     double tolerance = cairo_get_tolerance(ct);
 
-    Geom::Affine gs2user = transform;
+    Geom::Affine gs2user = effectiveTransform();
 
     if (units == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX && bbox) {
         Geom::Affine bbox2user(bbox->width(), 0, 0, bbox->height(), bbox->left(), bbox->top());
@@ -189,7 +193,7 @@ cairo_pattern_t* DrawingMeshGradient::create_pattern(cairo_t*, const Geom::OptRe
     }
 
     // set pattern transform matrix
-    Geom::Affine gs2user = transform;
+    Geom::Affine gs2user = effectiveTransform();
     if (units == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX && bbox) {
         Geom::Affine bbox2user(bbox->width(), 0, 0, bbox->height(), bbox->left(), bbox->top());
         gs2user *= bbox2user;

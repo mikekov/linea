@@ -210,7 +210,13 @@ void DrawingItem::setTransform(const Geom::Affine& transform) {
         // whole swept path (see _markForRendering()), instead of leaving a potential gap between
         // the old and new positions uninvalidated (visible as a stale "trail" during fast drags).
         _pending_dirty.unionWith(_drawbox);
-        _transform = transform.isIdentity(EPS) ? nullptr : std::make_unique<Geom::Affine>(transform);
+        if (transform.isIdentity(EPS)) {
+            _transform.reset();
+        } else if (_transform) {
+            *_transform = transform;
+        } else {
+            _transform = std::make_unique<Geom::Affine>(transform);
+        }
         _markForUpdate(STATE_ALL, true);
     });
 }
@@ -223,7 +229,13 @@ void DrawingItem::setStrokeTransform(std::optional<Geom::Affine> transform) {
         }
         _markForRendering();
         _pending_dirty.unionWith(_drawbox);
-        _stroke_transform = transform ? std::make_unique<Geom::Affine>(*transform) : nullptr;
+        if (!transform) {
+            _stroke_transform.reset();
+        } else if (_stroke_transform) {
+            *_stroke_transform = *transform;
+        } else {
+            _stroke_transform = std::make_unique<Geom::Affine>(*transform);
+        }
         _markForUpdate(STATE_ALL, true);
     });
 }

@@ -29,6 +29,8 @@
 
 class SPDesktop;
 class SPMarker;
+struct ItemTransformPlan;
+struct TransformOptions;
 namespace Inkscape {
 class DrawingItem;
 }
@@ -43,6 +45,22 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     const Geom::PathVector* curve() const;
+    std::shared_ptr<const Geom::PathVector> sharedCurve() const { return _curve; }
+    /**
+     * Evaluate the curve the item would have if the transform plan were committed,
+     * expressed in the item's coordinates.
+     * @return false when the existing curve plus the plan's affine is sufficient.
+     */
+    virtual bool evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
+                                      Geom::PathVector& replacement) const;
+    void applyCompensationPreview(const Geom::Affine& relative, const TransformOptions& options) override;
+    /**
+     * Position marker instances for an evaluated curve during a transform preview.
+     */
+    void previewMarkers(Inkscape::DrawingItem& view, const Geom::PathVector& curve,
+                        double stroke_width);
+    /** Restore marker instances to reflect the item's unchanged curve. */
+    void restoreMarkers(Inkscape::DrawingItem& view);
     const Geom::PathVector* curveBeforeLPE() const;
     const Geom::PathVector* curveForEdit() const;
 
@@ -67,7 +85,9 @@ public:
     mutable Geom::OptRect bbox_vis_cache;
 
 protected:
-    bool canEmbedTransform() override { return !pathEffectsEnabled() || optimizeTransforms(); }
+    bool canEmbedTransform(const TransformOptions& options) override {
+        return !pathEffectsEnabled() || optimizeTransforms(options);
+    }
     std::optional<Geom::PathVector> _curve_before_lpe;
     std::shared_ptr<const Geom::PathVector> _curve;
 
@@ -102,6 +122,8 @@ public:
 
     void set_marker(unsigned key, const char* value);
     std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> get_markers() const;
+    std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>>
+    get_markers(const Geom::PathVector& pathv, double stroke_width) const;
 };
 
 Geom::Affine sp_shape_marker_get_transform(const Geom::Curve& c1, const Geom::Curve& c2);

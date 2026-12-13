@@ -303,6 +303,10 @@ bool SPLPEItem::performOnePathEffect(Geom::PathVector& curve, SPShape* current, 
  * returns false when LPE write unoptimiced
  */
 bool SPLPEItem::optimizeTransforms() {
+    return optimizeTransforms(TransformOptions::fromPreferences());
+}
+
+bool SPLPEItem::optimizeTransforms(const TransformOptions& options) {
     if (is<SPGroup>(this)) {
         return false;
     }
@@ -342,8 +346,7 @@ bool SPLPEItem::optimizeTransforms() {
         return false;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    return !prefs->getBool("/options/preservetransform/value", false);
+    return !options.preserve_transform;
 }
 
 /**

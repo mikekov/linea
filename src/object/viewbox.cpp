@@ -175,8 +175,8 @@ void SPViewBox::set_preserveAspectRatio(const gchar* value) {
     }
 }
 
-// Apply scaling from viewbox
-void SPViewBox::apply_viewbox(const Geom::Rect& in, double scale_none) {
+// Compute the viewbox fit transform for the given viewport
+Geom::Affine SPViewBox::viewbox_transform(const Geom::Rect& in, double scale_none) const {
     /* Determine actual viewbox in viewport coordinates */
     // scale_none is the scale that would apply if the viewbox and page size are same size
     // it is passed here because it is a double-precision variable, while 'in' is originally float
@@ -247,10 +247,12 @@ void SPViewBox::apply_viewbox(const Geom::Rect& in, double scale_none) {
     q[4] = x - scale_x * this->viewBox.left();
     q[5] = y - scale_y * this->viewBox.top();
 
-    // std::cout << "  q\n" << q << std::endl;
+    return q;
+}
 
-    /* Append viewbox transformation */
-    this->c2p = q * this->c2p;
+// Apply scaling from viewbox
+void SPViewBox::apply_viewbox(const Geom::Rect& in, double scale_none) {
+    this->c2p = viewbox_transform(in, scale_none) * this->c2p;
 }
 
 SPItemCtx SPViewBox::get_rctx(const SPItemCtx* ictx, double scale_none) {

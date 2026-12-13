@@ -68,8 +68,11 @@ public:
     Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                     const Inkscape::SnapPreferences* snapprefs) const override;
-    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
+    void previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+                              const Geom::Affine& absorbed) const override;
+    void clearTransformPreviewView(Inkscape::DrawingItem& view) const override;
 
     void apply_profile(Inkscape::Pixbuf* pixbuf);
 

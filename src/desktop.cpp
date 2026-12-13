@@ -1292,8 +1292,8 @@ void SPDesktop::applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const Glib::u
 static void unset_unresolved_var_paints(SPCSSAttr* css, SPDocument* document) {
     if (!document) return;
 
-    for (const auto* attr : {"fill", "stroke"}) {
-        const auto* value = sp_repr_css_property(css, attr, nullptr);
+    for (const auto attr : {"fill", "stroke"}) {
+        const auto value = sp_repr_css_property(css, attr, nullptr);
         const auto name = value ? Inkscape::Css::parse_css_var(value) : std::nullopt;
         if (name && !strchr(value, ',') && !document->hasSwatch(*name)) {
             sp_repr_css_set_property(css, attr, "black");

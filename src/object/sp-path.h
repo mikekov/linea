@@ -46,7 +46,7 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform) override;
+    ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void removeTransformsRecursively(const SPObject* root) override;
     void convert_to_guides() const override;

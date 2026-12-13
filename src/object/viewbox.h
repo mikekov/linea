@@ -46,6 +46,9 @@ public:
     void write_viewBox(Inkscape::XML::Node* repr) const;
     void write_preserveAspectRatio(Inkscape::XML::Node* repr) const;
 
+    /* Viewbox fit transform without touching c2p */
+    Geom::Affine viewbox_transform(const Geom::Rect& in, double scale_none = 1.0) const;
+
     /* Adjusts c2p for viewbox */
     void apply_viewbox(const Geom::Rect& in, double scale_none = 1.0);
 

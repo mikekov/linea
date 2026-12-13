@@ -80,6 +80,7 @@ public:
 
     virtual void update_patheffect(bool write);
     bool optimizeTransforms();
+    bool optimizeTransforms(const TransformOptions& options);
     void notifyTransform(const Geom::Affine& postmul);
     bool performPathEffect(Geom::PathVector& curve, SPShape* current, bool is_clip_or_mask = false);
     bool performOnePathEffect(Geom::PathVector& curve, SPShape* current, Inkscape::LivePathEffect::Effect* lpe,

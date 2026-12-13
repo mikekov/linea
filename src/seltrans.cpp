@@ -379,7 +379,7 @@ void Inkscape::SelTrans::transform(const Geom::Affine& rel_affine, const Geom::P
             }
 
             const Geom::Affine& prev_transform = _items_affines[i];
-            item.set_i2d_affine(prev_transform * affine);
+            item.previewTransform(prev_transform * affine, TransformOptions::fromPreferences());
             auto lpeitem = cast<SPLPEItem>(item.parent);
             if (lpeitem && lpeitem->hasPathEffectRecursive()) {
                 sp_lpe_item_update_patheffect(lpeitem, true, false);
@@ -437,6 +437,14 @@ void Inkscape::SelTrans::ungrab() {
             // when trying to stretch a perfectly vertical line in horizontal direction, which will not be allowed by
             // the handles;
 
+            if (_show == SHOW_CONTENT) {
+                for (unsigned i = 0; i < _items.size(); i++) {
+                    _items[i]->clearTransformPreview();
+                    // Restore the dragged transform into the item field that the
+                    // commit path expects; the preview only touched drawing nodes.
+                    _items[i]->set_i2d_affine(_items_affines[i] * _current_relative_affine);
+                }
+            }
             selection->applyAffine(_current_relative_affine, (_show == SHOW_OUTLINE) ? true : false);
             if (_center) {
                 *_center *= _current_relative_affine;
@@ -1688,7 +1696,8 @@ Geom::Point Inkscape::SelTrans::_calcAbsAffineDefault(const Geom::Scale default_
 
 // Only for scaling/stretching
 Geom::Point Inkscape::SelTrans::_calcAbsAffineGeom(const Geom::Scale geom_scale) {
-    _relative_affine = Geom::Affine(geom_scale);
+    _relative_affine = Geom::Affine(_geometric_bbox
+        ? clamp_resize_scale(geom_scale, _geometric_bbox->dimensions()) : geom_scale);
     _absolute_affine =
         Geom::Translate(-_origin_for_specpoints) * _relative_affine * Geom::Translate(_origin_for_specpoints);
 

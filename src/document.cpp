@@ -67,6 +67,7 @@
 #include "object/sp-defs.h"
 #include "object/sp-factory.h"
 #include "object/sp-item-group.h"
+#include "object/sp-item-transform.h"
 #include "object/sp-item.h"
 #include "object/sp-lpe-item.h"
 #include "object/sp-namedview.h"
@@ -937,24 +938,12 @@ Geom::Scale SPDocument::getDocumentScale(bool computed) const {
  * the document's viewBox while retaining the content's physical size.
  */
 void SPDocument::scaleContentBy(const Geom::Scale& delta) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
-    bool transform_rectcorners = prefs->getBool("/options/transform/rectcorners", true);
-    bool transform_pattern = prefs->getBool("/options/transform/pattern", true);
-    bool transform_gradient = prefs->getBool("/options/transform/gradient", true);
-
-    prefs->setBool("/options/transform/stroke", true);
-    prefs->setBool("/options/transform/rectcorners", true);
-    prefs->setBool("/options/transform/pattern", true);
-    prefs->setBool("/options/transform/gradient", true);
-
-    getRoot()->scaleChildItemsRec(delta, Geom::Point(0, 0), false);
-
-    // Restore preferences
-    prefs->setBool("/options/transform/stroke", transform_stroke);
-    prefs->setBool("/options/transform/rectcorners", transform_rectcorners);
-    prefs->setBool("/options/transform/pattern", transform_pattern);
-    prefs->setBool("/options/transform/gradient", transform_gradient);
+    auto options = TransformOptions::fromPreferences();
+    options.scale_stroke = true;
+    options.scale_rect_corners = true;
+    options.transform_pattern = true;
+    options.transform_gradient = true;
+    getRoot()->scaleChildItemsRec(delta, Geom::Point(0, 0), false, options);
 }
 
 // Avoid calling root->updateRepr() twice by combining setting width and height.

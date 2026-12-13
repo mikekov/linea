@@ -12,6 +12,7 @@
  */
 
 #include <array>
+#include <optional>
 #include <vector>
 #include <cairo.h>
 #include <2geom/affine.h>
@@ -49,6 +50,10 @@ public:
     /// time. Fixme: The only reson this exists is to work around
     /// https://gitlab.freedesktop.org/cairo/cairo/-/issues/146.
     virtual bool uses_cairo_ctx() const { return false; }
+
+    /// Apply a preview-only delta to the paint server's transform, postmultiplying
+    /// it before any bounding-box mapping. Passing nullptr restores the original.
+    virtual void setPreviewDelta(const Geom::Affine* delta) { (void)delta; }
 };
 
 // Todo: Remove, merging with existing implementation for solid colours.
@@ -76,12 +81,18 @@ protected:
 
     bool ditherable() const override { return true; }
 
+    void setPreviewDelta(const Geom::Affine* delta) override;
+
     /// Perform some common initialization steps on the given Cairo pattern.
     void common_setup(cairo_pattern_t* pat, const Geom::OptRect& bbox, double opacity) const;
+
+    /// The transform used to derive the gradient space to user space mapping.
+    Geom::Affine effectiveTransform() const { return preview_delta ? transform * *preview_delta : transform; }
 
     SPGradientSpread spread;
     SPGradientUnits units;
     Geom::Affine transform;
+    std::optional<Geom::Affine> preview_delta;
 };
 
 /**

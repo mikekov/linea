@@ -49,6 +49,7 @@
 #include "object/sp-defs.h"
 #include "object/sp-gradient-reference.h"
 #include "object/sp-hatch.h"
+#include "object/sp-item-transform.h"
 #include "object/sp-linear-gradient.h"
 #include "object/sp-marker.h"
 #include "object/sp-mask.h"
@@ -393,7 +394,7 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, const gchar* 
         _copyCompleteStyle(original, repr, true);
         auto scale = _clipboardSPDoc->getDocumentScale();
         // Convert scale from source to clipboard user units
-        nsymbol->scaleChildItemsRec(scale, Geom::Point(0, 0), false);
+        nsymbol->scaleChildItemsRec(scale, Geom::Point(0, 0), false, TransformOptions::fromPreferences());
         if (!nsymbol->title()) {
             nsymbol->setTitle(nsymbol->label() ? nsymbol->label() : nsymbol->getId());
         }

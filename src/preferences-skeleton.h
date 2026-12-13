@@ -246,7 +246,7 @@ static const char preferences_skeleton[] =
     <group id="cloneorphans" value="0"/>
     <group id="stickyzoom" value="0"/>
     <group id="selcue" value="1"/>
-    <group id="transform" stroke="0" rectcorners="0" pattern="1" gradient="1" />
+    <group id="transform" stroke="0" rectcorners="0" pattern="0" gradient="1" />
     <group id="dash" scale="1" />
     <group id="kbselection" inlayer="1" onlyvisible="1" onlysensitive="1" />
     <group id="selection" layerdeselect="1" />

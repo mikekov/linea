@@ -19,7 +19,9 @@
 #include "document.h"
 #include "display/drawing.h"
 #include "display/drawing-context.h"
+#include "display/drawing-shape.h"
 #include "inkscape.h"
+#include "object/object-set.h"
 #include "object/sp-item.h"
 #include "object/sp-root.h"
 #include "object/sp-text.h"
@@ -218,16 +220,304 @@ TEST_F(SPItemTest, IndependentStrokeTransformAppliesToText) {
     EXPECT_EQ(preview.render(), reference.render());
 }
 
+TEST_F(SPItemTest, CurveTransformMatchesEvaluatedGeometry) {
+    for (const auto order : {"normal", "stroke fill"}) {
+        SCOPED_TRACE(order);
+        const auto style = std::string("fill='#00ff00' stroke='#000000' stroke-width='4' ") +
+                           "stroke-dasharray='8 4' style='paint-order:" + order + "'";
+        StrokeTransformDrawing preview("<g transform='translate(40 10) rotate(10)'>"
+                                       "<path id='shape' d='M20 20H60V60H20Z' " + style + "/></g>");
+        StrokeTransformDrawing reference("<g transform='translate(40 10) rotate(10)'>"
+                                         "<path d='M10 30H30V90H10Z' " + style + "/></g>");
+        auto node = cast<DrawingShape>(preview.node("shape"));
+        node->setCurveTransform(Geom::Scale(0.5, 1.5));
+        EXPECT_EQ(preview.render(), reference.render());
+        EXPECT_EQ(preview.render(Geom::Scale(2)), reference.render(Geom::Scale(2)));
+        node->setCurveTransform(std::nullopt);
+        StrokeTransformDrawing original("<g transform='translate(40 10) rotate(10)'>"
+                                        "<path d='M20 20H60V60H20Z' " + style + "/></g>");
+        EXPECT_EQ(preview.render(), original.render());
+    }
+}
+
+TEST_F(SPItemTest, StrokeScaleMatchesScaledStrokeGeometry) {
+    const auto style = "fill='none' stroke='#000000' stroke-width='4' stroke-dasharray='8 4'";
+    StrokeTransformDrawing preview("<path id='shape' d='M20 20H60V60H20Z' " + std::string(style) + "/>");
+    StrokeTransformDrawing reference("<path d='M40 40H120V120H40Z' fill='none' stroke='#000000' "
+                                     "stroke-width='8' stroke-dasharray='16 8'/>");
+    auto node = cast<DrawingShape>(preview.node("shape"));
+    node->setCurveTransform(Geom::Scale(2));
+    node->setStrokeScale(2.0);
+    EXPECT_EQ(preview.render(), reference.render());
+    preview.render();
+    ASSERT_TRUE(node->bbox());
+    EXPECT_LE(node->bbox()->left(), 36);
+    EXPECT_GE(node->bbox()->right(), 124);
+    EXPECT_EQ(node->pick(Geom::Point(60, 37), 0, {}, DrawingItem::PICK_NORMAL), node);
+    EXPECT_EQ(node->pick(Geom::Point(60, 32), 0, {}, DrawingItem::PICK_NORMAL), nullptr);
+}
+
+TEST_F(SPItemTest, PreviewMatchesCommittedRectResize) {
+    for (const bool scale_stroke : {true, false}) {
+        SCOPED_TRACE(scale_stroke);
+        StrokeTransformDrawing preview("<rect id='shape' x='20' y='20' width='40' height='40' "
+                                       "fill='#00ff00' stroke='#000000' stroke-width='4'/>");
+        StrokeTransformDrawing reference(scale_stroke
+                                             ? "<rect x='40' y='40' width='80' height='80' fill='#00ff00' "
+                                               "stroke='#000000' stroke-width='8'/>"
+                                             : "<rect x='40' y='40' width='80' height='80' fill='#00ff00' "
+                                               "stroke='#000000' stroke-width='4'/>");
+        auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+        auto options = TransformOptions::fromPreferences();
+        options.scale_stroke = scale_stroke;
+        item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+        EXPECT_EQ(preview.render(), reference.render());
+        auto node = cast<DrawingShape>(preview.node("shape"));
+        EXPECT_EQ(node->ctm(), Geom::identity());
+        EXPECT_EQ(node->strokeCtm(), Geom::identity());
+    }
+}
+
+TEST_F(SPItemTest, PreviewKeepsRoundedCorners) {
+    StrokeTransformDrawing preview("<rect id='shape' x='20' y='20' width='40' height='40' rx='10' "
+                                   "fill='#00ff00'/>");
+    StrokeTransformDrawing reference("<rect x='40' y='40' width='80' height='80' rx='10' "
+                                     "fill='#00ff00'/>");
+    auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+    auto options = TransformOptions::fromPreferences();
+    options.scale_rect_corners = false;
+    item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+    EXPECT_EQ(preview.render(), reference.render());
+    item->clearTransformPreview();
+    StrokeTransformDrawing original("<rect x='20' y='20' width='40' height='40' rx='10' fill='#00ff00'/>");
+    EXPECT_EQ(preview.render(), original.render());
+}
+
+TEST_F(SPItemTest, PreviewMovesMarkersWithTransformedCurve) {
+    const std::string defs = "<defs><marker id='m' markerWidth='6' markerHeight='6' refX='3' refY='3' "
+                             "markerUnits='strokeWidth' orient='auto'>"
+                             "<circle cx='3' cy='3' r='2' fill='#ff0000'/></marker></defs>";
+    const std::string style = "fill='none' stroke='#000000' stroke-width='2' "
+                              "marker-start='url(#m)' marker-mid='url(#m)' marker-end='url(#m)'";
+    StrokeTransformDrawing preview(defs + "<path id='shape' d='M20 60 L60 60 L60 20' " + style + "/>");
+    StrokeTransformDrawing reference(defs + "<path d='M40 120 L120 120 L120 40' " + style + "/>");
+    auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+    auto options = TransformOptions::fromPreferences();
+    options.scale_stroke = false;
+    item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+    EXPECT_EQ(preview.render(), reference.render());
+    item->clearTransformPreview();
+    StrokeTransformDrawing original(defs + "<path d='M20 60 L60 60 L60 20' " + style + "/>");
+    EXPECT_EQ(preview.render(), original.render());
+}
+
+TEST_F(SPItemTest, PreviewTransformsGradientFill) {
+    const std::string obb_grad =
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='0'>"
+        "<stop offset='0' stop-color='#ff0000'/><stop offset='1' stop-color='#0000ff'/></linearGradient></defs>";
+    const std::string us_grad =
+        "<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='20' y1='0' x2='60' y2='0'>"
+        "<stop offset='0' stop-color='#ff0000'/><stop offset='1' stop-color='#0000ff'/></linearGradient></defs>";
+    const std::string us_grad_scaled =
+        "<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='40' y1='0' x2='120' y2='0'>"
+        "<stop offset='0' stop-color='#ff0000'/><stop offset='1' stop-color='#0000ff'/></linearGradient></defs>";
+    const auto rect = "<rect id='shape' x='20' y='20' width='40' height='40' fill='url(#g)'/>";
+    const auto scaled = "<rect x='40' y='40' width='80' height='80' fill='url(#g)'/>";
+
+    // objectBoundingBox gradients follow the evaluated bbox.
+    {
+        SCOPED_TRACE("obb-fixed");
+        StrokeTransformDrawing preview(obb_grad + rect);
+        StrokeTransformDrawing reference(us_grad + scaled);
+        auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+        auto options = TransformOptions::fromPreferences();
+        options.transform_gradient = false;
+        item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+        EXPECT_EQ(preview.render(), reference.render());
+    }
+    // userSpaceOnUse gradient kept fixed when gradient transformation is off.
+    {
+        SCOPED_TRACE("userspace-fixed");
+        StrokeTransformDrawing preview(us_grad + rect);
+        StrokeTransformDrawing reference(us_grad + scaled);
+        auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+        auto options = TransformOptions::fromPreferences();
+        options.transform_gradient = false;
+        item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+        EXPECT_EQ(preview.render(), reference.render());
+    }
+    // userSpaceOnUse gradient transformed with the item.
+    {
+        SCOPED_TRACE("userspace-transform");
+        StrokeTransformDrawing preview(us_grad + rect);
+        StrokeTransformDrawing reference(us_grad_scaled + scaled);
+        auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+        auto options = TransformOptions::fromPreferences();
+        options.transform_gradient = true;
+        item->previewTransform(item->i2dt_affine() * Geom::Scale(2), options);
+        EXPECT_EQ(preview.render(), reference.render());
+        item->clearTransformPreview();
+        StrokeTransformDrawing original(us_grad + rect);
+        EXPECT_EQ(preview.render(), original.render());
+    }
+}
+
+TEST_F(SPItemTest, PreviewEvaluatesImagePlacement) {
+    const std::string uri =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAE0lEQVR4nGP4z8AAR"
+        "GDiPwMyBwBnsgf5Q2OaZwAAAABJRU5ErkJggg==";
+    const auto image = "<image xmlns:xlink='http://www.w3.org/1999/xlink' xlink:href='" + uri +
+                       "' preserveAspectRatio='xMidYMid meet' ";
+    StrokeTransformDrawing preview(image + "id='shape' x='20' y='20' width='40' height='40'/>");
+    StrokeTransformDrawing reference(image + "x='30' y='40' width='60' height='80'/>");
+    StrokeTransformDrawing original(image + "x='20' y='20' width='40' height='40'/>");
+    auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+    item->previewTransform(item->i2dt_affine() * Geom::Scale(1.5, 2), TransformOptions::fromPreferences());
+    EXPECT_EQ(preview.render(), reference.render());
+    item->clearTransformPreview();
+    EXPECT_EQ(preview.render(), original.render());
+}
+
+TEST_F(SPItemTest, PreviewCompensatesStrokesInScaledGroup) {
+    const std::string style = "fill='none' stroke='#000000' stroke-width='4' stroke-dasharray='8 4'";
+    StrokeTransformDrawing preview("<g id='grp'><rect x='20' y='20' width='40' height='40' " + style +
+                                   "/></g>");
+    const double compensated = 4.0 / std::sqrt(2.0);
+    StrokeTransformDrawing reference(
+        "<g transform='scale(2 1)'><rect x='20' y='20' width='40' height='40' fill='none' "
+        "stroke='#000000' stroke-width='" + std::to_string(compensated) + "' stroke-dasharray='" +
+        std::to_string(compensated * 2) + " " + std::to_string(compensated) + "'/></g>");
+    auto item = cast<SPItem>(preview.document->getObjectById("grp"));
+    auto options = TransformOptions::fromPreferences();
+    options.scale_stroke = false;
+    item->previewTransform(item->i2dt_affine() * Geom::Scale(2, 1), options);
+    EXPECT_EQ(preview.render(), reference.render());
+    item->clearTransformPreview();
+    StrokeTransformDrawing original("<g><rect x='20' y='20' width='40' height='40' " + style +
+                                    "/></g>");
+    EXPECT_EQ(preview.render(), original.render());
+}
+
+TEST_F(SPItemTest, StrokeAwareScalingEnforcesMinimumTargetDimensions) {
+    const Geom::Rect visual(Geom::Point(10, 20), Geom::Point(70, 80));
+    const Geom::Rect geometric(Geom::Point(12, 22), Geom::Point(68, 78));
+    const Geom::Point target_min(30, 40);
+    for (const auto target_max : {Geom::Point(30, 100), Geom::Point(90, 40), Geom::Point(30, 40),
+                                  Geom::Point(30, -20), Geom::Point(-30, 40),
+                                  Geom::Point(30.001, 100), Geom::Point(29.999, 100)}) {
+        const auto delta = target_max - target_min;
+        const Geom::Point limited_max = target_min + Geom::Point(
+            std::copysign(std::max(std::abs(delta[0]), 0.01), delta[0]),
+            std::copysign(std::max(std::abs(delta[1]), 0.01), delta[1]));
+        for (const bool scale_stroke : {false, true}) {
+            for (const bool preserve : {false, true}) {
+                const auto uniform = get_scale_transform_for_uniform_stroke(
+                    visual, 4, 4, scale_stroke, preserve,
+                    target_min[0], target_min[1], target_max[0], target_max[1]);
+                const auto variable = get_scale_transform_for_variable_stroke(
+                    visual, geometric, scale_stroke, preserve,
+                    target_min[0], target_min[1], target_max[0], target_max[1]);
+                for (const auto& affine : {uniform, variable}) {
+                    EXPECT_TRUE(Geom::are_near(visual.min() * affine, target_min, 1e-12));
+                    EXPECT_TRUE(Geom::are_near(visual.max() * affine, limited_max, 1e-12));
+                    EXPECT_FALSE(affine.isSingular(1e-18));
+                }
+            }
+        }
+    }
+}
+
+TEST_F(SPItemTest, MinimumResizeRemainsSelectableAfterCommit) {
+    for (const auto geometry : {"<rect id='shape' x='20' y='20' width='40' height='40'/>",
+                                "<path id='shape' d='M20 20H60V60H20Z'/>"}) {
+        SCOPED_TRACE(geometry);
+        StrokeTransformDrawing preview(std::string("<g fill='red' stroke='black' stroke-width='4'>") + geometry + "</g>");
+        auto item = cast<SPItem>(preview.document->getObjectById("shape"));
+        const auto original = preview.render();
+        auto options = TransformOptions::fromPreferences();
+        options.preserve_transform = false;
+        options.scale_stroke = false;
+        item->previewTransform(Geom::Scale(0.25, 1), options);
+        preview.render();
+        const auto collapsed = get_scale_transform_for_uniform_stroke(
+            Geom::Rect(Geom::Point(20, 20), Geom::Point(60, 60)), 0, 0,
+            true, false, 20, 20, 20, 60);
+        EXPECT_TRUE(Geom::are_near(Geom::Point(20, 20) * collapsed, Geom::Point(20, 20), 1e-12));
+        EXPECT_TRUE(Geom::are_near(Geom::Point(60, 60) * collapsed, Geom::Point(20.01, 60), 1e-12));
+        item->previewTransform(collapsed, options);
+        const auto resized = preview.render();
+        item->clearTransformPreview();
+        EXPECT_EQ(preview.render(), original);
+        item->doWriteTransform(collapsed, options);
+        preview.document->ensureUpToDate();
+        EXPECT_EQ(preview.render(), resized);
+        const auto bounds = item->geometricBounds();
+        ASSERT_TRUE(bounds);
+        EXPECT_NEAR(bounds->width(), 0.01, 1e-8);
+        auto node = preview.node("shape");
+        EXPECT_EQ(node->pick(Geom::Point(20.005, 40), 0, {}, DrawingItem::PICK_NORMAL), node);
+    }
+}
+
+TEST_F(SPItemTest, PreviewScalesClonesWithoutCompensation) {
+    for (const bool grouped : {false, true}) {
+        SCOPED_TRACE(grouped);
+        const std::string shape =
+            "<rect id='rect' x='20' y='20' width='40' height='40' rx='10' fill='url(#paint)' "
+            "stroke='#000000' stroke-width='4' stroke-dasharray='8 4'/>";
+        const std::string contents =
+            "<defs><linearGradient id='paint'><stop stop-color='red'/>"
+            "<stop offset='1' stop-color='blue'/></linearGradient>" +
+            (grouped ? "<g id='source'>" + shape +
+                           "<circle cx='80' cy='40' r='12' fill='url(#paint)'/></g>"
+                     : shape) + "</defs>";
+        const std::string source = grouped ? "#source" : "#rect";
+        const std::string clone = "<use xmlns:xlink='http://www.w3.org/1999/xlink' xlink:href='" + source + "' ";
+        StrokeTransformDrawing preview(contents + clone + "id='clone'/>");
+        StrokeTransformDrawing reference(contents + clone + "transform='scale(2 1)'/>");
+        const auto original = preview.render();
+        auto item = cast<SPItem>(preview.document->getObjectById("clone"));
+        auto options = TransformOptions::fromPreferences();
+        options.scale_stroke = false;
+        options.scale_rect_corners = false;
+        options.transform_gradient = false;
+        options.transform_pattern = false;
+        options.transform_hatch = false;
+        item->previewTransform(Geom::Scale(2, 1), options);
+        EXPECT_EQ(preview.render(), reference.render());
+        item->clearTransformPreview();
+        EXPECT_EQ(preview.render(), original);
+    }
+}
+
+TEST_F(SPItemTest, PreviewKeepsRoundedCornersInScaledGroup) {
+    StrokeTransformDrawing preview(
+        "<g id='grp'><rect x='20' y='20' width='40' height='40' rx='10' fill='#00ff00'/></g>");
+    StrokeTransformDrawing reference(
+        "<g transform='scale(2 1)'><rect x='20' y='20' width='40' height='40' rx='5' ry='10' fill='#00ff00'/></g>");
+    auto item = cast<SPItem>(preview.document->getObjectById("grp"));
+    auto options = TransformOptions::fromPreferences();
+    options.scale_rect_corners = false;
+    item->previewTransform(item->i2dt_affine() * Geom::Scale(2, 1), options);
+    EXPECT_EQ(preview.render(), reference.render());
+    item->clearTransformPreview();
+    StrokeTransformDrawing original(
+        "<g><rect x='20' y='20' width='40' height='40' rx='10' fill='#00ff00'/></g>");
+    EXPECT_EQ(preview.render(), original.render());
+}
+
 class TransformPlanTest : public SPItemTest {
 protected:
     void SetUp() override {
         SPItemTest::SetUp();
         preserve = Preferences::get()->getBool("/options/preservetransform/value", false);
+        scale_stroke = Preferences::get()->getBool("/options/transform/stroke", true);
         Preferences::get()->setBool("/options/preservetransform/value", false);
     }
 
     void TearDown() override {
         Preferences::get()->setBool("/options/preservetransform/value", preserve);
+        Preferences::get()->setBool("/options/transform/stroke", scale_stroke);
     }
 
     static std::unique_ptr<SPDocument> makeDocument(const std::string& contents) {
@@ -242,6 +532,7 @@ protected:
     }
 
     bool preserve;
+    bool scale_stroke;
 };
 
 TEST_F(TransformPlanTest, PredictsCommittedResidualWithoutMutatingGeometry) {
@@ -382,6 +673,96 @@ TEST_F(TransformPlanTest, ExistingTransformIsIncludedInThePlan) {
     EXPECT_TRUE(Geom::are_near(item->transform, plan.storedTransform(), 1e-9));
 }
 
+TEST_F(TransformPlanTest, CreationFinalizationBakesStoredTransformAndWritesStrokeWidth) {
+    auto document = makeDocument(
+        "<rect id='item' width='40' height='40' transform='scale(2 3)' style='fill:none;stroke:black'/>");
+    auto item = cast<SPItem>(document->getObjectById("item"));
+    ASSERT_FALSE(item->style->stroke_width.set);
+    item->updateRepr();
+    const auto plan = item->planTransform(item->transform);
+    EXPECT_TRUE(plan.embeds());
+    item->doWriteTransform(plan);
+    EXPECT_EQ(item->transform, Geom::identity());
+    EXPECT_STREQ(item->getAttribute("width"), "80");
+    EXPECT_TRUE(item->style->stroke_width.set);
+    ASSERT_NE(item->getAttribute("style"), nullptr);
+    EXPECT_NE(std::string(item->getAttribute("style")).find("stroke-width:"), std::string::npos);
+    EXPECT_NEAR(item->style->stroke_width.computed, std::sqrt(6), 1e-5);
+}
+
+TEST_F(TransformPlanTest, TranslationDoesNotAbsorbExistingScaleOrChangeStroke) {
+    auto prefs = Preferences::get();
+    for (const bool enabled : {false, true}) {
+        prefs->setBool("/options/transform/stroke", enabled);
+        for (const auto paint : {"black", "none"}) {
+            auto document = makeDocument(
+                "<rect id='item' width='40' height='40' transform='scale(2 3)' fill='none' stroke='" +
+                std::string(paint) + "' stroke-width='4' stroke-dasharray='8 4' stroke-dashoffset='2'/>");
+            auto item = cast<SPItem>(document->getObjectById("item"));
+            const Geom::Affine target = item->transform * Geom::Translate(5, 8);
+            const auto plan = item->planTransform(target);
+            EXPECT_FALSE(plan.embeds());
+            item->set_item_transform(target);
+            item->doWriteTransform(plan);
+            EXPECT_TRUE(Geom::are_near(item->transform, target, 1e-9));
+            EXPECT_STREQ(item->getAttribute("width"), "40");
+            EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+            ASSERT_EQ(item->style->stroke_dasharray.values.size(), 2u);
+            EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
+            EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[1].computed, 4);
+            EXPECT_DOUBLE_EQ(item->style->stroke_dashoffset.computed, 2);
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, TranslationPreviewMatchesSelectionCommit) {
+    for (const bool enabled : {false, true}) {
+        Preferences::get()->setBool("/options/transform/stroke", enabled);
+        for (const bool live : {false, true}) {
+            StrokeTransformDrawing drawing(
+                "<g transform='translate(30 20) rotate(15)'><rect id='shape' x='10' y='10' width='40' height='40' "
+                "transform='scale(2 1.5)' fill='none' stroke='black' stroke-width='4' "
+                "stroke-dasharray='8 4' stroke-dashoffset='2'/></g>");
+            auto item = cast<SPItem>(drawing.document->getObjectById("shape"));
+            ObjectSet selection(drawing.document.get());
+            selection.set(item);
+            const auto original = item->i2dt_affine();
+            const Geom::Affine move = Geom::Translate(10, 15);
+            item->set_i2d_affine(original * move);
+            drawing.document->ensureUpToDate();
+            const auto preview = drawing.render();
+            if (!live) {
+                item->set_i2d_affine(original);
+            }
+            selection.applyAffine(move, !live);
+            drawing.document->ensureUpToDate();
+            EXPECT_EQ(drawing.render(), preview);
+            EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+            EXPECT_STREQ(item->getAttribute("width"), "40");
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, TranslationOfSingularTransformDoesNotTouchStroke) {
+    auto document = makeDocument(
+        "<rect id='item' width='40' height='40' transform='scale(0 2)' stroke='black' stroke-width='4'/>");
+    auto item = cast<SPItem>(document->getObjectById("item"));
+    const Geom::Affine target = item->transform * Geom::Translate(5, 8);
+    item->doWriteTransform(target);
+    EXPECT_EQ(item->transform, target);
+    EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+    EXPECT_STREQ(item->getAttribute("width"), "40");
+}
+
+TEST_F(TransformPlanTest, TranslationPreservesExistingStrokeFreeze) {
+    auto document = makeDocument("<rect id='item' width='40' height='40' stroke='black' stroke-width='4'/>");
+    auto item = cast<SPItem>(document->getObjectById("item"));
+    item->freeze_stroke_width_recursive(true);
+    item->doWriteTransform(Geom::Translate(5, 8));
+    EXPECT_TRUE(item->freeze_stroke_width);
+    EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+}
+
 TEST_F(TransformPlanTest, ExplicitPlanCommitDoesNotReevaluateStrategy) {
     auto document = makeDocument("<rect id='item' width='40' height='40'/>");
     auto item = cast<SPItem>(document->getObjectById("item"));
@@ -391,6 +772,34 @@ TEST_F(TransformPlanTest, ExplicitPlanCommitDoesNotReevaluateStrategy) {
     item->doWriteTransform(plan, nullptr, false);
     EXPECT_EQ(item->transform, Geom::identity());
     EXPECT_STREQ(item->getAttribute("width"), "20");
+}
+
+TEST_F(TransformPlanTest, ExplicitOptionsOverrideStoragePreferences) {
+    auto document = makeDocument("<rect id='item' width='40' height='40'/>");
+    auto item = cast<SPItem>(document->getObjectById("item"));
+    auto options = TransformOptions::fromPreferences();
+    options.preserve_transform = false;
+    Preferences::get()->setBool("/options/preservetransform/value", true);
+    EXPECT_TRUE(item->planTransform(Geom::Scale(2), options).embeds());
+    options.preserve_transform = true;
+    Preferences::get()->setBool("/options/preservetransform/value", false);
+    EXPECT_FALSE(item->planTransform(Geom::Scale(2), options).embeds());
+}
+
+TEST_F(TransformPlanTest, CommitUsesPlannedStrokePolicy) {
+    for (const bool scale : {false, true}) {
+        auto document = makeDocument(
+            "<polygon id='item' points='20,20 60,20 40,60' style='stroke:black;stroke-width:10'/>");
+        auto item = cast<SPItem>(document->getObjectById("item"));
+        auto options = TransformOptions::fromPreferences();
+        options.scale_stroke = scale;
+        const auto plan = item->planTransform(Geom::Scale(2), options);
+        ASSERT_FALSE(plan.embeds());
+        Preferences::get()->setBool("/options/transform/stroke", !scale);
+        item->doWriteTransform(plan);
+        document->ensureUpToDate();
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, scale ? 10 : 5);
+    }
 }
 
 TEST_F(TransformPlanTest, PlanningDoesNotConsumeTextPathOptimization) {

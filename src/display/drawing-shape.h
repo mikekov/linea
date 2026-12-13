@@ -28,6 +28,10 @@ public:
 
     void setPath(std::shared_ptr<const Geom::PathVector> curve);
     void setStyle(const SPStyle* style, const SPStyle* context_style = nullptr) override;
+    void setCurveTransform(std::optional<Geom::Affine> trans);
+    void setStrokeScale(double scale);
+    void setPaintDelta(const std::optional<Geom::Affine>& fill_delta,
+                       const std::optional<Geom::Affine>& stroke_delta);
 
 private:
     void _setContextPaints(const FillStrokePaints& context_paints) override;
@@ -43,6 +47,10 @@ protected:
                            unsigned flags) override;
     bool _canClip() const override { return true; }
 
+    Geom::Affine curveTransform(const Geom::Affine& ctm) const {
+        return _curve_transform ? *_curve_transform * ctm : ctm;
+    }
+    void _submitCurve(DrawingContext& dc) const;
     void _renderFill(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area) const;
     void _renderStroke(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags) const;
     void _renderMarkers(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area, unsigned flags,
@@ -54,7 +62,13 @@ protected:
     SPWindRule style_fill_rule;
     unsigned style_opacity : 24;
 
+    void _applyPaintDelta();
+
     std::shared_ptr<const Geom::PathVector> _curve;
+    std::optional<Geom::Affine> _curve_transform; ///< Maps source curve coords to this item's coords
+    double _stroke_scale = 1.0;
+    std::optional<Geom::Affine> _paint_delta_fill;
+    std::optional<Geom::Affine> _paint_delta_stroke;
     NRStyle _nrstyle;
 
     DrawingItem* _last_pick;

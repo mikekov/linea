@@ -684,7 +684,7 @@ void SPFlowtext::fix_overflow_flowregion(bool inverse) {
     }
 }
 
-ItemTransformPlan SPFlowtext::planTransformEmbedding(const Geom::Affine& xform) {
+ItemTransformPlan SPFlowtext::planTransformEmbedding(const Geom::Affine& xform, const TransformOptions&) {
     auto plan = ItemTransformPlan::retained(xform);
     plan.consume_optimization = true;
     if ((this->_optimizeScaledText && !xform.withoutTranslation().isNonzeroUniformScale()) ||

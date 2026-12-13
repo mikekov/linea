@@ -630,7 +630,7 @@ void SPImage::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
  * Transform x, y, set x, y, clear translation
  */
 
-ItemTransformPlan SPImage::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPImage::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     return ItemTransformPlan::axisScaled(transform);
 }
 
@@ -653,6 +653,38 @@ Geom::Affine SPImage::applyTransformPlan(const ItemTransformPlan& plan) {
     this->y = pos[Geom::Y];
 
     return ret;
+}
+
+void SPImage::previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+                                   const Geom::Affine&) const {
+    auto ai = cast<Inkscape::DrawingImage>(&view);
+    if (!ai) return;
+
+    if (plan.embeds() && !plan.residual.isSingular()) {
+        /* Evaluated viewport, mirroring applyTransformPlan(). */
+        Geom::Point pos(Geom::Point(this->x.computed, this->y.computed) * plan.transform);
+        pos = pos * plan.residual.inverse();
+        const Geom::Rect viewport =
+            Geom::Rect::from_xywh(pos[Geom::X], pos[Geom::Y], this->width.computed * plan.scale[Geom::X],
+                                  this->height.computed * plan.scale[Geom::Y]);
+
+        /* Recompute the viewBox fit, mirroring update()/get_rctx(). */
+        Geom::Affine c2p = Geom::Translate(viewport.min());
+        if (this->viewBox_set) {
+            c2p = this->viewbox_transform(viewport) * c2p;
+        }
+
+        ai->setTransform(plan.storedTransform());
+        ai->setOrigin(Geom::Point(c2p[4], c2p[5]));
+        ai->setScale(c2p[0], c2p[3]);
+        ai->setClipbox(viewport);
+    }
+}
+
+void SPImage::clearTransformPreviewView(Inkscape::DrawingItem& view) const {
+    if (auto ai = cast<Inkscape::DrawingImage>(&view)) {
+        sp_image_update_arenaitem(const_cast<SPImage*>(this), ai);
+    }
 }
 
 static void sp_image_set_curve(SPImage* image) {

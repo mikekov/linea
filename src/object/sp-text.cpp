@@ -364,11 +364,10 @@ void SPText::show_shape_inside() {
     }
 }
 
-ItemTransformPlan SPText::planTransformEmbedding(const Geom::Affine& xform) {
+ItemTransformPlan SPText::planTransformEmbedding(const Geom::Affine& xform, const TransformOptions& options) {
     auto retained = ItemTransformPlan::retained(xform);
     // See if 'shape-inside' has rectangle
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    if (prefs->getBool("/tools/text/use_svg2", true)) {
+    if (options.svg2_text) {
         if (style->shape_inside.set) {
             return retained;
         }

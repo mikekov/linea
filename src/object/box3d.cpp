@@ -255,7 +255,7 @@ static void set_transform_box3d_child_item(SPItem* childitem, const Geom::Affine
     childitem->adjust_gradient(xform);
 }
 
-ItemTransformPlan SPBox3D::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPBox3D::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     auto plan = ItemTransformPlan::transformed(transform);
     plan.scale = Geom::Point(std::hypot(transform[0], transform[1]), std::hypot(transform[2], transform[3]));
     plan.geometry = ItemTransformPlan::Geometry::External;

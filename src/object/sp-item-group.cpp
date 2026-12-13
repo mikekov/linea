@@ -827,13 +827,14 @@ void SPGroup::translateChildItems(const Geom::Translate& tr) {
 }
 
 // Recursively (or not) scale child items around a point
-void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bool noRecurse) {
+void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bool noRecurse,
+                                 const TransformOptions& options) {
     if (hasChildren()) {
         for (auto& o : children) {
             if (auto defs = cast<SPDefs>(&o)) { // select symbols from defs, ignore clips, masks, patterns
                 for (auto& defschild : defs->children) {
                     auto defsgroup = cast<SPGroup>(&defschild);
-                    if (defsgroup) defsgroup->scaleChildItemsRec(sc, p, false);
+                    if (defsgroup) defsgroup->scaleChildItemsRec(sc, p, false, options);
                 }
             } else if (auto item = cast<SPItem>(&o)) {
                 auto group = cast<SPGroup>(item);
@@ -860,7 +861,7 @@ void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bo
                             tAff[4] = 0.0;
                             tAff[5] = 0.0;
                         }
-                        item->doWriteTransform(tAff, nullptr, true);
+                        item->doWriteTransform(tAff, options, nullptr, true);
                     } else {
                         // used for other import
                         SPItem* sub_item = nullptr;
@@ -868,17 +869,17 @@ void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bo
                             sub_item = cast<SPItem>(item->getClipObject()->firstChild());
                         }
                         if (sub_item != nullptr) {
-                            sub_item->doWriteTransform(sub_item->transform * sc, nullptr, true);
+                            sub_item->doWriteTransform(sub_item->transform * sc, options, nullptr, true);
                         }
                         sub_item = nullptr;
                         if (item->getMaskObject()) {
                             sub_item = cast<SPItem>(item->getMaskObject()->firstChild());
                         }
                         if (sub_item != nullptr) {
-                            sub_item->doWriteTransform(sub_item->transform * sc, nullptr, true);
+                            sub_item->doWriteTransform(sub_item->transform * sc, options, nullptr, true);
                         }
-                        item->doWriteTransform(sc.inverse() * item->transform * sc, nullptr, true);
-                        group->scaleChildItemsRec(sc, p, false);
+                        item->doWriteTransform(sc.inverse() * item->transform * sc, options, nullptr, true);
+                        group->scaleChildItemsRec(sc, p, false, options);
                     }
                 } else {
                     //                    Geom::OptRect bbox = item->desktopVisualBounds();
@@ -919,18 +920,18 @@ void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bo
                         item->transform = Geom::Affine();
                         // Apply scale
                         item->set_i2d_affine(item->i2dt_affine() * sc);
-                        item->doWriteTransform(item->transform, nullptr, true);
+                        item->doWriteTransform(item->transform, options, nullptr, true);
                         // Scale translation and restore original transform
                         tmp[4] *= sc[0];
                         tmp[5] *= sc[1];
-                        item->doWriteTransform(tmp, nullptr, true);
+                        item->doWriteTransform(tmp, options, nullptr, true);
                     } else if (is<SPUse>(item)) {
                         // calculate the matrix we need to apply to the clone
                         // to cancel its induced transform from its original
                         Geom::Affine move = final.inverse() * item->transform * final;
-                        item->doWriteTransform(move, &move, true);
+                        item->doWriteTransform(move, options, &move, true);
                     } else {
-                        item->doWriteTransform(item->transform * sc, nullptr, true);
+                        item->doWriteTransform(item->transform * sc, options, nullptr, true);
                     }
 
                     if (conn_type != nullptr) {

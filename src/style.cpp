@@ -548,7 +548,7 @@ void SPStyle::clear(SPAttr id) {
 }
 
 void SPStyle::clear() {
-    for (auto* p : _properties) {
+    for (auto p : _properties) {
         p->clear();
     }
 
@@ -627,7 +627,7 @@ void SPStyle::read(SPObject* object, Inkscape::XML::Node* repr) {
     }
 
     /* 3 Presentation attributes */
-    for (auto* p : _properties) {
+    for (auto p : _properties) {
         // Shorthands are not allowed as presentation properties. Note: text-decoration and
         // font-variant are converted to shorthands in CSS 3 but can still be read as a
         // non-shorthand for compatibility with older renders, so they should not be in this list.
@@ -1030,9 +1030,9 @@ void SPStyle::_mergeObjectStylesheet(const SPObject* const object) {
 void SPStyle::_mergeObjectStylesheet(const SPObject* const object, SPDocument* const document) {
     static CRSelEng* sel_eng = sp_repr_sel_eng();
 
-    if (auto* const parent = document->getParent()) {
+    if (const auto parent = document->getParent()) {
         _mergeObjectStylesheet(object, parent);
-    } else if (auto* const parent = document->get_reference_document()) {
+    } else if (const auto parent = document->get_reference_document()) {
         _mergeObjectStylesheet(object, parent);
     }
 

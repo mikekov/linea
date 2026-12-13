@@ -237,12 +237,15 @@ void SPShape::update(SPCtx* ctx, guint flags) {
  *       ensure to apply any required premultiplication(s).
  */
 std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> SPShape::get_markers() const {
+    if (!_curve) return {};
+    return get_markers(*_curve, style->stroke_width.computed);
+}
+
+std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>>
+SPShape::get_markers(const Geom::PathVector& pathv, double width) const {
     std::vector<std::tuple<SPMarkerLoc, SPMarker*, Geom::Affine>> markers;
 
-    const Geom::PathVector& pathv = *_curve;
     if (pathv.empty()) return markers; // empty list
-
-    auto width = style->stroke_width.computed;
     auto add_marker = [this, &markers, width](SPMarkerLoc marker_type, const Geom::Affine& m, bool start) {
         if (SPMarker* marker = _marker[marker_type]) {
             // TODO: We shouldn't need to return the marker type
@@ -407,6 +410,21 @@ static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* a
     for (const auto& [type, marker, tr] : shape->get_markers()) {
         sp_marker_show_instance(marker, ai, type, counter[type]++, z_order++, tr, shape->style->stroke_width.computed);
     }
+}
+
+void SPShape::previewMarkers(Inkscape::DrawingItem& ai, const Geom::PathVector& curve,
+                             double stroke_width) {
+    if (!hasMarkers()) return;
+
+    unsigned int counter[SPMarkerLoc::SP_MARKER_LOC_QTY] = {0};
+    unsigned int z_order = 0;
+    for (const auto& [type, marker, tr] : get_markers(curve, stroke_width)) {
+        sp_marker_show_instance(marker, &ai, type, counter[type]++, z_order++, tr, stroke_width);
+    }
+}
+
+void SPShape::restoreMarkers(Inkscape::DrawingItem& ai) {
+    sp_shape_update_marker_view(this, &ai);
 }
 
 void SPShape::modified(unsigned int flags) {
@@ -927,6 +945,23 @@ void SPShape::setCurveInsync(const Geom::PathVector* new_curve) {
 /**
  * Return a borrowed pointer to the curve (if any exists) or NULL if there is no curve
  */
+bool SPShape::evaluatePreviewCurve(const ItemTransformPlan&, const TransformOptions&, Geom::PathVector&) const {
+    return false;
+}
+
+void SPShape::applyCompensationPreview(const Geom::Affine& relative, const TransformOptions& options) {
+    if (options.scale_stroke) return;
+    // Outside this range commit freezes the stroke width instead of
+    // compensating it, which leaves the rendered width unchanged too.
+    const double expansion = 1.0 / relative.descrim();
+    if (expansion < 1e-9 || expansion > 1e9) return;
+    for (auto& v : views) {
+        if (auto shape_view = cast<Inkscape::DrawingShape>(v.drawingitem.get())) {
+            shape_view->setStrokeScale(expansion);
+        }
+    }
+}
+
 const Geom::PathVector* SPShape::curve() const {
     return _curve.get();
 }

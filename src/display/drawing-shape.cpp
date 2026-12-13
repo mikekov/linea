@@ -39,8 +39,67 @@ DrawingShape::DrawingShape(Drawing& drawing)
 
 void DrawingShape::setPath(std::shared_ptr<const Geom::PathVector> curve) {
     defer([this, curve = std::move(curve)]() mutable {
+        if (curve == _curve) return;
         _markForRendering();
         _curve = std::move(curve);
+        _markForUpdate(STATE_ALL, false);
+    });
+}
+
+void DrawingShape::setCurveTransform(std::optional<Geom::Affine> trans) {
+    defer([=, this] {
+        if (bool(trans) == bool(_curve_transform) &&
+            (!trans || Geom::are_near(*trans, *_curve_transform, 1e-18))) {
+            return;
+        }
+        _markForRendering();
+        _pending_dirty.unionWith(_drawbox);
+        _curve_transform = trans;
+        _markForUpdate(STATE_ALL, false);
+    });
+}
+
+void DrawingShape::setStrokeScale(double scale) {
+    defer([=, this] {
+        if (Geom::are_near(scale, _stroke_scale, 1e-12)) return;
+        _markForRendering();
+        _pending_dirty.unionWith(_drawbox);
+        _stroke_scale = scale;
+        _markForUpdate(STATE_ALL, false);
+    });
+}
+
+/**
+ * Append the current curve to the Cairo context in item coordinates.
+ * The caller must have already set the item's transform; an optional curve
+ * transform is applied first so evaluated geometry can reuse the source curve.
+ */
+void DrawingShape::_submitCurve(DrawingContext& dc) const {
+    if (_curve_transform) {
+        dc.transform(*_curve_transform);
+    }
+    dc.path(*_curve);
+}
+
+void DrawingShape::_applyPaintDelta() {
+    if (_nrstyle.data.fill.server) {
+        _nrstyle.data.fill.server->setPreviewDelta(_paint_delta_fill ? &*_paint_delta_fill : nullptr);
+    }
+    if (_nrstyle.data.stroke.server) {
+        _nrstyle.data.stroke.server->setPreviewDelta(_paint_delta_stroke ? &*_paint_delta_stroke : nullptr);
+    }
+    _nrstyle.invalidate();
+}
+
+void DrawingShape::setPaintDelta(const std::optional<Geom::Affine>& fill_delta,
+                                 const std::optional<Geom::Affine>& stroke_delta) {
+    defer([=, this] {
+        if (_paint_delta_fill == fill_delta && _paint_delta_stroke == stroke_delta) return;
+        _markForRendering();
+        _pending_dirty.unionWith(_drawbox);
+        _paint_delta_fill = fill_delta;
+        _paint_delta_stroke = stroke_delta;
+        _applyPaintDelta();
         _markForUpdate(STATE_ALL, false);
     });
 }
@@ -63,6 +122,7 @@ void DrawingShape::setStyle(const SPStyle* style, const SPStyle* context_style) 
 
     defer([=, this, nrstyle = NRStyleData(_style, _context_style)]() mutable {
         _nrstyle.set(std::move(nrstyle));
+        _applyPaintDelta();
         style_vector_effect_stroke = vector_effect_stroke;
         style_stroke_extensions_hairline = stroke_extensions_hairline;
         style_clip_rule = clip_rule;
@@ -93,7 +153,7 @@ unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContex
         }
 
         // changed to "fast" bounds to speed up zoom gesture for complex documents
-        auto rect = bounds_fast_transformed(*_curve, ctx.ctm); // bounds_exact_transformed(*_curve, ctx.ctm);
+        auto rect = bounds_fast_transformed(*_curve, curveTransform(ctx.ctm));
         if (!rect) {
             return {};
         }
@@ -103,7 +163,7 @@ unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContex
         // Get the normal stroke.
         if (_drawing.renderMode() != RenderMode::OUTLINE && _nrstyle.data.stroke.type != NRStyleData::PaintType::NONE) {
             // Expand by stroke width.
-            stroke_max = _nrstyle.data.stroke_width * 0.5f;
+            stroke_max = _nrstyle.data.stroke_width * (_nrstyle.data.hairline ? 1.0f : _stroke_scale) * 0.5f;
 
             // Scale by view transformation, unless vector effect stroke.
             if (!style_vector_effect_stroke) {
@@ -154,7 +214,10 @@ void DrawingShape::_renderFill(DrawingContext& dc, RenderContext& rc, const Geom
     auto has_fill = _nrstyle.prepareFill(dc, rc, area, _item_bbox, _fill_pattern);
 
     if (has_fill) {
-        dc.path(*_curve);
+        {
+            Inkscape::DrawingContext::Save submit(dc);
+            _submitCurve(dc);
+        }
         _nrstyle.applyFill(dc, has_fill);
         dc.fillPreserve();
         dc.newPath(); // clear path
@@ -173,9 +236,22 @@ void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Ge
 
     if (has_stroke) {
         // TODO: remove segments outside of bbox when no dashes present
-        dc.path(*_curve);
+        {
+            Inkscape::DrawingContext::Save submit(dc);
+            _submitCurve(dc);
+        }
         _restoreStrokeTransform(dc, style_vector_effect_stroke);
         _nrstyle.applyStroke(dc, has_stroke);
+        if (_stroke_scale != 1.0 && !_nrstyle.data.hairline) {
+            dc.setLineWidth(_nrstyle.data.stroke_width * _stroke_scale);
+            if (!_nrstyle.data.dash.empty()) {
+                auto dash = _nrstyle.data.dash;
+                for (auto& d : dash) {
+                    d *= _stroke_scale;
+                }
+                dc.setDash(dash, _nrstyle.data.dash_offset * _stroke_scale);
+            }
+        }
 
         // If the stroke is a hairline, set it to exactly 1px on screen.
         // If visible hairline mode is on, make sure the line is at least 1px.
@@ -183,7 +259,8 @@ void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Ge
             double dx = 1.0, dy = 0.0;
             dc.device_to_user_distance(dx, dy);
             auto pixel_size = std::hypot(dx, dy);
-            if (style_stroke_extensions_hairline || _nrstyle.data.stroke_width < pixel_size) {
+            if (style_stroke_extensions_hairline ||
+                _nrstyle.data.stroke_width * _stroke_scale < pixel_size) {
                 dc.setHairline();
             }
         }
@@ -217,7 +294,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
         {
             Inkscape::DrawingContext::Save save(dc);
             dc.transform(_ctm);
-            dc.path(*_curve);
+            _submitCurve(dc);
         }
         {
             Inkscape::DrawingContext::Save save(dc);
@@ -248,7 +325,10 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
                 has_stroke.reset();
             }
             if (has_fill || has_stroke) {
-                dc.path(*_curve);
+                {
+                    Inkscape::DrawingContext::Save submit(dc);
+                    _submitCurve(dc);
+                }
                 // TODO: remove segments outside of bbox when no dashes present
                 if (has_fill) {
                     _nrstyle.applyFill(dc, has_fill);
@@ -257,6 +337,16 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
                 _restoreStrokeTransform(dc, style_vector_effect_stroke);
                 if (has_stroke) {
                     _nrstyle.applyStroke(dc, has_stroke);
+                    if (_stroke_scale != 1.0 && !_nrstyle.data.hairline) {
+                        dc.setLineWidth(_nrstyle.data.stroke_width * _stroke_scale);
+                        if (!_nrstyle.data.dash.empty()) {
+                            auto dash = _nrstyle.data.dash;
+                            for (auto& d : dash) {
+                                d *= _stroke_scale;
+                            }
+                            dc.setDash(dash, _nrstyle.data.dash_offset * _stroke_scale);
+                        }
+                    }
 
                     // If the draw mode is set to visible hairlines, don't let anything get smaller
                     // than half a pixel.
@@ -264,7 +354,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
                         double dx = 1.0, dy = 0.0;
                         dc.device_to_user_distance(dx, dy);
                         auto half_pixel_size = std::hypot(dx, dy) * 0.5;
-                        if (_nrstyle.data.stroke_width < half_pixel_size) {
+                        if (_nrstyle.data.stroke_width * _stroke_scale < half_pixel_size) {
                             dc.setLineWidth(half_pixel_size);
                         }
                     }
@@ -309,7 +399,7 @@ void DrawingShape::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::
         dc.setFillRule(CAIRO_FILL_RULE_WINDING);
     }
     dc.transform(_ctm);
-    dc.path(*_curve);
+    _submitCurve(dc);
     dc.fill();
 }
 
@@ -340,7 +430,8 @@ DrawingItem* DrawingShape::_pickItem(const Geom::Point& p, double delta, const G
         width = 0.5; // in outline mode, everything is stroked with the same 0.5px line width
     } else if (_nrstyle.data.stroke.type != NRStyleData::PaintType::NONE &&
                (_nrstyle.data.stroke.opacity > 1e-3 || _drawing.selectZeroOpacity())) {
-        auto stroke_width = _nrstyle.data.hairline ? 1 : _nrstyle.data.stroke_width;
+        auto stroke_width =
+            _nrstyle.data.hairline ? 1.0f : static_cast<float>(_nrstyle.data.stroke_width * _stroke_scale);
         // for normal picking calculate the distance corresponding top the stroke width
         float scale = style_vector_effect_stroke ? 1.0f : max_expansion(strokeCtm());
         width = std::max(0.125f, stroke_width * scale) / 2;
@@ -358,10 +449,12 @@ DrawingItem* DrawingShape::_pickItem(const Geom::Point& p, double delta, const G
     if (area_world) {
         Geom::Rect viewbox = *area_world;
         viewbox.expandBy(width);
-        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill ? &wind : nullptr, &dist,
+        pathv_matrix_point_bbox_wind_distance(*_curve, curveTransform(_ctm), p, nullptr,
+                                              needfill ? &wind : nullptr, &dist,
                                               0.5 * _drawing.canvasScale(), &viewbox);
     } else {
-        pathv_matrix_point_bbox_wind_distance(*_curve, _ctm, p, nullptr, needfill ? &wind : nullptr, &dist, 0.5,
+        pathv_matrix_point_bbox_wind_distance(*_curve, curveTransform(_ctm), p, nullptr,
+                                              needfill ? &wind : nullptr, &dist, 0.5,
                                               nullptr);
     }
 

@@ -393,6 +393,8 @@ public:
      * the repr is updated with the new transform.
      */
     void doWriteTransform(const Geom::Affine& transform, const Geom::Affine* adv = nullptr, bool compensate = true);
+    void doWriteTransform(const Geom::Affine& transform, const TransformOptions& options,
+                          const Geom::Affine* adv = nullptr, bool compensate = true);
     void doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine* adv = nullptr, bool compensate = true);
 
     /**
@@ -464,14 +466,35 @@ public:
     virtual void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                             const Inkscape::SnapPreferences* snapprefs) const;
     ItemTransformPlan planTransform(const Geom::Affine& transform);
+    ItemTransformPlan planTransform(const Geom::Affine& transform, const TransformOptions& options);
+    void previewTransform(const Geom::Affine& transform, const TransformOptions& options);
+    void clearTransformPreview();
+
+    /// Per-view update for item types with non-curve preview state (e.g. image
+    /// placement). `absorbed` maps the item's coordinates into the evaluated
+    /// coordinate frame stored in `plan`.
+    virtual void previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+                                      const Geom::Affine& absorbed) const {
+        (void)view; (void)plan; (void)absorbed;
+    }
+    /// Restore per-view state changed by previewTransformView().
+    virtual void clearTransformPreviewView(Inkscape::DrawingItem& view) const { (void)view; }
+
+    /// Apply the compensation an ancestor's transform performs on this item
+    /// (e.g. stroke freezing, corner radii) to its drawing views only.
+    /// `relative` is the ancestor's transform change in document coordinates.
+    virtual void applyCompensationPreview(const Geom::Affine& relative,
+                                        const TransformOptions& options) {
+        (void)relative; (void)options;
+    }
     Geom::Affine set_transform(const Geom::Affine& transform);
     virtual void removeTransformsRecursively(const SPObject* root);
 
     virtual void convert_to_guides() const;
 
 protected:
-    virtual bool canEmbedTransform();
-    virtual ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform);
+    virtual bool canEmbedTransform(const TransformOptions& options);
+    virtual ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options);
     virtual Geom::Affine applyTransformPlan(const ItemTransformPlan& plan);
 };
 

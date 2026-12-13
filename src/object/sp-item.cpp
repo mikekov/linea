@@ -26,6 +26,7 @@
 #include "conn-avoid-ref.h"
 #include "desktop.h"
 #include "display/drawing-item.h"
+#include "display/drawing-shape.h"
 #include "display/nr-filter.h"
 #include "document.h"
 #include "enums.h"
@@ -48,6 +49,7 @@
 #include "sp-mask.h"
 #include "sp-pattern.h"
 #include "sp-rect.h"
+#include "sp-shape.h"
 #include "sp-root.h"
 #include "sp-switch.h"
 #include "sp-text.h"
@@ -1492,6 +1494,8 @@ Geom::Affine sp_item_transform_repr(SPItem* item) {
 }
 
 void SPItem::adjust_stroke_width_recursive(double expansion) {
+    if (Geom::are_near(expansion, 1.0, Geom::EPSILON)) return;
+
     adjust_stroke(expansion);
 
     // A clone's child is the ghost of its original - we must not touch it, skip recursion
@@ -1590,15 +1594,17 @@ bool SPItem::collidesWith(const SPItem& other) const {
 // CPPIFY:: make pure virtual?
 // Not all SPItems must necessarily have a set transform method!
 Geom::Affine SPItem::set_transform(const Geom::Affine& transform) {
-    const auto plan = canEmbedTransform() ? planTransformEmbedding(transform) : ItemTransformPlan::retained(transform);
+    const auto options = TransformOptions::fromPreferences();
+    const auto plan = canEmbedTransform(options) ? planTransformEmbedding(transform, options)
+                                                : ItemTransformPlan::retained(transform);
     return plan.embeds() || plan.consume_optimization ? applyTransformPlan(plan) : plan.residual;
 }
 
-bool SPItem::canEmbedTransform() {
+bool SPItem::canEmbedTransform(const TransformOptions&) {
     return true;
 }
 
-ItemTransformPlan SPItem::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPItem::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     return ItemTransformPlan::retained(transform);
 }
 
@@ -1607,9 +1613,19 @@ Geom::Affine SPItem::applyTransformPlan(const ItemTransformPlan& plan) {
     return plan.residual;
 }
 
+static bool is_translation_of(const Geom::Affine& original, const Geom::Affine& transform) {
+    return Geom::are_near(original.withoutTranslation(), transform.withoutTranslation(), 1e-12);
+}
+
 ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform) {
-    auto prefs = Inkscape::Preferences::get();
-    const bool preserve = prefs->getBool("/options/preservetransform/value", false);
+    return planTransform(transform, TransformOptions::fromPreferences());
+}
+
+ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform, const TransformOptions& options) {
+    const bool preserve = options.preserve_transform;
+    const auto original_transform = sp_item_transform_repr(this);
+    const bool moving = is_translation_of(original_transform, transform) &&
+                        !Geom::are_near(original_transform, transform, 1e-12);
     auto plan = ItemTransformPlan::retained(transform);
     plan.invoke = false;
     const bool unoptimiced = unoptimized();
@@ -1621,8 +1637,8 @@ ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform) {
          !(!transform.isTranslation() && style && style->getFilter()) && !unoptimiced)
         // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
     ) {
-        if (canEmbedTransform()) {
-            plan = planTransformEmbedding(transform);
+        if (canEmbedTransform(options) && (transform.isTranslation() || !moving)) {
+            plan = planTransformEmbedding(transform, options);
         }
     }
     if (style) {
@@ -1636,7 +1652,150 @@ ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform) {
             plan.stroke = ItemTransformPlan::Stroke::Dormant;
         }
     }
+    plan.options = options;
     return plan;
+}
+
+/**
+ * Apply the compensations a transform performs on descendants, mirroring the
+ * recursive adjustments in doWriteTransform(). A clone's ghost children are
+ * left alone, matching the commit behavior.
+ */
+static void preview_descendants(SPItem* item, const Geom::Affine& relative,
+                                const TransformOptions& options) {
+    if (is<SPUse>(item)) return;
+
+    for (auto& o : item->children) {
+        auto itm = cast<SPItem>(&o);
+        if (!itm) continue;
+        itm->applyCompensationPreview(relative, options);
+        preview_descendants(itm, relative, options);
+    }
+}
+
+/**
+ * Update this item's drawing views to show the result of committing the given
+ * transform, without modifying the item's transform or the document repr.
+ * Uses the same plan as doWriteTransform() so the preview matches the commit.
+ */
+void SPItem::previewTransform(const Geom::Affine& target, const TransformOptions& options) {
+    const auto plan = planTransform(target, options);
+    const auto stored = plan.storedTransform();
+
+    const auto original_transform = sp_item_transform_repr(this);
+    const double rel_descrim = (original_transform.inverse() * target).descrim();
+
+    const auto absorbed = stored.isSingular() ? Geom::identity() : target * stored.inverse();
+    double stroke_scale = absorbed.descrim();
+    if (!options.scale_stroke && rel_descrim > 1e-9 && rel_descrim < 1e9) {
+        stroke_scale /= rel_descrim;
+    }
+
+    const auto bounds = geometricBounds();
+    const auto eval_bounds = bounds ? Geom::OptRect(*bounds * absorbed) : Geom::OptRect();
+
+    // Post factor applied to gradientTransform by the commit path: embedded
+    // geometry applies paint_transform; a fixed gradient instead receives the
+    // transform needed to keep it stationary relative to the stored item frame.
+    auto gradient_delta = [&](SPPaintServer* server) -> std::optional<Geom::Affine> {
+        auto gradient = cast<SPGradient>(server);
+        if (!gradient || stored.isSingular()) return std::nullopt;
+        const Geom::Affine post = options.transform_gradient
+            ? (plan.embeds() ? plan.paint_transform : Geom::Affine())
+            : original_transform * stored.inverse();
+        if (gradient->getUnits() == SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX && eval_bounds &&
+            eval_bounds->dimensions() > Geom::Point(Geom::EPSILON, Geom::EPSILON)) {
+            // The commit path converts bbox gradients to userSpaceOnUse, baking
+            // the original visual bounds into the gradient vector; emulate the
+            // resulting mapping with a delta on the untransformed units.
+            const auto bbox2user = [](const Geom::Rect& r) {
+                return Geom::Affine(r.width(), 0, 0, r.height(), r.left(), r.top());
+            };
+            const auto old_bounds = visualBounds();
+            if (old_bounds && old_bounds->dimensions() > Geom::Point(Geom::EPSILON, Geom::EPSILON) &&
+                !gradient->getGradientTransform().isSingular()) {
+                return gradient->getGradientTransform().inverse() * bbox2user(*old_bounds) * post *
+                       bbox2user(*eval_bounds).inverse();
+            }
+        }
+        if (post.isIdentity(1e-18)) return std::nullopt;
+        return post;
+    };
+
+    for (auto& v : views) {
+        auto ai = v.drawingitem.get();
+        if (!ai) continue;
+        auto shape_view = cast<Inkscape::DrawingShape>(ai);
+        auto shape = cast<SPShape>(this);
+        // Non-shape views have no evaluated-geometry payload yet; fall back to
+        // the retained-transform approximation until their previews exist.
+        ai->setTransform(shape_view && shape ? stored : target);
+        if (shape_view && shape) {
+            Geom::PathVector replacement;
+            Geom::PathVector transformed;
+            const Geom::PathVector* evaluated = nullptr;
+            if (shape->evaluatePreviewCurve(plan, options, replacement)) {
+                auto curve = std::make_shared<const Geom::PathVector>(std::move(replacement));
+                evaluated = curve.get();
+                shape_view->setPath(std::move(curve));
+                shape_view->setCurveTransform(std::nullopt);
+            } else {
+                shape_view->setCurveTransform(
+                    absorbed.isIdentity(1e-18) ? std::nullopt : std::optional(absorbed));
+                if (shape->hasMarkers() && shape->curve() && !absorbed.isIdentity(1e-18)) {
+                    transformed = *shape->curve() * absorbed;
+                    evaluated = &transformed;
+                }
+            }
+            shape_view->setStrokeScale(stroke_scale);
+            shape_view->setPaintDelta(gradient_delta(style->getFillPaintServer()),
+                                      gradient_delta(style->getStrokePaintServer()));
+            if (shape->hasMarkers()) {
+                const auto width = style->stroke_width.computed * stroke_scale;
+                shape->previewMarkers(*shape_view, evaluated ? *evaluated : *shape->curve(), width);
+            }
+        }
+        if (bounds) {
+            ai->setItemBounds(*eval_bounds);
+        }
+        previewTransformView(*ai, plan, absorbed);
+    }
+
+    // Compensations also apply to descendants of transformed groups, matching
+    // the recursive adjustments in doWriteTransform().
+    if (hasChildren() && !is_translation_of(original_transform, target) &&
+        (!options.scale_stroke || !options.scale_rect_corners)) {
+        preview_descendants(this, original_transform.inverse() * target, options);
+    }
+}
+
+/**
+ * Restore the drawing views to reflect the item's unmodified state after a
+ * transform preview, e.g. when a drag is cancelled.
+ */
+void SPItem::clearTransformPreview() {
+    for (auto& v : views) {
+        auto ai = v.drawingitem.get();
+        if (!ai) continue;
+        ai->setTransform(transform);
+        ai->setStrokeTransform(std::nullopt);
+        if (auto shape_view = cast<Inkscape::DrawingShape>(ai)) {
+            shape_view->setCurveTransform(std::nullopt);
+            shape_view->setStrokeScale(1.0);
+            shape_view->setPaintDelta(std::nullopt, std::nullopt);
+            if (auto shape = cast<SPShape>(this)) {
+                shape_view->setPath(shape->sharedCurve());
+                shape->restoreMarkers(*shape_view);
+            }
+        }
+        ai->setItemBounds(geometricBounds());
+        clearTransformPreviewView(*ai);
+    }
+    for (auto& o : children) {
+        if (auto itm = cast<SPItem>(&o)) {
+            itm->clearTransformPreview();
+        }
+    }
 }
 
 void SPItem::removeTransformsRecursively(const SPObject* root) {
@@ -1675,26 +1834,37 @@ void SPItem::doWriteTransform(const Geom::Affine& transform, const Geom::Affine*
     doWriteTransform(planTransform(transform), adv, compensate);
 }
 
+void SPItem::doWriteTransform(const Geom::Affine& transform, const TransformOptions& options,
+                              const Geom::Affine* adv, bool compensate) {
+    doWriteTransform(planTransform(transform, options), adv, compensate);
+}
+
 void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine* adv, bool compensate) {
     const auto& transform = plan.transform;
     // Transform delta between the transform currently in the repr and the new transform.
     // This must be used for compensation (stroke, patterns, etc.), otherwise passing an
     // absolute transform via `adv` can cause repeated compensation on pure translations.
-    const Geom::Affine relative_transform = sp_item_transform_repr(this).inverse() * transform;
+    const auto original_transform = sp_item_transform_repr(this);
+    const bool translating = is_translation_of(original_transform, transform);
+    const Geom::Affine relative_transform = translating
+        ? Geom::Affine(Geom::Translate(transform.translation() - original_transform.translation()))
+        : original_transform.inverse() * transform;
 
     // calculate the relative transform, if not given by the adv attribute
     auto advertized_transform = adv != nullptr ? *adv : relative_transform;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    const auto& options = plan.options;
+    bool froze_stroke = false;
     if (compensate) {
         // recursively compensating for stroke scaling will not always work, because it can be scaled to zero or
         // infinite from which we cannot ever recover by applying an inverse scale; therefore we temporarily block any
         // changes to the strokewidth in such a case instead, and unblock these after the transformation (as reported in
         // https://bugs.launchpad.net/inkscape/+bug/825840/comments/4)
-        if (!prefs->getBool("/options/transform/stroke", true)) {
+        if (!translating && !options.scale_stroke) {
             const double expansion = 1. / relative_transform.descrim();
             if (expansion < 1e-9 || expansion > 1e9) {
                 freeze_stroke_width_recursive(true);
+                froze_stroke = true;
                 // This will only work if the item has a set_transform method (in this method adjust_stroke() will be
                 // called) We will still have to apply the inverse scaling to other items, not having a set_transform
                 // method such as ellipses and stars PS: We cannot use this freeze_stroke_width_recursive() trick in all
@@ -1707,21 +1877,21 @@ void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine*
         }
 
         // recursively compensate rx/ry of a rect if requested
-        if (!prefs->getBool("/options/transform/rectcorners", true)) {
+        if (!options.scale_rect_corners) {
             sp_item_adjust_rects_recursive(this, relative_transform);
         }
 
         // recursively compensate pattern fill if it's not to be transformed
-        if (!prefs->getBool("/options/transform/pattern", true)) {
+        if (!options.transform_pattern) {
             adjust_paint_recursive(relative_transform.inverse(), Geom::identity(), PATTERN);
         }
-        if (!prefs->getBool("/options/transform/hatch", true)) {
+        if (!options.transform_hatch) {
             adjust_paint_recursive(relative_transform.inverse(), Geom::identity(), HATCH);
         }
 
         /// \todo FIXME: add the same else branch as for gradients below, to convert patterns to userSpaceOnUse as well
         /// recursively compensate gradient fill if it's not to be transformed
-        if (!prefs->getBool("/options/transform/gradient", true)) {
+        if (!options.transform_gradient) {
             adjust_paint_recursive(relative_transform.inverse(), Geom::identity(), GRADIENT);
         } else {
             // this converts the gradient/pattern fill/stroke, if any, to userSpaceOnUse; we need to do
@@ -1741,10 +1911,10 @@ void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine*
     if (plan.invoke && (plan.embeds() || plan.consume_optimization)) {
         applyTransformPlan(plan);
     }
-    if (freeze_stroke_width) {
+    if (froze_stroke) {
         freeze_stroke_width_recursive(false);
         if (compensate) {
-            if (!prefs->getBool("/options/transform/stroke", true)) {
+            if (!options.scale_stroke) {
                 // Recursively compensate for stroke scaling, depending on user preference
                 // (As to why we need to do this, see the comment a few lines above near the
                 // freeze_stroke_width_recursive(true) call)

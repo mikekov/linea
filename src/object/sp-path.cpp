@@ -275,7 +275,7 @@ void SPPath::update(SPCtx* ctx, guint flags) {
     this->connEndPair.update();
 }
 
-ItemTransformPlan SPPath::planTransformEmbedding(const Geom::Affine& transform) {
+ItemTransformPlan SPPath::planTransformEmbedding(const Geom::Affine& transform, const TransformOptions&) {
     return ItemTransformPlan::transformed(transform);
 }
 
