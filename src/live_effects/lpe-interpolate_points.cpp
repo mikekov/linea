@@ -52,7 +52,7 @@ Geom::PathVector LPEInterpolatePoints::doEffect_path(const Geom::PathVector& pat
         if (path_it.empty()) continue;
 
         if (path_it.closed()) {
-            g_warning("Interpolate points LPE currently ignores whether path is closed or not.");
+            // g_warning("Interpolate points LPE currently ignores whether path is closed or not.");
         }
 
         std::vector<Geom::Point> pts;
