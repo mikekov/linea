@@ -298,7 +298,7 @@ Geom::Affine SPPath::applyTransformPlan(const ItemTransformPlan& plan) {
         setCurve(*_curve * transform);
     }
     // Adjust stroke
-    this->adjust_stroke(transform.descrim());
+    this->adjust_stroke(plan.strokeScale(transform.descrim()));
 
     // Adjust pattern fill
     this->adjust_pattern(transform);

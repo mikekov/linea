@@ -86,17 +86,9 @@ void SizeWidget::bind(Props::Binder& binder) {
     // Write: each edit calls sp_transform_selected_items with the full rect,
     // reading the other three values from the widgets (same pattern as
     // object-attributes.cpp's translate/transform).
-    auto applyTransform = [this, desktop, editor](double x, double y, double w, double h) {
-        if (_update.pending() || !desktop) return;
-
-        auto prefs = Preferences::get();
-        bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
-        bool preserve_transform = prefs->getBool("/options/preservetransform/value", false);
-        bool use_visual = prefs->getInt("/tools/bounding_box") == 0;
-        auto unit = desktop->getDocument()->getDisplayUnit();
-        auto rect = Geom::Rect::from_xywh(x, y, w, h);
-        sp_transform_selected_items(desktop, rect, unit, "object-properties-", transform_stroke, preserve_transform,
-                                    use_visual);
+    auto applyTransform = [this, desktop](double x, double y, double w, double h) {
+        if (_update.pending()) return;
+        sp_set_selected_items_geometry(desktop, x, y, w, h);
     };
 
     binder.track(connect(_ui->xEdit, &NumberEdit::valueChanged, this, [this, applyTransform](double x) {

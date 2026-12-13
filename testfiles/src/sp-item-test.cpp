@@ -27,6 +27,8 @@
 #include "object/sp-text.h"
 #include "object/sp-flowtext.h"
 #include "preferences.h"
+#include "selection.h"
+#include "util/transform-objects.h"
 #include "style.h"
 #include "svg/svg.h"
 
@@ -510,12 +512,14 @@ class TransformPlanTest : public SPItemTest {
 protected:
     void SetUp() override {
         SPItemTest::SetUp();
+        bbox_type = Preferences::get()->getInt("/tools/bounding_box", 0);
         preserve = Preferences::get()->getBool("/options/preservetransform/value", false);
         scale_stroke = Preferences::get()->getBool("/options/transform/stroke", true);
         Preferences::get()->setBool("/options/preservetransform/value", false);
     }
 
     void TearDown() override {
+        Preferences::get()->setInt("/tools/bounding_box", bbox_type);
         Preferences::get()->setBool("/options/preservetransform/value", preserve);
         Preferences::get()->setBool("/options/transform/stroke", scale_stroke);
     }
@@ -531,6 +535,7 @@ protected:
         return document;
     }
 
+    int bbox_type;
     bool preserve;
     bool scale_stroke;
 };
@@ -711,6 +716,279 @@ TEST_F(TransformPlanTest, TranslationDoesNotAbsorbExistingScaleOrChangeStroke) {
             EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
             EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[1].computed, 4);
             EXPECT_DOUBLE_EQ(item->style->stroke_dashoffset.computed, 2);
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, RepeatedTransformsKeepGeometryIntentWithoutCachingPreferences) {
+    Preferences::get()->setBool("/options/transform/stroke", true);
+    for (const bool native : {false, true}) {
+        auto document = makeDocument(
+            "<rect id='shape' width='40' height='40' fill='none' stroke='black' stroke-width='4' "
+            "stroke-dasharray='8 4' stroke-dashoffset='2'/>");
+        auto item = cast<SPItem>(document->getObjectById("shape"));
+        ObjectSet selection(document.get());
+        selection.set(item);
+        if (native) {
+            selection.scaleRelative(Geom::Point(0, 0), Geom::Scale(2));
+        } else {
+            selection.applyAffine(Geom::Scale(2));
+        }
+        selection.reapplyAffine();
+        document->ensureUpToDate();
+        EXPECT_NEAR(item->geometricBounds()->width(), 160, 1e-5);
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, native ? 4 : 16);
+        EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, native ? 8 : 32);
+        EXPECT_DOUBLE_EQ(item->style->stroke_dashoffset.computed, native ? 2 : 8);
+    }
+}
+
+TEST_F(TransformPlanTest, RelativeResizeAndTweakPreserveStrokeAndMinimumSize) {
+    Preferences::get()->setBool("/options/transform/stroke", true);
+    for (const bool per_item : {false, true}) {
+        auto document = makeDocument(
+            "<rect id='shape' x='20' y='20' width='40' height='40' fill='none' stroke='black' stroke-width='4'/>");
+        auto item = cast<SPItem>(document->getObjectById("shape"));
+        ObjectSet selection(document.get());
+        selection.set(item);
+        if (per_item) {
+            item->scale_rel(Geom::Scale(0, 2));
+        } else {
+            selection.scaleRelative(Geom::Point(40, 40), Geom::Scale(0, 2));
+        }
+        document->ensureUpToDate();
+        const auto bounds = item->desktopGeometricBounds();
+        ASSERT_TRUE(bounds);
+        EXPECT_NEAR(bounds->width(), 0.01, 1e-5);
+        EXPECT_NEAR(bounds->height(), 80, 1e-5);
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+        if (!per_item) {
+            selection.reapplyAffine();
+            document->ensureUpToDate();
+            const auto repeated = item->desktopGeometricBounds();
+            ASSERT_TRUE(repeated);
+            EXPECT_NEAR(repeated->width(), 0.01, 1e-5);
+            EXPECT_NEAR(repeated->midpoint()[0], 40, 1e-5);
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, AbsoluteAndPasteSizeResizePreserveStroke) {
+    Preferences::get()->setBool("/options/transform/stroke", true);
+    for (const bool paste : {false, true}) {
+        auto document = makeDocument(
+            "<rect id='shape' x='20' y='20' width='40' height='40' fill='none' stroke='black' stroke-width='4'/>");
+        auto item = cast<SPItem>(document->getObjectById("shape"));
+        ObjectSet selection(document.get());
+        selection.set(item);
+        if (paste) {
+            Preferences::get()->setInt("/tools/bounding_box", 0);
+            transform_scale(&selection, 88, 66, false, false, TransformOptions::forGeometryTransform());
+        } else {
+            selection.setScaleAbsolute(10, 98, 20, 86);
+        }
+        document->ensureUpToDate();
+        const auto bounds = selection.visualBounds();
+        ASSERT_TRUE(bounds);
+        EXPECT_NEAR(bounds->width(), 88, 1e-5);
+        EXPECT_NEAR(bounds->height(), 66, 1e-5);
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+    }
+}
+
+TEST_F(TransformPlanTest, SelectGeometryPreviewMatchesLiveAndOutlineRelease) {
+    Preferences::get()->setBool("/options/transform/stroke", true);
+    for (const bool live : {false, true}) {
+        StrokeTransformDrawing drawing(
+            "<rect id='shape' x='20' y='20' width='40' height='40' fill='none' stroke='black' "
+            "stroke-width='4' stroke-dasharray='8 4' stroke-dashoffset='2'/>");
+        auto item = cast<SPItem>(drawing.document->getObjectById("shape"));
+        ObjectSet selection(drawing.document.get());
+        selection.set(item);
+        const auto options = TransformOptions::forGeometryTransform();
+        const auto visual = selection.visualBounds();
+        const auto geometric = selection.geometricBounds();
+        ASSERT_TRUE(visual && geometric);
+        const auto affine = get_selection_scale_transform(selection, *visual, *geometric, options,
+            10, 20, 98, 86);
+        item->previewTransform(affine, options);
+        const auto preview = drawing.render();
+        item->clearTransformPreview();
+        if (live) {
+            item->set_i2d_affine(item->i2dt_affine() * affine);
+        }
+        selection.applyAffine(affine, options, !live);
+        drawing.document->ensureUpToDate();
+        EXPECT_EQ(drawing.render(), preview);
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+        EXPECT_NEAR(selection.visualBounds()->width(), 88, 1e-5);
+        EXPECT_NEAR(selection.visualBounds()->height(), 66, 1e-5);
+    }
+}
+
+TEST_F(TransformPlanTest, PrimitiveSkewPreservesNativeStroke) {
+    Preferences::get()->setBool("/options/transform/stroke", true);
+    auto document = makeDocument(
+        "<path id='shape' d='M20 20H60V60H20Z' stroke='black' stroke-width='4' stroke-dasharray='8 4'/>");
+    auto item = cast<SPItem>(document->getObjectById("shape"));
+    ObjectSet selection(document.get());
+    selection.set(item);
+    selection.skewRelative(Geom::Point(40, 40), 0.3, 0.2);
+    document->ensureUpToDate();
+    EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+    EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
+}
+
+TEST_F(TransformPlanTest, TransformPanelScalePreservesNativeStroke) {
+    for (const bool separately : {false, true}) {
+        for (const int bbox : {0, 1}) {
+            Preferences::get()->setInt("/tools/bounding_box", bbox);
+            auto document = makeDocument(
+                "<rect id='a' x='20' y='20' width='40' height='40' fill='none' stroke='black' "
+                "stroke-width='4' stroke-dasharray='8 4' stroke-dashoffset='2'/>"
+                "<rect id='b' x='80' y='20' width='40' height='40' fill='none' stroke='black' "
+                "stroke-width='4' stroke-dasharray='8 4' stroke-dashoffset='2'/>");
+            Selection selection(document.get());
+            auto a = cast<SPItem>(document->getObjectById("a"));
+            auto b = cast<SPItem>(document->getObjectById("b"));
+            selection.setList(std::vector<SPItem*>{a, b});
+            const auto before = separately ? a->desktopPreferredBounds() : selection.preferredBounds();
+            ASSERT_TRUE(before);
+            auto options = TransformOptions::fromPreferences();
+            options.scale_stroke = true;
+            options.preserve_native_stroke = true;
+            transform_scale(&selection, 200, 150, true, separately, options);
+            document->ensureUpToDate();
+            const auto after = separately ? a->desktopPreferredBounds() : selection.preferredBounds();
+            ASSERT_TRUE(after);
+            EXPECT_NEAR(after->width(), before->width() * 2, 1e-5);
+            EXPECT_NEAR(after->height(), before->height() * 1.5, 1e-5);
+            for (auto item : {a, b}) {
+                EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+                EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
+                EXPECT_DOUBLE_EQ(item->style->stroke_dashoffset.computed, 2);
+            }
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, TransformPanelMatrixPreservesExplicitReplacement) {
+    for (const bool replace : {false, true}) {
+        auto document = makeDocument("<rect id='shape' width='40' height='40' stroke='black' stroke-width='4'/>");
+        Selection selection(document.get());
+        auto item = cast<SPItem>(document->getObjectById("shape"));
+        selection.set(item);
+        auto options = TransformOptions::fromPreferences();
+        options.preserve_native_stroke = true;
+        transform_apply_matrix(&selection, Geom::Scale(2), replace, options);
+        document->ensureUpToDate();
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+        EXPECT_TRUE(Geom::are_near(item->transform, replace ? Geom::Affine(Geom::Scale(2)) : Geom::identity(), 1e-9));
+        EXPECT_STREQ(item->getAttribute("width"), replace ? "40" : "80");
+    }
+}
+
+TEST_F(TransformPlanTest, TransformPanelSkewPreservesNativeStroke) {
+    for (const bool separately : {false, true}) {
+        auto document = makeDocument(
+            "<path id='shape' d='M20 20H60V60H20Z' stroke='black' stroke-width='4' stroke-dasharray='8 4'/>");
+        Selection selection(document.get());
+        auto item = cast<SPItem>(document->getObjectById("shape"));
+        selection.set(item);
+        auto options = TransformOptions::fromPreferences();
+        options.preserve_native_stroke = true;
+        transform_skew(&selection, 10, 5, SkewUnits::Absolute, separately, 1, options);
+        document->ensureUpToDate();
+        EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
+        EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
+    }
+}
+
+TEST_F(TransformPlanTest, NativeCoordinateResizePreservesStrokeAndPreview) {
+    for (const auto geometry : {"<rect id='shape' x='20' y='20' width='40' height='40'/>",
+                                "<ellipse id='shape' cx='40' cy='40' rx='20' ry='10'/>",
+                                "<line id='shape' x1='20' y1='20' x2='60' y2='60'/>",
+                                "<path id='shape' d='M20 20H60V60H20Z'/>"}) {
+        SCOPED_TRACE(geometry);
+        for (const bool scale_stroke : {false, true}) {
+            StrokeTransformDrawing drawing(
+                std::string("<g fill='none' stroke='black' stroke-width='4' stroke-dasharray='8 4' ") +
+                "stroke-dashoffset='2'>" + geometry + "</g>");
+            auto item = cast<SPItem>(drawing.document->getObjectById("shape"));
+            ObjectSet selection(drawing.document.get());
+            selection.set(item);
+            auto options = TransformOptions::fromPreferences();
+            options.preserve_transform = false;
+            options.scale_stroke = scale_stroke;
+            options.preserve_native_stroke = true;
+            const Geom::Affine affine = Geom::Scale(2, 1.5);
+            const auto plan = item->planTransform(affine, options);
+            ASSERT_TRUE(plan.embeds());
+            EXPECT_FALSE(plan.options.scale_stroke);
+            item->previewTransform(affine, options);
+            const auto preview = drawing.render();
+            item->clearTransformPreview();
+            selection.applyAffine(affine, options);
+            drawing.document->ensureUpToDate();
+            EXPECT_EQ(drawing.render(), preview);
+            EXPECT_NEAR(item->style->stroke_width.computed, 4, 1e-5);
+            ASSERT_EQ(item->style->stroke_dasharray.values.size(), 2u);
+            EXPECT_NEAR(item->style->stroke_dasharray.values[0].computed, 8, 1e-5);
+            EXPECT_NEAR(item->style->stroke_dasharray.values[1].computed, 4, 1e-5);
+            EXPECT_NEAR(item->style->stroke_dashoffset.computed, 2, 1e-5);
+        }
+    }
+}
+
+TEST_F(TransformPlanTest, NativeCoordinateResizeAccountsForExistingScale) {
+    StrokeTransformDrawing drawing(
+        "<rect id='shape' width='40' height='40' transform='scale(2)' fill='none' "
+        "stroke='black' stroke-width='4' stroke-dasharray='8 4' stroke-dashoffset='2'/>");
+    auto item = cast<SPItem>(drawing.document->getObjectById("shape"));
+    ObjectSet selection(drawing.document.get());
+    selection.set(item);
+    auto options = TransformOptions::fromPreferences();
+    options.preserve_transform = false;
+    options.preserve_native_stroke = true;
+    item->previewTransform(item->transform * Geom::Scale(2), options);
+    const auto preview = drawing.render();
+    item->clearTransformPreview();
+    selection.applyAffine(Geom::Scale(2), options);
+    drawing.document->ensureUpToDate();
+    EXPECT_EQ(drawing.render(), preview);
+    EXPECT_EQ(item->transform, Geom::identity());
+    EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 8);
+    EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 16);
+    EXPECT_DOUBLE_EQ(item->style->stroke_dashoffset.computed, 4);
+}
+
+TEST_F(TransformPlanTest, NativeCoordinateResizeDoesNotMaterializeDefaultStrokeWidth) {
+    auto document = makeDocument("<rect id='shape' width='40' height='40' stroke='black'/>");
+    auto item = cast<SPItem>(document->getObjectById("shape"));
+    auto options = TransformOptions::fromPreferences();
+    options.preserve_transform = false;
+    options.preserve_native_stroke = true;
+    ASSERT_FALSE(item->style->stroke_width.set);
+    item->doWriteTransform(Geom::Scale(2), options);
+    document->ensureUpToDate();
+    EXPECT_FALSE(item->style->stroke_width.set);
+    EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 1);
+}
+
+TEST_F(TransformPlanTest, NativeStrokePolicyDoesNotOverrideRetainedTransforms) {
+    auto document = makeDocument(
+        "<polygon id='shape' points='20,20 60,20 40,60' stroke='black' stroke-width='4'/>"
+        "<g id='group'><rect width='40' height='40' stroke='black' stroke-width='4'/></g>"
+        "<use id='clone' xlink:href='#shape'/>");
+    for (const auto id : {"shape", "group", "clone"}) {
+        for (const bool scale_stroke : {false, true}) {
+            auto options = TransformOptions::fromPreferences();
+            options.scale_stroke = scale_stroke;
+            options.preserve_native_stroke = true;
+            auto item = cast<SPItem>(document->getObjectById(id));
+            const auto plan = item->planTransform(Geom::Scale(2), options);
+            ASSERT_FALSE(plan.embeds());
+            EXPECT_EQ(plan.options.scale_stroke, scale_stroke);
         }
     }
 }

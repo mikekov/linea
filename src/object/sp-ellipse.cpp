@@ -517,7 +517,7 @@ Geom::Affine SPGenericEllipse::applyTransformPlan(const ItemTransformPlan& plan)
         const double expansion = transform.descrim();
         adjust_stroke_width_recursive(expansion);
     }
-    this->adjust_stroke(sqrt(fabs(sw * sh)));
+    this->adjust_stroke(plan.strokeScale(sqrt(fabs(sw * sh))));
 
     // Adjust pattern fill
     this->adjust_pattern(plan.paint_transform);

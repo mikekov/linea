@@ -48,6 +48,12 @@ TransformOptions TransformOptions::fromPreferences() {
     return options;
 }
 
+TransformOptions TransformOptions::forGeometryTransform() {
+    auto options = fromPreferences();
+    options.preserve_native_stroke = true;
+    return options;
+}
+
 Geom::Affine ItemTransformPlan::storedTransform() const {
     // this avoid temporary scaling issues on display when near identity
     // this must be a bit grater than EPSILON * transform.descrim()

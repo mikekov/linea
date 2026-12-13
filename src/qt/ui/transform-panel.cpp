@@ -170,75 +170,24 @@ void TransformPanel::clearMatrix() {
 }
 
 void TransformPanel::onApply(bool duplicate) {
-    if (!_desktop) return;
-
-    auto selection = _desktop->getSelection();
-    if (!selection || selection->isEmpty()) return;
-
-    if (_curPage == PageMatrix) {
-        // read matrix values before duplicating (duplicate can change selection)
-        const double a = _ui->matrixA->value();
-        const double b = _ui->matrixB->value();
-        const double c = _ui->matrixC->value();
-        const double d = _ui->matrixD->value();
-        const double e = _ui->matrixE->value();
-        const double f = _ui->matrixF->value();
-        Geom::Affine matrix(a, b, c, d, e, f);
-
-        if (duplicate) selection->duplicate();
-
-        const bool replace = _ui->currentMatrix->isChecked();
-        transform_apply_matrix(selection, matrix, replace);
-
-        DocumentUndo::done(_desktop->getDocument(),
-                           duplicate ? RC_("Undo", "Duplicate selection and edit transformation matrix")
-                                     : RC_("Undo", "Edit transformation matrix"),
-                           "dialog-transform");
-        return;
-    }
-
+    SelectionTransformRequest request;
+    request.duplicate = duplicate;
+    request.matrix_mode = _curPage == PageMatrix;
+    request.replace_matrix = _ui->currentMatrix->isChecked();
+    // read matrix values before duplicating (duplicate can change selection)
+    request.matrix = Geom::Affine(_ui->matrixA->value(), _ui->matrixB->value(), _ui->matrixC->value(),
+                                  _ui->matrixD->value(), _ui->matrixE->value(), _ui->matrixF->value());
     // PageTransforms
-    if (duplicate) selection->duplicate();
-
-    const bool applySeparately = _ui->objSeparately->isChecked();
-    bool changed = false;
-
-    const bool relative = _ui->relativeMove->isChecked();
-    const double mx = _ui->moveX->value();
-    const double my = _ui->moveY->value();
-    if (!relative || mx != 0 || my != 0) {
-        transform_move(selection, mx, my, relative, applySeparately, _desktop->yaxisdir());
-        changed = true;
-    }
-
-    const double angle = _ui->rotate->value();
-    if (angle != 0) {
-        transform_rotate(selection, angle, applySeparately);
-        changed = true;
-    }
-
-    const double sx = _ui->scalePair->first()->value();
-    const double sy = _ui->scalePair->second()->value();
-    if (sx != 100 || sy != 100) {
-        const bool transformStroke = Preferences::get()->getBool("/options/transform/stroke", true);
-        const bool preserve = Preferences::get()->getBool("/options/preservetransform/value", false);
-        transform_scale(selection, sx, sy, true, applySeparately, transformStroke, preserve);
-        changed = true;
-    }
-
-    const double hx = _ui->skewX->value();
-    const double hy = _ui->skewY->value();
-    if (hx != 0 || hy != 0) {
-        transform_skew(selection, hx, hy, SkewUnits::Absolute, applySeparately, _desktop->yaxisdir());
-        changed = true;
-    }
-
-    if (changed) {
-        DocumentUndo::done(_desktop->getDocument(),
-                           duplicate ? RC_("Undo", "Duplicate and transform selection")
-                                     : RC_("Undo", "Transform selection"),
-                           "dialog-transform");
-    }
+    request.separately = _ui->objSeparately->isChecked();
+    request.relative_move = _ui->relativeMove->isChecked();
+    request.move_x = _ui->moveX->value();
+    request.move_y = _ui->moveY->value();
+    request.angle = _ui->rotate->value();
+    request.scale_x = _ui->scalePair->first()->value();
+    request.scale_y = _ui->scalePair->second()->value();
+    request.skew_x = _ui->skewX->value();
+    request.skew_y = _ui->skewY->value();
+    transform_selection(_desktop, request);
 }
 
 } // namespace Linea::UI

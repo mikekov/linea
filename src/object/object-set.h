@@ -465,6 +465,8 @@ public:
     void clearLastAffine();
     void applyAffine(const Geom::Affine& affine, bool set_i2d = true, bool compensate = true,
                      bool adjust_transf_center = true);
+    void applyAffine(const Geom::Affine& affine, const TransformOptions& options, bool set_i2d = true,
+                     bool compensate = true, bool adjust_transf_center = true);
     void removePathTransforms();
     void removeTransform();
     void setScaleAbsolute(double, double, double, double);
@@ -520,6 +522,7 @@ private:
     std::map<SPObject*, SiblingState> _sibling_state;
 
     Geom::Affine _last_affine;
+    bool _last_preserve_native_stroke = false;
 };
 
 } // namespace Inkscape

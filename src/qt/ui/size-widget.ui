@@ -48,12 +48,18 @@
           <property name="label">
             <string>X</string>
           </property>
+          <property name="keptFractionDigits">
+            <number>1</number>
+          </property>
         </widget>
       </item>
       <item row="1" column="3">
         <widget class="Linea::UI::NumberEdit" name="yEdit">
           <property name="label">
             <string>Y</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>1</number>
           </property>
         </widget>
       </item>
@@ -90,6 +96,9 @@
           </property>
           <property name="linkToolTip">
             <string>Lock width/height ratio</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>1</number>
           </property>
         </widget>
       </item>

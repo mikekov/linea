@@ -73,6 +73,7 @@
 #include "ui/tools/node-tool.h"
 #include "ui/tools/text-tool.h"
 #include "util/scope_exit.h"
+#include "util/transform-objects.h"
 #include "util/units.h"
 #include "xml/sp-css-attr.h"
 
@@ -460,10 +461,10 @@ void ClipboardManagerImpl::insertSymbol(SPDesktop* desktop, const Geom::Point& s
         return;
     }
 
-    auto* root = symbol->getRoot();
+    auto root = symbol->getRoot();
 
     // Synthesize a clipboard position in order to paste the symbol where it got dropped.
-    if (auto* clipnode = sp_repr_lookup_name(root->getRepr(), "inkscape:clipboard", 1)) {
+    if (auto clipnode = sp_repr_lookup_name(root->getRepr(), "inkscape:clipboard", 1)) {
         clipnode->setAttributePoint("min", clipnode->getAttributePoint("min") + shift_dt);
         clipnode->setAttributePoint("max", clipnode->getAttributePoint("max") + shift_dt);
     }
@@ -838,7 +839,11 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet* set, bool separately, bool apply
             if (item) {
                 Geom::OptRect obj_size = item->desktopPreferredBounds();
                 if (obj_size) {
-                    item->scale_rel(_getScale(set->desktop(), min, max, *obj_size, apply_x, apply_y));
+                    const auto scale = _getScale(set->desktop(), min, max, *obj_size, apply_x, apply_y);
+                    ObjectSet objects(set->document());
+                    objects.set(item);
+                    transform_scale(&objects, scale[0] * 100, scale[1] * 100, true, false,
+                                    TransformOptions::forGeometryTransform());
                 }
             } else {
                 g_assert_not_reached();
@@ -848,7 +853,8 @@ bool ClipboardManagerImpl::pasteSize(ObjectSet* set, bool separately, bool apply
         // resize the selection as a whole
         Geom::OptRect sel_size = set->preferredBounds();
         if (sel_size) {
-            set->scaleRelative(sel_size->midpoint(), _getScale(set->desktop(), min, max, *sel_size, apply_x, apply_y));
+            const auto scale = _getScale(set->desktop(), min, max, *sel_size, apply_x, apply_y);
+            transform_scale(set, scale[0] * 100, scale[1] * 100, true, false, TransformOptions::forGeometryTransform());
         }
     }
 
@@ -1277,7 +1283,7 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem* item) {
         if (text) {
             for (auto&& shape_prop_ptr : {reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_inside),
                                           reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_subtract)}) {
-                for (auto* href : (text->style->*shape_prop_ptr).hrefs) {
+                for (auto href : (text->style->*shape_prop_ptr).hrefs) {
                     auto shape_obj = href->getObject();
                     if (!shape_obj) continue;
                     auto shape_repr = shape_obj->getRepr();
@@ -1794,10 +1800,10 @@ Geom::Scale ClipboardManagerImpl::_getScale(SPDesktop* desktop, const Geom::Poin
     double scale_x = 1.0;
     double scale_y = 1.0;
 
-    if (apply_x) {
+    if (apply_x && obj_rect[Geom::X].extent() > 0) {
         scale_x = (max[Geom::X] - min[Geom::X]) / obj_rect[Geom::X].extent();
     }
-    if (apply_y) {
+    if (apply_y && obj_rect[Geom::Y].extent() > 0) {
         scale_y = (max[Geom::Y] - min[Geom::Y]) / obj_rect[Geom::Y].extent();
     }
     // If the "lock aspect ratio" button is pressed and we paste only a single coordinate,

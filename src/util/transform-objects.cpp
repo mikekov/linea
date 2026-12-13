@@ -3,14 +3,18 @@
 
 #include "transform-objects.h"
 
+#include <algorithm>
 #include <glibmm/i18n.h>
 #include <2geom/rect.h>
 #include <2geom/transforms.h>
 
 #include "desktop.h"
+#include "document-undo.h"
 #include "object/algorithms/bboxsort.h"
 #include "object/sp-item-transform.h"
+#include "preferences.h"
 #include "selection.h"
+#include "util-string/context-string.h"
 
 using namespace Inkscape;
 
@@ -80,78 +84,103 @@ void transform_move(Inkscape::Selection* selection, double x, double y, bool rel
     }
 }
 
-void transform_scale(Inkscape::Selection* selection, double sx, double sy, bool is_percent, bool apply_separately,
+bool selection_scales_stroke(ObjectSet& selection, const Geom::Affine& affine, const TransformOptions& options) {
+    if (!options.scale_stroke || !options.preserve_native_stroke) return options.scale_stroke;
+    return !std::ranges::all_of(selection.items(), [&](SPItem* item) {
+        const auto i2dt = item->i2dt_affine();
+        return !i2dt.isSingular() &&
+               item->planTransform(i2dt * affine * i2dt.inverse() * item->transform, options).stroke_scale.has_value();
+    });
+}
+
+Geom::Affine get_selection_scale_transform(ObjectSet& selection, const Geom::Rect& bbox, const Geom::Rect& geometric,
+                                           const TransformOptions& options, double x0, double y0, double x1,
+                                           double y1) {
+    const auto geometric_scaler = get_scale_transform_for_uniform_stroke(geometric, 0, 0, false, false, x0, y0, x1, y1);
+    if (bbox == geometric) return geometric_scaler;
+    const bool transform_stroke = selection_scales_stroke(selection, geometric_scaler, options);
+    return get_scale_transform_for_variable_stroke(bbox, geometric, transform_stroke, options.preserve_transform, x0,
+                                                   y0, x1, y1);
+}
+
+void transform_scale(Inkscape::ObjectSet* selection, double sx, double sy, bool is_percent, bool apply_separately,
                      bool transform_stroke, bool preserve) {
+    auto options = TransformOptions::forGeometryTransform();
+    options.scale_stroke = transform_stroke;
+    options.preserve_transform = preserve;
+    transform_scale(selection, sx, sy, is_percent, apply_separately, options);
+}
+
+void transform_scale(Inkscape::ObjectSet* selection, double sx, double sy, bool is_percent, bool apply_separately,
+                     const TransformOptions& options) {
     if (!selection || selection->isEmpty()) return;
 
+    auto resize = [&](ObjectSet& objects) {
+        const auto bbox = objects.preferredBounds();
+        const auto geometric = objects.geometricBounds();
+        if (!bbox || !geometric) return;
+        const double width = is_percent ? sx / 100 * bbox->width() : sx;
+        const double height = is_percent ? sy / 100 * bbox->height() : sy;
+        const auto center = bbox->midpoint();
+        const auto scaler =
+            get_selection_scale_transform(objects, *bbox, *geometric, options, center[0] - width / 2,
+                                          center[1] - height / 2, center[0] + width / 2, center[1] + height / 2);
+        objects.applyAffine(scaler, options);
+    };
     if (apply_separately) {
-        auto tmp = selection->items();
-        for (auto item : tmp) {
-            Geom::OptRect bbox_pref = item->desktopPreferredBounds();
-            Geom::OptRect bbox_geom = item->desktopGeometricBounds();
-            if (bbox_pref && bbox_geom) {
-                double new_width = sx;
-                double new_height = sy;
-                if (is_percent) {
-                    new_width = sx / 100 * bbox_pref->width();
-                    new_height = sy / 100 * bbox_pref->height();
-                }
-                if (fabs(new_width) < 1e-6) new_width = 1e-6;
-                if (fabs(new_height) < 1e-6) new_height = 1e-6;
-
-                double x0 = bbox_pref->midpoint()[Geom::X] - new_width / 2;
-                double y0 = bbox_pref->midpoint()[Geom::Y] - new_height / 2;
-                double x1 = bbox_pref->midpoint()[Geom::X] + new_width / 2;
-                double y1 = bbox_pref->midpoint()[Geom::Y] + new_height / 2;
-
-                Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke,
-                                                                              preserve, x0, y0, x1, y1);
-                item->set_i2d_affine(item->i2dt_affine() * scaler);
-                item->doWriteTransform(item->transform);
-            }
+        for (auto item : selection->items_vector()) {
+            ObjectSet objects(selection->document());
+            objects.set(item);
+            resize(objects);
         }
     } else {
-        Geom::OptRect bbox_pref = selection->preferredBounds();
-        Geom::OptRect bbox_geom = selection->geometricBounds();
-        if (bbox_pref && bbox_geom) {
-            double new_width = sx;
-            double new_height = sy;
-            if (is_percent) {
-                new_width = sx / 100 * bbox_pref->width();
-                new_height = sy / 100 * bbox_pref->height();
-            }
-            if (fabs(new_width) < 1e-6) new_width = 1e-6;
-            if (fabs(new_height) < 1e-6) new_height = 1e-6;
-
-            double x0 = bbox_pref->midpoint()[Geom::X] - new_width / 2;
-            double y0 = bbox_pref->midpoint()[Geom::Y] - new_height / 2;
-            double x1 = bbox_pref->midpoint()[Geom::X] + new_width / 2;
-            double y1 = bbox_pref->midpoint()[Geom::Y] + new_height / 2;
-            Geom::Affine scaler = get_scale_transform_for_variable_stroke(*bbox_pref, *bbox_geom, transform_stroke,
-                                                                          preserve, x0, y0, x1, y1);
-            selection->applyAffine(scaler);
-        }
+        resize(*selection);
     }
 }
 
+static void apply_centered_transform(ObjectSet& objects, const Geom::Point& center, const Geom::Affine& affine,
+                                     const TransformOptions& options) {
+    objects.applyAffine(Geom::Translate(-center) * affine * Geom::Translate(center), options);
+}
+
+static void apply_item_transform(SPItem* item, const Geom::Affine& affine, const TransformOptions& options) {
+    ObjectSet objects(item->document);
+    objects.set(item);
+    apply_centered_transform(objects, item->getCenter(), affine, options);
+}
+
 void transform_rotate(Inkscape::Selection* selection, double angle_degrees, bool apply_separately) {
+    transform_rotate(selection, angle_degrees, apply_separately, TransformOptions::forGeometryTransform());
+}
+
+void transform_rotate(Inkscape::Selection* selection, double angle_degrees, bool apply_separately,
+                      const TransformOptions& options) {
     if (!selection || selection->isEmpty()) return;
 
     if (apply_separately) {
         auto tmp = selection->items();
         for (auto item : tmp) {
-            item->rotate_rel(Geom::Rotate(angle_degrees * M_PI / 180.0));
+            apply_item_transform(item, Geom::Rotate::from_degrees(angle_degrees), options);
         }
     } else {
         std::optional<Geom::Point> center = selection->center();
         if (center) {
-            selection->rotateRelative(*center, angle_degrees);
+            apply_centered_transform(*selection, *center, Geom::Rotate::from_degrees(angle_degrees), options);
         }
     }
 }
 
+static Geom::Affine skew_transform(double x, double y) {
+    return Geom::Affine(1, y, x, 1, 0, 0);
+}
+
 void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUnits units, bool apply_separately,
                     double yaxisdir) {
+    transform_skew(selection, hx, hy, units, apply_separately, yaxisdir, TransformOptions::forGeometryTransform());
+}
+
+void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUnits units, bool apply_separately,
+                    double yaxisdir, const TransformOptions& options) {
     if (!selection || selection->isEmpty()) return;
 
     if (units == SkewUnits::Percent) {
@@ -164,12 +193,12 @@ void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUn
         if (apply_separately) {
             auto items = selection->items();
             for (auto item : items) {
-                item->skew_rel(0.01 * hx, 0.01 * hy);
+                apply_item_transform(item, skew_transform(0.01 * hx, 0.01 * hy), options);
             }
         } else {
             std::optional<Geom::Point> center = selection->center();
             if (center) {
-                selection->skewRelative(*center, 0.01 * hx, 0.01 * hy);
+                apply_centered_transform(*selection, *center, skew_transform(0.01 * hx, 0.01 * hy), options);
             }
         }
     } else if (units == SkewUnits::AngleRadians) {
@@ -187,12 +216,12 @@ void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUn
         if (apply_separately) {
             auto items = selection->items();
             for (auto item : items) {
-                item->skew_rel(skewX, skewY);
+                apply_item_transform(item, skew_transform(skewX, skewY), options);
             }
         } else {
             std::optional<Geom::Point> center = selection->center();
             if (center) {
-                selection->skewRelative(*center, skewX, skewY);
+                apply_centered_transform(*selection, *center, skew_transform(skewX, skewY), options);
             }
         }
     } else { // Absolute (linear) displacement inputs
@@ -210,7 +239,7 @@ void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUn
                                                                 _("Transform matrix is singular, <b>not used</b>."));
                     return;
                 }
-                item->skew_rel(x / height, y / width);
+                apply_item_transform(item, skew_transform(x / height, y / width), options);
             }
         } else {
             std::optional<Geom::Point> center = selection->center();
@@ -223,13 +252,18 @@ void transform_skew(Inkscape::Selection* selection, double hx, double hy, SkewUn
                                                                 _("Transform matrix is singular, <b>not used</b>."));
                     return;
                 }
-                selection->skewRelative(*center, x / height, y / width);
+                apply_centered_transform(*selection, *center, skew_transform(x / height, y / width), options);
             }
         }
     }
 }
 
 void transform_apply_matrix(Inkscape::Selection* selection, const Geom::Affine& affine, bool replace_matrix) {
+    transform_apply_matrix(selection, affine, replace_matrix, TransformOptions::fromPreferences());
+}
+
+void transform_apply_matrix(Inkscape::Selection* selection, const Geom::Affine& affine, bool replace_matrix,
+                            const TransformOptions& options) {
     if (!selection || selection->isEmpty()) return;
 
     if (affine.isSingular()) {
@@ -246,6 +280,49 @@ void transform_apply_matrix(Inkscape::Selection* selection, const Geom::Affine& 
         }
     } else {
         // post-multiply each object's transform
-        selection->applyAffine(affine);
+        selection->applyAffine(affine, options);
+    }
+}
+
+void transform_selection(SPDesktop* desktop, const SelectionTransformRequest& request) {
+    if (!desktop) return;
+    auto selection = desktop->getSelection();
+    if (!selection || selection->isEmpty()) return;
+    const auto options = TransformOptions::forGeometryTransform();
+    if (request.duplicate) {
+        selection->duplicate();
+    }
+    if (request.matrix_mode) {
+        transform_apply_matrix(selection, request.matrix, request.replace_matrix, options);
+        DocumentUndo::done(desktop->getDocument(),
+                           request.duplicate ? RC_("Undo", "Duplicate selection and edit transformation matrix")
+                                             : RC_("Undo", "Edit transformation matrix"),
+                           "dialog-transform");
+        return;
+    }
+    bool changed = false;
+    if (!request.relative_move || request.move_x != 0 || request.move_y != 0) {
+        transform_move(selection, request.move_x, request.move_y, request.relative_move, request.separately,
+                       desktop->yaxisdir());
+        changed = true;
+    }
+    if (request.angle != 0) {
+        transform_rotate(selection, request.angle, request.separately, options);
+        changed = true;
+    }
+    if (request.scale_x != 100 || request.scale_y != 100) {
+        transform_scale(selection, request.scale_x, request.scale_y, true, request.separately, options);
+        changed = true;
+    }
+    if (request.skew_x != 0 || request.skew_y != 0) {
+        transform_skew(selection, request.skew_x, request.skew_y, SkewUnits::Absolute, request.separately,
+                       desktop->yaxisdir(), options);
+        changed = true;
+    }
+    if (changed) {
+        DocumentUndo::done(desktop->getDocument(),
+                           request.duplicate ? RC_("Undo", "Duplicate and transform selection")
+                                             : RC_("Undo", "Transform selection"),
+                           "dialog-transform");
     }
 }

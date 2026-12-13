@@ -146,7 +146,7 @@ Geom::Affine SPLine::applyTransformPlan(const ItemTransformPlan& plan) {
     this->x2.computed = points[1][Geom::X];
     this->y2.computed = points[1][Geom::Y];
 
-    this->adjust_stroke(transform.descrim());
+    this->adjust_stroke(plan.strokeScale(transform.descrim()));
 
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
 

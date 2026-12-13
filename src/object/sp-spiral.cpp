@@ -383,7 +383,7 @@ Geom::Affine SPSpiral::applyTransformPlan(const ItemTransformPlan& plan) {
     this->set_shape();
 
     // Adjust stroke width
-    this->adjust_stroke(s);
+    this->adjust_stroke(plan.strokeScale(s));
 
     // Adjust pattern fill
     this->adjust_pattern(plan.paint_transform);

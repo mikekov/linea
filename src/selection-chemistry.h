@@ -122,6 +122,7 @@ extern SPCycleType SP_CYCLING;
 void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
                                  const std::string& action_prefix, bool transform_stroke, bool preserve_transform,
                                  bool use_visual_box);
+void sp_set_selected_items_geometry(SPDesktop* desktop, double x, double y, double width, double height);
 
 //
 Geom::Rect sp_selection_get_xywh(SPDesktop* desktop, const Inkscape::Util::Unit* unit, bool use_visual_box);

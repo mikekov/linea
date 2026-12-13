@@ -49,6 +49,7 @@
 #include "ui/modifiers.h"
 #include "ui/tools/select-tool.h"
 #include "ui/widget/events/canvas-event.h"
+#include "util/transform-objects.h"
 #include "util/units.h"
 
 using Inkscape::DocumentUndo;
@@ -379,7 +380,7 @@ void Inkscape::SelTrans::transform(const Geom::Affine& rel_affine, const Geom::P
             }
 
             const Geom::Affine& prev_transform = _items_affines[i];
-            item.previewTransform(prev_transform * affine, TransformOptions::fromPreferences());
+            item.previewTransform(prev_transform * affine, TransformOptions::forGeometryTransform());
             auto lpeitem = cast<SPLPEItem>(item.parent);
             if (lpeitem && lpeitem->hasPathEffectRecursive()) {
                 sp_lpe_item_update_patheffect(lpeitem, true, false);
@@ -445,7 +446,8 @@ void Inkscape::SelTrans::ungrab() {
                     _items[i]->set_i2d_affine(_items_affines[i] * _current_relative_affine);
                 }
             }
-            selection->applyAffine(_current_relative_affine, (_show == SHOW_OUTLINE) ? true : false);
+            selection->applyAffine(_current_relative_affine, TransformOptions::forGeometryTransform(),
+                                   _show == SHOW_OUTLINE);
             if (_center) {
                 *_center *= _current_relative_affine;
                 _center_is_set = true;
@@ -1627,16 +1629,18 @@ Geom::Point Inkscape::SelTrans::_getGeomHandlePos(const Geom::Point& visual_hand
     Geom::Rect new_bbox = Geom::Rect(_origin_for_bboxpoints, visual_handle_pos); // new visual bounding box
     // Please note that the new_bbox might in fact be just a single line, for example when stretching (in
     // which case the handle and origin will be aligned vertically or horizontally)
-    Geom::Point normalized_handle_pos =
-        (visual_handle_pos - new_bbox.min()) * Geom::Scale(new_bbox.dimensions()).inverse();
+    Geom::Point normalized_handle_pos(0.5, 0.5);
+    for (unsigned axis = 0; axis < 2; ++axis) {
+        if (new_bbox.dimensions()[axis] > 0) {
+            normalized_handle_pos[axis] =
+                (visual_handle_pos[axis] - new_bbox.min()[axis]) / new_bbox.dimensions()[axis];
+        }
+    }
 
     // Calculate the absolute affine while taking into account the scaling of the stroke width
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
-    bool preserve = prefs->getBool("/options/preservetransform/value", false);
-    Geom::Affine abs_affine = get_scale_transform_for_uniform_stroke(
-        *_bbox, _strokewidth, _strokewidth, transform_stroke, preserve, new_bbox.min()[Geom::X],
-        new_bbox.min()[Geom::Y], new_bbox.max()[Geom::X], new_bbox.max()[Geom::Y]);
+    const auto abs_affine = get_selection_scale_transform(
+        *_desktop->getSelection(), *_bbox, *_geometric_bbox, TransformOptions::forGeometryTransform(),
+        new_bbox.min()[Geom::X], new_bbox.min()[Geom::Y], new_bbox.max()[Geom::X], new_bbox.max()[Geom::Y]);
 
     // Calculate the scaled geometrical bbox
     Geom::Rect new_geom_bbox = Geom::Rect(_geometric_bbox->min() * abs_affine, _geometric_bbox->max() * abs_affine);
@@ -1673,22 +1677,15 @@ Geom::Point Inkscape::SelTrans::_calcAbsAffineDefault(const Geom::Scale default_
     Geom::Point new_bbox_min = _stroked_bbox->min() * abs_affine;
     Geom::Point new_bbox_max = _stroked_bbox->max() * abs_affine;
 
-    bool transform_stroke = false;
-    bool preserve = false;
-    gdouble stroke_x = 0;
-    gdouble stroke_y = 0;
-
-    if (_snap_bbox_type != SPItem::GEOMETRIC_BBOX) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-        transform_stroke = prefs->getBool("/options/transform/stroke", true);
-        preserve = prefs->getBool("/options/preservetransform/value", false);
-        stroke_x = _stroked_bbox->width() - _geometric_bbox->width();
-        stroke_y = _stroked_bbox->height() - _geometric_bbox->height();
+    if (_snap_bbox_type != SPItem::GEOMETRIC_BBOX && _geometric_bbox) {
+        _absolute_affine = get_selection_scale_transform(
+            *_desktop->getSelection(), *_stroked_bbox, *_geometric_bbox, TransformOptions::forGeometryTransform(),
+            new_bbox_min[Geom::X], new_bbox_min[Geom::Y], new_bbox_max[Geom::X], new_bbox_max[Geom::Y]);
+    } else {
+        _absolute_affine =
+            get_scale_transform_for_uniform_stroke(*_stroked_bbox, 0, 0, false, false, new_bbox_min[Geom::X],
+                                                   new_bbox_min[Geom::Y], new_bbox_max[Geom::X], new_bbox_max[Geom::Y]);
     }
-
-    _absolute_affine = get_scale_transform_for_uniform_stroke(*_stroked_bbox, stroke_x, stroke_y, transform_stroke,
-                                                              preserve, new_bbox_min[Geom::X], new_bbox_min[Geom::Y],
-                                                              new_bbox_max[Geom::X], new_bbox_max[Geom::Y]);
 
     // return the new handle position
     return (_point - _origin) * default_scale + _origin;
@@ -1696,13 +1693,13 @@ Geom::Point Inkscape::SelTrans::_calcAbsAffineDefault(const Geom::Scale default_
 
 // Only for scaling/stretching
 Geom::Point Inkscape::SelTrans::_calcAbsAffineGeom(const Geom::Scale geom_scale) {
-    _relative_affine = Geom::Affine(_geometric_bbox
-        ? clamp_resize_scale(geom_scale, _geometric_bbox->dimensions()) : geom_scale);
+    _relative_affine =
+        Geom::Affine(_geometric_bbox ? clamp_resize_scale(geom_scale, _geometric_bbox->dimensions()) : geom_scale);
     _absolute_affine =
         Geom::Translate(-_origin_for_specpoints) * _relative_affine * Geom::Translate(_origin_for_specpoints);
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    const bool transform_stroke = prefs->getBool("/options/transform/stroke", true);
+    const bool transform_stroke =
+        selection_scales_stroke(*_desktop->getSelection(), _absolute_affine, TransformOptions::forGeometryTransform());
     if (_geometric_bbox) {
         Geom::Rect visual_bbox = get_visual_bbox(_geometric_bbox, _absolute_affine, _strokewidth, transform_stroke);
         // return the new handle position

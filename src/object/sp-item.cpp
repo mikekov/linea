@@ -1463,8 +1463,16 @@ void SPItem::adjust_stroke(gdouble ex) {
 
         style->stroke_width.computed *= ex;
         style->stroke_width.set = TRUE;
+        style->stroke_width.inherit = false;
+        style->stroke_width.style_src = SPStyleSrc::STYLE_PROP;
 
         if (!style->stroke_dasharray.values.empty()) {
+            for (SPIBase* property : {static_cast<SPIBase*>(&style->stroke_dasharray),
+                                      static_cast<SPIBase*>(&style->stroke_dashoffset)}) {
+                property->set = true;
+                property->inherit = false;
+                property->style_src = SPStyleSrc::STYLE_PROP;
+            }
             for (auto& value : style->stroke_dasharray.values) {
                 value.value *= ex;
                 value.computed *= ex;
@@ -1653,6 +1661,11 @@ ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform, const Tra
         }
     }
     plan.options = options;
+    if (options.preserve_native_stroke && is<SPShape>(this) && plan.embeds() &&
+        !plan.storedTransform().isSingular()) {
+        plan.options.scale_stroke = false;
+        plan.stroke_scale = (original_transform * plan.storedTransform().inverse()).descrim();
+    }
     return plan;
 }
 
@@ -1686,8 +1699,8 @@ void SPItem::previewTransform(const Geom::Affine& target, const TransformOptions
     const double rel_descrim = (original_transform.inverse() * target).descrim();
 
     const auto absorbed = stored.isSingular() ? Geom::identity() : target * stored.inverse();
-    double stroke_scale = absorbed.descrim();
-    if (!options.scale_stroke && rel_descrim > 1e-9 && rel_descrim < 1e9) {
+    double stroke_scale = plan.strokeScale(absorbed.descrim());
+    if (!plan.stroke_scale && !plan.options.scale_stroke && rel_descrim > 1e-9 && rel_descrim < 1e9) {
         stroke_scale /= rel_descrim;
     }
 
@@ -1860,7 +1873,7 @@ void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine*
         // infinite from which we cannot ever recover by applying an inverse scale; therefore we temporarily block any
         // changes to the strokewidth in such a case instead, and unblock these after the transformation (as reported in
         // https://bugs.launchpad.net/inkscape/+bug/825840/comments/4)
-        if (!translating && !options.scale_stroke) {
+        if (!translating && !plan.stroke_scale && !options.scale_stroke) {
             const double expansion = 1. / relative_transform.descrim();
             if (expansion < 1e-9 || expansion > 1e9) {
                 freeze_stroke_width_recursive(true);
@@ -2067,7 +2080,7 @@ void SPItem::rotate_rel(const Geom::Rotate& rotation) {
     // Rotate item.
     set_i2d_affine(i2dt_affine() * (Geom::Affine)affine);
     // Use each item's own transform writer, consistent with sp_selection_apply_affine()
-    doWriteTransform(transform);
+    doWriteTransform(transform, TransformOptions::forGeometryTransform());
 
     // Restore the center position (it's changed because the bbox center changed)
     if (isCenterSet()) {
@@ -2080,8 +2093,10 @@ void SPItem::scale_rel(const Geom::Scale& scale) {
     Geom::OptRect bbox = desktopVisualBounds();
     if (bbox) {
         const Geom::Translate s(bbox->midpoint()); // use getCenter?
-        set_i2d_affine(i2dt_affine() * s.inverse() * scale * s);
-        doWriteTransform(transform);
+        const auto geometric = desktopGeometricBounds();
+        const auto limited = clamp_resize_scale(scale, (geometric ? *geometric : *bbox).dimensions());
+        set_i2d_affine(i2dt_affine() * s.inverse() * limited * s);
+        doWriteTransform(transform, TransformOptions::forGeometryTransform());
     }
 }
 
@@ -2093,7 +2108,7 @@ void SPItem::skew_rel(double skewX, double skewY) {
     Geom::Affine affine = Geom::Affine(s).inverse() * skew * Geom::Affine(s);
 
     set_i2d_affine(i2dt_affine() * affine);
-    doWriteTransform(transform);
+    doWriteTransform(transform, TransformOptions::forGeometryTransform());
 
     // Restore the center position (it's changed because the bbox center changed)
     if (isCenterSet()) {

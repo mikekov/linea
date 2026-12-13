@@ -20,6 +20,7 @@ class SPItem;
 struct TransformOptions {
     bool preserve_transform : 1 = false;
     bool scale_stroke : 1 = true;
+    bool preserve_native_stroke : 1 = false;
     bool scale_rect_corners : 1 = true;
     bool transform_gradient : 1 = true;
     bool transform_pattern : 1 = true;
@@ -27,6 +28,7 @@ struct TransformOptions {
     bool svg2_text : 1 = true;
 
     static TransformOptions fromPreferences();
+    static TransformOptions forGeometryTransform();
 };
 
 struct ItemTransformPlan {
@@ -42,7 +44,9 @@ struct ItemTransformPlan {
     bool invoke = true;
     bool consume_optimization = false;
     TransformOptions options;
+    std::optional<double> stroke_scale;
 
+    double strokeScale(double absorbed_scale) const { return stroke_scale.value_or(absorbed_scale); }
     bool embeds() const { return geometry != Geometry::Retain; }
     Geom::Affine storedTransform() const;
     std::optional<Geom::Affine> absorbedTransform() const;

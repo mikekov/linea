@@ -23,6 +23,7 @@
  */
 
 #include "selection-chemistry.h"
+#include "util/transform-objects.h"
 
 #include <cstring>
 #include <deque>
@@ -802,7 +803,7 @@ void ObjectSet::popFromGroup() {
 
     std::set<SPObject*> grandparents;
 
-    for (auto* obj : items()) {
+    for (auto obj : items()) {
         auto parent_group = cast<SPGroup>(obj->parent);
         if (!parent_group || !parent_group->parent || SP_IS_LAYER(parent_group)) {
             selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Selection <b>not in a group</b>."));
@@ -835,8 +836,8 @@ template <typename Objects>
 static SPUse* find_clone_to_group(Objects&& objects, const std::set<SPGroup*>& groups) {
     assert(!groups.count(nullptr));
 
-    for (auto* obj : objects) {
-        if (auto* use = cast<SPUse>(obj)) {
+    for (auto obj : objects) {
+        if (auto use = cast<SPUse>(obj)) {
             if (auto root = use->root()) {
                 if (groups.count(cast_unsafe<SPGroup>(root->clone_original))) {
                     return use;
@@ -844,7 +845,7 @@ static SPUse* find_clone_to_group(Objects&& objects, const std::set<SPGroup*>& g
             }
         }
 
-        if (auto* use = find_clone_to_group(obj->childList(false), groups)) {
+        if (auto use = find_clone_to_group(obj->childList(false), groups)) {
             return use;
         }
     }
@@ -865,7 +866,7 @@ static void ungroup_impl(ObjectSet* set) {
     auto groups_range = set->groups();
     const auto groups = std::set<SPGroup*>(groups_range.begin(), groups_range.end());
 
-    while (auto* use = find_clone_to_group(set->items(), groups)) {
+    while (auto use = find_clone_to_group(set->items(), groups)) {
         const bool readd = set->includes(use);
         const auto unlinked = use->unlink();
         if (readd) {
@@ -875,7 +876,7 @@ static void ungroup_impl(ObjectSet* set) {
 
     std::vector<SPItem*> children;
 
-    for (auto* group : groups) {
+    for (auto group : groups) {
         sp_item_group_ungroup(group, children);
     }
 
@@ -1540,13 +1541,31 @@ static bool object_set_contains_both_clone_and_original(ObjectSet* set) {
  * Reapply the same transform again.
  */
 void ObjectSet::reapplyAffine() {
-    auto cached = _last_affine;
-    applyAffine(_last_affine);
+    const auto cached = _last_affine;
+    const bool native = _last_preserve_native_stroke;
+    auto options = TransformOptions::fromPreferences();
+    options.preserve_native_stroke = native;
+    auto repeated = cached;
+    if (native && !cached.isTranslation() && cached.withoutTranslation().isScale()) {
+        if (const auto bounds = geometricBounds()) {
+            const Geom::Scale scale(cached[0], cached[3]);
+            const auto limited = clamp_resize_scale(scale, bounds->dimensions());
+            for (unsigned axis = 0; axis < 2; ++axis) {
+                if (limited[axis] != scale[axis] && scale[axis] != 1) {
+                    repeated[axis * 3] = limited[axis];
+                    repeated[axis + 4] *= (1 - limited[axis]) / (1 - scale[axis]);
+                }
+            }
+        }
+    }
+    applyAffine(repeated, options);
     _last_affine = cached;
+    _last_preserve_native_stroke = native;
 }
 
 void ObjectSet::clearLastAffine() {
     _last_affine = Geom::identity(); // Clear last affine
+    _last_preserve_native_stroke = false;
 }
 
 /** Apply matrix to the selection.  \a set_i2d is normally true, which means objects are in the
@@ -1557,9 +1576,15 @@ then simply updates the repr from item->transform.
  */
 
 void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compensate, bool adjust_transf_center) {
+    applyAffine(affine, TransformOptions::fromPreferences(), set_i2d, compensate, adjust_transf_center);
+}
+
+void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& options,
+                            bool set_i2d, bool compensate, bool adjust_transf_center) {
     if (isEmpty()) return;
 
     _last_affine = affine;
+    _last_preserve_native_stroke = options.preserve_native_stroke;
 
     auto items_copy = items();
     std::deque<SPItem*> ordered_items;
@@ -1627,7 +1652,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compe
                     for (auto& itm : region.children) {
                         auto use = cast<SPUse>(&itm);
                         if (use) {
-                            use->doWriteTransform(item->transform.inverse(), nullptr, compensate);
+                            use->doWriteTransform(item->transform.inverse(), options, nullptr, compensate);
                         }
                     }
                 }
@@ -1673,13 +1698,13 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compe
 
                 if (prefs_parallel) {
                     Geom::Affine move = result * clone_move * t_inv;
-                    item->doWriteTransform(move, &move, compensate);
+                    item->doWriteTransform(move, options, &move, compensate);
 
                 } else if (prefs_unmoved) {
                     // if (is<SPUse>(sp_use_get_original(cast<SPUse>(item))))
                     //     clone_move = Geom::identity();
                     Geom::Affine move = result * clone_move;
-                    item->doWriteTransform(move, &t, compensate);
+                    item->doWriteTransform(move, options, &t, compensate);
                 }
 
             } else if (sibling_state == SiblingState::SIBLING_OFFSET_SOURCE && (prefs_parallel || prefs_unmoved) &&
@@ -1689,16 +1714,16 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compe
 
                 if (prefs_parallel) {
                     Geom::Affine move = result * offset_move * t_inv;
-                    item->doWriteTransform(move, &move, compensate);
+                    item->doWriteTransform(move, options, &move, compensate);
 
                 } else if (prefs_unmoved) {
                     Geom::Affine move = result * offset_move;
-                    item->doWriteTransform(move, &t, compensate);
+                    item->doWriteTransform(move, options, &t, compensate);
                 }
 
             } else {
                 // just apply the result
-                item->doWriteTransform(result, &t, compensate);
+                item->doWriteTransform(result, options, &t, compensate);
             }
         } else if (sibling_state == SiblingState::SIBLING_TEXT_SHAPE_INSIDE) {
             item->readAttr(SPAttr::TRANSFORM);
@@ -1707,7 +1732,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compe
             if (set_i2d) {
                 item->set_i2d_affine(item->i2dt_affine() * (Geom::Affine)affine);
             }
-            item->doWriteTransform(item->transform, nullptr, compensate);
+            item->doWriteTransform(item->transform, options, nullptr, compensate);
         }
 
         if (adjust_transf_center) { // The transformation center should not be touched in case of pasting or importing,
@@ -1723,12 +1748,12 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, bool set_i2d, bool compe
 
     // For each perspective with a box in selection, check whether all boxes are selected and
     // unlink all non-selected boxes.
-    for (auto* persp : perspList()) {
+    for (auto persp : perspList()) {
         if (persp) {
             if (!persp->has_all_boxes_in_selection(this)) {
                 // create a new perspective as a copy of the current one
                 Persp3D* transf_persp = Persp3D::create_copy(*persp);
-                for (auto* selboxe : box3DList(persp)) {
+                for (auto selboxe : box3DList(persp)) {
                     selboxe->switch_perspectives(persp, transf_persp);
                 }
                 persp = transf_persp;
@@ -1757,14 +1782,11 @@ void ObjectSet::setScaleAbsolute(double x0, double x1, double y0, double y1) {
         return;
     }
 
-    const Geom::Translate p2o(-bbox->min());
-
-    const Geom::Scale newSize(x1 - x0, y1 - y0);
-    const Geom::Scale scale(newSize * Geom::Scale(bbox->dimensions()).inverse());
-    const Geom::Translate o2n(x0, y0);
-    const Geom::Affine final(p2o * scale * o2n);
-
-    applyAffine(final);
+    const auto geometric = geometricBounds();
+    if (!geometric) return;
+    const auto options = TransformOptions::forGeometryTransform();
+    const auto final = get_selection_scale_transform(*this, *bbox, *geometric, options, x0, y0, x1, y1);
+    applyAffine(final, options);
 }
 
 void ObjectSet::scaleRelative(const Geom::Point& align, const Geom::Scale& scale) {
@@ -1784,8 +1806,10 @@ void ObjectSet::scaleRelative(const Geom::Point& align, const Geom::Scale& scale
 
     const Geom::Translate n2d(-align);
     const Geom::Translate d2n(align);
-    const Geom::Affine final(n2d * scale * d2n);
-    applyAffine(final);
+    const auto geometric = geometricBounds();
+    const auto limited = clamp_resize_scale(scale, (geometric ? *geometric : *bbox).dimensions());
+    const Geom::Affine final(n2d * limited * d2n);
+    applyAffine(final, TransformOptions::forGeometryTransform());
 }
 
 void ObjectSet::rotateRelative(const Geom::Point& center, double angle_degrees) {
@@ -1793,7 +1817,7 @@ void ObjectSet::rotateRelative(const Geom::Point& center, double angle_degrees) 
     const Geom::Translate n2d(-center);
     const Geom::Rotate rotate(Geom::Rotate::from_degrees(angle_degrees));
     const Geom::Affine final(Geom::Affine(n2d) * rotate * d2n);
-    applyAffine(final);
+    applyAffine(final, TransformOptions::forGeometryTransform());
 }
 
 void ObjectSet::skewRelative(const Geom::Point& align, double dx, double dy) {
@@ -1801,7 +1825,7 @@ void ObjectSet::skewRelative(const Geom::Point& align, double dx, double dy) {
     const Geom::Translate n2d(-align);
     const Geom::Affine skew(1, dy, dx, 1, 0, 0);
     const Geom::Affine final(n2d * skew * d2n);
-    applyAffine(final);
+    applyAffine(final, TransformOptions::forGeometryTransform());
 }
 
 void ObjectSet::moveRelative(const Geom::Point& move, bool compensate) {
@@ -2551,8 +2575,8 @@ bool ObjectSet::unlink(const bool skip_undo, const bool silent) {
     for (auto item : items_vector() | std::views::reverse) {
         ObjectSet tmp_set(document());
         tmp_set.set(item);
-        auto* clip_obj = item->getClipObject();
-        auto* mask_obj = item->getMaskObject();
+        auto clip_obj = item->getClipObject();
+        auto mask_obj = item->getMaskObject();
         if (clip_obj) {
             // The following always-false check was added in 5bfbeb4a.
             // Cannot tell if necessary since neither commit/MR say what bug it fixes.
@@ -2794,7 +2818,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
     SPObject* firstItem = nullptr;
     auto items_ = items();
     bool multiple = false;
-    for (auto* item : items_) {
+    for (auto item : items_) {
         if (is<SPShape>(item) || is<SPText>(item) || is<SPGroup>(item)) {
             if (firstItem) {
                 os << "|";
@@ -2918,8 +2942,8 @@ void ObjectSet::toMarker(bool apply) {
 
     // Create a list of duplicates, to be pasted inside marker element.
     std::vector<Inkscape::XML::Node*> repr_copies;
-    for (auto* item : items_vec) {
-        auto* dup = item->getRepr()->duplicate(xml_doc);
+    for (auto item : items_vec) {
+        auto dup = item->getRepr()->duplicate(xml_doc);
         repr_copies.push_back(dup);
     }
 
@@ -4178,9 +4202,9 @@ const char* get_action_key(double mh, double sh, double mv, double sv) {
 
 } // namespace
 
-void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
-                                 const std::string& action_prefix, bool transform_stroke, bool preserve_transform,
-                                 bool use_visual_box) {
+static void transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
+                                     const std::string& action_prefix, const TransformOptions& options,
+                                     bool use_visual_box) {
     if (!desktop || !unit) return;
 
     auto selection = desktop->getSelection();
@@ -4195,7 +4219,7 @@ void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, con
     Geom::OptRect bbox_geom = selection->geometricBounds();
     Geom::OptRect bbox_user = selection->preferredBounds();
 
-    if (!bbox_user) {
+    if (!bbox_user || !bbox_vis || !bbox_geom) {
         return;
     }
 
@@ -4267,8 +4291,7 @@ void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, con
     if (auto actionkey = get_action_key(mh, sh, mv, sv)) {
         Geom::Affine scaler;
         if (use_visual_box) { // SPItem::VISUAL_BBOX
-            scaler = get_scale_transform_for_variable_stroke(*bbox_vis, *bbox_geom, transform_stroke,
-                                                             preserve_transform, x0, y0, x1, y1);
+            scaler = get_selection_scale_transform(*selection, *bbox_vis, *bbox_geom, options, x0, y0, x1, y1);
         } else {
             // 1) We could have used the newer get_scale_transform_for_variable_stroke() here, but to avoid regressions
             // we'll just use the old get_scale_transform_for_uniform_stroke() for now.
@@ -4277,11 +4300,30 @@ void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, con
             scaler = get_scale_transform_for_uniform_stroke(*bbox_geom, 0, 0, false, false, x0, y0, x1, y1);
         }
 
-        selection->applyAffine(scaler);
+        selection->applyAffine(scaler, options);
         static std::string key = action_prefix + actionkey; // simple logger doesn't own strings
         DocumentUndo::maybeDone(document, key.c_str(), RC_("Undo", "Transform selected items"),
                                 INKSCAPE_ICON("tool-pointer"));
     }
+}
+
+void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
+                                 const std::string& action_prefix, bool transform_stroke, bool preserve_transform,
+                                 bool use_visual_box) {
+    auto options = TransformOptions::forGeometryTransform();
+    options.scale_stroke = transform_stroke;
+    options.preserve_transform = preserve_transform;
+    transform_selected_items(desktop, rect, unit, action_prefix, options, use_visual_box);
+}
+
+void sp_set_selected_items_geometry(SPDesktop* desktop, double x, double y, double width, double height) {
+    if (!desktop) return;
+
+    const auto options = TransformOptions::forGeometryTransform();
+    const auto unit = desktop->getDocument()->getDisplayUnit();
+    const bool use_visual = Preferences::get()->getInt("/tools/bounding_box") == 0;
+    transform_selected_items(desktop, Geom::Rect::from_xywh(x, y, width, height), unit,
+                             "object-properties-", options, use_visual);
 }
 
 Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Inkscape::Selection* selection, SPDesktop* desktop,

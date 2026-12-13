@@ -408,7 +408,7 @@ Geom::Affine SPRect::applyTransformPlan(const ItemTransformPlan& plan) {
     this->set_shape();
 
     // Adjust stroke width
-    this->adjust_stroke(sqrt(fabs(sw * sh)));
+    this->adjust_stroke(plan.strokeScale(sqrt(fabs(sw * sh))));
 
     // Adjust pattern fill
     this->adjust_pattern(plan.paint_transform);

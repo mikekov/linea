@@ -488,7 +488,7 @@ protected:
 
     void stepBy(int steps) override {
         auto mods = QGuiApplication::queryKeyboardModifiers();
-        if (mods & Qt::ControlModifier) {
+        if (mods & Qt::MetaModifier) {
             // Ctrl key slows down increment/decrement and increases precision
             setValue(value() + steps * singleStep() / 10.0);
             return;
