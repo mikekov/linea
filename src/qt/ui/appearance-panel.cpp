@@ -34,6 +34,7 @@
 #include "selection.h"
 #include "separator.h"
 #include "size-widget.h"
+#include "spiral-widget.h"
 #include "star-widget.h"
 #include "style-enums.h"
 #include "style-internal.h"
@@ -131,6 +132,9 @@ void AppearancePanel::setupUi() {
 
     _starWidget = new StarWidget();
     layout->addWidget(_starWidget);
+
+    _spiralWidget = new SpiralWidget();
+    layout->addWidget(_spiralWidget);
 
     _textPanel = new TextPanel();
     layout->addWidget(_textPanel);
@@ -279,6 +283,7 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     _rectangleWidget->bind(*_binder);
     _ellipseWidget->bind(*_binder);
     _starWidget->bind(*_binder);
+    _spiralWidget->bind(*_binder);
     _imageWidget->bind(*_binder);
     _textPanel->bind(*_binder);
     _filterWidget->bind(*_binder);

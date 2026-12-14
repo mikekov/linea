@@ -129,6 +129,18 @@ LINEA_PROP(double, star_randomized,
            (apply_star_randomized),
            "star-change", RC_("Undo", "Set star properties"))
 
+// --- spiral ----------------------------------------------------------------
+// Turns is sodipodi:revolution, Divergence is sodipodi:expansion.
+LINEA_PROP(double, spiral_revolution,
+           (read_spiral_revolution),
+           (apply_spiral_revolution),
+           "spiral-change", RC_("Undo", "Change spiral"))
+
+LINEA_PROP(double, spiral_expansion,
+           (read_spiral_expansion),
+           (apply_spiral_expansion),
+           "spiral-change", RC_("Undo", "Change spiral"))
+
 // --- generic (title, description, locked) -------------------------------
 // Title and description are SVG <title>/<desc> child elements, not CSS
 // attributes; they use SPObject::title()/setTitle() and desc()/setDesc().

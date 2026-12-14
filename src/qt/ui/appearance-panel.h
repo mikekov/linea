@@ -49,6 +49,7 @@ class LabelWidget;
 class RectangleWidget;
 class EllipseWidget;
 class StarWidget;
+class SpiralWidget;
 class TextPanel;
 class ImageWidget;
 class LpeWidget;
@@ -100,6 +101,7 @@ private:
     RectangleWidget* _rectangleWidget = nullptr;
     EllipseWidget* _ellipseWidget = nullptr;
     StarWidget* _starWidget = nullptr;
+    SpiralWidget* _spiralWidget = nullptr;
     TextPanel* _textPanel = nullptr;
     ImageWidget* _imageWidget = nullptr;
     LpeWidget* _lpeWidget = nullptr;

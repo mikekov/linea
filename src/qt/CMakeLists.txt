@@ -63,6 +63,8 @@ target_sources(linea_base PRIVATE
     ui/ellipse-widget.ui
     ui/star-widget.cpp
     ui/star-widget.ui
+    ui/spiral-widget.cpp
+    ui/spiral-widget.ui
     ui/size-widget.cpp
     ui/size-widget.ui
     ui/xml-tree-model.cpp

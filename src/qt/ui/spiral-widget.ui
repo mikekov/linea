@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>SpiralWidget</class>
+  <widget class="QWidget" name="SpiralWidget">
+    <property name="windowTitle">
+      <string>Spiral</string>
+    </property>
+    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <property name="horizontalSpacing">
+        <number>0</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>4</number>
+      </property>
+      <!-- Row 1: Turns / Divergence labels -->
+      <item row="1" column="1">
+        <widget class="QLabel" name="turnsLabel">
+          <property name="text">
+            <string>Turns</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="1" column="3">
+        <widget class="QLabel" name="divergenceLabel">
+          <property name="text">
+            <string>Divergence</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <!-- Row 2: Turns, Divergence -->
+      <item row="2" column="1">
+        <widget class="Linea::UI::NumberEdit" name="turnsEdit">
+          <property name="minimum">
+            <double>0.010000</double>
+          </property>
+          <property name="maximum">
+            <double>1024.0</double>
+          </property>
+          <property name="decimals">
+            <number>2</number>
+          </property>
+          <property name="singleStep">
+            <double>0.1</double>
+          </property>
+          <property name="toolTip">
+            <string>Number of revolutions</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>2</number>
+          </property>
+        </widget>
+      </item>
+      <item row="2" column="3">
+        <widget class="Linea::UI::NumberEdit" name="divergenceEdit">
+          <property name="minimum">
+            <double>0.0</double>
+          </property>
+          <property name="maximum">
+            <double>1000.0</double>
+          </property>
+          <property name="decimals">
+            <number>3</number>
+          </property>
+          <property name="singleStep">
+            <double>0.1</double>
+          </property>
+          <property name="toolTip">
+            <string>How much denser/sparser are outer revolutions; 1 = uniform</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>2</number>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>Linea::UI::NumberEdit</class>
+      <extends>QWidget</extends>
+      <header>number-edit.h</header>
+    </customwidget>
+  </customwidgets>
+  <resources/>
+  <connections/>
+</ui>

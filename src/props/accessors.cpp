@@ -21,6 +21,7 @@
 #include "object/sp-path.h"
 #include "object/sp-polyline.h"
 #include "object/sp-root.h"
+#include "object/sp-spiral.h"
 #include "object/sp-star.h"
 #include "object/sp-text.h"
 #include "object/sp-use.h"
@@ -416,6 +417,38 @@ void apply_star_randomized(const EditTarget& target, const double& randomized) {
     star->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
+// --- Spiral properties ------------------------------------------------------
+
+std::optional<double> read_spiral_revolution(SPItem* item) {
+    auto spiral = cast<SPSpiral>(item);
+    if (!spiral) return std::nullopt;
+    return spiral->revo;
+}
+
+void apply_spiral_revolution(const EditTarget& target, const double& revolution) {
+    auto spiral = cast<SPSpiral>(target.item());
+    if (!spiral) return;
+    // Same bounds as SPSpiral::set for sodipodi:revolution.
+    spiral->revo = std::clamp(revolution, 0.05, 1024.0);
+    spiral->updateRepr();
+    spiral->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+}
+
+std::optional<double> read_spiral_expansion(SPItem* item) {
+    auto spiral = cast<SPSpiral>(item);
+    if (!spiral) return std::nullopt;
+    return spiral->exp;
+}
+
+void apply_spiral_expansion(const EditTarget& target, const double& expansion) {
+    auto spiral = cast<SPSpiral>(target.item());
+    if (!spiral) return;
+    // Same bounds as SPSpiral::set for sodipodi:expansion.
+    spiral->exp = std::clamp(expansion, 0.0, 1000.0);
+    spiral->updateRepr();
+    spiral->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
+}
+
 // --- Selection composition (moves from element-properties.cpp pattern) -------
 
 void merge_counts(Counts& counts, SPObject* item) {
@@ -437,6 +470,8 @@ void merge_counts(Counts& counts, SPObject* item) {
         } else {
             counts.stars++;
         }
+    } else if (is<SPSpiral>(item)) {
+        counts.spirals++;
     } else if (is<SPImage>(item)) {
         counts.images++;
     } else if (is<SPUse>(item)) {

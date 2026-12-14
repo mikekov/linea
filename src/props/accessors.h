@@ -234,6 +234,13 @@ void apply_star_rounded(const EditTarget& target, const double& rounded);
 std::optional<double> read_star_randomized(SPItem* item);
 void apply_star_randomized(const EditTarget& target, const double& randomized);
 
+// Spiral properties (sodipodi:revolution / sodipodi:expansion).
+std::optional<double> read_spiral_revolution(SPItem* item);
+void apply_spiral_revolution(const EditTarget& target, const double& revolution);
+
+std::optional<double> read_spiral_expansion(SPItem* item);
+void apply_spiral_expansion(const EditTarget& target, const double& expansion);
+
 // --- Generic element properties (title, description, locked) -------------
 std::optional<std::string> read_id(SPObject* object);
 
