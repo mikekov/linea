@@ -127,6 +127,18 @@ MainToolbar::MainToolbar(QWidget* parent)
     _exitGroupEditing->setParent(_extraSlot);
     extraSlotLayout->addWidget(_exitGroupEditing);
 
+    // Dedicated page-tool button — shown while the virtual "Pages" node is
+    // selected in the object tree (the Pages tool is auto-activated then).
+    _pageTool = createButton("tool-pages");
+    _pageTool->setParent(_extraSlot);
+    extraSlotLayout->addWidget(_pageTool);
+
+    // Dedicated grid-tool button — shown while the virtual "Grids" node is
+    // selected in the object tree (the Grid tool is auto-activated then).
+    _gridTool = createButton("tool-grid");
+    _gridTool->setParent(_extraSlot);
+    extraSlotLayout->addWidget(_gridTool);
+
     // Gap before the context buttons, same as between tool groups. It's a
     // trailing edge spacer when the slot is hidden, so it costs no width.
     addWidget(_extraSlot);
@@ -196,6 +208,18 @@ void MainToolbar::setIsolationExitVisible(bool visible) {
     updateExtraVisibility();
 }
 
+void MainToolbar::setPageToolVisible(bool visible) {
+    if (_pageToolVisible == visible) return;
+    _pageToolVisible = visible;
+    updateExtraVisibility();
+}
+
+void MainToolbar::setGridToolVisible(bool visible) {
+    if (_gridToolVisible == visible) return;
+    _gridToolVisible = visible;
+    updateExtraVisibility();
+}
+
 void MainToolbar::updateExtraVisibility() {
     // The slot layout packs visible widgets left-to-right and reports their
     // summed width as the slot's sizeHint.
@@ -206,6 +230,8 @@ void MainToolbar::updateExtraVisibility() {
     _maskOps->setVisible(_maskOpsVisible);
     _maskOps->setEnabled(!_shapeBuilderCancelVisible);
     _exitGroupEditing->setVisible(_isolationExitVisible);
+    _pageTool->setVisible(_pageToolVisible);
+    _gridTool->setVisible(_gridToolVisible);
     const int target = _extraSlot->layout()->sizeHint().width();
     _extraTargetWidth = target;
 

@@ -315,10 +315,14 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     // Object tree → pages tool / restore tool
     connect(_leftPanel, &LeftPanel::objectsSelected, this,
             [this](std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers) {
+                _toolbar->setPageToolVisible(false);
+                _toolbar->setGridToolVisible(false);
                 if (!objects.empty()) _restorePreviousTool();
             });
     connect(_leftPanel, &LeftPanel::virtualNodeSelected, this, [this](int typeInt) {
         auto type = static_cast<VirtualNodeType>(typeInt);
+        _toolbar->setPageToolVisible(type == VirtualNodeType::Pages);
+        _toolbar->setGridToolVisible(type == VirtualNodeType::Grids);
         if (type == VirtualNodeType::Pages) {
             _switchToVirtualTool("Pages");
         } else if (type == VirtualNodeType::Grids) {
@@ -540,6 +544,8 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
         _toolbar->setMaskOpsVisible(false);
         _toolbar->setShapeBuilderCancelVisible(false);
         _toolbar->setIsolationExitVisible(false);
+        _toolbar->setPageToolVisible(false);
+        _toolbar->setGridToolVisible(false);
         _canvasFrame->setCurrentCanvas(nullptr, nullptr);
         return;
     }
@@ -558,6 +564,8 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
         _toolbar->setMaskOpsVisible(false);
         _toolbar->setShapeBuilderCancelVisible(false);
         _toolbar->setIsolationExitVisible(false);
+        _toolbar->setPageToolVisible(false);
+        _toolbar->setGridToolVisible(false);
         _canvasFrame->setCurrentCanvas(nullptr, nullptr);
         return;
     }
@@ -625,6 +633,8 @@ void SPDesktopWidget::_updateBothPanels() {
 
     _rightPanel->setCollapsed(collapse);
     _leftPanel->setCollapsed(!docked);
+    _toolbar->setPageToolVisible(_leftPanel->objectTreeView()->selectedVirtualNode() == VirtualNodeType::Pages);
+    _toolbar->setGridToolVisible(_leftPanel->objectTreeView()->selectedVirtualNode() == VirtualNodeType::Grids);
 }
 
 void SPDesktopWidget::_switchToVirtualTool(const std::string& tool) {

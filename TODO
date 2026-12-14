@@ -65,16 +65,16 @@ x color items by layer, layer color in obj tree
 - settings dlg
 - shortcut customization in settings
 - dedicated layer edit panel?
-- add missing panels for spiral props, path props, etc.
-- add panel for groups and clones
-- group panel - optios: convert to layer, enter group.
+x add missing panels for spiral props, path props, etc.
+x add panel for groups and clones
+x group panel - optios: convert to layer, enter group.
 - add page support (page size, margins)
 - undo/redo history panel?
 - CSS/style support, panel?
 - bmp trace panel - abort btn is todo
 - add pin options to popups to dock them somewhere?
 - tabstrip port sucks - make tabitems draw themselves and style them
-- add btn to round up coordinates of position and wire it up
+x add btn to round up coordinates of position and wire it up
 - handle old checkerboard attribute to set page color transparency
 - radio and check buttons have different accent color than the rest
 - enter/esc in shape tool should switch to select tool
@@ -86,23 +86,23 @@ x color items by layer, layer color in obj tree
 - add stroke hairline option somehow?
 x expose rgb_hex_colors setting
 - rect panel - corners lpe button doesn't work (should retain/replace current rounded corners)
-- add dropper tool mode that keeps selected tool to stop props panel from resizing
-- expanded paint - add alpha number edit somewhere
+x add dropper tool mode that keeps selected tool to stop props panel from resizing
+x expanded paint - add alpha number edit somewhere
 - color plate - add keyboard focus handling
 
 ## Tools
 
-- expose tool params/options (star and polygon, node tool, select tool, eraser, tweak, caligraphy, etc)
+x expose tool params/options (star and polygon, node tool, select tool, eraser, tweak, caligraphy, etc)
 - quick zoom and quick preview keys?
 - add text tool options, like text frame vs in-shape text; etc.
 
 ## Color & Paint
 
 - add support for setting color_interpolation style attribute
-- ColorPicker -> add a mode with some predefined colors to choose from
+x ColorPicker -> add a mode with some predefined colors to choose from
 - ColorPicker: add missing current color preview
 - more comprehensive set of palette colors across all color groups (UI theme cleanup)
-- add swatches in flat color picker
+x add swatches in flat color picker
 x add swatch edit panel (virtual node)
 - customize color pallete: loading/selecting/size?, customize fixed colors
 - color palette visibility - separate setting in floating and docked dlg mode

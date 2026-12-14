@@ -53,6 +53,12 @@ public:
     // Show/hide the exit-isolation button in the slot.
     void setIsolationExitVisible(bool visible);
 
+    // Show/hide the dedicated page-tool button in the slot.
+    void setPageToolVisible(bool visible);
+
+    // Show/hide the dedicated grid-tool button in the slot.
+    void setGridToolVisible(bool visible);
+
     Linea::UI::PaintIndicator* paintIndicator() const { return _paintIndicator; }
 
 protected:
@@ -74,6 +80,8 @@ private:
     QToolButton* _singlePathOps = nullptr;
     QToolButton* _maskOps = nullptr;
     QToolButton* _exitGroupEditing = nullptr;
+    QToolButton* _pageTool = nullptr;
+    QToolButton* _gridTool = nullptr;
     QVariantAnimation* _extraAnimation = nullptr;
     bool _shapeBuilderVisible = false;
     bool _shapeBuilderCancelVisible = false;
@@ -81,6 +89,8 @@ private:
     bool _pathOpsVisible = false;
     bool _maskOpsVisible = false;
     bool _isolationExitVisible = false;
+    bool _pageToolVisible = false;
+    bool _gridToolVisible = false;
     int _extraMaxWidth = 0;
     int _extraTargetWidth = 0;
     int _currentExtraWidth = 0;
