@@ -109,7 +109,7 @@
           </property>
         </widget>
       </item>
-      <item row="6" column="5">
+      <item row="6" column="5" alignment="Qt::AlignTop">
         <widget class="QToolButton" name="fillOptionsBtn">
           <property name="toolTip">
             <string>Fill winding rule</string>
