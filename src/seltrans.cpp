@@ -380,7 +380,8 @@ void Inkscape::SelTrans::transform(const Geom::Affine& rel_affine, const Geom::P
             }
 
             const Geom::Affine& prev_transform = _items_affines[i];
-            item.previewTransform(prev_transform * affine, TransformOptions::forGeometryTransform());
+            item.previewTransform(item_transform_from_desktop(item, prev_transform * affine),
+                                  TransformOptions::forGeometryTransform());
             auto lpeitem = cast<SPLPEItem>(item.parent);
             if (lpeitem && lpeitem->hasPathEffectRecursive()) {
                 sp_lpe_item_update_patheffect(lpeitem, true, false);

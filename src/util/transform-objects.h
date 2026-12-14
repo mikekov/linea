@@ -12,6 +12,7 @@
 #include <2geom/affine.h>
 
 class SPDesktop;
+class SPItem;
 struct TransformOptions;
 
 namespace Geom {
@@ -38,6 +39,7 @@ struct SelectionTransformRequest {
     Geom::Affine matrix;
 };
 
+Geom::Affine item_transform_from_desktop(const SPItem& item, const Geom::Affine& i2dt);
 void transform_selection(SPDesktop* desktop, const SelectionTransformRequest& request);
 bool selection_scales_stroke(Inkscape::ObjectSet& selection, const Geom::Affine& affine,
                              const TransformOptions& options);

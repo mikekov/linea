@@ -10,6 +10,7 @@
 
 #include "desktop.h"
 #include "document-undo.h"
+#include "document.h"
 #include "object/algorithms/bboxsort.h"
 #include "object/sp-item-transform.h"
 #include "preferences.h"
@@ -17,6 +18,16 @@
 #include "util-string/context-string.h"
 
 using namespace Inkscape;
+
+Geom::Affine item_transform_from_desktop(const SPItem& item, const Geom::Affine& i2dt) {
+    Geom::Affine dt2p; /* desktop to item parent transform */
+    if (item.parent) {
+        dt2p = static_cast<SPItem*>(item.parent)->i2dt_affine().inverse();
+    } else {
+        dt2p = item.document->dt2doc();
+    }
+    return i2dt * dt2p;
+}
 
 void transform_move(Inkscape::Selection* selection, double x, double y, bool relative, bool apply_separately,
                     double yaxisdir) {

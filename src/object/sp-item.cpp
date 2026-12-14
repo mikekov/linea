@@ -61,6 +61,7 @@
 #include "ui/util.h"
 #include "util/numeric/converters.h"
 #include "util/units.h"
+#include "util/transform-objects.h"
 #include "util/uri.h"
 
 #define noSP_ITEM_DEBUG_IDLE
@@ -2005,15 +2006,7 @@ Geom::Affine SPItem::i2dt_affine() const {
 
 // TODO should be named "set_i2dt_affine"
 void SPItem::set_i2d_affine(const Geom::Affine& i2dt) {
-    Geom::Affine dt2p; /* desktop to item parent transform */
-    if (parent) {
-        dt2p = static_cast<SPItem*>(parent)->i2dt_affine().inverse();
-    } else {
-        dt2p = document->dt2doc();
-    }
-
-    const Geom::Affine i2p(i2dt * dt2p);
-    set_item_transform(i2p);
+    set_item_transform(item_transform_from_desktop(*this, i2dt));
 }
 
 Geom::Affine SPItem::dt2i_affine() const {

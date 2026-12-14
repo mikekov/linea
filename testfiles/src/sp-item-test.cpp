@@ -99,9 +99,10 @@ namespace {
 
 class StrokeTransformDrawing {
 public:
-    explicit StrokeTransformDrawing(const std::string& contents)
+    explicit StrokeTransformDrawing(const std::string& contents,
+                                    const std::string& attributes = "width='256' height='256'")
         : document(SPDocument::createNewDocFromMem(
-              "<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'>" + contents + "</svg>")) {
+              "<svg xmlns='http://www.w3.org/2000/svg' " + attributes + ">" + contents + "</svg>")) {
         document->ensureUpToDate();
         key = SPItem::display_key_new(1);
         drawing.setRoot(document->getRoot()->invoke_show(drawing, key, SP_ITEM_SHOW_DISPLAY));
@@ -823,6 +824,51 @@ TEST_F(TransformPlanTest, SelectGeometryPreviewMatchesLiveAndOutlineRelease) {
         EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
         EXPECT_NEAR(selection.visualBounds()->width(), 88, 1e-5);
         EXPECT_NEAR(selection.visualBounds()->height(), 66, 1e-5);
+    }
+}
+
+TEST_F(TransformPlanTest, DesktopPreviewUsesParentCoordinatesUnderViewBox) {
+    for (const auto id : {"group", "shape"}) {
+        for (const bool live : {false, true}) {
+            SCOPED_TRACE(id);
+            SCOPED_TRACE(live);
+            StrokeTransformDrawing drawing(
+                "<g transform='translate(7 -3)'>"
+                "<g id='group' transform='matrix(6.2166939 0 0 6.2166939 -2685.9738 -2005.6239)'>"
+                "<path id='shape' d='M440 330h40v20h-40z' fill='#616161'/></g></g>",
+                "width='548.95361' height='303.17667' viewBox='0 0 215.9 279.4'");
+            auto item = cast<SPItem>(drawing.document->getObjectById(id));
+            const auto original = item->transform;
+            const auto initial = item->i2dt_affine();
+            const auto bounds = item->desktopGeometricBounds();
+            ASSERT_TRUE(bounds);
+            const auto center = bounds->midpoint();
+            const Geom::Affine affine = Geom::Translate(-center) * Geom::Scale(1.2) * Geom::Translate(center);
+            const auto parent = cast<SPItem>(item->parent);
+            const auto target = initial * affine * parent->i2dt_affine().inverse();
+            const auto before = drawing.render();
+            drawing.node(id)->setTransform(target);
+            const auto expected = drawing.render();
+            ASSERT_TRUE(before != expected);
+            item->clearTransformPreview();
+            const auto options = TransformOptions::forGeometryTransform();
+            item->previewTransform(item_transform_from_desktop(*item, initial), options);
+            EXPECT_TRUE(drawing.render() == before);
+            item->previewTransform(item_transform_from_desktop(*item, initial * affine), options);
+            EXPECT_TRUE(drawing.render() == expected);
+            EXPECT_EQ(item->transform, original);
+            item->clearTransformPreview();
+            EXPECT_TRUE(drawing.render() == before);
+            ObjectSet selection(drawing.document.get());
+            selection.set(item);
+            if (live) {
+                item->set_i2d_affine(initial * affine);
+            }
+            selection.applyAffine(affine, options, !live);
+            drawing.document->ensureUpToDate();
+            EXPECT_TRUE(drawing.render() == expected);
+            EXPECT_NEAR(item->desktopGeometricBounds()->width(), bounds->width() * 1.2, 1e-5);
+        }
     }
 }
 
