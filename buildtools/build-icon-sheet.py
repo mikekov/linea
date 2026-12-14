@@ -5,7 +5,7 @@ import os, sys
 iconsize = 16
 icongap = 18
 resolution = 900
-columns = 34
+columns = 37
 
 SPATH = os.path.dirname(os.path.realpath(__file__))
 default_folder = os.path.realpath(os.path.join(SPATH, "../share/icons/Dash/symbolic"))
