@@ -23,6 +23,7 @@
 #include "eraser-widget.h"
 #include "export-widget.h"
 #include "image-widget.h"
+#include "measure-widget.h"
 #include "node-widget.h"
 #include "paintbucket-widget.h"
 #include "pen-widget.h"
@@ -154,6 +155,7 @@ private:
     SprayWidget* _sprayWidget = nullptr;
     PaintbucketWidget* _paintbucketWidget = nullptr;
     ConnectorWidget* _connectorWidget = nullptr;
+    MeasureWidget* _measureWidget = nullptr;
     SelectWidget* _selectWidget = nullptr;
     ShapeBuilderWidget* _shapeBuilderWidget = nullptr;
     ZoomWidget* _zoomWidget = nullptr;

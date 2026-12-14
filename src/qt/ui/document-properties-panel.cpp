@@ -80,6 +80,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     _sprayWidget = new SprayWidget(this);
     _paintbucketWidget = new PaintbucketWidget(this);
     _connectorWidget = new ConnectorWidget(this);
+    _measureWidget = new MeasureWidget(this);
     _zoomWidget = new ZoomWidget(this);
     _nodeWidget = new NodeWidget(this);
     _shapeBuilderWidget = new ShapeBuilderWidget(this);
@@ -97,6 +98,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     _toolWidgetStack->addWidget(_sprayWidget);
     _toolWidgetStack->addWidget(_paintbucketWidget);
     _toolWidgetStack->addWidget(_connectorWidget);
+    _toolWidgetStack->addWidget(_measureWidget);
     _toolWidgetStack->addWidget(_zoomWidget);
     _toolWidgetStack->addWidget(_nodeWidget);
     vbox->addWidget(_toolWidgetStack);
@@ -195,6 +197,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
              _guidesPanel,
              _pagesPanel,
              _stylesPanel,
+             _measureWidget,
          }) {
         applyHorizontalPadding(widget, paddingLeft, paddingRight);
     }
@@ -262,6 +265,7 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
     _sprayWidget->setDesktop(desktop);
     _paintbucketWidget->setDesktop(desktop);
     _connectorWidget->setDesktop(desktop);
+    _measureWidget->setDesktop(desktop);
     _zoomWidget->setDesktop(desktop);
     _nodeWidget->setDesktop(desktop);
     _shapeBuilderWidget->setDesktop(desktop);
@@ -278,19 +282,22 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
         // the stack switches to the first matching page (blank fallback when
         // no tool panel applies), hiding the stack when nothing matches.
         using namespace Props::Cond;
+        // clang-format off
         _binder->switchTo(_toolWidgetStack, {
-                                                {toolIs<ToolEnum::Select>, _selectWidget},
-                                                {toolIs<ToolEnum::FreehandPen>, _penWidget},
-                                                {toolIs<ToolEnum::FreehandPencil>, _pencilWidget},
-                                                {toolIs<ToolEnum::Calligraphic>, _calligraphicWidget},
-                                                {toolIs<ToolEnum::Eraser>, _eraserWidget},
-                                                {toolIs<ToolEnum::Tweak>, _tweakWidget},
-                                                {toolIs<ToolEnum::Spray>, _sprayWidget},
-                                                {toolIs<ToolEnum::PaintBucket>, _paintbucketWidget},
-                                                {toolIs<ToolEnum::Connector>, _connectorWidget},
-                                                {toolIs<ToolEnum::Nodes>, _nodeWidget},
-                                                {toolIs<ToolEnum::Zoom>, _zoomWidget},
-                                            });
+            {toolIs<ToolEnum::Select>, _selectWidget},
+            {toolIs<ToolEnum::FreehandPen>, _penWidget},
+            {toolIs<ToolEnum::FreehandPencil>, _pencilWidget},
+            {toolIs<ToolEnum::Calligraphic>, _calligraphicWidget},
+            {toolIs<ToolEnum::Eraser>, _eraserWidget},
+            {toolIs<ToolEnum::Tweak>, _tweakWidget},
+            {toolIs<ToolEnum::Spray>, _sprayWidget},
+            {toolIs<ToolEnum::PaintBucket>, _paintbucketWidget},
+            {toolIs<ToolEnum::Connector>, _connectorWidget},
+            {toolIs<ToolEnum::Measure>, _measureWidget},
+            {toolIs<ToolEnum::Nodes>, _nodeWidget},
+            {toolIs<ToolEnum::Zoom>, _zoomWidget},
+        });
+        // clang-format on
 
         // Re-resolve the panel page on tool change — showProperties routes
         // to the shape builder page while the tool is active and back to

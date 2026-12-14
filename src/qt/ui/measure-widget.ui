@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>MeasureWidget</class>
+  <widget class="QWidget" name="MeasureWidget">
+    <property name="windowTitle">
+      <string>Measure Widget</string>
+    </property>
+    <layout class="QGridLayout" name="mainGrid" columnstretch="1,1,0">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <property name="spacing">
+        <number>4</number>
+      </property>
+      <item row="0" column="0" colspan="2">
+        <widget class="QLabel" name="measureWidgetTopLabel">
+          <property name="text">
+            <string>Measure</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-heading</string>
+          </property>
+        </widget>
+      </item>
+      <item row="0" column="2">
+        <widget class="QToolButton" name="measureOptionsBtn">
+          <property name="toolTip">
+            <string>Measurement settings</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>popup-button</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/extra-settings</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+      <item row="2" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="measureLayout">
+          <property name="spacing">
+            <number>2</number>
+          </property>
+          <property name="leftMargin">
+            <number>0</number>
+          </property>
+          <property name="topMargin">
+            <number>0</number>
+          </property>
+          <property name="rightMargin">
+            <number>0</number>
+          </property>
+          <property name="bottomMargin">
+            <number>0</number>
+          </property>
+          <item>
+            <widget class="QPushButton" name="only_selected_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Measure only selected</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/snap-bounding-box-center</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-first</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="ignore_1st_and_last_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Ignore first and last</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/draw-geometry-line-segment</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="inbetween_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Show measures between items</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/distribute-randomize</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="show_hidden_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Show hidden intersections</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/object-hidden</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="all_layers_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Measure all layers</string>
+              </property>
+              <property name="checkable">
+                <bool>true</bool>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/dialog-layers</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-last</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item row="3" column="0" colspan="2">
+        <widget class="QLabel" name="convertLabel">
+          <property name="text">
+            <string>Convert</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="4" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="convertLayout">
+          <property name="spacing">
+            <number>2</number>
+          </property>
+          <property name="leftMargin">
+            <number>0</number>
+          </property>
+          <property name="topMargin">
+            <number>0</number>
+          </property>
+          <property name="rightMargin">
+            <number>0</number>
+          </property>
+          <property name="bottomMargin">
+            <number>0</number>
+          </property>
+          <item>
+            <widget class="QPushButton" name="reverse_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Reverse measure</string>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/draw-geometry-mirror</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-first</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="to_phantom_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Phantom measure</string>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/measure-to-phantom</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="to_guides_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>To guides</string>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/measure-to-guides</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="to_item_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Convert to item</string>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/path-reverse</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-middle</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="mark_dimension_btn">
+              <property name="sizePolicy" stdset="0">
+                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="toolTip">
+                <string>Mark dimension</string>
+              </property>
+              <property name="text">
+                <string/>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/tool-pointer</normaloff>
+                </iconset>
+              </property>
+              <property name="class" stdset="0">
+                <string>segment-last</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item row="4" column="2">
+        <widget class="QToolButton" name="copyToClipboardBtn">
+          <property name="toolTip">
+            <string>Copy measurements text to clipboard</string>
+          </property>
+          <!-- <property name="text">
+            <string>Copy</string>
+          </property> -->
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/clipboard-copy</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+
+      <!-- find home for this crap or get rid of this entirely: -->
+      <item row="6" column="2">
+        <widget class="QToolButton" name="measureCopyOptionsBtn">
+          <property name="visible">
+            <bool>false</bool>
+          </property>
+          <property name="toolTip">
+            <string>Copy to clipboard options</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>popup-button</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/extra-settings</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>

@@ -57,7 +57,7 @@ x math expressions for number edit widget
 - windows build and win-specific workarounds
 x number edit spin box - smaller step with ctrl key
 x color items by layer, layer color in obj tree
-- measure tool needs its own panel with just a header at least
+x measure tool needs its own panel with just a header at least
 - where and how to present various tool hints that typically appear in a statusbar
 
 ## UI Panels & Dialogs, widgets

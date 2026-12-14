@@ -20,6 +20,7 @@
 #include <2geom/path-intersection.h>
 #include <2geom/sbasis-to-bezier.h>
 
+#include "colors/color.h"
 #include "desktop-style.h"
 #include "display/control/canvas-item-curve.h"
 #include "display/control/canvas-item-text.h"
@@ -51,6 +52,31 @@ using Inkscape::DocumentUndo;
 
 namespace Inkscape::UI::Tools {
 namespace {
+
+// Measure label colors (RGBA). Label backgrounds are all half-transparent.
+constexpr double MeasureLabelAlpha = 0.60;
+// text fill
+const uint32_t MeasureTextColor = Colors::Color::white().toRGBA();
+// text background
+const auto MeasureTextBgnd = *Colors::Color::parse("hsl(216, 90, 19)");
+
+// clang-format off
+
+// Label backgrounds
+// deltas and total length
+const uint32_t MEASURE_LABEL_BG   = Colors::Color::parse("hsl(0, 0, 20)")->toRGBA(MeasureLabelAlpha);
+// per-segment
+const uint32_t MEASURE_SEGMENT_BG = MeasureTextBgnd.toRGBA(MeasureLabelAlpha);
+// angle (green)
+const uint32_t MEASURE_ANGLE_BG   = Colors::Color::parse("hsl(120, 43, 35)")->toRGBA(MeasureLabelAlpha);
+// between (red)
+const uint32_t MEASURE_BETWEEN_BG = Colors::Color::parse("hsl(240, 43, 35)")->toRGBA(MeasureLabelAlpha);
+// phantom, left on canvas
+const uint32_t MEASURE_PHANTOM_BG = MeasureTextBgnd.toRGBA(MeasureLabelAlpha * 0.7);
+// info box labels that follow the cursor
+const uint32_t MEASURE_INFO_BG = MeasureTextBgnd.toRGBA(MeasureLabelAlpha);
+
+// clang-format on
 
 /**
  * Simple class to use for removing label overlap.
@@ -931,7 +957,9 @@ void MeasureTool::toMarkDimension() {
     Geom::Ray ray(start_p, end_p);
     Geom::Point start = start_p + Geom::Point::polar(ray.angle(), 5);
     Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    dimension_offset = prefs->getDouble("/tools/measure/offset", 5.0);
+    // Same units as showCanvasItems: pref is CSS px, applied in doc space, so
+    // divide by zoom so the gap matches the overlay at the current zoom.
+    dimension_offset = prefs->getDouble("/tools/measure/offset", 40.0) / _desktop->current_zoom();
     start = start + Geom::Point::polar(ray.angle() + Geom::rad_from_deg(90), -dimension_offset);
     Geom::Point end = end_p + Geom::Point::polar(ray.angle(), -5);
     end = end + Geom::Point::polar(ray.angle() + Geom::rad_from_deg(90), -dimension_offset);
@@ -1130,6 +1158,9 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
         rrect->setAttributeSvgDouble("y", -bbox->height());
         rrect->setAttributeSvgDouble("width", bbox->width() + 6);
         rrect->setAttributeSvgDouble("height", bbox->height() + 6);
+        double radius = 0.3 * (std::min(bbox->width() + 6, bbox->height() + 6) / 2);
+        rrect->setAttributeSvgDouble("rx", radius);
+        rrect->setAttributeSvgDouble("ry", radius);
         Inkscape::XML::Node* rtextitem = text_item->getRepr();
         text_item->deleteObject();
         rgroup->addChild(rtextitem, nullptr);
@@ -1179,8 +1210,9 @@ void MeasureTool::setMeasureCanvasText(bool is_angle, double precision, double a
     auto canvas_tooltip = new Inkscape::CanvasItemText(_desktop->getCanvasTemp(), position, measure);
     canvas_tooltip->set_fontsize(fontsize);
     canvas_tooltip->set_border(_tooltip_border_size);
-    canvas_tooltip->set_fill(0xffffffff);
+    canvas_tooltip->set_fill(MeasureTextColor);
     canvas_tooltip->set_background(background);
+    canvas_tooltip->set_bg_radius(0.3);
     if (to_left) {
         canvas_tooltip->set_anchor(Geom::Point(0, 0.5));
     } else {
@@ -1188,7 +1220,7 @@ void MeasureTool::setMeasureCanvasText(bool is_angle, double precision, double a
     }
 
     if (to_phantom) {
-        canvas_tooltip->set_background(0x4444447f);
+        canvas_tooltip->set_background(MEASURE_PHANTOM_BG);
         measure_phantom_items.emplace_back(canvas_tooltip);
     } else {
         measure_tmp_items.emplace_back(canvas_tooltip);
@@ -1241,15 +1273,17 @@ void MeasureTool::setMeasureCanvasControlLine(Geom::Point start, Geom::Point end
 
 // This is the text that follows the cursor around.
 void MeasureTool::addCanvasItemText(std::vector<CanvasItemPtr<CanvasItem>>& items, Geom::Point pos,
-                                    const Glib::ustring& measure_str, double fontsize, Geom::Point anchor) {
+                                    const Glib::ustring& measure_str, double fontsize, Geom::Point anchor,
+                                    Geom::Point adjust) {
     auto canvas_tooltip = make_canvasitem<CanvasItemText>(_desktop->getCanvasTemp(), pos, measure_str);
     canvas_tooltip->set_fontsize(fontsize);
     canvas_tooltip->set_border(_tooltip_border_size);
-    canvas_tooltip->set_fill(0xffffffff);
-    canvas_tooltip->set_background(0x00000099);
-    canvas_tooltip->set_anchor(Geom::Point());
-    canvas_tooltip->set_visible(true);
+    canvas_tooltip->set_fill(MeasureTextColor);
+    canvas_tooltip->set_background(MEASURE_INFO_BG);
+    canvas_tooltip->set_bg_radius(0.3);
     canvas_tooltip->set_anchor(anchor);
+    canvas_tooltip->set_adjust(adjust);
+    canvas_tooltip->set_visible(true);
     items.emplace_back(std::move(canvas_tooltip));
 }
 
@@ -1273,13 +1307,11 @@ void MeasureTool::showInfoBox(Geom::Point cursor, bool into_groups) {
     // Load preferences for measuring the new object.
     auto prefs = Preferences::get();
     int precision = prefs->getInt("/tools/measure/precision", 2);
-    bool selected = prefs->getBool("/tools/measure/only_selected", false);
     auto box_type = prefs->getBool("/tools/bounding_box", false) ? SPItem::GEOMETRIC_BBOX : SPItem::VISUAL_BBOX;
     double fontsize = prefs->getDouble("/tools/measure/fontsize", 10.0);
     double scale = prefs->getDouble("/tools/measure/scale", 100.0) / 100.0;
     std::string unit_name = prefs->getString("/tools/measure/unit", unit->abbr);
 
-    const auto zoom = Geom::Scale(Quantity::convert(_desktop->current_zoom(), "px", unit->abbr)).inverse();
     auto d2w_scale = (Geom::Point(1, 1) * _desktop->d2w())[Geom::X];
 
     auto new_pathmeasure = std::make_unique<PathMeasure>(cast<SPShape>(newover), _desktop->w2d(cursor), 5 / d2w_scale);
@@ -1389,46 +1421,7 @@ void MeasureTool::showInfoBox(Geom::Point cursor, bool into_groups) {
     }
 
     if (measure_path_items.empty()) {
-        double origin = Quantity::convert(14, "px", unit->abbr);
-        double yaxis_shift = Quantity::convert(fontsize, "px", unit->abbr);
-        Geom::Point rel_position = Geom::Point(origin, origin + yaxis_shift);
-        /* Keeps infobox just above the cursor */
-        Geom::Point pos = _desktop->w2d(cursor);
-
-        // To have a sufficient gap the formula is 2 * tooltip border size + font size in px.
-        // Add 1 for good measure.
-        double gap = Quantity::convert(2 * _tooltip_border_size + 1 + fontsize, "px", unit->abbr);
-
-        auto measurement = [precision, unit_name](const std::string& label, double num) {
-            return ustring::format_classic(label, ": ", Util::format_number(num, precision), unit_name);
-        };
-        auto add_label = [this, &rel_position, pos, zoom, fontsize, gap, unit](const std::string& label) mutable {
-            addCanvasItemText(measure_item, pos - (_desktop->yaxisdir() * Geom::Point(0, rel_position[Geom::Y]) * zoom),
-                              label, fontsize);
-            if (auto last_text = dynamic_cast<CanvasItemText*>(measure_item.back().get())) {
-                gap = Quantity::convert(last_text->get_text_size().height() + 1, "px", unit->abbr);
-            }
-            rel_position = Geom::Point(rel_position[Geom::X], rel_position[Geom::Y] + gap);
-        };
-
-        if (selected) {
-            add_label(_desktop->getSelection()->includes(over) ? _("Selected") : _("Not selected"));
-        }
-
-        if (is<SPShape>(over)) {
-            if (path_length != item_length && pathmeasure) {
-                int pth = pathmeasure->subpath_index + 1;
-                add_label(measurement(std::vformat(_("Sub Path {}"), std::make_format_args(pth)), path_length));
-            }
-            add_label(measurement(_("Length"), item_length));
-        } else if (is<SPGroup>(over)) {
-            add_label(Glib::ustring::compose(_("Press '%1' to measure into group"), mod_select_in_groups->get_label()));
-        }
-
-        add_label(measurement("Y", item_y));
-        add_label(measurement("X", item_x));
-        add_label(measurement("Height", item_height));
-        add_label(measurement("Width", item_width));
+        rebuildInfoLabels(cursor);
     }
 
     clipBMeas.lengths[MT::LengthIDs::SHAPE_LENGTH] = item_length; // will be copied to the clipboard
@@ -1441,6 +1434,59 @@ void MeasureTool::showInfoBox(Geom::Point cursor, bool into_groups) {
     clipBMeas.measureIsSet[MT::LengthIDs::SHAPE_HEIGHT] = true;
     clipBMeas.measureIsSet[MT::LengthIDs::SHAPE_X] = true;
     clipBMeas.measureIsSet[MT::LengthIDs::SHAPE_Y] = true;
+}
+
+/**
+ * (Re)build the stacked info labels near the cursor for the cached 'over' item.
+ * Positions are baked into document coordinates at the current zoom, so this
+ * must be re-run whenever the zoom changes.
+ */
+void MeasureTool::rebuildInfoLabels(Geom::Point cursor) {
+    auto prefs = Preferences::get();
+    int precision = prefs->getInt("/tools/measure/precision", 2);
+    bool selected = prefs->getBool("/tools/measure/only_selected", false);
+    double fontsize = prefs->getDouble("/tools/measure/fontsize", 10.0);
+    auto unit = _desktop->getNamedView()->getDisplayUnit();
+    std::string unit_name = prefs->getString("/tools/measure/unit", unit->abbr);
+
+    /* Keeps infobox just above the cursor */
+    Geom::Point pos = _desktop->w2d(cursor);
+
+    // Labels are stacked below the cursor via 'adjust' offsets, which are in
+    // canvas px (applied after the affine), so the 1px gaps stay constant at
+    // any zoom without needing to rebuild the labels.
+    // To have a sufficient gap the formula is 2 * tooltip border size + font size in px.
+    // Add 1 for good measure.
+    double gap = 2 * _tooltip_border_size + 1 + fontsize;
+    double rel_y = 14 + fontsize;
+
+    auto measurement = [precision, unit_name](const std::string& label, double num) {
+        return ustring::format_classic(label, ": ", Util::format_number(num, precision), unit_name);
+    };
+    auto add_label = [this, &rel_y, pos, fontsize, gap](const std::string& label) mutable {
+        addCanvasItemText(measure_item, pos, label, fontsize, {}, Geom::Point(0, rel_y));
+        gap = CanvasItemText::measure_text(label, fontsize, _tooltip_border_size).height() + 1;
+        rel_y += gap;
+    };
+
+    if (selected) {
+        add_label(_desktop->getSelection()->includes(over) ? _("Selected") : _("Not selected"));
+    }
+
+    if (is<SPShape>(over)) {
+        if (path_length != item_length && pathmeasure) {
+            int pth = pathmeasure->subpath_index + 1;
+            add_label(measurement(std::vformat(_("Sub Path {}"), std::make_format_args(pth)), path_length));
+        }
+        add_label(measurement(_("Length"), item_length));
+    } else if (is<SPGroup>(over)) {
+        add_label(Glib::ustring::compose(_("Press '%1' to measure into group"), mod_select_in_groups->get_label()));
+    }
+
+    add_label(measurement("Y", item_y));
+    add_label(measurement("X", item_x));
+    add_label(measurement("Height", item_height));
+    add_label(measurement("Width", item_width));
 }
 
 void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom, Inkscape::XML::Node* measure_repr) {
@@ -1459,7 +1505,9 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
     auto prefs = Preferences::get();
     bool show_in_between = prefs->getBool("/tools/measure/show_in_between", true);
     bool all_layers = prefs->getBool("/tools/measure/all_layers", true);
-    dimension_offset = 70;
+    // The offset preference is in screen pixels; 'normal' (below) carries the
+    // 1/zoom factor so the on-screen gap stays constant at any zoom.
+    dimension_offset = prefs->getDouble("/tools/measure/offset", 40.0);
     Geom::PathVector lineseg;
     Geom::Path p;
     Geom::Point start_p_doc = start_p * _desktop->dt2doc();
@@ -1537,9 +1585,10 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
     }
     double scale = prefs->getDouble("/tools/measure/scale", 100.0) / 100.0;
     double fontsize = prefs->getDouble("/tools/measure/fontsize", 10.0);
-    // Normal will be used for lines and text
-    Geom::Point windowNormal = Geom::unit_vector(Geom::rot90(_desktop->d2w(end_p - start_p)));
-    Geom::Point normal = _desktop->w2d(windowNormal);
+    // Normal will be used for lines and text. Unit vector in desktop space,
+    // divided by zoom so that 'dimension_offset' (screen px) keeps a constant
+    // on-screen size.
+    Geom::Point normal = Geom::unit_vector(Geom::rot90(end_p - start_p)) / _desktop->current_zoom();
 
     std::vector<Geom::Point> intersections;
     std::sort(intersection_times.begin(), intersection_times.end());
@@ -1601,7 +1650,9 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
         }
     }
 
-    // Adjust positions
+    // Adjust positions. repositionOverlappingLabels works in window space and
+    // converts to desktop space itself, so give it a unit window-space normal.
+    Geom::Point windowNormal = Geom::unit_vector(Geom::rot90(_desktop->d2w(end_p - start_p)));
     repositionOverlappingLabels(placements, _desktop, windowNormal, fontsize, precision);
 
     Geom::Point deltasBasePoint;                          // will use these to show lines later
@@ -1648,12 +1699,12 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
             if (show_deltas_label) {
                 dYstrLen += 3;
             }
-            setMeasureCanvasText(false, precision, dX * scale, fontsize, unit_name, dXTextPos, 0x3333337f, false,
+            setMeasureCanvasText(false, precision, dX * scale, fontsize, unit_name, dXTextPos, MEASURE_LABEL_BG, false,
                                  to_item, to_phantom, measure_repr,
                                  (show_deltas_label ? clipBMeas.symbols[MT::LengthIDs::DX] : ""));
             setMeasureCanvasText(false, precision, dYscaled, fontsize, unit_name,
-                                 dYTextPos - Geom::Point((dYstrLen * fontsize / 2), 0), 0x3333337f, false, to_item,
-                                 to_phantom, measure_repr,
+                                 dYTextPos - Geom::Point((dYstrLen * fontsize / 2), 0), MEASURE_LABEL_BG, false,
+                                 to_item, to_phantom, measure_repr,
                                  (show_deltas_label ? clipBMeas.symbols[MT::LengthIDs::DY] : ""));
             clipBMeas.lengths[MT::LengthIDs::DX] = dX * scale; // will be copied to the clipboard
             clipBMeas.lengths[MT::LengthIDs::DY] = dYscaled;
@@ -1666,13 +1717,14 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
     }
 
     for (auto& place : placements) {
-        setMeasureCanvasText(false, precision, place.lengthVal * scale, fontsize, unit_name, place.end, 0x0000007f,
-                             false, to_item, to_phantom, measure_repr, (show_segments_label ? place.label : ""));
+        setMeasureCanvasText(false, precision, place.lengthVal * scale, fontsize, unit_name, place.end,
+                             MEASURE_SEGMENT_BG, false, to_item, to_phantom, measure_repr,
+                             (show_segments_label ? place.label : ""));
     }
     Geom::Point angleDisplayPt = calcAngleDisplayAnchor(_desktop, angle, baseAngle, start_p, end_p, fontsize);
     if (showAngle) { // angleDisplayPt needs to be outside to be used below for the lines
         setMeasureCanvasText(true, precision, Geom::deg_from_rad(angle), fontsize, unit_name, angleDisplayPt,
-                             0x337f337f, false, to_item, to_phantom, measure_repr);
+                             MEASURE_ANGLE_BG, false, to_item, to_phantom, measure_repr);
         clipBMeas.lengths[MT::LengthIDs::ANGLE] = Geom::deg_from_rad(angle); // will be copied to the clipboard
         clipBMeas.measureIsSet[MT::LengthIDs::ANGLE] = true;
     } else { // measure is unset and will not be copied to the clipboard
@@ -1683,8 +1735,8 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
         double totallengthval = (end_p - start_p).length();
         totallengthval = Inkscape::Util::Quantity::convert(totallengthval, "px", unit_name);
         Geom::Point origin = end_p + _desktop->w2d(Geom::Point(3 * fontsize, -fontsize));
-        setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, 0x3333337f, true,
-                             to_item, to_phantom, measure_repr);
+        setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, MEASURE_LABEL_BG,
+                             true, to_item, to_phantom, measure_repr);
         clipBMeas.lengths[MT::LengthIDs::LENGTH] = totallengthval * scale; // will be copied to the clipboard
         clipBMeas.measureIsSet[MT::LengthIDs::LENGTH] = true;
     }
@@ -1694,8 +1746,8 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
         totallengthval = Inkscape::Util::Quantity::convert(totallengthval, "px", unit_name);
         Geom::Point origin = _desktop->doc2dt((intersections[0] + intersections[intersections.size() - 1]) / 2) +
                              normal * dimension_offset;
-        setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, 0x33337f7f, false,
-                             to_item, to_phantom, measure_repr);
+        setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, MEASURE_BETWEEN_BG,
+                             false, to_item, to_phantom, measure_repr);
         clipBMeas.lengths[MT::LengthIDs::LENGTH_BETWEEN] = totallengthval * scale; // will be copied to the clipboard
         clipBMeas.measureIsSet[MT::LengthIDs::LENGTH_BETWEEN] = true;
     } else { // measure is unset and will not be copied to the clipboard

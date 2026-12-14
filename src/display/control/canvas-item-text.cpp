@@ -180,28 +180,42 @@ void CanvasItemText::set_fontsize(double fontsize) {
     });
 }
 
-Geom::Rect CanvasItemText::get_text_size() {
-    auto text_box = draw_text_and_return_extents();
-    return text_box;
+/**
+ * Measure the rendered size of a text with the given parameters.
+ */
+Geom::Rect CanvasItemText::measure_text(const Glib::ustring& text, double fontsize, double border,
+                                        const std::string& fontname) {
+    auto extents = create_layout(text, fontsize, fontname)->get_pixel_logical_extents();
+    return Geom::Rect::from_xywh(0, 0, extents.get_width() + border * 2,
+                                 extents.get_height() + border * 2);
+}
+
+/**
+ * Create a Pango layout for the given text and font, the sole source of
+ * truth for text extents and rendering.
+ */
+Glib::RefPtr<Pango::Layout> CanvasItemText::create_layout(const Glib::ustring& text, double fontsize,
+                                                          const std::string& fontname) {
+    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, 1, 1);
+    auto context = Cairo::Context::create(surface);
+
+    // Call Pango to draw text with fallback fonts.
+    auto layout = Pango::Layout::create(context);
+
+    // Set Pango font description
+    auto fontdesc = Pango::FontDescription(fontname);
+    fontdesc.set_absolute_size(fontsize * PANGO_SCALE);
+
+    layout->set_font_description(fontdesc);
+    layout->set_text(text);
+    return layout;
 }
 
 /**
  * Load the sizes of the text extent using the given font.
  */
 Geom::Rect CanvasItemText::draw_text_and_return_extents() {
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, 1, 1);
-    auto context = Cairo::Context::create(surface);
-
-    // Call Pango to draw text with fallback fonts.
-    // This is the sole source of truth for the text layout.
-    _layout = Pango::Layout::create(context);
-
-    // Set Pango font description
-    auto fontdesc = Pango::FontDescription(_fontname);
-    fontdesc.set_absolute_size(_fontsize * PANGO_SCALE);
-
-    _layout->set_font_description(fontdesc);
-    _layout->set_text(_text);
+    _layout = create_layout(_text, _fontsize, _fontname);
     _text_extents = _layout->get_pixel_logical_extents();
 
     return Geom::Rect::from_xywh(0, 0, _text_extents.get_width() + _border * 2,

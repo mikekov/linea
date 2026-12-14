@@ -159,8 +159,10 @@ public:
     void writeMeasurePoint(Geom::Point point, bool is_start) const;
 
     void showInfoBox(Geom::Point cursor, bool into_groups);
+    void rebuildInfoLabels(Geom::Point cursor);
     void addCanvasItemText(std::vector<CanvasItemPtr<CanvasItem>>& items, Geom::Point pos,
-                           const Glib::ustring& measure_str, double fontsize, Geom::Point anchor = {});
+                           const Glib::ustring& measure_str, double fontsize, Geom::Point anchor = {},
+                           Geom::Point adjust = {});
     void setGuide(Geom::Point origin, double angle, const char* label);
     void setPoint(Geom::Point origin, Inkscape::XML::Node* measure_repr);
     void setLine(Geom::Point start_point, Geom::Point end_point, bool markers, guint32 color,
@@ -193,7 +195,7 @@ private:
     std::optional<Geom::Point> last_end;
     SPKnot* knot_start = nullptr;
     SPKnot* knot_end = nullptr;
-    int dimension_offset = 20;
+    double dimension_offset = 20;
     Geom::Point start_p;
     Geom::Point end_p;
     Geom::Point last_pos;

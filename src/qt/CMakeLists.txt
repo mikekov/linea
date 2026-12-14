@@ -65,6 +65,12 @@ target_sources(linea_base PRIVATE
     ui/star-widget.ui
     ui/spiral-widget.cpp
     ui/spiral-widget.ui
+    ui/measure-widget.cpp
+    ui/measure-widget.ui
+    ui/measure-options.cpp
+    ui/measure-options.ui
+    ui/measure-copy-options.cpp
+    ui/measure-copy-options.ui
     ui/size-widget.cpp
     ui/size-widget.ui
     ui/xml-tree-model.cpp

@@ -50,9 +50,12 @@ public:
     void set_anchor(const Geom::Point& anchor_pt);
     void set_adjust(const Geom::Point& adjust_pt);
 
-    // Property getters
-
-    Geom::Rect get_text_size();
+    /**
+     * Measure the rendered size of a text with the given parameters.
+     * Pure function: does not depend on this item's (possibly deferred) state.
+     */
+    static Geom::Rect measure_text(const Glib::ustring& text, double fontsize, double border,
+                                   const std::string& fontname = "sans-serif");
 
 protected:
     ~CanvasItemText() override = default;
@@ -76,6 +79,8 @@ protected:
     bool _scaled = false;
 
     Geom::Rect draw_text_and_return_extents();
+    static Glib::RefPtr<Pango::Layout> create_layout(const Glib::ustring& text, double fontsize,
+                                                     const std::string& fontname);
 };
 
 } // namespace Inkscape

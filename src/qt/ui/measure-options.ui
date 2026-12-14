@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>MeasureOptions</class>
+  <widget class="QWidget" name="MeasureOptions">
+    <layout class="QGridLayout" name="optionsGrid" columnstretch="1,1">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>2</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>2</number>
+      </property>
+      <property name="horizontalSpacing">
+        <number>4</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>4</number>
+      </property>
+      <item row="0" column="0" colspan="2">
+        <widget class="QLabel" name="numericLabel">
+          <property name="text">
+            <string>Measurements</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-heading</string>
+          </property>
+        </widget>
+      </item>
+
+      <item row="1" column="0">
+        <widget class="QLabel" name="unitsLabel">
+          <property name="text">
+            <string>Units</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="1" column="1">
+        <widget class="QLabel" name="scaleLabel">
+          <property name="text">
+            <string>Scale</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="2" column="0">
+        <widget class="Linea::UI::IconComboBox" name="unitCombo"/>
+      </item>
+      <item row="2" column="1">
+        <widget class="Linea::UI::NumberEdit" name="scaleEdit">
+          <property name="toolTip">
+            <string>Scale the results</string>
+          </property>
+        </widget>
+      </item>
+
+      <item row="3" column="0">
+        <widget class="QLabel" name="fontSizeLabel">
+          <property name="text">
+            <string>Font size</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="3" column="1">
+        <widget class="QLabel" name="precisionLabel">
+          <property name="text">
+            <string>Precision</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="4" column="0">
+        <widget class="Linea::UI::NumberEdit" name="fontSizeEdit">
+          <property name="toolTip">
+            <string>The font size to be used in the measurement labels</string>
+          </property>
+        </widget>
+      </item>
+      <item row="4" column="1">
+        <widget class="Linea::UI::NumberEdit" name="precisionEdit">
+          <property name="toolTip">
+            <string>Decimal precision of measure</string>
+          </property>
+        </widget>
+      </item>
+
+      <item row="5" column="0">
+        <widget class="QLabel" name="offsetLabel">
+          <property name="text">
+            <string>Offset</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="5" column="1">
+        <widget class="QLabel" name="segMinLengthLabel">
+          <property name="text">
+            <string>Segments</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="6" column="0">
+        <widget class="Linea::UI::NumberEdit" name="offsetEdit">
+          <property name="toolTip">
+            <string>Mark dimension offset</string>
+          </property>
+        </widget>
+      </item>
+      <item row="6" column="1">
+        <widget class="Linea::UI::NumberEdit" name="segMinLengthEdit">
+          <property name="toolTip">
+            <string>Intersection segments shorter than this length will not be shown</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>2</number>
+          </property>
+        </widget>
+      </item>
+
+      <item row="8" column="0" colspan="2">
+        <widget class="QLabel" name="displayLabel">
+          <property name="text">
+            <string>Display options</string>
+          </property>
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="9" column="0" colspan="2">
+        <widget class="QCheckBox" name="showAngleCheck">
+          <property name="text">
+            <string>Show angle</string>
+          </property>
+        </widget>
+      </item>
+      <item row="10" column="0" colspan="2">
+        <widget class="QCheckBox" name="showDeltasCheck">
+          <property name="text">
+            <string>Show delta X/Y values</string>
+          </property>
+        </widget>
+      </item>
+      <item row="11" column="0" colspan="2">
+        <widget class="QCheckBox" name="deltasLabelCheck">
+          <property name="toolTip">
+            <string>Add labels to the delta measurements</string>
+          </property>
+          <property name="text">
+            <string>Show delta labels</string>
+          </property>
+        </widget>
+      </item>
+      <item row="12" column="0" colspan="2">
+        <widget class="QCheckBox" name="segmentsLabelCheck">
+          <property name="toolTip">
+            <string>Add labels to the intersection segments</string>
+          </property>
+          <property name="text">
+            <string>Show segment labels</string>
+          </property>
+        </widget>
+      </item>
+
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>Linea::UI::NumberEdit</class>
+      <extends>QWidget</extends>
+      <header>number-edit.h</header>
+    </customwidget>
+    <customwidget>
+      <class>Linea::UI::IconComboBox</class>
+      <extends>QPushButton</extends>
+      <header>icon-combobox.h</header>
+    </customwidget>
+  </customwidgets>
+  <resources/>
+  <connections/>
+</ui>

@@ -10,6 +10,7 @@ namespace Inkscape::UI::Tools {
 
 // label text size
 static const auto fontsize = 12;
+static const auto label_border = 4.0;
 
 ObjectPickerTool::ObjectPickerTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/picker", "object-pick.svg", false) {
@@ -26,7 +27,7 @@ ObjectPickerTool::ObjectPickerTool(SPDesktop* desktop)
     _label->set_fontsize(fontsize);
     _label->set_fill(0x000000'ff);       // black text
     _label->set_background(0xffffff'bf); // white with some transparency
-    _label->set_border(4);
+    _label->set_border(label_border);
     _label->set_visible(false);
 
     _frame->set_shadow(0x00000020, 1);
@@ -111,15 +112,9 @@ void ObjectPickerTool::show_text(const Geom::Point& cursor, const char* text) {
     _label->update(false);
 
     // TODO: improve text positioning and/or drop shadow drawing
-    // Review comments from PBS:
-    /*
-    The text rectangle returned by get_text_size() is not computed immediately, but only set on update(). That means the
-    shadow is out of date and lags the text (only in certain situations). I'm not sure of a nice way to fix this outside
-    of moving the text bounds computation out of CanvasItemText into some common code and using that here. Or you could
-    duplicate the shadow functionality from CanvasItemRect into CanvasItemText, since it already duplicates the
-    rectangle fill. It would also be nice to not have to add get_text_size() at all.
-    */
-    auto box = Geom::Rect::from_xywh(position, _label->get_text_size().dimensions() / desktop->current_zoom());
+    auto box = Geom::Rect::from_xywh(position, CanvasItemText::measure_text(text, fontsize, label_border)
+                                                 .dimensions() /
+                                                 desktop->current_zoom());
     _frame->set_rect(box);
     _frame->set_visible(true);
 }
