@@ -331,6 +331,7 @@ void SPDesktop::updatePageInfo() {
 // replaced (e.g. setTool(getTool()->get_name())), which must not dangle
 // after _currentTool.reset().
 void SPDesktop::setTool(std::string tool_name) {
+    setHoveredItem(nullptr);
     discardOverlayTool();
     _canvas->resetIM();
     _canvas->setAttribute(Qt::WA_InputMethodEnabled, false);
@@ -722,9 +723,28 @@ DrawingItem* SPDesktop::drawingItemAtPoint(const Geom::Point& point) const {
     return drawing->pick(point, 2.0, _canvas->get_area_world(), 0);
 }
 
+void SPDesktop::setHoveredItem(SPItem* item) {
+    if (_hoveredItem.get() == item) return;
+
+    _hoveredItem = item;
+    _hover_item_changed_signal.emit(item);
+}
+
 bool SPDesktop::drawingHandler(const CanvasEvent& event, DrawingItem* drawingItem) {
     // Route event to current tool
     if (!_currentTool) return false;
+
+    // The drawing canvas item already picks the item under the cursor (with
+    // the same cursor tolerance the tools use) and synthesizes enter/leave
+    // events as it changes. Reuse that tracking to report the hovered item
+    // to panels; the active tool maps the picked leaf to its own notion of
+    // "hovered" (e.g. the select tool doesn't reach into groups).
+    inspect_event(
+        event,
+        [&](const EnterEvent&) {
+            setHoveredItem(_currentTool->hoverHighlightItem(drawingItem ? drawingItem->getItem() : nullptr));
+        },
+        [&](const LeaveEvent&) { setHoveredItem(nullptr); }, [](const CanvasEvent&) {});
 
     if (drawingItem) {
         SPItem* item = drawingItem->getItem();

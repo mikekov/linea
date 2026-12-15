@@ -88,6 +88,13 @@ public:
     void setFilterText(const QString& text);
     QString filterText() const;
 
+    /// Highlight the row corresponding to \a object — feedback for the item
+    /// hovered on canvas. At most one row is highlighted; passing nullptr
+    /// clears it. Only rows already visible in the tree are highlighted: an
+    /// object the tree hasn't materialized, or one inside a collapsed row,
+    /// is simply not highlighted. The view never scrolls or expands.
+    void setHoveredObject(SPObject* object);
+
     // Update the current layer for bold rendering
     void setCurrentLayer(SPObject* layer);
 
@@ -172,6 +179,11 @@ private:
     // Icon cell (visibility/lock) currently under the cursor; the delegate
     // repaints its icon once more to brighten it as hover confirmation.
     QPersistentModelIndex _hotIconIndex;
+
+    // Row highlighted because its object is hovered on canvas; painted as a
+    // faint fill in drawRow(). Invalid when nothing is hovered or the
+    // hovered object has no visible row.
+    QPersistentModelIndex _hoveredIndex;
 
     friend class ObjectTreeDelegate;
 };

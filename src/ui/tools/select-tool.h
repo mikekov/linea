@@ -47,6 +47,7 @@ public:
     void set(const Preferences::Entry& val) override;
     bool root_handler(const CanvasEvent& event) override;
     bool item_handler(SPItem* item, const CanvasEvent& event) override;
+    SPItem* hoverHighlightItem(SPItem* leaf) const override;
 
     void updateDescriber(Selection* sel);
 

@@ -354,6 +354,10 @@ void LeftPanel::setDesktop(SPDesktop* desktop) {
         }
     });
 
+    // Canvas hover → faint row highlight in the object tree.
+    _hoverChangedConn =
+        desktop->connectHoveredItemChanged([this](SPItem* item) { _objectTreeView->setHoveredObject(item); });
+
     // Restore the saved virtual node selection or the tree's selection from
     // the desktop's current object selection.
     auto virtualNode = desktop->selectedVirtualNode();
@@ -367,6 +371,8 @@ void LeftPanel::setDesktop(SPDesktop* desktop) {
 void LeftPanel::clear() {
     _layerChangedConn.disconnect();
     _currentLayerModifiedConn.disconnect();
+    _hoverChangedConn.disconnect();
+    _objectTreeView->setHoveredObject(nullptr);
 
     _xmlTreeWidget->setDocument(nullptr);
     _objectTreeView->buildTree(nullptr);

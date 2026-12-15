@@ -373,6 +373,33 @@ bool ObjectTreeView::isCurrentLayer(SPObject* obj) const {
     return obj && !_currentLayerId.empty() && obj->getId() && _currentLayerId == obj->getId();
 }
 
+void ObjectTreeView::setHoveredObject(SPObject* object) {
+    QModelIndex index = object ? _model->indexForObject(object) : QModelIndex();
+
+    // A valid index can still be off screen inside a collapsed ancestor;
+    // per spec such objects get no highlight.
+    if (index.isValid() && isRowHidden(index.row(), index.parent())) {
+        index = QModelIndex();
+    }
+
+    if (index == _hoveredIndex) return;
+
+    const auto repaintRow = [this](const QModelIndex& i) {
+        auto rect = visualRect(i);
+        rect.setLeft(0);
+        rect.setRight(viewport()->width());
+        viewport()->update(rect);
+    };
+
+    if (_hoveredIndex.isValid()) {
+        repaintRow(_hoveredIndex);
+    }
+    _hoveredIndex = index;
+    if (index.isValid()) {
+        repaintRow(index);
+    }
+}
+
 void ObjectTreeView::mousePressEvent(QMouseEvent* event) {
     QModelIndex index;
     QModelIndexList before;
@@ -684,7 +711,12 @@ void ObjectTreeView::emitSelectionSignals(Qt::KeyboardModifiers modifiers, bool 
 void ObjectTreeView::drawRow(QPainter* painter, const QStyleOptionViewItem& options, const QModelIndex& index) const {
     QTreeView::drawRow(painter, options, index);
 
-    // Could add custom overlay drawing here (e.g., lock icons, visibility indicators)
+    // Faint marker over the row whose object is hovered on canvas.
+    if (_hoveredIndex.isValid() && index == _hoveredIndex) {
+        auto color = options.palette.color(QPalette::Text);
+        color.setAlphaF(0.07);
+        painter->fillRect(options.rect, color);
+    }
 }
 
 void ObjectTreeView::onExpanded(const QModelIndex& index) {

@@ -120,6 +120,23 @@ void SelectTool::set(const Inkscape::Preferences::Entry& val) {
     }
 }
 
+SPItem* SelectTool::hoverHighlightItem(SPItem* leaf) const {
+    if (!leaf) {
+        return nullptr;
+    }
+    // The select tool picks without descending into groups: report the
+    // outermost non-layer group containing the leaf (or the leaf itself),
+    // matching what getItemAtPoint(p, into_groups=false) would return.
+    auto item = leaf;
+    while (auto group = cast<SPGroup>(item->parent)) {
+        if (!group->parent || group->effectiveLayerMode(_desktop->dkey) == SPGroup::LAYER) {
+            break;
+        }
+        item = group;
+    }
+    return item;
+}
+
 bool SelectTool::sp_select_context_abort() {
     if (dragging) {
         if (moved) { // cancel dragging an object

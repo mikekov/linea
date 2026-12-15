@@ -27,6 +27,7 @@
 #include "message-context.h"
 #include "message-stack.h"
 #include "object/sp-gradient.h" // TODO refactor enums out to their own .h file
+#include "object/weakptr.h"
 #include "preferences.h"
 #include "qt/util/virtual-node-type.h"
 #include "ui/tools/tool-data.h"
@@ -439,6 +440,11 @@ public:
     // Canvas event handling for tools (matches SPDesktop::drawing_handler)
     bool drawingHandler(const CanvasEvent& event, DrawingItem* drawingItem);
 
+    // Item currently under the canvas cursor, as the active tool wants it
+    // reported to panels (e.g. the object tree's hover highlight); may be
+    // null. Tools filter via ToolBase::hoverHighlightItem.
+    void setHoveredItem(SPItem* item);
+
     // Cursor management
     void setCursor(const QCursor& cursor);
     void setDefaultCursor();
@@ -622,6 +628,8 @@ private:
     sigc::signal<void(SPDesktop*)> _destroy_signal;
     sigc::signal<void(SPDesktop*, SPDocument*)> _document_replaced_signal;
     sigc::signal<void(SPDesktop*, Inkscape::UI::Tools::ToolBase*)> _event_context_changed_signal;
+    sigc::signal<void(SPItem*)> _hover_item_changed_signal;
+    Inkscape::SPWeakPtr<SPItem> _hoveredItem;
 
     // Style signals
     sigc::signal<void(SPStop*)> signal_gradient_stop_selected;
@@ -686,6 +694,12 @@ public:
     template <typename F>
     sigc::connection connectZoomChanged(F&& slot) {
         return signal_zoom_changed.connect(std::forward<F>(slot));
+    }
+
+    // The item hovered on canvas (as filtered by the active tool) changed.
+    template <typename F>
+    sigc::connection connectHoveredItemChanged(F&& slot) {
+        return _hover_item_changed_signal.connect(std::forward<F>(slot));
     }
 
     // style of selected object(s) has changed (b/c selection has changed or has been modified)

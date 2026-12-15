@@ -79,6 +79,7 @@ private:
     OperationBlocker _syncXmlTree;
     sigc::scoped_connection _layerChangedConn;
     sigc::scoped_connection _currentLayerModifiedConn;
+    sigc::scoped_connection _hoverChangedConn;
 };
 
 } // namespace Linea::UI

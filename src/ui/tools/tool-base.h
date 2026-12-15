@@ -102,6 +102,15 @@ public:
     virtual void set(const Preferences::Entry& val);
     virtual bool root_handler(const CanvasEvent& event);
     virtual bool item_handler(SPItem* item, const CanvasEvent& event);
+
+    /// Maps the leaf item picked under the canvas cursor to the item the
+    /// tool wants highlighted in panels (e.g. the object tree). Returning
+    /// nullptr disables the highlight; the default does just that, so only
+    /// tools that opt in report hovers.
+    virtual SPItem* hoverHighlightItem(SPItem* leaf) const {
+        (void)leaf;
+        return nullptr;
+    }
     virtual void menu_popup(const CanvasEvent& event, SPObject* obj = nullptr);
     virtual bool can_undo(bool redo = false) { return false; }
     virtual void focus_first_widget();
