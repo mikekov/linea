@@ -1,10 +1,13 @@
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="object-stroke-style">
-<g id=".style-stroke-B">
-<rect id="Rectangle 807" x="15" y="15" width="14" height="5" transform="rotate(-180 15 15)" fill="black"/>
-<rect id="Rectangle 808" opacity="0.6" x="15" y="9" width="14" height="3" transform="rotate(-180 15 9)" fill="black"/>
-<rect id="Rectangle 809" opacity="0.4" x="15" y="5" width="14" height="2" transform="rotate(-180 15 5)" fill="black"/>
-<rect id="Rectangle 810" opacity="0.3" x="15" y="2" width="14" height="1" transform="rotate(-180 15 2)" fill="black"/>
-</g>
-</g>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" version="2.0" id="svg1" inkscape:version="1.5-dev-linea (6100cc2, 2026-12-14)" sodipodi:docname="object-stroke-style.svg" standalone="no" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <defs id="defs1" />
+  <sodipodi:namedview id="namedview1" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.1" inkscape:showpageshadow="2" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" inkscape:zoom="31.99999992" inkscape:cx="8.296875022" inkscape:cy="8.000000021" inkscape:window-width="1512" inkscape:window-height="916" inkscape:window-maximized="0" inkscape:current-layer="svg1" />
+  <g id="object-stroke-style">
+    <g id=".style-stroke-B">
+      <rect id="Rectangle 807" x="15" y="15" width="14" height="5" transform="rotate(-180 15 15)" fill="black" style="opacity:0.8" />
+      <rect id="Rectangle 808" opacity="0.6" x="15" y="9" width="14" height="3" transform="rotate(-180 15 9)" fill="black" />
+      <rect id="Rectangle 809" opacity="0.4" x="15" y="5" width="14" height="2" transform="rotate(-180 15 5)" fill="black" />
+      <rect id="Rectangle 810" opacity="0.3" x="15" y="2" width="14" height="1" transform="rotate(-180 15 2)" fill="black" />
+    </g>
+  </g>
 </svg>

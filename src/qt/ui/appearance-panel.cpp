@@ -256,6 +256,17 @@ void AppearancePanel::bind(Props::Binder& binder) {
     // Paint order applies to styled items only — same "editable" rule the
     // style panel uses (anything but a pure image selection).
     binder.visibleWhen(_ui->appearanceOptionsBtn, hasOtherThan<&Props::Counts::images>);
+
+    // Visibility toggle — the 'visibility' property is true when items are
+    // explicitly hidden. Mixed selections show the visible eye.
+    binder.bindField(Props::Field::visibility, [this](const Props::SelectionState& s) {
+        const bool hidden = s.style.visibility.is_single() && s.style.visibility.value();
+        _ui->visibilityToggleBtn->setChecked(hidden);
+        _ui->visibilityToggleBtn->setIcon(QIcon(hidden ? ":/icons/object-hidden" : ":/icons/object-visible"));
+    });
+    binder.track(connect(_ui->visibilityToggleBtn, &QToolButton::clicked, this,
+                         [editor = binder.editor()](bool checked) { editor->set(Props::visibility, checked); }));
+    binder.visibleWhen(_ui->visibilityToggleBtn, hasSelection);
     // binder.visibleWhen(_ui->bottomSpacer, hasSelection);
 
     // Reset-blend button visible when blend mode is not uniformly Normal.

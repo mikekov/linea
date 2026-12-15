@@ -37,26 +37,60 @@
       </item>
 
       <item row="12" column="0" colspan="4">
-        <widget class="Linea::UI::Expander" name="appearanceExpander">
-          <property name="class" stdset="0">
-            <string>panel-expander</string>
+        <layout class="QHBoxLayout" name="appearanceHeaderRow">
+          <property name="leftMargin">
+            <number>0</number>
           </property>
-          <property name="label">
-            <string>Appearance</string>
+          <property name="topMargin">
+            <number>0</number>
           </property>
-        </widget>
+          <property name="rightMargin">
+            <number>0</number>
+          </property>
+          <property name="bottomMargin">
+            <number>0</number>
+          </property>
+          <property name="spacing">
+            <number>4</number>
+          </property>
+          <item>
+            <widget class="Linea::UI::Expander" name="appearanceExpander">
+              <property name="class" stdset="0">
+                <string>panel-expander</string>
+              </property>
+              <property name="label">
+                <string>Appearance</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QToolButton" name="appearanceOptionsBtn">
+              <property name="toolTip">
+                <string>Paint order</string>
+              </property>
+              <property name="class" stdset="0">
+                <string>popup-button</string>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/order</normaloff>
+                </iconset>
+              </property>
+            </widget>
+          </item>
+        </layout>
       </item>
       <item row="12" column="5">
-        <widget class="QToolButton" name="appearanceOptionsBtn">
+        <widget class="QToolButton" name="visibilityToggleBtn">
           <property name="toolTip">
-            <string>Paint order</string>
+            <string>Toggle selection visibility</string>
           </property>
-          <property name="class" stdset="0">
-            <string>popup-button</string>
+          <property name="checkable">
+            <bool>true</bool>
           </property>
           <property name="icon">
             <iconset>
-              <normaloff>:/icons/order</normaloff>
+              <normaloff>:/icons/object-visible</normaloff>
             </iconset>
           </property>
         </widget>
