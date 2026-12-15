@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <boost/algorithm/string.hpp>
@@ -1195,19 +1196,41 @@ Colors::Color ink_cairo_surface_average_color(cairo_surface_t* surface, cairo_su
     return color;
 }
 
+// The sRGB transfer curves applied to 8-bit channels are pure functions of
+// the input byte, so precompute them: 3 pow() calls per pixel becomes a
+// table lookup. These are run over whole filter surfaces.
+static const std::array<guint8, 256> srgb_to_linear_table = [] {
+    std::array<guint8, 256> t;
+    for (int i = 0; i < 256; i++) {
+        double cc = i / 255.0;
+        if (cc < 0.04045) {
+            cc /= 12.92;
+        } else {
+            cc = pow((cc + 0.055) / 1.055, 2.4);
+        }
+        t[i] = (int)(cc * 255.0);
+    }
+    return t;
+}();
+
+static const std::array<guint8, 256> linear_to_srgb_table = [] {
+    std::array<guint8, 256> t;
+    for (int i = 0; i < 256; i++) {
+        double cc = i / 255.0;
+        if (cc < 0.0031308) {
+            cc *= 12.92;
+        } else {
+            cc = pow(cc, 1.0 / 2.4) * 1.055 - 0.055;
+        }
+        t[i] = (int)(cc * 255.0);
+    }
+    return t;
+}();
+
 static guint32 srgb_to_linear(const guint32 c, const guint32 a) {
     const guint32 c1 = unpremul_alpha(c, a);
 
-    double cc = c1 / 255.0;
-
-    if (cc < 0.04045) {
-        cc /= 12.92;
-    } else {
-        cc = pow((cc + 0.055) / 1.055, 2.4);
-    }
-    cc *= 255.0;
-
-    const guint32 c2 = (int)cc;
+    const guint32 c2 = srgb_to_linear_table[c1];
 
     return premul_alpha(c2, a);
 }
@@ -1215,16 +1238,7 @@ static guint32 srgb_to_linear(const guint32 c, const guint32 a) {
 static guint32 linear_to_srgb(const guint32 c, const guint32 a) {
     const guint32 c1 = unpremul_alpha(c, a);
 
-    double cc = c1 / 255.0;
-
-    if (cc < 0.0031308) {
-        cc *= 12.92;
-    } else {
-        cc = pow(cc, 1.0 / 2.4) * 1.055 - 0.055;
-    }
-    cc *= 255.0;
-
-    const guint32 c2 = (int)cc;
+    const guint32 c2 = linear_to_srgb_table[c1];
 
     return premul_alpha(c2, a);
 }

@@ -59,6 +59,12 @@ public:
 
     cairo_surface_t* get_result(int slot_nr);
 
+    /** Paints the filter result into ct at user offset 'origin', applying the
+     * pixel-buffer->display transform directly. Equivalent to
+     * get_result() + setSource(origin) + paint() but avoids allocating and
+     * filling a display-resolution intermediate surface. */
+    void paint_result(int slot_nr, cairo_t* ct, const Geom::Point& origin);
+
     void set_primitive_area(int slot, Geom::Rect& area);
     Geom::Rect get_primitive_area(int slot) const;
 

@@ -118,6 +118,8 @@ set(TEST_SOURCES
     object-test
     sp-glyph-kerning-test
     cairo-utils-test
+    drawing-filter-test
+    gaussian-blur-perf-test
     svg-extension-test
     2geom-characterization-test
     test-feDropShadow

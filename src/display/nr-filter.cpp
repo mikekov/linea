@@ -155,16 +155,15 @@ int Filter::render(const Inkscape::DrawingItem* item, DrawingContext& graphic, c
     }
 
     Geom::Point origin = graphic.targetLogicalBounds().min();
-    cairo_surface_t* result = slot.get_result(_output_slot);
+    cairo_surface_t* result = slot.getcairo(_output_slot);
+    if (result) {
+        // Assume for the moment that we paint the filter in sRGB
+        set_cairo_surface_ci(result, SP_CSS_COLOR_INTERPOLATION_SRGB);
+    }
 
-    // Assume for the moment that we paint the filter in sRGB
-    set_cairo_surface_ci(result, SP_CSS_COLOR_INTERPOLATION_SRGB);
-
-    graphic.setSource(result, origin[Geom::X], origin[Geom::Y]);
     graphic.setOperator(CAIRO_OPERATOR_SOURCE);
-    graphic.paint();
+    slot.paint_result(_output_slot, graphic.raw(), origin);
     graphic.setOperator(CAIRO_OPERATOR_OVER);
-    cairo_surface_destroy(result);
 
     return 0;
 }

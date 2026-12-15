@@ -139,6 +139,9 @@ cairo_surface_t* FilterSlot::_get_transformed_source_graphic() const {
     ink_cairo_transform(tsg_ct, trans);
     cairo_translate(tsg_ct, _source_graphic_area.left(), _source_graphic_area.top());
     cairo_set_source_surface(tsg_ct, _source_graphic, 0, 0);
+    // display->pb is usually a large downscale; CAIRO_FILTER_GOOD makes pixman
+    // run a separable convolution per pixel. Bilinear is enough for filter input.
+    cairo_pattern_set_filter(cairo_get_source(tsg_ct), CAIRO_FILTER_BILINEAR);
     cairo_set_operator(tsg_ct, CAIRO_OPERATOR_SOURCE);
     cairo_paint(tsg_ct);
     cairo_destroy(tsg_ct);
@@ -161,6 +164,7 @@ cairo_surface_t* FilterSlot::_get_transformed_background() const {
         ink_cairo_transform(tbg_ct, trans);
         cairo_translate(tbg_ct, _background_area.left(), _background_area.top());
         cairo_set_source_surface(tbg_ct, bg, 0, 0);
+        cairo_pattern_set_filter(cairo_get_source(tbg_ct), CAIRO_FILTER_BILINEAR);
         cairo_set_operator(tbg_ct, CAIRO_OPERATOR_SOURCE);
         cairo_paint(tbg_ct);
         cairo_destroy(tbg_ct);
@@ -194,6 +198,39 @@ cairo_surface_t* FilterSlot::get_result(int res) {
     cairo_destroy(r_ct);
 
     return r;
+}
+
+void FilterSlot::paint_result(int slot_nr, cairo_t* ct, const Geom::Point& origin) {
+    cairo_surface_t* result = getcairo(slot_nr);
+    if (!result) {
+        return;
+    }
+
+    Geom::Affine trans = _units.get_matrix_pb2display();
+    if (trans.isIdentity()) {
+        cairo_set_source_surface(ct, result, origin[Geom::X], origin[Geom::Y]);
+        cairo_paint(ct);
+        return;
+    }
+
+    /* Same mapping as get_result()'s transform chain: with the result surface
+     * painted at 'origin', user point u maps to pb point
+     * T(-slot_min) * trans^-1 * T(sg_min) * (u - origin). Applying it as the
+     * source pattern matrix paints the pb surface directly.
+     * NB: Geom::Affine multiplication applies the left factor first, so the
+     * factors appear here in reverse order compared to the formula above. */
+    Geom::Affine m = Geom::Translate(-origin[Geom::X], -origin[Geom::Y])
+                   * Geom::Translate(_source_graphic_area.left(), _source_graphic_area.top())
+                   * trans.inverse()
+                   * Geom::Translate(-_slot_x, -_slot_y);
+
+    cairo_pattern_t* pat = cairo_pattern_create_for_surface(result);
+    cairo_matrix_t cm;
+    ink_matrix_to_cairo(cm, m);
+    cairo_pattern_set_matrix(pat, &cm);
+    cairo_set_source(ct, pat);
+    cairo_pattern_destroy(pat);
+    cairo_paint(ct);
 }
 
 void FilterSlot::_set_internal(int slot_nr, cairo_surface_t* surface) {
