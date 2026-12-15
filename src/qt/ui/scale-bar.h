@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * ScaleBar — Simple scale widget that shows the range in discrete blocks (Qt version).
+ * ScaleBar — Simple scale widget that shows the range in discrete blocks
  */
 /*
  * Authors:

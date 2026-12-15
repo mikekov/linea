@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * AlignmentSelector — 3×3 grid of alignment buttons (Qt version).
+ * AlignmentSelector — 3×3 grid of alignment buttons
  */
 /*
  * Authors:

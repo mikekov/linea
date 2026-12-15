@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * A color selector with RGB, CMYK, CMS, HSL, and Wheel pages (Qt version).
+ * A color selector with RGB, CMYK, CMS, HSL, and Wheel pages
  */
 
 #include "color-notebook.h"

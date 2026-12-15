@@ -48,7 +48,7 @@ class PopupMenu;
 class UnitTracker;
 
 /**
- * Grid widget row for the grids panel (Qt version).
+ * Grid widget row for the grids panel
  *
  * Displays and edits a single SPGrid's settings: type, spacing, origin,
  * angles (axonometric), gaps/margins (modular), color, visibility, etc.

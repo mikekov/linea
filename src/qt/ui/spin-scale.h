@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * SpinScale — Scale and spin button combo widget (Qt version).
+ * SpinScale — Scale and spin button combo widget
  */
 
 #ifndef LINEA_UI_SPIN_SCALE_H

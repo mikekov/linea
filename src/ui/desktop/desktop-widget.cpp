@@ -326,7 +326,8 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
         if (type == VirtualNodeType::Pages) {
             _switchToVirtualTool("Pages");
         } else if (type == VirtualNodeType::Grids) {
-            _switchToVirtualTool("Grid");
+            // don't activate automatically, it's annoying, let user do it
+            // _switchToVirtualTool("Grid");
         } else {
             _restorePreviousTool();
         }

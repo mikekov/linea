@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * License panel — Creative Commons / license selector (Qt version).
+ * License panel — Creative Commons / license selector
  */
 /*
  * Authors:
@@ -33,7 +33,7 @@ struct rdf_license_t;
 namespace Linea::UI {
 
 /**
- * Passive panel for selecting document license (Qt version).
+ * Passive panel for selecting document license
  *
  * setDocument(SPDocument*) must be called on document changes.
  * update(SPDocument*) refreshes the UI from the document's RDF data.

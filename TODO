@@ -42,7 +42,8 @@ x remember shadow filter settings in prefs
 - while Pages node is selected make main toolbar show "Editing pages"
 - stroke width - add 'defaults' button to set stroke to a predef value
 - add a link to project webpage in the about dialog
-- active grid tool is not intuitive/obvious when it's on
+- make version number clickable to show more version details
+x active grid tool is not intuitive/obvious when it's on
 
 ## Missing features
 
@@ -59,6 +60,8 @@ x number edit spin box - smaller step with ctrl key
 x color items by layer, layer color in obj tree
 x measure tool needs its own panel with just a header at least
 - where and how to present various tool hints that typically appear in a statusbar
+x highlight item in the object tree when mouse hovers over it in the canvas
+x add hide/show button next to 'Appearance' panel header to toggle visibility of the selection
 
 ## UI Panels & Dialogs, widgets
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Guides panel — show/lock guides and guide colors (Qt version).
+ * Guides panel — show/lock guides and guide colors
  */
 
 #ifndef LINEA_UI_GUIDES_PANEL_H

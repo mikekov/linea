@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * License panel — Creative Commons / license selector (Qt version).
+ * License panel — Creative Commons / license selector
  */
 /*
  * Authors:

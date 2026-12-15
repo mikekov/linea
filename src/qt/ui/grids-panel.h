@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * GridsPanel — list of document grids with incremental add/remove (Qt version).
+ * GridsPanel — list of document grids with incremental add/remove
  */
 
 #ifndef LINEA_UI_GRIDS_PANEL_H

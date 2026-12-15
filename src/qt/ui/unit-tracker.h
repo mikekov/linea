@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * UnitTracker — synchronizes unit changes across spin boxes (Qt version).
+ * UnitTracker — synchronizes unit changes across spin boxes
  */
 /*
  * Authors:

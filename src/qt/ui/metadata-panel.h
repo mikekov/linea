@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Metadata panel — Dublin Core RDF entities (Qt version).
+ * Metadata panel — Dublin Core RDF entities
  */
 
 #ifndef LINEA_UI_METADATA_PANEL_H
@@ -27,7 +27,7 @@ struct rdf_work_entity_t;
 namespace Linea::UI {
 
 /**
- * Passive panel showing Dublin Core RDF entities for the document (Qt version).
+ * Passive panel showing Dublin Core RDF entities for the document
  */
 class MetadataPanel : public QWidget {
     Q_OBJECT

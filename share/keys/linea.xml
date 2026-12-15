@@ -84,7 +84,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="clone-unlink"                  keys="Alt+Shift+D" />
   <bind action="select-source"                 keys="Shift+D" />
   <bind action="select-all"                    keys="Cmd+A" />
-  <bind action="select-all-layers"             keys="" />
+  <bind action="select-all-layers"             keys="Cmd+Alt+A" />
   <bind action="select-same-object-type"       keys="Cmd+Shift+A" />
   <!-- <bind action="select-none"            keys="esc" /> -->
   <bind action="selection-make-bitmap-copy"    keys="Alt+B" />

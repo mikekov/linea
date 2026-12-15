@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Metadata panel — Dublin Core RDF entities (Qt version).
+ * Metadata panel — Dublin Core RDF entities
  */
 
 #include "metadata-panel.h"
