@@ -362,7 +362,7 @@ void LeftPanel::setDesktop(SPDesktop* desktop) {
     // the desktop's current object selection.
     auto virtualNode = desktop->selectedVirtualNode();
     if (virtualNode != VirtualNodeType::None) {
-        _objectTreeView->restoreVirtualNode(virtualNode);
+        _objectTreeView->selectVirtualNode(virtualNode);
     } else {
         _objectTreeView->restoreSelection(desktop->getSelection()->objects());
     }

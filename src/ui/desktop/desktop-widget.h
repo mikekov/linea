@@ -54,6 +54,7 @@ namespace Linea::UI {
 class ConsolePanel;
 class XmlTreeWidget;
 class ObjectTreeView;
+enum class VirtualNodeType;
 class NumberEdit;
 class PanelSwitch;
 class WelcomePage;
@@ -112,6 +113,8 @@ public:
     // object tree / XML tree switch in the left panel
     void toggleXmlTree();
     bool xmlTreeShown() const;
+    // Select a virtual node in the object tree, opening its properties panel.
+    void selectVirtualNode(Linea::UI::VirtualNodeType type);
     // console panel at the bottom
     Linea::UI::ConsolePanel* consolePanel() const { return _consolePanel; }
     void toggleConsolePanel();

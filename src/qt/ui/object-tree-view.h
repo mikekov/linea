@@ -73,10 +73,12 @@ public:
     // the panel, rather than bypassing it.
     void restoreSelection(const Inkscape::RandomAccessIndex& objects);
 
-    // Select a virtual node (DocumentProps, Pages, Guides, etc.) and emit the
-    // signal so the properties panel refreshes through the normal tree → panel
-    // path. Used after buildTree to restore a saved virtual node selection.
-    void restoreVirtualNode(VirtualNodeType type);
+    // Select a virtual node (DocumentProps, Pages, Guides, etc.), revealing it
+    // inside collapsed ancestors, and emit the signal so listeners (properties
+    // panel, desktop) are driven through the normal tree → panel path. Used
+    // after buildTree to restore a saved virtual node selection and by actions
+    // that open a node's panel.
+    void selectVirtualNode(VirtualNodeType type);
 
     // Access the model
     ObjectTreeModel* objectModel() const;

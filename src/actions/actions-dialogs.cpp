@@ -19,6 +19,7 @@
 
 #include "action-meta.h"
 #include "action-registry.h"
+#include "desktop.h"
 #include "dialog/settings-dialog.h"
 #include "filter-gallery.h"
 #include "linea-application.h"
@@ -29,186 +30,81 @@
 #include "qt/ui/filter/filter-editor.h"
 #include "qt/ui/stock-symbol-source.h"
 #include "qt/ui/symbols-widget.h"
+#include "qt/util/virtual-node-type.h"
 #include "ui/desktop/desktop-widget.h"
 #include "util/filter-utils.h"
-
-#if 0              // GTK action definitions — kept for reference, replaced by Qt table below
-#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
-
-#include "actions-helper.h"
-#include "inkscape-application.h"
-#include "ui/dialog/dialog-container.h"
-#include "ui/dialog/dialog-data.h"
-
-// Note the "AttrDialog" is now part of the "XMLDialog" and the "Style" dialog is part of the "Selectors" dialog.
-// Also note that the "AttrDialog" does not correspond to SP_VERB_DIALOG_ATTR!!!!! (That would be the "ObjectAttributes" dialog.)
-
-const Glib::ustring SECTION = NC_("Action Section", "Dialog");
-
-static const std::vector<std::vector<Glib::ustring>> raw_data_dialogs = {
-    // clang-format off
-    {"win.dialog-open('AlignDistribute')",    N_("Open Align and Distribute"), SECTION,  N_("Align and distribute objects")                                                           },
-    {"win.dialog-open('CloneTiler')",         N_("Open Clone Tiler"),          SECTION,  N_("Create multiple clones of selected object, arranging them into a pattern or scattering") },
-    {"win.dialog-open('DebugWindow')",        N_("Open Debugger"),             SECTION,  N_("Open debugger")                                                                      },
-    {"win.dialog-open('DocumentProperties')", N_("Open Document Properties"),  SECTION,  N_("Edit properties of this document (to be saved with the document)")                       },
-    {"win.dialog-open('DocumentResources')",  N_("Open Document Resources"),   SECTION,  N_("Show document overview and resources") },
-    {"win.dialog-open('ExtensionsGallery')",  N_("Open Extension Gallery"),    SECTION,  N_("Show and run available extensions") },
-    {"win.dialog-open('Export')",             N_("Open Export"),               SECTION,  N_("Export this document or a selection as a PNG image")                                     },
-    {"win.dialog-open('FillStroke')",         N_("Open Fill and Stroke"),      SECTION,  N_("Edit objects' colors, gradients, arrowheads, and other fill and stroke properties...")   },
-    {"win.dialog-open('FilterEffects')",      N_("Open Filter Effects"),       SECTION,  N_("Manage, edit, and apply SVG filters")                                                    },
-    {"win.dialog-open('FilterGallery')",      N_("Open Filter Gallery"),       SECTION,  N_("Show and apply available filters") },
-    {"win.dialog-open('Find')",               N_("Open Find"),                 SECTION,  N_("Find objects in document")                                                               },
-    {"win.dialog-open('FontCollections')",    N_("Open Font Collections"),     SECTION,  N_("Manage Font Collections")                                                                },
-    {"win.dialog-open('IconPreview')",        N_("Open Icon Preview"),         SECTION,  N_("Preview Icon")                                                                           },
-    {"win.dialog-open('Input')",              N_("Open Input"),                SECTION,  N_("Configure extended input devices, such as a graphics tablet")                            },
-    {"win.dialog-open('LivePathEffect')",     N_("Open Live Path Effect"),     SECTION,  N_("Manage, edit, and apply path effects")                                                   },
-    {"win.dialog-open('ObjectProperties')",   N_("Open Object Properties"),    SECTION,  N_("Edit the object attributes (context dependent)...")                                      },
-    {"win.dialog-open('Objects')",            N_("Open Objects"),              SECTION,  N_("View Objects")                                                                           },
-    {"win.dialog-open('Preferences')",        N_("Open Preferences"),          SECTION,  N_("Edit global Inkscape preferences")                                                       },
-    {"win.dialog-open('Selectors')",          N_("Open Selectors"),            SECTION,  N_("View and edit CSS selectors and styles")                                                 },
-    {"win.dialog-open('SVGFonts')",           N_("Open SVG Fonts"),            SECTION,  N_("Edit SVG fonts")                                                                         },
-    // TRANSLATORS: "Swatches" -> color samples
-    {"win.dialog-open('Swatches')",           N_("Open Swatches"),             SECTION,  N_("Select colors from a swatches palette")                                                  },
-    {"win.dialog-open('Symbols')",            N_("Open Symbols"),              SECTION,  N_("Select symbol from a symbols palette")                                                   },
-    {"win.dialog-open('Text')",               N_("Open Text"),                 SECTION,  N_("View and select font family, font size and other text properties")                       },
-    {"win.dialog-open('Trace')",              N_("Open Trace"),                SECTION,  N_("Create one or more paths from a bitmap by tracing it")                                   },
-    {"win.dialog-open('Transform')",          N_("Open Transform"),            SECTION,  N_("Precisely control objects' transformations")                                             },
-    {"win.dialog-open('UndoHistory')",        N_("Open Undo History"),         SECTION,  N_("Undo History")                                                                           },
-    {"win.dialog-open('XMLEditor')",          N_("Open XML Editor"),           SECTION,  N_("View and edit the XML tree of the document")                                             },
-    {"app.preferences",                       N_("Open Preferences"),          SECTION,  N_("Edit global Inkscape preferences")                                                       },
-#if WITH_LIBSPELLING
-    {"win.dialog-open('Spellcheck')",         N_("Open Spellcheck"),           SECTION,  N_("Check spelling of text in document")                                                     },
-#endif
-#if DEBUG
-    {"win.dialog-open('Prototype')",          N_("Open Prototype"),            SECTION,  N_("Prototype Dialog")                                                                       },
-#endif
-
-    {"win.dialog-toggle",                     N_("Toggle all dialogs"),        SECTION,  N_("Show or hide all dialogs")                                                               },
-    // clang-format on
-};
-
-/**
- * Open dialog.
- */
-void
-dialog_open(const Glib::VariantBase& value, LineaWindow *win)
-{
-    Glib::Variant<Glib::ustring> s = Glib::VariantBase::cast_dynamic<Glib::Variant<Glib::ustring> >(value);
-    auto dialog = s.get();
-
-    if (!win) {
-        show_output("dialog_toggle: no inkscape window!");
-        return;
-    }
-
-    auto const &dialog_data = get_dialog_data();
-    auto dialog_it = dialog_data.find(dialog);
-    if (dialog_it == dialog_data.end()) {
-        show_output(Glib::ustring("dialog_open: invalid dialog name: ") + dialog.raw());
-        return;
-    }
-
-    SPDesktop* dt = win->get_desktop();
-    if (!dt) {
-        show_output("dialog_toggle: no desktop!");
-        return;
-    }
-
-    // Inkscape::UI::Dialog::DialogContainer *container = dt->getContainer();
-    // container->new_dialog(dialog);
-}
-
-/**
- * Toggle between showing and hiding dialogs.
- */
-void
-dialog_toggle(LineaWindow *win)
-{
-    SPDesktop* dt = win->get_desktop();
-    if (!dt) {
-        show_output("dialog_toggle: no desktop!");
-        return;
-    }
-
-    // Keep track of state?
-    // auto action = win->lookup_action("dialog-toggle");
-    // if (!action) {
-    //     show_output("dialog_toggle: action 'dialog-toggle' missing!");
-    //     return;
-    // }
-
-    // auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
-    // if (!saction) {
-    //     show_output("dialog_toogle: action 'dialog_switch' not SimpleAction!");
-    //     return;
-    // }
-
-    // saction->get_state();
-
-    // Inkscape::UI::Dialog::DialogContainer *container = dt->getContainer();
-    // container->toggle_dialogs();
-}
-
-void add_actions_dialogs(InkscapeApplication *app)
-{
-    app->get_action_extra_data().add_data(raw_data_dialogs);
-}
-
-void add_actions_dialogs(LineaWindow *win)
-{
-    auto String = Glib::VARIANT_TYPE_STRING;
-
-    // clang-format off
-    win->add_action_with_parameter( "dialog-open",  String, sigc::bind(sigc::ptr_fun(&dialog_open),   win));
-    win->add_action(                "dialog-toggle",        sigc::bind(sigc::ptr_fun(&dialog_toggle), win));
-    // clang-format on
-
-    // macOS automatically uses app.preferences in the application menu
-    //QT TODO
-    /*
-    auto gapp = win->get_application();
-    gapp->add_action("preferences", [] { dialog_open(Glib::Variant<Glib::ustring>::create("Preferences"), InkscapeApplication::instance()->get_active_window()); });
-
-    auto app = InkscapeApplication::instance();
-    if (!app) {
-        show_output("add_actions_dialogs: no app!");
-        return;
-    }
-
-    app->get_action_extra_data().add_data(raw_data_dialogs);
-    */
-}
-#endif // 0 (GTK action definitions)
-
-// Qt action definitions
 
 namespace {
 
 const Glib::ustring SECTION = NC_("Action Section", "Dialog");
 
-static void open_filter_gallery(LineaWindow* win) {
-    Linea::UI::openSharedDialog(
-        win, {
-                 .prefsPath = "/dialogs/filtergallery",
-                 .title = QObject::tr("Filter Gallery"),
-                 .defaultSize = {640, 720},
-                 .create =
-                     [win](QDialog* parent) {
-                         auto gallery = new Linea::UI::FilterGallery(parent);
-                         auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
-                             if (window && window->get_desktop()) {
-                                 Linea::apply_filter_effect_to_selection(window->get_desktop(),
-                                                                         id.toUtf8().constData());
-                             }
-                         };
-                         QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
-                         QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
-                         return gallery;
-                     },
-             });
+/// Select a virtual node in the object tree; the tree's selection signal then
+/// drives the desktop (clears the object selection, switches tools, and opens
+/// the node's properties panel) through the normal tree → panel path.
+void select_virtual_node(Linea::UI::SPDesktopWidget* widget, Linea::UI::VirtualNodeType type) {
+    if (!widget) return;
+    widget->selectVirtualNode(type);
 }
 
-static void open_filter_editor(LineaWindow* win) {
+[[maybe_unused]] void select_virtual_node(SPDesktop* desktop, Linea::UI::VirtualNodeType type) {
+    select_virtual_node(desktop ? desktop->getDesktopWidget() : nullptr, type);
+}
+
+void select_virtual_node(LineaWindow* win, Linea::UI::VirtualNodeType type) {
+    select_virtual_node(win ? win->getDesktopWidget() : nullptr, type);
+}
+
+void open_document_properties(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::DocumentProps);
+}
+
+void open_display_properties(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Display);
+}
+
+void open_pages(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Pages);
+}
+
+void open_styles(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Styles);
+}
+
+void open_about(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::About);
+}
+
+void open_grids(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Grids);
+}
+
+void open_guides(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Guides);
+}
+
+void open_filter_gallery(LineaWindow* win) {
+    Linea::UI::openSharedDialog(
+        win,
+        {
+            .prefsPath = "/dialogs/filtergallery",
+            .title = QObject::tr("Filter Gallery"),
+            .defaultSize = {640, 720},
+            .create =
+                [win](QDialog* parent) {
+                    auto gallery = new Linea::UI::FilterGallery(parent);
+                    auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
+                        if (window && window->get_desktop()) {
+                            Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
+                        }
+                    };
+                    QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
+                    QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
+                    return gallery;
+                },
+        });
+}
+
+void open_filter_editor(LineaWindow* win) {
     Linea::UI::openSharedDialog(
         win, {
                  .prefsPath = "/dialogs/filtereditor",
@@ -225,25 +121,26 @@ static void open_filter_editor(LineaWindow* win) {
              });
 }
 
-static void open_symbols(LineaWindow* win) {
-    Linea::UI::openSharedDialog(win, {
-                                         .prefsPath = "/dialogs/symbols",
-                                         .title = QObject::tr("Symbols"),
-                                         .defaultSize = {480, 600},
-                                         .create =
-                                             [](QDialog* parent) {
-                                                 auto widget = new Linea::UI::SymbolsWidget(parent);
-                                                 // The source self-loads all stock symbol sets in its constructor;
-                                                 // parent it to the widget so it dies with the dialog.
-                                                 new Linea::UI::StockSymbolsSource(widget, widget);
-                                                 return widget;
-                                             },
-                                     });
+void open_symbols(LineaWindow* win) {
+    Linea::UI::openSharedDialog(
+        win, {
+                 .prefsPath = "/dialogs/symbols",
+                 .title = QObject::tr("Symbols"),
+                 .defaultSize = {480, 600},
+                 .create =
+                     [](QDialog* parent) {
+                         auto widget = new Linea::UI::SymbolsWidget(parent);
+                         // The source self-loads all stock symbol sets in its constructor;
+                         // parent it to the widget so it dies with the dialog.
+                         new Linea::UI::StockSymbolsSource(widget, widget);
+                         return widget;
+                     },
+             });
 }
 
 static QPointer<Linea::UI::ScriptingDialog> scripting_dialog;
 
-static void open_scripting(LineaWindow* win) {
+void open_scripting(LineaWindow* win) {
     if (!win) return;
     if (scripting_dialog) {
         scripting_dialog->show();
@@ -258,31 +155,31 @@ static void open_scripting(LineaWindow* win) {
     dialog->show();
 }
 
-static void open_extension_gallery(LineaWindow* /*win*/) {}
-static void toggle_dialogs(LineaWindow* wnd) {
+void open_extension_gallery(LineaWindow* /*win*/) {}
+void toggle_dialogs(LineaWindow* wnd) {
     wnd->toggleDialogs();
 }
-static bool dialogs_floating(LineaWindow* wnd) {
+bool dialogs_floating(LineaWindow* wnd) {
     return wnd->dialogsFloating();
 }
-static void toggle_xml_tree(LineaWindow* wnd) {
+void toggle_xml_tree(LineaWindow* wnd) {
     if (auto dtw = wnd ? wnd->getDesktopWidget() : nullptr) dtw->toggleXmlTree();
 }
-static bool xml_tree_shown(LineaWindow* wnd) {
+bool xml_tree_shown(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->xmlTreeShown();
 }
-static void toggle_home_page(LineaWindow* wnd) {
+void toggle_home_page(LineaWindow* wnd) {
     wnd->toggleHomePage();
 }
-static bool is_home_page_visible(LineaWindow* wnd) {
+bool is_home_page_visible(LineaWindow* wnd) {
     return wnd->isHomePageVisible();
 }
 
 const Glib::ustring ABOUT_SECTION = NC_("Action Section", "Help");
 QPointer<Linea::UI::AboutWidget> about_widget;
 
-static void show_about(LineaWindow* window) {
+void show_about(LineaWindow* window) {
     if (!window) return;
 
     if (!about_widget) {
@@ -305,6 +202,20 @@ void open_settings(LineaWindow* wnd) {
 
 static auto dialog_entries = std::to_array<ActionSpec<LineaWindow>>({
     // clang-format off
+    {"open-document-properties", N_("Open Document Properties"), SECTION,
+     N_("Edit properties of this document (to be saved with the document)"), "document-properties", open_document_properties},
+    {"open-display-properties", N_("Open Display Properties"), SECTION,
+     N_("Edit display settings of this document"), "display", open_display_properties},
+    {"open-pages", N_("Open Pages"), SECTION,
+     N_("Show and edit the document's pages"), "tool-pages", open_pages},
+    {"open-styles", N_("Open Styles"), SECTION,
+     N_("Edit the document's reusable CSS styles"), "object-stroke-style", open_styles},
+    {"open-document-about", N_("Open About Document"), SECTION,
+     N_("Show the document's title and metadata"), "document-metadata", open_about},
+    {"open-grids", N_("Open Grids"), SECTION,
+     N_("Manage the document's grids"), "show-grid", open_grids},
+    {"open-guides", N_("Open Guides"), SECTION,
+     N_("Manage the document's guides"), "guides", open_guides},
     {"dialog-open-filter-gallery", N_("Open Filter Gallery"), SECTION,
      N_("Show and apply available filters"), "color-filters", open_filter_gallery},
     {"dialog-open-filter-editor", N_("Open Filter Editor"), SECTION,

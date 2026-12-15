@@ -84,6 +84,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="clone-unlink"                  keys="Alt+Shift+D" />
   <bind action="select-source"                 keys="Shift+D" />
   <bind action="select-all"                    keys="Cmd+A" />
+  <bind action="select-all-layers"             keys="" />
   <bind action="select-same-object-type"       keys="Cmd+Shift+A" />
   <!-- <bind action="select-none"            keys="esc" /> -->
   <bind action="selection-make-bitmap-copy"    keys="Alt+B" />
@@ -196,4 +197,12 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <!-- <bind action="dialog-open-symbols"           keys="Alt+Y" /> -->
   <bind action="dialog-toggle-xml"             keys="Alt+X" />
   <!-- <bind action="window-crash"                  keys="Alt+X" /> -->
+
+  <bind action="open-document-properties"      keys="Cmd+Alt+O" />
+  <bind action="open-display-properties"       keys="Cmd+Alt+L" />
+  <bind action="open-document-about"           keys="" />
+  <bind action="open-pages"                    keys="Cmd+Alt+P" />
+  <bind action="open-styles"                   keys="Cmd+Alt+S" />
+  <bind action="open-grids"                    keys="Cmd+Alt+G" />
+  <bind action="open-guides"                   keys="" />
 </keys>

@@ -1037,11 +1037,18 @@ void SPDesktopWidget::toggleColorPalette() {
 
 void SPDesktopWidget::toggleXmlTree() {
     if (!_leftPanel) return;
+
     _leftPanel->showXmlTree(!xmlTreeShown());
 }
 
 bool SPDesktopWidget::xmlTreeShown() const {
     return _leftPanel && _leftPanel->xmlTreeShown();
+}
+
+void SPDesktopWidget::selectVirtualNode(VirtualNodeType type) {
+    if (!_leftPanel) return;
+
+    _leftPanel->objectTreeView()->selectVirtualNode(type);
 }
 
 void SPDesktopWidget::toggleConsolePanel() {

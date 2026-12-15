@@ -333,11 +333,17 @@ void ObjectTreeView::restoreSelection(const Inkscape::RandomAccessIndex& objects
     emitSelectionSignals();
 }
 
-void ObjectTreeView::restoreVirtualNode(VirtualNodeType type) {
+void ObjectTreeView::selectVirtualNode(VirtualNodeType type) {
     auto guard = _selectingProgrammatically.block();
     auto index = _model->indexForVirtualType(type);
     if (!index.isValid()) return;
+    // Virtual nodes nest under the Document node; expand ancestors so the
+    // selected row is visible.
+    for (auto p = index.parent(); p.isValid(); p = p.parent()) {
+        expand(p);
+    }
     selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    scrollTo(index, QAbstractItemView::PositionAtCenter);
     emitSelectionSignals();
 }
 
