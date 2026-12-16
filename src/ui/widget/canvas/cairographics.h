@@ -48,6 +48,8 @@ public:
 
     void paint_widget(const Fragment& view, const PaintArgs& args, const Cairo::RefPtr<Cairo::Context>& cr) override;
 
+    void paint_overlay(Cairo::RefPtr<Cairo::ImageSurface> surface) override {}
+
 private:
     // Drawn content.
     CairoFragment store, snapshot;

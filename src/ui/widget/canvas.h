@@ -114,6 +114,7 @@ public:
 
     // Canvas item management
     class CanvasItemContext* canvasItemContext() const;
+    class CanvasItemContext* canvasItemOverlayContext() const;
     void setupCanvasItems();
 
     // Canvas item groups
@@ -202,6 +203,7 @@ public:
     void redraw_area(int x0, int y0, int x1, int y1);
     void redraw_area(Geom::Coord x0, Geom::Coord y0, Geom::Coord x1, Geom::Coord y1);
     void request_update(); // Mark geometry as needing recalculation.
+    void repaint_overlay() { queue_draw(); } // Repaint overlay items without scheduling a content re-render.
 
     // Callback run on destructor of any canvas item
     void canvas_item_destructed(Inkscape::CanvasItem* item);

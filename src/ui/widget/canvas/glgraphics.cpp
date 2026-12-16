@@ -632,6 +632,36 @@ void GLGraphics::draw_tile(const Fragment& fragment, Cairo::RefPtr<Cairo::ImageS
     }
 }
 
+// Draw a surface containing overlay content (grids, guides, controls) over the whole view.
+// The surface is rendered fresh every frame at the live view affine, so overlay items are
+// never stretched or shrunk while a content re-render is pending.
+void GLGraphics::paint_overlay(Cairo::RefPtr<Cairo::ImageSurface> surface) {
+    auto g = std::lock_guard(ps_mutex);
+    auto surface_size = dimensions(surface);
+
+    // Convert the surface to a texture.
+    glActiveTexture(GL_TEXTURE0);
+    auto texture = texturecache->request(surface_size);
+    pixelstreamer->finish(std::move(surface));
+
+    // Paint the texture over the whole view, on top of whatever was already drawn.
+    glUseProgram(texcopy.id);
+    glUniform1i(texcopy.loc("tex"), 0);
+    geom_to_uniform(Geom::Scale(2.0, -2.0) * Geom::Translate(-1.0, 1.0), texcopy.loc("mat"), texcopy.loc("trans"));
+    geom_to_uniform(Geom::Point(surface_size) / texture.size(), texcopy.loc("subrect"));
+    glBindVertexArray(rect.vao);
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+
+    // Return the texture back to the texture cache.
+    texturecache->finish(std::move(texture));
+
+    state = State::None;
+}
+
 void GLGraphics::junk_tile_surface(Cairo::RefPtr<Cairo::ImageSurface> surface) {
     auto g = std::lock_guard(ps_mutex);
     pixelstreamer->finish(std::move(surface), true);

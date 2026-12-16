@@ -34,6 +34,11 @@ public:
     UI::Widget::Canvas* canvas() const { return _canvas; }
     CanvasItemGroup* root() const { return _root; }
 
+    // Overlay trees are rendered synchronously each frame; their dirty requests only need a
+    // widget repaint rather than a content tile re-render.
+    bool is_overlay() const { return _is_overlay; }
+    void set_overlay(bool overlay) { _is_overlay = overlay; }
+
     // Geometry
     const Geom::Affine& affine() const { return _affine; }
     void setAffine(const Geom::Affine& affine) { _affine = affine; }
@@ -50,6 +55,7 @@ private:
     // Structure
     UI::Widget::Canvas* _canvas;
     CanvasItemGroup* _root;
+    bool _is_overlay = false;
 
     // Geometry
     Geom::Affine _affine;

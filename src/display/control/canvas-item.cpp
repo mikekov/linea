@@ -139,6 +139,8 @@ void CanvasItem::request_update() {
 
     if (_parent) {
         _parent->request_update();
+    } else if (_context->is_overlay()) {
+        get_canvas()->repaint_overlay();
     } else {
         get_canvas()->request_update();
     }
@@ -265,8 +267,11 @@ void CanvasItem::set_visible(bool visible) {
 }
 
 void CanvasItem::request_redraw() {
-    // Queue redraw request
-    if (_bounds) {
+    // Queue redraw request. Overlay items are re-rendered every paint, so they only need a
+    // widget repaint - not a (potentially slow) content tile invalidation.
+    if (_context->is_overlay()) {
+        get_canvas()->repaint_overlay();
+    } else if (_bounds) {
         get_canvas()->redraw_area(*_bounds);
     }
 }

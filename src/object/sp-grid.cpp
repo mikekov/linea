@@ -50,7 +50,7 @@ SPGrid::SPGrid()
     , _dotted(false)
     , _snap_to_visible_only(true)
     , _cliptopage(true)
-    , _behind_drawing(true)
+    , _behind_drawing(false)
     , _legacy(false)
     , _angle_y_vertical(true)
     , _major_color{GRID_DEFAULT_MAJOR_COLOR}

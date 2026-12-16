@@ -87,6 +87,10 @@ public:
     };
     virtual void paint_widget(const Fragment& view, const PaintArgs& args, const Cairo::RefPtr<Cairo::Context>& cr) = 0;
 
+    /// Draw an overlay surface over the whole view. Called after paint_widget(), with the surface
+    /// covering the same view rectangle. Only used by the OpenGL backend.
+    virtual void paint_overlay(Cairo::RefPtr<Cairo::ImageSurface> surface) = 0;
+
     // Static functions providing common functionality.
     static bool check_single_page(const Fragment& view, const PageInfo& pi);
     static std::pair<Geom::IntRect, Geom::IntRect>
