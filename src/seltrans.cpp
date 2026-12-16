@@ -493,6 +493,10 @@ void Inkscape::SelTrans::ungrab() {
         } else {
             // _updateHandles();
         }
+        // The selection's modified signal is emitted asynchronously via a 0ms timer, so the
+        // _bbox cached above still holds pre-move bounds. Recompute before showing handles,
+        // or they render one frame at the old location (the overlay paints every frame).
+        _updateVolatileState();
         _updateHandles();
 
     } else {
