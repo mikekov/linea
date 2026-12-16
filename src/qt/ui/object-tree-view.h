@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * A Qt widget showing the abstracted object tree.
+ * A widget showing the abstracted object tree.
  */
 
 #ifndef LINEA_UI_OBJECTTREEVIEW_H
@@ -16,6 +16,7 @@
 
 QT_BEGIN_NAMESPACE
 class QStyledItemDelegate;
+class QTimer;
 QT_END_NAMESPACE
 
 class SPDocument;
@@ -143,6 +144,8 @@ protected:
 private:
     void onExpanded(const QModelIndex& index);
     void onCollapsed(const QModelIndex& index);
+    void hoverFadeStep();
+    void repaintHoverRow(const QModelIndex& index);
     void emitSelectionSignals(Qt::KeyboardModifiers modifiers = Qt::NoModifier, bool reselected = false);
     // Deselects virtual nodes when the selection holds more than one row.
     // Returns true if anything was deselected.
@@ -186,6 +189,14 @@ private:
     // faint fill in drawRow(). Invalid when nothing is hovered or the
     // hovered object has no visible row.
     QPersistentModelIndex _hoveredIndex;
+
+    // The highlight cross-fades between rows so a rapidly changing hover
+    // target doesn't flash: _hoveredIndex fades in while _hoveredOutIndex
+    // fades out from the alpha it had when it lost the highlight.
+    QPersistentModelIndex _hoveredOutIndex;
+    float _hoverAlpha = 0.0f;     // 0..1 fade-in progress of _hoveredIndex
+    float _hoveredOutFrom = 0.0f; // alpha _hoveredOutIndex fades out from
+    QTimer* _hoverFadeTimer = nullptr;
 
     friend class ObjectTreeDelegate;
 };

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * A Qt widget showing the abstracted object tree.
+ * A widget showing the abstracted object tree.
  */
 
 #include "object-tree-view.h"
@@ -17,6 +17,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QToolTip>
 
 #include "desktop.h"
@@ -44,6 +45,9 @@ static bool iconCellSuppressed(const QModelIndex& index) {
     return !index.data(ObjectTreeModel::IsLockedRole).toBool() &&
            !index.data(ObjectTreeModel::AncestorLockedRole).toBool();
 }
+
+// Strength of the faint row fill marking the canvas-hovered object.
+static constexpr float kHoverHighlightAlpha = 0.07f;
 
 /**
  * Custom delegate for rendering object tree items.
@@ -103,11 +107,9 @@ public:
             isIconColumn &&
             ((col == ObjectTreeModel::ColumnVisible && isHidden) ||
              (col == ObjectTreeModel::ColumnLocked && index.data(ObjectTreeModel::IsLockedRole).toBool()));
-        const bool ancestorState =
-            isIconColumn && index
-                                .data(col == ObjectTreeModel::ColumnVisible ? ObjectTreeModel::AncestorHiddenRole
-                                                                            : ObjectTreeModel::AncestorLockedRole)
-                                .toBool();
+        const auto ancestorRole = col == ObjectTreeModel::ColumnVisible ? ObjectTreeModel::AncestorHiddenRole
+                                                                        : ObjectTreeModel::AncestorLockedRole;
+        const bool ancestorState = isIconColumn && index.data(ancestorRole).toBool();
         const bool raised = opt.state & (QStyle::State_MouseOver | QStyle::State_Selected);
         const bool gossamer = isIconColumn && ancestorState && !ownState && !raised;
         if (!raised && iconCellSuppressed(index)) {
@@ -148,14 +150,16 @@ public:
             painter->save();
             painter->setFont(opt.font);
             const auto colorRole = opt.state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text;
-            paintFadedText(*painter, labelTextRect(opt, index), labelText, opt.palette.color(colorRole),
-                           opt.displayAlignment | Qt::AlignVCenter);
+            paintFadedText(
+                *painter, labelTextRect(opt, index), labelText, opt.palette.color(colorRole),
+                opt.displayAlignment | Qt::AlignVCenter);
             painter->restore();
         }
     }
 
-    bool helpEvent(QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option,
-                   const QModelIndex& index) override {
+    bool helpEvent(
+        QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option,
+        const QModelIndex& index) override {
         if (index.column() != ObjectTreeModel::ColumnLabel) {
             return QStyledItemDelegate::helpEvent(event, view, option, index);
         }
@@ -390,20 +394,55 @@ void ObjectTreeView::setHoveredObject(SPObject* object) {
 
     if (index == _hoveredIndex) return;
 
-    const auto repaintRow = [this](const QModelIndex& i) {
-        auto rect = visualRect(i);
-        rect.setLeft(0);
-        rect.setRight(viewport()->width());
-        viewport()->update(rect);
-    };
-
+    // Cross-fade the highlight between rows: the outgoing row keeps its
+    // current alpha and fades out while the new row fades in, so a rapidly
+    // changing hover target doesn't flash the marker across rows. Moving
+    // back to a still-fading row resumes its brightness as fade-in progress.
+    const float targetAlpha = index == _hoveredOutIndex ? _hoveredOutFrom * (1.0f - _hoverAlpha) : 0.0f;
+    const auto dropped = _hoveredOutIndex;
     if (_hoveredIndex.isValid()) {
-        repaintRow(_hoveredIndex);
+        _hoveredOutIndex = _hoveredIndex;
+        _hoveredOutFrom = _hoverAlpha;
+    } else if (index == _hoveredOutIndex) {
+        _hoveredOutIndex = QPersistentModelIndex();
     }
     _hoveredIndex = index;
-    if (index.isValid()) {
-        repaintRow(index);
+    _hoverAlpha = targetAlpha;
+
+    if (!_hoverFadeTimer) {
+        _hoverFadeTimer = new QTimer(this);
+        _hoverFadeTimer->setInterval(16);
+        connect(_hoverFadeTimer, &QTimer::timeout, this, &ObjectTreeView::hoverFadeStep);
     }
+    _hoverFadeTimer->start();
+    hoverFadeStep();
+    // A row that just lost the fade-out slot mid-fade is no longer repainted
+    // by the timer; dirty its rect now or its last semi-bright frame sticks.
+    if (dropped.isValid() && dropped != _hoveredIndex && dropped != _hoveredOutIndex) {
+        repaintHoverRow(dropped);
+    }
+}
+
+void ObjectTreeView::repaintHoverRow(const QModelIndex& index) {
+    if (!index.isValid()) return;
+    auto rect = visualRect(index);
+    rect.setLeft(0);
+    rect.setRight(viewport()->width());
+    viewport()->update(rect);
+}
+
+void ObjectTreeView::hoverFadeStep() {
+    // Capture the fading-out row before clearing it: clearing alone does not
+    // repaint anything, and the row's last semi-bright frame would stick.
+    const auto fadingOut = _hoveredOutIndex;
+    _hoverAlpha = std::min(1.0f, _hoverAlpha + 0.125f); // ~130ms fade at 16ms ticks
+    if (_hoverAlpha >= 1.0f) {
+        _hoveredOutIndex = QPersistentModelIndex();
+        _hoverFadeTimer->stop();
+    }
+
+    repaintHoverRow(_hoveredIndex);
+    repaintHoverRow(fadingOut);
 }
 
 void ObjectTreeView::mousePressEvent(QMouseEvent* event) {
@@ -717,10 +756,17 @@ void ObjectTreeView::emitSelectionSignals(Qt::KeyboardModifiers modifiers, bool 
 void ObjectTreeView::drawRow(QPainter* painter, const QStyleOptionViewItem& options, const QModelIndex& index) const {
     QTreeView::drawRow(painter, options, index);
 
-    // Faint marker over the row whose object is hovered on canvas.
-    if (_hoveredIndex.isValid() && index == _hoveredIndex) {
+    // Faint marker over the row whose object is hovered on canvas; fades
+    // between rows (see setHoveredObject) so rapid hover changes don't flash.
+    float alpha = 0.0f;
+    if (index == _hoveredIndex) {
+        alpha = kHoverHighlightAlpha * _hoverAlpha;
+    } else if (index == _hoveredOutIndex) {
+        alpha = kHoverHighlightAlpha * _hoveredOutFrom * (1.0 - _hoverAlpha);
+    }
+    if (alpha > 0.0) {
         auto color = options.palette.color(QPalette::Text);
-        color.setAlphaF(0.07);
+        color.setAlphaF(alpha);
         painter->fillRect(options.rect, color);
     }
 }
