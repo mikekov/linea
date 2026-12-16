@@ -226,6 +226,7 @@ void Inkscape::SelTrans::grab(const Geom::Point& p, gdouble x, gdouble y, bool s
 
     _grabbed = true;
     _show_handles = show_handles;
+    _selcue.setBboxesSuppressed(true);
     _updateVolatileState();
     _current_relative_affine.setIdentity();
 
@@ -521,6 +522,10 @@ void Inkscape::SelTrans::ungrab() {
     }
 
     _desktop->getSnapIndicator()->remove_snaptarget();
+
+    // Restore the cue marks last: _updateItemBboxes reads the current bounds, which are
+    // only up to date after applyAffine has run in the changed branch above.
+    _selcue.setBboxesSuppressed(false);
 }
 
 /* fixme: This is really bad, as we compare positions for each stamp (Lauris) */

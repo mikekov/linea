@@ -41,6 +41,9 @@ public:
     enum Type { NONE, MARK, BBOX };
 
     void setBboxesVisible(bool visible);
+    // Temporarily hide the cue marks, e.g. while a drag is in progress.
+    // Does not change the visibility preference (_bboxes_visible).
+    void setBboxesSuppressed(bool suppressed);
 
 private:
     class BoundingBoxPrefsObserver : public Preferences::Observer {
@@ -64,6 +67,7 @@ private:
     void _boundingBoxPrefsChanged(int prefs_bbox);
 
     bool _bboxes_visible = true;
+    bool _bboxes_suppressed = false;
     SPDesktop* _desktop;
     Selection* _selection;
     sigc::connection _sel_changed_connection;

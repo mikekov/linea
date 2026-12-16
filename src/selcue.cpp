@@ -82,7 +82,7 @@ SelCue::ItemCue::ItemCue(SPDesktop* desktop, int cue_mode, const Geom::Rect& b, 
                                                   Geom::Point(b.min().x(), b.max().y()));
         mark_tr = make_canvasitem<CanvasItemCtrl>(desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SELCUE_2,
                                                   Geom::Point(b.max().x(), b.min().y()));
-        for (auto* ctrl : {mark_bl.get(), mark_tr.get()}) {
+        for (auto ctrl : {mark_bl.get(), mark_tr.get()}) {
             ctrl->set_pickable(false);
             ctrl->lower_to_bottom(); // Just low enough to not get in the way of other draggable knots.
             ctrl->set_visible(visible);
@@ -127,7 +127,7 @@ void SelCue::_updateItemBboxes(gint mode, int prefs_bbox) {
     size_t i = 0;
     for (auto item : items) {
         const Geom::OptRect bbox = (prefs_bbox == 0) ? item->desktopVisualBounds() : item->desktopGeometricBounds();
-        _item_cues[i++].update(bbox, _bboxes_visible);
+        _item_cues[i++].update(bbox, _bboxes_visible && !_bboxes_suppressed);
     }
 
     _newItemLines();
@@ -150,7 +150,7 @@ void SelCue::_newItemBboxes() {
     auto items = _selection->items();
     for (auto item : items) {
         if (auto bbox = (prefs_bbox == 0) ? item->desktopVisualBounds() : item->desktopGeometricBounds()) {
-            _item_cues.emplace_back(_desktop, mode, *bbox, _bboxes_visible);
+            _item_cues.emplace_back(_desktop, mode, *bbox, _bboxes_visible && !_bboxes_suppressed);
         }
     }
 
@@ -218,6 +218,11 @@ void SelCue::_boundingBoxPrefsChanged(int prefs_bbox) {
 
 void SelCue::setBboxesVisible(bool visible) {
     _bboxes_visible = visible;
+    _updateItemBboxes();
+}
+
+void SelCue::setBboxesSuppressed(bool suppressed) {
+    _bboxes_suppressed = suppressed;
     _updateItemBboxes();
 }
 
