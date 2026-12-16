@@ -85,8 +85,6 @@ Linea is a work in progress and under active development. Preview builds
 are available in [releases](releases/). Expect rough edges — some features
 may not work as expected.
 
-# and if you find one, please [open an issue](https://github.com/mikekov/linea/issues).
-
 ## License
 
 Linea is free software, available under the
