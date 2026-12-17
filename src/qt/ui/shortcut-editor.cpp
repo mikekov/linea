@@ -5,6 +5,7 @@
 
 #include "shortcut-editor.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -14,6 +15,8 @@
 #include <QTimer>
 #include <QToolButton>
 
+#include "actions/action-registry.h"
+#include "ui/shortcut-manager.h"
 #include "ui_shortcut-editor.h"
 
 namespace Linea::UI {
@@ -48,6 +51,10 @@ ShortcutEditor::ShortcutEditor(QWidget* parent)
 
 ShortcutEditor::~ShortcutEditor() = default;
 
+void ShortcutEditor::setActionId(const QString& id) {
+    _actionId = id;
+}
+
 void ShortcutEditor::setActionLabel(const QString& text) {
     _ui->actionLabel->setFullText(text);
 }
@@ -76,6 +83,7 @@ void ShortcutEditor::setShortcuts(const QList<QKeySequence>& seqs) {
     // Popups may forward keys to the stored focus target without FocusIn.
     _setListeningEdit(_rows.first().edit);
     _updateResetEnabled();
+    _updateAllConflicts();
 }
 
 void ShortcutEditor::setDefaultShortcuts(const QList<QKeySequence>& seqs) {
@@ -115,6 +123,8 @@ void ShortcutEditor::_addRow(const QKeySequence& seq) {
         edit->setText(seq.toString(QKeySequence::NativeText));
         edit->setProperty("shortcut", seq);
     }
+    auto warning = edit->addAction(QIcon(":/icons/warning"), QLineEdit::TrailingPosition);
+    warning->setVisible(false);
     layout->addWidget(edit);
 
     const int gridRow = _rows.size() + 2; // row 0 = label, row 1 = spacer
@@ -131,7 +141,7 @@ void ShortcutEditor::_addRow(const QKeySequence& seq) {
         connect(minus, &QToolButton::clicked, this, [this, row] { _removeRow(row); });
     }
 
-    _rows.append({row, edit, minus});
+    _rows.append({row, edit, minus, warning});
     edit->setFocus();
     _setListeningEdit(edit);
     _relayout();
@@ -156,10 +166,55 @@ void ShortcutEditor::_removeRow(QWidget* row) {
     }
     _relayout();
     _updateResetEnabled();
+    _updateAllConflicts(); // removing a row may clear a duplicate binding
 }
 
 void ShortcutEditor::_updateResetEnabled() {
     _ui->resetButton->setEnabled(shortcuts() != _defaults);
+}
+
+// Flags sequences that collide with another action's binding or are
+// duplicated across rows of this editor; a warning icon inside the field
+// names the clash on hover.
+void ShortcutEditor::_updateConflict(QLineEdit* edit) {
+    QAction* warning = nullptr;
+    for (const auto& row : _rows) {
+        if (row.edit == edit) {
+            warning = row.warning;
+            break;
+        }
+    }
+    if (!warning) return;
+
+    const auto seq = edit->property("shortcut").value<QKeySequence>();
+    QStringList clashes;
+    if (!seq.isEmpty()) {
+        auto& manager = ShortcutManager::instance();
+        auto& registry = ActionRegistry::get();
+        for (const auto& id : registry.actionIds()) {
+            const auto qid = QString::fromStdString(id);
+            if (qid == _actionId || !manager.shortcuts(qid).contains(seq)) {
+                continue;
+            }
+            auto action = registry.action(id);
+            const auto fullLabel = action->property("full_label").toString();
+            clashes << (!fullLabel.isEmpty() ? fullLabel : (!action->text().isEmpty() ? action->text() : qid));
+        }
+        for (const auto& row : _rows) {
+            if (row.edit != edit && row.edit->property("shortcut").value<QKeySequence>() == seq) {
+                clashes << tr("this action");
+                break;
+            }
+        }
+    }
+    warning->setVisible(!clashes.isEmpty());
+    warning->setToolTip(clashes.isEmpty() ? QString() : tr("Also bound to: %1").arg(clashes.join(", ")));
+}
+
+void ShortcutEditor::_updateAllConflicts() {
+    for (const auto& row : _rows) {
+        _updateConflict(row.edit);
+    }
 }
 
 void ShortcutEditor::_setListeningEdit(QLineEdit* target) {
@@ -270,6 +325,7 @@ bool ShortcutEditor::_handleKeyPress(QKeyEvent* ke, QLineEdit* edit) {
     edit->setText(seq.toString(QKeySequence::NativeText));
     edit->setProperty("shortcut", seq);
     _updateResetEnabled();
+    _updateAllConflicts(); // other rows may hold the same chord
     return true;
 }
 

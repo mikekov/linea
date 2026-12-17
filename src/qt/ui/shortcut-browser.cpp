@@ -380,6 +380,7 @@ void ShortcutBrowser::_editShortcuts(const QModelIndex& index) {
     popup->setAttribute(Qt::WA_DeleteOnClose);
     _activeEditor = popup;
     auto editor = new ShortcutEditor(popup);
+    editor->setActionId(id);
     editor->setActionLabel(label);
     editor->setFixedWidth(200);
     editor->setShortcuts(ShortcutManager::instance().shortcuts(id));

@@ -11,6 +11,7 @@
 #include <QWidget>
 #include <memory>
 
+class QAction;
 class QKeyEvent;
 class QLineEdit;
 class QShowEvent;
@@ -37,6 +38,7 @@ public:
     explicit ShortcutEditor(QWidget* parent = nullptr);
     ~ShortcutEditor() override;
 
+    void setActionId(const QString& id);
     void setActionLabel(const QString& text);
     void setShortcuts(const QList<QKeySequence>& seqs);
     void setDefaultShortcuts(const QList<QKeySequence>& seqs);
@@ -59,18 +61,22 @@ private:
     void _removeRow(QWidget* row);
     void _relayout();
     void _setListeningEdit(QLineEdit* target);
+    void _updateConflict(QLineEdit* edit);
+    void _updateAllConflicts();
     void _updateResetEnabled();
     bool _handleKeyPress(QKeyEvent* ke, QLineEdit* edit);
 
     std::unique_ptr<Ui::ShortcutEditor> _ui;
 
     struct Row {
-        QWidget* widget;   // ring wrapper in grid col 1
+        QWidget* widget;    // ring wrapper in grid col 1
         QLineEdit* edit;
         QToolButton* minus; // in grid col 0, nullptr for row 1
+        QAction* warning;   // conflict icon inside the field's trailing edge
     };
     QList<Row> _rows;
     QList<QKeySequence> _defaults;
+    QString _actionId;
     QLineEdit* _listening = nullptr;
 };
 
