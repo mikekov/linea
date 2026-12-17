@@ -33,6 +33,7 @@
  */
 void canvas_set_display_mode(Inkscape::RenderMode value, SPDesktop* desktop) {
     if (!desktop) return;
+
     desktop->getCanvas()->set_render_mode(value);
 }
 
@@ -308,7 +309,7 @@ void canvas_color_manage_toggle(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Canvas Display");
 
-static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop>>({
+static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"canvas-display-mode-normal",          N_("Display Mode: Normal"),             SECTION,    N_("Use normal rendering mode"), nullptr,
         [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::NORMAL, desktop); }},
@@ -318,8 +319,8 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop>>({
         [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::NO_FILTERS, desktop); }},
     {"canvas-display-mode-enhanced-lines",  N_("Display Mode: Enhance Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
         [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::VISIBLE_HAIRLINES, desktop); }},
-    {"canvas-display-mode-outline-overlay", N_("Display Mode: Outline Overlay"),    SECTION,    N_("Show objects as outlines, and the actual drawing below them with reduced opacity"), nullptr,
-        [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::OUTLINE_OVERLAY, desktop); }},
+    // {"canvas-display-mode-outline-overlay", N_("Display Mode: Outline Overlay"),    SECTION,    N_("Show objects as outlines, and the actual drawing below them with reduced opacity"), nullptr,
+    //     [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::OUTLINE_OVERLAY, desktop); }},
 
     {"canvas-display-mode-cycle",           N_("Display Mode: Cycle"),              SECTION,    N_("Cycle through display modes")                   , nullptr,
         [](auto desktop) { canvas_display_mode_cycle(desktop); }},
@@ -345,22 +346,25 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop>>({
         [](auto desktop) { canvas_color_manage_toggle(desktop); }},
     // this may not be needed
     {"canvas-pixel-preview-off",           N_("Disabled"),                         SECTION,    N_("Disable pixel preview rendering"), nullptr,
-        [](auto desktop) { canvas_pixel_preview_off(desktop); }, get_canvas_pixel_preview_off},
+        [](auto desktop) { canvas_pixel_preview_off(desktop); }, get_canvas_pixel_preview_off,
+        nullptr, nullptr, nullptr, N_("Pixel Preview: Off")},
 });
 
-static auto canvas_pixel_entries = std::to_array<ActionSpec<SPDesktop>>({
+static auto canvas_pixel_entries = std::to_array<ActionSpec<SPDesktop*>>({
     {"canvas-pixel-preview-toggle",        N_("Disabled"),             SECTION,    N_("Disable pixel preview rendering"), nullptr,
-        [](auto desktop) { canvas_pixel_preview_toggle(desktop); }, get_canvas_pixel_preview_off},
+        [](auto desktop) { canvas_pixel_preview_toggle(desktop); }, get_canvas_pixel_preview_off,
+        nullptr, nullptr, nullptr, N_("Pixel Preview: Disabled")},
     {"canvas-pixel-preview-100",           N_("Pixel ×1"),             SECTION,    N_("Enable pixel preview (×1)"), nullptr,
-        [](auto desktop) { canvas_pixel_preview_cap(desktop, 1.0); }, get_canvas_pixel_preview_100},
+        [](auto desktop) { canvas_pixel_preview_cap(desktop, 1.0); }, get_canvas_pixel_preview_100,
+        nullptr, nullptr, nullptr, N_("Pixel Preview: ×1")},
     {"canvas-pixel-preview-200",           N_("Pixel ×2"),             SECTION,    N_("Enable pixel preview (×2)"), nullptr,
-        [](auto desktop) { canvas_pixel_preview_cap(desktop, 2.0); }, get_canvas_pixel_preview_200},
+        [](auto desktop) { canvas_pixel_preview_cap(desktop, 2.0); }, get_canvas_pixel_preview_200,
+        nullptr, nullptr, nullptr, N_("Pixel Preview: ×2")},
     // clang-format on
 });
 
 void add_actions_canvas_pixel_preview(LineaApplication* app) {
-    auto& registry = ActionRegistry::get();
-    registry.registerActions(app, canvas_pixel_entries, true);
+    ActionRegistry::get().registerActions(app, canvas_pixel_entries, true);
 }
 
 void add_actions_canvas_mode(LineaApplication* app) {

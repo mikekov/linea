@@ -72,14 +72,14 @@ void enable_effect_actions(LineaApplication* app, bool enabled) {
 */
 }
 
-const Glib::ustring SECTION_FILTERS = NC_("Action Section", "Filters");
-const Glib::ustring SECTION_EXT = NC_("Action Section", "Extensions");
+const Glib::ustring SECTION = NC_("Action Section", "Dialog");
+const Glib::ustring SECTION_OBJECT = NC_("Action Section", "Object");
 
-static auto effect_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto effect_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
-    {"edit-remove-filter",      N_("Remove Filters"),              SECTION_FILTERS, N_("Remove any filters from selected objects"),          nullptr, edit_remove_filter},
-    {"last-effect",             N_("Previous Extension"),          SECTION_EXT,     N_("Repeat the last extension with the same settings"),  nullptr, last_effect},
-    {"last-effect-pref",        N_("Previous Extension Settings"), SECTION_EXT,     N_("Repeat the last extension with new settings"),       nullptr, last_effect_pref},
+    {"edit-remove-filter",      N_("Remove Filters"),              SECTION_OBJECT,  N_("Remove any filters from selected objects"),          nullptr, edit_remove_filter},
+    {"last-effect",             N_("Previous Extension"),          SECTION,         N_("Repeat the last extension with the same settings"),  nullptr, last_effect},
+    {"last-effect-pref",        N_("Previous Extension Settings"), SECTION,         N_("Repeat the last extension with new settings"),       nullptr, last_effect_pref},
     // clang-format on
 });
 

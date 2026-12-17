@@ -45,6 +45,9 @@ x remember shadow filter settings in prefs
 - make version number clickable to show more version details
 x active grid tool is not intuitive/obvious when it's on
 - add a landing page on github showcasing the app
+- fix list of actions, eliminate some that are not needed
+- fix action names for shortcut editing, fix section names
+- move actions to correct sections
 
 ## Missing features
 

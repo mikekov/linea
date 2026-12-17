@@ -98,7 +98,7 @@ std::vector<std::vector<Glib::ustring>> hint_data_window =
     // clang-format on
 };
 
-const Glib::ustring SECTION = NC_("Action Section", "Window");
+const Glib::ustring SECTION = NC_("Action Section", "Application");
 
 std::vector<std::vector<Glib::ustring>> raw_data_window =
 {
@@ -138,8 +138,8 @@ void window_crash(LineaApplication* /*app*/) {
     std::abort();
 }
 
-static auto window_action_defs = std::to_array<ActionSpec<LineaApplication>>({
-    {"window-crash", N_("Force Crash"), NC_("Action Section", "Window"),
+static auto window_action_defs = std::to_array<ActionSpec<LineaApplication*>>({
+    {"window-crash", N_("Force Crash"), NC_("Action Section", "Application"),
      N_("Force Linea to crash, useful for testing."), nullptr, window_crash},
 });
 

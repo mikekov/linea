@@ -316,7 +316,8 @@ void ShortcutBrowser::_populate() {
             group = new QStandardItem(groupKey);
             group->setEditable(false);
         }
-        const auto text = action->text();
+        const auto fullLabel = action->property("full_label").toString();
+        const auto text = !fullLabel.isEmpty() ? fullLabel : action->text();
         auto label = new QStandardItem(text.isEmpty() ? qid : text);
         label->setEditable(false);
         label->setData(qid, RoleActionId);

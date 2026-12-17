@@ -445,28 +445,22 @@ namespace {
 
 const ActionGroup snapActionGroup = {"snapping", N_("Snap"), ActionScope::Window};
 
-struct SnapEntry {
-    BoolActionMeta meta;
-    void (*fn)();
-    bool (*state_fn)();
-};
-
-const SnapEntry snapQtTable[] = {
+const ActionSpec<> snapQtTable[] = {
     // clang-format off
-    {{"snap-global-toggle",   N_("Toggle Snapping"),               N_("Toggle snapping on/off"),       "snap", nullptr},
+    {"snap-global-toggle",    N_("Toggle Snapping"),   SECTION, N_("Toggle snapping on/off"),           "snap",
      []() {
          auto& pref = get_snapping_preferences();
          pref.setSnapEnabledGlobally(!pref.getSnapEnabledGlobally());
          store_snapping_action(global_toggle, pref.getSnapEnabledGlobally());
      },
      []() { return get_snapping_preferences().getSnapEnabledGlobally(); }},
-    {{"simple-snap-bbox",      N_("Snap Bounding Box"), N_("Toggle snapping to bounding boxes"), "snap-bounding-box", N_("Snap Bounding Box Off")},
+    {"simple-snap-bbox",      N_("Snap Bounding Box"), SECTION, N_("Toggle snapping to bounding boxes"), "snap-bounding-box",
      []() { set_simple_snap(SimpleSnap::BBox,      !get_snapping_preferences().get_simple_snap(SimpleSnap::BBox)); },
-     []() { return get_snapping_preferences().get_simple_snap(SimpleSnap::BBox); }},
-    {{"simple-snap-nodes",     N_("Snap Nodes"),        N_("Toggle snapping to nodes"),          "snap-nodes", N_("Snap Nodes Off")},
+     []() { return get_snapping_preferences().get_simple_snap(SimpleSnap::BBox); }, N_("Snap Bounding Box Off")},
+    {"simple-snap-nodes",     N_("Snap Nodes"),        SECTION, N_("Toggle snapping to nodes"),          "snap-nodes",
      []() { set_simple_snap(SimpleSnap::Nodes,     !get_snapping_preferences().get_simple_snap(SimpleSnap::Nodes)); },
-     []() { return get_snapping_preferences().get_simple_snap(SimpleSnap::Nodes); }},
-    {{"simple-snap-alignment", N_("Snap Alignment"),    N_("Toggle alignment snapping"),         "snap-alignment"},
+     []() { return get_snapping_preferences().get_simple_snap(SimpleSnap::Nodes); }, N_("Snap Nodes Off")},
+    {"simple-snap-alignment", N_("Snap Alignment"),    SECTION, N_("Toggle alignment snapping"),         "snap-alignment",
      []() { set_simple_snap(SimpleSnap::Alignment, !get_snapping_preferences().get_simple_snap(SimpleSnap::Alignment)); },
      []() { return get_snapping_preferences().get_simple_snap(SimpleSnap::Alignment); }},
     // clang-format on
@@ -480,10 +474,10 @@ void add_actions_canvas_snapping(LineaWindow* win) {
 
     for (auto& e : snapQtTable) {
         QAction* a;
-        if (e.state_fn) {
-            a = registry.createBoolAction(e.meta, [fn = e.fn](bool) { fn(); }, e.state_fn, e.state_fn());
+        if (e.state) {
+            a = registry.createBoolAction(e, [fn = e.callback](bool) { fn(); }, e.state, e.state());
         } else {
-            a = registry.createAction(e.meta, e.fn);
+            a = registry.createAction(e, e.callback);
         }
         win->addAction(a);
     }

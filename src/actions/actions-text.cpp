@@ -79,7 +79,7 @@ void text_unkern(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Text");
 
-static auto text_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto text_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"text-put-on-path",          N_("Put on Path"),            SECTION, N_("Put text on path"), nullptr, selection_text_put_on_path},
     {"text-remove-from-path",     N_("Remove from Path"),       SECTION, N_("Remove text from path"), nullptr, selection_text_remove_from_path},

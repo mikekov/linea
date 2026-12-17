@@ -290,12 +290,13 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     auto& registry = ActionRegistry::get();
 
     // TODO: remove actions from here
-    window()->addAction(registry.createAction(
-        ActionMeta{"open-settings", "Open Settings", "Open the settings dialog", "settings"}, [this] {
+    auto settings_action = registry.createAction(
+        ActionSpec<>{"open-settings", "Open Advanced Settings", "Dialog", "Open the settings dialog", "settings"}, [this] {
             auto dialog = std::make_unique<Linea::UI::XmlSettingsDialog>(this);
             dialog->load(QDir::homePath() + "/.config/linea/preferences.xml");
             dialog->exec();
-        }));
+        });
+    window()->addAction(settings_action);
 
     // Build panel headers now that actions are registered.
     _leftPanel->buildHeader();

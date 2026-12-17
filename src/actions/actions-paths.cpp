@@ -191,7 +191,7 @@ void shape_builder_mode_delete(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Path");
 
-static auto path_selection_actions = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto path_selection_actions = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
     {"path-union",              N_("Union"),                    SECTION, N_("Create union of selected paths"), "path-union", object_path_union},
     {"path-difference",         N_("Difference"),               SECTION, N_("Create difference of selected paths (bottom minus top)"), "path-difference", select_path_difference},
@@ -209,7 +209,7 @@ static auto path_selection_actions = std::to_array<ActionSpec<Inkscape::Selectio
     // clang-format on
 });
 
-static auto path_desktop_actions = std::to_array<ActionSpec<SPDesktop>>({
+static auto path_desktop_actions = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"path-inset",              N_("Inset"),                    SECTION, N_("Inset selected paths"), "path-inset", select_path_inset},
     {"path-outset",             N_("Offset"),                   SECTION, N_("Offset selected paths"), "path-outset", select_path_offset},
@@ -221,7 +221,7 @@ static auto path_desktop_actions = std::to_array<ActionSpec<SPDesktop>>({
     // clang-format on
 });
 
-static auto shape_builder_mode_actions = std::to_array<ActionSpec<SPDesktop>>({
+static auto shape_builder_mode_actions = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"shapebuilder-additive-mode",    N_("Shape Builder: Add"),    SECTION, N_("Add shapes by clicking or clicking and dragging"), "shapebuilder-additive-mode", shape_builder_mode_add,
         [](SPDesktop*) { return Inkscape::Preferences::get()->getInt("/tools/booleans/mode", 0) == 0; }},
@@ -245,8 +245,8 @@ void add_actions_path(LineaApplication* app) {
     bool replace = prefs->getBool("/tools/booleans/replace", true);
 
     auto replace_action = registry.createBoolAction(
-        {"shape-builder-replace", N_("Replace Objects"), N_("Remove selected objects when shape building is completed"),
-         nullptr},
+        ActionSpec<>{"shape-builder-replace", N_("Replace Objects"), SECTION,
+                     N_("Remove selected objects when shape building is completed"), nullptr},
         [](bool checked) { Inkscape::Preferences::get()->setBool("/tools/booleans/replace", checked); },
         []() -> bool { return Inkscape::Preferences::get()->getBool("/tools/booleans/replace", true); }, replace);
     app->get_active_window()->addAction(replace_action);

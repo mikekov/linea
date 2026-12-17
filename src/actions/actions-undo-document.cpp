@@ -38,9 +38,9 @@ void redo(SPDocument* document) {
     }
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Edit Document");
+const Glib::ustring SECTION = NC_("Action Section", "Edit");
 
-static auto undo_document_action_defs = std::to_array<ActionSpec<SPDocument>>({
+static auto undo_document_action_defs = std::to_array<ActionSpec<SPDocument*>>({
     // clang-format off
     {"undo", N_("Undo"), SECTION, N_("Undo last action"), nullptr, undo},
     {"redo", N_("Redo"), SECTION, N_("Do again the last undone action"), nullptr, redo}

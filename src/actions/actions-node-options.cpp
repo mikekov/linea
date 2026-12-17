@@ -18,24 +18,27 @@ using namespace Inkscape;
 namespace {
 
 const ActionGroup nodeOptionsGroup = {"node-options", N_("Node Options"), ActionScope::Window};
+const Glib::ustring SECTION = NC_("Action Section", "Node");
 
 struct NodeOptionEntry {
-    BoolActionMeta meta;
+    ActionSpec<> meta;
     const char* pref_path;
 };
 
 const NodeOptionEntry nodeOptions[] = {
-    {{"node-show-outline", N_("Show Path Outline"), N_("Show path outline (without path effects)"),
+    {{"node-show-outline", N_("Show Path Outline"), SECTION, N_("Show path outline (without path effects)"),
       "show-path-outline"},
      "/tools/nodes/show_outline"},
-    {{"node-show-handles", N_("Show Bezier Handles"), N_("Show Bezier handles of selected nodes"), "show-node-handles"},
+    {{"node-show-handles", N_("Show Bezier Handles"), SECTION, N_("Show Bezier handles of selected nodes"),
+      "show-node-handles"},
      "/tools/nodes/show_handles"},
-    {{"node-show-transform-handles", N_("Show Transform Handles"), N_("Show transformation handles for selected nodes"),
-      "node-transform"},
+    {{"node-show-transform-handles", N_("Show Transform Handles"), SECTION,
+      N_("Show transformation handles for selected nodes"), "node-transform"},
      "/tools/nodes/show_transform_handles"},
-    {{"node-edit-mask", N_("Show Mask Path"), N_("Show mask(s) of selected object(s)"), "path-mask-edit"},
+    {{"node-edit-mask", N_("Show Mask Path"), SECTION, N_("Show mask(s) of selected object(s)"), "path-mask-edit"},
      "/tools/nodes/edit_masks"},
-    {{"node-edit-clip", N_("Show Clip Path"), N_("Show clipping path(s) of selected object(s)"), "path-clip-edit"},
+    {{"node-edit-clip", N_("Show Clip Path"), SECTION, N_("Show clipping path(s) of selected object(s)"),
+      "path-clip-edit"},
      "/tools/nodes/edit_clipping_paths"},
 };
 

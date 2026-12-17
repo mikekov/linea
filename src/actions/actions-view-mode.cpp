@@ -264,7 +264,7 @@ void view_set_gui(LineaWindow* win) {
     // clang-format on
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Canvas Display");
+const Glib::ustring SECTION = NC_("Action Section", "View");
 #if 0
 std::vector<std::vector<Glib::ustring>> raw_data_view_mode =
 {
@@ -289,7 +289,7 @@ std::vector<std::vector<Glib::ustring>> raw_data_view_mode =
 };
 #endif
 
-static auto action_defs = std::to_array<ActionSpec<LineaWindow>>({
+static auto action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"view-fullscreen",      N_("Enter Full Screen"),    SECTION, N_("Stretch this document window to full screen"),
         nullptr, view_fullscreen,    get_view_fullscreen,    N_("Exit Full Screen")},

@@ -177,7 +177,7 @@ void hide_lock_lock_selected(Inkscape::Selection* selection, bool lock) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Hide and Lock");
 
-static auto hide_lock_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto hide_lock_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
     {"unhide-all",              N_("Unhide All"),         SECTION, N_("Unhide all objects"),                           nullptr, hide_lock_unhide_all},
     {"unlock-all",              N_("Unlock All"),         SECTION, N_("Unlock all objects"),                           nullptr, hide_lock_unlock_all},

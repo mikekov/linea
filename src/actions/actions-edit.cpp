@@ -204,14 +204,18 @@ void chameleon_fill(Inkscape::Selection* selection) {
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Edit");
+const Glib::ustring SECTION_OBJECT = NC_("Action Section", "Object");
+const Glib::ustring SECTION_SELECT = NC_("Action Section", "Select");
+const Glib::ustring SECTION_PATH = NC_("Action Section", "Path");
+const Glib::ustring SECTION_PAGE = NC_("Action Section", "Page");
 
 // std::vector<std::vector<Glib::ustring>> raw_data_edit = {
-static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
-    {"object-to-pattern",        N_("Objects to Pattern"),        SECTION, N_("Convert selection to a rectangle with tiled pattern fill"), nullptr, object_to_pattern},
-    {"pattern-to-object",        N_("Pattern to Objects"),        SECTION, N_("Extract objects from a tiled pattern fill"), nullptr, pattern_to_object},
-    {"object-to-marker",         N_("Objects to Marker"),         SECTION, N_("Convert selection to a line marker"), nullptr, object_to_marker},
-    {"object-to-guides",         N_("Objects to Guides"),         SECTION, N_("Convert selected objects to a collection of guidelines aligned with their edges"), nullptr, object_to_guides},
+    {"object-to-pattern",        N_("Objects to Pattern"),        SECTION_OBJECT, N_("Convert selection to a rectangle with tiled pattern fill"), nullptr, object_to_pattern},
+    {"pattern-to-object",        N_("Pattern to Objects"),        SECTION_OBJECT, N_("Extract objects from a tiled pattern fill"), nullptr, pattern_to_object},
+    {"object-to-marker",         N_("Objects to Marker"),         SECTION_OBJECT, N_("Convert selection to a line marker"), nullptr, object_to_marker},
+    {"object-to-guides",         N_("Objects to Guides"),         SECTION_OBJECT, N_("Convert selected objects to a collection of guidelines aligned with their edges"), nullptr, object_to_guides},
     {"cut",                      N_("Cut"),                       SECTION, N_("Cut selection to clipboard"), nullptr, cut},
     {"copy",                     N_("Copy"),                      SECTION, N_("Copy selection to clipboard"), nullptr, copy},
     {"paste-style",              N_("Paste Style"),               SECTION, N_("Apply the style of the copied object to selection"), nullptr, paste_style},
@@ -228,16 +232,16 @@ static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
     {"clone-unlink-recursively", N_("Unlink Clones Recursively"), SECTION, N_("Unlink all clones in the selection, even if they are in groups."), nullptr, clone_unlink_recursively},
     {"clone-link",               N_("Relink to Copied on Clipboard"), SECTION, N_("Relink the selected clones to the object currently on the clipboard"), nullptr, clone_link},
     {"clone-relink-pick",        N_("Relink to Picked Object"),   SECTION, N_("Pick an object on canvas; the selected clones will point at it"), nullptr, clone_relink_pick},
-    {"select-original",          N_("Select Original"),           SECTION, N_("Select the original object to which the selected clone is linked"), nullptr, select_original},
-    {"select-source",          N_("Select Source"),           SECTION, N_("Select the object to which the selected clone is linked"), nullptr, select_source},
-    {"clone-link-lpe",           N_("Clone Original Path (LPE)"), SECTION, N_("Creates a new path, applies the Clone original LPE, and refers it to the selected path"), nullptr, clone_link_lpe},
+    {"select-original",          N_("Select Original"),           SECTION_SELECT, N_("Select the original object to which the selected clone is linked"), nullptr, select_original},
+    {"select-source",          N_("Select Source"),           SECTION_SELECT, N_("Select the object to which the selected clone is linked"), nullptr, select_source},
+    {"clone-link-lpe",           N_("Clone Original Path (LPE)"), SECTION_PATH, N_("Creates a new path, applies the Clone original LPE, and refers it to the selected path"), nullptr, clone_link_lpe},
     {"delete",                   N_("Delete"),                    SECTION, N_("Delete selected items, nodes or text."), nullptr, edit_delete},
     {"delete-selection",         N_("Delete Items"),              SECTION, N_("Delete selected items"), nullptr, edit_delete_selection},
     {"paste-path-effect",        N_("Paste Path Effect"),         SECTION, N_("Apply the path effect of the copied object to selection"), nullptr, paste_path_effect},
     {"remove-path-effect",       N_("Remove Path Effect"),        SECTION, N_("Remove any path effects from selected objects"), nullptr, remove_path_effect},
-    {"swap-fill-and-stroke",     N_("Swap Fill and Stroke"),      SECTION, N_("Swap fill and stroke of an object"), nullptr, swap_fill_and_stroke},
-    {"fit-canvas-to-selection",  N_("Fit Page to Selection"),     SECTION, N_("Fit the page to the current selection"), nullptr, fit_canvas_to_selection},
-    {"chameleon-fill",           N_("Chameleon Fill"),            SECTION, N_("Set each object's color to the average of all colors inside that shape."), nullptr, chameleon_fill}
+    {"swap-fill-and-stroke",     N_("Swap Fill and Stroke"),      SECTION_OBJECT, N_("Swap fill and stroke of an object"), nullptr, swap_fill_and_stroke},
+    {"fit-canvas-to-selection",  N_("Fit Page to Selection"),     SECTION_PAGE, N_("Fit the page to the current selection"), nullptr, fit_canvas_to_selection},
+    {"chameleon-fill",           N_("Chameleon Fill"),            SECTION_OBJECT, N_("Set each object's color to the average of all colors inside that shape."), nullptr, chameleon_fill}
     // clang-format on
 });
 

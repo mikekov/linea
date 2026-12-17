@@ -176,7 +176,8 @@ bool is_home_page_visible(LineaWindow* wnd) {
     return wnd->isHomePageVisible();
 }
 
-const Glib::ustring ABOUT_SECTION = NC_("Action Section", "Help");
+const Glib::ustring SECTION_VIEW = NC_("Action Section", "View");
+const Glib::ustring SECTION_APP = NC_("Action Section", "Application");
 QPointer<Linea::UI::AboutWidget> about_widget;
 
 void show_about(LineaWindow* window) {
@@ -200,7 +201,7 @@ void open_settings(LineaWindow* wnd) {
     dialog.exec();
 }
 
-static auto dialog_entries = std::to_array<ActionSpec<LineaWindow>>({
+static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"open-document-properties", N_("Open Document Properties"), SECTION,
      N_("Edit properties of this document (to be saved with the document)"), "document-properties", open_document_properties},
@@ -228,14 +229,14 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow>>({
      N_("Show and run available extensions"), "dialog-extensions", open_extension_gallery},
     {"dialog-open-scripting", N_("Open Script Editor"), SECTION,
      N_("Edit and run scripts"), "dialog-scripts", open_scripting},
-    {"toggle-panel-docking", N_("Toggle Dialogs"), SECTION,
+    {"toggle-panel-docking", N_("Toggle Dialogs"), SECTION_APP,
      N_("Dock or collapse all dialogs"), "panel-left", toggle_dialogs, dialogs_floating, nullptr, nullptr, "panel-left-2" },
-    {"dialog-toggle-xml", N_("Toggle XML Tree"), SECTION,
+    {"dialog-toggle-xml", N_("Toggle XML Tree"), SECTION_VIEW,
      N_("Switch between object tree and XML tree"), "document-metadata",
      toggle_xml_tree, xml_tree_shown, nullptr, nullptr, "go-back"},
-    {"toggle-home-page", N_("Toggle Home Page"), SECTION,
+    {"toggle-home-page", N_("Toggle Home Page"), SECTION_APP,
      N_("Toggle the home page with recent files, templates, and crash recovery"), "home", toggle_home_page, is_home_page_visible, nullptr, nullptr, "home-2"},
-    {"about-linea", N_("About Linea"), ABOUT_SECTION,
+    {"about-linea", N_("About Linea"), SECTION_APP,
      N_("Show information about Linea"), nullptr, show_about},
     {"dialog-open-settings", N_("Open Settings"), SECTION,
      N_("Open the settings dialog"), "settings", open_settings},

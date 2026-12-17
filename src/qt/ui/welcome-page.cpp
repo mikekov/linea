@@ -6,6 +6,7 @@
 
 #include "welcome-page.h"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QEvent>
 #include <QFrame>
@@ -54,6 +55,7 @@ WelcomePage::WelcomePage(QWidget* parent)
 
     for (auto list : {_ui->recentFilesList, _ui->recoverFilesList}) {
         list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        list->setSelectionMode(QAbstractItemView::NoSelection);
         list->setMouseTracking(true);
         list->viewport()->setMouseTracking(true);
         list->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -64,6 +66,7 @@ WelcomePage::WelcomePage(QWidget* parent)
     }
 
     _ui->templatesList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    _ui->templatesList->setSelectionMode(QAbstractItemView::NoSelection);
     _ui->templatesList->setMouseTracking(true);
     _ui->templatesList->viewport()->setMouseTracking(true);
     _ui->templatesList->setContextMenuPolicy(Qt::CustomContextMenu);

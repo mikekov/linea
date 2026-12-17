@@ -86,7 +86,7 @@ void select_none(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Select");
 
-static auto select_window_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto select_window_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"select-all",                  N_("Select All"),               SECTION, N_("Select all objects or all nodes"), nullptr, select_all},
     {"select-all-layers",           N_("Select All in All Layers"), SECTION, N_("Select all objects in all visible and unlocked layers"), nullptr, select_all_layers},

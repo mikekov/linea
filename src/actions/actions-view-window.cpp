@@ -91,9 +91,9 @@ void add_actions_view_window(LineaWindow* win)
 }
 #endif
 
-const Glib::ustring SECTION = NC_("Action Section", "View");
+const Glib::ustring SECTION = NC_("Action Section", "Application");
 
-const auto tabActions = std::to_array<ActionSpec<LineaWindow>>({
+const auto tabActions = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"tab-next",     N_("Next Tab"),     SECTION, N_("Switch to the next document tab"), nullptr, tab_next},
     {"tab-previous", N_("Previous Tab"), SECTION, N_("Switch to the previous document tab"), nullptr, tab_previous}

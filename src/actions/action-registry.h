@@ -21,8 +21,6 @@ class LineaWindow;
 
 // Forward declarations
 enum class ActionScope;
-struct ActionMeta;
-struct ActionParamMeta;
 struct ActionGroup;
 
 // Action registry for UI discovery
@@ -45,17 +43,12 @@ public:
                          bool radioGroup = false);
 
     // Create and register actions (templates avoid std::function overhead)
-    template <typename Meta, typename Callback>
-    QAction* createAction(const Meta& meta, Callback callback);
+    template <typename Context, typename Callback>
+    QAction* createAction(const ActionSpec<Context>& meta, Callback callback);
 
-    template <typename Callback, typename StateQuery>
-    QAction* createBoolAction(const BoolActionMeta& meta, Callback callback, StateQuery state_query,
+    template <typename Context, typename Callback, typename StateQuery>
+    QAction* createBoolAction(const ActionSpec<Context>& meta, Callback callback, StateQuery state_query,
                               bool initial = false);
-
-    // create a toggle action that makes buttons show one of two different icons
-    template <typename Callback, typename StateQuery>
-    QAction* createToggleAction(const ActionParamMeta& meta, Callback callback, StateQuery state_query,
-                                const char* checked_icon, bool initial = false);
 
     // Apply dual-label swapping to a bool action (called by createBoolAction).
     void setupDualLabel(QAction* action, const char* checked_label);
@@ -91,18 +84,30 @@ private:
     std::unordered_map<QAction*, std::function<bool()>> _enabledQueries;
 };
 
-template <typename Meta, typename Callback>
-QAction* ActionRegistry::createAction(const Meta& meta, Callback callback) {
+template <typename Context, typename Callback>
+QAction* ActionRegistry::createAction(const ActionSpec<Context>& meta, Callback callback) {
     auto action = createActionBase(meta.id, meta.label, meta.icon_name, meta.tooltip);
+    if (!meta.section.empty()) {
+        action->setProperty("section", QString::fromStdString(meta.section.raw()));
+    }
+    if (meta.full_label) {
+        action->setProperty("full_label", QString::fromUtf8(meta.full_label));
+    }
     QObject::connect(action, &QAction::triggered, this, [callback]() { callback(); });
     registerAction(meta.id, action);
     return action;
 }
 
-template <typename Callback, typename StateQuery>
-QAction* ActionRegistry::createBoolAction(const BoolActionMeta& meta, Callback callback, StateQuery state_query,
+template <typename Context, typename Callback, typename StateQuery>
+QAction* ActionRegistry::createBoolAction(const ActionSpec<Context>& meta, Callback callback, StateQuery state_query,
                                           bool initial) {
     auto action = createActionBase(meta.id, meta.label, meta.icon_name, meta.tooltip);
+    if (!meta.section.empty()) {
+        action->setProperty("section", QString::fromStdString(meta.section.raw()));
+    }
+    if (meta.full_label) {
+        action->setProperty("full_label", QString::fromUtf8(meta.full_label));
+    }
     action->setCheckable(true);
     action->setChecked(initial);
     // NOTE:
@@ -137,33 +142,26 @@ QAction* ActionRegistry::createBoolAction(const BoolActionMeta& meta, Callback c
     return action;
 }
 
-template <typename Callback, typename StateQuery>
-QAction* ActionRegistry::createToggleAction(const ActionParamMeta& meta, Callback callback, StateQuery state_query,
-                                            const char* checked_icon, bool initial) {
-    BoolActionMeta boolMeta = {meta.id, meta.label, meta.tooltip, meta.icon_name, meta.checked_label, checked_icon};
-    return createBoolAction(boolMeta, callback, state_query, initial);
-}
-
 namespace details {
 
 template <typename>
 inline constexpr bool dependent_false_v = false;
 
 template <typename Context>
-Context* active_context(LineaApplication* app) {
-    if constexpr (std::same_as<Context, LineaApplication>) {
+Context active_context(LineaApplication* app) {
+    if constexpr (std::same_as<Context, LineaApplication*>) {
         return app;
-    } else if constexpr (std::same_as<Context, LineaWindow>) {
+    } else if constexpr (std::same_as<Context, LineaWindow*>) {
         return app->get_active_window();
-    } else if constexpr (std::same_as<Context, SPDocument>) {
+    } else if constexpr (std::same_as<Context, SPDocument*>) {
         return app->get_active_document();
-    } else if constexpr (std::same_as<Context, Inkscape::Selection>) {
+    } else if constexpr (std::same_as<Context, Inkscape::Selection*>) {
         return app->get_active_selection();
-    } else if constexpr (std::same_as<Context, SPDesktop>) {
+    } else if constexpr (std::same_as<Context, SPDesktop*>) {
         return app->get_active_desktop();
     } else {
         static_assert(dependent_false_v<Context>, "Unsupported action context");
-        return nullptr;
+        return {};
     }
 }
 
@@ -201,10 +199,11 @@ void ActionRegistry::registerActions(LineaApplication* app, std::span<const Acti
             };
             auto initial = state_query();
             auto action = createBoolAction(
-                {entry.id, entry.label, entry.tooltip, entry.icon_name, entry.checked_label, entry.checked_icon},
+                entry,
 
                 [app, fn = entry.callback](bool) {
-                    if (auto context = details::active_context<Context>(app)) {
+                    auto context = details::active_context<Context>(app);
+                    if (context && fn) {
                         fn(context);
                     }
                 },
@@ -212,19 +211,18 @@ void ActionRegistry::registerActions(LineaApplication* app, std::span<const Acti
                 state_query, initial);
 
             action->setEnabled(enabled_query());
-            action->setProperty("section", QString::fromStdString(entry.section.raw()));
             _enabledQueries[action] = enabled_query;
             wnd->addAction(action);
             if (group) group->addAction(action);
         } else {
             auto action = createAction(entry, [app, fn = entry.callback]() {
-                if (auto context = details::active_context<Context>(app)) {
+                auto context = details::active_context<Context>(app);
+                if (context && fn) {
                     fn(context);
                 }
             });
 
             action->setEnabled(enabled_query());
-            action->setProperty("section", QString::fromStdString(entry.section.raw()));
             _enabledQueries[action] = enabled_query;
             wnd->addAction(action);
             if (group) group->addAction(action);

@@ -11,10 +11,10 @@
 #ifndef INK_ACTIONS_CANVAS_TRANSFORM_H
 #define INK_ACTIONS_CANVAS_TRANSFORM_H
 
-class LineaWindow;
+class LineaApplication;
 class SPDesktop;
 
-void add_actions_canvas_transform(LineaWindow* win);
+void add_actions_canvas_transform(LineaApplication* app);
 void apply_preferences_canvas_transform(SPDesktop* desktop);
 
 #endif // INK_ACTIONS_CANVAS_TRANSFORM_H

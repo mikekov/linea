@@ -99,7 +99,7 @@ void help_url_svg2_spec(LineaWindow* win) {
     help_open_url(url);
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Help Url");
+const Glib::ustring SECTION = NC_("Action Section", "Help");
 
 std::vector<std::vector<Glib::ustring>> raw_data_help_url = {
     // clang-format off

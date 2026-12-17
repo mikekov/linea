@@ -744,7 +744,7 @@ const ActionGroup svgProcessingActionGroup = {"svg-processing", N_("Processing")
 
 const Glib::ustring SECTION = NC_("Action Section", "Processing");
 
-static auto processingTable = std::to_array<ActionSpec<SPDocument>>({
+static auto processingTable = std::to_array<ActionSpec<SPDocument*>>({
     // clang-format off
     {"set-svg-version-1",            N_("Set SVG Version to 1.1"),       SECTION, N_("Set the document's SVG version to 1.1"),                                                               nullptr, set_svg_version_1},
     {"set-svg-version-2",            N_("Set SVG Version to 2.0"),       SECTION, N_("Set the document's SVG version to 2.0"),                                                               nullptr, set_svg_version_2},

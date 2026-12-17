@@ -220,7 +220,7 @@ add_actions_transform(LineaWindow* win)
 }
 #endif
 
-static auto transform_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto transform_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
     { "transform-rotate-right",    N_("Rotate 90°"),            SECTION, N_("Rotate selection 90° clockwise"),               nullptr, transform_rotate_right },
     { "transform-rotate-left",     N_("Rotate 90° CCW"),        SECTION, N_("Rotate selection 90° counter-clockwise"),       nullptr, transform_rotate_left },

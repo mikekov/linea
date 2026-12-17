@@ -97,7 +97,7 @@ void node_distribute_vertical(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Node");
 
-static auto node_align_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto node_align_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"node-align-horizontal",       N_("Align Nodes Horizontally"),      SECTION, N_("Align selected nodes horizontally"), nullptr, node_align_horizontal},
     {"node-align-vertical",         N_("Align Nodes Vertically"),        SECTION, N_("Align selected nodes vertically"), nullptr, node_align_vertical},

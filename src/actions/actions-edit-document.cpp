@@ -91,17 +91,18 @@ bool are_grids_visible(SPDocument* document) {
     return document->getNamedView()->getShowGrids();
 }
 
-const ActionGroup editDocActionGroup = {"edit-document", N_("Edit Document"), ActionScope::Document};
+const ActionGroup editDocActionGroup = {"edit-document", N_("Document"), ActionScope::Document};
 
-const Glib::ustring SECTION = NC_("Action Section", "Edit Document");
+const Glib::ustring SECTION = NC_("Action Section", "Document");
+const Glib::ustring SECTION_PAGE = NC_("Action Section", "Page");
 
-static auto editDocTable = std::to_array<ActionSpec<SPDocument>>({
+static auto editDocTable = std::to_array<ActionSpec<SPDocument*>>({
     // clang-format off
     {"create-guides-around-page", N_("Create Guides Around the Current Page"), SECTION, N_("Create four guides aligned with the page borders of the current page"), "guide",        create_guides_around_page},
     {"lock-all-guides",           N_("Lock All Guides"),                       SECTION, N_("Toggle lock of all guides in the document"),                            "guide",        lock_all_guides,      are_guides_locked,       N_("Unlock All Guides")},
     {"show-all-guides",           N_("Show All Guides"),                       SECTION, N_("Toggle visibility of all guides in the document"),                      "show-guides",  show_all_guides,      are_guides_visible,      N_("Hide All Guides")},
     {"delete-all-guides",         N_("Delete All Guides"),                     SECTION, N_("Delete all the guides in the document"),                                "guide",        delete_all_guides},
-    {"fit-canvas-to-drawing",     N_("Fit Page to Drawing"),                   SECTION, N_("Fit the page to the drawing"),                                          "pages-resize", fit_canvas_drawing},
+    {"fit-canvas-to-drawing",     N_("Fit Page to Drawing"),                   SECTION_PAGE, N_("Fit the page to the drawing"),                                       "pages-resize", fit_canvas_drawing},
     {"clip-to-page",              N_("Clip to Page"),                          SECTION, N_("Toggle between clipped to page and complete rendering"),                "page",         toggle_clip_to_page,  is_clip_to_page_active,  N_("Unclip to Page")},
     {"show-grids",                N_("Show Grids"),                            SECTION, N_("Toggle the visibility of grids"),                                       "show-grid",    show_grids,           are_grids_visible,       N_("Hide Grids")},
     // clang-format on

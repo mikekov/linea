@@ -692,9 +692,9 @@ void object_remove_overlaps(const QString& value, Inkscape::Selection* selection
                                  INKSCAPE_ICON("dialog-align-and-distribute"));
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Object");
+const Glib::ustring SECTION = NC_("Action Section", "Align and Distribute");
 
-static auto object_align_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto object_align_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
     {"object-align-left-pref",                 N_("Align to Left Edge"),          SECTION, N_("Align selection horizontally to left edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("left pref"), selection); }},
     {"object-align-hcenter-pref",              N_("Align to Horizontal Center"),  SECTION, N_("Align selection horizontally to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("hcenter pref"), selection); }},
@@ -741,7 +741,8 @@ void add_actions_object_align(LineaApplication* app) {
     bool on_canvas = prefs->getBool("/dialogs/align/oncanvas");
 
     auto on_canvas_action = registry.createBoolAction(
-        {"object-align-on-canvas", N_("Enable On-Canvas Alignment"), N_("Enable on-canvas alignment handles"), nullptr},
+        ActionSpec<>{"object-align-on-canvas", N_("Enable On-Canvas Alignment"), SECTION,
+                     N_("Enable on-canvas alignment handles"), nullptr},
         [](bool checked) { Inkscape::Preferences::get()->setBool("/dialogs/align/oncanvas", checked); },
         []() -> bool { return Inkscape::Preferences::get()->getBool("/dialogs/align/oncanvas"); }, on_canvas);
     app->get_active_window()->addAction(on_canvas_action);

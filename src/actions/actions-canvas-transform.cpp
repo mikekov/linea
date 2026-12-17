@@ -275,65 +275,50 @@ void canvas_rotate_lock(LineaWindow* win) {
     dt->set_rotation_lock(state);
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Canvas Geometry");
-
-struct CanvasAction : ActionMeta2 {
-    // CanvasAction(const char* id, const char* label, const char* section, const char* tooltip)
-    // : ActionMeta2{id, label, section, tooltip} {}
-    std::function<void(LineaWindow*)> callback;
-    const char* icon_name = nullptr;
-};
+const Glib::ustring SECTION = NC_("Action Section", "View");
 
 // std::vector<std::vector<Glib::ustring>> raw_data_canvas_transform =
-static auto canvas_transform_actions = std::to_array<CanvasAction>({
+static auto canvas_transform_actions = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
-    {"canvas-zoom-in",            N_("Zoom In"),             SECTION, N_("Zoom in")                                    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_IN);}},
-    {"canvas-zoom-out",           N_("Zoom Out"),            SECTION, N_("Zoom out")                                   , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_OUT);}},
-    {"canvas-zoom-1-1",           N_("Zoom 1:1"),            SECTION, N_("Zoom to 1:1")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_1);}},
-    {"canvas-zoom-1-2",           N_("Zoom 1:2"),            SECTION, N_("Zoom to 1:2")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_2);}},
-    {"canvas-zoom-2-1",           N_("Zoom 2:1"),            SECTION, N_("Zoom to 2:1")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_2_1);}},
-    {"canvas-zoom-selection",     N_("Zoom Selection"),      SECTION, N_("Zoom to fit selection in window")            , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_SELECTION);}},
-    {"canvas-zoom-drawing",       N_("Zoom Drawing"),        SECTION, N_("Zoom to fit drawing in window")              , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_DRAWING);}},
-    {"canvas-zoom-page",          N_("Zoom Page"),           SECTION, N_("Zoom to fit page in window")                 , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PAGE);}},
-    {"canvas-zoom-page-width",    N_("Zoom Page Width"),     SECTION, N_("Zoom to fit page width in window")           , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PAGE_WIDTH);}},
-    {"canvas-zoom-center-page",   N_("Zoom Center Page"),    SECTION, N_("Center page in window")                      , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_CENTER_PAGE);}},
-    {"canvas-zoom-prev",          N_("Zoom Previous"),       SECTION, N_("Go back to previous zoom (from the history of zooms)") , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PREV);}},
-    {"canvas-zoom-next",          N_("Zoom Next"),           SECTION, N_("Go to next zoom (from the history of zooms)") , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_NEXT);}},
+    {"canvas-zoom-in",            N_("Zoom In"),             SECTION, N_("Zoom in")                                    , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_IN);}},
+    {"canvas-zoom-out",           N_("Zoom Out"),            SECTION, N_("Zoom out")                                   , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_OUT);}},
+    {"canvas-zoom-1-1",           N_("Zoom 1:1"),            SECTION, N_("Zoom to 1:1")                                , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_1);}},
+    {"canvas-zoom-1-2",           N_("Zoom 1:2"),            SECTION, N_("Zoom to 1:2")                                , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_2);}},
+    {"canvas-zoom-2-1",           N_("Zoom 2:1"),            SECTION, N_("Zoom to 2:1")                                , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_2_1);}},
+    {"canvas-zoom-selection",     N_("Zoom Selection"),      SECTION, N_("Zoom to fit selection in window")            , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_SELECTION);}},
+    {"canvas-zoom-drawing",       N_("Zoom Drawing"),        SECTION, N_("Zoom to fit drawing in window")              , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_DRAWING);}},
+    {"canvas-zoom-page",          N_("Zoom Page"),           SECTION, N_("Zoom to fit page in window")                 , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PAGE);}},
+    {"canvas-zoom-page-width",    N_("Zoom Page Width"),     SECTION, N_("Zoom to fit page width in window")           , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PAGE_WIDTH);}},
+    {"canvas-zoom-center-page",   N_("Zoom Center Page"),    SECTION, N_("Center page in window")                      , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_CENTER_PAGE);}},
+    {"canvas-zoom-prev",          N_("Zoom Previous"),       SECTION, N_("Go back to previous zoom (from the history of zooms)") , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_PREV);}},
+    {"canvas-zoom-next",          N_("Zoom Next"),           SECTION, N_("Go to next zoom (from the history of zooms)") , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_NEXT);}},
 
-    {"canvas-snapshot-set",       N_("Take Snapshot"),       SECTION, N_("Take canvas snapshot")                       , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_SNAPSHOT_SET);}},
-    {"canvas-snapshot-toggle",    N_("Toggle Snapshot"),     SECTION, N_("Toggle canvas snapshot")                     , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_SNAPSHOT_TOGGLE);}},
+    {"canvas-snapshot-set",       N_("Take Snapshot"),       SECTION, N_("Take canvas snapshot")                       , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_SNAPSHOT_SET);}},
+    {"canvas-snapshot-toggle",    N_("Toggle Snapshot"),     SECTION, N_("Toggle canvas snapshot")                     , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_SNAPSHOT_TOGGLE);}},
 
-    {"canvas-rotate-cw",          N_("Rotate Clockwise"),    SECTION, N_("Rotate canvas clockwise")                    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_CW);}},
-    {"canvas-rotate-ccw",         N_("Rotate Counter-Clockwise"), SECTION, N_("Rotate canvas counter-clockwise")            , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_CCW);}},
-    {"canvas-rotate-reset",       N_("Reset Rotation"),      SECTION, N_("Reset canvas rotation")                      , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_RESET);}},
+    {"canvas-rotate-cw",          N_("Rotate Clockwise"),    SECTION, N_("Rotate canvas clockwise")                    , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_CW);}},
+    {"canvas-rotate-ccw",         N_("Rotate Counter-Clockwise"), SECTION, N_("Rotate canvas counter-clockwise")            , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_CCW);}},
+    {"canvas-rotate-reset",       N_("Reset Rotation"),      SECTION, N_("Reset canvas rotation")                      , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_RESET);}},
 
-    {"canvas-flip-horizontal",    N_("Flip Horizontal"),     SECTION, N_("Flip canvas horizontally")                   , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_HORIZONTAL);}},
-    {"canvas-flip-vertical",      N_("Flip Vertical"),       SECTION, N_("Flip canvas vertically")                     , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_VERTICAL);}},
-    {"canvas-flip-reset",         N_("Reset Flipping"),      SECTION, N_("Reset canvas flipping")                      , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_RESET);}},
+    {"canvas-flip-horizontal",    N_("Flip Horizontal"),     SECTION, N_("Flip canvas horizontally")                   , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_HORIZONTAL);}},
+    {"canvas-flip-vertical",      N_("Flip Vertical"),       SECTION, N_("Flip canvas vertically")                     , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_VERTICAL);}},
+    {"canvas-flip-reset",         N_("Reset Flipping"),      SECTION, N_("Reset canvas flipping")                      , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_FLIP_RESET);}},
 
-    // {"canvas-zoom-absolute",      N_("Zoom Absolute"),       SECTION, N_("Zoom to an absolute value")                  , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_ABSOLUTE);}},
-    // {"canvas-zoom-relative",      N_("Zoom Relative"),       SECTION, N_("Zoom by a relative amount")                  , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_RELATIVE);}},
+    // {"canvas-zoom-absolute",      N_("Zoom Absolute"),       SECTION, N_("Zoom to an absolute value")                  , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_ABSOLUTE);}},
+    // {"canvas-zoom-relative",      N_("Zoom Relative"),       SECTION, N_("Zoom by a relative amount")                  , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_RELATIVE);}},
 
-    // {"canvas-rotate-absolute-radians", N_("Rotate Absolute (Radians)"), SECTION, N_("Rotate to an absolute value (radians)")    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_ABSOLUTE_RADIANS);}},
-    // {"canvas-rotate-relative-radians", N_("Rotate Relative (Radians)"), SECTION, N_("Rotate by a relative amount (radians)")    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_RELATIVE_RADIANS);}},
-    // {"canvas-rotate-absolute-degrees", N_("Rotate Absolute (Degrees)"), SECTION, N_("Rotate to an absolute value (degrees)")    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_ABSOLUTE_DEGREES);}},
+    // {"canvas-rotate-absolute-radians", N_("Rotate Absolute (Radians)"), SECTION, N_("Rotate to an absolute value (radians)")    , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_ABSOLUTE_RADIANS);}},
+    // {"canvas-rotate-relative-radians", N_("Rotate Relative (Radians)"), SECTION, N_("Rotate by a relative amount (radians)")    , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_RELATIVE_RADIANS);}},
+    // {"canvas-rotate-absolute-degrees", N_("Rotate Absolute (Degrees)"), SECTION, N_("Rotate to an absolute value (degrees)")    , nullptr, [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ROTATE_ABSOLUTE_DEGREES);}},
     // {"canvas-rotate-relative-degrees", N_("Rotate Relative (Degrees)"), SECTION, N_("Rotate by a relative amount (degrees)")    },
 
     {"canvas-rotate-lock",        N_("Lock Rotation"),       SECTION, N_("Lock canvas rotation")                       },
     // clang-format on
 });
 
-void add_actions_canvas_transform(LineaWindow* win) {
-    auto prefs = Inkscape::Preferences::get();
-
-    bool rotate_lock = prefs->getBool("/options/rotationlock");
-
+void add_actions_canvas_transform(LineaApplication* app) {
     auto& registry = ActionRegistry::get();
-
-    for (auto& e : canvas_transform_actions) {
-        QAction* a = registry.createAction(e, [fn = e.callback, win]() { fn(win); });
-        win->addAction(a);
-    }
+    registry.registerActions(app, canvas_transform_actions);
 
 #if 0
     Glib::VariantType Double(Glib::VARIANT_TYPE_DOUBLE);

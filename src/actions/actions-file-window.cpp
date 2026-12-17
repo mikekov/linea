@@ -132,9 +132,9 @@ void document_close(LineaWindow* win) {
     }
 }
 
-const Glib::ustring SECTION = NC_("Action Section", "Window-File");
+const Glib::ustring SECTION = NC_("Action Section", "File");
 
-static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow>>({
+static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"document-new",              N_("New"),               SECTION,   N_("Create new document from the default template"), "document-new", document_new},
     {"document-dialog-templates", N_("New from Template"), SECTION,   N_("Create new project from template"), nullptr, document_dialog_templates},
@@ -150,7 +150,8 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow>>({
     {"document-cleanup",          N_("Clean Up Document"), SECTION,   N_("Remove unused definitions (such as gradients or clipping paths) from the document"), "document-cleanup", document_cleanup},
     {"document-close",            N_("Close"),             SECTION,   N_("Close document (unless last document)"), nullptr, document_close},
 
-    {"document-new-from-template-0", N_("New"), SECTION, N_("Create new document from the default template"), "document-new", [](LineaWindow* wnd){document_new_from_template(wnd, 0);}},
+    {"document-new-from-template-0", N_("New"), SECTION, N_("Create new document from the default template"), "document-new", [](LineaWindow* wnd){document_new_from_template(wnd, 0);},
+        nullptr, nullptr, nullptr, nullptr, N_("New Document")},
     {"document-new-from-template-1", N_("New from Template 1"), SECTION, N_("Create new document from template 1"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 1);}},
     {"document-new-from-template-2", N_("New from Template 2"), SECTION, N_("Create new document from template 2"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 2);}},
     {"document-new-from-template-3", N_("New from Template 3"), SECTION, N_("Create new document from template 3"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 3);}},
@@ -164,7 +165,8 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow>>({
 });
 
 void add_actions_file_window(LineaApplication* app) {
-    ActionRegistry::get().registerActions(app, file_window_action_defs);
+    auto& registry = ActionRegistry::get();
+    registry.registerActions(app, file_window_action_defs);
 #if 0
     // clang-format off
     win->add_action( "document-new",                sigc::bind(sigc::ptr_fun(&document_new),               win));

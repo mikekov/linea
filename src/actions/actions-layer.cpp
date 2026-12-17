@@ -453,9 +453,9 @@ void group_exit(SPDesktop* desktop) {
 } // namespace
 
 const Glib::ustring SECTION_LAYER = NC_("Action Section", "Layer");
-const Glib::ustring SECTION_SELECT = NC_("Action Section", "Select");
+const Glib::ustring SECTION_OBJECT = NC_("Action Section", "Object");
 
-static auto layer_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto layer_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"layer-new",                       N_("Add Layer"),                        SECTION_LAYER,     N_("Create a new layer"),                          "layer-new", layer_new},
     {"layer-new-above",                 N_("Add Layer Above"),                  SECTION_LAYER,     N_("Create a new layer above current"),            nullptr, layer_new_above_action},
@@ -490,8 +490,8 @@ static auto layer_action_defs = std::to_array<ActionSpec<SPDesktop>>({
     {"layer-from-group",                N_("Layer from Group"),                 SECTION_LAYER,     N_("Convert the group to a layer"),                  nullptr, layer_from_group},
 
     //se use Layer technology even if they don't act on layers.
-    {"selection-group-enter",           N_("Enter Group"),                      SECTION_SELECT,    N_("Enter group"),                                   nullptr, group_enter},
-    {"selection-group-exit",            N_("Exit Group"),                       SECTION_SELECT,    N_("Exit group"),                                    "exit", group_exit},
+    {"selection-group-enter",           N_("Enter Group"),                      SECTION_OBJECT,    N_("Enter group"),                                   nullptr, group_enter},
+    {"selection-group-exit",            N_("Exit Group"),                       SECTION_OBJECT,    N_("Exit group"),                                    "exit", group_exit},
     // clang-format on
 });
 

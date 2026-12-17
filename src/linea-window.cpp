@@ -130,7 +130,7 @@ void LineaWindow::createActions() {
     add_actions_edit_document(_app);
     add_actions_svg_processing(_app);
     add_actions_canvas_snapping(this);
-    add_actions_canvas_transform(this);
+    add_actions_canvas_transform(_app);
     add_actions_node_options(this);
     add_actions_canvas_mode(_app);
     add_actions_dialogs(_app);

@@ -92,7 +92,7 @@ const ActionGroup pageActionGroup = {"pages", N_("Page"), ActionScope::Document}
 
 const Glib::ustring SECTION = NC_("Action Section", "Page");
 
-static auto page_action_defs = std::to_array<ActionSpec<SPDesktop>>({
+static auto page_action_defs = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"page-new",           N_("New Page"),              SECTION, N_("Create a new page and center view on it"),                  "pages-add",            page_new_and_center},
     {"page-duplicate",     N_("Duplicate Page"),        SECTION, N_("Duplicate the selected page and center view on the duplicate"), "pages-duplicate",     page_duplicate_and_center},

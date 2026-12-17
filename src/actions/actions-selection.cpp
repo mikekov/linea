@@ -212,25 +212,25 @@ void select_list(Glib::ustring /*param*/, LineaApplication* app) {
 const Glib::ustring SECTION = NC_("Action Section", "Select");
 
 using SelectionCallback = void (*)(Glib::ustring, LineaApplication*);
-struct SelectionActionDef : ActionMeta2 {
+struct SelectionActionDef {
+    ActionSpec<> meta;
     SelectionCallback callback;
     Glib::ustring default_param;
-    const char* icon_name = nullptr;
 };
 
 static auto selection_action_defs = std::to_array<SelectionActionDef>({
     // clang-format off
-    {"select-clear",             N_("Clear Selection"),       SECTION, N_("Clear selection"),                                              select_clear,        ""},
-    // {"select",                   N_("Select"),                SECTION, N_("Select by ID (deprecated)"),                                  select_by_id,        ""},
-    // {"unselect",                 N_("Deselect"),              SECTION, N_("Deselect by ID (deprecated)"),                                unselect_by_id,      ""},
-    {"select-by-id",             N_("Select by ID"),          SECTION, N_("Select by ID"),                                                 select_by_id,        ""},
-    {"unselect-by-id",           N_("Deselect by ID"),        SECTION, N_("Deselect by ID"),                                             unselect_by_id,      ""},
-    {"select-by-class",          N_("Select by Class"),       SECTION, N_("Select by class"),                                            select_by_class,     ""},
-    {"select-by-element",        N_("Select by Element"),     SECTION, N_("Select by SVG element (e.g. 'rect')"),                        select_by_element,   ""},
-    {"select-by-selector",       N_("Select by Selector"),    SECTION, N_("Select by CSS selector"),                                     select_by_selector,  ""},
-    {"select-all-opt",           N_("Select All Objects"),    SECTION, N_("Select all; options: 'all', 'layers', 'no-layers', 'groups', 'no-groups'"), select_all,       "all"},
-    {"select-invert-opt",        N_("Invert Selection"),     SECTION, N_("Invert selection; options: 'all', 'layers', 'no-layers', 'groups', 'no-groups'"), select_invert, "all"},
-    {"select-list",              N_("List Selection"),        SECTION, N_("Print a list of objects in current selection"),               select_list,          ""}
+    {{"select-clear",             N_("Clear Selection"),       SECTION, N_("Clear selection")},                                          select_clear,        ""},
+    // {{"select",                   N_("Select"),                SECTION, N_("Select by ID (deprecated)")},                              select_by_id,        ""},
+    // {{"unselect",                 N_("Deselect"),              SECTION, N_("Deselect by ID (deprecated)")},                            unselect_by_id,      ""},
+    {{"select-by-id",             N_("Select by ID"),          SECTION, N_("Select by ID")},                                             select_by_id,        ""},
+    {{"unselect-by-id",           N_("Deselect by ID"),        SECTION, N_("Deselect by ID")},                                         unselect_by_id,      ""},
+    {{"select-by-class",          N_("Select by Class"),       SECTION, N_("Select by class")},                                        select_by_class,     ""},
+    {{"select-by-element",        N_("Select by Element"),     SECTION, N_("Select by SVG element (e.g. 'rect')")},                    select_by_element,   ""},
+    {{"select-by-selector",       N_("Select by Selector"),    SECTION, N_("Select by CSS selector")},                                 select_by_selector,  ""},
+    {{"select-all-opt",           N_("Select All Objects"),    SECTION, N_("Select all; options: 'all', 'layers', 'no-layers', 'groups', 'no-groups'")}, select_all,       "all"},
+    {{"select-invert-opt",        N_("Invert Selection"),     SECTION, N_("Invert selection; options: 'all', 'layers', 'no-layers', 'groups', 'no-groups'")}, select_invert, "all"},
+    {{"select-list",              N_("List Selection"),        SECTION, N_("Print a list of objects in current selection")},           select_list,          ""}
     // clang-format on
 });
 
@@ -240,7 +240,7 @@ void add_actions_selection(LineaApplication* app) {
     auto& registry = ActionRegistry::get();
 
     for (auto& e : selection_action_defs) {
-        QAction* a = registry.createAction(e, [fn = e.callback, param = e.default_param, app]() { fn(param, app); });
+        QAction* a = registry.createAction(e.meta, [fn = e.callback, param = e.default_param, app]() { fn(param, app); });
         app->get_active_window()->addAction(a);
     }
 }

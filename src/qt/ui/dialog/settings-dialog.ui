@@ -49,7 +49,7 @@
         <widget class="QTabWidget" name="tabWidget">
           <widget class="QWidget" name="genericTab">
             <attribute name="title">
-              <string>Generic</string>
+              <string>General</string>
             </attribute>
             <layout class="QVBoxLayout" name="genericLayout">
               <property name="spacing">

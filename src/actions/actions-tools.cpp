@@ -252,8 +252,9 @@ void append_node(SPDesktop* desk) {
 }
 
 const Glib::ustring SECTION = "Tools";
+const Glib::ustring SECTION_NODE = NC_("Action Section", "Node");
 // Tool metadata with unique IDs and parameters
-const auto toolMeta = std::to_array<ActionSpec<SPDesktop>>({
+const auto toolMeta = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"tool-select",      N_("Selector"),       SECTION, N_("Select and transform objects"),          "tool-pointer",
         [](auto desk){ tool_switch("Select", desk); }, [](auto desk){ return is_tool("Select", desk); }},
@@ -314,7 +315,7 @@ const auto toolMeta = std::to_array<ActionSpec<SPDesktop>>({
     // clang-format on
 });
 
-const auto toggleMeta = std::to_array<ActionSpec<SPDesktop>>({
+const auto toggleMeta = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"tool-toggle-select",  N_("Toggle Selector"), SECTION, N_("Toggle between Selector and last tool"), nullptr,
         [](auto desk){ tool_toggle("Select", desk); }, [](auto desk){ return is_tool("Select", desk); }},
@@ -323,7 +324,7 @@ const auto toggleMeta = std::to_array<ActionSpec<SPDesktop>>({
     // clang-format on
 });
 
-const auto toolSpecific = std::to_array<ActionSpec<SPDesktop>>({
+const auto toolSpecific = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     //   {"tool.all.quick-preview",    N_("Quick Preview"),          "Tools", N_("Preview how the document will look while the key is pressed.")     }
     // , {"tool.all.quick-zoom",       N_("Quick Zoom"),             "Tools", N_("Zoom into the selected objects while the key is pressed.")         }
@@ -359,46 +360,46 @@ const auto toolSpecific = std::to_array<ActionSpec<SPDesktop>>({
      [](SPDesktop* desk) { pen_action(desk, PenAction::ToGuides); }, nullptr, nullptr,
      pen_enabled},
 
-    {"tool-node-append-node", N_("Append Node"), SECTION,
+    {"tool-node-append-node", N_("Append Node"), SECTION_NODE,
      N_("Append a node to the selected open-path endpoint."), nullptr, append_node, nullptr, nullptr,
      node_enabled},
-    {"tool-node-insert-nodes", N_("Insert Nodes"), SECTION,
+    {"tool-node-insert-nodes", N_("Insert Nodes"), SECTION_NODE,
      N_("Insert nodes in the middle of selected segments."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::InsertNodes); }, nullptr, nullptr, node_enabled},
-    {"tool-node-duplicate-nodes", N_("Duplicate Nodes"), SECTION,
+    {"tool-node-duplicate-nodes", N_("Duplicate Nodes"), SECTION_NODE,
      N_("Duplicate selected nodes."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::DuplicateNodes); }, nullptr, nullptr, node_enabled},
-    {"tool-node-join-nodes", N_("Join Nodes"), SECTION,
+    {"tool-node-join-nodes", N_("Join Nodes"), SECTION_NODE,
      N_("Join selected nodes."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::JoinNodes); }, nullptr, nullptr, node_enabled},
-    {"tool-node-join-segments", N_("Join Segments"), SECTION,
+    {"tool-node-join-segments", N_("Join Segments"), SECTION_NODE,
      N_("Join selected segments."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::JoinSegments); }, nullptr, nullptr, node_enabled},
-    {"tool-node-break-nodes", N_("Break Nodes"), SECTION,
+    {"tool-node-break-nodes", N_("Break Nodes"), SECTION_NODE,
      N_("Break selected nodes."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::BreakNodes); }, nullptr, nullptr, node_enabled},
-    {"tool-node-delete-segments", N_("Delete Segments"), SECTION,
+    {"tool-node-delete-segments", N_("Delete Segments"), SECTION_NODE,
      N_("Delete selected segments."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::DeleteSegments); }, nullptr, nullptr, node_enabled},
-    {"tool-node-cusp", N_("Make Nodes Cusp"), SECTION,
+    {"tool-node-cusp", N_("Make Nodes Cusp"), SECTION_NODE,
      N_("Make selected nodes cusp nodes."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::Cusp); }, nullptr, nullptr, node_enabled},
-    {"tool-node-smooth", N_("Make Nodes Smooth"), SECTION,
+    {"tool-node-smooth", N_("Make Nodes Smooth"), SECTION_NODE,
      N_("Make selected nodes smooth."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::Smooth); }, nullptr, nullptr, node_enabled},
-    {"tool-node-auto-smooth", N_("Make Nodes Auto-Smooth"), SECTION,
+    {"tool-node-auto-smooth", N_("Make Nodes Auto-Smooth"), SECTION_NODE,
      N_("Make selected nodes auto-smooth."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::AutoSmooth); }, nullptr, nullptr, node_enabled},
-    {"tool-node-symmetric", N_("Make Nodes Symmetric"), SECTION,
+    {"tool-node-symmetric", N_("Make Nodes Symmetric"), SECTION_NODE,
      N_("Make selected nodes symmetric."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::Symmetric); }, nullptr, nullptr, node_enabled},
-    {"tool-node-reverse-subpaths", N_("Reverse Subpaths"), SECTION,
+    {"tool-node-reverse-subpaths", N_("Reverse Subpaths"), SECTION_NODE,
      N_("Reverse selected subpaths."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::ReverseSubpaths); }, nullptr, nullptr, node_enabled},
-    {"tool-node-straight-segments", N_("Make Segments Straight"), SECTION,
+    {"tool-node-straight-segments", N_("Make Segments Straight"), SECTION_NODE,
      N_("Make selected segments straight."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::StraightSegments); }, nullptr, nullptr, node_enabled},
-    {"tool-node-curve-segments", N_("Make Segments Curved"), SECTION,
+    {"tool-node-curve-segments", N_("Make Segments Curved"), SECTION_NODE,
      N_("Make selected segments curved."), nullptr,
      [](SPDesktop* desk) { node_action(desk, NodeAction::CurveSegments); }, nullptr, nullptr, node_enabled}
     // clang-format on

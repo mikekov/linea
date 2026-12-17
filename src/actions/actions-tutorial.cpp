@@ -48,6 +48,7 @@ void help_open_tutorial(const Glib::ustring& name) {
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Tutorial");
+const Glib::ustring SECTION_HELP = NC_("Action Section", "Help");
 
 std::vector<std::vector<Glib::ustring>> raw_data_tutorial = {
     // clang-format off
@@ -60,7 +61,7 @@ std::vector<std::vector<Glib::ustring>> raw_data_tutorial = {
     { "app.tutorial-interpolate",         N_("Inkscape: Interpolate"),       SECTION, N_("Using the interpolate extension")},
     { "app.tutorial-design",              N_("Elements of Design"),          SECTION, N_("Principles of design in the tutorial form")},
     { "app.tutorial-tips",                N_("Tips and Tricks"),             SECTION, N_("Miscellaneous tips and tricks")},
-    { "app.about",                        N_("About Inkscape"),              SECTION, N_("Inkscape version, authors, license")}
+    { "app.about",                        N_("About Inkscape"),              SECTION_HELP, N_("Inkscape version, authors, license")}
     // clang-format on
 };
 

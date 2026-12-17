@@ -60,13 +60,14 @@ void path_effect_parameter_next(LineaWindow* win) {
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Edit");
+const Glib::ustring SECTION_PATH = NC_("Action Section", "Path");
 
-static auto edit_window_action_defs = std::to_array<ActionSpec<LineaWindow>>({
+static auto edit_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"paste",                       N_("Paste"),                     SECTION, N_("Paste objects from clipboard to mouse point, or paste text"), nullptr, paste},
     {"paste-in-place",              N_("Paste in Place"),            SECTION, N_("Paste objects from clipboard to the original position of the copied objects"), nullptr, paste_in_place},
     {"paste-on-page",               N_("Paste on Page"),             SECTION, N_("Paste objects from clipboard into the same place on the selected page."), nullptr, paste_on_page},
-    {"path-effect-parameter-next",  N_("Next Path Effect Parameter"), SECTION, N_("Show next editable path effect parameter"), nullptr, path_effect_parameter_next}
+    {"path-effect-parameter-next",  N_("Next Path Effect Parameter"), SECTION_PATH, N_("Show next editable path effect parameter"), nullptr, path_effect_parameter_next}
     // clang-format on
 });
 

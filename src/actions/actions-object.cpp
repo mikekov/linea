@@ -439,8 +439,9 @@ void object_stroke_to_path(Inkscape::Selection* selection) {
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Object");
+const Glib::ustring SECTION_TRANSFORM = NC_("Action Section", "Transform");
 
-static auto object_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
+static auto object_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
     // clang-format off
     {"object-set-attribute",       N_("Set Attribute"),           SECTION, N_("Set or update an attribute of selected objects"), nullptr,
         [](auto selection){ object_set_attribute(QString(), selection); }},
@@ -480,10 +481,10 @@ static auto object_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>(
     {"object-release-mask",        N_("Release Object Mask"),     SECTION, N_("Remove mask from selection"),                                nullptr, object_mask_release},
 
     // Deprecated, see app.transform-rotate(90)
-    {"object-rotate-90-cw",        N_("Rotate Object 90°"),        SECTION, N_("Rotate selected objects 90° clockwise"),                    nullptr, object_rotate_90_cw},
-    {"object-rotate-90-ccw",       N_("Rotate Object 90° CCW"),    SECTION, N_("Rotate selected objects 90° counter-clockwise"),            nullptr, object_rotate_90_ccw},
-    {"object-flip-horizontal",     N_("Flip Object Horizontally"),  SECTION, N_("Flip selected objects horizontally"),                      nullptr, object_flip_horizontal},
-    {"object-flip-vertical",       N_("Flip Object Vertically"),    SECTION, N_("Flip selected objects vertically"),                        nullptr, object_flip_vertical},
+    {"object-rotate-90-cw",        N_("Rotate Object 90°"),        SECTION_TRANSFORM, N_("Rotate selected objects 90° clockwise"),          nullptr, object_rotate_90_cw},
+    {"object-rotate-90-ccw",       N_("Rotate Object 90° CCW"),    SECTION_TRANSFORM, N_("Rotate selected objects 90° counter-clockwise"),  nullptr, object_rotate_90_ccw},
+    {"object-flip-horizontal",     N_("Flip Object Horizontally"),  SECTION_TRANSFORM, N_("Flip selected objects horizontally"),            nullptr, object_flip_horizontal},
+    {"object-flip-vertical",       N_("Flip Object Vertically"),    SECTION_TRANSFORM, N_("Flip selected objects vertically"),              nullptr, object_flip_vertical},
     {"object-star-turn-upright",   N_("Turn Stars/Polygons Upright"), SECTION, N_("Turn stars and polygons upright"), nullptr, object_star_turn_upright}
     // clang-format on
 });
