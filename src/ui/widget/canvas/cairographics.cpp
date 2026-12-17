@@ -343,7 +343,7 @@ void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const
         cr->clip();
         cr->set_operator(background_in_stores ? Cairo::Context::Operator::SOURCE : Cairo::Context::Operator::OVER);
         draw_store(store.surface, snapshot.surface);
-        if (a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY) draw_overlay();
+        if (a.outline_overlay) draw_overlay();
         cr->restore();
 
         // Draw outline.
@@ -364,7 +364,7 @@ void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const
         // Draw the normal content over the whole view.
         cr->set_operator(background_in_stores ? Cairo::Context::Operator::SOURCE : Cairo::Context::Operator::OVER);
         draw_store(store.surface, snapshot.surface);
-        if (a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY) draw_overlay();
+        if (a.outline_overlay) draw_overlay();
 
         // Draw outline if in X-ray mode.
         if (a.splitmode == Inkscape::SplitMode::XRAY && a.mouse) {

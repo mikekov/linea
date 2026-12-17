@@ -158,10 +158,13 @@ public:
     /* QT-specific end */
 
     //  Rendering modes
-    void set_render_mode(Inkscape::RenderMode mode);
+    void setNormalRenderMode();
+    void setOutlineRenderMode();
+    void setRenderModifiers(Inkscape::RenderModifier modifiers);
     void set_color_mode(Inkscape::ColorMode mode);
     void set_split_mode(Inkscape::SplitMode mode);
-    Inkscape::RenderMode get_render_mode() const { return _render_mode; }
+    Inkscape::RenderMode renderMode() const { return _render_mode; }
+    Inkscape::RenderModifier renderModifiers() const { return _render_modifiers; }
     Inkscape::ColorMode get_color_mode() const { return _color_mode; }
     Inkscape::SplitMode get_split_mode() const { return _split_mode; }
     void set_clip_to_page_mode(bool clip);
@@ -338,6 +341,7 @@ private:
 
     // Rendering modes
     Inkscape::RenderMode _render_mode = Inkscape::RenderMode::NORMAL;
+    Inkscape::RenderModifier _render_modifiers = Inkscape::RenderModifier::NONE;
     Inkscape::SplitMode _split_mode = Inkscape::SplitMode::NORMAL;
     Inkscape::ColorMode _color_mode = Inkscape::ColorMode::NORMAL;
     bool _antialiasing_enabled = true;

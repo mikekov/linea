@@ -27,17 +27,19 @@ namespace Inkscape {
 static auto constexpr grayscale_matrix = std::array{0.21, 0.72, 0.072, 0.0, 0.0, 0.21, 0.72, 0.072, 0.0, 0.0,
                                                     0.21, 0.72, 0.072, 0.0, 0.0, 0.0,  0.0,  0.0,   1.0, 0.0};
 
-static auto rendermode_to_renderflags(RenderMode mode) {
-    switch (mode) {
-        case RenderMode::OUTLINE:
-            return DrawingItem::RENDER_OUTLINE;
-        case RenderMode::NO_FILTERS:
-            return DrawingItem::RENDER_NO_FILTERS;
-        case RenderMode::VISIBLE_HAIRLINES:
-            return DrawingItem::RENDER_VISIBLE_HAIRLINES;
-        default:
-            return DrawingItem::RenderFlags::RENDER_DEFAULT;
+static unsigned render_flags(RenderMode mode, RenderModifier modifiers) {
+    // Modifiers only apply to the normal render pass; they are ignored in outline mode.
+    if (mode == RenderMode::OUTLINE) {
+        return DrawingItem::RENDER_OUTLINE;
     }
+    unsigned flags = DrawingItem::RENDER_DEFAULT;
+    if (modifiers & RenderModifier::NO_FILTERS) {
+        flags |= DrawingItem::RENDER_NO_FILTERS;
+    }
+    if (modifiers & RenderModifier::VISIBLE_HAIRLINES) {
+        flags |= DrawingItem::RENDER_VISIBLE_HAIRLINES;
+    }
+    return flags;
 }
 
 Drawing::Drawing()
@@ -62,15 +64,26 @@ void Drawing::setRoot(DrawingItem* root) {
 }
 
 void Drawing::setRenderMode(RenderMode mode) {
-    assert(mode != RenderMode::OUTLINE_OVERLAY && "Drawing::setRenderMode: OUTLINE_OVERLAY is not a true render mode");
-
     defer([=, this] {
         if (mode == _rendermode) return;
         _root->_markForRendering();
         _rendermode = mode;
-        _root->_markForUpdate(DrawingItem::STATE_ALL, true);
-        _clearCache();
+        _renderOptionsChanged();
     });
+}
+
+void Drawing::setRenderModifiers(RenderModifier modifiers) {
+    defer([=, this] {
+        if (modifiers == _rendermodifiers) return;
+        _root->_markForRendering();
+        _rendermodifiers = modifiers;
+        _renderOptionsChanged();
+    });
+}
+
+void Drawing::_renderOptionsChanged() {
+    _root->_markForUpdate(DrawingItem::STATE_ALL, true);
+    _clearCache();
 }
 
 void Drawing::setColorMode(ColorMode mode) {
@@ -149,7 +162,7 @@ void Drawing::setImageOutlineMode(bool enabled) {
 void Drawing::setFilterQuality(int quality) {
     defer([=, this] {
         _filter_quality = quality;
-        if (!(_rendermode == RenderMode::OUTLINE || _rendermode == RenderMode::NO_FILTERS)) {
+        if (_rendermode != RenderMode::OUTLINE && !(_rendermodifiers & RenderModifier::NO_FILTERS)) {
             _root->_markForUpdate(DrawingItem::STATE_ALL, true);
             _clearCache();
         }
@@ -159,7 +172,7 @@ void Drawing::setFilterQuality(int quality) {
 void Drawing::setBlurQuality(int quality) {
     defer([=, this] {
         _blur_quality = quality;
-        if (!(_rendermode == RenderMode::OUTLINE || _rendermode == RenderMode::NO_FILTERS)) {
+        if (_rendermode != RenderMode::OUTLINE && !(_rendermodifiers & RenderModifier::NO_FILTERS)) {
             _root->_markForUpdate(DrawingItem::STATE_ALL, true);
             _clearCache();
         }
@@ -233,7 +246,7 @@ void Drawing::render(DrawingContext& dc, const Geom::IntRect& area, unsigned fla
     auto rc = RenderContext{.outline_color = _outline_color,
                             .antialiasing_override = _antialiasing_override,
                             .dithering = _use_dithering};
-    flags |= rendermode_to_renderflags(_rendermode);
+    flags |= render_flags(_rendermode, _rendermodifiers);
 
     if (_clip) {
         dc.save();

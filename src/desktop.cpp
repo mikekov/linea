@@ -1554,8 +1554,12 @@ void SPDesktop::change_document(SPDocument* document) {
 
 // Render/color modes
 void SPDesktop::setRenderMode(Inkscape::RenderMode mode) {
-    if (_canvas) {
-        _canvas->set_render_mode(mode);
+    if (!_canvas) return;
+
+    if (mode == Inkscape::RenderMode::OUTLINE) {
+        _canvas->setOutlineRenderMode();
+    } else {
+        _canvas->setNormalRenderMode();
     }
 }
 

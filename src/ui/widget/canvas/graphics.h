@@ -78,7 +78,7 @@ public:
     // Widget painting.
     struct PaintArgs {
         std::optional<Geom::Point> mouse;
-        RenderMode render_mode{};
+        bool outline_overlay{};
         SplitMode splitmode{};
         Geom::Point splitfrac;
         SplitDirection splitdir{};

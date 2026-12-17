@@ -28,123 +28,53 @@
 #include "ui/interface.h"
 #include "ui/widget/canvas.h"
 
-/**
- * Helper function to set display mode.
- */
-void canvas_set_display_mode(Inkscape::RenderMode value, SPDesktop* desktop) {
-    if (!desktop) return;
-
-    desktop->getCanvas()->set_render_mode(value);
-}
+namespace {
 
 /**
- * Set display mode.
+ * Toggle a render modifier flag on/off.
  */
-// void
-// canvas_display_mode(int value, LineaWindow *win)
-// {
-//     if (value < 0 || value >= (int)Inkscape::RenderMode::size) {
-//         show_output(Glib::ustring("canvas_display_mode: value out of bound! : ") + Glib::ustring::format(value));
-//         return;
-//     }
-
-//     auto action = win->lookup_action("canvas-display-mode");
-//     if (!action) {
-//         show_output("canvas_display_mode: action 'canvas-display-mode' missing!");
-//         return;
-//     }
-
-//     auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
-//     if (!saction) {
-//         show_output("canvas_display_mode: action 'canvas-display-mode' not SimpleAction!");
-//         return;
-//     }
-
-//     canvas_set_display_mode(Inkscape::RenderMode(value), win, saction);
-// }
-
-/**
- * Cycle between values.
- */
-void canvas_display_mode_cycle(SPDesktop* desktop) {
+void canvas_render_modifier_toggle(SPDesktop* desktop, Inkscape::RenderModifier flag) {
     if (!desktop) return;
     auto canvas = desktop->getCanvas();
-    // TODO: match order of UI instead
-    auto current_mode = static_cast<int>(canvas->get_render_mode()) + 1;
-    current_mode %= static_cast<int>(Inkscape::RenderMode::size);
-    canvas->set_render_mode(static_cast<Inkscape::RenderMode>(current_mode));
+    canvas->setRenderModifiers(canvas->renderModifiers() ^ flag);
+}
 
-#if 0
-    auto action = win->lookup_action("canvas-display-mode");
-    if (!action) {
-        show_output("canvas_display_mode_cycle: action 'canvas-display-mode' missing!");
-        return;
-    }
+bool get_canvas_no_filters(SPDesktop* desktop) {
+    auto canvas = desktop ? desktop->getCanvas() : nullptr;
+    return canvas && (canvas->renderModifiers() & Inkscape::RenderModifier::NO_FILTERS);
+}
 
-    auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
-    if (!saction) {
-        show_output("canvas_display_mode_cycle: action 'canvas-display-mode' not SimpleAction!");
-        return;
-    }
-
-    int value = -1;
-    saction->get_state(value);
-    // TODO: match order of UI instead
-    value++;
-    value %= (int)Inkscape::RenderMode::size;
-
-    saction->activate_variant(Glib::Variant<int>::create(value));
-#endif
+bool get_canvas_enhanced_lines(SPDesktop* desktop) {
+    auto canvas = desktop ? desktop->getCanvas() : nullptr;
+    return canvas && (canvas->renderModifiers() & Inkscape::RenderModifier::VISIBLE_HAIRLINES);
 }
 
 /**
- * Toggle between normal and last set other value.
+ * Toggle between normal and outline modes.
  */
 void canvas_display_mode_toggle(SPDesktop* desktop) {
     if (!desktop) return;
+
     auto canvas = desktop->getCanvas();
-    static Inkscape::RenderMode old_value = Inkscape::RenderMode::OUTLINE;
-    auto mode = canvas->get_render_mode();
-    if (mode == Inkscape::RenderMode::NORMAL) {
-        canvas->set_render_mode(old_value);
+    if (canvas->renderMode() == Inkscape::RenderMode::NORMAL) {
+        canvas->setOutlineRenderMode();
     } else {
-        old_value = mode;
-        canvas->set_render_mode(Inkscape::RenderMode::NORMAL);
+        canvas->setNormalRenderMode();
     }
-
-#if 0
-    auto action = win->lookup_action("canvas-display-mode");
-    if (!action) {
-        show_output("canvas_display_mode_toggle: action 'canvas-display-mode' missing!");
-        return;
-    }
-
-    auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
-    if (!saction) {
-        show_output("canvas_display_mode_toogle: action 'canvas-display-mode' not SimpleAction!");
-        return;
-    }
-
-    static Inkscape::RenderMode old_value = Inkscape::RenderMode::OUTLINE;
-
-    int value = -1;
-    saction->get_state(value);
-    int new_value = 0;
-    const int normal = static_cast<int>(Inkscape::RenderMode::NORMAL);
-
-    if (value == normal) {
-        new_value = static_cast<int>(old_value);
-    } else {
-        old_value = Inkscape::RenderMode(value);
-        new_value = normal;
-    }
-    saction->activate_variant(Glib::Variant<int>::create(new_value));
-#endif
 }
 
-void canvas_display_mode_toggle_preview(SPDesktop* desktop) {
-    // TODO
-    (void)desktop;
+void canvas_display_mode_normal(SPDesktop* desktop) {
+    if (!desktop) return;
+
+    auto canvas = desktop->getCanvas();
+    canvas->setNormalRenderMode();
+}
+
+void canvas_display_mode_outline(SPDesktop* desktop) {
+    if (!desktop) return;
+
+    auto canvas = desktop->getCanvas();
+    canvas->setOutlineRenderMode();
 }
 
 /**
@@ -214,32 +144,6 @@ void canvas_color_mode_toggle(SPDesktop* desktop) {
     auto mode = canvas->get_color_mode();
     canvas->set_color_mode(mode == Inkscape::ColorMode::GRAYSCALE ? Inkscape::ColorMode::NORMAL
                                                                   : Inkscape::ColorMode::GRAYSCALE);
-
-#if 0
-    auto action = win->lookup_action("canvas-color-mode");
-    if (!action) {
-        show_output("canvas_color_mode_toggle: action missing!");
-        return;
-    }
-
-    auto saction = std::dynamic_pointer_cast<Gio::SimpleAction>(action);
-    if (!saction) {
-        show_output("canvas_color_mode_toggle: action not SimpleAction!");
-        return;
-    }
-
-    bool state = false;
-    saction->get_state(state);
-    state = !state;
-    saction->change_state(state);
-
-    if (state) {
-        // Set gray scale parameters.
-        canvas_color_mode_gray(win);
-    }
-
-    win->get_desktop()->setColorMode(state ? Inkscape::ColorMode::GRAYSCALE : Inkscape::ColorMode::NORMAL);
-#endif
 }
 
 static Inkscape::CanvasItemDrawing* get_drawing(SPDesktop* desktop) {
@@ -307,31 +211,25 @@ void canvas_color_manage_toggle(SPDesktop* desktop) {
     canvas->redraw_all();
 }
 
+} // namespace
+
 const Glib::ustring SECTION = NC_("Action Section", "Canvas Display");
 
 static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
-    {"canvas-display-mode-normal",          N_("Display Mode: Normal"),             SECTION,    N_("Use normal rendering mode"), nullptr,
-        [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::NORMAL, desktop); }},
-    {"canvas-display-mode-outline",         N_("Display Mode: Outline"),            SECTION,    N_("Show only object outlines"), nullptr,
-        [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::OUTLINE, desktop); }},
-    {"canvas-display-mode-no-filters",      N_("Display Mode: No Filters"),         SECTION,    N_("Do not render filters (for speed)"), nullptr,
-        [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::NO_FILTERS, desktop); }},
-    {"canvas-display-mode-enhanced-lines",  N_("Display Mode: Enhance Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
-        [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::VISIBLE_HAIRLINES, desktop); }},
-    // {"canvas-display-mode-outline-overlay", N_("Display Mode: Outline Overlay"),    SECTION,    N_("Show objects as outlines, and the actual drawing below them with reduced opacity"), nullptr,
-    //     [](auto desktop) { canvas_set_display_mode(Inkscape::RenderMode::OUTLINE_OVERLAY, desktop); }},
-
-    {"canvas-display-mode-cycle",           N_("Display Mode: Cycle"),              SECTION,    N_("Cycle through display modes")                   , nullptr,
-        [](auto desktop) { canvas_display_mode_cycle(desktop); }},
-
-    {"canvas-display-mode-toggle",          N_("Toggle Outline Mode"),              SECTION,    N_("Toggle between normal and last non-normal mode"), nullptr,
+    {"canvas-display-mode-normal",          N_("Set Normal Display Mode"),             SECTION,    N_("Use normal rendering mode"), nullptr,
+        [](auto desktop) { canvas_display_mode_normal(desktop); }},
+    {"canvas-display-mode-outline",         N_("Set Outline Display Mode"),            SECTION,    N_("Show only object outlines"), nullptr,
+        [](auto desktop) { canvas_display_mode_outline(desktop); }},
+    {"canvas-display-mode-no-filters",      N_("Display No Filters"),         SECTION,    N_("Do not render filters (for speed)"), nullptr,
+        [](auto desktop) { canvas_render_modifier_toggle(desktop, Inkscape::RenderModifier::NO_FILTERS); }, get_canvas_no_filters},
+    {"canvas-display-mode-enhanced-lines",  N_("Display Enhanced Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
+        [](auto desktop) { canvas_render_modifier_toggle(desktop, Inkscape::RenderModifier::VISIBLE_HAIRLINES); }, get_canvas_enhanced_lines},
+    {"canvas-display-mode-toggle",          N_("Toggle Outline Mode"),              SECTION,    N_("Toggle between normal and outline modes"), nullptr,
         [](auto desktop) { canvas_display_mode_toggle(desktop); }},
 
-        //TODO:
-    {"canvas-display-mode-toggle-preview",  N_("Display Mode: Toggle Preview"),     SECTION,    N_("Toggle between preview and previous mode"), nullptr,
-        [](auto desktop) { canvas_display_mode_toggle_preview(desktop); } },
-
+#if 0
+    // those can be eliminated
     {"canvas-split-mode-off",               N_("Split Mode: Normal"),               SECTION,    N_("Do not split canvas"), nullptr,
         [](auto desktop) { canvas_split_mode(desktop, Inkscape::SplitMode::NORMAL); }},
     {"canvas-split-mode-on",                N_("Split Mode: Split"),                SECTION,    N_("Render part of the canvas in outline mode"), nullptr,
@@ -339,11 +237,14 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
     {"canvas-split-mode-xray",             N_("Split Mode: X-Ray"),                SECTION,    N_("Render a circular area in outline mode"), nullptr,
         [](auto desktop) { canvas_split_mode(desktop, Inkscape::SplitMode::XRAY); }},
 
+    // ToDo: restore when they actually do something useful, or just eliminate them
     {"canvas-color-mode",                  N_("Color Mode"),                       SECTION,    N_("Toggle between normal and grayscale modes"), nullptr,
         [](auto desktop) { canvas_color_mode_toggle(desktop); }},
     //TODO
     {"canvas-color-manage",                N_("Color Managed Mode"),               SECTION,    N_("Toggle between normal and color managed modes"), nullptr,
         [](auto desktop) { canvas_color_manage_toggle(desktop); }},
+#endif
+
     // this may not be needed
     {"canvas-pixel-preview-off",           N_("Disabled"),                         SECTION,    N_("Disable pixel preview rendering"), nullptr,
         [](auto desktop) { canvas_pixel_preview_off(desktop); }, get_canvas_pixel_preview_off,
@@ -372,22 +273,4 @@ void add_actions_canvas_mode(LineaApplication* app) {
     registry.registerActions(app, canvas_mode_entries);
 
     add_actions_canvas_pixel_preview(app);
-
-#if 0
-    // clang-format off
-    win->add_action_radio_integer ("canvas-display-mode",                 sigc::bind(sigc::ptr_fun(&canvas_display_mode),                win), (int)Inkscape::RenderMode::NORMAL);
-    win->add_action(               "canvas-display-mode-cycle",           sigc::bind(sigc::ptr_fun(&canvas_display_mode_cycle),          win));
-    win->add_action(               "canvas-display-mode-toggle",          sigc::bind(sigc::ptr_fun(&canvas_display_mode_toggle),         win));
-    win->add_action_radio_integer ("canvas-split-mode",                   sigc::bind(sigc::ptr_fun(&canvas_split_mode),                  win), (int)Inkscape::SplitMode::NORMAL);
-    win->add_action_bool(          "canvas-color-mode",                   sigc::bind(sigc::ptr_fun(&canvas_color_mode_toggle),           win));
-    win->add_action_bool(          "canvas-color-manage",                 sigc::bind(sigc::ptr_fun(&canvas_color_manage_toggle),         win), false);
-    // clang-format on
-
-    auto app = InkscapeApplication::instance();
-    if (!app) {
-        show_output("add_actions_canvas_mode: no app!");
-        return;
-    }
-    app->get_action_extra_data().add_data(raw_data_canvas_mode);
-#endif
 }

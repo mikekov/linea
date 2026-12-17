@@ -147,8 +147,8 @@ void CanvasItemDrawing::_update(bool) {
         new_drawing_affine = desktop->doc2dt() * new_drawing_affine;
     }
 
-    // Pixel preview: cap the drawing resolution.
-    if (_pixel_preview) {
+    // Pixel preview: cap the drawing resolution. Not applied in outline mode.
+    if (_pixel_preview && _drawing->renderMode() != RenderMode::OUTLINE) {
         const double zoom = new_drawing_affine.descrim();
         _preview_scale = zoom > _pixel_preview_cap ? _pixel_preview_cap / zoom : 1.0;
         new_drawing_affine = new_drawing_affine * Geom::Scale(_preview_scale);

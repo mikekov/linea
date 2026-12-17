@@ -178,8 +178,9 @@ TEST(GaussianBlurPerf, RenderDocument)
         }
     };
 
-    auto measure = [&](RenderMode mode) {
+    auto measure = [&](RenderMode mode, RenderModifier modifiers) {
         drawing.setRenderMode(mode);
+        drawing.setRenderModifiers(modifiers);
         drawing.update();
 
         // Warmup: also populates caches like the canvas does on first paint.
@@ -199,8 +200,8 @@ TEST(GaussianBlurPerf, RenderDocument)
 
     // Baseline with filters disabled: median(normal) - median(no_filters)
     // approximates the total time spent rendering filter primitives.
-    const auto bare = measure(RenderMode::NO_FILTERS);
-    const auto times = measure(RenderMode::NORMAL);
+    const auto bare = measure(RenderMode::NORMAL, RenderModifier::NO_FILTERS);
+    const auto times = measure(RenderMode::NORMAL, RenderModifier::NONE);
 
     const double median = times[times.size() / 2];
     const double mean = std::accumulate(times.begin(), times.end(), 0.0) / times.size();

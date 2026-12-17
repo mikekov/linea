@@ -171,7 +171,8 @@ unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContex
             }
 
             // Cap minimum line width if asked.
-            if (_drawing.renderMode() == RenderMode::VISIBLE_HAIRLINES || style_stroke_extensions_hairline) {
+            if ((_drawing.renderModifiers() & RenderModifier::VISIBLE_HAIRLINES) ||
+                style_stroke_extensions_hairline) {
                 stroke_max = std::max(stroke_max, 0.5f);
             }
         }

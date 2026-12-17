@@ -142,11 +142,6 @@ void createMainMenu(QMenuBar* bar) {
             {"canvas-flip-vertical"},
             {"canvas-flip-reset"},
         }},
-        {nullptr, "Pixel preview", {
-            {"canvas-pixel-preview-toggle"},
-            {"canvas-pixel-preview-100"},
-            {"canvas-pixel-preview-200"},
-        }},
         {nullptr, "Panels", {
             {"open-document-properties"},
             {"open-display-properties"},
@@ -158,6 +153,15 @@ void createMainMenu(QMenuBar* bar) {
         }},
         {},
         {"canvas-display-mode-toggle"},
+        {nullptr, "Pixel Preview", {
+            {"canvas-pixel-preview-toggle"},
+            {"canvas-pixel-preview-100"},
+            {"canvas-pixel-preview-200"},
+        }},
+        {nullptr, "Display Modes", {
+            {"canvas-display-mode-no-filters"},
+            {"canvas-display-mode-enhanced-lines"},
+        }},
         {},
         {"snap-global-toggle"},
         {"show-grids"},

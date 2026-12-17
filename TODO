@@ -38,7 +38,7 @@ x right panel - reserve space for a scrollbar, so it doesn't push the content
 x remember shadow filter settings in prefs
 - drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
 - share the same color picker type between fill and stroke?
-- pixel preview in outline mode makes no sense
+x pixel preview in outline mode makes no sense
 - while Pages node is selected make main toolbar show "Editing pages"
 - stroke width - add 'defaults' button to set stroke to a predef value
 - add a link to project webpage in the about dialog

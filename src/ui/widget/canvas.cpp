@@ -268,12 +268,11 @@ public:
     double scale_factor = 1; // The device scale the stores are drawn at; may be fractional.
 
     RenderMode render_mode = RenderMode::NORMAL;
+    RenderModifier render_modifiers = RenderModifier::NONE;
     SplitMode split_mode = SplitMode::NORMAL;
 
     bool outlines_enabled = false; // Whether to enable the outline layer.
-    bool outlines_required() const {
-        return split_mode != SplitMode::NORMAL || render_mode == RenderMode::OUTLINE_OVERLAY;
-    }
+    bool outlines_required() const { return split_mode != SplitMode::NORMAL; }
 
     bool background_in_stores_enabled = false; // Whether the page and desk should be drawn into the stores/tiles; if
                                                // not then transparency is used instead.
@@ -532,9 +531,10 @@ void Canvas::set_drawing(Drawing* drawing) {
     if (d->active && !drawing) d->deactivate();
     _drawing = drawing;
     if (_drawing) {
-        _drawing->setRenderMode(_render_mode == RenderMode::OUTLINE_OVERLAY ? RenderMode::NORMAL : _render_mode);
+        _drawing->setRenderMode(_render_mode);
+        _drawing->setRenderModifiers(_render_modifiers);
         _drawing->setColorMode(_color_mode);
-        _drawing->setOutlineOverlay(d->outlines_required());
+        _drawing->setOutlineOverlay(_split_mode != SplitMode::NORMAL);
         _drawing->setAntialiasingOverride(get_antialiasing_override(_antialiasing_enabled));
     }
     if (!d->active && get_realized() && drawing) d->activate();
@@ -623,14 +623,11 @@ void CanvasPrivate::schedule_redraw(bool instant) {
 // Update state and launch redraw process in background. Requires a current OpenGL context.
 void CanvasPrivate::launch_redraw() {
     assert(redraw_active);
-    if (q->_render_mode != render_mode) {
-        if ((render_mode == RenderMode::OUTLINE_OVERLAY) != (q->_render_mode == RenderMode::OUTLINE_OVERLAY) &&
-            !q->get_opengl_enabled()) {
-            q->queue_draw(); // Clear the whitewash effect, an artifact of cairo mode.
-        }
+    if (q->_render_mode != render_mode || q->_render_modifiers != render_modifiers) {
         render_mode = q->_render_mode;
-        q->_drawing->setRenderMode(render_mode == RenderMode::OUTLINE_OVERLAY ? RenderMode::NORMAL : render_mode);
-        q->_drawing->setOutlineOverlay(outlines_required());
+        render_modifiers = q->_render_modifiers;
+        q->_drawing->setRenderMode(render_mode);
+        q->_drawing->setRenderModifiers(render_modifiers);
     }
 
     if (q->_split_mode != split_mode) {
@@ -1719,7 +1716,7 @@ Geom::IntRect Canvas::get_area_world() const {
  * of the canvas where things respond to mouse clicks as if they are in outline mode.
  */
 bool Canvas::canvas_point_in_outline_zone(const Geom::Point& p) const {
-    if (_render_mode == RenderMode::OUTLINE || _render_mode == RenderMode::OUTLINE_OVERLAY) {
+    if (_render_mode == RenderMode::OUTLINE) {
         return true;
     } else if (_split_mode == SplitMode::SPLIT) {
         auto split_position = _split_frac * get_dimensions();
@@ -1894,9 +1891,24 @@ void Canvas::set_page(uint32_t rgba) {
     queue_draw();
 }
 
-void Canvas::set_render_mode(RenderMode mode) {
-    if (mode == _render_mode) return;
-    _render_mode = mode;
+void Canvas::setNormalRenderMode() {
+    if (_render_mode == RenderMode::NORMAL) return;
+
+    _render_mode = RenderMode::NORMAL;
+    d->schedule_redraw();
+}
+
+void Canvas::setOutlineRenderMode() {
+    if (_render_mode == RenderMode::OUTLINE) return;
+
+    _render_mode = RenderMode::OUTLINE;
+    d->schedule_redraw();
+}
+
+void Canvas::setRenderModifiers(RenderModifier modifiers) {
+    if (modifiers == _render_modifiers) return;
+
+    _render_modifiers = modifiers;
     d->schedule_redraw();
 }
 
@@ -2106,7 +2118,6 @@ bool Canvas::paint_widget(const QOpenGLContext& context, Cairo::RefPtr<Cairo::Co
 
     Graphics::PaintArgs args;
     args.mouse = d->last_mouse;
-    args.render_mode = d->render_mode;
     args.splitmode = d->split_mode;
     args.splitfrac = _split_frac;
     args.splitdir = _split_direction;

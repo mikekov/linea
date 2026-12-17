@@ -43,6 +43,7 @@ public:
     DrawingItem* root() { return _root; }
 
     void setRenderMode(RenderMode);
+    void setRenderModifiers(RenderModifier);
     void setColorMode(ColorMode);
     void setOutlineOverlay(bool);
     void setGrayscaleMatrix(double[20]);
@@ -63,6 +64,7 @@ public:
     void setNumDispatchThreads(int num);
 
     RenderMode renderMode() const { return _rendermode; }
+    RenderModifier renderModifiers() const { return _rendermodifiers; }
     ColorMode colorMode() const { return _colormode; }
     bool outlineOverlay() const { return _outlineoverlay; }
     auto& grayscaleMatrix() const { return _grayscale_matrix; }
@@ -102,10 +104,12 @@ public:
 private:
     void _pickItemsForCaching();
     void _clearCache();
+    void _renderOptionsChanged();
 
     DrawingItem* _root = nullptr;
 
     RenderMode _rendermode = RenderMode::NORMAL;
+    RenderModifier _rendermodifiers = RenderModifier::NONE;
     ColorMode _colormode = ColorMode::NORMAL;
     bool _outlineoverlay = false;
     Filters::FilterColorMatrix::ColorMatrixMatrix _grayscale_matrix;

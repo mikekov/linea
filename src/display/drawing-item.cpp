@@ -518,7 +518,7 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
     }
 
     const bool outline = _drawing.renderMode() == RenderMode::OUTLINE || _drawing.outlineOverlay();
-    const bool filters = _drawing.renderMode() != RenderMode::NO_FILTERS;
+    const bool filters = !(_drawing.renderModifiers() & RenderModifier::NO_FILTERS);
     const bool forcecache = _filter && filters;
 
     // Set reset flags according to propagation status
@@ -1290,7 +1290,7 @@ double DrawingItem::_cacheScore() {
     // the basic score is the number of pixels in the drawbox
     double score = cache_rect->area();
     // this is multiplied by the filter complexity and its expansion
-    if (_filter && _drawing.renderMode() != RenderMode::NO_FILTERS) {
+    if (_filter && !(_drawing.renderModifiers() & RenderModifier::NO_FILTERS)) {
         score *= _filter->complexity(_ctm);
         Geom::IntRect ref_area = Geom::IntRect::from_xywh(0, 0, 16, 16);
         Geom::IntRect test_area = ref_area;

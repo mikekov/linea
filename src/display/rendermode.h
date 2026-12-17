@@ -18,7 +18,31 @@
 
 namespace Inkscape {
 
-enum class RenderMode { NORMAL, OUTLINE, NO_FILTERS, VISIBLE_HAIRLINES, OUTLINE_OVERLAY, size };
+// How the drawing renders its primary content. Mutually exclusive.
+enum class RenderMode { NORMAL, OUTLINE };
+
+// Orthogonal modifiers of the NORMAL render pass. Ignored when the render mode is OUTLINE.
+enum class RenderModifier : unsigned {
+    NONE = 0,
+    NO_FILTERS = 1 << 0,       // Do not render filters (for speed).
+    VISIBLE_HAIRLINES = 1 << 1 // Ensure all strokes are displayed on screen as at least 1 pixel wide.
+};
+
+constexpr RenderModifier operator | (RenderModifier a, RenderModifier b) {
+    return static_cast<RenderModifier>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
+}
+constexpr unsigned operator & (RenderModifier a, RenderModifier b) {
+    return static_cast<unsigned>(a) & static_cast<unsigned>(b);
+}
+constexpr RenderModifier& operator |= (RenderModifier& a, RenderModifier b) {
+    return a = a | b;
+}
+constexpr RenderModifier operator ^ (RenderModifier a, RenderModifier b) {
+    return static_cast<RenderModifier>(static_cast<unsigned>(a) ^ static_cast<unsigned>(b));
+}
+constexpr RenderModifier& operator ^= (RenderModifier& a, RenderModifier b) {
+    return a = a ^ b;
+}
 
 enum class SplitMode { NORMAL, SPLIT, XRAY, size };
 

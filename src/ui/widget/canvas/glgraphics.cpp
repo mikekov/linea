@@ -818,8 +818,8 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
 
     if (a.splitmode == Inkscape::SplitMode::NORMAL || (a.splitmode == Inkscape::SplitMode::XRAY && !a.mouse)) {
         // Drawing the backing store over the whole view.
-        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? draw_store(outlineoverlay, DrawMode::Combine)
-                                                               : draw_store(texcopy, DrawMode::Store);
+        a.outline_overlay ? draw_store(outlineoverlay, DrawMode::Combine)
+                          : draw_store(texcopy, DrawMode::Store);
 
     } else if (a.splitmode == Inkscape::SplitMode::SPLIT) {
         // Calculate the clipping rectangles for split view.
@@ -830,8 +830,8 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
         // Draw the backing store.
         glScissor(store_clip.left() * scale_factor, (view.rect.height() - store_clip.bottom()) * scale_factor,
                   store_clip.width() * scale_factor, store_clip.height() * scale_factor);
-        a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? draw_store(outlineoverlay, DrawMode::Combine)
-                                                               : draw_store(texcopy, DrawMode::Store);
+        a.outline_overlay ? draw_store(outlineoverlay, DrawMode::Combine)
+                          : draw_store(texcopy, DrawMode::Store);
 
         // Draw the outline store.
         glScissor(outline_clip.left() * scale_factor, (view.rect.height() - outline_clip.bottom()) * scale_factor,
@@ -880,7 +880,7 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
         texturecache->finish(std::move(texture));
     } else { // if (_split_mode == Inkscape::SplitMode::XRAY && a.mouse)
              // Draw the backing store over the whole view.
-        const auto& shader = a.render_mode == Inkscape::RenderMode::OUTLINE_OVERLAY ? outlineoverlayxray : xray;
+        const auto& shader = a.outline_overlay ? outlineoverlayxray : xray;
         glUseProgram(shader.id);
         glUniform1f(shader.loc("radius"), prefs.xray_radius * scale_factor);
         glUniform2fv(shader.loc("pos"), 1,
