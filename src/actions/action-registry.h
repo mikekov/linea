@@ -79,7 +79,7 @@ public:
     ActionRegistry& operator = (const ActionRegistry&) = delete;
 
 private:
-    ActionRegistry() = default;
+    ActionRegistry();
     ~ActionRegistry() = default;
 
     void registerAction(const std::string& id, QAction* action);
@@ -212,6 +212,7 @@ void ActionRegistry::registerActions(LineaApplication* app, std::span<const Acti
                 state_query, initial);
 
             action->setEnabled(enabled_query());
+            action->setProperty("section", QString::fromStdString(entry.section.raw()));
             _enabledQueries[action] = enabled_query;
             wnd->addAction(action);
             if (group) group->addAction(action);
@@ -223,6 +224,7 @@ void ActionRegistry::registerActions(LineaApplication* app, std::span<const Acti
             });
 
             action->setEnabled(enabled_query());
+            action->setProperty("section", QString::fromStdString(entry.section.raw()));
             _enabledQueries[action] = enabled_query;
             wnd->addAction(action);
             if (group) group->addAction(action);

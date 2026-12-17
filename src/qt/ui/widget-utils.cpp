@@ -564,6 +564,11 @@ void ensurePopupOnScreen(QPoint& pos, QSize size) {
     }
 }
 
+QColor colorWithAlpha(QColor color, float alpha) {
+    color.setAlphaF(alpha);
+    return color;
+}
+
 void paintFadedText(QPainter& painter, const QRect& rect, const QString& text, const QColor& color, int flags) {
     if (painter.fontMetrics().size(flags, text).width() <= rect.width()) {
         painter.setPen(color);

@@ -28,6 +28,12 @@ target_sources(linea_base PRIVATE
     ui/object-tree-view.cpp
     ui/object-tree-toolbar.cpp
     ui/object-tree-toolbar.ui
+    ui/shortcut-browser.cpp
+    ui/shortcut-browser.h
+    ui/shortcut-browser.ui
+    ui/shortcut-editor.cpp
+    ui/shortcut-editor.h
+    ui/shortcut-editor.ui
     ui/opacity-widget.cpp
     ui/label-widget.cpp
     ui/label-widget.ui

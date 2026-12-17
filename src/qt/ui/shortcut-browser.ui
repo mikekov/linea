@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>ShortcutBrowser</class>
+  <widget class="QWidget" name="ShortcutBrowser">
+    <layout class="QVBoxLayout" name="mainLayout">
+      <property name="spacing">
+        <number>6</number>
+      </property>
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <item>
+        <widget class="QLineEdit" name="filterEdit">
+          <property name="placeholderText">
+            <string>Filter by action or shortcut…</string>
+          </property>
+          <property name="clearButtonEnabled">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QTreeView" name="treeView">
+          <property name="class" stdset="0">
+            <string>styled-header</string>
+          </property>
+          <property name="uniformRowHeights">
+            <bool>true</bool>
+          </property>
+          <property name="editTriggers">
+            <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+</ui>

@@ -28,6 +28,9 @@ public:
     void setContent(QWidget* content);
     void setResizable(bool enabled, QSize minimum, QSize maximum);
 
+    // opens the popup at a global screen position
+    void showAtGlobalPos(const QPoint& pos);
+
     void showBelowWidget(QWidget* widget);
     void showLeftOfWidget(QWidget* widget);
     void showLeftOfWidgetRightEdge(QWidget* widget);

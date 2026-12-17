@@ -98,6 +98,19 @@ QLineEdit[class="cell-editor"] {
     border-radius: 0;
 }
 
+/* Shortcut editor rows carry a permanent 2px outline ring so focus can't
+   shift the layout; it lights up in the highlight color while the row's
+   capture field is listening for keys. */
+QWidget[class="shortcut-row"] {
+    border: 2px solid transparent;
+    border-radius: 5px;
+}
+
+QWidget[class="shortcut-row-listening"] {
+    border: 2px solid palette(highlight);
+    border-radius: 5px;
+}
+
 QTreeView, QListView, QTableView {
     /* color: palette(text); messes up disabled text color */
     border: 1px solid palette(midlight);

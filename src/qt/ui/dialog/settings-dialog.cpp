@@ -9,6 +9,7 @@
 #include <QGuiApplication>
 #include <QRadioButton>
 #include <QSlider>
+#include <QStyle>
 #include <QStyleHints>
 
 #include "linea-application.h"
@@ -39,6 +40,16 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     : QDialog(parent)
     , _ui(std::make_unique<Ui::SettingsDialog>()) {
     _ui->setupUi(this);
+
+    // uic applies "class" in retranslateUi(), which runs after the tab pages
+    // were already polished by addTab() — repolish so class-based stylesheet
+    // rules (e.g. .settings-label) take effect inside the tab widget.
+    for (auto w : findChildren<QWidget*>()) {
+        if (w->property("class").isValid()) {
+            w->style()->unpolish(w);
+            w->style()->polish(w);
+        }
+    }
 
     auto& settings = LINEA_APP.settings();
     switch (static_cast<ThemeMode>(settings.value("dark-theme", 0).toInt())) {
@@ -120,8 +131,22 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     _ui->srgbSurfaceRadio->hide();
     _ui->p3SurfaceRadio->hide();
 #endif
+
+    constexpr auto page_pref = "/dialogs/settings/page";
+    _ui->tabWidget->setCurrentIndex(
+        prefs->getIntLimited(page_pref, 0, 0, _ui->tabWidget->count() - 1));
+    connect(_ui->tabWidget, &QTabWidget::currentChanged, this,
+            [prefs](int index) { prefs->setInt(page_pref, index); });
+
+    constexpr auto height_pref = "/dialogs/settings/height";
+    resize(width(), prefs->getIntLimited(height_pref, 380, 380, 2000));
 }
 
 SettingsDialog::~SettingsDialog() = default;
+
+void SettingsDialog::done(int r) {
+    Inkscape::Preferences::get()->setInt("/dialogs/settings/height", height());
+    QDialog::done(r);
+}
 
 } // namespace Linea::UI

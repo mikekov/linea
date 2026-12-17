@@ -14,6 +14,8 @@
 
 #include "theme.h"
 
+#include "widget-utils.h"
+
 #include <QApplication>
 #include <QFile>
 #include <QPalette>
@@ -35,11 +37,6 @@ QColor mixColors(const QColor& color1, const QColor& color2, double ratio = 0.5)
         color1.blue() * (1 - ratio) + color2.blue() * ratio, color1.alpha() * (1 - ratio) + color2.alpha() * ratio);
 }
 
-QColor fromColor(QColor color, float withAlpha) {
-    color.setAlphaF(withAlpha);
-    return color;
-}
-
 void setLightThemePalette(QPalette& palette) {
     const QColor light(0xf8f8f8);
     const QColor highlight(0xadd8fa);
@@ -48,7 +45,7 @@ void setLightThemePalette(QPalette& palette) {
     // mid is a border color for panels and other elements; more contrast than midlight
     const auto mid = QColor(0xd3d3d3); // QColor::fromRgbF(0.0, 0.0, 0.0, 0.10);
     const auto text = QColor::fromRgbF(0.0, 0.0, 0.0, 0.70);
-    const auto disabledText = fromColor(text, 0.5f);
+    const auto disabledText = colorWithAlpha(text, 0.5f);
     // midlight is a low-contrast border for "active" elements (edit box, list box, number edit, etc.);
     // fully opaque color for consistency; it covers some elements that
     // seem to render border in various shades of gray
@@ -57,6 +54,7 @@ void setLightThemePalette(QPalette& palette) {
     palette.setColor(QPalette::Window, light);
     palette.setColor(QPalette::AlternateBase, Qt::white);
     palette.setColor(QPalette::WindowText, text);
+    palette.setColor(QPalette::Text, text);
     palette.setColor(QPalette::ButtonText, text);
     palette.setColor(QPalette::HighlightedText, text);
     // some borders; compare with mid and see if they can be unified
@@ -88,12 +86,13 @@ void setDarkThemePalette(QPalette& palette) {
     const QColor button(0x323635);
     const auto mid = QColor(0x3a3a3a); // QColor::fromRgbF(1.0, 1.0, 1.0, 0.10);
     const auto text = QColor::fromRgbF(1.0, 1.0, 1.0, 0.85);
-    const auto disabledText = fromColor(text, 0.5f);
+    const auto disabledText = colorWithAlpha(text, 0.5f);
     const auto midlight = QColor(0x292d2c);
     palette.setColor(QPalette::Base, base);
     palette.setColor(QPalette::Window, dark);
     palette.setColor(QPalette::AlternateBase, base);
     palette.setColor(QPalette::WindowText, text);
+    palette.setColor(QPalette::Text, text);
     palette.setColor(QPalette::ButtonText, text);
     palette.setColor(QPalette::HighlightedText, text);
     palette.setColor(QPalette::Midlight, midlight);

@@ -76,6 +76,16 @@ void PopupMenu::setResizable(bool enabled, QSize minimum, QSize maximum) {
     _resizeSeparator->show();
 }
 
+void PopupMenu::showAtGlobalPos(const QPoint& pos) {
+    show();
+    if (!_resizable) {
+        adjustSize();
+    }
+    QPoint popupPos = pos;
+    ensurePopupOnScreen(popupPos, size());
+    move(popupPos);
+}
+
 void PopupMenu::showBelowWidget(QWidget* widget) {
     showAt(widget, Placement::Below);
 }

@@ -120,7 +120,7 @@ x color picker button should have a distinct "disabled" style
 - gradient lib - selecting gradient doesn't work
 - gradient edit -where did the cursors go; no "add" mouse cursor
 - remember custom height of the pattern editor in paint selector
-- page/border colors -> use and configure default colors instead of baked in!
+x page/border colors -> use and configure default colors instead of baked in!
 - pattern preview - changing color doesn't update the preview
 - cannot assign new stroke mixed thickness selection
 

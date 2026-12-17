@@ -22,6 +22,8 @@ public:
     explicit SettingsDialog(QWidget* parent = nullptr);
     ~SettingsDialog() override;
 
+    void done(int r) override;
+
 private:
     std::unique_ptr<Ui::SettingsDialog> _ui;
 };

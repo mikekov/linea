@@ -11,6 +11,20 @@
 #include "linea-window.h"
 #include "ui/shortcut-manager.h"
 
+ActionRegistry::ActionRegistry() {
+    // Re-apply user-edited shortcuts to live QActions when they change.
+    ShortcutManager::instance().shortcutChanged.connect([this](const QString& id, const QKeySequence&) {
+        auto& manager = ShortcutManager::instance();
+        if (id.isEmpty()) {
+            for (const auto& [actionId, action] : _actionMap) {
+                manager.applyTo(action, QString::fromStdString(actionId));
+            }
+        } else if (auto it = _actionMap.find(id.toStdString()); it != _actionMap.end()) {
+            manager.applyTo(it->second, id);
+        }
+    });
+}
+
 ActionRegistry& ActionRegistry::get() {
     static ActionRegistry instance;
     return instance;

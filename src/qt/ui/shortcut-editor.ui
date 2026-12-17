@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>ShortcutEditor</class>
+  <widget class="QWidget" name="ShortcutEditor">
+    <layout class="QGridLayout" name="mainLayout" columnstretch="0,1">
+      <property name="horizontalSpacing">
+        <number>1</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>2</number>
+      </property>
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <item row="0" column="0" colspan="2">
+        <widget class="Linea::UI::ElidingLabel" name="actionLabel">
+          <property name="font">
+            <font>
+              <italic>true</italic>
+            </font>
+          </property>
+          <property name="alignment">
+            <set>Qt::AlignCenter</set>
+          </property>
+        </widget>
+      </item>
+      <!-- Rows 2-5 are added in code: col 0 holds a minus button (rows 3-5
+           or the plus button below the last row), col 1 the capture field. -->
+      <item row="1" column="0" colspan="2">
+        <spacer name="labelSpacer">
+          <property name="orientation">
+            <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+            <size>
+              <width>0</width>
+              <height>5</height>
+            </size>
+          </property>
+        </spacer>
+      </item>
+      <item row="6" column="0">
+        <widget class="QToolButton" name="plusButton">
+          <property name="toolTip">
+            <string>Add an alternative shortcut</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/plus</normaloff>
+            </iconset>
+          </property>
+          <property name="autoRaise">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item row="7" column="0" colspan="2">
+        <spacer name="buttonsSpacer">
+          <property name="orientation">
+            <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeType">
+            <enum>QSizePolicy::Expanding</enum>
+          </property>
+        </spacer>
+      </item>
+      <item row="8" column="1" colspan="1">
+        <layout class="QHBoxLayout" name="buttonsLayout">
+          <property name="topMargin">
+            <number>4</number>
+          </property>
+          <property name="spacing">
+            <number>4</number>
+          </property>
+          <item>
+            <widget class="QPushButton" name="okButton">
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="text">
+                <string>OK</string>
+              </property>
+              <property name="default">
+                <bool>true</bool>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="cancelButton">
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="text">
+                <string>Cancel</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="resetButton">
+              <property name="toolTip">
+                <string>Restore default shortcuts</string>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/reset-to-defaults</normaloff>
+                </iconset>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>Linea::UI::ElidingLabel</class>
+      <extends>QLabel</extends>
+      <header>eliding-label.h</header>
+    </customwidget>
+  </customwidgets>
+</ui>

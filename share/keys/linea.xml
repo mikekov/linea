@@ -198,7 +198,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="dialog-toggle-xml"             keys="Alt+X" />
   <!-- <bind action="window-crash"                  keys="Alt+X" /> -->
 
-  <bind action="open-document-properties"      keys="Cmd+Alt+O" />
+  <bind action="open-document-properties"      keys="Cmd+Alt+O; Cmd+Alt+D" />
   <bind action="open-display-properties"       keys="Cmd+Alt+L" />
   <bind action="open-document-about"           keys="" />
   <bind action="open-pages"                    keys="Cmd+Alt+P" />

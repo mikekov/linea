@@ -182,6 +182,11 @@ void persistGeometry(QWidget* window, const char* prefsPath, QSize defaultSize =
 void ensurePopupOnScreen(QPoint& pos, QSize size);
 
 /**
+ * Return a copy of @a color with its alpha replaced by @a alpha (0.0-1.0).
+ */
+QColor colorWithAlpha(QColor color, float alpha);
+
+/**
  * Draw `text` in `color`, clipped to and aligned inside `rect`. If the text
  * is wider than the rect, the right edge fades out via an alpha gradient
  * instead of eliding with "..." (the painter's font must already be set).

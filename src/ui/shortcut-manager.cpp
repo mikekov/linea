@@ -88,10 +88,7 @@ void ShortcutManager::save() {
 }
 
 void ShortcutManager::applyTo(QAction* action, const QString& actionId) {
-    QList<QKeySequence> seqs = shortcuts(actionId);
-    if (!seqs.isEmpty()) {
-        action->setShortcuts(seqs);
-    }
+    action->setShortcuts(shortcuts(actionId));
 }
 
 QList<QKeySequence> ShortcutManager::shortcuts(const QString& actionId) const {
