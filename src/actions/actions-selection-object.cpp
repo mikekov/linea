@@ -148,7 +148,7 @@ static auto selection_object_action_defs = std::to_array<ActionSpec<Inkscape::Se
     // clang-format off
     { "selection-group",              NC_("Verb", "Group"),                     SECTION_SELECT, N_("Group selected objects"),                                        nullptr, select_object_group},
     { "selection-ungroup",            N_("Ungroup"),                            SECTION_SELECT, N_("Ungroup selected objects"),                                      nullptr, select_object_ungroup},
-    { "selection-ungroup-pop",        N_("Pop out of Group"),                   SECTION_SELECT, N_("Pop selected objects out of group"),                             nullptr, select_object_ungroup_pop},
+    { "selection-ungroup-pop",        N_("Pop Out of Group"),                   SECTION_SELECT, N_("Pop selected objects out of group"),                             nullptr, select_object_ungroup_pop},
     { "selection-link",               NC_("Hyperlink|Verb", "Link"),            SECTION_SELECT, N_("Add an anchor to selected objects"),                               nullptr, select_object_link},
 
     { "selection-top",                N_("Raise to Top"),                       SECTION_SELECT, N_("Raise selection to top"),                                        nullptr, selection_top},
@@ -157,7 +157,7 @@ static auto selection_object_action_defs = std::to_array<ActionSpec<Inkscape::Se
     { "selection-bottom",             N_("Lower to Bottom"),                    SECTION_SELECT, N_("Lower selection to bottom"),                                     nullptr, selection_bottom},
 
     { "selection-stack-up",           N_("Move up the Stack"),                  SECTION_SELECT, N_("Move the selection up in the stack order"),                     nullptr, selection_stack_up},
-    { "selection-stack-down",         N_("Move down the Stack"),                SECTION_SELECT, N_("Move the selection down in the stack order"),                    nullptr, selection_stack_down},
+    { "selection-stack-down",         N_("Move Down the Stack"),                SECTION_SELECT, N_("Move the selection down in the stack order"),                    nullptr, selection_stack_down},
 
     { "selection-make-bitmap-copy",   N_("Make a Bitmap Copy"),                 SECTION_SELECT, N_("Export selection to a bitmap and insert it into document"),        nullptr, selection_make_bitmap_copy},
     { "page-fit-to-selection",        N_("Resize Page to Selection"),           SECTION_PAGE,   N_("Fit the page to the current selection or the drawing if there is no selection"), nullptr, page_fit_to_selection}

@@ -224,8 +224,8 @@ static auto transform_action_defs = std::to_array<ActionSpec<Inkscape::Selection
     // clang-format off
     { "transform-rotate-right",    N_("Rotate 90°"),            SECTION, N_("Rotate selection 90° clockwise"),               nullptr, transform_rotate_right },
     { "transform-rotate-left",     N_("Rotate 90° CCW"),        SECTION, N_("Rotate selection 90° counter-clockwise"),       nullptr, transform_rotate_left },
-    { "transform-rotate-step-cw",  N_("Rotate one step CW"),    SECTION, N_("Rotate selection one step clockwise"),          nullptr, transform_rotate_step_cw },
-    { "transform-rotate-step-ccw", N_("Rotate one step CCW"),   SECTION, N_("Rotate selection one step counter-clockwise"),  nullptr, transform_rotate_step_ccw },
+    { "transform-rotate-step-cw",  N_("Rotate One Step CW"),    SECTION, N_("Rotate selection one step clockwise"),          nullptr, transform_rotate_step_cw },
+    { "transform-rotate-step-ccw", N_("Rotate One Step CCW"),   SECTION, N_("Rotate selection one step counter-clockwise"),  nullptr, transform_rotate_step_ccw },
     // clang-format on
 });
 

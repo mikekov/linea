@@ -268,8 +268,8 @@ const Glib::ustring SECTION = NC_("Action Section", "Snap");
 std::vector<std::vector<Glib::ustring>> raw_data_canvas_snapping = {
     {"win.snap-global-toggle", N_("Snapping"), SECTION, N_("Toggle snapping on/off")},
 
-    {"win.snap-alignment", N_("Snap Objects that Align"), SECTION, N_("Toggle alignment snapping")},
-    {"win.snap-alignment-self", N_("Snap Nodes that Align"), SECTION,
+    {"win.snap-alignment", N_("Snap Objects That Align"), SECTION, N_("Toggle alignment snapping")},
+    {"win.snap-alignment-self", N_("Snap Nodes That Align"), SECTION,
      N_("Toggle alignment snapping to nodes in the same path")},
 
     {"win.snap-distribution", N_("Snap Objects at Equal Distances"), SECTION,

@@ -287,8 +287,8 @@ struct CanvasAction : ActionMeta2 {
 // std::vector<std::vector<Glib::ustring>> raw_data_canvas_transform =
 static auto canvas_transform_actions = std::to_array<CanvasAction>({
     // clang-format off
-    {"canvas-zoom-in",            N_("Zoom in"),             SECTION, N_("Zoom in")                                    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_IN);}},
-    {"canvas-zoom-out",           N_("Zoom out"),            SECTION, N_("Zoom out")                                   , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_OUT);}},
+    {"canvas-zoom-in",            N_("Zoom In"),             SECTION, N_("Zoom in")                                    , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_IN);}},
+    {"canvas-zoom-out",           N_("Zoom Out"),            SECTION, N_("Zoom out")                                   , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_OUT);}},
     {"canvas-zoom-1-1",           N_("Zoom 1:1"),            SECTION, N_("Zoom to 1:1")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_1);}},
     {"canvas-zoom-1-2",           N_("Zoom 1:2"),            SECTION, N_("Zoom to 1:2")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_1_2);}},
     {"canvas-zoom-2-1",           N_("Zoom 2:1"),            SECTION, N_("Zoom to 2:1")                                , [](LineaWindow* wnd){ canvas_transform(wnd, INK_CANVAS_ZOOM_2_1);}},

@@ -190,7 +190,7 @@ std::vector<std::vector<Glib::ustring>> raw_data_base = {
     {"app.active-document-file-name", N_("Active Document File Name"), SECTION_BASE, N_("Print active document file name")                   },
     {"app.active-window-start",   N_("Active Window: Start Call"),  SECTION_BASE,    N_("Start execution in active window")                  },
     {"app.active-window-end",     N_("Active Window: End Call"),    SECTION_BASE,    N_("End execution in active window")                    },
-    {"app.save-preferences",      N_("Save preferences"),           SECTION_BASE,    N_("Make sure the preferences are saved")               },
+    {"app.save-preferences",      N_("Save Preferences"),           SECTION_BASE,    N_("Make sure the preferences are saved")               },
     {"app.debug-info",            N_("Debug Info"),                 SECTION_BASE,    N_("Print debugging information and exit")              },
     {"app.system-data-directory", N_("System Directory"),           SECTION_BASE,    N_("Print system data directory and exit")              },
     {"app.user-data-directory",   N_("User Directory"),             SECTION_BASE,    N_("Print user data directory and exit")                },

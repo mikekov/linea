@@ -274,12 +274,12 @@ std::vector<std::vector<Glib::ustring>> raw_data_view_mode =
     {"win.canvas-tool-control-bar",  N_("Tool Controls Bar"),       SECTION, N_("Show or hide the Tool Controls bar")},
     {"win.canvas-toolbox",           N_("Toolbox"),                 SECTION, N_("Show or hide the main toolbox (on the left)")},
     {"win.canvas-rulers",            N_("Rulers"),                  SECTION, N_("Show or hide the canvas rulers")},
-    {"win.canvas-scroll-bars",       N_("Scroll bars"),             SECTION, N_("Show or hide the canvas scrollbars")},
+    {"win.canvas-scroll-bars",       N_("Scroll Bars"),             SECTION, N_("Show or hide the canvas scrollbars")},
     {"win.canvas-palette",           N_("Palette"),                 SECTION, N_("Show or hide the color palette")},
     {"win.canvas-statusbar",         N_("Statusbar"),               SECTION, N_("Show or hide the statusbar (at the bottom of the window)")},
 
     {"win.canvas-command-palette",   N_("Command Palette"),         SECTION, N_("Show or hide the on-canvas command palette")},
-    {"win.view-fullscreen",          N_("Enter full screen"),       SECTION, N_("Stretch this document window to full screen")},
+    {"win.view-fullscreen",          N_("Enter Full Screen"),       SECTION, N_("Stretch this document window to full screen")},
 
     {"win.view-full-screen-focus",   N_("Fullscreen & Focus Mode"), SECTION, N_("Stretch this document window to full screen")},
     {"win.view-focus-toggle",        N_("Focus Mode"),              SECTION, N_("Remove excess toolbars to focus on drawing")},

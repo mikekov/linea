@@ -181,12 +181,12 @@ static auto hide_lock_action_defs = std::to_array<ActionSpec<Inkscape::Selection
     // clang-format off
     {"unhide-all",              N_("Unhide All"),         SECTION, N_("Unhide all objects"),                           nullptr, hide_lock_unhide_all},
     {"unlock-all",              N_("Unlock All"),         SECTION, N_("Unlock all objects"),                           nullptr, hide_lock_unlock_all},
-    {"selection-hide",          N_("Hide selection"),     SECTION, N_("Hide all selected objects"),                    nullptr, [](auto selection) { hide_lock_hide_selected(selection, true);  }},
-    {"selection-unhide",        N_("Unhide selection"),   SECTION, N_("Unhide all selected objects"),                  nullptr, [](auto selection) { hide_lock_hide_selected(selection, false); }},
-    {"selection-unhide-below",  N_("Unhide descendents"), SECTION, N_("Unhide all items inside selected objects"),     nullptr, hide_lock_unhide_below},
-    {"selection-lock",          N_("Lock selection"),     SECTION, N_("Lock all selected objects"),                    nullptr, [](auto selection) { hide_lock_lock_selected(selection, true);  }},
-    {"selection-unlock",        N_("Unlock selection"),   SECTION, N_("Unlock all selected objects"),                  nullptr, [](auto selection) { hide_lock_lock_selected(selection, false); }},
-    {"selection-unlock-below",  N_("Unlock descendents"), SECTION, N_("Unlock all items inside selected objects"),     nullptr, hide_lock_unlock_below},
+    {"selection-hide",          N_("Hide Selection"),     SECTION, N_("Hide all selected objects"),                    nullptr, [](auto selection) { hide_lock_hide_selected(selection, true);  }},
+    {"selection-unhide",        N_("Unhide Selection"),   SECTION, N_("Unhide all selected objects"),                  nullptr, [](auto selection) { hide_lock_hide_selected(selection, false); }},
+    {"selection-unhide-below",  N_("Unhide Descendents"), SECTION, N_("Unhide all items inside selected objects"),     nullptr, hide_lock_unhide_below},
+    {"selection-lock",          N_("Lock Selection"),     SECTION, N_("Lock all selected objects"),                    nullptr, [](auto selection) { hide_lock_lock_selected(selection, true);  }},
+    {"selection-unlock",        N_("Unlock Selection"),   SECTION, N_("Unlock all selected objects"),                  nullptr, [](auto selection) { hide_lock_lock_selected(selection, false); }},
+    {"selection-unlock-below",  N_("Unlock Descendents"), SECTION, N_("Unlock all items inside selected objects"),     nullptr, hide_lock_unlock_below},
     // clang-format on
 });
 

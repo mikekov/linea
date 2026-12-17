@@ -83,7 +83,7 @@ static auto text_action_defs = std::to_array<ActionSpec<SPDesktop>>({
     // clang-format off
     {"text-put-on-path",          N_("Put on Path"),            SECTION, N_("Put text on path"), nullptr, selection_text_put_on_path},
     {"text-remove-from-path",     N_("Remove from Path"),       SECTION, N_("Remove text from path"), nullptr, selection_text_remove_from_path},
-    {"text-flow-into-frame",     N_("Flow into Frame"),        SECTION, N_("Put text into a frame (path or shape), creating a flowed text linked to the frame object"), nullptr, text_flow_into_frame},
+    {"text-flow-into-frame",     N_("Flow Into Frame"),        SECTION, N_("Put text into a frame (path or shape), creating a flowed text linked to the frame object"), nullptr, text_flow_into_frame},
     {"text-flow-subtract-frame",  N_("Set Subtraction Frames"), SECTION, N_("Flow text around a frame (path or shape), only available for SVG 2.0 Flow text."), nullptr, text_flow_subtract_frame},
     {"text-unflow",               N_("Unflow"),                 SECTION, N_("Remove text from frame (creates a single-line text object)"), nullptr, select_text_unflow},
     {"text-unflow-and-keep-shape",N_("Unflow and Keep Shape"),  SECTION, N_("Remove text from shape"), nullptr, select_text_unflow_and_keep_shape},

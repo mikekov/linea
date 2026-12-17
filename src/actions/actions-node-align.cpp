@@ -99,10 +99,10 @@ const Glib::ustring SECTION = NC_("Action Section", "Node");
 
 static auto node_align_action_defs = std::to_array<ActionSpec<SPDesktop>>({
     // clang-format off
-    {"node-align-horizontal",       N_("Align nodes horizontally"),      SECTION, N_("Align selected nodes horizontally"), nullptr, node_align_horizontal},
-    {"node-align-vertical",         N_("Align nodes vertically"),        SECTION, N_("Align selected nodes vertically"), nullptr, node_align_vertical},
-    {"node-distribute-horizontal",  N_("Distribute nodes horizontally"), SECTION, N_("Distribute selected nodes horizontally"), nullptr, node_distribute_horizontal},
-    {"node-distribute-vertical",    N_("Distribute nodes vertically"),   SECTION, N_("Distribute selected nodes vertically"), nullptr, node_distribute_vertical}
+    {"node-align-horizontal",       N_("Align Nodes Horizontally"),      SECTION, N_("Align selected nodes horizontally"), nullptr, node_align_horizontal},
+    {"node-align-vertical",         N_("Align Nodes Vertically"),        SECTION, N_("Align selected nodes vertically"), nullptr, node_align_vertical},
+    {"node-distribute-horizontal",  N_("Distribute Nodes Horizontally"), SECTION, N_("Distribute selected nodes horizontally"), nullptr, node_distribute_horizontal},
+    {"node-distribute-vertical",    N_("Distribute Nodes Vertically"),   SECTION, N_("Distribute selected nodes vertically"), nullptr, node_distribute_vertical}
     // clang-format on
 });
 

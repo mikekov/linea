@@ -152,14 +152,14 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow>>({
 
     {"document-new-from-template-0", N_("New"), SECTION, N_("Create new document from the default template"), "document-new", [](LineaWindow* wnd){document_new_from_template(wnd, 0);}},
     {"document-new-from-template-1", N_("New from Template 1"), SECTION, N_("Create new document from template 1"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 1);}},
-    {"document-new-from-template-2", N_("New from template 2"), SECTION, N_("Create new document from template 2"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 2);}},
-    {"document-new-from-template-3", N_("New from template 3"), SECTION, N_("Create new document from template 3"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 3);}},
-    {"document-new-from-template-4", N_("New from template 4"), SECTION, N_("Create new document from template 4"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 4);}},
-    {"document-new-from-template-5", N_("New from template 5"), SECTION, N_("Create new document from template 5"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 5);}},
-    {"document-new-from-template-6", N_("New from template 6"), SECTION, N_("Create new document from template 6"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 6);}},
-    {"document-new-from-template-7", N_("New from template 7"), SECTION, N_("Create new document from template 7"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 7);}},
-    {"document-new-from-template-8", N_("New from template 8"), SECTION, N_("Create new document from template 8"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 8);}},
-    {"document-new-from-template-9", N_("New from template 9"), SECTION, N_("Create new document from template 9"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 9);}},
+    {"document-new-from-template-2", N_("New from Template 2"), SECTION, N_("Create new document from template 2"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 2);}},
+    {"document-new-from-template-3", N_("New from Template 3"), SECTION, N_("Create new document from template 3"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 3);}},
+    {"document-new-from-template-4", N_("New from Template 4"), SECTION, N_("Create new document from template 4"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 4);}},
+    {"document-new-from-template-5", N_("New from Template 5"), SECTION, N_("Create new document from template 5"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 5);}},
+    {"document-new-from-template-6", N_("New from Template 6"), SECTION, N_("Create new document from template 6"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 6);}},
+    {"document-new-from-template-7", N_("New from Template 7"), SECTION, N_("Create new document from template 7"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 7);}},
+    {"document-new-from-template-8", N_("New from Template 8"), SECTION, N_("Create new document from template 8"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 8);}},
+    {"document-new-from-template-9", N_("New from Template 9"), SECTION, N_("Create new document from template 9"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 9);}},
     // clang-format on
 });
 

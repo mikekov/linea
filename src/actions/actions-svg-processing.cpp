@@ -765,10 +765,10 @@ static auto processingTable = std::to_array<ActionSpec<SPDocument>>({
     {"add-strokes-to-paths",         N_("All Strokes to Paths"),         SECTION, N_("Turn all strokes recursively into fill-only paths"),                                                   nullptr, add_strokes_to_paths},
     {"normalize-all-paths",          N_("Normalize Path Data"),          SECTION, N_("Make all paths absolute and predictable"),                                                             nullptr, normalize_paths},
 
-    {"insert-bounding-boxes",        N_("Annotate all Bounding Boxes"),  SECTION, N_("Annotate every shape and group with its current bounding box (not kept up to date)"),                  nullptr, annotate_bounding_boxes},
-    {"insert-path-data",             N_("Annotate all Shape Paths"),     SECTION, N_("Annotate every non-path shape with their equivalent path string (not kept up to date)"),               nullptr, annotate_path_data},
+    {"insert-bounding-boxes",        N_("Annotate All Bounding Boxes"),  SECTION, N_("Annotate every shape and group with its current bounding box (not kept up to date)"),                  nullptr, annotate_bounding_boxes},
+    {"insert-path-data",             N_("Annotate All Shape Paths"),     SECTION, N_("Annotate every non-path shape with their equivalent path string (not kept up to date)"),               nullptr, annotate_path_data},
 
-    {"vacuum-defs",                  N_("Clean up Document"),            SECTION, N_("Remove unused definitions (gradients, etc.)"),                                                         nullptr, vacuum_defs},
+    {"vacuum-defs",                  N_("Clean Up Document"),            SECTION, N_("Remove unused definitions (gradients, etc.)"),                                                         nullptr, vacuum_defs},
     // clang-format on
 });
 

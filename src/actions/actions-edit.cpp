@@ -230,12 +230,12 @@ static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
     {"clone-relink-pick",        N_("Relink to Picked Object"),   SECTION, N_("Pick an object on canvas; the selected clones will point at it"), nullptr, clone_relink_pick},
     {"select-original",          N_("Select Original"),           SECTION, N_("Select the original object to which the selected clone is linked"), nullptr, select_original},
     {"select-source",          N_("Select Source"),           SECTION, N_("Select the object to which the selected clone is linked"), nullptr, select_source},
-    {"clone-link-lpe",           N_("Clone original path (LPE)"), SECTION, N_("Creates a new path, applies the Clone original LPE, and refers it to the selected path"), nullptr, clone_link_lpe},
+    {"clone-link-lpe",           N_("Clone Original Path (LPE)"), SECTION, N_("Creates a new path, applies the Clone original LPE, and refers it to the selected path"), nullptr, clone_link_lpe},
     {"delete",                   N_("Delete"),                    SECTION, N_("Delete selected items, nodes or text."), nullptr, edit_delete},
     {"delete-selection",         N_("Delete Items"),              SECTION, N_("Delete selected items"), nullptr, edit_delete_selection},
     {"paste-path-effect",        N_("Paste Path Effect"),         SECTION, N_("Apply the path effect of the copied object to selection"), nullptr, paste_path_effect},
     {"remove-path-effect",       N_("Remove Path Effect"),        SECTION, N_("Remove any path effects from selected objects"), nullptr, remove_path_effect},
-    {"swap-fill-and-stroke",     N_("Swap fill and stroke"),      SECTION, N_("Swap fill and stroke of an object"), nullptr, swap_fill_and_stroke},
+    {"swap-fill-and-stroke",     N_("Swap Fill and Stroke"),      SECTION, N_("Swap fill and stroke of an object"), nullptr, swap_fill_and_stroke},
     {"fit-canvas-to-selection",  N_("Fit Page to Selection"),     SECTION, N_("Fit the page to the current selection"), nullptr, fit_canvas_to_selection},
     {"chameleon-fill",           N_("Chameleon Fill"),            SECTION, N_("Set each object's color to the average of all colors inside that shape."), nullptr, chameleon_fill}
     // clang-format on

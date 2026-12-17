@@ -696,37 +696,37 @@ const Glib::ustring SECTION = NC_("Action Section", "Object");
 
 static auto object_align_action_defs = std::to_array<ActionSpec<Inkscape::Selection>>({
     // clang-format off
-    {"object-align-left-pref",                 N_("Align to left edge"),          SECTION, N_("Align selection horizontally to left edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("left pref"), selection); }},
-    {"object-align-hcenter-pref",              N_("Align to horizontal center"),  SECTION, N_("Align selection horizontally to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("hcenter pref"), selection); }},
-    {"object-align-right-pref",                N_("Align to right edge"),         SECTION, N_("Align selection horizontally to right edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("right pref"), selection); }},
-    {"object-align-top-pref",                  N_("Align to top edge"),            SECTION, N_("Align selection vertically to top edge"),                   nullptr, [](auto selection){ object_align(QStringLiteral("top pref"), selection); }},
-    {"object-align-bottom-pref",               N_("Align to bottom edge"),        SECTION, N_("Align selection vertically to bottom edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("bottom pref"), selection); }},
-    {"object-align-vcenter-pref",              N_("Align to vertical center"),    SECTION, N_("Align selection vertically to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("vcenter pref"), selection); }},
-    {"object-align-hcenter-vcenter-pref",      N_("Align to center"),             SECTION, N_("Align selection to the center"),                          nullptr, [](auto selection){ object_align(QStringLiteral("hcenter vcenter pref"), selection); }},
+    {"object-align-left-pref",                 N_("Align to Left Edge"),          SECTION, N_("Align selection horizontally to left edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("left pref"), selection); }},
+    {"object-align-hcenter-pref",              N_("Align to Horizontal Center"),  SECTION, N_("Align selection horizontally to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("hcenter pref"), selection); }},
+    {"object-align-right-pref",                N_("Align to Right Edge"),         SECTION, N_("Align selection horizontally to right edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("right pref"), selection); }},
+    {"object-align-top-pref",                  N_("Align to Top Edge"),            SECTION, N_("Align selection vertically to top edge"),                   nullptr, [](auto selection){ object_align(QStringLiteral("top pref"), selection); }},
+    {"object-align-bottom-pref",               N_("Align to Bottom Edge"),        SECTION, N_("Align selection vertically to bottom edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("bottom pref"), selection); }},
+    {"object-align-vcenter-pref",              N_("Align to Vertical Center"),    SECTION, N_("Align selection vertically to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("vcenter pref"), selection); }},
+    {"object-align-hcenter-vcenter-pref",      N_("Align to Center"),             SECTION, N_("Align selection to the center"),                          nullptr, [](auto selection){ object_align(QStringLiteral("hcenter vcenter pref"), selection); }},
 
-    {"object-align-text-horizontal-pref",      N_("Align text anchors horizontally"), SECTION, N_("Align selected text anchors horizontally"),             nullptr, [](auto selection){ object_align_text(QStringLiteral("horizontal pref"), selection); }},
-    {"object-align-text-vertical-pref",        N_("Align text anchors vertically"), SECTION, N_("Align selected text anchors vertically"),                   nullptr, [](auto selection){ object_align_text(QStringLiteral("vertical pref"), selection); }},
+    {"object-align-text-horizontal-pref",      N_("Align Text Anchors Horizontally"), SECTION, N_("Align selected text anchors horizontally"),             nullptr, [](auto selection){ object_align_text(QStringLiteral("horizontal pref"), selection); }},
+    {"object-align-text-vertical-pref",        N_("Align Text Anchors Vertically"), SECTION, N_("Align selected text anchors vertically"),                   nullptr, [](auto selection){ object_align_text(QStringLiteral("vertical pref"), selection); }},
 
-    {"object-distribute-hgap",                 N_("Even horizontal gaps"),        SECTION, N_("Distribute horizontally with even horizontal gaps"),          nullptr, [](auto selection){ object_distribute(QStringLiteral("hgap"), selection); }},
-    {"object-distribute-left",                 N_("Even left edges"),             SECTION, N_("Distribute horizontally with even spacing between left edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("left"), selection); }},
-    {"object-distribute-hcenter",                N_("Even horizontal centers"),     SECTION, N_("Distribute horizontally with even spacing between centers"),  nullptr, [](auto selection){ object_distribute(QStringLiteral("hcenter"), selection); }},
-    {"object-distribute-right",                N_("Even right edges"),            SECTION, N_("Distribute horizontally with even spacing between right edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("right"), selection); }},
-    {"object-distribute-vgap",                 N_("Even vertical gaps"),          SECTION, N_("Distribute vertically with even vertical gaps"),              nullptr, [](auto selection){ object_distribute(QStringLiteral("vgap"), selection); }},
-    {"object-distribute-top",                  N_("Even top edges"),               SECTION, N_("Distribute vertically with even spacing between top edges"),   nullptr, [](auto selection){ object_distribute(QStringLiteral("top"), selection); }},
-    {"object-distribute-vcenter",              N_("Even vertical centers"),       SECTION, N_("Distribute vertically with even spacing between centers"),    nullptr, [](auto selection){ object_distribute(QStringLiteral("vcenter"), selection); }},
-    {"object-distribute-bottom",               N_("Even bottom edges"),            SECTION, N_("Distribute vertically with even spacing between bottom edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("bottom"), selection); }},
+    {"object-distribute-hgap",                 N_("Even Horizontal Gaps"),        SECTION, N_("Distribute horizontally with even horizontal gaps"),          nullptr, [](auto selection){ object_distribute(QStringLiteral("hgap"), selection); }},
+    {"object-distribute-left",                 N_("Even Left Edges"),             SECTION, N_("Distribute horizontally with even spacing between left edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("left"), selection); }},
+    {"object-distribute-hcenter",                N_("Even Horizontal Centers"),     SECTION, N_("Distribute horizontally with even spacing between centers"),  nullptr, [](auto selection){ object_distribute(QStringLiteral("hcenter"), selection); }},
+    {"object-distribute-right",                N_("Even Right Edges"),            SECTION, N_("Distribute horizontally with even spacing between right edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("right"), selection); }},
+    {"object-distribute-vgap",                 N_("Even Vertical Gaps"),          SECTION, N_("Distribute vertically with even vertical gaps"),              nullptr, [](auto selection){ object_distribute(QStringLiteral("vgap"), selection); }},
+    {"object-distribute-top",                  N_("Even Top Edges"),               SECTION, N_("Distribute vertically with even spacing between top edges"),   nullptr, [](auto selection){ object_distribute(QStringLiteral("top"), selection); }},
+    {"object-distribute-vcenter",              N_("Even Vertical Centers"),       SECTION, N_("Distribute vertically with even spacing between centers"),    nullptr, [](auto selection){ object_distribute(QStringLiteral("vcenter"), selection); }},
+    {"object-distribute-bottom",               N_("Even Bottom Edges"),            SECTION, N_("Distribute vertically with even spacing between bottom edges"), nullptr, [](auto selection){ object_distribute(QStringLiteral("bottom"), selection); }},
 
-    {"object-distribute-text-horizontal",      N_("Distribute text anchors horizontally"), SECTION, N_("Distribute text anchors horizontally"),             nullptr, [](auto selection){ object_distribute_text(QStringLiteral("horizontal"), selection); }},
-    {"object-distribute-text-vertical",        N_("Distribute text anchors vertically"), SECTION, N_("Distribute text anchors vertically"),                   nullptr, [](auto selection){ object_distribute_text(QStringLiteral("vertical"), selection); }},
+    {"object-distribute-text-horizontal",      N_("Distribute Text Anchors Horizontally"), SECTION, N_("Distribute text anchors horizontally"),             nullptr, [](auto selection){ object_distribute_text(QStringLiteral("horizontal"), selection); }},
+    {"object-distribute-text-vertical",        N_("Distribute Text Anchors Vertically"), SECTION, N_("Distribute text anchors vertically"),                   nullptr, [](auto selection){ object_distribute_text(QStringLiteral("vertical"), selection); }},
 
-    {"object-rearrange-graph",                 N_("Rearrange as graph"),          SECTION, N_("Nicely arrange selected connector network"),                  nullptr, [](auto selection){ object_rearrange(QStringLiteral("graph"), selection); }},
-    {"object-rearrange-exchange",              N_("Exchange in selection order"), SECTION, N_("Exchange positions of selected objects - selection order"), nullptr, [](auto selection){ object_rearrange(QStringLiteral("exchange"), selection); }},
-    {"object-rearrange-exchangez",             N_("Exchange in z-order"),         SECTION, N_("Exchange positions of selected objects - stacking order"),    nullptr, [](auto selection){ object_rearrange(QStringLiteral("exchangez"), selection); }},
-    {"object-rearrange-rotate",                N_("Exchange around center"),        SECTION, N_("Exchange positions of selected objects - rotate around center point"), nullptr, [](auto selection){ object_rearrange(QStringLiteral("rotate"), selection); }},
-    {"object-rearrange-randomize",             N_("Random exchange"),             SECTION, N_("Randomize centers in both dimensions"),                     nullptr, [](auto selection){ object_rearrange(QStringLiteral("randomize"), selection); }},
+    {"object-rearrange-graph",                 N_("Rearrange as Graph"),          SECTION, N_("Nicely arrange selected connector network"),                  nullptr, [](auto selection){ object_rearrange(QStringLiteral("graph"), selection); }},
+    {"object-rearrange-exchange",              N_("Exchange in Selection Order"), SECTION, N_("Exchange positions of selected objects - selection order"), nullptr, [](auto selection){ object_rearrange(QStringLiteral("exchange"), selection); }},
+    {"object-rearrange-exchangez",             N_("Exchange in Z-Order"),         SECTION, N_("Exchange positions of selected objects - stacking order"),    nullptr, [](auto selection){ object_rearrange(QStringLiteral("exchangez"), selection); }},
+    {"object-rearrange-rotate",                N_("Exchange Around Center"),        SECTION, N_("Exchange positions of selected objects - rotate around center point"), nullptr, [](auto selection){ object_rearrange(QStringLiteral("rotate"), selection); }},
+    {"object-rearrange-randomize",             N_("Random Exchange"),             SECTION, N_("Randomize centers in both dimensions"),                     nullptr, [](auto selection){ object_rearrange(QStringLiteral("randomize"), selection); }},
     {"object-rearrange-unclump",               N_("Unclump"),                     SECTION, N_("Unclump objects: try to equalize edge-to-edge distances"),      nullptr, [](auto selection){ object_rearrange(QStringLiteral("unclump"), selection); }},
 
-    {"object-remove-overlaps",                 N_("Remove overlaps"),             SECTION, N_("Remove overlaps between objects with zero gaps"),            nullptr, [](auto selection){ object_remove_overlaps(QStringLiteral("0,0"), selection); }},
+    {"object-remove-overlaps",                 N_("Remove Overlaps"),             SECTION, N_("Remove overlaps between objects with zero gaps"),            nullptr, [](auto selection){ object_remove_overlaps(QStringLiteral("0,0"), selection); }},
     // clang-format on
 });
 
@@ -741,7 +741,7 @@ void add_actions_object_align(LineaApplication* app) {
     bool on_canvas = prefs->getBool("/dialogs/align/oncanvas");
 
     auto on_canvas_action = registry.createBoolAction(
-        {"object-align-on-canvas", N_("Enable on-canvas alignment"), N_("Enable on-canvas alignment handles"), nullptr},
+        {"object-align-on-canvas", N_("Enable On-Canvas Alignment"), N_("Enable on-canvas alignment handles"), nullptr},
         [](bool checked) { Inkscape::Preferences::get()->setBool("/dialogs/align/oncanvas", checked); },
         []() -> bool { return Inkscape::Preferences::get()->getBool("/dialogs/align/oncanvas"); }, on_canvas);
     app->get_active_window()->addAction(on_canvas_action);
