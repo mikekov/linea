@@ -1683,20 +1683,6 @@ guint32 rgba_from_argb32(guint32 c) {
     return o;
 }
 
-static constexpr uint16_t get_luminance(uint32_t r, uint32_t g, uint32_t b) {
-    return ((1063 * r + 3576 * g + 361 * b) * 257 + 2500) / 5000;
-}
-
-static_assert(
-    [] {
-        for (int x = 0; x < 256; x++) {
-            const uint16_t hex = 0x101 * x;
-            assert(get_luminance(x, x, x) == hex);
-        }
-        return true;
-    }(),
-    "get_luminance function doesn't produce expected luminance values");
-
 /**
  * Converts a pixbuf to a PNG data structure.
  * For 8-but RGBA png, this is like copying.

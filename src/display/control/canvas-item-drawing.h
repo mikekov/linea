@@ -26,6 +26,7 @@
 #include <sigc++/signal.h>
 
 #include "canvas-item.h"
+#include "colors/color.h"
 #include "preferences.h"
 
 namespace Inkscape {
@@ -69,6 +70,10 @@ public:
 
     void setCursorTolerance(double tol) { _cursor_tolerance = tol; }
 
+    // Whether the canvas background is dark; selects the "ondark" vs "onlight"
+    // wireframe color for Outline display mode.
+    void setCanvasDark(bool dark);
+
 protected:
     ~CanvasItemDrawing() override;
 
@@ -104,8 +109,13 @@ protected:
 
     // Prefs
     void _loadPrefs();
+    void _apply_outline_color();
     std::unique_ptr<Preferences::PreferencesObserver> _pref_tracker;
     double _cursor_tolerance = 1.0;
+    Colors::Color _outline_default = Colors::Color::black();
+    std::optional<Colors::Color> _outline_onlight;
+    std::optional<Colors::Color> _outline_ondark;
+    bool _canvas_dark = false;
 
 private:
     unsigned get_flags() const;

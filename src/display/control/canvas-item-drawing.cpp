@@ -84,7 +84,11 @@ void CanvasItemDrawing::_loadPrefs() {
     // Todo: (C++20) Eliminate this repetition by baking the preference metadata into the variables themselves using
     // structural templates.
     actions.emplace("/options/wireframecolors/default",
-                    [this](auto& entry) { _drawing->setOutlineColor(entry.getColor("#000000")); });
+                    [this](auto& entry) { _outline_default = entry.getColor("#000000"); _apply_outline_color(); });
+    actions.emplace("/options/wireframecolors/onlight",
+                    [this](auto& entry) { _outline_onlight = entry.getColor("#000000"); _apply_outline_color(); });
+    actions.emplace("/options/wireframecolors/ondark",
+                    [this](auto& entry) { _outline_ondark = entry.getColor("#ffffff"); _apply_outline_color(); });
     actions.emplace("/options/wireframecolors/clips",
                     [this](auto& entry) { _drawing->setClipOutlineColor(entry.getColor("#00ff00")); });
     actions.emplace("/options/wireframecolors/masks",
@@ -118,6 +122,27 @@ void CanvasItemDrawing::_loadPrefs() {
 
     // Set right away all the above values
     _pref_tracker->call();
+}
+
+/**
+ * Whether the canvas background is dark; selects the "ondark" vs "onlight"
+ * wireframe color for Outline display mode.
+ */
+void CanvasItemDrawing::setCanvasDark(bool dark) {
+    if (_canvas_dark == dark) {
+        return;
+    }
+    _canvas_dark = dark;
+    _apply_outline_color();
+}
+
+/**
+ * Pick the outline color for the current canvas brightness: the ondark/onlight
+ * wireframe colors when set, otherwise the generic default.
+ */
+void CanvasItemDrawing::_apply_outline_color() {
+    const auto& themed = _canvas_dark ? _outline_ondark : _outline_onlight;
+    _drawing->setOutlineColor(themed.value_or(_outline_default));
 }
 
 /**

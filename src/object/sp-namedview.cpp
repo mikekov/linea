@@ -25,9 +25,11 @@
 #include "actions/actions-canvas-snapping.h"
 #include "attributes.h"
 #include "colors/manager.h"
+#include "colors/utils.h"
 #include "conn-avoid-ref.h" // for defaultConnSpacing.
 #include "desktop.h"
 #include "display/control/canvas-item-context.h"
+#include "display/control/canvas-item-drawing.h"
 #include "display/control/canvas-page.h"
 #include "document-undo.h"
 #include "document.h"
@@ -176,8 +178,19 @@ void SPNamedView::set_desk_color(SPDesktop* desktop) {
     if (desktop) {
         auto dkcolor = document->getPageManager().getDeskColor();
         desktop->getCanvas()->set_desk(dkcolor.toRGBA());
-        desktop->getCanvas()->canvasItemContext()->setHandlesDark(_canvas_theme == CanvasTheme::Dark);
-        desktop->getCanvas()->canvasItemOverlayContext()->setHandlesDark(_canvas_theme == CanvasTheme::Dark);
+        // Canvas brightness drives both handle styling and the Outline mode
+        // wireframe color; for a custom theme it is derived from the page
+        // background color instead of the theme.
+        const auto pagecolor = document->getPageManager().getBackgroundColor().toRGBA();
+        const bool dark_canvas =
+            _canvas_theme == CanvasTheme::Dark ||
+            (_canvas_theme == CanvasTheme::Custom &&
+             get_luminance(SP_RGBA32_R_U(pagecolor), SP_RGBA32_G_U(pagecolor), SP_RGBA32_B_U(pagecolor)) < 0x8000);
+        desktop->getCanvas()->canvasItemContext()->setHandlesDark(dark_canvas);
+        desktop->getCanvas()->canvasItemOverlayContext()->setHandlesDark(dark_canvas);
+        if (auto cid = desktop->getCanvasDrawing()) {
+            cid->setCanvasDark(dark_canvas);
+        }
         // Update pages, whose colours sometimes change whe the desk color changes.
         document->getPageManager().setDefaultAttributes(_viewport.get());
     }

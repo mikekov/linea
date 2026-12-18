@@ -8,6 +8,7 @@
 #define SEEN_COLORS_UTILS_H
 
 #include <algorithm>
+#include <cassert>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -62,6 +63,24 @@ constexpr uint32_t compose_argb32(double a, double r, double g, double b) {
 }
 
 /**
+ * One of possible rgb to grayscale formulas. This one is called "luminance",
+ * "luminosity" or "luma". Returns a 16-bit value, 0x8000 is mid-grey.
+ */
+constexpr uint16_t get_luminance(uint32_t r, uint32_t g, uint32_t b) {
+    return ((1063 * r + 3576 * g + 361 * b) * 257 + 2500) / 5000;
+}
+
+static_assert(
+    [] {
+        for (int x = 0; x < 256; x++) {
+            const uint16_t hex = 0x101 * x;
+            assert(get_luminance(x, x, x) == hex);
+        }
+        return true;
+    }(),
+    "get_luminance function doesn't produce expected luminance values");
+
+/**
  * A set of useful color modifying functions which do not fit as generic
  * methods on the color class itself but which are used in various places.
  */
@@ -79,7 +98,6 @@ Color make_contrasted_color(const Color& orig, double amount);
 Color make_theme_color(const Color& orig, bool dark);
 Color make_disabled_color(const Color& orig, bool dark);
 
-double lightness(Color color);
 double perceptual_lightness(double l);
 double get_perceptual_lightness(const Color& color);
 std::pair<double, double> get_contrasting_color(double l);
