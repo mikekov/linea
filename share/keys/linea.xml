@@ -181,7 +181,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="tool-node-smooth"              keys="Shift+S" />
   <bind action="tool-node-auto-smooth"         keys="Shift+A" />
   <bind action="tool-node-symmetric"           keys="Shift+Y" />
-  <bind action="tool-node-reverse-subpaths"    keys="Shift+R" />
+  <bind action="tool-node-reverse-subpaths"    keys="" />
   <bind action="tool-node-straight-segments"   keys="Shift+L" />
   <bind action="tool-node-curve-segments"      keys="Shift+U" />
 

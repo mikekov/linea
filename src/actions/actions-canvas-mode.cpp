@@ -254,7 +254,7 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
 static auto canvas_pixel_entries = std::to_array<ActionSpec<SPDesktop*>>({
     {"canvas-pixel-preview-toggle",        N_("Disabled"),             SECTION,    N_("Disable pixel preview rendering"), nullptr,
         [](auto desktop) { canvas_pixel_preview_toggle(desktop); }, get_canvas_pixel_preview_off,
-        nullptr, nullptr, nullptr, N_("Pixel Preview: Disabled")},
+        nullptr, nullptr, nullptr, N_("Pixel Preview: Toggle")},
     {"canvas-pixel-preview-100",           N_("Pixel ×1"),             SECTION,    N_("Enable pixel preview (×1)"), nullptr,
         [](auto desktop) { canvas_pixel_preview_cap(desktop, 1.0); }, get_canvas_pixel_preview_100,
         nullptr, nullptr, nullptr, N_("Pixel Preview: ×1")},

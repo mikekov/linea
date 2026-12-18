@@ -280,6 +280,11 @@ ShortcutBrowser::ShortcutBrowser(QWidget* parent)
 
     connect(_ui->treeView, &QTreeView::clicked, this,
             [this](const QModelIndex& index) { _editShortcuts(index); });
+    connect(_ui->treeView, &QTreeView::doubleClicked, this, [this](const QModelIndex& index) {
+        if (index.column() == ColAction) {
+            _editShortcuts(index.siblingAtColumn(ColShortcut));
+        }
+    });
 
     _populate();
     _ui->treeView->expandAll();
