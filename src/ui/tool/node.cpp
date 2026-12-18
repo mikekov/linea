@@ -453,8 +453,19 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
     }
 
     if (_parent->type() != NODE_CUSP && link_handles && !preserve_length) {
-        // if we hold Shift, and node is not cusp, link the two handles
-        other()->setRelativePos(-relativePos());
+        // if we hold Shift, and node is not cusp, constrain the handle to the
+        // tangent line through the node, so the opposite handle stays fixed
+        Geom::Point tangent_dir = origin - parent_pos;
+        if (Geom::L2sq(tangent_dir) == 0) {
+            // degenerate handle or drag-out: take the tangent direction
+            // from the opposite handle
+            tangent_dir = -other()->relativePos();
+        }
+        if (Geom::L2sq(tangent_dir) != 0) {
+            Geom::Line tangent_line(parent_pos, parent_pos + tangent_dir);
+            new_pos = tangent_line.pointAt(tangent_line.nearestTime(new_pos));
+            ctrl_constraint = Inkscape::Snapper::SnapConstraint(parent_pos, parent_pos + tangent_dir);
+        }
     }
 
     // with Ctrl, constrain to M_PI/rotationsnapsperpi increments from vertical
@@ -638,7 +649,14 @@ Glib::ustring Handle::_getTip(unsigned state) const {
         }
     } else {
         if (mod_confine->active(state)) {
-            if (mod_link_handles->active(state) && can_shift_rotate && !isBSpline) {
+            if (mod_link_handles->active(state) && _parent->type() != NODE_CUSP && !isBSpline) {
+                const auto combined =
+                    Modifiers::generate_label(mod_confine->get_and_mask() | mod_link_handles->get_and_mask());
+                s = format_tip(C_("Path handle tip", "<b>%s</b>: "
+                                                     "move handle along the tangent line, "
+                                                     "keeping the opposite handle fixed"),
+                               combined.c_str());
+            } else if (mod_link_handles->active(state) && can_shift_rotate && !isBSpline) {
                 const auto combined =
                     Modifiers::generate_label(mod_confine->get_and_mask() | mod_link_handles->get_and_mask());
                 s = format_tip(C_("Path handle tip", "<b>%s</b>: "
@@ -653,6 +671,10 @@ Glib::ustring Handle::_getTip(unsigned state) const {
                     C_("Path handle tip", "<b>%s</b>: snap rotation angle to %g° increments, click to retract"),
                     mod_confine->get_label().c_str(), snap_increment_degrees());
             }
+        } else if (mod_link_handles->active(state) && _parent->type() != NODE_CUSP && !isBSpline) {
+            s = Glib::ustring::compose(C_("Path handle tip", "<b>%1</b>: move handle along the tangent line, "
+                                                             "keeping the opposite handle fixed"),
+                                       mod_link_handles->get_label());
         } else if (mod_link_handles->active(state) && can_shift_rotate && !isBSpline) {
             s = Glib::ustring::compose(C_("Path handle tip", "<b>%1</b>: rotate both handles by the same angle"),
                                        mod_link_handles->get_label());
@@ -667,9 +689,7 @@ Glib::ustring Handle::_getTip(unsigned state) const {
             if (isBSpline) {
                 labels.insert(mod_bspline_handles->get_label());
             } else {
-                if (can_shift_rotate) {
-                    labels.insert(mod_link_handles->get_label());
-                }
+                labels.insert(mod_link_handles->get_label());
                 labels.insert(mod_preserve_length->get_label());
             }
             const auto more = Inkscape::Util::join_with_separator(labels);

@@ -250,8 +250,10 @@ Modifier::Container& Modifier::_modifiers() {
                       CLICK),
         make_modifier("node-invert", _("Inverted node selection"), _("Select nodes outside the selection area"), CTRL,
                       NODE_TOOL, DRAG),
-        make_modifier("node-link-handles", _("Move handles together"),
-                      _("Move both node handles together during a drag"), SHIFT, NODE_TOOL, DRAG),
+        make_modifier("node-link-handles", _("Constrain handle to tangent"),
+                      _("Constrain the handle to the tangent line during a drag; on corner nodes, rotate both "
+                        "handles together"),
+                      SHIFT, NODE_TOOL, DRAG),
         make_modifier("node-preserve-length", _("Preserve handle length"),
                       _("Keep the node handle length constant during a drag"), ALT, NODE_TOOL, DRAG),
         make_modifier("node-remove-from", _("Remove nodes from selection"),
