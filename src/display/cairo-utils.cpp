@@ -28,6 +28,7 @@
 #include <cairomm/surface.h>
 #include <glib/gstdio.h>
 #include <glibmm/fileutils.h>
+#include <numbers>
 #include <2geom/affine.h>
 #include <2geom/curves.h>
 #include <2geom/path-sink.h>
@@ -1376,17 +1377,30 @@ Cairo::RefPtr<Cairo::Pattern> ink_cairo_pattern_create_slanting_stripes(uint32_t
     constexpr int width = 10;
     constexpr int line_width = 10;
 
-    auto surface = Cairo::ImageSurface::create(Cairo::ImageSurface::Format::ARGB32, width, 1);
+    // Bake the slant into a square tile instead of rotating the pattern:
+    // a rotated repeating source falls back to per-pixel affine sampling,
+    // while an untransformed repeating tile takes the fast compositing path.
+    // 99 px is within 0.004 px of 7 stripe periods (10*sqrt(2)) per axis,
+    // so the tile wraps seamlessly.
+    constexpr int size = 99;
+    constexpr double extent = size * std::numbers::sqrt2;
+
+    auto surface = Cairo::ImageSurface::create(Cairo::ImageSurface::Format::ARGB32, size, size);
     auto context = Cairo::Context::create(surface);
-    context->rectangle(0, 0, line_width / 2.0, 1);
     ink_cairo_set_source_color(context, Colors::Color::rgba(color));
-    context->fill();
+    // One coat over the whole tile gives the faint stripes.
     context->paint();
+    // A second coat over every other stripe gives the strong ones.
+    context->transform(Cairo::rotation_matrix(5 * std::numbers::pi / 4));
+    context->begin_new_path();
+    for (double x = -extent; x < extent; x += width) {
+        context->rectangle(x, -extent, line_width / 2.0, 2 * extent);
+    }
+    context->fill();
 
     auto pattern = Cairo::SurfacePattern::create(surface);
     pattern->set_extend(Cairo::SurfacePattern::Extend::REPEAT);
     pattern->set_filter(Cairo::SurfacePattern::Filter::NEAREST);
-    pattern->set_matrix(Cairo::rotation_matrix(3 * M_PI / 4));
     return pattern;
 }
 
