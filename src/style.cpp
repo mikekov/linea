@@ -56,7 +56,7 @@ static constexpr int BMAX = 8192;
 /*#########################
 ## FORWARD DECLARATIONS
 #########################*/
-void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
+void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style, size_t slot);
 void sp_style_fill_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
 void sp_style_stroke_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
 
@@ -520,19 +520,14 @@ SPStyle::~SPStyle() {
     release_connection.disconnect();
     fill_ps_changed_connection.disconnect();
     stroke_ps_changed_connection.disconnect();
-    filter_changed_connection.disconnect();
 
-    // The following should be moved into SPIPaint and SPIFilter
+    // The following should be moved into SPIPaint
     if (fill.href) {
         fill_ps_modified_connection.disconnect();
     }
 
     if (stroke.href) {
         stroke_ps_modified_connection.disconnect();
-    }
-
-    if (filter.href) {
-        filter_modified_connection.disconnect();
     }
 
     // std::cout << "SPStyle::~SPStyle(): Exit\n" << std::endl;
@@ -557,24 +552,6 @@ void SPStyle::clear() {
 
     fill_ps_modified_connection.disconnect();
     stroke_ps_modified_connection.disconnect();
-
-    filter_modified_connection.disconnect();
-    if (filter.href) {
-        delete filter.href;
-        filter.href = nullptr;
-    }
-
-    // Prioritize 'object' over 'document' when recreating the filter reference.
-    if (object) {
-        filter.href = new SPFilterReference(object);
-    } else if (document) {
-        filter.href = new SPFilterReference(document);
-    }
-
-    if (filter.href) {
-        filter_changed_connection =
-            filter.href->changedSignal().connect(sigc::bind(sigc::ptr_fun(sp_style_filter_ref_changed), this));
-    }
 
     if (document) {
         fill.href = std::make_shared<SPPaintServerReference>(document);
@@ -1159,7 +1136,7 @@ static void sp_style_object_release(SPObject* object, SPStyle* style) {
 static void sp_style_filter_ref_modified(SPObject* obj, unsigned flags, SPStyle* style) {
     auto filter = static_cast<SPFilter*>(obj);
 
-    g_assert(style->getFilter() == filter);
+    g_assert(!filter || style->hasFilter(filter));
 
     if (flags & (SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_CHILD_MODIFIED_FLAG)) {
         if (style->object) {
@@ -1176,19 +1153,30 @@ static void sp_style_filter_ref_modified(SPObject* obj, unsigned flags, SPStyle*
 /**
  * Gets called when the filter is (re)attached to the style
  */
-void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style) {
+void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style, size_t slot) {
+    auto& modified = style->filter.modified_connections;
+
+    // slot indexes the ref's own changed connection; the _hrefs /
+    // changed_connections / modified_connections vectors are kept parallel
+    // by attachUri() and clear(), so it is always in range here.
+    g_assert(slot < modified.size());
+
     if (old_ref) {
         static_cast<SPFilter*>(old_ref)->_refcount--;
-        style->filter_modified_connection.disconnect();
+        if (slot < modified.size()) {
+            modified[slot].disconnect();
+        }
     }
 
     if (is<SPFilter>(ref)) {
         static_cast<SPFilter*>(ref)->_refcount++;
-        style->filter_modified_connection =
-            ref->connectModified(sigc::bind(sigc::ptr_fun(&sp_style_filter_ref_modified), style));
+        if (slot < modified.size()) {
+            modified[slot] =
+                ref->connectModified(sigc::bind(sigc::ptr_fun(&sp_style_filter_ref_modified), style));
+        }
     }
 
-    style->signal_filter_changed.emit(old_ref, ref);
+    style->signal_filter_changed.emit(old_ref, ref, slot);
     sp_style_filter_ref_modified(ref, SP_OBJECT_FLAGS_ALL, style);
 }
 

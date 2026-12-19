@@ -282,8 +282,8 @@ sp_desktop_get_current_style_paints(SPDesktop* desktop, UI::Tools::ToolBase* too
     SPStyle style(desktop->getDocument());
     style.mergeCSS(css ? css : desktop->_current);
 
-    fill = Linea::classify_paint(style.fill, style.fill_opacity.as_double());
-    stroke = Linea::classify_paint(style.stroke, style.stroke_opacity.as_double());
+    fill = Linea::classify_paint(style.fill, style.fill_opacity.asDouble());
+    stroke = Linea::classify_paint(style.stroke, style.stroke_opacity.asDouble());
 
     return {fill, stroke, style.paint_order};
 }
@@ -477,7 +477,7 @@ int objects_query_fillstroke(const std::vector<SPItem*>& objects, SPStyle* style
         // 2. Sum color, copy server from paint to paint_res
         if (paint_res->set && paint->isColor()) {
             auto copy = paint->getColor();
-            copy.addOpacity(isfill ? style->fill_opacity.as_double() : style->stroke_opacity.as_double());
+            copy.addOpacity(isfill ? style->fill_opacity.asDouble() : style->stroke_opacity.asDouble());
 
             if (colors.isEmpty()) {
                 paint_res->setColor(copy);
@@ -505,9 +505,9 @@ int objects_query_fillstroke(const std::vector<SPItem*>& objects, SPStyle* style
     if (paint_res->set && paint_res->isColor() && !colors.isEmpty()) {
         auto color = colors.getAverage();
         if (isfill) {
-            style_res->fill_opacity.set_double(color.stealOpacity());
+            style_res->fill_opacity.setDouble(color.stealOpacity());
         } else {
-            style_res->stroke_opacity.set_double(color.stealOpacity());
+            style_res->stroke_opacity.setDouble(color.stealOpacity());
         }
         paint_res->setColor(color);
 
@@ -552,7 +552,7 @@ int objects_query_opacity(const std::vector<SPItem*>& objects, SPStyle* style_re
             continue;
         }
 
-        double opacity = style->opacity.as_double();
+        double opacity = style->opacity.asDouble();
         opacity_sum += opacity;
         if (opacity_prev != -1 && opacity != opacity_prev) {
             same_opacity = false;
@@ -564,7 +564,7 @@ int objects_query_opacity(const std::vector<SPItem*>& objects, SPStyle* style_re
         opacity_sum /= opacity_items;
     }
 
-    style_res->opacity.set_double(opacity_sum);
+    style_res->opacity.setDouble(opacity_sum);
 
     if (opacity_items == 0) {
         return QUERY_STYLE_NOTHING;
@@ -1482,7 +1482,7 @@ int objects_query_blend(const std::vector<SPItem*>& objects, SPStyle* style_res)
         }
         // defaults to blend mode = "normal"
         else {
-            if (style->filter.set && style->getFilter()) {
+            if (style->filter.set && style->getFilterCount() > 0) {
                 blend = filter_get_legacy_blend(obj);
             } else {
                 blend = SP_CSS_BLEND_NORMAL;
@@ -1584,26 +1584,28 @@ int objects_query_blur(const std::vector<SPItem*>& objects, SPStyle* style_res) 
 
         items++;
 
-        // if object has a filter
-        if (style->filter.set && style->getFilter()) {
-            // cycle through filter primitives
-            for (auto& primitive_obj : style->getFilter()->children) {
-                auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
-                if (primitive) {
-                    // if primitive is gaussianblur
-                    auto spblur = cast<SPGaussianBlur>(primitive);
-                    if (spblur) {
-                        float num = spblur->get_std_deviation().getNumber();
-                        float dummy = num * i2d.descrim();
-                        if (!std::isnan(dummy)) {
-                            blur_sum += dummy;
-                            if (blur_prev != -1 &&
-                                fabs(num - blur_prev) > 1e-2) // rather low tolerance because difference in blur radii
-                                                              // is much harder to notice than e.g. difference in sizes
-                                same_blur = false;
-                            blur_prev = num;
-                            // TODO: deal with opt number, for the moment it's not necessary to the ui.
-                            blur_items++;
+        // if object has filters
+        if (style->filter.set) {
+            // cycle through filter primitives in every filter in the list
+            for (auto filter : style->filters()) {
+                for (auto& primitive_obj : filter->children) {
+                    auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
+                    if (primitive) {
+                        // if primitive is gaussianblur
+                        auto spblur = cast<SPGaussianBlur>(primitive);
+                        if (spblur) {
+                            float num = spblur->get_std_deviation().getNumber();
+                            float dummy = num * i2d.descrim();
+                            if (!std::isnan(dummy)) {
+                                blur_sum += dummy;
+                                if (blur_prev != -1 &&
+                                    fabs(num - blur_prev) > 1e-2) // rather low tolerance because difference in blur radii
+                                                                  // is much harder to notice than e.g. difference in sizes
+                                    same_blur = false;
+                                blur_prev = num;
+                                // TODO: deal with opt number, for the moment it's not necessary to the ui.
+                                blur_items++;
+                            }
                         }
                     }
                 }

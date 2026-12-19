@@ -16,6 +16,7 @@
 #define SEEN_SP_FILTER_CHEMISTRY_H
 
 #include <optional>
+#include <string>
 
 #include "display/nr-filter-types.h"
 #include "style-enums.h"
@@ -27,11 +28,25 @@ class SPItem;
 class SPObject;
 
 SPFilterPrimitive* filter_add_primitive(SPFilter* filter, Inkscape::Filters::FilterPrimitiveType);
+// 'inkscape:uid' stamped on filters created by a built-in (non-extension)
+// effect of the given primitive type, e.g. the ad-hoc Gaussian blur
+std::string builtin_filter_uid(Inkscape::Filters::FilterPrimitiveType type);
 SPFilter* new_filter(SPDocument* document);
 SPFilter* new_filter_gaussian_blur(SPDocument* document, double stdDeviation, double expansion);
 SPFilter* new_filter_simple_from_item(SPDocument* document, SPItem* item, const char* mode, double stdDeviation);
 SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* item, double stdDeviation);
+// set the stdDeviation of the (first) gaussian blur inside the given filter,
+// duplicating the filter first if other items share it
+SPFilter* modify_filter_gaussian_blur_on_filter(SPDocument* document, SPItem* item, SPFilter* filter,
+                                                double stdDeviation);
 void remove_filter(SPObject* item, bool recursive);
+// remove a single filter reference from the item's filter list; if it is the
+// only reference, the whole 'filter' property is unset
+void remove_filter_url(SPItem* item, SPFilter* filter);
+// append a filter reference to the end of the item's filter list
+void append_filter_url(SPItem* item, SPFilter* filter);
+// replace every reference to old_filter in the item's filter list with new_filter
+void replace_filter_url(SPItem* item, SPFilter* old_filter, SPFilter* new_filter);
 void remove_hidder_filter(SPObject* item);
 bool has_hidder_filter(const SPObject* item);
 bool remove_filter_gaussian_blur(SPObject* item);
@@ -41,13 +56,9 @@ bool filter_is_single_gaussian_blur(SPFilter* filter);
 double get_single_gaussian_blur_radius(SPFilter* filter);
 bool set_blend_mode(SPItem* item, SPBlendMode mode);
 bool clear_blend_mode(SPItem* item);
-// if given 'object' has a single Gaussian Blur filter attached, return filter's radius
-std::optional<double> object_query_blur_filter(const SPObject* object);
-// return first SPFilterPrimitive component from object's attached filter, or nullptr if there is none
-SPFilterPrimitive* get_first_filter_component(SPObject* object);
-// count number of SPFilterPrimitive components in object's attached filter
-size_t get_filter_primitive_count(const SPObject* object);
 // add/change Gausian blur filter with percent 'amount'
 bool modify_filter_gaussian_blur_amount(SPItem* item, double amount);
+// same, but edits the blur inside the given filter element specifically
+bool modify_filter_gaussian_blur_amount_on_filter(SPItem* item, SPFilter* filter, double amount);
 
 #endif

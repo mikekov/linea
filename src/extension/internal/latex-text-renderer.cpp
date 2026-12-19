@@ -256,12 +256,12 @@ void LaTeXTextRenderer::sp_text_render(SPText* textobj) {
     Inkscape::Colors::Color color = Inkscape::Colors::Color::black(); // default to full opacity black
     if (style->fill.set && style->fill.isColor()) {
         color = style->fill.getColor();
-        color.addOpacity(style->fill_opacity.as_double());
+        color.addOpacity(style->fill_opacity.asDouble());
     } else if (style->stroke.set && style->stroke.isColor()) {
         color = style->stroke.getColor();
-        color.addOpacity(style->stroke_opacity.as_double());
+        color.addOpacity(style->stroke_opacity.asDouble());
     }
-    color.addOpacity(style->opacity.as_double());
+    color.addOpacity(style->opacity.asDouble());
 
     // get rotation
     Geom::Affine i2doc = textobj->i2doc_affine();
@@ -438,15 +438,15 @@ void LaTeXTextRenderer::sp_flowtext_render(SPFlowtext* flowtext) {
     // TODO: how to handle ICC colors?
     // give priority to fill color
     guint32 rgba = 0;
-    float opacity = style->opacity.as_double();
+    float opacity = style->opacity.asDouble();
     if (style->fill.set && style->fill.isColor()) {
         has_color = true;
         rgba = style->fill.getColor().toRGBA();
-        opacity *= style->fill_opacity.as_double();
+        opacity *= style->fill_opacity.asDouble();
     } else if (style->stroke.set && style->stroke.isColor()) {
         has_color = true;
         rgba = style->stroke.getColor().toRGBA();
-        opacity *= style->stroke_opacity.as_double();
+        opacity *= style->stroke_opacity.asDouble();
     }
     if (opacity < 1.0) {
         has_transparency = true;

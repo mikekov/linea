@@ -19,16 +19,13 @@
 #include "extension/db.h"
 #include "extension/effect.h"
 #include "filter-chemistry.h"
+#include "object/sp-filter.h"
 #include "object/sp-item.h"
 #include "selection.h"
-#include "style.h"
 #include "ui/icon-names.h"
 #include "util/cast.h"
 
 namespace Linea {
-
-// Matches the BLUR_MULTIPLIER used in filter-chemistry.cpp and the GTK panel.
-constexpr double BLUR_MULTIPLIER = 4.0;
 
 /// Create a new filter with the given primitive type and attach it to the item.
 /// For Gaussian blur, use the blur-specific helper that computes radius from
@@ -44,12 +41,13 @@ void add_filter_to_item(SPItem* item, Inkscape::Filters::FilterPrimitiveType typ
     }
 
     auto filter = new_filter(item->document);
+    filter->getRepr()->setAttribute("inkscape:uid", builtin_filter_uid(type).c_str());
     auto count = item->document->getResourceList("filter").size();
     std::ostringstream os;
     os << _("filter") << count;
     filter->setLabel(os.str().c_str());
     filter_add_primitive(filter, type);
-    sp_style_set_property_url(item, "filter", filter, false);
+    append_filter_url(item, filter);
     item->updateRepr(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
 }
 
@@ -75,22 +73,6 @@ bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id)
 
     DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Add filter"), INKSCAPE_ICON("dialog-filters"));
     return true;
-}
-
-std::optional<double> object_query_blur_percent(SPObject* object) {
-    auto item = cast<SPItem>(object);
-    if (!item) return {};
-
-    auto radius = object_query_blur_filter(item);
-    if (!radius) return {};
-
-    auto bbox = item->desktopGeometricBounds();
-    if (!bbox) return {};
-
-    double perimeter = bbox->dimensions()[Geom::X] + bbox->dimensions()[Geom::Y];
-    if (perimeter <= 0) return {};
-
-    return std::sqrt(*radius * BLUR_MULTIPLIER / perimeter) * 100.0;
 }
 
 } // namespace Linea

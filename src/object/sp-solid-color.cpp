@@ -69,5 +69,5 @@ Inkscape::XML::Node* SPSolidColor::write(Inkscape::XML::Document* xml_doc, Inksc
 }
 
 const Inkscape::Colors::Color SPSolidColor::getSolidColor() const {
-    return style->solid_color.getColor().withOpacity(style->solid_opacity.as_double());
+    return style->solid_color.getColor().withOpacity(style->solid_opacity.asDouble());
 }

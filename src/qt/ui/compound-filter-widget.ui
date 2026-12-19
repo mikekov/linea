@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>CompoundFilterWidget</class>
+  <widget class="QWidget" name="CompoundFilterWidget">
+    <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
+      <property name="horizontalSpacing">
+        <number>0</number>
+      </property>
+      <property name="verticalSpacing">
+        <number>4</number>
+      </property>
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <item row="0" column="1" colspan="3">
+        <widget class="Linea::UI::ElidingLabel" name="filterLabel">
+          <property name="class" stdset="0">
+            <string>panel-label</string>
+          </property>
+        </widget>
+      </item>
+      <item row="1" column="1" colspan="3">
+        <widget class="QPushButton" name="openEditorButton">
+          <property name="toolTip">
+            <string>Edit this filter in the filter editor</string>
+          </property>
+          <property name="text">
+            <string>Open filter editor</string>
+          </property>
+          <property name="icon">
+            <iconset>
+              <normaloff>:/icons/filter</normaloff>
+            </iconset>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <customwidgets>
+    <customwidget>
+      <class>Linea::UI::ElidingLabel</class>
+      <extends>QLabel</extends>
+      <header>eliding-label.h</header>
+    </customwidget>
+  </customwidgets>
+  <resources/>
+  <connections/>
+</ui>

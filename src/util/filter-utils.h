@@ -10,8 +10,6 @@
 #ifndef SEEN_SP_FILTER_UTILS_H
 #define SEEN_SP_FILTER_UTILS_H
 
-#include <optional>
-
 #include "display/nr-filter-types.h"
 
 class SPDesktop;
@@ -28,10 +26,6 @@ void add_filter_to_item(SPItem* item, Inkscape::Filters::FilterPrimitiveType typ
 // desktop's selection; parameterized effects open their prefs dialog instead
 // (which applies and records its own undo); returns true if the effect ran
 bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id);
-
-// if the object's attached filter is a single Gaussian Blur, return its
-// radius as a percentage of the item's bounds (the UI's blur scale model)
-std::optional<double> object_query_blur_percent(SPObject* object);
 
 } // namespace Linea
 

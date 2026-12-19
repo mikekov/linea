@@ -372,11 +372,18 @@ void LPEBool::add_filter() {
         if (!repr) {
             return;
         }
-        SPFilter* filt = operand->style->getFilter();
-        if (filt && filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") != 0) {
-            filter.param_setValue(filt->getId(), true);
+        bool hidden = false;
+        for (auto filt : operand->style->filters()) {
+            if (!filt->getId()) {
+                continue;
+            }
+            if (strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+                hidden = true;
+            } else {
+                filter.param_setValue(filt->getId(), true);
+            }
         }
-        if (!filt || (filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") != 0)) {
+        if (!hidden) {
             SPCSSAttr* css = sp_repr_css_attr_new();
             sp_repr_css_set_property(css, "filter", "url(#selectable_hidder_filter)");
             sp_repr_css_change(repr, css, "style");
@@ -391,8 +398,14 @@ void LPEBool::remove_filter(SPObject* operand) {
         if (!repr) {
             return;
         }
-        SPFilter* filt = operand->style->getFilter();
-        if (filt && (filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") == 0)) {
+        bool hidden = false;
+        for (auto filt : operand->style->filters()) {
+            if (filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+                hidden = true;
+                break;
+            }
+        }
+        if (hidden) {
             SPCSSAttr* css = sp_repr_css_attr_new();
             Glib::ustring filtstr = filter.param_getSVGValue();
             if (filtstr != "") {

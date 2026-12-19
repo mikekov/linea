@@ -136,7 +136,7 @@ bool colors_in(DistinctColorChecker& check, const SPObject* obj) {
                 }
             }
             for (const auto& marker :
-                 {style->marker_start.get_value(), style->marker_mid.get_value(), style->marker_end.get_value()}) {
+                 {style->marker_start.getValue(), style->marker_mid.getValue(), style->marker_end.getValue()}) {
                 if (marker.size() >= 5 && item->document) {
                     std::string marker_id = marker.substr(4, marker.size() - 5);
                     auto m = item->document->getObjectByHref(marker_id);
@@ -451,9 +451,9 @@ void ColorsExtractor::extractObjectStyle(SPObject* object, ObjectStyleType type,
         return;
     }
     SPStyle* style = object->style;
-    extractMarkerColors(style->marker_start.get_value(), object);
-    extractMarkerColors(style->marker_mid.get_value(), object);
-    extractMarkerColors(style->marker_end.get_value(), object);
+    extractMarkerColors(style->marker_start.getValue(), object);
+    extractMarkerColors(style->marker_mid.getValue(), object);
+    extractMarkerColors(style->marker_end.getValue(), object);
 
     // get flat fills (a var() fill counts as a swatch use); a line has no
     // interior — its fill can be defined but paints nothing, including the

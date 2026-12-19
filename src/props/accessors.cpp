@@ -94,7 +94,7 @@ std::string format_fill_rule(SPWindRule rule) {
 }
 
 std::string format_paint_order(const SPIPaintOrder& order) {
-    auto val = order.get_value();
+    auto val = order.getValue();
     return val.empty() ? "normal" : std::string(val.c_str());
 }
 
@@ -206,12 +206,12 @@ std::optional<bool> read_rect_round_corners(SPItem* item) {
 
 std::optional<PaintProp> read_fill_paint(SPItem* item) {
     if (!item || !item->style) return std::nullopt;
-    return classify_paint(item->style->fill, item->style->fill_opacity.as_double());
+    return classify_paint(item->style->fill, item->style->fill_opacity.asDouble());
 }
 
 std::optional<PaintProp> read_stroke_paint(SPItem* item) {
     if (!item || !item->style) return std::nullopt;
-    return classify_paint(item->style->stroke, item->style->stroke_opacity.as_double());
+    return classify_paint(item->style->stroke, item->style->stroke_opacity.asDouble());
 }
 
 // --- Image -------------------------------------------------------------------
@@ -1012,7 +1012,7 @@ void apply_font_variation(const EditTarget& target, const SPIFontVariationSettin
     }
     // Unknown family: write the variation settings alone.
     auto css = make_css();
-    sp_repr_css_set_property(css.get(), "font-variation-settings", variations.get_value().c_str());
+    sp_repr_css_set_property(css.get(), "font-variation-settings", variations.getValue().c_str());
     target.applyCss(css.get());
 }
 

@@ -51,12 +51,12 @@ LINEA_PROP(int, image_rendering,
 
 // --- fill & stroke opacity (tier 1) -------------------------------------
 LINEA_PROP(double, fill_opacity,
-           (style_get<[](const SPStyle& s) { return static_cast<double>(s.fill_opacity.as_double()); }>),
+           (style_get<[](const SPStyle& s) { return static_cast<double>(s.fill_opacity.asDouble()); }>),
            (css_set<"fill-opacity">),
            "fill-opacity", RC_("Undo", "Set fill opacity"))
 
 LINEA_PROP(double, stroke_opacity,
-           (style_get<[](const SPStyle& s) { return static_cast<double>(s.stroke_opacity.as_double()); }>),
+           (style_get<[](const SPStyle& s) { return static_cast<double>(s.stroke_opacity.asDouble()); }>),
            (css_set<"stroke-opacity">),
            "stroke-opacity", RC_("Undo", "Set stroke opacity"))
 

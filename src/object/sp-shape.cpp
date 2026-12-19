@@ -449,7 +449,7 @@ void SPShape::modified(unsigned int flags) {
     }
 
     if (flags & SP_OBJECT_MODIFIED_FLAG && style->filter.set) {
-        if (auto filter = style->getFilter()) {
+        for (auto filter : style->filters()) {
             filter->update_filter_all_regions();
         }
     }

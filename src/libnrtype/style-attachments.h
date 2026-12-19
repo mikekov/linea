@@ -27,7 +27,9 @@
 #ifndef INKSCAPE_TEXT_STYLEATTACHMENTS_H
 #define INKSCAPE_TEXT_STYLEATTACHMENTS_H
 
+#include <map>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include <sigc++/connection.h>
 #include <2geom/rect.h>
@@ -43,7 +45,7 @@ namespace Text {
 
 class StyleAttachments {
 public:
-    void attachFilter(DrawingText* item, SPFilter* filter);
+    void attachFilter(DrawingText* item, SPFilter* filter, size_t slot);
     void attachFill(DrawingText* item, SPPaintServer* paintserver, const Geom::OptRect& bbox);
     void attachStroke(DrawingText* item, SPPaintServer* paintserver, const Geom::OptRect& bbox);
     void unattachAll();
@@ -56,12 +58,12 @@ private:
         const FilterEntry& operator = (const FilterEntry&) = delete;
         ~FilterEntry();
 
-        void addItem(Inkscape::DrawingText* item);
+        void addItem(Inkscape::DrawingText* item, size_t slot);
 
     private:
         SPFilter* _filter;
         sigc::connection _conn;
-        std::vector<Inkscape::DrawingText*> _items;
+        std::vector<std::pair<Inkscape::DrawingText*, size_t>> _items;
 
         void _removeAllItems();
     };
@@ -84,7 +86,9 @@ private:
         void _removeAllItems();
     };
 
-    std::unordered_map<SPFilter*, FilterEntry> _filters;
+    // Keyed by (filter, slot): the same filter may occur at multiple slots
+    // in an item's filter list.
+    std::map<std::pair<SPFilter*, size_t>, FilterEntry> _filters;
     std::unordered_map<SPPaintServer*, PatternEntry> _patterns;
 };
 

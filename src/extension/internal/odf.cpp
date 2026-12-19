@@ -1165,7 +1165,7 @@ bool OdfOutput::processStyle(SPItem* item, const Glib::ustring& id, const Glib::
         snprintf(buf, 15, "#%02x%02x%02x", r, g, b);
         si.fillColor = buf;
         si.fill = "solid";
-        double opacityPercent = 100.0 * style->fill_opacity.as_double();
+        double opacityPercent = 100.0 * style->fill_opacity.asDouble();
         snprintf(buf, 15, "%.3f%%", opacityPercent);
         si.fillOpacity = buf;
     } else if (style->fill.isPaintserver()) {
@@ -1187,7 +1187,7 @@ bool OdfOutput::processStyle(SPItem* item, const Glib::ustring& id, const Glib::
         snprintf(buf, 15, "%.3fpt", style->stroke_width.value);
         si.strokeWidth = buf;
         si.stroke = "solid";
-        double opacityPercent = 100.0 * style->stroke_opacity.as_double();
+        double opacityPercent = 100.0 * style->stroke_opacity.asDouble();
         snprintf(buf, 15, "%.3f%%", opacityPercent);
         si.strokeOpacity = buf;
     } else if (style->stroke.isPaintserver()) {

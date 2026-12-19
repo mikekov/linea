@@ -158,7 +158,7 @@ unsigned int PrintLatex::fill(Inkscape::Extension::Print* /*mod*/, const Geom::P
 
         os.setf(std::ios::fixed);
 
-        fill_opacity = style->fill_opacity.as_double();
+        fill_opacity = style->fill_opacity.asDouble();
         auto rgb = *style->fill.getColor().converted(Colors::Space::Type::RGB);
         os << "{\n\\newrgbcolor{curcolor}{" << rgb[0] << " " << rgb[1] << " " << rgb[2] << "}\n";
         os << "\\pscustom[linestyle=none,fillstyle=solid,fillcolor=curcolor";
@@ -191,7 +191,7 @@ unsigned int PrintLatex::stroke(Inkscape::Extension::Print* /*mod*/, const Geom:
         const double scale = tr_stack.descrim();
         os.setf(std::ios::fixed);
 
-        double stroke_opacity = style->stroke_opacity.as_double();
+        double stroke_opacity = style->stroke_opacity.asDouble();
         auto rgb = *style->stroke.getColor().converted(Colors::Space::Type::RGB);
         os << "{\n\\newrgbcolor{curcolor}{" << rgb[0] << " " << rgb[1] << " " << rgb[2] << "}\n";
 

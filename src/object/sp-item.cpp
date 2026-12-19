@@ -93,7 +93,8 @@ SPItem::SPItem() {
 
     style->signal_fill_ps_changed.connect([this](auto old_obj, auto obj) { fill_ps_ref_changed(old_obj, obj); });
     style->signal_stroke_ps_changed.connect([this](auto old_obj, auto obj) { stroke_ps_ref_changed(old_obj, obj); });
-    style->signal_filter_changed.connect([this](auto old_obj, auto obj) { filter_ref_changed(old_obj, obj); });
+    style->signal_filter_changed.connect(
+        [this](auto old_obj, auto obj, auto slot) { filter_ref_changed(old_obj, obj, slot); });
 
     avoidRef = nullptr;
 }
@@ -772,18 +773,18 @@ void SPItem::stroke_ps_ref_changed(SPObject* old_ps, SPObject* ps) {
     }
 }
 
-void SPItem::filter_ref_changed(SPObject* old_obj, SPObject* obj) {
+void SPItem::filter_ref_changed(SPObject* old_obj, SPObject* obj, size_t slot) {
     auto old_filter = cast<SPFilter>(old_obj);
     if (old_filter) {
         for (auto& v : views) {
-            old_filter->hide(v.drawingitem.get());
+            old_filter->hide(v.drawingitem.get(), slot);
         }
     }
 
     auto new_filter = cast<SPFilter>(obj);
     if (new_filter) {
         for (auto& v : views) {
-            new_filter->show(v.drawingitem.get());
+            new_filter->show(v.drawingitem.get(), slot);
         }
     }
 }
@@ -821,7 +822,7 @@ void SPItem::update(SPCtx* ctx, unsigned flags) {
 
         if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
             for (auto& v : views) {
-                v.drawingitem->setOpacity(style->opacity.as_double());
+                v.drawingitem->setOpacity(style->opacity.asDouble());
                 v.drawingitem->setAntialiasing(style->shape_rendering.computed == SP_CSS_SHAPE_RENDERING_CRISPEDGES
                                                    ? Inkscape::Antialiasing::None
                                                    : Inkscape::Antialiasing::Good);
@@ -933,7 +934,7 @@ Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, 
 
     auto gbox = lazy([this] { return geometricBounds(); });
 
-    if (auto filter = style ? style->getFilter() : nullptr; filter && wfilter) {
+    if (style && wfilter && style->getFilterCount() > 0) {
         // call the subclass method
         bbox = gbox(); // see LP Bug 1229971
 
@@ -942,32 +943,40 @@ Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, 
             return bbox;
         }
 
-        // default filter area per the SVG spec:
-        SVGLength x, y, w, h;
-        x.set(SVGLength::PERCENT, -0.10, 0);
-        y.set(SVGLength::PERCENT, -0.10, 0);
-        w.set(SVGLength::PERCENT, 1.20, 0);
-        h.set(SVGLength::PERCENT, 1.20, 0);
+        // Each filter's output region becomes the next filter's input, so
+        // the bounds expand sequentially through the filter list.
+        for (auto filter : style->filters()) {
 
-        // if area is explicitly set, override:
-        if (filter->x._set) x = filter->x;
-        if (filter->y._set) y = filter->y;
-        if (filter->width._set) w = filter->width;
-        if (filter->height._set) h = filter->height;
+            // default filter area per the SVG spec:
+            SVGLength x, y, w, h;
+            x.set(SVGLength::PERCENT, -0.10, 0);
+            y.set(SVGLength::PERCENT, -0.10, 0);
+            w.set(SVGLength::PERCENT, 1.20, 0);
+            h.set(SVGLength::PERCENT, 1.20, 0);
 
-        const auto len = bbox ? bbox->dimensions() : Geom::Point();
-        x.update(12, 6, len.x());
-        y.update(12, 6, len.y());
-        w.update(12, 6, len.x());
-        h.update(12, 6, len.y());
+            // if area is explicitly set, override:
+            if (filter->x._set) x = filter->x;
+            if (filter->y._set) y = filter->y;
+            if (filter->width._set) w = filter->width;
+            if (filter->height._set) h = filter->height;
 
-        if (filter->filterUnits == SP_FILTER_UNITS_OBJECTBOUNDINGBOX && bbox) {
-            bbox = Geom::Rect::from_xywh(bbox->left() + x.computed * (x.unit == SVGLength::PERCENT ? 1.0 : len.x()),
-                                         bbox->top() + y.computed * (y.unit == SVGLength::PERCENT ? 1.0 : len.y()),
-                                         w.computed * (w.unit == SVGLength::PERCENT ? 1.0 : len.x()),
-                                         h.computed * (h.unit == SVGLength::PERCENT ? 1.0 : len.y()));
-        } else {
-            bbox = Geom::Rect::from_xywh(x.computed, y.computed, w.computed, h.computed);
+            const auto len = bbox ? bbox->dimensions() : Geom::Point();
+            x.update(12, 6, len.x());
+            y.update(12, 6, len.y());
+            w.update(12, 6, len.x());
+            h.update(12, 6, len.y());
+
+            Geom::OptRect fbox;
+            if (filter->filterUnits == SP_FILTER_UNITS_OBJECTBOUNDINGBOX && bbox) {
+                fbox = Geom::Rect::from_xywh(
+                    bbox->left() + x.computed * (x.unit == SVGLength::PERCENT ? 1.0 : len.x()),
+                    bbox->top() + y.computed * (y.unit == SVGLength::PERCENT ? 1.0 : len.y()),
+                    w.computed * (w.unit == SVGLength::PERCENT ? 1.0 : len.x()),
+                    h.computed * (h.unit == SVGLength::PERCENT ? 1.0 : len.y()));
+            } else {
+                fbox = Geom::Rect::from_xywh(x.computed, y.computed, w.computed, h.computed);
+            }
+            bbox = fbox;
         }
 
         *bbox *= transform;
@@ -1157,7 +1166,7 @@ void SPItem::print(SPPrintContext* /*ctx*/) {
 void SPItem::invoke_print(SPPrintContext* ctx) {
     if (!isHidden()) {
         if (!transform.isIdentity() || style->opacity.value != SP_SCALE24_MAX) {
-            ctx->bind(transform, style->opacity.as_double());
+            ctx->bind(transform, style->opacity.asDouble());
             print(ctx);
             ctx->release();
         } else {
@@ -1203,11 +1212,13 @@ gchar* SPItem::detailedDescription() const {
         s = snew;
     }
 
-    if (style && style->filter.href && style->filter.href->getObject()) {
-        const char* label = style->filter.href->getObject()->label();
+    if (style && isFiltered()) {
+        const char* label = style->getFilter() ? style->getFilter()->label() : nullptr;
         char* snew = nullptr;
 
-        if (label) {
+        if (style->getFilterCount() > 1) {
+            snew = g_strdup_printf(_("%s; <i>filtered (%zu filters)</i>"), s, style->getFilterCount());
+        } else if (label) {
             snew = g_strdup_printf(_("%s; <i>filtered (%s)</i>"), s, _(label));
         } else {
             snew = g_strdup_printf(_("%s; <i>filtered</i>"), s);
@@ -1221,7 +1232,7 @@ gchar* SPItem::detailedDescription() const {
 }
 
 bool SPItem::isFiltered() const {
-    return style && style->filter.href && style->filter.href->getObject();
+    return style && !std::ranges::empty(style->filters());
 }
 
 SPObject* SPItem::isInMask() const {
@@ -1272,7 +1283,7 @@ Inkscape::DrawingItem* SPItem::invoke_show(Inkscape::Drawing& drawing, unsigned 
     ai->setItem(this);
     ai->setItemBounds(bbox);
     ai->setTransform(transform);
-    ai->setOpacity(style->opacity.as_double());
+    ai->setOpacity(style->opacity.asDouble());
     ai->setIsolation(style->isolation.value);
     ai->setBlendMode(style->mix_blend_mode.value);
     ai->setVisible(!isHidden());
@@ -1299,8 +1310,10 @@ Inkscape::DrawingItem* SPItem::invoke_show(Inkscape::Drawing& drawing, unsigned 
         auto ap = stroke->show(drawing, stroke_key, bbox);
         ai->setStrokePattern(ap);
     }
-    if (auto filter = style->getFilter()) {
-        filter->show(ai);
+    for (size_t slot = 0; slot < style->getFilterCount(); ++slot) {
+        if (auto filter = style->getFilter(slot)) {
+            filter->show(ai, slot);
+        }
     }
 
     return ai;
@@ -1331,8 +1344,10 @@ void SPItem::invoke_hide(unsigned key) {
             if (auto stroke_ps = style->getStrokePaintServer()) {
                 stroke_ps->hide(ai_key + ITEM_KEY_STROKE);
             }
-            if (auto filter = style->getFilter()) {
-                filter->hide(v.drawingitem.get());
+            for (size_t slot = 0; slot < style->getFilterCount(); ++slot) {
+                if (auto filter = style->getFilter(slot)) {
+                    filter->hide(v.drawingitem.get(), slot);
+                }
             }
 
             v.drawingitem.reset();
@@ -1643,7 +1658,7 @@ ItemTransformPlan SPItem::planTransform(const Geom::Affine& transform, const Tra
         (!preserve &&        // user did not chose to preserve all transforms
          !getClipObject() && // the object does not have a clippath
          !getMaskObject() && // the object does not have a mask
-         !(!transform.isTranslation() && style && style->getFilter()) && !unoptimiced)
+         !(!transform.isTranslation() && style && isFiltered()) && !unoptimiced)
         // the object does not have a filter, or the transform is translation (which is supposed to not affect filters)
     ) {
         if (canEmbedTransform(options) && (transform.isTranslation() || !moving)) {

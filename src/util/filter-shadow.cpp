@@ -10,14 +10,18 @@
 
 #include "filter-shadow.h"
 
+#include <cmath>
 #include <cstring>
 #include <vector>
 #include <glibmm.h>
 
 #include "document.h"
+#include "extension/db.h"
+#include "extension/extension.h"
 #include "filter-chemistry.h"
 #include "filter-enums.h"
 #include "filter-utils.h"
+#include "object/filters/gaussian-blur.h"
 #include "object/sp-defs.h"
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
@@ -53,8 +57,12 @@ static guint count_filter_hrefs(SPObject* o, SPFilter* filter) {
     guint i = 0;
 
     SPStyle* style = o->style;
-    if (style && style->filter.set && style->getFilter() == filter) {
-        i++;
+    if (style && style->filter.set) {
+        for (auto f : style->filters()) {
+            if (f == filter) {
+                i++;
+            }
+        }
     }
 
     for (auto& child : o->children) {
@@ -70,15 +78,8 @@ static guint count_filter_hrefs(SPObject* o, SPFilter* filter) {
  * the item actually ends up using (the original or the duplicate), or
  * nullptr if the item has no filter.
  */
-static SPFilter* ensure_unshared_filter(SPItem* item) {
-    if (!item || !item->style || !item->style->filter.set) {
-        return nullptr;
-    }
-
-    SPFilter* filter = item->style->getFilter();
+static SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter) {
     if (!filter) {
-        // We reach here when filter.set is true, but the href is not found
-        // in the document
         return nullptr;
     }
 
@@ -89,19 +90,19 @@ static SPFilter* ensure_unshared_filter(SPItem* item) {
         SPDefs* defs = item->document->getDefs();
         defs->appendChild(repr);
 
-        filter = cast<SPFilter>(item->document->getObjectByRepr(repr));
+        auto new_filter = cast<SPFilter>(item->document->getObjectByRepr(repr));
         Inkscape::GC::release(repr);
-        sp_style_set_property_url(item, "filter", filter, false);
+
+        // Re-point only this item's reference at the duplicate, keeping the
+        // rest of its filter list and other users of the filter intact.
+        replace_filter_url(item, filter, new_filter);
+        filter = new_filter;
     }
 
     return filter;
 }
 
-bool filter_is_drop_shadow(SPObject* object) {
-    auto item = cast<SPItem>(object);
-    if (!item || !item->style || !item->style->filter.set || !item->style->getFilter()) return false;
-
-    auto repr = item->style->getFilter()->getRepr();
+static bool filter_repr_is_drop_shadow(Inkscape::XML::Node* repr) {
     if (!repr) return false;
 
     size_t i = 0;
@@ -114,10 +115,27 @@ bool filter_is_drop_shadow(SPObject* object) {
     return i == std::size(DROP_SHADOW_STRUCTURE);
 }
 
-std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object) {
-    if (!filter_is_drop_shadow(object)) return {};
+/**
+ * Find the item's drop shadow filter, or nullptr. A filter carrying the Drop
+ * Shadow effect's 'inkscape:uid' wins; untagged filters are matched by their
+ * primitive structure.
+ */
+static SPFilter* get_drop_shadow_filter(SPItem* item) {
+    if (!item || !item->style || !item->style->filter.set) return nullptr;
 
-    auto item = cast<SPItem>(object);
+    SPFilter* structural = nullptr;
+    for (auto filter : item->style->filters()) {
+        if (filter->filter_uid == DROP_SHADOW_UID) {
+            return filter;
+        }
+        if (!structural && filter_repr_is_drop_shadow(filter->getRepr())) {
+            structural = filter;
+        }
+    }
+    return structural;
+}
+
+static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
     double expansion = item->i2dt_affine().descrim();
     if (expansion == 0) {
         expansion = 1.0;
@@ -126,7 +144,7 @@ std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object
     DropShadowParams params;
     std::vector<Inkscape::XML::Node*> composites;
 
-    auto repr = item->style->getFilter()->getRepr();
+    auto repr = shadow_filter->getRepr();
     for (auto p = repr->firstChild(); p; p = p->next()) {
         const char* name = p->name();
         if (strcmp(name, "svg:feGaussianBlur") == 0) {
@@ -181,8 +199,8 @@ std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object
     return params;
 }
 
-SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params) {
-    SPFilter* filter = ensure_unshared_filter(item);
+SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target) {
+    SPFilter* filter = ensure_unshared_filter(item, target ? target : get_drop_shadow_filter(item));
     if (!filter) return nullptr;
 
     double expansion = item->i2dt_affine().descrim();
@@ -261,7 +279,6 @@ SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params
     }
 
     filter->update_filter_region(item);
-    sp_style_set_property_url(item, "filter", filter, false);
     return filter;
 }
 
@@ -289,38 +306,100 @@ void store_drop_shadow_defaults(const DropShadowParams& params) {
 
 #undef DROP_SHADOW_PREF
 
-FilterDisplayInfo get_filter_display_info(SPObject* object) {
+// Matches the BLUR_MULTIPLIER used by modify_filter_gaussian_blur_amount in
+// filter-chemistry.cpp.
+constexpr double BLUR_MULTIPLIER = 4.0;
+
+// Radius of the first gaussian blur primitive inside `filter`, in desktop
+// units (scaled by the item's transform expansion).
+static std::optional<double> blur_radius(SPItem* item, SPFilter* filter) {
+    for (auto& child : filter->children) {
+        if (auto blur = cast<SPGaussianBlur>(&child)) {
+            double radius = blur->get_std_deviation().getNumber() * item->i2dt_affine().descrim();
+            if (!std::isnan(radius)) {
+                return radius;
+            }
+        }
+    }
+    return {};
+}
+
+// Blur strength as a percentage of the item's bounding-box perimeter, the
+// same scale modify_filter_gaussian_blur_amount writes.
+static double blur_percent(SPItem* item, SPFilter* filter) {
+    auto radius = blur_radius(item, filter);
+    auto bbox = item->desktopGeometricBounds();
+    if (!radius || !bbox) return 0.0;
+
+    double perimeter = bbox->dimensions()[Geom::X] + bbox->dimensions()[Geom::Y];
+    if (perimeter <= 0) return 0.0;
+
+    return std::sqrt(*radius * BLUR_MULTIPLIER / perimeter) * 100.0;
+}
+
+FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
     FilterDisplayInfo info;
+    info.filter = filter;
 
-    auto item = cast<SPItem>(object);
-    if (!item) return info;
+    const auto& uid = filter->filter_uid;
+    if (!uid.empty()) {
+        if (uid == builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR)) {
+            info.is_gaussian_blur = true;
+            info.blur_percent = blur_percent(item, filter);
+            info.label = _(FPConverter.get_label(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
+        } else if (uid == DROP_SHADOW_UID) {
+            info.is_drop_shadow = true;
+            info.drop_shadow = drop_shadow_params(item, filter);
+            info.label = _("Drop Shadow");
+        } else {
+            // Another tagged effect: name it via the extension registry,
+            // falling back to its own label and then the raw uid.
+            if (auto ext = Inkscape::Extension::db.get(uid.c_str())) {
+                if (auto name = ext->get_name()) {
+                    info.label = name;
+                }
+            }
+            if (info.label.empty()) {
+                if (auto label = filter->getRepr()->attribute("inkscape:label")) {
+                    info.label = label;
+                } else {
+                    info.label = uid;
+                }
+            }
+        }
+        return info;
+    }
 
-    info.count = get_filter_primitive_count(object);
-    if (info.count == 0) return info;
-
-    if (auto shadow = object_query_drop_shadow_filter(object)) {
+    // Untagged filters are recognized structurally.
+    auto repr = filter->getRepr();
+    if (filter_repr_is_drop_shadow(repr)) {
         info.is_drop_shadow = true;
-        info.drop_shadow = *shadow;
+        info.drop_shadow = drop_shadow_params(item, filter);
         info.label = _("Drop Shadow");
         return info;
     }
 
-    if (info.count == 1) {
-        auto primitive = get_first_filter_component(object);
-        if (primitive && primitive->getRepr()) {
-            auto id = FPConverter.get_id_from_key(primitive->getRepr()->name());
-            info.label = _(FPConverter.get_label(id).c_str());
-            if (id == Inkscape::Filters::NR_FILTER_GAUSSIANBLUR) {
-                info.is_gaussian_blur = true;
-                if (auto percent = object_query_blur_percent(object)) {
-                    info.blur_percent = *percent;
-                }
-            }
+    size_t primitives = 0;
+    SPFilterPrimitive* only = nullptr;
+    for (auto& child : filter->children) {
+        if (auto p = cast<SPFilterPrimitive>(&child)) {
+            ++primitives;
+            only = p;
         }
-    } else {
-        // Without a reliable way to distinguish a single extension filter from
-        // a merged/compound one, always use the generic label.
+    }
+    if (primitives == 1 && only && only->getRepr()) {
+        auto id = FPConverter.get_id_from_key(only->getRepr()->name());
+        info.label = _(FPConverter.get_label(id).c_str());
+        if (id == Inkscape::Filters::NR_FILTER_GAUSSIANBLUR) {
+            info.is_gaussian_blur = true;
+            info.blur_percent = blur_percent(item, filter);
+        }
+    } else if (primitives > 1) {
         info.label = _("Compound filter");
+    } else if (auto label = repr->attribute("inkscape:label")) {
+        info.label = label;
+    } else {
+        info.label = _("Filter");
     }
 
     return info;

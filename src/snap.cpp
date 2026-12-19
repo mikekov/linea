@@ -26,6 +26,7 @@
 
 #include "desktop.h"
 #include "display/control/snap-indicator.h"
+#include "filter-chemistry.h"
 #include "helper/mathfns.h"
 #include "live_effects/effect-enum.h"
 #include "object/sp-clippath.h"
@@ -858,8 +859,7 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
             // Fix LPE boolops self-snapping
             bool stop = false;
             if (item->style) {
-                SPFilter* filt = item->style->getFilter();
-                if (filt && filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+                if (has_hidder_filter(item)) {
                     stop = true;
                 }
                 auto lpeitem = cast<SPLPEItem>(item);
@@ -873,8 +873,7 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
                     if (skipitem && skipitem->style) {
                         auto toskip = cast<SPItem>(const_cast<SPObject*>(skipitem));
                         if (toskip) {
-                            SPFilter* filt = toskip->style->getFilter();
-                            if (filt && filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+                            if (has_hidder_filter(toskip)) {
                                 stop = true;
                                 break;
                             }

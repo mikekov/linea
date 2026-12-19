@@ -104,7 +104,7 @@ NRStyleData::NRStyleData(const SPStyle* style, const SPStyle* context_style)
 NRStyleData::NRStyleData(const SPStyle* style, const FillStrokePaints& context_paints) {
     const auto paints = resolve_effective_paints(*style, context_paints);
     fill.set(&paints.fill);
-    fill.opacity = style->fill_opacity.as_double();
+    fill.opacity = style->fill_opacity.asDouble();
 
     switch (style->fill_rule.as_enum()) {
         case SP_WIND_RULE_EVENODD:
@@ -118,7 +118,7 @@ NRStyleData::NRStyleData(const SPStyle* style, const FillStrokePaints& context_p
     }
 
     stroke.set(&paints.stroke);
-    stroke.opacity = style->stroke_opacity.as_double();
+    stroke.opacity = style->stroke_opacity.asDouble();
     stroke_width = style->stroke_width.as_double();
     hairline = style->stroke_extensions.hairline;
     switch (style->stroke_linecap.as_enum()) {
@@ -249,7 +249,7 @@ NRStyleData::NRStyleData(const SPStyle* style, const FillStrokePaints& context_p
     // decoration to the fill and stroke values of that ancestor.
     auto style_td = style;
     if (style->text_decoration.style_td) style_td = style->text_decoration.style_td;
-    text_decoration_stroke.opacity = style_td->stroke_opacity.as_double();
+    text_decoration_stroke.opacity = style_td->stroke_opacity.asDouble();
     text_decoration_stroke_width = style_td->stroke_width.as_double();
 
     // text-decoration-color is not inherited — walk up to parent if unset

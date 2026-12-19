@@ -138,11 +138,11 @@ static int gr_drag_style_query(SPStyle* style, int property, gpointer data) {
             style->stroke.set = TRUE;
             style->stroke.setTag(selected);
 
-            style->fill_opacity.set_double(opacity);
-            style->stroke_opacity.set_double(opacity);
+            style->fill_opacity.setDouble(opacity);
+            style->stroke_opacity.setDouble(opacity);
 
             // This seems wrong, it duplicates the opacity
-            style->opacity.set_double(opacity);
+            style->opacity.setDouble(opacity);
         }
 
         return ret;

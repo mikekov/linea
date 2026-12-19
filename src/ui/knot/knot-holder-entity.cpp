@@ -469,7 +469,8 @@ void BlurKnotHolderEntity::on_created() {
     _line->set_visible(false);
 
     // This watcher makes sure that adding or removing a blur results in updated knots.
-    _watch_filter = item->style->signal_filter_changed.connect([this](auto old_obj, auto obj) { update_knot(); });
+    _watch_filter =
+        item->style->signal_filter_changed.connect([this](auto old_obj, auto obj, auto slot) { update_knot(); });
 }
 
 void BlurKnotHolderEntity::update_knot() {
@@ -500,7 +501,7 @@ void BlurKnotHolderEntity::update_knot() {
 
 /* Return the first blur primitive of any applied filter. */
 SPGaussianBlur* BlurKnotHolderEntity::_blur() const {
-    if (auto filter = item->style->getFilter()) {
+    for (auto filter : item->style->filters()) {
         for (auto& primitive : filter->children) {
             if (auto blur = cast<SPGaussianBlur>(&primitive)) {
                 return blur;

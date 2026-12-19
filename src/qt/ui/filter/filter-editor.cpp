@@ -622,7 +622,7 @@ int FilterEditor::selectedUsageCount(SPFilter* filter) const {
     if (!_selection || !filter) return 0;
     int count = 0;
     for (auto object : _selection->items()) {
-        if (object && object->style && object->style->filter.set && object->style->getFilter() == filter) {
+        if (object && object->style && object->style->filter.set && object->style->hasFilter(filter)) {
             ++count;
         }
     }
@@ -651,7 +651,9 @@ void FilterEditor::refreshSelectionState() {
     for (auto object : _selection->items()) {
         ++total;
         if (object && object->style && object->style->filter.set) {
-            if (auto filter = object->style->getFilter()) used.insert(filter);
+            for (auto filter : object->style->filters()) {
+                used.insert(filter);
+            }
         }
     }
     if (used.size() == 1 && *used.begin() != _selectedFilter) {
@@ -770,7 +772,7 @@ void FilterEditor::deleteFilter() {
     auto all = get_all_items(_desktop->layerManager().currentRoot(), _desktop, false, false, true);
     for (auto item : all) {
         if (!item || !item->style) continue;
-        if (item->style->filter.href && item->style->filter.href->getObject() == filter) {
+        if (item->style->hasFilter(filter)) {
             ::remove_filter(item, false);
         }
     }
@@ -785,7 +787,7 @@ void FilterEditor::selectFilterUsers() {
     auto all = get_all_items(_desktop->layerManager().currentRoot(), _desktop, false, false, true);
     for (auto item : all) {
         if (!item || !item->style) continue;
-        if (item->style->filter.href && item->style->filter.href->getObject() == _selectedFilter) {
+        if (item->style->hasFilter(_selectedFilter)) {
             items.push_back(item);
         }
     }

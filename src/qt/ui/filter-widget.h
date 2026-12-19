@@ -1,31 +1,41 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * FilterWidget — Qt widget for managing a single filter on an item.
+ * FilterWidget — Qt widget for managing an item's SVG filter list.
  *
- * Provides an "Add" button that pops up a searchable list of available
- * filter primitives. At most one filter is shown:
+ * Provides an "Add" button that pops up a searchable list of filter effects.
+ * Applied filters are listed one collapsible section per <filter> element —
+ * same row structure as LpeWidget — each with a title and a remove button.
+ * Expanding a section shows that filter's controls:
  *  - Gaussian blur: a SpinScale to adjust the blur amount
- *  - Other single primitive: a button with the primitive's name
- *  - Compound (multiple primitives): a "Compound filter" button
- * A remove button clears the filter from the item.
+ *  - Drop shadow: blur radius, offsets, shadow type and color controls
+ *  - Other filters: a summary line and a button opening the filter editor
  */
 
 #ifndef LINEA_UI_FILTER_WIDGET_H
 #define LINEA_UI_FILTER_WIDGET_H
 
 #include <QWidget>
+#include <cstddef>
+#include <functional>
 #include <memory>
+#include <optional>
+#include <string>
+#include <vector>
 #include <sigc++/connection.h>
 
+#include "object/weakptr.h"
 #include "ui/operation-blocker.h"
 
 QT_BEGIN_NAMESPACE
 class QLineEdit;
 class QTreeWidget;
 class QTreeWidgetItem;
+class QWidget;
 QT_END_NAMESPACE
 
+class SPFilter;
+class SPItem;
 class SPObject;
 class SPDesktop;
 
@@ -37,25 +47,29 @@ namespace Linea::Props {
 class Binder;
 }
 
+namespace Linea::FilterShadow {
+struct FilterDisplayInfo;
+}
+
 namespace Ui {
 class FilterWidget;
 }
 
 namespace Linea::UI {
 
+class BlurParamsWidget;
+class DropShadowParamsWidget;
+class Expander;
 class PopupMenu;
-class SpinScale;
 
 /**
- * Widget for managing a single filter on a selected item.
+ * Widget for managing the filter list on a selected item.
  *
- * Mimics the GTK AttributesPanel::add_filters functionality:
- *  - "Add" button opens a PopupMenu with a searchable list of filter primitives
- *  - At most one filter is shown:
- *    - Gaussian blur: a SpinScale to adjust blur amount
- *    - Other single primitive: a button with the primitive's name
- *    - Compound (multiple primitives): a "Compound filter" button
- *  - A remove button clears the filter
+ * Structured like LpeWidget:
+ *  - "Add" button opens a PopupMenu with tiles plus a searchable effect tree
+ *  - Each attached <filter> element gets its own collapsible section with a
+ *    title row and a remove button
+ *  - Expanding a section lazily builds the controls for that filter kind
  */
 class FilterWidget : public QWidget {
     Q_OBJECT
@@ -64,13 +78,13 @@ public:
     explicit FilterWidget(QWidget* parent = nullptr);
     ~FilterWidget() override;
 
-    /// Set the object whose filter is managed. Pass nullptr to clear.
+    /// Set the object whose filters are managed. Pass nullptr to clear.
     void setObject(SPObject* object);
 
-    /// Set the desktop (needed for document access).
+    /// Set the desktop (needed for the shadow color picker).
     void setDesktop(SPDesktop* desktop);
 
-    /// Refresh the filter display from the current object.
+    /// Refresh the filter sections from the current object.
     void refreshFilters();
 
     /// Declarative binding: tracks selection changes and drives visibility.
@@ -84,9 +98,13 @@ private:
     void populateAddPopup();
     void applyTreeItem(QTreeWidgetItem* item);
     void applyEffect(const QString& id);
-    void removeCurrentFilter();
+    void applyFilterAndUndo(SPItem* spitem, std::function<void()> apply);
+    void removeFilter(const std::string& filterId);
     void onFilterButtonClicked();
     bool filterTreeItem(QTreeWidgetItem* item, const QString& text);
+    SPFilter* resolveFilter(const std::string& filterId) const;
+    void buildFilterParams(
+        const Linea::FilterShadow::FilterDisplayInfo& info, const std::string& filterId, QWidget* paramsArea);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -101,6 +119,37 @@ private:
 
     SPObject* _object = nullptr;
     SPDesktop* _desktop = nullptr;
+
+    // Expansion state, mirroring LpeWidget: keyed by the filter element's id
+    // so it survives document rebuilds that replace the SPFilter object.
+    std::string _expandedFilterId;
+    // Whether sections should be open at all — true until the user collapses
+    // the open section; remembered per object in _panelStates.
+    bool _expandPanels = true;
+    // Filter count before opening an async apply UI (extension prefs
+    // dialog): when the list grows, the new filter's section expands.
+    std::optional<size_t> _pendingExpandCount;
+    struct PanelState {
+        Inkscape::SPWeakPtr<SPObject> object;
+        std::string filterId;
+        bool expanded = true;
+    };
+    std::vector<PanelState> _panelStates;
+
+    // One row per attached <filter>. Rows are reused across refreshes so an
+    // open control (e.g. the blur SpinScale) is not destroyed mid-drag.
+    struct FilterRow {
+        std::string filterId;
+        QWidget* entry = nullptr;
+        Expander* expander = nullptr;
+        QWidget* paramsArea = nullptr;
+        bool paramsBuilt = false;
+        // Per-kind params widgets for value updates on refresh.
+        BlurParamsWidget* blurParams = nullptr;
+        DropShadowParamsWidget* shadowParams = nullptr;
+    };
+    std::vector<FilterRow> _rows;
+
     sigc::connection _objectDelete;
     OperationBlocker _update;
 };

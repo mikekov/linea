@@ -42,13 +42,10 @@ struct DropShadowParams {
     bool objcolor = false;      // use the object's own color as the flood source
 };
 
-// true if the object's attached filter is a Drop Shadow filter
-bool filter_is_drop_shadow(SPObject* object);
-// parameters of the object's Drop Shadow filter, or std::nullopt if it has none
-std::optional<DropShadowParams> object_query_drop_shadow_filter(SPObject* object);
 // edit an existing Drop Shadow filter's parameters, duplicating the filter
-// first if it is shared with other items
-SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params);
+// first if it is shared with other items; when `target` is null the item's
+// Drop Shadow filter is located by uid, then by structure
+SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target = nullptr);
 
 // Last-used Drop Shadow parameters, persisted under the same preference keys
 // as the Drop Shadow filter effect (/extensions/org.inkscape.effect.filter.
@@ -56,9 +53,14 @@ SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params
 DropShadowParams get_drop_shadow_defaults();
 void store_drop_shadow_defaults(const DropShadowParams& params);
 
-/// Information about the filter currently attached to an object, for display.
+/// 'inkscape:uid' stamped on filters produced by the Drop Shadow filter
+/// effect; also that effect's extension id.
+inline constexpr char DROP_SHADOW_UID[] = "org.inkscape.effect.filter.ColorDropShadow";
+
+/// Classification of a single filter element in an item's filter list, for
+/// display purposes (dedicated controls vs generic fallback).
 struct FilterDisplayInfo {
-    size_t count = 0;
+    SPFilter* filter = nullptr;
     bool is_gaussian_blur = false;
     bool is_drop_shadow = false;
     double blur_percent = 0.0;
@@ -74,8 +76,10 @@ inline constexpr std::array<std::pair<const char*, const char*>, 5> SHADOW_TYPES
     std::pair{"shadow", N_("Shadow only")},
 };
 
-// classify the object's attached filter and resolve its display parameters
-FilterDisplayInfo get_filter_display_info(SPObject* object);
+// classify one filter element for display; the filter's 'inkscape:uid' is
+// matched first and primitive structure is only inspected for untagged
+// filters
+FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter);
 
 } // namespace Linea::FilterShadow
 

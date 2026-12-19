@@ -326,14 +326,11 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
     }
 
     /* check for url(#...) references in 'filter' */
-    const SPIFilter* filter = &(style->filter);
-    if (filter->href) {
-        const SPObject* obj = filter->href->getObject();
-        if (obj) {
-            const gchar* id = obj->getId();
-            IdReference idref = {REF_STYLE, repr_elem, "filter"};
-            refmap[id].push_back(idref);
-        }
+    for (auto obj : style->filters()) {
+        const gchar* id = obj->getId();
+        // REF_SHAPES rewrites only the matching url(#...) in a list value
+        IdReference idref = {REF_SHAPES, repr_elem, "filter"};
+        refmap[id].push_back(idref);
     }
 
     /* check for url(#...) references in markers */

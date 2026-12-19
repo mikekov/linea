@@ -212,7 +212,7 @@ const CairoRenderState* CairoRenderContext::getParentState() const {
 void CairoRenderContext::setStateForStyle(const SPStyle* style) {
     // only opacity & overflow is stored for now
     auto& state = _state_stack.back();
-    state.opacity = style->opacity.as_double();
+    state.opacity = style->opacity.asDouble();
     state.has_overflow = (style->overflow.set && style->overflow.value != SP_CSS_OVERFLOW_VISIBLE);
     state.has_filtereffect = style->filter.set;
 
@@ -1263,7 +1263,7 @@ void CairoRenderContext::_setFillStyle(const SPStyle* const style, const Geom::O
     g_return_if_fail(!style->fill.set || style->fill.isColor() || style->fill.isContext() ||
                      style->fill.isPaintserver());
 
-    const float alpha = _mergedOpacity(style->fill_opacity.as_double());
+    const float alpha = _mergedOpacity(style->fill_opacity.asDouble());
     const SPPaintServer* paint_server = style->getFillPaintServer();
     if (style->fill.isContext()) {
         // Do nothing. These are valid values but if not inside a <use> or <marker> element do nothing.
@@ -1285,7 +1285,7 @@ void CairoRenderContext::_setFillStyle(const SPStyle* const style, const Geom::O
 }
 
 void CairoRenderContext::_setStrokeStyle(const SPStyle* style, const Geom::OptRect& pbox) {
-    const float alpha = _mergedOpacity(style->stroke_opacity.as_double());
+    const float alpha = _mergedOpacity(style->stroke_opacity.asDouble());
     if (style->stroke.isContext()) {
         // Do nothing. These are valid values but if not inside a <use> or <marker> element do nothing.
     } else if (style->stroke.isColor() ||

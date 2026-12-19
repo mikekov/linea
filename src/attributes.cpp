@@ -256,6 +256,7 @@ static const SPStyleProp props[] = {
     {SPAttr::FILTERUNITS, "filterUnits"},
     {SPAttr::PRIMITIVEUNITS, "primitiveUnits"},
     {SPAttr::FILTERRES, "filterRes"},
+    {SPAttr::FILTER_UID, "inkscape:uid"},
     /* Filter primitives common */
     {SPAttr::IN_, "in"},
     {SPAttr::RESULT, "result"},

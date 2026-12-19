@@ -206,7 +206,7 @@ void ImageWidget::bind(Linea::Props::Binder& binder) {
     });
     binder.bindField(Linea::Props::Field::opacity, [this](const Linea::Props::SelectionState& s) {
         if (!_image || !_image->style) return;
-        update(_image->pixbuf, _image->style->opacity.as_double());
+        update(_image->pixbuf, _image->style->opacity.asDouble());
     });
 
     // only show image properties when all selected items are images
@@ -217,7 +217,7 @@ void ImageWidget::setImage(SPImage* image) {
     if (image == _image) return;
 
     _image = image;
-    auto opacity = image && image->style ? image->style->opacity.as_double() : 1.0;
+    auto opacity = image && image->style ? image->style->opacity.asDouble() : 1.0;
     update(image ? image->pixbuf : nullptr, opacity);
 }
 

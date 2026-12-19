@@ -7,7 +7,7 @@
         <x>0</x>
         <y>0</y>
         <width>300</width>
-        <height>60</height>
+        <height>200</height>
       </rect>
     </property>
     <layout class="QGridLayout" name="mainGrid" columnstretch="0,1,0,1,0,0,0" columnminimumwidth="15,0,4,0,4,24,10">
@@ -29,10 +29,11 @@
       <property name="verticalSpacing">
         <number>4</number>
       </property>
+
       <item row="0" column="1" colspan="3">
         <widget class="QLabel" name="headerLabel">
           <property name="text">
-            <string>Filter</string>
+            <string>Filters</string>
           </property>
           <property name="class" stdset="0">
             <string>panel-heading</string>
@@ -54,221 +55,29 @@
           </property>
         </widget>
       </item>
-      <item row="0" column="5">
-        <widget class="QToolButton" name="removeButton">
-          <property name="toolTip">
-            <string>Remove filter</string>
-          </property>
-          <property name="icon">
-            <iconset>
-              <normaloff>:/icons/minus</normaloff>
-            </iconset>
-          </property>
-        </widget>
-      </item>
-
-
-      <!-- <item row="1" column="1">
-        <widget class="QPushButton" name="editorButton">
-          <property name="text">
-            <string>Editor</string>
-          </property>
-          <property name="icon">
-            <iconset>
-              <normaloff>:/icons/filter</normaloff>
-            </iconset>
-          </property>
-          <property name="toolTip">
-            <string>Filter gallery</string>
-          </property>
-        </widget>
-      </item>
-      <item row="1" column="3">
-        <widget class="QPushButton" name="galleryButton">
-          <property name="text">
-            <string>Gallery</string>
-          </property>
-          <property name="icon">
-            <iconset>
-              <normaloff>:/icons/color-filters</normaloff>
-            </iconset>
-          </property>
-          <property name="toolTip">
-            <string>Filter gallery</string>
-          </property>
-        </widget>
-      </item> -->
-
-      <!-- Gaussian Blur -->
-      <item row="2" column="1" colspan="3">
-        <widget class="QLabel" name="blurLabel">
-          <property name="text">
-            <string>Gaussian Blur</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="3" column="1" colspan="3">
-        <widget class="Linea::UI::SpinScale" name="blurScale" native="true">
-          <property name="minimum">
-            <double>0.0</double>
-          </property>
-          <property name="maximum">
-            <double>100.0</double>
-          </property>
-          <property name="decimals">
-            <number>0</number>
-          </property>
-          <property name="singleStep">
-            <double>1.0</double>
-          </property>
-          <property name="suffix">
-            <string>%</string>
-          </property>
-          <property name="toolTip">
-            <string>Blur filter</string>
-          </property>
-        </widget>
-      </item>
-
-      <!-- Drop Shadow -->
-      <item row="4" column="1" colspan="3">
-        <widget class="QLabel" name="shadowLabel">
-          <property name="text">
-            <string>Shadow</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="5" column="1">
-        <widget class="Linea::UI::IconComboBox" name="shadowTypeCombo">
-          <property name="toolTip">
-            <string>Shadow type</string>
-          </property>
-        </widget>
-      </item>
-      <item row="5" column="3">
-        <widget class="Linea::UI::ColorPicker" name="shadowColorPicker">
-          <property name="toolTip">
-            <string>Shadow color</string>
-          </property>
-        </widget>
-      </item>
-      <item row="6" column="1" colspan="3">
-        <widget class="QLabel" name="shadowBlurLabel">
-          <property name="text">
-            <string>Blur radius</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="7" column="1" colspan="3">
-        <widget class="Linea::UI::SpinScale" name="shadowBlurScale" native="true">
-          <property name="logarithmic">
-            <bool>true</bool>
-          </property>
-          <property name="minimum">
-            <double>0.0</double>
-          </property>
-          <property name="maximum">
-            <double>200.0</double>
-          </property>
-          <property name="decimals">
-            <number>1</number>
-          </property>
-          <property name="singleStep">
-            <double>0.1</double>
-          </property>
-          <property name="suffix">
-            <string>px</string>
-          </property>
-          <property name="toolTip">
-            <string>Shadow blur radius</string>
-          </property>
-        </widget>
-      </item>
-      <item row="8" column="1" colspan="3">
-        <widget class="QLabel" name="shadowOffsetLabel">
-          <property name="text">
-            <string>Offset</string>
-          </property>
-          <property name="class" stdset="0">
-            <string>panel-label</string>
-          </property>
-        </widget>
-      </item>
-      <item row="9" column="1">
-        <widget class="Linea::UI::NumberEdit" name="shadowXEdit">
-          <property name="keptFractionDigits">
-            <number>1</number>
-          </property>
-          <property name="label">
-            <string>X</string>
-          </property>
-          <property name="toolTip">
-            <string>Horizontal shadow offset</string>
-          </property>
-        </widget>
-      </item>
-      <item row="9" column="3">
-        <widget class="Linea::UI::NumberEdit" name="shadowYEdit">
-          <property name="keptFractionDigits">
-            <number>1</number>
-          </property>
-          <property name="label">
-            <string>Y</string>
-          </property>
-          <property name="toolTip">
-            <string>Vertical shadow offset</string>
-          </property>
-        </widget>
-      </item>
-
-      <!-- Other filter -->
-      <item row="11" column="1" colspan="3">
-        <widget class="QLabel" name="filterLabel">
-        </widget>
-      </item>
-      <item row="12" column="1" colspan="3">
-        <widget class="QPushButton" name="filterButton">
-          <property name="toolTip">
-            <string>Filter applied to this object</string>
-          </property>
-          <property name="styleSheet">
-            <string>text-align: left; padding-left: 6px;</string>
-          </property>
+      <item row="1" column="0" colspan="7">
+        <widget class="QWidget" name="listContainer">
+          <layout class="QVBoxLayout" name="listLayout">
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <property name="spacing">
+              <number>2</number>
+            </property>
+          </layout>
         </widget>
       </item>
     </layout>
   </widget>
-  <customwidgets>
-    <customwidget>
-      <class>Linea::UI::SpinScale</class>
-      <extends>QWidget</extends>
-      <header>spin-scale.h</header>
-    </customwidget>
-    <customwidget>
-      <class>Linea::UI::NumberEdit</class>
-      <extends>QWidget</extends>
-      <header>number-edit.h</header>
-    </customwidget>
-    <customwidget>
-      <class>Linea::UI::IconComboBox</class>
-      <extends>QPushButton</extends>
-      <header>icon-combobox.h</header>
-    </customwidget>
-    <customwidget>
-      <class>Linea::UI::ColorPicker</class>
-      <extends>QPushButton</extends>
-      <header>color-picker.h</header>
-    </customwidget>
-  </customwidgets>
   <resources/>
   <connections/>
 </ui>

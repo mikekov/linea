@@ -284,8 +284,9 @@ void SPFeImage::destroy_view(View& v) {
         v.child->unlink();
     }
 
-    // Defensive-coding measure: clear filter renderer immediately.
-    v.parent->setFilterRenderer(nullptr);
+    // Defensive-coding measure: clear filter renderers immediately.
+    // Good luck with that if render is pending though.
+    v.parent->clearFilterRenderers();
 }
 
 void SPFeImage::create_view(View& v) {

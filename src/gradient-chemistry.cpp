@@ -1697,7 +1697,7 @@ SPGradient* sp_gradient_vector_for_object(SPDocument* const doc, SPDesktop* cons
             }
         } else if (paint.isColor()) {
             color = paint.getColor();
-            opacity = for_fill ? style.fill_opacity.as_double() : style.stroke_opacity.as_double();
+            opacity = for_fill ? style.fill_opacity.asDouble() : style.stroke_opacity.asDouble();
         }
     }
 

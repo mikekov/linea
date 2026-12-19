@@ -471,6 +471,7 @@ std::vector<AttributeInfo> getKnownAttrs()
         AttributeInfo("inkscape:srcPango", true),
         AttributeInfo("inkscape:transform-center-x", true),
         AttributeInfo("inkscape:transform-center-y", true),
+        AttributeInfo("inkscape:uid", true),
         AttributeInfo("inkscape:version", true),
         AttributeInfo("inkscape:vp_x", true),
         AttributeInfo("inkscape:vp_y", true),

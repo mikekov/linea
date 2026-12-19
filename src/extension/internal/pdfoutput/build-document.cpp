@@ -111,7 +111,7 @@ Document::item_to_transparency_group(const SPItem* item, const SPStyle* context_
         if (fill_used) {
             std::optional<double> opacity;
             if (is_soft_mask) {
-                opacity = context_style->fill_opacity.as_double();
+                opacity = context_style->fill_opacity.asDouble();
             }
             cache_key = {std::get<0>(cache_key), std::get<1>(cache_key),
                          paint_to_cache_key(context_style->fill, opacity), std::get<3>(cache_key)};
@@ -119,7 +119,7 @@ Document::item_to_transparency_group(const SPItem* item, const SPStyle* context_
         if (stroke_used) {
             std::optional<double> opacity;
             if (is_soft_mask) {
-                opacity = context_style->stroke_opacity.as_double();
+                opacity = context_style->stroke_opacity.asDouble();
             }
             cache_key = {std::get<0>(cache_key), std::get<1>(cache_key), std::get<2>(cache_key),
                          paint_to_cache_key(context_style->stroke, opacity)};

@@ -441,7 +441,7 @@ private:
     void mask_ref_changed(SPObject* old_mask, SPObject* mask);
     void fill_ps_ref_changed(SPObject* old_ps, SPObject* ps);
     void stroke_ps_ref_changed(SPObject* old_ps, SPObject* ps);
-    void filter_ref_changed(SPObject* old_obj, SPObject* obj);
+    void filter_ref_changed(SPObject* old_obj, SPObject* obj, size_t slot);
 
 public:
     void rotate_rel(const Geom::Rotate& rotation);

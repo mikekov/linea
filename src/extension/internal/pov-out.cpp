@@ -68,7 +68,7 @@ static double effective_opacity(const SPItem* item) {
     double ret = 1.0;
     for (const SPObject* obj = item; obj; obj = obj->parent) {
         g_return_val_if_fail(obj->style, ret);
-        ret *= obj->style->opacity.as_double();
+        ret *= obj->style->opacity.asDouble();
     }
     return ret;
 }
@@ -239,7 +239,7 @@ bool PovOutput::doCurve(SPItem* item, const String& id) {
            flat colour. */
     if (style && style->fill.isColor()) {
         auto rgba = *style->fill.getColor().converted(Colors::Space::Type::RGB);
-        rgba.addOpacity(style->fill_opacity.as_double());
+        rgba.addOpacity(style->fill_opacity.asDouble());
         rgba.addOpacity(effective_opacity(shape));
         String rgbf = "rgbf <";
         rgbf.append(dstr(rgba[0]));

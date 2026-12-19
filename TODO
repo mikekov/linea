@@ -46,8 +46,9 @@ x pixel preview in outline mode makes no sense
 x active grid tool is not intuitive/obvious when it's on
 - add a landing page on github showcasing the app
 - fix list of actions, eliminate some that are not needed
-- fix action names for shortcut editing, fix section names
+x fix action names for shortcut editing, fix section names
 - move actions to correct sections
+- allow blur AND shodow filters together in the UI
 
 ## Missing features
 
@@ -70,7 +71,7 @@ x add hide/show button next to 'Appearance' panel header to toggle visibility of
 ## UI Panels & Dialogs, widgets
 
 - settings dlg
-- shortcut customization in settings
+x shortcut customization in settings
 - dedicated layer edit panel?
 x add missing panels for spiral props, path props, etc.
 x add panel for groups and clones
@@ -147,7 +148,7 @@ x add missing export functionality
 - fix kbd focus setting, esc back to canvas, etc.
 - Esc in number edit clears it instead of dismissing focus
 - Cmd+A in a editing widget should select text, Cmd C/V - copy and paste
-- allow multiple shortcuts per action (when editing)
+x allow multiple shortcuts per action (when editing)
 
 ## Items, Objects & Extensions
 

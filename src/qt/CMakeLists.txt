@@ -220,6 +220,15 @@ target_sources(linea_base PRIVATE
     ui/filter-widget.cpp
     ui/filter-widget.h
     ui/filter-widget.ui
+    ui/blur-params-widget.cpp
+    ui/blur-params-widget.h
+    ui/blur-params-widget.ui
+    ui/compound-filter-widget.cpp
+    ui/compound-filter-widget.h
+    ui/compound-filter-widget.ui
+    ui/drop-shadow-params-widget.cpp
+    ui/drop-shadow-params-widget.h
+    ui/drop-shadow-params-widget.ui
     ui/filter/filter-editor.cpp
     ui/filter/filter-editor.h
     ui/filter/filter-editor.ui

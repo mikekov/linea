@@ -8,8 +8,8 @@
 namespace Inkscape {
 namespace Text {
 
-void StyleAttachments::attachFilter(DrawingText* item, SPFilter* filter) {
-    _filters.try_emplace(filter, filter).first->second.addItem(item);
+void StyleAttachments::attachFilter(DrawingText* item, SPFilter* filter, size_t slot) {
+    _filters.try_emplace({filter, slot}, filter).first->second.addItem(item, slot);
 }
 
 void StyleAttachments::attachFill(DrawingText* item, SPPaintServer* paintserver, const Geom::OptRect& bbox) {
@@ -35,14 +35,14 @@ StyleAttachments::FilterEntry::~FilterEntry() {
     _conn.disconnect();
 }
 
-void StyleAttachments::FilterEntry::addItem(DrawingText* item) {
-    _filter->show(item);
-    _items.emplace_back(item);
+void StyleAttachments::FilterEntry::addItem(DrawingText* item, size_t slot) {
+    _filter->show(item, slot);
+    _items.emplace_back(item, slot);
 }
 
 void StyleAttachments::FilterEntry::_removeAllItems() {
-    for (auto item : _items) {
-        _filter->hide(item);
+    for (auto [item, slot] : _items) {
+        _filter->hide(item, slot);
     }
     _items.clear();
 }

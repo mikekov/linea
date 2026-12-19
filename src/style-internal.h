@@ -21,9 +21,12 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <utility>
 #include <vector>
+#include <boost/container/small_vector.hpp>
 #include <glibmm/ustring.h>
+#include <sigc++/connection.h>
 
 #include "attributes.h"
 #include "object/sp-filter-reference.h"
@@ -149,14 +152,14 @@ public:
     void readIfUnset(const gchar* str, SPStyleSrc source = SPStyleSrc::STYLE_PROP);
 
 protected:
-    const char* important_str() const { return important ? " !important" : ""; }
+    const char* importantStr() const { return important ? " !important" : ""; }
 
 public:
     void readAttribute(Inkscape::XML::Node* repr) {
         readIfUnset(repr->attribute(name().c_str()), SPStyleSrc::ATTRIBUTE);
     }
 
-    virtual const Glib::ustring get_value() const = 0;
+    virtual const Glib::ustring getValue() const = 0;
     bool shall_write(const guint flags = SP_STYLE_FLAG_IFSET, const SPStyleSrc& style_src_req = SPStyleSrc::STYLE_PROP,
                      const SPIBase* const base = nullptr) const;
     virtual const Glib::ustring write(const guint flags = SP_STYLE_FLAG_IFSET,
@@ -237,7 +240,7 @@ public:
 
     ~SPIFloat() override = default;
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         value = value_default;
@@ -290,25 +293,25 @@ static const unsigned SP_SCALE24_MAX = 0xff0000;
 // Used only for opacity, fill-opacity, stroke-opacity.
 // Opacity does not inherit but stroke-opacity and fill-opacity do.
 class SPIScale24 : public SPIBase {
-    static unsigned get_default() { return SP_SCALE24_MAX; }
+    static unsigned getDefault() { return SP_SCALE24_MAX; }
 
 public:
     SPIScale24(bool inherits = true)
         : SPIBase(inherits)
-        , value(get_default()) {}
+        , value(getDefault()) {}
     ~SPIScale24() override = default;
 
     SPIScale24& operator = (const SPIScale24& rhs) = default;
-    double as_double() const { return (double)value / SP_SCALE24_MAX; }
-    explicit operator double() const { return as_double(); }
+    double asDouble() const { return (double)value / SP_SCALE24_MAX; }
+    explicit operator double() const { return asDouble(); }
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
-        value = get_default();
+        value = getDefault();
     }
-    void set_double(const double& other) {
+    void setDouble(const double& other) {
         value = (unsigned)((other * SP_SCALE24_MAX) + 0.5);
         set = true;
     }
@@ -358,7 +361,7 @@ public:
     explicit operator double() const { return as_double(); }
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         unit = SP_CSS_UNIT_NONE, value = value_default;
@@ -393,7 +396,7 @@ public:
     ~SPILengthOrNormal() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPILength::clear();
         normal = true;
@@ -421,7 +424,7 @@ public:
     ~SPIFontVariationSettings() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         axes.clear();
@@ -465,7 +468,7 @@ public:
     explicit operator T() const { return as_enum(); }
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         value = value_default;
@@ -534,7 +537,7 @@ public:
     ~SPILigatures() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
 };
 
 /// SPIEnum w/ extra bits. The 'font-variants-numeric' property is a complete mess that needs
@@ -548,7 +551,7 @@ public:
     ~SPINumeric() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
 };
 
 /// SPIEnum w/ extra bits. The 'font-variants-east-asian' property is a complete mess that needs
@@ -562,7 +565,7 @@ public:
     ~SPIEastAsian() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
 };
 
 /// String type internal to SPStyle.
@@ -577,7 +580,7 @@ public:
     ~SPIString() override { g_free(_value); }
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override; // TODO check about value and value_default
     void cascade(const SPIBase* const parent) override;
     void merge(const SPIBase* const parent) override;
@@ -629,7 +632,7 @@ public:
     void read(const gchar* str) override;
     void read(const gchar* str, SPStyle& style);
 
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         _color.reset();
@@ -665,7 +668,7 @@ public:
     SPIPaint();
     ~SPIPaint() override = default;
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override;
     virtual void reset(bool init); // Used internally when reading or cascading
     void cascade(const SPIBase* const parent) override;
@@ -740,7 +743,7 @@ public:
     SPIColorInterpolation(const SPIColorInterpolation& rhs) = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override { _color_space.reset(); }
     void cascade(const SPIBase* const parent) override;
     void merge(const SPIBase* const parent) override;
@@ -775,7 +778,7 @@ public:
     ~SPIPaintOrder() override { g_free(value); }
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     unsigned get_order(SPPaintOrderLayer paint_order) const;
 
     void clear() override {
@@ -823,7 +826,7 @@ public:
     ~SPIDashArray() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         values.clear();
@@ -852,25 +855,67 @@ public:
 };
 
 /// Filter type internal to SPStyle
+///
+/// Holds the filter list parsed from the 'filter' property: one or more
+/// url() references applied in document order (CSS filter list semantics).
+/// hrefs[i] owns its SPFilterReference; changed_connections and
+/// modified_connections run parallel to it (changed is bound at attach time
+/// by read()/merge(), modified is bound by sp_style_filter_ref_changed()).
 class SPIFilter : public SPIBase {
 public:
     SPIFilter()
         : SPIBase(false) {}
+    /// Deep copies: each copied URI gets its own SPFilterReference bound to
+    /// this object's style (a shared raw href used to be copied, which left
+    /// both owners deleting the same reference).
+    SPIFilter(const SPIFilter& rhs);
+    SPIFilter& operator=(const SPIFilter& rhs);
 
     ~SPIFilter() override;
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override;
     void cascade(const SPIBase* const parent) override;
     void merge(const SPIBase* const parent) override;
 
-    SPIFilter& operator = (const SPIFilter& rhs) = default;
-
     bool equals(const SPIBase& rhs) const override;
 
-    // To do: make private
-public:
-    SPFilterReference* href = nullptr;
+    /// Append a reference for uri to the filter list, binding its change
+    /// notification to its slot. Returns false if the reference could not be
+    /// created or the URI could not be attached.
+    bool attachUri(const char* uri);
+
+    /// Number of references in the filter list.
+    size_t size() const { return _hrefs.size(); }
+    bool empty() const { return _hrefs.empty(); }
+
+    /// The resolved filter at the given slot, or nullptr if the slot is out
+    /// of range or the reference is dangling.
+    SPFilter* filterAt(size_t slot) const {
+        return slot < _hrefs.size() ? _hrefs[slot]->getObject() : nullptr;
+    }
+
+    /// The URI of the reference at the given slot, or nullptr.
+    const Inkscape::URI* uriAt(size_t slot) const {
+        return slot < _hrefs.size() ? _hrefs[slot]->getURI() : nullptr;
+    }
+
+    /// The resolved filters in application order; dangling references are
+    /// skipped. Use filter_at() when the slot position matters.
+    auto filters() const {
+        return _hrefs | std::views::transform([](auto& ref) { return ref->getObject(); }) |
+               std::views::filter([](auto f) { return f != nullptr; });
+    }
+
+private:
+    using HrefList = boost::container::small_vector<std::unique_ptr<SPFilterReference>, 1>;
+    // Filter references in application order; inline storage for the common
+    // single-filter case, spilling to the heap only when a list is used.
+    HrefList _hrefs;
+    boost::container::small_vector<sigc::scoped_connection, 1> changed_connections;
+    boost::container::small_vector<sigc::scoped_connection, 1> modified_connections;
+
+    friend void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style, size_t slot);
 };
 
 /// Marker type internal to SPStyle
@@ -896,7 +941,7 @@ public:
     ~SPIFontSize() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         type = SP_FONT_SIZE_LITERAL, unit = SP_CSS_UNIT_NONE, literal = SP_CSS_FONT_SIZE_MEDIUM, value = 12.0,
@@ -935,7 +980,7 @@ public:
     ~SPIFont() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override { SPIBase::clear(); }
 
     void cascade(const SPIBase* const /*parent*/) override {} // Done in dependent properties
@@ -960,7 +1005,7 @@ public:
     ~SPIBaselineShift() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         type = SP_BASELINE_SHIFT_LITERAL, unit = SP_CSS_UNIT_NONE, literal = SP_CSS_BASELINE_SHIFT_BASELINE,
@@ -998,7 +1043,7 @@ public:
     ~SPITextDecorationLine() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         underline = false, overline = false, line_through = false, blink = false, spelling_error = false,
@@ -1031,7 +1076,7 @@ public:
     ~SPITextDecorationStyle() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         solid = true, isdouble = false, dotted = false, dashed = false, wavy = false;
@@ -1067,7 +1112,7 @@ public:
     ~SPITextDecorationThickness() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPILength::clear();
         auto_val = true;
@@ -1101,7 +1146,7 @@ public:
     ~SPITextDecoration() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     const Glib::ustring write(const guint flags = SP_STYLE_FLAG_IFSET,
                               const SPStyleSrc& style_src_req = SPStyleSrc::STYLE_PROP,
                               const SPIBase* const base = nullptr) const override;
@@ -1150,7 +1195,7 @@ public:
     ~SPIVectorEffect() override = default;
 
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         stroke = false;
@@ -1183,7 +1228,7 @@ public:
 
     ~SPIStrokeExtensions() override = default;
     void read(const gchar* str) override;
-    const Glib::ustring get_value() const override;
+    const Glib::ustring getValue() const override;
     void clear() override {
         SPIBase::clear();
         hairline = false;

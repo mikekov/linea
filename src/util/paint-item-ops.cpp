@@ -167,7 +167,7 @@ SPPaintServer* apply_paint_op_to_item(SPItem* item, const PaintEditDelegate::Op&
                 if (o.clear)
                     item->style->opacity.clear();
                 else
-                    item->style->opacity.set_double(o.opacity);
+                    item->style->opacity.setDouble(o.opacity);
                 item->updateRepr();
                 item->requestModified(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG | tag);
                 item->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);

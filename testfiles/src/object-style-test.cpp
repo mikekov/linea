@@ -67,34 +67,34 @@ TEST_F(ObjectTest, Styles) {
     auto one = cast<SPRect>(doc->getObjectById("one"));
     ASSERT_TRUE(one != nullptr);
 
-    EXPECT_EQ(one->style->fill.get_value(), Glib::ustring("red"));
-    EXPECT_EQ(one->style->stroke.get_value(), Glib::ustring("green"));
-    EXPECT_EQ(one->style->opacity.get_value(), Glib::ustring("0.5"));
-    EXPECT_EQ(one->style->stroke_width.get_value(), Glib::ustring("2px"));
+    EXPECT_EQ(one->style->fill.getValue(), Glib::ustring("red"));
+    EXPECT_EQ(one->style->stroke.getValue(), Glib::ustring("green"));
+    EXPECT_EQ(one->style->opacity.getValue(), Glib::ustring("0.5"));
+    EXPECT_EQ(one->style->stroke_width.getValue(), Glib::ustring("2px"));
 
     auto two = cast<SPRect>(doc->getObjectById("two"));
     ASSERT_TRUE(two != nullptr);
 
-    EXPECT_EQ(two->style->fill.get_value(), Glib::ustring("#808080"));
-    EXPECT_EQ(two->style->stroke.get_value(), Glib::ustring("green"));
-    EXPECT_EQ(two->style->opacity.get_value(), Glib::ustring("0.5"));
-    EXPECT_EQ(two->style->stroke_width.get_value(), Glib::ustring("4px"));
+    EXPECT_EQ(two->style->fill.getValue(), Glib::ustring("#808080"));
+    EXPECT_EQ(two->style->stroke.getValue(), Glib::ustring("green"));
+    EXPECT_EQ(two->style->opacity.getValue(), Glib::ustring("0.5"));
+    EXPECT_EQ(two->style->stroke_width.getValue(), Glib::ustring("4px"));
 
     auto three = cast<SPRect>(doc->getObjectById("three"));
     ASSERT_TRUE(three != nullptr);
 
-    EXPECT_EQ(three->style->fill.get_value(), Glib::ustring("#cccccc"));
-    EXPECT_EQ(three->style->stroke.get_value(), Glib::ustring(""));
-    EXPECT_EQ(three->style->opacity.get_value(), Glib::ustring("1"));
-    EXPECT_EQ(three->style->stroke_width.get_value(), Glib::ustring("2px"));
+    EXPECT_EQ(three->style->fill.getValue(), Glib::ustring("#cccccc"));
+    EXPECT_EQ(three->style->stroke.getValue(), Glib::ustring(""));
+    EXPECT_EQ(three->style->opacity.getValue(), Glib::ustring("1"));
+    EXPECT_EQ(three->style->stroke_width.getValue(), Glib::ustring("2px"));
 
     auto four = cast<SPRect>(doc->getObjectById("four"));
     ASSERT_TRUE(four != nullptr);
 
-    EXPECT_EQ(four->style->fill.get_value(), Glib::ustring("#d0d0d0"));
-    EXPECT_EQ(four->style->stroke.get_value(), Glib::ustring("red"));
-    EXPECT_EQ(four->style->opacity.get_value(), Glib::ustring("0.5"));
-    EXPECT_EQ(four->style->stroke_width.get_value(), Glib::ustring("2px"));
+    EXPECT_EQ(four->style->fill.getValue(), Glib::ustring("#d0d0d0"));
+    EXPECT_EQ(four->style->stroke.getValue(), Glib::ustring("red"));
+    EXPECT_EQ(four->style->opacity.getValue(), Glib::ustring("0.5"));
+    EXPECT_EQ(four->style->stroke_width.getValue(), Glib::ustring("2px"));
 }
 
 /*
@@ -156,11 +156,11 @@ TEST_F(ObjectTest, StyleFont) {
     ASSERT_TRUE(five != nullptr);
 
     // Font property is ALWAYS unset as it's converted into specific font css properties
-    EXPECT_EQ(five->style->font.get_value(), Glib::ustring(""));
-    EXPECT_EQ(five->style->font_size.get_value(), Glib::ustring("12px"));
-    EXPECT_EQ(five->style->font_weight.get_value(), Glib::ustring("bold"));
-    EXPECT_EQ(five->style->font_style.get_value(), Glib::ustring("italic"));
-    EXPECT_EQ(five->style->font_family.get_value(), Glib::ustring("arial, sans-serif"));
+    EXPECT_EQ(five->style->font.getValue(), Glib::ustring(""));
+    EXPECT_EQ(five->style->font_size.getValue(), Glib::ustring("12px"));
+    EXPECT_EQ(five->style->font_weight.getValue(), Glib::ustring("bold"));
+    EXPECT_EQ(five->style->font_style.getValue(), Glib::ustring("italic"));
+    EXPECT_EQ(five->style->font_family.getValue(), Glib::ustring("arial, sans-serif"));
 }
 
 /*
@@ -177,19 +177,19 @@ TEST_F(ObjectTest, StyleFontSizes) {
     auto six = cast<SPRect>(doc->getObjectById("six"));
     ASSERT_TRUE(six != nullptr);
 
-    EXPECT_EQ(six->style->stroke_width.get_value(), Glib::ustring("1em"));
+    EXPECT_EQ(six->style->stroke_width.getValue(), Glib::ustring("1em"));
     EXPECT_EQ(six->style->stroke_width.computed, 14);
 
     auto seven = cast<SPRect>(doc->getObjectById("seven"));
     ASSERT_TRUE(seven != nullptr);
 
-    EXPECT_EQ(seven->style->stroke_width.get_value(), Glib::ustring("1ex"));
+    EXPECT_EQ(seven->style->stroke_width.getValue(), Glib::ustring("1ex"));
     EXPECT_EQ(seven->style->stroke_width.computed, 7);
 
     auto eight = cast<SPRect>(doc->getObjectById("eight"));
     ASSERT_TRUE(eight != nullptr);
 
-    EXPECT_EQ(eight->style->stroke_width.get_value(), Glib::ustring("50%"));
+    EXPECT_EQ(eight->style->stroke_width.getValue(), Glib::ustring("50%"));
 
     // stroke-width in percent is relative to viewport size, which is 300x150 in this example.
     // 50% is 118.59 == ((300^2 + 150^2) / 2)^0.5 * 0.5

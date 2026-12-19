@@ -28,7 +28,6 @@
 #include "display/drawing-item.h"
 #include "display/nr-filter.h"
 #include "document.h"
-#include "filters/composite.h"
 #include "filters/slot-resolver.h"
 #include "filters/sp-filter-primitive.h"
 #include "sp-filter-reference.h"
@@ -76,6 +75,7 @@ void SPFilter::build(SPDocument* document, Inkscape::XML::Node* repr) {
     readAttr(SPAttr::HEIGHT);
     readAttr(SPAttr::AUTO_REGION);
     readAttr(SPAttr::FILTERRES);
+    readAttr(SPAttr::FILTER_UID);
     readAttr(SPAttr::XLINK_HREF);
     _refcount = 0;
 
@@ -150,6 +150,9 @@ void SPFilter::set(SPAttr key, const char* value) {
             filterRes.set(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
+        case SPAttr::FILTER_UID:
+            filter_uid = value ? value : "";
+            break;
         case SPAttr::XLINK_HREF:
             if (value) {
                 try {
@@ -218,8 +221,8 @@ void SPFilter::modified(unsigned flags) {
         }
     }
 
-    for (auto item : views) {
-        item->setFilterRenderer(build_renderer(item));
+    for (auto& v : views) {
+        v.item->setFilterRenderer(v.slot, build_renderer(v.item));
     }
 }
 
@@ -301,6 +304,12 @@ Inkscape::XML::Node* SPFilter::write(Inkscape::XML::Document* doc, Inkscape::XML
         repr->removeAttribute("filterRes");
     }
 
+    if (!filter_uid.empty()) {
+        repr->setAttribute("inkscape:uid", filter_uid.c_str());
+    } else {
+        repr->removeAttribute("inkscape:uid");
+    }
+
     if (href->getURI()) {
         auto uri_string = href->getURI()->str();
         auto href_key = Inkscape::getHrefAttribute(*repr).first;
@@ -376,38 +385,12 @@ Geom::Rect SPFilter::get_automatic_filter_region(const SPItem* item) const {
             // Update the region with the primitive's options
             outbox = primitive->calculate_region(outbox);
 
-            // Composite operators bound their output by their inputs' regions:
-            // 'in' by both inputs, 'atop' by the second input, 'out' by the
-            // first. When the bounding input is SourceGraphic — whose true
-            // footprint is the visual box — the output can never exceed it,
-            // no matter how much upstream primitives (blur, offset) expanded
-            // the region. This keeps e.g. inner shadows tightly fitted.
-            if (auto composite = cast<SPFeComposite>(primitive)) {
-                auto repr = composite->getRepr();
-                const char* in = repr ? repr->attribute("in") : nullptr;
-                const char* in2 = repr ? repr->attribute("in2") : nullptr;
-                bool in_is_source = in && !std::strcmp(in, "SourceGraphic");
-                bool in2_is_source = in2 && !std::strcmp(in2, "SourceGraphic");
-                bool clipped = false;
-                switch (composite->get_composite_operator()) {
-                    case COMPOSITE_IN:
-                        clipped = in_is_source || in2_is_source;
-                        break;
-                    case COMPOSITE_ATOP:
-                        clipped = in2_is_source;
-                        break;
-                    case COMPOSITE_OUT:
-                        clipped = in_is_source;
-                        break;
-                    default:
-                        break;
-                }
-                if (clipped) {
-                    if (Geom::OptRect intersection = outbox & *v_box) {
-                        outbox = *intersection;
-                    }
-                }
-            }
+            // NOTE: a composite's output may be bounded by an input (e.g.
+            // 'atop' clipped to SourceGraphic for inner shadows), but the
+            // filter region must still cover the *inputs'* needs — the blur
+            // feeding it needs room to spread past the source's edges, or the
+            // silhouette stays sharp and the shadow renders wrong. Do not
+            // shrink the region here.
         }
     }
 
@@ -452,7 +435,7 @@ void SPFilter::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref)
 
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
         for (auto& v : views) {
-            f->show(v);
+            f->show(v.item);
         }
     }
 
@@ -462,7 +445,7 @@ void SPFilter::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref)
 void SPFilter::remove_child(Inkscape::XML::Node* child) {
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
         for (auto& v : views) {
-            f->hide(v);
+            f->hide(v.item);
         }
     }
 
@@ -558,8 +541,8 @@ Glib::ustring SPFilter::get_new_result_name() const {
     return "result" + Glib::Ascii::dtostr(largest + 1);
 }
 
-void SPFilter::show(Inkscape::DrawingItem* item) {
-    views.emplace_back(item);
+void SPFilter::show(Inkscape::DrawingItem* item, size_t slot) {
+    views.push_back({item, slot});
 
     for (auto& c : children) {
         if (auto f = cast<SPFilterPrimitive>(&c)) {
@@ -567,11 +550,12 @@ void SPFilter::show(Inkscape::DrawingItem* item) {
         }
     }
 
-    item->setFilterRenderer(build_renderer(item));
+    item->setFilterRenderer(slot, build_renderer(item));
 }
 
-void SPFilter::hide(Inkscape::DrawingItem* item) {
-    auto it = std::find(views.begin(), views.end(), item);
+void SPFilter::hide(Inkscape::DrawingItem* item, size_t slot) {
+    auto it = std::find_if(views.begin(), views.end(),
+                           [item, slot](auto& v) { return v.item == item && v.slot == slot; });
     assert(it != views.end());
     views.erase(it);
 
@@ -581,5 +565,5 @@ void SPFilter::hide(Inkscape::DrawingItem* item) {
         }
     }
 
-    item->setFilterRenderer(nullptr);
+    item->setFilterRenderer(slot, nullptr);
 }

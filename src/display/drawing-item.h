@@ -18,6 +18,7 @@
 #include <optional>
 #include <type_traits>
 #include <utility>
+#include <boost/container/small_vector.hpp>
 #include <boost/intrusive/list.hpp>
 #include <boost/intrusive/set.hpp>
 #include <boost/operators.hpp>
@@ -161,7 +162,10 @@ public:
     void setZOrder(unsigned zorder);
     void shiftFromEnd(unsigned count, unsigned position);
     void setItemBounds(const Geom::OptRect& bounds);
-    void setFilterRenderer(std::unique_ptr<Filters::Filter> renderer);
+    /// Install the renderer for the filter at position @a slot in the item's
+    /// filter list; passing nullptr clears that slot.
+    void setFilterRenderer(size_t slot, std::unique_ptr<Filters::Filter> renderer);
+    void clearFilterRenderers();
 
     void setKey(unsigned key) { _key = key; }
     unsigned key() const { return _key; }
@@ -270,7 +274,9 @@ protected:
     DrawingItem* _mask;
     DrawingPattern* _fill_pattern;
     DrawingPattern* _stroke_pattern;
-    std::unique_ptr<Inkscape::Filters::Filter> _filter;
+    /// Filter renderers in filter-list order; inline storage for the common
+    /// single-filter case. May contain null entries for detached slots.
+    boost::container::small_vector<std::unique_ptr<Inkscape::Filters::Filter>, 1> _filters;
     std::unique_ptr<CacheData> _cache;
     int _update_complexity = 0;
     bool _contains_unisolated_blend : 1;

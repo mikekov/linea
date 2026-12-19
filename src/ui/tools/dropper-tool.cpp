@@ -133,10 +133,10 @@ bool DropperTool::root_handler(const CanvasEvent& event) {
             if (obj->style) {
                 if (!stroke && obj->style->fill.set) {
                     apply_color = obj->style->fill.getColor();
-                    apply_color->addOpacity(obj->style->fill_opacity.as_double());
+                    apply_color->addOpacity(obj->style->fill_opacity.asDouble());
                 } else if (stroke && obj->style->stroke.set) {
                     apply_color = obj->style->stroke.getColor();
-                    apply_color->addOpacity(obj->style->stroke_opacity.as_double());
+                    apply_color->addOpacity(obj->style->stroke_opacity.asDouble());
                 }
             }
         }

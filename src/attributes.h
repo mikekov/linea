@@ -255,6 +255,7 @@ enum class SPAttr {
     FILTERUNITS,
     PRIMITIVEUNITS,
     FILTERRES,
+    FILTER_UID,
     /* Filter primitives common */
     IN_,
     RESULT,

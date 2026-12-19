@@ -500,9 +500,8 @@ bool equal_clip(SPItem* item, SPObject* clip) {
     auto shape_clip = cast<SPShape>(clip);
     bool equal = false;
     if (shape && shape_clip) {
-        auto filter = shape->style->getFilter();
         auto stroke = shape->style->getFillOrStroke(false);
-        if (!filter && (!stroke || stroke->isNone())) {
+        if (!shape->isFiltered() && (!stroke || stroke->isNone())) {
             auto curve = shape->curve();
             auto curve_clip = shape_clip->curve();
             if (curve && curve_clip) {

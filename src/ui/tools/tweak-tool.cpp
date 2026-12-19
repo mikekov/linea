@@ -584,7 +584,7 @@ static void tweak_stop_color(guint mode, SPStop* stop, const Color& goal, double
 }
 
 static void tweak_opacity(guint mode, SPIScale24* style_opacity, double opacity_goal, double force) {
-    double opacity = style_opacity->as_double();
+    double opacity = style_opacity->asDouble();
 
     if (mode == TWEAK_MODE_COLORPAINT) {
         double d = opacity_goal - opacity;
@@ -593,7 +593,7 @@ static void tweak_opacity(guint mode, SPIScale24* style_opacity, double opacity_
         opacity += g_random_double_range(-opacity, 1 - opacity) * force;
     }
 
-    style_opacity->set_double(opacity);
+    style_opacity->setDouble(opacity);
 }
 
 static double tweak_profile(double dist, double radius) {
@@ -804,16 +804,18 @@ static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_p
 
                 double blur_now = 0;
                 Geom::Affine i2dt = item->i2dt_affine();
-                if (style->filter.set && style->getFilter()) {
-                    // cycle through filter primitives
-                    for (auto& primitive_obj : style->getFilter()->children) {
-                        auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
-                        if (primitive) {
-                            // if primitive is gaussianblur
-                            auto spblur = cast<SPGaussianBlur>(primitive);
-                            if (spblur) {
-                                float num = spblur->get_std_deviation().getNumber();
-                                blur_now += num * i2dt.descrim(); // sum all blurs in the filter
+                if (style->filter.set) {
+                    // cycle through filter primitives in every filter in the list
+                    for (auto filter : style->filters()) {
+                        for (auto& primitive_obj : filter->children) {
+                            auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
+                            if (primitive) {
+                                // if primitive is gaussianblur
+                                auto spblur = cast<SPGaussianBlur>(primitive);
+                                if (spblur) {
+                                    float num = spblur->get_std_deviation().getNumber();
+                                    blur_now += num * i2dt.descrim(); // sum all blurs in the filters
+                                }
                             }
                         }
                     }
@@ -835,7 +837,9 @@ static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_p
                 } else {
                     double radius = blur_new * perimeter;
                     SPFilter* filter = modify_filter_gaussian_blur_from_item(item->document, item, radius);
-                    sp_style_set_property_url(item, "filter", filter, false);
+                    if (item->style && !item->style->hasFilter(filter)) {
+                        append_filter_url(item, filter);
+                    }
                 }
                 return true; // do not do colors, blur is a separate mode
             }

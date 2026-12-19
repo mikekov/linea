@@ -112,7 +112,7 @@ void merge_item_style(PresentationState& props, SPItem* item) {
 
     // --- fill ---
     if (!props.fill.is_mixed()) {
-        props.fill.merge(classify_paint(style->fill, style->fill_opacity.as_double()));
+        props.fill.merge(classify_paint(style->fill, style->fill_opacity.asDouble()));
     }
 
     props.fill_opacity.merge(static_cast<double>(style->fill_opacity));
@@ -120,7 +120,7 @@ void merge_item_style(PresentationState& props, SPItem* item) {
 
     // --- stroke ---
     if (!props.stroke.is_mixed()) {
-        props.stroke.merge(classify_paint(style->stroke, style->stroke_opacity.as_double()));
+        props.stroke.merge(classify_paint(style->stroke, style->stroke_opacity.asDouble()));
     }
 
     props.stroke_opacity.merge(static_cast<double>(style->stroke_opacity));

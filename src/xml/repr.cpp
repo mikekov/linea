@@ -35,7 +35,7 @@ Inkscape::XML::Document* sp_repr_document_new(const char* rootname) {
         doc->setAttribute("version", "1.0");
         doc->setAttribute("standalone", "no");
         // Inkscape::XML::Node *comment = doc->createComment(" Created with Inkscape (http://www.inkscape.org/) ");
-        Inkscape::XML::Node* comment = doc->createComment(" Created with LineaDraw ");
+        Inkscape::XML::Node* comment = doc->createComment(" Created with Linea ");
         doc->appendChild(comment);
         Inkscape::GC::release(comment);
     }

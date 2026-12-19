@@ -22,7 +22,7 @@ StyleMap StyleMemory::get_changes(const SPStyle* style) const {
         auto attr = prop->id();
         // get_value ALWAYS gives a value, even if it's from a cascade. This is intentional
         // as we want to know if the effective value has changed, not if the style would write a value out.
-        auto value = prop->get_value().raw();
+        auto value = prop->getValue().raw();
 
         if (_attrs.contains(attr)) {
             const auto it = current.find(attr);
@@ -38,7 +38,7 @@ StyleMap StyleMemory::get_ifset(const SPStyle* style) const {
     StyleMap map;
     for (auto prop : style->properties()) {
         if (prop->set) {
-            map[prop->id()] = prop->get_value();
+            map[prop->id()] = prop->getValue();
         }
     }
     return map;

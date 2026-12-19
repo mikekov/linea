@@ -307,11 +307,9 @@ public:
 
     sigc::connection release_connection;
 
-    sigc::connection filter_modified_connection;
     sigc::connection fill_ps_modified_connection;
     sigc::connection stroke_ps_modified_connection;
 
-    sigc::connection filter_changed_connection;
     sigc::connection fill_ps_changed_connection;
     sigc::connection stroke_ps_changed_connection;
 
@@ -331,13 +329,31 @@ public:
     sigc::signal<void(SPObject*, SPObject*)> signal_stroke_ps_changed;
 
     /**
-     * Emitted when the filter changes, meaning it starts pointing to a different object.
+     * Emitted when a filter in the filter list changes, meaning it starts
+     * pointing to a different object. The third parameter is the filter's
+     * slot index in the list.
      */
-    sigc::signal<void(SPObject*, SPObject*)> signal_filter_changed;
+    sigc::signal<void(SPObject*, SPObject*, size_t)> signal_filter_changed;
 
-    SPFilter* getFilter() { return (filter.href) ? filter.href->getObject() : nullptr; }
-    const SPFilter* getFilter() const { return (filter.href) ? filter.href->getObject() : nullptr; }
-    const Inkscape::URI* getFilterURI() const { return (filter.href) ? filter.href->getURI() : nullptr; }
+    /// The primary filter (first in the filter list), or nullptr if none.
+    SPFilter* getFilter() { return filter.filterAt(0); }
+    const SPFilter* getFilter() const { return filter.filterAt(0); }
+    /// The filter at the given slot in the filter list, or nullptr.
+    SPFilter* getFilter(size_t slot) { return filter.filterAt(slot); }
+    /// The URI referenced at the given slot, or nullptr.
+    const Inkscape::URI* getFilterURI(size_t slot = 0) const { return filter.uriAt(slot); }
+    /// Number of filters in the filter list.
+    size_t getFilterCount() const { return filter.size(); }
+    /// The resolved filters in application order; dangling references are
+    /// skipped. Use getFilter(slot) when the slot position matters.
+    auto filters() const { return filter.filters(); }
+    /// True if the given filter is referenced anywhere in the filter list.
+    bool hasFilter(const SPFilter* target) const {
+        for (auto f : filter.filters()) {
+            if (f == target) return true;
+        }
+        return false;
+    }
 
     SPPaintServer* getFillPaintServer() { return (fill.href) ? fill.href->getObject() : nullptr; }
     const SPPaintServer* getFillPaintServer() const { return (fill.href) ? fill.href->getObject() : nullptr; }

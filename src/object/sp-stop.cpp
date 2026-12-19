@@ -133,7 +133,7 @@ Inkscape::Colors::Color SPStop::getColor() const {
     Inkscape::Colors::Color color =
         style->stop_color.currentcolor ? style->color.getColor() : style->stop_color.getColor();
     // Bundle stop opacity into the color
-    color.addOpacity(style->stop_opacity.as_double());
+    color.addOpacity(style->stop_opacity.asDouble());
     return color;
 }
 
@@ -149,7 +149,7 @@ void SPStop::setColor(const Inkscape::Colors::Color& color) {
  */
 void SPStop::setSwatch(const Linea::Swatch& swatch) {
     Inkscape::CSSOStringStream os;
-    os << "stop-color:" << swatch.cssVar() << ";stop-opacity:" << style->stop_opacity.as_double() << ";";
+    os << "stop-color:" << swatch.cssVar() << ";stop-opacity:" << style->stop_opacity.asDouble() << ";";
     getRepr()->setAttribute("style", os.str());
 }
 

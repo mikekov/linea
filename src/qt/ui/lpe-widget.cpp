@@ -283,7 +283,7 @@ void LpeWidget::refreshAppliedLpes() {
 
         auto row = new QWidget();
         auto rowLayout = new QHBoxLayout(row);
-        rowLayout->setContentsMargins(0, 0, 0, 0);
+        rowLayout->setContentsMargins(0, 0, 0, 4);
         rowLayout->setSpacing(4);
 
         auto icon_name = LivePathEffect::LPETypeConverter.get_icon(effect->effectType());
@@ -323,7 +323,7 @@ void LpeWidget::refreshAppliedLpes() {
                 }
                 params->setMinimumWidth(200);
                 if (auto paramsLayout = params->layout()) {
-                    paramsLayout->setContentsMargins(15, 0, 0, 10);
+                    paramsLayout->setContentsMargins(15, 0, 0, 5);
                 }
                 paramsArea->setWidget(params);
             }

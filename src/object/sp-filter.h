@@ -14,6 +14,7 @@
 #define SP_FILTER_H_SEEN
 
 #include <memory>
+#include <string>
 #include <glibmm/ustring.h>
 #include <sigc++/scoped_connection.h>
 
@@ -59,8 +60,8 @@ public:
     /// Returns a result image name that is not in use inside this filter.
     Glib::ustring get_new_result_name() const;
 
-    void show(Inkscape::DrawingItem* item);
-    void hide(Inkscape::DrawingItem* item);
+    void show(Inkscape::DrawingItem* item, size_t slot);
+    void hide(Inkscape::DrawingItem* item, size_t slot);
 
     SPFilterUnits filterUnits;
     bool filterUnits_set : 1;
@@ -69,6 +70,9 @@ public:
     NumberOptNumber filterRes;
     std::unique_ptr<SPFilterReference> href;
     bool auto_region;
+    /// Opaque identifier tagging which filter effect produced this filter
+    /// (the 'inkscape:uid' element attribute). Empty if untagged.
+    std::string filter_uid;
 
     sigc::scoped_connection modified_connection;
 
@@ -94,7 +98,13 @@ protected:
 private:
     bool slots_valid = true;
 
-    std::vector<Inkscape::DrawingItem*> views;
+    /// A view the filter is attached to, with its slot index in the item's
+    /// filter list (needed to rebuild the renderer at the right position).
+    struct FilterView {
+        Inkscape::DrawingItem* item;
+        size_t slot;
+    };
+    std::vector<FilterView> views;
 };
 
 #endif // SP_FILTER_H_SEEN

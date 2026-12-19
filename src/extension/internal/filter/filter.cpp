@@ -17,6 +17,7 @@
 #include "extension/system.h"
 #include "object/sp-defs.h"
 #include "selection.h"
+#include "style.h"
 #include "xml/attribute-record.h"
 #include "xml/repr.h"
 #include "xml/simple-node.h"
@@ -103,7 +104,7 @@ void merge_filters(Inkscape::XML::Node* to, Inkscape::XML::Node* from, Inkscape:
     }
 }
 
-void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc) {
+void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc, const char* uid) {
     if (!item) return;
 
     Inkscape::XML::Node* node = item->getRepr();
@@ -112,6 +113,11 @@ void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc) {
     Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
     Inkscape::XML::Node* newfilterroot = xmldoc->createElement("svg:filter");
     merge_filters(newfilterroot, filterdoc->root(), xmldoc);
+    // Tag the element with the effect that produced it, after the merge so
+    // the stamp wins over any uid the filter source may carry.
+    if (uid && *uid) {
+        newfilterroot->setAttribute("inkscape:uid", uid);
+    }
     defsrepr->appendChild(newfilterroot);
     document->resources_changed_signals[g_quark_from_string("filter")].emit();
 
@@ -120,8 +126,27 @@ void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc) {
     url += ")";
     Inkscape::GC::release(newfilterroot);
 
+    // Append to the item's filter list rather than replacing it: each
+    // applied effect stays its own <filter> element and can be edited,
+    // reordered and removed independently.
+    Glib::ustring value;
+    if (item->style && item->style->filter.set) {
+        for (size_t slot = 0; slot < item->style->getFilterCount(); ++slot) {
+            if (auto uri = item->style->getFilterURI(slot)) {
+                if (!value.empty()) {
+                    value += " ";
+                }
+                value += uri->cssStr();
+            }
+        }
+    }
+    if (!value.empty()) {
+        value += " ";
+    }
+    value += url;
+
     SPCSSAttr* css = sp_repr_css_attr(node, "style");
-    sp_repr_css_set_property(css, "filter", url.c_str());
+    sp_repr_css_set_property(css, "filter", value.c_str());
     sp_repr_css_set(node, css, "style");
 }
 
@@ -150,8 +175,9 @@ void Filter::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executi
         const gchar* filter = sp_repr_css_property(css, "filter", nullptr);
 
         if (!filter) {
-            create_and_apply_filter(spitem, filterdoc);
+            create_and_apply_filter(spitem, filterdoc, module->get_id());
         } else {
+            //TODO: FIX IT ----------------------------------------------------------
             if (strncmp(filter, "url(#", strlen("url(#")) || filter[strlen(filter) - 1] != ')') {
                 // This is not url(#id) -- we can't handle it
                 continue;
@@ -225,7 +251,7 @@ bool Filter::apply_filter(Inkscape::Extension::Effect* module, SPItem* item) {
     Inkscape::XML::Document* filterdoc = get_filter(module);
     if (!filterdoc) return false;
 
-    create_and_apply_filter(item, filterdoc);
+    create_and_apply_filter(item, filterdoc, module->get_id());
     return true;
 }
 

@@ -1188,7 +1188,7 @@ void ClipboardManagerImpl::_copyCompleteStyle(SPItem* item, Inkscape::XML::Node*
     }
     for (auto iter : item->style->properties()) {
         if (iter->style_src == SPStyleSrc::STYLE_SHEET) {
-            css->setAttributeOrRemoveIfEmpty(iter->name(), iter->get_value());
+            css->setAttributeOrRemoveIfEmpty(iter->name(), iter->getValue());
         }
     }
     sp_repr_css_set(target, css, "style");
@@ -1283,7 +1283,7 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem* item) {
         if (text) {
             for (auto&& shape_prop_ptr : {reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_inside),
                                           reinterpret_cast<SPIShapes SPStyle::*>(&SPStyle::shape_subtract)}) {
-                for (auto href : (text->style->*shape_prop_ptr).hrefs) {
+                for (auto& href : (text->style->*shape_prop_ptr).hrefs) {
                     auto shape_obj = href->getObject();
                     if (!shape_obj) continue;
                     auto shape_repr = shape_obj->getRepr();
@@ -1318,11 +1318,8 @@ void ClipboardManagerImpl::_copyUsedDefs(SPItem* item) {
     }
 
     // Copy filters
-    if (style->getFilter()) {
-        SPObject* filter = style->getFilter();
-        if (is<SPFilter>(filter)) {
-            _copyNode(filter->getRepr(), _doc, _defs);
-        }
+    for (auto filter : style->filters()) {
+        _copyNode(filter->getRepr(), _doc, _defs);
     }
 
     // For lpe items, copy lpe stack if applicable

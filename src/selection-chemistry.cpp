@@ -3924,7 +3924,7 @@ void ObjectSet::swapFillStroke() {
             sp_repr_css_set_property(css, "stroke", "none");
         else if (paint->set && paint->isColor()) {
             auto color = paint->getColor();
-            color.addOpacity(item->style->fill_opacity.as_double());
+            color.addOpacity(item->style->fill_opacity.asDouble());
             sp_repr_css_set_property_string(css, "stroke", color.toString());
         } else if (!paint->set)
             sp_repr_css_unset_property(css, "stroke");
@@ -3945,7 +3945,7 @@ void ObjectSet::swapFillStroke() {
             sp_repr_css_set_property(css, "fill", "none");
         else if (paint->set && paint->isColor()) {
             auto color = paint->getColor();
-            color.addOpacity(item->style->stroke_opacity.as_double());
+            color.addOpacity(item->style->stroke_opacity.asDouble());
             sp_repr_css_set_property_string(css, "fill", color.toString());
         } else if (!paint->set)
             sp_repr_css_unset_property(css, "fill");

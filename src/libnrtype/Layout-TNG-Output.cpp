@@ -181,8 +181,10 @@ void Layout::show(DrawingGroup* parent, StyleAttachments& style_attachments, con
         auto drawing_text = new DrawingText(parent->drawing());
 
         if (style->filter.set) {
-            if (auto filter = style->getFilter()) {
-                style_attachments.attachFilter(drawing_text, filter);
+            for (size_t slot = 0; slot < style->getFilterCount(); ++slot) {
+                if (auto filter = style->getFilter(slot)) {
+                    style_attachments.attachFilter(drawing_text, filter, slot);
+                }
             }
         }
 
@@ -513,7 +515,7 @@ void Layout::showGlyphs(CairoRenderContext* ctx) const {
             font_matrix = flip_matrix * font_matrix;
 
             const SPStyle* style = text_source->style;
-            double opacity = style->opacity.as_double();
+            double opacity = style->opacity.asDouble();
 
             if (opacity != 1.0) {
                 ctx->pushState();

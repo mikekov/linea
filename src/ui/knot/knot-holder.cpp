@@ -281,9 +281,10 @@ void KnotHolder::knot_ungrabbed_handler(SPKnot* knot, guint state) {
     // (such as object).
     object->updateRepr();
 
-    SPFilter* filter = (object->style) ? object->style->getFilter() : nullptr;
-    if (filter) {
-        filter->updateRepr();
+    if (object->style) {
+        for (auto filter : object->style->filters()) {
+            filter->updateRepr();
+        }
     }
 
     auto icon_name = get_icon_name(object);

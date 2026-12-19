@@ -149,7 +149,7 @@ bool DrawingItem::isAncestorOf(const DrawingItem* item) const {
 bool DrawingItem::unisolatedBlend() const {
     if (_blend_mode != SP_CSS_BLEND_NORMAL) {
         return true;
-    } else if (_mask || _filter || hasOpacity() || _isolation == SP_CSS_ISOLATION_ISOLATE) {
+    } else if (_mask || !_filters.empty() || hasOpacity() || _isolation == SP_CSS_ISOLATION_ISOLATE) {
         return false;
     } else {
         return _contains_unisolated_blend;
@@ -481,9 +481,24 @@ void DrawingItem::setItemBounds(const Geom::OptRect& bounds) {
     defer([=, this] { _item_bbox = bounds; });
 }
 
-void DrawingItem::setFilterRenderer(std::unique_ptr<Filters::Filter> filter) {
+void DrawingItem::setFilterRenderer(size_t slot, std::unique_ptr<Filters::Filter> filter) {
     defer([=, this, filter = std::move(filter)]() mutable {
-        _filter = std::move(filter);
+        if (slot >= _filters.size()) {
+            _filters.resize(slot + 1);
+        }
+        _filters[slot] = std::move(filter);
+        // Keep the vector no longer than needed so that the empty and
+        // single-filter fast paths below stay cheap.
+        while (!_filters.empty() && !_filters.back()) {
+            _filters.pop_back();
+        }
+        _markForRendering();
+    });
+}
+
+void DrawingItem::clearFilterRenderers() {
+    defer([this] {
+        _filters.clear();
         _markForRendering();
     });
 }
@@ -519,7 +534,7 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
 
     const bool outline = _drawing.renderMode() == RenderMode::OUTLINE || _drawing.outlineOverlay();
     const bool filters = !(_drawing.renderModifiers() & RenderModifier::NO_FILTERS);
-    const bool forcecache = _filter && filters;
+    const bool forcecache = !_filters.empty() && filters;
 
     // Set reset flags according to propagation status
     reset |= _propagate_state;
@@ -638,15 +653,24 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
     // update _bbox and call this function for children
     _state = _updateItem(area, child_ctx, flags, reset);
 
-    // update drawingitems contained in filter
-    if (_filter) {
-        _filter->update();
+    // update drawingitems contained in filters
+    for (auto& filter : _filters) {
+        if (filter) {
+            filter->update();
+        }
     }
 
     if (to_update & STATE_BBOX) {
         // compute drawbox
-        if (_filter && filters) {
-            Geom::OptRect enlarged = _filter->filter_effect_area(_item_bbox);
+        if (!_filters.empty() && filters) {
+            // Each filter's output region becomes the next filter's input;
+            // expand the region sequentially through the chain.
+            Geom::OptRect enlarged = _item_bbox;
+            for (auto& filter : _filters) {
+                if (filter) {
+                    enlarged = filter->filter_effect_area(enlarged);
+                }
+            }
             if (enlarged) {
                 *enlarged *= ctm();
                 _drawbox = enlarged->roundOutwards();
@@ -690,7 +714,7 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
         }
 
         // Determine whether this item is cachable.
-        bool isolated = _mask || _filter || hasOpacity() || _blend_mode != SP_CSS_BLEND_NORMAL ||
+        bool isolated = _mask || !_filters.empty() || hasOpacity() || _blend_mode != SP_CSS_BLEND_NORMAL ||
                         _isolation == SP_CSS_ISOLATION_ISOLATE || _child_type == ChildType::ROOT;
         bool cacheable = !_contains_unisolated_blend || isolated;
 
@@ -738,7 +762,8 @@ void DrawingItem::update(const Geom::IntRect& area, const UpdateContext& ctx, un
         if (!totally_invalidated) {
             // DrawingText paints its DrawingGlyphs children itself, and glyphs never
             // mark dirty rects, so it must be marked for rendering like a leaf item.
-            if (!is<DrawingGroup>(this) || is<DrawingText>(this) || (_filter && filters) || totally_invalidate) {
+            if (!is<DrawingGroup>(this) || is<DrawingText>(this) || (!_filters.empty() && filters) ||
+                totally_invalidate) {
                 _markForRendering();
             }
         }
@@ -776,7 +801,7 @@ unsigned DrawingItem::render(DrawingContext& dc, RenderContext& rc, const Geom::
 
     const bool outline = flags & RENDER_OUTLINE;
     const bool render_filters = !(flags & RENDER_NO_FILTERS);
-    const bool forcecache = _filter && render_filters;
+    const bool forcecache = !_filters.empty() && render_filters;
 
     // stop_at is handled in DrawingGroup, but this check is required to handle the case
     // where a filtered item with background-accessing filter has enable-background: new
@@ -810,7 +835,13 @@ unsigned DrawingItem::render(DrawingContext& dc, RenderContext& rc, const Geom::
         iarea = _cacheRect();
         if (!iarea) {
             iarea = carea;
-            _filter->area_enlarge(*iarea, this);
+            // Each filter consumes the next filter's input area, so
+            // enlargements accumulate in reverse order.
+            for (auto it = _filters.rbegin(); it != _filters.rend(); ++it) {
+                if (*it) {
+                    (*it)->area_enlarge(*iarea, this);
+                }
+            }
             iarea.intersectWith(_drawbox);
         }
     }
@@ -862,7 +893,7 @@ unsigned DrawingItem::render(DrawingContext& dc, RenderContext& rc, const Geom::
     const bool needs_intermediate_rendering =
         _clip                                               // 1. it has a clipping path
         || _mask                                            // 2. it has a mask
-        || (_filter && render_filters)                      // 3. it has a filter
+        || (!_filters.empty() && render_filters)            // 3. it has a filter
         || hasOpacity()                                     // 4. it is non-opaque
         || _blend_mode != SP_CSS_BLEND_NORMAL               // 5. it has blend mode
         || _isolation == SP_CSS_ISOLATION_ISOLATE           // 6. it is isolated
@@ -945,24 +976,37 @@ unsigned DrawingItem::render(DrawingContext& dc, RenderContext& rc, const Geom::
     apply_antialias(ict, antialias);
     render_result = _renderItem(ict, rc, *carea, flags, stop_at);
 
-    // 4. Apply filter.
-    if (_filter && render_filters) {
+    // 4. Apply filters.
+    if (!_filters.empty() && render_filters) {
+        // Filters in the list are applied in order; each one's SourceGraphic
+        // is the previous filter's output.
         bool rendered = false;
-        if (_filter->uses_background() && _background_accumulate) {
+        bool needs_background =
+            std::any_of(_filters.begin(), _filters.end(),
+                        [](auto& filter) { return filter && filter->uses_background(); });
+        if (needs_background && _background_accumulate) {
             auto bg_root = this;
             for (; bg_root; bg_root = bg_root->_parent) {
-                if (bg_root->_background_new || bg_root->_filter) break;
+                if (bg_root->_background_new || !bg_root->_filters.empty()) break;
             }
             if (bg_root) {
                 DrawingSurface bg(*carea, device_scale);
                 DrawingContext bgdc(bg);
                 bg_root->render(bgdc, rc, *carea, flags | RENDER_FILTER_BACKGROUND, this);
-                _filter->render(this, ict, &bg, rc);
+                for (auto& filter : _filters) {
+                    if (filter) {
+                        filter->render(this, ict, filter->uses_background() ? &bg : nullptr, rc);
+                    }
+                }
                 rendered = true;
             }
         }
         if (!rendered) {
-            _filter->render(this, ict, nullptr, rc);
+            for (auto& filter : _filters) {
+                if (filter) {
+                    filter->render(this, ict, nullptr, rc);
+                }
+            }
         }
         // Note that because the object was rendered to a group,
         // the internals of the filter need to use cairo_get_group_target()
@@ -1201,8 +1245,12 @@ void DrawingItem::_markForRendering() {
     DrawingItem* bkg_root = nullptr;
 
     for (auto i = this; i; i = i->_parent) {
-        if (i != this && i->_filter) {
-            i->_filter->area_enlarge(*dirty, i);
+        if (i != this && !i->_filters.empty()) {
+            for (auto it = i->_filters.rbegin(); it != i->_filters.rend(); ++it) {
+                if (*it) {
+                    (*it)->area_enlarge(*dirty, i);
+                }
+            }
         }
         if (i->_cache && i->_cache->surface) {
             i->_cache->surface->markDirty(*dirty);
@@ -1223,7 +1271,9 @@ void DrawingItem::_markForRendering() {
 void DrawingItem::_invalidateFilterBackground(const Geom::IntRect& area) {
     if (!_drawbox.intersects(area)) return;
 
-    if (_cache && _cache->surface && _filter && _filter->uses_background()) {
+    if (_cache && _cache->surface &&
+        std::any_of(_filters.begin(), _filters.end(),
+                    [](auto& filter) { return filter && filter->uses_background(); })) {
         _cache->surface->markDirty(area);
     }
 
@@ -1290,14 +1340,20 @@ double DrawingItem::_cacheScore() {
     // the basic score is the number of pixels in the drawbox
     double score = cache_rect->area();
     // this is multiplied by the filter complexity and its expansion
-    if (_filter && !(_drawing.renderModifiers() & RenderModifier::NO_FILTERS)) {
-        score *= _filter->complexity(_ctm);
+    if (!_filters.empty() && !(_drawing.renderModifiers() & RenderModifier::NO_FILTERS)) {
         Geom::IntRect ref_area = Geom::IntRect::from_xywh(0, 0, 16, 16);
-        Geom::IntRect test_area = ref_area;
         Geom::IntRect limit_area(0, INT_MIN, 16, INT_MAX);
-        _filter->area_enlarge(test_area, this);
-        // area_enlarge never shrinks the rect, so the result of intersection below must be non-empty
-        score *= (double)(test_area & limit_area)->area() / ref_area.area();
+        // Filters apply in sequence, so complexities and expansions compound.
+        for (auto& filter : _filters) {
+            if (!filter) {
+                continue;
+            }
+            score *= filter->complexity(_ctm);
+            Geom::IntRect test_area = ref_area;
+            filter->area_enlarge(test_area, this);
+            // area_enlarge never shrinks the rect, so the result of intersection below must be non-empty
+            score *= (double)(test_area & limit_area)->area() / ref_area.area();
+        }
     }
     // if the object is clipped, add 1/2 of its bbox pixels
     if (_clip && _clip->_bbox) {

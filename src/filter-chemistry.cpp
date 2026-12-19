@@ -17,6 +17,7 @@
 #include "filter-chemistry.h"
 
 #include <cstring>
+#include <functional>
 #include <glibmm.h>
 
 #include "desktop-style.h"
@@ -29,24 +30,35 @@
 #include "style.h"
 
 /**
- * Count how many times the filter is used by the styles of o and its
+ * Count how many times the filter is used by the styles of obj and its
  * descendants
  */
-static guint count_filter_hrefs(SPObject* o, SPFilter* filter) {
-    if (!o) return 1;
+static guint count_filter_hrefs(SPObject* obj, SPFilter* filter) {
+    if (!obj) return 1;
 
     guint i = 0;
 
-    SPStyle* style = o->style;
-    if (style && style->filter.set && style->getFilter() == filter) {
-        i++;
+    SPStyle* style = obj->style;
+    if (style && style->filter.set) {
+        for (auto f : style->filters()) {
+            if (f == filter) {
+                i++;
+            }
+        }
     }
 
-    for (auto& child : o->children) {
+    for (auto& child : obj->children) {
         i += count_filter_hrefs(&child, filter);
     }
 
     return i;
+}
+
+std::string builtin_filter_uid(Inkscape::Filters::FilterPrimitiveType type) {
+    // e.g. "org.linea.filter.builtin.feGaussianBlur"; parallel to the
+    // "org.inkscape.effect.filter.*" ids extension effects are tagged with
+    auto key = FPConverter.get_key(type);
+    return "org.linea.filter.builtin." + key.substr(key.find(':') + 1);
 }
 
 SPFilter* new_filter(SPDocument* document) {
@@ -160,6 +172,7 @@ SPFilter* new_filter_gaussian_blur(SPDocument* document, gdouble radius, double 
     // create a new filter
     Inkscape::XML::Node* repr;
     repr = xml_doc->createElement("svg:filter");
+    repr->setAttribute("inkscape:uid", builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
     // repr->setAttribute("inkscape:collect", "always");
 
     /* Inkscape now supports both sRGB and linear color-interpolation-filters.
@@ -215,6 +228,7 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
     // create a new filter
     Inkscape::XML::Node* repr;
     repr = xml_doc->createElement("svg:filter");
+    repr->setAttribute("inkscape:uid", builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
     repr->setAttribute("inkscape:collect", "always");
 
     /* Inkscape now supports both sRGB and linear color-interpolation-filters.
@@ -288,35 +302,50 @@ SPFilter* new_filter_simple_from_item(SPDocument* document, SPItem* item, const 
 }
 
 /**
- * Modifies the gaussian blur applied to the item.
- * If no filters are applied to given item, creates a new blur filter.
- * If a filter is applied and it contains a blur, modify that blur.
- * If the filter doesn't contain blur, a blur is added to the filter.
+ * Finds the item's blur filter, or nullptr if there is none. A filter
+ * qualifies if it carries the built-in blur effect's 'inkscape:uid' or is
+ * structurally a single feGaussianBlur primitive. A blur nested inside a
+ * compound filter does not make that filter "the blur filter".
+ */
+static SPFilter* find_blur_filter(SPItem* item) {
+    if (!item->style || !item->style->filter.set) {
+        return nullptr;
+    }
+    SPFilter* single = nullptr;
+    for (auto filter : item->style->filters()) {
+        if (filter->filter_uid == builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR)) {
+            return filter;
+        }
+        if (!single && filter_is_single_gaussian_blur(filter)) {
+            single = filter;
+        }
+    }
+    return single;
+}
+
+/**
+ * Sets the radius of the first feGaussianBlur primitive inside `filter`,
+ * appending one if the filter has none.
  * Should there be more references to modified filter, that filter is
  * duplicated, so that other elements referring that filter are not modified.
  */
-/* TODO: this should be made more generic, not just for blurs */
-SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* item, gdouble radius) {
-    if (!item->style || !item->style->filter.set) {
-        return new_filter_simple_from_item(document, item, "normal", radius);
-    }
-
-    SPFilter* filter = item->style->getFilter();
-    if (!filter) {
-        // We reach here when filter.set is true, but the href is not found in the document
-        return new_filter_simple_from_item(document, item, "normal", radius);
-    }
-
+static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SPFilter* filter,
+                                          gdouble radius) {
     Inkscape::XML::Document* xml_doc = document->getReprDoc();
 
     // If there are more users for this filter, duplicate it
     if (filter->hrefcount > count_filter_hrefs(item, filter)) {
-        Inkscape::XML::Node* repr = item->style->getFilter()->getRepr()->duplicate(xml_doc);
+        Inkscape::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
         SPDefs* defs = document->getDefs();
         defs->appendChild(repr);
 
+        SPFilter* old_filter = filter;
         filter = cast<SPFilter>(document->getObjectByRepr(repr));
         Inkscape::GC::release(repr);
+
+        // Re-point this item's filter list at the duplicate only;
+        // other users of the shared filter are unaffected.
+        replace_filter_url(item, old_filter, filter);
     }
 
     // Determine the required standard deviation value
@@ -326,9 +355,7 @@ SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* it
     if (expansion != 0) stdDeviation /= expansion;
 
     // Set the filter effects area
-    SPFilter* f = item->style->getFilter();
-
-    Inkscape::XML::Node* repr = f->getRepr();
+    Inkscape::XML::Node* repr = filter->getRepr();
     // Search for gaussian blur primitives. If found, set the stdDeviation
     // of the first one and return.
     Inkscape::XML::Node* primitive = repr->firstChild();
@@ -357,6 +384,31 @@ SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* it
     return filter;
 }
 
+/**
+ * Modifies the gaussian blur applied to the item.
+ * If the item has a blur filter — tagged with the blur effect's uid or
+ * holding a lone feGaussianBlur — modify that blur's radius.
+ * Otherwise create a new blur filter; a blur is never injected into an
+ * existing (possibly compound) filter.
+ * TODO: this should be made more generic, not just for blurs
+ */
+SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* item, gdouble radius) {
+    SPFilter* filter = find_blur_filter(item);
+    if (!filter) {
+        // The item has no blur filter of its own (no filters at all, a broken
+        // href, or only compound filters) — add one as its own element.
+        return new_filter_simple_from_item(document, item, "normal", radius);
+    }
+
+    return set_gaussian_blur_radius(document, item, filter, radius);
+}
+
+SPFilter* modify_filter_gaussian_blur_on_filter(SPDocument* document, SPItem* item, SPFilter* filter,
+                                                gdouble radius) {
+    if (!item || !filter) return nullptr;
+    return set_gaussian_blur_radius(document, item, filter, radius);
+}
+
 void remove_filter(SPObject* item, bool recursive) {
     SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_unset_property(css, "filter");
@@ -368,21 +420,91 @@ void remove_filter(SPObject* item, bool recursive) {
     sp_repr_css_attr_unref(css);
 }
 
+/**
+ * Writes the item's 'filter' property from the given list of urls.
+ */
+static void set_filter_list_style(SPObject* item, Glib::ustring const& value) {
+    SPCSSAttr* css = sp_repr_css_attr_new();
+    if (value.empty()) {
+        sp_repr_css_unset_property(css, "filter");
+    } else {
+        sp_repr_css_set_property(css, "filter", value.c_str());
+    }
+    sp_repr_css_change(item->getRepr(), css, "style");
+    sp_repr_css_attr_unref(css);
+}
+
+/**
+ * Rebuilds the 'filter' property value from the item's filter list, applying
+ * a transform to each slot. `keep` decides whether a slot is retained and
+ * `substitute` optionally replaces the referenced filter.
+ */
+static Glib::ustring filter_list_value(SPItem* item,
+                                       std::function<bool(SPFilter*)> keep,
+                                       SPFilter* old_filter = nullptr,
+                                       SPFilter* new_filter = nullptr) {
+    Glib::ustring value;
+    for (size_t slot = 0; slot < item->style->getFilterCount(); ++slot) {
+        auto filter = item->style->getFilter(slot);
+        if (filter && !keep(filter)) {
+            continue;
+        }
+        if (!value.empty()) {
+            value += " ";
+        }
+        if (filter == old_filter && new_filter) {
+            value += "url(#";
+            value += new_filter->getId();
+            value += ")";
+        } else if (filter) {
+            value += item->style->getFilterURI(slot)->cssStr();
+        } else {
+            value += "none";
+        }
+    }
+    return value;
+}
+
+void remove_filter_url(SPItem* item, SPFilter* filter) {
+    if (!item->style || !item->style->filter.set) {
+        return;
+    }
+    set_filter_list_style(item, filter_list_value(item, [filter](SPFilter* f) { return f != filter; }));
+}
+
+void append_filter_url(SPItem* item, SPFilter* filter) {
+    Glib::ustring value = filter_list_value(item, [](SPFilter*) { return true; });
+    if (!value.empty()) {
+        value += " ";
+    }
+    value += "url(#";
+    value += filter->getId();
+    value += ")";
+    set_filter_list_style(item, value);
+}
+
+void replace_filter_url(SPItem* item, SPFilter* old_filter, SPFilter* new_filter) {
+    set_filter_list_style(item, filter_list_value(item, [](SPFilter*) { return true; }, old_filter, new_filter));
+}
+
 void remove_hidder_filter(SPObject* item) {
-    SPFilter* filt = item->style->getFilter();
-    if (filt && filt->getId()) {
-        Glib::ustring filter = filt->getId();
-        if (!filter.rfind("selectable_hidder_filter", 0)) {
-            remove_filter(item, false);
+    if (!item->style || !item->style->filter.set) {
+        return;
+    }
+    for (auto filter : item->style->filters()) {
+        if (filter->getId() && !Glib::ustring(filter->getId()).rfind("selectable_hidder_filter", 0)) {
+            remove_filter_url(cast<SPItem>(item), filter);
+            return;
         }
     }
 }
 
 bool has_hidder_filter(const SPObject* item) {
-    SPFilter* filt = item->style->getFilter();
-    if (filt && filt->getId()) {
-        Glib::ustring filter = filt->getId();
-        if (!filter.rfind("selectable_hidder_filter", 0)) {
+    if (!item->style || !item->style->filter.set) {
+        return false;
+    }
+    for (auto filter : item->style->filters()) {
+        if (filter->getId() && !Glib::ustring(filter->getId()).rfind("selectable_hidder_filter", 0)) {
             return true;
         }
     }
@@ -399,23 +521,28 @@ bool has_hidder_filter(const SPObject* item) {
 bool remove_filter_gaussian_blur(SPObject* item) {
     bool changed = false;
 
-    if (item->style && item->style->filter.set && item->style->getFilter()) {
-        // Search for the first blur primitive and remove it. (if found)
-        Inkscape::XML::Node* repr = item->style->getFilter()->getRepr();
-        Inkscape::XML::Node* primitive = repr->firstChild();
-        while (primitive) {
-            if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
-                sp_repr_unparent(primitive);
+    if (item->style && item->style->filter.set) {
+        for (auto filter : item->style->filters()) {
+            // Search for the first blur primitive and remove it. (if found)
+            Inkscape::XML::Node* repr = filter->getRepr();
+            Inkscape::XML::Node* primitive = repr->firstChild();
+            while (primitive) {
+                if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
+                    sp_repr_unparent(primitive);
+                    changed = true;
+                    break;
+                }
+                primitive = primitive->next();
+            }
+
+            // If there are no more primitives left in this filter, discard it.
+            if (repr->childCount() == 0) {
+                remove_filter_url(cast<SPItem>(item), filter);
                 changed = true;
+            }
+            if (changed) {
                 break;
             }
-            primitive = primitive->next();
-        }
-
-        // If there are no more primitives left in this filter, discard it.
-        if (repr->childCount() == 0) {
-            remove_filter(item, false);
-            changed = true;
         }
     }
 
@@ -434,30 +561,38 @@ void remove_filter_legacy_blend(SPObject* item) {
     if (!item) {
         return;
     }
-    if (item->style && item->style->filter.set && item->style->getFilter()) {
-        // Search for the first blur primitive and remove it. (if found)
-        size_t blurcount = 0;
-        size_t blendcount = 0;
-        size_t total = 0;
-        // determine whether filter is simple (blend and/or blur) or complex
-        SPFeBlend* blend = nullptr;
-        for (auto& primitive_obj : item->style->getFilter()->children) {
-            auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
-            if (primitive) {
-                if (is<SPFeBlend>(primitive)) {
-                    blend = cast<SPFeBlend>(primitive);
-                    ++blendcount;
+    if (item->style && item->style->filter.set) {
+        // removing a filter re-parses the style, so collect the filters to
+        // remove first rather than mutating the list while iterating it
+        std::vector<SPFilter*> to_remove;
+        for (auto filter : item->style->filters()) {
+            // Search for the first blur primitive and remove it. (if found)
+            size_t blurcount = 0;
+            size_t blendcount = 0;
+            size_t total = 0;
+            // determine whether filter is simple (blend and/or blur) or complex
+            SPFeBlend* blend = nullptr;
+            for (auto& primitive_obj : filter->children) {
+                auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
+                if (primitive) {
+                    if (is<SPFeBlend>(primitive)) {
+                        blend = cast<SPFeBlend>(primitive);
+                        ++blendcount;
+                    }
+                    if (is<SPGaussianBlur>(primitive)) {
+                        ++blurcount;
+                    }
+                    ++total;
                 }
-                if (is<SPGaussianBlur>(primitive)) {
-                    ++blurcount;
-                }
-                ++total;
+            }
+            if (blend && total == 2 && blurcount == 1) {
+                blend->deleteObject(true);
+            } else if (total == 1 && blurcount != 1) {
+                to_remove.push_back(filter);
             }
         }
-        if (blend && total == 2 && blurcount == 1) {
-            blend->deleteObject(true);
-        } else if (total == 1 && blurcount != 1) {
-            remove_filter(item, false);
+        for (auto filter : to_remove) {
+            remove_filter_url(cast<SPItem>(item), filter);
         }
     }
 }
@@ -471,31 +606,33 @@ SPBlendMode filter_get_legacy_blend(SPObject* item) {
     if (!item) {
         return blend;
     }
-    if (item->style && item->style->filter.set && item->style->getFilter()) {
-        // Search for the first blur primitive and remove it. (if found)
-        size_t blurcount = 0;
-        size_t blendcount = 0;
-        size_t total = 0;
-        // determine whether filter is simple (blend and/or blur) or complex
-        for (auto& primitive_obj : item->style->getFilter()->children) {
-            auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
-            if (primitive) {
-                auto spblend = cast<SPFeBlend>(primitive);
-                if (spblend) {
-                    ++blendcount;
-                    blend = spblend->get_blend_mode();
+    if (item->style && item->style->filter.set) {
+        for (auto filter : item->style->filters()) {
+            // Search for the first blur primitive and remove it. (if found)
+            size_t blurcount = 0;
+            size_t blendcount = 0;
+            size_t total = 0;
+            // determine whether filter is simple (blend and/or blur) or complex
+            for (auto& primitive_obj : filter->children) {
+                auto primitive = cast<SPFilterPrimitive>(&primitive_obj);
+                if (primitive) {
+                    auto spblend = cast<SPFeBlend>(primitive);
+                    if (spblend) {
+                        ++blendcount;
+                        blend = spblend->get_blend_mode();
+                    }
+                    if (is<SPGaussianBlur>(primitive)) {
+                        ++blurcount;
+                    }
+                    ++total;
                 }
-                if (is<SPGaussianBlur>(primitive)) {
-                    ++blurcount;
-                }
-                ++total;
+            }
+            if ((blend && total == 2 && blurcount == 1) || total == 1) {
+                return blend;
             }
         }
-        if (!((blend && total == 2 && blurcount == 1) || total == 1)) {
-            blend = SP_CSS_BLEND_NORMAL;
-        }
     }
-    return blend;
+    return SP_CSS_BLEND_NORMAL;
 }
 
 bool filter_is_single_gaussian_blur(SPFilter* filter) {
@@ -553,48 +690,6 @@ bool clear_blend_mode(SPItem* item) {
     return _set_blend_mode(item, SP_CSS_BLEND_NORMAL, true);
 }
 
-std::optional<double> object_query_blur_filter(const SPObject* object) {
-    auto item = cast<SPItem>(object);
-    if (!item || !item->style || !item->style->filter.set || !item->style->getFilter()) return {};
-
-    for (auto& primitive : item->style->getFilter()->children) {
-        if (auto blur = cast<SPGaussianBlur>(&primitive)) {
-            double num = blur->get_std_deviation().getNumber();
-            Geom::Affine i2d = item->i2dt_affine();
-            double radius = num * i2d.descrim();
-            if (!std::isnan(radius)) {
-                return radius;
-            }
-        }
-    }
-
-    return {};
-}
-
-SPFilterPrimitive* get_first_filter_component(SPObject* object) {
-    auto item = cast<SPItem>(object);
-    if (!item || !item->style || !item->style->filter.set || !item->style->getFilter()) return nullptr;
-
-    auto& filters = item->style->getFilter()->children;
-    for (auto& child : filters) {
-        if (auto f = cast<SPFilterPrimitive>(&child)) return f;
-    }
-    return nullptr;
-}
-
-size_t get_filter_primitive_count(const SPObject* object) {
-    auto item = cast<SPItem>(object);
-    if (!item || !item->style || !item->style->filter.set || !item->style->getFilter()) return 0;
-
-    auto& filters = item->style->getFilter()->children;
-    size_t count = 0;
-    for (auto& child : filters) {
-        // only count filter primitives
-        if (is<SPFilterPrimitive>(&child)) ++count;
-    }
-    return count;
-}
-
 constexpr double BLUR_MULTIPLIER = 4.0;
 
 bool modify_filter_gaussian_blur_amount(SPItem* item, double amount) {
@@ -611,6 +706,30 @@ bool modify_filter_gaussian_blur_amount(SPItem* item, double amount) {
 
     SPFilter* filter = modify_filter_gaussian_blur_from_item(item->document, item, radius);
     filter->update_filter_region(item);
-    sp_style_set_property_url(item, "filter", filter, false);
+    if (item->style && !item->style->hasFilter(filter)) {
+        append_filter_url(item, filter);
+    }
+    return true;
+}
+
+/**
+ * Same as modify_filter_gaussian_blur_amount, but edits the blur inside the
+ * given filter element specifically — used when an item's filter list holds
+ * more than one blur-capable filter and each is edited independently.
+ */
+bool modify_filter_gaussian_blur_amount_on_filter(SPItem* item, SPFilter* filter, double amount) {
+    if (!item || !filter) return false;
+
+    double radius = 0;
+    if (Geom::OptRect bbox = item->desktopGeometricBounds()) {
+        double perimeter = bbox->dimensions()[Geom::X] +
+                           bbox->dimensions()[Geom::Y]; // fixme: this is only half the perimeter, is that correct?
+        double blur_value = amount / 100.0;
+        radius = blur_value * blur_value * perimeter / BLUR_MULTIPLIER;
+    }
+
+    SPFilter* target = modify_filter_gaussian_blur_on_filter(item->document, item, filter, radius);
+    if (!target) return false;
+    target->update_filter_region(item);
     return true;
 }

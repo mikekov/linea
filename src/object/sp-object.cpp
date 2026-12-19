@@ -1207,7 +1207,7 @@ Inkscape::XML::Node* SPObject::write(Inkscape::XML::Document* doc, Inkscape::XML
                 if (prop->shall_write(SP_STYLE_FLAG_IFSET | SP_STYLE_FLAG_IFSRC, SPStyleSrc::ATTRIBUTE)) {
                     // WARNING: We don't know for sure if the css names are the same as the attribute names
                     auto val = repr->attribute(prop->name().c_str());
-                    auto new_val = prop->get_value();
+                    auto new_val = prop->getValue();
                     if (new_val.empty() && !val || new_val != val) {
                         repr->setAttributeOrRemoveIfEmpty(prop->name(), new_val);
                         any_written = true;
