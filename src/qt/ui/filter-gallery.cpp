@@ -14,6 +14,7 @@
 #include "document.h"
 #include "extension/db.h"
 #include "extension/effect.h"
+#include "filter-chemistry.h"
 #include "gallery-filter-proxy.h"
 #include "gallery-widget.h"
 #include "io/file.h"
@@ -54,6 +55,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
         Inkscape::svg_renderer renderer(*document);
         renderer.set_style("*", "enable-background", "new");
         if (auto item = cast<SPItem>(document->getObjectById("test-object"))) {
+            remove_filter(item, false);
             effect->apply_filter(item);
         }
 
