@@ -45,7 +45,7 @@ AnySpace::AnySpace(Type type, int components, std::string name, std::string shor
 /**
  * Return true if the given data would be valid for this color space.
  */
-bool AnySpace::isValidData(const std::vector<double>& values) const {
+bool AnySpace::isValidData(std::span<const double> values) const {
     const auto n_values = values.size();
     const auto n_space = getComponentCount();
     return n_values == n_space || n_values == n_space + 1;
@@ -71,8 +71,8 @@ RenderingIntent AnySpace::getBestIntent(const std::shared_ptr<AnySpace>& to_spac
 /**
  * Convert the color into an RGBA32 for use within Gdk rendering.
  */
-uint32_t AnySpace::toRGBA(const std::vector<double>& values, double opacity) const {
-    auto to_int32 = [opacity](const std::vector<double>& values) {
+uint32_t AnySpace::toRGBA(std::span<const double> values, double opacity) const {
+    auto to_int32 = [opacity](std::span<const double> values) {
         switch (values.size()) {
             case 3:
                 return SP_RGBA32_F_COMPOSE(values[0], values[1], values[2], opacity);
@@ -86,7 +86,7 @@ uint32_t AnySpace::toRGBA(const std::vector<double>& values, double opacity) con
     // We will always output sRGB for RGBA integers
     static auto srgb = Manager::get().find(Type::RGB);
     if (getType() != Type::RGB) {
-        std::vector<double> copy = values;
+        ChannelValues copy{values.begin(), values.end()};
         if (convert(copy, srgb)) {
             return to_int32(copy);
         }
@@ -106,7 +106,7 @@ uint32_t AnySpace::toRGBA(const std::vector<double>& values, double opacity) con
  * @arg input - Channel values in this space.
  * @arg to_space - The target space to compare against.
  */
-bool AnySpace::outOfGamut(const std::vector<double>& input, std::shared_ptr<AnySpace> to_space) const {
+bool AnySpace::outOfGamut(std::span<const double> input, std::shared_ptr<AnySpace> to_space) const {
     auto from_profile = getProfile();
     auto to_profile = to_space->getProfile();
     if (*to_profile == *from_profile) return false;

@@ -453,7 +453,7 @@ std::string SvgBuilder::convertGfxColor(const GfxColor& color, GfxColorSpace* sp
                     if (auto profile = Colors::CMS::Profile::create_from_copy(gfx_space->getProfile().get())) {
                         if (auto space = _getColorSpace(profile, intent)) {
                             // Then the rest of the components after sRGB backup (see above)
-                            std::vector<double> comps;
+                            Colors::ChannelValues comps;
                             for (int i = 0; i < gfx_space->getNComps(); ++i) {
                                 comps.emplace_back(colToDbl((color).c[i]));
                             }

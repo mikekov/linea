@@ -17,7 +17,7 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the Lch space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string Lch::toString(const std::vector<double>& values, bool opacity) const {
+std::string Lch::toString(std::span<const double> values, bool opacity) const {
     auto os = CssFuncPrinter(3, "lch");
 
     os << values[0] * LUMA_SCALE   // Luminance
@@ -28,7 +28,7 @@ std::string Lch::toString(const std::vector<double>& values, bool opacity) const
     return os;
 }
 
-bool Lch::Parser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool Lch::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     bool end = false;
     return append_css_value(ss, output, end, ',', LUMA_SCALE)      // Luminance
            && append_css_value(ss, output, end, ',', CHROMA_SCALE) // Chroma

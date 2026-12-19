@@ -24,14 +24,14 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the RGB space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string RGB::toString(const std::vector<double>& values, bool opacity) const {
+std::string RGB::toString(std::span<const double> values, bool opacity) const {
     return rgba_to_hex(toRGBA(values), values.size() == 4 && opacity);
 }
 
 /**
  * Parse RGB css values
  */
-bool RGB::Parser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool RGB::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     // Modern CSS syntax
     char sep0 = 0x0;
     char sep1 = '/'; // alpha separator

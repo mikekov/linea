@@ -35,10 +35,10 @@ public:
 
 private:
     std::shared_ptr<Space::AnySpace> _space; ///< The interpolation and blending space
-    std::vector<double> _accumulated;        ///< Weighted sum of premultiplied values with alpha
+    ChannelValues _accumulated;              ///< Weighted sum of premultiplied values with alpha
     struct Stop {
         double pos;
-        std::vector<double> values; ///< Premultiplied values with alpha
+        ChannelValues values; ///< Premultiplied values with alpha
     };
     std::optional<Stop> _last; ///< The last gradient stop added
 };

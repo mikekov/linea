@@ -16,9 +16,11 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
+#include "colors/channels.h"
 #include "colors/cms/profile.h"
 #include "colors/cms/transform-color.h"
 #include "colors/parser.h"
@@ -93,18 +95,18 @@ public:
      */
     virtual bool hasValidCmsProfile() const { return true; }
 
-    virtual bool spaceToProfile(std::vector<double>& io) const = 0;
-    virtual bool profileToProfile(std::vector<double>& io, const std::shared_ptr<Colors::CMS::Profile>& profile,
+    virtual bool spaceToProfile(ChannelVector& io) const = 0;
+    virtual bool profileToProfile(ChannelVector& io, const std::shared_ptr<Colors::CMS::Profile>& profile,
                                   RenderingIntent intent) const = 0;
-    virtual bool profileToSpace(std::vector<double>& io) const = 0;
+    virtual bool profileToSpace(ChannelVector& io) const = 0;
 
     /**
      * Convert between any two color spaces and their profiles.
      */
-    bool convert(std::vector<double>& io, std::shared_ptr<AnySpace> to_space) const {
+    bool convert(ChannelVector& io, std::shared_ptr<AnySpace> to_space) const {
         return convert(io, to_space, getBestIntent(to_space));
     }
-    bool convert(std::vector<double>& io, std::shared_ptr<AnySpace> to_space, RenderingIntent intent) const {
+    bool convert(ChannelVector& io, std::shared_ptr<AnySpace> to_space, RenderingIntent intent) const {
         return spaceToProfile(io) && profileToProfile(io, to_space->getProfile(), intent) &&
                to_space->profileToSpace(io);
     }
@@ -115,12 +117,12 @@ protected:
     AnySpace(Type type, int components, std::string name, std::string shortName, std::string icon,
              bool spaceIsUnbounded = false);
 
-    bool isValidData(const std::vector<double>& values) const;
-    virtual std::string toString(const std::vector<double>& values, bool opacity = true) const = 0;
-    uint32_t toRGBA(const std::vector<double>& values, double opacity = 1.0) const;
+    bool isValidData(std::span<const double> values) const;
+    virtual std::string toString(std::span<const double> values, bool opacity = true) const = 0;
+    uint32_t toRGBA(std::span<const double> values, double opacity = 1.0) const;
 
-    virtual bool overInk(const std::vector<double>& input) const { return false; }
-    bool outOfGamut(const std::vector<double>& input, std::shared_ptr<AnySpace> to_space) const;
+    virtual bool overInk(std::span<const double> input) const { return false; }
+    bool outOfGamut(std::span<const double> input, std::shared_ptr<AnySpace> to_space) const;
 
     RenderingIntent _intent = RenderingIntent::UNKNOWN;
     int _intent_priority = 0;
@@ -143,9 +145,9 @@ public:
                  bool spaceIsUnbounded = false)
         : AnySpace(type, channels, std::move(name), std::move(shortName), std::move(icon), spaceIsUnbounded) {}
 
-    bool spaceToProfile(std::vector<double>& io) const override { return true; }
-    bool profileToSpace(std::vector<double>& io) const override { return true; }
-    bool profileToProfile(std::vector<double>& io, const std::shared_ptr<Colors::CMS::Profile>& to_profile,
+    bool spaceToProfile(ChannelVector& io) const override { return true; }
+    bool profileToSpace(ChannelVector& io) const override { return true; }
+    bool profileToProfile(ChannelVector& io, const std::shared_ptr<Colors::CMS::Profile>& to_profile,
                           RenderingIntent intent) const override {
         auto from_profile = getProfile();
         if (*from_profile == *to_profile) return true;
@@ -189,7 +191,7 @@ public:
         : ProfileSpace(type, TargetSpace::OutputChannels, std::move(name), std::move(shortName), std::move(icon),
                        spaceIsUnbounded) {}
 
-    bool spaceToProfile(std::vector<double>& io) const override {
+    bool spaceToProfile(ChannelVector& io) const override {
         bool has_alpha = io.size() == TargetSpace::OutputChannels + 1;
         if constexpr (TargetSpace::OutputChannels < TargetSpace::ProfileChannels) {
             while (io.size() - has_alpha < TargetSpace::ProfileChannels) {
@@ -202,7 +204,7 @@ public:
         }
         return true;
     }
-    bool profileToSpace(std::vector<double>& io) const override {
+    bool profileToSpace(ChannelVector& io) const override {
         bool has_alpha = io.size() == TargetSpace::ProfileChannels + 1;
         if constexpr (TargetSpace::ProfileChannels < TargetSpace::OutputChannels) {
             while (io.size() - has_alpha < TargetSpace::OutputChannels) {

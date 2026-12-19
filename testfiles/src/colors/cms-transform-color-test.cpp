@@ -7,6 +7,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <array>
+
 #include <gtest/gtest.h>
 
 #include "colors/cms/profile.h"
@@ -25,7 +27,7 @@ TEST(ColorCmsTransformColor, applyTransformColor)
     auto profile = CMS::Profile::create_from_uri(grb_profile);
     auto tr = CMS::TransformColor(srgb, profile, RenderingIntent::RELATIVE_COLORIMETRIC);
 
-    std::vector<double> output = {0.1, 0.2, 0.3, 1.0};
+    ChannelValues output = {0.1, 0.2, 0.3, 1.0};
     tr.do_transform(output);
     ASSERT_NEAR(output[0], 0.2, 0.01);
     ASSERT_NEAR(output[1], 0.1, 0.01);
@@ -43,10 +45,10 @@ TEST(ColorCmsGamutChecker, gamutCheckColor)
     auto tr1 = CMS::GamutChecker(srgb, profile);
 
     // An RGB color which is within the cmyk color profile gamut
-    EXPECT_FALSE(tr1.check_gamut({0.83, 0.19, 0.49}));
+    EXPECT_FALSE(tr1.check_gamut(std::array{0.83, 0.19, 0.49}));
 
     // An RGB color (magenta) which is outside the cmyk color profile
-    EXPECT_TRUE(tr1.check_gamut({1.0, 0.0, 1.0}));
+    EXPECT_TRUE(tr1.check_gamut(std::array{1.0, 0.0, 1.0}));
 }
 
 } // namespace

@@ -49,8 +49,8 @@ uint32_t hex_to_rgba(const std::string& value) {
  *
  * @returns the values of the rgba channels between 0.0 and 1.0
  */
-std::vector<double> rgba_to_values(uint32_t rgba, bool opacity) {
-    std::vector<double> values(3 + opacity);
+ChannelValues rgba_to_values(uint32_t rgba, bool opacity) {
+    ChannelValues values(3 + opacity);
     values[0] = SP_RGBA32_R_F(rgba);
     values[1] = SP_RGBA32_G_F(rgba);
     values[2] = SP_RGBA32_B_F(rgba);

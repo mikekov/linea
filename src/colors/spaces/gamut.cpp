@@ -20,7 +20,7 @@ const Color COLORS_BLACK = Color::rgb(0x000000);
 
 namespace {
 
-bool _out_of_gamut(const std::vector<double>& input, const Space::AnySpace& space, double eps) {
+bool _out_of_gamut(std::span<const double> input, const Space::AnySpace& space, double eps) {
     if (input.empty()) return false;
 
     const auto N = space.getComponentCount();

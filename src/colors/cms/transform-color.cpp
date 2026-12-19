@@ -43,7 +43,7 @@ TransformColor::TransformColor(const std::shared_ptr<Profile>& from, const std::
  *
  * @returns the modified color in io
  */
-bool TransformColor::do_transform(std::vector<double>& io) const {
+bool TransformColor::do_transform(ChannelVector& io) const {
     bool alpha = (int)io.size() == _channels_in + 1;
 
     // Pad data for output channels
@@ -100,7 +100,7 @@ GamutChecker::GamutChecker(const std::shared_ptr<Profile>& from, const std::shar
  *
  * @arg input - The input color as a vector of numbers between 0.0 and 1.0
  */
-bool GamutChecker::check_gamut(const std::vector<double>& input) const {
+bool GamutChecker::check_gamut(std::span<const double> input) const {
     cmsUInt16Number in[cmsMAXCHANNELS];
     cmsUInt16Number out[cmsMAXCHANNELS];
     for (int i = 0; i < cmsMAXCHANNELS; i++) {

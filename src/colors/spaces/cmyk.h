@@ -81,9 +81,9 @@ public:
         }
     }
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 
-    bool overInk(const std::vector<double>& input) const override;
+    bool overInk(std::span<const double> input) const override;
 };
 
 } // namespace Inkscape::Colors::Space

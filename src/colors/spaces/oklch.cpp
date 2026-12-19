@@ -306,7 +306,7 @@ const uint8_t* render_lightness_scale(double h, double s, std::array<uint8_t, 4 
     return data;
 }
 
-bool OkLch::Parser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool OkLch::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     bool end = false;
     if (append_css_value(ss, output, end, ',')                               // Luminance
         && append_css_value(ss, output, end, ',', 1.0, 100.0 / CHROMA_SCALE) // Chroma
@@ -325,7 +325,7 @@ bool OkLch::Parser::parse(std::istringstream& ss, std::vector<double>& output) c
  * @arg values - A vector of doubles for each channel in the Lch space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string OkLch::toString(const std::vector<double>& values, bool opacity) const {
+std::string OkLch::toString(std::span<const double> values, bool opacity) const {
     auto os = CssFuncPrinter(3, "oklch");
 
     os << values[0]              // Luminance

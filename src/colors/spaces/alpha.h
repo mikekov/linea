@@ -30,7 +30,7 @@ public:
         return gray_profile;
     }
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
+    std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

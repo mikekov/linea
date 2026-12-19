@@ -25,7 +25,7 @@ public:
         : RGBBase(Type::OKHSV, "OkHsv", "OkHsv", "color-selector-okhsv") {}
     ~OkHsv() override = default;
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
+    std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 
     template <typename T, bool PremultipliedAlpha = false>
     inline static void spaceToProfile(const T* i, T* o) {

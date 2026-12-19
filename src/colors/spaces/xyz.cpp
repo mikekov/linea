@@ -26,14 +26,14 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the xyz space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string XYZ::toString(const std::vector<double>& values, bool opacity) const {
+std::string XYZ::toString(std::span<const double> values, bool opacity) const {
     auto os = CssColorPrinter(3, "xyz");
     os << values;
     if (opacity && values.size() == 4) os << values[3];
     return os;
 }
 
-std::string XYZ50::toString(const std::vector<double>& values, bool opacity) const {
+std::string XYZ50::toString(std::span<const double> values, bool opacity) const {
     auto os = CssColorPrinter(3, "xyz-d50");
     os << values;
     if (opacity && values.size() == 4) os << values[3];

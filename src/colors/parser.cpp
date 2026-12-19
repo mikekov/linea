@@ -69,8 +69,8 @@ Parsers::Parsers() {
  *
  * @returns true if the color was parsed.
  */
-bool Parsers::parse(const std::string& input, Space::Type& type, std::string& cms, std::vector<double>& values,
-                    std::vector<double>& fallback) const {
+bool Parsers::parse(const std::string& input, Space::Type& type, std::string& cms, ChannelVector& values,
+                    ChannelVector& fallback) const {
     std::istringstream ss(input);
     return _parse(ss, type, cms, values, fallback);
 }
@@ -86,8 +86,8 @@ bool Parsers::parse(const std::string& input, Space::Type& type, std::string& cm
  *
  * @returns true if the color was parsed.
  */
-bool Parsers::_parse(std::istringstream& ss, Space::Type& type, std::string& name, std::vector<double>& values,
-                     std::vector<double>& fallback) const {
+bool Parsers::_parse(std::istringstream& ss, Space::Type& type, std::string& name, ChannelVector& values,
+                     ChannelVector& fallback) const {
     auto ptype = Parser::getCssPrefix(ss);
     auto iter = _parsers.find(ptype);
     if (iter == _parsers.end()) {
@@ -103,7 +103,7 @@ bool Parsers::_parse(std::istringstream& ss, Space::Type& type, std::string& nam
 
         // We have an RGB color but there's more string, look for an icc-color next.
         if (more && ptype == "#") {
-            std::vector<double> icc_values;
+            ChannelValues icc_values;
             if (_parse(ss, type, name, icc_values, fallback)) {
                 if (type == Space::Type::CMS) {
                     fallback = std::move(values);
@@ -158,14 +158,14 @@ void Parsers::addParser(Parser* parser) {
  *
  * @returns The type of the space found by this parser (if any).
  */
-std::string Parser::parseColor(std::istringstream& ss, std::vector<double>& output, bool& more) const {
+std::string Parser::parseColor(std::istringstream& ss, ChannelVector& output, bool& more) const {
     if (!parse(ss, output, more)) {
         output.clear();
     }
     return "";
 }
 
-bool HueParser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool HueParser::parse(std::istringstream& ss, ChannelVector& output) const {
     // Modern CSS syntax
     char sep0 = 0x0;
     char sep1 = '/'; // alpha separator
@@ -191,7 +191,7 @@ bool HueParser::parse(std::istringstream& ss, std::vector<double>& output) const
 /**
  * Parse either a hex code or an rgb() css string.
  */
-bool HexParser::parse(std::istringstream& ss, std::vector<double>& output, bool& more) const {
+bool HexParser::parse(std::istringstream& ss, ChannelVector& output, bool& more) const {
     unsigned int hex;
     unsigned int size = 0;
 
@@ -220,7 +220,7 @@ bool HexParser::parse(std::istringstream& ss, std::vector<double>& output, bool&
 /**
  * Prase the given string stream as a CSS Color Module Level 4/5 string.
  */
-bool CssParser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool CssParser::parse(std::istringstream& ss, ChannelVector& output) const {
     bool end = false;
     while (!end && output.size() < _channels + 1) {
         if (!append_css_value(ss, output, end, output.size() == _channels - 1 ? '/' : 0x0)) break;
@@ -350,7 +350,7 @@ bool Parser::css_number(std::istringstream& ss, double& value, std::string& unit
  *
  * @returns True if a number was found and appended.
  */
-bool Parser::append_css_value(std::istringstream& ss, std::vector<double>& output, bool& end, const char sep,
+bool Parser::append_css_value(std::istringstream& ss, ChannelVector& output, bool& end, const char sep,
                               double scale, double pc_scale) {
     double value;
     std::string unit;

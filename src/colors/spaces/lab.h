@@ -49,17 +49,17 @@ public:
 
     const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getLabProfile(); }
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override;
+    std::string toString(std::span<const double> values, bool opacity) const override;
 
     class Parser : public Colors::Parser {
     public:
         Parser()
             : Colors::Parser("lab", Type::LAB) {}
-        bool parse(std::istringstream& input, std::vector<double>& output) const override;
+        bool parse(std::istringstream& input, ChannelVector& output) const override;
     };
 
-    static void scaleDown(std::vector<double>& in_out);
-    static void scaleUp(std::vector<double>& in_out);
+    static void scaleDown(ChannelVector& in_out);
+    static void scaleUp(ChannelVector& in_out);
 };
 
 } // namespace Inkscape::Colors::Space

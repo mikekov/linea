@@ -38,11 +38,11 @@ protected:
     friend class Colors::Color;
     friend class Colors::DocumentCMS;
 
-    bool spaceToProfile(std::vector<double>& io) const override;
+    bool spaceToProfile(ChannelVector& io) const override;
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 
-    bool overInk(const std::vector<double>& input) const override;
+    bool overInk(std::span<const double> input) const override;
 
 private:
     unsigned _profile_size;
@@ -54,7 +54,7 @@ public:
     public:
         CmsParser()
             : Parser("icc-color", Type::CMS) {}
-        std::string parseColor(std::istringstream& input, std::vector<double>& output, bool& more) const override;
+        std::string parseColor(std::istringstream& input, ChannelVector& output, bool& more) const override;
     };
 };
 

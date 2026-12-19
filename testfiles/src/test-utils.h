@@ -14,6 +14,8 @@
 #include <iomanip>
 #include <gtest/gtest.h>
 
+#include "colors/channels.h"
+
 namespace {
 
 /**
@@ -40,8 +42,8 @@ struct traced_data
  * @arg other  - When provided, pads the values to the same width between other and v
  * @arg failed - When provided, colors the failed entries for console output.
  */
-template <typename T>
-std::string print_values(T const &v, T const *other = nullptr, std::vector<bool> failed = {})
+template <typename T, typename U = T>
+std::string print_values(T const &v, U const *other = nullptr, std::vector<bool> failed = {})
 {
     auto as_string = [](double v, int precision) {
         std::ostringstream ch;
@@ -83,8 +85,8 @@ inline static ::testing::AssertionResult IsNear(double a, double b, double epsil
 /**
  * Test each value in a values list is within a certain distance from each other.
  */
-template <typename T>
-inline static ::testing::AssertionResult VectorIsNear(T const &A, T const &B, double epsilon)
+template <typename T, typename U = T>
+inline static ::testing::AssertionResult VectorIsNear(T const &A, U const &B, double epsilon)
 {
     bool same_size = A.size() == B.size();
     bool is_same = same_size;
@@ -107,9 +109,9 @@ inline static ::testing::AssertionResult VectorIsNear(T const &A, T const &B, do
  *
  * Randomly appends an extra value for optional opacity.
  */
-inline static std::vector<double> random_values(unsigned ccount)
+inline static Inkscape::Colors::ChannelValues random_values(unsigned ccount)
 {
-    std::vector<double> values;
+    Inkscape::Colors::ChannelValues values;
     for (unsigned j = 0; j < ccount; j++) {
         values.emplace_back(static_cast<double>(std::rand()) / RAND_MAX);
     }

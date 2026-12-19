@@ -8,14 +8,14 @@
 namespace Inkscape::Colors {
 namespace {
 
-std::vector<double> mult(std::vector<double> vec, double x) {
+ChannelValues mult(ChannelValues vec, double x) {
     for (auto& v : vec) {
         v *= x;
     }
     return vec;
 }
 
-std::vector<double> add(std::vector<double> a, const std::vector<double>& b) {
+ChannelValues add(ChannelValues a, std::span<const double> b) {
     assert(a.size() == b.size());
     for (int i = 0; i < a.size(); i++) {
         a[i] += b[i];

@@ -32,7 +32,7 @@ public:
 protected:
     friend class Inkscape::Colors::Color;
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 
 public:
     class NameParser : public Colors::Parser {
@@ -41,7 +41,7 @@ public:
             : Colors::Parser("", Type::CSSNAME) {}
         // Named colors are bare names, not a function syntax.
         std::string getCssFunctionName() const override { return ""; }
-        bool parse(std::istringstream& input, std::vector<double>& output) const override;
+        bool parse(std::istringstream& input, ChannelVector& output) const override;
     };
 };
 

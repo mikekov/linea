@@ -123,8 +123,8 @@ std::optional<Color> DocumentCMS::parse(const char* value) const {
 std::optional<Color> DocumentCMS::parse(const std::string& value) const {
     Space::Type space_type;
     std::string cms_name;
-    std::vector<double> values;
-    std::vector<double> fallback;
+    ChannelValues values;
+    ChannelValues fallback;
     if (Parsers::get().parse(value, space_type, cms_name, values, fallback)) {
         if (cms_name.empty()) return Color::ifValid(space_type, std::move(values));
 

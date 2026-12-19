@@ -61,7 +61,7 @@ void PrintTo(const Hex &obj, std::ostream *oo)
 struct in : traced_data
 {
     const std::string val;
-    const std::vector<double> out;
+    const ChannelValues out;
     const unsigned int rgba;
 };
 void PrintTo(const in &obj, std::ostream *oo)
@@ -105,7 +105,7 @@ TEST_P(badColorString, returnsNone)
 struct out : traced_data
 {
     const Space::Type space;
-    const std::vector<double> val;
+    const ChannelValues val;
     const std::string out;
     const bool opacity = true;
 };
@@ -136,9 +136,9 @@ struct norm
 struct inb : traced_data
 {
     const Space::Type space_in;
-    const std::vector<double> in;
+    const ChannelValues in;
     const Space::Type space_out;
-    const std::vector<double> out;
+    const ChannelValues out;
     bool both_directions = true;
 
     Color do_conversion(bool inplace, norm *notnorm = nullptr) const

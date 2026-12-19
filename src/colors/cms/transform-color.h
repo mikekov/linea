@@ -9,8 +9,10 @@
 #define SEEN_COLORS_CMS_TRANSFORM_COLOR_H
 
 #include <memory>
+#include <span>
 #include <vector>
 
+#include "colors/channels.h"
 #include "colors/spaces/enum.h"
 #include "transform.h"
 
@@ -21,7 +23,7 @@ class TransformColor : public Transform {
 public:
     TransformColor(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to, RenderingIntent intent);
 
-    bool do_transform(std::vector<double>& io) const;
+    bool do_transform(ChannelVector& io) const;
 
     template <typename In, typename Out>
     bool do_transform(const In& i, Out& o) {
@@ -38,7 +40,7 @@ private:
 class GamutChecker : public Transform {
 public:
     GamutChecker(const std::shared_ptr<Profile>& from, const std::shared_ptr<Profile>& to);
-    bool check_gamut(const std::vector<double>& input) const;
+    bool check_gamut(std::span<const double> input) const;
 };
 
 } // namespace Inkscape::Colors::CMS

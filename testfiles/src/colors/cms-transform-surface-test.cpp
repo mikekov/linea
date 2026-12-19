@@ -228,7 +228,7 @@ TEST(ColorsCmsTransformSurface, TransformWithGamutWarning)
     };
 
     auto tr = TransformSurface::create<uint16_t>(rgb, rgb, RenderingIntent::PERCEPTUAL, cmyk, RenderingIntent::PERCEPTUAL, false, true);
-    tr.set_gamut_warn_color({1.0, 0.0, 0.0, 0.5});
+    tr.set_gamut_warn_color(std::array{1.0, 0.0, 0.0, 0.5});
 
     std::vector<uint16_t> out(img.size(), 0.0);
     tr.do_transform(2, 2, img.data(), out.data());

@@ -129,10 +129,10 @@ public:
         o[2] = SCALE_DOWN(i[2], MIN_V, MAX_V);
     }
 
-    static std::vector<double> fromCoordinates(const std::vector<double>& in);
-    static std::vector<double> toCoordinates(const std::vector<double>& in);
+    static std::vector<double> fromCoordinates(std::span<const double> in);
+    static std::vector<double> toCoordinates(std::span<const double> in);
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
+    std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
 } // namespace Inkscape::Colors::Space

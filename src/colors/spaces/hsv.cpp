@@ -19,7 +19,7 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the HSV space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string HSV::toString(const std::vector<double>& values, bool opacity) const {
+std::string HSV::toString(std::span<const double> values, bool opacity) const {
     static constexpr double CSS_WB_SCALE = 100.0;
     auto oo = CssFuncPrinter(3, "hwb");
 

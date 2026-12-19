@@ -11,9 +11,11 @@
 #define SEEN_COLORS_COLOR_H
 
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
+#include "channels.h"
 #include "colors/spaces/enum.h"
 #include "utils.h"
 
@@ -24,8 +26,8 @@ class AnySpace;
 
 class Color final {
 public:
-    Color(std::shared_ptr<Space::AnySpace> space, std::vector<double> colors);
-    Color(Space::Type space_type, std::vector<double> values);
+    Color(std::shared_ptr<Space::AnySpace> space, ChannelValues colors);
+    Color(Space::Type space_type, ChannelValues values);
 
     /**
      * Construct an opaque RGB color from a packed 0xRRGGBB integer.
@@ -58,7 +60,7 @@ public:
 
     static std::optional<Color> parse(const char* value);
     static std::optional<Color> parse(const std::string& value);
-    static std::optional<Color> ifValid(Space::Type space_type, std::vector<double> values);
+    static std::optional<Color> ifValid(Space::Type space_type, ChannelValues values);
 
     bool operator == (const Color& other) const;
     /// Same space type and every shared channel within epsilon; a trailing
@@ -69,8 +71,8 @@ public:
     double operator [] (unsigned int index) const { return get(index); }
 
     const std::shared_ptr<Space::AnySpace>& getSpace() const { return _space; }
-    const std::vector<double>& getValues() const { return _values; }
-    void setValues(std::vector<double> values);
+    const ChannelValues& getValues() const { return _values; }
+    void setValues(ChannelValues values);
     size_t size() const { return _values.size(); }
 
     double get(unsigned int index) const;
@@ -128,13 +130,13 @@ public:
 
 private:
     std::string _name;
-    std::vector<double> _values;
+    ChannelValues _values;
     std::shared_ptr<Space::AnySpace> _space;
 
     template <typename Func>
     void _color_mutate_inplace(const Color& other, unsigned int pin, Func avgFunc);
 
-    bool _isnear(const std::vector<double>& other, double epsilon = 0.001) const;
+    bool _isnear(std::span<const double> other, double epsilon = 0.001) const;
 };
 
 class ColorError : public std::exception {

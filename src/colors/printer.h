@@ -9,9 +9,9 @@
 
 #include <iostream>
 #include <memory>
+#include <span>
 #include <sstream>
 #include <string>
-#include <vector>
 
 namespace Inkscape::Colors {
 
@@ -32,7 +32,7 @@ public:
 
     CssPrinter& operator << (double);
     CssPrinter& operator << (int);
-    CssPrinter& operator << (const std::vector<double>&);
+    CssPrinter& operator << (std::span<const double>);
     CssPrinter& operator << (const char* value) {
         *(std::ostringstream*)this << value;
         return *this;

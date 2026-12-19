@@ -90,7 +90,7 @@ int get_value_channel(Space::Type type) {
  * @arg values - A vector of numbers usually between 0.0 and 1.0 per channel
  *               which will be moved to the new Color object.
  */
-Color::Color(Space::Type space_type, std::vector<double> values)
+Color::Color(Space::Type space_type, ChannelValues values)
     : Color(assert_nonnull(Manager::get().find(space_type)), std::move(values)) {}
 
 /**
@@ -140,7 +140,7 @@ const Color& Color::transparent() {
  *               formatted opacity parsing but is not expected to be written by Inkscape
  *               when being generated.
  */
-Color::Color(std::shared_ptr<Space::AnySpace> space, std::vector<double> colors)
+Color::Color(std::shared_ptr<Space::AnySpace> space, ChannelValues colors)
     : _values(std::move(colors))
     , _space(std::move(space)) {
     assert(_space->isValidData(_values));
@@ -329,7 +329,7 @@ std::optional<Color> Color::converted(Space::Type type) const {
  * @arg values - A vector of doubles, one value between 0.0 and 1.0 for
  *               each channel. An extra channel can be included for opacity.
  */
-void Color::setValues(std::vector<double> values) {
+void Color::setValues(ChannelValues values) {
     _name = "";
     _values = std::move(values);
     assert(_space->isValidData(_values));
@@ -388,7 +388,7 @@ bool Color::set(const std::string& parsable, bool keep_space) {
 /**
  * Returns true if the values are near to the other values
  */
-bool Color::_isnear(const std::vector<double>& other, double epsilon) const {
+bool Color::_isnear(std::span<const double> other, double epsilon) const {
     bool is_near = _values.size() == other.size();
     for (size_t i = 0; is_near && i < _values.size(); i++) {
         is_near &= std::abs(_values[i] - other[i]) < epsilon;
@@ -412,8 +412,8 @@ std::optional<Color> Color::parse(const char* value) {
 std::optional<Color> Color::parse(const std::string& value) {
     Space::Type space_type;
     std::string cms_name;
-    std::vector<double> values;
-    std::vector<double> fallback;
+    ChannelValues values;
+    ChannelValues fallback;
     if (Parsers::get().parse(value, space_type, cms_name, values, fallback)) {
         return ifValid(space_type, std::move(values));
     }
@@ -424,7 +424,7 @@ std::optional<Color> Color::parse(const std::string& value) {
 /**
  * Construct a color from the space type and values, if the values are valid
  */
-std::optional<Color> Color::ifValid(Space::Type space_type, std::vector<double> values) {
+std::optional<Color> Color::ifValid(Space::Type space_type, ChannelValues values) {
     if (auto space = Manager::get().find(space_type)) {
         if (space->isValidData(values)) {
             return std::make_optional<Color>(std::move(space), std::move(values));

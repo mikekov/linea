@@ -356,7 +356,7 @@ Color ColorSet::getAverage() const {
     auto avg_space = getBestSpace();
     auto avg_alpha = _alpha_constraint.value_or(true);
 
-    std::vector<double> values(avg_space->getComponentCount() + avg_alpha);
+    ChannelValues values(avg_space->getComponentCount() + avg_alpha);
 
     for (const auto& [id, color] : _colors) {
         // Colors::Color will return the alpha channel as 1.0 if it doesn't exist.

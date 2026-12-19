@@ -144,7 +144,7 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
             }
 
             XML::NodeConstSiblingIterator color_iter{color_xml->firstChild()};
-            std::vector<double> values;
+            ChannelValues values;
             for (auto& comp : space->getComponents()) {
                 values.emplace_back(color_xml->getAttributeDouble(comp.id));
             }

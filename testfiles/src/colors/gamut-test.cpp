@@ -26,9 +26,9 @@ using Space::Type::RGB;
 
 struct inb : traced_data {
     const Space::Type space_in;
-    const std::vector<double> in;
+    const ChannelValues in;
     const Space::Type space_out;
-    const std::vector<double> out;
+    const ChannelValues out;
 };
 
 class inCssGamut : public  testing::TestWithParam<inb> {};

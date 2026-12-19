@@ -302,7 +302,7 @@ void CalligraphicTool::brush() {
         auto A = avg.stealOpacity();
 
         // Convert to thickness.
-        std::vector<double> vals = avg.getValues();
+        auto vals = avg.getValues();
         double max = std::max({vals[0], vals[1], vals[2]});
         double min = std::min({vals[0], vals[1], vals[2]});
         const double L = A * (max + min) / 2 + (1 - A); // blend with white bg

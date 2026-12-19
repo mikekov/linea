@@ -179,7 +179,7 @@ const CssColor::ColorMap CssColor::color_map = {
 /**
  * Parse a name into RGB values.
  */
-bool NamedColor::NameParser::parse(std::istringstream& ss, std::vector<double>& output) const {
+bool NamedColor::NameParser::parse(std::istringstream& ss, ChannelVector& output) const {
     std::string name;
     ss >> name; // ignore whitespace then string
     std::transform(name.begin(), name.end(), name.begin(), ::tolower);
@@ -201,7 +201,7 @@ bool NamedColor::NameParser::parse(std::istringstream& ss, std::vector<double>& 
  * @arg values - A vector of doubles for each channel in the RGB space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string NamedColor::toString(const std::vector<double>& values, bool opacity) const {
+std::string NamedColor::toString(std::span<const double> values, bool opacity) const {
     // If opacity is set, pass down
     if (values.size() == 4 && opacity) return RGB::toString(values, true);
 

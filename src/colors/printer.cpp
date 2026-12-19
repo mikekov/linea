@@ -45,7 +45,7 @@ CssPrinter& CssPrinter::operator << (int value) {
     return *this;
 }
 
-CssPrinter& CssPrinter::operator << (const std::vector<double>& values) {
+CssPrinter& CssPrinter::operator << (std::span<const double> values) {
     for (auto& value : values) {
         if (_count < _channels) *this << value;
     }

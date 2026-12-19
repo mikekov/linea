@@ -11,6 +11,7 @@
 #include <array>
 #include <limits>
 #include <memory>
+#include <span>
 #include <vector>
 
 #include "profile.h"
@@ -132,7 +133,7 @@ public:
     /**
      * Set the alarm code / gamut warn color for this transformation.
      */
-    void set_gamut_warn_color(const std::vector<double>& input) {
+    void set_gamut_warn_color(std::span<const double> input) {
         std::array<cmsUInt16Number, cmsMAXCHANNELS> color;
         color.fill(0);
 

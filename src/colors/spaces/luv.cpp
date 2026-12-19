@@ -49,14 +49,14 @@ double l2y(double l) {
     }
 }
 
-std::vector<double> Luv::fromCoordinates(const std::vector<double>& in) {
-    auto out = in;
+std::vector<double> Luv::fromCoordinates(std::span<const double> in) {
+    std::vector<double> out(in.begin(), in.end());
     scaleDown(in.data(), out.data());
     return out;
 }
 
-std::vector<double> Luv::toCoordinates(const std::vector<double>& in) {
-    auto out = in;
+std::vector<double> Luv::toCoordinates(std::span<const double> in) {
+    std::vector<double> out(in.begin(), in.end());
     scaleUp(in.data(), out.data());
     return out;
 }

@@ -22,7 +22,7 @@ namespace Inkscape::Colors::Space {
  * @arg values - A vector of doubles for each channel in the DeviceCMYK space
  * @arg opacity - True if the opacity should be included in the output.
  */
-std::string DeviceCMYK::toString(const std::vector<double>& values, bool opacity) const {
+std::string DeviceCMYK::toString(std::span<const double> values, bool opacity) const {
     auto os = CssFuncPrinter(4, "device-cmyk");
     os << values;
     if (opacity && values.size() == 5) os << values[4];
@@ -35,7 +35,7 @@ std::string DeviceCMYK::toString(const std::vector<double>& values, bool opacity
  *
  * @arg input - Channel values in this space.
  */
-bool DeviceCMYK::overInk(const std::vector<double>& input) const {
+bool DeviceCMYK::overInk(std::span<const double> input) const {
     if (!input.size()) return false;
     // Over 320% is considered over inked, see cms.cpp for details.
     return input[0] + input[1] + input[2] + input[3] > 3.2;

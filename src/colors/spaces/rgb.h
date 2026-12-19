@@ -54,14 +54,14 @@ public:
 protected:
     friend class Inkscape::Colors::Color;
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 
 public:
     class Parser : public LegacyParser {
     public:
         Parser(bool alpha)
             : LegacyParser("rgb", Type::RGB, alpha) {}
-        bool parse(std::istringstream& input, std::vector<double>& output) const override;
+        bool parse(std::istringstream& input, ChannelVector& output) const override;
     };
 };
 

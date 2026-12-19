@@ -167,7 +167,7 @@ void RectColorPlate::rebuildGamutPlate(int resolution) {
     // reused 3-vector of plate values, channel roles restored per pixel
     std::vector<double> io(base.begin(), base.begin() + 3);
     // reused conversion buffer — spaceToProfile rewrites it in place
-    std::vector<double> vals(io.size());
+    ChannelValues vals(io.size());
 
     const bool want_srgb = _gamut.srgb_line && _gamut.gamut != Gamut::sRGB;
     const bool want_p3 = _gamut.p3_line && _gamut.gamut == Gamut::Rec2020;

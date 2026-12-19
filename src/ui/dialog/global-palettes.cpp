@@ -182,7 +182,7 @@ void load_acb_palette(PaletteFileData& palette, const std::string& fname) {
         std::ostringstream ost;
         ost.precision(3);
 
-        std::vector<double> data;
+        ChannelValues data;
         for (auto channel : read_data(stream, space->getComponentCount())) {
             data.emplace_back(channel / 255.0);
         }
@@ -237,7 +237,7 @@ void load_ase_swatches(PaletteFileData& palette, const std::string& fname) {
                 throw std::runtime_error(ost.str());
             }
             auto space = cm.find(it->second);
-            std::vector<double> data;
+            ChannelValues data;
             for (unsigned i = 0; i < space->getComponentCount(); i++) {
                 data.emplace_back(read_float(stream));
             }
@@ -290,7 +290,7 @@ void load_gimp_palette(PaletteFileData& palette, const std::string& path) {
         if (regex_rgb->match(buf, match)) {
             // 8-bit RGB color, followed by an optional name.
 
-            std::vector<double> data;
+            ChannelValues data;
             for (unsigned i = 0; i < space->getComponentCount(); i++) {
                 data.emplace_back(std::stoi(match.fetch(i + 1)) / 255.0);
             }

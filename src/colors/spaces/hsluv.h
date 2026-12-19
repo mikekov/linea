@@ -117,7 +117,7 @@ public:
         }
     }
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override { return ""; }
+    std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 
     static std::array<Geom::Line, 6> get_bounds(double l);
 };

@@ -114,7 +114,7 @@ public:
         }
     }
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override;
+    std::string toString(std::span<const double> values, bool opacity) const override;
 };
 
 } // namespace Inkscape::Colors::Space

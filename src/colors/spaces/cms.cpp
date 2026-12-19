@@ -72,7 +72,7 @@ const std::shared_ptr<Colors::CMS::Profile> CMS::getProfile() const {
  * Not needed for surface conversions, just SVG ones. So this isn't a
  * static version of spaceToProfile you will see in other modules.
  */
-bool CMS::spaceToProfile(std::vector<double>& io) const {
+bool CMS::spaceToProfile(ChannelVector& io) const {
     bool has_rgb = io.size() >= _profile_size + 3;
     bool has_alpha = io.size() == _profile_size + (has_rgb * 3) + 1;
 
@@ -94,7 +94,7 @@ bool CMS::spaceToProfile(std::vector<double>& io) const {
  * @returns output - The vector to populate with the numbers found in the string.
  * @returns the name of the cms profile requested.
  */
-std::string CMS::CmsParser::parseColor(std::istringstream& ss, std::vector<double>& output, bool& more) const {
+std::string CMS::CmsParser::parseColor(std::istringstream& ss, ChannelVector& output, bool& more) const {
     std::string icc_name;
     ss >> icc_name;
 
@@ -125,7 +125,7 @@ std::string CMS::CmsParser::parseColor(std::istringstream& ss, std::vector<doubl
  *
  * @returns the string suitable for css and style use.
  */
-std::string CMS::toString(const std::vector<double>& values, bool /*opacity*/) const {
+std::string CMS::toString(std::span<const double> values, bool /*opacity*/) const {
     if (values.size() < _profile_size) return "";
 
     // RGBA Hex fallback plus icc-color section
@@ -152,7 +152,7 @@ std::string CMS::toString(const std::vector<double>& values, bool /*opacity*/) c
  *
  * @arg input - Channel values in this space.
  */
-bool CMS::overInk(const std::vector<double>& input) const {
+bool CMS::overInk(std::span<const double> input) const {
     if (input.empty() || _profile_type != Type::CMYK) return false;
 
     /* Some literature states that when the sum of paint values exceed 320%, it is considered to be a satured color,

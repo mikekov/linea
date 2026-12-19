@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+#include "channels.h"
+
 /* Useful composition macros */
 
 constexpr double SP_COLOR_U_TO_F(uint32_t v) {
@@ -89,7 +91,7 @@ namespace Inkscape::Colors {
 class Color;
 
 uint32_t hex_to_rgba(const std::string& value);
-std::vector<double> rgba_to_values(uint32_t rgba, bool opacity);
+ChannelValues rgba_to_values(uint32_t rgba, bool opacity);
 std::string rgba_to_hex(uint32_t value, bool alpha = false);
 std::string color_to_id(const std::optional<Color>& color);
 std::string desc_to_id(const std::string& desc);
@@ -109,9 +111,10 @@ constexpr void premultiply(std::span<double> vec) {
         vec[i] *= alpha;
     }
 }
-constexpr std::vector<double> premultiplied(std::vector<double> vec) {
-    premultiply(vec);
-    return std::move(vec);
+inline ChannelValues premultiplied(std::span<const double> vec) {
+    ChannelValues out{vec.begin(), vec.end()};
+    premultiply(out);
+    return out;
 }
 
 /// Unpremultiply a vector of colour channels, assuming alpha is last.
@@ -124,9 +127,10 @@ constexpr void unpremultiply(std::span<double> vec) {
         vec[i] /= alpha;
     }
 }
-constexpr std::vector<double> unpremultiplied(std::vector<double> vec) {
-    unpremultiply(vec);
-    return std::move(vec);
+inline ChannelValues unpremultiplied(std::span<const double> vec) {
+    ChannelValues out{vec.begin(), vec.end()};
+    unpremultiply(out);
+    return out;
 }
 
 } // namespace Inkscape::Colors

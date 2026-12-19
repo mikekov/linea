@@ -80,14 +80,14 @@ public:
         }
     }
 
-    std::string toString(const std::vector<double>& values, bool opacity) const override;
+    std::string toString(std::span<const double> values, bool opacity) const override;
 
 public:
     class Parser : public Colors::Parser {
     public:
         Parser()
             : Colors::Parser("oklch", Type::OKLCH) {}
-        bool parse(std::istringstream& input, std::vector<double>& output) const override;
+        bool parse(std::istringstream& input, ChannelVector& output) const override;
     };
 
     static double max_chroma(double l, double h);

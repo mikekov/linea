@@ -30,7 +30,7 @@ public:
 
     const std::shared_ptr<Colors::CMS::Profile> getProfile() const override;
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 
     // NOTE: the following conversions are used by OkLab to avoid being based in the linearRGB icc profile
     /**

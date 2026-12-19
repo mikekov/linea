@@ -45,7 +45,7 @@ public:
 
     const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getXYZ65Profile(); }
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 };
 
 class XYZ50 : public ProfileSpace<true> {
@@ -58,7 +58,7 @@ public:
 
     const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override;
 
-    std::string toString(const std::vector<double>& values, bool opacity = true) const override;
+    std::string toString(std::span<const double> values, bool opacity = true) const override;
 };
 
 } // namespace Inkscape::Colors::Space
