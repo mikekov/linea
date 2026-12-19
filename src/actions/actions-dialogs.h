@@ -12,8 +12,12 @@
 #define INK_ACTIONS_DIALOGS_H
 
 class LineaApplication;
+class LineaWindow;
+class SPFilter;
 
 // Standard function to add actions.
 void add_actions_dialogs(LineaApplication* app);
+
+void open_filter_editor(LineaWindow* win, SPFilter* filter);
 
 #endif // INK_ACTIONS_DIALOGS_H

@@ -631,6 +631,7 @@ int FilterEditor::selectedUsageCount(SPFilter* filter) const {
 
 void FilterEditor::selectFilterInList(SPFilter* filter) {
     if (!filter) return;
+
     for (int index = 0; index < _ui->filterList->count(); ++index) {
         auto item = _ui->filterList->item(index);
         if (item->data(Qt::UserRole).value<SPFilter*>() == filter) {
@@ -866,6 +867,10 @@ void FilterEditor::updatePrimitiveControls() {
     _ui->duplicatePrimitiveButton->setEnabled(hasPrimitive);
     _ui->deletePrimitiveButton->setEnabled(hasPrimitive);
     _ui->showSourcesButton->setEnabled(hasFilter);
+}
+
+void FilterEditor::selectFilter(SPFilter* filter) {
+    selectFilterInList(filter);
 }
 
 } // namespace Linea::UI

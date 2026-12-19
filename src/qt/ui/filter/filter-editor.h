@@ -51,6 +51,7 @@ public:
     void setDocument(SPDocument* document);
     void setSelection(Inkscape::Selection* selection);
     SPFilter* selectedFilter() const;
+    void selectFilter(SPFilter* filter);
     SPFilterPrimitive* selectedPrimitive() const;
 
 protected:

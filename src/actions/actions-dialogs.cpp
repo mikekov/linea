@@ -34,6 +34,28 @@
 #include "ui/desktop/desktop-widget.h"
 #include "util/filter-utils.h"
 
+void open_filter_editor(LineaWindow* win, SPFilter* filter) {
+    auto dialog = Linea::UI::openSharedDialog(
+        win, {
+                 .prefsPath = "/dialogs/filtereditor",
+                 .title = QObject::tr("Filter Editor"),
+                 .defaultSize = {640, 720},
+                 .create =
+                     [win](QDialog* parent) {
+                         auto editor = new Linea::UI::FilterEditor(parent);
+                         editor->setDesktop(win->get_desktop());
+                         return editor;
+                     },
+                 .setDesktop = [](QWidget* widget,
+                                  SPDesktop* dt) { static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt); },
+             });
+    if (dialog) {
+        if (auto editor = dialog->findChild<Linea::UI::FilterEditor*>()) {
+            editor->selectFilter(filter);
+        }
+    }
+}
+
 namespace {
 
 const Glib::ustring SECTION = NC_("Action Section", "Dialog");
@@ -104,21 +126,8 @@ void open_filter_gallery(LineaWindow* win) {
         });
 }
 
-void open_filter_editor(LineaWindow* win) {
-    Linea::UI::openSharedDialog(
-        win, {
-                 .prefsPath = "/dialogs/filtereditor",
-                 .title = QObject::tr("Filter Editor"),
-                 .defaultSize = {640, 720},
-                 .create =
-                     [win](QDialog* parent) {
-                         auto editor = new Linea::UI::FilterEditor(parent);
-                         editor->setDesktop(win->get_desktop());
-                         return editor;
-                     },
-                 .setDesktop = [](QWidget* widget,
-                                  SPDesktop* dt) { static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt); },
-             });
+void open_filter_editor_ex(LineaWindow* win) {
+    open_filter_editor(win, nullptr);
 }
 
 void open_symbols(LineaWindow* win) {
@@ -220,9 +229,7 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     {"dialog-open-filter-gallery", N_("Open Filter Gallery"), SECTION,
      N_("Show and apply available filters"), "color-filters", open_filter_gallery},
     {"dialog-open-filter-editor", N_("Open Filter Editor"), SECTION,
-     N_("Manage, edit, and apply SVG filters"), "dialog-filters", open_filter_editor},
-    {"dialog-open-filter-effects", N_("Open Filter Effects"), SECTION,
-     N_("Manage, edit, and apply SVG filters"), "dialog-filters", open_filter_editor},
+     N_("Manage, edit, and apply SVG filters"), "dialog-filters", open_filter_editor_ex},
     {"dialog-open-symbols", N_("Open Symbols"), SECTION,
      N_("Select symbol from a symbols palette"), "symbols", open_symbols},
     {"dialog-open-extension-gallery", N_("Open Extension Gallery"), SECTION,

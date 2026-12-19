@@ -100,6 +100,7 @@ private:
     void applyEffect(const QString& id);
     void applyFilterAndUndo(SPItem* spitem, std::function<void()> apply);
     void removeFilter(const std::string& filterId);
+    void openFilterEditor(const std::string& filterId);
     void onFilterButtonClicked();
     bool filterTreeItem(QTreeWidgetItem* item, const QString& text);
     SPFilter* resolveFilter(const std::string& filterId) const;
