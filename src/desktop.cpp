@@ -30,6 +30,7 @@
 #include "object/sp-namedview.h"
 #include "object/sp-root.h" // For SPRoot, invoke_show
 #include "preferences.h"
+#include "rubberband.h"
 #include "selection.h"
 #include "style-helpers.h"
 #include "ui/desktop/desktop-widget.h"
@@ -163,6 +164,7 @@ SPDesktop::~SPDesktop() {
 
     _snapindicator.reset();
     _temporary_item_list.reset();
+    _rubberband.reset();
     _stateModel.reset();
     _selection.reset();
 
@@ -1096,6 +1098,13 @@ void SPDesktop::set_display_width(const Geom::Rect& rect, Geom::Coord border) {
  */
 void SPDesktop::set_display_center(const Geom::Rect& rect) {
     zoom_absolute(rect.midpoint(), this->current_zoom(), false);
+}
+
+Inkscape::Rubberband* SPDesktop::getRubberband() {
+    if (!_rubberband) {
+        _rubberband = std::make_unique<Inkscape::Rubberband>(this);
+    }
+    return _rubberband.get();
 }
 
 // CanvasItemGroup accessors - delegate to Canvas

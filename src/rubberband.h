@@ -20,8 +20,6 @@
 #include "display/control/canvas-item-enums.h"
 #include "display/control/canvas-item-ptr.h"
 
-/* fixme: do multidocument safe */
-
 class SPDesktop;
 
 namespace Inkscape {
@@ -62,12 +60,12 @@ public:
         _deselect_handle = _get_deselect_handle(handle);
     };
 
+    Rubberband(SPDesktop* desktop);
+    ~Rubberband();
+
     static Rubberband* get(SPDesktop* desktop);
 
 private:
-    Rubberband(SPDesktop* desktop);
-    static Rubberband* _instance;
-
     SPDesktop* _desktop;
     Geom::Point _start;
     Geom::Point _end;

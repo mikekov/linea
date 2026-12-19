@@ -29,10 +29,10 @@
 #include "preferences.h"
 #include "ui/widget/canvas.h" // autoscroll
 
-Inkscape::Rubberband* Inkscape::Rubberband::_instance = nullptr;
-
 Inkscape::Rubberband::Rubberband(SPDesktop* dt)
     : _desktop(dt) {}
+
+Inkscape::Rubberband::~Rubberband() = default;
 
 void Inkscape::Rubberband::delete_canvas_items() {
     _rect.reset();
@@ -206,9 +206,5 @@ Geom::OptRect Inkscape::Rubberband::getRectangle() const {
 }
 
 Inkscape::Rubberband* Inkscape::Rubberband::get(SPDesktop* desktop) {
-    if (!_instance) {
-        _instance = new Inkscape::Rubberband(desktop);
-    }
-
-    return _instance;
+    return desktop->getRubberband();
 }

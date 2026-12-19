@@ -83,6 +83,7 @@ class CanvasEvent;
 class DrawingItem;
 class LayerManager;
 class MessageStack;
+class Rubberband;
 class Selection;
 
 namespace XML {
@@ -247,6 +248,9 @@ public:
 
     // Snap indicator
     Inkscape::Display::SnapIndicator* getSnapIndicator() const { return _snapindicator.get(); }
+
+    // Rubberband selector (lazy init, owned by this desktop)
+    Inkscape::Rubberband* getRubberband();
 
     // Message context
     Inkscape::MessageStack* messageStack() const { return _message_stack.get(); }
@@ -605,6 +609,7 @@ private:
     std::unique_ptr<Inkscape::Display::TranslucencyGroups> _translucency_groups;
     std::unique_ptr<Inkscape::Display::SnapIndicator> _snapindicator;
     std::unique_ptr<Inkscape::Display::TemporaryItemList> _temporary_item_list;
+    std::unique_ptr<Inkscape::Rubberband> _rubberband;
 
     // Cursor state
     bool _waiting_cursor = false;
