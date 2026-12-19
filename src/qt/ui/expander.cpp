@@ -29,7 +29,9 @@ Expander::Expander(QWidget* parent)
     layout->addWidget(_button);
 
     connect(_button, &QToolButton::clicked, this, [this] {
-        setState(_state == Collapsed ? Expanded : Collapsed);
+        if (_expandable) {
+            setState(_state == Collapsed ? Expanded : Collapsed);
+        }
         Q_EMIT clicked();
     });
 
@@ -69,7 +71,14 @@ void Expander::setState(State state) {
 }
 
 void Expander::setExpanded(bool expanded) {
+    if (!_expandable) return;
+
     setState(expanded ? Expanded : Collapsed);
+}
+
+void Expander::setExpandable(bool expandable) {
+    _expandable = expandable;
+    updateIcon();
 }
 
 void Expander::changeEvent(QEvent* event) {
@@ -81,9 +90,10 @@ void Expander::changeEvent(QEvent* event) {
 }
 
 void Expander::updateIcon() {
-    _button->setIcon(QIcon(!isEnabled()         ? ":/icons/undetermined"
-                           : _state == Expanded ? ":/icons/expanded"
-                                                : ":/icons/collapsed"));
+    _button->setIcon(QIcon(
+        !isEnabled() || !_expandable ? ":/icons/undetermined"
+        : _state == Expanded         ? ":/icons/expanded"
+                                     : ":/icons/collapsed"));
 }
 
 void Expander::syncIconContent() {

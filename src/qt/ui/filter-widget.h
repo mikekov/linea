@@ -144,6 +144,9 @@ private:
         Expander* expander = nullptr;
         QWidget* paramsArea = nullptr;
         bool paramsBuilt = false;
+        /// Only filters with dedicated params widgets expand; other kinds
+        /// render the expander disabled and open the filter editor on click.
+        bool expandable = true;
         // Per-kind params widgets for value updates on refresh.
         BlurParamsWidget* blurParams = nullptr;
         DropShadowParamsWidget* shadowParams = nullptr;

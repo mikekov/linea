@@ -220,9 +220,19 @@ void FilterWidget::refreshFilters() {
         return filter && filter->getId() && _expandedFilterId == filter->getId();
     });
     if (!expandedExists) {
-        // Expand the first section unless the user collapsed everything.
-        auto first = filters.front();
-        _expandedFilterId = (_expandPanels && first && first->getId()) ? first->getId() : "";
+        // Expand the first expandable section unless the user collapsed
+        // everything.
+        _expandedFilterId.clear();
+        if (_expandPanels) {
+            for (auto filter : filters) {
+                if (!filter || !filter->getId()) continue;
+                auto info = FilterShadow::get_filter_display_info(item, filter);
+                if (info.is_gaussian_blur || info.is_drop_shadow) {
+                    _expandedFilterId = filter->getId();
+                    break;
+                }
+            }
+        }
     }
 
     for (auto filter : filters) {
@@ -250,6 +260,17 @@ void FilterWidget::refreshFilters() {
             auto filterBtn = new Expander(rowWidget);
             auto paramsArea = new QWidget(entry);
             paramsArea->setVisible(false);
+
+            // Non-expandable rows don't collapse/expand; clicking the header
+            // opens the filter editor instead.
+            connect(filterBtn, &Expander::clicked, this, [this, filterId] {
+                auto it = std::find_if(_rows.begin(), _rows.end(),
+                                       [&](const FilterRow& r) { return r.filterId == filterId; });
+                if (it == _rows.end() || it->expandable) return;
+                if (auto action = ActionRegistry::get().action("dialog-open-filter-editor")) {
+                    action->trigger();
+                }
+            });
 
             connect(filterBtn, &Expander::stateChanged, this,
                     [this, info, filterId, paramsArea, filterBtn](Expander::State state) {
@@ -302,6 +323,8 @@ void FilterWidget::refreshFilters() {
                                                    : "filter";
         row.expander->setIcon(QIcon(QString(":/icons/") + icon));
         row.expander->setLabel(QString::fromUtf8(info.label.c_str()));
+        row.expandable = info.is_gaussian_blur || info.is_drop_shadow;
+        row.expander->setExpandable(row.expandable);
         QString tip = QString::fromUtf8(filterId.c_str());
         if (!info.filter->filter_uid.empty()) {
             tip += QString::fromUtf8(" \u00b7 ") + QString::fromUtf8(info.filter->filter_uid.c_str());

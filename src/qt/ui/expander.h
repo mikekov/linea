@@ -47,6 +47,11 @@ public:
     bool isExpanded() const { return _state == Expanded; }
     void setExpanded(bool expanded);
 
+    /// When false the header cannot toggle: it renders the undetermined
+    /// icon (empty), ignores expansion requests, but still emits clicked().
+    bool isExpandable() const { return _expandable; }
+    void setExpandable(bool expandable);
+
 Q_SIGNALS:
     void clicked();
     void stateChanged(Linea::UI::Expander::State state);
@@ -64,6 +69,7 @@ private:
     QIcon _icon;
     QString _label;
     State _state = Collapsed;
+    bool _expandable = true;
 };
 
 } // namespace Linea::UI
