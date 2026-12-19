@@ -53,6 +53,8 @@ public:
     void update_filter_region(SPItem* item);
     void set_filter_region(double x, double y, double width, double height);
     Geom::Rect get_automatic_filter_region(const SPItem* item) const;
+    Geom::OptRect output_bounds(const Geom::OptRect& source, const Geom::Rect& item_bbox,
+                               const Geom::Rect& filter_region);
 
     /// Checks each filter primitive to make sure the object won't cause issues
     bool valid_for(const SPObject* obj) const;

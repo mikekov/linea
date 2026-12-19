@@ -21,6 +21,8 @@ class SPFeMorphology final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
     Geom::Rect calculate_region(const Geom::Rect& region) const override;
+    Inkscape::Filters::FilterMorphologyOperator get_operator() const { return Operator; }
+    const NumberOptNumber& get_radius() const { return radius; }
 
 private:
     Inkscape::Filters::FilterMorphologyOperator Operator = Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE;

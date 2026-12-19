@@ -943,6 +943,8 @@ Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, 
             return bbox;
         }
 
+        auto filtered = this->bbox(Geom::identity(), SPItem::VISUAL_BBOX);
+
         // Each filter's output region becomes the next filter's input, so
         // the bounds expand sequentially through the filter list.
         for (auto filter : style->filters()) {
@@ -976,9 +978,12 @@ Geom::OptRect SPItem::visualBounds(const Geom::Affine& transform, bool wfilter, 
             } else {
                 fbox = Geom::Rect::from_xywh(x.computed, y.computed, w.computed, h.computed);
             }
+            filtered = filter->output_bounds(filtered, *bbox, *fbox);
             bbox = fbox;
         }
 
+        bbox = filtered;
+        if (!bbox) return bbox;
         *bbox *= transform;
     } else {
         // call the subclass method

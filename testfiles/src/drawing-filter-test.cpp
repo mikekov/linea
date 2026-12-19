@@ -514,6 +514,9 @@ TEST(DrawingFilterTest, InnerShadowRendersInside)
     ASSERT_TRUE(item);
     auto filter = cast<SPFilter>(d.doc->getObjectById("ishadow"));
     ASSERT_TRUE(filter);
+    const auto bounds = item->visualBounds();
+    ASSERT_TRUE(bounds);
+    EXPECT_EQ(*bounds, Geom::Rect(100, 100, 300, 180));
 
     // What the shape update path writes into the repr: the region must keep
     // margins around the shape, not collapse to its bounds.
@@ -549,6 +552,142 @@ TEST(DrawingFilterTest, InnerShadowRendersInside)
     EXPECT_GT(lum(200, 120), lum(200, 106)) << "rim does not fade inward";
 
     cairo_surface_destroy(surface);
+}
+
+TEST(DrawingFilterTest, FilterOutputVisualBounds)
+{
+    if (!Inkscape::Application::exists()) {
+        Inkscape::Application::create(false);
+    }
+    struct Case {
+        const char* primitives;
+        Geom::OptRect expected;
+        const char* attributes = "";
+    };
+    const Geom::Rect source(95, 95, 305, 185);
+    const Geom::Rect region(0, 0, 500, 400);
+    const Case cases[] = {
+        {"<feGaussianBlur stdDeviation='8'/><feComposite operator='atop' in2='SourceGraphic'/>", source},
+        {"<feFlood/><feComposite operator='in' in2='SourceAlpha'/>", source},
+        {"<feColorMatrix type='saturate' values='0'/>", source},
+        {"<feColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0'/>", source},
+        {"<feColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1'/>", region},
+        {"<feComponentTransfer><feFuncA type='linear' slope='.5'/></feComponentTransfer>", source},
+        {"<feComponentTransfer><feFuncA type='linear' intercept='.5'/></feComponentTransfer>", region},
+        {"<feComponentTransfer><feFuncA type='table' tableValues='0 1'/></feComponentTransfer>", source},
+        {"<feComponentTransfer><feFuncA type='gamma' offset='.2'/></feComponentTransfer>", region},
+        {"<feOffset dx='20' dy='-10'/>", Geom::Rect(115, 85, 325, 175)},
+        {"<feOffset dx='.1' dy='.25'/>", Geom::Rect(115, 115, 325, 205),
+         "primitiveUnits='objectBoundingBox'"},
+        {"<feOffset dx='20' result='shift'/><feFlood/><feComposite in='shift' in2='SourceAlpha' operator='in'/>",
+         Geom::Rect(115, 95, 305, 185)},
+        {"<feOffset dx='20' result='shift'/><feFlood/><feComposite in='shift' in2='SourceAlpha' operator='out'/>",
+         Geom::Rect(115, 95, 325, 185)},
+        {"<feOffset dx='20' result='shift'/><feMerge><feMergeNode in='SourceGraphic'/><feMergeNode in='shift'/></feMerge>",
+         Geom::Rect(95, 95, 325, 185)},
+        {"<feOffset dx='20'/><feBlend in2='SourceGraphic'/>", Geom::Rect(95, 95, 325, 185)},
+        {"<feOffset dx='20'/><feComposite operator='arithmetic' k2='1'/>", Geom::Rect(115, 95, 325, 185)},
+        {"<feComposite operator='arithmetic' k4='1'/>", region},
+        {"<feGaussianBlur stdDeviation='8'/>", region},
+        {"<feGaussianBlur stdDeviation='0'/>", source},
+        {"<feMorphology operator='dilate' radius='5 8'/>", Geom::Rect(90, 87, 310, 193)},
+        {"<feMorphology operator='dilate' radius='5'/>", Geom::Rect(90, 90, 310, 190)},
+        {"<feMorphology operator='erode' radius='5'/>", source},
+        {"<feMorphology operator='dilate' radius='.1 .25'/>", Geom::Rect(75, 75, 325, 205),
+         "primitiveUnits='objectBoundingBox'"},
+        {"<feOffset dx='20'/><feComposite operator='xor' in2='SourceAlpha'/>", Geom::Rect(95, 95, 325, 185)},
+        {"<feOffset dx='20'/><feComposite operator='over' in2='SourceAlpha'/>", Geom::Rect(95, 95, 325, 185)},
+        {"<feOffset dx='20'/><feComposite operator='arithmetic' in2='SourceAlpha' k1='1'/>",
+         Geom::Rect(115, 95, 305, 185)},
+        {"<feComposite operator='arithmetic'/>", {}},
+        {"<feComponentTransfer><feFuncA type='discrete' tableValues='.5 1'/></feComponentTransfer>", region},
+        {"<feComponentTransfer><feFuncA type='gamma' exponent='0'/></feComponentTransfer>", region},
+        {"<feComponentTransfer><feFuncA type='gamma' exponent='2'/></feComponentTransfer>", source},
+        {"<feOffset dx='20' result='same'/><feOffset in='same' dx='-40' result='same'/><feMerge><feMergeNode in='same'/></feMerge>",
+         Geom::Rect(75, 95, 285, 185)},
+        {"<feFlood/><feComposite operator='in' in2='SourceAlpha' x='.1' y='.25' width='.2' height='.25'/>",
+         Geom::Rect(120, 120, 160, 140), "primitiveUnits='objectBoundingBox'"},
+        {"<feFlood/><feComposite operator='in' in2='SourceAlpha' x='10%' y='25%' width='20%' height='25%'/>",
+         Geom::Rect(120, 120, 160, 140), "primitiveUnits='objectBoundingBox'"},
+        {"<feFlood/>", region},
+        {"<feTurbulence baseFrequency='.1'/>", region},
+        {"<feComposite operator='in' in2='SourceAlpha' x='120' y='110' width='40' height='30'/>",
+         Geom::Rect(120, 110, 160, 140)},
+        {"<feOffset dx='400'/><feComposite operator='in' in2='SourceAlpha'/>", {}},
+        {"<feMerge/>", {}},
+        {"", {}}
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(test.primitives);
+        const std::string svg = std::string("<svg xmlns='http://www.w3.org/2000/svg' width='600' height='500'>") +
+            "<defs><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='500' height='400' " +
+            test.attributes + ">" + test.primitives + "</filter></defs>" +
+            "<rect id='target' x='100' y='100' width='200' height='80' stroke='black' stroke-width='10' filter='url(#f)'/>" +
+            "</svg>";
+        FilteredDrawing d(svg.c_str());
+        auto item = cast<SPItem>(d.doc->getObjectById("target"));
+        ASSERT_TRUE(item);
+        for (const auto& transform : {Geom::Affine(), Geom::Affine(Geom::Scale(2, 3) * Geom::Rotate(30))}) {
+            const auto actual = item->visualBounds(transform);
+            ASSERT_EQ(bool(actual), bool(test.expected));
+            if (actual && test.expected) {
+                const auto expected = *test.expected * transform;
+                for (auto dim : {Geom::X, Geom::Y}) {
+                    EXPECT_NEAR((*actual)[dim].min(), expected[dim].min(), 1e-6);
+                    EXPECT_NEAR((*actual)[dim].max(), expected[dim].max(), 1e-6);
+                }
+            }
+        }
+    }
+}
+
+TEST(DrawingFilterTest, FilterOutputBoundsThroughListsAndClipping)
+{
+    if (!Inkscape::Application::exists()) {
+        Inkscape::Application::create(false);
+    }
+    struct Case {
+        const char* filters;
+        Geom::OptRect expected;
+        const char* attributes = "";
+    };
+    const Case cases[] = {
+        {"url(#shift) url(#identity)", Geom::Rect(115, 95, 325, 185)},
+        {"url(#shift) url(#shift)", Geom::Rect(135, 95, 345, 185)},
+        {"url(#empty) url(#identity)", {}},
+        {"url(#empty) url(#flood)", Geom::Rect(0, 0, 500, 400)},
+        {"url(#shift) url(#identity)", Geom::Rect(120, 110, 160, 140), "clip-path='url(#clip)'"},
+        {"url(#shift) url(#identity)", Geom::Rect(120, 110, 160, 140), "mask='url(#mask)'"}
+    };
+    for (const auto& test : cases) {
+        SCOPED_TRACE(test.filters);
+        const std::string svg = std::string(R"svg(
+            <svg xmlns='http://www.w3.org/2000/svg' width='600' height='500'>
+              <defs>
+                <filter id='shift' filterUnits='userSpaceOnUse' x='0' y='0' width='500' height='400'>
+                  <feOffset dx='20'/>
+                </filter>
+                <filter id='identity' filterUnits='userSpaceOnUse' x='0' y='0' width='500' height='400'>
+                  <feColorMatrix/>
+                </filter>
+                <filter id='empty' filterUnits='userSpaceOnUse' x='0' y='0' width='500' height='400'/>
+                <filter id='flood' filterUnits='userSpaceOnUse' x='0' y='0' width='500' height='400'>
+                  <feFlood/>
+                </filter>
+                <clipPath id='clip'><rect x='120' y='110' width='40' height='30'/></clipPath>
+                <mask id='mask'><rect x='120' y='110' width='40' height='30' fill='white'/></mask>
+              </defs>
+              <rect id='target' x='100' y='100' width='200' height='80' stroke='black' stroke-width='10'
+            )svg") + "style='filter:" + test.filters + "' " + test.attributes + "/></svg>";
+        FilteredDrawing d(svg.c_str());
+        auto item = cast<SPItem>(d.doc->getObjectById("target"));
+        ASSERT_TRUE(item);
+        const auto actual = item->visualBounds();
+        ASSERT_EQ(bool(actual), bool(test.expected));
+        if (actual && test.expected) {
+            EXPECT_EQ(*actual, *test.expected);
+        }
+    }
 }
 
 } // namespace

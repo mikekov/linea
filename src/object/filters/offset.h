@@ -20,6 +20,7 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     Geom::Rect calculate_region(const Geom::Rect& region) const override;
+    Geom::Point get_offset() const { return {dx, dy}; }
 
 private:
     double dx = 0.0;

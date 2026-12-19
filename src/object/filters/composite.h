@@ -12,6 +12,8 @@
 #ifndef SP_FECOMPOSITE_H_SEEN
 #define SP_FECOMPOSITE_H_SEEN
 
+#include <array>
+
 #include "display/nr-filter-types.h"
 #include "sp-filter-primitive.h"
 
@@ -35,6 +37,7 @@ public:
 
     FeCompositeOperator get_composite_operator() const { return composite_operator; }
     int get_in2() const { return in2_slot; }
+    std::array<double, 4> get_arithmetic_coefficients() const { return {k1, k2, k3, k4}; }
 
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;

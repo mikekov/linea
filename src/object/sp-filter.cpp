@@ -16,6 +16,8 @@
 
 #include "sp-filter.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <unordered_map>
 #include <utility>
@@ -27,7 +29,20 @@
 #include "bad-uri-exception.h"
 #include "display/drawing-item.h"
 #include "display/nr-filter.h"
+#include "display/nr-filter-primitive.h"
+#include "display/nr-filter-units.h"
 #include "document.h"
+#include "filters/blend.h"
+#include "filters/colormatrix.h"
+#include "filters/componenttransfer.h"
+#include "filters/componenttransfer-funcnode.h"
+#include "filters/composite.h"
+#include "filters/dropshadow.h"
+#include "filters/gaussian-blur.h"
+#include "filters/merge.h"
+#include "filters/mergenode.h"
+#include "filters/morphology.h"
+#include "filters/offset.h"
 #include "filters/slot-resolver.h"
 #include "filters/sp-filter-primitive.h"
 #include "sp-filter-reference.h"
@@ -401,6 +416,165 @@ Geom::Rect SPFilter::get_automatic_filter_region(const SPItem* item) const {
     outbox *= Geom::Translate(-inbox.left(), -inbox.top());
     outbox *= Geom::Scale(1.0 / inbox.width(), 1.0 / inbox.height());
     return outbox;
+}
+
+static bool preserves_transparent_alpha(const SPFeComponentTransfer& transfer) {
+    using namespace Inkscape::Filters;
+    const SPFeFuncNode* alpha = nullptr;
+    for (const auto& child : transfer.children) {
+        if (auto node = cast<SPFeFuncNode>(&child); node && node->channel == SPFeFuncNode::A) {
+            alpha = node;
+        }
+    }
+    if (!alpha) return true;
+
+    double value = 0;
+    switch (alpha->type) {
+        case COMPONENTTRANSFER_TYPE_TABLE:
+        case COMPONENTTRANSFER_TYPE_DISCRETE:
+            value = alpha->tableValues.empty() ? 0 : alpha->tableValues.front();
+            break;
+        case COMPONENTTRANSFER_TYPE_LINEAR:
+            value = alpha->intercept;
+            break;
+        case COMPONENTTRANSFER_TYPE_GAMMA:
+            value = alpha->amplitude * std::pow(0.0, alpha->exponent) + alpha->offset;
+            break;
+        default:
+            break;
+    }
+    return std::isfinite(value) && value <= 0;
+}
+
+Geom::OptRect SPFilter::output_bounds(const Geom::OptRect& source, const Geom::Rect& item_bbox,
+                                    const Geom::Rect& filter_region) {
+    using namespace Inkscape::Filters;
+    if (filter_region.width() <= 0 || filter_region.height() <= 0) return {};
+
+    ensure_slots();
+    FilterUnits units(filterUnits, primitiveUnits);
+    units.set_item_bbox(item_bbox);
+    units.set_filter_area(filter_region);
+    const auto scale = primitiveUnits == SP_FILTER_UNITS_OBJECTBOUNDINGBOX ? item_bbox.dimensions() : Geom::Point(1, 1);
+    std::unordered_map<int, Geom::OptRect> results;
+    Geom::OptRect previous = source;
+    bool has_primitives = false;
+    const auto input_bounds = [&](int slot) -> Geom::OptRect {
+        if (slot == NR_FILTER_SOURCEGRAPHIC || slot == NR_FILTER_SOURCEALPHA) {
+            return source;
+        }
+        if (slot == NR_FILTER_SLOT_NOT_SET) {
+            return previous;
+        }
+        if (auto it = results.find(slot); it != results.end()) {
+            return it->second;
+        }
+        return filter_region;
+    };
+
+    for (const auto& child : children) {
+        auto primitive = cast<SPFilterPrimitive>(&child);
+        if (!primitive) continue;
+
+        has_primitives = true;
+        FilterPrimitive subregion;
+        subregion.set_subregion(primitive->x, primitive->y, primitive->width, primitive->height);
+        Geom::OptRect region = subregion.filter_primitive_area(units);
+        region.intersectWith(filter_region);
+        if (region && (region->width() <= 0 || region->height() <= 0)) {
+            region.reset();
+        }
+        auto first = input_bounds(primitive->get_in());
+        Geom::OptRect output = region;
+        if (auto composite = cast<SPFeComposite>(primitive)) {
+            auto second = input_bounds(composite->get_in2());
+            switch (composite->get_composite_operator()) {
+                case COMPOSITE_IN:
+                    output = first;
+                    output.intersectWith(second);
+                    break;
+                case COMPOSITE_OUT:
+                    output = first;
+                    break;
+                case COMPOSITE_ATOP:
+                    output = second;
+                    break;
+                case COMPOSITE_ARITHMETIC: {
+                    const auto k = composite->get_arithmetic_coefficients();
+                    if (k[3] > 0 || !std::all_of(k.begin(), k.end(), [](double v) { return std::isfinite(v); })) {
+                        break;
+                    }
+                    output.reset();
+                    if (k[0] > 0) {
+                        auto overlap = first;
+                        overlap.intersectWith(second);
+                        output.unionWith(overlap);
+                    }
+                    if (k[1] > 0) {
+                        output.unionWith(first);
+                    }
+                    if (k[2] > 0) {
+                        output.unionWith(second);
+                    }
+                    break;
+                }
+                default:
+                    output = first;
+                    output.unionWith(second);
+                    break;
+            }
+        } else if (auto blend = cast<SPFeBlend>(primitive)) {
+            output = first;
+            output.unionWith(input_bounds(blend->get_in2()));
+        } else if (auto merge = cast<SPFeMerge>(primitive)) {
+            output.reset();
+            for (const auto& child : merge->children) {
+                if (auto node = cast<SPFeMergeNode>(&child)) {
+                    output.unionWith(input_bounds(node->get_in()));
+                }
+            }
+        } else if (auto matrix = cast<SPFeColorMatrix>(primitive)) {
+            const auto& values = matrix->get_values();
+            if (matrix->get_type() != COLORMATRIX_MATRIX || values.size() < 20 ||
+                (std::isfinite(values[19]) && values[19] <= 0)) {
+                output = first;
+            }
+        } else if (auto transfer = cast<SPFeComponentTransfer>(primitive)) {
+            if (preserves_transparent_alpha(*transfer)) {
+                output = first;
+            }
+        } else if (auto offset = cast<SPFeOffset>(primitive)) {
+            output = first;
+            if (output) {
+                const auto delta = offset->get_offset();
+                *output *= Geom::Translate(delta.x() * scale.x(), delta.y() * scale.y());
+            }
+        } else if (auto morphology = cast<SPFeMorphology>(primitive)) {
+            output = first;
+            if (output && morphology->get_operator() == MORPHOLOGY_OPERATOR_DILATE) {
+                const auto& radius = morphology->get_radius();
+                const double rx = std::abs(radius.getNumber());
+                const double ry = std::abs(radius.getOptNumber(true));
+                output->expandBy(rx * scale.x(), ry * scale.y());
+            }
+        } else if (auto blur = cast<SPGaussianBlur>(primitive)) {
+            const auto& deviation = blur->get_std_deviation();
+            if (!first || (deviation.getNumber() == 0 && deviation.getOptNumber(true) == 0)) {
+                output = first;
+            }
+        } else if (is<SPFeDropShadow>(primitive) && !first) {
+            output.reset();
+        }
+        output.intersectWith(region);
+        if (output && (output->width() <= 0 || output->height() <= 0)) {
+            output.reset();
+        }
+        previous = output;
+        if (primitive->get_out() != NR_FILTER_SLOT_NOT_SET) {
+            results.insert_or_assign(primitive->get_out(), output);
+        }
+    }
+    return has_primitives ? previous : Geom::OptRect();
 }
 
 /**
