@@ -18,6 +18,7 @@
 #include "object/sp-mesh-gradient.h"
 #include "object/sp-pattern.h"
 #include "object/sp-radial-gradient.h"
+#include "object/sp-shape.h"
 #include "object/sp-stop.h"
 #include "object/sp-use.h"
 #include "selection.h"
@@ -160,6 +161,11 @@ bool colors_in(DistinctColorChecker& check, const SPObject* obj) {
 bool selection_supports_recolor(Selection* selection) {
     // the root item pretending to be a front page is not a real selection
     if (!selection || is<SPRoot>(selection->singleItem())) {
+        return false;
+    }
+    // a lone shape is recolored through its own fill/stroke — the panel
+    // would only echo those paints back
+    if (auto single = selection->singleItem(); is<SPShape>(single)) {
         return false;
     }
     // a lone item is only worth recoloring when it carries more than one
