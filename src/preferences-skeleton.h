@@ -216,7 +216,7 @@ static const char preferences_skeleton[] =
        gamutwarn="0"
        bpc="0"
        uri="" />
-    <group id="savewindowgeometry" value="1"/>
+    <group id="savewindowgeometry" value="0"/>
     <group id="defaultoffsetwidth" value="1px"/>
     <group id="defaultscale" value="1px"/>
     <group id="maxrecentdocuments" value="36"/>
