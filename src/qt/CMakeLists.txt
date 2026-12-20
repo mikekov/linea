@@ -34,6 +34,9 @@ target_sources(linea_base PRIVATE
     ui/shortcut-editor.cpp
     ui/shortcut-editor.h
     ui/shortcut-editor.ui
+    ui/shortcut-key.cpp
+    ui/shortcut-key.h
+    ui/shortcut-key.ui
     ui/opacity-widget.cpp
     ui/label-widget.cpp
     ui/label-widget.ui

@@ -11,9 +11,6 @@
 #include <QWidget>
 #include <memory>
 
-class QAction;
-class QKeyEvent;
-class QLineEdit;
 class QShowEvent;
 class QToolButton;
 
@@ -23,13 +20,14 @@ class ShortcutEditor;
 
 namespace Linea::UI {
 
+class ShortcutKey;
+
 /**
  * Edits the shortcut list of one action.
  *
  * Row 1 shows the primary shortcut and has no icons; rows 2-4 are added via
- * the plus button and each carry a minus button for removal. Escape and
- * Return/Enter emit canceled()/accepted() and are never recorded as
- * shortcuts, with or without modifiers.
+ * the plus button and each carry a minus button for removal. Each row's
+ * ShortcutKey field does the chord capture and reserved-key handling.
  */
 class ShortcutEditor : public QWidget {
     Q_OBJECT
@@ -58,26 +56,23 @@ private:
     static constexpr int MaxRows = 4;
 
     void _addRow(const QKeySequence& seq);
-    void _removeRow(QWidget* row);
+    void _removeRow(ShortcutKey* key);
     void _relayout();
-    void _setListeningEdit(QLineEdit* target);
-    void _updateConflict(QLineEdit* edit);
+    void _setListening(ShortcutKey* target);
+    void _updateConflict(ShortcutKey* key);
     void _updateAllConflicts();
     void _updateResetEnabled();
-    bool _handleKeyPress(QKeyEvent* ke, QLineEdit* edit);
 
     std::unique_ptr<Ui::ShortcutEditor> _ui;
 
     struct Row {
-        QWidget* widget;    // ring wrapper in grid col 1
-        QLineEdit* edit;
+        ShortcutKey* key;   // capture row in grid col 1
         QToolButton* minus; // in grid col 0, nullptr for row 1
-        QAction* warning;   // conflict icon inside the field's trailing edge
     };
     QList<Row> _rows;
     QList<QKeySequence> _defaults;
     QString _actionId;
-    QLineEdit* _listening = nullptr;
+    ShortcutKey* _listening = nullptr;
 };
 
 } // namespace Linea::UI
