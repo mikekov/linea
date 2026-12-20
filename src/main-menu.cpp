@@ -52,6 +52,8 @@ void createMainMenu(QMenuBar* bar) {
         {"document-close"},
         {},
         {"dialog-open-settings"},
+        {},
+        {"quit"},
     };
 
     build(bar->addMenu("&File"), file_menu);
@@ -59,6 +61,9 @@ void createMainMenu(QMenuBar* bar) {
     // Relocate into the application menu's "Settings…" slot on macOS;
     // a no-op elsewhere, so it stays in the File menu above.
     ActionRegistry::get().action("dialog-open-settings")->setMenuRole(QAction::PreferencesRole);
+    // Same for the "Quit Linea" slot — this replaces Qt's built-in app-menu
+    // Quit item so its shortcut goes through the action/keymap system.
+    ActionRegistry::get().action("quit")->setMenuRole(QAction::QuitRole);
 
     static auto edit_menu = std::initializer_list<Item>{
         {"undo"},

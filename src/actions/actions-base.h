@@ -3,6 +3,7 @@
  * Gio::Actions tied to the application and without GUI.
  *
  * Copyright (C) 2018 Tavmjong Bah
+ * Copyright (C) 2026 Linea authors
  *
  * The contents of this file may be used under the GNU General Public License Version 2 or later.
  *
@@ -11,8 +12,8 @@
 #ifndef INK_ACTIONS_BASE_H
 #define INK_ACTIONS_BASE_H
 
-class InkscapeApplication;
+class LineaApplication;
 
-void add_actions_base(InkscapeApplication* app);
+void add_actions_base(LineaApplication* app);
 
 #endif // INK_ACTIONS_BASE_H

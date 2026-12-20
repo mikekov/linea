@@ -4,6 +4,8 @@ target_sources(linea_base PRIVATE
   action-meta.h
   action-registry.h
   action-registry.cpp
+  actions-base.h
+  actions-base.cpp
   actions-effect-data.h
   actions-effect-data.cpp
   actions-extra-data.h

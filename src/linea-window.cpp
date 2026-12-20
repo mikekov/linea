@@ -20,6 +20,7 @@
 #include <QWindow>
 
 #include "actions/action-registry.h"
+#include "actions/actions-base.h"
 #include "actions/actions-canvas-mode.h"
 #include "actions/actions-canvas-snapping.h"
 #include "actions/actions-canvas-transform.h"
@@ -111,6 +112,7 @@ void LineaWindow::setupUI() {
 }
 
 void LineaWindow::createActions() {
+    add_actions_base(_app);
     add_actions_tools(_app);
     add_actions_file(this);
     add_actions_file_window(_app);

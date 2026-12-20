@@ -11,7 +11,7 @@
 - Enter should go to focus number edit first, active text frame next
 - navigating virtual nodes - something is stealing focus
 - Align buttons do not work
-- add 'quit instantly' action, make 'quit' check for unsaved changes
+x add 'quit instantly' action, make 'quit' check for unsaved changes
 - add spell checker (including in context menu)
 x expose recolor functionality when selection is > 1
 - have modes of operation? so the main toolbar can adjust automatically

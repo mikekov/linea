@@ -3,6 +3,7 @@
  * Gio::Actions tied to the application and independent of GUI.
  *
  * Copyright (C) 2018 Tavmjong Bah
+ * Copyright (C) 2026 Linea authors
  *
  * The contents of this file may be used under the GNU General Public License Version 2 or later.
  *
@@ -10,19 +11,15 @@
 
 #include "actions-base.h"
 
-#include <iostream>
-#include <giomm.h> // Not <gtkmm.h>! To eventually allow a headless version!
+#include <QCoreApplication>
 #include <glibmm/i18n.h>
 
 #include "actions-helper.h"
-#include "actions/actions-extra-data.h"
-#include "document-update.h"
-#include "document.h" // SPDocument
-#include "file.h"     // dpi convert method
-#include "inkscape-application.h"
+#include "actions/action-registry.h"
+#include "document.h"              // SPDocument
 #include "inkscape-version-info.h" // Inkscape version
-#include "inkscape.h"              // Inkscape::Application
 #include "io/resource.h"
+#include "linea-application.h"
 #include "object/sp-root.h" // query_all()
 #include "page-manager.h"
 #include "path-prefix.h" // Extension directory
@@ -30,9 +27,11 @@
 #include "selection.h" // Selection
 #include "util-string/ustring-format.h"
 
-void print_inkscape_version() {
+void print_linea_version() {
     show_output(Inkscape::inkscape_version(), false);
 }
+
+#if 0
 
 void active_window_start() {
     active_window_start_helper();
@@ -246,4 +245,183 @@ void add_actions_base(InkscapeApplication* app) {
     gapp->add_action(Inkscape::inkscape_revision(), [=]() { g_warning("Don't call this action"); });
 
     app->get_action_extra_data().add_data(raw_data_base);
+}
+
+#endif
+
+namespace {
+
+void app_quit(LineaApplication* app) {
+    // destroy_all() runs the unsaved-changes checks; a false return means
+    // the user cancelled a save dialog, so don't quit in that case
+    if (app->destroy_all()) {
+        QCoreApplication::quit();
+    }
+}
+
+void app_quit_immediate(LineaApplication* /*app*/) {
+    QCoreApplication::quit();
+}
+
+void app_linea_version(LineaApplication* /*app*/) {
+    print_linea_version();
+}
+
+void app_action_list(LineaApplication* /*app*/) {
+    for (const auto& id : ActionRegistry::get().actionIds()) {
+        show_output(Glib::ustring(id), false);
+    }
+}
+
+void app_save_preferences(LineaApplication* /*app*/) {
+    Inkscape::Preferences::get()->save();
+}
+
+void print_debug_info(LineaApplication* /*app*/) {
+    show_output(Inkscape::debug_info(), false);
+}
+
+void print_system_data_directory(LineaApplication* /*app*/) {
+    show_output(Glib::build_filename(get_inkscape_datadir(), "inkscape"), false);
+}
+
+void print_user_data_directory(LineaApplication* /*app*/) {
+    show_output(Inkscape::IO::Resource::profile_path(), false);
+}
+
+void active_document_file_name(LineaApplication* app) {
+    if (SPDocument* doc = app->get_active_document()) {
+        show_output(doc->getDocumentFilename());
+    } else {
+        show_output("active_document_file_name: no document!");
+    }
+}
+
+// Helper for query_x/query_y (extent=false) and query_width/query_height
+// (extent=true): comma-separated positions or extents along `axis` for each
+// selected item, or the whole document when nothing is selected.
+void query_dimension(LineaApplication* app, bool extent, const Geom::Dim2 axis) {
+    SPDocument* document = nullptr;
+    Inkscape::Selection* selection = nullptr;
+    if (!get_document_and_selection(app, &document, &selection)) {
+        return;
+    }
+
+    if (selection->isEmpty()) {
+        selection->add(document->getRoot());
+    }
+
+    bool first = true;
+    Glib::ustring out = "";
+    for (auto item : selection->items()) {
+        if (!first) {
+            out += ",";
+        }
+        first = false;
+        Geom::OptRect area = item->documentVisualBounds();
+        if (area) {
+            out += Inkscape::ustring::format_classic(extent ? area->dimensions()[axis] : area->min()[axis]);
+        } else {
+            out += "0";
+        }
+    }
+    show_output(out, false);
+}
+
+void query_x(LineaApplication* app) {
+    query_dimension(app, false, Geom::X);
+}
+
+void query_y(LineaApplication* app) {
+    query_dimension(app, false, Geom::Y);
+}
+
+void query_width(LineaApplication* app) {
+    query_dimension(app, true, Geom::X);
+}
+
+void query_height(LineaApplication* app) {
+    query_dimension(app, true, Geom::Y);
+}
+
+// Helper for query_all()
+void query_all_recurse(SPObject* o) {
+    auto item = cast<SPItem>(o);
+    if (item && item->getId()) {
+        Geom::OptRect area = item->documentVisualBounds();
+        Glib::ustring out = "";
+        if (area) {
+            // clang-format off
+            out += Glib::ustring(item->getId()) + ",";
+            out += Inkscape::ustring::format_classic(area->min()[Geom::X]) + ",";
+            out += Inkscape::ustring::format_classic(area->min()[Geom::Y]) + ",";
+            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
+            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::Y]);
+            // clang-format on
+        }
+        show_output(out, false);
+        for (auto& child : o->children) {
+            query_all_recurse(&child);
+        }
+    }
+}
+
+void query_all(LineaApplication* app) {
+    SPDocument* doc = app->get_active_document();
+    if (!doc) {
+        show_output("query_all: no document!");
+        return;
+    }
+
+    if (SPObject* o = doc->getRoot()) {
+        query_all_recurse(o);
+    }
+}
+
+void query_pages(LineaApplication* app) {
+    if (SPDocument* doc = app->get_active_document()) {
+        show_output(Inkscape::ustring::format_classic(doc->getPageManager().getPageCount()));
+        return;
+    }
+    show_output("query-pages: no document!");
+}
+
+static auto app_action_defs = std::to_array<ActionSpec<LineaApplication*>>({
+    {"quit", N_("Quit"), NC_("Action Section", "Application"), N_("Quit Linea, checking for data loss"), nullptr,
+     app_quit},
+    {"quit-immediate", N_("Quit Immediately"), NC_("Action Section", "Application"),
+     N_("Immediately quit Linea, no check for data loss"), nullptr, app_quit_immediate},
+    {"inkscape-version", N_("Inkscape Version"), NC_("Action Section", "Application"), N_("Print Linea version"),
+     nullptr, app_linea_version},
+    {"action-list", N_("List Actions"), NC_("Action Section", "Application"), N_("Print a list of actions"), nullptr,
+     app_action_list},
+    {"save-preferences", N_("Save Preferences"), NC_("Action Section", "Application"),
+     N_("Make sure the preferences are saved"), nullptr, app_save_preferences},
+    {"debug-info", N_("Debug Info"), NC_("Action Section", "Application"), N_("Print debugging information"), nullptr,
+     print_debug_info},
+    {"system-data-directory", N_("System Directory"), NC_("Action Section", "Application"),
+     N_("Print system data directory"), nullptr, print_system_data_directory},
+    {"user-data-directory", N_("User Directory"), NC_("Action Section", "Application"), N_("Print user data directory"),
+     nullptr, print_user_data_directory},
+    {"active-document-file-name", N_("Active Document File Name"), NC_("Action Section", "Application"),
+     N_("Print active document file name"), nullptr, active_document_file_name},
+
+    {"query-x", N_("Query X"), NC_("Action Section", "Query"), N_("Query 'x' value(s) of selected objects"), nullptr,
+     query_x},
+    {"query-y", N_("Query Y"), NC_("Action Section", "Query"), N_("Query 'y' value(s) of selected objects"), nullptr,
+     query_y},
+    {"query-width", N_("Query Width"), NC_("Action Section", "Query"), N_("Query 'width' value(s) of object(s)"),
+     nullptr, query_width},
+    {"query-height", N_("Query Height"), NC_("Action Section", "Query"), N_("Query 'height' value(s) of object(s)"),
+     nullptr, query_height},
+    {"query-all", N_("Query All"), NC_("Action Section", "Query"), N_("Query 'x', 'y', 'width', and 'height'"), nullptr,
+     query_all},
+    {"query-pages", N_("Query Pages"), NC_("Action Section", "Query"), N_("Query number of pages in the document"),
+     nullptr, query_pages},
+});
+
+} // namespace
+
+void add_actions_base(LineaApplication* app) {
+    ActionRegistry::get().registerActions(app, app_action_defs);
 }
