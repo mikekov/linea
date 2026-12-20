@@ -15,7 +15,7 @@
 #include <QLineEdit>
 #include <QToolButton>
 
-#include "layer-selector.h"
+// #include "layer-selector.h"
 #include "object-tree-view.h"
 #include "ui_object-tree-toolbar.h"
 
@@ -40,6 +40,8 @@ ObjectTreeToolbar::ObjectTreeToolbar(QWidget* parent)
     _ui->toolbar->addSplitMenuButton(actions, "layer-new");
     // _ui->toolbar->addButton("layer-raise");
     // _ui->toolbar->addButton("layer-lower");
+    _ui->toolbar->addSpace();
+    _ui->toolbar->addButton("object-tree-toggle-expansion");
     _ui->toolbar->addStretch();
     _ui->toolbar->addButton("dialog-toggle-xml");
 

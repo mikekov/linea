@@ -115,6 +115,9 @@ public:
     bool xmlTreeShown() const;
     // Select a virtual node in the object tree, opening its properties panel.
     void selectVirtualNode(Linea::UI::VirtualNodeType type);
+    // Expand all object tree nodes, or collapse them all if any are expanded.
+    void toggleObjectTreeExpansion();
+    bool objectTreeAnyExpanded() const;
     // console panel at the bottom
     Linea::UI::ConsolePanel* consolePanel() const { return _consolePanel; }
     void toggleConsolePanel();

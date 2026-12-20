@@ -9,10 +9,12 @@
 #include <QLineEdit>
 #include <QSettings>
 #include <QStackedWidget>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <giomm.h>
 
+#include "actions/action-registry.h"
 #include "desktop.h"
 #include "document-templates-menu.h"
 #include "document-undo.h"
@@ -59,6 +61,7 @@ void set_dt_select(Inkscape::XML::Node* repr, SPDesktop* desktop) {
     }
 }
 
+#if 0
 std::vector<CustomMenuItem> recentFilesMenu() {
     int max_files = Inkscape::Preferences::get()->getInt("/options/maxrecentdocuments/value", 20);
     if (max_files <= 0) return {};
@@ -91,6 +94,7 @@ std::vector<CustomMenuItem> recentFilesMenu() {
     }
     return items;
 }
+#endif
 
 } // namespace
 
@@ -194,6 +198,17 @@ bool LeftPanel::xmlTreeShown() const {
 }
 
 void LeftPanel::connectSignals() {
+    // Keep the expand/collapse-all toggle's icon in sync when rows expand or
+    // collapse outside the action itself. The single-shot moves the resync
+    // off the per-row signal path of expandAll()/collapseAll() bursts.
+    auto syncActions = [this] {
+        QTimer::singleShot(0, _objectTreeView, [] {
+            ActionRegistry::get().syncAction("object-tree-toggle-expansion");
+        });
+    };
+    connect(_objectTreeView, &QTreeView::expanded, this, syncActions);
+    connect(_objectTreeView, &QTreeView::collapsed, this, syncActions);
+
     // Search box filters both object tree and XML tree.
     connect(_searchEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
         _objectTreeView->setFilterText(text);

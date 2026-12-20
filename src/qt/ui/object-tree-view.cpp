@@ -792,4 +792,24 @@ void ObjectTreeView::collapseAllExcept(SPObject* layer) {
     }
 }
 
+bool ObjectTreeView::hasExpandedRows(const QModelIndex& parent) const {
+    const int rows = _model->rowCount(parent);
+    for (int r = 0; r < rows; ++r) {
+        const auto index = _model->index(r, 0, parent);
+        // Collapsed groups report a dummy placeholder row that index()
+        // can't resolve — skip it (it only exists to paint the expand arrow).
+        if (!index.isValid()) continue;
+        if (isExpanded(index) || hasExpandedRows(index)) return true;
+    }
+    return false;
+}
+
+void ObjectTreeView::toggleExpansion() {
+    if (hasExpandedRows({})) {
+        collapseAll();
+    } else {
+        expandAll();
+    }
+}
+
 } // namespace Linea::UI

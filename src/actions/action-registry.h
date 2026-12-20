@@ -60,6 +60,10 @@ public:
     // update) but NOT triggered (so callbacks with side effects don't run).
     void syncAllActions();
 
+    // Sync one action by id — same as syncAllActions but for callers that
+    // know exactly which action's backing state changed.
+    void syncAction(const std::string& id);
+
     // get action ID; throws if not found
     QAction* action(const std::string& id) const;
 

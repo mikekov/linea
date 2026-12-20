@@ -174,6 +174,13 @@ bool dialogs_floating(LineaWindow* wnd) {
 void toggle_xml_tree(LineaWindow* wnd) {
     if (auto dtw = wnd ? wnd->getDesktopWidget() : nullptr) dtw->toggleXmlTree();
 }
+void toggle_object_tree_expansion(LineaWindow* wnd) {
+    if (auto dtw = wnd ? wnd->getDesktopWidget() : nullptr) dtw->toggleObjectTreeExpansion();
+}
+bool object_tree_any_expanded(LineaWindow* wnd) {
+    auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
+    return dtw && dtw->objectTreeAnyExpanded();
+}
 bool xml_tree_shown(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->xmlTreeShown();
@@ -241,6 +248,9 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     {"dialog-toggle-xml", N_("Toggle XML Tree"), SECTION_VIEW,
      N_("Switch between object tree and XML tree"), "document-metadata",
      toggle_xml_tree, xml_tree_shown, nullptr, nullptr, "go-back"},
+    {"object-tree-toggle-expansion", N_("Expand or Collapse Object Tree"), SECTION_VIEW,
+     N_("Expand all object tree nodes, or collapse them all if any are expanded"), "chevron-expand",
+     toggle_object_tree_expansion, object_tree_any_expanded, nullptr, nullptr, "chevron-collapse"},
     {"toggle-home-page", N_("Toggle Home Page"), SECTION_APP,
      N_("Toggle the home page with recent files, templates, and crash recovery"), "home", toggle_home_page, is_home_page_visible, nullptr, nullptr, "home-2"},
     {"about-linea", N_("About Linea"), SECTION_APP,

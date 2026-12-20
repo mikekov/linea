@@ -109,6 +109,14 @@ public:
     /// is visible. Marks collapsed groups via the model's itemCollapsed.
     void collapseAllExcept(SPObject* layer);
 
+    /// If any node is expanded, collapse the whole tree; if everything is
+    /// collapsed, expand all nodes.
+    void toggleExpansion();
+
+    /// Whether any node in the tree is currently expanded — the state a
+    /// toggleExpansion() click acts on.
+    bool anyExpanded() const { return hasExpandedRows({}); }
+
 Q_SIGNALS:
     void objectsSelected(std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers, bool reselected);
     void virtualNodeSelected(Linea::UI::VirtualNodeType type);
@@ -144,6 +152,7 @@ protected:
 private:
     void onExpanded(const QModelIndex& index);
     void onCollapsed(const QModelIndex& index);
+    bool hasExpandedRows(const QModelIndex& parent) const;
     void hoverFadeStep();
     void repaintHoverRow(const QModelIndex& index);
     void emitSelectionSignals(Qt::KeyboardModifiers modifiers = Qt::NoModifier, bool reselected = false);

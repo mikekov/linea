@@ -1053,6 +1053,16 @@ void SPDesktopWidget::selectVirtualNode(VirtualNodeType type) {
     _leftPanel->objectTreeView()->selectVirtualNode(type);
 }
 
+void SPDesktopWidget::toggleObjectTreeExpansion() {
+    if (!_leftPanel) return;
+
+    _leftPanel->objectTreeView()->toggleExpansion();
+}
+
+bool SPDesktopWidget::objectTreeAnyExpanded() const {
+    return _leftPanel && _leftPanel->objectTreeView()->anyExpanded();
+}
+
 void SPDesktopWidget::toggleConsolePanel() {
     if (!_consolePanel) return;
 

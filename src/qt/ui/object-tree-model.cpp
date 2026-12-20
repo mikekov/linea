@@ -675,6 +675,14 @@ void ObjectTreeModel::buildTree(SPDocument* document) {
     _rootWatcher.reset();
     _rootItem.reset();
     _nodeToItem.clear();
+
+    // A different document resets virtual-node expansion: the flags exist to
+    // survive rebuilds of the same document (filter text, layers-only), not
+    // to carry a previous document's collapsed Document/Pages nodes over.
+    if (document != _document) {
+        _documentExpanded = true;
+        _pagesExpanded = false;
+    }
     _document = document;
 
     if (!document) {

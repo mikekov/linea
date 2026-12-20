@@ -43,8 +43,8 @@ void ActionRegistry::registerAction(const std::string& id, QAction* action) {
     _actionMap[id] = action;
 }
 
-QAction* ActionRegistry::createActionBase(const char* id, const char* label, const char* icon_name,
-                                          const char* tooltip) {
+QAction*
+ActionRegistry::createActionBase(const char* id, const char* label, const char* icon_name, const char* tooltip) {
     auto action = new QAction(label, this);
     action->setObjectName(id);
     if (icon_name) {
@@ -105,6 +105,22 @@ void ActionRegistry::syncAllActions() {
     }
 }
 
+void ActionRegistry::syncAction(const std::string& id) {
+    auto it = _actionMap.find(id);
+    if (it == _actionMap.end()) {
+        std::cerr << "ActionRegistry::syncAction: Action not found: " << id << std::endl;
+        return;
+    }
+    auto action = it->second;
+
+    if (auto q = _stateQueries.find(action); q != _stateQueries.end() && action->isCheckable()) {
+        action->setChecked(q->second());
+    }
+    if (auto q = _enabledQueries.find(action); q != _enabledQueries.end()) {
+        action->setEnabled(q->second());
+    }
+}
+
 void ActionRegistry::setupDualLabel(QAction* action, const char* checked_label) {
     auto unchecked_text = action->text();
     auto checked_text = QString::fromUtf8(checked_label);
@@ -118,7 +134,8 @@ void ActionRegistry::setupDualIcon(QAction* action, const char* checked_icon) {
     action->setProperty("iconToggle", true);
     auto unchecked = action->icon();
     auto checked = QIcon(QString(":/icons/%1").arg(checked_icon));
-    QObject::connect(action, &QAction::toggled, action,
-                     [action, unchecked, checked](bool on) { action->setIcon(on ? checked : unchecked); });
+    QObject::connect(action, &QAction::toggled, action, [action, unchecked, checked](bool on) {
+        action->setIcon(on ? checked : unchecked);
+    });
     action->setIcon(action->isChecked() ? checked : unchecked);
 }
