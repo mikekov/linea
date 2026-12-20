@@ -231,14 +231,32 @@ public:
 protected:
     bool filterAcceptsRow(int row, const QModelIndex& parent) const override {
         if (_filter.isEmpty()) return true;
+
+        // A single uppercase letter or digit is a key query — "which actions
+        // bind this key?" — matched against bound sequences only, or every
+        // label containing that character would flood the result. Qt key
+        // codes for letters/digits equal their character codes (Key_S == 'S').
+        const auto source = sourceModel();
+        const auto keys = source->index(row, ColShortcut, parent);
+        if (_filter.size() == 1) {
+            const auto ch = _filter[0];
+            if (ch.isUpper() || ch.isDigit()) {
+                const auto seqs = keys.data(RoleSequences).value<QList<QKeySequence>>();
+                return std::any_of(seqs.begin(), seqs.end(), [ch](const QKeySequence& seq) {
+                    for (uint i = 0; i < seq.count(); ++i) {
+                        if (QKeyCombination(seq[i]).key() == ch.unicode()) return true;
+                    }
+                    return false;
+                });
+            }
+        }
+
         auto match = [this](const QModelIndex& index) {
             return index.data().toString().contains(_filter, Qt::CaseInsensitive) ||
                    index.data(RoleActionId).toString().contains(_filter, Qt::CaseInsensitive) ||
                    index.data(Qt::ToolTipRole).toString().contains(_filter, Qt::CaseInsensitive);
         };
-        const auto source = sourceModel();
         const auto label = source->index(row, ColAction, parent);
-        const auto keys = source->index(row, ColShortcut, parent);
         if (match(label) || match(keys)) {
             return true;
         }
