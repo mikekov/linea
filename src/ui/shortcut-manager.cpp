@@ -62,7 +62,8 @@ static std::unordered_map<QString, QList<QKeySequence>> parseBindsXml(QIODevice*
         if (token == QXmlStreamReader::StartElement && xml.name() == "bind") {
             QString action = xml.attributes().value("action").toString();
             QString keys = xml.attributes().value("keys").toString();
-            if (!action.isEmpty() && !keys.isEmpty()) {
+            // keys="" is meaningful — an explicit "no shortcut" override.
+            if (!action.isEmpty()) {
                 binds[action] = parseXmlSequences(keys);
             }
         }
