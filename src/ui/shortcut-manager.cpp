@@ -3,7 +3,10 @@
 #include <QAction>
 #include <QFile>
 #include <QXmlStreamReader>
+#include <QXmlStreamWriter>
+#include <algorithm>
 #include <iostream>
+#include <vector>
 
 std::unordered_map<QString, QList<QKeySequence>> ShortcutManager::_defaultShortcuts;
 bool ShortcutManager::_defaultsLoaded = false;
@@ -36,6 +39,40 @@ static QList<QKeySequence> parseXmlSequences(QString keys) {
     return QKeySequence::listFromString(keys, QKeySequence::PortableText);
 }
 
+// Inverse of parseXmlSequences — write bindings back in XML tokens.
+static QString sequencesToXml(const QList<QKeySequence>& seqs) {
+    QStringList parts;
+    for (const auto& seq : seqs) {
+        parts << seq.toString(QKeySequence::PortableText);
+    }
+    QString keys = parts.join("; ");
+    keys.replace("Ctrl", "Cmd"); // Qt "Ctrl" is the platform command key
+#ifdef Q_OS_MACOS
+    keys.replace("Meta", "Ctrl"); // Qt "Meta" is the physical Control key
+#endif
+    return keys;
+}
+
+// Parse <bind action="..." keys="..."/> elements, in the linea.xml format.
+static std::unordered_map<QString, QList<QKeySequence>> parseBindsXml(QIODevice* device) {
+    std::unordered_map<QString, QList<QKeySequence>> binds;
+    QXmlStreamReader xml(device);
+    while (!xml.atEnd() && !xml.hasError()) {
+        QXmlStreamReader::TokenType token = xml.readNext();
+        if (token == QXmlStreamReader::StartElement && xml.name() == "bind") {
+            QString action = xml.attributes().value("action").toString();
+            QString keys = xml.attributes().value("keys").toString();
+            if (!action.isEmpty() && !keys.isEmpty()) {
+                binds[action] = parseXmlSequences(keys);
+            }
+        }
+    }
+    if (xml.hasError()) {
+        std::cerr << "Failed to parse shortcuts XML: " << xml.errorString().toStdString() << std::endl;
+    }
+    return binds;
+}
+
 void ShortcutManager::loadDefaults() {
     if (_defaultsLoaded) return;
 
@@ -45,20 +82,7 @@ void ShortcutManager::loadDefaults() {
         return;
     }
 
-    QXmlStreamReader xml(&file);
-    while (!xml.atEnd() && !xml.hasError()) {
-        QXmlStreamReader::TokenType token = xml.readNext();
-        if (token == QXmlStreamReader::StartElement && xml.name() == "bind") {
-            QString action = xml.attributes().value("action").toString();
-            QString keys = xml.attributes().value("keys").toString();
-            if (!action.isEmpty() && !keys.isEmpty()) {
-                _defaultShortcuts[action] = parseXmlSequences(keys);
-            }
-        }
-    }
-    if (xml.hasError()) {
-        std::cerr << "Failed to parse shortcuts resource: " << xml.errorString().toStdString() << std::endl;
-    }
+    _defaultShortcuts = parseBindsXml(&file);
     _defaultsLoaded = true;
 }
 
@@ -150,6 +174,52 @@ void ShortcutManager::resetAll() {
     _userShortcuts.clear();
     _shortcutToAction.clear();
     shortcutChanged("", QKeySequence()); // Mass reset signal
+}
+
+// Write the user's custom bindings as a <keys> XML file (same format as the
+// default keymap), so it round-trips through parseBindsXml on import.
+bool ShortcutManager::exportUserShortcuts(const QString& path) const {
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return false;
+    }
+    QXmlStreamWriter xml(&file);
+    xml.setAutoFormatting(true);
+    xml.writeStartDocument();
+    xml.writeStartElement("keys");
+    xml.writeAttribute("name", "Linea custom");
+    std::vector<QString> ids;
+    ids.reserve(_userShortcuts.size());
+    for (const auto& [id, seqs] : _userShortcuts) {
+        ids.push_back(id);
+    }
+    std::sort(ids.begin(), ids.end());
+    for (const auto& id : ids) {
+        xml.writeEmptyElement("bind");
+        xml.writeAttribute("action", id);
+        xml.writeAttribute("keys", sequencesToXml(_userShortcuts.at(id)));
+    }
+    xml.writeEndElement(); // keys
+    xml.writeEndDocument();
+    return !xml.hasError();
+}
+
+// Import bindings from a <keys> XML file, replacing all user customizations.
+bool ShortcutManager::importShortcuts(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    auto binds = parseBindsXml(&file);
+    if (binds.empty()) {
+        return false;
+    }
+    resetAll(); // clears overrides and notifies listeners with the mass signal
+    for (const auto& [id, seqs] : binds) {
+        setShortcut(id, seqs);
+    }
+    save();
+    return true;
 }
 
 bool ShortcutManager::isUserSet(const QString& actionId) const {

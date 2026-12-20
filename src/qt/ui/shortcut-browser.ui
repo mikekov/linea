@@ -19,14 +19,42 @@
         <number>0</number>
       </property>
       <item>
-        <widget class="QLineEdit" name="filterEdit">
-          <property name="placeholderText">
-            <string>Filter by action or shortcut…</string>
+        <layout class="QHBoxLayout" name="filterRow">
+          <property name="spacing">
+            <number>0</number>
           </property>
-          <property name="clearButtonEnabled">
-            <bool>true</bool>
-          </property>
-        </widget>
+          <item>
+            <widget class="QLineEdit" name="filterEdit">
+              <property name="placeholderText">
+                <string>Filter by action or shortcut…</string>
+              </property>
+              <property name="clearButtonEnabled">
+                <bool>true</bool>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QToolButton" name="menuButton">
+              <property name="toolTip">
+                <string>Import and export shortcuts</string>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/extra-settings</normaloff>
+                </iconset>
+              </property>
+              <property name="popupMode">
+                <enum>QToolButton::InstantPopup</enum>
+              </property>
+              <property name="class" stdset="0">
+                <string>popup-button</string>
+              </property>
+              <property name="autoRaise">
+                <bool>true</bool>
+              </property>
+            </widget>
+          </item>
+        </layout>
       </item>
       <item>
         <widget class="QTreeView" name="treeView">

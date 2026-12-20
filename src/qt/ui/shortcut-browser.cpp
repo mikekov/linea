@@ -7,9 +7,12 @@
 
 #include <algorithm>
 
+#include <QFileDialog>
 #include <QHeaderView>
 #include <QKeySequence>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
 #include <QPainter>
 #include <QStyledItemDelegate>
 #include <QMap>
@@ -17,6 +20,7 @@
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
+#include <QToolButton>
 #include <QTreeView>
 
 #include "actions/action-registry.h"
@@ -270,6 +274,31 @@ ShortcutBrowser::ShortcutBrowser(QWidget* parent)
     _proxy->setSourceModel(_model);
     _proxy->setRecursiveFilteringEnabled(true);
     _ui->treeView->setModel(_proxy);
+
+    auto menu = new QMenu(this);
+    auto exportAction = menu->addAction(tr("Export Custom Shortcuts…"));
+    connect(exportAction, &QAction::triggered, this, [this] {
+        const auto path = QFileDialog::getSaveFileName(
+            this, tr("Export Shortcuts"), QStringLiteral("linea-shortcuts.xml"),
+            tr("Shortcut files (*.xml)"));
+        if (path.isEmpty()) return;
+        if (!ShortcutManager::instance().exportUserShortcuts(path)) {
+            QMessageBox::warning(this, tr("Export Shortcuts"),
+                                 tr("Could not write shortcuts to %1.").arg(path));
+        }
+    });
+    auto importAction = menu->addAction(tr("Import Shortcuts…"));
+    connect(importAction, &QAction::triggered, this, [this] {
+        const auto path = QFileDialog::getOpenFileName(
+            this, tr("Import Shortcuts"), QString(), tr("Shortcut files (*.xml)"));
+        if (path.isEmpty()) return;
+        // Replaces all current customizations with the file's bindings.
+        if (!ShortcutManager::instance().importShortcuts(path)) {
+            QMessageBox::warning(this, tr("Import Shortcuts"),
+                                 tr("Could not read shortcuts from %1.").arg(path));
+        }
+    });
+    _ui->menuButton->setMenu(menu);
 
     connect(_ui->filterEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
         static_cast<ShortcutFilterModel*>(_proxy)->setFilterText(text);

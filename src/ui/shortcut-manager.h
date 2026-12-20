@@ -47,6 +47,11 @@ public:
     void resetShortcut(const QString& actionId);
     void resetAll();
 
+    // Export/import user customizations in the linea.xml <bind> format.
+    // Import replaces all existing user shortcuts with the file's contents.
+    bool exportUserShortcuts(const QString& path) const;
+    bool importShortcuts(const QString& path);
+
     // Check if user has customized
     bool isUserSet(const QString& actionId) const;
 
