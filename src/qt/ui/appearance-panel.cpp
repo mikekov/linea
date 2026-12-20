@@ -118,6 +118,14 @@ void AppearancePanel::setupUi() {
     _sizeWidget = new SizeWidget(this);
     _layout->addWidget(_sizeWidget, row++, col, 1, colspan);
 
+    // Group and clone actions sit outside the Appearance section, directly
+    // under the size widget — binder visibility makes them mutually exclusive.
+    _groupWidget = new GroupWidget();
+    _layout->addWidget(_groupWidget, row++, col, 1, colspan);
+
+    _cloneWidget = new CloneWidget();
+    _layout->addWidget(_cloneWidget, row++, col, 1, colspan);
+
     // the rest: append rows after appearance panel content
     row = 100;
 
@@ -144,12 +152,6 @@ void AppearancePanel::setupUi() {
 
     _pathWidget = new PathWidget();
     layout->addWidget(_pathWidget);
-
-    _groupWidget = new GroupWidget();
-    layout->addWidget(_groupWidget);
-
-    _cloneWidget = new CloneWidget();
-    layout->addWidget(_cloneWidget);
 
     _recolorPanel = new RecolorPanel();
     layout->addWidget(_recolorPanel);
