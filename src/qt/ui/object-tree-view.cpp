@@ -47,7 +47,7 @@ static bool iconCellSuppressed(const QModelIndex& index) {
 }
 
 // Strength of the faint row fill marking the canvas-hovered object.
-static constexpr float kHoverHighlightAlpha = 0.07f;
+static constexpr float kHoverHighlightAlpha = 0.40f;
 
 /**
  * Custom delegate for rendering object tree items.
@@ -754,10 +754,9 @@ void ObjectTreeView::emitSelectionSignals(Qt::KeyboardModifiers modifiers, bool 
 }
 
 void ObjectTreeView::drawRow(QPainter* painter, const QStyleOptionViewItem& options, const QModelIndex& index) const {
-    QTreeView::drawRow(painter, options, index);
-
-    // Faint marker over the row whose object is hovered on canvas; fades
+    // Faint marker under the row whose object is hovered on canvas; fades
     // between rows (see setHoveredObject) so rapid hover changes don't flash.
+    // Painted before drawRow so it sits under the text and icons.
     float alpha = 0.0f;
     if (index == _hoveredIndex) {
         alpha = kHoverHighlightAlpha * _hoverAlpha;
@@ -765,10 +764,12 @@ void ObjectTreeView::drawRow(QPainter* painter, const QStyleOptionViewItem& opti
         alpha = kHoverHighlightAlpha * _hoveredOutFrom * (1.0 - _hoverAlpha);
     }
     if (alpha > 0.0) {
-        auto color = options.palette.color(QPalette::Text);
+        auto color = options.palette.color(QPalette::Highlight);
         color.setAlphaF(alpha);
         painter->fillRect(options.rect, color);
     }
+
+    QTreeView::drawRow(painter, options, index);
 }
 
 void ObjectTreeView::onExpanded(const QModelIndex& index) {
