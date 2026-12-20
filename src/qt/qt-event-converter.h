@@ -44,6 +44,9 @@ namespace Linea {
  * The CanvasEvent system is toolkit-agnostic once the events are converted.
  */
 
+// Modifier translation
+int convertModifiers(Qt::KeyboardModifiers qtMods);
+
 // Mouse events
 std::unique_ptr<Inkscape::ButtonPressEvent> convertMousePress(QMouseEvent* event, Inkscape::UI::Widget::Canvas* canvas);
 std::unique_ptr<Inkscape::ButtonReleaseEvent> convertMouseRelease(QMouseEvent* event,

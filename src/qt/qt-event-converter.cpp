@@ -29,7 +29,6 @@ Geom::Point mapToCanvas(Event* event, UI::Widget::Canvas* canvas) {
     return canvas->windowToCanvas(event->position());
 }
 
-int convertModifiers(::Qt::KeyboardModifiers qtMods);
 int convertButton(::Qt::MouseButton button);
 void addButtonMasks(unsigned& modifiers, ::Qt::MouseButtons buttons);
 
@@ -54,16 +53,6 @@ void populateMotionEvent(MotionEvent& canvasEvent, Event* event, UI::Widget::Can
     canvasEvent.modifiers = convertModifiers(event->modifiers());
     addButtonMasks(canvasEvent.modifiers, event->buttons());
     canvasEvent.time = event->timestamp();
-}
-
-int convertModifiers(::Qt::KeyboardModifiers qtMods) {
-    int mods = 0;
-    if (qtMods & ::Qt::ShiftModifier) mods |= INK_SHIFT_MASK;
-    if (qtMods & ::Qt::ControlModifier) mods |= INK_CONTROL_MASK;
-    if (qtMods & ::Qt::AltModifier) mods |= INK_ALT_MASK;
-    if (qtMods & ::Qt::MetaModifier) mods |= INK_META_MASK;
-    if (qtMods & ::Qt::KeypadModifier) mods |= INK_MOD2_MASK; // Num Lock
-    return mods;
 }
 
 int convertButton(::Qt::MouseButton button) {
@@ -298,6 +287,16 @@ unsigned convertKeyval(int qtKey, bool keypad) {
 } // anonymous namespace
 
 // Public API functions
+
+int convertModifiers(::Qt::KeyboardModifiers qtMods) {
+    int mods = 0;
+    if (qtMods & ::Qt::ShiftModifier) mods |= INK_SHIFT_MASK;
+    if (qtMods & ::Qt::ControlModifier) mods |= INK_CONTROL_MASK;
+    if (qtMods & ::Qt::AltModifier) mods |= INK_ALT_MASK;
+    if (qtMods & ::Qt::MetaModifier) mods |= INK_META_MASK;
+    if (qtMods & ::Qt::KeypadModifier) mods |= INK_MOD2_MASK; // Num Lock
+    return mods;
+}
 
 std::unique_ptr<ButtonPressEvent> convertMousePress(QMouseEvent* event, UI::Widget::Canvas* canvas) {
     auto canvasEvent = std::make_unique<ButtonPressEvent>();

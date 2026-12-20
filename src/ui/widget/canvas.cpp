@@ -971,8 +971,8 @@ void Canvas::on_focus_out() {
 }
 
 // Qt: Event handlers called from Qt event() method
-bool Canvas::on_scroll(double dx, double dy) {
-    _state = static_cast<int>(QGuiApplication::keyboardModifiers());
+bool Canvas::on_scroll(double dx, double dy, int state) {
+    _state = state;
 
     auto event = ScrollEvent();
     event.modifiers = _state;
@@ -1002,7 +1002,7 @@ void Canvas::wheelEvent(QWheelEvent* event) {
         dy = angleDelta.y() / 120.0 * 15.0;
     }
 
-    if (on_scroll(dx, dy)) {
+    if (on_scroll(dx, dy, Linea::convertModifiers(event->modifiers()))) {
         event->accept();
     } else {
         // Event not handled, pass to parent
@@ -1341,7 +1341,7 @@ void Canvas::on_motion(MotionEvent& event) {
     }
 
     // Avoid embarrassing neverending autoscroll in case the button-released handler somehow doesn't fire
-    if (!(_state & (0x1 | 0x2 | 0x4))) { // Qt::LeftButton | Qt::RightButton | Qt::MiddleButton masks
+    if (!(_state & (INK_BUTTON1_MASK | INK_BUTTON2_MASK | INK_BUTTON3_MASK))) {
         d->autoscroll_end();
     }
 

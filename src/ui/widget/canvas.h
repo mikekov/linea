@@ -322,7 +322,7 @@ private:
     void on_button_pressed(ButtonPressEvent& event, int n_press);
     void on_button_released(ButtonReleaseEvent& event);
     void on_motion(MotionEvent& event);
-    bool on_scroll(double dx, double dy);
+    bool on_scroll(double dx, double dy, int state);
     bool on_key_pressed(int keyval, int keycode, int state);
     /* QT-specific end */
 
@@ -376,7 +376,7 @@ private:
     bool _left_grabbed_item; ///< Relied upon by connector tool.
     bool _all_enter_events;  ///< Keep all enter events. Only set true in connector-tool.cpp.
     bool _is_dragging;       ///< Used in selection-chemistry to block undo/redo.
-    int _state;              ///< Last known modifier state (SHIFT, CTRL, etc.).
+    int _state;              ///< Last known modifier/button state, in INK_*_MASK space (see ui/modifier-masks.h).
 
     Inkscape::CanvasItem* _current_canvas_item;     ///< Item containing cursor, nullptr if none.
     Inkscape::CanvasItem* _current_canvas_item_new; ///< Item to become _current_item, nullptr if none.
