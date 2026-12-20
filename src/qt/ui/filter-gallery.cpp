@@ -42,8 +42,8 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
     auto effect = dynamic_cast<Inkscape::Extension::Effect*>(ext);
     auto pixelRatio = std::max<qreal>(1.0, devicePixelRatio);
     auto fallback = [&]() {
-        auto image = QImage(qRound(size.width() * pixelRatio), qRound(size.height() * pixelRatio),
-                            QImage::Format_ARGB32_Premultiplied);
+        auto image = QImage(
+            qRound(size.width() * pixelRatio), qRound(size.height() * pixelRatio), QImage::Format_ARGB32_Premultiplied);
         image.fill(Qt::transparent);
         image.setDevicePixelRatio(pixelRatio);
         return image;
@@ -53,7 +53,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
 
     try {
         Inkscape::svg_renderer renderer(*document);
-        renderer.set_style("*", "enable-background", "new");
+        // renderer.set_style("*", "enable-background", "new");
         if (auto item = cast<SPItem>(document->getObjectById("test-object"))) {
             remove_filter(item, false);
             effect->apply_filter(item);
@@ -83,9 +83,13 @@ FilterGallery::FilterGallery(QWidget* parent)
     _ui->setupUi(this);
 
     // example object to apply filters to
-    auto example = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
-                                                           "resources", "filter-test.svg");
+    auto example = Inkscape::IO::Resource::get_path_string(
+        Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "resources", "filter-test.svg");
     _document = ink_file_open(Gio::File::create_for_path(example)).first;
+    if (_document) {
+        Inkscape::svg_renderer renderer(*_document);
+        renderer.set_style("*", "enable-background", "new");
+    }
 
     auto effects = Inkscape::Extension::db.get_effect_list();
     std::vector<Inkscape::Extension::Effect*> filtered;
