@@ -11,6 +11,7 @@
 #include <QString>
 #include <QWidget>
 
+#include "object/weakptr.h"
 #include "ui/operation-blocker.h"
 
 class SPDesktop;
@@ -30,7 +31,7 @@ class PrimitiveSettingsWidget final : public QWidget {
 public:
     explicit PrimitiveSettingsWidget(QWidget* parent = nullptr);
 
-    SPFilterPrimitive* primitive() const { return _primitive; }
+    SPFilterPrimitive* primitive() const { return _primitive.get(); }
     void setPrimitive(SPFilterPrimitive* primitive);
     void setDesktop(SPDesktop* desktop);
 
@@ -43,7 +44,7 @@ private:
     void setAttribute(const QString& attribute, const QString& value);
 
     SPDesktop* _desktop = nullptr;
-    SPFilterPrimitive* _primitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     OperationBlocker _loading;
     OperationBlocker _writing;

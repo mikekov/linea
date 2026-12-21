@@ -7,6 +7,7 @@
 #include <QString>
 #include <QWidget>
 
+#include "object/weakptr.h"
 #include "ui/operation-blocker.h"
 
 class QComboBox;
@@ -22,7 +23,7 @@ class LightSourceSettingsWidget final : public QWidget {
 public:
     explicit LightSourceSettingsWidget(QWidget* parent = nullptr);
 
-    SPFilterPrimitive* primitive() const { return _primitive; }
+    SPFilterPrimitive* primitive() const { return _primitive.get(); }
     void setPrimitive(SPFilterPrimitive* primitive);
 
 Q_SIGNALS:
@@ -34,7 +35,7 @@ private:
     void writeAttribute(const char* attribute, double value);
     void changeSource(int index);
 
-    SPFilterPrimitive* _primitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     QComboBox* _source = nullptr;
     OperationBlocker _loading;

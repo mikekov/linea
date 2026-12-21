@@ -7,6 +7,8 @@
 #include <QVector>
 #include <QWidget>
 
+#include "object/weakptr.h"
+
 class SPFilter;
 class SPFilterPrimitive;
 
@@ -28,8 +30,8 @@ public:
 
     void setFilter(SPFilter* filter);
     void setShowAllSources(bool show);
-    SPFilter* filter() const { return _filter; }
-    SPFilterPrimitive* selectedPrimitive() const { return _selected; }
+    SPFilter* filter() const { return _filter.get(); }
+    SPFilterPrimitive* selectedPrimitive() const { return _selected.get(); }
     void selectPrimitive(SPFilterPrimitive* primitive);
 
 Q_SIGNALS:
@@ -64,14 +66,14 @@ private:
     int inputSlot(SPFilterPrimitive* primitive, int input) const;
     void drawNode(QPainter& painter, const QPointF& point, bool active) const;
 
-    SPFilter* _filter = nullptr;
-    SPFilterPrimitive* _selected = nullptr;
-    SPFilterPrimitive* _dragPrimitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilter> _filter;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _selected;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _dragPrimitive;
     int _dragInput = -1;
     QPoint _dragPoint;
     bool _dragging = false;
     bool _reordering = false;
-    SPFilterPrimitive* _reorderPrimitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _reorderPrimitive;
     bool _showAllSources = false;
 
     static constexpr int SourceWidth = 18;

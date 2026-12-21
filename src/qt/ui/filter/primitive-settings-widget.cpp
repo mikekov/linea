@@ -210,7 +210,7 @@ void PrimitiveSettingsWidget::setDesktop(SPDesktop* desktop) {
 }
 
 void PrimitiveSettingsWidget::setPrimitive(SPFilterPrimitive* primitive) {
-    if (_primitive == primitive) return;
+    if (_primitive.get() == primitive) return;
     _primitive = primitive;
     clearForm();
     addSettings();
@@ -456,7 +456,7 @@ void PrimitiveSettingsWidget::addSettings() {
 
     if (element == QStringLiteral("feColorMatrix")) {
         auto matrix = new MatrixEditorWidget(this);
-        matrix->setPrimitive(_primitive, QStringLiteral("values"), 4, 5);
+        matrix->setPrimitive(_primitive.get(), QStringLiteral("values"), 4, 5);
         connect(matrix, &MatrixEditorWidget::primitiveChanged, this,
                 [this](SPFilterPrimitive* primitive, const QString& attribute, const QString& value) {
                     if (!_writing.pending()) Q_EMIT primitiveChanged(primitive, attribute, value);
@@ -500,7 +500,7 @@ void PrimitiveSettingsWidget::addSettings() {
         if (!order.isEmpty()) columns = std::max(1, order.at(0).toInt());
         if (order.size() > 1) rows = std::max(1, order.at(1).toInt());
         auto matrix = new MatrixEditorWidget(this);
-        matrix->setPrimitive(_primitive, QStringLiteral("kernelMatrix"), rows, columns);
+        matrix->setPrimitive(_primitive.get(), QStringLiteral("kernelMatrix"), rows, columns);
         connect(matrix, &MatrixEditorWidget::primitiveChanged, this,
                 [this](SPFilterPrimitive* primitive, const QString& attribute, const QString& value) {
                     if (!_writing.pending()) Q_EMIT primitiveChanged(primitive, attribute, value);
@@ -534,7 +534,7 @@ void PrimitiveSettingsWidget::setAttribute(const QString& attribute, const QStri
     const auto key = attribute.toUtf8();
     const auto data = value.toUtf8();
     _primitive->setAttributeOrRemoveIfEmpty(key.constData(), data.constData());
-    Q_EMIT primitiveChanged(_primitive, attribute, value);
+    Q_EMIT primitiveChanged(_primitive.get(), attribute, value);
 }
 
 } // namespace Linea::UI

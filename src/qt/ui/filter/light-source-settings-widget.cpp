@@ -52,7 +52,7 @@ LightSourceSettingsWidget::LightSourceSettingsWidget(QWidget* parent)
 
 void LightSourceSettingsWidget::setPrimitive(SPFilterPrimitive* primitive) {
     if (_writing.pending()) return;
-    if (_primitive == primitive) {
+    if (_primitive.get() == primitive) {
         load();
         return;
     }
@@ -150,7 +150,7 @@ void LightSourceSettingsWidget::writeAttribute(const char* attribute, double val
     auto writingBlock = _writing.block();
     const auto text = number(value).toUtf8();
     child->setAttributeOrRemoveIfEmpty(attribute, text.constData());
-    Q_EMIT primitiveChanged(_primitive, QString::fromLatin1(attribute), number(value));
+    Q_EMIT primitiveChanged(_primitive.get(), QString::fromLatin1(attribute), number(value));
 }
 
 void LightSourceSettingsWidget::changeSource(int index) {
@@ -169,7 +169,7 @@ void LightSourceSettingsWidget::changeSource(int index) {
     }
     load();
     Q_EMIT primitiveChanged(
-        _primitive, QStringLiteral("lightSource"),
+        _primitive.get(), QStringLiteral("lightSource"),
         sourceId >= 0 ? QString::fromLatin1(LightSourceConverter.get_key(static_cast<LightSource>(sourceId)).c_str())
                       : QString());
 }

@@ -10,6 +10,8 @@
 #include <QVector>
 #include <QWidget>
 
+#include "object/weakptr.h"
+
 class SPFilterPrimitive;
 class QGridLayout;
 
@@ -23,7 +25,7 @@ public:
     explicit MatrixEditorWidget(QWidget* parent = nullptr);
 
     void setPrimitive(SPFilterPrimitive* primitive, const QString& attribute, int rows, int columns);
-    SPFilterPrimitive* primitive() const { return _primitive; }
+    SPFilterPrimitive* primitive() const { return _primitive.get(); }
     QString attribute() const { return _attribute; }
 
 Q_SIGNALS:
@@ -33,7 +35,7 @@ private:
     void rebuild();
     void writeValues();
 
-    SPFilterPrimitive* _primitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
     QString _attribute;
     int _rows = 0;
     int _columns = 0;

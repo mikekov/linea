@@ -99,7 +99,7 @@ void MatrixEditorWidget::writeValues() {
     const auto data = value.toUtf8();
     _primitive->setAttributeOrRemoveIfEmpty(key.constData(), data.constData());
     _primitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
-    Q_EMIT primitiveChanged(_primitive, _attribute, value);
+    Q_EMIT primitiveChanged(_primitive.get(), _attribute, value);
 }
 
 } // namespace Linea::UI

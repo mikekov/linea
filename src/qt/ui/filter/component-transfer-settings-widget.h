@@ -6,6 +6,7 @@
 
 #include <QWidget>
 
+#include "object/weakptr.h"
 #include "ui/operation-blocker.h"
 
 class QComboBox;
@@ -23,7 +24,7 @@ class ComponentTransferSettingsWidget final : public QWidget {
 public:
     explicit ComponentTransferSettingsWidget(QWidget* parent = nullptr);
 
-    SPFilterPrimitive* primitive() const { return _primitive; }
+    SPFilterPrimitive* primitive() const { return _primitive.get(); }
     void setPrimitive(SPFilterPrimitive* primitive);
 
     int channel() const { return _channel; }
@@ -38,7 +39,7 @@ private:
     void writeAttribute(const char* attribute, const QString& value);
     void updateSensitivity();
 
-    SPFilterPrimitive* _primitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     QComboBox* _channelCombo = nullptr;
     QComboBox* _typeCombo = nullptr;

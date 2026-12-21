@@ -12,6 +12,8 @@
 #include <sigc++/connection.h>
 #include <sigc++/scoped_connection.h>
 
+#include "object/weakptr.h"
+
 class SPDesktop;
 class SPDocument;
 class SPFilter;
@@ -87,8 +89,8 @@ private:
     SPDesktop* _desktop = nullptr;
     SPDocument* _document = nullptr;
     Inkscape::Selection* _selection = nullptr;
-    SPFilter* _selectedFilter = nullptr;
-    SPFilterPrimitive* _selectedPrimitive = nullptr;
+    Inkscape::SPWeakPtr<SPFilter> _selectedFilter;
+    Inkscape::SPWeakPtr<SPFilterPrimitive> _selectedPrimitive;
     bool _updating = false;
     sigc::scoped_connection _resourceChanged;
     sigc::scoped_connection _documentDestroyed;

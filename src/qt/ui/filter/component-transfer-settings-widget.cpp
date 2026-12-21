@@ -124,7 +124,7 @@ ComponentTransferSettingsWidget::ComponentTransferSettingsWidget(QWidget* parent
 
 void ComponentTransferSettingsWidget::setPrimitive(SPFilterPrimitive* primitive) {
     if (_writing.pending()) return;
-    if (_primitive == primitive) {
+    if (_primitive.get() == primitive) {
         load();
         return;
     }
@@ -143,8 +143,8 @@ void ComponentTransferSettingsWidget::setChannel(int channel) {
 }
 
 void ComponentTransferSettingsWidget::ensureFuncNode() {
-    if (!_primitive || !is<SPFeComponentTransfer>(_primitive)) return;
-    auto ct = cast<SPFeComponentTransfer>(_primitive);
+    if (!_primitive || !is<SPFeComponentTransfer>(_primitive.get())) return;
+    auto ct = cast<SPFeComponentTransfer>(_primitive.get());
     for (auto& child : ct->children) {
         auto node = cast<SPFeFuncNode>(&child);
         if (node && node->channel == toChannel(_channel)) return;
@@ -163,8 +163,8 @@ void ComponentTransferSettingsWidget::load() {
     auto loadingBlock = _loading.block();
     ensureFuncNode();
     SPFeFuncNode* node = nullptr;
-    if (_primitive && is<SPFeComponentTransfer>(_primitive)) {
-        auto ct = cast<SPFeComponentTransfer>(_primitive);
+    if (_primitive && is<SPFeComponentTransfer>(_primitive.get())) {
+        auto ct = cast<SPFeComponentTransfer>(_primitive.get());
         for (auto& child : ct->children) {
             auto candidate = cast<SPFeFuncNode>(&child);
             if (candidate && candidate->channel == toChannel(_channel)) {
@@ -207,8 +207,8 @@ void ComponentTransferSettingsWidget::writeAttribute(const char* attribute, cons
     auto writingBlock = _writing.block();
     ensureFuncNode();
     SPFeFuncNode* node = nullptr;
-    if (is<SPFeComponentTransfer>(_primitive)) {
-        auto ct = cast<SPFeComponentTransfer>(_primitive);
+    if (is<SPFeComponentTransfer>(_primitive.get())) {
+        auto ct = cast<SPFeComponentTransfer>(_primitive.get());
         for (auto& child : ct->children) {
             auto candidate = cast<SPFeFuncNode>(&child);
             if (candidate && candidate->channel == toChannel(_channel)) {
@@ -219,7 +219,7 @@ void ComponentTransferSettingsWidget::writeAttribute(const char* attribute, cons
     }
     if (node) {
         node->setAttributeOrRemoveIfEmpty(attribute, value.toUtf8().constData());
-        Q_EMIT primitiveChanged(_primitive, QString::fromLatin1(attribute), value);
+        Q_EMIT primitiveChanged(_primitive.get(), QString::fromLatin1(attribute), value);
     }
 }
 

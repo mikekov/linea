@@ -195,6 +195,7 @@ void FilterEditor::setDocument(SPDocument* document) {
             _selection = nullptr;
             _selectedFilter = nullptr;
             _selectedPrimitive = nullptr;
+            refreshFilters();
         });
         _resourceChanged = _document->connectResourcesChanged("filter", [this] {
             if (_document) refreshFilters();
@@ -209,11 +210,11 @@ void FilterEditor::setSelection(Selection* selection) {
 }
 
 SPFilter* FilterEditor::selectedFilter() const {
-    return _selectedFilter;
+    return _selectedFilter.get();
 }
 
 SPFilterPrimitive* FilterEditor::selectedPrimitive() const {
-    return _selectedPrimitive;
+    return _selectedPrimitive.get();
 }
 
 void FilterEditor::setupPrimitiveTypes() {
@@ -366,7 +367,7 @@ void FilterEditor::setupFilterPopup() {
             _filterTable->insertRow(row);
             _filterTable->setItem(row, 0, new QTableWidgetItem(filterItem->text()));
             _filterTable->setItem(row, 1, new QTableWidgetItem(QString::number(selectedUsageCount(filter))));
-            if (filter == _selectedFilter) _filterTable->selectRow(row);
+            if (filter == _selectedFilter.get()) _filterTable->selectRow(row);
         }
         _filterPopup->showBelowWidget(_ui->filterSelectorButton);
     });
@@ -504,7 +505,7 @@ void FilterEditor::setupEffectInfoPopup() {
     connect(_ui->effectInfoButton, &QPushButton::clicked, this, [this] {
         if (!_selectedPrimitive || !_selectedPrimitive->getRepr()) return;
         const auto element = QString::fromUtf8(_selectedPrimitive->getRepr()->name());
-        _effectInfoTitle->setText(primitive_name(_selectedPrimitive));
+        _effectInfoTitle->setText(primitive_name(_selectedPrimitive.get()));
         _effectInfoBody->setText(tr("SVG element: %1\n\n%2").arg(element, primitive_description(element)));
         _effectInfoPopup->showBelowWidget(_ui->effectInfoButton);
     });
@@ -521,7 +522,7 @@ void FilterEditor::setupConnections() {
             [this](SPFilterPrimitive*) { refreshPrimitives(); });
     connect(_ui->primitiveList, &FilterPrimitiveList::primitiveContextMenu, this,
             [this](SPFilterPrimitive* primitive, const QPoint& position) {
-                if (!primitive || primitive != _selectedPrimitive) setCurrentPrimitive(primitive);
+                if (!primitive || primitive != _selectedPrimitive.get()) setCurrentPrimitive(primitive);
                 QMenu menu(this);
                 auto duplicate = menu.addAction(tr("Duplicate"));
                 auto remove = menu.addAction(tr("Remove"));
@@ -589,7 +590,7 @@ void FilterEditor::setupConnections() {
 void FilterEditor::refreshFilters() {
     if (_updating) return;
     _updating = true;
-    auto previous = _selectedFilter;
+    auto previous = _selectedFilter.get();
     _ui->filterList->clear();
     _selectedFilter = nullptr;
     _selectedPrimitive = nullptr;
@@ -613,6 +614,8 @@ void FilterEditor::refreshFilters() {
     if (target) {
         _ui->filterList->setCurrentItem(target);
         setCurrentFilter(target->data(Qt::UserRole).value<SPFilter*>());
+    } else {
+        refreshPrimitives();
     }
     refreshSelectionState();
     updateFilterControls();
@@ -657,13 +660,13 @@ void FilterEditor::refreshSelectionState() {
             }
         }
     }
-    if (used.size() == 1 && *used.begin() != _selectedFilter) {
+    if (used.size() == 1 && *used.begin() != _selectedFilter.get()) {
         _selectedFilter = *used.begin();
-        selectFilterInList(_selectedFilter);
+        selectFilterInList(_selectedFilter.get());
         refreshPrimitives();
     }
 
-    const auto selected = _selectedFilter;
+    const auto selected = _selectedFilter.get();
     const int users = selectedUsageCount(selected);
     {
         QSignalBlocker blocker(_ui->filterEnabledCheckBox);
@@ -677,7 +680,7 @@ void FilterEditor::refreshSelectionState() {
 
 void FilterEditor::refreshPrimitives() {
     _updating = true;
-    _ui->primitiveList->setFilter(_selectedFilter);
+    _ui->primitiveList->setFilter(_selectedFilter.get());
     _selectedPrimitive = _ui->primitiveList->selectedPrimitive();
     _updating = false;
     refreshPrimitiveSettings();
@@ -685,22 +688,22 @@ void FilterEditor::refreshPrimitives() {
 }
 
 void FilterEditor::refreshPrimitiveSettings() {
-    const bool hasPrimitive = _selectedPrimitive != nullptr;
-    const bool componentTransfer = is<SPFeComponentTransfer>(_selectedPrimitive);
+    const bool hasPrimitive = _selectedPrimitive.get() != nullptr;
+    const bool componentTransfer = is<SPFeComponentTransfer>(_selectedPrimitive.get());
     const bool lightSource =
-        is<SPFeDiffuseLighting>(_selectedPrimitive) || is<SPFeSpecularLighting>(_selectedPrimitive);
-    _ui->effectNameLabel->setText(hasPrimitive ? primitive_name(_selectedPrimitive) : QString());
+        is<SPFeDiffuseLighting>(_selectedPrimitive.get()) || is<SPFeSpecularLighting>(_selectedPrimitive.get());
+    _ui->effectNameLabel->setText(hasPrimitive ? primitive_name(_selectedPrimitive.get()) : QString());
     _settingsWidget->setVisible(hasPrimitive && !componentTransfer && !lightSource);
     _componentTransferWidget->setVisible(componentTransfer);
     _lightSourceWidget->setVisible(lightSource);
     _ui->primitiveSettingsLabel->setVisible(!hasPrimitive);
 
     if (componentTransfer) {
-        _componentTransferWidget->setPrimitive(_selectedPrimitive);
+        _componentTransferWidget->setPrimitive(_selectedPrimitive.get());
     } else if (lightSource) {
-        _lightSourceWidget->setPrimitive(_selectedPrimitive);
+        _lightSourceWidget->setPrimitive(_selectedPrimitive.get());
     } else if (hasPrimitive) {
-        _settingsWidget->setPrimitive(_selectedPrimitive);
+        _settingsWidget->setPrimitive(_selectedPrimitive.get());
     } else {
         const auto message = !_document ? tr("No document")
                              : _ui->filterList->count() == 0
@@ -711,7 +714,7 @@ void FilterEditor::refreshPrimitiveSettings() {
 }
 
 void FilterEditor::setCurrentFilter(SPFilter* filter) {
-    if (_updating || filter == _selectedFilter) return;
+    if (_updating || filter == _selectedFilter.get()) return;
     _filterModified.disconnect();
     _primitiveModified.disconnect();
     _selectedFilter = filter;
@@ -727,7 +730,7 @@ void FilterEditor::setCurrentFilter(SPFilter* filter) {
 }
 
 void FilterEditor::setCurrentPrimitive(SPFilterPrimitive* primitive) {
-    if (_updating || primitive == _selectedPrimitive) return;
+    if (_updating || primitive == _selectedPrimitive.get()) return;
     _primitiveModified.disconnect();
     _selectedPrimitive = primitive;
     if (_selectedPrimitive) {
@@ -768,7 +771,7 @@ void FilterEditor::duplicateFilter() {
 
 void FilterEditor::deleteFilter() {
     if (!_selectedFilter || !_desktop) return;
-    auto filter = _selectedFilter;
+    auto filter = _selectedFilter.get();
     auto document = filter->document;
     auto all = get_all_items(_desktop->layerManager().currentRoot(), _desktop, false, false, true);
     for (auto item : all) {
@@ -788,7 +791,7 @@ void FilterEditor::selectFilterUsers() {
     auto all = get_all_items(_desktop->layerManager().currentRoot(), _desktop, false, false, true);
     for (auto item : all) {
         if (!item || !item->style) continue;
-        if (item->style->hasFilter(_selectedFilter)) {
+        if (item->style->hasFilter(_selectedFilter.get())) {
             items.push_back(item);
         }
     }
@@ -800,7 +803,7 @@ void FilterEditor::toggleSelectedFilter(bool active) {
     for (auto item : _selection->items()) {
         if (!item) continue;
         if (active && _selectedFilter->valid_for(item)) {
-            sp_style_set_property_url(item, "filter", _selectedFilter, false);
+            sp_style_set_property_url(item, "filter", _selectedFilter.get(), false);
         } else {
             ::remove_filter(item, false);
         }
@@ -815,7 +818,7 @@ void FilterEditor::addPrimitive() {
     auto value = _ui->addPrimitiveCombo->currentData();
     if (!value.isValid()) return;
     auto type = static_cast<FilterPrimitiveType>(value.toInt());
-    auto primitive = filter_add_primitive(_selectedFilter, type);
+    auto primitive = filter_add_primitive(_selectedFilter.get(), type);
     DocumentUndo::done(_selectedFilter->document, RC_("Undo", "Add filter primitive"), INKSCAPE_ICON("dialog-filters"));
     refreshPrimitives();
     _ui->primitiveList->selectPrimitive(primitive);
@@ -835,15 +838,15 @@ void FilterEditor::duplicatePrimitive() {
 
 void FilterEditor::deletePrimitive() {
     if (!_selectedPrimitive) return;
-    auto primitive = _selectedPrimitive;
+    auto primitive = _selectedPrimitive.get();
     sp_repr_unparent(primitive->getRepr());
     DocumentUndo::done(primitive->document, RC_("Undo", "Remove filter primitive"), INKSCAPE_ICON("dialog-filters"));
     refreshPrimitives();
 }
 
 void FilterEditor::updateFilterControls() {
-    const bool hasFilter = _selectedFilter != nullptr;
-    const auto filterText = hasFilter                       ? filter_name(_selectedFilter)
+    const bool hasFilter = _selectedFilter.get() != nullptr;
+    const auto filterText = hasFilter                       ? filter_name(_selectedFilter.get())
                             : !_document                    ? tr("No document")
                             : _ui->filterList->count() == 0 ? tr("No filters")
                                                             : QStringLiteral("-");
@@ -860,8 +863,8 @@ void FilterEditor::updateFilterControls() {
 }
 
 void FilterEditor::updatePrimitiveControls() {
-    const bool hasPrimitive = _selectedPrimitive != nullptr;
-    const bool hasFilter = _selectedFilter != nullptr;
+    const bool hasPrimitive = _selectedPrimitive.get() != nullptr;
+    const bool hasFilter = _selectedFilter.get() != nullptr;
     _ui->effectSearchEdit->setEnabled(hasFilter);
     _ui->effectPopupButton->setEnabled(hasFilter);
     _ui->duplicatePrimitiveButton->setEnabled(hasPrimitive);

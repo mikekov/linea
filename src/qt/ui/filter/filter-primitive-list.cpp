@@ -50,9 +50,9 @@ bool isInput2(SPFilterPrimitive* primitive) {
 }
 
 QColor mix(QColor a, QColor b, int amount) {
-    return QColor((a.red() * (100 - amount) + b.red() * amount) / 100,
-                  (a.green() * (100 - amount) + b.green() * amount) / 100,
-                  (a.blue() * (100 - amount) + b.blue() * amount) / 100);
+    return QColor(
+        (a.red() * (100 - amount) + b.red() * amount) / 100, (a.green() * (100 - amount) + b.green() * amount) / 100,
+        (a.blue() * (100 - amount) + b.blue() * amount) / 100);
 }
 
 void drawRoundedConnector(QPainter& painter, const QPoint& node, const QPoint& out) {
@@ -95,14 +95,14 @@ void FilterPrimitiveList::setShowAllSources(bool show) {
 }
 
 void FilterPrimitiveList::setFilter(SPFilter* filter) {
-    if (_filter == filter) {
+    if (_filter.get() == filter) {
         setMinimumHeight(sizeHint().height());
         updateGeometry();
         update();
         return;
     }
     _filter = filter;
-    auto old = _selected;
+    auto old = _selected.get();
     _selected = nullptr;
     SPFilterPrimitive* first = nullptr;
     if (_filter) {
@@ -120,7 +120,7 @@ void FilterPrimitiveList::setFilter(SPFilter* filter) {
     setMinimumHeight(sizeHint().height());
     updateGeometry();
     update();
-    if (old != _selected) Q_EMIT primitiveSelected(_selected);
+    if (old != _selected.get()) Q_EMIT primitiveSelected(_selected.get());
 }
 
 int FilterPrimitiveList::visibleInputCount() const {
@@ -221,9 +221,10 @@ void FilterPrimitiveList::sanitizeConnections() {
 }
 
 void FilterPrimitiveList::drawNode(QPainter& painter, const QPointF& point, bool active) const {
-    QPolygonF triangle({point + QPointF(0, -FilterGraphGeometry::node_half_height),
-                        point + QPointF(0, FilterGraphGeometry::node_half_height),
-                        point + QPointF(-FilterGraphGeometry::node_width, 0)});
+    QPolygonF triangle(
+        {point + QPointF(0, -FilterGraphGeometry::node_half_height),
+         point + QPointF(0, FilterGraphGeometry::node_half_height),
+         point + QPointF(-FilterGraphGeometry::node_width, 0)});
     painter.setBrush(active ? palette().highlight() : palette().base());
     painter.setPen(palette().text().color());
     painter.drawPolygon(triangle);
@@ -246,34 +247,37 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
         painter.setPen(mix(palette().base().color(), fg, 70));
         painter.translate(band.center());
         painter.rotate(-90);
-        painter.drawText(QRect(-height() / 2, -SourceWidth / 2, height(), SourceWidth), Qt::AlignCenter,
-                         QObject::tr(FPInputConverter.get_label(static_cast<FilterPrimitiveInput>(source)).c_str()));
+        painter.drawText(
+            QRect(-height() / 2, -SourceWidth / 2, height(), SourceWidth), Qt::AlignCenter,
+            QObject::tr(FPInputConverter.get_label(static_cast<FilterPrimitiveInput>(source)).c_str()));
         painter.restore();
     }
 
     for (int index = 0; index < list.size(); ++index) {
         const auto& row = list.at(index);
         QRect rowRect(0, row.y, sourceX, row.height);
-        if (row.primitive == _selected) painter.fillRect(rowRect, palette().highlight());
+        if (row.primitive == _selected.get()) painter.fillRect(rowRect, palette().highlight());
         painter.setPen(fg);
-        painter.drawText(QRect(10, row.y, LabelWidth, row.height), Qt::AlignVCenter | Qt::AlignLeft,
-                         primitiveLabel(row.primitive));
+        painter.drawText(
+            QRect(10, row.y, LabelWidth, row.height), Qt::AlignVCenter | Qt::AlignLeft, primitiveLabel(row.primitive));
         painter.setPen(faint);
         const int separatorEnd = sourceX - (index + 1) * FilterGraphGeometry::route_offset;
         painter.drawLine(0, row.y + row.height - 1, separatorEnd, row.y + row.height - 1);
 
         for (int input = 0; input < row.inputs; ++input) {
-            const QPoint node(sourceX - 3 - (index + 1) * FilterGraphGeometry::route_offset,
-                              row.y + row.height * (input * 2 + 1) / (row.inputs * 2));
-            drawNode(painter, node, _dragPrimitive == row.primitive && _dragInput == input);
+            const QPoint node(
+                sourceX - 3 - (index + 1) * FilterGraphGeometry::route_offset,
+                row.y + row.height * (input * 2 + 1) / (row.inputs * 2));
+            drawNode(painter, node, _dragPrimitive.get() == row.primitive && _dragInput == input);
             const int slot = inputSlot(row.primitive, input);
             int target = -1;
             for (int prior = 0; prior < index; ++prior)
                 if (list.at(prior).primitive->get_out() == slot && slot >= 0) target = prior;
             painter.setPen(fg);
             if (target >= 0) {
-                const QPoint out(sourceX - (target + 1) * FilterGraphGeometry::route_offset,
-                                 list.at(target).y + list.at(target).height);
+                const QPoint out(
+                    sourceX - (target + 1) * FilterGraphGeometry::route_offset,
+                    list.at(target).y + list.at(target).height);
                 drawRoundedConnector(painter, node, out);
             } else if (slot < -1) {
                 const int source = -slot - 2;
@@ -287,11 +291,12 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
                 drawSourceConnector(painter, node, inputPoint, fg);
             } else {
                 const int previous = index - 1;
-                const QPoint out(sourceX - (previous + 1) * FilterGraphGeometry::route_offset,
-                                 list.at(previous).y + list.at(previous).height);
+                const QPoint out(
+                    sourceX - (previous + 1) * FilterGraphGeometry::route_offset,
+                    list.at(previous).y + list.at(previous).height);
                 drawRoundedConnector(painter, node, out);
             }
-            if (_dragging && row.primitive == _dragPrimitive && input == _dragInput) {
+            if (_dragging && row.primitive == _dragPrimitive.get() && input == _dragInput) {
                 painter.drawLine(node, QPoint(_dragPoint.x(), node.y()));
                 painter.drawLine(QPoint(_dragPoint.x(), node.y()), _dragPoint);
             }
@@ -320,10 +325,10 @@ void FilterPrimitiveList::selectPrimitive(SPFilterPrimitive* primitive) {
             }
         if (!found) return;
     }
-    if (_selected == primitive) return;
+    if (_selected.get() == primitive) return;
     _selected = primitive;
     update();
-    Q_EMIT primitiveSelected(_selected);
+    Q_EMIT primitiveSelected(_selected.get());
 }
 
 void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
@@ -349,8 +354,8 @@ void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
                 if (childIndex++ != input) continue;
                 sp_repr_unparent(child.getRepr());
                 row.primitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
-                DocumentUndo::done(row.primitive->document, RC_("Undo", "Remove merge node"),
-                                   INKSCAPE_ICON("dialog-filters"));
+                DocumentUndo::done(
+                    row.primitive->document, RC_("Undo", "Remove merge node"), INKSCAPE_ICON("dialog-filters"));
                 Q_EMIT primitiveChanged(row.primitive);
                 update();
                 return;
@@ -366,9 +371,9 @@ void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
 
     if (event->button() != Qt::LeftButton) return;
     setFocus();
-    if (_selected != row.primitive) {
+    if (_selected.get() != row.primitive) {
         _selected = row.primitive;
-        Q_EMIT primitiveSelected(_selected);
+        Q_EMIT primitiveSelected(_selected.get());
     }
     const int input = inputAt(row, event->position().toPoint());
     if (input >= 0) {
@@ -413,8 +418,9 @@ void FilterPrimitiveList::mouseReleaseEvent(QMouseEvent* event) {
     }
     if (_reordering) {
         const auto list = rows();
-        const int sourceIndex = std::find_if(list.begin(), list.end(),
-                                             [this](const auto& row) { return row.primitive == _reorderPrimitive; }) -
+        const int sourceIndex = std::find_if(
+                                    list.begin(), list.end(),
+                                    [this](const auto& row) { return row.primitive == _reorderPrimitive.get(); }) -
                                 list.begin();
         const int targetIndex = rowAt(event->position().toPoint());
         if (sourceIndex >= 0 && sourceIndex < list.size() && targetIndex >= 0 && targetIndex < list.size() &&
@@ -422,9 +428,9 @@ void FilterPrimitiveList::mouseReleaseEvent(QMouseEvent* event) {
             _reorderPrimitive->getRepr()->setPosition(targetIndex);
             sanitizeConnections();
             _filter->requestModified(SP_OBJECT_MODIFIED_FLAG);
-            DocumentUndo::done(_filter->document, RC_("Undo", "Reorder filter primitive"),
-                               INKSCAPE_ICON("dialog-filters"));
-            Q_EMIT primitiveChanged(_reorderPrimitive);
+            DocumentUndo::done(
+                _filter->document, RC_("Undo", "Reorder filter primitive"), INKSCAPE_ICON("dialog-filters"));
+            Q_EMIT primitiveChanged(_reorderPrimitive.get());
         }
         _reordering = false;
         _reorderPrimitive = nullptr;
@@ -441,7 +447,7 @@ void FilterPrimitiveList::keyPressEvent(QKeyEvent* event) {
 
     int index = -1;
     for (int i = 0; i < list.size(); ++i) {
-        if (list.at(i).primitive == _selected) {
+        if (list.at(i).primitive == _selected.get()) {
             index = i;
             break;
         }
@@ -469,7 +475,7 @@ void FilterPrimitiveList::commitConnection(const QPoint& point) {
     const auto& target = list.at(index);
     int dragIndex = -1;
     for (int i = 0; i < list.size(); ++i)
-        if (list.at(i).primitive == _dragPrimitive) {
+        if (list.at(i).primitive == _dragPrimitive.get()) {
             dragIndex = i;
             break;
         }
@@ -491,13 +497,13 @@ void FilterPrimitiveList::commitConnection(const QPoint& point) {
         if (value.isEmpty()) return;
     }
     auto repr = _dragPrimitive->getRepr();
-    if (is<SPFeMerge>(_dragPrimitive)) {
+    if (is<SPFeMerge>(_dragPrimitive.get())) {
         int n = 0;
         for (auto& child : _dragPrimitive->children) {
             if (!is<SPFeMergeNode>(&child)) continue;
             if (n++ == _dragInput) {
                 child.getRepr()->setAttributeOrRemoveIfEmpty("in", value.toUtf8().constData());
-                Q_EMIT primitiveChanged(_dragPrimitive);
+                Q_EMIT primitiveChanged(_dragPrimitive.get());
                 return;
             }
         }
@@ -510,14 +516,14 @@ void FilterPrimitiveList::commitConnection(const QPoint& point) {
             _dragPrimitive->getRepr()->appendChild(mergeNode);
             Inkscape::GC::release(mergeNode);
             _dragPrimitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
-            DocumentUndo::done(_dragPrimitive->document, RC_("Undo", "Add merge node"),
-                               INKSCAPE_ICON("dialog-filters"));
-            Q_EMIT primitiveChanged(_dragPrimitive);
+            DocumentUndo::done(
+                _dragPrimitive->document, RC_("Undo", "Add merge node"), INKSCAPE_ICON("dialog-filters"));
+            Q_EMIT primitiveChanged(_dragPrimitive.get());
             return;
         }
-    } else if (_dragInput == 0 || isInput2(_dragPrimitive)) {
+    } else if (_dragInput == 0 || isInput2(_dragPrimitive.get())) {
         repr->setAttributeOrRemoveIfEmpty(_dragInput == 0 ? "in" : "in2", value.toUtf8().constData());
-        Q_EMIT primitiveChanged(_dragPrimitive);
+        Q_EMIT primitiveChanged(_dragPrimitive.get());
     }
 }
 
