@@ -145,8 +145,9 @@ Inkscape::XML::Node* SPFeDisplacementMap::write(Inkscape::XML::Document* doc, In
 Geom::Rect SPFeDisplacementMap::calculate_region(const Geom::Rect& region) const {
     // Each output pixel is displaced by at most half of scale in both
     // directions, matching the expansion in FilterDisplacementMap::area_enlarge.
+    // Negative scale only reverses the displacement direction.
     auto r = region;
-    r.expandBy(scale / 2.0);
+    r.expandBy(std::abs(scale) / 2.0);
     return r;
 }
 
