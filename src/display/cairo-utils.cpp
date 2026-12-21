@@ -1174,7 +1174,7 @@ guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t* pattern) {
     status = cairo_pattern_get_surface(pattern, &surface);
     if (status != CAIRO_STATUS_PATTERN_TYPE_MISMATCH) {
         // first pixel only
-        auto* pxbsurface = cairo_image_surface_get_data(surface);
+        auto pxbsurface = cairo_image_surface_get_data(surface);
         return *reinterpret_cast<const guint32*>(pxbsurface);
     }
     return 0;
@@ -1200,8 +1200,8 @@ Colors::Color ink_cairo_surface_average_color(cairo_surface_t* surface, cairo_su
 // The sRGB transfer curves applied to 8-bit channels are pure functions of
 // the input byte, so precompute them: 3 pow() calls per pixel becomes a
 // table lookup. These are run over whole filter surfaces.
-static const std::array<guint8, 256> srgb_to_linear_table = [] {
-    std::array<guint8, 256> t;
+static const std::array<uint8_t, 256> srgb_to_linear_table = [] {
+    std::array<uint8_t, 256> t;
     for (int i = 0; i < 256; i++) {
         double cc = i / 255.0;
         if (cc < 0.04045) {
@@ -1214,8 +1214,8 @@ static const std::array<guint8, 256> srgb_to_linear_table = [] {
     return t;
 }();
 
-static const std::array<guint8, 256> linear_to_srgb_table = [] {
-    std::array<guint8, 256> t;
+static const std::array<uint8_t, 256> linear_to_srgb_table = [] {
+    std::array<uint8_t, 256> t;
     for (int i = 0; i < 256; i++) {
         double cc = i / 255.0;
         if (cc < 0.0031308) {
@@ -1228,31 +1228,63 @@ static const std::array<guint8, 256> linear_to_srgb_table = [] {
     return t;
 }();
 
-static guint32 srgb_to_linear(const guint32 c, const guint32 a) {
-    const guint32 c1 = unpremul_alpha(c, a);
+// The full conversion chain for one channel — unpremultiply, transfer curve
+// lookup, re-premultiply — is a pure function of the channel byte and the
+// alpha byte, so precompute all 256*256 combinations once. The per-pixel loop
+// then collapses to one table lookup per channel, dropping the integer
+// division in unpremul_alpha() and the alpha branches. Entries are computed
+// with the same integer math as unpremul_alpha()/premul_alpha(), so results
+// are bit-exact with the per-pixel implementation.
+using ChannelConversionTable = std::array<uint8_t, 256 * 256>;
 
-    const guint32 c2 = srgb_to_linear_table[c1];
-
-    return premul_alpha(c2, a);
-}
-
-static guint32 linear_to_srgb(const guint32 c, const guint32 a) {
-    const guint32 c1 = unpremul_alpha(c, a);
-
-    const guint32 c2 = linear_to_srgb_table[c1];
-
-    return premul_alpha(c2, a);
-}
-
-static uint32_t srgb_to_linear_argb32(uint32_t in) {
-    EXTRACT_ARGB32(in, a, r, g, b);
-    if (a != 0) {
-        r = srgb_to_linear(r, a);
-        g = srgb_to_linear(g, a);
-        b = srgb_to_linear(b, a);
+static ChannelConversionTable build_channel_conversion_table(const std::array<uint8_t, 256>& transfer) {
+    ChannelConversionTable table;
+    for (int a = 0; a < 256; a++) {
+        for (int c = 0; c < 256; c++) {
+            // Fully transparent pixels pass through unchanged, matching the
+            // original conversion guard on alpha != 0.
+            table[a * 256 + c] = a == 0 ? c : premul_alpha(transfer[unpremul_alpha(c, a)], a);
+        }
     }
-    ASSEMBLE_ARGB32(out, a, r, g, b);
-    return out;
+    return table;
+}
+
+static const ChannelConversionTable& srgb_to_linear_conversion_table() {
+    static const auto table = build_channel_conversion_table(srgb_to_linear_table);
+    return table;
+}
+
+static const ChannelConversionTable& linear_to_srgb_conversion_table() {
+    static const auto table = build_channel_conversion_table(linear_to_srgb_table);
+    return table;
+}
+
+// Convert every pixel of a 4-byte-per-pixel surface in place, row by row.
+// Alpha-only surfaces have no color channels and are mathematically unchanged
+// by the conversion, so they are skipped entirely.
+static void convert_surface_channels_in_place(cairo_surface_t* surface, const ChannelConversionTable& table) {
+    if (cairo_image_surface_get_format(surface) == CAIRO_FORMAT_A8) {
+        return;
+    }
+
+    const int width = cairo_image_surface_get_width(surface);
+    const int height = cairo_image_surface_get_height(surface);
+    const int stride = cairo_image_surface_get_stride(surface);
+    auto const base = cairo_image_surface_get_data(surface);
+    const uint8_t* lookup = table.data();
+
+    const auto pool = Inkscape::get_global_dispatch_pool();
+    pool->dispatch_threshold(height, (width * height) > POOL_THRESHOLD, [&](int y, int) {
+        auto row = reinterpret_cast<uint32_t*>(base + y * stride);
+        for (int x = 0; x < width; ++x) {
+            const uint32_t px = row[x];
+            const uint32_t abase = (px >> 24) << 8;
+            const uint32_t r = lookup[abase | ((px >> 16) & 0xff)];
+            const uint32_t g = lookup[abase | ((px >> 8) & 0xff)];
+            const uint32_t b = lookup[abase | (px & 0xff)];
+            row[x] = (px & 0xff000000) | (r << 16) | (g << 8) | b;
+        }
+    });
 }
 
 int ink_cairo_surface_srgb_to_linear(cairo_surface_t* surface) {
@@ -1260,20 +1292,10 @@ int ink_cairo_surface_srgb_to_linear(cairo_surface_t* surface) {
     int width = cairo_image_surface_get_width(surface);
     int height = cairo_image_surface_get_height(surface);
 
-    ink_cairo_surface_filter(surface, surface, srgb_to_linear_argb32);
+    convert_surface_channels_in_place(surface, srgb_to_linear_conversion_table());
+    cairo_surface_mark_dirty(surface);
 
     return width * height;
-}
-
-static uint32_t linear_to_srgb_argb32(uint32_t in) {
-    EXTRACT_ARGB32(in, a, r, g, b);
-    if (a != 0) {
-        r = linear_to_srgb(r, a);
-        g = linear_to_srgb(g, a);
-        b = linear_to_srgb(b, a);
-    }
-    ASSEMBLE_ARGB32(out, a, r, g, b);
-    return out;
 }
 
 SPBlendMode ink_cairo_operator_to_css_blend(cairo_operator_t cairo_operator) {
@@ -1368,7 +1390,8 @@ int ink_cairo_surface_linear_to_srgb(cairo_surface_t* surface) {
     int width = cairo_image_surface_get_width(surface);
     int height = cairo_image_surface_get_height(surface);
 
-    ink_cairo_surface_filter(surface, surface, linear_to_srgb_argb32);
+    convert_surface_channels_in_place(surface, linear_to_srgb_conversion_table());
+    cairo_surface_mark_dirty(surface);
 
     return width * height;
 }
