@@ -137,6 +137,19 @@ Inkscape::XML::Node* SPFeDisplacementMap::write(Inkscape::XML::Document* doc, In
     return repr;
 }
 
+/**
+ * Calculate the region taken up by a displacement map primitive
+ *
+ * @param region The original shape's region or previous primitive's region output.
+ */
+Geom::Rect SPFeDisplacementMap::calculate_region(const Geom::Rect& region) const {
+    // Each output pixel is displaced by at most half of scale in both
+    // directions, matching the expansion in FilterDisplacementMap::area_enlarge.
+    auto r = region;
+    r.expandBy(scale / 2.0);
+    return r;
+}
+
 void SPFeDisplacementMap::resolve_slots(SlotResolver& resolver) {
     in2_slot = resolver.read(in2_name);
     SPFilterPrimitive::resolve_slots(resolver);

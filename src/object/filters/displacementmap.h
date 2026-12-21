@@ -30,6 +30,8 @@ public:
 
     int get_in2() const { return in2_slot; }
 
+    Geom::Rect calculate_region(const Geom::Rect& region) const override;
+
 protected:
     void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;

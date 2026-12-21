@@ -338,14 +338,19 @@ void FilterTurbulence::set_type(FilterTurbulenceType t) {
 void FilterTurbulence::set_updated(bool /*u*/) {}
 
 struct Turbulence {
-    Turbulence(const TurbulenceGenerator& gen, const Geom::Affine& trans, int x0, int y0)
+    Turbulence(const TurbulenceGenerator& gen, const Geom::Affine& trans, double x0, double y0)
         : _gen(gen)
         , _trans(trans)
         , _x0(x0)
         , _y0(y0) {}
 
     guint32 operator () (int x, int y) {
-        Geom::Point point(x + _x0, y + _y0);
+        // Sample at pixel centers. Sampling at pixel corners can land exactly
+        // on the integer lattice (e.g. baseFrequency="1" at 100% zoom), where
+        // Perlin noise is identically zero and the primitive renders black.
+        // _x0/_y0 are fractional pb-space origins; keep them as doubles so the
+        // noise field stays registered with the other primitives' pixels.
+        Geom::Point point(x + _x0 + 0.5, y + _y0 + 0.5);
         point *= _trans;
         return _gen.turbulencePixel(point);
     }
@@ -353,7 +358,7 @@ struct Turbulence {
 private:
     const TurbulenceGenerator& _gen;
     Geom::Affine _trans;
-    int _x0, _y0;
+    double _x0, _y0;
 };
 
 void FilterTurbulence::render_cairo(FilterSlot& slot) const {
