@@ -17,6 +17,7 @@
 #include <cstring> // for strncmp
 
 #include "attributes.h"                         // for SPAttr
+#include "colors/color.h"                       // for Colors::Color
 #include "display/nr-filter-flood.h"            // for FilterFlood
 #include "object/filters/sp-filter-primitive.h" // for SPFilterPrimitive
 #include "object/sp-object.h"                   // for SP_OBJECT_MODIFIED_FLAG
@@ -76,6 +77,6 @@ void SPFeFlood::set(SPAttr key, const char* value) {
 std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeFlood::build_renderer(Inkscape::DrawingItem*) const {
     auto flood = std::make_unique<Inkscape::Filters::FilterFlood>();
     build_renderer_common(flood.get());
-    flood->set_color(flood_color ? flood_color->toRGBA(opacity) : 0x0);
+    flood->set_color(flood_color.value_or(Inkscape::Colors::Color::black()).toRGBA(opacity));
     return flood;
 }

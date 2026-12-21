@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "filter-primitive-list.h"
 
+#include <QApplication>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QObject>
@@ -159,6 +160,20 @@ int FilterPrimitiveList::inputAt(const Row& row, const QPoint& point) const {
     return input >= 0 && input < row.inputs ? input : -1;
 }
 
+int FilterPrimitiveList::inputNodeAt(const Row& row, int rowIndex, const QPoint& point) const {
+    const int nodeX =
+        width() - SourceWidth * visibleInputCount() - 3 - (rowIndex + 1) * FilterGraphGeometry::route_offset;
+    for (int input = 0; input < row.inputs; ++input) {
+        const int nodeY = row.y + row.height * (input * 2 + 1) / (row.inputs * 2);
+        if (point.x() >= nodeX - FilterGraphGeometry::node_width - 4 && point.x() <= nodeX + 4 &&
+            point.y() >= nodeY - FilterGraphGeometry::node_half_height - 4 &&
+            point.y() <= nodeY + FilterGraphGeometry::node_half_height + 4) {
+            return input;
+        }
+    }
+    return -1;
+}
+
 QString FilterPrimitiveList::primitiveLabel(SPFilterPrimitive* primitive) const {
     if (!primitive || !primitive->getRepr()) return {};
     const auto id = FPConverter.get_id_from_key(primitive->getRepr()->name());
@@ -258,8 +273,17 @@ void FilterPrimitiveList::paintEvent(QPaintEvent*) {
         QRect rowRect(0, row.y, sourceX, row.height);
         if (row.primitive == _selected.get()) painter.fillRect(rowRect, palette().highlight());
         painter.setPen(fg);
-        painter.drawText(
-            QRect(10, row.y, LabelWidth, row.height), Qt::AlignVCenter | Qt::AlignLeft, primitiveLabel(row.primitive));
+        // the label area extends left of the row's connector node and grows
+        // or shrinks with the widget; elide the text when it doesn't fit
+        const int labelRight = sourceX - 3 - (index + 1) * FilterGraphGeometry::route_offset -
+                               FilterGraphGeometry::node_width - 4;
+        const int labelWidth = labelRight - 10;
+        if (labelWidth > 0) {
+            const auto text = painter.fontMetrics().elidedText(
+                primitiveLabel(row.primitive), Qt::ElideRight, labelWidth);
+            painter.drawText(
+                QRect(10, row.y, labelWidth, row.height), Qt::AlignVCenter | Qt::AlignLeft, text);
+        }
         painter.setPen(faint);
         const int separatorEnd = sourceX - (index + 1) * FilterGraphGeometry::route_offset;
         painter.drawLine(0, row.y + row.height - 1, separatorEnd, row.y + row.height - 1);
@@ -375,12 +399,20 @@ void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
         _selected = row.primitive;
         Q_EMIT primitiveSelected(_selected.get());
     }
-    const int input = inputAt(row, event->position().toPoint());
+    const auto point = event->position().toPoint();
+    const int input = inputAt(row, point);
     if (input >= 0) {
         _dragPrimitive = row.primitive;
         _dragInput = input;
         _dragging = true;
-        _dragPoint = event->position().toPoint();
+        _dragPoint = point;
+    } else if (const int node = inputNodeAt(row, index, point); node >= 0) {
+        _dragPrimitive = row.primitive;
+        _dragInput = node;
+        _dragPoint = point;
+        _pressPoint = point;
+        _pendingDrag = true;
+        _pendingDragRow = index;
     } else {
         _reorderPrimitive = row.primitive;
         _reordering = true;
@@ -389,8 +421,17 @@ void FilterPrimitiveList::mousePressEvent(QMouseEvent* event) {
 }
 
 void FilterPrimitiveList::mouseMoveEvent(QMouseEvent* event) {
-    if (!_dragging && !_reordering) return;
+    if (!_dragging && !_reordering && !_pendingDrag) return;
+
     _dragPoint = event->position().toPoint();
+    if (_pendingDrag) {
+        if ((_dragPoint - _pressPoint).manhattanLength() < QApplication::startDragDistance()) {
+            return;
+        }
+        _pendingDrag = false;
+        _pendingDragRow = -1;
+        _dragging = true;
+    }
     if (_dragging) {
         if (auto scroll = qobject_cast<QScrollArea*>(parentWidget()->parentWidget())) {
             auto bar = scroll->verticalScrollBar();
@@ -410,9 +451,17 @@ void FilterPrimitiveList::mouseMoveEvent(QMouseEvent* event) {
 
 void FilterPrimitiveList::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() != Qt::LeftButton) return;
+
     if (_dragging) {
         commitConnection(event->position().toPoint());
         _dragging = false;
+        _dragPrimitive = nullptr;
+        _dragInput = -1;
+    }
+    if (_pendingDrag) {
+        connectInputToPrevious(_pendingDragRow, _dragInput);
+        _pendingDrag = false;
+        _pendingDragRow = -1;
         _dragPrimitive = nullptr;
         _dragInput = -1;
     }
@@ -467,6 +516,57 @@ void FilterPrimitiveList::keyPressEvent(QKeyEvent* event) {
     QWidget::keyPressEvent(event);
 }
 
+QString FilterPrimitiveList::targetResultName(const Row& target) {
+    auto targetRepr = target.primitive->getRepr();
+    if (auto result = targetRepr->attribute("result")) {
+        return QString::fromUtf8(result);
+    }
+    if (!_filter) return {};
+    auto value = QString::fromUtf8(_filter->get_new_result_name().c_str());
+    targetRepr->setAttribute("result", value.toUtf8().constData());
+    return value;
+}
+
+void FilterPrimitiveList::setPrimitiveInput(SPFilterPrimitive* primitive, int input, const QString& value) {
+    if (!primitive) return;
+    if (is<SPFeMerge>(primitive)) {
+        int n = 0;
+        for (auto& child : primitive->children) {
+            if (!is<SPFeMergeNode>(&child)) continue;
+            if (n++ == input) {
+                child.getRepr()->setAttributeOrRemoveIfEmpty("in", value.toUtf8().constData());
+                Q_EMIT primitiveChanged(primitive);
+                return;
+            }
+        }
+
+        if (n == input) {
+            auto xmlDoc = primitive->document->getReprDoc();
+            auto mergeNode = xmlDoc->createElement("svg:feMergeNode");
+            mergeNode->setAttribute("inkscape:collect", "always");
+            mergeNode->setAttribute("in", value.toUtf8().constData());
+            primitive->getRepr()->appendChild(mergeNode);
+            Inkscape::GC::release(mergeNode);
+            primitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
+            DocumentUndo::done(
+                primitive->document, RC_("Undo", "Add merge node"), INKSCAPE_ICON("dialog-filters"));
+            Q_EMIT primitiveChanged(primitive);
+        }
+    } else if (input == 0 || isInput2(primitive)) {
+        primitive->getRepr()->setAttributeOrRemoveIfEmpty(
+            input == 0 ? "in" : "in2", value.toUtf8().constData());
+        Q_EMIT primitiveChanged(primitive);
+    }
+}
+
+void FilterPrimitiveList::connectInputToPrevious(int rowIndex, int input) {
+    const auto list = rows();
+    if (rowIndex <= 0 || rowIndex >= list.size()) return;
+    const auto value = targetResultName(list.at(rowIndex - 1));
+    if (value.isEmpty()) return;
+    setPrimitiveInput(list.at(rowIndex).primitive, input, value);
+}
+
 void FilterPrimitiveList::commitConnection(const QPoint& point) {
     if (!_dragPrimitive) return;
     const auto list = rows();
@@ -485,46 +585,10 @@ void FilterPrimitiveList::commitConnection(const QPoint& point) {
     if (source >= 0) {
         value = QString::fromUtf8(FPInputConverter.get_key(static_cast<FilterPrimitiveInput>(source)).c_str());
     } else {
-        auto targetRepr = target.primitive->getRepr();
-        auto result = targetRepr->attribute("result");
-        if (!result) {
-            if (!_filter) return;
-            value = QString::fromUtf8(_filter->get_new_result_name().c_str());
-            targetRepr->setAttribute("result", value.toUtf8().constData());
-        } else {
-            value = QString::fromUtf8(result);
-        }
+        value = targetResultName(target);
         if (value.isEmpty()) return;
     }
-    auto repr = _dragPrimitive->getRepr();
-    if (is<SPFeMerge>(_dragPrimitive.get())) {
-        int n = 0;
-        for (auto& child : _dragPrimitive->children) {
-            if (!is<SPFeMergeNode>(&child)) continue;
-            if (n++ == _dragInput) {
-                child.getRepr()->setAttributeOrRemoveIfEmpty("in", value.toUtf8().constData());
-                Q_EMIT primitiveChanged(_dragPrimitive.get());
-                return;
-            }
-        }
-
-        if (n == _dragInput) {
-            auto xmlDoc = _dragPrimitive->document->getReprDoc();
-            auto mergeNode = xmlDoc->createElement("svg:feMergeNode");
-            mergeNode->setAttribute("inkscape:collect", "always");
-            mergeNode->setAttribute("in", value.toUtf8().constData());
-            _dragPrimitive->getRepr()->appendChild(mergeNode);
-            Inkscape::GC::release(mergeNode);
-            _dragPrimitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
-            DocumentUndo::done(
-                _dragPrimitive->document, RC_("Undo", "Add merge node"), INKSCAPE_ICON("dialog-filters"));
-            Q_EMIT primitiveChanged(_dragPrimitive.get());
-            return;
-        }
-    } else if (_dragInput == 0 || isInput2(_dragPrimitive.get())) {
-        repr->setAttributeOrRemoveIfEmpty(_dragInput == 0 ? "in" : "in2", value.toUtf8().constData());
-        Q_EMIT primitiveChanged(_dragPrimitive.get());
-    }
+    setPrimitiveInput(_dragPrimitive.get(), _dragInput, value);
 }
 
 } // namespace Linea::UI

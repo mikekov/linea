@@ -59,6 +59,10 @@ private:
     int visibleInputCount() const;
     int rowAt(const QPoint& point) const;
     int inputAt(const Row& row, const QPoint& point) const;
+    int inputNodeAt(const Row& row, int rowIndex, const QPoint& point) const;
+    QString targetResultName(const Row& target);
+    void setPrimitiveInput(SPFilterPrimitive* primitive, int input, const QString& value);
+    void connectInputToPrevious(int rowIndex, int input);
     void commitConnection(const QPoint& point);
     void sanitizeConnections();
     QString primitiveLabel(SPFilterPrimitive* primitive) const;
@@ -71,7 +75,10 @@ private:
     Inkscape::SPWeakPtr<SPFilterPrimitive> _dragPrimitive;
     int _dragInput = -1;
     QPoint _dragPoint;
+    QPoint _pressPoint;
     bool _dragging = false;
+    bool _pendingDrag = false;
+    int _pendingDragRow = -1;
     bool _reordering = false;
     Inkscape::SPWeakPtr<SPFilterPrimitive> _reorderPrimitive;
     bool _showAllSources = false;

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>FilterSelector</class>
+  <widget class="QWidget" name="FilterSelector">
+    <property name="minimumSize">
+      <size>
+        <width>260</width>
+        <height>260</height>
+      </size>
+    </property>
+    <property name="maximumSize">
+      <size>
+        <width>260</width>
+        <height>260</height>
+      </size>
+    </property>
+    <layout class="QVBoxLayout" name="mainLayout">
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
+      <property name="spacing">
+        <number>4</number>
+      </property>
+      <item>
+        <widget class="QTableWidget" name="filterTable">
+          <property name="class" stdset="0">
+            <string>styled-header</string>
+          </property>
+          <property name="selectionBehavior">
+            <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+          <property name="selectionMode">
+            <enum>QAbstractItemView::SingleSelection</enum>
+          </property>
+          <property name="editTriggers">
+            <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+          <property name="contextMenuPolicy">
+            <enum>Qt::CustomContextMenu</enum>
+          </property>
+          <attribute name="verticalHeaderVisible">
+            <bool>false</bool>
+          </attribute>
+          <attribute name="horizontalHeaderStretchLastSection">
+            <bool>false</bool>
+          </attribute>
+          <column>
+            <property name="text">
+              <string>Filter</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Used</string>
+            </property>
+          </column>
+        </widget>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="footerLayout">
+          <property name="spacing">
+            <number>4</number>
+          </property>
+          <item>
+            <widget class="QPushButton" name="newFilterButton">
+              <property name="flat">
+                <bool>true</bool>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/plus</normaloff>
+                </iconset>
+              </property>
+              <property name="toolTip">
+                <string>Create a new filter</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="duplicateFilterButton">
+              <property name="flat">
+                <bool>true</bool>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/edit-duplicate</normaloff>
+                </iconset>
+              </property>
+              <property name="toolTip">
+                <string>Duplicate current filter</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="deleteFilterButton">
+              <property name="flat">
+                <bool>true</bool>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/edit-delete</normaloff>
+                </iconset>
+              </property>
+              <property name="toolTip">
+                <string>Delete current filter</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="selectUsersButton">
+              <property name="flat">
+                <bool>true</bool>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/object-select</normaloff>
+                </iconset>
+              </property>
+              <property name="toolTip">
+                <string>Select objects that use this filter</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <spacer name="footerSpacer">
+              <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeType">
+                <enum>QSizePolicy::Expanding</enum>
+              </property>
+            </spacer>
+          </item>
+        </layout>
+      </item>
+    </layout>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>

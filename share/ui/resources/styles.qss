@@ -116,6 +116,7 @@ QTreeView, QListView, QTableView {
     border: 1px solid palette(midlight);
     background-color: palette(base);
     alternate-background-color: palette(alternate-base);
+    gridline-color: palette(midlight);
 }
 
 /* Reusable: subtly darkened list-view background for galleries with light page previews. */
@@ -967,14 +968,16 @@ Linea--UI--VirtualTreeList[active-bgnd="false"] {
     background-color: palette(window);
 }
 
-/* QTreeView header styling - scoped to specific class */
-QTreeView[class="styled-header"]::header {
+/* QTreeView/QTableView header styling - scoped to specific class */
+QTreeView[class="styled-header"]::header,
+QTableView[class="styled-header"]::header {
     background-color: palette(window);
     border: none;
     border-bottom: 1px solid palette(midlight);
 }
 
-QTreeView[class="styled-header"] QHeaderView::section {
+QTreeView[class="styled-header"] QHeaderView::section,
+QTableView[class="styled-header"] QHeaderView::section {
     background-color: palette(window);
     color: palette(dark);
     padding: 0px 4px;
@@ -997,11 +1000,13 @@ QTreeView[class="styled-header"] QHeaderView::section:last {
     border-bottom-right-radius: 4px;
 } */
 
-QTreeView[class="styled-header"] QHeaderView::section:hover {
+QTreeView[class="styled-header"] QHeaderView::section:hover,
+QTableView[class="styled-header"] QHeaderView::section:hover {
     background-color: palette(midlight);
 }
 
-QTreeView[class="styled-header"] QHeaderView::section:pressed {
+QTreeView[class="styled-header"] QHeaderView::section:pressed,
+QTableView[class="styled-header"] QHeaderView::section:pressed {
     background-color: palette(mid);
 }
 

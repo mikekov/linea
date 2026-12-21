@@ -24,6 +24,7 @@
 #include "inkscape.h"
 #include "document.h"
 #include "filter-chemistry.h"
+#include "object/filters/sp-filter-primitive.h"
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
 #include "object/sp-item-group.h"
@@ -252,6 +253,22 @@ double mean_channel(cairo_surface_t* surface, const Geom::IntRect& area, int cha
         }
     }
     return n ? sum / n : 0.0;
+}
+
+TEST(DrawingFilterTest, AddPrimitiveInitializesFloodPaint)
+{
+    if (!Inkscape::Application::exists()) {
+        Inkscape::Application::create(false);
+    }
+    FilteredDrawing d(FILTERED_DOC);
+    auto filter = cast<SPFilter>(d.doc->getObjectById("blur"));
+    ASSERT_TRUE(filter);
+
+    auto primitive = filter_add_primitive(filter, Filters::NR_FILTER_FLOOD);
+    ASSERT_TRUE(primitive);
+    ASSERT_TRUE(primitive->getRepr());
+    EXPECT_STREQ(primitive->getRepr()->attribute("flood-color"), "#000000");
+    EXPECT_STREQ(primitive->getRepr()->attribute("flood-opacity"), "1");
 }
 
 // A style-level check that the filter property parses as a two-entry list,

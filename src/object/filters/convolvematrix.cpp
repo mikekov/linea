@@ -163,7 +163,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
             if (value) {
                 int n_int = Inkscape::Util::read_number(value);
 
-                if (n_int < 0 || n_int > order.getNumber()) {
+                if (n_int < 0 || n_int >= order.getNumber()) {
                     g_warning(
                         "targetX must be a value between 0 and orderX! Assuming floor(orderX/2) as default value.");
                     n_int = std::floor(order.getNumber() / 2.0);
@@ -181,7 +181,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
             if (value) {
                 int n_int = Inkscape::Util::read_number(value);
 
-                if (n_int < 0 || n_int > order.getOptNumber()) {
+                if (n_int < 0 || n_int >= order.getOptNumber()) {
                     g_warning(
                         "targetY must be a value between 0 and orderY! Assuming floor(orderY/2) as default value.");
                     n_int = std::floor(order.getOptNumber() / 2.0);

@@ -7,6 +7,8 @@
 #ifndef LINEA_UI_FILTER_FILTER_EDITOR_H
 #define LINEA_UI_FILTER_FILTER_EDITOR_H
 
+#include <QList>
+#include <QString>
 #include <QWidget>
 #include <memory>
 #include <sigc++/connection.h>
@@ -22,9 +24,9 @@ class QCheckBox;
 class QPushButton;
 class QLabel;
 class QResizeEvent;
-class QTableWidget;
 
 namespace Linea::UI {
+class FilterSelector;
 class PopupMenu;
 class PrimitiveSettingsWidget;
 class ComponentTransferSettingsWidget;
@@ -41,6 +43,12 @@ class FilterEditor;
 }
 
 namespace Linea::UI {
+
+// One category header in the "Add effect" popup and its primitive type ids.
+struct PrimitiveTypeGroup {
+    QString category;
+    QList<int> values;
+};
 
 class FilterEditor : public QWidget {
     Q_OBJECT
@@ -67,9 +75,10 @@ private:
     void setupEffectInfoPopup();
     void refreshFilterOptionsPopup();
     void refreshFilters();
-    void refreshSelectionState();
+    void refreshSelectionState(bool syncUsedFilter);
     int selectedUsageCount(SPFilter* filter) const;
     void selectFilterInList(SPFilter* filter);
+    void reassignSelectionFilter(SPFilter* filter);
     void refreshPrimitives();
     void refreshPrimitiveSettings();
     void setCurrentFilter(SPFilter* filter);
@@ -102,14 +111,12 @@ private:
     ComponentTransferSettingsWidget* _componentTransferWidget = nullptr;
     LightSourceSettingsWidget* _lightSourceWidget = nullptr;
     PopupMenu* _filterPopup = nullptr;
-    QTableWidget* _filterTable = nullptr;
-    QPushButton* _filterDuplicateButton = nullptr;
-    QPushButton* _filterDeleteButton = nullptr;
-    QPushButton* _filterSelectButton = nullptr;
+    FilterSelector* _filterSelector = nullptr;
     PopupMenu* _filterOptionsPopup = nullptr;
     PopupMenu* _effectInfoPopup = nullptr;
     QLabel* _effectInfoTitle = nullptr;
     QLabel* _effectInfoBody = nullptr;
+    QList<PrimitiveTypeGroup> _primitiveTypeGroups;
     QCheckBox* _filterAutoRegion = nullptr;
     NumberEdit* _filterX = nullptr;
     NumberEdit* _filterY = nullptr;

@@ -173,7 +173,7 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDiffuseLighting::build_r
 
     diffuselighting->diffuseConstant = diffuseConstant;
     diffuselighting->surfaceScale = surfaceScale;
-    diffuselighting->lighting_color = lighting_color ? lighting_color->toRGBA() : 0x0;
+    diffuselighting->lighting_color = lighting_color ? lighting_color->toRGBA() : 0xffffffff;
 
     // We assume there is at most one child
     diffuselighting->light_type = Inkscape::Filters::NO_LIGHT;

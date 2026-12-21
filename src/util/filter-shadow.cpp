@@ -350,7 +350,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         } else if (uid == DROP_SHADOW_UID) {
             info.is_drop_shadow = true;
             info.drop_shadow = drop_shadow_params(item, filter);
-            info.label = _("Drop Shadow");
+            info.label = _("Shadow");
         } else {
             // Another tagged effect: name it via the extension registry,
             // falling back to its own label and then the raw uid.
@@ -375,7 +375,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
     if (filter_repr_is_drop_shadow(repr)) {
         info.is_drop_shadow = true;
         info.drop_shadow = drop_shadow_params(item, filter);
-        info.label = _("Drop Shadow");
+        info.label = _("Shadow");
         return info;
     }
 

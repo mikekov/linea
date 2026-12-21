@@ -36,6 +36,7 @@ public:
     void set_dx(double amount);
     void set_dy(double amount);
     void set_stdDeviation(double deviation);
+    void set_stdDeviation(double deviation_x, double deviation_y);
     void set_flood_color(guint32 color);
     void set_flood_opacity(double opacity);
 
@@ -52,7 +53,8 @@ private:
 
     double dx = DEFAULT_DX;
     double dy = DEFAULT_DY;
-    double stdDeviation = DEFAULT_STD_DEVIATION;
+    double stdDeviation_x = DEFAULT_STD_DEVIATION;
+    double stdDeviation_y = DEFAULT_STD_DEVIATION;
     guint32 flood_color = DEFAULT_FLOOD_COLOR;
     double flood_opacity = DEFAULT_FLOOD_OPACITY;
 };

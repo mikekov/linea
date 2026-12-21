@@ -76,9 +76,10 @@ typedef struct _cairo_surface cairo_surface_t;
  * and handles threading via dispatch_pool.
  *
  * @param surface Surface to blur (modified in-place)
- * @param stdDeviation Blur radius (standard deviation)
+ * @param deviation_x Blur radius along the x-axis, in surface pixels
+ * @param deviation_y Blur radius along the y-axis, in surface pixels
  */
-void blur_surface(cairo_surface_t* surface, double stdDeviation);
+void blur_surface(cairo_surface_t* surface, double deviation_x, double deviation_y);
 
 } // namespace Filters
 } // namespace Inkscape

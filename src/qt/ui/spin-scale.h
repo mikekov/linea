@@ -69,7 +69,8 @@ public:
     void setMaxBlockCount(int count);
     void setBlockHeight(int height);
     // Logarithmic scale coordinates: the bar position maps to the value
-    // exponentially instead of linearly (requires minimum > 0).
+    // exponentially instead of linearly; a range crossing zero is
+    // mirrored around the bar's center.
     bool logarithmic() const;
     void setLogarithmic(bool logarithmic);
 

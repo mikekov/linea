@@ -37,14 +37,14 @@ LightSourceSettingsWidget::LightSourceSettingsWidget(QWidget* parent)
     _form->setContentsMargins(0, 0, 0, 0);
     _form->setHorizontalSpacing(4);
     _form->setVerticalSpacing(4);
-    _form->setColumnMinimumWidth(0, 220);
+    _form->setColumnMinimumWidth(0, Filter::form_label_column_width);
     _form->setColumnStretch(1, 1);
 
     for (unsigned int i = 0; i < LightSourceConverter._length; ++i) {
         const auto& item = LightSourceConverter.data(i);
         _source->addItem(tr(item.label.c_str()), static_cast<int>(item.id));
     }
-    _form->addWidget(new QLabel(tr("Light Source:"), this), 0, 0);
+    _form->addWidget(new QLabel(tr("Light Source"), this), 0, 0);
     _form->addWidget(_source, 0, 1);
     connect(_source, qOverload<int>(&QComboBox::currentIndexChanged), this, &LightSourceSettingsWidget::changeSource);
     _source->setCurrentIndex(-1);
@@ -96,7 +96,7 @@ void LightSourceSettingsWidget::load() {
         edit->setSingleStep(step);
         edit->setValue(value);
         edit->setToolTip(tip);
-        _form->addWidget(new QLabel(label + QLatin1Char(':'), this), row, 0);
+        _form->addWidget(new QLabel(label, this), row, 0);
         _form->addWidget(edit, row++, 1);
         connect(edit, &SpinScale::valueChanged, this, [this, attribute](double v) { writeAttribute(attribute, v); });
     };
@@ -119,7 +119,7 @@ void LightSourceSettingsWidget::load() {
             connect(edit, &NumberEdit::valueChanged, this,
                     [this, name = names[i]](double v) { writeAttribute(name, v); });
         }
-        _form->addWidget(new QLabel(label + QLatin1Char(':'), this), row, 0);
+        _form->addWidget(new QLabel(label, this), row, 0);
         _form->addWidget(container, row++, 1);
     };
 

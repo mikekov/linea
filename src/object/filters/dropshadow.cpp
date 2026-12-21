@@ -64,8 +64,14 @@ void SPFeDropShadow::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::STDDEVIATION: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 2.0;
-            if (read_num != stdDeviation) {
+            NumberOptNumber read_num;
+            if (value) {
+                read_num.set(value);
+            } else {
+                read_num = NumberOptNumber(2.0);
+            }
+            if (read_num.getNumber() != stdDeviation.getNumber() ||
+                read_num.getOptNumber() != stdDeviation.getOptNumber()) {
                 stdDeviation = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
             }
@@ -95,11 +101,17 @@ Geom::Rect SPFeDropShadow::calculate_region(const Geom::Rect& region) const {
 
     // Expand region to accommodate offset and blur
     // The blur needs extra space proportional to stdDeviation
-    double blur_expansion = 3.0 * stdDeviation; // 3-sigma rule for Gaussian blur
+    double deviation_x = stdDeviation.getNumber();
+    double deviation_y = stdDeviation.getOptNumber();
+    if (deviation_y == -1.0) {
+        deviation_y = deviation_x;
+    }
+    double blur_expansion_x = 3.0 * deviation_x; // 3-sigma rule for Gaussian blur
+    double blur_expansion_y = 3.0 * deviation_y;
 
     // Include the offset in the expansion
-    double total_expansion_x = blur_expansion + std::abs(dx);
-    double total_expansion_y = blur_expansion + std::abs(dy);
+    double total_expansion_x = blur_expansion_x + std::abs(dx);
+    double total_expansion_y = blur_expansion_y + std::abs(dy);
 
     expanded_region.expandBy(total_expansion_x, total_expansion_y);
 
@@ -112,9 +124,17 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDropShadow::build_render
 
     dropshadow->set_dx(dx);
     dropshadow->set_dy(dy);
-    dropshadow->set_stdDeviation(stdDeviation);
-    dropshadow->set_flood_color(flood_color ? flood_color->toRGBA(flood_opacity) : 0x000000ff);
-    dropshadow->set_flood_opacity(1.0); // Opacity is already included in the color
+    float num = stdDeviation.getNumber();
+    if (num >= 0.0) {
+        float optnum = stdDeviation.getOptNumber();
+        if (optnum >= 0.0) {
+            dropshadow->set_stdDeviation(num, optnum);
+        } else {
+            dropshadow->set_stdDeviation(num);
+        }
+    }
+    dropshadow->set_flood_color(flood_color ? flood_color->toRGBA() : 0x000000ff);
+    dropshadow->set_flood_opacity(flood_opacity);
 
     return std::move(dropshadow);
 }

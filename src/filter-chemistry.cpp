@@ -18,6 +18,7 @@
 
 #include <cstring>
 #include <functional>
+#include <map>
 #include <glibmm.h>
 
 #include "desktop-style.h"
@@ -27,6 +28,7 @@
 #include "object/filters/gaussian-blur.h"
 #include "object/sp-defs.h"
 #include "object/sp-item.h"
+#include "object/sp-root.h"
 #include "style.h"
 
 /**
@@ -52,6 +54,35 @@ static guint count_filter_hrefs(SPObject* obj, SPFilter* filter) {
     }
 
     return i;
+}
+
+/**
+ * Count how many times each filter is referenced by the styles of obj and its
+ * descendants
+ */
+static void count_filter_hrefs(SPObject* obj, std::map<SPFilter*, int>& counts) {
+    if (!obj) return;
+
+    SPStyle* style = obj->style;
+    if (style && style->filter.set) {
+        for (auto f : style->filters()) {
+            if (f) {
+                ++counts[f];
+            }
+        }
+    }
+
+    for (auto& child : obj->children) {
+        count_filter_hrefs(&child, counts);
+    }
+}
+
+std::map<SPFilter*, int> filter_usage_counts(SPDocument* document) {
+    std::map<SPFilter*, int> counts;
+    if (document) {
+        count_filter_hrefs(document->getRoot(), counts);
+    }
+    return counts;
 }
 
 std::string builtin_filter_uid(Inkscape::Filters::FilterPrimitiveType type) {
@@ -120,6 +151,8 @@ SPFilterPrimitive* filter_add_primitive(SPFilter* filter, const Inkscape::Filter
         case Inkscape::Filters::NR_FILTER_DISPLACEMENTMAP:
             break;
         case Inkscape::Filters::NR_FILTER_FLOOD:
+            repr->setAttribute("flood-color", "#000000");
+            repr->setAttribute("flood-opacity", "1");
             break;
         case Inkscape::Filters::NR_FILTER_GAUSSIANBLUR:
             repr->setAttribute("stdDeviation", "1");

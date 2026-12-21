@@ -235,6 +235,9 @@ target_sources(linea_base PRIVATE
     ui/filter/filter-editor.cpp
     ui/filter/filter-editor.h
     ui/filter/filter-editor.ui
+    ui/filter/filter-selector.cpp
+    ui/filter/filter-selector.h
+    ui/filter/filter-selector.ui
     ui/filter/component-transfer-settings-widget.cpp
     ui/filter/component-transfer-settings-widget.h
     ui/filter/filter-primitive-list.cpp

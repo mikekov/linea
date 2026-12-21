@@ -56,7 +56,7 @@ ComponentTransferSettingsWidget::ComponentTransferSettingsWidget(QWidget* parent
     _form->setContentsMargins(0, 0, 0, 0);
     _form->setHorizontalSpacing(4);
     _form->setVerticalSpacing(4);
-    _form->setColumnMinimumWidth(0, 120);
+    _form->setColumnMinimumWidth(0, Filter::form_label_column_width);
     _form->setColumnStretch(1, 1);
 
     _channelCombo->addItems({tr("Red (R)"), tr("Green (G)"), tr("Blue (B)"), tr("Alpha (A)")});
@@ -78,12 +78,12 @@ ComponentTransferSettingsWidget::ComponentTransferSettingsWidget(QWidget* parent
     configure(_offset, -10, 10, 0);
 
     int row = 0;
-    _form->addWidget(new QLabel(tr("Channel:"), this), row, 0);
+    _form->addWidget(new QLabel(tr("Channel"), this), row, 0);
     _form->addWidget(_channelCombo, row++, 1);
-    _form->addWidget(new QLabel(tr("Type:"), this), row, 0);
+    _form->addWidget(new QLabel(tr("Type"), this), row, 0);
     _form->addWidget(_typeCombo, row++, 1);
     auto add = [this, &row](const QString& label, QWidget* widget) {
-        _form->addWidget(new QLabel(label + QLatin1Char(':'), this), row, 0);
+        _form->addWidget(new QLabel(label, this), row, 0);
         _form->addWidget(widget, row++, 1);
     };
     add(tr("Slope"), _slope);

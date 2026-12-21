@@ -16,6 +16,7 @@
 #include <optional>
 
 #include "colors/color.h"
+#include "number-opt-number.h"
 #include "sp-filter-primitive.h"
 
 class SPFeDropShadow final : public SPFilterPrimitive {
@@ -27,14 +28,14 @@ public:
     // Getters for testing
     double get_dx() const { return dx; }
     double get_dy() const { return dy; }
-    double get_stdDeviation() const { return stdDeviation; }
+    double get_stdDeviation() const { return stdDeviation.getNumber(); }
     double get_flood_opacity() const { return flood_opacity; }
     std::optional<Inkscape::Colors::Color> get_flood_color() const { return flood_color; }
 
 private:
     double dx = 2.0;                                    // Default horizontal offset
     double dy = 2.0;                                    // Default vertical offset
-    double stdDeviation = 2.0;                          // Default blur amount
+    NumberOptNumber stdDeviation = NumberOptNumber(2.0); // Default blur amount
     std::optional<Inkscape::Colors::Color> flood_color; // Shadow color
     double flood_opacity = 1.0;                         // Default full opacity
 

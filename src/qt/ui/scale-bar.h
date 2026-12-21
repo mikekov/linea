@@ -51,7 +51,9 @@ public:
 
     // Logarithmic scale coordinates: position maps to value exponentially
     // instead of linearly. Zero stays a valid first value; singleStep sets
-    // the smallest positive value fed to the log function.
+    // the smallest positive value fed to the log function. For ranges
+    // straddling zero the scale is mirrored: the bar's center is zero and
+    // each half ramps out to its endpoint.
     bool logarithmic() const { return _logarithmic; }
     void setLogarithmic(bool logarithmic);
 
@@ -78,6 +80,8 @@ private:
     double valueToFraction(double value) const;
     double fractionToValue(double fraction) const;
     double logOrigin() const;
+    double logMagnitudeOrigin() const;
+    bool symmetricLog() const;
     QColor getSelectedColor() const;
     QColor getUnselectedColor() const;
     QBrush createStripeBrush(const QColor& color);

@@ -102,7 +102,15 @@ void FilterDropShadow::render_cairo(FilterSlot& slot) const {
     }
 
     // Step 3: Apply Gaussian blur
-    blur_surface(shadow, stdDeviation);
+    // stdDeviation is expressed in filter primitive units; blur_surface()
+    // works on raw surface pixels, so convert to pixblock space and then
+    // to device pixels, like FilterGaussian::render_cairo does.
+    int device_scale = slot.get_device_scale();
+    double deviation_x = stdDeviation_x * p2pb.expansionX() * device_scale;
+    double deviation_y = stdDeviation_y * p2pb.expansionY() * device_scale;
+    if (deviation_x > 0.0 || deviation_y > 0.0) {
+        blur_surface(shadow, deviation_x, deviation_y);
+    }
 
     // Step 4: Composite shadow with offset
     cairo_set_operator(ct, CAIRO_OPERATOR_CLEAR);
@@ -140,7 +148,12 @@ void FilterDropShadow::set_dy(double amount) {
 }
 
 void FilterDropShadow::set_stdDeviation(double deviation) {
-    stdDeviation = std::max(0.0, deviation);
+    set_stdDeviation(deviation, deviation);
+}
+
+void FilterDropShadow::set_stdDeviation(double deviation_x, double deviation_y) {
+    stdDeviation_x = std::max(0.0, deviation_x);
+    stdDeviation_y = std::max(0.0, deviation_y);
 }
 
 void FilterDropShadow::set_flood_color(guint32 color) {
@@ -157,9 +170,9 @@ void FilterDropShadow::area_enlarge(Geom::IntRect& area, const Geom::Affine& tra
     offset[X] -= trans[4];
     offset[Y] -= trans[5];
 
-    double blur_expansion = (stdDeviation > 0.1) ? 3.0 * stdDeviation : 0.0;
-    Geom::Point blur_expand(blur_expansion, blur_expansion);
-    if (blur_expansion > 0.0) {
+    Geom::Point blur_expand((stdDeviation_x > 0.1) ? 3.0 * stdDeviation_x : 0.0,
+                            (stdDeviation_y > 0.1) ? 3.0 * stdDeviation_y : 0.0);
+    if (blur_expand[X] > 0.0 || blur_expand[Y] > 0.0) {
         blur_expand *= trans;
         blur_expand[X] -= trans[4];
         blur_expand[Y] -= trans[5];
@@ -191,10 +204,11 @@ void FilterDropShadow::area_enlarge(Geom::IntRect& area, const Geom::Affine& tra
 }
 
 double FilterDropShadow::complexity(const Geom::Affine& ctm) const {
-    if (stdDeviation <= 0.1) {
+    double deviation = std::max(stdDeviation_x, stdDeviation_y);
+    if (deviation <= 0.1) {
         return 1.0;
     } else {
-        return 2.0 + stdDeviation * 0.5;
+        return 2.0 + deviation * 0.5;
     }
 }
 

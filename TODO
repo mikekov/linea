@@ -11,9 +11,7 @@
 - Enter should go to focus number edit first, active text frame next
 - navigating virtual nodes - something is stealing focus
 - Align buttons do not work
-x add 'quit instantly' action, make 'quit' check for unsaved changes
 - add spell checker (including in context menu)
-x expose recolor functionality when selection is > 1
 - have modes of operation? so the main toolbar can adjust automatically
 - node tool buttons operate on paths but ignore other 'nodes' in shapes; add enableWhen rule to them
 - separate tools ui from object ui somehow, label maybe, like Appearance
@@ -27,62 +25,44 @@ x expose recolor functionality when selection is > 1
 - add color fonts entry in a font browser categories
 - add support for color fonts
 - editing gradient after copying an object - gradient stops don't update
-x don't open twice the same file from the home page; activate existing tab
 - cannot delete selected gradient stop in a gradient editor with a kbd shortcut Del
 - fix oklch color picker to select correct srgb colors
 - oklch color sliders should only show colors inside srgb/p3 gamut
-x right panel - reserve space for a scrollbar, so it doesn't push the content
 - rect/oval etc. cursor doesn't render in color if current tool fill is a swatch
 - zoom previous/next - verify, add shortcuts
 - rect corners lpe - expose corner styles in a popup?
-x remember shadow filter settings in prefs
 - drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
 - share the same color picker type between fill and stroke?
-x pixel preview in outline mode makes no sense
 - while Pages node is selected make main toolbar show "Editing pages"
 - stroke width - add 'defaults' button to set stroke to a predef value
 - add a link to project webpage in the about dialog
 - make version number clickable to show more version details
-x active grid tool is not intuitive/obvious when it's on
 - add a landing page on github showcasing the app
 - fix list of actions, eliminate some that are not needed
-x fix action names for shortcut editing, fix section names
 - move actions to correct sections
-- allow blur AND shodow filters together in the UI
 
 ## Missing features
 
 - recolor panel is missing undo changes when multiple object are selected
 - recolor panel color counts for text element are overcounting
-x math expressions for number edit widget
 - P3 color space support
 - rec2020 color space support
 - python is not bundled, extensions won't work
 - allow multipage selection and mixing page and element selections
 - linux build to AppImage + linux-specific workarounds (clipboard, etc.)
 - windows build and win-specific workarounds
-x number edit spin box - smaller step with ctrl key
-x color items by layer, layer color in obj tree
-x measure tool needs its own panel with just a header at least
 - where and how to present various tool hints that typically appear in a statusbar
-x highlight item in the object tree when mouse hovers over it in the canvas
-x add hide/show button next to 'Appearance' panel header to toggle visibility of the selection
 
 ## UI Panels & Dialogs, widgets
 
 - settings dlg
-x shortcut customization in settings
 - dedicated layer edit panel?
-x add missing panels for spiral props, path props, etc.
-x add panel for groups and clones
-x group panel - optios: convert to layer, enter group.
 - add page support (page size, margins)
 - undo/redo history panel?
 - CSS/style support, panel?
 - bmp trace panel - abort btn is todo
 - add pin options to popups to dock them somewhere?
 - tabstrip port sucks - make tabitems draw themselves and style them
-x add btn to round up coordinates of position and wire it up
 - handle old checkerboard attribute to set page color transparency
 - radio and check buttons have different accent color than the rest
 - enter/esc in shape tool should switch to select tool
@@ -92,30 +72,22 @@ x add btn to round up coordinates of position and wire it up
 - adjust number edit with mouse drag
 - add collapsible sections in addition or instead of popups
 - add stroke hairline option somehow?
-x expose rgb_hex_colors setting
 - rect panel - corners lpe button doesn't work (should retain/replace current rounded corners)
-x add dropper tool mode that keeps selected tool to stop props panel from resizing
-x expanded paint - add alpha number edit somewhere
 - color plate - add keyboard focus handling
 
 ## Tools
 
-x expose tool params/options (star and polygon, node tool, select tool, eraser, tweak, caligraphy, etc)
 - quick zoom and quick preview keys?
 - add text tool options, like text frame vs in-shape text; etc.
 
 ## Color & Paint
 
 - add support for setting color_interpolation style attribute
-x ColorPicker -> add a mode with some predefined colors to choose from
 - ColorPicker: add missing current color preview
 - more comprehensive set of palette colors across all color groups (UI theme cleanup)
-x add swatches in flat color picker
-x add swatch edit panel (virtual node)
 - customize color pallete: loading/selecting/size?, customize fixed colors
 - color palette visibility - separate setting in floating and docked dlg mode
 - add "%" unit to stroke width units?
-x color picker button should have a distinct "disabled" style
 - fix paint indicator swatch triangle position when stroke is below fill
 - consider using circles for swatches, not squares, incl paint indicator?
 - paint indicator should have a tooltip with current paints and tell what it is: object style or tool style
@@ -124,7 +96,6 @@ x color picker button should have a distinct "disabled" style
 - gradient lib - selecting gradient doesn't work
 - gradient edit -where did the cursors go; no "add" mouse cursor
 - remember custom height of the pattern editor in paint selector
-x page/border colors -> use and configure default colors instead of baked in!
 - pattern preview - changing color doesn't update the preview
 - cannot assign new stroke mixed thickness selection
 
@@ -137,7 +108,6 @@ x page/border colors -> use and configure default colors instead of baked in!
 ## Document & File
 
 - version info todo/improve
-x add missing export functionality
 - persist export settings per object
 - show export progress, allow canceling
 - add doc template configuration; they are hardcoded
@@ -148,7 +118,6 @@ x add missing export functionality
 - fix kbd focus setting, esc back to canvas, etc.
 - Esc in number edit clears it instead of dismissing focus
 - Cmd+A in a editing widget should select text, Cmd C/V - copy and paste
-x allow multiple shortcuts per action (when editing)
 
 ## Items, Objects & Extensions
 
@@ -171,8 +140,6 @@ x allow multiple shortcuts per action (when editing)
 
 ## Glitches
 
-x hide DPI entry for bitmap image, keep it for SVG only
-x blend mode combo -> add separators betwen items to group them
 - fix multiline edit rounded corners
 - page tool - wrong page is being adjusted after switching to "Pages"
 - expression evaluator - processes garbage input on app start up and throws
@@ -183,8 +150,6 @@ x blend mode combo -> add separators betwen items to group them
 - add Resources virtual node with a content of old Resources dialog, stats and individual nodes (it can capture all resources, like defs: symbols, gradients, patterns, masks, etc.)
 - should individual pages have background color, can they?
 - impl scrollbars?
-x add RecentColors to a document, connected to undo signals
 - consider adding ruler units to 'Display' section?
 - add guide and grid default colors to css file; rename node-handles.css or add a new one?
-x text tool / text frame: there's no text editor other than on-canvas
 - display units -> option to use doc units (default to doc instead of explicit choice)

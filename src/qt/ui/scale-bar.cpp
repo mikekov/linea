@@ -28,6 +28,18 @@ namespace {
 constexpr int MIN_BLOCK_SIZE = 3;
 constexpr int BLOCK_GAP = 1;
 
+// One half of the symmetric log ramp: fraction in [0,1] maps to a
+// magnitude in [origin, endpoint], linearly when that side is degenerate.
+double rampToValue(double fraction, double origin, double endpoint) {
+    if (endpoint <= origin) return endpoint * fraction;
+    return origin * std::pow(endpoint / origin, fraction);
+}
+
+double rampToFraction(double magnitude, double origin, double endpoint) {
+    if (endpoint <= origin) return endpoint > 0 ? magnitude / endpoint : 0;
+    return std::log(std::max(magnitude, origin) / origin) / std::log(endpoint / origin);
+}
+
 } // namespace
 
 ScaleBar::ScaleBar(QWidget* parent)
@@ -97,12 +109,24 @@ void ScaleBar::setSingleStep(double step) {
     }
 }
 
+// Smallest magnitude the mirrored log ramps start from: singleStep, so the
+// innermost selectable values sit about one step away from zero.
+double ScaleBar::logMagnitudeOrigin() const {
+    return std::max(_singleStep, 1e-9);
+}
+
+// The scale mirrors about zero when the range straddles it: the bar's
+// center maps to zero and each half ramps out to that side's endpoint.
+bool ScaleBar::symmetricLog() const {
+    return _logarithmic && _minimum < 0 && _maximum > 0;
+}
+
 // Smallest positive value fed to the log function: singleStep for
 // zero-inclusive ranges, or the minimum itself when it's already positive.
 // Zero when the log scale is degenerate and linear mapping must be used.
 double ScaleBar::logOrigin() const {
     if (!_logarithmic) return 0;
-    double origin = _minimum > 0 ? _minimum : std::max(_singleStep, 1e-9);
+    double origin = _minimum > 0 ? _minimum : logMagnitudeOrigin();
     if (_maximum <= origin) return 0;
     return origin;
 }
@@ -110,6 +134,12 @@ double ScaleBar::logOrigin() const {
 double ScaleBar::valueToFraction(double value) const {
     auto range = _maximum - _minimum;
     if (range <= 0) return 0;
+    if (symmetricLog()) {
+        // magnitudes below the origin collapse onto the zero position
+        auto origin = logMagnitudeOrigin();
+        return value > 0 ? 0.5 + 0.5 * rampToFraction(value, origin, _maximum)
+                         : 0.5 - 0.5 * rampToFraction(-value, origin, -_minimum);
+    }
     if (double origin = logOrigin()) {
         if (value <= _minimum) return 0;
         // positive values below the origin collapse onto the zero position
@@ -119,6 +149,14 @@ double ScaleBar::valueToFraction(double value) const {
 }
 
 double ScaleBar::fractionToValue(double fraction) const {
+    if (symmetricLog()) {
+        // the bar's center is zero, then magnitudes jump in at the log
+        // origin on each side and grow out to their endpoints
+        auto origin = logMagnitudeOrigin();
+        if (fraction == 0.5) return 0;
+        return fraction > 0.5 ? rampToValue(2 * fraction - 1, origin, _maximum)
+                              : -rampToValue(1 - 2 * fraction, origin, -_minimum);
+    }
     if (double origin = logOrigin()) {
         // fraction zero is exactly the minimum — zero stays a valid first
         // value, then positive values jump in at the log origin and grow
@@ -179,8 +217,9 @@ void ScaleBar::wheelEvent(QWheelEvent* event) {
     if (range <= 0) return;
 
     // growth direction: up or right
-    auto delta = std::abs(event->angleDelta().x()) > std::abs(event->angleDelta().y()) ? -event->angleDelta().x()
-                                                                                       : event->angleDelta().y();
+    auto delta = std::abs(event->angleDelta().x()) > std::abs(event->angleDelta().y())
+                     ? -event->angleDelta().x()
+                     : event->angleDelta().y();
 
     // Convert delta to a fraction-of-range change — identical to the linear
     // range/100 step in linear mode, and a log-space step in logarithmic mode
@@ -276,6 +315,14 @@ void ScaleBar::drawScale(QPainter* painter, bool stripped) {
                 painter->fillRect(rect, unselectedColor);
             }
         }
+        // mark zero's location with a 1px transparent gap when the range
+        // straddles it, even where the selected fill covers the position
+        if (_minimum < 0 && _maximum > 0) {
+            auto zeroX = qRound(width * valueToFraction(0));
+            painter->setCompositionMode(QPainter::CompositionMode_Clear);
+            painter->fillRect(zeroX, y, 1, blockHeight, Qt::transparent);
+            painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
+        }
     }
 }
 
@@ -294,6 +341,10 @@ void ScaleBar::setValueFromPosition(double x) {
         if (mod > step / 4) {
             fraction += step;
         }
+    }
+    // snap within half a pixel of the center onto the zero slot
+    if (symmetricLog() && std::abs(fraction - 0.5) <= 0.5 / w) {
+        fraction = 0.5;
     }
 
     setValue(fractionToValue(fraction));

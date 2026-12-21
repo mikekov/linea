@@ -15,7 +15,7 @@
 #ifndef SEEN_SP_FILTER_CHEMISTRY_H
 #define SEEN_SP_FILTER_CHEMISTRY_H
 
-#include <optional>
+#include <map>
 #include <string>
 
 #include "display/nr-filter-types.h"
@@ -40,6 +40,8 @@ SPFilter* modify_filter_gaussian_blur_from_item(SPDocument* document, SPItem* it
 SPFilter* modify_filter_gaussian_blur_on_filter(SPDocument* document, SPItem* item, SPFilter* filter,
                                                 double stdDeviation);
 void remove_filter(SPObject* item, bool recursive);
+// how many times each filter is referenced by object styles in the document
+std::map<SPFilter*, int> filter_usage_counts(SPDocument* document);
 // remove a single filter reference from the item's filter list; if it is the
 // only reference, the whole 'filter' property is unset
 void remove_filter_url(SPItem* item, SPFilter* filter);

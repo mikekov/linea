@@ -715,8 +715,8 @@ void FilterGaussian::set_deviation(double x, double y) {
     }
 }
 
-void blur_surface(cairo_surface_t* surface, double stdDeviation) {
-    if (!surface || stdDeviation <= 0.0) {
+void blur_surface(cairo_surface_t* surface, double deviation_x, double deviation_y) {
+    if (!surface || (deviation_x <= 0.0 && deviation_y <= 0.0)) {
         g_warning("blur_surface: invalid surface or deviation");
         return;
     }
@@ -729,14 +729,15 @@ void blur_surface(cairo_surface_t* surface, double stdDeviation) {
     cairo_format_t fmt = cairo_image_surface_get_format(surface);
     int bytes_per_pixel = (fmt == CAIRO_FORMAT_A8) ? 1 : 4;
 
-    // Decide which filter to use (threshold: σ > 3)
-    bool use_IIR = stdDeviation > 3;
+    // Decide which filter to use for X and Y (threshold: σ > 3)
+    bool use_IIR_x = deviation_x > 3;
+    bool use_IIR_y = deviation_y > 3;
 
     // Use RAII for temporary buffer management (exception-safe)
     std::vector<std::unique_ptr<IIRValue[]>> tmpdata_owned;
     std::vector<IIRValue*> tmpdata_raw;
 
-    if (use_IIR) {
+    if (use_IIR_x || use_IIR_y) {
         tmpdata_owned.reserve(threads);
         tmpdata_raw.reserve(threads);
         for (int i = 0; i < threads; ++i) {
@@ -747,12 +748,20 @@ void blur_surface(cairo_surface_t* surface, double stdDeviation) {
 
     cairo_surface_flush(surface);
 
-    if (use_IIR) {
-        gaussian_pass_IIR(Geom::X, stdDeviation, surface, surface, tmpdata_raw.data(), *pool);
-        gaussian_pass_IIR(Geom::Y, stdDeviation, surface, surface, tmpdata_raw.data(), *pool);
-    } else {
-        gaussian_pass_FIR(Geom::X, stdDeviation, surface, surface, *pool);
-        gaussian_pass_FIR(Geom::Y, stdDeviation, surface, surface, *pool);
+    if (deviation_x > 0.0) {
+        if (use_IIR_x) {
+            gaussian_pass_IIR(Geom::X, deviation_x, surface, surface, tmpdata_raw.data(), *pool);
+        } else {
+            gaussian_pass_FIR(Geom::X, deviation_x, surface, surface, *pool);
+        }
+    }
+
+    if (deviation_y > 0.0) {
+        if (use_IIR_y) {
+            gaussian_pass_IIR(Geom::Y, deviation_y, surface, surface, tmpdata_raw.data(), *pool);
+        } else {
+            gaussian_pass_FIR(Geom::Y, deviation_y, surface, surface, *pool);
+        }
     }
 
     // tmpdata_owned automatically cleaned up here
