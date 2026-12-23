@@ -42,6 +42,7 @@ target_sources(linea_base PRIVATE
 	# -------
 	# Headers
 	action-accel.h
+	auto-form.h
 	cached_map.h
 	cast.h
 	const_char_ptr.h

@@ -47,9 +47,7 @@ namespace Linea::Props {
 class Binder;
 }
 
-namespace Linea::FilterShadow {
-struct FilterDisplayInfo;
-}
+#include "util/filter-shadow.h"
 
 namespace Ui {
 class FilterWidget;
@@ -57,8 +55,8 @@ class FilterWidget;
 
 namespace Linea::UI {
 
+class AutoFormWidget;
 class BlurParamsWidget;
-class DropShadowParamsWidget;
 class Expander;
 class PopupMenu;
 
@@ -150,7 +148,10 @@ private:
         bool expandable = true;
         // Per-kind params widgets for value updates on refresh.
         BlurParamsWidget* blurParams = nullptr;
-        DropShadowParamsWidget* shadowParams = nullptr;
+        AutoFormWidget* shadowParams = nullptr;
+        // Latest drop shadow values — the form's control changes are folded
+        // in here via write_value before applying to the filter.
+        Linea::FilterShadow::DropShadowParams shadowValues;
     };
     std::vector<FilterRow> _rows;
 

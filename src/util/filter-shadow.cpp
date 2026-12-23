@@ -42,8 +42,8 @@ namespace Linea::FilterShadow {
  * used to recognise the filter structurally rather than by its user-editable
  * inkscape:label.
  */
-static constexpr const char* DROP_SHADOW_STRUCTURE[] = {"svg:feFlood", "svg:feGaussianBlur", "svg:feOffset",
-                                                        "svg:feComposite", "svg:feComposite"};
+static constexpr const char* DROP_SHADOW_STRUCTURE[] = {
+    "svg:feFlood", "svg:feGaussianBlur", "svg:feOffset", "svg:feComposite", "svg:feComposite"};
 
 /**
  * Count how many times the filter is used by the styles of o and its
@@ -109,7 +109,9 @@ static bool filter_repr_is_drop_shadow(Inkscape::XML::Node* repr) {
     for (auto p = repr->firstChild(); p; p = p->next()) {
         const char* name = p->name();
         if (!name) continue;
-        if (i >= std::size(DROP_SHADOW_STRUCTURE) || strcmp(name, DROP_SHADOW_STRUCTURE[i]) != 0) return false;
+        if (i >= std::size(DROP_SHADOW_STRUCTURE) ||
+            strcmp(name, DROP_SHADOW_STRUCTURE[i]) != 0)
+            return false;
         ++i;
     }
     return i == std::size(DROP_SHADOW_STRUCTURE);
@@ -143,6 +145,7 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
 
     DropShadowParams params;
     std::vector<Inkscape::XML::Node*> composites;
+    const char* flood_result = "flood";
 
     auto repr = shadow_filter->getRepr();
     for (auto p = repr->firstChild(); p; p = p->next()) {
@@ -153,12 +156,15 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
             }
         } else if (strcmp(name, "svg:feOffset") == 0) {
             if (auto v = p->attribute("dx")) {
-                params.xoffset = g_ascii_strtod(v, nullptr) * expansion;
+                params.offset.first = g_ascii_strtod(v, nullptr) * expansion;
             }
             if (auto v = p->attribute("dy")) {
-                params.yoffset = g_ascii_strtod(v, nullptr) * expansion;
+                params.offset.second = g_ascii_strtod(v, nullptr) * expansion;
             }
         } else if (strcmp(name, "svg:feFlood") == 0) {
+            if (auto v = p->attribute("result")) {
+                flood_result = v;
+            }
             if (auto v = p->attribute("flood-color")) {
                 if (auto color = Inkscape::Colors::Color::parse(v)) {
                     params.color = *color;
@@ -189,18 +195,30 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
                 params.type = strcmp(comp2in2, "comp1") == 0 ? "shadow" : "inner";
             }
         }
-        const char* comp1in1 = composites[0]->attribute("in");
-        const char* comp1in2 = composites[0]->attribute("in2");
-        if (comp1in1 && comp1in2 && strcmp(comp1in1, "offset") == 0 && strcmp(comp1in2, "flood") == 0) {
-            params.objcolor = true;
+        // "Use object's color" is encoded by which image supplies the
+        // shadow's colors: the flood fill (custom color) or the offset
+        // source graphic. For innercut shadows the distinction moves to
+        // comp2's input order instead — see
+        // ColorizableDropShadow::get_filter_text().
+        if (params.type == "innercut") {
+            const char* comp2in1 = composites[1]->attribute("in");
+            if (comp2in1 && strcmp(comp2in1, "SourceGraphic") == 0) {
+                params.customColor = false;
+            }
+        } else if (const char* comp1in1 = composites[0]->attribute("in")) {
+            if (strcmp(comp1in1, flood_result) != 0) {
+                params.customColor = false;
+            }
         }
     }
 
     return params;
 }
 
-SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target) {
-    SPFilter* filter = ensure_unshared_filter(item, target ? target : get_drop_shadow_filter(item));
+SPFilter*
+modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target) {
+    SPFilter* filter =
+        ensure_unshared_filter(item, target ? target : get_drop_shadow_filter(item));
     if (!filter) return nullptr;
 
     double expansion = item->i2dt_affine().descrim();
@@ -216,7 +234,7 @@ SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params
     const char* comp2op;
     const char* comp2in1;
     const char* comp2in2;
-    bool objcolor = params.objcolor;
+    bool objcolor = !params.customColor;
 
     if (params.type == "inner") {
         comp1op = "out";
@@ -259,8 +277,8 @@ SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params
         if (strcmp(name, "svg:feGaussianBlur") == 0) {
             p->setAttributeSvgDouble("stdDeviation", params.blur / expansion);
         } else if (strcmp(name, "svg:feOffset") == 0) {
-            p->setAttributeSvgDouble("dx", params.xoffset / expansion);
-            p->setAttributeSvgDouble("dy", params.yoffset / expansion);
+            p->setAttributeSvgDouble("dx", params.offset.first / expansion);
+            p->setAttributeSvgDouble("dy", params.offset.second / expansion);
         } else if (strcmp(name, "svg:feFlood") == 0) {
             p->setAttribute("flood-color", params.color.toString(false).c_str());
             p->setAttributeSvgDouble("flood-opacity", params.color.getOpacity());
@@ -286,25 +304,78 @@ DropShadowParams get_drop_shadow_defaults() {
     auto prefs = Inkscape::Preferences::get();
     DropShadowParams params;
     params.blur = prefs->getDouble(DROP_SHADOW_PREF "blur", 3.0);
-    params.xoffset = prefs->getDouble(DROP_SHADOW_PREF "xoffset", 6.0);
-    params.yoffset = prefs->getDouble(DROP_SHADOW_PREF "yoffset", 6.0);
+    params.offset.first = prefs->getDouble(DROP_SHADOW_PREF "xoffset", 6.0);
+    params.offset.second = prefs->getDouble(DROP_SHADOW_PREF "yoffset", 6.0);
     params.color = prefs->getColor(DROP_SHADOW_PREF "color", "#0000007f");
     params.type = prefs->getString(DROP_SHADOW_PREF "type", "outer").raw();
-    params.objcolor = prefs->getBool(DROP_SHADOW_PREF "objcolor", false);
+    params.customColor = !prefs->getBool(DROP_SHADOW_PREF "objcolor", false);
     return params;
 }
 
 void store_drop_shadow_defaults(const DropShadowParams& params) {
     auto prefs = Inkscape::Preferences::get();
     prefs->setDouble(DROP_SHADOW_PREF "blur", params.blur);
-    prefs->setDouble(DROP_SHADOW_PREF "xoffset", params.xoffset);
-    prefs->setDouble(DROP_SHADOW_PREF "yoffset", params.yoffset);
+    prefs->setDouble(DROP_SHADOW_PREF "xoffset", params.offset.first);
+    prefs->setDouble(DROP_SHADOW_PREF "yoffset", params.offset.second);
     prefs->setColor(DROP_SHADOW_PREF "color", params.color);
     prefs->setString(DROP_SHADOW_PREF "type", params.type);
-    prefs->setBool(DROP_SHADOW_PREF "objcolor", params.objcolor);
+    prefs->setBool(DROP_SHADOW_PREF "objcolor", !params.customColor);
 }
 
 #undef DROP_SHADOW_PREF
+
+const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
+    using W = AutoForm::WidgetHint;
+    // Shadow type options for the form's radio toggle — same ids and option
+    // order as SHADOW_TYPES / the Drop Shadow effect's optiongroup. Function-
+    // local statics initialize on first call, after gettext is bound, so _()
+    // here translates at definition instead of deferring to build().
+    static const AutoForm::EnumOption SHADOW_TYPE_OPTIONS[] = {
+        {"outer", _("Outer"), "filter-shadow-outer"},
+        {"inner", _("Inner"), "filter-shadow-inner"},
+        {"outercut", _("Outer cutout"), "filter-cutout-outer"},
+        {"innercut", _("Inner cutout"), "filter-cutout-inner"},
+        {"shadow", _("Shadow only"), "filter-shadow-only"},
+    };
+    static const AutoForm::FieldPlan<DropShadowParams> plan = {
+        {{.id = "type",
+          .tooltip = _("Shadow type"),
+          .widget = W::RadioToggle,
+          .layout = AutoForm::LayoutHint::Wide,
+          .options = SHADOW_TYPE_OPTIONS},
+         &DropShadowParams::type},
+        {{.id = "blur",
+          .label = _("Blur radius"),
+          .tooltip = _("Shadow blur radius"),
+          .widget = W::SpinScale,
+          .max = 200.0,
+          .step = 0.1,
+          .digits = 1,
+          //   .suffix = "px",
+          .logarithmic = true},
+         &DropShadowParams::blur},
+        {{.id = "offset",
+          .tooltip = _("Shadow offset"),
+          .min = -1000.0,
+          .max = 1000.0,
+          .digits = 1,
+          .prefix = _("X"),
+          .prefix2 = _("Y")},
+         &DropShadowParams::offset},
+        {{.id = "customColor",
+          .label = _("Color"),
+          .tooltip = _("Use custom color"),
+          .widget = W::CheckBox,
+          .suffix = _("Custom")},
+         &DropShadowParams::customColor},
+        {{.id = "color",
+          .tooltip = _("Shadow color"),
+          .widget = W::ColorButton,
+          .enabledIf = {"customColor", true}},
+         &DropShadowParams::color},
+    };
+    return plan;
+}
 
 // Matches the BLUR_MULTIPLIER used by modify_filter_gaussian_blur_amount in
 // filter-chemistry.cpp.
@@ -315,7 +386,8 @@ constexpr double BLUR_MULTIPLIER = 4.0;
 static std::optional<double> blur_radius(SPItem* item, SPFilter* filter) {
     for (auto& child : filter->children) {
         if (auto blur = cast<SPGaussianBlur>(&child)) {
-            double radius = blur->get_std_deviation().getNumber() * item->i2dt_affine().descrim();
+            double radius =
+                blur->get_std_deviation().getNumber() * item->i2dt_affine().descrim();
             if (!std::isnan(radius)) {
                 return radius;
             }
@@ -346,7 +418,8 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         if (uid == builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR)) {
             info.is_gaussian_blur = true;
             info.blur_percent = blur_percent(item, filter);
-            info.label = _(FPConverter.get_label(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
+            info.label =
+                _(FPConverter.get_label(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
         } else if (uid == DROP_SHADOW_UID) {
             info.is_drop_shadow = true;
             info.drop_shadow = drop_shadow_params(item, filter);

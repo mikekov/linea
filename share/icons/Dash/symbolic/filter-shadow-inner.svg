@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" version="2.0" id="svg4" inkscape:version="1.5-dev-linea (550dcf8, 2026-12-21)" sodipodi:docname="filer-shadow-inner.svg" standalone="no" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+  <defs id="defs4">
+    <filter style="color-interpolation-filters:sRGB;" inkscape:label="Drop Shadow" inkscape:uid="org.inkscape.effect.filter.ColorDropShadow" id="filter5" x="-0.1527272701" y="-0.1527272701" width="1.396363631" height="1.396363631">
+      <feFlood result="flood" in="SourceGraphic" flood-opacity="0.9170396959" flood-color="hwb(0 0 100)" id="feFlood4" />
+      <feGaussianBlur result="blur" in="SourceGraphic" stdDeviation="0.7" id="feGaussianBlur4" />
+      <feOffset result="offset" in="blur" dx="1" dy="1" id="feOffset4" />
+      <feComposite result="comp1" operator="in" in="flood" in2="offset" id="feComposite4" />
+      <feComposite result="comp2" operator="over" in="SourceGraphic" in2="comp1" id="feComposite5" />
+    </filter>
+  </defs>
+  <sodipodi:namedview id="namedview4" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.1" inkscape:showpageshadow="2" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" inkscape:zoom="30.73071657" inkscape:cx="13.78099984" inkscape:cy="13.60202581" inkscape:window-width="1512" inkscape:window-height="916" inkscape:window-maximized="0" inkscape:current-layer="svg4" inkscape:recent-colors="#000000;hwb(0 0 100);#b2dfbc;#ffe9a6">
+    <inkscape:grid type="xygrid" id="grid4" units="px" originx="0" originy="0" spacingx="1" spacingy="1" empcolor="#6aabcb" empopacity="0.3607843137" color="#6aabcb" opacity="0.1803921569" empspacing="5" behinddrawing="true" enabled="true" visible="false" />
+  </sodipodi:namedview>
+  <rect style="fill:none;stroke:#000000" id="rect2" width="11" height="11" x="2.5" y="2.5" rx="0" ry="0" />
+  <path style="opacity:0.6;fill:#000000;stroke:none" d="M 6,12 H 4 V 4 h 8 V 6 H 6 Z" id="path1" sodipodi:nodetypes="ccccccc" />
+</svg>

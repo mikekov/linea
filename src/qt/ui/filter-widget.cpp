@@ -21,12 +21,12 @@
 
 #include "actions/action-registry.h"
 #include "actions/actions-dialogs.h"
+#include "auto-form-widget.h"
 #include "blur-params-widget.h"
 #include "compound-filter-widget.h"
 #include "desktop.h"
-#include "document.h"
 #include "document-undo.h"
-#include "drop-shadow-params-widget.h"
+#include "document.h"
 #include "expander.h"
 #include "extension/db.h"
 #include "extension/effect.h"
@@ -95,8 +95,9 @@ void FilterWidget::setObject(SPObject* object) {
     if (object != _object) {
         std::erase_if(_panelStates, [](const auto& state) { return !state.object; });
         auto findState = [this](SPObject* target) {
-            return std::find_if(_panelStates.begin(), _panelStates.end(),
-                                [target](const auto& state) { return state.object.get() == target; });
+            return std::find_if(
+                _panelStates.begin(), _panelStates.end(),
+                [target](const auto& state) { return state.object.get() == target; });
         };
         if (_object) {
             auto state = findState(_object);
@@ -149,14 +150,19 @@ void FilterWidget::bind(Linea::Props::Binder& binder) {
     };
     binder.bindField(Linea::Props::Field::counts, updateObject);
     binder.bindField(Linea::Props::Field::id, updateObject);
-    binder.bindField(Linea::Props::Field::geometry, [this](const Linea::Props::SelectionState&) { refreshFilters(); });
+    binder.bindField(
+        Linea::Props::Field::geometry,
+        [this](const Linea::Props::SelectionState&) { refreshFilters(); });
 
     // Filter changes (e.g. applied from the pref dialog) are tracked via the
     // filter style field — fires when the filter URL or its primitives change.
-    binder.bindField(Linea::Props::Field::filter, [this](const Linea::Props::SelectionState&) { refreshFilters(); });
+    binder.bindField(Linea::Props::Field::filter, [this](const Linea::Props::SelectionState&) {
+        refreshFilters();
+    });
 
     // Visible only for a single item selection — filters apply per item.
-    binder.visibleWhen(this, Linea::Props::Cond::singleSelection && !Linea::Props::Cond::hasPageSelection);
+    binder.visibleWhen(
+        this, Linea::Props::Cond::singleSelection && !Linea::Props::Cond::hasPageSelection);
 }
 
 SPFilter* FilterWidget::resolveFilter(const std::string& filterId) const {
@@ -195,9 +201,10 @@ void FilterWidget::refreshFilters() {
 
     // Drop rows whose filter is no longer attached.
     std::erase_if(_rows, [&filters](FilterRow& row) {
-        bool stillPresent = std::any_of(filters.begin(), filters.end(), [&row](SPFilter* filter) {
-            return filter && filter->getId() && row.filterId == filter->getId();
-        });
+        bool stillPresent =
+            std::any_of(filters.begin(), filters.end(), [&row](SPFilter* filter) {
+                return filter && filter->getId() && row.filterId == filter->getId();
+            });
         if (!stillPresent && row.entry) row.entry->deleteLater();
         return !stillPresent;
     });
@@ -218,9 +225,10 @@ void FilterWidget::refreshFilters() {
         }
     }
 
-    bool expandedExists = std::any_of(filters.begin(), filters.end(), [this](SPFilter* filter) {
-        return filter && filter->getId() && _expandedFilterId == filter->getId();
-    });
+    bool expandedExists =
+        std::any_of(filters.begin(), filters.end(), [this](SPFilter* filter) {
+            return filter && filter->getId() && _expandedFilterId == filter->getId();
+        });
     if (!expandedExists) {
         // Expand the first expandable section unless the user collapsed
         // everything.
@@ -242,8 +250,9 @@ void FilterWidget::refreshFilters() {
         const std::string filterId = filter->getId();
         const auto info = FilterShadow::get_filter_display_info(item, filter);
 
-        auto rowIt = std::find_if(_rows.begin(), _rows.end(),
-                                  [&](const FilterRow& row) { return row.filterId == filterId; });
+        auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+            return row.filterId == filterId;
+        });
         if (rowIt == _rows.end()) {
             _rows.push_back(FilterRow{});
             auto& row = _rows.back();
@@ -266,36 +275,40 @@ void FilterWidget::refreshFilters() {
             // Non-expandable rows don't collapse/expand; clicking the header
             // opens the filter editor instead.
             connect(filterBtn, &Expander::clicked, this, [this, filterId] {
-                auto it = std::find_if(_rows.begin(), _rows.end(),
-                                       [&](const FilterRow& r) { return r.filterId == filterId; });
+                auto it = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& r) {
+                    return r.filterId == filterId;
+                });
                 if (it == _rows.end() || it->expandable) return;
                 openFilterEditor(filterId);
             });
 
-            connect(filterBtn, &Expander::stateChanged, this,
-                    [this, info, filterId, paramsArea, filterBtn](Expander::State state) {
-                        const bool expanded = state == Expander::Expanded;
-                        if (expanded) {
-                            _expandedFilterId = filterId;
-                            _expandPanels = true;
-                            // Accordion: at most one section open at a time.
-                            for (auto& other : _rows) {
-                                if (other.expander && other.expander != filterBtn) {
-                                    other.expander->setExpanded(false);
-                                }
+            connect(
+                filterBtn, &Expander::stateChanged, this,
+                [this, info, filterId, paramsArea, filterBtn](Expander::State state) {
+                    const bool expanded = state == Expander::Expanded;
+                    if (expanded) {
+                        _expandedFilterId = filterId;
+                        _expandPanels = true;
+                        // Accordion: at most one section open at a time.
+                        for (auto& other : _rows) {
+                            if (other.expander && other.expander != filterBtn) {
+                                other.expander->setExpanded(false);
                             }
-                        } else if (_expandedFilterId == filterId) {
-                            _expandedFilterId.clear();
-                            _expandPanels = false;
                         }
-                        auto it = std::find_if(_rows.begin(), _rows.end(),
-                                               [&](const FilterRow& r) { return r.filterId == filterId; });
-                        if (expanded && it != _rows.end() && !it->paramsBuilt) {
-                            buildFilterParams(info, filterId, paramsArea);
-                            it->paramsBuilt = true;
-                        }
-                        paramsArea->setVisible(expanded);
-                    });
+                    } else if (_expandedFilterId == filterId) {
+                        _expandedFilterId.clear();
+                        _expandPanels = false;
+                    }
+                    auto it =
+                        std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& r) {
+                            return r.filterId == filterId;
+                        });
+                    if (expanded && it != _rows.end() && !it->paramsBuilt) {
+                        buildFilterParams(info, filterId, paramsArea);
+                        it->paramsBuilt = true;
+                    }
+                    paramsArea->setVisible(expanded);
+                });
             rowLayout->addWidget(filterBtn, 1);
 
             // Per-section remove button: unlinks just this filter from the
@@ -304,7 +317,9 @@ void FilterWidget::refreshFilters() {
             removeBtn->setToolTip(QString::fromUtf8(_("Remove filter")));
             removeBtn->setIcon(QIcon(":/icons/minus"));
             removeBtn->setFixedSize(defaultButtonSize);
-            connect(removeBtn, &QToolButton::clicked, this, [this, filterId]() { removeFilter(filterId); });
+            connect(removeBtn, &QToolButton::clicked, this, [this, filterId]() {
+                removeFilter(filterId);
+            });
             rowLayout->addWidget(removeBtn);
 
             entryLayout->addWidget(rowWidget);
@@ -318,7 +333,7 @@ void FilterWidget::refreshFilters() {
 
         auto& row = *rowIt;
 
-        const char* icon = info.is_drop_shadow ? "feDropShadow-icon"
+        const char* icon = info.is_drop_shadow     ? "feDropShadow-icon"
                            : info.is_gaussian_blur ? "filter-blur"
                                                    : "filter";
         row.expander->setIcon(QIcon(QString(":/icons/") + icon));
@@ -327,14 +342,19 @@ void FilterWidget::refreshFilters() {
         row.expander->setExpandable(row.expandable);
         // QString tip = QString::fromUtf8(filterId.c_str());
         // if (!info.filter->filter_uid.empty()) {
-        //     tip += QString::fromUtf8(" \u00b7 ") + QString::fromUtf8(info.filter->filter_uid.c_str());
+        //     tip += QString::fromUtf8(" \u00b7 ") +
+        //     QString::fromUtf8(info.filter->filter_uid.c_str());
         // }
         // row.expander->setToolTip(tip);
 
         // Update values on already-built params widgets.
         if (row.paramsBuilt) {
             if (row.blurParams) row.blurParams->setValue(info.blur_percent);
-            if (row.shadowParams) row.shadowParams->setParams(info.drop_shadow);
+            if (row.shadowParams) {
+                row.shadowValues = info.drop_shadow;
+                row.shadowParams->setValues(
+                    AutoForm::read_values(FilterShadow::drop_shadow_plan(), info.drop_shadow));
+            }
         }
 
         _ui->listLayout->addWidget(row.entry);
@@ -344,10 +364,12 @@ void FilterWidget::refreshFilters() {
     }
 }
 
-void FilterWidget::buildFilterParams(const FilterShadow::FilterDisplayInfo& info,
-                                     const std::string& filterId, QWidget* paramsArea) {
-    auto rowIt = std::find_if(_rows.begin(), _rows.end(),
-                              [&](const FilterRow& row) { return row.filterId == filterId; });
+void FilterWidget::buildFilterParams(
+    const FilterShadow::FilterDisplayInfo& info, const std::string& filterId,
+    QWidget* paramsArea) {
+    auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+        return row.filterId == filterId;
+    });
 
     auto layout = new QVBoxLayout(paramsArea);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -365,35 +387,54 @@ void FilterWidget::buildFilterParams(const FilterShadow::FilterDisplayInfo& info
             auto filter = resolveFilter(filterId);
             if (!item || !filter) return;
             if (modify_filter_gaussian_blur_amount_on_filter(item, filter, value)) {
-                DocumentUndo::maybeDone(item->document, "change-blur-radius", RC_("Undo", "Change blur filter"),
-                                        INKSCAPE_ICON("dialog-filters"));
+                DocumentUndo::maybeDone(
+                    item->document, "change-blur-radius", RC_("Undo", "Change blur filter"),
+                    INKSCAPE_ICON("dialog-filters"));
             }
         });
         return;
     }
 
     if (info.is_drop_shadow) {
-        auto params = new DropShadowParamsWidget(paramsArea);
+        const auto& plan = FilterShadow::drop_shadow_plan();
+        auto params = new AutoFormWidget(AutoForm::specs(plan), paramsArea);
         params->setDesktop(_desktop);
-        params->setParams(info.drop_shadow);
+        params->setValues(AutoForm::read_values(plan, info.drop_shadow));
         layout->addWidget(params);
-        if (rowIt != _rows.end()) rowIt->shadowParams = params;
+        if (rowIt != _rows.end()) {
+            rowIt->shadowParams = params;
+            rowIt->shadowValues = info.drop_shadow;
+        }
 
-        // The widget emits the complete parameter set, matching
-        // modify_filter_drop_shadow's rewrite-everything contract.
-        connect(params, &DropShadowParamsWidget::paramsChanged, this,
-                [this, filterId](const FilterShadow::DropShadowParams& value) {
-                    if (_update.pending() || !_object) return;
-                    auto item = cast<SPItem>(_object);
-                    auto filter = resolveFilter(filterId);
-                    if (!item || !filter) return;
-                    auto scoped = _update.block();
-                    if (FilterShadow::modify_filter_drop_shadow(item, value, filter)) {
-                        FilterShadow::store_drop_shadow_defaults(value);
-                        DocumentUndo::maybeDone(item->document, "change-drop-shadow",
-                                                RC_("Undo", "Change drop shadow"), INKSCAPE_ICON("dialog-filters"));
-                    }
-                });
+        // The form emits one changed field at a time; fold it into the row's
+        // params snapshot to keep modify_filter_drop_shadow's
+        // rewrite-everything contract.
+        connect(
+            params, &AutoFormWidget::valueChanged, this,
+            [this, filterId,
+             &plan](const AutoForm::FieldSpec& spec, const AutoForm::FieldValue& value) {
+                if (_update.pending() || !_object) return;
+
+                auto rowIt =
+                    std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+                        return row.filterId == filterId;
+                    });
+                if (rowIt == _rows.end()) return;
+
+                auto item = cast<SPItem>(_object);
+                auto filter = resolveFilter(filterId);
+                if (!item || !filter) return;
+
+                auto scoped = _update.block();
+                AutoForm::write_value(plan, rowIt->shadowValues, spec.id, value);
+                const auto& params = rowIt->shadowValues;
+                if (FilterShadow::modify_filter_drop_shadow(item, params, filter)) {
+                    FilterShadow::store_drop_shadow_defaults(params);
+                    DocumentUndo::maybeDone(
+                        item->document, std::string(spec.id).c_str(),
+                        RC_("Undo", "Change drop shadow"), INKSCAPE_ICON("dialog-filters"));
+                }
+            });
         return;
     }
 
@@ -402,13 +443,15 @@ void FilterWidget::buildFilterParams(const FilterShadow::FilterDisplayInfo& info
     auto params = new CompoundFilterWidget(paramsArea);
     params->setFilterName(QString::fromUtf8(info.label.c_str()));
     layout->addWidget(params);
-    connect(params, &CompoundFilterWidget::openEditorRequested, this,
-            [this, filterId] { openFilterEditor(filterId); });
+    connect(params, &CompoundFilterWidget::openEditorRequested, this, [this, filterId] {
+        openFilterEditor(filterId);
+    });
 }
 
 void FilterWidget::openFilterEditor(const std::string& filterId) {
-    auto window =
-        _desktop && _desktop->getDesktopWidget() ? _desktop->getDesktopWidget()->get_window() : nullptr;
+    auto window = _desktop && _desktop->getDesktopWidget()
+                      ? _desktop->getDesktopWidget()->get_window()
+                      : nullptr;
     open_filter_editor(window, resolveFilter(filterId));
 }
 
@@ -423,13 +466,15 @@ void FilterWidget::applyFilterAndUndo(SPItem* spitem, std::function<void()> appl
     {
         auto scoped = _update.block();
         apply();
-        DocumentUndo::done(spitem->document, RC_("Undo", "Add filter"), INKSCAPE_ICON("dialog-filters"));
+        DocumentUndo::done(
+            spitem->document, RC_("Undo", "Add filter"), INKSCAPE_ICON("dialog-filters"));
     }
     if (spitem->style) {
         auto filters = spitem->style->filters();
         if (std::ranges::distance(filters) > previousCount) {
             SPFilter* last = nullptr;
-            for (auto filter : filters) last = filter;
+            for (auto filter : filters)
+                last = filter;
             if (last && last->getId()) {
                 _expandedFilterId = last->getId();
                 _expandPanels = true;
@@ -448,7 +493,8 @@ void FilterWidget::removeFilter(const std::string& filterId) {
         auto scoped = _update.block();
         remove_filter_url(item, filter);
         item->updateRepr(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
-        DocumentUndo::done(item->document, RC_("Undo", "Remove filter"), INKSCAPE_ICON("dialog-filters"));
+        DocumentUndo::done(
+            item->document, RC_("Undo", "Remove filter"), INKSCAPE_ICON("dialog-filters"));
     }
     refreshFilters();
 }
@@ -509,8 +555,9 @@ void FilterWidget::onAddButtonClicked() {
         connect(blurTile, &QToolButton::clicked, this, [this] {
             auto spitem = cast<SPItem>(_object);
             if (!spitem) return;
-            applyFilterAndUndo(spitem,
-                               [&] { Linea::add_filter_to_item(spitem, Filters::NR_FILTER_GAUSSIANBLUR); });
+            applyFilterAndUndo(spitem, [&] {
+                Linea::add_filter_to_item(spitem, Filters::NR_FILTER_GAUSSIANBLUR);
+            });
             _addPopup->hide();
         });
         connect(shadowTile, &QToolButton::clicked, this, [this] {
@@ -522,7 +569,8 @@ void FilterWidget::onAddButtonClicked() {
             if (auto effect = lookupEffect(QString::fromUtf8(FilterShadow::DROP_SHADOW_UID))) {
                 applyFilterAndUndo(spitem, [&] {
                     effect->apply_filter(spitem);
-                    FilterShadow::modify_filter_drop_shadow(spitem, FilterShadow::get_drop_shadow_defaults());
+                    FilterShadow::modify_filter_drop_shadow(
+                        spitem, FilterShadow::get_drop_shadow_defaults());
                 });
             }
             _addPopup->hide();
@@ -550,8 +598,9 @@ void FilterWidget::onAddButtonClicked() {
         _addList->setFocusPolicy(Qt::NoFocus); // keep focus on the search edit
         moreLayout->addWidget(_addList);
 
-        auto galleryButton =
-            new QPushButton(QIcon(":/icons/color-filters"), QString::fromUtf8(_("Filter gallery")), moreContainer);
+        auto galleryButton = new QPushButton(
+            QIcon(":/icons/color-filters"), QString::fromUtf8(_("Filter gallery")),
+            moreContainer);
         galleryButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         moreLayout->addWidget(galleryButton, 0, Qt::AlignHCenter);
         connect(galleryButton, &QPushButton::clicked, this, [this] {
@@ -632,7 +681,9 @@ void FilterWidget::populateAddPopup() {
     // reshuffled into its alphabetical position. Special-cased with a
     // percentage-based SpinScale UI.
     auto builtin = new QTreeWidgetItem();
-    builtin->setText(0, QString::fromUtf8(_(FPConverter.get_label(Filters::NR_FILTER_GAUSSIANBLUR).c_str())));
+    builtin->setText(
+        0,
+        QString::fromUtf8(_(FPConverter.get_label(Filters::NR_FILTER_GAUSSIANBLUR).c_str())));
     builtin->setData(0, Qt::UserRole, QString()); // empty ID marks built-in
     builtin->setData(0, Qt::UserRole + 1, static_cast<int>(Filters::NR_FILTER_GAUSSIANBLUR));
     _addList->insertTopLevelItem(0, builtin);
@@ -707,7 +758,8 @@ void FilterWidget::applyEffect(const QString& id) {
         // clicks Apply, and handles its own undo. Remember the filter
         // count so refreshFilters can expand the new section when the
         // applied filter shows up.
-        _pendingExpandCount = spitem->style ? std::ranges::distance(spitem->style->filters()) : 0;
+        _pendingExpandCount =
+            spitem->style ? std::ranges::distance(spitem->style->filters()) : 0;
         if (_addPopup) {
             _addPopup->hide();
         }
@@ -746,10 +798,12 @@ bool FilterWidget::eventFilter(QObject* watched, QEvent* event) {
     }
 
     if (watched == _searchEdit && event->type() == QEvent::KeyPress) {
-        if (handlePopupTreeKey(static_cast<QKeyEvent*>(event), _addList, _addPopup, [this](QTreeWidgetItem* item) {
-                applyTreeItem(item);
-                _addPopup->hide();
-            })) {
+        if (handlePopupTreeKey(
+                static_cast<QKeyEvent*>(event), _addList, _addPopup,
+                [this](QTreeWidgetItem* item) {
+                    applyTreeItem(item);
+                    _addPopup->hide();
+                })) {
             return true;
         }
     }

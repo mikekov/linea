@@ -32,10 +32,10 @@ DropShadowParamsWidget::DropShadowParamsWidget(QWidget* parent)
         updateParams([value](auto& p) { p.blur = value; });
     });
     connect(_ui->xOffsetEdit, &NumberEdit::valueChanged, this, [this](double value) {
-        updateParams([value](auto& p) { p.xoffset = value; });
+        updateParams([value](auto& p) { p.offset.first = value; });
     });
     connect(_ui->yOffsetEdit, &NumberEdit::valueChanged, this, [this](double value) {
-        updateParams([value](auto& p) { p.yoffset = value; });
+        updateParams([value](auto& p) { p.offset.second = value; });
     });
     connect(_ui->typeCombo, &IconComboBox::currentChanged, this, [this](int id) {
         updateParams([id](auto& p) {
@@ -61,8 +61,8 @@ void DropShadowParamsWidget::setParams(const FilterShadow::DropShadowParams& par
     const QSignalBlocker b1(_ui->blurScale), b2(_ui->xOffsetEdit), b3(_ui->yOffsetEdit), b4(_ui->typeCombo),
         b5(_ui->colorPicker);
     _ui->blurScale->setValue(params.blur);
-    _ui->xOffsetEdit->setValue(params.xoffset);
-    _ui->yOffsetEdit->setValue(params.yoffset);
+    _ui->xOffsetEdit->setValue(params.offset.first);
+    _ui->yOffsetEdit->setValue(params.offset.second);
     _ui->colorPicker->setColor(params.color);
     for (int i = 0; i < static_cast<int>(FilterShadow::SHADOW_TYPES.size()); ++i) {
         if (params.type == FilterShadow::SHADOW_TYPES[i].first) {

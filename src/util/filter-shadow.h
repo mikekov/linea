@@ -13,12 +13,12 @@
 
 #include <array>
 #include <cstddef>
-#include <optional>
 #include <string>
 #include <utility>
 #include <glibmm/i18n.h>
 
 #include "colors/color.h"
+#include "util/auto-form.h"
 
 class SPFilter;
 class SPItem;
@@ -34,24 +34,28 @@ namespace Linea::FilterShadow {
  * composite mode and the "use object's color" flag.
  */
 struct DropShadowParams {
-    double blur = 0.0;    // blur radius, in user units
-    double xoffset = 0.0; // horizontal offset, in user units
-    double yoffset = 0.0; // vertical offset, in user units
+    double blur = 0.0;                          // blur radius, in user units
+    std::pair<double, double> offset{0.0, 0.0}; // x/y offset, in user units
     Inkscape::Colors::Color color = Inkscape::Colors::Color::black();
     std::string type = "outer"; // outer | inner | outercut | innercut | shadow
-    bool objcolor = false;      // use the object's own color as the flood source
+    bool customColor = true;    // false = use the object's own color as the flood source
 };
 
 // edit an existing Drop Shadow filter's parameters, duplicating the filter
 // first if it is shared with other items; when `target` is null the item's
 // Drop Shadow filter is located by uid, then by structure
-SPFilter* modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target = nullptr);
+SPFilter* modify_filter_drop_shadow(
+    SPItem* item, const DropShadowParams& params, SPFilter* target = nullptr);
 
 // Last-used Drop Shadow parameters, persisted under the same preference keys
 // as the Drop Shadow filter effect (/extensions/org.inkscape.effect.filter.
 // ColorDropShadow.*), so this UI and the extension dialog share settings.
 DropShadowParams get_drop_shadow_defaults();
 void store_drop_shadow_defaults(const DropShadowParams& params);
+
+/// Declarative field plan for generating the Drop Shadow parameters UI
+/// (util/auto-form.h). Declaration order is grid order.
+const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan();
 
 /// 'inkscape:uid' stamped on filters produced by the Drop Shadow filter
 /// effect; also that effect's extension id.

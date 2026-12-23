@@ -232,6 +232,9 @@ target_sources(linea_base PRIVATE
     ui/drop-shadow-params-widget.cpp
     ui/drop-shadow-params-widget.h
     ui/drop-shadow-params-widget.ui
+    ui/auto-form-widget.cpp
+    ui/auto-form-widget.h
+    ui/auto-form-widget.ui
     ui/filter/filter-editor.cpp
     ui/filter/filter-editor.h
     ui/filter/filter-editor.ui
